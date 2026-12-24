@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7287,7 +7287,7 @@
+@@ -7288,7 +7288,7 @@
    return null;}
  function tryFault(P,S,side,end,right){let at=-1,most=-Infinity;for(let i=1;i<P.length;i++){if(P[i].turn===side)continue;if(end&&end.k!=='lost'){at=i;continue;}if(right&&right(i))continue;
      const a=S[i-1],b=typeof S[i]==='number'?S[i]:-1000,d=typeof a==='number'?awayCost(a,b):0;if(d>=most){most=d;at=i;}}return at;}
@@ -9,4 +9,4 @@ diff --git a/chess.jsx b/chess.jsx
 +const tryBack=(P,S,i)=>({P:P.slice(0,1),S:S.slice(0,1)});
  /* WHAT IS PRACTICED TODAY (tryDeal), out of the list, the ten he was dealt (D: {made, cards}, by position) and what he did (w, as a trouble spot's: by position, {t, ok} or {t, again}). The ones whose day has
     come are asked for alone, as DR14's are. Else the ten go on at the first one that is not done; done: finished since they were dealt. When all of them are, or there are none, the next ten are dealt (new): of the wins
-    the newest that are not won yet, none twice; of the endings all he lost, then all he drew. One that waits for its day is not dealt before it. no(k): the position is left out, a closer look found no win
+    the newest that are not won yet, none twice; of the endings all he lost, then all he drew. A set that was dealt while his games were still being read fills up as they come (deal, made: when it was dealt
