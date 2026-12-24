@@ -9,7 +9,7 @@
 // THE ENGINE BRANCH: nothing here asks an engine for anything (Home, the Account sheet, the Menu, Look and feel); ct_pool '3' keeps the review pool off.
 // WHAT IT READS: the bundle under test (CT_APP): the stored settings after the way out has run and the app has started again, and the Menu's own words for them. NO LIVE SERVICE:
 // window.CTCloud is gate 137's stand-in, which counts its calls in sessionStorage and answers signed out once it was asked to.
-//  A device with sound off, colours 3, the Merida pieces, the evaluation bar on the left, the graph half size and the Owl coach, and an account's own data on it, leaves its
+//  A device with sound off, colours 3, the Spatial pieces, the evaluation bar on the left, the graph half size and the Owl coach, and an account's own data on it, leaves its
 //  player three ways: Sign out (the box ticked, as it comes), Delete account, and another account signing in. After each:
 //  (a) PRECONDITION the way was gone through: the stand-in was asked once, or the device's owner changed;
 //  (b) the bar's place, the graph's size and the Coach look are as he set them;
@@ -45,7 +45,7 @@ const STUB=(cfg)=>{const ss=(k,d)=>{try{const v=sessionStorage.getItem(k);return
     nearbyLeave:async()=>{},gameList:async()=>[],friendId(){return me.uid;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
-const HIS={ct_evalunder:'0',ct_graphsize:'half',ct_coachstyle:'owl'},REST={ct_sound:'0',ct_theme:'3',ct_pieceSet:'merida'};
+const HIS={ct_evalunder:'0',ct_graphsize:'half',ct_coachstyle:'owl'},REST={ct_sound:'0',ct_theme:'3',ct_pieceSet:'spatial'};
 const DATA={ct_learnprog:'{"MARK":{"learned":true,"days":["2026-11-01"]}}',ct_rating:'{"r":1234,"n":9}',ct_mymistakes:'[{"fen":"MARK"}]',ct_ccuser:'markplayer',ct_accts:'["cc:markplayer"]','chesstrainer.progress.v1':'{"solved":{"MARK":1}}'};
 const SEED=Object.assign({ct_pool:'3',ct_evalgraph:'1',ct_evalmig361:'1',ct_evalmig550:'1'},HIS,REST,DATA);
 // GONE = the seeded value is no longer there: the app writes its own defaults for some keys at the next start, so absence is not asked for (gate 137's rule)

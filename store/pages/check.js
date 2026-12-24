@@ -26,7 +26,7 @@ const LABELS=['What','Why','Where','How long','To remove it'];
 // themselves (read on 24 Dec 2026, the same as this machine's own copies), the MIT words are those of flags/LICENSE-flag-icons.txt.
 const LICENSES={'gpl-3':'8b0cb355ed','apache-2':'1a65b73613','mit':'8c2ae25ecb'};
 // what of theirs we pass on: the license it stands under, the words the page must have there, and the line that shows we ship it
-const THEIRS=[['gpl-3','Stockfish.js','stockfish-18-lite-single.js',' * License: GPLv3'],['gpl-3','Classic','chess.jsx','const PIECE_SETS={classic:PIECE_IMG,'],['gpl-3','Merida','chess.jsx',',merida:PIECE_MERIDA,'],
+const THEIRS=[['gpl-3','Stockfish.js','stockfish-18-lite-single.js',' * License: GPLv3'],['gpl-3','Classic','chess.jsx','const PIECE_SETS={classic:PIECE_IMG,'],
   ['apache-2','Chessnut','chess.jsx',',chessnut:PIECE_CHESSNUT,'],['mit','Copyright (c) Maurizio Monge','chess.jsx',',spatial:PIECE_SPATIAL}'],['mit','Copyright (c) Facebook, Inc. and its affiliates.','chess.jsx','} from "react";'],
   ['mit','Copyright (c) 2013 Panayiotis Lipiridis','flags/LICENSE-flag-icons.txt','Copyright (c) 2013 Panayiotis Lipiridis'],['mit','Copyright (c) 2017-present Drifty Co.','ios/LICENSE-CAPACITOR.txt','Copyright (c) 2017-present Drifty Co.'],
   ['apache-2','Firebase','ios/package.json','"firebase":'],['apache-2','Android Browser Helper','android/app/build.gradle',"'com.google.androidbrowserhelper:androidbrowserhelper:"]];
