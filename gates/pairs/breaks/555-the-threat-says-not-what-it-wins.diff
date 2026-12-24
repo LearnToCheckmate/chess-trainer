@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b0167467..af236338 100644
+index cb4311ed..466f0431 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4007,5 +4007,5 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal
+@@ -4011,5 +4011,5 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal
        const pawnOr=(t)=>t==='p'?'a pawn':(V.P(M)+' '+RT_PW[t]);
        const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,n5=fxNames(T.line,Ot,V.P(M)),m5=/^a (\w+) for a (\w+)$/.exec(n5);
 -      return {T1,net:T.line.net,wc:!(T.line.net>=1)?'':x5?((T.line.net>=v5-1)?(', which wins '+pawnOr(x5.t)+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+pawnOr(x5.t))):

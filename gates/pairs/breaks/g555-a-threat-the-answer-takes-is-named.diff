@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index fab327b9..e04c3fe9 100644
+index cb4311ed..4a9be0be 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -3997,5 +3997,5 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal

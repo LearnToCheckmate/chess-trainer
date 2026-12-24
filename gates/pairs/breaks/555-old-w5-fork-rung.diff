@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index b0167467..410fd97c 100644
+index cb4311ed..11749b55 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4092,15 +4092,11 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -4099,15 +4099,11 @@ function rtLadder0(a,ctx,V,L,w8only){
         still said first. */
-     if(F&&F.lost>=1&&post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
+     if(F&&F.lost>=1&&(pawn2||(post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1))){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
 -    // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
 -    // mate and named only when it is worth FX_THREAT_MIN or more. No sheet, no threat: the old rung looked only for a follow-up fork, skipped
 -    // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the

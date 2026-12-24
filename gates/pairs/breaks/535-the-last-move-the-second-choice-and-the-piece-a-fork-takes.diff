@@ -1,29 +1,29 @@
 diff --git a/chess.jsx b/chess.jsx
-index b0167467..55893e25 100644
+index cb4311ed..f6924036 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4070,5 +4070,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -4075,5 +4075,5 @@ function rtLadder0(a,ctx,V,L,w8only){
       knight short of guards and left the queen behind the tap. Both counted along the engine's lines, or on the board where there is no sheet. */
    const won3=!take3?0:F?F.best.line.net:(()=>{try{const t=pre.board[bm.tr][bm.tc];return (SEEVAL[t.t]||0)-seeSq(makeMove(pre,bm),bm.tr,bm.tc,Ot);}catch(e){return 0;}})();
 -  if(take3&&won3-(F?rtLostQ(F,post):lefts.reduce((x,l)=>Math.max(x,l.v||0),0))>=3)return take3;
 +  if(false&&take3&&won3-(F?rtLostQ(F,post):lefts.reduce((x,l)=>Math.max(x,l.v||0),0))>=3)return take3;
    // W2: a piece of the mover's that can now be taken for less than it costs, the exchange counted to its end (seeSq)
    for(const lf of lefts){if(small)continue;const cap=pre.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);const sqrc=[8-(+lf.sq[1]),'abcdefgh'.indexOf(lf.sq[0])];
-@@ -4086,5 +4086,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -4091,5 +4091,5 @@ function rtLadder0(a,ctx,V,L,w8only){
      // W4
      const f=rtForkT(g3.board,rep.tr,rep.tc,M).filter(x=>x.t!=='k'||true);
 -    const tk=post.board[rep.tr][rep.tc],tkP=(tk&&tk.c===M&&(SEEVAL[tk.t]||0)>=3)?(', taking '+V.P(M)+' '+RT_PW[tk.t]):'',tkS=tkP?(tkP+' and attacking '):', attacking ',tkT=tkP?(tkP+' and threatening '):', threatening ';   /* RV74 (RW14): 18...Qxc3 with check took a knight and the sentence spoke of the king and a pawn only */
 +    const tk=post.board[rep.tr][rep.tc],tkP=(false&&tk&&tk.c===M&&(SEEVAL[tk.t]||0)>=3)?(', taking '+V.P(M)+' '+RT_PW[tk.t]):'',tkS=tkP?(tkP+' and attacking '):', attacking ',tkT=tkP?(tkP+' and threatening '):', threatening ';   /* RV74 (RW14): 18...Qxc3 with check took a knight and the sentence spoke of the king and a pawn only */
-     if(f.length>=2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',mid:rtCap(so)+' '+PL+' '+RN+tkS+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.',short:rtCap(so)+' '+PL+' '+RN+tkS+'two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+tkS+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.'};
-     /* RV51: a reply that takes something and keeps it is itself what the move lost, so the engine's line says that ('White wins Black's pawn: 13.Nxd4.') and not the threat that
-@@ -4442,5 +4442,5 @@ function reviewText0(a,ctx){
+     /* RV82 (B1-02's k023): 26...Ra8 27.Bxf7 with check, Kxf7 28.Rxa8 loses a rook, and the sentence spoke of the king and the pawn on g6 'at once'. Where the second man is a pawn and the line loses two points or more, the line is what is said. */
+     const pawn2=f.length>=2&&f[1].t==='p'&&!!F&&F.lost>=2&&!F.after.line.mate;
+@@ -4449,5 +4449,5 @@ function reviewText0(a,ctx){
    if(mot.indexOf('mate')>=0)return {line:'Checkmate.',more:'',rung:''};
    if(mot.indexOf('stalemate')>=0)return {line:'Stalemate. The game is drawn.',more:'',rung:''};
 -  const _r0=(!ctx.nextPly&&ctx.nextPos&&a.fx&&a.fx.after&&a.fx.after.line&&a.fx.after.line.ucis&&a.fx.after.line.ucis[0])?uciToMove(ctx.nextPos,a.fx.after.line.ucis[0]):null;
 +  const _r0=(false&&!ctx.nextPly&&ctx.nextPos&&a.fx&&a.fx.after&&a.fx.after.line&&a.fx.after.line.ucis&&a.fx.after.line.ucis[0])?uciToMove(ctx.nextPos,a.fx.after.line.ucis[0]):null;
    const _nx=ctx.nextPly||(_r0?{move:_r0}:ctx.nextPos?{move:{tr:-1,tc:-1}}:null);   // RV49: the game's last ply - no move came after it, so nothing was taken back. RV74 (RW7): unless the engine's reply takes back: a swap at the last move of a game in progress read as a win ('gets a queen for a pawn')
    const G=a.gist||{};const d=gistInContext(G.did,ctx.pos,ctx.ply&&ctx.ply.move,ctx.prev,_nx);
-@@ -4521,5 +4521,5 @@ function reviewText0(a,ctx){
+@@ -4536,5 +4536,5 @@ function reviewText0(a,ctx){
         against 7.4 was no truer. 'The only good move': every other one lets the win, the lead or the draw go. 'The best move by far': two pawns or more ahead of the next. Else 'A great move'. */
      const e1=typeof a.evalAfter==='number'?(M==='w'?a.evalAfter:-a.evalAfter):0,e2=typeof a.altEv==='number'?(M==='w'?a.altEv:-a.altEv):null;
 -    const only=e2==null||(e1-e2>=1&&(e1>=1.5?e2<1.5:e1>-1.5&&e2<=-1.5)),far=!only&&e1-e2>=2;
