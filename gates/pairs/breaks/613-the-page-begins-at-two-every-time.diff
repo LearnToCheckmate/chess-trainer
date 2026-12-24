@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 91ac46f1..8a3cc40d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11496,3 +11496,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+   const [own,setOwn]=useState({}),had=guest?own:(solved||{}),top=headOpen(had);
+-  const [n,setN]=useState(top),L=useMemo(()=>headList(n,PZ),[n]),fresh=(k,l,from=0)=>l.findIndex((p,j)=>j>=from&&!had[headKey(k,p.id)]);
++  const [n,setN]=useState(2),L=useMemo(()=>headList(n,PZ),[n]),fresh=(k,l,from=0)=>l.findIndex((p,j)=>j>=from&&!had[headKey(k,p.id)]);
+   const [i,setI]=useState(()=>Math.max(0,fresh(n,L))),[pick,setPick]=useState(false);

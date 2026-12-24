@@ -567,3 +567,4 @@
 612-three-minutes-how-many-puzzles.js	required	557	2026-12-24	build__1797783639411	gates/regress/612-three-minutes-how-many-puzzles.js - THREE MINUTES: HOW MANY PUZZLES CA	PZ25 (batch 18): gate 612, three minutes
 616-moves-made-too-fast-are-counted-and-practiced.js	required	557	2026-12-24	build__1797783639411	gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js - THE CLOCK IN YOUR G	DR20 (batch 18): gate 616, moves made too fast
 614-the-app-is-served-from-its-own-place.js	required	557	2026-12-24	build__1797783639411	GEOMETRY: his phone (kunal761, 375x761, R19) for the app out of its folder and for the h	WB15 (batch 18): gate 614, the app's own place
+613-in-your-head-the-moves-come-in-words.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here (the page answer	PZ26 (batch 18): gate 613, in your head

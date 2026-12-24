@@ -8035,7 +8035,7 @@ function pzNextInTier(solved,t){const tier=PZ_TIERS[t];for(let i=tier.start;i<ti
    first). Next used to turn back to an unsolved puzzle before the one on screen, and go round from the last puzzle to the first, without a word; Previous had been stopped at
    the first since #554 item 117 (his Q27) and #547 item (120), where going round landed a beginner on 890 of 890. */
 function pzNextFrom(solved,t,idx){const tier=t!=null?PZ_TIERS[t]:null,end=tier?tier.end:PZ.length;if(idx+1>=end)return null;for(let i=idx+1;i<end;i++)if(!solved[PZ[i].id])return i;return idx+1;}
-const pzTotalSolved=solved=>Object.keys(solved).filter(id=>!/^t\d+$/.test(id)).length;   /* TS11: a practice set's own position (t and its number) is kept solved with the others, and is no puzzle of the Journey's count */
+const pzTotalSolved=solved=>Object.keys(solved).filter(id=>!/^(t\d+|h\d[cg]\d+)$/.test(id)).length;   /* PZ26: h, a step and a puzzle is a line found on In your head (headKey) */   /* TS11: a practice set's own position (t and its number) is kept solved with the others, and is no puzzle of the Journey's count */
 // ── Lichess puzzle loading (CORS is open, so a deployed static site can fetch directly) ──
 function uciToMove(game,uci){const fc=FILES.indexOf(uci[0]),fr=8-(+uci[1]),tc=FILES.indexOf(uci[2]),tr=8-(+uci[3]),promo=uci[4];for(const m of getLegal(game)){if(m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc){if(promo){if(m.promo&&m.promo.toLowerCase()===promo.toLowerCase())return m;}else if(!m.promo)return m;}}return null;}
 function lichessReplay(pgn,ply){let g=initGame();const toks=String(pgn||'').trim().split(/\s+/).filter(t=>t&&!/^\d+\.+$/.test(t)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));for(let i=0;i<ply&&i<toks.length;i++){const mv=findMoveBySAN(g,toks[i]);if(!mv)return null;g=makeMove(g,mv);}return g;}
@@ -9330,6 +9330,8 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   /* the white bubble */
   U+'[data-mvb] [data-ct$="-head"]{font-size:18px!important;line-height:24px!important}',
   U+'[data-mvb] .ct-bubscroll{font-size:17px!important;line-height:23px!important}',
+  /* batch 18 PZ26: In your head has the column First steps has */
+  ct('head-bar')+'{height:'+PS_T+'px!important;margin:'+PS_TOP_CSS+' 0 '+PS_GAP+'px!important}'+U+'[data-ct="head-bar"]>[data-ct="top-title"]{line-height:'+PS_T+'px!important}'+ct('head-land')+'{column-gap:14px!important}'+ct('head-row')+'{height:'+R+'}'+ct('head-foot')+'{padding-bottom:0!important;margin-bottom:'+PS_FOOT_CSS+'!important}',
   /* LY40: Review's list is where he taps a move now that the one line strip (44 to a finger) is not drawn beside it, so under a finger its rows and the two buttons over it are 44
      tall; a computer's mouse keeps the closer rows of his picture */
   '@media (pointer:coarse){'+ct('rev-list-row')+'{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:44px!important}'+U+'[data-ct="rev-list-switch"]>button{min-height:44px!important}}',
@@ -11569,6 +11571,197 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
     <div ref={upRef} data-ct="fs-above" style={{height:pb.up,marginTop:6,position:'relative',boxSizing:'border-box',padding:'0 4px'}}>{!bub&&bubble(false)}</div>
     <div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>{bub&&<div data-ct="fs-bubble-at" style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{bubble(false)}</div>}{board()}</div>
     <div ref={belowRef} style={{...(padPage()?{'--rowh':pb.row+'px'}:null) /* LY37 */,marginTop:8,padding:'0 4px'}}><div data-ct="fs-row" style={{display:'flex',gap:8,minHeight:ACT_H}}>{icons}</div>{nav}</div>
+  </div>);
+}
+
+/* ═══ batch 18 PZ26 (jobs/see-the-board-in-your-head-2026-12-24; his answer to question 313, 12:07pm ET Thu 24 Dec 2026: "yes, as drawn"; US-R430, gate 613): IN YOUR HEAD ═══
+   THE PIECES DO NOT MOVE. The white bubble says the moves, one a line; he follows them in his head and plays the next one: he taps the square the piece stands on NOW, then where it goes. Right: the moves run on
+   the board and one line says why it works. Wrong: the bubble names a square he has wrong and what stands there now, and Show me plays the moves.
+   THE LINES ARE THE PUZZLES' OWN, so nothing new had to be checked. A step n says n half moves, two to begin with, and asks for the puzzle's last move, where that move is clear (headKind: it mates, or it wins a
+   piece and is the one move that does). HEAD_PZ holds the puzzles whose last move is, found by headKind over the whole library (gate 613 finds them again and holds the two lists together); a step has those that
+   are long enough, in the library's own order, the easiest first, in sets of ten. How many there are of each step is in claude/agents/PZ26-in-your-head-557.md, and HEAD_TOP is the last step that has enough.
+   WHAT THE WORDS SAY OF A WRONG ANSWER is read off the board he should have in his head (headLine's g), by headTapSay (nothing of his stands where he tapped), headCantSay (his man cannot go there) and headNotSay
+   (it can, and it is not the move). Gate 613 checks every sentence they can write, over every line in use, with a reader of its own.
+   A LINE FOUND WITHOUT A LOOK is kept with the solved puzzles, as h, the step and the puzzle's id (headKey): the account puts two phones' together, so a step that ten of them opened stays open on both. */
+const HEAD_TEN=10;    // ten a set, and ten right for the next step
+const HEAD_SEEN=20;   // the row is on the Puzzles page from so many solved puzzles on
+const HEAD_TOP=6;     // the last step with enough lines
+const HEAD_WORD=['','One','Two','Three','Four','Five','Six'];
+const HEAD_PZ=('c6 g0 g1 g3 g4 g5 g7 g8 g9 g10 g11 g12 g13 g15 g18 g19 g20 g23 g6 g26 g25 g27 g28 g30 g32 g33 g36 g38 g39 g40 g43 g42 g44 g45 g46 g49 g51 g52 g54 g55 g57 g58 g60 g62 g63 g65 g66 g68 g69 g71 g73 g74 '
+  +'g76 g78 g79 g81 g84 g86 g87 g88 g90 g91 g92 g93 g95 g96 g98 g99 g101 g103 g104 g105 g107 g108 g110 g111 g112 g114 g115 g116 g118 g121 g122 g128 g129 g130 g132 g131 g135 g136 g137 g138 g139 g141 g143 '
+  +'g144 g145 g146 g147 g148 g149 g151 g152 g154 g155 g157 g159 g160 g161 g163 g164 g165 g166 g167 g170 g172 g173 g174 g175 g176 g177 g178 g181 g182 g184 g186 g187 g189 g190 g191 g192 g194 g195 g196 g197 '
+  +'g198 g200 g201 g202 g203 g204 g205 g206 g207 g208 g209 g210 g211 g216 g217 g218 g220 g221 g224 g225 g227 g228 g229 g230 g232 g234 g235 g236 g237 g238 g239 g240 g241 g244 g245 g246 g248 g249 g250 g251 '
+  +'g252 g253 g255 g254 g256 g259 g260 g261 g262 g263 g264 g265 g266 g267 g268 g270 g271 g272 g273 g274 g276 g277 g278 g281 g282 g283 g285 g286 g287 g288 g289 g291 g293 g294 g296 g297 g300 g302 g303 g306 '
+  +'g309 g308 g310 g312 g311 g313 g314 g315 g317 g318 g319 g321 g322 g324 g325 g326 g327 g328 g329 g330 g331 g332 g333 g334 g336 g338 g342 g344 g347 g345 g350 g351 g352 g354 g357 g359 g360 g362 g364 g365 '
+  +'g366 g367 g370 g373 g374 g375 g377 g379 g380 g381 g382 g383 g384 g385 g387 g388 g389 g392 g393 g394 g395 g396 g397 g398 g399 g400 g403 g401 g404 g405 g406 g410 g411 g412 g414 g416 g417 g419 g420 g421 '
+  +'g422 g425 g426 g427 g428 g430 g429 g431 g432 g434 g436 g439 g437 g440 g441 g445 g446 g447 g449 g451 g452 g453 g456 g457 g458 g460 g461 g462 g463 g464 g466 g471 g468 g472 g474 g475 g477 g476 g478 g479 '
+  +'g482 g483 g484 g485 g487 g488 g489 g492 g493 g494 g496 g498 g499 g502 g504 g506 g507 g508 g509 g510 g511 g512 g517 g522 g526 g528 g531 g532 g535 g514 g521 g523 g524 g525 g533 g536 g537 g539 g540 g543 '
+  +'g544 g547 g548 g549 g550 g551 g552 g553 g554 g555 g556 g558 g559 g560 g562 g563 g564 g566 g568 g569 g570 g571 g573 g572 g574 g576 g577 g580 g581 g579 g582 g586 g587 g585 g592 g593 g596 g598 g597 g599 '
+  +'g601 g603 g604 g605 g608 g607 g610 g611 g612 g614 g615 g616 g617 g618 g619 g626 g628 g631 g632 g629 g634 g633 g640 g641 g639 g644 g647 g648 g649 g651 g652 g653 g654 g657 g658 c7 c11 c12 c13 c10 g659 '
+  +'g660 g661 g665 g666 g668 g667 g672 g675 g674 g676 g683 g684 g686 g685 g687 g688 g690 g691 g692 g694 g695 g698 g701 g697 g700 g703 g702 g704 g705 g707 g708 g710 g716 g713 g714 g718 g720 g719 g721 g722 '
+  +'g723 g725 g726 g728 g732 g729 g735 g733 g736 g739 g740 g743 g747 g749 g751 g752 g755 g754 g756 g757 g763 g761 g764 g765 g766 g767 g772 g775 g777 g781 g782 g783 g788 g789 g794 g798 g800 g801 g804 g805 '
+  +'g808 g809 g810 g821 g823 g829 g833 g839 g840 g844 g845 g847 g849 g855 g857 g859 g864 g865 g866 g869 g870 g871 g875').split(' ');
+const headKey=(n,id)=>'h'+n+id;   // h2g0: puzzle g0 found at two moves ahead, without a look
+const headFound=(solved,n)=>Object.keys(solved||{}).filter(k=>/^h\d[cg]\d+$/.test(k)&&+k[1]===n).length;
+const headOpen=(solved)=>{let n=2;while(n<HEAD_TOP&&headFound(solved,n)>=HEAD_TEN)n++;return n;};
+const headList=(n,pack)=>{const a=pack.filter(p=>p.sol.length*2-2>=n&&HEAD_PZ.includes(p.id));return a.slice(0,a.length-a.length%HEAD_TEN);};   // the puzzles of a step, in whole tens
+/* what makes a last move clear: it mates; or it takes a piece (no pawn) of which two points or more stay won, and no other capture wins as much - but for a move the puzzle itself calls as good */
+function headKind(g,m,also){if(m.promo&&m.promo!=='q')return '';const g2=makeMove(g,m);if(getStatus(g2)==='checkmate')return 'mate';
+  const x=g.board[m.tr][m.tc],net=x&&x.t!=='p'?_mvCapNet(g,g2,m):0;if(net<2)return '';const ok=(also||[]).map(cleanSAN);
+  return getLegal(g).some(o=>(o.fr!==m.fr||o.fc!==m.fc||o.tr!==m.tr||o.tc!==m.tc)&&g.board[o.tr][o.tc]&&_mvCapNet(g,makeMove(g,o),o)>=net&&ok.indexOf(cleanSAN(toSAN(g,o,applyMove(g.board,o))))<0)?'':'win';}
+/* the line of puzzle p with n half moves said: g0 the board he sees, told those moves (g: the board each is played on), g the board he should have in his head, m the move asked for (the puzzle's last), me his
+   colour; org and at, headTrack's. null where the puzzle is too short, or its last move is not clear */
+function headLine(p,n){try{const all=[];p.sol.forEach((s,i)=>{all.push(s);if(i<p.sol.length-1)all.push(p.reply[i]);});const a=all.length-1;if(n<1||a<n)return null;
+  let g=fromFEN(p.fen);const told=[];for(let i=0;i<a;i++){const m=findMoveBySAN(g,all[i]);if(!m)return null;if(i>=a-n)told.push({g,m});g=makeMove(g,m);}
+  const m=findMoveBySAN(g,all[a]),also=(p.also&&p.also[p.sol.length-1])||[],kind=m?headKind(g,m,also):'';if(!kind)return null;
+  return {id:p.id,n,g0:told[0].g,told,g,m,also,kind,me:g.turn,...headTrack(told[0].g,told)};}catch(e){return null;}}
+/* where the men of the board he sees are now. at: from the square a man stands on there to the one it stands on now, null once it is taken (then lost: the square it was taken on). org: the other way round */
+function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt(g0,s)){at[s]=s;org[s]=s;}});
+  const gone=(s)=>{const o=org[s];if(o){at[o]=null;lost[o]=s;delete org[s];}},go=(a,b)=>{gone(b);const o=org[a];delete org[a];org[b]=o;at[o]=b;};
+  told.forEach(({m})=>{if(m.epCap)gone(rc2sq(m.fr,m.tc));go(rc2sq(m.fr,m.fc),rc2sq(m.tr,m.tc));if(m.castle)go(rc2sq(m.tr,m.castle==='K'?7:0),rc2sq(m.tr,m.castle==='K'?5:3));});return {at,lost,org};}
+/* a move said in words, with the man and both squares */
+function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),chk=st==='checkmate'?', checkmate':st==='check'?', check':'';
+  if(m.castle)return 'castles, king to '+rc2sq(m.tr,m.tc)+', rook to '+rc2sq(m.tr,m.castle==='K'?5:3)+chk;
+  return PNAME[p.t]+' '+rc2sq(m.fr,m.fc)+(g.board[m.tr][m.tc]||m.epCap?' takes ':' to ')+rc2sq(m.tr,m.tc)+(m.epCap?' in passing':'')+(m.promo?', a new '+PNAME[m.promo]:'')+chk;}
+const headTold=(H)=>H.told.map(({g,m})=>(g.turn==='w'?'White: ':'Black: ')+headSay(g,m));
+const headMan=(H,p)=>(p.c===H.me?'your ':'their ')+PNAME[p.t];
+/* THE TWO FACTS A WRONG ANSWER IS MET WITH. headHas: what stands on x now, and that it came there while the moves were said; headGone: a man he sees on x is not there any more, and where it went */
+const headMoved=(H,x)=>!!fsAt(H.g,x)&&H.org[x]!==x;    // a man that came to x while the moves were said
+const headNew=(H,x)=>{const o=H.org[x],q=fsAt(H.g,x);return !!o&&!!q&&fsAt(H.g0,o).t!==q.t;};   // a pawn became it on the way
+const headNow=(H,x)=>{const s=headMan(H,fsAt(H.g,x));return headNew(H,x)?s.replace(' ',' new '):s;};   // the man on x now, "their new queen"
+const headFrom=(H,x)=>headMoved(H,x)&&!headNew(H,x)?' It came there from '+H.org[x]+'.':'';
+const headHas=(H,x)=>rtCap(headNow(H,x))+' stands on '+x+(!headMoved(H,x)?'.':headNew(H,x)?' now.':' now, not on '+H.org[x]+'.');
+const headGone=(H,x)=>{const to=H.at[x],how=headMan(H,fsAt(H.g0,x))+(to?' went to '+to+(headNew(H,to)?' and is a '+PNAME[fsAt(H.g,to).t]+' now':''):H.lost[x]===x?' was taken':' went to '+H.lost[x]+' and was taken there');
+  return fsAt(H.g,x)?rtCap(how)+', and '+headNow(H,x)+' stands on '+x+' now.':'Nothing stands on '+x+' now: '+how+'.';};
+const headLeft=(H,x)=>!!fsAt(H.g0,x)&&H.at[x]!==x;   // a man he sees on x that is not there any more
+/* the squares between two squares of one line */
+const headWay=(a,b)=>{const [r0,c0]=sq2rc(a),[r1,c1]=sq2rc(b),dr=r1-r0,dc=c1-c0,n=Math.max(Math.abs(dr),Math.abs(dc)),o=[];if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return o;for(let i=1;i<n;i++)o.push(rc2sq(r0+dr/n*i,c0+dc/n*i));return o;};
+/* the square of this line he is most likely to have wrong, when his tap does not show it: one that the move asked for starts from, lands on or passes, else the last one that changed */
+function headThink(H){const f=rc2sq(H.m.fr,H.m.fc),t=rc2sq(H.m.tr,H.m.tc);
+  for(const x of [t,f])if(headMoved(H,x))return {sq:x,txt:headHas(H,x)};
+  const way=headWay(f,t).find(s=>headLeft(H,s)&&!fsAt(H.g,s));if(way)return {sq:way,txt:headGone(H,way)};
+  for(let i=H.told.length-1;i>=0;i--){const m=H.told[i].m,a=rc2sq(m.fr,m.fc),b=rc2sq(m.tr,m.tc);if(headMoved(H,b))return {sq:b,txt:headHas(H,b)};if(headLeft(H,a))return {sq:a,txt:headGone(H,a)};}
+  return {sq:t,txt:headHas(H,t)};}
+/* the first tap, on a square where no man of his stands now */
+function headTapSay(H,s){const p=fsAt(H.g,s);if(headLeft(H,s))return {sq:s,txt:headGone(H,s)};if(!p)return {sq:s,txt:'Nothing stands on '+s+'. Tap the square your piece stands on now.'};
+  return {sq:s,txt:headHas(H,s)+' Tap one of your own.'};}
+/* his man on f cannot go to t: what stops it on the board he should have in his head */
+function headCantSay(H,f,t){const g=H.g,p=fsAt(g,f),[r,c]=sq2rc(f),[tr,tc]=sq2rc(t),them=opp(H.me),ps=pseudoMoves(g,r,c).find(m=>m.tr===tr&&m.tc===tc);
+  const men=(b,k)=>fsHit({...g,board:b},them,k);
+  if(ps){const nb=applyMove(g.board,ps),k=fsKing({board:nb},H.me),x=men(nb,k)[0],inChk=isInCheck(g.board,H.me);
+    if(inChk){const k0=fsKing(g,H.me),q=men(g.board,k0),y=q.find(s=>headMoved(H,s))||q[0];return {sq:y,txt:'Your king is in check. '+headHas(H,y)};}
+    return {sq:x,txt:'Then your king is in check. '+headHas(H,x)};}
+  if(!fsAt(g,t)&&headLeft(H,t))return {sq:t,txt:headGone(H,t)};
+  const far=Math.max(Math.abs(tr-r),Math.abs(tc-c)),str=tr===r||tc===c,dia=Math.abs(tr-r)===Math.abs(tc-c),dir=p.c==='w'?-1:1,ray=p.t==='q'?str||dia:p.t==='r'?str:p.t==='b'?dia:p.t==='p'&&c===tc&&(tr-r)*dir>0&&(far===1||(far===2&&r===(p.c==='w'?6:1)));
+  if(ray){const b=fsBetween(g,f,t)||(p.t==='p'&&fsAt(g,t)?t:'');if(b)return {sq:b,txt:rtCap(headNow(H,b))+' on '+b+' is in the way.'+headFrom(H,b)};}
+  if(p.t==='p'&&(tr-r)*dir===1&&Math.abs(tc-c)===1&&!fsAt(g,t))return {sq:t,txt:'A pawn goes there only to take, and nothing stands on '+t+'.'};
+  return {sq:f,txt:rtCap(headNow(H,f))+' on '+f+' cannot go to '+t+'.'};}
+/* what he is asked for */
+const headAim=(H)=>{if(H.kind==='mate')return 'play the mate';const x=H.g.board[H.m.tr][H.m.tc];return 'win '+(fsMen(H.g,x.c,x.t).length>1?'a ':'the ')+PNAME[x.t];};
+const headAsk=(H)=>(H.me==='b'?'You are Black. ':'')+'Now '+headAim(H)+'.';
+/* a legal move of his that is not the one: why, off the same board, and the square he may have wrong */
+function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=makeMove(g,m),st=getStatus(g2),them=opp(H.me),x=fsAt(g,t),not=m.castle?'Not castling. ':'Not '+headSay(g,m).replace(/, check(mate)?$/,'')+'. ';
+  const back=getLegal(g2),caps=back.filter(o=>rc2sq(o.tr,o.tc)===t).map(o=>rc2sq(o.fr,o.fc)).filter((s,i,a)=>a.indexOf(s)===i),lose=caps.length?seeSq({...g2,turn:them},m.tr,m.tc,them)-(x?SEEVAL[x.t]||0:0):0;
+  if(st==='stalemate')return {sq:t,txt:not+'That is stalemate, a draw.'};
+  const seen=fsAt(H.g0,t);if(!x&&!m.epCap&&seen&&seen.c===them&&headLeft(H,t))return {sq:t,txt:not+headGone(H,t)};
+  if(caps.length&&(lose>0||(H.kind==='mate'&&st==='check'))){const y=caps.find(s=>headMoved(H,s))||caps[0];return {sq:y,txt:not+rtCap(headNow(H,y))+' on '+y+' takes it.'+headFrom(H,y)};}
+  const th=headThink(H);
+  if(H.kind==='mate'){if(st!=='check')return {sq:th.sq,txt:not+'It is not check. '+th.txt};
+    const k=back.find(o=>g2.board[o.fr][o.fc].t==='k');if(k)return {sq:rc2sq(k.tr,k.tc),txt:not+'Their king goes to '+rc2sq(k.tr,k.tc)+'.'+(headMoved(H,rc2sq(H.m.tr,H.m.tc))||headMoved(H,rc2sq(H.m.fr,H.m.fc))?' '+th.txt:'')};
+    const b=back[0],bs=rc2sq(b.fr,b.fc);return {sq:rc2sq(b.tr,b.tc),txt:not+rtCap(headNow(H,bs))+' on '+bs+' comes between.'+headFrom(H,bs)};}
+  return {sq:rc2sq(H.m.tr,H.m.tc),txt:not+(x?'There is more to win. ':'It does not '+headAim(H)+'. ')+headHas(H,rc2sq(H.m.tr,H.m.tc))};}
+/* whether a legal move of his is right: the puzzle's, one it calls as good, or any mate where a mate is asked for */
+const headOk=(H,m)=>{if(m.fr===H.m.fr&&m.fc===H.m.fc&&m.tr===H.m.tr&&m.tc===H.m.tc)return true;const g2=makeMove(H.g,m);if(H.kind==='mate'||getStatus(g2)==='checkmate')return getStatus(g2)==='checkmate';const s=cleanSAN(toSAN(H.g,m,g2.board));return H.also.some(a=>cleanSAN(a)===s);};
+/* why it works, one line, true of the board after it */
+function headWhy(H,m){const g2=makeMove(H.g,m),t=rc2sq(m.tr,m.tc),p=g2.board[m.tr][m.tc],them=opp(H.me);
+  if(getStatus(g2)==='checkmate'){const by=fsHit(g2,H.me,fsKing(g2,them));return by.length>1?'Two pieces give check at once, and the king has no square.':'The '+PNAME[fsAt(g2,by[0]).t]+' on '+by[0]+' cannot be taken and the king has no square.';}
+  const x=H.g.board[m.tr][m.tc],by=getLegal(g2).some(o=>o.tr===m.tr&&o.tc===m.tc);if(!x)return 'It is as good as '+headSay(H.g,H.m).replace(/, check$/,'')+'.';   // a move the puzzle calls as good
+  return !by?'Nothing can take your '+PNAME[p.t]+' on '+t+'.':(SEEVAL[x.t]||0)-(SEEVAL[p.t]||0)>=2?'If they take back, you have won a '+PNAME[x.t]+' for a '+PNAME[p.t]+'.':'If they take back on '+t+', you take again.';}
+/* where the board stands upright: as on Puzzles (BOARD_AT, the screen's width), but with one row under it, so a short phone has the other row's room for the words - at 320 by 568 six lines over a board of
+   the full width */
+const headBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8),row=6+8+ACT_H,cap=Math.max(176,Math.min(w,R-row-80)),most=R-cap-row,up=Math.max(62,Math.min(Math.floor(BOARD_AT-6-top),most));return {cap,up,row:padPage()?Math.max(44,Math.min(PAD_ROW,44+most-up)):44};};
+const HEAD_MS=750;   // from one move to the next while the board plays them
+/* solved: the puzzles he has solved, whose headKey ones are his of this page; guest: a gallery card opened it, and what it finds is its own; onSolve(n, id, looked, shown): a line is found */
+function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSolve}){
+  const [own,setOwn]=useState({}),had=guest?own:(solved||{}),top=headOpen(had);
+  const [n,setN]=useState(top),L=useMemo(()=>headList(n,PZ),[n]),fresh=(k,l,from=0)=>l.findIndex((p,j)=>j>=from&&!had[headKey(k,p.id)]);
+  const [i,setI]=useState(()=>Math.max(0,fresh(n,L))),[pick,setPick]=useState(false);
+  const p=L[i]||L[0],H=useMemo(()=>headLine(p,n),[p,n]),told=useMemo(()=>headTold(H),[H]);
+  /* st: ask, he follows the moves and answers; look, Show me plays them; run, he was right and the board plays them and his own; done. at: how many moves the board has played; sel, to: the squares he tapped;
+     bad: what the bubble says to a wrong tap; looked, lit: Show me was used, and used again (the answer's two squares); m: his right move; news: the last line after a solve, how far he is */
+  const F0={st:'ask',at:0,sel:null,to:null,bad:null,looked:false,lit:false,m:null,news:''};
+  const [X,setX]=useState(F0),R=useRef(X);R.current=X;const put=(o)=>{R.current={...R.current,...o};setX(R.current);};
+  const upTo=useRef(0);   // the step that has just opened: Next leads to it
+  const tRef=useRef(0),later=(f,ms)=>{clearTimeout(tRef.current);tRef.current=setTimeout(f,ms);};useEffect(()=>()=>clearTimeout(tRef.current),[]);
+  const go=(k,j)=>{clearTimeout(tRef.current);R.current=F0;setX(F0);setPick(false);if(k!==n)setN(k);setI(j);};
+  const step=(k)=>{upTo.current=0;go(k,Math.max(0,fresh(k,headList(k,PZ))));};
+  const next=()=>{if(upTo.current>n){step(upTo.current);return;}const j=fresh(n,L,i+1);go(n,j>=0?j:i+1<L.length?i+1:Math.max(0,fresh(n,L)));};   /* the next one he has not found; when a step has just opened, its first */
+  const men=(at)=>at>n?makeMove(H.g,R.current.m||X.m):at===n?H.g:H.told[at].g,lastOf=(at)=>at>n?X.m:at>0?H.told[at-1].m:null;
+  const play=(to,then)=>{const f=()=>{const at=R.current.at;if(at>=to){then();return;}const g=men(at),m=at<n?H.told[at].m:R.current.m,h=makeMove(g,m);put({at:at+1});
+      playSfx(isInCheck(h.board,h.turn)?'check':m.castle?'castle':m.promo?'promote':(g.board[m.tr][m.tc]||m.epCap)?'capture':'move');later(f,HEAD_MS);};later(f,300);};
+  const show=()=>{const Y=R.current;if(Y.st!=='ask'||Y.to)return;if(Y.looked){put({lit:true,sel:null,bad:null});return;}put({st:'look',looked:true,sel:null,bad:null});play(n,()=>put({st:'ask'}));};
+  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!Y.looked&&!had[k],c=headFound(had,n)+(new1?1:0);
+    const up=n<HEAD_TOP?HEAD_WORD[n+1].toLowerCase()+' moves ahead':'',opens=new1&&c===HEAD_TEN&&!!up,left=!!up&&c<HEAD_TEN,last=i%HEAD_TEN===HEAD_TEN-1;if(opens)upTo.current=n+1;
+    const news=opens?'Ten right: '+up+' is open.':Y.looked?(left?'You had a look, so it does not count toward the ten.':'You had a look, so this one comes again.'):left?(last?'Ten played. ':'')+'After ten right: '+up+'. You have '+c+'.'
+      :last?'Ten played, '+(L.slice(i-HEAD_TEN+1,i).filter(q=>had[headKey(n,q.id)]).length+1)+' of them right without a look.':'';
+    put({st:'run',m,sel:null,to:null,bad:null,lit:false,news});if(guest){if(new1)setOwn(o=>({...o,[k]:1}));}else if(onSolve)onSolve(n,p.id,Y.looked,Y.lit);
+    play(n+1,()=>{put({st:'done'});if(!R.current.looked)playSfx('solved');});};
+  const tap=(s)=>{const Y=R.current;if(Y.st!=='ask'||Y.to||!H)return;const q=fsAt(H.g,s),mine=!!q&&q.c===H.me;
+    if(!Y.sel){put(mine?{sel:s,bad:null}:{bad:headTapSay(H,s)});return;}
+    if(mine){put({sel:s===Y.sel?null:s,bad:null});return;}
+    const [r,c]=sq2rc(Y.sel),[tr,tc]=sq2rc(s),ms=getMovesFrom(H.g,r,c).filter(m=>m.tr===tr&&m.tc===tc),m=ms.find(o=>o.promo==='q')||ms[0];   /* a pawn on its last step is a queen */
+    if(!m){put({sel:null,bad:headCantSay(H,Y.sel,s)});return;}
+    put({to:s,bad:null});later(()=>{if(headOk(H,m))right(m);else put({sel:null,to:null,bad:headNotSay(H,m)});},500);};   /* both squares are framed a moment before the answer comes */
+  useEffect(()=>{if(onSheet)onSheet(()=>pick?()=>setPick(false):null);},[pick]);useEffect(()=>()=>{if(onSheet)onSheet(()=>null);},[]);   /* the browser's Back closes the list that is open */
+  const upRef=useRef(null),bRef=useRef(null),belowRef=useRef(null);const [vw,setVw]=useState(()=>({w:window.innerWidth||375,h:window.innerHeight||700}));const [pb,setPb]=useState({cap:Math.min(vw.w,400),up:150});
+  const LB=land?sideBoardOf(vw.w,vw.h):0;const landRef=useRef(null);const [lw,setLw]=useState(0);useLayoutEffect(()=>{const e=landRef.current;if(!e)return;const w=e.getBoundingClientRect().width;if(Math.abs(w-lw)>0.5)setLw(w);});
+  useLayoutEffect(()=>{const fit=()=>{setVw(v=>(v.w===window.innerWidth&&v.h===window.innerHeight)?v:{w:window.innerWidth,h:window.innerHeight});const u=upRef.current;if(!u||land)return;const root=document.getElementById('root');
+      const b=headBoard(u.getBoundingClientRect().top+(root?root.scrollTop:0),window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(q=>(q.cap===b.cap&&q.up===b.up&&q.row===b.row)?q:b);};
+    fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
+    return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
+  const cap=land?LB:pb.cap,sz=cap/8,lab=useBoardLab(bRef,sz),pad=land?padSidePage():padPage();if(!H)return null;
+  const g=men(X.at),lm=lastOf(X.at),turned=H.me==='b',lit=X.lit?[rc2sq(H.m.fr,H.m.fc),rc2sq(H.m.tr,H.m.tc)]:[];
+  const cells=Array.from({length:64},(_,k)=>{const r=turned?7-(k>>3):k>>3,c=turned?7-(k&7):k&7,s=rc2sq(r,c),lt=(r+c)%2===0,q=g.board[r][c],ls=!!lm&&((lm.fr===r&&lm.fc===c)||(lm.tr===r&&lm.tc===c)),fr=X.sel===s||X.to===s,li=lit.includes(s),bg=lt?light:dark;
+    return(<div key={s} data-sq={s} data-frame={fr?'1':undefined} data-lit={li?'1':undefined} onClick={()=>tap(s)} style={{aspectRatio:'1',background:ls?('linear-gradient('+HL_LAST+','+HL_LAST+'),'+bg):bg,position:'relative',cursor:X.st==='ask'?'pointer':'default'}}>
+      {(k&7)===0&&<span style={{position:'absolute',top:1,left:2,fontSize:lab,fontWeight:700,color:letterInk(lt,light,dark,pad),pointerEvents:'none'}}>{8-r}</span>}
+      {(k>>3)===7&&<span style={{position:'absolute',bottom:0,right:2,fontSize:lab,fontWeight:700,color:letterInk(lt,light,dark,pad),pointerEvents:'none'}}>{FILES[c]}</span>}
+      {q&&<SqPiece p={q} pop={!!lm&&lm.tr===r&&lm.tc===c}/>}
+      {(fr||li)&&<span aria-hidden="true" style={{position:'absolute',inset:0,zIndex:2,boxShadow:'inset 0 0 0 '+Math.max(4,Math.round(sz*.1))+'px '+(li?'#2f7fe0':'#f0b429'),pointerEvents:'none'}}/>}
+    </div>);});
+  const board=(x)=>(<div ref={bRef} data-ct="head-board" data-at={X.at} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
+  /* the words. While he follows the moves they stay on the page; the last line is the question or the move he is making, and what was wrong stands over the moves */
+  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
+  const foot=X.bad?(<div data-ct="head-bad" style={{fontWeight:600,color:MVB_INK.bad}}>{X.bad.txt}</div>):(<div data-ct="head-ask" style={blue}>{X.to?'Your move: from '+X.sel+' to '+X.to:X.sel?'Your move: from '+X.sel+' to \u2026':X.lit?'The move is '+headSay(H.g,H.m).replace(/, check(mate)?$/,'')+'.':headAsk(H)}</div>);
+  const list=told.map((t,k)=>(<div key={k} data-ct="head-move" style={{fontWeight:700,...(moving&&X.at===k+1?{color:MVB_INK.info}:null)}}>{t}</div>));
+  const seen=X.st==='done'?(<><div data-ct="head-why">{'This is how the board looks now. '+headWhy(H,X.m)}</div>{X.news&&<div data-ct="head-news" style={{color:'#55565e',marginTop:4}}>{X.news}</div>}</>)
+    :(X.st==='ask'&&X.looked)?(<><div>This is how the board looks now.</div>{foot}</>)
+    :(<div style={{display:'flex',flexDirection:'column',gap:n<4?4:0,...long}}>{X.bad?foot:(n<4||(n===4&&told.every(t=>t.length<37)))&&X.st!=='run'&&<div data-ct="head-stay">{stay}</div>}<div>{list}</div>{X.st==='ask'&&(!X.bad?foot:n<4&&<div data-ct="head-ask" style={blue}>{headAsk(H)}</div>)}</div>);
+  const mate=X.m&&getStatus(makeMove(H.g,X.m))==='checkmate',won=X.m&&H.g.board[X.m.tr][X.m.tc],head=(X.st==='run'||X.st==='done')?(mate?'Right, checkmate.':won?'Right, you win the '+PNAME[won.t]+'.':'Right.'):null;
+  const topAt=()=>{const u=upRef.current,b=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="head-bar"]');return b?b.getBoundingClientRect().bottom+2:null;},botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="head-foot"]');return f?f.getBoundingClientRect().top-2:null;};
+  /* the bubble is the task itself, with nothing under it to close it to: the page's own box (MvBubble's fix, LS45), which fills its room over an upright board, so nothing in it jumps from one line to the next */
+  const bubble=(side)=>(<MvBubble key={n+':'+i+':'+X.st} ct="head-say" label="In your head" fix="box" fixKey={[X.sel,X.to,X.lit,X.bad?X.bad.txt:''].join('|')} small ink="ok" head={head} side={side} z={6} topAt={side?undefined:topAt} botAt={botAt}>{seen}</MvBubble>);
+  const aloud=(<div role="status" aria-live="polite" style={SR_ONLY}>{X.bad?X.bad.txt:head||''}</div>);   /* the answer for a screen reader; the bubble itself is drawn anew each time */
+  const word=(t)=>(<span data-navword="1" style={{fontSize:colW<330?13.5:15,fontWeight:800,lineHeight:1,whiteSpace:'nowrap'}}>{t}</span>),many=top>2;
+  const count=(<><span data-ct="head-count-txt" style={{fontSize:pad?17:16,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{(i%HEAD_TEN+1)+' of '+HEAD_TEN}{many&&<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span>}</span><span data-ct="head-count-step" style={{fontSize:pad?13:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{n+' moves ahead'}</span></>);
+  const box={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,overflow:'hidden',padding:'0 4px',margin:0,border:'none',fontFamily:'inherit',color:'#fff',boxSizing:'border-box'};
+  const row=(<div data-ct="head-row" data-nav3="1" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)',gap:6,width:'100%',height:44,alignItems:'stretch',flexShrink:0,boxSizing:'border-box'}}>
+      {X.st==='done'?<RowBtn ct="head-again" label="Again" onClick={()=>go(n,i)}>{word('Again')}</RowBtn>:<RowBtn ct="head-show" label="Show me" dis={X.st!=='ask'||X.lit} onClick={show}>{word('Show me')}</RowBtn>}
+      {many?<button type="button" data-ct="head-count" aria-label={(i%HEAD_TEN+1)+' of '+HEAD_TEN+', '+n+' moves ahead: choose how many'} onClick={()=>setPick(true)} style={{...box,cursor:'pointer'}}>{count}</button>:<div data-ct="head-count" style={box}>{count}</div>}
+      <RowBtn ct="head-next" label="Next" onClick={next}>{word('Next')}</RowBtn></div>);
+  const pickEl=pick?(<div data-ct="head-pick" onClick={()=>setPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose how many moves ahead" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>How many moves ahead</span><button data-ct="head-pick-close" onClick={()=>setPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
+      {Array.from({length:HEAD_TOP-1},(_,j)=>j+2).map(k=>{const on=k<=top,c=headFound(had,k);return(<button key={k} data-ct="head-pick-row" data-on={k===n?'1':undefined} disabled={!on} onClick={()=>step(k)} aria-label={HEAD_WORD[k]+' moves ahead, '+(on?c+' right':'closed')} style={{display:'flex',alignItems:'center',gap:8,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:k===n?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:k===n?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:on?'#fff':'rgba(255,255,255,.62)',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:on?'pointer':'default',textAlign:'left'}}>
+        <span style={{flex:1,minWidth:0}}>{HEAD_WORD[k]+' moves ahead'}</span><span style={{flexShrink:0,fontSize:13,fontWeight:600,color:'rgba(255,255,255,.62)'}}>{on?c+' right':'after ten right at '+HEAD_WORD[k-1].toLowerCase()}</span></button>);})}</div></div>):null;
+  const font={fontFamily:"'Segoe UI',system-ui,sans-serif"},bar=(x)=>(<div data-ct="head-bar" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,boxSizing:'border-box',flexShrink:0,...x}}><TopBack ct="head-back" label="Back to Puzzles" onClick={onBack}/><div data-ct="top-title" style={TOP_TITLE}>In your head</div><TopMenu ct="head-menu" onClick={onMenu}/></div>);
+  if(land)return(<div ref={landRef} data-ct="head-land" style={{width:'100%',position:'relative',...font,display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr) auto',columnGap:12,height:LB}}>{pickEl}{aloud}
+      {bar({gridColumn:2,minWidth:0,marginBottom:6})}{board({gridColumn:1,gridRow:'1 / -1',alignSelf:'start'})}
+      <div ref={belowRef} data-ct="head-below" style={{gridColumn:2,gridRow:2,minWidth:0,minHeight:0,position:'relative'}}><style>{'[data-ct="head-below"]>[data-mvb]{min-height:0!important}'/* beside the board the box is as tall as its words */}</style>{bubble(true)}</div>
+      <div data-ct="head-foot" style={{gridColumn:2,gridRow:3,minWidth:0,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>{row}</div></div>);
+  return(<div style={{width:'100%',position:'relative',...font}}>{pickEl}{aloud}
+    {bar({padding:'0 '+TOP_EDGE+'px',width:'100vw',marginLeft:'calc(50% - 50vw)'})}
+    <div ref={upRef} data-ct="head-above" style={{height:pb.up,marginTop:6}}/>
+    <div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}><div style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{bubble(false)}</div>{board()}</div>
+    <div ref={belowRef} style={{...(padPage()?{'--rowh':pb.row+'px'}:null),marginTop:8,padding:'0 4px'}}>{row}</div>
   </div>);
 }
 
@@ -14805,7 +14998,8 @@ function AppMain(){
   const evalTop=!wide&&(evalAbove||revStream);   /* the horizontal bar above the board: portrait only */
   const padBar=(padUp&&mode==='play')?Math.max(32,46-Math.ceil(Math.max(0,vw+PAD_PLAY_ROWS-(opponent==='online'?5:0)+((opponent==='computer'&&!hideEval&&evalTop)?EVAL_BAR_THIN+EVAL_BAR_THIN_GAP:0)-_revRoom)/2)):46;   /* LY37: see PAD_PLAY_ROWS */
   const pzRail=wide&&mode==='puzzle'&&(pzView==='browse'||pzView==='online');
-  const trPage=mode==='learn'&&(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')&&openIdx===null;   /* batch 18 LS20: the notation page is a board page as Tactics & Strategy is - its own top row, no tab bar, edge to edge upright, the board at the full height sideways */
+  const headUp=mode==='puzzle'&&pzView==='head';   /* PZ26: In your head, a page of Puzzles with a board of its own; it stands as the pages of the next line do */
+  const trPage=(mode==='learn'&&(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')&&openIdx===null)||headUp;   /* batch 18 LS20: the notation page is a board page as Tactics & Strategy is - its own top row, no tab bar, edge to edge upright, the board at the full height sideways */
   const tacRail=wide&&trPage;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
   const sideRail=pzRail||tacRail;
   const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||trPage);   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
@@ -18098,6 +18292,11 @@ function AppMain(){
     bumpDaily('puz',pzDayKey(p),shown?2:1);
     return rankAfter>rankBefore?PZ_TIERS[rankAfter-1]:null;
   };
+  /* PZ26: a line of In your head is found. Without a look it is one of the ten that open the next step: it is kept with the solved puzzles (headKey), so the account puts two phones' together and a step stays
+     open, and it is no puzzle of the Journey's count. With a look or without it is one of the day's two puzzles, once a day (PZ17). It gives no points, no streak and no rank. */
+  const headSolve=(n,id,looked,shown)=>{const k=headKey(n,id),d=daily3Ref.current;
+    if(!looked&&!pzSolvedRef.current[k]){const m={...pzSolvedRef.current,[k]:1};pzSolvedRef.current=m;setPzSolvedMap(m);PZSTORE.set(PZKEY,JSON.stringify({solved:m,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}
+    if(!(d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]))bumpDaily('puz',k,shown?2:1);};
   const pzBreakStreak=()=>{if(pzPractice(curPuzRef.current))return;if(pzStreakRef.current>0){pzStreakAtRef.current=Date.now();setPzStreak(0);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:0,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}};
   const LEARN_GOAL=10;
   const linesOf=(op)=>{const a=[{key:op.name,name:'Main line'}];(op.vars||[]).forEach(v=>a.push({key:op.name+'§'+v.name,name:v.name}));return a;};
@@ -21557,12 +21756,12 @@ function AppMain(){
   const navPlace=coachOpen?'coach':homeScreen?null
     :(drillKindRef.current==='run'&&mistakeMode&&(mode==='puzzle'||(mode==='analyze'&&inReview&&review.fromDrill)))?(mode==='puzzle'?'puzzle/drill':'puzzle/drill/ana')   // PZ25: the ones he missed in 3 minutes stand over Puzzles, not over Review
     :mode==='learn'?'learn'+(learnGroup?'/'+learnGroup:'')+(openIdx!==null?'/lesson':'')
-    :mode==='puzzle'?(mistakeMode?(drillKindRef.current==='great'?'learn/great/play'/* LS45 */:lookFrom()==='puzzle'?'puzzle/look'/* DR18 */:'analyze/drill'):pzView==='roadmap'?'puzzle':pzSet?'learn/tactics/play'/* TS11 */:'puzzle/play')
+    :mode==='puzzle'?(mistakeMode?(drillKindRef.current==='great'?'learn/great/play'/* LS45 */:lookFrom()==='puzzle'?'puzzle/look'/* DR18 */:'analyze/drill'):pzView==='roadmap'?'puzzle':headUp?'puzzle/head'/* PZ26 */:pzSet?'learn/tactics/play'/* TS11 */:'puzzle/play')
     :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
     :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
   /* AC12, rule 7: the synced values that are on this screen. A board he is at shows the board settings, a list or a plan he is editing shows itself; the menu and the Look sheet show the
      settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
-  syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics(\/play)?|great\/play|notation|first)$|^puzzle\/(play|look)$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
+  syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics(\/play)?|great\/play|notation|first)$|^puzzle\/(play|look|head)$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
     if(navPlace==='learn/first')out.push('ct_firststeps');   // LS44: his place in First steps does not move while he is in it
     if(navPlace==='learn/great/play')out.push('ct_greatgames');   // LS45: nor his place in the game he is playing
     if(acctSheet)out.push('ct_accts','ct_acctmine');if(brilLib)out.push('ct_mybrilliancies','ct_followbril','ct_acctmine');if(coachListOpen)out.push('ct_coachgames');if(coachOpen)out.push('ct_coachtargets','ct_coachtier');return out;};
@@ -21630,7 +21829,7 @@ function AppMain(){
     if(p==='coach')setCoachOpen(false);
     else if(p==='new'){_restoreLiveSettings();setPlaySetup(false);if(setupFromFEN&&review)setSetupFromFEN(null);}
     else if(p==='new/signin')setPlaySetup(true);
-    else if(p==='puzzle/play')setPzView('roadmap');
+    else if(p==='puzzle/play'||p==='puzzle/head')setPzView('roadmap');
     else if(p==='learn/tactics/play')tacSetBack();
     else if(p==='learn/great/play')greatLeave();
     else if(p==='analyze/drill'||p==='puzzle/look'||p==='puzzle/drill'/* PZ25 */)exitMistakes();
@@ -21645,6 +21844,7 @@ function AppMain(){
   const navShow=(p)=>{const g=p.split('/')[1]||null;setHomeScreen(p==='coach');    // a screen of another tab again: as a tap on that tab, and the list he was on
     if(p==='coach')setCoachOpen(true);
     else if(navIn(p,'learn')){setMode('learn');setOpenIdx(null);setLearnGroup(g);}
+    else if(p==='puzzle/head'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('head');}   // PZ26
     else if(p==='puzzle'||p==='puzzle/look'||p==='puzzle/play'){if(p==='puzzle/play'){navRef.current.trail=navSame(navRef.current.trail);if(tacPzBack())return;}setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}   // PZ23: play, the puzzle a label was opened from
     else if(navIn(p,'analyze'))setMode('analyze');
     else if(p==='new'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}
@@ -25675,6 +25875,7 @@ function AppMain(){
           </div>
           {/* batch 18 DR18 (his yes to question 316): the door to Look twice, a row in the tiles' own look, under them */}
           <button data-ct="twice-door" onClick={()=>startLook('puzzle')} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',marginTop:10,padding:'6px 12px',minHeight:52,display:'flex',alignItems:'center',gap:10,textAlign:'left',lineHeight:1.2}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u{1F440}'}</span><span style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:1}}><span style={{fontWeight:700}}>Look twice</span><span style={{fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)',whiteSpace:'normal'}}>Did they slip? Is it safe?</span></span><span aria-hidden="true" style={{fontSize:18,color:'rgba(255,255,255,.72)'}}>{'\u203a'}</span></button>
+          {(total+pzOSolved>=HEAD_SEEN||headFound(pzSolvedMap,2)>0)&&<button data-ct="pz-head" onClick={()=>setPzView('head')} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',padding:'6px 12px',minHeight:52,marginTop:10,display:'flex',alignItems:'center',gap:10,textAlign:'left',lineHeight:1.2}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u{1F9E0}'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontWeight:700}}>In your head</span><span style={{display:'block',marginTop:1,whiteSpace:'normal',fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)'}}>follow moves you do not see</span></span><span aria-hidden="true" style={{fontSize:18,color:'rgba(255,255,255,.62)'}}>{'\u203a'}</span></button>}{/* batch 18 PZ26: under the tiles, from twenty solved puzzles on */}
         </div>
         <div style={{...SEC_LABEL,textAlign:'left'}}>YOUR JOURNEY · {total} / {PZ.length} SOLVED</div>
         {(()=>{const K=PZ_TIERS.length,GAP=168,NODE=96;const TC=['#7c8694','#22c55e','#14b8a6','#3b82f6','#6366f1','#a855f7','#f59e0b','#eab308'];const RW=padUp?Math.floor((vp.w-24)/PG_Z) /* LY38: the map fills the width */:Math.max(170,Math.min(railed?(sideW-6):Math.round(vp.w*0.92),460));const PH=(K-1)*GAP+NODE+44;const xpf=i=>i%2===0?20:80;const cxf=i=>RW*xpf(i)/100;const cyf=i=>NODE/2+i*GAP+12;
@@ -25695,6 +25896,8 @@ function AppMain(){
         {devOn&&pzPinErr&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'#f5a3a3',fontWeight:600,marginTop:-2,pointerEvents:'none'/* #430 class sweep [R06]: same decision again - 2px pulled up over the row that ends in the Lock button, whenever pzPinErr is set. Same reasoning as the caption at the play-setup screen. */}}>{pzPinErr}</div>}
       </div>);})()}
 
+      {/* ── Puzzle: IN YOUR HEAD (batch 18 PZ26) ── */}
+      {headUp&&(<div data-ct="head-page" style={{marginTop:wide?11:TOP_Y-2,width:padUp?vp.w:_npW(boardPx),maxWidth:_edge?'100vw':'98vw'}}><div style={tacRail?{position:'fixed',left:_safeX('left',Math.max(3,_tacPad)),top:0,bottom:0,right:_safeX('right',_tacPad+(padSide?3:8)),zIndex:3,overflow:'hidden'}:{width:'100%'}}><HeadPage light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} guest={!!recCap&&!GAL.on} solved={pzSolvedMap} onBack={()=>setPzView('roadmap')} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onSolve={headSolve}/></div></div>)}
       {/* ── Puzzle: BROWSE / solving view ── */}
       {mode==='puzzle'&&pzView==='browse'&&(()=>{const p=curPuz||PZ[puzIdx];const _pzS=pzShort;/* #550 run-answers a42: short upright phones */return(
       <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?(pzSideLow?0:8):TOP_Y-2 /* #550 FMT-A-06: upright the top row starts at TOP_Y, as on every screen (was 3 or 8 under a centring spacer) */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:(_pzS||pzSideLow)?4:8}}>
