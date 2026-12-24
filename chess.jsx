@@ -14669,7 +14669,7 @@ function AppMain(){
   const flipRef=useRef(flip); flipRef.current=flip;
   const modeRef=useRef(mode); modeRef.current=mode;
   useEffect(()=>{if(revReady&&revReady.over&&review&&review.pgn===revReady.pgn)setRevReady(null);},[review,revReady]);   /* RV72: a card over another review goes when its own is opened some other way */
-  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(r=>r&&r.over?r:null);if(revFlipPendRef.current!=null){setFlip(revFlipPendRef.current);revFlipPendRef.current=null;}}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
+  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(r=>r&&r.over?r:null);if(revFlipPendRef.current!=null&&!(review&&review.fromLink)/* RV86: it waits for his own review, not for a friend's game */){setFlip(revFlipPendRef.current);revFlipPendRef.current=null;}}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
   /* #557 LY22 (batch 18, B6; jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20, his picture 1b 'Yes, as drawn', Sat 19 Dec):
      the "Your review is ready" card sits over the MIDDLE OF THE BOARD on the screen he is on (the top row stays clear), and stays until he taps
      Open the review or Later. rrAt is that board's painted centre and size, read off the board itself (the main board, a tactics or a puzzle
@@ -18610,7 +18610,7 @@ function AppMain(){
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
   // Background pass: fill in move-quality counts for every fetched game, one at a time, only while on the Review screen, pausing while a manual review is computing.
   useEffect(()=>{
-    if(mode!=='analyze'||!ccGames||!ccGames.length)return;
+    if(mode!=='analyze'||linkUp/* RV86: a friend's game is up, and nothing of his own is touched for it */||!ccGames||!ccGames.length)return;
     let cancelled=false;
     (async()=>{
       /* RV65: first the games whose counts were made for the other player (sideOff): a kept review is counted again from its own engine numbers, and what it finds for him reaches his
@@ -18638,7 +18638,7 @@ function AppMain(){
       }
     })();
     return ()=>{cancelled=true;};
-  },[ccGames,mode]);
+  },[ccGames,mode,linkUp]);
   /* #549 item (28): THE REGRADE PREVIEW. Every stored REVIEW graded under an older GRADE_VER is graded again from its own cached
      engine output (regradeGame), and nothing stored changes until the player says so. A game whose regrade changes no Brilliant is
      restamped at once (nothing he can see moves). A game this phone holds no engine output for is left as it is and is graded again
@@ -18653,7 +18653,7 @@ function AppMain(){
   const regradeSeenRef=useRef(new Set());
   const regradeHoldRef=useRef(false);regradeHoldRef.current=inReview;   /* #553 SPD-07: the regrade pass below waits while a review is open */
   useEffect(()=>{
-    if(mode!=='analyze'||homeScreen||regradeDoneRef.current||!ccGames||!ccGames.length)return;
+    if(mode!=='analyze'||homeScreen||linkUp||regradeDoneRef.current||!ccGames||!ccGames.length)return;
     let dead=false;
     (async()=>{
     if(!_libReady){await libLoad();if(dead)return;}   /* batch 17 SP1: the regrade's book plies read the lesson library's lines */
@@ -18683,7 +18683,7 @@ function AppMain(){
     if(!dead&&games.length)setRegrade(prev=>prev?{games:[...prev.games,...games],noCache:prev.noCache+noCache}:{games,noCache});
     })();
     return()=>{dead=true;};
-  },[ccGames,mode,homeScreen]);
+  },[ccGames,mode,homeScreen,linkUp]);
   const regradeAnswer=(yes)=>{
     regradeDoneRef.current=true;const R=regrade;setRegrade(null);if(!yes||!R)return;
     const GS=gameStatsRef.current||{};const addB=[],dropB=new Set();
@@ -21453,8 +21453,8 @@ function AppMain(){
     if((runRef.current&&runRef.current.at!==null)||(mode==='play'&&!homeScreen&&opponent==='online'&&og&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk)){toast('Your clock is running. Tap the link again when it has stopped.');return;}
     const G=linkRead(t);for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
     if(!G){toast(LINK_BAD,'err',6000);if(linkUp)linkDrop();else if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
-    const u=drillAnaRef.current||{review,reviewView,ply,flip};anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);
-    drillAnaRef.current={link:1,review:u.review,reviewView:u.reviewView,ply:u.ply,flip:typeof u.flip==='boolean'?u.flip:flip,ready:u.ready,mode:linkUp?u.mode:mode};
+    const u=drillAnaRef.current||{review,reviewView,ply,flip},rdy=u.ready||revReady||null;setRevReady(null);/* 'Your review is ready' waits for him on Home */anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);
+    drillAnaRef.current={link:1,review:u.review,reviewView:u.reviewView,ply:u.ply,flip:typeof u.flip==='boolean'?u.flip:flip,ready:rdy,mode:linkUp?u.mode:mode};
     setRevAuto(false);setShowBest(false);setBestLineBoard(null);setRevLineSel(null);const R=linkReview(G);R.fromLink.t=t;setReview(R);setReviewView('moves');setPly(R.fromLink.at);setFlip(G.turned);setHomeScreen(false);setMode('analyze');};
   const linkShowRef=useRef(null);linkShowRef.current=linkShow;
   useLayoutEffect(()=>{const t=linkTake();if(t!==null)linkShowRef.current(t);
