@@ -8625,7 +8625,7 @@ const GAL_BRIL=[{fen:'2kr2nr/np1b2q1/p1p1p3/2PpPp2/PP1N2pp/B2BP3/4QPPP/R3R1K1 w 
 /* the store a recording runs on: w 'first' is a phone that has never opened the app, 'new' a player who has just arrived, anything else the whole example world */
 function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_swept:'1'};if(w==='new')return Object.assign(o,{ct_welcome:'new',ct_firstlesson:'0'});if(w==='first'){delete o.ct_welcome;return o;}
   const me='cc:'+GAL_ME,fr='cc:'+GAL_FR,rows=galRows(GAL_ME),st={},ev={};rows.forEach((g,i)=>{const x=GAL_GAMES[i];st['cc:'+g.date+':'+g.white+':'+g.black]={src:x[11]?'est':'review',gv:GRADE_VER,dp:x[0]==='Pawnstorm77'?1:0,bril:x[6],best:x[7],grt:x[8],great:x[8],blun:x[9],mist:1,inacc:2,obril:x[10]};});
-  Object.keys(GAL_REV).forEach(k=>{ev[GAL_REV[k].key]=Object.assign({at:1766400000000},GAL_REV[k].en);});
+  Object.keys(GAL_REV).forEach(k=>{ev[GAL_REV[k].key]=Object.assign({at:1766400000000,ag:{i:[],p:{}}/* RV73 part 2: a recorded review counts as looked at again already, so a step shows it as recorded and no search starts behind it */},GAL_REV[k].en);});
   return Object.assign(o,{ct_ccuser:GAL_ME,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:ev,ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,ct_learnprog:{'London System':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'London System':{learned:true,reps:1,last:galT0-20*GAL_DAY,due:galT0+40*GAL_DAY}},/* LS32: one line learned, not due */
     ct_gdepth:{['cc:'+rows[2].date+':'+rows[2].white+':'+rows[2].black]:0},'chesstrainer.progress.v1':{solved:{g0:1,g1:1,g2:1,g3:1,g4:1,g5:1,g6:1,g7:1,g8:1},streak:3,best:5,xp:90,online:0,onlineIds:{}}});}
 const galBoard=()=>GAL.api&&GAL.api.board();
@@ -8735,9 +8735,9 @@ const GAL_CARDS=[
     {l:'New game sideways is two halves at full size: who you play, and how',fn:(A)=>{A.setup();},on:()=>[galCt('setup-opp-online'),galCt('setup-opp-computer'),galCt('setup-opp-human'),galCt('setup-color-w'),galCt('setup-color-b'),galCt('setup-coach'),galCt('setup-time'),galCt('setup-start')]},
     {l:'A game sideways: the board as tall as the screen, both players and clocks beside it',fn:async(A)=>{galPut(KEPT_KEY,GAL_MATE());A.home();await galSleep(400);await galTap('home-kept');},on:()=>[galBoard(),galCt('pbar-top'),galCt('pbar-bottom')]},
     {l:'Checkmate: the result over the middle of the board, and Review and Rematch in the row',fn:()=>galMove('h5','f7'),on:()=>[galCt('result-card'),galCt('play-review'),galCt('play-rematch')],rest:200}]},
-  {id:'SOU',g:'sw',jobs:'SC3,AC8,HM18,PZ16,HM10,AC7,AC9',c:'Signed out',steps:[
-    {l:'Signed out, Scan with camera opens a small pop-up that says why to sign in',fn:async(A)=>{A.setup();await galTap('scan-camera');},on:()=>[galCt('scan-signin',/Sign in to scan a board/)]},
-    {l:'Friends does the same, with its own words',fn:async()=>{await galTap('scan-signin-no');await galTap(/Friends$/);},on:()=>[galCt('scan-signin',/Sign in to add friends/)]},
+  {id:'SOU',g:'sw',jobs:'SC4,AC8,HM18,PZ16,HM10,AC7,AC9',c:'Signed out',steps:[
+    {l:'New game has no Scan with camera for a player any more: no photo leaves the phone',fn:(A)=>{A.setup();},on:()=>[galCt('setup-opp-computer'),galCt('setup-start')]},
+    {l:'Signed out, Friends opens a small pop-up that says why to sign in',fn:()=>galTap(/Friends$/),on:()=>[galCt('scan-signin',/Sign in to add friends/)]},
     {l:'Home\u2019s line now says what it opens: Your coach, today\u2019s plan',fn:async(A)=>{await galTap('scan-signin-no');A.home();},on:()=>[galCt('home-today'),galLeaf(/^Your coach: today.s plan$/)||(window.innerWidth<700?galCt('home-tiles-row'):null)/* the smallest sideways Home has no room for the Coach's line */]},
     {l:'And it opens the Coach: the day\u2019s count is Home\u2019s, and it says which free look this is',fn:async()=>{if(galLeaf(/^Your coach: today.s plan$/))await galTap(()=>galLeaf(/^Your coach: today.s plan$/).closest('button'));else GAL.api.coachLook();},on:()=>[galLeaf(/^Free look 1 of 3$/),galLeaf(/^Today \d of 3: /)]},
     {l:'A locked style says why first: Pro is coming, and there is nothing to buy yet',fn:async(A)=>{A.home();await galSleep(300);A.styles();await galTap(/Bright, rounded and friendly/);},on:()=>[galCt('acct-why'),galLeaf(/^Account$/),galAll('button',/^Close$/)[0]]},
@@ -8829,7 +8829,7 @@ function AppMain(){
      functions refuse every other account themselves, before they count or call anything (functions/index.js isOwner), so the screen is not what decides.
      Two names, because they part again: scanOn goes back to everybody when the phone reads a photo itself (SC5), askOn changes when Ask why runs on
      Claude for players who say they are 18 or older (SC7). Gate 569. */
-  const scanOn=devOn,askOn=devOn;
+  const scanOn=devOn&&!GAL.on,askOn=devOn&&!GAL.on;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no scan card, no Ask why */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
   /* #555 B2, AUD-H21 (his answer 'welcome' on B10-FIRST-OPEN: "a one-screen welcome asking level (new, club, strong) that sets Play
@@ -12926,7 +12926,7 @@ function AppMain(){
            its only move at the review's own depth, the doubtful scores REV_AGAIN_DX plies deeper, each from a cleared table, on the pool's engines or else the analysis worker, a
            search that fails tried once more - then the threat of each slip whose reply the look changed is asked again, and the answers are kept with the review. A look that was
            stopped, or found no engine, keeps nothing: the next opening owes it again. */
-        if(!_quiet&&!_gb&&!(meta&&meta.live)&&!_ag&&!_anaStop.on){let _n=0;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
+        if(!_quiet&&!(meta&&meta.live)&&!_ag&&!_anaStop.on){let _n=0;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
           if(_n>0&&!_again)_owed=true;
           else if(_n>0){try{const _t0=Date.now();for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}_lab0[i]=(g&&g.cls&&g.cls.label)||null;}
             const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);const ana=sl.length?false:await ensureAna(REVIEW_ENGINE_WAIT);
