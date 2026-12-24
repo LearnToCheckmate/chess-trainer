@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3ff71c92..7beda2ed 100644
+index b016746..1990222 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4253,5 +4253,5 @@ function reviewText0(a,ctx){
-       if(why){betterS=theirs?('Better for them was '+bmN+'.'):(bmN+' was better.');betterW=rtCap(why)+'.';}}
-     const take3m=!!(r.usedBest&&r.w==='W3'&&/ could take /.test(r.t||''));
+@@ -4580,3 +4580,3 @@ function reviewText0(a,ctx){
+     const take3m=!!(r.usedBest&&r.w==='W3'&&r.take);
 -    let chance='';if(L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&(!r.usedBest||take3m)){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
 +    let chance='';if(false&&L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&(!r.usedBest||take3m)){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
          if(f.length>=2&&bn>=1&&pcb)cl='a '+RT_PW[pcb.t]+' fork of '+((f[0].t===f[1].t&&f[0].t!=='k')?(V.P(Ot)+' two '+RT_PW[f[0].t]+'s'):(V.P(Ot)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq));
-         else if(bWon)cl='which wins '+bWon;

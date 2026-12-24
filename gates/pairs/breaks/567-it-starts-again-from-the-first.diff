@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6668,7 +6668,7 @@
+    when he is under way; done: the ones that are); else all of it once more ('again'). spotMark is what one solved position leaves behind. */
+ function spotQueue(P,w,now){const today=dayNo(now),W=(w&&w.p)||{},due=(c)=>!!(W[c.fen]&&W[c.fen].again)&&againState(W[c.fen],today)==='back',did=(c)=>!!W[c.fen]&&W[c.fen].t>=P.made,none=(a)=>a.map(()=>false);
+   const D=[...(P.back||[]),...P.cards].filter(due);if(D.length)return {k:'due',cards:D,at:0,done:none(D)};const i=P.cards.findIndex(c=>!did(c));
+-  return i<0?{k:'again',cards:P.cards,at:0,done:none(P.cards)}:{k:P.cards.some(did)?'on':'new',cards:P.cards,at:i,done:P.cards.map(did)};}
++  return i<0?{k:'again',cards:P.cards,at:0,done:none(P.cards)}:{k:P.cards.some(did)?'on':'new',cards:P.cards,at:0,done:none(P.cards)};}
+ function spotMark(x,fen,now,missed){const today=dayNo(now);if(x&&x.again&&againState(x,today)==='wait')return {...x,t:now};
+   return missed?{t:now,again:{at:againAt(x||{},now),day:today,due:today+againDays(fen)}}:{t:now,ok:1};}
+ /* DR14 (US-R383): IT COMES BACK, AND SHOWS IF IT HELPED. spotHeld: the spots he practices, each for SPOT_HOLD days after the last time. spotSince counts the games of a spot that he played after he first

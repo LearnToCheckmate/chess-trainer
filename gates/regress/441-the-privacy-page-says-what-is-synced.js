@@ -40,7 +40,7 @@ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 // what each name is called on the page
 const WORDS={ct_learnprog:/lines you have learned/i,ct_train:/opening training/i,ct_lessonfin:/lessons you finished/i,ct_firststeps:/place in First steps/i /* LS44 (batch 18, B9): on this device only until then */,ct_lastlesson:/last lesson you opened/i,ct_daily:/streaks/i,ct_daily3:/daily goals/i,ct_achv:/achievements/i,
   pz:/puzzles you solved/i,ct_pzshown:/were shown/i,ct_rating:/your rating/i,ct_rated:/online games are already counted/i,ct_elo:/computer's level/i,ct_bot:/opponent you chose/i,ct_gamestats:/game statistics: for each game you reviewed, its date, the two players' names/i,ct_gdepth:/review depth/i,
-  ct_mymistakes:/saved mistakes/i,ct_mybrilliancies:/brilliant moves/i,ct_followbril:/brilliant moves of players you follow, with their usernames/i,ct_coachgames:/coach games, with their notes/i,ct_coachstyle:/its look/i,ct_coachtargets:/lessons you are aiming for/i,
+  ct_mymistakes:/saved mistakes/i,ct_spotwork:/practiced of your trouble spots/i /* DR13 (batch 18, B13) */,ct_mybrilliancies:/brilliant moves/i,ct_followbril:/brilliant moves of players you follow, with their usernames/i,ct_coachgames:/coach games, with their notes/i,ct_coachstyle:/its look/i,ct_coachtargets:/lessons you are aiming for/i,
   ct_coachtier:/your level/i,coachfree:/free looks you have used/i,ct_ccuser:/Chess\.com and Lichess usernames you linked/i,ct_liuser:/Chess\.com and Lichess usernames you linked/i,ct_accts:/accounts you follow/i,ct_acctmine:/are yours/i,ct_acctasked:/you said/i,ct_tacsolved:/ticks in Tactics/i,
   handle:{test:(t)=>t.toLowerCase().includes(APP_NAME.toLowerCase()+' username, the @name')},theme:/board colors/i,skin:/style/i,ct_pieceSet:/piece set/i,ct_depth:/board depth/i,ct_hideEval:/evaluation bar/i,ct_evalgraph:/graph/i,ct_sound:/sound/i,hintprefs:/hint preferences/i,games:/codes of your online games/i,
   ask18:/said that you are 18 or older/i /* SC7 (batch 18, B15): the yes before the first Ask why question, kept with the account and taken back under More settings */,
@@ -49,7 +49,7 @@ const WORDS={ct_learnprog:/lines you have learned/i,ct_train:/opening training/i
 const ONLYHERE={acctgames:/games you import/i,ct_keptgame:/in the middle of/i,ct_evalcache:/game reviews/i,ct_anapart:/game reviews/i,ct_acctwait:/game reviews/i /* RV65: what reviews found in an account's games, until he says whose it is */,ct_spots:/game reviews/i /* DR12 (batch 18, B13): what the engine read of his games for Your trouble spots, a review's figures after move 10 and after move 20 and the moves he missed; it is read again when it is gone */,ct_askwhy:/questions you ask/i,ct_feedback_notes:/notes you type/i,ct_feedback:/thumbs/i};
 // and every other name the app stores under, with what it is: none of them is a thing the player made. A store that is in neither list and not here turns TC-AC13a red, until someone has
 // said what it is - pasted games and the game in progress came in on batch 18 and the page did not know them
-const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v1 ct_evalmig361 ct_evalmig550 ct_libmig549 ct_libmig550 ct_regrade550 ct_demodone ct_welcome ct_streak_dismiss ct_coach_dismiss ct_notation',
+const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v1 ct_evalmig361 ct_evalmig550 ct_libmig549 ct_libmig550 ct_libmig557 ct_regrade550 ct_demodone ct_welcome ct_streak_dismiss ct_coach_dismiss ct_notation',
   'how this device shows things':'ct_evalunder ct_graphsize ct_layoutgrid ct_revgrade ct_revlist ct_sideslot ct_safe','where he was':'ct_lessonplace ct_lineintro ct_tacplace ct_lastlessonname ct_firstlesson',
   'the accounts and the backup, kept in order':'ct_acctask_pending ct_acctcap ct_acctforget ct_acctfresh ct_acctout ct_syncmeta ct_owner ct_docseen ct_left ct_srvjobs','the players he blocked, a copy of what the account has (the page says it under Blocked players and reports), and how many reports he sent today':'ct_blocks ct_reports','the colours and the style the account is known to have':'ct_looksent','looked up, not his':'ct_country',
   'the move to a new address: this one has said it and handed over, that one has taken it in':'ct_moved ct_movedin',
@@ -62,8 +62,8 @@ const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v
 // page's two lists, which name what is his, stay as they are.
 // ON8 (batch 18, B2): ct_blocks is in the account by a road of its own (the collection blocks, TC-AC6f), so it is on neither list; ct_reports is a day and a number.
 // AC20 (batch 18, B2): ct_left is the note of what the last player left on a cleared phone (its colours, sound and the rest), so that it is not taken for the next player's.
-// sent along with the list and not a thing of the player's: the container itself, the time of the save, the change times that merge two devices, two older copies of the last lesson
-const INNER=new Set(['ctProgress','updatedAt','ct_syncmeta','ct_lastlesson549','ct_lastlesson550']);
+// sent along with the list and not a thing of the player's: the container itself, the time of the save, the change times that merge two devices, three older copies of the last lesson
+const INNER=new Set(['ctProgress','updatedAt','ct_syncmeta','ct_lastlesson549','ct_lastlesson550','ct_lastlesson557' /* LS42 */]);
 const topKeys=(s,i)=>{ // the top-level property names of the object literal that opens at s[i]
   const out=[];let d=0,q=null,key='',want=true;for(let k=i;k<s.length;k++){const c=s[k];
     if(q){if(c==='\\'){k++;continue;}if(c===q)q=null;continue;}

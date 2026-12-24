@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f62d21c9..a8fad868 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6935,3 +6935,3 @@ function pzWon(p){
+   const pm=mv.filter(e=>e.promo).find(e=>{let sq=e.to;mv.forEach(x=>{if(x.k>e.k&&x.from===sq)sq=x.to;});return fresh[sq];});   // his new queen, on the board to the end
+-  const win=!mate&&!pm&&!end&&net>0,main=win?won.find(e=>e.cap===a[0]):null,back=main?gave.find(e=>e.to===main.to&&e.k>=main.k):null,price=!!back&&b.length===1&&V(back.cap)===V(b[0]),one=win&&a.length===1&&(!b.length||price);
++  const win=!mate&&!pm&&!end&&net>0,main=win?won[won.length-1]:null,back=main?gave.find(e=>e.to===main.to&&e.k>=main.k):null,price=!!back&&b.length===1&&V(back.cap)===V(b[0]),one=win&&a.length===1&&(!b.length||price);
+   if(!mate&&!end&&(!(pm||win)||Object.keys(fresh).some(q=>{const x=g.board[8-(+q[1])]['abcdefgh'.indexOf(q[0])];return !!x&&x.c===them;})))return null;   // nothing won, or they have a new queen as well: a sum of pieces would not be the story

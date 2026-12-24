@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6824,7 +6824,7 @@
+ const spotDueTxt=(n)=>n>0?n+' due today':'';   // the words of the mistakes drill's row
+ function spotSay(s){const op=spotShort(s.op),In=(/^1\./.test(op)?' in ':' in the ')+op,n=spotName(s).slice(op.length),t=/^: takes (.+)$/.exec(n);
+   return 'You '+(s.under>=SPOT_UNDER?'lose':'fall behind')+' most'+(t?' when they take on '+t[1]+(t[1].includes(',')?',':''):n.replace(/^: after/,' after'))+(/^: after/.test(n)?',':'')+In+'.';}
+-function spotTell(f,W,now){const d=dayNo(now);if(Object.values(W.said).some(t=>dayNo(t)===d))return null;return (f||[]).find(x=>!W.said[x.id]&&!W.s[x.id])||null;}
++function spotTell(f,W,now){const d=dayNo(now);if(Object.values(W.said).some(t=>dayNo(t)===d))return null;return (f||[]).find(x=>!W.s[x.id])||null;}
+ /* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
+    again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
+    when what is kept of a game changes.

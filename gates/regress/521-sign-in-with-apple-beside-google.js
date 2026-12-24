@@ -125,9 +125,10 @@ const text=(b)=>b.page.evaluate(()=>document.body.innerText||'');
 const BTNS=()=>{const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>2&&r.height>2&&s.visibility!=='hidden'&&s.display!=='none';};
   const word=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim(),all=[...document.querySelectorAll('button')].filter(vis);
   const box=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),img=e.querySelector('img'),ir=img&&img.getBoundingClientRect(),last=[...e.querySelectorAll('span')].pop()||e;
+    const cx=document.createElement('canvas').getContext('2d'),wide=(f)=>{cx.font=s.fontWeight+' '+s.fontSize+' '+f;return cx.measureText(last.textContent).width;};
     const g=document.createRange();g.selectNodeContents(last);const t=g.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
     return {x:r.left,y:r.top,w:r.width,h:r.height,font:parseFloat(s.fontSize),family:s.fontFamily,color:s.color,bg:s.backgroundColor,word:word(e),
-      img:ir?{x:ir.left,y:ir.top,w:ir.width,h:ir.height,ok:img.complete&&img.naturalWidth>0}:null,title:{l:t.left,r:t.right,mid:(t.top+t.bottom)/2},reach:!!hit&&(hit===e||e.contains(hit))};};
+      img:ir?{x:ir.left,y:ir.top,w:ir.width,h:ir.height,ok:img.complete&&img.naturalWidth>0}:null,title:{l:t.left,r:t.right,mid:(t.top+t.bottom)/2,inter:wide('Inter'),own:wide('sans-serif')},reach:!!hit&&(hit===e||e.contains(hit))};};
   const by=(re)=>all.filter(e=>re.test(word(e))).map(box).filter(x=>x.reach);
   return {google:by(/^G ?Sign in with Google$/),apple:by(/^Sign in with Apple$/),plain:by(/^Sign in$/),addApple:by(/^Continue with Apple$/),addGoogle:by(/^G ?Continue with Google$/),vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth};};
 const openAccount=async(b)=>{await b.page.locator('button[title="Sign in"]:visible,button[title="Account"]:visible').first().click();await b.settle(700);};
@@ -172,7 +173,10 @@ L.run(async()=>{
       L.say(p.word==='Sign in with Apple'&&p.color==='rgb(0, 0, 0)'&&p.bg==='rgb(255, 255, 255)',G+'TC-WB8m Apple\'s title and no other, black on white ("'+p.word+'", '+p.color+' on '+p.bg+')',p);
       L.say(!!p.img&&p.img.ok&&near(p.img.h,p.h,0.6)&&p.img.x>=p.x-0.5&&p.img.x+p.img.w<=p.x+p.w+0.5&&near(p.img.y,p.y,0.6),G+'TC-WB8m the logo file is drawn, as tall as the button and whole inside it ('+(p.img?p.img.w.toFixed(1)+' by '+p.img.h.toFixed(1)+', loaded: '+p.img.ok:'no image')+')',p.img);
       L.say(near(p.font,Math.round(p.h*0.43))&&/^-apple-system/.test(p.family)&&near(p.title.mid,p.y+p.h/2,1.5),G+'TC-WB8m the title is in the system\'s letters at 43% of the button\'s height, in its middle (letters '+p.font+' in a button of '+p.h.toFixed(1)+'; the title\'s middle at '+p.title.mid.toFixed(1)+' of '+(p.y+p.h/2).toFixed(1)+')',p);
-      L.say(p.w>=140&&p.h>=30&&p.x+p.w-p.title.r>=0.08*p.w-0.01&&p.title.l>=p.x,G+'TC-WB8m 140 by 30 or more, and 8% of its width free behind the title ('+(p.x+p.w-p.title.r).toFixed(1)+' free of '+p.w.toFixed(1)+')',p);
+      // the room behind the title is asked of letters as wide as the phone's: Inter, the nearest this machine has to them. Its own (DejaVu Sans) are about a fifth wider, and at 320 across
+      // the title then leaves 11 of the 21 points the rule wants. The title is in the middle of the button, so half of what is left stands behind it
+      const room=(p.w-2-(p.img?p.img.w:0)-p.title.inter)/2;
+      L.say(p.title.inter>100&&p.title.inter<p.title.own&&p.w>=140&&p.h>=30&&room>=0.08*p.w-0.01&&p.title.l>=p.x&&p.title.r<=p.x+p.w,G+'TC-WB8m 140 by 30 or more, and 8% of its width free behind the title ('+room.toFixed(1)+' free of '+p.w.toFixed(1)+' in letters as wide as the phone\'s, where 8% is '+(0.08*p.w).toFixed(1)+'; '+(p.x+p.w-p.title.r).toFixed(1)+' in this machine\'s own)',p);
       L.say(near(g.font,p.font)&&g.family===p.family,G+'TC-WB8l Google\'s title is no smaller than Apple\'s beside it ('+g.font+' and '+p.font+')',{g:g.font,p:p.font});}
     if(geo==='kunal761'){
       // never offered apart
