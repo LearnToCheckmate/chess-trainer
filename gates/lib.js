@@ -145,6 +145,7 @@ w1000h1080:{w:1000,h:1080,safe:'',label:'1000x1080',why:'a tablet or desktop win
 w1025h1261:{w:1025,h:1261,safe:'',label:'1025x1261',why:'a tablet or desktop window 1025x1261 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1063h1134:{w:1063,h:1134,safe:'',label:'1063x1134',why:'a tablet or desktop window 1063x1134 that gate 135 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1063h1267:{w:1063,h:1267,safe:'',label:'1063x1267',why:'a tablet or desktop window 1063x1267 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1063h1361:{w:1063,h:1361,safe:'',label:'1063x1361',why:'a tablet or desktop window 1063x1361 (#557, gates 135, 143): as wide as 1063x1134 and tall enough for the graph row under the board, which the two shorter ones are not.'},
 w1024h768:{w:1024,h:768,safe:'',label:'1024x768',why:'batch 18 LY39 (gate 593): the smallest iPad held sideways (4 to 3), where the board leaves the narrowest right column, 236 beside Puzzles.'},
 w1080h810:{w:1080,h:810,safe:'',label:'1080x810',why:'a desktop window 1080x810 that gate 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1100h800:{w:1100,h:800,safe:'',label:'1100x800',why:'a desktop window 1100x800 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},

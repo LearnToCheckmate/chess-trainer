@@ -1,0 +1,9 @@
+diff --git a/app-settings.json b/app-settings.json
+index 06d608d9..16949637 100644
+--- a/app-settings.json
++++ b/app-settings.json
+@@ -7,3 +7,3 @@
+   "email": "",
+-  "package": ""
++  "package": "com.example.app"
+ }

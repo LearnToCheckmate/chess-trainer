@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b4d63f15..3c3e71d4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6037,3 +6037,3 @@ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash
+ const REV_TWO_LINES='setoption name MultiPV value 2';
+-function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
++function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))];}
+ /* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
