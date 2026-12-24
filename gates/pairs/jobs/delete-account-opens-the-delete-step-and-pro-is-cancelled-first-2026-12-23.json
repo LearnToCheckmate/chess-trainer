@@ -39,7 +39,7 @@
   {
    "name": "signed-out-it-opens-no-page",
    "patch": "breaks/512-signed-out-it-opens-no-page.diff",
-   "why": "signed out, Delete account in the menu opens the question of an account he is not in, and the page that tells him how never opens",
+   "why": "signed out, the tap on Delete account is caught as it is for a signed-in player, and the page that tells him how never opens",
    "mustFailIn": [
     "from-the-menu"
    ]
