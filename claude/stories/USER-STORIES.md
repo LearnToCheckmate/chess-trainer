@@ -2495,7 +2495,7 @@ As a player practising my mistakes or my Brilliants on a small phone, I see the 
 *Added #550, item (24), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28 and its folded lead jobs/wrong-move-line-says-why-instead-of-isnt-it-try-again-2026-10-13; Kunal's Desk answer say-why, 13 Oct 2026.*
 As a player who has just played a wrong move, I am told in one short line what the move allows, so the next try is better informed than the last.
 - From the board alone: the reply that mates, the moved piece left en prise, or another piece left en prise, each named with the capture that takes it ("Re7 hangs the rook (Rxe7)"). (TC-R200a)
-- Otherwise from the engine's reply, described by what the board proves after it or by the engine's own score in the drill's band words; the two benchmark positions read differently ("cxb5 allows Bxb5+ and leaves you losing", "Nxd7 allows mate in 2 (Qb8+)"). (TC-R200b, TC-R200d)
+- Otherwise from the engine's reply, described by what the board proves after it or by the engine's own score in the drill's band words; the two benchmark positions read differently ("cxb5 allows Bxb5+ and then you are losing", "Nxd7 allows mate in 2 (Qb8+)"). (TC-R200b, TC-R200d)
 - On Puzzles the line fits its one-line row. (TC-R200c)
 - Where no reason exists the line stays as it was; a miss is never blank. (TC-R200e)
 
@@ -2630,11 +2630,22 @@ As a player on a short phone, the puzzle board fills the width, and a hint, a wr
 - At 320x568 and 375x667 the Puzzles board is the full width. (TC-R216c)
 - The wrong-move note is the white bubble above the board; it stays until its close or the next thing the app says (batch 18 LY26; it was an overlay that faded), and the motif and level live behind the Hint, in its bubble. (TC-R216d)
 
+### US-R407 On an iPad held upright the pages without a board fill the screen
+*Added in batch 18 (#557, builder seats B20 and B7), jobs/ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23 (LY38), his answer A on question 283 of Wed 23 Dec 2026 ("yes, the pages without a board fill an upright iPad"), on the picture the Desk holds for that question. These pages kept their phone size, so half of the iPad stayed empty and the words were small.*
+As a player with an iPad held upright, I see Home, Discover, New game, every list and every sheet as large as the screen lets them be.
+- A page keeps its order and its look and is drawn larger, up to half as large again (New game 60 percent); no word on it is under 14 points. (TC-LY38a, TC-LY38b, TC-LY38f)
+- It uses at least 80 percent of the height of the screen, or everything it has is in view; nothing scrolls that did not scroll before. (TC-LY38c, TC-LY38d)
+- What I read is never wider than 680 points. (TC-LY38e)
+- On Home the streak card and the blue card under it do not touch. (TC-LY38g)
+- Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
+- New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
+- Puzzles' map fills the width. (TC-LY38k)
+- On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
 As a player on a computer, Home looks like the single centred column I like at any window size, and fits the window without scrolling.
 - The four tiles are one 2x2 grid in one column centred on the window. (TC-R217a)
-- The column is at most 660 wide. (TC-R217b)
+- The column is at most 660 wide; on an iPad held upright it is drawn larger, up to the screen less 20 (US-R407). (TC-R217b)
 - Home fits the window height: scaled down to 85 percent, then the compact column, which scales too. (TC-R217c)
 - His phone is unchanged. (TC-R217d)
 - Discover takes the upright layout on a computer window, its tiles filling down to the tab bar (DSK-06). (TC-R217e)
@@ -3203,7 +3214,7 @@ As a player reviewing a game in which none of my moves was graded (every move wa
 ### US-R212 A wrong move's reason names what the reply captures or checks before anything else
 *Added in batch 14 (#553), jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 and jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13. Checker GAP, 15 Nov: "allows Qxg5, a fork" for a queen taking a knight. Amber: flags/amber-553-drill-reply-capture-before-fork.*
 As a player who played a wrong move in the Mistakes drill or on Puzzles, the reason that describes the opponent's reply says what the reply takes, and that it gives check, before it says what else the reply threatens.
-- A reply that takes a knight or more, or trades even, reads "taking your knight, a fork" / "taking your knight with a forking check" / "trading queens, a fork"; a pawn capture keeps its fork wording. (TC-R302)
+- A reply that takes a knight or more, or trades even, reads "taking your knight, a fork" / "taking your knight, a check and a fork" / "trading queens, a fork"; a pawn capture keeps its fork wording. (TC-R302)
 - A reply that gives check with a side-effect clause says "check". (TC-R303)
 - Every capture phrase names the piece really taken, and "check" is said only of a check. (TC-R304)
 - The drill's "lets them ..." line describes a capture, a check, or a capture with check by exactly that, and a quiet reply by "get away" or "guard". (TC-R305)
@@ -3577,6 +3588,17 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
+### US-R365 A wrong move in a puzzle gets its true reason
+*Added in batch 18 (#557, builder seat B4), jobs/a-wrong-move-gets-its-true-reason-2026-12-23 (PZ22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, findings B3-03, B3-04 and B3-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. A fair queen trade was told "hangs the queen"; a bishop was said to hang where taking it allows mate; and a move that lets the win go read only "isn't it. Try again" on the first try.*
+As a player who tries a wrong move in a puzzle, I am told the real reason it fails, the first time.
+- An even trade says so: "Qxg3 only trades queens." It says it only where I stand about level after it; where the trade loses, it says that: "allows the rook on d8 to take back, trading rooks: you are losing". A piece given up for less names what I get for it: "gives up the queen for a rook". A move that has won something is not told it lost it. (TC-PZ22b, TC-PZ22c, TC-PZ22j)
+- When the line names a capture, it is one they would make. Where taking my piece lets me mate, or leaves my answer standing, no piece is said to hang. (TC-PZ22d, TC-PZ22j)
+- When the engine names the reply, a piece taken back is a trade or "taking back", never "winning the queen"; a pawn that becomes a queen is called a new queen; a check that also hits a piece names the piece: "allows Qc7+, a check that also hits your rook on d8". (TC-PZ22e)
+- A move that lets the win go says that, with their best reply and how I stand after it: "Bh6 lets the mate go: after O-O you are clearly worse." (TC-PZ22f, TC-PZ22m)
+- The first wrong move already gets a reason. Only a move that is as good as the answer to within half a pawn still reads "isn't it". (TC-PZ22g)
+- The second try says something new and whose piece it is about: "misses their queen on f6". (TC-PZ22h, TC-PZ22n)
+- Tactics, the lessons and the mistakes drill read the same reasons. (TC-PZ22j, TC-PZ22k)
+- The line is one line or two in the white bubble on my phone. (TC-PZ22l)
 ### US-R364 A hint fits the move it is about
 *Added in batch 18 (#557, builder seat B13), jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23 (PZ21), from the second app audit of 23 Dec 2026 (B3-01, 02, 06, 07, 08, 09, 12 and 13): the hint named the first thing the app met on the board, whatever the answer did. The sentence he agreed to on question 267, "Good. Now finish it: look for the next forcing move.", stood 119 times of 120 before a move that is not forcing; those moves are called what they are since PZ20.*
 As a player who asks for a hint, in Puzzles, in my mistakes, on a famous game or in a game of my own, what I read helps me to the move I am looking for.

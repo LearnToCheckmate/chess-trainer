@@ -2330,11 +2330,11 @@ function moveMotifs(pos,mv){
     try{
       const probe={...g2,turn:me};let hits=0;
       for(const m of getLegal(probe)){
-        if(m.fr!==mv.tr||m.fc!==mv.tc)continue;
+        if(m.fr!==mv.tr||m.fc!==mv.tc||(m.promo&&!/q/i.test(m.promo)))continue;   /* PZ22: one piece taken by a pawn that becomes a queen, a rook, a bishop or a knight was counted four times ('cxb2, a fork' with one rook on c1) */
         const t=nb[m.tr]&&nb[m.tr][m.tc];
         if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)hits++; /* #371 (antagonist X-02): the king counted as a target AND the check added one more, so every check was a fork */
       }
-      if(inChk&&hits>=1)hits++;
+      if(out.indexOf('check')>=0&&hits>=1)hits++;   /* PZ22: the king counts when the moved piece itself checks it; 'Kf5+, a forking check' was a bishop's check, uncovered, and one rook beside the king */
       if(hits>=2)out.push('fork');
     }catch(e){}
   }catch(e){}
@@ -2526,22 +2526,51 @@ function moveGist(pos,mv){
 // ONE REASON IN WORDS FOR A WRONG MOVE ON PUZZLES AND IN THE DRILLS, from the two positions alone (the #350 rule: nothing inferred from an
 // evaluation). In order: the reply that mates ("allows mate (Qh7#)"); the moved piece left en prise ("hangs the rook (Rxe7)"); another
 // piece left en prise by it ("drops the queen (Bxd1)"), each with the capture that takes it, so the square needs no words and the line
+// (since PZ22 an even swap says "only trades queens", and a capture is named only where they would make it: theyTake below)
 // stays short for the one-line row. No reason found returns null and the caller keeps the line it had. Pure and module-level, so a gate
 // can run it over every puzzle without a browser.
 function sameReply(was,g2,r,san){/* batch 18 PZ19 (jobs/puzzle-words-hint-wrong-move-shown-finish-and-journey-end-2026-12-23, the app audit's A8-14): A REPLY NEVER READS THE SAME AS THE MOVE IT ANSWERS. A capture taken back
    by the same kind of piece is spelt as the capture was - "Bxd4 hangs the bishop (Bxd4)" - so there the reply is said by its piece: "Bxd4 hangs the bishop: the bishop on a7 takes back".
    '' where the two are spelt differently (the signs + and # aside), and the words stay as they were. */
   try{const c=(x)=>String(x||'').replace(/[+#]+$/,'');return (was&&c(was)===c(san))?('the '+PNAME[g2.board[r.fr][r.fc].t]+' on '+rc2sq(r.fr,r.fc)):'';}catch(e){return '';}}
-function wrongWhy(pos,mv){
+/* batch 18 PZ22 (jobs/a-wrong-move-gets-its-true-reason-2026-12-23, the second app audit's B3-03 and B3-04): A CAPTURE IS NAMED ONLY WHERE THEY WOULD MAKE IT. 'Bh6 hangs the bishop (Bxh6)' stood
+   over a bishop that nobody can take, because Qxc8 is mate then; in 100 of the recheck's 263 lines the capture named would have been a mistake for them. So it is played before it is said, and
+   it is not said when the side that played the wrong move then mates at once, or has the answer still there (its own line, played on: a mate, or a point or more ahead of where he stood), or
+   a check that wins it all back or mates whatever they reply (winsBack: 'Rh7 hangs the rook (Rxh7)', and Qg8+ then takes the queen), or when the app's own quick look, two moves deep, finds them a reply half a pawn better. A: the answer as {sol, reply}, the moves still to play in SAN; nothing in a lesson, whose book move wins
+   nothing. */
+const _pzMat=(g,me)=>{let d=0;for(const row of g.board)for(const q of row)if(q&&q.t!=='k')d+=(q.c===me?1:-1)*(SEEVAL[q.t]||0);return d;};
+function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;const me=g3.turn;let g=g3;
+  for(let k=0;k<A.sol.length;k++){const m=findMoveBySAN(g,A.sol[k]);if(!m)return false;const n1=makeMove(g,m),st=getStatus(n1);if(st==='checkmate')return true;
+    if(st==='check'){const rs=getLegal(n1);if(rs.length&&rs.length<=12&&rs.every(r=>_mateInOne(makeMove(n1,r))))return true;}
+    const ahead=()=>_pzMat(n1,me)-seeSq(n1,m.tr,m.tc,n1.turn)-m0>=1;   // what they can still take back on that square is taken off
+    if(k===A.sol.length-1)return ahead();const r=A.reply&&A.reply[k]&&findMoveBySAN(n1,A.reply[k]);if(!r)return ahead();g=makeMove(n1,r);}
+  return false;}catch(e){return false;}}
+function winsBack(g3,m0){try{const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);
+  if(rs.length<=12&&rs.every(r=>{const g=makeMove(n1,r);return _pzMat(g,me)+_bestCapNet(g,me)>=m0||!!_mateInOne(g);}))return true;}return false;}catch(e){return false;}}
+function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0)||winsBack(g3,m0))return false;
+  const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>50)return false;if(rk[0]===x)return true;
+  const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=50;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
+  }catch(e){return true;}}
+function wrongWhy(pos,mv,A){
   try{
     const g2=makeMove(pos,mv);if(getStatus(g2)!=='playing'&&getStatus(g2)!=='check')return null;
     const replies=getLegal(g2),was=toSAN(pos,mv,g2.board);
     for(const r of replies){const g3=makeMove(g2,r);if(getStatus(g3)==='checkmate'){const rs=toSAN(g2,r,g3.board),by=sameReply(was,g2,r,rs);return {kind:'mate',reply:rs,by,text:by?('allows mate: '+by+' takes back'):('allows mate ('+rs+')')};}}
-    const gi=moveGist(pos,mv);const L=gi&&gi.left&&gi.left[0];if(!L)return null;
-    const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
-    const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
-    if(!caps.length)return null;const cs=toSAN(g2,caps[0],applyMove(g2.board,caps[0]));
-    const by=sameReply(was,g2,caps[0],cs);return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(L.moved?'hangs the ':'drops the ')+PNAME[L.t]+(by?(': '+by+' takes back'):(' ('+cs+')'))};
+    /* PZ22 (B3-03): WHAT THE MOVE TOOK IS TAKEN OFF THE LOSS, as game reviews count it since RV49. 'Qxg3 hangs the queen (Rxg3)' was a queen for a queen, and 'Bxc5 hangs the bishop (bxc5)' a bishop that had
+       just taken the queen. Nothing lost in the end is a trade and says so; a move that has won something is not told it lost it, and the caller asks the engine what is really wrong with it. Each
+       piece left to be taken is asked, the dearest first, and each piece that can take it, the cheapest first. */
+    const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
+    for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
+      const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
+      for(const c of caps){const back=seeSq(makeMove(g2,c),tr,tc,me),lose=(SEEVAL[L.t]||0)-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
+        if(lose===0&&!(cap0&&!back&&L.moved))continue;   // even only after more is taken there, or in another place: no word for it here, the engine's reply is asked
+        if(!theyTake(g2,c,A,m0,look))continue;
+        const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
+        if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
+        const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
+        const got=(cap0?[cap0.t]:[]).concat(free&&back?[by0]:[]);   // all that comes back for it: what the move took, and the man that takes when it can be taken for nothing in its turn
+        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}}
+    return trade;
   }catch(e){return null;}
 }
 // #550 cg7 (jobs/drill-hints-name-the-positions-point-2026-11-12, the independent checker's gap): IN THE MISTAKES DRILL THE CARD KNOWS THE
@@ -2656,8 +2685,9 @@ function missWhy(pos,mv,bestMv){
    included) - on 4k3/8/2n5/8/8/8/8/4KB2 b after Kd8, "allows Bb5, which hits the knight on c6" (gate 124 B5); (2) `base` is the engine's score for the position BEFORE the wrong move, from the
    mover's side (the caller's second search; null when it has none), so a drop of 1.5 pawns or more that crosses a band reads
    "... : you go from winning to level" even when the band after is not below -1.5. Where both hold they are joined. */
-/* was (PZ19): the wrong move as it is written on the line; a reply spelt the same is said by its piece (sameReply). Without it nothing changes. */
-function replyWhy(g2,r,sc,base,pv,was){
+/* was (PZ19): the wrong move as it is written on the line; a reply spelt the same is said by its piece (sameReply). Without it nothing changes.
+   took (PZ22): what the wrong move had just taken, {t, tr, tc}. A reply that takes back there has won only what is over: 'Qxd5 allows Nxd5, winning the queen' was a queen for a queen. */
+function replyWhy(g2,r,sc,base,pv,was,took){
   try{const s0=toSAN(g2,r,applyMove(g2.board,r)),by=sameReply(was,g2,r,s0),s=by?(by+' to take back'):s0,sq=by?(': '+by+' takes back'):(' ('+s0+')'),g3=makeMove(g2,r);if(getStatus(g3)==='checkmate')return 'allows mate'+sq;
     if(sc&&sc.mate!=null&&sc.mate>0)return 'allows mate in '+sc.mate+sq;
     /* #550 helper B, jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13: a reply that gives check is described by
@@ -2667,11 +2697,16 @@ function replyWhy(g2,r,sc,base,pv,was){
     /* #553 jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 (checker GAP, 15 Nov): the fork test ran BEFORE the
        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
-    let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;let back=false;try{back=getLegal(g3).some(m=>m&&m.tr===r.tr&&m.tc===r.tc);}catch(e){back=false;}
-      if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
-      else if(cv>=3)capW='taking your '+PNAME[cap.t];}
-    const sh=whyShape(g2,r,null);if(sh===' forks two pieces')return 'allows '+s+', '+(capW?(capW+(chk?' with a forking check':', a fork')):(chk?'a forking check':'a fork'));if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
-    if(sh===' wins material'&&cap&&(SEEVAL[cap.t]||0)>=3)return 'allows '+s+', winning the '+PNAME[cap.t]+(chk?' with check':'');
+    const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
+    let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
+      if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading their '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
+      else if(cv>=3)capW='taking your '+PNAME[cap.t];
+      if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):by?'':'taking back';}
+    else if(r.promo)capW='a new '+(PNAME[String(r.promo).toLowerCase()]||'queen');   /* PZ22: 'g1=Q, which hits the rook on a7' named what the new queen looks at and not the queen */
+    /* PZ22, the second reader: 'a forking check' names nothing he can look at. The check comes first and the dearest of his pieces it also hits is named with its square; with a capture before it there is no room for that, and it is 'a check and a fork' */
+    const alsoHits=()=>{const kg=findKing(g3.board,g3.turn);if(!kg||!moveHits(g3.board,r.tr,r.tc,kg[0],kg[1]))return null;let b=null;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g3.board[y][x];if(q&&q.c===g3.turn&&q.t!=='k'&&moveHits(g3.board,r.tr,r.tc,y,x)&&(!b||(SEEVAL[q.t]||0)>b.v))b={v:SEEVAL[q.t]||0,t:q.t,sq:rc2sq(y,x)};}return b;};
+    const sh=whyShape(g2,r,null);if(sh===' forks two pieces'){const h=chk&&!capW?alsoHits():null;if(!(/^t(rad|aking back)/.test(capW)&&sc&&sc.mate==null&&sc.cp>=150))return 'allows '+s+', '+(capW?capW+', ':'')+(h?('a check that also hits your '+PNAME[h.t]+' on '+h.sq):chk?'a check and a fork':'a fork');}   /* after an even trade that leaves him losing, that is what is said (below) and not the fork */if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
+    if(sh===' wins material'&&cap&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
     let gist='';try{const gi=moveGist(g2,r);gist=((gi&&gi.did)||[]).find(x=>/^(hits|chases|pins) /.test(x))||'';}catch(e){gist='';}
     /* #550 jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13: on r4rk1/np6/3pNq1Q/p2p4/2bP4/2P5/3B1PPP/R3R1K1 w
        after 1.h3 the line read "allows Qxh6, which hits the bishop on d2" - Qxh6 TAKES WHITE'S QUEEN and Bxh6 takes back, so the side effect was
@@ -2682,20 +2717,24 @@ function replyWhy(g2,r,sc,base,pv,was){
     if(chk){if(capW)capW+=' with check';else if(!cap&&gist)capW='a check that '+gist;gist='';}   /* a pawn taken with check keeps no phrase (B1, B7): its SAN already says both */
     let band='';
     if(sc&&typeof sc.cp==='number'&&(sc.mate==null)){const v=-sc.cp/100;
-      if(v<=-1.5)band=' and leaves you '+whyBand(v);
+      if(v<=-1.5)band=(/losing$/.test(whyBand(v))?' and then you are ':' and leaves you ')+whyBand(v);   /* PZ22, the second reader: 'leaves you losing' is no plain English */
       else if(typeof base==='number'&&isFinite(base)&&base-v>=1.5&&whyBand(base)!==whyBand(v))band=': you go from '+whyBand(base)+' to '+whyBand(v);}
     /* the threat is named only where the engine says it cost something (a band above, or a drop of a pawn or more from base): a reply that
        hits a piece in a position that stays level is not a reason, and TC-R200b B4 keeps "a level band is not a reason" */
     const _cost=!!band||(sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=1.0);
-    if(capW&&_cost)return 'allows '+s+', '+capW+(band?(band.charAt(0)===':'?band:(','+band)):'');
-    if(gist&&_cost)return 'allows '+s+', which '+gist+(band?(band.charAt(0)===':'?band:(','+band)):'');
+    /* PZ22: the reason and the standing in two lines of the white bubble on his phone (75 letters with the move before them): a longer one ends ': you are losing', then a capture with check leaves
+       its check to the + it is written with, and then the reason itself is said shorter ('a bishop for a knight', 'pinning the bishop to the queen'). */
+    const say=(w)=>{const f=(x,b)=>'allows '+s+', '+x+(b?(b.charAt(0)===':'?b:(','+b)):''),ok=(t)=>('x '+(was||'')+' '+t+'.').length<=75;const t0=f(w,band);if(!band||band.charAt(0)===':'||!was||ok(t0))return t0;
+      const b2=': you are '+whyBand(-sc.cp/100),w2=w.replace(/ with check$/,''),w3=w2.replace(/^trading their (\w+) for your (\w+)$/,'a $1 for a $2').replace(/^which pins /,'pinning ').replace(/^which hits /,'hitting ').replace(/^which chases /,'chasing ');return [f(w,b2),f(w2,b2)].find(ok)||f(w3,b2);};
+    if(capW&&_cost)return say(capW);
+    if(gist&&_cost)return say('which '+gist);
     if(band)return 'allows '+s+band;
     /* #557 DR4, his Desk 204 pick B (jobs/drill-hints-name-the-positions-point-2026-11-12): a small slip - under the floors above, but at
        least half a pawn below the drill's baseline - gets a short sentence from the engine's best line WHEN THAT LINE SHOWS SOMETHING CONCRETE:
        a capture in it that wins material which the rest of the line never wins back ("allows e5, then exd6 wins a pawn"). Where the line shows
        nothing (a quiet line, a capture traded back, a line that stops on the capture) the plain line stays. pv is the engine's line from the
        reply on (uci); without it, or without a baseline (Puzzles), nothing changes. */
-    if(Array.isArray(pv)&&sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=0.5){const lw=lineWinWhy(g2,pv);if(lw)return 'allows '+s+', '+lw;}
+    if(Array.isArray(pv)&&sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=0.5){const lw=lineWinWhy(g2,pv,took);if(lw)return 'allows '+s+', '+lw;}
     return null;
   }catch(e){return null;}
 }
@@ -2703,15 +2742,15 @@ function replyWhy(g2,r,sc,base,pv,was){
 // behind in material, and stays behind at every later ply of the line shown - at least one ply must follow it, so a recapture would be seen.
 // The capture must come within the first five plies (the reply, and the opponent's next two moves): a pawn that falls deeper is not shown.
 // Returns "then exd6 wins a pawn" ("winning a pawn" when the reply itself is that capture), or null.
-function lineWinWhy(g2,pv){
+function lineWinWhy(g2,pv,took){   /* took (PZ22): what the wrong move had just taken counts for the side that played it */
   try{const me=opp(g2.turn);const mat=(b)=>{let d=0;for(const row of b)for(const q of row)if(q&&q.t!=='k')d+=(q.c===me?1:-1)*(SEEVAL[q.t]||0);return d;};
-    let g=g2;const m0=mat(g.board),seq=[];
+    let g=g2;const m0=mat(g.board)-(took?(SEEVAL[took.t]||0):0),seq=[];
     for(const u of pv.slice(0,8)){const m=uciToMove(g,u);if(!m)break;const ct=g.board[m.tr]&&g.board[m.tr][m.tc],cap=!!ct||!!m.epCap /* RV74 (RW13): it read m.ep, which no move carries, so a pawn won en passant was laid to the next capture */;const san=toSAN(g,m,applyMove(g.board,m));const by=g.turn;g=makeMove(g,m);seq.push({san,cap,ct:ct?ct.t:(m.epCap?'p':null),by,d:mat(g.board)-m0});}
     for(let k=0;k<Math.min(5,seq.length-1);k++){const x=seq[k];   /* the win must come by the opponent's third move (ply 5), where a player can see it */
       if(!x.cap||x.by===me||x.d>-1)continue;
       const rest=seq.slice(k+1);if(!rest.every(y=>y.d<=-1))continue;const lo=-Math.max(x.d,...rest.map(y=>y.d));   /* the gain the whole line holds */
       /* RV74 (RW13): one man won with something given back for it is said as that swap ('a knight for a pawn' was called 'two pawns'); a rook for a minor piece is the exchange */
-      const got=[],gave=[];for(const y of seq.slice(k))if(y.ct)(y.by===me?gave:got).push(y.ct);for(let i=got.length-1;i>=0;i--){const j=gave.indexOf(got[i]);if(j>=0){gave.splice(j,1);got.splice(i,1);}}
+      const got=[],gave=took?[took.t]:[];for(const y of seq.slice(k))if(y.ct)(y.by===me?gave:got).push(y.ct);for(let i=got.length-1;i>=0;i--){const j=gave.indexOf(got[i]);if(j>=0){gave.splice(j,1);got.splice(i,1);}}
       const swap=gave.length>0&&gave.length<3&&got.length===1&&got[0]===x.ct&&got[0]!=='p'&&!(got[0]==='r'&&gave.length===1&&/[nb]/.test(gave[0]));
       const what=swap?(_matWords(got)+' for '+_matWords(gave)):lo>=9?'the queen':lo>=5?'a rook':lo>=3?'a piece':lo>=2?(x.ct==='r'?'the exchange':'two pawns'):'a pawn';
       return k===0?('winning '+what):('then '+x.san+' wins '+what);}
@@ -2865,8 +2904,8 @@ function forkTargets(pos,mv){
   try{
     const me=pos.turn,them=opp(me),g2=makeMove(pos,mv);if(!g2)return [];
     const nb=g2.board,out=[];
-    for(const m of getLegal({...g2,turn:me})){if(m.fr!==mv.tr||m.fc!==mv.tc)continue;const t=nb[m.tr]&&nb[m.tr][m.tc];if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)out.push(t.t);}
-    if(isInCheck(nb,them))out.push('k');
+    for(const m of getLegal({...g2,turn:me})){if(m.fr!==mv.tr||m.fc!==mv.tc||(m.promo&&!/q/i.test(m.promo)))continue;const t=nb[m.tr]&&nb[m.tr][m.tc];if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)out.push(t.t);}
+    const kg=isInCheck(nb,them)?findKing(nb,them):null;if(kg&&moveHits(nb,mv.tr,mv.tc,kg[0],kg[1]))out.push('k');   /* PZ22: the same rule as moveMotifs */
     const u=[...new Set(out)].sort((a,b)=>(SEEVAL[b]||0)-(SEEVAL[a]||0));
     return out.length>=2?u.map(t=>PNAME[t]):[];
   }catch(e){return [];}
@@ -3634,9 +3673,9 @@ function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
     const old1=(parts[0]||'').trim(),old2=(parts[1]||'').trim();
     let cr=bestMv?concreteRead(pos,bestMv):null;
     let two=null;const ps=playedMv?toSAN(pos,playedMv,applyMove(pos.board,playedMv)).replace(/[+#]$/,''):'';
-    if(playedMv){const ww=wrongWhy(pos,playedMv);if(ww){
+    if(playedMv){const ww=wrongWhy(pos,playedMv,bestMv?{sol:[toSAN(pos,bestMv,applyMove(pos.board,bestMv))]}:null);if(ww){
       two=ww.kind==='mate'?(ww.by?(ps+' let '+ww.by+' take back with mate.'):(ps+' let '+String(ww.reply).replace(/[+#]$/,'')+' mate you.')):(ps+' '+ww.text+'.');
-      if(ww.kind!=='mate'&&D){const X0=drillFxRead(pos,bestMv,playedMv,D);if(X0&&!X0.loses)two=null;}}}
+      if(ww.kind!=='mate'&&D){const X0=drillFxRead(pos,bestMv,playedMv,D);if(X0&&(ww.kind==='trades'?X0.loses:!X0.loses))two=null;   /* PZ22: an even trade is said only where the line after it loses nothing more */}}}
     /* #555 B2 part 7: with the card's engine lines (D, drillFx's form) the verdict says only what they bear out - a mate either way is said
        first and kept whole; a best move is said to win, fork, pin or attack a piece short of defenders only where its line wins; a played
        move hangs or drops a piece only where the line after it loses one (above). */
@@ -6785,11 +6824,25 @@ function pzMissNote(p,g,mv){
     let gg=g;const sq=(m)=>'abcdefgh'[m.tc]+(8-m.tr);
     for(let k=0;k<p.sol.length;k++){const dm=_sanDesc(gg,p.sol[k]);if(!dm)break;
       if(dm.cap&&dm.cap.t!=='p'){const here=g.board[dm.m.tr][dm.m.tc];
-        if(here&&here.t===dm.cap.t&&here.c!==g.turn&&!(mv.tr===dm.m.tr&&mv.tc===dm.m.tc))return 'leaves the '+(PNAME[dm.cap.t]||'piece')+' on '+sq(dm.m)+' to be won';break;}   /* not when the wrong move itself lands there: it took that piece (jobs/pzmissnote-says-a-piece-is-left-to-be-won-that-the-wrong-move-just-captured-2026-11-14) */
+        if(here&&here.t===dm.cap.t&&here.c!==g.turn&&!(mv.tr===dm.m.tr&&mv.tc===dm.m.tc))return 'misses their '+(PNAME[dm.cap.t]||'piece')+' on '+sq(dm.m);break;}   /* not when the wrong move itself lands there: it took that piece (jobs/pzmissnote-says-a-piece-is-left-to-be-won-that-the-wrong-move-just-captured-2026-11-14) */
       gg=dm.g2;const r=p.reply&&p.reply[k];if(r){const dr=_sanDesc(gg,r);if(!dr)break;gg=dr.g2;}}
   }catch(e){}
   return null;
 }
+/* batch 18 PZ22 (the second app audit's B3-10): THE FIRST WRONG MOVE GETS A REASON IN PUZZLES TOO. 44 of the recheck's 130 natural wrong moves read only "isn't it. Try again": they lose nothing at
+   once, they let the win go, and only the mistakes drill knew how good the position had been. sc: the engine's score after the move (the other side's frame); base: its score for the puzzle's own
+   position, asked only here (a mate puzzle needs none); t: the engine's reply where it names nothing but the reply and the standing ("allows g6 and leaves you clearly worse": g6 is no fault of
+   the move, the mate that is gone is); p: the puzzle from here on, its answer the moves still to play; rs: that reply, named inside the sentence ("lets the mate go: after O-O you are clearly
+   worse"), '' where it is spelt as the move. In order: the mate, the win (three pawns or more, "winning" everywhere in the app) or the lead that is gone; the reply and the standing; a slower mate; what the second try says
+   (pzMissNote); and what he still has. null where the engine sees no difference worth a word between the move and the answer: the line then says no more than that this is not it. */
+const PZ_BAND=/^allows [^,:]+ and (?:leaves you|then you are) /;
+function pzLetsGo(p,g,mv,sc,base,t,rs){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
+  if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go: '+(rs?('after '+rs+' '):'')+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
+  if(t)return t;if(mate&&v>=99)return 1-sc.mate>((p.sol||[]).length)?'mates too, but there is a quicker mate':null;
+  const q=pzMissNote(p,g,mv);if(q)return q;
+  if(v==null||b==null)return null;
+  if(v>=1.5&&b-v>=0.5)return mate?('lets the mate go: you are still '+whyBand(v)):('keeps you '+whyBand(v)+', but there is more to win');
+  return b-v>=0.5?(v<=-0.5?('leaves you '+whyBand(v)):v<0.5?'only leaves the game level':('only leaves you '+whyBand(v))):null;}catch(e){return t||null;}}
 /* batch 18 PZ19 (the app audit's A8-09): "LOOK AFTER IT" ONLY WHERE THE ANSWER LOOKS AFTER IT: 67 of the 890 puzzles opened with it, 62 of them on an answer that does something else. The rule
    stands in concreteRead itself since PZ21, and so does the one for a player in check, so the drill and a game keep them too. */
 /* batch 18 PZ21 (B3-06): A MATE HINT SAYS SOMETHING THE TASK DOES NOT. "Black to move: mate in 1", and the hint said "There is mate in one." (76 puzzles, and the last move of 217 more). Where the
@@ -7659,12 +7712,12 @@ const REV_FIRST=[['turn','See where your games turned, move by move.'],['review'
 function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(0);
   useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
     const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
-      setRoom(Math.max(0,Math.floor((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10)));};
-    fit();let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{if(ro)ro.disconnect();};},[vw,vh]);
+      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-(padPage()?14:10) /* LY38: on an upright iPad the 8 under the column and the bar's 62 are taller than 10 allows for, and the page scrolled by 3 */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
+    fit();window.addEventListener('pgfit',fit);let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{window.removeEventListener('pgfit',fit);if(ro)ro.disconnect();};},[vw,vh]);
   const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
   const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
     review:<_CIcon name="analyze" size={px}/>,fetch:<svg viewBox="0 0 20 20" width={px} height={px} aria-hidden="true" style={{display:'block'}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>};
-  return(<div ref={ref} data-ct="rev-first" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
+  return(<div ref={ref} data-ct="rev-first" data-pgfill="1" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
     {REV_FIRST.map(([k,t],i)=>(<div key={k} style={{flex:'1 1 0',display:'flex',alignItems:'center',gap:14,padding:'7px 0',borderTop:i?'1px solid rgba(255,255,255,.08)':'none'}}>
       <span aria-hidden="true" style={{flexShrink:0,width:s,height:s,borderRadius:Math.round(s*.26),display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(var(--acr),.16)',color:'var(--ac2)'}}>{ic[k]}</span>
       <span style={{flex:1,minWidth:0,fontSize:'clamp(15.5px,4.4vw,18px)',fontWeight:600,lineHeight:1.35,color:'rgba(255,255,255,.88)'}}>{t}</span></div>))}
@@ -7980,7 +8033,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
    upright iPad', on that question's picture): THE OTHER RULE FOR AN UPRIGHT IPAD. A page or a sheet with no board keeps its order and its look and is DRAWN LARGER, as one
    piece (CSS zoom), so nothing in it wraps, moves or changes place: as large as its column can grow before it is PG_W wide - text reads well up to about 680 points - or
    before it no longer fits the room it stands in, and PG_Z at most (New game PG_ZG, the 60 percent he picked). A page that scrolls today goes on scrolling, larger; one that
-   does not is never made to. Where the room allows less than a sixth more (data-pgs), its 12 point words are set at 13, so no word is under 14 on the glass.
+   does not is never made to. Where the room allows less than a sixth more (data-pgs), its words of 12 to 14 points are set at what makes 14 on the glass there (--pgz is
+   how much larger the page is drawn), so no word is under 14; Home is measured with them a little larger than they can end, so it fits.
    WHO GROWS is found, not listed: the one child of a full-screen layer that has a width of its own (every sheet, the coach, Alerts, Friends, Achievements, New game,
    Welcome), so a new sheet follows the rule from its first day; and the boxes that carry data-pg (the lists on the page itself, a review's summary, a lesson's More sheet).
    Home and Discover have their own (homeFit, discRowH) and Puzzles' journey is always this large. A page that
@@ -7990,7 +8044,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
 const PG_W=680,PG_Z=1.5,PG_ZG=1.6,PG_COL=Math.floor(PG_W/PG_Z);
 const PAD_PG_CSS=['[data-pgz]{zoom:var(--pgz)!important;max-height:var(--pgmh,none)!important}',
   '[data-pg="sheet"]{width:100%!important;max-width:'+PG_COL+'px!important;align-self:center!important;box-sizing:border-box!important}',
-  '[data-pgs="1"] :is([style*="font-size: 12"],[style*="font-size: clamp(12"]){font-size:13px!important}',
+  '[data-pgs="1"] :is([style*="font-size: 12"],[style*="font-size: 13"],[style*="font-size: clamp("]:is([style*="vw, 12px)"],[style*="vw, 12.5px)"],[style*="vw, 13px)"],[style*="vw, 13.5px)"])){font-size:max(13px,calc(14.1px / var(--pgz,1)))!important}',
+  '[data-pgs="1"] :is([style*="font-size: 14px"],[style*="font-size: clamp("][style*="vw, 14px)"]){font-size:max(14px,calc(14.1px / var(--pgz,1)))!important}',
   /* New game: its top row stays the size it is on every screen, across the whole screen */
   '[data-pgz]>[data-ct="setup-top"]{zoom:calc(1/var(--pgz));width:calc(100vw - '+(2*TOP_EDGE)+'px)!important;margin:0 0 8px calc(50% - 50vw + '+TOP_EDGE+'px)!important}',
 ].join('\n');
@@ -8009,16 +8064,19 @@ function PadGrow({vw,vh,safeT,safeB}){
         room=P.clientHeight-pt-px(ps.paddingBottom)-used-(pt?0:safeT+8);over=P.scrollHeight>P.clientHeight+1;}
       const cap=/px$/.test(cs.maxHeight)?px(cs.maxHeight):0;if(cap)room=Math.min(room,cap);
       return {W,h,room,cap,mh:cs.maxHeight,over:over||e.scrollHeight>e.clientHeight+1||(cap>0&&h>=cap-1)};};
-    const fit=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
+    /* a panel that fills the page down to the tab bar (data-pgfill: Review with no games) is as tall as what it holds while the page is fitted, and is told when that is done */
+    const fit=(e,had)=>{const F=[...e.querySelectorAll('[data-pgfill]')],m=F.map(x=>x.style.minHeight);for(const x of F)x.style.minHeight='0px';try{fit1(e,had);}finally{F.forEach((x,i)=>{x.style.minHeight=m[i];});}
+      if(F.length){window.dispatchEvent(new Event('pgfit'));const o=S.seen.get(e);if(o)o.h=e.offsetHeight;}};
+    const fit1=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
       let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);if(had)z=Math.min(z,had);
       if(!r.over)z=Math.min(z,r.room/r.h*0.99);
       else{const fo=e.querySelector('[data-pgfold]');if(fo){const need=fo.getBoundingClientRect().bottom-e.getBoundingClientRect().top;if(need>0&&need<=r.room)z=Math.min(z,r.room/need*0.99);}}   /* a page that scrolls keeps in its first view the part that names itself (a review's table of grades) */
       z=Math.floor(z*1000)/1000;
       const cap=(q)=>r.cap?(r.cap/q)+'px':(/%$/.test(r.mh)?r.mh:'none');
       for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));if(r.over||e.offsetHeight*z<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/(e.offsetHeight*z))*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
-      if(!(z>1.02))off(e);S.seen.set(e,{z:z>1.02?z:1,h:e.offsetHeight});};
+      if(!(z>1.02))off(e);const o=S.seen.get(e);S.seen.set(e,{z:z>1.02?z:1,h:e.offsetHeight,t:o?o.t:performance.now()});};
     const boxes=()=>{const a=[...root.querySelectorAll('[data-pg]')];for(const v of root.querySelectorAll('[style*="inset: 0px"]')){if(v.style.position!=='fixed')continue;for(const c of v.children){const w=c.style.maxWidth;if(/^\d+(\.\d+)?px$/.test(w)&&parseFloat(w)>=300&&parseFloat(w)<=480)a.push(c);}}return a;};
-    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,flowOf(e)?o.z:0);}});});
+    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,(flowOf(e)&&performance.now()-o.t>600 /* a list opens its last sections just after it is there: until then it may still grow */)?o.z:0);}});});
     const run=()=>{for(const e of [...S.seen.keys()])if(!e.isConnected){S.seen.delete(e);ro.unobserve(e);}
       for(const e of boxes())if(!S.seen.has(e)&&e.offsetWidth>0){fit(e,0);if(S.seen.has(e))ro.observe(e);}};
     sweep.current=run;run();
@@ -9187,7 +9245,7 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
   const miss=(card&&card.miss)||'';let m=null;
   try{m=getLegal(pos).find(x=>x.fr===fr&&x.fc===fc&&x.tr===tr&&x.tc===tc)||null;}catch(e){m=null;}
   if(!m)return miss?('That piece cannot move there. '+miss):'';
-  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=wrongWhy(pos,m);
+  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=wrongWhy(pos,m,card&&card.san?{sol:[card.san]}:null);
     if(w)return s+' '+w.text+'. Try again.';
     return miss?('Not '+s+'. '+miss):'';
   }catch(e){return '';}
@@ -16379,18 +16437,24 @@ function AppMain(){
         /* #550 item (24) say-why: the line names one reason in words where the board proves one (wrongWhy), else where the engine's reply
            proves one (replyWhy: the analysis engine warmed if it is not (ensureAna, 5 s ceiling), asked once for 300ms, and written only if the line has not changed since); no reason leaves _old as it was.
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
-        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
-        setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
-        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
+        const _A={...p,sol:(p.sol||[]).slice(step),reply:(p.reply||[]).slice(step)},_tk=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),_took=_tk?{t:_tk.t,tr:mv.tr,tc:mv.tc}:null;   /* PZ22: the puzzle from here on (the answer still to play), and what this move took */
+        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv,_A);}catch(e){}return w&&w.kind!=='trades'?w.text:pzMissNote(_A,g,mv);/* PZ22: an even trade says nothing of what he missed, and no engine is asked on this try */})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv,_A)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[step]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
+        const _shown=_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old,_trade=!!(_ww&&_ww.kind==='trades');   /* PZ22, the second reader: 'only trades rooks' stood over a move that loses a queen (1.Rxd1 Rxd1+ 2.Ne1 a6 3.Bxf4 Rxa1). An even trade is said at once, and the engine is asked as it is where there is no reason: where the trade leaves him clearly worse, its answer is said instead */
+        setPuzMsg(_shown);
+        if((!_ww||_trade)&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);const _put=(t)=>{if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_shown?('✗ '+played+' '+t+'.'+_tail):cur);};
+          if(_trade&&!(_sc&&(_sc.mate!=null?_sc.mate>0:_sc.cp>=150)))return;
+          if(!r){if(!p.mine)_put(pzMissNote(_A,g,mv));return;}   /* PZ22: no engine to ask: what the second try would have said */
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
-          let t=replyWhy(ng,r,_sc,_base,pv,played);
+          let t=replyWhy(ng,r,_sc,_base,pv,played,_took);
           /* #557 DR4, his Desk 204 pick B: a small slip (half a pawn or more under the baseline) whose quick line showed nothing concrete gets ONE
              longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
              plain line stays. Written only if the line on screen is still the one this move put there. */
-          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played);}
-          if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
+          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took);}
+          /* PZ22 (B3-10): nothing of theirs to name, so in Puzzles the line says what the move let go; the puzzle's own score is asked first, but a mate puzzle's is known */
+          if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}const rs=toSAN(ng,r,applyMove(ng.board,r));t=pzLetsGo(_A,g,mv,_sc,b,t,sameReply(played,ng,r,rs)?'':rs);}
+          _put(t);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
     if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&freeRef.current.on){freeMove(g,mv);return;}   // #549 item (85)
@@ -20146,7 +20210,7 @@ function AppMain(){
         <button onClick={()=>openAcct('')} title={cloudUser?'Account':'Sign in'} style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+(TOP_EDGE+TOP_SZ+8)+'px)' /* #550 helper B MOV-09: left of the menu, centred on the same row. #550 lead (checker seat 2's GAP on notices-cut): its top at TOP_Y, the menu's own top, not TOP_Y-1 - the circle's top pixel sat under the 2px offline edge (top:env, height 2) on every device. It stays 46 (gate 49 TC-HM-028), so its centre is 1px below the menu's */,zIndex:6,width:46,height:46,borderRadius:'50%',padding:0,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',background:cloudUser?'rgba(var(--acr),.18)':'rgba(255,255,255,.08)',border:'2px solid rgba(var(--acr),.55)',cursor:'pointer',boxShadow:'0 3px 10px rgba(0,0,0,.4)'}}>{cloudUser&&cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{fontSize:22,lineHeight:1}}>{cloudUser?'👤':'👋'}</span>}</button>
         {homePh.gaps&&!hb&&!hLand&&!hSide&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
         {hbig&&homeFit.z<1&&<style>{hitScaled('[data-ct="home-col"]',homeFit.z)}</style>}{/* batch 18 LY31 */}
-        <div data-ct="home-col" data-pgs={(padUp&&homeFit.z<7/6)?'1':undefined /* LY38: where Home grows by less than a sixth its 12 point words are set at 13 (PAD_PG_CSS), and measured so */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z!==1)?{zoom:homeFit.z}:null)}}>
+        <div data-ct="home-col" data-pgs={(padUp&&(!homeFit.done||homeFit.z<7/6))?'1':undefined /* LY38: where Home grows by less than a sixth, its small words are set at 14 on the glass (PAD_PG_CSS); while it is measured they are set for 0.95 */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{...(padUp?{'--pgz':String(homeFit.done?homeFit.z:0.95)}:null) /* LY38 */,width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z!==1)?{zoom:homeFit.z}:null)}}>
           {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} fit={_hf} force={introN>0} whole={hb}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0} whole={hb}/></div>
           <div style={{textAlign:'center',marginBottom:hbig?20:(hLand?14:18)}}>
             <div style={{fontFamily:"var(--head)",color:'var(--ac)',fontSize:appNameFs(hbig?'clamp(46px,6.4vw,66px)':'clamp(30px,8vw,46px)'),letterSpacing:hbig?4:3,textShadow:`0 2px 24px rgba(${TH.rgb},.55)`,display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap'}}>{APP_SET.name.toUpperCase()}</div>
