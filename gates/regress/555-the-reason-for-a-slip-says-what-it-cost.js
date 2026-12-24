@@ -34,7 +34,31 @@ const L=require('../lib');const E=require('../engine-extract');const T=require('
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PART=process.env.CT_G555_GAMES||'';   // '0-3': a narrowed run (the first three games); it says so and cannot stand for the gate
 const say=(s)=>String(s||'').replace(/[!?]+$/,'').replace(/\+$/,' with check').replace(/#$/,'');
-const NAMED=[];   // l: the audit's worst sentences, as they read now
+const NAMED=[
+  ['k116','26.Rxc7','White’s blunder. Black’s best reply is the rook move ...Rb1: it pins White’s queen to the king, and Black is winning.'],
+  ['k018','36.Qf4','White missed 36.Rh6 with check, which wins Black’s queen.'],
+  ['k054','9...Bxd1','Black’s mistake. White’s best reply is the bishop move 10.Bxd8: it takes Black’s queen in return, and White is clearly better.'],
+  ['k089','22.Rd2','White’s mistake. Black could play the pawn move ...b4, threatening 23...bxc3, which wins White’s knight and more.'],
+  ['k193','6...Qxd6','Black’s mistake. Taking White’s bishop with the pawn was better: 6...cxd6. Now 7.Qxd6 trades queens.'],
+  ['k173','28.Re1','White’s mistake. Black could play the pawn move ...e4, threatening 29...Bxh2, which wins White’s rook.'],
+  ['k178','25.f3','White’s mistake. Black could play the knight move ...Nd6, threatening 26...Nxb5, which wins White’s knight and more.'],
+  ['k024','10...h6','Black’s mistake. White’s best reply is 11.Nxe6: it takes Black’s bishop and Black takes back, and Black is still a little better.'],
+  ['k101','17...Bd6','Black’s mistake. White could win a pawn: 18.Bxd6 Qxd6 19.Qxd4 Qb6 20.Qxb6 axb6. 17...dxc3 was the steadier move.'],
+  ['k126','16.Be3','White’s blunder. Black could play the bishop move ...Bh6, threatening 17...Bxf4, which wins White’s queen for a bishop.'],
+  ['k023','26...Ra8','Black’s blunder. White could win a rook and a pawn for a bishop: 27.Bxf7 with check, Kxf7 28.Rxa8. 26...Bc5 was better.'],
+  ['k193','22...Ne5','Black missed 22...Nd2, a knight fork of White’s two rooks.'],
+  ['k111','26.Rxb1','White missed 26.Qxg7 with check, a queen fork of Black’s king on c7 and rook on h8.'],
+  ['k018','37.Rf7+','White missed 37.Qh6 with check, which wins Black’s queen, and let the win go. Black could play ...Kg8, threatening mate.'],
+  ['k075','18.b5','White missed 18.Bf3, which wins Black’s bishop, and let the win go.'],
+  ['k025','33.Kh2','White’s blunder. It allows a forced mate in five, starting ...hxg3 with check.'],
+  ['k101','28.Rxh7','White’s blunder. It allows a forced mate in five, starting ...Rxf2 with check.'],
+  ['k082','20...Ba5','Black’s blunder. It allows a forced mate in five, starting 21.Qh8 with check.'],
+  ['k018','36...a2','Black’s blunder. White could win Black’s rook, starting 37.Qh6 with check.'],
+  ['k075','15.Bxd6','White’s blunder. White took Black’s queen, but ...Rxd6 takes White’s bishop. White’s bishop could take Black’s rook: 15.Bxd1.'],
+  ['k089','31.Rxf3','White’s mistake. Taking Black’s rook with the knight was better: 31.Nxf3. Now ...Bxf3 takes White’s rook.'],
+  ['k023','16...Rxc2','Black’s mistake. Black took White’s pawn, but 17.Nxe5 takes Black’s pawn. Taking the other pawn was better: 16...Rxa2.'],
+  ['k141','10.Nxf3','White’s small slip. Taking Black’s pawn with the queen was better: 10.Qxf3.'],
+  ['k127','19...fxg3','Black’s mistake. Black took White’s pawn, but 20.fxg3 takes Black’s pawn. Black’s pawn could take White’s bishop: 19...fxe3.']];   // l: the audit's worst sentences, as they read now
 const BIG=/^(Blunder|Mistake|Miss)$/,SLIP=/^(Blunder|Mistake|Inaccuracy|Miss)$/;
 
 L.run(async()=>{

@@ -29,6 +29,29 @@ const FX=path.join(__dirname,'..','fixtures','kunal');
 const PART=process.env.CT_G556_GAMES||'';   // '0-5': a narrowed run (the first five games); it says so and cannot stand for the gate
 const GOOD=/^(Best|Excellent|Good|Great)$/;
 
+const NAMED=[
+  ['k183','22.Ne5+','The best move by far. It forks Black’s king on g6 and queen on f7 with check, and wins a queen for a bishop.'],
+  ['k054','27.Ne7+','White’s best move. It forks Black’s king on c8 and rook on f5 with check, and wins a rook for a knight. White is winning.'],
+  ['k034','16.Nf6+','The best move by far. It forks Black’s king on g8 and rook on h5 with check, and wins a rook and a pawn.'],
+  ['k003','21.Nxe7+','White’s best move. It wins Black’s knight, and forks Black’s king on g8 and rook on c8 with check. White is winning.'],
+  ['k018','26.Ng5+','White’s best move. It forks Black’s king on h7 and rook on f7 with check, and wins a rook for a knight. White is winning.'],
+  ['k016','39...Ne4','Black’s best move. It forks White’s rooks on g5 and d2, and wins a rook for a pawn. Black is winning.'],
+  ['k024','18...Bc3','Black’s best move. It pins White’s queen to the king. Black is winning.'],
+  ['k054','5.Bg5','White’s good move. It threatens 6.Bxd8, which takes Black’s queen, and brings a bishop out. White is a little better.'],
+  ['k111','40...Bxf4','The only good move. It wins White’s queen for a bishop.'],
+  ['k054','10.Bxd8','The only good move. It takes Black’s queen in return.'],
+  ['k115','7...e4','The only good move. It attacks White’s queen on d3 and knight on f3 at once, and moves Black’s pawn away from White’s pawn on d4.'],
+  ['k127','22.Rh4','The only good move. It threatens 23.Rxh3, which wins Black’s queen.'],
+  ['k101','27...Rxf3','The best move by far. It takes White’s knight, and threatens 28...Qxf2 mate.'],
+  ['k116','26...Rb1','The only good move. It pins White’s queen to the king.'],
+  ['k082','22.Qh8+','The best move by far. It gives check, and Black’s king has to go to e7.'],
+  ['k111','21.Bb7+','White’s best move. It gives check. White is winning.'],
+  ['k059','35.Qd7+','White’s best move. It gives check, and attacks Black’s pawn on c7.'],
+  ['first move','1.e4','An opening move. It puts a pawn in the center, and lets White’s f1 bishop out.'],
+  ['first reply','1...e5','An opening move. It puts a pawn in the center, and lets Black’s f8 bishop out.'],
+  ['k075','6...Nf6','Black’s best move. It brings a knight out, and clears the way to castle. White is winning.'],
+  ['k003','12...Rac8','Black’s good move. 12...Ne5 was a little stronger. White is winning.'],
+  ['k101','29...Qe4+','The best move by far. It gives check, and mate comes next move whatever White plays.']];   // l: the sentences the findings ask for, as they read now
 L.run(async()=>{
   L.note('source: chess.jsx '+E.SOURCE_MD5+(process.env.CT_SRC?' (CT_SRC '+process.env.CT_SRC+')':''));
   const part=PART?PART.split('-').map(Number):[0,40];if(PART)L.note('556 NARROWED by CT_G556_GAMES='+PART+': games '+part[0]+' to '+(part[1]-1)+' of 40 only - this run cannot stand for the gate');
@@ -52,7 +75,7 @@ L.run(async()=>{
 
   // f: the point of the sentence before
   {const at=new Map();for(const r of w.rows)if(r.voice==='theirs')at.set(r.gi+':'+r.i,r);let thr=0,two=0,one1=0;const lost=[];
-    for(const s of at.values()){if(!s.slip)continue;const r=at.get(s.gi+':'+(s.i+1));if(!r||!GOOD.test(r.label)||!s.rep||T.uciOf(E,s.rep)!==T.uciOf(E,r.move))continue;const one=/(?:,| and) threatening /.exec(s.line),b1=/(?:,| and) attacking (?:\S+ \w+|the other) on ([a-h][1-8])\.(?= |$)/.exec(s.line),b2=/ attacking [^.]* on [a-h][1-8] and (?:\w+ )?\w+ on ([a-h][1-8]) at once\./.exec(s.line);
+    for(const s of at.values()){if(!s.slip)continue;const r=at.get(s.gi+':'+(s.i+1));if(!r||!GOOD.test(r.label)||!s.rep||T.uciOf(E,s.rep)!==T.uciOf(E,r.move))continue;const sl=T.unpair(s.line),one=/(?:,| and) threatening /.exec(sl),b1=/(?:,| and) attacking (?:\S+ \w+|the other) on ([a-h][1-8])\.(?= |$)/.exec(sl),b2=/ attack(?:ing|s) [^.]* on [a-h][1-8] and (?:\w+ )?\w+ on ([a-h][1-8]) at once\b/.exec(sl);
       if(one){thr++;if(!/threatens |so it has to move|forks |\bmate\b| at once/.test(r.line))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}
       else if(b2){two++;if(!/forks | at once|attacks [^.]* on [a-h][1-8]/.test(r.line))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}
       else if(b1){one1++;if(!(r.line.indexOf(' on '+b1[1])>0||/so it has to move|\bmate\b/.test(r.line)))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}}
@@ -75,5 +98,6 @@ L.run(async()=>{
   {const A=T.auditRows(E,{f:['B1-03','B1-06','B1-07','B1-08','B1-10']}),m2={},b=[];for(const r of A.rows)for(const x of T.goodMoves(E,r,m2))b.push(x.k+': '+r.id+' '+r.mv+' ['+(r.voice||'nobody')+'] '+x.q+' :: '+r.line);
     L.say(A.none.length===0&&A.rows.length===84,'TC-RV82l DENOMINATOR the audit\'s named good moves, each with its engine lines recorded ('+A.rows.length/3+' positions, three readings each)',A.none);
     L.say(A.rows.length>0&&b.length===0,'TC-RV82l every clause of those sentences is true, and no fork, check or capture is left out ('+b.length+' wrong)',b.slice(0,6));
-    for(const r of A.rows)if(r.voice===null)L.note('  '+r.f+' '+r.id+' '+r.mv+' ['+r.label+']: '+r.line);}
+    for(const [k,mv,want] of NAMED){const r=A.rows.find(x=>x.id===k&&x.mv===mv&&x.voice===null);L.say(!!r&&r.line===want,'TC-RV82l '+k+' '+mv+': "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'));}
+    for(const r of A.rows)if(r.voice===null&&!NAMED.some(z=>z[0]===r.id&&z[1]===r.mv))L.note('  '+r.f+' '+r.id+' '+r.mv+' ['+r.label+']: '+r.line);}
 },'556-the-reason-for-a-good-move-says-what-it-does');

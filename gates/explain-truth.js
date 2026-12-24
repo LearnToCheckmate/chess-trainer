@@ -199,7 +199,9 @@ function standSays(t,row,M,post,ucis,E){const s=M==='w'?1:-1,b=s*row.ev0,a=s*row
     const down=Object.keys(n).flatMap(k=>n[k]<0?Array(-n[k]).fill(k):[]),up=Object.keys(n).some(k=>n[k]>0);const want=bagOf(q[2].replace(/\ba piece\b/,'a knight').replace(/\btwo pieces\b/,'two knights'));const norm=(x)=>String(x||'').replace(/b/g,'n').split('').sort().join('');
     return side(q[1])===M&&!up&&norm(down.join(''))===norm(want)?'':'at the end of the line the mover is down '+(down.join('')||'nothing')+(up?' and up something':'')+(mm?' (a bishop for a knight)':'');}
   return null;}
-function slipClaims(E,row,met){const out=[],M=row.pos.turn,O=OP(M),raw=row.eng&&row.eng.raw,txt=((row.line||'')+' '+(row.more||'')).trim(),line=row.line||'';const n=(k)=>{if(met)met[k]=(met[k]||0)+1;},bad=(k,q)=>out.push({k,q});if(!raw)return out;
+// 'your rooks on a1 and h1' said out in full, so one reading serves both forms (RV82)
+const unpair=(s)=>String(s||'').replace(/\b(your|their|White’s|Black’s) (queen|rook|bishop|knight|pawn)s on ([a-h][1-8]) and ([a-h][1-8])\b/g,'$1 $2 on $3 and $2 on $4');
+function slipClaims(E,row0,met){const row={...row0,line:unpair(row0.line),more:unpair(row0.more)},out=[],M=row.pos.turn,O=OP(M),raw=row.eng&&row.eng.raw,txt=((row.line||'')+' '+(row.more||'')).trim(),line=row.line||'';const n=(k)=>{if(met)met[k]=(met[k]||0)+1;},bad=(k,q)=>out.push({k,q});if(!raw)return out;
   const MV='((?:\\d+\\.+|\\.\\.\\.)[^\\s,:]+?)',san=(t)=>String(t).replace(/^\d+\.+|^\.\.\./,''),sayOf=(g,m)=>E.toSAN(g,m,E.applyMove(g.board,m)).replace(/[+#]$/,'');const R=(x)=>new RegExp(x);let q;
   const best=row.a.bestMove||null,g1=best?E.makeMove(row.pos,best):null,ownLine=!!(best&&raw.pre&&raw.pre.pv&&raw.pre.pv[0]===uciOf(E,best)&&raw.pre.mate==null),WB=ownLine?lineWins(E,row.pos,raw.pre.pv,1):null;
   const rep=row.rep||null,g3=rep?E.makeMove(row.post,rep):null,repLine=!!(rep&&raw.post&&raw.post.pv&&raw.post.pv[0]===uciOf(E,rep)),ans=g3?(repLine&&raw.post.pv[1]?E.uciToMove(g3,raw.post.pv[1]):raw.back&&raw.back.pv&&raw.back.pv[0]?E.uciToMove(g3,raw.back.pv[0]):null):null;
@@ -260,7 +262,7 @@ function slipClaims(E,row,met){const out=[],M=row.pos.turn,O=OP(M),raw=row.eng&&
     if(q[5]){let d=0;if(g3)for(const r of g3.board)for(const p of r)if(p&&p.t!=='k')d+=(p.c===M?1:-1)*V[p.t];const w=/^material is even$/.test(q[5])?d===0:/ down$/.test(q[5])?d<0:/ up$/.test(q[5])?d>0:null;if(w===null)bad('unread','two captures: "'+q[5]+'"');else if(!w)bad('two-captures','"'+q[5]+'": the count of the board for the mover is '+d);}}
   return out;}
 // the judge: the causes a row's sentences are wrong by, read against the engine facts with this file's own code
-function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
+function judge(E,row0){const row={...row0,line:unpair(row0.line),more:unpair(row0.more),coach:unpair(row0.coach)},out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
   const texts=[row.line,row.more,row.coach].filter(Boolean);const all=texts.join(' ');const saysMate=/\bmate\b/.test(all);
   const pre=e.raw.pre,post=e.raw.post,thr=e.raw.thr;
   if(row.slip){
@@ -348,7 +350,7 @@ function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hit
 const GP='(your|their|White’s|Black’s)',GQ='([a-h][1-8])',GK='(king|queen|rook|bishop|knight|pawn)',GM='((?:\\d+\\.+|\\.\\.\\.)[^\\s,:]+?)',GS='(?=, and | and (?!more\\b|an? |two |three )|, so |\\.|,|$)';
 const CAPT=/^(?:takes (?:your|their|White’s|Black’s|an?|the new|the) \w+(?: back| in return)?(?: and makes a new \w+)?|takes back on [a-h][1-8](?: and gets (?:an? |two |three )\w+(?: and (?:an? |two )\w+)? for (?:an? |two |three )\w+(?: and (?:an? |two )\w+)?)?|wins (?:your|their|White’s|Black’s|an?|two|three) \w+(?: and (?:an?|two) \w+)?(?: for (?:an?|two|three) \w+(?: and (?:an?|two) \w+)?)?|trades (?:\w+s|an? \w+ for an? \w+)(?: and wins (?:an?|two) \w+)?|gives up an? \w+ for an? \w+|starts a trade on [a-h][1-8]|makes a new \w+)/;
 const TAIL=/^(?:, so material is even|,? (?:so|and) (?:you are|they are|White is|Black is) (?:still )?[^.]+? (?:up|down)|, so the \w+s are traded|, so the trade is even|, [^,.]+ (?:up|down) on the trade)(?=[.,]|$)/;
-function goodMoves(E,row,met){const out=goodClaims(E,row,met),l=row.line||'',raw=row.eng&&row.eng.raw;if(row.slip||!raw||/^(?:Checkmate|Stalemate)\b/.test(l))return out;const n=(k)=>{if(met)met[k]=(met[k]||0)+1;},bad=(k,q)=>out.push({k,q});
+function goodMoves(E,row0,met){const row={...row0,line:unpair(row0.line)},out=goodClaims(E,row,met),l=row.line||'',raw=row.eng&&row.eng.raw;if(row.slip||!raw||/^(?:Checkmate|Stalemate)\b/.test(l))return out;const n=(k)=>{if(met)met[k]=(met[k]||0)+1;},bad=(k,q)=>out.push({k,q});
   const M=row.pos.turn,O=OP(M),m=row.move,g0=row.pos,g1=row.post,b1=g1.board,you=row.voice==='mine'?M:row.voice==='theirs'?O:null;const who=(w)=>w==='your'?you:w==='their'?(you&&OP(you)):w==='White’s'?'w':'b';
   const san=(t)=>String(t).replace(/^\d+\.+|^\.\.\./,''),sayOf=(g,x)=>E.toSAN(g,x,E.applyMove(g.board,x)).replace(/[+#]$/,''),kt=(x)=>x==='king'?'k':PT[x];const post=raw.post,rep=post&&post.pv&&post.pv[0]?E.uciToMove(g1,post.pv[0]):null;
   let kO=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b1[r][c]&&b1[r][c].t==='k'&&b1[r][c].c===O)kO=[r,c];const ck=E.isInCheck(b1,O),own0=takes(g0,m),W=post&&post.pv?lineWins(E,g0,[uciOf(E,m)].concat(post.pv),1):null;
@@ -392,4 +394,4 @@ function goodMoves(E,row,met){const out=goodClaims(E,row,met),l=row.line||'',raw
     s=s.slice(q[0].length);if((q=/^,? with check(?=[,. ]|$)/.exec(s))){n('with-check');if(!ck)bad('gives-check','it is no check');s=s.slice(q[0].length);}
     if((q=TAIL.exec(s)))s=s.slice(q[0].length);if((q=/^(?:, and | and |, (?=but ))(?:it (?=\w))?/.exec(s))){s=s.slice(q[0].length);continue;}if(s)bad('unread','after a clause: "'+s+'"');break;}
   return out;}
-module.exports={load,walk,auditRows,judge,goodClaims,goodMoves,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
+module.exports={unpair,load,walk,auditRows,judge,goodClaims,goodMoves,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
