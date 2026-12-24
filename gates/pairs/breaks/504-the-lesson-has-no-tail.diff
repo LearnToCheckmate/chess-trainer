@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10471,5 +10471,5 @@
+@@ -10470,5 +10470,5 @@
        if(m.k==='done')return(<MvBubble key="tu-done" ct="strat-done" label="Your turn" closeLabel="Close" head={'\u2713 Goal reached!'} ink="ok" sqAt={_lesAt} {...P} words={_sw}>{wordTx(T.won,{san:1,whole:1})}{tu.shown?' A move was shown, so the idea is not ticked yet: play it again without Show me.':''}</MvBubble>);
        return null;};
 -    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small words={_sw} onClose={()=>{if(T)tuStart();else setSOff(si%STRAT.length);}/* TS12: on an idea with a turn, closing the lesson starts it */} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} end={T?_goBtn('Your turn','strat-turn-go',tuStart):null} cover={()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;}}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{wordTx(cstr.look)}</div>}{wordTx(cstr.text)}</MvBubble>):null;

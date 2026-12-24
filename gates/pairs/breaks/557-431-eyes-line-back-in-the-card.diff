@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10541,7 +10541,6 @@
+@@ -10540,7 +10540,6 @@
                  LINE OF THE SCROLLING TEXT BOX now, as upright has it, and the card (the chips and the idea's title) no longer gives way: the text
                  box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
 -            <div data-ct="tactics-card" style={{..._cardS,flexShrink:0}}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5}}>{cstr.title}</div></div>
