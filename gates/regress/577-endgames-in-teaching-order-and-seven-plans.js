@@ -19,8 +19,8 @@
 //            read is held by FACTS below, each tied to the words it is for, so a plan that is worded anew without them turns this red.
 //   TC-LS38m zero app errors.
 // SITUATIONS (the first words of every line): 'node'; '375x761+51,31' his phone in the Home Screen app; '320x568'; '812x375 sideways' (the page only).
-// CT_G577_ONLY=<node,order,plans> picks the blocks, CT_LESSONS another lessons.js (a control). NOT COVERED: that a plan is the best one: the engine at depth 14 and a second reader read them when
-// they were written (claude/agents/LS38-plans-557.md).
+// CT_G577_ONLY=<node,order,plans> picks the blocks, CT_LESSONS another lessons.js (a control). NOT COVERED: that a plan is the best one: the engine read the moves they name when
+// they were written (the numbers are in the proof file, gates/pairs/jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23.json).
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path'),os=require('os');const E=require('../engine-extract');
 const SRC=path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'));const ONLY=(process.env.CT_G577_ONLY||'').split(',').filter(Boolean);const runs=(k)=>!ONLY.length||ONLY.includes(k);
 const norm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();const ex=(a,n)=>a.slice(0,n==null?3:n);const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,180);
@@ -43,7 +43,22 @@ const man=(g,q)=>{const [r,c]=rc(q),p=g&&g.board[r][c];return p?p.c+p.t:'';};
 const pawns=(g,c,f)=>g.board.reduce((n,row)=>{const p=row['abcdefgh'.indexOf(f)];return n+(p&&p.t==='p'&&p.c===c?1:0);},0);
 const count=(g,c,t)=>g.board.reduce((n,row)=>n+row.filter(p=>p&&p.c===c&&p.t===t).length,0);
 const castles=(g,c,san)=>{const h=turnTo(g,c);return !E.isInCheck(h.board,opp(c))&&E.getLegal(h).some(m=>{const x=E.makeMove(h,m);return x.history[x.history.length-1].san.replace(/[+#]/,'')===san;});};
-const FACTS=(looks)=>{const sees=(g,q,to)=>{const [r,c]=rc(q);return !!g&&!!g.board[r][c]&&looks(g.board,r,c,true).has(to);};return {};};
+const FACTS=(looks)=>{const sees=(g,q,to)=>{const [r,c]=rc(q);return !!g&&!!g.board[r][c]&&looks(g.board,r,c,true).has(to);};
+  const W=(g,...m)=>his(g,'w',...m),B=(g,...m)=>his(g,'b',...m),mid=(g,c)=>{const q=c==='w'?'e1':'e8';return man(g,q)===c+'k';},open=(g,f)=>!pawns(g,'w',f)&&!pawns(g,'b',f);
+  return {
+   'Milner-Barry Gambit':[['Nb5 hits the queen','a knight on b5 looks at the queen on d4',g=>sees(W(g,'Nb5'),'b5','d4')&&man(g,'d4')==='bq'],['stops it with \u2026a6','with the pawn on a6 the knight on b5 can be taken',g=>!!play(W(B(g,'a6'),'Nb5'),'b','axb5')],
+     ['guard e5 with Qe2','a queen on e2 looks at the pawn on e5',g=>sees(W(g,'Qe2'),'e2','e5')&&man(g,'e5')==='wp'],['the open c-file','no pawn stands on the c-file',g=>open(g,'c')],['lead in development','White has castled and Black has not',g=>man(g,'g1')==='wk'&&mid(g,'b')],['still in the middle','the black king is on e8',g=>mid(g,'b')]],
+   'Portuguese Gambit':[['your knight on d7 is pinned until you do','the knight on d7 cannot move while the king is on e8, and can once he has castled',g=>man(g,'d7')==='bn'&&man(g,'b5')==='wb'&&!play(g,'b','Nb6')&&!!B(W(g,'Nc3'),'Be7','O-O','Nb6')],['\u2026Nb6','from b6 it looks at the pawn on c4',g=>sees(B(g,'Be7','O-O','Nb6'),'b6','c4')&&man(g,'c4')==='wp'],
+     ['\u2026c6 hit','a pawn on c6 looks at the bishop on b5',g=>sees(B(g,'c6'),'c6','b5')],['the open e-file','no pawn stands on the e-file, and after castling a rook can go to e8',g=>open(g,'e')&&!!B(g,'Be7','O-O','Re8')],['Castle','he can still castle short',g=>!!B(g,'Be7','O-O')]],
+   'Marshall Gambit (Semi-Slav)':[['Black cannot castle short','with the knight away from g8 he still cannot castle short, for the bishop looks at f8',g=>man(g,'d6')==='wb'&&!castles(B(g,'Nf6'),'b','O-O')&&sees(g,'d6','f8')],['Nf3 and castle','White can castle short after Nf3',g=>!!W(g,'Nf3','O-O')],
+     ['Bd3 gains time on the queen','once White has castled a bishop on d3 looks at the queen on e4',g=>sees(W(g,'Nf3','O-O','Bd3'),'d3','e4')&&man(g,'e4')==='bq'],['a rook takes the open d-file','no pawn stands on the d-file, and with the queen away a rook can go to d1',g=>open(g,'d')&&!!W(g,'Nf3','O-O','Qa4','Rad1')]],
+   'Nakhmanson Gambit':[['a piece down','White has one piece less',g=>['n','b','r','q'].reduce((n,t)=>n+count(g,'b',t)-count(g,'w',t),0)===1],['the open e-file','no pawn stands on the e-file',g=>open(g,'e')],['is stuck','the king is on e8 and has lost the right to castle',g=>mid(g,'b')&&!g.castling.bK&&!g.castling.bQ],
+     ['your queen and rooks','White has the queen and both rooks',g=>count(g,'w','q')===1&&count(g,'w','r')===2],['The pawn on c3 can wait','a black pawn is on c3 and White can take it',g=>man(g,'c3')==='bp'&&!!play(play(g,'b','Be7')||g,'w','bxc3')]],
+   'Fajarowicz Gambit':[['a second time with \u2026Qe7','the knight looks at e5 now, and after \u2026Qe7 the queen does too',g=>sees(g,'c6','e5')&&sees(B(g,'Qe7'),'e7','e5')&&man(g,'e5')==='wp'],['castle short','he can castle short',g=>castles(g,'b','O-O')],
+     ['\u2026d6 opens lines','a pawn on d6 meets the pawn on e5, and with it gone from d7 the c8-bishop looks out to h3',g=>sees(B(g,'d6'),'d6','e5')&&sees(B(g,'d6'),'c8','h3')],['your two bishops','Black has two bishops and White one',g=>count(g,'b','b')===2&&count(g,'w','b')===1]],
+   'Frankenstein-Dracula Gambit':[['\u2026Bb7 and take the knight on a8','from b7 the bishop can take on a8',g=>man(g,'a8')==='wn'&&!!B(g,'Bb7','Bxa8')],['a knight for a rook','with that knight taken Black has the two bishops, one rook and two knights to White\'s two bishops, two rooks and one knight',g=>{const h=B(g,'Bb7','Bxa8');return !!h&&count(h,'b','r')===1&&count(h,'w','r')===2&&count(h,'b','n')===2&&count(h,'w','n')===1&&count(h,'b','b')===2&&count(h,'w','b')===2&&count(h,'w','p')===count(h,'b','p');}],
+     ["White's king still at home",'the white king is on e1',g=>mid(g,'w')],['a big center','black pawns stand on e5 and f5',g=>man(g,'e5')==='bp'&&man(g,'f5')==='bp'],['push \u2026f4 and \u2026e4','both can go on',g=>!!B(g,'f4','e4')]],
+   'Wing Gambit (French)':[['c3 and d4','both pawns can go there',g=>!!W(g,'c3','d4')],['play Bd3 and castle','he can',g=>!!W(g,'c3','d4','Bd3','O-O')],['down the a- and b-files','no white pawn stands on either',g=>!pawns(g,'w','a')&&!pawns(g,'w','b')],['keeps a knight off f6','the pawn on e5 looks at f6',g=>man(g,'e5')==='wp'&&sees(g,'e5','f6')]]};};
 
 function node(){
   const twice=ALL.filter((n,i)=>ALL.indexOf(n)!==i),miss=HAVE.filter(n=>!ALL.includes(n)),none=ALL.filter(n=>!HAVE.includes(n)),bad=SEVEN.filter(n=>{const o=op(n);const k=o&&o.plans?sentences(norm(o.plans)).length:0;return k<1||k>2;});
