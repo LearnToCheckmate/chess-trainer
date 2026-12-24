@@ -6808,11 +6808,11 @@ function pgnSans(pgn,max){
    keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
 function gamesRow(g,k,side,res,openings){return {k,side,res,at:+(g&&g.date)||0,sans:pgnSans(g&&g.pgn,40),get op(){const l=gameLesson(this,openings);return l?l.name:null;}};}
 /* ANOTHER GAME THAN CHESS IS NO GAME OF HIS HERE (the final read, 24 Dec 2026): twelve lost games of King of the Hill made a trouble spot in the Italian. Lichess names the kind in the text of every game
-   ([Variant "Standard"] is chess); of Chess.com's the event's name says it, or how the game was lost, and from now on what the site itself calls it (rules, fetchChessCom). A game from a set-up position
-   has a [FEN] and is left out by that (myRow). */
-const gamesChess=(g)=>{const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if((g&&g.rules&&g.rules!=='chess')||/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
+   ([Variant "Standard"] is chess); of Chess.com's the site itself says what a game is (rules), and that stands above everything: a club's match called Friends of Chess960 is chess. Where a stored game has no
+   such word, the event's name says it, or how the game was lost. A game from a set-up position has a [FEN] and is left out by that (hisGame). */
+const gamesChess=(g)=>{if(g&&g.rules)return g.rules==='chess';const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if(/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
   return kind?/^(standard|chess|normal)$/i.test(kind):!/\[\s*Event\s+"[^"]*(king of the hill|(three|3)[ -]?check|crazyhouse|bughouse|antichess|chess ?960)/i.test(t);};
-const ccKind=(g)=>g&&g.rules&&g.rules!=='chess'?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess
+const ccKind=(g)=>g&&g.rules&&(g.rules!=='chess'||!gamesChess({pgn:g.pgn}))?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess, or where its text alone would say that it is not
 const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
 const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
