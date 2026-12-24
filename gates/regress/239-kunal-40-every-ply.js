@@ -59,6 +59,11 @@
 // CONTROL-RECORD: 7f51411a 2026-12-11 total=13 red=1 scope=env:CT_G239_FROM=g239fix2.json how=(CT_SRC chess.jsx with both uncounted forced-mate clauses naming Kxa8 in place of the engine line's first move, md5 7595c79b5bc6; the dump from the fixed tree's trial 5720f2465493) #555 B2x, the re-keyed rows' own control: TC-R422 'every allowance row is met' red, naming exactly the two re-keyed rows (reply: allows a forced mate, line: threatening mate in N) - the rows are met only by the real sentences, not by any move after the words; the app's own sentence check refuses the illegal move before it is said (no legality red), so no quoted move is illegal in either run; the real source on the same dump 13/0 and the full gate on the fixed trial 14/0, where c8766586b794 read 12/2 under the old rows (6 of 5188 'not legal': the uncounted form matched no row)
 // CT_G239_GAMES=n runs the first n games only and SAYS so (controls); gates.sh never sets it. CT_G239_DUMP=<file> writes the reviews read.
 const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');
+// ── TWO BROWSERS, EVERY OTHER GAME EACH [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 573 s, 556 of it
+// the 40 reviews opened one after another: each stored review is re-checked on open, the lines around each slip searched to a fixed depth, so what they say does not depend on
+// how busy the machine is. The games are dealt to two browsers on gates/drive/stage.js now and put back in their own order before anything is asked of them. No L.say line and
+// no wait is changed. CT_STAGE_SERIAL=1 runs the two halves one after the other.
+const ST=require('../drive/stage')(L,{width:2});
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PGN=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8');
@@ -110,7 +115,7 @@ const PRE=[
   ['reply: wins two pieces for one (W7)', /(?:wins?|could win) a PIECE and a PIECE for a PIECE: $/,['after']],   // "Black wins a rook and a pawn for a bishop: ...Bxc3 29.Rde2 Bxe1 30.Rxe1."
   ['reply: wins two of a kind (W7)', /(?:wins?|could win) two PIECEs: $/,['after']],   // "Black could win two pawns: ...Nxg4 28.Qd7 Nxf2."
   ['reply: is mate next', /only legal move, and $/,['after']],                                  // "The only legal move, and 33.Rxd8 is mate next."
-  ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1 mate."
+  ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1." (it ended "...Rd1 mate." until 24 Dec 2026)
   ['threat: it threatens', /[Ii]t threatens $/,['threat']],                                     // "It threatens 4.Qxf7 mate, and brings a bishop out."
   ['threat stopped: it stops', /[Ii]t stops $/,['stopped']],                                    // "It stops 4.Qxf7 mate, and attacks White’s queen"
   // RV82 (batch 18, B4), the second reader: two captures of the same man, or of the same kind of man, set side by side; and what the wrong hand cost
@@ -198,9 +203,10 @@ L.run(async()=>{
   if(NG<GAMES.length)L.note('CT_G239_GAMES='+NG+': the first '+NG+' of '+GAMES.length+' games only - a control or a probe, never the suite');
   const FROM=process.env.CT_G239_FROM;   // a dump of a previous run: the node half alone, no browser - a probe, never the suite, and SAID
   if(FROM)L.note('CT_G239_FROM='+FROM+': the reviews are READ FROM A DUMP, not from the bundle - the sentence and count lines only, never the suite');
-  const b=FROM?null:await L.launch({geo:'kunal761',name:'g239',store:{ct_pool:'3'}});if(b)await b.open();
-  const got=FROM?JSON.parse(fs.readFileSync(FROM,'utf8')).filter(x=>x.gi<NG):[];const t0=Date.now();
-  for(let gi=0;gi<NG&&!FROM;gi++){const g=GAMES[gi],link=tag(g,'Link'),fx=REC.games[link];
+  if(!FROM)await L.serve();   // two first launches at once would each start the bundle's server
+  const got=FROM?JSON.parse(fs.readFileSync(FROM,'utf8')).filter(x=>x.gi<NG):[];const t0=Date.now();const errs=[];
+  if(!FROM)for(const half of [0,1])ST.play(half?'games 2, 4, 6 ...':'games 1, 3, 5 ...',async()=>{const b=await L.launch({geo:'kunal761',name:'g239-'+half,store:{ct_pool:'3'}});await b.open();
+   for(let gi=half;gi<NG;gi+=2){const g=GAMES[gi],link=tag(g,'Link'),fx=REC.games[link];
     if(!fx){if(!(REC.unrecorded||{})[link])got.push({gi,link,err:'no recorded entry'});continue;}
     try{
       await b.page.evaluate(([k,e])=>{localStorage.setItem('ct_evalcache',JSON.stringify({[k]:Object.assign({},e,{at:Date.now()})}));},[fx.key,fx.entry]);
@@ -208,9 +214,9 @@ L.run(async()=>{
       const rv=await L.readReview(b.page);got.push({gi,link,fx,rv});
     }catch(e){got.push({gi,link,fx,err:String(e).slice(0,200)});if(/has been closed/.test(String(e)))break;}
   }
+   errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));await b.close();});
+  await ST.all();got.sort((x,y)=>x.gi-y.gi);   // in their own order again, as one browser walked them
   const secs=Math.round((Date.now()-t0)/1000);
-  const errs=b?b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)):[];
-  if(b)await b.close();
   if(process.env.CT_G239_DUMP)fs.writeFileSync(process.env.CT_G239_DUMP,JSON.stringify(got));
   const UNREC=Object.keys(REC.unrecorded||{}),inRange=GAMES.slice(0,NG).map(g=>tag(g,'Link'));
   const missing=inRange.filter(l=>!REC.games[l]),expectN=inRange.length-missing.length;

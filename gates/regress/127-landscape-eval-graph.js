@@ -26,7 +26,7 @@
 const L=require('../lib');
 const P=require('../drive/play'),R=require('../drive/review');
 const GEOS=[[761,375],[730,375],[667,375]];
-const BOARD=(k,w,h)=>k==='review'?h:Math.min(h,w-340);   /* antagonist A F1: the game's rail keeps 340 so six 44pt buttons fit */   // #550 a38 (his rule, the board as big as the screen allows): the full height; a sideways game's rail keeps 300, so at 667 it is 347. Before a38: 344 and 216
+const BOARD=(k,w,h)=>h;   /* WB6 (batch 18, B5): the whole height in a game too; it was min(h, w-340) */   /* antagonist A F1: the game's rail keeps 340 so six 44pt buttons fit */   // #550 a38 (his rule, the board as big as the screen allows): the full height; a sideways game's rail keeps 300, so at 667 it is 347. Before a38: 344 and 216
 const read=(b)=>b.page.evaluate(()=>{const rail=document.querySelector('.ctside');if(!rail)return null;const rr=rail.getBoundingClientRect();
   const svgs=[...rail.querySelectorAll('svg')].filter(s=>s.querySelector('line[stroke-dasharray="4 3"]')&&s.getBoundingClientRect().width>0);
   const g=svgs[0]||null;const gq=g&&g.getBoundingClientRect();const line=g&&[...g.querySelectorAll('path')].find(p=>p.getAttribute('fill')==='none');
@@ -48,10 +48,10 @@ const tapGraph=async(b,frac)=>{const q=await b.page.evaluate((f)=>{const rail=do
 // MEASURED on the tree before (1115f9ac's chess.jsx, trial ddc647bca8df): at Review move 10 the explanation (rev-compact) was 152 tall, the graph 0
 // (not drawn) and the rail 329 of 320; on Review analysis 193, the graph 0, the rail 367 of 320 and the bottom player bar 320..367, below the fold.
 // After (trial c8ccc4d79c3d): 109 and 113, the graph 34 tall and drawn, the rail 320 of 320, the bottom bar 270..320 and 274..320 - B2's B to the pixel.
-// The board stays 276 at the top (0). Asserted at both states: PRECONDITION the state was reached; D1 the graph is drawn, more than 0 tall and wholly on
+// The board stayed 276 at the top (0) then. Asserted at both states: PRECONDITION the state was reached; D1 the graph is drawn, more than 0 tall and wholly on
 // screen; D2 the bottom player bar is wholly on screen; D3 the explanation is at its reduced height - under the graph's top, at least 40 tall, and its
 // text runs past it (scrollHeight > clientHeight) inside a box a finger can scroll (overflow-y auto, and scrolling it moves it); D4 nothing is cut
-// silently - while text is hidden past an edge the box carries the fade (a mask); D5 the board is 276 wide at top 0, as before; D6 the rail itself does
+// silently - while text is hidden past an edge the box carries the fade (a mask); D5 the board is 320 wide at top 0, the screen's whole height (RE-KEYED batch 18 WB6, B5: 276 while Review's column kept 292 of the width); D6 the rail itself does
 // not scroll. 667x375 and taller are blocks A..C, unchanged. #557 RV42 (take 4, his 4d): at move 10 the sentence is in its bubble and the band
 // holds the move and the three best moves, so D3 there reads that band whole above the graph (47 tall now); analysis keeps D3 as written. CT_G127_D_ONLY=1 runs this block alone.
 async function blockD(){
@@ -71,7 +71,7 @@ async function blockD(){
       L.say(!!r&&!!r.expl&&!!rc&&!cut&&cards===3&&(!r.graph||r.expl.b<=r.graph.t+1),'TC-R203f '+tag+' D3 (#557 RV42, take 4: the sentence is in its bubble, so the band under the bar holds the move and its three best moves) the band is whole, '+(r&&r.expl&&r.expl.h)+' tall ('+(rc&&rc.sh)+' of '+(rc&&rc.ch)+'), with '+cards+' cards, above the graph',{expl:r&&r.expl,rc,cards});}
     else L.say(!!r&&!!r.expl&&!!rc&&cut&&/auto|scroll/.test(rc.ovy)&&moved&&r.expl.h>=40&&(!r.graph||r.expl.b<=r.graph.t+1),'TC-R203f '+tag+' D3 the explanation gives way: '+(r&&r.expl&&r.expl.h)+' tall, under the graph, its text ('+(rc&&rc.sh)+') running on inside a box that scrolls (overflow-y '+(rc&&rc.ovy)+', '+(rc&&rc.ch)+' shown)',{expl:r&&r.expl,rc,moved});
     L.say(!!rc&&(!cut||rc.mask!=='none'),'TC-R203f '+tag+' D4 nothing is cut silently: with text hidden past an edge (scrollTop '+(rc&&rc.st)+') the box draws the fade ('+(rc&&rc.mask.slice(0,40))+')',rc);
-    L.say(!!r&&Math.abs(r.board-276)<=0.5&&!!(await b.board())&&Math.abs((await b.board()).y)<=0.5,'TC-R203f '+tag+' D5 the board does not move: 276 wide at the top, as before ('+(r&&r.board)+')',{board:r&&r.board,rect:await b.board()});
+    L.say(!!r&&Math.abs(r.board-320)<=0.5&&!!(await b.board())&&Math.abs((await b.board()).y)<=0.5,'TC-R203f '+tag+' D5 the board does not give way: the screen\'s whole height, 320 at the top ('+(r&&r.board)+')',{board:r&&r.board,rect:await b.board()});
     L.say(!!r&&r.rail.sh<=r.rail.ch+1&&r.docw<=r.vw,'TC-R203f '+tag+' D6 the rail itself does not scroll ('+(r&&r.rail.sh)+' of '+(r&&r.rail.ch)+')',r&&r.rail);
     L.say(b.errs.length===0,'TC-R203f '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 }

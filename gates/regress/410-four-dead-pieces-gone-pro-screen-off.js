@@ -21,7 +21,7 @@
 //  TC-LY35d there, one foot: one button named 'More for this lesson'.
 // AND THE LAST TWO OF HOME [LY35, third part, B13; gate 49's TC-HM-009 had them as built and never rendered]: the YOUR COACH card and the CONTINUE card, made on every drawing of Home and put in none
 // of its layouts since #550's one Today card (the coach's line and the card's own 'Continue: <lesson>' say what they said):
-//  TC-LY35e Home with a lesson to go on with: reached (the Today card says Continue: Italian Game, the coach's line is there), and in Home's own layer no line reads just 'Your coach' or 'Continue'.
+//  TC-LY35e Home with a lesson to go on with: reached (the Today card names the Italian Game, the coach's line is there), and in Home's own layer no line reads just 'Your coach' or 'Continue'.
 // Every line names the size; zero app errors per size. CT_G410_GEOS narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 3a1bb17f 2026-12-21 total=37 red=14 scope=trial:0041d5425876 how=THE FOUR PIECES RESTORED (the tree before, 135b2e43's chess.jsx, with false&& turned to true&& on the captured-pieces strip, the clock row, the key-moments rows and the second lesson-plans placement): TC-LY28a x2 (clock row's king tags), b x2 (strip), c x2 (the '15... Nxd7 - blunder - better: Qxd7' row), d x4 (a second plan box upright, two at 812x375 and 568x320 sideways) at their sizes; every precondition and the Puzzles lines green; the final tree (trial 4fab3c31d32a) 37/0. A second control, the Pro screen switched on (trial c3eb0b55de91, kunal761): 2 pass 12 fail
 const L=require('../lib');const P=require('../drive/play');const R=require('../drive/review');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
@@ -75,7 +75,7 @@ L.run(async()=>{
     {const h=await step('h',OWN,'practice-hints',READ);
       L.say(!!h.r&&h.r.board&&h.r.note===1&&h.r.more===0,P0+'TC-LY35a practice with Hints on: the note is open in its bubble ('+(h.r&&h.r.note)+') and nothing on the screen reads "more \u25be" ('+(h.r&&h.r.more)+')'+(h.err?' ('+h.err+')':''),h.r&&{note:h.r.note,more:h.r.more});await b.close();}
     {const k=await step('k',OWN,'home-lesson',HOMECARDS);
-      L.say(!!k.r&&/Continue: Italian Game/.test(k.r.today||'')&&k.r.line,P0+'TC-LY35e PRECONDITION Home is up with a lesson to go on with: "'+(k.r&&k.r.today)+'", the coach\'s line '+(k.r&&k.r.line?'there':'NOT there')+(k.err?' ('+k.err+')':''),k.r);
+      L.say(!!k.r&&/(Continue: )?Italian Game/.test(k.r.today||'') /* batch 18, 24 Dec 2026: at 568x320 the card has half the screen and says the name alone */&&k.r.line,P0+'TC-LY35e PRECONDITION Home is up with a lesson to go on with: "'+(k.r&&k.r.today)+'", the coach\'s line '+(k.r&&k.r.line?'there':'NOT there')+(k.err?' ('+k.err+')':''),k.r);
       L.say(!!k.r&&!!k.r.today&&k.r.heads.length===0,P0+'TC-LY35e no YOUR COACH card and no CONTINUE card on Home ('+((k.r&&k.r.heads.join(', '))||'none')+')',k.r&&k.r.heads);await b.close();}
     if(SIDE(geo)){
       {const h=await step('o',OWN,'home',READ);L.say(!!h.r&&/Discover/.test(h.r.txt)&&/Puzzles/.test(h.r.txt)&&h.r.houses.length===0,P0+'TC-LY35b Home is up and has no house beside its menu ('+((h.r&&h.r.houses.join(' '))||'none')+')'+(h.err?' ('+h.err+')':''),h.r&&h.r.houses);await b.close();}

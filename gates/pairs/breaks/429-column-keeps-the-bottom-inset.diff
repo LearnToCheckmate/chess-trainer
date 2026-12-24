@@ -1,12 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index cad2444b..f6303e86 100644
+index d94bd3d..48c4bc7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17511,7 +17511,6 @@ function AppMain(){
-      env(safe-area-inset-bottom) (21 on a notched phone held sideways), so it is that much taller, and the column's height above counted a foot of 101:
-      at 812x375 with the insets the foot's top was 252 and the column still ended at 249, so its 'More below' chip (250..272) sat under the foot. The
-      board does not move; the room comes out of the column. With no inset the calc is the number it was. Gate 429 TC-LS12l. */
+@@ -18661,3 +18661,2 @@ function AppMain(){
+   if(ctlReach>0&&typeof sideColStyle.width==='number'){sideColStyle.width+=ctlReach;sideColStyle.marginLeft=-ctlReach;sideColStyle.paddingLeft=ctlReach;}   /* WB6: see ctlReach */
 -  if(railed&&lessonSide&&typeof sideColStyle.height==='number')sideColStyle.height='calc('+sideColStyle.height+'px - '+(padSide?'max(0px, calc(env(safe-area-inset-bottom,0px) - 8px)) - env(safe-area-inset-top,0px)':'env(safe-area-inset-bottom,0px)')+')';
    /* batch 18 LS12: the lesson foot's seven icons need 7x44 + 6x6 + 16 = 360; sideways the foot is the column's width (269 at 568x320, 271 at 667x375,
-      365 at 761x375, 433 at 844x390), so under 360 of FOOT, as upright under 360 of screen, Flip and Analyze are rows in the More sheet. */
-   /* batch 18 LS12, the audit's gap of 23 Dec (jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20,
