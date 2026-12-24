@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84855485..a0cc3039 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6993,5 +6993,5 @@ function shFoot(g,M,K,y,h){const P=SHARE_PAD;let x=P;
+   if(K&&K.logo){g.fillStyle='#0b0f18';shRound(g,x,y,h,h,20);g.fill();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.stroke();const lh=h*0.74,lw=lh*56/66;try{g.drawImage(K.logo,x+(h-lw)/2,y+(h-lh)/2,lw,lh);}catch(e){}x+=h+24;}
+   const room=SHARE_W-P-x,px=shFit(g,M.app,room,44,800);shText(g,shClip(g,M.app,room,px,800),x,y+Math.round(h*0.45),px,800,'#fff');
+-  shText(g,SHARE_TAG,x,y+h-4,SHARE_FS,500,SHARE_SOFT);}
++  shText(g,SHARE_TAG,x,y+h-4,28,500,SHARE_SOFT);}
+ /* ONE MOVE: the grade's mark and word; the move, then the line of why, on as many lines as it takes; the players' bars when he added names; the board; the foot */
+ function shMovePic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SHARE_FOOT,fy=H-40-fh,C=M.cls;let y=48;
