@@ -19,6 +19,8 @@
 // Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 a and c. CT_G537_GEOS narrows a run (a subset is never
 // the whole gate).
 // CONTROLS: gates/pairs/jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23.json.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=17 red=6 scope=trial:a3c6d668b60c how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23.json, break an-ended-streak-keeps-its-number: the tree before: the last day's number is shown however long ago that day was - red: TC-HM20c, TC-HM20d, TC-HM20f; the real code (bundle 1858efc235a6) 17 of 17 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=17 red=2 scope=trial:e8b5843b4c6e how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23.json, break yesterdays-streak-is-dropped-too: the streak is shown only on a day that already has its lesson or puzzle, so a streak he can still keep looks lost every morning - red: TC-HM20b, TC-HM20f; the real code (bundle 1858efc235a6) 17 of 17 in the same run
 process.env.TZ='America/New_York';   // his time zone, for the browser the harness starts too: the day's edge is his midnight
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G537_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);

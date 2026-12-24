@@ -19,6 +19,8 @@
 // Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 run the solved puzzle. CT_G532_GEOS narrows a run
 // (a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23.json.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=28 red=13 scope=trial:602071de506a how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23.json, break only-a-new-player-gets-the-first-lesson: the tree before: the card asks whether the app has been used, so one solved puzzle or one mistake card sends the tap to Discover - red: TC-HM19b, TC-HM19c, TC-HM19d; the real code (bundle b485e68b8b15) 28 of 28 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=28 red=2 scope=trial:cb45365c133c how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23.json, break a-watched-lesson-counts-as-none: only a lesson opened last counts as started, so a player who watched one to its end or banked a day is sent back to his first lesson - red: TC-HM19e; the real code (bundle b485e68b8b15) 28 of 28 in the same run
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G532_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);
 const PZ=JSON.stringify({solved:{g0:1},streak:1,best:1,xp:60,online:0,onlineIds:{}}),PZKEY='chesstrainer.progress.v1';
