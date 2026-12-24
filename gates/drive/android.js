@@ -11,7 +11,8 @@
 //   small  the controls a finger meets that take a tap over less than 44 either way, less the ones STAY names
 //   board  how wide the board is, against what the page allows (LIMIT, else the full width upright and the full height sideways)
 const L=require('../lib'),LAY=require('./layout'),K=require('./kept');
-const H=require('./home'),D=require('./lesson'),P=require('./play'),Z=require('./puzzles'),R=require('./review'),M=require('./menu');
+const H=require('./home'),D=require('./lesson'),P=require('./play'),Z=require('./puzzles'),R=require('./review'),M=require('./menu'),F=require('./first-steps');
+const tapTile=async(b,re)=>{await F.discover(b);const p=await b.page.evaluate((src)=>{const r=new RegExp(src);const e=[...document.querySelectorAll('button')].find(x=>r.test((x.innerText||'').replace(/\s+/g,' '))&&x.getBoundingClientRect().width>1);if(!e)return null;e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];},re);if(!p)throw new Error('no tile '+re);await b.page.mouse.click(p[0],p[1]);await b.settle(900);};
 const pg=(screen,geo,upright)=>({screen,geo,upright,w:L.GEOS[geo].w,h:L.GEOS[geo].h,n:L.GEOS[geo].w+'x'+L.GEOS[geo].h});
 const PAGES=L.ANDROID.flatMap(([screen,up,side])=>[pg(screen,up,true),pg(screen,side,false)]).concat(pg('344x882',L.FOLD[0],true),pg('690x829',L.FOLD[1],true));
 const [CLOSED,OPEN]=PAGES.slice(-2);   // the folding phone, closed and open
@@ -23,11 +24,12 @@ const SCREENS=[
   S('a game over',1,b=>P.states['cpu-resigned'](b)),S('two players',1,b=>P.states['pp-1'](b)),S('two players, mate',1,b=>P.states['pp-mate'](b)),
   S('a puzzle',1,b=>Z.states['train'](b)),S('a puzzle\'s hint',1,b=>Z.states['train-hint'](b)),S('a puzzle solved',1,b=>Z.states['train-solved'](b)),S('a puzzle\'s wrong move',1,b=>Z.states['train-fail'](b)),
   S('a lesson',1,b=>D.states['demo-m4'](b)),S('a lesson\'s end',1,b=>D.states['demo-end'](b)),S('a lesson\'s practice',1,b=>D.states['practice-m0'](b)),S('a lesson\'s wrong move',1,b=>D.states['practice-wrong'](b)),S('a lesson done',1,b=>D.states['practice-complete'](b)),S('a lesson\'s long note',1,b=>D.states['longnote'](b)),
-  S('Tactics',1,b=>D.states['tactics'](b)),S('Strategy',1,async b=>{await D.states['tactics'](b);await D.tapBtn(b,/^Strategy$/,600);}),
+  S('Tactics',1,b=>D.states['tactics'](b)),S('Strategy',1,async b=>{await D.states['tactics'](b);await D.tapBtn(b,/^Strategy$/,600);}),S('a tactic\'s practice',1,async b=>{await D.states['tactics'](b);await b.tapCt('tactics-practice',900);}),
+  S('First steps',1,async b=>{await F.openCourse(b);}),S('the notation page',1,b=>tapTile(b,'Read chess notation')),
   S('a review',1,b=>R.states['moves-ply31'](b)),S('a review\'s start',1,b=>R.states['moves-ply0'](b)),S('a review\'s end',1,b=>R.states['moves-last'](b)),S('its analysis board',1,b=>R.states['analysis'](b)),S('its why sheet',1,b=>R.states['why-open'](b)),
   S('the drill',1,b=>LAY.drivers.own.states['drill'](b)),S('the drill\'s analysis',1,b=>LAY.drivers.own.states['drill-analysis'](b)),S('the online game',1,b=>P.states['online-continue'](b)),
   // the pages and the sheets
-  S('Home',0,b=>H.states['home'](b)),S('Home with a game in progress',0,async b=>{await P.states['pp-1'](b);await K.goHome(b);}),
+  S('the first question',0,async b=>{await store(b,Object.fromEntries(['ct_welcome','chesstrainer.progress.v1','ct_train','ct_learnprog','ct_demodone','ct_mymistakes','ct_mybrilliancies'].map(k=>[k,null])));await b.settle(500);await b.page.locator('[data-ct="welcome"]').waitFor({state:'visible',timeout:5000});}),S('Home, the first time',0,async()=>{}),S('Home',0,b=>H.states['home'](b)),S('Home with a game in progress',0,async b=>{await P.states['pp-1'](b);await K.goHome(b);}),
   S('New game',0,b=>P.states['setup'](b)),S('the opponents',0,async b=>{await P.states['setup-bots'](b);await P.tapBtn(b,/^Viktor\n/,300);}),S('New game, online',0,b=>P.states['setup-online'](b)),
   S('Discover',0,b=>H.states['discover'](b)),S('Openings',0,b=>H.states['discover-openings'](b)),S('Puzzles',0,b=>Z.states['roadmap'](b)),S('the account',0,b=>H.states['home-wave'](b)),S('Look and feel',0,b=>H.states['home-look'](b)),
   S('the menu',0,b=>M.states['menu-discover'](b)),S('the menu\'s end',0,b=>M.states['menu-bottom'](b)),S('feedback',0,b=>M.states['feedback-home'](b)),S('sharing',0,b=>M.states['menu-share'](b)),S('the question to sign in',0,async b=>{await P.states['setup'](b);await P.tapBtn(b,/Friends$/,600);}),
@@ -41,8 +43,8 @@ const STAY=[];
 const LIMIT={};
 /* WHAT THE LAYOUT READER FINDS AND IS MEANT TO BE SO, by kind and words. */
 const MEANT=[];
-const CLEAR=['ct_keptgame','ct_mymistakes','ct_lastlesson','ct_daily3','ct_learnprog','ct_tacplace','ct_tacsolved'];
-async function reach(b,s){await b.page.setViewportSize({width:360,height:672});await b.open();await store(b,Object.fromEntries(CLEAR.map(x=>[x,null])));await s.go(b);await b.settle(500);}
+const CLEAR=['ct_keptgame','ct_mymistakes','ct_lastlesson','ct_daily3','ct_learnprog','ct_tacplace','ct_tacsolved','ct_firststeps','ct_lineintro'];
+async function reach(b,s){await b.page.setViewportSize({width:360,height:672});await b.open();await store(b,Object.assign({ct_welcome:'harness'},Object.fromEntries(CLEAR.map(x=>[x,null]))));await s.go(b);await b.settle(500);}
 async function page(b,p,ms){await b.page.setViewportSize({width:p.w,height:p.h});await b.page.waitForTimeout(ms==null?420:ms);}
 const READ=()=>{
   const r1=v=>Math.round(v*10)/10;const X=window.__ctDrawn;const c=X.small(43.5),vis=X.shown;
