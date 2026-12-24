@@ -5,12 +5,13 @@
 // question 261, Wed 23 Dec 2026]: signed out, five locks opened the Account sheet with the reason as the LAST of 18 lines, in gold inside the Pro card - so Friends, Play
 // nearby and Tournaments, which need only a sign-in, read as if they were paid. He had turned that down for Scan with camera on 21 Dec (gate 412). Now those three open the
 // same small pop-up, each under its own title, with Sign in and Not now and no Pro card; a locked style and the Coach keep the sheet, with the reason as its first line -
-// and while Pro is not on sale (gate 438) the reason does not tell him to buy it. Upload a photo, the button beside Scan with camera, was a sixth: it takes the pop-up too.
+// and while Pro is not on sale (gate 438) the reason does not tell him to buy it. Upload a photo, the button beside Scan with camera, was a sixth and took the pop-up too until batch 18 SC5: the phone
+// reads a photo itself now, so a scan asks nobody to sign in (gate 412).
 // GEOMETRY: kunal761 (his phone, R19), se (320x568) and a sideways phone with its real insets (812x375, 0,21,47,47).
 // THE ENGINE BRANCH: nothing here asks an engine for anything (New game, Look and feel, Home and the Account sheet); ct_pool '3' keeps the review pool off.
 // WHAT IT READS: the bundle under test (CT_APP). Everything is found by its WORDS and its place, never by a hook this build added (#432): the pop-up is the drawn box around
 // a button that reads 'Not now', the sheet is the fixed layer around the title 'Account', and a line is a painted text run, read in the order the eye meets them.
-//  Signed out, on New game, for each of Friends, Play nearby, Tournaments and Upload a photo:
+//  Signed out, on New game, for each of Friends, Play nearby and Tournaments:
 //  (a) PRECONDITION the tile is painted, a finger meets it, and no pop-up is up;
 //  (b) a tap opens the pop-up, and it says its title, Sign in and Not now and nothing else; the Account sheet and the Pro card are not on the screen;
 //  (c) the pop-up is inside the screen clear of the notch and the round corners, nothing in it is cut, and both buttons are at least 44 tall; New game behind it did not move;
@@ -38,7 +39,7 @@ const STUB=(cfg)=>{const me={uid:'u-ac8',name:'Test Player',email:'test.player@e
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 const TILES=[{k:'Friends',src:'^\\u{1F465} Friends$',title:'Sign in to add friends'},{k:'Play nearby',src:'^\\u{1F4CD} Play nearby$',title:'Sign in to play nearby'},
-  {k:'Tournaments',src:'^\\u{1F3C6} Tournaments$',title:'Sign in to join tournaments'},{k:'Upload a photo',src:'Upload a photo$',title:'Sign in to scan a board'}];
+  {k:'Tournaments',src:'^\\u{1F3C6} Tournaments$',title:'Sign in to join tournaments'}];
 const TITLES=[...new Set(TILES.map(t=>t.title))];
 // one look at the whole screen: the pop-up, the Account sheet's lines in reading order, and the button named by `src`
 const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json

@@ -62,8 +62,8 @@
     "to-what",
     "near-what",
     "call-what",
-    "ai-owner",
-    "ai-yours",
+    "photo-here",
+    "photo-none",
     "cnt-what",
     "pay-what"
    ]
@@ -293,7 +293,7 @@
     "near-why",
     "call-what",
     "call-why",
-    "ai-owner",
+    "photo-here",
     "cnt-why",
     "pay-why"
    ]
@@ -360,7 +360,7 @@
     "ask-age",
     "ask-remove"
    ],
-   "fact": "No personal data of a player goes to a third-party AI today: Photo to board and Ask why are on the developer's own account only (your answers 281 A and 292 A). For the day Ask why opens, its window is built (batch 18 SC7): before the first question it names Claude and Anthropic and says what goes there, and nothing is sent without the player's yes, which our server reads itself."
+   "fact": "No personal data of a player goes to a third-party AI today: a photo of a board is read on the phone itself (your answer 281 A), and Ask why is on the developer's own account only (292 A). For the day Ask why opens, its window is built (batch 18 SC7): before the first question it names Claude and Anthropic and says what goes there, and nothing is sent without the player's yes, which our server reads itself."
   },
   {
    "id": "a-support",

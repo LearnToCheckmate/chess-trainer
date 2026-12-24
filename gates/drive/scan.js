@@ -1,11 +1,19 @@
-// gates/drive/scan.js - drives the board scan's steps on the bundle under test: the New Game sheet's upload button fed a
-// picture, the scan's answer DOUBLED at the one seam the deployed bridge uses (window.CTCloud._scanBoard, see gate 28's
-// header for why that is honest and where it stops), then Check the board, the two questions, and Play or Analyze.
+// gates/drive/scan.js - drives the board scan's steps on the bundle under test: the New Game sheet's upload button fed a picture, Find the board
+// with its Read the board, then Check the board, the two questions, and Play or Analyze.
 // (batch 13, jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18.)
+// THE READER IS DOUBLED, NOT THE APP [RE-KEYED batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23]: the phone reads the picture itself now, with
+// window.CTBoardReader out of board-reader-1.js. The double stands there before the picture is chosen, so the app fetches nothing, and it says what the gate wants
+// said: which piece stands on each square AS THE PICTURE SHOWS IT, and which side is at the bottom (or that it cannot tell). Everything else is the app's own: the
+// picture's drawing, the two screens, the position it makes of the answers. That the real reader reads a real picture is gate 580's.
+// WHAT A PICTURE CANNOT SAY: whose move it is and the move's number. So the game starts at move 1, with the castling the kings and rooks still allow; a gate that
+// gives a FEN with other counters gets that board and not those counters (the server's readings never carried any either: functions/fen.js wrote '- 0 1').
 //
 //   const S=require('../drive/scan');
-//   await S.scan(b,{fen});                          // sign in, stub both readings with one answer, feed a picture
-//   await S.scan(b,{seq:[asShot,turned]});          // the two readings answered separately (a {reject:{code,message}} entry rejects)
+//   await S.scan(b,{fen});                          // sign in, the double, a picture, Read the board
+//   await S.scan(b,{fen,orientation:'black-bottom'});   // the picture shows Black at the bottom
+//   await S.scan(b,{fen,ask:true});                 // the reader cannot tell the side: the app asks, on Find the board; fen is the board with White at the bottom
+//   await S.cameraSide(b,'Black');                  // the answer to that question
+//   await S.stub(b,o); await S.feed(b);             // the same in two steps, for a gate that has the sheet up already
 //   const c=await S.check(b);                       // {step,title,line,board:{x,y,w,h},bottomLeft,squares:{e4:'white pawn',...},placement}
 //   await S.tapSquare(b,'e5'); await S.pick(b,'Empty square');   // fix one square
 //   await S.next(b); await S.answer(b,'turn','Black'); await S.answer(b,'side','White');
@@ -14,7 +22,7 @@
 //   ... {time:'1 min'} on scan or through: that clock is picked on the New Game sheet before the picture is fed. Play takes the sheet's
 //       pending clock (chess.jsx scanStart), so the game starts on it: a CLOCKED game against the computer from a chosen position. #557 QA27
 //
-// EVERYTHING IS FOUND BY WHAT IT SAYS - the dialog by its name, a square and a piece button by their aria-label, a question
+// EVERYTHING IS FOUND BY WHAT IT SAYS - the dialogs by their names, a square and a piece button by their aria-label, a question
 // by its words, Play and Analyze by their words - so no reading here depends on a data-ct hook the scan job added
 // (CLAUDE.md, #432: a check that reads only what the fix added cannot see the defect the fix removes).
 'use strict';
@@ -30,24 +38,27 @@ function png8(asym){
   return Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
 }
 const signIn=(b)=>b.page.evaluate(()=>{const C=window.CTCloud;if(!C||!C._emit)return false;C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});return true;});
-// the two readings of one photo: call 0 is the picture as shot, call 1 the picture turned 180 degrees
-// (a launch with pro:true replaces CTCloud with the harness's own stand-in, which has no facade: there the facade's one line -
-// scanBoard delegates to _scanBoard, index.html - is put on the stand-in, so the double still enters by _scanBoard)
-const stub=(b,seq)=>b.page.evaluate((seq)=>{const C=window.CTCloud;window.__scan={calls:0};
-  if(window.__ctProStub)C.scanBoard=function(img){return this._scanBoard?this._scanBoard(img):Promise.reject(new Error('cloud-not-ready'));};
-  C._scanBoard=function(){const i=window.__scan.calls++;const p=seq[Math.min(i,seq.length-1)];
-    return p&&p.reject?Promise.reject(Object.assign(new Error(p.reject.message||''),{code:p.reject.code})):Promise.resolve(p);};return true;},seq);
+// the double: o.fen the board (White at the bottom), o.orientation 'black-bottom' when the picture shows it turned, o.ask when the reader cannot tell the side
+const stub=(b,o)=>b.page.evaluate((o)=>{const C=' PNBRQKpnbrqk',g=[];for(const ch of String(o.fen).split(' ')[0].replace(/\//g,'')){if(/\d/.test(ch))for(let i=0;i<+ch;i++)g.push(0);else g.push(C.indexOf(ch));}
+  const down=o.orientation==='black-bottom'?'b':'w';if(down==='b')g.reverse();window.__scan={calls:0,finds:0};const all=()=>new Float32Array(64).fill(1);
+  window.CTBoardReader={double:true,CLASSES:C,grey:(d,w,h)=>new Float32Array(w*h),find:(p,w,h)=>{window.__scan.finds++;return {found:true,corners:[[0,0],[w,0],[w,h],[0,h]]};},refine:(p,w,h,c)=>c,
+    read:()=>{window.__scan.calls++;return {grid:g.slice(),raw:g.slice(),sure:all(),top:all(),changed:0,ms:0};},side:()=>({down:o.ask?null:down})};return g.length;},{fen:o.fen,orientation:o.orientation||null,ask:!!o.ask});
+const FIND='[role="dialog"][aria-label="Find the board"]';
+// a picture is chosen on the New Game sheet and read; ends on Check the board, or on Find the board where the side is asked
+async function feed(b,o){o=o||{};
+  await b.page.locator('input[type=file]').nth(1).setInputFiles({name:'board.png',mimeType:'image/png',buffer:png8(!!o.asym)});
+  await b.page.locator(FIND).waitFor({state:'visible',timeout:15000});await b.page.locator(FIND+' button[aria-label="Read the board"]').click();
+  await b.page.waitForFunction(()=>document.querySelector('[role="dialog"][aria-label="Check the board"]')||/^Which side/.test(((document.querySelector('[role="dialog"][aria-label="Find the board"] [role="status"]')||{}).innerText||'').trim()),null,{timeout:15000});
+  await b.settle(o.wait==null?300:o.wait);
+}
 async function scan(b,o){
   await P.states['setup'](b);await b.settle(200);
   if(o.time)await P.selectTime(b,o.time);
   await signIn(b);await b.settle(250);
-  const seq=o.seq||[Object.assign({ok:true,fen:o.fen},o.orientation?{orientation:o.orientation}:{})];
-  await stub(b,seq);
-  await b.page.locator('input[type=file]').nth(1).setInputFiles({name:'board.png',mimeType:'image/png',buffer:png8(!!o.asym)});
-  await b.settle(o.wait==null?1100:o.wait);
+  await stub(b,o);await feed(b,o);
 }
-// which side the camera was on, when the two readings disagree: found by its words
-async function cameraSide(b,side){await b.page.locator('button',{hasText:new RegExp('^'+side+"'s side$")}).first().click();await b.settle(500);}
+// which side is at the bottom of the picture, where the reader cannot tell: found by its words
+async function cameraSide(b,side){await b.page.locator(FIND+' button',{hasText:new RegExp('^'+side+'$')}).first().click();await b.settle(500);}
 const DLG='[role="dialog"][aria-label="Check the board"],[role="dialog"][aria-label^="Who moves next"]';
 // the screen as painted: its title and line by their place (the first two text rows), the board by the 8x8 grid inside
 // the dialog, each square by its aria-label ("e4, white pawn"), the orientation by which square is PAINTED bottom-left
@@ -109,4 +120,4 @@ const played=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[role="lo
 const rowBtn=(b,name)=>b.page.evaluate((name)=>{const x=[...document.querySelectorAll('button')].find(e=>(e.getAttribute('aria-label')||'')===name&&e.getBoundingClientRect().height>0&&!e.closest('[role="dialog"]'));if(!x)return null;
   const r=x.getBoundingClientRect();return {dis:!!x.disabled,w:Math.round(r.width),h:Math.round(r.height),words:(x.innerText||'').trim()};},name);
 const tapRow=async(b,name,wait)=>{await b.page.evaluate((name)=>{const x=[...document.querySelectorAll('button')].find(e=>(e.getAttribute('aria-label')||'')===name&&e.getBoundingClientRect().height>0&&!e.closest('[role="dialog"]'));if(x)x.click();},name);await b.settle(wait==null?400:wait);};
-module.exports={png8,signIn,stub,scan,cameraSide,check,tapSquare,pick,btn,tapBtn,next,answer,answered,start,through,best,occupied,played,rowBtn,tapRow,Q};
+module.exports={png8,signIn,stub,feed,scan,cameraSide,check,tapSquare,pick,btn,tapBtn,next,answer,answered,start,through,best,occupied,played,rowBtn,tapRow,Q};
