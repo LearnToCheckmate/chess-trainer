@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 83a4e1e..763a678 100644
+index 51b4d02..b69622b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19615,3 +19615,3 @@ function AppMain(){
-     const trio=ask&&!!curPuz.ask.lines;   /* DR20: a question of three lines has no header row, however short its first one is */
+@@ -19037,3 +19037,3 @@ function AppMain(){
+     const ask=!line&&!under&&!!(curPuz&&curPuz.ask&&puzMsg===curPuz.ask.text);   /* DR13: the question before his first move, with the games it is from in a small line under it */
 -    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
 +    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=!puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
      const _nx=(pzSetFin&&pzSet)?tacSetAfter(pzSolvedMap,pzSet.t):-1;   /* TS11: the finished set's offer */

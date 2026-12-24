@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 83a4e1e..c6e86ae 100644
+index 51b4d02..1813865 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19631,3 +19631,3 @@ function AppMain(){
-         :trio?(<>{curPuz.ask.lines.map((t,i)=>t?(<div key={i} data-ct={'pz-ask-'+i} style={i===1?{margin:curPuz.ask.low?'2px 0':'5px 0',...(curPuz.ask.low?null:{fontSize:'1.1em',lineHeight:1.31}/* 16 on 21 on a phone, and as much larger than its neighbours on an iPad */),fontWeight:800,color:MVB_INK.info}:undefined}>{t}{' '}</div>):null)}</>)/* DR20: a plain line, a bold one, a plain one */
+@@ -19053,3 +19053,3 @@ function AppMain(){
+         :gt?gt.slice(w.head?1:0).map((t,i,a)=>i?<div key={i} style={{...(gLow?{display:'inline'}:{marginTop:5}),fontWeight:gq&&i===a.length-1?700:undefined}}>{gLow?' ':''}{sanTx(t,true)}</div>:<span key={i}>{sanTx(t,true)}</span>)
 -        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
 +        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{false&&kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
      </MvBubble>);};

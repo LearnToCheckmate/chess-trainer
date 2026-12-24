@@ -150,7 +150,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 DR20 (gate 616): the clock in a game text, the time a move took, the moves made too fast in a review and over his lost games, the count, the list, what a practice deals and the words (no apostrophe here, gate 79 X1)
   'FAST_COST','FAST_UNDER','FAST_PART','FAST_MIN','FAST_SET','CLK_AT','clkCtl','clkMay','clkAll','clkTimes','fastIs','_revTimes','revTimes','fastOf','takeFast','fastSecs','clkTxt','fastTxt','fastRead','fastKeep','fastRow','fastTally','fastList','FAST_NO','fastWord','fastCard','fastCount','fastAbout','fastLeft','fastSay','fastPicks','FAST_RULE','fastGame','fastDeal','fastDoor','FAST_NAME','fastPut','fastAsk',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
-  'pieceOf','pieceGone'];
+  'pieceOf','pieceGone',
+  // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
+  'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,
