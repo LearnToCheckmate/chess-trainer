@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3374,7 +3374,7 @@
+       if(seeSq({...g2,turn:them},mv.tr,mv.tc,them)>0)return null;let sq='';for(let r=0;r<8&&!sq;r++)for(let c=0;c<8;c++){const x=g2.board[r][c];if(x&&x.c===them&&x.t===t&&moveHits(g2.board,mv.tr,mv.tc,r,c)){sq=rc2sq(r,c);break;}}return {t,sq};})();
+     /* PZ21: who gives the check. by.own: the man that moves; else the one behind it, and a castle's is the rook's */
+     const _by=st2==='check'?_checkBy(g2.board,me,mv.tr,mv.tc):null,_off=!!_by&&!_by.own,_cast=!!mv.castle;
+-    if(inChk){const net=_mvCapNet(pos,g2,mv);if(net>0){const o=_crOut(pos,mv,san),x=pos.board[mv.tr][mv.tc]||{t:'p'},back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);return {k:'take',hint:o.hint,say:san+' wins the '+nm(x.t)+(back>0?' for the '+nm(pc.t):'')+'.'};}return _crOut(pos,mv,san);}
++    if(false){const net=_mvCapNet(pos,g2,mv);if(net>0){const o=_crOut(pos,mv,san),x=pos.board[mv.tr][mv.tc]||{t:'p'},back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);return {k:'take',hint:o.hint,say:san+' wins the '+nm(x.t)+(back>0?' for the '+nm(pc.t):'')+'.'};}return _crOut(pos,mv,san);}
+     if(_ft){const on=nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'');return _off&&!_cast?{k:'forkcheck',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check, and the '+nm(pc.t)+' hits the '+on+'.',say:san+' uncovers a check from the '+nm(_by.t)+' and attacks the '+on+'.'}
+       :{k:'forkcheck',hint:'Your '+nm(pc.t)+' has a check that also hits the '+on+'.',say:san+' checks the king and attacks the '+on+'.'};}
+     if(st2!=='check'){   /* PZ21: his own check comes before their threat */

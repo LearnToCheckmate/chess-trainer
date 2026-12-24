@@ -39,7 +39,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="sum">
 <b>Cost</b><span>25 US dollars, once. Everything else is free.</span>
 <b>Time</b><span>You work about four hours. The rest is waiting: for the company's D-U-N-S number if it has none yet, and for Google.</span>
-<b>Now</b><span>You can do step 3 today. The others wait for the name.</span>
+<b>Now</b><span>Nothing yet. The steps wait for the name, and the test build of step 3 is switched on with you, at the store sitting.</span>
 </div>
 
 <h2>Have this ready</h2>
@@ -76,6 +76,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>3</i>Look at the test app</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes</span></div>
 <ul>
+<li>The test build is not switched on yet: that is yours to do, at the store sitting. Its file stands ready beside the project, as android/android-test-build.yml, and goes into the folder .github/workflows then.</li>
 <li>On github.com open the project and tap <b>Actions</b>.</li>
 <li>Tap <b>Android test build</b>, then <b>Run workflow</b>.</li>
 <li>Wait for the green tick and open that line.</li>
@@ -110,7 +111,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>On github.com tap <b>Code</b>, then <b>Download ZIP</b>. Unpack it.</li>
 <li>In Android Studio open the folder <b>android</b> inside it.</li>
 <li>Menu <b>Build</b>, then <b>Generate Signed Bundle / APK</b>, then <b>Android App Bundle</b>.</li>
-<li>Under Key store path tap <b>Create new</b>. Pick a password. Set 25 years or more.</li>
+<li>Under Key store path tap <b>Create new</b>. Pick a password. Set 25 years or more. The signing key is yours alone to make, at the store sitting.</li>
 <li>Save that key file outside the project, and keep it and its password in your password manager.</li>
 <li>Never put the key file on GitHub. The project is public.</li>
 <li>Choose <b>release</b> and tap <b>Create</b>. You get app-release.aab.</li>
@@ -162,7 +163,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 
 <h2>Not finished yet</h2>
 <ul>
-<li>Nobody has seen it build. The first run of step 3 shows that.</li>
+<li>Nobody has seen it build. The first run of step 3 shows that, once the test build is switched on.</li>
 <li>Google asks every app where players can write to each other for a way to report and to block a player. The app has a chat in online games and no such button yet.</li>
 <li>Pro is not on sale. If you sell it inside the Android app, Google asks for its own way of paying.</li>
 <li>Holding the icon offers Play, Puzzles, Review and Discover. Each opens its screen once the app knows these four addresses. Until then they open Home.</li>

@@ -1,0 +1,15 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21489,3 +21489,3 @@
+                 {_chip(!!_F.mist,'? mistake','gf-mist',()=>gfTog('mist',1),'#f0a24e')}
+-                {vp.w<360&&_marksQ({margin:'10px'})}
++                {null}
+                 {/* #553 B1: the Result and Time control groups, in the panel's chip look (44px), each group starting on its own line */}
+@@ -21523,4 +21523,4 @@
+               <div ref={gamesListRef} data-ct="glist-line" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,minHeight:_gfIn?36:44}}>
+-                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>}
+-                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2px'})}
++                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span></span>}
++                {null}
+                 {/* #548 item (123), jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's pick

@@ -31,7 +31,7 @@ A picture is the same when its PNG is the same byte for byte and the words on it
    SAME w1280h800 menu  picture 79eabc7f3c83 79eabc7f3c83  words equal (967 967)  title "Chess Trainer"
    SAME w1280h800 account  picture a05f763a2751 a05f763a2751  words equal (878 878)  title "Chess Trainer"
 
-2. THE LEGAL PAGES. In that same run they were NOT the same, 8 of 8 (375x761 and 1280x800, the words equal, the pictures not):
+2. THE LEGAL PAGES: THE SAME, 16 OF 16, AFTER ONE MEND. In the run of 23 Dec they were NOT the same, 8 of 8 (375x761 and 1280x800, the words equal, the pictures not):
    DIFF kunal761 privacy  picture 6e80368d6e49 bc709b12d92a  words equal (8912 8912)  title "Privacy Policy · Chess Trainer"
    DIFF kunal761 terms  picture 8ad47cb31a1e 2aefd772ab93  words equal (3729 3729)  title "Terms of Service · Chess Trainer"
    DIFF kunal761 refund  picture 709e55f0c36e 32dcb68393d5  words equal (1874 1874)  title "Refunds & Cancellation · Chess Trainer"
@@ -46,8 +46,26 @@ A picture is the same when its PNG is the same byte for byte and the words on it
    delete-account.html and index.html of 84e0899a, with WB1's marks taken out (13, 12, 9, 8 and 10 of them), is the page of e0687c1f byte for byte,
    and no style or script of those pages names a mark. So the pages differ only by attributes that nothing reads.
    The same check on the pages before the mend (WB1_AFTER=f5e68c90) says DIFF for the four legal pages: it sees what the browser saw.
-   IN THE BROWSER, AFTER THE MEND: NOT RUN YET. On 24 Dec 2026 at 03:30Z no core was free (5-minute load 5.70, 40 runs in the line).
-   The command is "pages" above; it draws 16 pairs (four pages at 375x761, 320x568, 820x1180 and 1280x800) and its lines belong here.
+   IN THE BROWSER, AFTER THE MEND: THE SAME, 16 OF 16. Measured on 24 Dec 2026 at about 04:08Z (11:08pm ET, 23 Dec) with "pages" above, through the run line:
+   the four pages, whole, at 375x761, 320x568, 820x1180 and 1280x800 (picture before, picture after, how tall, the words):
+   SAME 375x761 privacy.html  picture 6e80368d6e49 6e80368d6e49 (8249 tall)  words equal (8912)
+   SAME 375x761 terms.html  picture 8ad47cb31a1e 8ad47cb31a1e (3942 tall)  words equal (3729)
+   SAME 375x761 refund.html  picture 709e55f0c36e 709e55f0c36e (2108 tall)  words equal (1874)
+   SAME 375x761 delete-account.html  picture f8bff1648536 f8bff1648536 (2549 tall)  words equal (2348)
+   SAME 320x568 privacy.html  picture a68fc99f77f6 a68fc99f77f6 (9851 tall)  words equal (8912)
+   SAME 320x568 terms.html  picture 5fa95798da58 5fa95798da58 (4523 tall)  words equal (3729)
+   SAME 320x568 refund.html  picture e1814bae2d36 e1814bae2d36 (2451 tall)  words equal (1874)
+   SAME 320x568 delete-account.html  picture 62c5216d553a 62c5216d553a (2927 tall)  words equal (2348)
+   SAME 820x1180 privacy.html  picture 748e70b5c952 748e70b5c952 (4866 tall)  words equal (8912)
+   SAME 820x1180 terms.html  picture 92f9079ee2bd 92f9079ee2bd (2594 tall)  words equal (3729)
+   SAME 820x1180 refund.html  picture b4bc774028a6 b4bc774028a6 (1456 tall)  words equal (1874)
+   SAME 820x1180 delete-account.html  picture 172a9672c2ab 172a9672c2ab (1646 tall)  words equal (2348)
+   SAME 1280x800 privacy.html  picture dc5bed70a9c6 dc5bed70a9c6 (4866 tall)  words equal (8912)
+   SAME 1280x800 terms.html  picture c416df763d1c c416df763d1c (2594 tall)  words equal (3729)
+   SAME 1280x800 refund.html  picture e1d0ce0c9a76 e1d0ce0c9a76 (1456 tall)  words equal (1874)
+   SAME 1280x800 delete-account.html  picture e815a4735c73 e815a4735c73 (1646 tall)  words equal (2348)
+   legal pages: 16 of 16 the same, before (e0687c1f) and after (84e0899a)
+   The pictures before at 375x761 and 1280x800 are the ones the run of 23 Dec drew (6e80368d6e49, dc5bed70a9c6 and so on): the two runs agree.
 
 3. WHAT THIS DOES NOT COVER. Other jobs changed privacy.html and index.html after 84e0899a; their changes are theirs and are not compared here.
    Gate 516 holds the rest of the job on every run: the marks, the files up to date, nothing typed by hand, and a trial with six other values.

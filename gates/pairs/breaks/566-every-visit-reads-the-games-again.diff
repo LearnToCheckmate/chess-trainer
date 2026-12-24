@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17196,7 +17196,7 @@
+@@ -17353,7 +17353,7 @@
    useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
      (async()=>{
        if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;

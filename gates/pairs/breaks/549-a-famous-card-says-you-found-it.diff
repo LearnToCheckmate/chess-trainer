@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3473,7 +3473,7 @@
+     if(offered)return 'Your '+nm(pc.t)+on+(missed?' could be given up here, and it held.':' can be given up here, and it holds.');
+     for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||t.t==='p'||(r===mv.fr&&c===mv.fc))continue;
+       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)>0)
+-        return 'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked. '+(missed?'There was something better than saving it.':who?'There is something better than saving it.'/* PZ21: a famous game's card, or a followed player's */:'You found something better than saving it.');}
++        return 'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked. '+(missed?'There was something better than saving it.':'You found something better than saving it.');}
+     const cr=concreteRead(pos,mv);if(cr&&cr.hint)return /\b[a-h][1-8]\b/.test(cr.hint)?cr.hint:(cr.hint.replace(/\.?$/,'')+': look at your '+nm(pc.t)+on+'.');   /* #550 (same job): a reading that names no square gets the piece and its square */
+     void lead;return null;
+   }catch(e){return null;}
