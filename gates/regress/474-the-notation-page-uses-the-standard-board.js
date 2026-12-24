@@ -19,7 +19,9 @@
 //  (g) the words are whole: the task, the sentence and the score on one line each, the rule and the page's line in whole lines, the last of them reached by scrolling their own box;
 //  (h) Symbols: the quiz's answers are 44 or more tall and whole and can be brought under a finger; the right one is ticked; Next is 44 and asks another; Pieces: its six lines are whole;
 //  (i) one Back and one menu; no tab bar, as on every page with a board; Back leads to Discover;
-//  (j) no words under 12 points on the three tabs; (k) zero app errors.
+//  (j) no words under 12 points on the three tabs; (k) zero app errors;
+//  (l) [batch 18 LY37 and LY39, B20; his A on questions 282 and 284, gates 591 and 593] on an upright iPad and in a computer's window what he reads is larger, as on every other page
+//      with a board: the rule 17 points, the page's line 16, the two lists and the quiz 17, and no word on the three tabs under 13.
 // CT_G474_SHOT=<path prefix> takes a picture of each tab at each size it runs. CT_G474_CELLS=<a,b> runs some sizes.
 // KNOW ITS LIMIT: the target square is drawn by chance, so the squares tapped are chosen from the task on the screen; headless DejaVu is wider than his phone's face.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=118 red=16 scope=trial:9ce7430d6d01 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json, break the-board-is-300-wide-again: the board is no wider than 300 again, as before the job - red: TC-LS20b, TC-LS20c; the real code (bundle 04773baa79c6) 118 of 118 in the same run
@@ -84,6 +86,8 @@ L.run(async()=>{
     L.say(six.every(x=>x&&x.l>=ins[2]-0.5&&x.r<=z.vw-ins[3]+0.5),'TC-LS20h '+T+'Pieces: its six lines are there and inside the screen ('+six.filter(Boolean).length+' of 6)',six);
     const small=[...a.words,...y.words,...z.words].filter(x=>x.fs<12);
     L.say(a.words.length>5&&y.words.length>10&&z.words.length>6&&small.length===0,'TC-LS20j '+T+'no words under 12 points on its three tabs ('+(a.words.length+y.words.length+z.words.length)+' read)',small.slice(0,5));
+    if(/^w(820h1180|1280h800)$/.test(cell.tag)){const all=[...a.words,...y.words,...z.words],at=(l,re)=>l.filter(x=>re.test(x.t)).map(x=>x.fs),R1=at(a.words,/^Files are the columns$/),I1=at(a.words,/^Every square has a name/),P1=at(z.words,/^(Queen|Rook|Bishop)\.$/),Q1=at(y.words,/^What does$/);
+      L.say(R1.length===1&&R1[0]>=17&&I1.length===1&&I1[0]>=16&&P1.length===3&&P1.every(f=>f>=17)&&Q1.length===1&&Q1[0]>=17&&all.every(x=>x.fs>=13||!/[A-Za-z0-9]/.test(x.t)),'TC-LS20l '+T+'what he reads is larger there: the rule '+R1+', the page\'s line '+I1+', the pieces '+P1.join('/')+', the quiz '+Q1+'; no word under '+Math.min(...all.filter(x=>/[A-Za-z0-9]/.test(x.t)).map(x=>x.fs)),{small:all.filter(x=>x.fs<13).slice(0,5)});}
     L.say(a.back===1&&a.menu===1&&a.bar===0,'TC-LS20i '+T+'one Back, one menu and no tab bar on the page ('+a.back+', '+a.menu+', '+a.bar+')',{});
     await click(b,'^Squares$');const bk=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1&&(/^\u2039? ?Back$/.test((x.innerText||'').trim())||x.getAttribute('aria-label')==='Back')).pop();if(!e)return false;e.click();return true;});await b.settle(700);
     const dis=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>x.getBoundingClientRect().width>1&&/Read chess notation/.test(x.innerText||'')));

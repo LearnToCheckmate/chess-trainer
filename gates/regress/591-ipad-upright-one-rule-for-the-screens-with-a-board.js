@@ -75,7 +75,7 @@ const SCREENS={
   online:{store:{ct_bril_reset_v1:'1'},url:'index.html?g=ABCDE',stub:true,open:async b=>{await b.settle(900);},rows:[/^Flip/],bars:true},
   review:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);},rows:[/^Next move$/],bars:true,review:true},
   reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await WHY(b);},from:'review',then:async b=>{await WHY(b);},rows:[/^Next move$/],review:true,bubble:true},
-  analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/Exit analysis/],review:true,ana:true},
+  analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/^Back to the game$/],bars:true,review:true,ana:true},
 };
 const WHY=async b=>{R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);};
 const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
@@ -103,7 +103,8 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
   if(!S.bars)L.say(say.length>0&&say.every(x=>x.fs>=15)&&say.some(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=4&&!small.length,T+'f no word on the page is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
   if(S.bars)L.say(o.names.length===2&&o.names.every(x=>Math.abs(x.bar-x.name)<=1.5),T+'g the names stand in the middle of their bars: '+o.names.map(x=>x.t+' '+x.name+' of '+x.bar).join('; '),o.names);
-  if(S.review){const hd=o.btn.filter(x=>x.t<(real?26+48:50)),has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
+  if(S.ana){const e=o.txt.filter(x=>/^rev-engline(-moves|-over)?$/.test(x.ct)),q=o.txt.find(x=>x.ct==='rev-engline-label');L.say(!!q&&e.every(x=>x.fs>=17),T+'f the engine\'s best line is 17 points beside its name ('+(q?q.fs:'missing')+'): '+e.map(x=>x.t+' '+x.fs).join(', '),e.concat(q||[]));}
+  if(S.review){const hd=o.btn.filter(x=>(x.t+x.b)/2<(real?26+48:50)) /* by its middle: the taps of the graph's marks reach up into the row */,has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
   L.say(o.over<=1&&errs.length===0,T+'k nothing scrolls and no app error',{over:o.over,errs:errs.slice(0,3)});}
 // the lines about every screen of one iPad together
 function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=Math.max(...W.map(x=>x[1])),t=W.map(x=>x[2]);

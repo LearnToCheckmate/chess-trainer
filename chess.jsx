@@ -7938,6 +7938,15 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   ct('pz-top','pz-bottom')+'{width:var(--bdw)!important;padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important;box-sizing:border-box}',
   U+'[data-pzgoal="1"]{font-size:20px!important;line-height:1.25!important;min-height:0!important}',
   U+'[data-ct="pz-chips"]>span{font-size:14px!important;padding:3px 11px!important}',
+  ct('pz-type-none','pz-type-wait')+'{font-size:13px!important}',
+  /* the analysis board: the engine's best line and its name on one row, under the sentence on the move he tries, in the graph's place */
+  ct('rev-engline-top')+'{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}',
+  U+'[data-ct="rev-engline-top"]>[data-ct="rev-why-txt"]{grid-column:1/-1}',
+  ct('rev-engline-label')+'{font-size:13px!important;margin-bottom:0!important}',
+  U+'[data-ct="rev-engline-top"] [data-ct="rev-engline"]{font-size:17px!important}',
+  /* the notation page: its tabs, and its two lists and their quiz */
+  U+'[data-ct="notation-tabs"]>button{font-size:16px!important}',
+  U+'[data-ntx]{font-size:17px!important}',
   /* Tactics and Strategy: the card holds no empty room, it rests on the board; the task first, the switch and the level under it (his picture), as Puzzles' card has them */
   ct('tactics-above')+'{justify-content:flex-end}',
   ct('tactics-idea','tactics-strat-text')+'{flex:0 1 auto!important;display:flex;flex-direction:column;font-size:var(--tfs,18px)!important;line-height:1.35!important;padding:9px 14px!important}',
@@ -8073,11 +8082,17 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   /* what he reads */
   U+'[data-pzgoal="1"]{font-size:18px!important;line-height:1.3!important}',
   U+'[data-ct="pz-chips"]>span{font-size:14px!important}',
+  ct('pz-type-none','pz-type-wait')+'{font-size:13px!important}',
   ct('tactics-idea','tactics-strat-text','tactics-strat-title')+'{font-size:17px!important;line-height:1.4!important}',
   ct('tactics-status')+' span{font-size:16px!important}',
   ct('notation-rule')+'{font-size:17px!important;line-height:24px!important}',
   ct('notation-intro','notation-score')+'{font-size:16px!important;line-height:22px!important}',
   U+'[data-ct="notation-tabs"]>button{height:'+R+';font-size:16px!important}',
+  U+'[data-ntx]{font-size:17px!important}',
+  /* the analysis board: the sentence on the move he tries, two lines of it, and the engine's best line; the box they stand in grows and the graph under it gives way */
+  U+'[data-ct="rev-why-txt"][data-say="ana"]{height:44px!important;font-size:17px!important;line-height:22px!important}',
+  ct('rev-engline-label')+'{font-size:13px!important}',
+  U+'[data-ct="rev-engline"][data-wrap="1"]{font-size:17px!important}',
   ct('tactics-strat-text')+'{flex:0 1 auto!important}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it (as LY37) */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:10px}',
@@ -8969,18 +8984,19 @@ function NotationTrainer({light,dark,land,safeB,guest,layer,onBack,onMenu}){
   const [mi,setMi]=useState(0);const [mPick,setMPick]=useState(null);
   const mq=MQ[mi%MQ.length];const mopts=(()=>{const a=MO[mq.m].slice();for(let i=a.length-1;i>0;i--){const j=(mi*31+i*17+7)%(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;})();
   const tabBtn=(k,lbl)=>(<button key={k} data-ct={'notation-tab-'+k} aria-pressed={tab===k} onClick={()=>setTab(k)} style={{flex:1,height:ACT_H,boxSizing:'border-box',padding:'0 4px',borderRadius:12,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>{lbl}</button>);
-  const pieceRow=(t,letter,desc)=>(<div key={t} style={{display:'flex',alignItems:'center',gap:11,padding:'8px 4px',borderBottom:'1px solid rgba(255,255,255,.08)'}}><span style={{width:30,textAlign:'center'}}><Piece t={t} color="w" sz={26}/></span><span style={{width:26,fontWeight:900,fontSize:18,color:'var(--ac2)',textAlign:'center'}}>{letter}</span><span style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>{desc}</span></div>);
-  const symRow=(s,desc)=>(<div key={s} style={{display:'flex',alignItems:'center',gap:11,padding:'7px 4px',borderBottom:'1px solid rgba(255,255,255,.08)'}}><span style={{minWidth:48,fontWeight:900,fontSize:15,color:'var(--ac2)',fontFamily:'monospace'}}>{s}</span><span style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>{desc}</span></div>);
+  const pieceRow=(t,letter,desc)=>(<div key={t} style={{display:'flex',alignItems:'center',gap:11,padding:'8px 4px',borderBottom:'1px solid rgba(255,255,255,.08)'}}><span style={{width:30,textAlign:'center'}}><Piece t={t} color="w" sz={26}/></span><span style={{width:26,fontWeight:900,fontSize:18,color:'var(--ac2)',textAlign:'center'}}>{letter}</span><span data-ntx="1" style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>{desc}</span></div>);
+  const symRow=(s,desc)=>(<div key={s} style={{display:'flex',alignItems:'center',gap:11,padding:'7px 4px',borderBottom:'1px solid rgba(255,255,255,.08)'}}><span data-ntx="1" style={{minWidth:48,fontWeight:900,fontSize:15,color:'var(--ac2)',fontFamily:'monospace'}}>{s}</span><span data-ntx="1" style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>{desc}</span></div>);
   /* the words, said once: upright they stand round the board, sideways beside it. The box of words shows whole lines only, and scrolls under a fade where they do not all fit. */
   const wRef=useRef(null);const [more,setMore]=useState(false);const wCheck=()=>{const e=wRef.current;setMore(!!e&&e.scrollTop+e.clientHeight<e.scrollHeight-1);};
   useLayoutEffect(()=>{wCheck();},[tab,pb,vw,land]);
+  const big=!land&&padPage(),lh=big?24:20;   /* LY37: what he reads round the board of an upright iPad is 16 and 17 points (held sideways the sheet says so, LY39) */
   const roomy=!land&&pb.up>=156;   /* the box above the board holds the page's name, its line and the task under the tabs; a shorter phone keeps the task there and puts the line under the rule */
   const head=<div style={{fontFamily:'var(--head)',fontSize:19,lineHeight:'24px',color:'#fff',fontWeight:700,textAlign:'center'}}>Read chess notation</div>;
-  const intro=<div data-ct="notation-intro" style={{fontSize:14,lineHeight:'20px',color:'rgba(255,255,255,.62)',textAlign:roomy?'center':'left'}}>Every square has a name, and every move is written down.</div>;
-  const rule=<div data-ct="notation-rule" style={{fontSize:14,lineHeight:'20px',color:'rgba(255,255,255,.88)'}}>Files are the columns <b>a</b> to <b>h</b> (left to right from White's side). Ranks are the rows <b>1</b> to <b>8</b> (bottom to top). A square is its file then its rank, like <b style={{color:'var(--ac2)'}}>e4</b>.</div>;
+  const intro=<div data-ct="notation-intro" style={{fontSize:big?16:14,lineHeight:big?'22px':'20px',color:'rgba(255,255,255,.62)',textAlign:roomy?'center':'left'}}>Every square has a name, and every move is written down.</div>;
+  const rule=<div data-ct="notation-rule" style={{fontSize:big?17:14,lineHeight:lh+'px',color:'rgba(255,255,255,.88)'}}>Files are the columns <b>a</b> to <b>h</b> (left to right from White's side). Ranks are the rows <b>1</b> to <b>8</b> (bottom to top). A square is its file then its rank, like <b style={{color:'var(--ac2)'}}>e4</b>.</div>;
   const ask=<div data-ct="notation-ask" style={{fontSize:17,lineHeight:'24px',fontWeight:800,color:'#fff',textAlign:'center',flexShrink:0}}>Tap <span style={{color:'var(--ac2)',fontSize:'1.35em'}}>{name(tgt.r,tgt.c)}</span></div>;
-  const line=<div style={{display:'flex',justifyContent:'space-between',gap:10,height:20,flexShrink:0,fontSize:14.5,lineHeight:'20px',whiteSpace:'nowrap'}}><span role="status" data-ct="notation-said" style={{color:'#ec9a90',fontWeight:800}}>{said?'That is '+said+'.':''}</span><span data-ct="notation-score" style={{color:'rgba(255,255,255,.65)'}}>Score {sc.right}/{sc.total}{sc.total>=5&&sc.right/sc.total>=0.8?'. Nice eye!':''}</span></div>;
-  const words=(h)=><div ref={wRef} data-ct="notation-words" className="scroll" onScroll={wCheck} style={{flex:'0 1 auto',maxHeight:Math.max(20,Math.floor(h/20)*20),overflowY:'auto',WebkitMaskImage:more?'linear-gradient(#000 70%,transparent)':undefined,maskImage:more?'linear-gradient(#000 70%,transparent)':undefined}}>{rule}{!roomy&&<div style={{height:4}}/>}{!roomy&&intro}</div>;
+  const line=<div style={{display:'flex',justifyContent:'space-between',gap:10,height:20,flexShrink:0,fontSize:big?16:14.5,lineHeight:'20px',whiteSpace:'nowrap'}}><span role="status" data-ct="notation-said" style={{color:'#ec9a90',fontWeight:800}}>{said?'That is '+said+'.':''}</span><span data-ct="notation-score" style={{color:'rgba(255,255,255,.65)'}}>Score {sc.right}/{sc.total}{sc.total>=5&&sc.right/sc.total>=0.8?'. Nice eye!':''}</span></div>;
+  const words=(h)=><div ref={wRef} data-ct="notation-words" className="scroll" onScroll={wCheck} style={{flex:'0 1 auto',maxHeight:Math.max(lh,Math.floor(h/lh)*lh),overflowY:'auto',WebkitMaskImage:more?'linear-gradient(#000 70%,transparent)':undefined,maskImage:more?'linear-gradient(#000 70%,transparent)':undefined}}>{rule}{!roomy&&<div style={{height:4}}/>}{!roomy&&intro}</div>;
   const tabs=<div data-ct="notation-tabs" style={{display:'flex',gap:6,flexShrink:0}}>{tabBtn('squares','Squares')}{tabBtn('pieces','Pieces')}{tabBtn('symbols','Symbols')}</div>;
   const board=<div ref={nbRef} data-ct="notation-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>{const lt=(r+c)%2===0;const fl=flash&&flash.r===r&&flash.c===c;const bg=fl?(flash.ok?'#52b788':'#e05a52'):(lt?light:dark);return(<div key={r+'-'+c} onClick={()=>tap(r,c)} style={{aspectRatio:'1',background:bg,position:'relative',cursor:'pointer'}}>
@@ -9010,9 +9026,9 @@ function NotationTrainer({light,dark,land,safeB,guest,layer,onBack,onMenu}){
         {symRow('e.p.','En passant, a special pawn capture.')}
       </div>;
   const quiz=<div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'12px 13px'}}>
-        <div style={{fontSize:'clamp(14px,2.9vw,15px)',fontWeight:800,color:'#fff',marginBottom:9,textAlign:'center'}}>What does <span style={{color:'var(--ac2)',fontFamily:'monospace'}}>{mq.m}</span> mean?</div>
+        <div data-ntx="1" style={{fontSize:'clamp(14px,2.9vw,15px)',fontWeight:800,color:'#fff',marginBottom:9,textAlign:'center'}}>What does <span style={{color:'var(--ac2)',fontFamily:'monospace'}}>{mq.m}</span> mean?</div>
         <div style={{display:'flex',flexDirection:'column',gap:7}}>
-          {mopts.map((o,i)=>{const picked=mPick===o;const right=o===mq.a;const show=mPick!=null;return(<button key={i} data-ct="notation-answer" onClick={()=>{if(mPick==null)setMPick(o);}} style={{textAlign:'left',minHeight:ACT_H,padding:'9px 12px',borderRadius:12,background:show&&right?'rgba(82,183,136,.22)':show&&picked&&!right?'rgba(224,90,82,.2)':'rgba(255,255,255,.06)',border:show&&right?'1px solid #52b788':show&&picked?'1px solid #e05a52':'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)',cursor:mPick==null?'pointer':'default'}}>{o}{show&&right?'  ✓':''}</button>);})}
+          {mopts.map((o,i)=>{const picked=mPick===o;const right=o===mq.a;const show=mPick!=null;return(<button key={i} data-ct="notation-answer" data-ntx="1" onClick={()=>{if(mPick==null)setMPick(o);}} style={{textAlign:'left',minHeight:ACT_H,padding:'9px 12px',borderRadius:12,background:show&&right?'rgba(82,183,136,.22)':show&&picked&&!right?'rgba(224,90,82,.2)':'rgba(255,255,255,.06)',border:show&&right?'1px solid #52b788':show&&picked?'1px solid #e05a52':'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)',cursor:mPick==null?'pointer':'default'}}>{o}{show&&right?'  ✓':''}</button>);})}
         </div>
         {mPick!=null&&(<button data-ct="notation-next" onClick={()=>{setMPick(null);setMi(i=>i+1);}} style={{marginTop:10,width:'100%',minHeight:ACT_H,padding:'10px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>Next →</button>)}
       </div>;
