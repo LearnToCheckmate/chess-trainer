@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20692,7 +20692,7 @@
+   const lookFoot=()=>{const S=lookSt,x=lookNow(),X=lookRunRef.current;if(!S||!x)return null;const n=X.cards.length,B=S.ph==='ask'?LOOK_BTN[x.k].map(([v,t])=>[v?'twice-fine':'twice-slip',t,()=>lookTap(v),1]):S.ph==='play'?[['twice-show','Show me',()=>lookSaid(false,{shown:true}),0]]
+       :S.ph==='done'?[['twice-next','Next',lookNext,1]]:[['twice-again','Next round',()=>startLook(X.from),1],['twice-back',X.from==='puzzle'?'Back to Puzzles':'Back to Review',exitMistakes,0]];
+     return(<><div data-ct="drill-row" data-look={S.ph} style={{display:'grid',gridTemplateColumns:'repeat('+B.length+',minmax(0,1fr))',gap:8,width:'100%',alignItems:'stretch'}}>
+-        {B.map(([ct,t,f,on])=>(<button key={ct} type="button" data-ct={ct} data-rowbtn="1" onClick={f} style={{...footBtnStyle({primary:!!on,text:true,flex:'1 1 0',minW:0}),minHeight:48,fontSize:16,letterSpacing:0,lineHeight:'18px',whiteSpace:'normal',padding:'0 4px'}}>{t}</button>))}</div>
++        {B.map(([ct,t,f,on])=>(<button key={ct} type="button" data-ct={ct} data-rowbtn="1" onClick={f} style={{...footBtnStyle({primary:!!on&&ct!=='twice-fine',text:true,flex:'1 1 0',minW:0}),minHeight:48,fontSize:16,letterSpacing:0,lineHeight:'18px',whiteSpace:'normal',padding:'0 4px'}}>{t}</button>))}</div>
+       <div data-ct="drill-count-row" data-nav3="1" style={{height:40,width:'100%',boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center'}}><span data-ct="twice-count" role="status" style={{fontSize:14,lineHeight:'18px',fontWeight:600,color:'rgba(255,255,255,.72)',textAlign:'center'}}>{lookLine(drillPosRef.current+1,n,S.ph==='ask'||S.ph==='play'?0:X.done,X.right)}</span></div></>);};
+   useEffect(()=>{if(harnessDev)window.__ctLook={start:startLook,read:()=>({st:lookStRef.current,at:drillPosRef.current,run:lookRunRef.current})};});   // for the gates: what the screen stands on
+   /* DR7: a card used to leave the store here at its first right answer; now it waits for one more showing and goes after that (mistakeRight) */
