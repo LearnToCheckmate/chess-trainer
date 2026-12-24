@@ -3206,6 +3206,15 @@ As a player whose game is still going, or has just ended, the grade of its last 
 - A review made on the server says the same. (TC-RV73f)
 - It takes no time to speak of: of my 42 reviewed games two ask for one search each; of the moves of a game in progress 1 in 60 leaves one reply and 1 in 20 is such a slip, one search of about three seconds on my phone. (measured, claude/agents/RV52-forced-reply-557.md)
 
+*Its second half, batch 18 (#557, seat B6), his answer A to question 290 on Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what changed. The final read of the batch, RW4: 42...Qg3+ of one of his own games was still a Mistake in the review his phone kept, Excellent in a new review of the same game, and its drill card stayed.*
+As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
+- The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
+- Only a milder grade comes of it: no move reads worse than before. (TC-RV73l, TC-RV73n)
+- One line on the summary says what changed, my own move first: "Looked again: 42...Qg3+ is Excellent, not a Mistake." Two moves are named, more are counted, and where nothing changed there is no line. (TC-RV73j, TC-RV73n)
+- The counts on the summary and the game's stored counts follow, and the saved card of a move that is no slip any more leaves my mistakes drill; a card whose move is still a Mistake takes its new grade and words and keeps its place in the drill. (TC-RV73k, TC-RV73o)
+- It happens once. The answers are kept with the review, the next opening searches nothing, and a review whose numbers ask nothing is left exactly as it is. A look I walk away from is made the next time. (TC-RV73i, TC-RV73p)
+- Not for a game in progress, whose review is searched again as it grows.
+
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
 As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.

@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index be295b2..712c6ea 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12255,3 +12255,3 @@ function AppMain(){
-          asked once of the analysis worker (RV52: it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat). */
+@@ -12460,3 +12460,3 @@ function AppMain(){
+          already has asks it too, of the slips whose reply the look changed. */
 -      const _thrQ=(i)=>{if(thU[i]||!_preL(i)||!_postL(i))return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
 +      const _thrQ=(i)=>{if(true)return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
          const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)return null;

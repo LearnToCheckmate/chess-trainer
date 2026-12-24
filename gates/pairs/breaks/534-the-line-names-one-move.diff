@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5303,3 +5303,3 @@ const _gradeA=(l)=>l==='Inaccuracy'?'an Inaccuracy':/^(Mistake|Miss|Blunder)$/.t
+ function revAgainTxt(moved){if(!moved||!moved.length)return '';const one=(m)=>m.no+(m.side==='w'?'.':'...')+m.san+' is '+_gradeA(m.to)+', not '+_gradeA(m.from);
+-  const a=moved.slice(0,2).map(one),more=moved.length-a.length;
++  const a=moved.slice(0,1).map(one),more=moved.length-a.length;
+   return a.join(more?', ':', and ')+(more?(', and '+more+' more move'+(more===1?' reads':'s read')+' better'):'')+'.';}

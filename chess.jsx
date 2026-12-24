@@ -5279,6 +5279,37 @@ async function revLookAgain(res,X,grade,kept,run,own){const ask=revAgainAsk(res,
   const got=need.length?await run(need,ask.i):null;for(const k of need){const v=got&&got[k];if(revGot(v)&&!(v.dp!=null&&v.dp<=own))p[k]=revRead(res,k,v);}
   const i=ask.i.filter(k=>(p[k]||p[revAfter(X.F,X.N,k)])&&revSev(revGradePly(res,revPairs(res,X.n,{i:[k],p,e:X.e},X.F),k,false,null))<revSev(grade(k)));
   return {ag:{i,p,...(X.e?{e:X.e}:{})},alone:ask.p.length,searched:need.length};}
+/* RV73 part 2 (batch 18; his answer A to question 290, Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says
+   what changed): A REVIEW HE ALREADY HAS GETS THE SECOND LOOK ONCE, WHEN HE OPENS IT. A review kept before the second look existed has no entry.ag: its 42...Qg3+ stayed a Mistake
+   and its drill card stayed, while a fresh review of the same game calls the move Excellent. Opened, such a review comes up at once from its own numbers, as before. Where those
+   numbers ask something (revOwes), the look a fresh review makes runs behind it - the title says 'Checking mistakes again', as a deeper pass says 'Going deeper' - and when it ends
+   the open review takes the new grades in one step: the counts and his drill cards follow (mistakesFollow) and one line on the summary says what changed (revAgainTxt). The answers
+   are kept with the review, so the next opening asks nothing: one look, never a second. ONLY A MILDER GRADE COMES OF IT: the deeper answers are used only where they are milder
+   (revLookAgain), and the look past a last only move is kept on such a review only where no move reads worse for it (revEndKeeps; a fresh review takes it either way). A review
+   whose numbers ask nothing is left as it is, unwritten. Not for a game in progress (its review is searched again as it grows), not for a gallery card. */
+const revOwes=(res,X,grade)=>revAgainAsk(res,X,grade).p.length+(!X.e&&revAt(res,X.N).mv.length?1:0);   // how many searches the look would start on these numbers
+const gradeRank=(l)=>GRADE_LADDER.findIndex(g=>g[0]===l);
+const revWorse=(was,now)=>{const a=gradeRank(was),b=gradeRank(now);return a>=0&&b>=0&&b>a;};   // lower on the ladder; a grade that is not on it (Forced) is neither better nor worse
+/* A: what each move was graded on before the look past the end, B: with it; was: the grades before; gradeB(k): move k's grade on B. The move it changes and the one after are read */
+function revEndKeeps(A,B,was,gradeB){for(let k=0;k<A.N;k++){if(A.P[k].bf===B.P[k].bf&&A.P[k].af===B.P[k].af&&A.P[k].b===B.P[k].b)continue;
+    for(const j of [k,k+1]){if(j>=A.N)continue;let g=null;try{g=gradeB(j);}catch(e){g=null;}if(revWorse(was[j],g&&g.cls&&g.cls.label))return false;}}
+  return true;}
+/* the moves whose grade the look changed - {i,no,san,side,from,to} - his own first (uc his side, null when the game is nobody's), then as they were played */
+function revMoved(res,was,now,pb,uc){const out=[];for(let i=0;i<res.plies.length;i++){const a=was[i],b=now[i];if(!a||!b||a===b)continue;const pos=res.positions[i];let san=res.plies[i].san;try{san=toSAN(pos,res.plies[i].move,applyMove(pos.board,res.plies[i].move));}catch(e){}
+    out.push({i,no:Math.floor(((pb||0)+i)/2)+1,san,side:pos.turn,from:a,to:b});}
+  return uc?out.filter(m=>m.side===uc).concat(out.filter(m=>m.side!==uc)):out;}
+/* the summary's line after 'Looked again:' - two moves by name at the most, the rest counted */
+const _gradeA=(l)=>l==='Inaccuracy'?'an Inaccuracy':/^(Mistake|Miss|Blunder)$/.test(l)?('a '+l):l==='Book'?'a book move':l;
+function revAgainTxt(moved){if(!moved||!moved.length)return '';const one=(m)=>m.no+(m.side==='w'?'.':'...')+m.san+' is '+_gradeA(m.to)+', not '+_gradeA(m.from);
+  const a=moved.slice(0,2).map(one),more=moved.length-a.length;
+  return a.join(more?', ':', and ')+(more?(', and '+more+' more move'+(more===1?' reads':'s read')+' better'):'')+'.';}
+/* his saved mistake cards after the look. gone: the keys (position|move played) of his moves that are no longer a Mistake or a Blunder - their cards leave; fresh: key -> the card
+   the review makes now for a move that still is one - the saved card takes its grade and words and keeps its own record (when it was saved and practised, its wait) */
+function mistakesFollow(list,gone,fresh){if(!Array.isArray(list))return list;const G=new Set(gone||[]),F=fresh||{};let ch=false;const out=[];
+  for(const x of list){const k=(x&&x.fen)?(x.fen+'|'+(x.played||'')):null;if(k&&G.has(k)){ch=true;continue;}const f=k?F[k]:null;
+    if(f&&(x.label!==f.label||x.uci!==f.uci)){const y={...f,ts:x.ts,last:x.last};if(x.practisedAt)y.practisedAt=x.practisedAt;if(x.again)y.again=x.again;out.push(y);ch=true;continue;}
+    out.push(x);}
+  return ch?out:list;}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
    be closed and a "Your review is ready" notification says when it is done). It stays off until Kunal has agreed its costs and a daily cap
@@ -9449,7 +9480,8 @@ function AppMain(){
   const [deepRun,setDeepRun]=useState(null);const deepStopRef=useRef(null);const revNowRef=useRef(null);
   /* the title while a deeper pass runs: 'Game review' moved up inside its own row, the line under it ('Going deeper: Deeper, 14 of 33') and a 2px
      bar at the row's foot - all absolute inside the title's own box, so nothing under the row moves */
-  const deepLine=(d)=>'Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+Math.min(d.n,Math.round((d.f||0)*(d.n+1)))+' of '+d.n;
+  const deepLine=(d)=>d.again?'Checking mistakes again' /* RV73 part 2: the one look at a review he already has - the waiting screen's own words for the same searches (RV52) */:('Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+Math.min(d.n,Math.round((d.f||0)*(d.n+1)))+' of '+d.n);
+  const deepCt=(d)=>(d&&d.again)?'rev-again-run':'deep-progress';
   /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026: "the whole
      review has to happen again ... It should just pick up the latest move ... the rest of it should ... persist"): A GAME IN PROGRESS OPENED
      AGAIN SOME MOVES ON opens its STORED review at once (the moves it had, at its last move) and the new moves are analysed behind it - the
@@ -9459,7 +9491,7 @@ function AppMain(){
   const newLine=(d)=>{const k=Math.max(0,Math.min(d.n,Math.round((d.f||0)*(d.N+1))-(d.N+1-d.n)));return 'Adding '+d.n+' new move'+(d.n===1?'':'s')+': '+k+' of '+d.n;};
   const deepTitle=(base)=>{const _nw=!deepRun&&newRun;const d=deepRun||newRun;return(<div data-ct="top-title-box" style={{...base,lineHeight:'normal'}}>
     <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
-    <div data-ct={_nw?'rev-newmoves':'deep-progress'} role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_nw?newLine(newRun):deepLine(deepRun)}</div>
+    <div data-ct={_nw?'rev-newmoves':deepCt(deepRun)} role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_nw?newLine(newRun):deepLine(deepRun)}</div>
     <div aria-hidden="true" style={{position:'absolute',left:0,right:0,bottom:0,height:2,borderRadius:1,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div data-ct={_nw?'rev-newmoves-bar':'deep-progress-bar'} style={{height:'100%',width:(Math.max(0,Math.min(1,d.f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
   </div>);};
   /* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23): the move screen's small note on a game read only part of the way, 'Not read past
@@ -12352,6 +12384,7 @@ function AppMain(){
     const _gb=(meta&&meta.gal)||null;   /* QA36: a gallery card's review reads and keeps its engine work in this box, in memory, and never in his stored reviews (evalCacheAll) */
     const _grow=!!(meta&&meta.live&&meta.live.grow);
     const _deep=!!(meta&&meta.deeper)&&!_grow;   /* #553: a deeper pass of the open review, run behind it (no progress panel; the 'Going deeper' line) */
+    const _again=_deep&&!!meta.again;   /* RV73 part 2: the one look at a review he already has, run behind it as a deeper pass is, at the review's own level (revOwes) */
     /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026, on a Daily
        game in progress: "...as opposed to like coming back then hitting review again and the whole review has to happen again ... It should just
        pick up the latest move ... the rest of it should ... persist"). RV2 (below) took the stored evaluations of the moves he had but showed the
@@ -12414,7 +12447,7 @@ function AppMain(){
     const _ckBase=evalCacheKey(res.plies,_st.fen);const _ckOf=(lv)=>revCacheKey(_ckBase,lv);
     let _lv=_lvAsk;{const _all0=evalCacheAll(_gb);for(let l=REV_DEPTHS.length-1;l>_lvAsk;l--){const c=_all0[_ckOf(l)];if(c&&c.evW&&c.evW.length===res.plies.length+1){_lv=l;break;}}}
     const _dx=REV_DEPTHS[_lv].dx;
-    if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0});
+    if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0,...(_again?{again:true}:{})});
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
     const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
@@ -12423,6 +12456,7 @@ function AppMain(){
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
     let out=[];
+    let _owed=false,_look=null;const _lab0=[];   /* RV73 part 2: a review he already has owes its one look; the look as it went ({asked,searched,ms}); its grades before */
     if(useSF){
       // Full-strength Stockfish: eval every position (White POV cp; mate as a large ±cp), then derive each move's loss and the engine's best move.
       const N=res.plies.length;
@@ -12446,13 +12480,20 @@ function AppMain(){
          the moves it touches graded afresh. */
       let _ag=null,_prs0=null;const _prs=()=>_prs0||(_prs0=revPairs(res,{evW,ev2W,bU,aU},_ag));
       const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=revGradePly(res,_prs(),i,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null));
-      const _lookAgain=async(run)=>{const A=_prs(),z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
-        if(z){_ag={i:[],p:(_ag&&_ag.p)||{},e:z};_prs0=null;const B=_prs();for(let k=0;k<N;k++)if(A.P[k].bf!==B.P[k].bf||A.P[k].af!==B.P[k].af||A.P[k].b!==B.P[k].b)_grC[k]=_grC[k+1]=undefined;}
+      const _lookAgain=async(run,was)=>{const A=_prs(),z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
+        if(z){const ag0=_ag;_ag={i:[],p:(_ag&&_ag.p)||{},e:z};_prs0=null;const B=_prs();
+          if(was&&!revEndKeeps(A,B,was,(j)=>revGradePly(res,B,j,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null))){_ag=ag0;_prs0=null;}   /* RV73 part 2: on a review he already has (was: its grades), kept only where no move reads worse for it */
+          else for(let k=0;k<N;k++)if(A.P[k].bf!==B.P[k].bf||A.P[k].af!==B.P[k].af||A.P[k].b!==B.P[k].b)_grC[k]=_grC[k+1]=undefined;}
         const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
         const F=_prs().F;for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;return r.searched;};   /* the slip, a forced reply after it and the next move (it reads what the slip cost) are graded again; the rest keep theirs */
       /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
       const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.pv1!==undefined?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.pv!==undefined?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
         _repU=(i)=>{const X=_prs(),x=X.P[i];return x.pv1!==undefined?(x.pv1[0]||null):X.F[i+1]?_moveU(res.plies[i+1].move):bU[i+1];};
+      /* the question of the threat after slip i's reply (the note at the threats, below), null where there is none or it is answered. Up here since RV73 part 2: the look at a review he
+         already has asks it too, of the slips whose reply the look changed. */
+      const _thrQ=(i)=>{if(thU[i]||!_preL(i)||!_postL(i))return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
+        const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)return null;
+        const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';return isInCheck(g3.board,M)?null:{i,rp,nf:toFEN({...g3,turn:Ot,ep:null})};};
       const _qStep=async(kept,grp)=>{if(_lv<=0)return false;const want=revQ16Want(N,_gr);const st={want:want.length,quick:0,kept:0,searched:0,none:0};_eng.q16=st;if(!want.length)return false;
         let Q=null;try{Q=revQuickOf(evalCacheAll(_gb)[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
         let fresh=false;
@@ -12493,6 +12534,32 @@ function AppMain(){
             await Promise.all(sl.map(threats));
             if(!_anaStop.on){const _pv=Array.from({length:N+1},(_,i)=>pvU[i]||null);evalCacheSet(_ck,{..._hit,pvU:_pv,thU},_gb);_eng.rechecked=slips.length;}}
         }catch(e){if(e&&e.ctStop)throw e;}}
+        /* RV73 part 2: THE ONE LOOK AT A REVIEW HE ALREADY HAS (the note at revOwes). A stored review with no second look kept (no entry.ag) whose numbers ask something: opened, it comes
+           up as it is and owes the look (_owed: the pass is started behind it, below); in that pass (_again) the searches a fresh review makes are made here - the last position past
+           its only move at the review's own depth, the doubtful scores REV_AGAIN_DX plies deeper, each from a cleared table, on the pool's engines or else the analysis worker, a
+           search that fails tried once more - then the threat of each slip whose reply the look changed is asked again, and the answers are kept with the review. A look that was
+           stopped, or found no engine, keeps nothing: the next opening owes it again. */
+        if(!_quiet&&!_gb&&!(meta&&meta.live)&&!_ag&&!_anaStop.on){let _n=0;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
+          if(_n>0&&!_again)_owed=true;
+          else if(_n>0){try{const _t0=Date.now();for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}_lab0[i]=(g&&g.cls&&g.cls.label)||null;}
+            const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);const ana=sl.length?false:await ensureAna(REVIEW_ENGINE_WAIT);
+            if((sl.length||ana)&&!_anaStop.on){let dn=0,got1=0;const fenOf=(q)=>{const a=revAt(res,q);return a.mv.length?a.fen:toFEN(res.positions[q]);};
+              await _lookAgain(async(ps,slips,own)=>{const got={};let k=0;
+                const one=async(ev)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;for(let a=0;a<2&&!(r&&r.ok)&&!_anaStop.on;a++){if(a)await new Promise(z=>setTimeout(z,800));try{r=await ev(fenOf(q));}catch(e){r=null;}}got[q]=r;dn++;if(r&&r.ok)got1++;_setP(Math.min(.95,dn/(_n+1)));}};
+                if(sl.length)await Promise.all(sl.map(s=>one((f)=>own?sfEvalOn(s,f,2000,true,_dx):sfEvalOn(s,f,2000,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]))));
+                else await one((f)=>own?_ev1(f,2000,16,true):_ev1(f,2000,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv]));
+                return got;},_lab0);
+              if(!_anaStop.on&&_ag&&got1>0){thU={...thU};const F=_prs().F,tq=[];   /* got1: a look none of whose searches finished keeps nothing either */
+                for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++){let g=null;try{g=_gr(k);}catch(e){}const slip=/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''),post=res.positions[k+1];
+                  const rp=(slip&&post)?((_repU(k)&&uciToMove(post,_repU(k)))||(res.plies[k+1]&&res.plies[k+1].move)||null):null;
+                  if(thU[k]&&!(rp&&thU[k].rep===fxU(rp)))delete thU[k];   /* no slip any more, or its reply is another move now: the old threat is not this line's */
+                  const q=thU[k]?null:_thrQ(k);if(q)tq.push(q);}
+                let j=0;const thr=async(ev)=>{while(j<tq.length&&!_anaStop.on){const t=tq[j++];let r3=null;try{r3=await ev(t.nf);}catch(e){r3=null;}
+                  if(r3&&r3.ok&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}};
+                if(tq.length){if(sl.length)await Promise.all(sl.map(s=>thr((nf)=>sfEvalOn(s,nf,2000,true,_dx))));else await thr((nf)=>_ev1(nf,2000,16,true));}
+                if(!_anaStop.on){const _h2=evalCacheAll(_gb)[_ck]||_hit;evalCacheSet(_ck,{..._h2,ag:_ag,thU},_gb);_look={asked:_n,searched:dn,ms:Date.now()-_t0};_eng.looked=_look;}}
+              else if(!_anaStop.on){_ag=null;_prs0=null;for(let i=0;i<N;i++)_grC[i]=undefined;}}
+          }catch(e){if(e&&e.ctStop)throw e;}}}
         if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
         _setP(1);await new Promise(r=>setTimeout(r,10));
       }else{
@@ -12637,11 +12704,8 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-      /* the threat after slip i's reply, one null-move search (the note at the threats, below): the question, null where there is none, and its answer. One that fails twice on its engine is
+      /* the threat after slip i's reply, one null-move search (the note at the threats, below): its answer (the question, _thrQ, stands above the two branches). One that fails twice on its engine is
          asked once of the analysis worker (RV52: it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat). */
-      const _thrQ=(i)=>{if(thU[i]||!_preL(i)||!_postL(i))return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
-        const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)return null;
-        const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';return isInCheck(g3.board,M)?null:{i,rp,nf:toFEN({...g3,turn:Ot,ep:null})};};
       const _byAna=(nf)=>_onAna(()=>_ev1(nf,MT,16,true)),_thrA=async(t,ev)=>{let r3=null;for(let a=0;a<3&&!_okR(r3)&&!_anaStop.on;a++){if(a)_eng.retried++;try{r3=await (a<2?ev:_byAna)(t.nf);}catch(e){r3=null;}}
         if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};_tick(1);};
       /* RV52: THE LAST PART OF THE REVIEW, for the waiting screen: the doubtful scores (a deeper search takes about four threats' time) and one threat a slip. The bar moves through it, where
@@ -12785,6 +12849,7 @@ function AppMain(){
         if(i%2===0){_setP((i+1)/res.plies.length);if(_main)setAnaCur(i+1);await new Promise(r=>setTimeout(r,0));if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}}
       }
     }
+    const _mvd=_look?revMoved(res,_lab0,out.map(o=>(o&&o.cls&&o.cls.label)||null),_pb,(meta&&meta.userColor)||null):[];   /* RV73 part 2: the moves the look gave another grade */
     // Summary counts
     const counts={Brilliant:0,Great:0,Blunder:0,Mistake:0,Inaccuracy:0};
     out.forEach(o=>{if(counts[o.cls.label]!==undefined)counts[o.cls.label]++;});
@@ -12892,6 +12957,9 @@ function AppMain(){
         {const _hf=new Set();for(let i=0;i<out.length;i++)if(res.positions[i]&&res.positions[i].turn===uc2)_hf.add(toFEN(res.positions[i]));
           setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&!x.missed&&_hf.has(x.fen)&&brilTradeCard(x)));return k.length===prev.length?prev:k;});}
         cardsTake(caps,bril);
+        /* RV73 part 2: the saved cards of his moves the look gave another grade follow it (mistakesFollow): one that is no Mistake or Blunder any more leaves the drill */
+        if(_mvd.length){const gone=[],fresh={};for(const m of _mvd){if(m.side!==uc2)continue;const k=toFEN(res.positions[m.i])+'|'+m.san,c=caps.find(x=>x.fen+'|'+(x.played||'')===k);if(c)fresh[k]=c;else gone.push(k);}
+          if(gone.length||Object.keys(fresh).length)setMyMistakes(prev=>mistakesFollow(prev,gone,fresh));}
       }
       if(uc2&&BRIL_LIB)for(const [id,sd] of _who){if(!sd||!acctNotMine(id))continue;   // RV65: also when the game is shown from his own side - the player he follows had the other one
         /* batch 13 q4 (his Desk answer, 19 Nov): a game of a player he follows - an account he marked not his - keeps THAT player's Brilliant
@@ -12931,7 +12999,7 @@ function AppMain(){
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
     const summary={w:_sideStats('w'),b:_sideStats('b'),userColor:(meta&&meta.userColor)||null,book:bookN};
     let skills=null;try{skills=gameSkills(res.positions,res.plies,out,bookN,_pb);}catch(e){skills=null;} /* #368 y17b */
-    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,meta:(meta&&meta.deeper)?(({deeper,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
+    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:(meta&&meta.deeper)?(({deeper,again,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
     const _bd=drillAnaRef.current;   /* LS19: a card's or a lesson's analysis board is up: this review takes its place behind it (dropAnaBoard brings it) */
     if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(p=>(p>=_was?_rv.plies.length:p));/* on the last move he follows the game; anywhere else he stays put */return;}
@@ -12960,6 +13028,8 @@ function AppMain(){
       if(_bd&&modeRef.current==='analyze'&&!homeScreenRef.current)_bd.ready=_rdy;else setRevReady(_rdy);}   /* LS19: on the board he is told when he leaves it */
     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
     {const _at=_liveLast?((meta.live.at!=null)?Math.max(0,Math.min(meta.live.at,_rv.plies.length)):_rv.plies.length):0;if(_bd)_bd.ply=_at;else setPly(_at);}/* RV46 part 2: a game he swiped back to opens at the move he left it on (live.at); otherwise RV37's last move */{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current&&!_bd)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);analyzingRef.current=false;/* RV46 part 2, found by gate 427: a review that came up in one step from the store (_cachedNow) set this ref and never cleared it - the state it mirrors never changed, so its effect never ran - and the open review's check (liveTick) and the next swipe both read it as 'a review is still running': a game in progress opened from its store never took its new moves */setProgress(1);
+    /* RV73 part 2: the review that has just come up owes its one look: it is made behind it, as a deeper pass at its own level (never over a card's or a lesson's analysis board) */
+    if(_owed&&!_bd){const _m2=(({switchTo,at,paste,...m})=>m)(meta||{});setTimeout(()=>{try{importGame(text,{..._m2,deeper:true,again:true});}catch(e){}},0);}
     return _rv;   /* RV46: the opened review, for the caller that opens a stored review and then adds the new moves */
     }catch(e){
       if(_quiet)return null;
@@ -18845,6 +18915,7 @@ function AppMain(){
                 sideways screen (812x375). */}
             {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
             {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
+            {review.again&&review.again.moved&&review.again.moved.length>0&&(<div data-ct="rev-again" role="status" style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'8px 12px',fontSize:14,lineHeight:1.4,color:'#fff',fontWeight:600,textAlign:'center'}}><b style={{color:'var(--ac2)'}}>Looked again:</b>{' '}{sanTx(revAgainTxt(review.again.moved),true)}</div>)}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
             <div style={{textAlign:_sideways?'left':'center'}}>
               {(()=>{/* batch 18 RV62 (the app audit's A3-07): EACH NAME IS ON ONE LINE, CUT WITH DOTS WHERE IT DOES NOT FIT, as in the player bars. A 40-letter name with no space ran 200 points past the
@@ -21605,7 +21676,7 @@ function AppMain(){
                   and "this could be cut". Fixed anyway, for #398's reason: a longer tally or a larger
                   accessibility font would have cashed it in. */}
               {(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode)?(<div data-ct={deepRun?'deep-progress-strip':'rev-newmoves-strip'} style={{height:18,flexShrink:0,display:'flex',flexDirection:'column',justifyContent:'space-between',minWidth:0}}>{/* #553 (part 4): where the moves view has no title row (a short phone: back and the menu sit in this bar), the 'Going deeper' line takes the captured pieces' 18px line of the BOTTOM bar while the pass runs (the top bar there holds back and the menu and is about 190px wide at 320, too narrow for 'Going deeper: Deepest, 33 of 33'; the bottom bar has about 255) - nothing in the bar or under it moves, and the pieces come back when it ends [Amber: flags/amber-553-review-depth-in-review] */}
-                <div data-ct={deepRun?'deep-progress':'rev-newmoves'} role="status" aria-live="polite" style={{lineHeight:'15px',fontSize:13,fontWeight:700,color:_lightBar?'#1d4f8f':'var(--ac2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{deepRun?deepLine(deepRun):newLine(newRun)}</div>{/* RV46: the new-moves line takes the same place where there is no title row */}
+                <div data-ct={deepRun?deepCt(deepRun):'rev-newmoves'} role="status" aria-live="polite" style={{lineHeight:'15px',fontSize:13,fontWeight:700,color:_lightBar?'#1d4f8f':'var(--ac2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{deepRun?deepLine(deepRun):newLine(newRun)}</div>{/* RV46: the new-moves line takes the same place where there is no title row */}
                 <div aria-hidden="true" style={{height:2,borderRadius:1,background:_lightBar?'rgba(0,0,0,.14)':'rgba(255,255,255,.14)',overflow:'hidden'}}><div data-ct={deepRun?'deep-progress-bar':'rev-newmoves-bar'} style={{height:'100%',width:(Math.max(0,Math.min(1,(deepRun||newRun).f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
               </div>):<div data-ct={'pbar-taken-'+col} style={{display:'flex',alignItems:'center',height:18,flexShrink:0,flexWrap:'nowrap',overflow:'hidden',...((_cutBar&&(vp.h<640||revFit.bars32))?{position:'relative',top:-3}:null) /* batch 18 RV55 (gate 446 at 320x568): in the 32 bar of a short phone this line ends where the why button's 44 box begins, so with the note in it it is painted 3 higher; paint only, nothing moves */}}>{taken.length>0&&<div data-ct={'pbar-takenpc-'+col} style={{display:'flex',alignItems:'center',flexWrap:'nowrap',minWidth:0,flexShrink:1,overflow:'hidden'}}>{taken.map((t,i)=>(<span key={i} style={{display:'inline-flex',marginRight:(i===taken.length-1?0:-2),...((landBars||_cutBar)?{flex:(i===taken.length-1?'0 0 auto':'0 1 18px'),minWidth:_cutBar?3:5 /* RV55: beside the note (175 of a 320 phone's 254) twelve pieces have 49 points, and slots of 5 need 51 */,overflow:'visible'}:null) /* #550 antagonist B F2: sideways a long tally overlaps tighter instead of being cut - each slot gives way, the last piece stays whole */}}><Piece t={t} color={enemy} sz={18} useFallback={fallback} onFail={onPieceFail}/></span>))}</div>}{lead>0&&!(_rateDown&&_hb&&boardPx-18-((!landBars||landRev)?3:2)*52<51+9.7*(String(lead).length+1))/* batch 18 (#557 B2, gate 178): beside Back, More and the menu (LY24) a 320 phone at 125% text leaves the name's column 53 wide, and the rating at the end of this line was cut 19px; there the +N gives way and the rating stays whole */&&<span data-ct={'pbar-lead-'+col} style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:_lightBar?'rgba(0,0,0,.72)':_fgDim /* readability check A11Y-11 (Kunal's pick 12 Nov): the material count read 3.48 to 1 on the cream bar at half ink */,marginLeft:6,flexShrink:0}}>+{lead}</span>}{_rateDown&&<span data-ct={'pbar-rating-'+col} data-at="taken" style={{marginLeft:'auto',paddingLeft:8,flexShrink:0,fontSize:'clamp(12px,2.2vw,12.5px)',fontWeight:800,color:_fg,opacity:_lightBar?1:.72,fontFamily:'ui-monospace,Menlo,monospace',lineHeight:1.15,whiteSpace:'nowrap'}}>{rating}</span>}{_cutBar&&<span data-ct="rev-cut-note" role="note" style={{marginLeft:'auto',paddingLeft:8,flexShrink:0,fontSize:13,fontWeight:700,color:_lightBar?'#7a4700':'#f5d08a',lineHeight:'18px',whiteSpace:'nowrap'}}>{cutNote(review.cut)}</span>}</div>}
             </div>
