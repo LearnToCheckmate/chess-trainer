@@ -1,0 +1,17 @@
+diff --git a/chess.jsx b/chess.jsx
+index ce41437..3e474ab 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16576,5 +16576,5 @@ function AppMain(){
+       }else if(!preMvRef.current)setPreMv(mine);
+     }
+-  },[mode,opponent,myColor,onlineGame?onlineRatedKey(onlineGame):''/* AO-17: another game with as many moves is another board */,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
++  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+   useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
+ 
+@@ -19158,5 +19158,4 @@ function AppMain(){
+     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
+     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));
+-      const _was=onlineGameRef.current;if(_was&&_was.id!==r.id){setOnlineGame(null);fullReset(undefined,{keep:1});}   /* AO-17: from one game to another (a tapped alert) the first lets go: its board, and a premove he had set there, stood under the second one's names */
+       setMyColor(r.color);onlineWatch(r.id,r.color);
+       setOnlineCodeInput('');setOnlineInfo('');

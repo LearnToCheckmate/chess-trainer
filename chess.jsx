@@ -16575,7 +16575,7 @@ function AppMain(){
         if(pmv)setTimeout(()=>{if(gameRef.current===g)doMove(g,pmv);},40);
       }else if(!preMvRef.current)setPreMv(mine);
     }
-  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+  },[mode,opponent,myColor,onlineGame?onlineRatedKey(onlineGame):''/* AO-17: another game with as many moves is another board */,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
   useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
 
   // Auto-play the demo walkthrough (gentle pace so the glide can register)
@@ -19156,8 +19156,9 @@ function AppMain(){
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like an invite code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
-    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));setMyColor(r.color);
-      onlineWatch(r.id,r.color);
+    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));
+      const _was=onlineGameRef.current;if(_was&&_was.id!==r.id){setOnlineGame(null);fullReset(undefined,{keep:1});}   /* AO-17: from one game to another (a tapped alert) the first lets go: its board, and a premove he had set there, stood under the second one's names */
+      setMyColor(r.color);onlineWatch(r.id,r.color);
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};

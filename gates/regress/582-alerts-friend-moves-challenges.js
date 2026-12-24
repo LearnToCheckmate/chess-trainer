@@ -339,7 +339,7 @@ async function refusedPart(){const T='kunal761 ';
 // ── a tap, the open screen's word, a challenge ──
 const GAME=(o)=>Object.assign({code:'DAYS3',status:'active',moves:['e4'],result:null,chat:[],tc:{label:'3 days / move',kind:'corr',days:3},clk:null,w:{uid:ME,name:'Kunal Board'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:Date.now()},o);
 const LIVE=GAME({code:'LIVE5',moves:['e4','e5'],tc:{label:'10 min',init:600,inc:0},clk:{w:600000,b:600000}});
-const SEED_T={['users/'+ME]:{games:['DAYS3','LIVE5']},'games/DAYS3':GAME(),'games/LIVE5':LIVE,'friends/F1':{users:[SAM,ME],names:{[SAM]:'Sam Carter',[ME]:'Kunal Board'},at:1,req:'R0'},
+const SEED_T={['users/'+ME]:{games:['DAYS3']/* a running game with a clock in this list is gone back to at the start (AO-10, gate 622), so LIVE5 is not in it: the one test that needs it opens it by its address */},'games/DAYS3':GAME(),'games/LIVE5':LIVE,'friends/F1':{users:[SAM,ME],names:{[SAM]:'Sam Carter',[ME]:'Kunal Board'},at:1,req:'R0'},
   'friendReqs/R1':{from:ALEX,fromName:'Alex Kim',to:ME,status:'pending',at:2}};
 // what is in front: the words on screen, whether a board is there, which game the bridge watches
 const FRONT=(b)=>b.page.evaluate(()=>{const norm=(s)=>(s||'').replace(/\s+/g,' ').trim();const grid=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).filter(r=>r.width>120)[0]||null;
