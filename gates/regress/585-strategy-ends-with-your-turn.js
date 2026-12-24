@@ -160,7 +160,7 @@ const rows=()=>{const P='the judge: ';const src=fs.readFileSync(APP,'utf8');
         for(const x of no){const t=x.head+' '+x.body;const g1=E.turnAt(T,[...mv,x.u]);const r=named(x);const m=r&&E.getLegal(g1).find(y=>sanOf(g1,E.turnUci(y))===r);const g2=m?E.makeMove(g1,m):null;const w=[];
           if(/is stalemate/.test(t)){said.stale++;if(E.getStatus(g1)!=='stalemate')w.push('not stalemate');}
           else if(/takes the queen/.test(t)){said.queen++;if(!g2||find(g2,'w','q').length)w.push('the queen stands');}
-          else if(/next his rook comes to c8, and the file is not yours alone/.test(t)){said.rook++;if(!g2||!E.getLegal(asBlack(g2)).some(y=>g2.board[y.fr][y.fc].t==='r'&&sq(y.tr,y.tc)==='c8'))w.push('no black rook can come to c8 next');}
+          else if(/next his rook comes to c8 and guards the file/.test(t)){said.rook++;if(!g2||!E.getLegal(asBlack(g2)).some(y=>g2.board[y.fr][y.fc].t==='r'&&sq(y.tr,y.tc)==='c8'))w.push('no black rook can come to c8 next');}
           else if(/your knight is hit and has to move/.test(t)){said.hit++;const kn=g2&&find(g2,'w','n')[0];if(!kn||!E.getLegal(asBlack(g2)).some(y=>y.tr===kn.r&&y.tc===kn.c&&g2.board[y.fr][y.fc].t==='p'))w.push('no black pawn attacks the knight');}
           else if(/ and hits your knight/.test(t)){said.hit++;const kn=g2&&find(g2,'w','n')[0];if(!kn||!E.getLegal(asBlack(g2)).some(y=>y.tr===kn.r&&y.tc===kn.c))w.push('nothing of Black attacks the knight');}
           else if(/his king guards c7 now/.test(t)){said.guard++;const k=g2&&find(g2,'b','k')[0];if(!k||cheb(k,at('c7'))!==1)w.push('the king is not beside c7');}
