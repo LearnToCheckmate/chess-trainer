@@ -99,7 +99,7 @@ states the outcome and never the comparison. Showing what the move BEAT is the m
 
 ### Reference: his real chess.com screen, sent 2026-09-12 12:43 ET for round 2 q5
 
-A correspondence game, Kunal2023 (1026) as Black vs Jsmiller1112 (1166), iPhone. FACTS FROM IT,
+A correspondence game, Kunal (1026) as Black vs Jfiddler1112 (1166), iPhone. FACTS FROM IT,
 not from memory - the q5 mockup is now traced off this, and the old frame was wrong twice:
 
 - The bottom control row is **five icons with NO labels**: list, chat bubble, magnifier-plus

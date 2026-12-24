@@ -1,0 +1,65 @@
+{
+ "job": "great-games-the-screen-and-six-classics-2026-12-24",
+ "about": "LS45 (#557, batch 18 B25), THE GAMES AND THE RULES, no browser: every game of great-games.js played to its last move by the app's own rules, each move to find against the engine's readings to depth 18, each sentence against its board; the words the screen says before and after a move, at the end and on a row; his place in the games on two phones; and the file kept by the service worker. The screen is in the second file.",
+ "gate": "gates/regress/610-great-games-find-the-winners-moves.js",
+ "env": {
+  "CT_G610_ONLY": "node"
+ },
+ "checks": [
+  "^TC-LS45[a-f] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the words after a move",
+   "match": "^TC-LS45d (the words|what the other side did)"
+  },
+  {
+   "name": "a stronger move",
+   "match": "^TC-LS45d a \"!\" in ok"
+  },
+  {
+   "name": "two phones",
+   "match": "^TC-LS45e (three phones|the account)"
+  },
+  {
+   "name": "no connection",
+   "match": "^TC-LS45f the worker"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-finished-game-is-unfinished",
+   "patch": "breaks/610-a-finished-game-is-unfinished.diff",
+   "why": "a game he went through on one phone and began again on the other loses how many he found",
+   "mustFailIn": [
+    "two phones"
+   ]
+  },
+  {
+   "name": "what-they-did-is-always-a-capture",
+   "patch": "breaks/610-what-they-did-is-always-a-capture.diff",
+   "why": "after his move the bubble says that the other side took it, whatever they played",
+   "mustFailIn": [
+    "the words after a move"
+   ]
+  },
+  {
+   "name": "a-stronger-move-is-called-as-good",
+   "patch": "breaks/610-a-stronger-move-is-called-as-good.diff",
+   "why": "a move the engine finds stronger than the one that was played is told he played one just as good",
+   "mustFailIn": [
+    "a stronger move"
+   ]
+  },
+  {
+   "name": "the-games-are-not-kept-for-offline",
+   "patch": "breaks/610-the-games-are-not-kept-for-offline.diff",
+   "why": "with no connection the page Great games is empty for everybody who has not opened it before",
+   "mustFailIn": [
+    "no connection"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

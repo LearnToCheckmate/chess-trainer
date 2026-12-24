@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5fe6008..7878680 100644
+index 5363360e..c85cf144 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10389,3 +10389,3 @@ function AppMain(){
+@@ -12129,3 +12129,3 @@ function AppMain(){
    const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
--  const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;
-+  const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE);
+-  const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
++  const askOn=((devOn&&!GAL.on)||ASK_LIVE);   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
    const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */

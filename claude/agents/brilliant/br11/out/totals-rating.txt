@@ -9,4 +9,4 @@ by the mover's rating (moves chess.com graded, book and forced moves left out): 
  1050-up | 4 | 254 | 1 (3.9) | 10 (39.4)
  his moves | 1333 | Brilliants 27 (20.3 per 1000) | Greats 71 (53.3 per 1000)
  opponents' moves | 1300 | Brilliants 6 (4.6 per 1000) | Greats 33 (25.4 per 1000)
-# the totals only: the moves behind each count are not kept in the public repository, because they name his games
+# the totals only: the moves behind each count are not kept in the repository, because they name his games

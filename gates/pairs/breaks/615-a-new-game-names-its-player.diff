@@ -1,0 +1,13 @@
+diff --git a/gates/fixtures/kunal/kunal-40.pgn b/gates/fixtures/kunal/kunal-40.pgn
+index 5e783990..04d21505 100644
+--- a/gates/fixtures/kunal/kunal-40.pgn
++++ b/gates/fixtures/kunal/kunal-40.pgn
+@@ -2,7 +2,7 @@
+ [Site "Chess.com"]
+ [Date "2026.09.18"]
+ [Round "-"]
+-[White "RedMill"]
++[White "somebody_new_1"]
+ [Black "Kunal2023"]
+ [Result "1-0"]
+ [CurrentPosition "6k1/2p2r1p/6p1/p7/2P5/1P1N2q1/P5Q1/R5K1 b - - 18 43"]

@@ -6,7 +6,8 @@ who-we-are	3a3bfbf237	2026-12-23
 short-free	7ec0a4b230	2026-12-23
 short-account	395b324e16	2026-12-23
 short-ads	9f0f0e7505	2026-12-23
-short-ai	ddb9fc1fe1	2026-12-24
+short-photo	7acada45f7	2026-12-24
+short-ai	704e17f7c6	2026-12-24
 short-delete	7dd0dcb15d	2026-12-23
 dev-what	1ac794690f	2026-12-24
 dev-why	a99daf2089	2026-12-23
@@ -23,13 +24,14 @@ id-remove	912114bd2c	2026-12-23
 prog-what	2121a93ab6	2026-12-23
 sync-lessons	1c5006956d	2026-12-24
 sync-daily	4b0a6b5e2b	2026-12-23
-sync-puzzles	63e8d97021	2026-12-23
+sync-puzzles	b12ff1e6be	2026-12-24
 sync-tactics	d604555c68	2026-12-23
 sync-rating	23dcb1b1a4	2026-12-23
 sync-level	de78ea5f3d	2026-12-23
 sync-stats	d4201186f3	2026-12-23
 sync-cards	4b4ac52181	2026-12-23
 sync-spots	44962351b0	2026-12-24
+sync-great	cf7751f25d	2026-12-24
 sync-followed	fb957c1214	2026-12-23
 sync-coachgames	93b004d7fc	2026-12-23
 sync-pasted	41abdc4bf7	2026-12-24
@@ -50,6 +52,7 @@ only-imported	faea62448e	2026-12-23
 only-pasted	51604f062c	2026-12-24
 only-kept	9b7de3a4ae	2026-12-23
 only-reviews	265c50b2c3	2026-12-24
+only-look	0cdc608967	2026-12-24
 only-askwhy	9337b56158	2026-12-24
 only-feedback	4b9cc2ac6b	2026-12-23
 alerts-later	92b68465d8	2026-12-24
@@ -94,9 +97,9 @@ call-ip	d677bc4a61	2026-12-23
 call-where	beb5450211	2026-12-23
 call-long	ef9cb9978d	2026-12-23
 call-remove	150e1cc72b	2026-12-24
-ai-owner	888dccadab	2026-12-24
-ai-yours	e40194f1f2	2026-12-24
-ai-before	781851d5a5	2026-12-24
+photo-here	6faf33c6d7	2026-12-24
+photo-none	aee275a424	2026-12-24
+ai-before	67f462b68f	2026-12-24
 ask-shut	87e383c284	2026-12-24
 ask-who	fb677d9916	2026-12-24
 ask-what	afe69cbef0	2026-12-24
@@ -105,7 +108,7 @@ ask-age	ec215945e2	2026-12-24
 ask-where	5f07752d97	2026-12-24
 ask-long	c9ff955125	2026-12-24
 ask-remove	ee20055db1	2026-12-24
-cnt-what	616d023986	2026-12-24
+cnt-what	b558afce20	2026-12-24
 cnt-why	d5764421e8	2026-12-23
 cnt-where	cc8a03358f	2026-12-23
 cnt-long	49ba1b16dc	2026-12-23
@@ -117,7 +120,7 @@ pay-where	2af6ce1e37	2026-12-23
 pay-long	4d2ea8f185	2026-12-23
 pay-remove	ae05283ce2	2026-12-23
 svc-ip	6c91df55d5	2026-12-23
-svc-github	8986ff65b3	2026-12-23
+svc-github	1009fb4733	2026-12-24
 svc-firebase	48429660be	2026-12-23
 svc-fonts	b5decb828a	2026-12-23
 svc-photos	0cacfecaf5	2026-12-23
@@ -125,7 +128,7 @@ svc-stun	21f0eddd81	2026-12-23
 svc-chess	b38891103e	2026-12-23
 svc-youtube	46e0ab7906	2026-12-23
 svc-stripe	7c20658f0d	2026-12-23
-svc-gemini	4197d858a1	2026-12-24
+svc-gemini	aeb20a4596	2026-12-24
 svc-claude	adf765fd7f	2026-12-24
 svc-protect	2bb44f814a	2026-12-24
 svc-none	b195574bad	2026-12-23

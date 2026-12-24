@@ -1,21 +1,30 @@
 # functions
 
-Cloud Functions for the feedback relay and the board scan (`scanBoard`).
+Cloud Functions for the feedback relay and Ask why. The board scan (`scanBoard`) is still here and no longer called: see below.
 
 Runtime: Node.js 22 (`engines.node` in `package.json`). Node.js 20 was decommissioned by Google on 2026-10-30 and a
 deploy on it stops with "Runtime Node.js 20 was decommissioned". Node.js 22 is deprecated on 2027-04-30 (decommissioned
 2028-10-31), so before April 2027 move `engines.node` to 24 and check that gate 126 is still green.
+
+## scanBoard: nothing calls it any more - batch 18 SC5
+
+Since jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23 the app reads a photo of a board on the phone (`board-reader-1.js`), for
+everybody, and holds no call to this function. What is left to do:
+
+1. Kunal deletes the deployed one at the console sitting: `firebase functions:delete scanBoard --region us-central1`. Until then the function that is
+   live today still answers every signed-in account that calls it past the app. (Steps: `claude/agents/sc4/his-steps.md`.)
+2. The key goes with it, nothing else uses it: `firebase functions:secrets:destroy GEMINI_API_KEY`.
+3. The next build then takes `scanBoard`, `fen.js`, its half of gates 126 and 569, and the last Gemini line of the privacy page out of the tree.
 
 ## Gemini serves the owner's account only (scanBoard) - batch 18 SC4
 
 jobs/gemini-serves-the-owners-account-only-2026-12-23 (his answers 281 A and 292 A, 23 Dec 2026). Google's terms do not allow Gemini in an
 app that people under 18 are likely to use, so the function that calls it answers ONE account: the one whose own document `users/{uid}`
 carries `dev: true` (set by hand in the Firebase console; `firestore.rules` refuses every client write of it). Every other account is
-refused in one plain sentence before anything is read, counted or sent (`isOwner` in `index.js`; gate 569). The app draws the scan buttons
-for that account alone. (`askWhy` was the second function that called Gemini. It asks Claude now: the next part.)
+refused in one plain sentence before anything is read, counted or sent (`isOwner` in `index.js`; gate 569). (`askWhy` was the second function
+that called Gemini. It asks Claude now: the next part.)
 
-- Deploy: `firebase deploy --only functions:scanBoard`. Until that deploy the live function still answers every signed-in account.
-- His steps for the console sitting: `claude/agents/sc4/his-steps.md`.
+- It need not be deployed for this: delete the live one instead (above).
 
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 

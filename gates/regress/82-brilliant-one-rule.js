@@ -167,8 +167,8 @@ L.run(async()=>{
   // the same in the bundle: a stored review graded under GRADE_VER 1, its engine output in ct_evalcache under the app's own key
   const ckey=(sans)=>{let h=5381;const str=sans.join(' ')+'|sf18c';for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+sans.length;};   // chess.jsx evalCacheKey, replicated: if it drifts H4 goes red, loudly
   const sans=res.plies.map(p=>p.san);
-  const row={src:'cc',acct:'kunal2023',pgn:FXR.pgn,white:'Kunal2023',black:'WataGwaan76',wr:'win',tc:'blitz',date:1793640000000};
-  const gk='cc:'+row.date+':Kunal2023:WataGwaan76';
+  const row={src:'cc',acct:'kunal2023',pgn:FXR.pgn,white:'Kunal2023',black:'AmberTempo6',wr:'win',tc:'blitz',date:1793640000000};
+  const gk='cc:'+row.date+':Kunal2023:AmberTempo6';
   const stored={bril:1,great:20,inacc:3,mist:2,blun:1,obril:0,src:'review',engine:'sf',gv:1};
   const store=(gv)=>({ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[row]},ct_pool:'3',ct_gamestats:{[gk]:{...stored,gv}},ct_evalcache:{[ckey(sans)]:{...FXR.cache,at:Date.now()}},ct_mybrilliancies:[],ct_bril_rule:'2',ct_grades2:'0'});   // #550 item (20): the grades switch off, so GRADE_VER is the rule's own (1, 2 or 3) and the H block reads the brilliant regrade alone
   // #550 [jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29]: the sheet is found by WHAT IT SAYS - its
@@ -234,5 +234,6 @@ L.run(async()=>{
    await b.close();}
 },'82-brilliant-one-rule');
 // CONTROL-RECORD: a564f4d 2026-11-13 total=91 red=6 scope=trial:e87644680e52 how=#550 #432 sweep (the Grading changed sheet found by its heading): c6, regrade-preview/-confirm/-later renamed AND the sheet opened even when no game needs regrading - TC-R130 H0 and H14 x2 ('opens NO sheet') red, E15-E17 red as a side effect of the always-open sheet; the hook-keyed version (55ca2c7) is 77/14 with H0 and H14 GREEN; on t0 6c4245e05ecc 91/0
+// CONTROL-RECORD: c33d8904 2026-12-24 total=61 red=1 scope=env:CT_G82_NODE_ONLY=1 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/breaks/541-the-card-does-not-read-the-line.diff - red: TC-R209f; the code as it stands 61 of 61 in the same scope
 // SELECTOR-OPENED: regrade-preview control=a564f4d round 1: the sheet found under its Grading changed heading; c6 renamed the hooks and always opened the sheet, H0 and H14 red
 // SELECTOR-OPENED: regrade-confirm control=a564f4d round 1: Update and Not now tapped by their words; same c6 control

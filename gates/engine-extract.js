@@ -71,7 +71,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
   // #550 hint audit: the concrete reading and the two drill texts it feeds
-  'concreteRead','_cheapAttacker','_pinsTo','_takerOn','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','PZ_END','pzWon','pzText','PZ_LABEL','PZ_TEACH','pzLabelOf','TACTICS','_themeLabel','pzHintAt','PZ_FINISH','pzMissNote','PZ_BAND','pzLetsGo','_pzMat','answerStands','winsBack','theyTake','_checkBy','_mvCapNet','_bearing','IN_CHECK','_crOut','CARD_HINTS','cardHint','_pzMate','_pzMateIn','_pzQuiet','_pzPromo','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtTwo','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
+  'concreteRead','_cheapAttacker','_pinsTo','_takerOn','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','PZ_END','PZ_THEN','pzWon','pzText','PZ_LABEL','PZ_TEACH','pzLabelOf','TACTICS','_themeLabel','pzHintAt','PZ_FINISH','pzMissNote','PZ_BAND','pzLetsGo','_pzMat','answerStands','winsBack','theyTake','_checkBy','_mvCapNet','_bearing','IN_CHECK','_crOut','CARD_HINTS','cardHint','_pzMate','_pzMateIn','_pzQuiet','_pzPromo','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtTwo','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
   // #550 HEX-T-08: the review sacrifice pieces (the taker and the sentence of the Brilliant card went with batch 18 BR15, which reads the review line); no apostrophes in this list, gate 79 reads its names by quote marks
   'SAC_LINE_MAX','sacTaker','sacLine','sacKeep','refuteTxt',
   // #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19: what a message claims, the one check a mate line passes, and its words (gate 187)
@@ -115,12 +115,14 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
+  'runBestTidy','runBestOf','runMissTxt',
   // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
   'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 LS42 (gate 590): the lessons that are a line of another now, and everything that finds a lesson by a name or a number an older build stored (no apostrophe here, gate 79 X1)
   'LIB_FOLDED','libNow','libLineKey','libHit','libOld','libGuest','_libFold','lplNow','lessonPlaceAt','lessonIsFree','LIB_IDX_MOVED','LIB_IDX_550','LIB_IDX_557','shiftIdx','shiftLastLesson','shiftLastLesson550','shiftLastLesson557','migLastLesson','migPulledLastLesson','RELATED','COACH_PICKS','COACH_SOUND',
   // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
-  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
+  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','GAL_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
   'mateLbl','drillBarVal','drillBarLbl','playOnRateTxt',
   // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
@@ -137,16 +139,26 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
   'PASTE_K','HERE_MAX','hereDay','hereRow','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS',
+  // batch 18 PZ26 (gate 613): In your head - the puzzles whose last move is clear, a line of them, its moves in words, what the bubble says of a wrong answer and why the right one works, and the steps (no apostrophe here, gate 79 X1)
+  'HEAD_TEN','HEAD_SEEN','HEAD_TOP','HEAD_WORD','HEAD_PZ','headKey','headFound','headOpen','headList','headKind','headLine','headTrack','headSay','headTold','headMan','headMoved','headNew','headNow','headFrom','headHas','headGone','headLeft','headWay','headThink','headTapSay','headCantSay','headNotSay','headOk','headWhy','headAim','headAsk',
   // batch 18 ON8 (gate 570): the words a chat message is not sent with, a players blocks, and what goes with a report (no apostrophe here, gate 79 X1)
   'rudeTurn','RUDE_WORDS','RUDE_SAYINGS','RUDE_AS','rudeWord','BLOCKS_K','blocksRead','blocksJoin','reportSaid','REPORT_WHY',
   // batch 18 TS12 (gate 585): the turn an idea of Strategy ends with - its rows, the exact table of king and pawn against king, the judge of a move, the move Show me plays and a kept place (no apostrophe here, gate 79 X1)
   'STRAT','STRAT_TURN','turnOf','turnUci','turnAt','turnNode','kpkTable','KPK','kpkNow','kpkMen','kpkPlies','kpkLook','turnJudge','turnShow','turnKept',
   // batch 18 LS43 (gate 560): the list of chess words and the reader that finds them in a text, so the gate reads every use the app marks (no apostrophe here, gate 79 X1)
   'CHESS_WORDS','WORD_RE','wordSeen','wordMarks',
+  // batch 18 DR18 (gate 608): Look twice - what a slip is and a fine move that looks like one, the sentence of each, the ten of a round and what a round leaves behind (no apostrophe here, gate 79 X1)
+  'LOOK_N','LOOK_FEW','LOOK_SLIP','LOOK_CLEAR','LOOK_FINE','LOOK_FROM','LOOK_GAME','LOOK_KEEP','LOOK_SOON','LOOK_BUB','lookV','lookGot','lookTake','lookName','lookBad','lookBait','lookFine','lookSteps','lookScan','LOOK_BTN','lookRead','lookHead','lookOrd','lookDeal','lookBegin','lookMark','lookLine','LOOK_K','LOOK_GAMES','lookTidy','lookLoad','lookSave','lookRow','lookOwnLoad','lookOwnSave','LOOK_READY','lookReady','LOOK_G','LOOK_V',
   // batch 18 DR15 and DR19 (gates 606 and 609): what a whole game says of a win that got away and of a level ending, the counts and the lists of both (no apostrophe here, gate 79 X1)
   'AWAY_LEAD','AWAY_RUN','AWAY_HOLD','AWAY_MIN','AWAY_GONE','AWAY_NEAR','END_SIDE','END_BOTH','END_LEVEL','END_MIN','AWAY_STOP','wholeKeep','awayTimed','awayCost','endMen','endFrom','wholeRead','awayRes','awayNew','awayTally','awayList','endTally','endList','evTxt','awayCard','endCard','awayRate','awayClock','awaySay','endSay','wholePicks','wholeIs','wholeSay','awayNum','halfNo','wholeRow',
+  // batch 18 DR16 and DR19 (gates 607 and 609): a win that got away and a level ending played again - how a try stands, the move that did it, what is dealt today, what a finished one leaves behind, and the words (no apostrophe here, gate 79 X1)
+  'insufficientMaterial','deadPosition','repKey','TRY_SET','TRY_GONE','TRY_SAFE','TRY_RUN','TRY_LOST','TRY_LEVEL','TRY_HOLD','tryKey','tryId','tryDraw','tryQueens','tryEnd','tryFault','tryBack','tryDeal','tryMark','TRY_DEPTH','TRY_NODES','TRY_DEEP','TRY_WARN','TRY_SAME','TRY_HEAD','tryMan','trySide','trySan','tryDid','tryDay','tryAsk','tryGoal','tryOn','tryPawns','tryWhy','tryIdea','TRY_DRAW','tryLost','trySlip','tryTold','TRY_RED','tryLong','tryDoor','tryNone','tryEndTxt',
+  // batch 18 DR20 (gate 616): the clock in a game text, the time a move took, the moves made too fast in a review and over his lost games, the count, the list, what a practice deals and the words (no apostrophe here, gate 79 X1)
+  'FAST_COST','FAST_UNDER','FAST_PART','FAST_MIN','FAST_SET','CLK_AT','clkCtl','clkMay','clkAll','clkTimes','fastIs','_revTimes','revTimes','fastOf','takeFast','fastSecs','clkTxt','fastTxt','fastRead','fastKeep','fastRow','fastTally','fastList','FAST_NO','fastWord','fastCard','fastCount','fastAbout','fastLeft','fastSay','fastPicks','FAST_RULE','fastGame','fastDeal','fastDoor','FAST_NAME','fastPut','fastAsk',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
-  'pieceOf','pieceGone'];
+  'pieceOf','pieceGone',
+  // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
+  'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

@@ -170,12 +170,12 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 // CONTROL-RECORD: 00e948eb 2026-12-10 total=113 red=7 scope=trial:3b847e668ab5 how=(run at eed77c63) #555 B2 (job 54), THE TREE BEFORE: 0cc97027's chess.jsx, nine cards - the queue pin and population at 375x812, F1 at three widths, M1 and M2 red. The tree at d56f7dd0 (trial ec96fc3c958e) reads 113 pass, 0 fail in 637 s walking cards 1-9
-const L=require('../lib');
+const L=require('../lib');const REV=require('../drive/review');
 // ── THE GALLERY'S OWN BLOCKS TWO AT A TIME, THE WALK ALONE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate
 // at 441 s. About three quarters of it is the walk: one recording at the app's own timers, read frame by frame and judged by milliseconds (OV_WIN, OV_HOLD), so it is
 // driven exactly as before, with nothing beside it (and stays byte for byte gate 15's). What runs after it (F, M, M8, Q, TC-GL-007, TC-GL-009, HM: fixed settles, one
 // browser after another) goes on gates/drive/stage.js, two wide, in the order it always ran in; M8 leaves the stage while it waits out its card's 16 seconds. The
-// blocks for a card that waits for his taps time a real hold: there is no such card today, and the day there is one they run alone, after the stage is empty.
+// blocks that hold a hands-on line on the bar (M4 to M7, M9b to M13, M6: QA47) time a real 30 seconds, so they run alone, after the stage is empty.
 // No L.say line and no wait is changed. CT_STAGE_SERIAL=1 runs one block at a time, as it was.
 const ST=require('../drive/stage')(L,{width:2});
 
@@ -194,31 +194,19 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
    (3) W1 TO W6 AND CAPS8 ARE UNTOUCHED. CAPS8 is a pure FIXTURE for unit-testing walkOk() against caption shapes
        it must accept and reject; it is not an assertion about the live card set, and it carries gate 15's real
        invariant - that every card actually played, in order, with a coherent n/N token. Nothing here weakens it. */
-/* #547 item (53): PHONE removed from the ask queue (Kunal's phone is settled at 375x761), so KEV is card 1 and the
-   queue holds one card. */
-/* #550 item (1): SCR, his phone check of the full-screen shell, joins as card 2. */
-/* #550 answer a29 (the orchestrator, 11:37am ET: the Kevitsch screenshot is held, 'remove the KEV card as provided'): KEV leaves, so SCR
-   is card 1 and EXP card 2. */
-/* #553 B1 (jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16; the orchestrator's q26 ruling, run-answers
-   orchestrator-B14-Q26-RULING-2026-11-24): IPAD leaves the queue under CLAUDE.md's Parked line ("The iPad, entirely, until the phone
-   layout is settled. Do not spend a run on it and do not ask about it again."), and three cards join: 3 AUD (his page picks of 14 Nov),
-   4 DSK (his desktop look at 1920x1080 and 1440x900, on the retired IPAD card's walk) and 5 SPD (speed with his own games). */
-/* #554 B3, batch 15 n26 (jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30): EXP and AUD leave the queue (the
-   orchestrator told him they can wait) and the five cards for the 35 jobs that wait on his look join, in an order that keeps DSK's
-   baseline a Review board as before (RVW and LST end on the Opera review): 2 LSN, 3 DRL, 4 PLY, 5 RVW, 6 LST; DSK and SPD renumber. */
-/* RE-PINNED batch 17 QA44 (jobs/preview-gallery-two-record-buttons-and-a-card-for-every-look-he-owes-2026-12-15): the queue is two groups - the upright
-   cards 1-26, then the sideways cards 27-31 - DSK, DSX and SPD flushed (Desk items), SDW split into SDU (upright) and SDW (sideways), the stub ids of the
-   looks still to build (each filled under its own id). Gate 377 owns the groups; this pin owns the order.
-   q11 (answer A, 16 Dec): the stubs INP and ONU left for the Desk (no in-app stand-in), so 24 upright cards then the sideways cards 25-29. */
-const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 PZS|8 BRD|9 RVX|10 HOM|11 SDU|12 ROW|13 PZW|14 PZL|15 DRX|16 RV6|17 RE1|18 RVF|19 RVE|20 TLY|21 MNU|22 BRX|23 KEV|24 LNG|25 SDW|26 SPZ|27 SRV|28 SBD|29 SRW|30 RVQ|31 RVA';   /* QA48 (batch 18, B1): + 30 RVQ and 31 RVA, the two older looks that stand and had no card */   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
-const EXPECTED_N=31;   /* QA48: + RVQ, RVA */   // q11 (answer A): INP and ONU to the Desk, 24 upright + 5 sideways   // QA44: 26 upright + 5 sideways   // QA39 (batch 17, B6): + SDW, the one card that turns the phone (gate 374)
-//   // #555 B2 (job 54): + BRD RVX HOM BRX DSX KEV LNG
-/* #555 B2 (job 54), THE WALK SEGMENT: this gate walks cards 1-9 only (ct_walkn, read by chess.jsx _runAll). The seven cards #555 added
-   (10 BRD .. 16 LNG) are walked by gate 996 at 375x761; one gate walking all sixteen would run past the 900 s gates.sh gives a gate (this
-   one ran 640-670 s over the nine). The queue pin above still names all sixteen: it reads the gallery, which shows every card. */
-const WALK_SEG={ct_walkn:'7'};   // QA44: the upright group's first seven - SCR LSN DRL PLY RVW LST PZS, the cards this walk measured before less DSK and SPD (flushed)
-const WALK_N=(n)=>WALK_SEG.ct_walkn!=null?Math.min(n,+WALK_SEG.ct_walkn):n;
-   // #555 B2: + PZS   // #550 hold-landing (6): + 3 IPAD; #553 B1: IPAD out, AUD, DSK and SPD in; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in
+/* RE-PINNED batch 18 QA47 (jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20): every
+   #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: the upright cards 1-13, then the sideways cards
+   14-24. They play on an example copy of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it
+   names is on the screen. Gate 468 reads each named thing and his store; this pin owns the order, and the walk the board and the page. */
+const PINNED_IDS='1 FST|2 LES|3 WAI|4 LSL|5 KEP|6 TAC|7 PUZ|8 RDY|9 MIS|10 MOV|11 WHY|12 GIP|13 LIS|14 SWP|15 ACC|16 WEL|17 SRE|18 SWH|19 SLE|20 STA|21 SPU|22 SPL|23 SOU|24 BRX|25 PAS|26 HED';
+const EXPECTED_N=24;
+/* THE WALK: every upright card, once, at real speed (about 4 minutes; the #556 set needed 11 for seven cards). ct_galstay keeps the page after
+   the end, which the app otherwise loads again on his own store - the frame recorder and the log would go with it. */
+const UP_N=13;
+const WALK_SEG={ct_galstay:'1'};
+const WALK_N=(n)=>Math.min(n,UP_N);
+/* a caption that says the step is on its way: the app is changing screens under it, so no board or page is read against it */
+const ONWAY=(cap)=>/ \d+x\d+ Next: /.test(String(cap||''));
 /* #451: WHICH PINNED CARDS SHOW A BOARD, AS AN EXPLICIT TWO-SIDED PIN - and this is the assertion that would
    otherwise have gone quietly vacuous when the card set changed, which is the fault this file is full of warnings
    about. Until #451 every SC card drove a board screen, so "every caption except Starting showed a board" was a
@@ -279,39 +267,18 @@ const STATE_IDS=['k10','k8','k11','A-06','US-R','y3'];
    So block S drives the five cards that own a board: 44s per geometry, 88s for both. */
 const STATE_CARDS=[{id:'k10',hold:13000},{id:'k8',hold:8000},{id:3,hold:7000},{id:4,hold:9000},
   {id:'A-06',hold:7000}];
-/* #550 item (11): the gallery's EXP card ('explanations on the Review board', self-driving: the Opera import, then plies 9, 19 and 25 with the
-   engine line and its why) is a REVIEW card, so all four of its captions paint the review board. Measured on trial t6: the walk's only
-   board-painting captions are EXP, EXP-1, EXP-2 and EXP-3, at both geometries. Pinned, so the board-conditioned checks stop being inert
-   for this walk and a caption of EXP that LOSES its board reds rather than passing as 'boardless'. */
-const EXPECT_BOARD=['LSN','LSN-1','LSN-2','LSN-3','LSN-4','LSN-5','LSN-6','LSN-7','LSN-8','DRL','DRL-1','DRL-3','DRL-4','DRL-5','DRL-6','DRL-7','DRL-8','DRL-9','PLY','PLY-1','PLY-2','PLY-3','PLY-4','RVW','RVW-1','RVW-2','RVW-3','RVW-4','RVW-5','RVW-6','RVW-8','DSK','SPD','PZS'];   /* #555 B2: + PZS, the card plays the first training puzzle's solve on its board */   /* #554 B3: every caption of the five look cards that paints a board, measured on the walk (see the card notes in the #554 log): PLY's Look and feel sheet, menu and Home, and LST's list, paint none */ const _EXPECT_BOARD_553=['EXP','EXP-1','EXP-2','EXP-3','AUD','DSK','SPD'];   /* #550: IPAD walked screens with boards; #553 B1: AUD (a puzzle, a lesson, the review) and DSK (IPAD's walk) do, and so does SPD - measured 25 Nov (07:32Z run): its row tap opens the stored Opera game that EXP, AUD and DSK imported earlier in the walk, so 'no caption painted a board where this commit pins none' read red on SPD until it was pinned here */
-/* #553 B1: THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (the lead's condition). IPAD, a walk across screens under one
-   caption, was excused from two checks: the board's size across the walk (SHRINK) and pages that may scroll on the way (SCROLL). A card
-   gets an excusal here only if gate 15 run with it OFF (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that
-   walk check for that card, on screens where the board legitimately changes size or a page legitimately scrolls; the run is named in the
-   reason. No pattern: the lookup is by the card id read out of the caption, and a card with no entry is excused from nothing. */
+/* RE-PINNED batch 18 QA47, MEASURED on the walk at 375x761 (see claude/agents/qa47-cards-557.md): the captions under which a board is laid out - the
+   step's own, or the one still mounted under a list or a sheet (this app keeps several screens mounted). */
+const EXPECT_BOARD=['FST-1','FST-2','FST-3','FST-4','LES-1','LES-2','LES-3','WAI-1','LSL-2','LSL-3','LSL-4','LSL-5','LSL-6','LSL-11','WRD-1','WRD-2','WRD-3','WRD-4','KEP-2','KEP-3','KEP-4','KEP-5','KEP-6','TAC-1','TAC-2','TAC-3','TAC-4','TAC-5','TAC-6','TAC-7','TAC-8','TAC-9','TAC-10','PUZ-1','PUZ-2','PUZ-3','PUZ-4','PUZ-5','PUZ-6','PUZ-7','PUZ-8','RDY-1','RDY-2','RDY-3','MIS-2','MIS-3','MIS-4','MIS-5','MOV-1','MOV-2','MOV-3','MOV-4','SHR-1','SHR-2','SHR-3','WHY-1','WHY-2','WHY-3','WHY-4','WHY-5','WHY-6','GIP-1','GIP-2','SWP-1','SWP-2','TRB-5','TRB-6','TRB-7','TRB-8','TRB-10'];
+/* THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (#553): a card gets one only if this gate run with it OFF
+   (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that check for that card, on a screen where the page legitimately
+   scrolls or the board legitimately changes size; the run is named in the reason. The lookup is by the card id read out of the caption. */
 const WALK_EXCUSE={
-  /* AUD, MEASURED with its excusals off (CT_G15_NO_EXCUSE=AUD,DSK,SPD; 06:56-07:07Z and 07:32-07:48Z on 25 Nov, bundle a5c973667137):
-     SCROLL earned - its two over-episodes are pages that scroll by design, the Puzzles road (about 1140px over, 7 s into the card) and
-     the 8.8-screen Openings list (about 5700px, 21 s in; jobs/bench-97-lesson-list-is-5934px-...), each cleared when the next screen came.
-     SHRINK is BOUNDED, at 375x679 only (the lead's ruling): AUD's baseline is the previous card's leftover board (375, EXP's review
-     under the Home overlay, taken when AUD's caption appears) and the lesson it opens settles at 341.03 there (07:32Z run: 375.03 -> 341
-     at t=140901..142311 ms) - a legitimate size of another screen. It may go down to that settled lesson board and NO lower, so a
-     board at the fit loop's 192 floor stays red. R18 [#553 B1, 25 Nov]: this comment first called that 192 frame a LESSON-entry frame;
-     measured per frame it is Review's analysis-wait board on AUD's re-import of the already-analysed Opera Game, trimmed to the floor
-     because a review was still in state (jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25,
-     re-titled; fixed by the fit loop staying off while analysing; gate 243 TC-R441 holds it per frame).
-     No shrink excusal at 375x812, where the lesson board settles at the full 375. */
-  /* #554 B3: AUD left the queue, so its excusals went with it (the measurement above is kept as the record). */
-  /* DSK: NO SCROLL excusal (measured with its excusals off: no scroll episode). SHRINK is BOUNDED, at 375x679 only (the lead's ruling,
-     25 Nov): DSK's baseline is the previous card's leftover board (375) and its re-import's review settles at 341.03 there - Review's own
-     settled board at 375x679, the size EXP's own review settles at (341.03 at t=24061 in the 08:43Z whole-walk recording on the fix
-     bundle; the final run at 10:57Z read DSK 375.03 -> 341 at t=244286..245743). Before the fit loop stayed off while analysing, that
-     re-import painted the 192 floor and grew back past 341, so the sampler never read it. It may go down to that settled review board and
-     NO lower. No shrink excusal at 375x812, where the review board settles at the full 375. */
-  DSK:{shrinkFloor:{kunal:341.03-TOL}},
-  /* SPD, MEASURED (07:32Z run): SCROLL earned - it ends on the Puzzles road, which scrolls by design (1115.6px at 375x812, still over at
-     the end of the record because the road is its last screen: the SPD-10 glow check). No shrink: it paints one board, the stored game. */
-  SPD:{scroll:'it ends on the Puzzles road, which scrolls by design (measured 25 Nov, see above)'},
+  NEW:{scroll:'Review before the first game scrolls, as the list of games does (NEW-3 4 over at 375x761 on the card walk of 24 Dec 2026)'},
+  LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 527, LSL-8 571, LSL-9 507 over at 375x761 on the card walk of 24 Dec 2026)'},
+  MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1078, MIS-6 1078 over at 375x761 on the card walk of 24 Dec 2026)'},
+  LIS:{scroll:'the list of your games is longer than a phone and scrolls (LIS-1 1078, LIS-2 818, LIS-3 1669, LIS-4 500, LIS-6 821 over at 375x761 on the card walk of 24 Dec 2026)'},
+  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-2 9884, TRB-3 9884, TRB-4 9884, TRB-9 769 over at 375x761 on the card walk of 24 Dec 2026)'}
 };
 const NO_EXCUSE=(process.env.CT_G15_NO_EXCUSE||'').split(',').map(x=>x.trim()).filter(Boolean);
 const capId=(cap)=>{const m=/\s\d+\/\d+\s\u00b7\s([A-Z][A-Z0-9]*)(?:-\d+)?\s/.exec(String(cap||''));return m?m[1]:null;};   // the caption is '🎬 #553 · 3/5 · AUD · 375x679 ...'
@@ -524,20 +491,27 @@ async function inject(b,kind){
    to the top, and its ‹ and ✕ (44px rounds) hung 16px above the bar's corners, so the ✕ landed on the Review screen's top-right ☰
    ([data-ct="top-menu"], 323..367 x 2..46 at 375x761) and its centre hit-tested to rec-cap-done: the menu could not be opened
    while a card was held. M6c printed it at 730x375 as notChecked; this block asserts it at 375x761, 320x568 and 730x375.
-   THE ROUTE: since #550 a29 no ☞ YOUR TAPS card is in the queue, so chess.jsx's ct_schold=1 seam marks every ask card held, and
-   the EXP card (it opens a game in Review) is tapped. Each state is proven reached first [#385]: the held bar with its ✕ is up,
-   and the ☰ is on screen. HM1 asks the hit test at the ☰'s centre, HM2 asks it of EVERY on-screen button (so moving the ✕ onto
-   another control cannot pass), HM3 asks that the controls lie inside the bar's own box, and HM4 is a real mouse tap at the ☰'s
-   centre that must open the menu sheet with the bar still held. CT_G15_ONLY=HM runs this block alone. */
+   THE ROUTE (re-keyed batch 18 QA47: no ask card is held any more, and the ct_schold seam went with them): the Review driver opens the reference
+   game at ply 10, then a hands-on line is tapped in the gallery - it is held until he hides it - and the Review tab brings the review back under it.
+   Each state is proven reached first [#385]: the held bar with its ✕ is up, and the ☰ is on screen. HM1 asks the hit test at the ☰'s centre, HM2 asks it
+   of EVERY on-screen button (so moving the ✕ onto another control cannot pass), HM3 asks that the controls lie inside the bar's own box, and HM4 is a real
+   mouse tap at the ☰'s centre that must open the menu sheet with the bar still held. CT_G15_ONLY=HM runs this block alone. */
+/* a hands-on line, tapped: the one held instruction the gallery has. The list is folded, and on a short screen it stands behind 'More' */
+const HELD='HND-AIR';
+async function tapHeld(b){
+  await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
+  const more=b.page.locator('[data-ct="gal-more"]');if(await more.count()&&(await more.getAttribute('aria-expanded'))==='false'){await more.click();await b.settle(250);}
+  const ho=b.page.locator('[data-ct="gal-hands"]');if(await ho.count()&&(await ho.getAttribute('aria-expanded'))==='false'){await ho.click();await b.settle(250);}
+  const card=b.page.locator('[data-ct="hand-card"][data-hand="'+HELD+'"]');return {card,found:await card.count()};}
 async function blockHM(){
   for(const [glab,ggeo] of [['375x761','kunal761'],['320x568','se'],['730x375',{w:730,h:375,safe:''}]]){
-    const b=await L.launch({geo:L.geoKey(ggeo),name:'held-menu-'+glab,store:{ct_pool:'3',ct_schold:'1'}});await b.open();
-    await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
-    const card=b.page.locator('button[data-ct="ask-card"]',{hasText:'RVW'}).first();   /* #554 B3: RVW replaces EXP and opens the same game in Review the same way */
-    const found=await card.count();
-    L.say(found>0,'HM '+glab+': TC-GL-012 PRECONDITION the RVW card (it opens a game in Review) is on the gallery to tap',{found});
+    const b=await L.launch({geo:L.geoKey(ggeo),name:'held-menu-'+glab,store:{ct_pool:'3'}});await b.open();
+    await REV.states['moves-ply10'](b);
+    const {card,found}=await tapHeld(b);
+    L.say(found>0,'HM '+glab+': TC-GL-012 PRECONDITION the hands-on line '+HELD+' is on the gallery to tap, a review open behind it',{found});
     if(!found){await b.close();continue;}
-    await card.click();await b.settle(3000);
+    await card.click();await b.settle(600);
+    await b.tab('Review');await b.settle(1500);
     const st=await b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1)};};
       const bar=document.querySelector('[data-ct="rec-cap"]'),d=document.querySelector('[data-ct="rec-cap-done"]'),bk=document.querySelector('[data-ct="rec-cap-back"]'),m=document.querySelector('[data-ct="top-menu"]')||[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').trim()==='☰'&&!(bar&&bar.contains(x))).map(x=>({x,q:x.getBoundingClientRect()})).filter(o=>o.q.width>1&&o.q.top<innerHeight/3).sort((u,v)=>v.q.right-u.q.right).map(o=>o.x)[0]||null;   // 730x375 draws the Review ☰ in the side rail, with no data-ct: the top-most-right painted ☰
       const mine=(h)=>!!h&&((d&&d.contains(h))||(bk&&bk.contains(h)));
@@ -641,6 +615,7 @@ L.run(async()=>{
       if(cap&&cap!==cur){
         cur=cap;seen.push(cap);
         if(/RECORDING COMPLETE/i.test(cap)){done=true;break;}
+        if(ONWAY(cap)){base=null;lastSample=Date.now();continue;}   // QA47: the step is on its way; its own caption follows, and is baselined then
         if(NC&&new RegExp('·\\s*'+NC_CARD+'/').test(cap)&&(NC==='unsettled'||NC==='hideEntry'))L.note('NC '+NC+': '+await inject(b,NC));
         const s=await settleBoard(b);base=s.st.ok?s.st.w:null;
         const first=s.reads[0].w;
@@ -672,6 +647,7 @@ L.run(async()=>{
       const pf=await PAGEFIX(b);
       if(pf.bodyPos!=='fixed'||!/^(auto|scroll)$/.test(String(pf.rootOv))||pf.docScroll>0)
         pageScroll.push(Object.assign({cap:cur.slice(0,34)},pf));
+      if(ONWAY(cur))continue;
       const rec=cards[cards.length-1];
       if(m.board&&rec)rec.sawBoard=true;
       if(m.board&&base===null&&rec&&(rec.lateTried||0)<2){    // the board arrived after the entry window
@@ -692,7 +668,7 @@ L.run(async()=>{
       (w.ok?', card numbers '+w.ns.join(',')+')':') - '+w.why),w.ok?undefined:seen.map(c=>c.slice(0,44)));
     /* #553: the verdict, from every frame of the walk. IPAD is a walk across screens that may scroll (see above) and is excused as before. */
     const ovR=recOn?await b.page.evaluate(()=>({ev:(window.__g15ov||{}).ev||[],frames:(window.__g15ov||{}).frames||{},now:Math.round(performance.now())})):{ev:[],frames:{},now:0};
-    const eps=ovEpisodes(ovR.ev,ovR.now,OV_WIN,OV_HOLD);
+    const eps=ovEpisodes(ovR.ev.map(e=>ONWAY(e.cap)?Object.assign({},e,{over:0}):e),ovR.now,OV_WIN,OV_HOLD);   // QA47: a screen passed on the way is not the card's; one still over when the card's own caption comes up counts from there
     for(const e of eps){
       const tag='      '+lab+' card "'+String(e.cap||'').slice(0,34)+'": over '+e.peak+' from '+e.onset+'ms';
       {const ex=excused(e.cap,'scroll');if(ex){L.note(tag+' - excused for '+ex+': '+WALK_EXCUSE[ex].scroll);continue;}}
@@ -967,16 +943,17 @@ L.run(async()=>{
 
      CONTROL, RUN AND RECORDED: CT_APP=<the shipped #451 app.js, md5 aba551f896c7> - the ideal control, free, and
      the actual broken build. Result in the run report and in the control-record line below. */
-  const MODE_AUTO='DRIVES ITSELF', MODE_MANUAL='YOUR TAPS';
-  const MANUAL_CARD=null;     // #550 a29: no manual card in the queue (it was '1 · KEV'); the manual-card blocks below report NOT RUN rather than pass
-  const EXPECTED_MANUAL=0, EXPECTED_AUTO=31 /* QA48: + RVQ, RVA, both drive themselves */ /* q11: INP and ONU to the Desk, 29 */ /* QA44: the 31 cards of the two groups, all self-driving (BRX's tap steps pause the recording; the card has no manual hold) */ /* QA39 (batch 17, B6): + SDW, which drives itself */ /* #555 B2 (job 54): + the seven look cards, all drive themselves */ /* #555 B2: + PZS, which drives itself (it plays the solve) */ /* #550: + IPAD, which drives itself; #553 B1: IPAD out, AUD, DSK and SPD in, all three drive themselves; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in, all five drive themselves (was left at 5, so M2 read red on 8 cards) */, HOLD_MS=30000;   // #547: PHONE was the one self-driving ask card; #550 item (1): SCR is the self-driving one now
+  const MODE_AUTO='it plays itself', MODE_MANUAL='YOUR HANDS';   // QA47: the words on the cards' own badges, and in the panel's sentence
+  /* QA47 (batch 18, B7): no ask card is his to play any more; what needs his hands is a line of the hands-on list, held on the bar until he hides it.
+     So the blocks a29 left NOT RUN (M4 to M7, M9b to M13, and M6 at the narrow and the sideways screens) run again, on that line. */
+  const EXPECTED_MANUAL=0, EXPECTED_AUTO=24, HOLD_MS=30000;   // QA47: every card plays itself
   ST.play('M modes',async()=>{
     const b=await L.launch({geo:'kunal730',name:'modes-kunal730',store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     const screen=await b.page.evaluate(({A,M})=>{
       const cards=[...document.querySelectorAll('button[data-ct="ask-card"]')];
       // the header blurb, located by a sentence BOTH bundles carry, so this read is portable
-      const blurb=[...document.querySelectorAll('div')].filter(d=>(d.innerText||'').indexOf('This list holds only what I still need')>=0)
+      const blurb=[...document.querySelectorAll('div')].filter(d=>(d.innerText||'').indexOf('What needs YOUR HANDS is in the hands-on list')>=0)
         .sort((x,y)=>(x.innerText||'').length-(y.innerText||'').length)[0];
       const bt=blurb?(blurb.innerText||'').replace(/\s+/g,' ').trim():null;
       return {n:cards.length, blurb:bt,
@@ -1000,11 +977,11 @@ L.run(async()=>{
     // B8-SMALL-DEFAULTS (6)]: a manual card's badge says WHEN its instruction holds - tapped on its own - because inside Play all the
     // walk moves on and the old 'its instruction stays up until you hide it' was false there. Read off each manual card's badge.
     {const man=screen.cards.filter(c=>c.manual);
-     if(EXPECTED_MANUAL===0)L.note('M2b NOT RUN, NAMED [#550 a29]: no manual card in the queue, so no manual badge to read (M2 asserts 0 manual).');
+     if(EXPECTED_MANUAL===0)L.note('M2b NOT RUN, NAMED [QA47]: no ask card is his to play, so none carries that badge (M2 asserts 0); what a held line does is M4 to M13, on the hands-on list.');
      else L.say(man.length>0&&man.every(c=>!!c.badge&&/on its own/.test(c.badge)&&/stays up until you hide it/.test(c.badge)),'M2b TC-GL-006 every manual card\'s badge qualifies the hold: it stays up only when the card is tapped on its own',man.map(c=>c.badge));}
     // M3: the header states both modes and no longer asserts that every card drives itself (the measured falsehood)
     L.say(screen.headerNamesAuto&&screen.headerNamesManual,
-      'M3: the header names BOTH modes in the same words the cards use',{auto:screen.headerNamesAuto,manual:screen.headerNamesManual});
+      'M3: the header names BOTH ways - what plays itself, and what needs his hands - in the same words the cards use',{auto:screen.headerNamesAuto,manual:screen.headerNamesManual});
     L.say(screen.headerStillClaimsAllDrive===false,
       'M3: the header no longer claims "Each card drives itself" while a card says the taps are his');
     /* M9, AND IT IS HERE BECAUSE THE GATE COULD NOT SEE THE ONE DEFECT THAT VETOED THIS BUILD. #452's first
@@ -1027,15 +1004,12 @@ L.run(async()=>{
     await b.close();
   });
   alone.push(async()=>{
-  if(MANUAL_CARD){
-    /* M4, THE HEADLINE. Tap the card the pin marks manual and hold the clock on it. Assert the banner was UP
+    /* M4, THE HEADLINE. Tap a hands-on line (QA47: it was the card the pin marked manual) and hold the clock on it. Assert the banner was UP
        first (#385: when an assertion says X is present in state S, prove S was reached and X was there to begin
        with), then that it is STILL up at 30 s. On the #451 bundle it is gone at ~9 s. */
     const b=await L.launch({geo:'kunal730',name:'hold-kunal730',store:{ct_pool:'3'}});await b.open();
-    await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
-    const card=b.page.locator('button[data-ct="ask-card"]',{hasText:MANUAL_CARD}).first();
-    const found=await card.count();
-    L.say(found>0,'M4: the manual card "'+MANUAL_CARD+'" is on the gallery to tap',{found});
+    const {card,found}=await tapHeld(b);
+    L.say(found>0,'M4: the hands-on line "'+HELD+'" is on the gallery to tap',{found});
     if(found>0){
       const t0=Date.now();await card.click();await b.settle(1200);
       const up0=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rec-cap"]'));
@@ -1064,7 +1038,7 @@ L.run(async()=>{
           done:!!d,donePe:d?getComputedStyle(d).pointerEvents:null,doneTxt:d?(d.innerText||'').trim():null,
           doneRect:r?{w:+r.width.toFixed(2),h:+r.height.toFixed(2),right:+r.right.toFixed(2),top:+r.top.toFixed(2)}:null,vw:innerWidth};});
       L.note('M4 at '+(Date.now()-t0)+'ms: '+JSON.stringify(st));
-      L.say(st.up===true,'M4: the manual card\'s instruction is STILL on screen at '+HOLD_MS+'ms - longer than the 20-60s its own task takes (gates/drive/review.js:5)',st);
+      L.say(st.up===true,'M4: the held instruction is STILL on screen at '+HOLD_MS+'ms - longer than the 20-60s its own task takes (gates/drive/review.js:5)',st);
       /* M5: and it must not have bought that by eating his taps. The bar is 92vw over the bottom strip; the whole
          point of the card is that HE taps things, so the bar stays pointerEvents:none and only the Hide target
          takes events. This guards the regression THIS fix could have introduced.
@@ -1127,8 +1101,6 @@ L.run(async()=>{
     const badM=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(badM.length===0,'M: no app error while holding and hiding the instruction',{other:badM.slice(0,2)});
     await b.close();
-  }
-  else L.note('NOT RUN, NAMED [#550 answer a29]: the ask queue holds NO manual card since KEV was removed (the Kevitsch screenshot is held), so this manual-card block has nothing to tap. M2 asserts the queue holds 0 manual cards; the block runs again the day a manual card joins (MANUAL_CARD).');
   });
   ST.play('M8 a card that ends by itself',async()=>{
     /* M8: THE FIX MUST NOT HAVE WIDENED. A self-driving card still expires on its own hold - card 1 carries
@@ -1168,11 +1140,10 @@ L.run(async()=>{
      the way gates 62, 64 and 16 drive landscape, as a {w,h,safe} geo, so M6 and M6b (TC-GL-008) now read it there too, and
      M6c reads the bar against EVERY button on that 375-tall screen rather than only the bottom quarter, as a recorded measurement. */
   alone.push(async()=>{
-  if(MANUAL_CARD)for(const [glab,ggeo] of [['320x568','se'],['375x568','short375'],['730x375',{w:730,h:375,safe:''}]]){
+  for(const [glab,ggeo] of [['320x568','se'],['375x568','short375'],['730x375',{w:730,h:375,safe:''}]]){
     const b=await L.launch({geo:L.geoKey(ggeo),name:'hide-'+glab,store:{ct_pool:'3'}});await b.open();
-    await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
-    const card=b.page.locator('button[data-ct="ask-card"]',{hasText:MANUAL_CARD}).first();
-    if(await card.count()>0){
+    const {card,found}=await tapHeld(b);
+    if(L.say(found>0,'M6 '+glab+': PRECONDITION the hands-on line "'+HELD+'" can be reached and tapped here',{found})){
       await card.click();await b.settle(1500);
       /* NC landLow controls M6 and M6b AT 730x375 ONLY: the held bar pushed back to the bottom edge and 30px past it, the
          pre-(112) placement made worse, so its Hide control leaves the viewport and the bar lies over the tab bar. */
@@ -1207,43 +1178,9 @@ L.run(async()=>{
     }
     await b.close();
   }
-  else L.note('NOT RUN, NAMED [#550 answer a29]: the ask queue holds NO manual card since KEV was removed (the Kevitsch screenshot is held), so this manual-card block has nothing to tap. M2 asserts the queue holds 0 manual cards; the block runs again the day a manual card joins (MANUAL_CARD).');
   });
-  /* SF TC-GL-011 [#549, item (51); jobs/three-latent-faults-the-452-hold-opens-steps-fallback-x-locator-and-landscape-2026-10-01]:
-     A STEP THAT ARRIVES AFTER HIDE. _steps' fallback branch (no bar up when a step fires) built a bar with no hold until #547, so it
-     came back with neither a Hide control nor a timer - stuck for good. No ask card carries steps, so no gate could reach that
-     branch; chess.jsx's ct_scsteps seam gives the manual card one step at STEP_MS. Each state is proven reached before its claim
-     [#385]: the bar is up after the tap, gone after Hide, and BACK after the step (so the fallback really ran) before SF3 asks
-     whether it came back hideable. CONTROL: a trial bundle with the fallback's hold removed (the #452 code) reddens SF3 and SF4. */
-  alone.push(async()=>{
-  if(MANUAL_CARD){const STEP_MS=4500;
-   const b=await L.launch({geo:'kunal761',name:'steps-fallback',store:{ct_pool:'3',ct_scsteps:String(STEP_MS)}});await b.open();
-   await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
-   const card=b.page.locator('button[data-ct="ask-card"]',{hasText:MANUAL_CARD}).first();
-   const found=await card.count();
-   L.say(found>0,'SF TC-GL-011 PRECONDITION the manual card "'+MANUAL_CARD+'" is on the gallery to tap',{found});
-   if(found>0){
-     const t0=Date.now();await card.click();await b.settle(800);
-     const q=()=>b.page.evaluate(()=>({up:!!document.querySelector('[data-ct="rec-cap"]'),done:!!document.querySelector('[data-ct="rec-cap-done"]')}));
-     const s0=await q();
-     L.say(s0.up&&s0.done,'SF1 TC-GL-011 the held bar and its Hide control are up just after the tap',s0);
-     if(s0.done){await b.page.locator('[data-ct="rec-cap-done"]').click();await b.settle(300);}
-     const s1=await q();const hidAt=Date.now()-t0;
-     L.say(!s1.up&&hidAt<STEP_MS,'SF2 TC-GL-011 PRECONDITION Hide cleared the bar BEFORE the step fires ('+hidAt+'ms < '+STEP_MS+'ms), so the step lands on the fallback branch',{s1,hidAt});
-     while(Date.now()-t0<STEP_MS+1500)await b.settle(500);
-     const s2=await q();
-     L.say(s2.up,'SF2b TC-GL-011 PRECONDITION the step brought the bar back (the fallback branch ran)',s2);
-     if(s2.up){
-       L.say(s2.done,'SF3 TC-GL-011 a bar brought back by a step after Hide still carries its Hide control - it is never stuck',s2);
-       if(s2.done){await b.page.locator('[data-ct="rec-cap-done"]').click();await b.settle(300);}
-       const s3=await q();
-       L.say(!s3.up,'SF4 TC-GL-011 and that Hide control clears it',s3);
-     }else L.note('SF3/SF4 not asserted: the step did not bring the bar back, which is SF2b\'s red above');
-   }
-   L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,'SF TC-GL-011 zero app errors',b.errs.slice(0,2));
-   await b.close();}
-  else L.note('NOT RUN, NAMED [#550 answer a29]: the ask queue holds NO manual card since KEV was removed (the Kevitsch screenshot is held), so this manual-card block has nothing to tap. M2 asserts the queue holds 0 manual cards; the block runs again the day a manual card joins (MANUAL_CARD).');
-  });
+  /* SF TC-GL-011 (a step that arrives after Hide brings the bar back hideable) went with batch 18 QA47: only an ask card could be held and have steps, the
+     ask cards are no longer held, and a hands-on line plays nothing, so the state cannot be reached and its ct_scsteps seam is gone. */
   /* Q: THE QUEUE'S OWN LENGTHS, POSITIVELY [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-
      which-is-its-success-condition-2026-10-01, TC-GL-003]. The empty queue is the queue's SUCCESS condition and until now no
      gate could reach it: the guard above only stopped the walk from throwing when it arrived. chess.jsx now honours
@@ -1251,15 +1188,14 @@ L.run(async()=>{
      one-card queue and asserts each. Two of the three lengths: the >=2 branch ('▶ Play all N') is the walk above whenever the
      queue holds two or more, and no seam can ADD cards. Each length asserts the gallery really opened first (the harness
      state cards are on screen), so an absent Play button cannot pass by the gallery never rendering [#385]. */
-  /* #550 item (1): the natural queue now holds two cards (KEV, SCR), so the one-card case takes ct_scmax=1 as the empty case takes 0. */
   for(const [qlab,store,wantAsks] of [['empty',{ct_pool:'3',ct_scmax:'0'},0],['one',{ct_pool:'3',ct_scmax:'1'},1]])ST.play('Q '+qlab,async()=>{
     const b=await L.launch({geo:'kunal730',name:'queue-'+qlab,store});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     /* #550 #432 sweep round 5: the queue's length also counted by the cards' WORDS - a painted button carrying a line that starts with an ask
-       card's mode badge (DRIVES ITSELF or YOUR TAPS; the harness state cards carry none, and the folded blurb's line starts 'Cards are') - so
+       card's badge (UPRIGHT or SIDEWAYS, it plays itself; the harness state cards carry none, and a hands-on line reads YOUR HANDS) - so
        the empty queue's 'exactly 0' does not read only the ask-card hook #451 added with this gate */
     const q=await b.page.evaluate(()=>({asks:document.querySelectorAll('button[data-ct="ask-card"]').length,
-      askW:[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&/^\s*(\u21bb DRIVES ITSELF|\u261e YOUR TAPS)/m.test(x.innerText||'');}).length,
+      askW:[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&/^\s*\u21bb (UPRIGHT|SIDEWAYS) \u00b7 it plays itself/m.test(x.innerText||'');}).length,
       states:document.querySelectorAll('button[data-ct="state-card"]').length,
       play:[...document.querySelectorAll('button[data-ct="gal-rec-up"],button[data-ct="gal-rec-sw"]')].filter(x=>!x.disabled).map(x=>x.getAttribute('data-ct')+': '+(x.innerText||'').replace(/\s+/g,' ').trim()),   /* QA44: the two Record buttons; one with no cards in its group is switched off */
       empty:[...document.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^Nothing needed right now\./.test((d.innerText||'').trim())).map(d=>{const r=d.getBoundingClientRect();return {t:(d.innerText||'').trim().slice(0,60),h:Math.round(r.height),top:Math.round(r.top),vh:innerHeight};})}));
@@ -1286,8 +1222,8 @@ L.run(async()=>{
    L.say(!!g&&!!g.clip,'TC-GL-007 320x568 PRECONDITION the gallery opened and its first ask card and that card\'s scroll clip were found',g);
    L.say(!!g&&!!g.clip&&g.card[0]>=g.clip[0]-0.5&&g.card[1]<=g.clip[1]+0.5&&g.card[1]<=g.vh,'TC-GL-007 320x568 the FIRST ask card is seen whole at rest - inside its scroll clip and inside the viewport',g);
    const more=b.page.locator('[data-ct="gallery-blurb-more"]');let opened=false;
-   if(await more.count()){await more.first().click();await b.settle(300);opened=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>(d.innerText||'').indexOf('This list holds only what I still need')>=0));}
-   else opened=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>(d.innerText||'').indexOf('This list holds only what I still need')>=0));
+   if(await more.count()){await more.first().click();await b.settle(300);opened=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>(d.innerText||'').indexOf('What needs YOUR HANDS is in the hands-on list')>=0));}
+   else opened=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>(d.innerText||'').indexOf('What needs YOUR HANDS is in the hands-on list')>=0));
    L.say(opened,'TC-GL-007 320x568 the full explanation is still reachable on this phone (folded behind one tap, or shown)',{opened});
    L.say(b.errs.length===0,'TC-GL-007 320x568 zero app errors',b.errs.slice(0,2));
    await b.close();});

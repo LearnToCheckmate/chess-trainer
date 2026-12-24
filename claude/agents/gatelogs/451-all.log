@@ -165,7 +165,7 @@ PLAY-AFTER-MOVES: 18 pass, 0 fail
     13-play-after-moves: green (18 PASS)
 === 14-uat-review-card ===
      bundle: app.js  stamp #451 - 2026-10-01 06:30 ET  (CT_APP)
-PASS the Review journey card is in the gallery  [["1 · PHONE · Your phone's exact screen size","2 · KEV · Our review of Kunal2023 v Kevitsch","1 · k10 · Game over: the board must not shrink (#371)","2 · k8 · Play after the first moves (#370)","3 · k11 · Lesson at the end of the demo (#371)","4 · k11 · Lesson in practice (#371, #372)","5 · A-06 · Puzzle with a hint showing (#372)","6 · US-R · The Review journey: import, summary, brilliancy, checkmate, analysis board (#373 UAT)","7 · y3 · Layout readout, with the tile ink line","8 · y3 · Home: the four icons (#366)"]]
+PASS the Review journey card is in the gallery  [["1 · PHONE · Your phone's exact screen size","2 · KEV · Our review of Kunal2023 v FlatLake","1 · k10 · Game over: the board must not shrink (#371)","2 · k8 · Play after the first moves (#370)","3 · k11 · Lesson at the end of the demo (#371)","4 · k11 · Lesson in practice (#371, #372)","5 · A-06 · Puzzle with a hint showing (#372)","6 · US-R · The Review journey: import, summary, brilliancy, checkmate, analysis board (#373 UAT)","7 · y3 · Layout readout, with the tile ink line","8 · y3 · Home: the four icons (#366)"]]
 PASS caption at start names US-R01  [🎬 #451 · US-R01 · 375x679 Review: the Opera Game is being imported and analysed (about 45 s, the card waits)]
 PASS 52 s: caption names US-R03  [🎬 #451 · US-R03 · 375x679 Summary: accuracy, ten counts per side, Skills panel, footer pinned]
 PASS 52 s: the summary is up with its footer pinned  [679]
@@ -456,7 +456,7 @@ Great
 ▶ why
 23/33]
 PASS kunal: TC-R03 two account chips render  [Imported
-jsmiller1112
+jfiddler1112
 1
 ×
 kunal2023
@@ -465,10 +465,10 @@ kunal2023
 PASS kunal: TC-R03 a stored game names its opponent in the list
 PASS kunal: TC-R03 both accounts survive a reload
 PASS kunal: TC-R03 zero app errors  [[]]
-PASS TC-R04 a stored game with wr="win" reads WON (seeding ct_ccuser is what makes the verdict appear at all)  [WON vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="lose" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="loss" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="agreed" reads DRAW (seeding ct_ccuser is what makes the verdict appear at all)  [DRAW vs mr_dhanzzxnsx]
+PASS TC-R04 a stored game with wr="win" reads WON (seeding ct_ccuser is what makes the verdict appear at all)  [WON vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="lose" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="loss" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="agreed" reads DRAW (seeding ct_ccuser is what makes the verdict appear at all)  [DRAW vs sandycoldmoss]
 REVIEW: 97 pass, 0 fail
     20-review: green (97 PASS)
 === 21-review-brilliant ===
@@ -2158,7 +2158,7 @@ PASS TC-RL-011 (375x730): the progress screen does not scroll sideways
 PASS TC-RL-001: the summary arrived after 14 s (the doc measured 15-27 s on its machine). REPORTED, NOT ASSERTED: this number belongs to the container, not to the app
 PASS TC-RL-002: the percentage was sampled at least three times before the summary (12 samples) - fewer than that cannot show a direction  [[3,18,26,41,47,65,76,82,91,94,100,100]]
 PASS TC-RL-002: every sample is >= the one before it, so the progress percentage never goes backwards  [{"samples":[3,18,26,41,47,65,76,82,91,94,100,100],"backwards":[]}]
-PASS TC-RL-001: the summary carries the accuracy table  [☰ Game Review Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's tak]
+PASS TC-RL-001: the summary carries the accuracy table  [☰ Game Review Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's tak]
 PASS TC-RL-001: zero app errors through a whole cold analysis  [[]]
 PASS TC-RL-011 (320x568): the progress screen was actually reached, so the two measurements below are of the state the case names
 PASS TC-RL-011 (320x568): the progress screen does not overflow the viewport (over 0)  [{"bottom":568,"vh":568,"over":0,"scrollY":0,"docScroll":0}]
@@ -3678,12 +3678,12 @@ PASS 21e 440x956: with no rating shown the note does not mention one  [{"note":"
 PASS one side rated: the PGN imported and the summary rendered
      320x568 one-sided rating lines: ["1523 RATING [spill -8.3]"]
 PASS 21f 320x568: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 320x568: the unrated side shows no rating and nothing invented one  [{"text":"☰ Game Review Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was Nxd7 (a"}]
+PASS 21f 320x568: the unrated side shows no rating and nothing invented one  [{"text":"☰ Game Review Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was Nxd7 (a"}]
 PASS 21f 320x568: "1523 RATING" is inside its accuracy column  [{"worstChild":[41.3,83.1],"col":[33,151.5],"spill":-8.3}]
 PASS 21f 320x568: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is a rough estimate from average centipawn loss. The ratings are the ones recorded in the game’s PGN."}]
      375x730 one-sided rating lines: ["1523 RATING [spill -21]"]
 PASS 21f 375x730: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 375x730: the unrated side shows no rating and nothing invented one  [{"text":"☰ Game Review Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was Nxd7 (a"}]
+PASS 21f 375x730: the unrated side shows no rating and nothing invented one  [{"text":"☰ Game Review Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was Nxd7 (a"}]
 PASS 21f 375x730: "1523 RATING" is inside its accuracy column  [{"worstChild":[54,97.9],"col":[33,179],"spill":-21}]
 PASS 21f 375x730: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is a rough estimate from average centipawn loss. The ratings are the ones recorded in the game’s PGN."}]
 GATE 58 review-rating-source: 52 pass, 0 fail

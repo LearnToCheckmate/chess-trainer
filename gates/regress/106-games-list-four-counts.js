@@ -88,7 +88,7 @@ L.run(async()=>{
    const mk=(acct,opp,col,wr,tc,d)=>({src:'cc',acct,white:col==='w'?acct:opp,black:col==='w'?opp:acct,wr,tc,date:d,pgn:'[White "'+(col==='w'?acct:opp)+'"]\n[Black "'+(col==='w'?opp:acct)+'"]\n[Result "1-0"]\n\n1. e4 e5 1-0'});
    const GAMES={'cc:kunal2023':[mk('kunal2023','DukeKarlCountIsouard99','w','win','daily',D0+5e6),mk('kunal2023','Shortname','b','win','blitz',D0+4e6-40*DAY)],
      'cc:kunalschess':[mk('kunalschess','Abcdefghijklmnopqrstuvwxy','b','agreed','rapid',D0+3e6-90*DAY)],
-     'cc:peter-patzer':[mk('peter-patzer','Kevitsch','w','resigned','bullet',D0+2e6-150*DAY),mk('peter-patzer','Xopp','b','timeout','daily',D0+1e6-200*DAY)]};
+     'cc:peter-patzer':[mk('peter-patzer','FlatLake','w','resigned','bullet',D0+2e6-150*DAY),mk('peter-patzer','Xopp','b','timeout','daily',D0+1e6-200*DAY)]};
    const ALL=Object.entries(GAMES).flatMap(([id,gs])=>gs.map(g=>({...g,id,opp:g.white===g.acct?g.black:g.white,col:g.white===g.acct?'w':'b',mine:id!=='cc:peter-patzer'})));
    const T={[gk(ALL[0])]:{bril:2,great:9,best:5,grt:4,inacc:1,mist:2,blun:1,src:'review'},[gk(ALL[3])]:{bril:1,great:37,best:25,grt:12,mist:6,blun:10,src:'review'}};
    const readCards=(b)=>b.page.evaluate((ALL)=>[...document.querySelectorAll('[data-ct="game-row"]')].map(row=>{

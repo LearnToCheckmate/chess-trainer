@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc5c47e..cef9e37 100644
+index 91ac46f..10cac6b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18296,3 +18296,3 @@ function AppMain(){
+@@ -21490,3 +21490,3 @@ function AppMain(){
       settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
--  syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics(\/play)?|notation|first)$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
-+  syncFrontRef.current=()=>{if(homeScreen!==null)return [];const out=(/^game$|^learn\/(tactics(\/play)?|notation|first)$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
+-  syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics(\/play)?|great\/play|notation|first)$|^puzzle\/(play|look|head)$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
++  syncFrontRef.current=()=>{if(homeScreen!==null)return [];const out=(/^game$|^learn\/(tactics(\/play)?|great\/play|notation|first)$|^puzzle\/(play|look|head)$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
      if(navPlace==='learn/first')out.push('ct_firststeps');   // LS44: his place in First steps does not move while he is in it

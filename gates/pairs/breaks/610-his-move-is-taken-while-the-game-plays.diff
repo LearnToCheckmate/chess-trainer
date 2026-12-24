@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2393596..28a5fe9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17881,3 +17881,3 @@ function AppMain(){
+       const p=curPuzRef.current;const step=puzStepRef.current;
+-      if(!p||step>=p.sol.length||(p.great&&g!==p.pos)/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
++      if(!p||step>=p.sol.length/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
+       const nb=applyMove(g.board,mv);const played=toSAN(g,mv,nb);

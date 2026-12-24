@@ -1,0 +1,13 @@
+diff --git a/host/build.js b/host/build.js
+index 910f45ff..4d7412de 100644
+--- a/host/build.js
++++ b/host/build.js
+@@ -57,7 +57,7 @@ function wanted(root,text){const has=(f)=>fs.existsSync(path.join(root,f)),read=
+ function readyLink(root,text){try{const t=text&&text['android/assetlinks.json']!==undefined?text['android/assetlinks.json']:fs.readFileSync(path.join(root,'android/assetlinks.json'),'utf8'),g=JSON.parse(t)[0].target;return g.package_name!=='com.example.app'&&g.sha256_cert_fingerprints.length>0&&g.sha256_cert_fingerprints.every(x=>/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));}catch(e){return false;}}
+ // the address a page is seen at: Cloudflare sends /privacy.html on to /privacy and /site/index.html on to /site/
+ const seenAt=(f)=>'/'+f.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');
+-function headers(files){const L=['# Written by host/build.js, which says why each line is there.'];
++function headers(files){const L=['# Written by host/build.js, which says why each line is there.','/*','  Cross-Origin-Opener-Policy: same-origin'];
+   for(const x of files.filter(x=>x.keep==='page'&&x.file!=='404.html')){L.push(seenAt(x.file),'  Cache-Control: '+PAGE);if(x.file!=='index.html')L.push('  Content-Security-Policy: '+TEXT);}
+   const dirs=new Set();for(const x of files.filter(x=>x.keep==='year')){const d=/^(site\/pics\/)/.exec(x.file),p='/'+(d?d[1]+'*':x.file);if(!dirs.has(p)){dirs.add(p);L.push(p,'  Cache-Control: '+YEAR);}}
+   L.push('https://:project.pages.dev/*','  X-Robots-Tag: noindex');return L.join('\n')+'\n';}   // Cloudflare's own second address of the same folder: not to be listed (its page "Headers")

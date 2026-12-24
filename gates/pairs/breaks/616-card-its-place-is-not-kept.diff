@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7423,7 +7423,7 @@
+    up to three seconds as they are, from there on to the nearest five; the time left to the nearest half minute. */
+ const FAST_NO=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+ const fastWord=(n)=>FAST_NO[n]||String(n);
+-const fastCard=(t)=>!t||t.of<FAST_MIN?'':t.read>=FAST_MIN?'on':'reading';
++const fastCard=(t)=>!t||t.of<FAST_MIN?'':t.read>=FAST_MIN?'on':'';
+ const fastCount=(t)=>{const e=t.each,m=e&&!e[1]&&e[0]%60===0?e[0]/60:0;return t.read+' lost game'+(t.read===1?'':'s')+(m?' of '+fastWord(m)+' minute'+(m===1?'':'s'):'');};
+ const fastAbout=(s)=>{if(s>=57.5){const m=Math.round(s/60);return m<2?'a minute':m+' minutes';}const n=s<3.5?Math.round(s):Math.round(s/5)*5;return n<1?'half a second':n===1?'a second':n+' seconds';};
+ const fastLeft=(s)=>{if(s<90)return Math.max(1,s<10?Math.round(s):Math.round(s/10)*10)+' seconds';const h=s<600?Math.round(s/30)/2:Math.round(s/60);return h%1?(h<2?'a minute and a half':Math.floor(h)+' and a half minutes'):h+' minutes';};

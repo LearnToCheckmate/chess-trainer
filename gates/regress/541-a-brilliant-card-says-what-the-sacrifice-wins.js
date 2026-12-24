@@ -33,8 +33,10 @@
 // its first); the bishop is never taken in the line, so the card says "Black does best to leave it, and you win ...", the form the list has for 20...Rxd1 and 25...Bxf2.
 //
 // CONTROLS: the five breaks of gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json and THE TREE BEFORE (b18-int d1e3a020: brilCardWhy takes no
-// line, so every card closes on the number and "Hard to see, and it holds."). No CONTROL-RECORD line is written here yet: no proof run has been made (phase 2 of batch 18 builds
-// first; the proof runs come with the checks at the end).
+// line, so every card closes on the number and "Hard to see, and it holds."). The breaks that Node can see have run (the lines under this); the others, and the
+// tree before, come with the checks at the end of batch 18.
+// CONTROL-RECORD: a74cdf5c 2026-12-24 total=34 red=20 scope=env:CT_G541_GEOS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json, break the-card-does-not-read-the-line: the review's line is not read: every card says only how he stands by the score, as it did before with the engine's number - red: TC-BR15a, TC-BR15c, TC-BR15d, TC-BR15e, TC-BR15f, TC-BR15g, TC-BR15h, TC-BR15i, TC-BR15j, TC-BR15k, TC-BR15l, TC-BR15o, TC-BR15v; the code as it stands 34 of 34 in the same scope
+// CONTROL-RECORD: a74cdf5c 2026-12-24 total=34 red=3 scope=env:CT_G541_GEOS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json, break the-count-runs-to-the-end-of-the-line: the men are counted to the line's last move, in the middle of an exchange, so a card names a man the next move takes back - red: TC-BR15a, TC-BR15d; the code as it stands 34 of 34 in the same scope
 const L=require('../lib');const E=require('../engine-extract.js');const fs=require('fs'),path=require('path');
 const FX=require('../fixtures/541-brilliants-of-42-games.json').rows;
 const GEOS=(process.env.CT_G541_GEOS||'node,kunal761,se').split(',');
