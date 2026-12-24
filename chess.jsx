@@ -12389,7 +12389,7 @@ function AppMain(){
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
     let out=[];
-    let _owed=false,_look=null;const _was=[];   /* RV73 part 2: a review he already has owes its one look; the look as it went ({asked,searched,ms}); its grades before */
+    let _owed=false,_look=null;const _lab0=[];   /* RV73 part 2: a review he already has owes its one look; the look as it went ({asked,searched,ms}); its grades before */
     if(useSF){
       // Full-strength Stockfish: eval every position (White POV cp; mate as a large ±cp), then derive each move's loss and the engine's best move.
       const N=res.plies.length;
@@ -12474,14 +12474,14 @@ function AppMain(){
            stopped, or found no engine, keeps nothing: the next opening owes it again. */
         if(!_quiet&&!_gb&&!(meta&&meta.live)&&!_ag&&!_anaStop.on){let _n=0;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
           if(_n>0&&!_again)_owed=true;
-          else if(_n>0){try{const _t0=Date.now();for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}_was[i]=(g&&g.cls&&g.cls.label)||null;}
+          else if(_n>0){try{const _t0=Date.now();for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}_lab0[i]=(g&&g.cls&&g.cls.label)||null;}
             const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);const ana=sl.length?false:await ensureAna(REVIEW_ENGINE_WAIT);
             if((sl.length||ana)&&!_anaStop.on){let dn=0,got1=0;const fenOf=(q)=>{const a=revAt(res,q);return a.mv.length?a.fen:toFEN(res.positions[q]);};
               await _lookAgain(async(ps,slips,own)=>{const got={};let k=0;
                 const one=async(ev)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;for(let a=0;a<2&&!(r&&r.ok)&&!_anaStop.on;a++){if(a)await new Promise(z=>setTimeout(z,800));try{r=await ev(fenOf(q));}catch(e){r=null;}}got[q]=r;dn++;if(r&&r.ok)got1++;_setP(Math.min(.95,dn/(_n+1)));}};
                 if(sl.length)await Promise.all(sl.map(s=>one((f)=>own?sfEvalOn(s,f,2000,true,_dx):sfEvalOn(s,f,2000,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]))));
                 else await one((f)=>own?_ev1(f,2000,16,true):_ev1(f,2000,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv]));
-                return got;},_was);
+                return got;},_lab0);
               if(!_anaStop.on&&_ag&&got1>0){thU={...thU};const F=_prs().F,tq=[];   /* got1: a look none of whose searches finished keeps nothing either */
                 for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++){let g=null;try{g=_gr(k);}catch(e){}const slip=/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''),post=res.positions[k+1];
                   const rp=(slip&&post)?((_repU(k)&&uciToMove(post,_repU(k)))||(res.plies[k+1]&&res.plies[k+1].move)||null):null;
@@ -12782,7 +12782,7 @@ function AppMain(){
         if(i%2===0){_setP((i+1)/res.plies.length);if(_main)setAnaCur(i+1);await new Promise(r=>setTimeout(r,0));if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}}
       }
     }
-    const _mvd=_look?revMoved(res,_was,out.map(o=>(o&&o.cls&&o.cls.label)||null),_pb,(meta&&meta.userColor)||null):[];   /* RV73 part 2: the moves the look gave another grade */
+    const _mvd=_look?revMoved(res,_lab0,out.map(o=>(o&&o.cls&&o.cls.label)||null),_pb,(meta&&meta.userColor)||null):[];   /* RV73 part 2: the moves the look gave another grade */
     // Summary counts
     const counts={Brilliant:0,Great:0,Blunder:0,Mistake:0,Inaccuracy:0};
     out.forEach(o=>{if(counts[o.cls.label]!==undefined)counts[o.cls.label]++;});
