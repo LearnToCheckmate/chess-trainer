@@ -20,8 +20,10 @@ process.env.CT_EXTRACT_ALLOW_STALE='1';
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const G=JSON.parse(fs.readFileSync(path.join(__dirname,'..','brilliant-fixed-tests.json'),'utf8')).regrade;   // gate 83's game: 23.bxc6 walks past 23.Reb1
 const res=E.loadSANs(E.parsePGN(G.pgn)),sans=res.plies.map(p=>p.san),AT=45;
-// the engine's lines at the two positions round 23.bxc6 (Stockfish 18 lite, depth 16), as a review keeps them (pvU); every other position has none
-const PRE=LINE_PRE,POST=LINE_POST;
+// the engine's lines at the two positions round 23.bxc6, as a review keeps them (pvU); every other position has none. Made with the app's own engine in Node (functions/sfnode.js, depth 16,
+// one engine): PRE is the line from 23.Reb1, the review's own best move there (bU), asked with `searchmoves e1b1` (385) - a free search at that depth on this machine puts 23.Qb2 first (390),
+// and a line the review keeps starts with the move it calls best; POST is the free search after 23.bxc6 (-357).
+const PRE=['e1b1','h8h7','b5c6','a7c6','a6b7','g7b7','d4e6','d8c8'],POST=['e8c6','d4e6','g7e7','e6d4','e7e5','e2b2','h8h7','a6d3'];
 const key=(s)=>{let h=5381;const str=s.join(' ')+'|sf18c';for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return 'g'+h.toString(36)+'-'+s.length;};   // chess.jsx evalCacheKey, as gates 82 and 83 have it
 const store=(lines)=>{const pvU=Array.from({length:sans.length+1},()=>null);if(lines){pvU[AT-1]=PRE;pvU[AT]=POST;}
   return {ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G.pgn,white:'Kunal2023',black:'WataGwaan76',wr:'win',tc:'blitz',date:1793640000000}]},ct_pool:'3',
