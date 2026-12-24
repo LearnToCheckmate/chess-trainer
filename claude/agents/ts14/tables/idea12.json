@@ -10,7 +10,9 @@
   "a5c6": ": the knight has got away",
   "a5c4": ": the knight has got away",
   "a5b3": " and takes the rook",
-  "d7a4": " and takes the queen"
+  "d7a4": " and takes the queen",
+  "d1a4 c6c5|a5b3": " and takes the queen",
+  "d1a4 c6c5|a5c4": " and takes the queen"
  },
  "reply": {
   "c1d2": "c6c5",
