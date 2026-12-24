@@ -63,8 +63,10 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
   'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
-  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_BIG','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','spotLesson','spotOpening','spotOwn','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
-  '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','SPOT_MISS','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
+  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_BIG','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','spotLesson','spotOpening','spotOwn','LESSON_FEW','LESSON_MET','lessonPlace','lessonMet','lessonRows','lessonGames','lessonGamesSay','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
+  '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','SPOT_MISS','spotCame','spotMisses','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
+  // batch 18 DR13 (gate 567): the positions a spot is practiced from, the run that is played on, the sentences read off the board, and what he is asked today (no apostrophe here)
+  '_glDay','SPOT_DEAL','SPOT_SAME','SPOT_ONE','SPOT_DEEP','SPOT_REPLIES','spotFen','spotSan','spotHis','spotNear','spotDeal','spotProve','spotReply','spotRun','spotPin','spotIdea','spotAskTxt','SPOT_ASK','SPOT_ASK2','spotAskLow','spotFrom','spotOnTxt','spotWon','spotQueue','spotMark','SPOT_CARD','spotWalk','spotWorkTidy','spotWorkJoin','SPOT_LAST','SPOT_SINCE','SPOT_HOLD','spotHeld','spotSince','spotSinceTxt','spotDueTxt','spotSay','spotTell','drillEndTxt',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
@@ -77,7 +79,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // #551 batch 12: the engine is repeatable under test (localStorage ct_engdet); bestMove reads engDet for its jitter
   'ENGDET_NODES_PER_MS','engDet','engDetSearch',
   // batch 13: the three good-move readings of the Review line, the words of the why pill, the engine line in words and the summary coach line, so gate 169 runs the shipped functions (no apostrophe here, gate 79 X1)
-  'rtRead','playWhyTxt','explainLine','revBase','revNo','revChain','coachWorst',
+  'rtRead','playWhyTxt','explainLine','revBase','revNo','revChain',
   // batch 13: the pure pieces of the scan steps (the grid of a scanned board, its problems, the FEN a game starts from), so gate 174 runs the shipped functions (no apostrophe here, gate 79 X1)
   'scanGridOf','scanPlacement','scanBoardProblem','scanFenFor','scanTurnProblem',
   // batch 13, Desk answers q7 and q9: the one place a quoted move loses its sign, and the summary bubble with the toughest-moment rule it shares with Coach s take, so gate 169 runs the shipped functions (no apostrophe here, gate 79 X1)
@@ -94,12 +96,14 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'revRun','revPrev','exchRead','_matWords','matStand','rtExch',
   // RV51 (batch 18, B4): whether the engine line takes a piece where it stands, and the cheapest piece that can take it, read by the mistake ladder
   'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon','fxSure','fxThreatSay','rtNewHit','rtCheck','rtPoint','fxNames','fxQuiet','_crKept','rtConcrete',
-  // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
-  'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
+  // RV53 (batch 18, B12): the toughest moment of a game and who won it, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
+  'TOUGH_GRADES','revWinner',
   // RV84 (batch 18, B12): the part of a game read off one board, and off every board of a review, which Coach s take names its part by (gate 564; no apostrophe here, gate 79 X1)
   'PART_NAME','boardPart','revParts',
   // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
-  'takeWhole','coachTake',
+  'coachTake',
+  // RV85 (batch 18, B12): the three parts of Coach s take - the slips with the reasons the review gives them, what one cost, the best moment of a won game, what the slips had in common and the one thing to do (gate 565; no apostrophe here, gate 79 X1)
+  'TAKE_TIMES','takeTimes','takeSan','takeSlip','takeSlips','takeCross','takeSum','takeNames','takeLine','takeLost','takeWide','takeFits','takePick','takeCost','takeBest','takeCommon','TAKE_DO','takeDo','takeStale','takeParts',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)

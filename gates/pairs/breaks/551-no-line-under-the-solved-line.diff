@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index f62d21c9..84a21b5b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18277,3 +18277,3 @@ function AppMain(){
+@@ -18580,5 +18580,5 @@
      const lost=!!(pzOn&&pzOn.lost);const w=(isHint||isLab)?{head:'',body:''}:mvSplit(under?puzMsg.replace(/, or tap \u{1F4A1}\.$/u,'.').replace(/ \(Tap \u{1F4A1} Hint\.\)$/u,''):puzMsg);   /* with the hint under it the line no longer says to tap for one */
+     const ask=!line&&!under&&!!(curPuz&&curPuz.ask&&puzMsg===curPuz.ask.text);   /* DR13: the question before his first move, with the games it is from in a small line under it */
 -    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
 +    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=!puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
      const _nx=(pzSetFin&&pzSet)?tacSetAfter(pzSolvedMap,pzSet.t):-1;   /* TS11: the finished set's offer */
+     return(<MvBubble key="pz-say" foot={_nx>=0?<TacPractice t={_nx} ct="pz-set-next" onClick={()=>tacSetOpen(_nx)}/>:(isLab&&pzLab&&pzLab.tac>=0)?<TacPractice t={pzLab.tac} say={'Learn about '+TAC_MANY[pzLab.tac]} ct="pz-learn" onClick={()=>pzLearn(pzLab.tac)}/>:null} ct="pz-msg" txtCt="pz-msg-text" label={isHint?'Hint':isLab?'What the label means':ask?'The question':'About the move'} closeLabel={isHint?'Close the hint':'Close'} solo={!line&&!w.body&&!kind&&!under&&!lab&&!ask} head={(!line&&w.head)?sanTx(w.head,true):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':(!pzShownFin&&/^(\u2713|\u{1F389})/u.test(puzMsg))?'ok':'info'} onClose={()=>{setPzBubOff(true);setPzHintMsg('');}} side={side} z={60}

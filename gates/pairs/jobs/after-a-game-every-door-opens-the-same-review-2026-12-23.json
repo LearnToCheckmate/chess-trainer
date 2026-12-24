@@ -32,6 +32,10 @@
    "match": "^w812h375 online: TC-PL17"
   },
   {
+   "name": "online, an iPad held sideways (1180x820)",
+   "match": "^w1180h820 online: TC-PL17"
+  },
+  {
    "name": "the row's words at three sizes",
    "match": " words: TC-PL17"
   },
@@ -92,6 +96,14 @@
    "why": "the tree before: on a phone held sideways the row under MOVES says LIVE at an online game that is over",
    "mustFailIn": [
     "online, sideways (812x375)"
+   ]
+  },
+  {
+   "name": "live-stands-at-a-finished-game-on-an-ipad",
+   "patch": "breaks/pl17-live-stands-at-a-finished-game-on-an-ipad.diff",
+   "why": "the tree before: on an iPad held sideways the way from an earlier move to the last one says LIVE in a game that is over",
+   "mustFailIn": [
+    "online, an iPad held sideways (1180x820)"
    ]
   }
  ],

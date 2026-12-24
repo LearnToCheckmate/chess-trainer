@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8613,8 +8613,8 @@
+    word's line over the page. */
+ function SumCoach({parts,onWord}){
+-  const [open,setOpen]=useState(false);const [over,setOver]=useState(false);const ref=useRef(null);const tx=(p)=>wordTx(p,{san:1,whole:2,dark:1});
++  const [open,setOpen]=useState(false);const [over,setOver]=useState(false);const ref=useRef(null);const tx=(p)=>wordTx(p,{san:1,dark:1});
+   useLayoutEffect(()=>{const e=ref.current;if(!e||open)return;const o=e.scrollHeight>e.clientHeight+1;if(o!==over)setOver(o);});
+   return(<div data-ct="sum-coach" {...(onWord?wordOn(onWord):null)} style={{display:'flex',alignItems:'center',gap:6,background:'rgba(212,175,55,.08)',border:'1px solid rgba(212,175,55,.35)',borderRadius:12,padding:'4px 4px 4px 12px',minHeight:46,boxSizing:'border-box'}}>
+-    <div ref={ref} data-ct="sum-coach-txt" data-wordbox="1" style={{flex:'1 1 0',minWidth:0,fontSize:13,lineHeight:'19px',color:'rgba(255,255,255,.85)',...(open?{}:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',maxHeight:38,boxSizing:'content-box'})}}><b style={{color:'var(--ac2)',fontWeight:700,marginRight:6}}>Coach&apos;s take</b>{tx(parts[0])}{' '}{parts.slice(1).map((p,i)=><div key={i} data-ct="sum-coach-part" style={{marginTop:6,...(open?null:{display:'none'})}}>{tx(p)}{' '}</div>)}</div>
++    <div ref={ref} data-ct="sum-coach-txt" data-wordbox="1" style={{flex:'1 1 0',minWidth:0,fontSize:13,lineHeight:'19px',color:'rgba(255,255,255,.85)',...(open?{}:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',maxHeight:38,boxSizing:'content-box'})}}><b style={{color:'var(--ac2)',fontWeight:700,marginRight:6}}>Coach&apos;s take</b>{tx(parts[0])}{' '}{parts.slice(1).map((p,i)=><div key={i} data-ct="sum-coach-part" style={{marginTop:6}}>{tx(p)}{' '}</div>)}</div>
+     {(over||open||parts.length>1)&&<button data-ct="sum-coach-more" onClick={()=>setOpen(v=>!v)} aria-expanded={open?'true':'false'} aria-label={open?'Show less of the coach\u2019s take':'Show all of the coach\u2019s take'} style={{flexShrink:0,alignSelf:open?'flex-end':'center',height:44,margin:'-3px 0' /* drawn 44, inside the 46 box's 4px padding */,padding:'0 10px',borderRadius:10,border:'1px solid rgba(var(--acr),.35)',background:'rgba(var(--acr),.12)',color:'var(--ac2)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>{open?'less \u25b4':'more \u25be'}</button>}
+   </div>);
