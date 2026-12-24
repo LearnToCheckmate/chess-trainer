@@ -1,0 +1,61 @@
+{
+ "job": "a-real-review-is-never-replaced-by-the-other-phones-guess-2026-12-24",
+ "about": "batch 18 #557 B2, AC21 (the final read's ACCOUNT3-8): each phone guesses the grade counts of every listed game (src est) and a review writes the real ones. In a pull this phone's row stood whichever it was, so a guess hid the review made on the other phone; and because guesses are not sent and the list goes up as one text, the next backup took the real counts out of the account. Now a guess gives way to the account's review (gsJoin), at once on the open list, and the account is told every real row of both (gsTold); two reviews of one game keep the old rule, this phone's stands; the move to a new address goes by the same rule and a pasted or played game's row takes its counts along (TC-AC21a..k, gate 600). NOT covered: Firestore itself (a stand-in); a phone on an older build, which still takes out what it has only guessed until this one's next backup.",
+ "gate": "gates/regress/600-a-real-review-is-never-replaced-by-the-other-phones-guess.js",
+ "checks": [
+  "^(node |two |one |full )TC-AC21[a-k] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-rule",
+   "match": "^node TC-AC21[a-c] "
+  },
+  {
+   "name": "the-move",
+   "match": "^node TC-AC21[de] "
+  },
+  {
+   "name": "the-second-phone",
+   "match": "^two "
+  },
+  {
+   "name": "the-first-phone",
+   "match": "^one "
+  },
+  {
+   "name": "a-full-phone",
+   "match": "^full "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-guess-made-here-stands",
+   "patch": "breaks/600-the-guess-made-here-stands.diff",
+   "why": "a guess made on this phone keeps its place over the account's review of the same game, as before",
+   "mustFailIn": [
+    "the-rule",
+    "the-move",
+    "the-second-phone"
+   ]
+  },
+  {
+   "name": "the-account-is-told-only-what-this-phone-holds",
+   "patch": "breaks/600-the-account-is-told-only-what-this-phone-holds.diff",
+   "why": "the backup sends only the reviews this phone holds, so one it has not taken (its store refuses it, or it counts the other player's moves) goes out of the account",
+   "mustFailIn": [
+    "the-rule",
+    "a-full-phone"
+   ]
+  },
+  {
+   "name": "the-open-list-is-not-told",
+   "patch": "breaks/600-the-open-list-is-not-told.diff",
+   "why": "the real counts are stored and the list on the screen keeps showing the guess until something else draws it again",
+   "mustFailIn": [
+    "the-second-phone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
