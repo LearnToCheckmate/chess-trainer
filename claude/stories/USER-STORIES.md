@@ -2664,6 +2664,7 @@ As a player who keeps a day streak, I do not lose it on an evening when I forgot
 - With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
 - The number is the one Home shows. (TC-ON7-17)
 - None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- A day is done by Home's own rule, and the alert knows it at once, even when I close the app right after the puzzle. (TC-ON7-21, TC-ON7-22)
 - Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
 - None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
 - A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)

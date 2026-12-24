@@ -3254,6 +3254,8 @@ alert, and the rules in the emulator.
 | TC-ON7-18 | US-R398 | Gate 583 at 375x761 with the app open: a tap opens Home, with the streak on it and without a reload, from a puzzle, from the menu, from a Pass and Play game two moves in (kept as it was, one line on Home) and from the summary of a review. |
 | TC-ON7-19 | US-R398 | Gate 583 at 375x761: a live game whose clock is running is not left, and one line says that the streak waits on Home. |
 | TC-ON7-20 | US-R398 | Gate 583 zero app errors in every launch. |
+| TC-ON7-21 | US-R398 | Gate 583 at 375x761: the first practice of a day is in the account less than two seconds after it by the page's own clock, not with the backup that starts 2.5 seconds later, so an app closed right after a puzzle brings no alert that evening. |
+| TC-ON7-22 | US-R398 | Gate 583 (rule: chess.jsx as text) one function writes the day, ct_daily, which the evening run reads, and Home's three dots with it; Home shows that value's number while its day is today or yesterday; and it is written after a lesson, a puzzle, an online puzzle, a line of In your head, a round of Look twice and a turn of Strategy. |
 
 ## Registered at batch 18 from the gate's own source - one daily goal on every screen (gates/regress/499-one-daily-goal-on-every-screen.js)
 
