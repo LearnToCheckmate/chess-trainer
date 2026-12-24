@@ -30,13 +30,14 @@ const LETTERS='-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helveti
 // the ground of every picture: the front page's night sky, with the board for a floor
 const ground=(w,h,at)=>'body{position:relative;width:'+w+'px;height:'+h+'px;overflow:hidden;font-family:'+LETTERS+';color:#f3f7fb;background:radial-gradient('+at+',#2a4d74 0,#172b47 50%,#0b1322 100%)}'+
   '.floor{position:absolute;left:-45%;right:-45%;bottom:0;height:'+Math.round(h*.4)+'px;background:repeating-conic-gradient(#25405f 0 25%,#142640 0 50%) 50% 0/'+Math.round(Math.min(w,h)*.5)+'px '+Math.round(Math.min(w,h)*.5)+'px;transform:perspective('+Math.round(Math.min(w,h)*1.1)+'px) rotateX(63deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}';
-// one picture of a set: the line at the top, the device with the app's screen under it
+// one picture of a set: the line at the top, the device with the app's screen under it. A phone has a little of its own black over the screen: the app's two corner buttons stood
+// under its round corners
 function frame(s,line,png){
   const [w,h]=s.px,wide=w>=h*.95,tab=s.device!=='phone';const fs1=Math.round(w*(wide?.05:tab?.062:.08)),top=Math.round(h*(wide?.17:tab?.16:.19)),dw=Math.round(w*(wide?.86:tab?.84:.8)),bz=Math.round(w*(tab?.012:.02)),rad=Math.round(w*(tab?.03:.1));
   const line1=line.replace(/(\S+) (\S+)$/,'$1\u00a0$2');   // never one short word alone on the second line
   return '<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}html{width:'+w+'px;height:'+h+'px;overflow:hidden}'+ground(w,h,'80% 60% at 50% 58%')+
     'h1{position:absolute;left:'+Math.round(w*.07)+'px;right:'+Math.round(w*.07)+'px;top:0;height:'+top+'px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:'+fs1+'px;line-height:1.1;font-weight:800;letter-spacing:-.022em;text-wrap:balance}'+
-    '.dev{position:absolute;left:'+Math.round((w-dw)/2)+'px;top:'+Math.round(top+h*.012)+'px;width:'+dw+'px;border:'+bz+'px solid #04080f;border-radius:'+rad+'px;background:#04080f;overflow:hidden;box-shadow:0 0 0 '+Math.max(2,Math.round(w*.0026))+'px #5d83a8,0 0 '+Math.round(w*.16)+'px rgba(120,180,235,.3)}.dev img{display:block;width:100%;border-radius:'+Math.max(0,rad-bz)+'px}</style>'+
+    '.dev{position:absolute;left:'+Math.round((w-dw)/2)+'px;top:'+Math.round(top+h*.012)+'px;width:'+dw+'px;border:'+bz+'px solid #04080f;padding-top:'+(tab?0:Math.round(rad*.24))+'px;border-radius:'+rad+'px;background:#04080f;overflow:hidden;box-shadow:0 0 0 '+Math.max(2,Math.round(w*.0026))+'px #5d83a8,0 0 '+Math.round(w*.16)+'px rgba(120,180,235,.3)}.dev img{display:block;width:100%}</style>'+
     '<div class="floor"></div><h1><span>'+esc(line1)+'</span></h1><div class="dev"><img src="data:image/png;base64,'+png.toString('base64')+'"></div>';
 }
 // the wide banner (Google Play's feature graphic): the name, the headline, the app in front
@@ -44,7 +45,7 @@ function banner(png){
   const sz=Math.min(30,Math.round(30*22/Math.max(22,NAME.length)));
   return '<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}'+ground(1024,500,'70% 95% at 76% 50%')+'body>*{position:absolute}.floor{height:200px}'+
     '.name{left:56px;top:50px;font-size:'+sz+'px;font-weight:800;white-space:nowrap}h1{left:56px;top:150px;font-size:70px;line-height:1.05;font-weight:800;letter-spacing:-.028em;white-space:nowrap}'+
-    'svg{right:-30px;bottom:-10px;width:270px}.dev{right:96px;top:52px;width:236px;border:8px solid #04080f;border-radius:36px;background:#04080f;overflow:hidden;box-shadow:0 0 0 1.5px #5d83a8,0 0 80px rgba(120,180,235,.3)}.dev img{display:block;width:100%}</style>'+
+    'svg{right:-30px;bottom:-10px;width:270px}.dev{right:96px;top:48px;width:236px;padding-top:12px;border:8px solid #04080f;border-radius:36px;background:#04080f;overflow:hidden;box-shadow:0 0 0 1.5px #5d83a8,0 0 80px rgba(120,180,235,.3)}.dev img{display:block;width:100%}</style>'+
     '<div class="floor"></div>'+KNIGHT+'<div class="dev"><img src="data:image/png;base64,'+png.toString('base64')+'"></div><div class="name">'+esc(NAME)+'</div><h1>'+HEAD.map(esc).join('<br>')+'</h1>';
 }
 (async()=>{
