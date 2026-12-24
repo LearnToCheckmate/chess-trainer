@@ -44,7 +44,9 @@ async function openReview(b,tag){
   L.say(ok,tag+': TC-R219 PRECONDITION the Opera Game is reviewed and on ply 4');return ok;
 }
 // (A) one real scaled window
-async function scaled(w,h,sc,opts){
+// CT_G143_ONLY=<1063x1361,960x971,...> reads some of the scaled windows alone (its pairs and probes; a part, never the whole gate)
+const ONLY143=(process.env.CT_G143_ONLY||'').split(',').filter(Boolean);
+async function scaled(w,h,sc,opts){if(ONLY143.length&&!ONLY143.includes(w+'x'+h))return;
   const tag=w+'x'+h+' @'+sc;
   const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:tag+' real scaled window'}),realScale:sc,name:'mov143-'+w+'x'+h,store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
   const vp=await b.page.evaluate(()=>({ih:innerHeight,iw:innerWidth,dpr:devicePixelRatio,ch:document.documentElement.clientHeight,root:Math.round(document.getElementById('root').getBoundingClientRect().height*1000)/1000}));
@@ -52,9 +54,11 @@ async function scaled(w,h,sc,opts){
   if(opts.frac)L.say(Math.abs(vp.root-Math.round(vp.root))>0.1,tag+': TC-R219 PRECONDITION 100dvh is fractional here (#root '+vp.root+' against clientHeight '+vp.ch+') - the condition MOV-01 needs',vp);
   else L.note(tag+': #root '+vp.root+', clientHeight '+vp.ch+' (whole-number viewport; read as a size)');
   if(!(await openReview(b,tag))){await b.close();return;}
-  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});const graph=gr.on||(gr.slot!=null&&gr.slot<24);   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
+  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on.
+     WHERE A GRAPH HAS TO BE [#557 B36, 24 Dec 2026]: the line took either, so a graph gone from a window with room for it passed. opts.graph says it: none in the six windows the shaking was seen in, whose board leaves it 2 to 12; on in the seventh, taller, whose board is its width */
+  const graph=!!opts.graph;
   const s0=await sample(b,400);const w0=s0[s0.length-1];
-  L.say(w0>100&&graph,tag+': TC-R219 PRECONDITION the board is found ('+w0+') and the eval graph is on'+(gr.on?'':', or has no room ('+gr.slot+' over the board, 24 needed)'),{w0,gr});
+  L.say(w0>100&&gr.on===graph&&(graph||(gr.slot!=null&&gr.slot<24)),tag+': TC-R219 PRECONDITION the board is found ('+w0+') and the eval graph '+(graph?'is on':'has no room and is not drawn')+(gr.on===graph&&graph?'':' ('+(gr.on?'IT IS DRAWN':'it is not drawn')+', '+gr.slot+' over the board, 24 needed)'),{w0,gr});
   let prev=w0,all=[];
   for(let i=0;i<(opts.taps||2);i++){
     const p0=await curPly(b);const pr=sample(b,3000);await b.page.waitForTimeout(30);
@@ -153,6 +157,8 @@ L.run(async()=>{
   await scaled(1230,1511,1.25,{frac:true,cap:820});
   await scaled(1230,1512,1.25,{frac:false,cap:820});
   await scaled(960,971,1.5,{frac:true,cap:664,capId:'f',taps:1});   // MOV-02: 667.03 is what the window allows (666 at 960x970); the defect left 651.03
+  await scaled(1063,1361,1.5,{frac:true,cap:1063,graph:true});   // [#557 B36] the graph on, in a scaled window: the board is the window's width and leaves it 46
+  if(ONLY143.length){L.note('143 NARROWED (CT_G143_ONLY='+ONLY143.join(',')+'): those scaled windows only - the sideways screens did not run');return;}
   await sideways({w:1440,h:780,safe:'',label:'1440x780'});
   await sideways({w:761,h:375,safe:'',label:'761x375'});
   for(const [w,h] of [[1440,780],[1920,970]])await lessonSide(w,h);

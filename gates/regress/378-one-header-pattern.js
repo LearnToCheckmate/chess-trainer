@@ -24,6 +24,10 @@
 //     tier 'Novice', 'Mistakes drill', the motif 'Fork') between them;
 // (f) a lesson's name too long for one line at 18 is drawn whole on two lines (never cut) - 'Albin Counter-Gambit: Lasker Trap' at se;
 // (g) zero app errors.
+// (l) A GAME UNDER WAY [#557 B36, 24 Dec 2026, from the final reading of the tests]: the game's row was read after 1.e4 until the computer's answer began to reach an opening's name, which takes the
+//     title's place (since #548); then the reading moved to before the first move, and no test read the header of a game against the computer once it had begun. It is read at both moments now, after
+//     1.c4, an opening by its own first move whatever the computer answers: Home and the menu where they were, ONE text between them - the opening the moves have reached by the app's own list
+//     (gate 486 holds the list) - whole, 12 points or more, in the middle; and the board where it stood before the move. Sideways the title Play stays and the name is on the line under the row and the other player's bar.
 // (k) THE COACH SCREEN AND ACHIEVEMENTS (batch 18 B2, LY24's second part; the overnight app audit of 23 Dec): two full-screen layers over another page,
 //     read by the block at the foot of this file (TC-LY24k) - the one header on each, 8 inside the safe area sideways with the real insets, the plan's
 //     buttons 44 tall, 'Drill the lines you know, move by move' whole, the badge grid as it was, the menu over the screen, the way back.
@@ -50,8 +54,14 @@ const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,playe
 // Online puzzles with a daily puzzle served from here (gate 72's), so the screen holds its board
 const online=async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({game:{pgn:'e4 e5 Bc4 Nc6 Qh5 Nf6'},puzzle:{id:'g378a',initialPly:5,solution:['h5f7'],rating:900,themes:['mateIn1']}})}));
   await b.home();await b.tile('Puzzles');await b.settle(700);await Z.tapBtn(b,Z.ONLINE,1200);};
+// a game against the computer after 1.c4 and its answer, and the name the app's own list has for the two moves
+const LIST=()=>{const E=require('../engine-extract.js'),O=require('../opening-book/build.js').lessons();return (sans)=>{const r=E.loadSANs(sans),n=r.plies.length,nm=r.ok&&n===sans.length?E.nameOpening(r.plies.map(p=>p.san),r.positions.slice(0,Math.min(n,24)+1).map(E.bookLabel),O):null;return nm?nm.name:'';};};
+let listName=null;
+const under=async(b)=>{await P.states['cpu-m0'](b);await b.move('c2','c4',0);await P.waitPlies(b,2);await b.settle(500);};
+const reached=async(b)=>{const m=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-moverow"]');return [...((e&&e.innerText)||'').matchAll(/\d+(?:\.|\u2026)\s*(\S+)/g)].map(x=>x[1]);});if(!listName)listName=LIST();let want='';try{want=listName(m);}catch(e){}return {m,want};};
 const SCREENS=[
   {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
+  {k:'play-on',left:'home',game:true,go:under},   /* (l) */
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
   {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train-first'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
@@ -61,9 +71,9 @@ const SCREENS=[
   {k:'online',left:'back',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20: the screen this gate did not read; its row said 'Lichess, 0 solved' and no title */
 ];
 // (d) the board's [top, width] on the tree before the change, measured (trial 4e69b89d9d80, this gate's own reading with CT_G378_PRINT=1)
-const WANT={kunal761:{play:[226,375],setup:null,lesson:[226.4,375],puzzle:[226,375],drill:[226,375],tactics:[226,375],review:[76,375]},
-  '390':{play:[226,390],setup:null,lesson:[226.4,390],puzzle:[226,390],drill:[226,390],tactics:[226,390],review:[76,390]},   /* 390's three: the one board height, 226, that gate 337 TC-R555pt and gate 344 hold on main at every tall phone */
-  se:{play:[125,320] /* 129 on 740b1b6e; 125 since LY23 (batch 18 B4, 6780ad2b: the computer game's thin eval bar), which this change does not move */,setup:null,lesson:[144.1,320],puzzle:[138,320] /* 188 until LY24's short-phone part (batch 18 B2, his Desk 227 answer): the count row under the buttons takes its 50 out of the slot above the board, so the board moves up 50 at the same 320 wide (gate 408) */,drill:[136,320] /* 188 until LY24's short-phone part for the drill (batch 18 B2, his Desk 248 B): the count row under the buttons, the mistakes task one line with a more tap - the board moves up 52 at the same 320 wide (gates 123, 351 and 408 hold it); read 136 against the old 188 on trial 8f25f2a5a140 */,tactics:[138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit still kept over a tab bar that is no longer drawn - its two rows now end 8 over the screen's foot as Puzzles' do, and its board stands where Puzzles' stands (the 138 two pins to the left); measured 138 on trial d5f5acdcce2e. 182 until LY24's short-phone part (his Desk 230 A): the count row under the buttons, the card box above the board gives its 50 */,review:[76,281]}};   /* setup: the board is the game's, under the sheet - not read */
+const WANT={kunal761:{play:[226,375],'play-on':[226,375],setup:null,lesson:[226.4,375],puzzle:[226,375],drill:[226,375],tactics:[226,375],review:[76,375]},
+  '390':{play:[226,390],'play-on':[226,390],setup:null,lesson:[226.4,390],puzzle:[226,390],drill:[226,390],tactics:[226,390],review:[76,390]},   /* 390's three: the one board height, 226, that gate 337 TC-R555pt and gate 344 hold on main at every tall phone */
+  se:{play:[125,320] /* 129 on 740b1b6e; 125 since LY23 (batch 18 B4, 6780ad2b: the computer game's thin eval bar), which this change does not move */,'play-on':[125,320],setup:null,lesson:[144.1,320],puzzle:[138,320] /* 188 until LY24's short-phone part (batch 18 B2, his Desk 227 answer): the count row under the buttons takes its 50 out of the slot above the board, so the board moves up 50 at the same 320 wide (gate 408) */,drill:[136,320] /* 188 until LY24's short-phone part for the drill (batch 18 B2, his Desk 248 B): the count row under the buttons, the mistakes task one line with a more tap - the board moves up 52 at the same 320 wide (gates 123, 351 and 408 hold it); read 136 against the old 188 on trial 8f25f2a5a140 */,tactics:[138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit still kept over a tab bar that is no longer drawn - its two rows now end 8 over the screen's foot as Puzzles' do, and its board stands where Puzzles' stands (the 138 two pins to the left); measured 138 on trial d5f5acdcce2e. 182 until LY24's short-phone part (his Desk 230 A): the count row under the buttons, the card box above the board gives its 50 */,review:[76,281]}};   /* setup: the board is the game's, under the sheet - not read */
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
   const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
@@ -83,7 +93,8 @@ const read=(b)=>b.page.evaluate(()=>{
     const rowOf=x=>{for(let y=x;y&&y.nodeType===1;y=y.parentElement){const r=y.getBoundingClientRect();if(r.height>=40&&r.height<=60&&r.width>=0.8*innerWidth)return y;}return null;};
     const cx=q.left+q.width/2,cy=q.top+q.height/2;const h=document.elementFromPoint(cx,cy);
     if(!h||rowOf(h)!==rowOf(e))continue;
-    const cs=getComputedStyle(e);texts.push({txt:own,ff:cs.fontFamily,col:cs.color,fs:parseFloat(cs.fontSize),cut:e.scrollHeight>e.clientHeight+1&&cs.overflow!=='visible',...R(e)});}
+    const cs=getComputedStyle(e);const rg=document.createRange();rg.selectNodeContents(e);
+    texts.push({txt:own,ff:cs.fontFamily,col:cs.color,fs:parseFloat(cs.fontSize),cut:e.scrollHeight>e.clientHeight+1&&cs.overflow!=='visible',cutx:e.scrollWidth>e.clientWidth+1&&cs.overflow!=='visible',ink:R(rg),...R(e)});}
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
   return {vw:innerWidth,band:[Math.round(B0),Math.round(B1)],btns,texts,board:g?R(g):null};});
 const readCnt=(b,c)=>b.page.evaluate((c)=>{
@@ -112,9 +123,15 @@ L.run(async()=>{
       const isHome=!!lf&&lf.n==='Home'&&/\u{1F3E0}/u.test(lf.txt),isBack=!!lf&&lf.svg&&!/[A-Za-z0-9]/.test(lf.txt)&&!/\u{1F3E0}/u.test(lf.txt);
       L.say(sc.left==='home'?isHome:isBack,'TC-LY24b '+tag+' the left control is the '+(sc.left==='home'?'colourful Home (named Home, the house)':'back chevron (an svg, no words)')+' (read: "'+(lf&&lf.n)+'" "'+(lf&&lf.txt)+'" svg '+(lf&&lf.svg)+')',lf);
       const T=m.texts;const t=T.length===1?T[0]:null;
+      if(sc.game){const on=await reached(b);
+        L.say(on.m.length===2&&on.m[0]==='c4'&&!!on.want,'TC-LY24l '+tag+' PRECONDITION the computer has answered 1.c4 ('+on.m.join(' ')+') and the list has a name for it, "'+on.want+'"',on);
+        L.say(!!t&&t.txt===on.want,'TC-LY24l '+tag+' ONE text in the top row, the opening the game has reached, in the title\'s place ('+T.map(x=>'"'+x.txt+'"').join(', ')+')',T);
+        L.say(!!t&&!!lf&&!!mn&&t.fs>=12&&!t.cut&&!t.cutx&&Math.abs((t.ink.l+t.ink.r)/2-m.vw/2)<=2&&t.ink.l>=lf.r-0.5&&t.ink.r<=mn.l+0.5&&t.ink.t>=m.band[0]&&t.ink.b<=m.band[1],
+          'TC-LY24l '+tag+' and it is whole, '+(t&&t.fs)+' points, in the middle of the screen ('+(t&&Math.round((t.ink.l+t.ink.r)*5)/10)+' of '+(m.vw/2)+') between Home and the menu ('+(t&&t.ink.l)+' to '+(t&&t.ink.r)+' of '+(lf&&lf.r)+' to '+(mn&&mn.l)+')',t);}
+      else{
       L.say(!!t&&sc.title.test(t.txt),'TC-LY24c '+tag+' ONE text in the top row and it is the title by its words ('+T.map(x=>'"'+x.txt+'"').join(', ')+')',T);
       L.say(!!t&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&Math.abs((t.l+t.r)/2-m.vw/2)<=2&&t.t>=m.band[0]&&t.b<=m.band[1]&&!t.cut,
-        'TC-LY24c '+tag+' the title is white ('+(t&&t.col)+'), in the heading face ('+(t&&t.ff)+'), centred ('+(t&&((t.l+t.r)/2))+' of '+(m.vw/2)+'), inside the row ('+(t&&(t.t+'..'+t.b))+'), not cut',t);
+        'TC-LY24c '+tag+' the title is white ('+(t&&t.col)+'), in the heading face ('+(t&&t.ff)+'), centred ('+(t&&((t.l+t.r)/2))+' of '+(m.vw/2)+'), inside the row ('+(t&&(t.t+'..'+t.b))+'), not cut',t);}
     }
     const w=(WANT[geo]||{})[sc.k];
     if(w)L.say(!!m.board&&Math.abs(m.board.t-w[0])<=0.6&&Math.abs(m.board.w-w[1])<=0.6,'TC-LY24d '+tag+' the board top and width are as before the change ('+(m.board&&(m.board.t+' / '+m.board.w))+', want '+w.join(' / ')+')',m.board);
@@ -145,9 +162,10 @@ L.run(async()=>{
     {k:'online',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20 */
     {k:'lesson',go:b=>LS.states['demo-m1'](b)},
     {k:'play',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
+    {k:'play-on',title:/^Play$/,game:true,go:under},   /* (l) */
     {k:'home',go:b=>H.states['home'](b)}];
   const drillGo=async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});};
-  const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375] /* WB6 (batch 18, B5): was 327 */}};
+  const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375],'play-on':[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375] /* WB6 (batch 18, B5): was 327 */,'play-on':[0,375]}};
   for(const geo of (process.env.CT_G378_SIDE||'w812h375,w667h375').split(',').filter(Boolean))for(const sc of SIDE){if(ONLY.length&&!ONLY.includes('side-'+sc.k))continue;ST.play('side '+geo+' '+sc.k,async()=>{
     const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378s-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
     try{await (sc.k==='drill'?drillGo(b):sc.go(b));await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
@@ -166,15 +184,20 @@ L.run(async()=>{
       const close=[...document.querySelectorAll('button')].filter(e=>vis(e)&&e.getAttribute('aria-label')==='Close lesson').map(e=>({svg:!!e.querySelector('svg'),txt:(e.innerText||'').trim(),...R(e)}))[0]||null;
       const sw=[...document.querySelectorAll('button')].filter(e=>vis(e)&&/^(Tactics|Strategy)$/.test((e.innerText||'').trim())).map(R);
       const houses=[...document.querySelectorAll('button')].filter(e=>vis(e)&&top(e)&&/\u{1F3E0}/u.test(e.innerText||'')).map(e=>({n:e.getAttribute('aria-label')||'',...R(e)}));
-      return {row:row?R(row):null,btns,texts,board:g?R(g):null,
+      const op=[...document.querySelectorAll('[data-ct="play-opening"]')].filter(e=>vis(e)&&(e.innerText||'').replace(/\u00a0/g,' ').trim()).map(e=>{const cs=getComputedStyle(e),rg=document.createRange();rg.selectNodeContents(e);return {txt:(e.innerText||'').trim(),fs:parseFloat(cs.fontSize),cut:cs.overflow!=='visible'&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1),ink:R(rg)};});
+      return {row:row?R(row):null,btns,texts,op,board:g?R(g):null,
         tier:find(/^\S*\s?Novice \d+\/10$/),cnt:find(/1 of 3/),chip:find(/^Motif 1 of 13 \u25be\s+Fork$/) /* RE-KEYED [#557 B6, TS3 - his picture F]: the motif's name left LY24's count chip ('Fork · Easy · 1/13') for the motif row under the icon row, under 'Motif 1 of 13' (gate 401 TC-TS3e) */,sw,hint,close,houses};});
     L.say(ok&&(sc.k==='home'||!!m.board),'TC-LY24h '+tag+' PRECONDITION the screen is reached sideways'+(sc.k==='home'?'':' with its board'),{btns:m.btns.map(x=>x.n),row:m.row});
     if(sc.k==='home'||sc.k==='lesson')L.say(m.houses.length===0,'TC-LY24i '+tag+' no colourful Home on the page (q3: the page-level house beside the menu is gone on Home and on a lesson) ('+m.houses.map(x=>x.n+'@'+x.l+','+x.t).join(' | ')+')',m.houses);
-    if(sc.k==='play'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];const t=m.texts.length===1?m.texts[0]:null;const mid=lf&&mn?(lf.l+mn.r)/2:null;
+    if(sc.k==='play'||sc.k==='play-on'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];const t=m.texts.length===1?m.texts[0]:null;const mid=lf&&mn?(lf.l+mn.r)/2:null;
       L.say(m.btns.length===2&&!!lf&&lf.n==='Home'&&/\u{1F3E0}/u.test(lf.txt)&&Math.abs(lf.w-44)<=1&&!!mn&&mn.n==='Menu and settings'&&Math.abs(lf.t-mn.t)<=1&&lf.l<mn.l,'TC-LY24i '+tag+' the game\'s top row is the colourful Home at the LEFT and the menu at the right ('+m.btns.map(x=>(x.n||x.txt)+'@'+x.l).join(' | ')+')',m.btns);
       L.say(!!t&&/^Play$/.test(t.txt)&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&mid!=null&&Math.abs((t.l+t.r)/2-mid)<=2,'TC-LY24i '+tag+' ONE text in it, the title "'+(t&&t.txt)+'", white, in the heading face, centred ('+m.texts.map(x=>'"'+x.txt+'"').join(', ')+')',m.texts);
-      L.say(m.houses.length===1,'TC-LY24i '+tag+' and it is the only colourful Home on the page (none beside the menu) ('+m.houses.length+')',m.houses);}
-    if(sc.k!=='lesson'&&sc.k!=='play'&&sc.k!=='home'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];
+      L.say(m.houses.length===1,'TC-LY24i '+tag+' and it is the only colourful Home on the page (none beside the menu) ('+m.houses.length+')',m.houses);
+      if(sc.game){const on=await reached(b),o=m.op.length===1?m.op[0]:null;
+        L.say(on.m.length===2&&on.m[0]==='c4'&&!!on.want,'TC-LY24l '+tag+' PRECONDITION the computer has answered 1.c4 ('+on.m.join(' ')+') and the list has a name for it, "'+on.want+'"',on);
+        L.say(!!o&&o.txt===on.want&&o.fs>=12&&!o.cut&&!!m.row&&o.ink.t>=m.row.b-0.5&&o.ink.b<=m.row.b+80&&o.ink.l>=m.row.l-0.5&&o.ink.r<=m.row.r+0.5&&Math.abs((o.ink.l+o.ink.r)/2-mid)<=3,
+          'TC-LY24l '+tag+' the opening the game has reached stands once, on the line under the row and the other player\'s bar ("'+m.op.map(x=>x.txt).join('", "')+'"), whole, '+(o&&o.fs)+' points, in the middle of the column ('+(o&&Math.round((o.ink.l+o.ink.r)*5)/10)+' of '+mid+'; '+(o&&o.ink.t)+' to '+(o&&o.ink.b)+' under a row that ends at '+(m.row&&m.row.b)+')',m.op);}}
+    if(sc.k!=='lesson'&&sc.k!=='play'&&sc.k!=='play-on'&&sc.k!=='home'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];
       L.say(m.btns.length===2&&!!lf&&lf.svg&&!/[A-Za-z0-9]/.test(lf.txt)&&Math.abs(lf.w-44)<=1&&Math.abs(lf.h-44)<=1&&!!mn&&mn.n==='Menu and settings'&&Math.abs(lf.t-mn.t)<=1,'TC-LY24h '+tag+' the top row holds exactly the back chevron and the menu, 44x44 and level ('+m.btns.map(x=>(x.n||x.txt)+'@'+x.l+' '+x.w+'x'+x.h).join(' | ')+')',m.btns);
       const t=m.texts.length===1?m.texts[0]:null;const mid=lf&&mn?(lf.l+mn.r)/2:null;
       L.say(!!t&&sc.title.test(t.txt)&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&mid!=null&&Math.abs((t.l+t.r)/2-mid)<=2,'TC-LY24h '+tag+' ONE text in the top row, the title "'+(t&&t.txt)+'", white, in the heading face, centred in the row ('+m.texts.map(x=>'"'+x.txt+'"').join(', ')+')',m.texts);}

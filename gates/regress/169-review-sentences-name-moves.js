@@ -25,7 +25,7 @@
 // plays and finds to be mate; "the only legal move" is counted; a move number is the one the ply has.
 // THE SCREEN LINES RUN TWO GAMES: the Opera Game (gates/drive/review.js) and a 13-ply Alekhine Defense that ends 6...Qxf2+ 7.Kxf2 (the
 // king's only legal move takes the checking queen). A pasted game has no player colour, so the screen reads the White/Black voice; the
-// node lines read the you/your voice. CT_G169_NODE_ONLY=1 runs the node lines alone and SAYS so (controls; gates.sh never sets it).
+// node lines read the you/your voice. CT_G169_NODE_ONLY=1 runs the node lines alone and SAYS so (controls; gates.sh never sets it). CT_G169_ONLY=points adds TC-R251c on the screen and no other screen line.
 // ON THE REAL TREE: 61/0 on trial f3ca51cee808 (chess.jsx 057f3b41371c), 19 Nov 2026, in a subset run. The pair
 // (gates/pairs/jobs/review-sentences-name-what-the-moves-do-2026-11-12.json) re-runs breaks A, B and C whole on the committed head.
 // The node-only controls below were run with CT_SRC on a copy of chess.jsx carrying one change each (36 node lines).
@@ -247,7 +247,8 @@ L.run(async()=>{
      86/0 on 65bdd101^). goPly now leaves that sheet up (gates/drive/review.js keepGradeOpen, 2d4b634f), and the two places this gate
      lands on a ply by its own tap (ply 31, and the Blunder count from the summary) open it themselves. What is read is unchanged. */
   RV.keepGradeOpen(true);
-  for(const geo of ['kunal761','se']){const G=geo+' ';
+  const POINTS=process.env.CT_G169_ONLY==='points';if(POINTS)L.note('169 NARROWED by CT_G169_ONLY=points: the node lines and TC-R251c on the screen only - the other screen lines did NOT run');
+  for(const geo of POINTS?[]:['kunal761','se']){const G=geo+' ';
     // game 1: the 13-ply Alekhine
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-a-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,G1,240000);await RV.startReview(b);}catch(e){ok=false;}
      L.say(ok,G+'TC-R234m PRECONDITION the 13-ply game is reviewed and its move screen is open');
@@ -300,7 +301,9 @@ L.run(async()=>{
     const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");   /* RV44 (#557): see coachTxt */
     const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(r=>/^Blunder/.test((r.innerText||'').trim()));const btn=row?row.querySelector('button'):null;
     let box=null;if(c){const r=c.parentElement.getBoundingClientRect();box={l:Math.round(r.left),r:Math.round(r.right),vw:window.innerWidth};}
-    return {bub:tx(bub&&bub.lastElementChild),coach:c?((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim():null,blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
+    /* Black's count of every grade, by the column that says Black: the take may point at any of them */
+    const col=[...document.querySelectorAll('[data-ct="grade-head"] span')].map(e=>(e.textContent||'').trim()).filter(Boolean).indexOf('Black'),counts={};for(const r of document.querySelectorAll('[data-ct="grade-row"]')){const g=/^[A-Z][a-z]+/.exec((r.innerText||'').trim()),x=r.querySelectorAll('button')[col];if(g&&x)counts[g[0]]=+(x.textContent||'').trim();}
+    return {counts,col,bub:tx(bub&&bub.lastElementChild),coach:c?((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim():null,blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
   const openFromList=async(b)=>{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);};
   for(const geo of ['kunal761','se']){const G=geo+' ';
     {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-o-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jfiddler1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
@@ -309,13 +312,16 @@ L.run(async()=>{
      L.say(ok&&!!r&&!!r.coach&&r.blN!=null,G+'TC-R251c PRECONDITION the Opera Game reviewed as Black from the games list shows Coach\'s take and Black\'s Blunder count ('+(r&&r.blN)+')',r);
      if(r&&r.coach&&r.blN!=null){
        const m=/^\d+\.(?:\.\.)?\S+ .* Tap the (\w+) count below to (?:see the better move on the board|step through (both|all (\d+)))\./.exec(r.coach);   /* RE-KEYED RV85: the move first, the count last */const said=!m?null:!m[2]?1:m[2]==='both'?2:+m[3];
-       const agree=!!m&&(m[1]!=='Blunder'||said===r.blN);
-       L.say(agree&&!r.bub&&!LIST.test(r.coach)&&r.box.l>=0&&r.box.r<=r.box.vw,G+'TC-R251c the take points at the tiles (Black\'s Blunder count reads '+r.blN+'), says "below" of no list, and no second box of words stands beside it: "'+r.coach+'"',r);
+       /* AS STRONG AS IT WAS [#557 B36, 24 Dec 2026]: the number was compared only where the take pointed at the Blunder count, so a take that pointed at another count could say any number. It is held
+          to the count it names, whichever that is, and the pointer below is followed to that grade */
+       const named=m?m[1]:null,on=named?r.counts[named]:null,agree=!!m&&on>0&&said===on;
+       L.say(agree&&!r.bub&&!LIST.test(r.coach)&&r.box.l>=0&&r.box.r<=r.box.vw,G+'TC-R251c the take points at a count that is there and says its number (Black\'s '+named+' count reads '+on+', the take says '+said+'), says "below" of no list, and no second box of words stands beside it: "'+r.coach+'"',r);
        if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-bubble');
-       if(r.blN>0){let chip=null;try{await b.page.evaluate(()=>{const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(x=>/^Blunder/.test((x.innerText||'').trim()));row.querySelector('button').click();});
+       const MARK={Blunder:/\bBlunder\b|\?\?/,Mistake:/\bMistake\b|(?<![?!])\?(?![?!])/,Inaccuracy:/\bInaccuracy\b|\?!/,Miss:/\bMiss\b/};
+       if(on>0){let chip=null;try{await b.page.evaluate(([g,c])=>{const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(x=>new RegExp('^'+g+'\\b').test((x.innerText||'').trim()));row.querySelectorAll('button')[c].click();},[named,r.col]);
            await b.page.locator('[data-ct="strip-row"]').last().waitFor({state:'visible',timeout:8000});await b.settle(700);await RV.gradeSheet(b,true);
            chip=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-move-line"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;});return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});}catch(e){L.note('TC-R251c tap '+String(e).slice(0,100));}
-         L.say(!!chip&&/(\bBlunder\b|\?\?)/.test(chip),G+'TC-R251c the pointer is true: a tap on Black\'s Blunder count opens a move graded Blunder, by its name or its ?? mark ("'+chip+'")',chip);}}
+         L.say(!!chip&&!!MARK[named]&&MARK[named].test(chip),G+'TC-R251c the pointer is true: a tap on Black\'s '+named+' count opens a move graded '+named+', by its name or its mark ("'+chip+'")',chip);}}
      await b.close();}
     {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-b-'+geo,store:ACCT('bookwhite169',BOOK,'Bookwhite169','Bookblack169','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('TC-R251c book '+String(e).slice(0,120));}

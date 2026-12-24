@@ -30,6 +30,9 @@
 //  TC-R535b every review GRADING worker's table is REVIEW_HASH_MB, 64 MB (his q10 answer B); a DENOMINATOR line first asserts no review was
 //      in state at the import's tap and that the wrapper saw grading workers that sent a Hash, so a key that matches nothing is red, not green.
 //  TC-R535c the review's total engine work for the game is at most CEIL_TOTAL nodes (214.5 M at 64 MB; 341.7 M at 16 MB).
+//  TC-R535e THE SIZE OF ONE SECOND LOOK [#557 B36, 24 Dec 2026]. Until RV52's rule was narrowed this game asked four of them and each was held to its bound here; it asks none now, so no run
+//      measured one. The app's own commands for it are given to the engine the app ships, in node, on this game's costliest position (72 million positions to depth 16, TC-R535d): at Quick and at
+//      Deep the bound ends the search, a hundredth over it at the most. Gate 534 (TC-RV73p) reads the same of the searches the app itself sends. CT_G294_ONLY=look runs this line alone, no browser.
 //  TC-R535d its costliest single position is at most CEIL_ONE nodes (72.2 M at 64 MB, 4Q3/kp6/p1p5/2b5/7P/1B3q2/P6K/8 b; 132.8 M at 16 MB).
 // The ceilings sit about 12% above the 64 MB readings: a ratchet that lets a re-pinned engine move a little and refuses the 16 MB table.
 // KNOW ITS LIMIT: nodes are a proxy for time on HIS phone, not a measurement of it; and the hold-up is three positions, so a change that
@@ -59,6 +62,17 @@ const DEEPER=1;
 // from both their neighbours (after 3...Nc6, 35.Rf3, 48.Ka3 and 50.Ka3), and each is further out than they are, not nearer to level: a chance somebody missed. So nothing is asked here, and
 // nothing may be: one search of this game takes 72 M nodes at depth 16.
 const AGAIN=0;
+// [level, the depth it asks, the positions it may look at]: TC-R535e
+const LOOK=[['Quick',21,3000000],['Deep',22,6000000]],HARDEST='4Q3/kp6/p1p5/2b5/7P/1B3q2/P6K/8 b - - 0 1';
+async function oneLook(){const cp=require('child_process'),w=cp.spawn(process.execPath,[path.join(__dirname,'..','..','stockfish-18-lite-single.js')],{stdio:['pipe','pipe','ignore']});let buf='',fn=null;
+  w.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(fn)fn(l);}});const send=s=>w.stdin.write(s+'\n'),until=(re,see)=>new Promise(r=>{fn=l=>{if(see)see(l);if(re.test(l)){fn=null;r(l);}};});
+  try{for(const c of E.REV_UCI_SETUP)send(c);send('isready');await until(/^readyok/);
+    for(const [i,[name,dp,most]] of LOOK.entries()){const cmds=E.revGoCmds(HARDEST,true,dp-E.REV_DCAP,E.REV_AGAIN_NODES[i]),go=cmds[cmds.length-1];let n=0,d=0;
+      if(go!=='go depth '+dp+' nodes '+most){L.say(false,'node TC-R535e one second look at '+name+' is asked with "'+go+'", not for depth '+dp+' and '+most+' positions at the most: it is not run, for nothing else ends it here',cmds);continue;}
+      for(const c of cmds)send(c);
+      await until(/^bestmove /,l=>{const a=/ nodes (\d+)/.exec(l),b=/^info depth (\d+) .*score /.exec(l);if(a)n=Math.max(n,+a[1]);if(b)d=Math.max(d,+b[1]);});
+      L.say(E.REV_AGAIN_DX[i]+E.REV_DCAP+2*i===dp&&n>=most*0.98&&n<=most*1.01&&d<dp,'node TC-R535e one second look at '+name+' costs '+most+' positions at the most: on this game\'s costliest position "'+go+'" looked at '+n+' and was ended at depth '+d,{cmds,n,d});}
+  }finally{try{send('quit');}catch(e){}setTimeout(()=>{try{w.kill();}catch(e){}},200);}}
 const E=require('../engine-extract');
 const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/815423510804/.test(g));
 const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]};window.__g294=S;
@@ -74,6 +88,7 @@ const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]}
     return w;}
   W.prototype=RW.prototype;window.Worker=W;};
 L.run(async()=>{
+  await oneLook();if(process.env.CT_G294_ONLY==='look'){L.note('294 NARROWED (CT_G294_ONLY=look): the size of one second look alone, no review ran');return;}
   L.say(!!PGN,'TC-R535a PRECONDITION game 815423510804 is in gates/fixtures/kunal/kunal-40.pgn');if(!PGN)return;
   const _g=E.loadSANs(E.parsePGN(PGN));const GAMEPOS=new Set(_g.positions.map(p=>E.toFEN(p).split(' ').slice(0,2).join(' ')));const pkey=x=>String(x.pos).split(' ').slice(0,2).join(' ');
   const b=await L.launch({geo:'kunal761',name:'g294',store:{ct_pool:'3'}});await b.ctx.addInitScript(wrap);await b.open();

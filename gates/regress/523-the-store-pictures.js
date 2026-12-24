@@ -16,8 +16,10 @@
 //  TC-WB10l a picture that does not come stops the command with the picture's name and the exit code 1: store/pictures.js, site/pictures.js and store/forms/draw.js, each run
 //           here with a page that answers nothing in place of the browser's (that is what a screen which never comes to rest does), after one second in place of the minute.
 //  TC-WB10m the minute is each picture's own: three pictures that together take longer than the limit are not stopped, and nothing is stopped after the last one.
-//  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
-//           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
+//  TC-WB10d pictures kept in store/pictures/: each is the file the list names, as large as its set says, with no see-through, light enough, made for today's name, and no real
+//           person's name stood on its screen. NONE KEPT IS A CHECK, NOT A NOTE [#557 B36, 24 Dec 2026]: it was said in a note, so a store page with no pictures at all was green. They
+//           are made when the name and the icon are final, and app-settings.json says when that is: "package", the name the two stores know the app by, is empty until he has given it.
+//           While it is empty none are due, and a picture that lies there without the list is a red; from the day it is filled, none kept is a red. Those this run makes are checked by j.
 // THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives other lines than WB11's store/words.json; without any, e and f are red with
 // the reason and the icons and the banner, which need no line, are made and read all the same):
 //  TC-WB10e DENOMINATOR an Android phone's puzzle and lesson: the command ends with 0 and writes two pictures of 1080 by 1920, JPEG, each with its line, the words of its
@@ -64,7 +66,8 @@ function theFiles(NAME){
   stuck();
   // what is kept in the tree
   let list=null;try{list=JSON.parse(read(path.join(STORE,'pictures','list.json')));}catch(e){}
-  if(!list||!Object.keys(list).length){L.note('TC-WB10d NOT CHECKED: no pictures are kept in store/pictures/ (they are made when the name and the icon are final: node store/pictures.js). The command is run below.');return {Z,lines,head};}
+  if(!list||!Object.keys(list).length){let pkg=null;try{pkg=JSON.parse(read(path.join(ROOT,'app-settings.json'))).package;}catch(e){}let left=[];try{left=fs.readdirSync(path.join(STORE,'pictures'));}catch(e){}
+    L.say(pkg===''&&!left.length,'TC-WB10d no pictures are kept in store/pictures/, and '+(pkg===''?'none are due: the stores have no name for the app yet ("package" in app-settings.json is empty)':'THEY ARE DUE: '+(pkg?'the stores know the app as '+pkg:'app-settings.json does not say what the stores call it')+' - run node store/pictures.js')+(left.length?' - BUT '+left.length+' files lie there with no list: '+left.slice(0,3).join(', '):''),{pkg,left:left.slice(0,8)});return {Z,lines,head};}
   L.say(...checkList(path.join(STORE,'pictures'),list,Z,NAME,'TC-WB10d the '+Object.keys(list).length+' pictures kept in store/pictures/'));
   return {Z,lines,head};
 }
