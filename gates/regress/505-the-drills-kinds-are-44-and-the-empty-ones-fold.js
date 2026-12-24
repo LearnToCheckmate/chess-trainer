@@ -20,6 +20,8 @@
 //  TC-DR9f the task's words are whole inside its box, which is 66 tall on his phone.
 //  TC-DR9g a tap on Fork deals the fork card alone; the row and the board stay where they were, and a tap on the faded chip does nothing.
 //  TC-DR9h one kind filled: "8 more: none yet"; all nine filled: no faded chip, and every kind has its button.
+//  TC-DR9j two kinds with a card due, and one whose card waits for its day: still ONE faded chip, "7 more: none due", and the row still ends on the screen; on his phone, as the Home Screen app and in the browser.
+//          (Since PZ20 there were two chips then, and the row ran to about 550 of 375: the final read, 24 Dec 2026.)
 //  TC-DR9i zero app errors.
 // CT_G505_GEOS=<a,b> narrows the run (a scoped run is never the whole gate).
 // KNOW ITS LIMIT: headless DejaVu, wider than his fonts, and hand-made cards; which kind a real card is, is gate 347's; one type at a time is gate 351's.
@@ -40,7 +42,7 @@ const NAME=/^(All|Mate|Fork|Pin|Material|Defense|Check|Discovered|Promotion|Calm
 const READ=()=>{const R=q=>({l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height});const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
   const kinds=[...document.querySelectorAll('button')].filter(e=>/^[\w ]+: \d+ cards?$/.test(e.getAttribute('aria-label')||'')&&vis(e)).map(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,q.left+q.width/2)),q.top+q.height/2);
     return {n:e.getAttribute('aria-label'),on:e.getAttribute('aria-pressed')==='true',off:e.disabled,own:!!h&&(h===e||e.contains(h)),...R(q)};});
-  const none=[...document.querySelectorAll('span,div,button')].filter(e=>e.children.length===0&&/^\d+ more: none yet$/.test((e.textContent||'').trim())&&vis(e)).map(e=>{const c=getComputedStyle(e);const m=/rgba?\(([^)]+)\)/.exec(c.color);const a=m?m[1].split(',').map(Number):[];let op=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement)op*=+getComputedStyle(x).opacity;
+  const none=[...document.querySelectorAll('span,div,button')].filter(e=>e.children.length===0&&/^\d+ more: none /.test((e.textContent||'').trim())&&vis(e)).map(e=>{const c=getComputedStyle(e);const m=/rgba?\(([^)]+)\)/.exec(c.color);const a=m?m[1].split(',').map(Number):[];let op=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement)op*=+getComputedStyle(x).opacity;
     return {txt:e.textContent.trim(),ctl:!!e.closest('button,[role=button],a'),fs:parseFloat(c.fontSize),ink:(a.length>3?a[3]:1)*op,...R(e.getBoundingClientRect())};});
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const pos=g?[...g.children].slice(0,64).map(k=>k.querySelector('img')?'x':'.').join(''):null;
@@ -75,6 +77,10 @@ L.run(async()=>{
     const same=(a,c)=>!!a&&!!c&&['l','t','w'].every(k=>Math.abs(a[k]-c[k])<=0.5);const on=(x)=>(x&&x.kinds.find(k=>k.on)||{}).n;
     L.say(!!g&&g.of===1&&on(g)==='Fork: 1 card'&&g.pos!==m.pos&&same(g.board,m.board)&&g.kinds.length===m.kinds.length&&Math.abs(g.kinds[0].t-m.kinds[0].t)<=0.5&&!!z&&on(z)==='Fork: 1 card'&&z.pos===g.pos&&z.of===1,'TC-DR9g '+T+'a tap on Fork deals the fork card alone (of '+(g&&g.of)+'), the row and the board stay, and a tap on the faded chip changes nothing',{on:on(g),of:g&&g.of,board:g&&g.board,after:z&&{on:on(z),of:z.of}});
     L.say(b.errs.length===0,'TC-DR9i '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
+  for(const size of GEOS.filter(x=>x==='app'||x==='kunal761')){const d=new Date(),day=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),C=cards(['material','fork','pin']);C[2].again={at:Date.now()-864e5,day:day-1,due:day+3};let b;try{b=await drill(size,C,'waits');}catch(e){L.say(false,'TC-DR9j '+size+' DENOMINATOR the drill is open');continue;}
+    const m=await b.page.evaluate(READ),f=m.none[0];await b.shot('557-dr9-one-waits-'+size);
+    L.say(m.kinds.map(k=>k.n).join('|')==='All: 2 cards|Fork: 1 card|Material: 1 card'&&m.none.length===1&&f.txt==='7 more: none due'&&!f.ctl&&f.fs>=12&&f.r<=m.vw+0.5&&!!m.sc&&m.sc.sw<=m.sc.cw+1,'TC-DR9j '+size+' two kinds due and a pin that waits for its day: one faded chip, "'+m.none.map(x=>x.txt).join('" "')+'", and the row ends at '+(f&&r1(f.r))+' of '+m.vw,{none:m.none,sc:m.sc});
+    L.say(b.errs.length===0,'TC-DR9i '+size+' one waits: zero app errors',b.errs.slice(0,3));await b.close();}
   if(GEOS.includes('app'))for(const [n,ks,want] of [['one',['quiet','quiet'],'8 more: none yet'],['nine',NINE,null]]){let b;try{b=await drill('app',cards(ks),n);}catch(e){L.say(false,'TC-DR9h DENOMINATOR the drill is open with '+n+' kind(s) filled');continue;}
     const m=await b.page.evaluate(READ);const names=m.kinds.map(k=>k.n.split(':')[0]);const all=(m.kinds.find(k=>/^All: /.test(k.n))||{}).n;
     L.say(all==='All: '+ks.length+' cards'&&m.of===ks.length,'TC-DR9h DENOMINATOR '+n+' filled: the drill deals every one of the '+ks.length+' cards stored ("'+all+'", card 1 of '+m.of+')',{all,of:m.of});

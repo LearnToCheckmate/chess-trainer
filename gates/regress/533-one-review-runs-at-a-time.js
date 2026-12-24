@@ -14,7 +14,9 @@
 //  two   He starts the review of a listed game, plays a short game with a friend on this phone, and taps Review at its end.
 //    TC-RV72a from that tap on no position of the first game is searched, and the second review opens.
 //    TC-RV72b the waiting line counts the second game's moves only and never goes back.
-//    TC-RV72c the waiting screen says where the other review waits, at the move the phone has kept, in a box no taller than it was.
+//    TC-RV72c the waiting screen says where the other review waits, at the move the phone has kept, in a box at most one line taller than without it. RE-KEYED [batch 18 RV87]: without it
+//             the box is one line now ('Keep the app open or the review waits.'), where it was two and three and the line about the other review made it no taller; that the board keeps
+//             its width with it is gate 620's TC-RV87g.
 //    TC-RV72d back at the list the first game's card says the same number, 'Reviewed K of 60 moves', and Continue.
 //    TC-RV72e a tap on it goes on: the line starts at K or later and never goes back, no kept position is searched again, and every one left is.
 //    TC-RV72f 'Your review is ready' comes for the first game, on another screen, and names it.
@@ -92,12 +94,12 @@ const look=(b)=>b.page.evaluate(()=>{const tx=(e)=>(e.innerText||'').replace(/\s
     const S=n&&n.parentElement,s=S&&S.getBoundingClientRect();const vis=(x)=>{if(!x)return null;const o=T(x);o.inside=o.l>=c.left-0.5&&o.r<=c.right+0.5&&o.top>=c.top-0.5&&o.bot<=c.bottom+0.5;o.shown=!s||(o.top<s.bottom-1&&o.bot>s.top+1);return o;};
     return {t:tx(e),x:c.left+c.width/2,y:c.top+c.height/2,l:c.left,r:c.right,top:c.top,bot:c.bottom,note:vis(n),go:vis(go),strip:s?{l:s.left,r:s.right,top:s.top,bot:s.bottom}:null,
       counts:k.map(x=>tx(x)),cb:k.length?Math.max(...k.map(x=>x.getBoundingClientRect().bottom)):null,real:!!e.querySelector('[data-ct="gstat-rev"]')};});
-  const box=[...document.querySelectorAll('div')].filter(e=>on(e)&&/^Keep the app open .+/.test(tx(e))).sort((a,c)=>tx(a).length-tx(c).length)[0];const bb=box&&box.getBoundingClientRect();
+  const box=[...document.querySelectorAll('div')].filter(e=>on(e)&&/^Keep the app open\.? .+/.test(tx(e))).sort((a,c)=>tx(a).length-tx(c).length)[0];const bb=box&&box.getBoundingClientRect();
   const st=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){return {};}};const pt=st('ct_anapart'),ev=st('ct_evalcache');
   const part={},whole={};for(const k in pt)part[k]=Object.keys((pt[k]&&pt[k].r)||{}).filter(i=>pt[k].r[i]&&pt[k].r[i].ok).map(Number).sort((x,y)=>x-y);for(const k in ev)whole[k]=ev[k].evW;
   const ban=[...document.querySelectorAll('div')].filter(e=>on(e)&&/^Your review is ready .+/.test(tx(e))).sort((a,c)=>tx(a).length-tx(c).length)[0];
   return {now:performance.now(),line:(q('ana-progress')&&on(q('ana-progress')))?tx(q('ana-progress')):'',title:[q('rev-newmoves'),q('deep-progress')].filter(on).map(tx)[0]||'',sum:on(q('rev-summary')),mv:on(q('strip-row'))||on(q('rev-list')) /* RE-KEYED [#557 LY40, B20]: in a computer's window the full list stands where the strip did */,plies:rv?rv.plies.length:null,black:rv&&rv.headers?rv.headers.Black:null,level:rv&&rv.engine?rv.engine.level:null,
-    box:box?{t:tx(box).replace(/^Keep the app open /,''),h:Math.round(bb.height*10)/10}:null,rows,ready:ban?tx(ban):null,part,whole,vw:innerWidth};});
+    box:box?{t:tx(box).replace(/^Keep the app open\.? /,''),h:Math.round(bb.height*10)/10}:null,rows,ready:ban?tx(ban):null,part,whole,vw:innerWidth};});
 const until=async(b,f,ms)=>{const t=Date.now();let s=null;for(;;){try{s=await look(b);}catch(e){s=null;}if(s&&f(s))return Object.assign(s,{ok:true});if(Date.now()-t>ms)return Object.assign(s||{rows:[],part:{},whole:{},line:'',title:''},{ok:false});await b.settle(120);}};
 const searched=async(b,since)=>b.page.evaluate((t)=>window.__fish.log.filter(x=>x.t>t&&x.d>=16).map(x=>[x.f,x.d]),since);
 const lines=async(b,since)=>b.page.evaluate((t)=>window.__line.filter(x=>x.t>t).map(x=>x.s),since);
@@ -134,7 +136,7 @@ async function two(geo){const T=geo+' ';const b=await launch(geo,'two',STORE,fis
     const o=await until(b,s=>s.sum&&s.plies===B.n,40000);const S=await searched(b,t1+80),sA=S.filter(s=>A.F.includes(s[0])&&!B.F.includes(s[0])).length;const ls=await lines(b,t1+80),of=[...new Set(ls.map(count).filter(Boolean).map(c=>c.n))],bk=back(ls);
     L.say(o.ok&&sA===0&&B.F.every(f=>S.some(s=>s[0]===f)),T+'TC-RV72a from the tap on Review no position of the first game is searched ('+sA+'), and the short game\'s review opens'+(o.ok?'':': it did not in 40 s'),{sA,all:S.length});
     L.say(ls.length>=2&&of.length===1&&of[0]===B.mv&&bk.length===0,T+'TC-RV72b the waiting line counts the second game\'s '+B.mv+' moves and never goes back: '+ls.length+' readings, of '+(of.join(' and ')||'none')+(bk.length?', going back to "'+bk[0]+'"':''),{ls:ls.slice(0,14)});
-    L.say(!!w.box&&!!a.box&&w.box.t==='Your other review waits at move '+kA+' of '+A.mv+'.'&&w.box.h<=a.box.h+0.6,T+'TC-RV72c the waiting screen says where the other one waits, at the move kept ('+kA+'): "'+(w.box?w.box.t:'')+'", its box '+(w.box?w.box.h:'?')+' tall where it was '+(a.box?a.box.h:'?'),{kept:k});
+    L.say(!!w.box&&!!a.box&&w.box.t==='Your other review waits at move '+kA+' of '+A.mv+'.'&&w.box.h<=a.box.h+19.5,T+'TC-RV72c the waiting screen says where the other one waits, at the move kept ('+kA+'): "'+(w.box?w.box.t:'')+'", its box '+(w.box?w.box.h:'?')+' tall where it was '+(a.box?a.box.h:'?'),{kept:k});
     const l=await toList(b),r=row(l,/Otherguy/),n=noteOf(r),k2=kept(l,A);
     L.say(!!n&&n.w==='Reviewed'&&n.k===inMoves(A,k2.length)&&n.n===A.mv&&k2.length>0,T+'TC-RV72d the first game\'s card says '+said(r)+'; the phone has kept '+k2.length+' of its '+A.F.length+' positions, move '+inMoves(A,k2.length),{card:r&&r.t});
     // gone on with from its card

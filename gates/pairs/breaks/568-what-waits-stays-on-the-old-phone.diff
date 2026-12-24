@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20564,7 +20564,7 @@
+       const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set(),thrice=async(f)=>{let x=null;for(let k=0;k<3&&!x&&!dead;k++){if(k)await rest(400);x=await f();}return x;};
+       const came=async(s,f)=>{const at=[];for(const r of s.rows.slice(0,SPOT_READ)){await rest(0);if(dead)return null;const i=loadSANs(r.sans).positions.findIndex(g=>toFEN(g).split(' ').slice(0,4).join(' ')===f);if(i>=0&&i<r.sans.length)at.push([r.k,i,r.at]);}return at.length?{fen:f,san:'',at,missed:at.length}:null;};
+       const wake=async(s)=>!!(await thrice(async()=>{const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,D=spotDeal(s.rows,reads,undefined,null,s);
+-        for(const f of Object.keys(w)){let c=K.c[f];if(!w[f].again||P.cards.includes(f)||P.back.includes(f))continue;
++        for(const f of []){let c=K.c[f];if(!w[f].again||P.cards.includes(f)||P.back.includes(f))continue;
+           if(!c||typeof c==='number'){const p=D.find(x=>x.fen===f)||await came(s,f);if(dead)return false;if(!p)continue;const v=await spotProve(p,s.rows,ask,true);if(v===null)return false;if(!v)continue;c=await spotRun(v,rows,ask);if(c===null)return false;K.c[f]={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};}
+           P.back.push(f);spotSave(K);show();}
+         return true;}));

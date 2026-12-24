@@ -1,0 +1,11 @@
+--- a/functions/package.json
++++ b/functions/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "chess-trainer-functions",
+   "description": "Feedback relay: appends app feedback to feedback-inbox.md in the repo.",
+-  "engines": {"node": "24"},
++  "engines": {"node": "22"},
+   "main": "index.js",
+   "private": true,
+   "dependencies": {

@@ -16,9 +16,11 @@
 //   TC-DR14p the page: how many are due in its first line and on the card's door, "Since you practiced" in green where it went better and plain where it did not, and the mended spot under the cards.
 //   TC-DR14q Home names a new spot in the coach's line, once: not after he has left Home, not after a reload; a tap opens the page; his streak's last day goes before it, and on the smallest phone sideways (568x320), where the line has no place, the spot waits.
 //   TC-DR14r the clock on the screen: missed today, the position is on the door on its day, alone, and gone when it is found.
+//   TC-DR14s what waits for its day is his and not this phone's: signed out and in again, on a new phone (nothing here but what the account brought), and on his other phone, whose set never had the position, it is
+//            on the door on its day, made ready by the app's own engine; one whose day has not come waits. Until 24 Dec 2026 it never came back there.
 //   TC-DR14w zero app errors.
-// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to f use none. p, q and r need none: the readings and the positions are in the store.
-// HOW TO RUN A PART: CT_G568_ONLY=node or page; CT_G568_GEOS=kunal761,se,w812h375; CT_G568_PARTS=p,q,r.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to f use none. p, q and r need none: the readings and the positions are in the store. s asks the app's own.
+// HOW TO RUN A PART: CT_G568_ONLY=node or page; CT_G568_GEOS=kunal761,se,w812h375; CT_G568_PARTS=p,q,r,s.
 // The third box over Review's games (question 309, his answer of 24 Dec 2026) says how many are due: the first line of TC-DR14p. The box itself is gate 566's (TC-DR12w to y).
 // CONTROLS: gates/pairs/jobs/a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23.json and its second file, --page.json. The seven node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC);
 // neither file has run as a whole, and no line of the page has run.
@@ -80,7 +82,7 @@ L.run(async()=>{
    const now=T0+200*DAY,W={s:{[A]:{at:1,p:{q:{t:now-89*DAY,ok:1},r:{t:now-150*DAY,ok:1}}},old:{at:1,p:{q:{t:now-91*DAY,ok:1}}}},said:{}};L.say(E.spotHeld(W,now).join()===A&&E.SPOT_HOLD===90&&E.SPOT_LAST===10,'TC-DR14f a practice holds its spot\'s place for ninety days after the last time, not after the first',{held:E.spotHeld(W,now)});}
  }
  // ═══ IN THE APP. The same player, with two spots he has practiced, a third he has not, and a French that is back at his usual. Every game's reading is in the store, so no engine is needed
- if(ONLY!=='node'){const PARTS=(process.env.CT_G568_PARTS||'p,q,r').split(','),PART=(x)=>PARTS.includes(x),SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w568h320:{geo:'w568h320'}},GEOS=(process.env.CT_G568_GEOS||'kunal761,se,w812h375').split(',');
+ if(ONLY!=='node'){const PARTS=(process.env.CT_G568_PARTS||'p,q,r,s').split(','),PART=(x)=>PARTS.includes(x),SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w568h320:{geo:'w568h320'}},GEOS=(process.env.CT_G568_GEOS||'kunal761,se,w812h375').split(',');
   const NOW0=new Date(2026,11,24,12).getTime(),today=E.dayNo(NOW0);
   const fam=Object.assign({},FAM,{A2:['w',FAM.A2[1],'WLWDW'],M:['b','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7','LLLLLLWWWWWWWLWW']}),rows=made(fam),pg=(r)=>{const w=r.side==='w'?'example_player':'Opponent_'+r.k,b=r.side==='w'?'Opponent_'+r.k:'example_player',R=r.res==='draw'?'1/2-1/2':(r.res==='win')===(r.side==='w')?'1-0':'0-1';
      return {src:'cc',acct:'example_player',pgn:'[Event "Live Chess"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+R+'"]\n\n'+r.sans.map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ')+' '+R,white:w,black:b,wr:R==='1/2-1/2'?'agreed':R==='1-0'?'win':'resigned',tc:'rapid',date:r.at};};
@@ -130,5 +132,12 @@ L.run(async()=>{
    L.say(d0.door==='Practice this / 1 position'&&/^Position 1 of 1/.test(p0.cnt||'')&&/cxd4 is right/.test(p0.say||'')&&w>=3&&w<=7&&(after0.cards.find(c=>c.name===name)||{}).door==='Practice again / It is done','TC-DR14r day 0: a wrong move and then the right one ("'+p0.say+'"); the position is kept for '+w+' days on',{door:d0.door,p0,x0});
    const seen=[];for(let n=1;n<=w;n++){const x=await on(n);seen.push(n+': '+x.door);if(n===w){L.say(x.door==='Practice this / 1 is back today'&&/ 1 due today$/.test(x.of||'')&&seen.slice(0,-1).every(s=>/ Practice again \/ It is done$/.test(s)),'TC-DR14r nothing before its day, and on day '+w+' the door says "'+x.door+'" and the page "'+x.of+'"',{seen});}}
    const p1=await play(false),x1=await rec(),late=[];for(const n of [w,w+4,w+7,w+30]){late.push((await on(n)).door);}L.say(/cxd4 is right/.test(p1.say||'')&&x1.ok===1&&!x1.again&&late.every(d=>d==='Practice again / It is done'),'TC-DR14r found on its day it is done with: not back that day, nor 4, 7 or 30 days later',{x1,late});await close('clock');}
+  if(PART('s')){const door=async()=>{await openPage();await b.page.waitForFunction((n)=>{const e=[...document.querySelectorAll('[data-ct="spot"]')].find(x=>x.textContent.includes(n));return !!e&&/back today/.test((e.querySelector('[data-ct="spot-practice"]')||{}).textContent||'');},E.spotName(B1),{timeout:30000}).catch(()=>{});await b.settle(1500);const m=await read(),K=JSON.parse(m.spots);return {door:(m.cards.find(c=>c.name===E.spotName(B1))||{}).door,of:m.of,p:K.p[B1.id]||{cards:[],back:[]},c:K.c,go:m.go};},
+     wait=(due)=>({t:last('B1',5),again:{at:last('B1',5),day:today-3,due}}),two={s:{[B1.id]:{at:last('B1',5),p:{[c1.fen]:wait(today),[c2.fen]:wait(today+2)}}},said:{}};
+   await launch({ct_spots:spots({c:{},p:{}}),ct_spotwork:two},'signed-in');const x=await door(),k=x.c[c1.fen]||{};
+   L.say(x.door==='Practice this / 1 is back today'&&/ 1 due today$/.test(x.of||'')&&x.p.back.slice().sort().join('|')===[c1.fen,c2.fen].sort().join('|')&&k.uci==='c5d4'&&k.at.length===8&&x.go>0,'TC-DR14s after a sign-out, or on a new phone: the one whose day it is, is on the door ("'+x.door+'"), the other waits, and both are positions of his games again ('+x.go+' searches)',{of:x.of,p:x.p,card:k});await close('signed-in');
+   // a set he is in the middle of on this phone, one of its two done
+   const c3=card(9,'a7a6','a6');await launch({ct_spots:spots({c:{[c2.fen]:c2,[c3.fen]:c3},p:{[B1.id]:{made:NOW0-2*DAY,cards:[c2.fen,c3.fen],back:[]}}}),ct_spotwork:{s:{[B1.id]:{at:last('B1',5),p:{[c1.fen]:wait(today),[c2.fen]:{t:NOW0-DAY,ok:1}}}},said:{}}},'other-phone');const y=await door();
+   L.say(y.door==='Practice this / 1 is back today'&&y.p.cards.join('|')===c2.fen+'|'+c3.fen&&y.p.back.join()===c1.fen,'TC-DR14s missed on his other phone, whose set is not this one\'s: it comes back here too ("'+y.door+'"), and the set he is in the middle of stays as it is',{p:y.p});await close('other-phone');}
   }catch(e){L.say(false,'TC-DR14p could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));if(b)await b.close().catch(()=>{});b=null;}}
 },'568-a-trouble-spot-comes-back-and-shows-if-it-helped');

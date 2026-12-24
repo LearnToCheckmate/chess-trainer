@@ -1,9 +1,11 @@
-diff --git a/chess.jsx b/chess.jsx
-index 20a7c62..6520932 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22512,3 +22512,3 @@ function AppMain(){
+@@ -25034,7 +25034,7 @@
+             <div data-ct="ana-progress" style={{fontSize:_slim?14:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Starting the chess engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+Math.min(_M,waitMoves(_k,_bf))+' of '+_M+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
+             {/* #553: the loading sentence and the time line share one cell as tall as the taller of the two, so the screen keeps its height
                  when the engine answers (the row that can change reserves its space; the board is fitted once and never moves) */}
--            {(()=>{const _lt=_slim?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
-+            {(()=>{const _lt=_slim?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt='This takes a few seconds.';const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
+-            {(()=>{const _lt='This can take a minute on a busy phone.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
++            {(()=>{const _lt='This can take a minute on a busy phone.';const _tt='This takes a few seconds.';const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
              <div style={{display:'grid',justifyItems:revSide?'start':'center',width:'100%'}}>
+               <div data-ct="ana-engines" style={_st}>{anaLoadAt?_lt:_tt /* #550 TXT-37: engine internals out; #553: the real time, never "a few seconds" */}</div>
+               <div aria-hidden="true" style={{..._st,visibility:'hidden'}}>{anaLoadAt?_tt:_lt}</div>
