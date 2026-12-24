@@ -62,6 +62,12 @@
 // two guards overlap there, and the line for the 50 s after closing is shown able to fail by the timer control above instead.
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');
+// ── TWO LAUNCHES AT A TIME [batch 18 QA51, #557] ── this gate read 349 s when it last ran, most of it real clocks waited out one after another with the machine idle: the app asks
+// chess.com about one account every 45 s at most, and this gate waits for those answers, and then 50 s for none. Its launches go on gates/drive/stage.js now, two wide, each with its
+// own browser, store and stand-in for chess.com, through the same steps, settles and polls; the launch with the switch on waits for its own size's launch with the switch off, whose
+// games box it is held to. READ FOR CLOCKS: what is timed has room - the requests must be 30 s apart and come 45 to 50 s apart, and game A is read some 11 s after its account was
+// last asked for, 34 before it can be asked for again. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one launch at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','chesscom-current-daily-games.json'),'utf8'));
 const T=(y,mo,d,h)=>Math.floor(Date.UTC(y,mo-1,d,h||12,0,0)/1000);
@@ -232,11 +238,12 @@ L.run(async()=>{
   if(process.env.CT_G176_RV37==='only'){L.note('CT_G176_RV37=only: block o alone - a control or a probe, never the graded run');await blockO();return;}
   if(process.env.CT_G176_RV2==='only'){L.note('CT_G176_RV2=only: block n alone - a control or a probe, never the graded run');await blockN();return;}
   if(process.env.CT_G176_REC==='only'){L.note('CT_G176_REC=only: block k alone - a control or a probe, never the graded run');await blockK();return;}
+  await L.serve();   // two first launches at once would each start the bundle's server
   for(const geo of (process.env.CT_G176_GEO?process.env.CT_G176_GEO.split(','):['kunal761','se'])){   // CT_G176_GEO=se runs one geometry (a rerun while fixing; never the graded run)
     const tag=geo;const full=L.geoIs(geo,375,761);
-    let offBox=null;
+    let offBox=null;const off={};
     // ── 1 and 2: the switch off, and a player with the key ──
-    for(const [nm,opts,what] of [['a',{store:{...STORE}},'SWITCH OFF (developer tools on, the switch not set)'],['b',{dev:false,store:{...STORE,ct_live_review:'1'}},'A PLAYER WITH THE KEY SET (no developer tools, ct_live_review 1)']]){
+    for(const [nm,opts,what] of [['a',{store:{...STORE}},'SWITCH OFF (developer tools on, the switch not set)'],['b',{dev:false,store:{...STORE,ct_live_review:'1'}},'A PLAYER WITH THE KEY SET (no developer tools, ct_live_review 1)']])off[nm]=ST.play(geo+' '+nm,async()=>{
       const S={hits:[],plies:6};const b=await L.launch(L.geoOpts({geo,name:'liverev-'+geo+'-'+nm,...opts}));await stub(b,S);await b.open();await b.tile('Review');await b.settle(2500);
       const w=await until(b,r=>r.games>=2,15000);const r=w.r;
       if(L.say(w.ok&&S.hits.some(h=>/games\/archives$/.test(h.u)),tag+' TC-R247'+nm+' DENOMINATOR '+what+': the Review screen is up with the finished games of both accounts ('+r.games+') and chess.com was asked for their archives',{games:r.games,requests:S.hits.map(h=>h.u.replace('https://api.chess.com/pub/player/',''))})){
@@ -246,8 +253,9 @@ L.run(async()=>{
         if(nm==='a')offBox=await boxRead(b);   // batch 14: the games box with the switch off, for TC-R247i
       }
       await b.close();
-    }
+    });
     // ── 3: the switch on ──
+    ST.play(geo+' switch on',async()=>{await off.a;   // TC-R247i holds the games box to where it stood with the switch off
     const S={hits:[],plies:6};const b=await L.launch(L.geoOpts({geo,name:'liverev-'+geo+'-on',store:{...STORE,ct_live_review:'1'}}));await b.ctx.addInitScript(recordPos);await stub(b,S);await b.open();await b.tile('Review');
     const w0=await until(b,r=>!!(r.A&&r.B&&r.C),20000);const r0=w0.r;await b.shot('g176-'+geo+'-list');
     if(L.say(w0.ok&&r0.games>=2,tag+' TC-R247c SWITCH ON: the three games in progress are listed above the finished games ('+r0.games+'), each by its players\' names',{A:r0.A&&r0.A.text,B:r0.B&&r0.B.text,C:r0.C&&r0.C.text,body:w0.ok?'':r0.body.slice(0,300)})){
@@ -313,13 +321,14 @@ L.run(async()=>{
     }
     L.say(b.errs.length===0,tag+' TC-R247h zero app errors',b.errs.slice(0,3));
     await b.close();
+    });
   }
-  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))await blockK();
-  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))await blockN();   /* batch 17 RV2 */
-  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))await blockO();   /* batch 17 RV37 */
+  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))ST.play('k recorded',blockK);
+  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))ST.play('n growing',blockN);   /* batch 17 RV2 */
+  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))ST.play('o finished',blockO);   /* batch 17 RV37 */
   // ── m [#554, decisions/games-in-progress-get-a-deep-review-choice-2026-11-27; jobs/games-in-progress-the-quick-and-deep-review-choice-2026-12-01]:
   // every card under Games in progress carries the finished cards' depth button; picking Deep on his own game C opens its review at Deep.
-  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761')){const tag='kunal761';
+  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))ST.play('m depth',async()=>{const tag='kunal761';
     const S={hits:[],plies:6};const b=await L.launch({geo:'kunal761',name:'liverev-depth',store:{...STORE,ct_live_review:'1'}});await stub(b,S);await b.open();await b.tile('Review');
     const w0=await until(b,r=>!!(r.A&&r.B&&r.C),20000);
     const deps=w0.ok?await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="live-row"]')].map(r=>{const d=r.querySelector('[data-ct="live-depth"]');const f=d&&d.querySelector('[data-ct="live-depth-face"]');const q=f&&f.getBoundingClientRect();const t=d&&d.getBoundingClientRect();return {own:r.dataset.own,face:f?f.textContent:'',fw:q?q.width:0,th:t?t.height:0};})):[];
@@ -331,7 +340,8 @@ L.run(async()=>{
     const wk=await openSum(b,r=>r.plies!=null,200000);const lv=await b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.engine?{level:r.engine.level,depth:r.engine.depth,live:!!(r.meta&&r.meta.live)}:null;});
     L.say(wk.ok&&!!lv&&lv.level===1&&lv.depth===18&&lv.live&&/In progress/.test(wk.r.sumText),tag+' TC-R247m the game in progress opens its review at Deep (level '+(lv&&lv.level)+', depth '+(lv&&lv.depth)+', in progress)',{lv,sum:wk.r.sumText&&wk.r.sumText.slice(0,120)});
     L.say(b.errs.length===0,tag+' TC-R247m zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    await b.close();});
+  await ST.all();
 },'176-review-game-in-progress');
 // SELECTOR-OPENED: live-section reading=presence the layout line (TC-R247h) needs the section's own box, so a missing hook reads null and reds; the two absence lines (a, b) also read the page's words and the route's request count, which no hook feeds
 // SELECTOR-OPENED: live-depth reading=presence B6 batch 17: TC-R247m needs the depth button read through this hook on every game in progress, 44 tall; it is also tapped
