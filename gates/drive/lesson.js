@@ -144,6 +144,17 @@ async function openRow(b,which,o){
   return {held:false,noCard:true};
 }
 async function openLesson(b,grp,which,o){await group(b,grp);await openRow(b,which,o);}
+// A LINE OF THE LESSON FROM ITS MORE SHEET [batch 18 #557 B5, LS37; jobs/side-lines-show-their-introduction-2026-12-23]: one of its other lines, or one that shows what goes wrong. The first
+// time a side line is opened on a phone its first card comes up and its demo waits behind it (the app keeps which lines have shown theirs, ct_lineintro), so a tap meant for the lesson
+// would only close the card. This closes it with its own button, as a player does, unless the caller asks for the card ({card:true}). Answers whether a card came.
+async function pickLine(b,re,o){
+  await tapBtn(b,/^More for this lesson$/,600);
+  const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:re}).first();
+  await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(500);
+  const card=await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-intro"]'));
+  if(card&&!(o&&o.card)){await tapBtn(b,/^Got it, play$/,(o&&o.after)==null?200:o.after);}
+  return card;
+}
 // 'Got it', pause the autoplay at once, rewind to ply 0
 async function startDemoPaused(b){
   if(await hasBtn(b,/^Got it/))await tapBtn(b,/^Got it/,60);
@@ -289,5 +300,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,ready,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,ready,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,pickLine,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};
