@@ -1727,7 +1727,7 @@ const revChain=(rv,i)=>{try{const a=rv.plies[i-1]&&rv.plies[i-1].move,b=rv.plies
    ('It wins Black's queen' over a queen swap). A move anywhere else ends the exchange. revPrev is what both callers of reviewText hand it about the move before. */
 const revRun=(rv,i)=>{const out=[];try{const b=rv.plies[i].move;for(let j=i-1;j>=0;j--){const m=rv.plies[j]&&rv.plies[j].move,p=rv.positions[j];if(!m||!p||m.tr!==b.tr||m.tc!==b.tc)break;
   const x=p.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(p.turn)}:null);if((!x&&!m.promo)||(x&&x.c===p.turn))break;out.unshift({c:p.turn,t:x?x.t:null,g:(x?(SEEVAL[x.t]||0):0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null});if(!x)break;}}catch(e){}return out;};
-const revPrev=(rv,i)=>(i>0&&rv&&rv.plies&&rv.plies[i-1]&&rv.positions)?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:revChain(rv,i-1),run:revRun(rv,i),fx:(rv.analysis&&rv.analysis[i-1]&&rv.analysis[i-1].fx)||null /* RV82 */}:null;
+const revPrev=(rv,i)=>(i>0&&rv&&rv.plies&&rv.plies[i-1]&&rv.positions)?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:revChain(rv,i-1),run:revRun(rv,i),fx:(rv.analysis&&rv.analysis[i-1]&&rv.analysis[i-1].fx)||null,slip:/^(?:Blunder|Mistake|Inaccuracy|Miss)$/.test(((rv.analysis&&rv.analysis[i-1]&&rv.analysis[i-1].cls)||{}).label||'') /* RV82 */}:null;
 const revNoTxt=(rv,i)=>revNo(rv,i)+(revMover(rv,i)==='w'?'.':'…');
 /* The move strip and the key-moments rows render the number and its dot as TWO text nodes, as they did before revNo: one node
    shapes about 0.1px narrower per number, and that drift moved gate 26's pinned occluded set under the review's sheet at 375x568. */
@@ -4226,7 +4226,7 @@ function rtCheck(post,mv,M,V){try{const Ot=M==='w'?'b':'w';if(!post||!mv||!isInC
        what is won ('forks their king on g6 and queen on f7 with check, and wins a queen for a knight' - it read 'attacks their queen, so it has to move');
      a CHECK, with what it does where the board shows it: the one answer, or that the king has to move ('22.Qh8 with check backs up White's pawn on h3'); a check another piece gives says which;
      the THREAT the sentence on the move before had found for this very move (its sheet's null-move search, in the same words). A mate it stops is said before it; 'attacks their queen, so it has to move'
-       says as much and stays, but for a threat of mate; one that wins a pawn is said when there is nothing larger; and the count of a swap (tail) is not followed by one.
+       says as much and stays, but for a threat of mate; one that wins a pawn comes after what else the move does; and the count of a swap (tail) is not followed by one.
    A capture stays in front of each, and says 'with check'. What the move guards or lets out is not said beside them. */
 function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ctx.pos,post=ctx.nextPos;if(!pos||!post||!mv)return did;
   const M=pos.turn,Ot=M==='w'?'b':'w',F=a.fx||null,rNum=M==='w'?num:num+1,ck=isInCheck(post.board,Ot),cap=pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),on=(x)=>RT_PW[x.t]+' on '+x.sq;
@@ -4234,13 +4234,16 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
   const f=mv.promo?[]:rtForkT(post.board,mv.tr,mv.tc,Ot);
   if(f.length>=2&&F&&F.after.line.ucis.length){const S=fxSure(pos,[fxU(mv)].concat(F.after.line.ucis),1),got=S.caps.some(x=>x.k>0&&x.side===M&&f.some(y=>y.sq===S.ucis[x.k].slice(2,4)));
     if(S.low-(cap?(SEEVAL[cap.t]||0):0)>=1&&got){const w=take?'':fxNames(S,M,V.P(Ot)),fk='forks '+V.P(Ot)+' '+on(f[0])+' and '+on(f[1])+(ck?' with check':'')+(w?(', and wins '+w):'');return take?[take,fk]:[fk];}}
+  /* the sentence on the slip before names two men attacked at once whether or not the line wins one ('...Ne2 with check, attacking your king on g1 and rook on c1 at once'), so the move that does it says so too */
+  const two=f.length>=2&&ctx.prev&&ctx.prev.slip&&ctx.prev.fx&&ctx.prev.fx.after.line.ucis[0]===fxU(mv)?f:null,oth=two&&ck?two.find(x=>x.t!=='k'):null;
+  if(two&&!ck)return take?[take,'attacks '+V.P(Ot)+' '+on(two[0])+' and '+on(two[1])+' at once']:['attacks '+V.P(Ot)+' '+on(two[0])+' and '+on(two[1])+' at once'].concat(rest.filter(x=>!/^(?:attacks|pins|backs up|lets|clears the way) /.test(x))).slice(0,2);
   if(ck){const rs=getLegal(post),kO=rs.length>0&&rs.every(r=>post.board[r.fr][r.fc].t==='k'),cs=rtCheck(post,mv,M,V),by=cs!=='gives check';
-    rest=rest.filter(x=>!/^(?:backs up|lets|clears the way) /.test(x));
+    rest=rest.filter(x=>!/^(?:backs up|lets|clears the way) /.test(x));if(oth)rest=['attacks '+V.P(Ot)+' '+on(oth)].concat(rest.filter(x=>!/^attacks /.test(x)));
     if(take)return [take+(by?(', and '+cs):' with check')].concat(by?[]:rest).slice(0,2);
     const g1=rs.length===1?rs[0]:null,what=g1?((kO&&!post.board[g1.tr][g1.tc])?(V.P(Ot)+' king has to go to '+rtSq(g1.tr,g1.tc)):(rtN(post,g1,rNum,true)+' is the only answer')):kO?(V.P(Ot)+' king has to move'):'';
-    return what?[cs+', and '+what]:[cs].concat(rest).slice(0,2);}
+    return what&&!oth?[cs+', and '+what]:[cs].concat(rest).slice(0,2);}
   const T=ctx.prev&&ctx.prev.fx&&!tail?fxThreatSay(ctx.prev.fx,pos,mv,num,V):null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
-  if(T&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))&&(T.mate||T.net>=2||!did.some(x=>!soft(x)))){const stops=rest.filter(x=>/^stops /.test(x));
+  if(T&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
     const th='threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc));return (take?[take]:stops).concat([th],take?[]:rest.filter(x=>!soft(x)&&stops.indexOf(x)<0)).slice(0,2);}
   return did;}catch(e){return did;}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
