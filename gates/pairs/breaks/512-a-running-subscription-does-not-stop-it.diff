@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index deabf015..fd776c2c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11292,3 +11292,3 @@ function AppMain(){
+   const askDelete=()=>{setDelMsg('');setDelBusy(false);setDelAsk(true);};
+-  const doDeleteAccount=async()=>{if(subRuns||subWait)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
++  const doDeleteAccount=async()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;
+     if(!C||!C.deleteAccount||!cloudUser){setDelMsg(C&&C.deleteAccount?'Sign in first to delete your account.':'Sign-in is not available here right now.');return;}
+@@ -17816,3 +17816,3 @@ function AppMain(){
+             <div style={{display:'flex',gap:8,marginTop:12}}>
+-              <button data-ct="acct-delete-go" disabled={delBusy||subRuns||subWait} aria-describedby={(subRuns||subWait)?'acct-delete-pro':undefined} onClick={doDeleteAccount} style={{...{padding:'10px 12px',minHeight:44,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',background:'rgba(200,70,60,.55)',border:'1px solid rgba(236,154,144,.6)',opacity:(subRuns||subWait)?.4:delBusy?.6:1}}>Delete my account</button>
++              <button data-ct="acct-delete-go" disabled={delBusy} aria-describedby={(subRuns||subWait)?'acct-delete-pro':undefined} onClick={doDeleteAccount} style={{...{padding:'10px 12px',minHeight:44,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',background:'rgba(200,70,60,.55)',border:'1px solid rgba(236,154,144,.6)',opacity:(subRuns||subWait)?.4:delBusy?.6:1}}>Delete my account</button>
+               <button data-ct="acct-delete-cancel" disabled={delBusy} onClick={()=>{setDelAsk(false);setDelMsg('');}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Cancel</button>

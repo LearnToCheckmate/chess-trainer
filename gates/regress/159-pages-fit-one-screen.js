@@ -37,7 +37,7 @@ const PAGES=[
   ['r','Review More sheet',b=>R.states['more-sheet'](b),/Copy this game|Copied/,/^New game$/],
   ['s','Look and feel',b=>M.states['menu-look'](b),/Board colou?rs/i,/^Style · fonts, icons, finish/],
   ['t','Review games list',b=>R.states['list-stored'](b),/Your games/,null],
-  ['u','Discover',b=>H.states.discover(b),/What do you want to learn/,/^\W*Read chess notation/],   // batch 18 HM10: the fifth tile is the last thing on the page (it was Tactics)
+  ['u','Discover',b=>H.states.discover(b),/What do you want to learn/,/^\W*Read chess notation/],   // batch 18 HM10: the notation tile is the last thing on the page (it was Tactics); LS31: First steps stands beside it in that last row, and it is still the last
   // #550 helper B, Kunal's q44: the computer's opponents and Strength on their own screen, opened by the Computer tile
   ['v','Choose your opponent',async b=>{await P.states.setup(b);await P.tapBtn(b,/^Computer$/,500);},/Choose your opponent/,/^▶?\s*Start game/]];
 // A scroller counts only where the player can touch it: the centre of its on-screen part must hit-test into it. A page under an open sheet's

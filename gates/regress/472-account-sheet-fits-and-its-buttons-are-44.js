@@ -11,7 +11,7 @@
 // WHAT IT READS: the bundle under test (CT_APP). The sheet is found by its words: the drawn box around the title 'Account', its Close beside the title, and what scrolls in it
 // by its computed overflow. NOTHING IS DELETED OR SIGNED OUT: the two steps are opened and never confirmed; window.CTCloud is a stand-in and no live service is called.
 //  THE STATES: signed out from Home's account button; signed out from a locked style (the reason is one more line); signed in without Pro, with a 38 letter name and a 55 letter
-//  email; its sign out step; its delete step; signed in with Pro; its delete step (one line more).
+//  email; its sign out step; its delete step; signed in with Pro; its delete step (one line and Manage subscription more, first in the question since AC14).
 //  At each:
 //  (a) PRECONDITION the state is up, found by its words;
 //  (b) the sheet is inside the screen less its safe areas on all four sides;
@@ -63,7 +63,7 @@ const RUNS=[
  {k:'out',cfg:{user:false},states:[{n:'signed out',go:account,words:/Sign in to keep your progress/,want:['^G ?Sign in with Google$']},{n:'signed out, from a locked style',go:locked,words:/^Account ?.? ?Playful is a Pro style/,want:['^G ?Sign in with Google$']}]},
  {k:'in',cfg:{user:true},states:[{n:'signed in',go:account,words:/Maximiliana Alexandrina Featherstonehaugh/,want:['^Sign out$','^Delete account$']},
    {n:'the sign out step',go:async b=>{await account(b);await tap(b,'^Sign out$');},words:/Sign out\?/,head:'Sign out?',want:['^Sign out$','^Cancel$']},{n:'the delete step',go:async b=>{await account(b);await tap(b,'^Delete account$');},words:/Delete your account\?/,head:'Delete your account?',want:['^Delete my account$','^Cancel$']}]},
- {k:'pro',cfg:{user:true,pro:true},states:[{n:'signed in with Pro',go:account,words:/ACTIVE/,want:['Manage subscription$','^Sign out$','^Delete account$']},{n:'the delete step with Pro',go:async b=>{await account(b);await tap(b,'^Delete account$');},words:/You have Pro\. Open Manage subscription/,head:'Delete your account?',want:['^Delete my account$','^Cancel$']}]}];
+ {k:'pro',cfg:{user:true,pro:true},states:[{n:'signed in with Pro',go:account,words:/ACTIVE/,want:['Manage subscription$','^Sign out$','^Delete account$']},{n:'the delete step with Pro',go:async b=>{await account(b);await tap(b,'^Delete account$');},words:/Your Pro subscription is still running\. Cancel it first/,head:'Delete your account?',want:['Manage subscription$','^Delete my account$','^Cancel$']}]}];
 L.run(async()=>{
   for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;const ins=(cell.ins||'0,0,0,0').split(',').map(Number);   // top, bottom, left, right
     for(const run of RUNS){const b=await L.launch(Object.assign({geo:cell.geo,name:'g472-'+cell.tag+'-'+run.k,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));await b.ctx.addInitScript(STUB,run.cfg);await b.open();await b.settle(600);

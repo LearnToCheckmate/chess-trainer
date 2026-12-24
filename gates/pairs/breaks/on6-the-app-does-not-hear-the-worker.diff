@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84055c45..0717cdac 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14806,3 +14806,3 @@ function AppMain(){
+   const alertGoRef=useRef(null);alertGoRef.current=alertGo;
+-  useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alert'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
++  useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alerts'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
+     try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
