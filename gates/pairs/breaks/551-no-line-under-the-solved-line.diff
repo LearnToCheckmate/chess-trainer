@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f50f2f4c..61d2d08e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18165,3 +18165,3 @@ function AppMain(){
+     const lost=!!(pzOn&&pzOn.lost);const w=(isHint||isLab)?{head:'',body:''}:mvSplit(under?puzMsg.replace(/, or tap \u{1F4A1}\.$/u,'.').replace(/ \(Tap \u{1F4A1} Hint\.\)$/u,''):puzMsg);   /* with the hint under it the line no longer says to tap for one */
+-    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
++    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=!puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
+     const _nx=(pzSetFin&&pzSet)?tacSetAfter(pzSolvedMap,pzSet.t):-1;   /* TS11: the finished set's offer */

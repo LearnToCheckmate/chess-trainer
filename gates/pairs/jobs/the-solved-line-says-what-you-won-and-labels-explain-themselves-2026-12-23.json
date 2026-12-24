@@ -1,0 +1,49 @@
+{
+ "job": "the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23",
+ "about": "PZ23 (#557, batch 18 B1; the second app audit of 23 Dec 2026, findings B3-05 and B3-15), THE WORDS: gate 551 in node over the sentence after a solve for the 876 generated puzzles and the 20 positions of the practice sets, each held to the gate's own count of the board (what each side lost over the line, less what can be taken back on its last square); the 143 ends written by hand against their last boards and the engine's reading of them; the line of every label; the 74 puzzles that were called Winning tactic. The screens are in the file ...--the-screens.",
+ "gate": "gates/regress/551-the-solved-line-says-what-you-won.js",
+ "env": {
+  "CT_G551_BLOCKS": "words"
+ },
+ "checks": [
+  "^TC-PZ23[a-m] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the solved lines",
+   "match": "^TC-PZ23[a-i] "
+  },
+  {
+   "name": "the labels",
+   "match": "^TC-PZ23[j-m] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-line-ends-in-follows",
+   "patch": "breaks/551-the-line-ends-in-follows.diff",
+   "why": "the line is put together from the first and the last move again: 'a5 first, Kf4 is the reply, and a4 follows.'",
+   "mustFailIn": [
+    "the solved lines"
+   ]
+  },
+  {
+   "name": "the-last-capture-is-called-the-gain",
+   "patch": "breaks/551-the-last-capture-is-called-the-gain.diff",
+   "why": "the last piece taken is named as the gain, whatever was won before it, as the old line did",
+   "mustFailIn": [
+    "the solved lines"
+   ]
+  },
+  {
+   "name": "a-label-has-no-line",
+   "patch": "breaks/551-a-label-has-no-line.diff",
+   "why": "Zugzwang stands over ten puzzles and nothing says what it means",
+   "mustFailIn": [
+    "the labels"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

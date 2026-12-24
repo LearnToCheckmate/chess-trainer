@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f50f2f4c..26e42fb4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18157,3 +18157,3 @@ function AppMain(){
+   const pzLab=pzLabelOf(curPuz||(pzView==='browse'?PZ[puzIdx]:null));
+-  const pzSayLabel=()=>{if(!pzLab)return;if(!puzSolved){setPuzMsg('\u{1F3F7} '+pzLab.name+': '+pzLab.say);setPzSaySq(null);}setPzBubOff(false);};
++  const pzSayLabel=()=>{if(pzLab)return;if(!puzSolved){setPuzMsg('\u{1F3F7} '+pzLab.name+': '+pzLab.say);setPzSaySq(null);}setPzBubOff(false);};
+   const _pzSay=(side)=>{if(!_pzSayOn)return null;
