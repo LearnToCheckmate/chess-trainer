@@ -92,7 +92,7 @@ L.run(async()=>{
   // RV58 (batch 18, B4): what a good move's own sentence says - a mate it forces or passed up, a double check, a passed pawn and its steps, an open file, a guard, the grade's opening word,
   // nothing said twice - judged by goodClaims, its own reading of the board beside the same engine facts
   {const met={},bad=[];let n=0;for(const r of w.rows){if(r.slip)continue;n++;for(const x of T.goodClaims(E,r,met))bad.push({g:r.id,ply:r.mv,cause:x.k,read:x.q,line:r.line.slice(0,150)});}
-   const need=['mate-next','mate-said','quicker-mate','quicker-said','passed-made','passed-steps','open-file','backs up','opening-word'];
+   const need=['mate-next','mate-said','quicker-mate','quicker-said','passed-made','passed-steps','open-file','backs up','opening-word','great-second' /* RV74 */];
    if(!NG)L.say(need.every(k=>met[k]>0),'TC-RV58k DENOMINATOR his 40 games hold every one of these claims: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
    L.say(n>0&&bad.length===0,'TC-RV58k no good move\'s sentence says one of them falsely, and no mate within five moves, quicker mate in one or two or double check is left out ('+bad.length+' flagged over '+n+' good moves)',bad.slice(0,6));}
   // l. #555 B2 part 7: the mistakes drill - every card the review would make of his slips, its stored why and the verdict it shows

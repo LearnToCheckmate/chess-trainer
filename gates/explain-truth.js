@@ -27,7 +27,9 @@
 //   open-file               'puts a rook on the open X file' where the rook stood on that file already, or a pawn stands on it
 //   backs-up / saves        'backs up the X on sq' where no guard was added; 'saves the X on sq' where taking it won as much before the move as after
 //   clause-twice            the same clause twice in one sentence
-//   opening-word            Best, Excellent and Good open with their own word ('An excellent move.'), and no other grade opens with one of them
+//   opening-word            Best, Excellent and Good open with their own word ('An excellent move.'), and no other grade opens with one of them ('The best move by far.' is Great's)
+//   only-good-move          (RV74) 'The only good move.' of a Great move whose second choice, by the review's own recorded search, still leaves the mover three pawns or more ahead
+//   best-by-far             (RV74) 'The best move by far.' where it does not
 // usage (module): const T=require('./explain-truth'); T.walk(E, {games}) -> {rows, plies, games}; T.judge(row) -> [causes]
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -71,7 +73,7 @@ function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;con
       let t=null;try{t=E.reviewText(a,ctx);}catch(x){t={line:'THREW '+x.message,more:''};}
       let coach='';if(/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb)){try{coach=(E.coachWorst(rv,i,null)||{}).why||'';}catch(x){coach='THREW '+x.message;}}
       rows.push({id,i,mv:(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,label:Lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb),
-        line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],a,san:R.plies[i].san});}}
+        line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],a,san:R.plies[i].san,ev2:e.ev2W[i] /* RV74: the review's own second choice, White's frame */});}}
   return {rows,games,plies,noFacts};}
 /* RV58: a good move's claims. THIS FILE'S OWN READING OF A BOARD, none of the app's: hits - does the piece on r,c attack tr,tc; passed - no pawn of theirs ahead of it on its file or
    a neighbour; swap - what the side to move nets by taking on a square and taking again, each side free to stop. Returns [{k:the cause, q:what was read}]; `met` (an object) counts the
@@ -103,7 +105,8 @@ function goodClaims(E,row,met){const out=[],l=row.line||'',M=row.pos.turn,Ot=M==
     if(!p||p.c!==M||p.t!==PT[x[2]])bad(x[1]==='saves'?'saves':'backs-up',x[0]+': no such piece there');
     else if(x[1]==='backs up'?hitBy(b1,M,r,c)<=hitBy(b0,M,r,c):swap(E,row.post,r,c)>=swap(E,{...row.pos,turn:Ot,ep:null},r,c))bad(x[1]==='saves'?'saves':'backs-up',x[0]);}
   {const cl=l.split(/\. |, and |, but /).map(x=>x.replace(/^It /,'').replace(/^it /,'').replace(/\.$/,'').trim()).filter(Boolean),tw=cl.find((x,i)=>cl.indexOf(x)!==i);n('sentence');if(tw)bad('clause-twice',tw);}
-  if(!over){const w=/^(?:(?:White|Black|Your opponent)’s |The |An? )?(best|excellent|good) move\b/i.exec(l),want={Best:'best',Excellent:'excellent',Good:'good'}[row.label]||'';if(want)n('opening-word');if((w?w[1].toLowerCase():'')!==want)bad('opening-word',(w?w[1]:'no grade word')+' under '+row.label);}
+  if(!over){const w=/^(?:(?:White|Black|Your opponent)’s |The |An? )?(best|excellent|good) move\b(?! by far)/i.exec(l),want={Best:'best',Excellent:'excellent',Good:'good'}[row.label]||'';if(want)n('opening-word');if((w?w[1].toLowerCase():'')!==want)bad('opening-word',(w?w[1]:'no grade word')+' under '+row.label);}
+  if(row.label==='Great'&&!over&&typeof row.ev2==='number'){n('great-second');const s2=(M==='w'?1:-1)*row.ev2;if(s2>=300&&/\bonly good move\b/.test(l))bad('only-good-move','the second choice is '+(s2/100)+' ahead');if(s2<300&&/\bbest move by far\b/.test(l))bad('best-by-far','the second choice is '+(s2/100));}
   return out;}
 // the judge: the causes a row's sentences are wrong by, read against the engine facts with this file's own code
 function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';

@@ -198,7 +198,9 @@ function combine(root,redLog,subLog,outPath,opts={}){
 //       file, and no file is off the list), and gates/records-gate.sh --nolog <this log> exits 0 (every gate file has its green in the
 //       log - what gates.sh's records_door asks of a full suite's own log since QA17). V7 cannot ask it: it holds the log to a combine
 //       of the same two logs, so a gate the combine itself lost (its result cut out of its section, a file the plan's glob does not
-//       see) is missing from both alike. Asked here, before V7, because V7 runs the fast layers again and those take up to an hour.
+//       see) is missing from both alike. The two calls are asked AFTER V6, because they read the gates of the tree they stand on: over a
+//       log another tree was gated by, V6's answer is the true one (a landed combined log reads as it did before #557); and before V7,
+//       because V7 runs the fast layers again and those take up to an hour.
 //   V6  HEAD is the commit the rerun ran over and the tracked tree is clean, so the tree being pushed is the tree the rerun gated
 //   V7  RE-DERIVED, NOT READ: combine() is run again now over the two named logs - so the md5 identity, the toolchain, the plan,
 //       a green section for every gate in it and the fast layers are all measured again - and the re-derived log must carry the
@@ -238,14 +240,14 @@ function verify(root,file,want,opts={}){
   if(!man)return refuse('V5','the red suite\'s log carries no complete "gate manifest:" footer');
   if(+man[3]||+man[4]||+man[5])return refuse('V5','the red suite\'s manifest reads '+man[3]+' missing, '+man[4]+' unlisted, '+man[5]+' unreadable');
   if(!/^gate reqset: VERIFIED against the register/m.test(fs.readFileSync(red,'utf8')))return refuse('V5','the red suite\'s log does not carry "gate reqset: VERIFIED against the register"');
-  {const m=ext('bash',['gates/gatemanifest.sh','check']);   // [QA49] the list as it stands on THIS tree, not as the red suite read it: 1 a required gate is missing, 2 an unlisted one
-    if(m.rc!==0)return refuse('V5','the list of gates does not hold on this tree (gatemanifest.sh check exit '+m.rc+'), so no log can carry every gate of it: '+m.out.split('\n').slice(-3).join(' | ').slice(0,240));
-    const q=ext('bash',['gates/records-gate.sh','--nolog',path.resolve(file)]);   // [QA49] every gate file has its green in THIS log
-    if(q.rc!==0)return refuse('V5',(q.rc===1?'A GATE OF THE LIST IS NOT IN IT':'whether every gate of the list is in it could not be asked, which is not a clearance')+' (records-gate.sh --nolog exit '+q.rc+'): '+q.out.replace(/\s*\n\s*/g,' | ').slice(-300));}
   let headNow;try{headNow=git(root,['rev-parse','HEAD']).trim();}catch(e){return refuse('V6','HEAD is unreadable here');}
   if(!S.head||S.head!==headNow)return refuse('V6','the rerun ran over HEAD '+(S.head||'?').slice(0,12)+' but HEAD is '+headNow.slice(0,12)+': the tree being pushed is not the tree the rerun gated');
   const dirty=git(root,['status','--porcelain','--untracked-files=no']).trim();
   if(dirty)return refuse('V6','the tracked tree is dirty ('+dirty.split('\n').length+' path(s)), so HEAD is not what would be pushed');
+  {const m=ext('bash',['gates/gatemanifest.sh','check']);   // [QA49] the list as it stands on THIS tree, not as the red suite read it: 1 a required gate is missing, 2 an unlisted one
+    if(m.rc!==0)return refuse('V5','the list of gates does not hold on this tree (gatemanifest.sh check exit '+m.rc+'), so no log can carry every gate of it: '+m.out.split('\n').slice(-3).join(' | ').slice(0,240));
+    const q=ext('bash',['gates/records-gate.sh','--nolog',path.resolve(file)]);   // [QA49] every gate file has its green in THIS log
+    if(q.rc!==0)return refuse('V5',(q.rc===1?'A GATE OF THE LIST IS NOT IN IT':'whether every gate of the list is in it could not be asked, which is not a clearance')+' (records-gate.sh --nolog exit '+q.rc+'): '+q.out.replace(/\s*\n\s*/g,' | ').slice(-300));}
   if(R.md5!==h[2])return refuse('V7','the combined log names bundle '+h[2]+' and its red suite measured '+R.md5);
   const c=combine(root,red,sub,null,opts);
   if(c.refused)return refuse('V7','re-deriving the combine now refuses: '+c.refused);
@@ -371,6 +373,7 @@ function selftest(){
   w('chess.jsx','src-dirty');vcase('RAR-36',x=>x,{},/^V6: the tracked tree is dirty/,'refused: the tracked tree is dirty');sh(['checkout','-q','--','chess.jsx']);
   w('gates/regress/10-a.js',"const L=require('../lib');// fix");sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','commit','-qam','fix']);
   vcase('RAR-37',x=>x,{},/^V6: the rerun ran over HEAD/,'refused: HEAD moved past the commit the rerun gated');
+  vcase('RAR-37b',x=>x,{ext:extWith('--nolog',1)},/^V6: the rerun ran over HEAD/,'a landed combined log read on a later tree, which holds a gate the log never knew: V6 answers it, not the list of gates');
   sh(['reset','-q','--hard','HEAD~1']);
   w('app.js','bundle-2');sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','commit','-qam','app']);
   const vsub2=mk('logs/9w-subset-all.log',{only:['11-b'],verdict:'SUBSET OK #9',hd:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:T,encoding:'utf8'}).trim()});
