@@ -59,6 +59,12 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=55 red=9 scope=trial:58309dd1a6e9 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13.json, break no-menu-of-its-own: the other way to get it wrong: Tactics's own bar menu is dropped as well, so there is no menu button at all - red: TC-R225k; the real code (bundle 5b3075314e62) 55 of 55 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=55 red=3 scope=trial:72cba25cf7e7 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13.json, break back-on-the-widest-windows: the guard narrowed so the second button returns only at 1700 wide and over (1920x1080, 2560x1320), where it sits beside the group - red: TC-R225k; the real code (bundle 5b3075314e62) 55 of 55 in the same run
 const L=require('../lib');const LS=require('../drive/lesson');const P=require('../drive/play');const R=require('../drive/review');
+// ── TWO WINDOWS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 500 s: one browser a window
+// size and screen, one after another, nearly all of it fixed settles with the machine idle. Each launch goes on gates/drive/stage.js now, two wide, in the order they
+// always ran in, through the same steps and settles, and the Opera Game of the five Review windows is analysed once and shared (drive/review.js shareAnalysis: they read
+// the More sheet's rows and the bar beside the menu, not the analysis). No line reads two launches together. No L.say line and no wait is changed.
+// CT_STAGE_SERIAL=1 drives one window at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});R.shareAnalysis();
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
    a geometry is asked by its ENTRY (w, h), never its key or label, so a renamed GEOS key throws here instead of silently skipping a branch. */
 const geoOf=(geo)=>{const g=typeof geo==='string'?L.GEOS[geo]:geo;if(!g||!(g.w>0))throw new Error('no geometry '+JSON.stringify(geo));return g;};
@@ -89,9 +95,10 @@ const oneMenu=async(b,tag)=>{const m=await b.page.evaluate(()=>{const vis=e=>{co
   if(m.rail){const over=m.menus.filter(q=>q.r>m.rail.l&&q.l<m.rail.r&&q.b>m.rail.t&&q.t<m.rail.b);const lost=m.tabs.filter(x=>!x.self).map(x=>x.name);
     L.say(m.tabs.length>0&&lost.length===0&&over.length===0,tag+': TC-R225k every rail tab answers its own tap and no menu button sits under or over the rail (tabs hit elsewhere: '+(lost.join(', ')||'none')+'; menus crossing the rail: '+over.length+')',{lost,over});}};
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   // (a2) TC-R225i Puzzles sideways on a computer window: the tab rail is part of the centred group (rule.md item 3), so there is no empty band
   //      between the column and the rail (121px at 1920x1080 with the rail at right:0), and the window's left and right margins match.
-  for(const [w,h] of (process.env.CT_149_TAC_ONLY?[]:BAND)){const tag=w+'x'+h;   // CT_149_TAC_ONLY=1 runs the Tactics blocks (a, a3) alone
+  for(const [w,h] of (process.env.CT_149_TAC_ONLY?[]:BAND))ST.play('Puzzles '+w+'x'+h,async()=>{const tag=w+'x'+h;   // CT_149_TAC_ONLY=1 runs the Tactics blocks (a, a3) alone
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-pz'});await b.open();let ok=true;try{await b.tile('Puzzles');await b.settle(900);try{await b.tapText(/^(▶ )?(Continue|Start|Solve|Next puzzle)/i,{wait:900});}catch(e){}await b.settle(900);}catch(e){ok=false;}
     const m=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((x,y)=>y.width-x.width)[0];
       const c=document.querySelector('.ctside');const cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;if(!g||!cr)return null;return {vw:innerWidth,board:{l:Math.round(g.left),r:Math.round(g.right)},col:{l:Math.round(cr.left),r:Math.round(cr.right)}};});
@@ -99,8 +106,9 @@ L.run(async()=>{
     L.say(ok&&!!m,tag+': TC-R225 PRECONDITION Puzzles is up sideways, its board and its column found',{m,tr});
     if(m){const right=Math.max(m.board.r,m.col.r);L.say(!tr&&Math.abs(m.board.l-(m.vw-right))<=4,tag+': TC-R225i Puzzles: no tab rail (#555) and the board and column are one centred group - the window margins match (left '+m.board.l+', right '+(m.vw-right)+')',{m,tr});}
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Puzzles)',b.errs.slice(0,3));await b.close();}
+  );
   // (a) Tactics & strategy
-  for(const [w,h] of BAND){const tag=w+'x'+h;
+  for(const [w,h] of BAND)ST.play('Tactics '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-tac'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
     const m=await b.page.evaluate(()=>{const tb=(t)=>[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===t&&x.getBoundingClientRect().width>0);
       const a=tb('Tactics')||tb('🎯 Tactics'),s=tb('Strategy')||tb('♟ Strategy');const bars=[...document.querySelectorAll('button')].filter(x=>/^(🎯 )?Tactics$|^(♟ )?Strategy$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
@@ -115,13 +123,15 @@ L.run(async()=>{
       const tr=await tabRail(b);L.say(!tr,tag+': TC-R225i Tactics & strategy draws no tab rail (#555: a board screen draws no tab bar; the rail was in the centred group until then) ('+JSON.stringify(tr)+')',{tr,panel:m.panel,board:m.board});}
     if(ok)await oneMenu(b,tag);
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Tactics)',b.errs.slice(0,3));await b.close();}
-  for(const [w,h] of [[1280,720],[1440,900],[761,375]]){const tag=w+'x'+h;
+  );
+  for(const [w,h] of [[1280,720],[1440,900],[761,375]])ST.play('Tactics menu '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-tac1'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
     L.say(ok,tag+': TC-R225k PRECONDITION Tactics & strategy is up sideways',null);if(ok)await oneMenu(b,tag);
     L.say(b.errs.length===0,tag+': TC-R225k zero app errors (Tactics)',b.errs.slice(0,3));await b.close();}
-  if(process.env.CT_149_TAC_ONLY)return;
+  );
+  if(process.env.CT_149_TAC_ONLY){await ST.all();return;}
   // (b)(c) the lesson column
-  for(const [w,h] of [...LAP,[1920,970]]){const tag=w+'x'+h;
+  for(const [w,h] of [...LAP,[1920,970]])ST.play('lesson '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-les'});await b.open();
     for(const st of ['demo-end','practice-m0']){let ok=true;try{await LS.states[st](b);await b.settle(1200);}catch(e){ok=false;}
       const m=await rail(b);L.say(ok&&!!m,tag+' '+st+': TC-R225 PRECONDITION the sideways lesson is up, its column found',m);if(!m)continue;
@@ -133,10 +143,11 @@ L.run(async()=>{
       else L.say(!m.fold&&m.branches,tag+' '+st+': TC-R225c on a tall window the chips are shown as before (no fold button, branches box shown)',m);
       L.say(!!m.foot&&Math.abs(m.foot.l-m.l)<=30&&Math.abs(m.foot.r-m.r)<=30,tag+' '+st+': TC-R225d the lesson footer sits under the column ('+JSON.stringify(m.foot)+' against the column '+m.l+'..'+m.r+')',m);}
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (lesson)',b.errs.slice(0,3));await b.close();}
+  );
   // (h2) TC-R225j [#550 jobs/sideways-lesson-corner-buttons-overlap-the-note-box-2026-11-13]: in a sideways lesson on a computer the anchored Home
   // and menu buttons (found by their aria-labels) end at least 6px above the first bordered box of the lesson column (the note box), wherever
   // the two overlap across; and no '☰' glyph is painted anywhere but inside a menu button (the checker saw a faint one above Home).
-  for(const [w,h] of [[1280,620],[1366,700],[1100,800],[1440,900]]){const tag=w+'x'+h;
+  for(const [w,h] of [[1280,620],[1366,700],[1100,800],[1440,900]])ST.play('lesson corner '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-corner'});await b.open();
     for(const st of ['demo-end','practice-m0']){let ok=true;try{await LS.states[st](b);await b.settle(1000);}catch(e){ok=false;}
       const m=await b.page.evaluate(()=>{const bt=[...document.querySelectorAll('button')].filter(x=>/^(Home|Menu and settings)$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
@@ -151,6 +162,7 @@ L.run(async()=>{
       if(m&&m.across)L.say(m.gap>=6,tag+' '+st+': TC-R225j the corner buttons end at least 6px above the note box (gap '+m.gap+')',m);
       if(m)L.say(m.stray.length===0,tag+' '+st+': TC-R225j no stray menu glyph is painted outside a menu button ('+(m.stray.join(' ')||'none')+')',m.stray);}
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (corner)',b.errs.slice(0,3));await b.close();}
+  );
   // (h3) TC-R225m [#550 helper lessons; jobs/sideways-lesson-corner-buttons-overlap-the-note-box-2026-11-13, its remainder 'the tab-rail
   // state ... was not probed']: on a phone held sideways the lesson column SCROLLS, and entering practice leaves it scrolled (87 to 142px,
   // measured). Its 56px top was padding, so the scrolled note box rode up under the corner Home and menu: at 932x430 and 844x390 its text
@@ -158,7 +170,7 @@ L.run(async()=>{
   // scrolls with the content whether or not the scroller clips it. So this reads what can PAINT there: every visible text node in the
   // column, cut to the column's own clip (its top and bottom), must not meet a corner button; and its denominator first (both buttons
   // and the column found, the column scrolled - a column at scroll 0 cannot show this defect). The stray menu glyph is re-asked here.
-  for(const [w,h] of [[667,375],[761,375],[844,390],[932,430]]){const tag=w+'x'+h;
+  for(const [w,h] of [[667,375],[761,375],[844,390],[932,430]])ST.play('lesson phone '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-phone-side'});await b.open();let ok=true;
     try{await LS.states['practice-m0'](b);await b.settle(1000);}catch(e){ok=false;}
     // TC-R225n [#550 helper lessons, the sideways 'Your move' prompt]: 'Now I'll try it' sits below the column's fold here, so reaching it
@@ -188,8 +200,9 @@ L.run(async()=>{
     if(m.col&&m.btns===2){L.say(m.under.length===0,tag+' practice-m0: TC-R225m no text of the scrolled column paints under the top row Close lesson or menu ('+(m.under.slice(0,4).join(' | ')||'none')+'; column clips at '+m.colTop+', buttons end at '+m.btnBottom+')',m);
       L.say(m.stray.length===0,tag+' practice-m0: TC-R225m no stray menu glyph is painted outside a menu button ('+(m.stray.join(' ')||'none')+')',m.stray);}
     L.say(b.errs.length===0,tag+': TC-R225m zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   // (d) the Review More sheet, (e) the Review corner slot
-  for(const [w,h] of [...LAP,[1920,970],['kunal761']]){const ph=typeof w==='string'&&isPhone(w);const tag=ph?w:w+'x'+h;
+  for(const [w,h] of [...LAP,[1920,970],['kunal761']])ST.play('Review '+w+(h?'x'+h:''),async()=>{const ph=typeof w==='string'&&isPhone(w);const tag=ph?w:w+'x'+h;
     const b=await L.launch({geo:L.geoKey(ph?w:G(w,h)),name:'dsk149-rev',store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,6);await b.settle(900);}catch(e){ok=false;}
     L.say(ok,tag+': TC-R225 PRECONDITION the Opera Game is reviewed, ply 6');
@@ -203,8 +216,9 @@ L.run(async()=>{
     if(sh&&!ph&&h<900){L.say(sh.over<=1,tag+': TC-R225e the More sheet does not scroll ('+sh.over+'px over)',sh);L.say(sh.cols===2,tag+': TC-R225e its rows are in two columns ('+sh.cols+')',sh);}
     if(sh&&ph)L.say(sh.cols===1,'kunal761: TC-R225h his phone\'s More sheet is one column ('+sh.cols+')',sh);
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Review)',b.errs.slice(0,3));await b.close();}
+  );
   // (e) the corner slot in a game
-  for(const [w,h] of [...ALL,[761,375]]){const tag=w+'x'+h;
+  for(const [w,h] of [...ALL,[761,375]])ST.play('games '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-play'});await b.open();
     for(const st of ['cpu-4ply','pp-m0']){let ok=true;try{await P.states[st](b);await b.settle(900);}catch(e){ok=false;}
       const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pbar-top"]');const vis=e=>e&&e.getBoundingClientRect().width>0;const hm=[...document.querySelectorAll('button[aria-label="Home"]')].find(vis);if(!t||!hm)return null;
@@ -215,16 +229,22 @@ L.run(async()=>{
       L.say(ok&&!!c,tag+' '+st+': TC-R225 PRECONDITION the sideways game is up, its top bar and Home button found',c);
       if(c)L.say(c.corners>=2&&c.meets===0&&c.bar<=c.vw,tag+' '+st+': TC-R225f the top player bar meets neither Home nor the menu (bar right '+c.bar+' top '+c.barTop+', Home left '+c.home+' foot '+c.homeBot+', '+c.corners+' corner buttons, '+c.meets+' met)',c);}
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Play)',b.errs.slice(0,3));await b.close();}
+  );
   // (f) the dead band at square
+  ST.play('across square',async()=>
   { const b=await L.launch({geo:L.geoKey(G(1100,1000)),name:'dsk149-band'});await b.open();let ok=true;try{await P.states['cpu-4ply'](b);await b.settle(900);}catch(e){ok=false;}
     const side=()=>b.page.evaluate(()=>{const r=document.querySelector('.ctside');return !!r&&getComputedStyle(r).display==='flex';});
     const seq=[];for(const [w,h] of [[1100,1000],[990,1000],[900,1000],[1010,1000],[1100,1000]]){await b.page.setViewportSize({width:w,height:h});await b.settle(700);seq.push([w+'x'+h,await side()]);}
     L.say(ok&&seq[0][1]===true&&seq[2][1]===false,'TC-R225 PRECONDITION a game against the computer is sideways at 1100x1000 and upright at 900x1000 ('+JSON.stringify(seq)+')',seq);
     L.say(seq[1][1]===true&&seq[3][1]===false&&seq[4][1]===true,'TC-R225g dragging across square does not swap layouts: 990x1000 stays sideways, 1010x1000 stays upright, 1100x1000 is sideways again ('+seq.map(x=>x[0]+'='+(x[1]?'sideways':'upright')).join(', ')+')',seq);
     L.say(b.errs.length===0,'TC-R225 zero app errors (band)',b.errs.slice(0,3));await b.close();}
+  );
   // (g) his phone
+  ST.play('his phone',async()=>
   { const b=await L.launch({geo:'kunal761',name:'dsk149-phone'});await b.open();let ok=true;try{await P.states['cpu-4ply'](b);await b.settle(900);}catch(e){ok=false;}
     const m=await b.page.evaluate(()=>{const r=document.querySelector('.ctside');const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect().width).sort((x,y)=>y-x)[0];return {side:!!r&&getComputedStyle(r).display==='flex',board:Math.round((g||0)*100)/100};});
     L.say(ok&&!m.side&&Math.abs(m.board-375)<=1,'kunal761: TC-R225h his phone is unchanged - a game against the computer is upright with the board 375 wide (board '+m.board+', sideways '+m.side+')',m);
     L.say(b.errs.length===0,'kunal761: TC-R225 zero app errors (phone)',b.errs.slice(0,3));await b.close();}
+  );
+  await ST.all();
 },'149-desktop-board-pages');

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7060,7 +7060,7 @@
+    with them; only where there are fewer the others fill it up, a move without a reason before a lost game. prove and run are spotProve and spotRun with the engine in them, kept is what stays of each
+    position - the card, 0 (no slip at that depth), or 1 to 3 for one that was left for last and never played out - and step is told how many there are so far. null: the engine stopped, the next visit
+    goes on. No two in a row ask for the same move while there is another (spotOrder). */
+-function spotPoor(c){const g=fromFEN(spotFen(c.fen)),mv=uciToMove(g,c.uci);return (spotHis(c.v?c.v.cp:c.cps[0],g.turn)<=-SPOT_LOST?2:0)+(mv&&spotIdea(g,mv,c.last).k!=='name'?0:1);}
++function spotPoor(c){const g=fromFEN(spotFen(c.fen)),mv=uciToMove(g,c.uci);return (spotHis(c.v?c.v.cp:c.cps[0],g.turn)<=-SPOT_LOST?2:0)+(mv?0:1);}
+ const spotOrder=(C)=>{const A=C.slice(),o=[];while(A.length){const l=o.length?o[o.length-1].sol[0]:'';o.push(A.splice(Math.max(0,A.findIndex(c=>c.sol[0]!==l)),1)[0]);}return o;};
+ async function spotEight(D,kept,prove,run,step){const out=[],late=[],put=(p,c)=>{out.push(kept[p.fen]={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length}/* his games may have come to it again since */);if(step)step(out.length);};
+   for(const p of D){if(out.length>=SPOT_DEAL)break;let c=kept[p.fen];

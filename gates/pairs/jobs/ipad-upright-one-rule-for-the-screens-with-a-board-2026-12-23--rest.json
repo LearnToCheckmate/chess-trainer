@@ -1,6 +1,6 @@
 {
  "job": "ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23",
- "about": "LY37 (batch 18, B20), the P0 of Thu 24 Dec 2026, 11:25am ET, found by B3 while drawing the store pictures: on the 13-inch iPad held upright Puzzles redrew without end and the page hung. The room above the board and the height of the rows took the same free points off one reading and gave them back together, for ever, on every upright page less than about 350 points taller than wide; React's own stop was swallowed by a try. One sum shares them now (roomShare), and a fit that does not settle is stopped (fitStep). Gate 591 TC-LY37m, no browser: the sum over 53,820 pages, with the two old rules as its denominator; TC-LY37n: a screen opened once and taken through seven upright iPads, each of them turned too - it answers, stands still, needs no stop, nothing is over and the board lies on nothing. Here on four of the fifteen screens; the gate itself runs them all. NOT COVERED: a fresh page at each size (the gate's other blocks launch at six), the Home Screen icon's insets while the window changes, a real iPad.",
+ "about": "LY37 (batch 18, B20), the P0 of Thu 24 Dec 2026, 11:25am ET, found by B3 while drawing the store pictures: on the 13-inch iPad held upright Puzzles redrew without end and the page hung. The room above the board and the height of the rows took the same free points off one reading and gave them back together, for ever, on every upright page less than about 350 points taller than wide; React's own stop was swallowed by a try. One sum shares them now (roomShare), and a fit that does not settle is stopped (fitStep). Gate 591 TC-LY37m, no browser: the sum over 53,820 pages, with the two old rules as its denominator; TC-LY37n: a screen opened once and taken through seven upright iPads, each of them turned too - it answers, stands still, needs no stop, nothing is over, the board lies on nothing and, upright, is the page's whole width (a game's stood 22 short at 768x1024 and 810x1080). Here on four of the fifteen screens; the gate itself runs them all. NOT COVERED: a fresh page at each size (the gate's other blocks launch at six), the Home Screen icon's insets while the window changes, a real iPad.",
  "gate": "gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js",
  "env": {
   "CT_G591_REST": "1",
@@ -51,6 +51,14 @@
    "why": "the box round the board shrinks when the column is over: the page's scroller reads 0, nothing gives the room back and the board stands on the buttons under it",
    "mustFailIn": [
     "Puzzles"
+   ]
+  },
+  {
+   "name": "a-games-bar-beside-its-board-again",
+   "patch": "breaks/591-a-games-bar-beside-its-board-again.diff",
+   "why": "on the two shortest iPads held upright the bar with the score stands beside the board of a game against the computer again and takes 22 points of its width",
+   "mustFailIn": [
+    "a game"
    ]
   }
  ],

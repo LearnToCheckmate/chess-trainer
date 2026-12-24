@@ -171,6 +171,13 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 // CONTROL-RECORD: 00e948eb 2026-12-10 total=113 red=7 scope=trial:3b847e668ab5 how=(run at eed77c63) #555 B2 (job 54), THE TREE BEFORE: 0cc97027's chess.jsx, nine cards - the queue pin and population at 375x812, F1 at three widths, M1 and M2 red. The tree at d56f7dd0 (trial ec96fc3c958e) reads 113 pass, 0 fail in 637 s walking cards 1-9
 const L=require('../lib');
+// ── THE GALLERY'S OWN BLOCKS TWO AT A TIME, THE WALK ALONE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate
+// at 441 s. About three quarters of it is the walk: one recording at the app's own timers, read frame by frame and judged by milliseconds (OV_WIN, OV_HOLD), so it is
+// driven exactly as before, with nothing beside it (and stays byte for byte gate 15's). What runs after it (F, M, M8, Q, TC-GL-007, TC-GL-009, HM: fixed settles, one
+// browser after another) goes on gates/drive/stage.js, two wide, in the order it always ran in; M8 leaves the stage while it waits out its card's 16 seconds. The
+// blocks for a card that waits for his taps time a real hold: there is no such card today, and the day there is one they run alone, after the stage is empty.
+// No L.say line and no wait is changed. CT_STAGE_SERIAL=1 runs one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 
 const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
 /* #451: THE PIN MOVES WITH THE CARDS, IN THE SAME COMMIT, AND IT STAYS EXTERNAL.
@@ -785,6 +792,7 @@ L.run(async()=>{
   // WALK-BODY-END
 
   if(process.env.CT_G15_ONLY==='WALK'){L.note('CT_G15_ONLY=WALK: the units and the Play-all walk only - blocks F, M and HM skipped (a subset; never a push gate)');return;}   // #553: the pairs file's scope
+  await L.serve();const alone=[];   // [QA50] the walk is over and its browser closed; from here two blocks are driven at a time
   /* #451 BLOCK F: THE TWO ACCEPTANCE CONDITIONS THE FLUSHED GALLERY OWES, and neither is checked anywhere else.
      jobs/preview-gallery-flush-and-load-current-asks lists four; two are properties of the tracker record (which
      cards are due, what each removed card's verdict was) and two are properties of the running app:
@@ -812,7 +820,7 @@ L.run(async()=>{
      HORIZONTAL, NOT VERTICAL, DELIBERATELY: the card list is an overflowY:auto scroller, so a long queue scrolling
      is correct and is not a cut (CLAUDE.md: "below the fold is not unreachable", two false P0s). What must never
      happen is a card's ink running past the viewport, which nothing can recover. */
-  for(const [glab,ggeo] of [['320x568','se'],['375x730 (Kunal)','kunal730'],['375x568 (wide-and-short)','short375']]){
+  for(const [glab,ggeo] of [['320x568','se'],['375x730 (Kunal)','kunal730'],['375x568 (wide-and-short)','short375']])ST.play('F '+glab,async()=>{
     const b=await L.launch({geo:L.geoKey(ggeo),name:'cards-'+ggeo,store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     /* #451: F1's negative control, because two of its four assertions went GREEN against the #450 bundle and an
@@ -936,7 +944,7 @@ L.run(async()=>{
     const bad2=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(bad2.length===0,'F '+glab+': no app error in the gallery or the readout',{other:bad2.slice(0,2)});
     await b.close();
-  }
+  });
 
   /* #452 BLOCK M: THE TWO MODES, AND THE INSTRUCTION THAT MUST OUTLIVE ITS OWN TASK.
      Two P1 jobs from #451's antagonist B, and they share one cause: the screen had ONE mode baked into the header
@@ -962,7 +970,7 @@ L.run(async()=>{
   const MODE_AUTO='DRIVES ITSELF', MODE_MANUAL='YOUR TAPS';
   const MANUAL_CARD=null;     // #550 a29: no manual card in the queue (it was '1 · KEV'); the manual-card blocks below report NOT RUN rather than pass
   const EXPECTED_MANUAL=0, EXPECTED_AUTO=31 /* QA48: + RVQ, RVA, both drive themselves */ /* q11: INP and ONU to the Desk, 29 */ /* QA44: the 31 cards of the two groups, all self-driving (BRX's tap steps pause the recording; the card has no manual hold) */ /* QA39 (batch 17, B6): + SDW, which drives itself */ /* #555 B2 (job 54): + the seven look cards, all drive themselves */ /* #555 B2: + PZS, which drives itself (it plays the solve) */ /* #550: + IPAD, which drives itself; #553 B1: IPAD out, AUD, DSK and SPD in, all three drive themselves; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in, all five drive themselves (was left at 5, so M2 read red on 8 cards) */, HOLD_MS=30000;   // #547: PHONE was the one self-driving ask card; #550 item (1): SCR is the self-driving one now
-  {
+  ST.play('M modes',async()=>{
     const b=await L.launch({geo:'kunal730',name:'modes-kunal730',store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     const screen=await b.page.evaluate(({A,M})=>{
@@ -1017,7 +1025,8 @@ L.run(async()=>{
     });
     L.say(esc.length===0,'M9: no string painted on the gallery is a literal escape sequence rather than the character it names',esc);
     await b.close();
-  }
+  });
+  alone.push(async()=>{
   if(MANUAL_CARD){
     /* M4, THE HEADLINE. Tap the card the pin marks manual and hold the clock on it. Assert the banner was UP
        first (#385: when an assertion says X is present in state S, prove S was reached and X was there to begin
@@ -1120,7 +1129,8 @@ L.run(async()=>{
     await b.close();
   }
   else L.note('NOT RUN, NAMED [#550 answer a29]: the ask queue holds NO manual card since KEV was removed (the Kevitsch screenshot is held), so this manual-card block has nothing to tap. M2 asserts the queue holds 0 manual cards; the block runs again the day a manual card joins (MANUAL_CARD).');
-  {
+  });
+  ST.play('M8 a card that ends by itself',async()=>{
     /* M8: THE FIX MUST NOT HAVE WIDENED. A self-driving card still expires on its own hold - card 1 carries
        h:10000, so it must be gone well before the 30 s the manual card now holds for. Without this, "make it
        persist" could have been implemented for every card and nothing would have noticed. */
@@ -1143,12 +1153,13 @@ L.run(async()=>{
         d.setAttribute('data-ct','rec-cap');d.textContent='NC persistall: a banner that never expires';
         d.style.cssText='position:fixed;bottom:0;left:0;opacity:0.01';document.body.appendChild(d);});
         L.note('NC persistall: a rec-cap node is pinned so it cannot expire - what over-applying the fix would look like');}
+      ST.stepOff();   // [QA50] from here this block only waits for the card's own hold to run out: the next block is driven meanwhile
       while(Date.now()-t0<16000)await b.settle(1000);
       const still=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rec-cap"]'));
       L.say(still===false,'M8: a SELF-DRIVING card still expires on its own 10s hold - the persistence is scoped to manual cards only',{atMs:Date.now()-t0,still});
     }
     await b.close();
-  }
+  });
   /* M6 at the two narrow/short geometries the job named under notChecked: the dwell is a timeout and is not
      geometry-dependent, but the Hide control's RECT is. Checked without the 30s wait - the banner is held, so the
      control is there the moment the card is tapped. */
@@ -1156,6 +1167,7 @@ L.run(async()=>{
      2026-10-01]: the held bar is permanent until hidden, and landscape is the one orientation nobody had measured it in. Driven
      the way gates 62, 64 and 16 drive landscape, as a {w,h,safe} geo, so M6 and M6b (TC-GL-008) now read it there too, and
      M6c reads the bar against EVERY button on that 375-tall screen rather than only the bottom quarter, as a recorded measurement. */
+  alone.push(async()=>{
   if(MANUAL_CARD)for(const [glab,ggeo] of [['320x568','se'],['375x568','short375'],['730x375',{w:730,h:375,safe:''}]]){
     const b=await L.launch({geo:L.geoKey(ggeo),name:'hide-'+glab,store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
@@ -1196,12 +1208,14 @@ L.run(async()=>{
     await b.close();
   }
   else L.note('NOT RUN, NAMED [#550 answer a29]: the ask queue holds NO manual card since KEV was removed (the Kevitsch screenshot is held), so this manual-card block has nothing to tap. M2 asserts the queue holds 0 manual cards; the block runs again the day a manual card joins (MANUAL_CARD).');
+  });
   /* SF TC-GL-011 [#549, item (51); jobs/three-latent-faults-the-452-hold-opens-steps-fallback-x-locator-and-landscape-2026-10-01]:
      A STEP THAT ARRIVES AFTER HIDE. _steps' fallback branch (no bar up when a step fires) built a bar with no hold until #547, so it
      came back with neither a Hide control nor a timer - stuck for good. No ask card carries steps, so no gate could reach that
      branch; chess.jsx's ct_scsteps seam gives the manual card one step at STEP_MS. Each state is proven reached before its claim
      [#385]: the bar is up after the tap, gone after Hide, and BACK after the step (so the fallback really ran) before SF3 asks
      whether it came back hideable. CONTROL: a trial bundle with the fallback's hold removed (the #452 code) reddens SF3 and SF4. */
+  alone.push(async()=>{
   if(MANUAL_CARD){const STEP_MS=4500;
    const b=await L.launch({geo:'kunal761',name:'steps-fallback',store:{ct_pool:'3',ct_scsteps:String(STEP_MS)}});await b.open();
    await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
@@ -1229,6 +1243,7 @@ L.run(async()=>{
    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,'SF TC-GL-011 zero app errors',b.errs.slice(0,2));
    await b.close();}
   else L.note('NOT RUN, NAMED [#550 answer a29]: the ask queue holds NO manual card since KEV was removed (the Kevitsch screenshot is held), so this manual-card block has nothing to tap. M2 asserts the queue holds 0 manual cards; the block runs again the day a manual card joins (MANUAL_CARD).');
+  });
   /* Q: THE QUEUE'S OWN LENGTHS, POSITIVELY [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-
      which-is-its-success-condition-2026-10-01, TC-GL-003]. The empty queue is the queue's SUCCESS condition and until now no
      gate could reach it: the guard above only stopped the walk from throwing when it arrived. chess.jsx now honours
@@ -1237,7 +1252,7 @@ L.run(async()=>{
      queue holds two or more, and no seam can ADD cards. Each length asserts the gallery really opened first (the harness
      state cards are on screen), so an absent Play button cannot pass by the gallery never rendering [#385]. */
   /* #550 item (1): the natural queue now holds two cards (KEV, SCR), so the one-card case takes ct_scmax=1 as the empty case takes 0. */
-  for(const [qlab,store,wantAsks] of [['empty',{ct_pool:'3',ct_scmax:'0'},0],['one',{ct_pool:'3',ct_scmax:'1'},1]]){
+  for(const [qlab,store,wantAsks] of [['empty',{ct_pool:'3',ct_scmax:'0'},0],['one',{ct_pool:'3',ct_scmax:'1'},1]])ST.play('Q '+qlab,async()=>{
     const b=await L.launch({geo:'kunal730',name:'queue-'+qlab,store});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     /* #550 #432 sweep round 5: the queue's length also counted by the cards' WORDS - a painted button carrying a line that starts with an ask
@@ -1259,12 +1274,12 @@ L.run(async()=>{
     else L.say(q.play.length===1&&/^gal-rec-up: .*\(1 cards?,/.test(q.play[0]),'Q one: TC-GL-003 a ONE-card queue (its card upright) offers only Record upright, counting one card; Record sideways, with no card, is switched off (QA44)',q.play);
     L.say(b.errs.length===0,'Q '+qlab+': zero app errors',b.errs.slice(0,2));
     await b.close();
-  }
+  });
   /* TC-GL-007 [#548, item (129); jobs/gallery-header-takes-69-percent-of-a-320x568-screen-2026-10-01, Kunal's default
      B8-SMALL-DEFAULTS (6)]: ON A SHORT PHONE THE HEADER IS SHORT ENOUGH FOR THE FIRST ASK CARD TO BE SEEN WHOLE. At 320x568 the
      first ask card must lie fully inside BOTH its scroll clip and the viewport at rest - the job measured it never doing so at
      any scroll position on aba551f896c7 (header 390 of 568px). The folded explanation must still open on a tap. */
-  {const b=await L.launch({geo:'se',name:'gallery-header-se',store:{ct_pool:'3'}});await b.open();
+  ST.play('TC-GL-007',async()=>{const b=await L.launch({geo:'se',name:'gallery-header-se',store:{ct_pool:'3'}});await b.open();
    await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
    const g=await b.page.evaluate(()=>{const c=document.querySelector('button[data-ct="ask-card"]');if(!c)return null;let p=c.parentElement;while(p&&!(/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;
      const r=c.getBoundingClientRect(),q=p?p.getBoundingClientRect():null;return {card:[Math.round(r.top),Math.round(r.bottom)],clip:q?[Math.round(q.top),Math.round(q.bottom)]:null,vh:innerHeight};});
@@ -1275,18 +1290,20 @@ L.run(async()=>{
    else opened=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>(d.innerText||'').indexOf('This list holds only what I still need')>=0));
    L.say(opened,'TC-GL-007 320x568 the full explanation is still reachable on this phone (folded behind one tap, or shown)',{opened});
    L.say(b.errs.length===0,'TC-GL-007 320x568 zero app errors',b.errs.slice(0,2));
-   await b.close();}
+   await b.close();});
   /* TC-GL-009 [#548, item (162); jobs/preview-gallery-button-gone-after-running-a-card-2026-11-03]: TWO STATE CARDS IN A ROW. Home
      hides the Preview gallery button while a card's instruction bar is up (the hide is kept, bounded by the bar's timer - the
      orchestrator's ruling on item (120)), so b.card(2) straight after b.card(1) timed out at 375x730 and 320x568. gates/lib.js's
      card() now waits the bar out; this is the harness's own control over that path. */
-  for(const geo of ['kunal730','se']){const b=await L.launch({geo:L.geoKey(geo),name:'two-cards-'+geo});await b.open();
+  for(const geo of ['kunal730','se'])ST.play('TC-GL-009 '+geo,async()=>{const b=await L.launch({geo:L.geoKey(geo),name:'two-cards-'+geo});await b.open();
     let ok1=true,ok2=true;try{await b.card(1,2500);}catch(e){ok1=false;}
     const t0=Date.now();try{await b.card(2,2500);}catch(e){ok2=false;}
     L.say(ok1,geo+': TC-GL-009 PRECONDITION state card 1 was reached');
     L.say(ok2,geo+': TC-GL-009 b.card(2) straight after b.card(1) reaches its card ('+(Date.now()-t0)+'ms) - the harness waits out the instruction bar that hides the gallery button');
-    await b.close();}
-  await blockHM();
+    await b.close();});
+  ST.play('HM',blockHM);
+  await ST.all();
+  for(const block of alone)await block();
 },'GALLERY-PLAYALL');
 // SELECTOR-OPENED: gallery-blurb-more reading=presence round 4: TC-GL-007 needs the fold reachable
 // SELECTOR-OPENED: rec-cap-back reading=presence round 4: M11 needs the 44px control

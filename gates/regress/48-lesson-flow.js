@@ -140,6 +140,12 @@
 
 'use strict';
 const L=require('../lib');
+// ── TWO BLOCKS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 546 s: some forty browsers one
+// after another, nearly all of it fixed settles with the machine idle. Its blocks go on gates/drive/stage.js now, two wide, each through the same steps and settles as
+// before; a block that walks its sizes itself still does. The one line that reads the three big sizes together (TC-LS-017, the sizes where the note sheet was driven)
+// waits for them. Two sizes are driven at once, so each has its own skip reason (sayWith, under `say` below) where the file had one for all: a size that leaves its
+// practice row to the lesson bar never silences the size beside it. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 // ── PAGELOCK [#549 item (7); jobs/two-assertions-pin-docscrolly-which-is-zero-by-design-2026-09-28]. This gate used to
 // assert `docScroll===0` on its own, and that number is 0 BY CONSTRUCTION here: index.html sets html,body{overflow:hidden}
 // and body{position:fixed;inset:0}, so documentElement has no scrollable content whatever the app renders (gate 15's
@@ -171,6 +177,7 @@ const D=require('../drive/lesson');
    is a bar button, Other lines is in the ⋯ sheet, the practice row (Flip, Hints, Try again) sits in the bar - so the assertions about those
    rows UNDER the board have no subject there. They are NOTED as not run, never credited; gate 139 (TC-R215f/g) asserts the bar. */
 let SKIP=null;const say=(ok,msg,d)=>SKIP?L.note('NOT RUN ('+SKIP+'): '+msg):L.say(ok,msg,d);
+const sayWith=(why,ok,msg,d)=>{const was=SKIP;SKIP=why;const r=say(ok,msg,d);SKIP=was;return r;};   // [batch 18 QA50] the same line for a block that keeps its own skip reason (say() runs to its end at once, so nothing beside it sees the switch)
 const SHORT=(vh)=>vh<700;
 
 // ── local helpers ────────────────────────────────────────────────────────────────────────────────────────
@@ -526,6 +533,7 @@ async function tcLs043(){const LP=require('path').join(__dirname,'..','..','less
    L.say(ok2&&!!g0&&+g0[1]===1&&+g0[2]===M2,'TC-LS-043 and a lesson that starts from a position counts from it too: King & Pawn: the 6th Rank reads 1 of '+M2+' at its first move',{note:(n0||'').slice(0,60),M2});
    await b2.close();}}
 L.run(async()=>{
+ await L.serve();   // two first launches at once would each start the bundle's server
  if(process.env.CT_G48_ONLY==='043'){L.note('CT_G48_ONLY=043: TC-LS-043 alone');await tcLs043();return;}
   // ════════ TC-LS-038 (US-R79), #547 item (117): THE TECHNIQUE ENDGAMES BEGIN BEFORE THEIR GOVERNING IDEA ════════
   // jobs/seven-endgame-lessons-start-after-the-idea-2026-09-28, Kunal's 'all-six' on questions/q-seven-lessons-start-too-late.
@@ -552,7 +560,9 @@ L.run(async()=>{
   if(process.env.CT_G48_ONLY==='node'){L.note('CT_G48_ONLY=node: the node half alone (TC-LS-038); no browser line was run');return;}
 
 
- for(const geo of GEOS){
+ const sizes=[];
+ for(const geo of GEOS)sizes.push(ST.play('A to C '+geo,async()=>{
+  let SKIP=null;const say=(ok,msg,d)=>sayWith(SKIP,ok,msg,d);   // [batch 18 QA50] this size's own skip reason: two sizes are driven at once
   const vw=L.GEOS[geo].w, vh=L.GEOS[geo].h, Dm=DEMO[geo], Pr=PRAC[geo];
   const BOARD_TOP=BTOP[geo], NOTE_H=NOTEH[geo];   /* #555 q1: per geometry, see BTOP */
 
@@ -929,6 +939,8 @@ L.run(async()=>{
     await b.close();
   }
  }
+ ));
+ ST.play('TC-LS-043',tcLs043);   // [batch 18 QA50] it stood last (its comment is at the foot of this function); it is the longest of the small blocks, so it is driven early and never alone at the end
 
  // CONTROLLED AGAINST THE SHIPPED #408 RELEASE (b95fa49, md5 ab89460652aa, recovered with git cat-file):
  // 209 pass, 6 FAIL, and the six are exactly these three assertions at each of the two wide-and-short columns -
@@ -966,7 +978,9 @@ L.run(async()=>{
     whole band from one number is worth stating, because it is what makes these pins checkable rather than
     remembered: the two children's resolved tracks plus the gap come to 231.55px at every geometry under rowNarrow
     (both labels are fixed strings there), so the residual at any height is simply 231.55 minus the board width. */
+ const together=Promise.all(sizes).then(()=>{SHEET_SEEN.sort((a,c)=>GEOS.indexOf(a)-GEOS.indexOf(c));   // [batch 18 QA50] read when the three sizes have ended, in their old order
  L.say(SHEET_SEEN.length>0,'TC-LS-017 the note sheet was driven at at least one geometry where the long note still overflows its grown box ('+(SHEET_SEEN.join(', ')||'none')+') - its lines above did not all go unrun',SHEET_SEEN);   /* #554 B4 AUD-L13: a missing denominator is reported, never credited */
+ });
  /* TC-LS-DEMOLATCH [batch 17 B4, QA5; jobs/the-demo-block-lost-its-latch-detector-and-the-sigpipe-race-is-a-paragraph-not-a-command-2026-10-03,
     its check verdict of 25 Nov: GAP on item 1]. THE DEMO BOARD'S LATCH DETECTOR, OUT OF THE BLOCK THAT NO LONGER RUNS. a539615 put the
     detector (DEMO_SETTLED, below) inside the wide-and-short block, and #550 a42 / #554 item 116 then folded the demo row into the lesson bar on
@@ -979,7 +993,7 @@ L.run(async()=>{
     (width-bound), 375x761 (his phone) 375.03, 320x568 320. The old DEMO_SETTLED pins (270.88 / 270.88 / 223.19 / 231.19 / 236.39) are the
     tree before the fold and stay where they are, unrun, with the block they belong to. */
  {const LATCH={'short375':342.88,'w390h568':342.88,'w375h520':295.19,'w320h520':303.19,'w320h540':320,'kunal761':375.03,'se':320};
-  for(const geo of String(process.env.CT_G48_LATCH_GEOS||Object.keys(LATCH).join(',')).split(',').filter(Boolean)){
+  for(const geo of String(process.env.CT_G48_LATCH_GEOS||Object.keys(LATCH).join(',')).split(',').filter(Boolean))ST.play('TC-LS-DEMOLATCH '+geo,async()=>{
    const want=LATCH[geo];const b=await L.launch({geo,name:'lesson-flow-latch-'+geo});await b.open();
    for(const st of ['demo-m0','demo-end']){let a=null,c=null,err=null;
      try{await D.states[st](b);await b.settle(800);a=await b.board();await b.page.waitForTimeout(1500);c=await b.board();}catch(e){err=String(e&&e.message||e).slice(0,140);}
@@ -988,7 +1002,9 @@ L.run(async()=>{
      L.say(!!a&&!!c&&Math.abs(a.w-want)<=0.6&&Math.abs(c.w-want)<=0.6,geo+' '+st+': TC-LS-DEMOLATCH the demo board is at its settled width and stays there - '+(a?r2(a.w):'-')+' then '+(c?r2(c.w):'-')+' 1.5 s later, against '+want+(a&&a.w<want-0.6?' (SMALLER: the board latched)':(a&&a.w>want+0.6?' (LARGER than settled)':'')),{first:a,second:c,settled:want});
    }
    L.say(b.errs.length===0,geo+': TC-LS-DEMOLATCH zero app errors',b.errs.slice(0,3));
-   await b.close();}}
+   await b.close();}
+  );
+  }
  for(const geo of ['short375','390x568','375x520','320x520','320x540']){
   SKIP='every geometry here is a short phone: the demo row this block measures is in the lesson bar, #550 a42';
   /* #555 B2 (jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2): WHILE SKIP IS SET THIS BLOCK CANNOT ASSERT
@@ -1618,7 +1634,7 @@ L.run(async()=>{
     never covered. */
  const FLIP_NEEDED_WIDE=244.77;   // the same row above rowNarrow: +18.00 of horizontal padding, measured
  SKIP=null;
- for(const geo of ['kunal730','390']){
+ for(const geo of ['kunal730','390'])ST.play('Flip wide '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-flip-wide-'+geo});await b.open();
    L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
    await D.states['demo-m0'](b);
@@ -1634,10 +1650,11 @@ L.run(async()=>{
    await b.shot('lesson-flip-wide-'+geo);
    await b.close();
  }
+ );
  // TC-LS-036 [#547 item (82); jobs/build-lesson-next-button]: AT Complete! THE ROW OFFERS THE NEXT LESSON. The finished lesson used
  // to leave a row byte-identical to the row at move 0. Preconditions first, each its own line: the practice line really completed
  // (the Complete! note is on screen), then the slot names a next lesson, is not cut, and the tap opens THAT lesson.
- for(const geo of ['kunal730','se']){
+ for(const geo of ['kunal730','se'])ST.play('TC-LS-036 '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-next-'+geo});await b.open();
    let ok=true;try{await D.states['practice-complete'](b);await b.settle(800);}catch(e){ok=false;}
    const done=await b.page.evaluate(()=>/Complete!/.test(document.body.innerText||''));
@@ -1663,10 +1680,11 @@ L.run(async()=>{
    L.say(!!want&&opened.indexOf(want)>=0,geo+': TC-LS-036 the tap opens that lesson - its name is on the lesson screen (its own line on a phone, the footer in landscape) ('+want+')',{want,footer:opened.slice(0,80)});
    await b.close();
  }
+ );
  // TC-LS-037 [#547 item (90); Kunal's Desk answer 'warn-first', 11 Oct]: THE LESSON LIGHTBULB STARTS OFF, A LINE BEFORE THE FIRST MOVE
  // SAYS WHAT A HINT COSTS, AND A CLEAN FIRST RUN BANKS A DAY. A fresh store (no ct_hintprefs, no ct_learnprog), so the default is
  // what is read. The hint itself is unchanged and is not re-tested here.
- for(const geo of ['kunal730','se']){
+ for(const geo of ['kunal730','se'])ST.play('TC-LS-037 '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-warn-'+geo,store:{}});await b.open();
    let ok=true;try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;}
    const st=await b.page.evaluate(()=>{const h=document.querySelector('button[aria-label="Hints"]');const w=document.querySelector('[data-ct="lesson-hint-warn"]');
@@ -1677,6 +1695,8 @@ L.run(async()=>{
    L.say(!!st.warn&&/this try does not count/.test(st.warn),geo+': TC-LS-037 before the first move one line says a hinted run will not bank a day ("'+st.warn+'")',st);
    await b.close();
  }
+ );
+ ST.play('TC-LS-037 the bank',async()=>
  {
    const b=await L.launch({geo:'kunal730',name:'lesson-warn-bank',store:{}});await b.open();
    let ok=true;try{await D.states['practice-complete'](b);await b.settle(800);}catch(e){ok=false;}
@@ -1686,12 +1706,14 @@ L.run(async()=>{
    L.say(r.done&&!r.hintsOn&&r.days>=1,'kunal730: TC-LS-037 the clean first run banks a day (a day recorded in ct_learnprog, and no "hints on" in the closing note) - which a lightbulb that started ON could not',r);
    await b.close();
  }
+ );
  // TC-LS-044 [#548, item (22); jobs/bench-lesson-hint-does-nothing-2026-09-28, the completion-message defect folded into its warn-first
  // build]: (a) A HINTED RUN ON A LESSON THAT ALREADY HAS A BANKED DAY SAYS WHY IT BANKED NOTHING. The first run is played clean (it banks a
  // day, its own precondition), then the same lesson is practised again with the lightbulb switched on before the first move: the closing
  // note must name the hint. On main the note was the bare 'Complete! That's the Italian Game.' - a congratulation, no day, no reason.
  // (b) SWITCHING THE HINT ON AND OFF AGAIN BEFORE THE FIRST MOVE LEAVES THE RUN CLEAN: on main the mark was a one-way latch, so the run
  // banked nothing although no move was made with the hint on.
+ ST.play('TC-LS-044 and 045',async()=>
  {
    const LINE=[['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']];
    const note=(b)=>b.page.evaluate(()=>{const n=document.querySelector('[data-ct="lesson-note"]');return n?(n.innerText||'').replace(/\s+/g,' ').trim():'';});
@@ -1718,9 +1740,11 @@ L.run(async()=>{
      L.say(!!m&&+m[1]===1&&+m[3]===1&&d2===1,'kunal730: TC-LS-045 the first bank\'s note counts the bank it just made: 1 line learned and day 1 ("'+(m?m[0]:n2.slice(0,90))+'")',{n2,d2});}
     await b.close();}
  }
+ );
  // TC-R77 [#547 item (98); jobs/the-intro-card-cap-is-100vh-so-where-it-binds-the-card-fills-the-inset-bands-2026-10-08]: WHERE THE
  // INTRO CARD'S HEIGHT CAP BINDS, THE CARD STAYS OUT OF THE INSET BANDS. 730x375 with ct_safe 51,31 is where it binds (its content is
  // taller than the screen): the cap was 100vh, so the card ran 0..375 over the status bar and the home indicator.
+ ST.play('TC-R77',async()=>
  {
    const g={w:730,h:375,safe:'51,31',label:'730x375 insets 51,31'};
    const b=await L.launch({geo:L.geoKey(g),name:'lesson-intro-cap'});await b.open();
@@ -1730,6 +1754,7 @@ L.run(async()=>{
    L.say(!!r&&r.top>=51-0.5&&r.bottom<=r.vh-31+0.5,'730x375 insets: TC-R77 the capped card stays inside the safe area - top '+(r&&Math.round(r.top))+' >= 51, bottom '+(r&&Math.round(r.bottom))+' <= '+(r&&(r.vh-31)),r);
    await b.close();
  }
+ );
  // TC-R78 [#547 item (100); jobs/lesson-demo-action-row-is-entirely-below-the-fold-at-956x440-...-2026-10-09]: IN A LANDSCAPE RAIL THAT
  // SCROLLS, THE SCREEN SAYS SO. At the demo's end the action row ('Now I'll try it', Flip, the variations, Analyze, Copy) sat below the
  // rail's fold with no sign the pane moves. Where the try-it control is below the fold: a 'More below' chip is on screen and
@@ -1740,7 +1765,7 @@ L.run(async()=>{
  // #549 item (43): 568x320 IS RUN now - measured on the #549 trial bundle (md5 9fa003788d91) the drive reaches the demo end there
  // and the side column is railed, with the try-it control at 663..707 against 320. And TC-R78b/c widen the one-control check
  // to the job's whole prescription: every control in the action row, at the six portrait geometries and both landscape ones.
- for(const g of [{w:956,h:440,safe:'',label:'956x440'},{w:568,h:320,safe:'',label:'568x320'}]){
+ for(const g of [{w:956,h:440,safe:'',label:'956x440'},{w:568,h:320,safe:'',label:'568x320'}])ST.play('TC-R78 '+g.label,async()=>{
    const n=g.w+'x'+g.h;const b=await L.launch({geo:L.geoKey(g),name:'lesson-railmore-'+n});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1500);}catch(e){ok=false;}
    /* RE-KEYED [#557 LS12, batch 18 B6; jobs/sideways-lessons-take-3-...-2026-12-20]: sideways 'Now I'll try it' is the hand in the lesson foot's icon row (his
@@ -1786,11 +1811,12 @@ L.run(async()=>{
    }
    await b.close();
  }
+ );
  // TC-R78c [#549 item (43)]: ON THE SIX PORTRAIT GEOMETRIES THE ACTION ROW IS ON SCREEN AT REST. There is no rail and no chip in
  // portrait, so nothing would say a scroll was needed: each of 'Now I'll try it', the variation control ('Other lines' / Flip),
  // Analyze and Copy must lie inside the viewport and hit-test to itself at its centre (not under the bottom bar). Measured on the
  // #549 trial bundle: lowest is Copy at 566 of 679 (375x679) and 461 of 568 (320x568).
- for(const geo of ['kunal761','kunal730','kunal','se','390','430']){
+ for(const geo of ['kunal761','kunal730','kunal','se','390','430'])ST.play('TC-R78c '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-actrow-'+geo});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1200);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const RES=innerWidth>=360?[/try it/i,/^Flip board$/,/^Analyze this line$/,/^More for this lesson$/]:[/try it/i,/^Back a move$/,/^Forward a move$/,/^More for this lesson$/];   /* RE-KEYED [#554 item 116, Q28]: the action row is the foot row - Now I'll try it, Flip and Analyze (under 360 wide those two are More-sheet rows, so the transport is read there), More; Copy is a More-sheet row */   /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; a42): on a short phone Now I'll try it is a bar button and Other lines is behind the bar's ⋯ */const vis=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>2&&q.height>2;});
@@ -1800,8 +1826,10 @@ L.run(async()=>{
    L.say(r.c.length===4&&r.c.every(x=>x.found&&x.on),geo+': TC-R78c every action-row control is on screen at rest and hit-tests to itself ('+r.c.map(x=>x.re+' '+(x.found?x.top+'..'+x.bot+(x.on?'':' OFF'):'absent')).join('; ')+' of '+r.vh+')',r);
    await b.close();
  }
+ );
  // TC-LS-039 (US-R83), #547 item (124): 'NOW I'LL TRY IT' MOVES NOTHING. Pre-fix the practice progress strip (4px + the column's 8px
  // gap) existed only in practice: at 375x730 the MOVES head and Analyze dropped 12px; at 320x568 the board shrank 270.9 -> 254.9.
+ ST.play('TC-LS-039',async()=>{
  for(const geo of ['kunal730','se']){
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-try-still-'+geo});await b.open();
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);const g=gs[0]&&gs[0].getBoundingClientRect();
@@ -1816,8 +1844,10 @@ L.run(async()=>{
    L.say(!!pg&&pg.h>=3&&pg.w>100&&pg.top>=a1.bb-0.5,geo+': TC-LS-039 the practice progress strip is still painted, below the board',pg);
    await b.close();
  }
+ });
  // TC-LS-040 (US-R84), #547 item (125): FIRING COPY MOVES NOTHING ELSE IN THE ROW. Pre-fix the right-anchored chip became
  // '✓ Copied!', grew 28px leftwards, and slid Analyze from under the finger (375x730: Analyze 261.6..323 -> 233.6..294.9).
+ ST.play('TC-LS-040',async()=>{
  for(const geo of ['kunal730','se']){
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-copy-still-'+geo});await b.open();
    /* RE-KEYED [#554 item 116, Q28]: the Copy chip left the upright lesson with the MOVES head; Copy moves is a More-sheet row. What #547's
@@ -1834,9 +1864,11 @@ L.run(async()=>{
    L.say(b.errs.length===0,geo+': TC-LS-040 no console errors',{errs:b.errs.slice(0,2)});
    await b.close();
  }
+ });
  // TC-LS-041 (US-R87), #547 item (134): A WRONG MOVE THEN ↻ TRY AGAIN IS NOT A FLAWLESS RUN. Pre-fix startPractice reset the miss
  // flag, so wrong move -> Try again -> finish read 'Flawless · this line is Learned ✓' and stored a learned day in ct_learnprog.
  // The clean run still banking is TC-LS-037's half; this is the other.
+ ST.play('TC-LS-041',async()=>{
  for(const geo of ['kunal730']){
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-tryagain-miss-'+geo});await b.open();
    let ok=true;try{await D.states['practice-wrong'](b);await b.settle(500);}catch(e){ok=false;}
@@ -1850,9 +1882,11 @@ L.run(async()=>{
    L.say(!!lp&&!(lp['Italian Game']&&(lp['Italian Game'].learned||(lp['Italian Game'].days||[]).length)),geo+': TC-LS-041 and it banks no learned day',{learnprog:lp});
    await b.close();
  }
+ });
  // TC-LS-042 (US-R91), #547 item (143): THE INTRO CARD WAITS FOR THE READER, AND SO DOES THE DEMO. Pre-fix the card closed itself at
  // ~4.2s (58 words) and the demo had already played two moves behind it. Opened with NO touch on the card - the hold is what this
  // is about, so the drive's held open is deliberately not used.
+ ST.play('TC-LS-042',async()=>
  {const b=await L.launch({geo:'kunal730',name:'lesson-intro-waits'});await b.open();
   let ok=true;try{await D.group(b,'Openings');const rw=await D.rows(b);await b.page.mouse.click(Math.round(b.geo.w/2),rw[0].y+rw[0].h/2);}catch(e){ok=false;}
   const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())),ply:(()=>{const ml=document.querySelector('[data-ct="lesson-moves-line"]');return ml?ml.querySelectorAll('[data-lm-state="past"],[data-lm-state="cur"]').length:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length;})()}));   /* RE-KEYED [#554 item 116, Q28]: the moves line shows the coming moves too (greyed), so a move PLAYED is one marked past or current */
@@ -1864,9 +1898,11 @@ L.run(async()=>{
     let t=true;try{await D.tapBtn(b,/^Watch the moves/,400);}catch(e){t=false;}await b.page.waitForTimeout(3500);const s2=await st();
     L.say(t&&!s2.card&&s2.ply>=1,'375x730: TC-LS-042 Watch the moves closes the card and the demo then starts ('+s2.ply+' moves after 3.5s)',s2);}
   await b.close();}
+ );
  // TC-LS-043 (US-R92), #547 item (142): A LESSON SAYS WHERE THE LEARNER IS IN IT. Pre-fix nothing on the lesson screen gave a count,
  // a bar or a fraction. N and M are DERIVED FROM lessons.js (the learner's plies from the lesson's start, by its side), not typed.
- await tcLs043();
+ // [batch 18 QA50] tcLs043 is put on the stage above, after the three sizes.
+ await together;await ST.all();
 },'LESSON-FLOW');
 // SELECTOR-OPENED: learn-practice-again reading=presence round 4: TC-LS-036 needs the row
 // SELECTOR-OPENED: lesson-hint-warn reading=presence round 4: TC-LS-037 reads its words

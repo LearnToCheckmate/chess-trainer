@@ -3,7 +3,7 @@
  "about": "HM11 (#557, batch 18 B13; his idea 2 of 7, Wed 23 Dec): while no lesson has been started - the New here card's own test - Home's streak card opens the same first lesson as that card, and closing it comes back to Home; it opened Discover. Once the app has been used nothing changes: Discover with no lesson to go on with, 'Continue: <lesson>' with one. Gate 453, every line: his phone (375x761 with 51,31) runs the welcome's three levels and Skip, the used app, the two Continue cases and a tap made before the lessons have loaded; 320x568, his phone sideways (761x375) and the laptop (1280x800) run New to chess and the used app. NOT COVERED: the puzzle roadmap once today's lesson is done (gate 49 TC-HM-047), a signed-in player whose progress arrives after Home is drawn, and his look on his phone.",
  "gate": "gates/regress/453-streak-card-opens-the-first-lesson.js",
  "checks": [
-  "TC-HM11[a-h] "
+  "TC-HM11[a-i] "
  ],
  "build": "auto",
  "situations": [
@@ -64,6 +64,16 @@
     "320x568",
     "761x375-sideways",
     "laptop-1280x800"
+   ]
+  },
+  {
+   "name": "the-lessons-name-takes-a-second-line",
+   "patch": "breaks/453-the-lessons-name-takes-a-second-line.diff",
+   "why": "the row of the three dots may break again, as his pictures had it: a long lesson's name puts Next on a line of its own, the card grows and Home under it moves",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375-sideways"
    ]
   }
  ],

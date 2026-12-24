@@ -2,7 +2,7 @@
 # gates/board-reader/sprites.py - SC5 (batch 18, B18). Draws every piece of every drawn set of gates/board-reader/SETS.tsv once, as a
 # 192x192 picture with a clear background, so that make.py can build boards from them.
 #   python3 -I gates/board-reader/sprites.py <work folder>
-# The app's own four styles are read out of chess.jsx (PIECE_IMG, PIECE_MERIDA, PIECE_CHESSNUT, PIECE_SPATIAL), so they are the
+# Three of the app's own styles are read out of chess.jsx (PIECE_IMG, PIECE_CHESSNUT, PIECE_SPATIAL), so they are the
 # pictures the app ships. Every other set is read from <work>/dl, where fetch-sets.sh put it: no third-party file is in the
 # repository. The drawing is done by ffmpeg's librsvg (no browser), one file at a time.
 import os, sys, re, base64, subprocess, tempfile
@@ -26,7 +26,7 @@ def main(argv):
     if len(argv) < 2: print('usage: sprites.py <work folder>'); return 2
     work = argv[1]; dl = os.path.join(work, 'dl'); outd = os.path.join(work, 'sprites'); done = {}
     src = open(os.path.join(ROOT, 'chess.jsx'), encoding='utf8').read()
-    for name, decl in (('app-classic', 'PIECE_IMG'), ('app-merida', 'PIECE_MERIDA'), ('app-chessnut', 'PIECE_CHESSNUT'), ('app-spatial', 'PIECE_SPATIAL')):
+    for name, decl in (('app-classic', 'PIECE_IMG'), ('app-chessnut', 'PIECE_CHESSNUT'), ('app-spatial', 'PIECE_SPATIAL')):
         at = src.index('const ' + decl); body = src[at:src.index('};', at)] if decl == 'PIECE_IMG' else src[at:src.index('\n', at)]
         found = re.findall(r'"([wb][kqrbnp])"\s*:\s*"data:image/svg\+xml;base64,([A-Za-z0-9+/=]+)"', body)
         if len(found) != 12: raise RuntimeError('%s: %d pieces read from chess.jsx, 12 expected' % (decl, len(found)))
