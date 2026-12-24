@@ -88,7 +88,7 @@ L.run(async()=>{
    for(const id of Object.keys(RVS)){const rv=RVS[id];if(!rv)continue;for(let i=0;i<rv.plies.length;i++){if(/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(AG.label(E,rv,i)))continue;n++;
      for(const uc of [null,rv.positions[i].turn]){const r=AG.row(E,rv,i,uc);said++;for(const x of T.goodClaims(E,r,met)){const o={g:id,ply:r.mv,cause:x.k,read:x.q,line:r.line};bad.push(o);if(x.k==='clause-twice')twice.push(o);if(/^passed/.test(x.k))made.push(o);if(x.k==='opening-word')opens.push(o);}}}}
    L.say(n>280,'TC-RV58g DENOMINATOR the six games hold '+n+' moves that are no slip, '+said+' sentences read',{n,said});
-   const need=['mate-next','mate-said','quicker-mate','quicker-said','double-check','passed-made','passed-steps','open-file','backs up','saves','opening-word','sentence'];
+   const need=['mate-next','mate-said','quicker-mate','quicker-said','double-check','passed-made','passed-steps','open-file','backs up','opening-word','sentence'];   // RE-KEYED [batch 18 RV82]: 'saves' stood in these games once, at 21.Qb8 of g4, and was false there; gate 556 judges every 'saves' of his 40 games
    L.say(need.every(k=>met[k]>0),'TC-RV58g every kind of claim is met in them, so none is judged over nothing: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
    L.say(said>0&&twice.length===0,'TC-RV58g no sentence says a clause twice ('+twice.length+' do)',twice.slice(0,4));
    L.say(said>0&&made.length===0,'TC-RV58g no pawn that was passed already is "made" passed, and the steps to a queen are counted right ('+made.length+' are not)',made.slice(0,4));
