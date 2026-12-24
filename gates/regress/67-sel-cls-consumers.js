@@ -758,7 +758,7 @@ L.run(async()=>{
    for(const geo of ['kunal761','se']){
      const r=await coach(geo,'Crusher9000','b','Jsmiller1112','Crusher9000',REF);
      L.say(!!r&&!!r.coach&&r.saved>0,geo+': TC-R180 PRECONDITION the reference game reviewed as Black through a stored account: the coach line rendered and the review saved '+(r&&r.saved)+' position(s) to Practice your mistakes',r);
-     const m=r&&r.coach&&r.coach.match(/^No move of yours is called a mistake or a blunder, but (one|\d+) cost enough to go into Practice your mistakes\. Try (it|them) there\.$/);
+     const m=r&&r.coach&&r.coach.match(/^No move of yours is called a mistake or a blunder, but (one|\d+) cost enough to go into Practice mistakes\. Try (it|them) there\.$/); /* RE-KEYED batch 18 DR12 (question 309 and his rule HM21: a page has the words of its button): the drill is 'Practice mistakes' everywhere */
      const n=m?(m[1]==='one'?1:+m[1]):null;
      L.say(!!m&&!/A clean game/.test(r.coach),geo+': TC-R180 a game whose labels show no mistake or blunder but whose moves went into the practice list is NOT called clean: the coach says both ("'+(r&&r.coach)+'")',r);
      L.say(!!m&&n===r.saved,geo+': TC-R180 and the number it prints ('+n+') is the number of positions the same review saved ('+(r&&r.saved)+')',{n,saved:r&&r.saved});

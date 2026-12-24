@@ -190,7 +190,7 @@ L.run(async()=>{
     L.say(r1.due===2,'TC-DR7h and the row says "2 due" (read: '+r1.due+')',short(r1));await b.shot('dr7-review-2-due-kunal761');
     // Home's coach plan counts the same cards
     {let plan='';try{await b.open();const h=await b.page.evaluate(()=>{const el=[...document.querySelectorAll('button')].find(x=>/^\u{1F393} .* open$/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(!el)return null;el.scrollIntoView({block:'center'});const q=el.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
-        if(h){await b.page.mouse.click(h.x,h.y);await b.settle(1200);plan=await b.page.evaluate(()=>{const m=/Practice your mistakes: (\d+ positions?) from your games/.exec((document.body.innerText||'').replace(/\s+/g,' '));return m?m[1]:'';});}}catch(e){L.note('the coach plan: '+String(e).slice(0,120));}
+        if(h){await b.page.mouse.click(h.x,h.y);await b.settle(1200);plan=await b.page.evaluate(()=>{const m=/Practice mistakes: (\d+ positions?) from your games/.exec((document.body.innerText||'').replace(/\s+/g,' '));return m?m[1]:'';});}}catch(e){L.note('the coach plan: '+String(e).slice(0,120));}
       L.say(plan==='2 positions','TC-DR7h the coach\'s plan on Home says the same: "'+plan+'"',{plan});}
     const r1b=await on(0);const c1=await enter(b,r1b);const seen=[];let end=null;
     if(c1){seen.push(c1.played);const a=await play(b,SOL[c1.played]);const c2=solved(a)?await next(b):null;if(c2){seen.push(c2.played);const a2=await play(b,SOL[c2.played]);const e=solved(a2)?await next(b):null;end=e&&e.end;if(end)await b.shot('dr7-end-card-kunal761');}}

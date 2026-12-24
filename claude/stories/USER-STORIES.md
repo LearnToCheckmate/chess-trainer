@@ -163,7 +163,7 @@ As a player, I see one card with the categories down the side and one value colu
 - No summary text is painted under the status bar, and the summary's own menu button (rev-summary-menu) is never
   painted over summary text at any scroll position: it sits in a row of its own that does not scroll. (TC-R79,
   TC-R111; #549, jobs/review-summary-runs-under-the-status-bar-2026-09-22)
-- The Coach's take never calls a game of mine clean when moves of mine from it went into Practice your mistakes: where no move is
+- The Coach's take never calls a game of mine clean when moves of mine from it went into Practice mistakes: where no move is
   called a mistake or a blunder but some cost enough to be saved, it says both and gives that number, which is the number the drill
   holds from that review; a game with nothing saved still reads 'A clean game'. The tiles below stay on the labels. (TC-R180; #550
   item (57), Kunal's reword-coach of 11 Oct 2026; SHOW FIRST)
@@ -3462,8 +3462,8 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
-### US-R318 Practice your mistakes is on Review from the first day
-*Added in batch 18 (#557, builder seat B8), jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23 (DR10), from the app audit's A4-10; put in the batch on 23 Dec 2026. Review had no Practice your mistakes row until a review saved a card, and it vanished again after the last one was fixed.*
+### US-R318 Practice mistakes is on Review from the first day
+*Added in batch 18 (#557, builder seat B8), jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23 (DR10), from the app audit's A4-10; put in the batch on 23 Dec 2026. Review had no Practice your mistakes row until a review saved a card, and it vanished again after the last one was fixed. Called Practice mistakes since his answer to question 309 (24 Dec 2026).*
 As a player on Review, I always see where the moves I missed go, also before I have any and after I have fixed them all.
 - With no card yet the card stands in its place, faded, and says "None yet"; a tap says "Review a game and the moves you missed land here." and opens nothing. (TC-DR10a, TC-DR10b)
 - After the last one is fixed it says "All fixed"; a tap says "All fixed. Review another game to add more." (TC-DR10e)
@@ -3531,7 +3531,7 @@ As a player with an iPad held sideways, or at a computer, I find the title, the 
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
 As a player reading a review, what it says is true also in the rare positions.
-- Coach's take sends me to Practice your mistakes only for moves that are kept there. (TC-RV74a)
+- Coach's take sends me to Practice mistakes only for moves that are kept there. (TC-RV74a)
 - In a game still being played, a swap at its last move is called a swap, not a piece won. (TC-RV74b)
 - A Brilliant card of mine as Black says how I stand from my own side, and carries no number that could differ from the bar's (no number at all since US-R355), cards I already have too. (TC-RV74c)
 - "The only good move" is said where there was no other; where a second move still wins it is "The best move by far". (TC-RV74d, TC-RV58k)
@@ -3610,7 +3610,7 @@ As a player who opens one review after another, every sentence is about the game
 - Two games are one game only when they are the same moves from the same start, whatever the names and the number of moves. (TC-RV83a)
 ### US-R349 The same missed chance is asked once, however old the cards are
 *Added in batch 18 (#557, builder seat B8), jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23 (DR11), from the final read of batch 18: "Mistake cards saved before build 549 carry no move number, so three cards of the same missed chance stay three." One card for a chance is his pick (Desk 225 A, one card per chance, gate 386). In his 40 recorded games eight chances stay open for two or three of his moves.*
-As a player whose phone holds mistakes from before November 2026, I meet a missed chance once in Practice your mistakes, not once for every move it was there.
+As a player whose phone holds mistakes from before November 2026, I meet a missed chance once in Practice mistakes, not once for every move it was there.
 - Three cards of one chance become one card, the first one, and the card says "This was there for 3 moves in a row." (TC-DR11b, TC-DR11c, TC-DR11e, TC-DR11i, TC-DR11j)
 - Two chances of one game stay two cards. (TC-DR11d)
 - Cards that carry a number are read as they were. (TC-DR11f, TC-DR11g)
@@ -4399,7 +4399,7 @@ As a player I open any box or screen, also one that is shown for the first time,
 *Added in batch 18 (#557, builder seat B8), jobs/one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23 (HM21), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words: findings B4-03, B4-04, B4-07, B4-08, B4-11 and B4-13, and its table of 120 exact word changes, each checked by a second agent), his "Go" on that audit in chat about 2:30pm ET, and his answer A to question 291 at 4:44pm ET that day: the app says clean run in place of bank a day and flawless, and tier becomes level on the coach's plan. One thing went by two to five names, a number of the puzzle's or the computer's read as the player's own, lessons spoke a private language, and two messages were not true. The lead's word of 24 Dec: a game's More sheet says Review this game during the game too, because Analyze is the name of the free board only. The orchestrator's word: a card of the mistakes drill finished after Show move has no party popper.*
 As somebody new to chess, I understand every word I meet, and a thing I have learned the name of has that name everywhere.
 - Whose number it is stands beside it: under a puzzle's count "level 600", and after a game against the computer "Pip is now 450, a little easier", "a little harder" after my win, "Draw: Pip stays at 500". (TC-HM21a, TC-HM21f, TC-HM21l)
-- A screen is titled with the words on the button that opened it: Practice your mistakes, Pass & Play, Train your openings; my online games are Your online games, and games are added, by whatever way. (TC-HM21a, TC-HM21c)
+- A screen is titled with the words on the button that opened it: Practice mistakes, Brilliant moves, Trouble spots, Pass & Play, Train your openings; my online games are Your online games, and games are added, by whatever way. (TC-HM21a, TC-HM21c)
 - A lesson speaks of clean runs: played with no hints and no wrong moves. Ten of them make it Mastered. It says before I start that a try with a hint does not count, and at the end why one did not and what to do. The rule is the one of 11 November 2026: another lesson in between lets the same lesson count again the same day. (TC-HM21a, TC-HM21c, TC-R191a-e)
 - The coach's plan has levels, and its button says Practice; no word of a lesson's name is broken beside it. (TC-HM21a, TC-HM21c, TC-HM21i)
 - A drawn game says what happened: too few pieces left to checkmate, nobody can checkmate any more, the same position three times, 50 moves with no capture or pawn move. (TC-HM21a, TC-PL-066, TC-PL-067)

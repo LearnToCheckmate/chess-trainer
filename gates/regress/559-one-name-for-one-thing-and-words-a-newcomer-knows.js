@@ -6,7 +6,7 @@
 // 23 Dec 2026: "the app says clean run in place of bank a day and flawless"; US-R374]. What a player met:
 //   - the 600 beside his rank on every puzzle read as his rating, and "Strength now ~450 Elo" after a loss read as his own number (both are the
 //     puzzle's and the computer's);
-//   - one thing went by two to five names (Practice your mistakes opened a page titled Mistakes drill, Pass & Play said vs Human under the board,
+//   - one thing went by two to five names (Practice your mistakes, Practice mistakes since question 309, opened a page titled Mistakes drill, Pass & Play said vs Human under the board,
 //     games were added, fetched, imported, loaded);
 //   - lessons, the coach and Train spoke a private language (bank a day, flawless, tier, GAP, repertoire, coverage);
 //   - two messages were not true (set the position up by hand: there is no such screen) and others never said what to do next;
@@ -75,8 +75,8 @@ const TABLE=[
   ['54,55','Puzzles',['Train next puzzle','squares highlighted'],['Solve the next puzzle','. The two squares are lit.']],
   ['56','Puzzles, finished with the answer shown',['Finished with the answer shown','earns no rank'],['You saw the answer, so this one does not count toward your rank. It does keep your streak.']],
   ['B4-03','Puzzles, the count box: a tick, or the puzzle\'s number and what it is',['?"\u2713 solved":"rating "+'],['?"\u2713":"level "+','?"\u2713 solved":"level "+']],
-  ['57-59','The mistakes drill',['Mistakes drill','quiet:"Quiet"'],['Practice your mistakes','Your mistakes','Calm move']],
-  ['60-64,66','Review list, whose account and the Add games box',['your mistakes drill','Fetch, paste a PGN','"Paste a PGN"','Chess.com username"','Lichess username"','Getting your game from Chess.com'],['Only your own games go into Practice your mistakes','Not your account: this game stays out of Practice your mistakes','From Chess.com or Lichess','Paste a game','"Username"','Copying a game from Chess.com or Lichess:']],
+  ['57-59','The mistakes drill',['Mistakes drill','quiet:"Quiet"'],['Practice mistakes','Your mistakes','Calm move']],
+  ['60-64,66','Review list, whose account and the Add games box',['your mistakes drill','Fetch, paste a PGN','"Paste a PGN"','Chess.com username"','Lichess username"','Getting your game from Chess.com'],['Only your own games go into Practice mistakes and Brilliant moves','Not your account: this game stays out of Practice mistakes','From Chess.com or Lichess','Paste a game','"Username"','Copying a game from Chess.com or Lichess:']],
   ['-','Your trouble spots and the @name, the site\'s name as Review writes it',['your chess.com name','Add your chess.com or Lichess name'],['your Chess.com name','Add your Chess.com or Lichess name']],
   ['67-71','Review list, messages and the count',['No moves found: paste a PGN','"Could not read any moves."','paste a PGN below','Paste a PGN below','check just now','" loaded"'],['No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3','Could not read any moves there. Copy the whole game and paste it again.','or paste a game below.','Could not look for new games','" games"']],
   ['72-76','Review, the engine and the ratings note',['Stockfish engine','with Stockfish','Stockfish is not loaded','recorded in the game'],['Starting the chess engine','You are offline, so the chess engine could not start.','The chess engine took too long to start.','Review it again in full','The ratings come from the game itself.']],
@@ -172,7 +172,7 @@ const CARD=(o)=>Object.assign({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',
 const toDrill=async(b)=>{await b.open();await b.tile('Review');await b.settle(800);await b.tapText(/^Practice mistakes/,{wait:1000}); /* RE-KEYED batch 18 DR12 (his answer to question 309, 24 Dec 2026): the box says 'Practice mistakes' */await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(700);};
 const TWO={ct_mymistakes:JSON.stringify([CARD(),CARD({fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7',ts:1791000000001})]),ct_acctask_swept:'1',ct_bril_reset_v1:'1'};
 const drill=async()=>{for(const geo of ['kunal761','se']){
-  await walk(geo,'the mistakes drill',toDrill,['Practice your mistakes','Your mistakes'].concat(geo==='se'?[]:['Calm move']),['Practice your mistakes'],TWO);}};
+  await walk(geo,'the mistakes drill',toDrill,['Practice mistakes','Your mistakes'].concat(geo==='se'?[]:['Calm move']),['Practice mistakes'],TWO);}};
 const review=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess','Copying a game from Chess.com or Lichess:'].slice(0,1),['From Chess.com or Lichess']);}
   for(const geo of ['kunal761','se']){   // TC-HM21g: the sheet of a review, its rows and where it ends
@@ -240,7 +240,7 @@ const side=async()=>{const g='w568h320';
   await walk(g,'practice, before the first move',async(b)=>{await D.states['practice-m0'](b);},['You can use a hint, but then this try does not count.'],[]);
   await walk(g,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],['0 of 8 ranks reached','0 points']);
   await walk(g,'a puzzle after Show move',async(b)=>{await Z.states['train-show'](b);},['The two squares are lit.'],[]);
-  await walk(g,'the mistakes drill',toDrill,['Practice your mistakes'],['Practice your mistakes'],TWO);
+  await walk(g,'the mistakes drill',toDrill,['Practice mistakes'],['Practice mistakes'],TWO);
   await walk(g,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess'],['From Chess.com or Lichess']);
   await walk(g,'Play, the More sheet in a game against the computer',async(b)=>{await P.states['cpu-more'](b);},['Take back a move','Review this game'],['Take back a move','Review this game']);
   await walk(g,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move'],[]);
