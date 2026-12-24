@@ -40,6 +40,8 @@
 // (or CT_SHOTS)=<folder> saves the pictures: Home, Puzzles and the coach with one lesson done, and the wait screen.
 // KNOW ITS LIMIT: the coach's Mastery plan (his own five lessons, 'N/5 learned this tier') is another count and shows only once he has picked lessons, which this gate does not.
 // CONTROLS: gates/pairs/jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23.json and homes-coach-line-says-what-it-opens-2026-12-23.json.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=27 red=12 scope=trial:b694a49f4c9e how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/homes-coach-line-says-what-it-opens-2026-12-23.json, break the-coach-line-names-a-lesson-again: the tree before: the line names a lesson by his strength and opens the coach, where that lesson is the sixth row - red: TC-HM18a, TC-HM18b; the real code (bundle d63e6f3d074d) 27 of 27 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=27 red=9 scope=trial:2b9bae463729 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/homes-coach-line-says-what-it-opens-2026-12-23.json, break the-plan-opens-on-the-import-again: a player with no games is asked for a game first, and the lesson comes last - red: TC-HM18c; the real code (bundle d63e6f3d074d) 27 of 27 in the same run
 const L=require('../lib');const Z=require('../drive/puzzles');const LS=require('../drive/lesson');const R=require('../drive/review');
 const GEOS=(process.env.CT_G499_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G499_ONLY||'day,line,hand,wait').split(',');
