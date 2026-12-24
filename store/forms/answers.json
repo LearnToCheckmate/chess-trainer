@@ -125,7 +125,7 @@
    "id": "ai",
    "said": "The phone reads a photo itself. Ask why moves to Claude, for players who say they are 18 or older.",
    "when": "281 A and 292 A, 23 Dec 2026",
-   "so": "Jobs SC5 and SC7 build them. Until then both are on the developer's own account only, and no photo and no question of a player leaves the phone.",
+   "so": "Ask why on Claude is built (job SC7) and not open: you make the account and the key at Anthropic, deploy one function and try one question. Job SC5 builds the photo part. Until then both are on the developer's own account only, and no photo and no question of a player leaves the phone.",
    "covers": []
   }
  ],
@@ -496,7 +496,7 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why is on the developer's own account only.",
+     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other user-generated content"
      ],
@@ -507,7 +507,8 @@
      "privacy": [
       "sync-coachgames",
       "to-what",
-      "ai-yours"
+      "ai-yours",
+      "ask-shut"
      ],
      "said": [
       "ai"
@@ -1126,7 +1127,7 @@
      "q": "User Content: Other User Content",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why is on the developer's own account only.",
+     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other User Content"
      ],
@@ -1137,7 +1138,8 @@
      "privacy": [
       "to-what",
       "sync-coachgames",
-      "ai-yours"
+      "ai-yours",
+      "ask-shut"
      ],
      "said": [
       "ai"
@@ -1816,7 +1818,7 @@
   "The day Pro goes on sale: \"Purchase History\" becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.",
   "When Report and Block are built (job ON8): the answers on chat and on what players write, and the notes, get the new buttons.",
   "When the phone reads a photo itself (job SC5): the scan buttons are back for everybody, nothing of a photo leaves the phone, and the notes and the reviewers' page name the part again.",
-  "When Ask why runs on Claude for players who say they are 18 or older (job SC7): \"Other user-generated content\" names the questions and the service that answers them, and the app asks for a yes first.",
+  "The day Ask why opens (job SC7: Claude, made by Anthropic, for players who say they are 18 or older): \"Other user-generated content\" and \"Other User Content\" then name the questions too, for App functionality, linked to the account; Apple's privacy answers and the reviewers' page say that Claude answers them and that the app asks for a yes first; Google's form for apps that show AI-made text gets a Yes. The lines to change stand in claude/agents/sc7/the-day-it-opens.md, and the checks are red until they are changed.",
   "The day alerts are switched on (job ON6): an address of the phone itself is then kept in the account. Apple counts a \"device-level ID\" as Device ID, and Google asks about \"Device or other IDs\", so both become Yes, for App functionality. The privacy page's line on alerts changes the same day.",
   "The day a country of the European Union or the United Kingdom is added: Apple's trader question comes back, and that country's rules are read first.",
   "When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ."

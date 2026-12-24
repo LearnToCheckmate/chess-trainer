@@ -6,7 +6,7 @@ who-we-are	3a3bfbf237	2026-12-23
 short-free	7ec0a4b230	2026-12-23
 short-account	395b324e16	2026-12-23
 short-ads	9f0f0e7505	2026-12-23
-short-ai	dc2b80add7	2026-12-24
+short-ai	ddb9fc1fe1	2026-12-24
 short-delete	7dd0dcb15d	2026-12-23
 dev-what	1ac794690f	2026-12-24
 dev-why	a99daf2089	2026-12-23
@@ -34,6 +34,7 @@ sync-coachgames	93b004d7fc	2026-12-23
 sync-coach	5af85f2cc9	2026-12-24
 sync-names	f0ecf7255d	2026-12-23
 sync-handle	7ba0db60e2	2026-12-23
+sync-ask18	adccf610c5	2026-12-24
 sync-settings	e14e47a504	2026-12-23
 sync-codes	4efd42efd5	2026-12-23
 prog-why	a771314794	2026-12-23
@@ -85,9 +86,17 @@ call-ip	d677bc4a61	2026-12-23
 call-where	beb5450211	2026-12-23
 call-long	ef9cb9978d	2026-12-23
 call-remove	12a19e6ed2	2026-12-23
-ai-owner	3f2d1e6d4a	2026-12-24
-ai-yours	86586534a0	2026-12-24
+ai-owner	888dccadab	2026-12-24
+ai-yours	e40194f1f2	2026-12-24
 ai-before	781851d5a5	2026-12-24
+ask-shut	87e383c284	2026-12-24
+ask-who	fb677d9916	2026-12-24
+ask-what	afe69cbef0	2026-12-24
+ask-why	49d33fc8e8	2026-12-24
+ask-age	ec215945e2	2026-12-24
+ask-where	5f07752d97	2026-12-24
+ask-long	c9ff955125	2026-12-24
+ask-remove	ee20055db1	2026-12-24
 cnt-what	616d023986	2026-12-24
 cnt-why	d5764421e8	2026-12-23
 cnt-where	cc8a03358f	2026-12-23
@@ -109,6 +118,7 @@ svc-chess	b38891103e	2026-12-23
 svc-youtube	46e0ab7906	2026-12-23
 svc-stripe	7c20658f0d	2026-12-23
 svc-gemini	4197d858a1	2026-12-24
+svc-claude	adf765fd7f	2026-12-24
 svc-protect	2bb44f814a	2026-12-24
 svc-none	b195574bad	2026-12-23
 sec-https	39fa6a3259	2026-12-23
@@ -173,6 +183,7 @@ q-progress	c3551b004e	2026-12-23
 q-import	0f0482bf7f	2026-12-23
 q-older	b7d21827e6	2026-12-23
 q-review	187fbf4e32	2026-12-23
+q-askwhy	b901be8403	2026-12-24
 q-offline	8d1f2c19dd	2026-12-24
 q-rude	13ab26e158	2026-12-23
 q-buy	22775cde82	2026-12-23
