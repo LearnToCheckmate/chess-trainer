@@ -43,6 +43,9 @@
 // CONTROLS: gates/pairs/jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23.json.
 // KNOW ITS LIMIT: see gates/drive/first-steps.js. "Home is the same as before this job" is read here as: the same whatever the course's place is; the tree before is the pairs' side.
 // CONTROL-RECORD: 85130d28 2026-12-24 total=6 red=1 scope=env:CT_G545_ONLY=node how=THE PAIRS BREAK 545-a-check-counts-as-checkmate applied to the tree, the lines that need no browser: TC-LS31b red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
+// CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-linked-account-says-nothing-of-him: red, the line of the linked account alone (the card is the course's, and it and Next open it); every other line of (y) green
+// CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=2 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-game-finished-here-says-nothing-of-him: red, the lines of the finished game and of the rated online game, no other
+// CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-somebody-elses-account-counts-as-his: red, the must-not line of the account that is somebody else's, no other. The tree itself: 13 of 13 at kunal761 and se
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const H=require('../drive/home');
