@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 754e5f8..c6512df 100644
+index f99e087..5c8cc6c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12545,3 +12545,3 @@ function AppMain(){
-     const _c0=evalCacheAll(_gb)[_ckEarly];if(_quiet&&!(_c0&&evCacheWhole(_c0,res.plies.length,res.positions)))return null;
+@@ -16009,3 +16009,3 @@ function AppMain(){
+     const _c0=evalCacheAll()[_ckEarly];if(_quiet&&!(_c0&&evCacheWhole(_c0,res.plies.length,res.positions)))return null;
 -    const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{if(!_anaStop.on)setAnaLoadAt(0);}})();
 +    const useSF=(_c0&&_c0.evW&&_c0.evW.length===res.plies.length+1)?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{if(!_anaStop.on)setAnaLoadAt(0);}})();
      if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
-@@ -12597,3 +12597,3 @@ function AppMain(){
-       const _ck=_ckEarly;const _hit=evalCacheGet(_ck,_gb);
+@@ -16062,3 +16062,3 @@ function AppMain(){
+       const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
 -      if(_hit&&evCacheWhole(_hit,N,res.positions)){   /* #554: a cache with a missing evaluation is searched again, never graded as level */
 +      if(_hit&&_hit.evW&&_hit.evW.length===N+1){   /* #554: a cache with a missing evaluation is searched again, never graded as level */
          for(let i=0;i<=N;i++){evW[i]=_hit.evW[i];ev2W[i]=_hit.ev2W?_hit.ev2W[i]:null;if(i<N){bU[i]=_hit.bU?_hit.bU[i]:null;aU[i]=_hit.aU?_hit.aU[i]:null;}}

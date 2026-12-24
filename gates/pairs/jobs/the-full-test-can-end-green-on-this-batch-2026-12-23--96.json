@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--96",
+ "about": "QA49 (batch 18, B17), the control record of gate 96: ON8 moved the line that reads the switch's words, so its records no longer stood. The break is that of its record of 11 Nov 2026: the switch is off and the call rings all the same.",
+ "gate": "gates/regress/96-video-call-timeout-and-optout.js",
+ "checks": [
+  "TC-PL-068b switched Off"
+ ],
+ "situations": [
+  {
+   "name": "the switch off",
+   "match": "TC-PL-068b switched Off"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-switch-does-not-stop-the-ring",
+   "patch": "breaks/qa49-96-the-switch-does-not-stop-the-ring.diff",
+   "why": "with 'Let friends video call me' off a friend's call rings and is not declined",
+   "mustFailIn": [
+    "the switch off"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

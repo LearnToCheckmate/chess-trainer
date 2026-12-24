@@ -30,6 +30,8 @@
 //  TC-HM22z zero app errors.
 // KNOW ITS LIMIT: which lesson comes first for whom is the audit's reading, not this gate's. The seven moments are written into the store; two of the steps between them are played by hand.
 // CT_G579_BLOCKS=lists,pick,steps,learn,level,choose,lock,setup CT_G579_GEOS=kunal761,se run parts of it (never the graded run).
+// THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', and no line depends on it: lists, days, words and places are read, and no game is played. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
+// CONTROL-RECORD: c33d8904 2026-12-24 total=4 red=2 scope=env:CT_G579_BLOCKS=lists how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23.json, break the-pick-is-the-days-turn-again: the coach's pick is the day's turn in the list of every lesson of a group again, so a beginner is offered Bishop & Knight Mate on 7 January and a lesson he has learned comes back - red: TC-HM22b, TC-HM22c; the code as it stands 4 of 4 in the same scope
 const L=require('../lib');const D=require('../drive/lesson');const H=require('../drive/home');const P=require('../drive/play');const K=require('../drive/kept');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G579_BLOCKS||'lists,pick,steps,learn,level,choose,lock,setup').split(','),GEOS=(process.env.CT_G579_GEOS||'kunal761,se').split(',');const on=(k)=>BLOCKS.includes(k);
 const NAME={kunal761:'his phone',se:'320x568',kunal:'375x679',w568h320:'568x320',w1280h800:'1280x800'};

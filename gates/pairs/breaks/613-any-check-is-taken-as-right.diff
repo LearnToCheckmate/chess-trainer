@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7b43ef00..f776b8a7 100644
+index fe528a8c..15214100 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11124,3 +11124,3 @@ function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=ma
+@@ -11133,3 +11133,3 @@ function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=ma
  /* whether a legal move of his is right: the puzzle's, one it calls as good, or any mate where a mate is asked for */
 -const headOk=(H,m)=>{if(m.fr===H.m.fr&&m.fc===H.m.fc&&m.tr===H.m.tr&&m.tc===H.m.tc)return true;const g2=makeMove(H.g,m);if(H.kind==='mate'||getStatus(g2)==='checkmate')return getStatus(g2)==='checkmate';const s=cleanSAN(toSAN(H.g,m,g2.board));return H.also.some(a=>cleanSAN(a)===s);};
 +const headOk=(H,m)=>{if(m.fr===H.m.fr&&m.fc===H.m.fc&&m.tr===H.m.tr&&m.tc===H.m.tc)return true;const g2=makeMove(H.g,m);if(H.kind==='mate'||getStatus(g2)==='checkmate')return getStatus(g2)!=='playing';const s=cleanSAN(toSAN(H.g,m,g2.board));return H.also.some(a=>cleanSAN(a)===s);};

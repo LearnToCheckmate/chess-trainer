@@ -1,0 +1,46 @@
+{
+ "retired": "2026-12-23, #557, the lead's answer to seat B7 (QA47: every #556 gallery card is flushed): gate 419 and the bar's fixed places (bp) are gone: the bar finds its own place clear of what a step names (galPlace), and gate 468 TC-R557gal-c reads it at every step. Its breaks stay in gates/pairs/breaks/ under the same paths.",
+ "job": "gallery-instruction-bar-covers-what-a-step-checks-2026-12-15--419",
+ "about": "QA38 (batch 18, B1): the bar is off what RVF-2 and BRX-4 check, at his phone (375x761) and the small phone (320x568). Narrowed to cards RVF and BRX to keep a try short; RVW-6 and RVE-2..4 are covered by the gate's CONTROL-RECORD, not by a break here. The breaks are asked to fail at his phone only: at 320x568 the Review draws no graph and the drill's circled Play has no free band.",
+ "gate": "gates/regress/419-gallery-instruction-bar-clear-of-the-review-and-brilliant-steps.js",
+ "env": {
+  "CT_G419_CARDS": "RVF,BRX"
+ },
+ "checks": [
+  "TC-R556gb[12] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G419_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "small-320",
+   "env": {
+    "CT_G419_GEOS": "se"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "rvf2-bar-back-at-the-top",
+   "patch": "breaks/419-rvf2-bar-back-at-the-top.diff",
+   "why": "RVF-2 loses its bp, so the bar sits over the graph: TC-R556gb2 must go red",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "brx4-bar-back-at-the-top",
+   "patch": "breaks/419-brx4-bar-back-at-the-top.diff",
+   "why": "BRX-4 loses its bp, so the bar sits over the line on the solved card: TC-R556gb2 must go red",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
