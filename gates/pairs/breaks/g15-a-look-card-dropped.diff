@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..82b6779 100644
+index a687ba6..d3ae9ab 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16157,13 +16157,2 @@ function AppMain(){
+@@ -18557,13 +18557,2 @@ function AppMain(){
     ], h:91000},
 -  {id:"LST",g:"up",looks:"L19,L20",jobs:"RV35,RV30,RV24,RV27",c:"The Review list with your games: the depth menu, Fetch and Analyze in white on blue, the Won filter and its count, the players' flags",l:"The Review list with your games: the depth menu, Fetch and Analyze in white on blue, the Won filter and its count, the players' flags", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
 -   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
@@ -15,4 +15,4 @@ index a6bd899..82b6779 100644
 -      let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>60)clearInterval(_sr);},200);}},
 -    {at:56000,id:'LST-8',l:'End of card'},
 -   ], h:60000},
-   {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
+   {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. A puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');

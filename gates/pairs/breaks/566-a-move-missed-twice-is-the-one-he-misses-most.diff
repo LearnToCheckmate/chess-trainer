@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6409,7 +6409,7 @@
+ const SPOT_LEVEL=50;    // under half a pawn is level
+ function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+   for(const r of A)for(const q of reads[r.k].m){if(spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+-  const miss=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.games.length-x.games.length)||(y.times-x.times)||(y.loss-x.loss)||(x.san<y.san?-1:1))[0]||null;
++  const miss=Object.values(by).filter(o=>o.games.length>=2).sort((x,y)=>(y.games.length-x.games.length)||(y.times-x.times)||(y.loss-x.loss)||(x.san<y.san?-1:1))[0]||null;
+   if(miss){const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
+   const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
+ const spotCount=(s)=>s.n+(s.n===1?' game: ':' games: ')+[[s.w,'won'],[s.d,'drawn'],[s.l,'lost']].filter(x=>x[0]>0).map(x=>x.join(' ')).join(', ');   // '7 games: 1 won, 6 lost'

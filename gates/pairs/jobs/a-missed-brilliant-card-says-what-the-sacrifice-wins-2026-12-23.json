@@ -1,0 +1,87 @@
+{
+ "job": "a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23",
+ "about": "BR15 (#557, batch 18 B6; run question q27, the orchestrator's answer A of 23 Dec 2026, item 9): a Brilliant card says what the sacrifice wins, read off the line the review already holds. Gate 541: in node the 23 approved sentences word for word, every one of the 78 Brilliants of his 42 games played out on the gate's own board, cards kept before this build, the line a card keeps; on the bundle, at his phone and at 320x568, three kept cards solved in the drill: the words whole in the bubble, the board still, the stored line played with no engine asked. NOT COVERED: a review run by the engine in the browser that writes the cards (gate 82's E15 to E19 and gate 181 read those), the famous games (their words are written by hand), a phone held sideways.",
+ "gate": "gates/regress/541-a-brilliant-card-says-what-the-sacrifice-wins.js",
+ "checks": [
+  "TC-BR15[a-y] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-approved-words",
+   "match": "^TC-BR15a the 23 cards"
+  },
+  {
+   "name": "the-men-it-counts",
+   "match": "^TC-BR15d every sentence"
+  },
+  {
+   "name": "the-piece-that-takes-a-man-itself",
+   "match": "^TC-BR15j 15"
+  },
+  {
+   "name": "a-card-from-before",
+   "match": "^TC-BR15n "
+  },
+  {
+   "name": "his-phone-the-words",
+   "match": "^TC-BR15[ru] his phone: "
+  },
+  {
+   "name": "his-phone-the-line",
+   "match": "^TC-BR15[st] his phone: "
+  },
+  {
+   "name": "320x568",
+   "match": "^TC-BR15[r-u] 320x568: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-card-does-not-read-the-line",
+   "patch": "breaks/541-the-card-does-not-read-the-line.diff",
+   "why": "the review's line is not read: every card says only how he stands by the score, as it did before with the engine's number",
+   "mustFailIn": [
+    "the-approved-words",
+    "his-phone-the-words",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-count-runs-to-the-end-of-the-line",
+   "patch": "breaks/541-the-count-runs-to-the-end-of-the-line.diff",
+   "why": "the men are counted to the line's last move, in the middle of an exchange, so a card names a man the next move takes back",
+   "mustFailIn": [
+    "the-approved-words"
+   ]
+  },
+  {
+   "name": "a-man-on-its-old-square-is-taken-for-the-piece",
+   "patch": "breaks/541-a-man-on-its-old-square-is-taken-for-the-piece.diff",
+   "why": "the piece that takes a man itself is still looked for on the square it stood on, so another man taken there is called the piece",
+   "mustFailIn": [
+    "the-piece-that-takes-a-man-itself"
+   ]
+  },
+  {
+   "name": "an-old-card-keeps-its-number",
+   "patch": "breaks/541-an-old-card-keeps-its-number.diff",
+   "why": "a card kept before this build still closes on the engine's number and \"Hard to see, and it holds.\"",
+   "mustFailIn": [
+    "a-card-from-before",
+    "his-phone-the-words",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-solved-card-asks-the-engine-for-its-line",
+   "patch": "breaks/541-a-solved-card-asks-the-engine-for-its-line.diff",
+   "why": "the line the card keeps is not handed to the drill: a solved card waits for a search again, and a long mate shows no line at all when the search is short",
+   "mustFailIn": [
+    "his-phone-the-line",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

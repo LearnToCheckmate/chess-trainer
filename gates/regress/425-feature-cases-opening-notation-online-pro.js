@@ -71,7 +71,7 @@ const CLOUD=(cfg)=>{const me={uid:'u-me',name:'Me',displayName:'Me'};const mm={f
   // index.html's own bridge script assigns window.CTCloud AFTER this init script; a setter that ignores the write keeps the stand-in
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 const lobby=(b)=>b.page.evaluate(()=>{const t=document.body.innerText.replace(/\s+/g,' ');const btn=(re)=>[...document.querySelectorAll('button')].some(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);
-  return {qm:btn(/^⚡ Quick match/),cancel:btn(/^Cancel$/),signin:btn(/^Sign in with Google$/),finding:/🔎 Finding an opponent…/.test(t),unavail:/Matchmaking is unavailable right now: you can still play by invite code\./.test(t),
+  return {qm:btn(/^⚡ Quick match/),cancel:btn(/^Cancel$/),signin:btn(/^Sign in with Google$/),finding:/🔎 Finding an opponent…/.test(t),unavail:/Quick match is not available right now\. You can still play a friend with an invite code\./.test(t),
     files:(t.match(/\b(a b c d e f g h|h g f e d c b a)\b/)||[null])[0],them:/\bThem\b/.test(t),mm:window.__mm?{find:window.__mm.find.length,cancel:window.__mm.cancel,watch:window.__mm.watch,cb:!!window.__mm.cb}:null};});
 L.run(async()=>{
   // ════════ A: the opening is named, by the game ════════
@@ -90,7 +90,7 @@ L.run(async()=>{
   if(on('b')){
     const b=await L.launch({geo:GEO,name:'g425b',store:STORE});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;L.note('B did not reach Home: '+String(e.message||e).slice(0,140));}
     const NOTE='Every square has a name, and every move is written down.';
-    const tilesUp=()=>b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return /^(\u{1F4C8} Review Free game reviews|\u265F\uFE0F Play Computer or a friend)/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;}).length);
+    const tilesUp=()=>b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return /^(\u{1F4C8} Review (?:Learn from your own games|Review your games)|\u265F\uFE0F Play Computer or a friend)/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;}).length);
     const t0=await tilesUp();L.say(ok&&t0===2,'TC-FT-NOTATION DENOMINATOR on Home the Review and Play tiles are on screen, read by their words ('+t0+' of 2) - the reader the \'Home is down\' line uses',{t0});
     const before=await leaf(b,NOTE);const h=ok?await tapWords(b,COACH,1500):{found:false};
     const sheet=await leaf(b,'Your coach');
@@ -99,7 +99,7 @@ L.run(async()=>{
     L.say(r.found&&r.onTop,'TC-FT-NOTATION PRECONDITION the plan shows the row \'Read chess notation\' and the tap point is that row',r);
     const a=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};const lf=(s)=>[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()===s&&vis(e));
       const head=lf('Read chess notation'),sub=lf('Every square has a name, and every move is written down.');let onTop=false;if(sub){const q=sub.getBoundingClientRect();const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);onTop=!!at&&(at===sub||sub.contains(at)||at.contains(sub));}
-      return {head:!!head,sub:!!sub,onTop,coach:!![...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Your coach'&&vis(e)),tiles:[...document.querySelectorAll('button')].filter(x=>/^(\u{1F4C8} Review Free game reviews|\u265F\uFE0F Play Computer or a friend)/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&vis(x)).length};});
+      return {head:!!head,sub:!!sub,onTop,coach:!![...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Your coach'&&vis(e)),tiles:[...document.querySelectorAll('button')].filter(x=>/^(\u{1F4C8} Review (?:Learn from your own games|Review your games)|\u265F\uFE0F Play Computer or a friend)/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&vis(x)).length};});
     L.say(a.head&&a.sub&&a.onTop,'TC-FT-NOTATION the tap lands on the notation trainer: its title and \'Every square has a name...\' are on screen and nothing covers them',a);
     L.say(!a.coach&&a.tiles===0,'TC-FT-NOTATION and the plan sheet and Home are both down (Your coach '+a.coach+', Home tiles on screen '+a.tiles+')',a);
     L.say(b.errs.length===0,'TC-FT-NOTATION zero app errors',b.errs.slice(0,3));await b.close();
@@ -122,7 +122,7 @@ L.run(async()=>{
     { const b=await L.launch({geo:GEO,name:'g425c-fail',store:STORE});await b.ctx.addInitScript(CLOUD,{fail:true});await b.open();await b.settle(1200);
       try{await P.states['online-continue'](b);}catch(e){L.note('C fail route: '+String(e.message||e).slice(0,140));}await b.settle(800);const f0=await lobby(b);
       await tapWords(b,'^⚡ Quick match',900);const f1=await lobby(b);
-      L.say(f0.qm&&!f0.unavail&&f1.mm.find===1&&f1.unavail&&!f1.finding&&f1.qm,'TC-FT-QM a search the cloud refuses says \'Matchmaking is unavailable right now: you can still play by invite code.\' and is not left searching',{f0,f1});
+      L.say(f0.qm&&!f0.unavail&&f1.mm.find===1&&f1.unavail&&!f1.finding&&f1.qm,'TC-FT-QM a search the cloud refuses says \'Quick match is not available right now. You can still play a friend with an invite code.\' and is not left searching',{f0,f1});
       await b.close(); }
     { const b=await L.launch({geo:GEO,name:'g425c-out',store:STORE});await b.open();await b.settle(1000);
       try{await P.states['online-continue'](b);}catch(e){L.note('C signed-out route: '+String(e.message||e).slice(0,140));}await b.settle(800);const s=await lobby(b);
@@ -146,7 +146,7 @@ L.run(async()=>{
   }
   // ════════ E: the upgrade messages, by their trigger ════════
   if(on('e')){
-    const LAST='You have used your 3 free looks at the Coach. It is part of Pro, and Pro is coming.',FIRST='Sign in first to upgrade.';
+    const LAST='You have used your 3 free looks at your coach\u2019s plan. It is part of Pro, and Pro is coming. Coach mode in New game and your reviews stay free.',FIRST='Sign in first to upgrade.';
     { const b=await L.launch({geo:GEO,name:'g425e-third',store:Object.assign({ct_coachfree:'2'},STORE)});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;}
       const h=ok?await tapWords(b,COACH,1500):{found:false};const sheet=await leaf(b,'Your coach');const last=await leaf(b,LAST);const n=await b.page.evaluate(()=>localStorage.getItem('ct_coachfree'));
       L.say(h.found&&h.onTop&&sheet&&!last&&n==='3','TC-FT-PRO PRECONDITION a free player\'s third Coach look opens the plan and is counted (ct_coachfree 2 -> '+n+'), with no upgrade message',{h,sheet,last,n});await b.close(); }

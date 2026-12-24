@@ -7,11 +7,13 @@
 //
 //   const Z=require('./drive/puzzles');  await Z.states['train-solved'](b);  const m=await b.metrics();
 //
-// THE PUZZLES: PZ is sorted by rating; the Novice tier is PZ[0..110]. Fresh store -> ▶ Start training opens
-// PZ[0] = g0 (White, mate in 2: Re8+ Rf8 Rxf8#, hint 51 chars). The longest hint in the tier is c0 = PZ[95]
-// (113 chars, Qd8#, verdict 150 chars): the 'long-*' states seed PZ[0..94] as solved and open the Novice node on
-// the roadmap (rank 1 by then, so 'Start training' would open Apprentice; the node opens the tier's first
-// unsolved). 'rankup' seeds PZ[0..8] and solves PZ[9] (g9: Qxd8+ Bxd8 Rxd8#), the 10th Novice solve = RANK UP.
+// THE PUZZLES [batch 18 PZ24, jobs/novice-opens-with-the-simplest-boards-2026-12-23]: Novice opens with the eight basic boards written by hand, so a fresh
+// store's Start training opens c2, the two-rook ladder (White, mate in 1: Rb8#) - the state 'train-first'. The other 'train' states want a puzzle of two moves: they go on from
+// there to g0 (White, mate in 2: Re8+ Rf8 Rxf8#), which was the first one until PZ24, by the app's own count box (toPz: a tap on the count, its number, Go). WHERE a puzzle
+// stands is read from chess.jsx (PACK, place), never typed, so a new order moves every test with it.
+// The 'long-*' states are c0 (Qd8#, a hand written hint of two sentences and a verdict of 150 characters): they seed 95 solved Novice puzzles and the two before it, and open
+// the Novice node on the roadmap (rank 1 by then, so 'Start training' would open Apprentice; the node opens the tier's first unsolved). 'rankup' seeds g0..g8 as
+// solved and solves the first one left, the ladder: the 10th Novice solve = RANK UP.
 //
 // STATES:
 //   roadmap            Puzzles tile, fresh store: the Novice card, ▶ Start training, the road (scrolled to top)
@@ -19,7 +21,9 @@
 //   roadmap-rank1      seeded: Novice done (95 solved), Apprentice the active tier
 //   daily3             Home 'Daily 3' card with today's lesson already done (ct_daily3) - it opens the puzzle roadmap
 //   daily3-solved      … then ▶ Start training and a solve (ct_daily3.puz should read 1)
-//   train              ▶ Start training: PZ[0], nothing played
+//   train-first        ▶ Start training on a fresh store: Novice's first puzzle, the two-rook ladder (mate in 1), number 1 of the rank
+//   first-solved       … and solved (Rb8#); first-fail a wrong move in it (Rb7), first-hint its hint: the count reads number 1 in all of them
+//   train              … then on to g0 by the count box: a mate in 2, nothing played
 //   train-show         👁 Show (the solution squares highlighted, the 👁 message in the verdict box)
 //   train-step1        Re8+ played: '✓ Re8+ — good! Now finish it.' and Black's reply Rf8 auto-played
 //   train-solved       Rxf8# played: '🎉 Solved! …'; the row is Previous move, Hint (off), Show move (off), Reset, Next move (off), the count row under it (#554 item 117)
@@ -29,21 +33,26 @@
 //   train-hint         💡 Hint: the hint in the white bubble over the card (batch 18 PZ13; it took the header row before)
 //   train-hint-show    … then 👁 Show (the 👁 line in the bubble, in the hint's place)
 //   train-next-before  the Next chevron BEFORE solving (A-10)
-//   train-prev         the Previous puzzle triangle from the tier's first puzzle: switched off since #554 item 117 (his Q27), so the tap changes nothing
+//   train-prev         the Previous puzzle triangle from the tier's first puzzle (train-first): switched off since #554 item 117 (his Q27), so the tap changes nothing
 //   train-back         back to the roadmap from the training puzzle (the corner button 'Back to Roadmap'; '‹ Roadmap' before #550 FMT-A-02)
 //   free-play          🧩 Free play — browse any puzzle (from the roadmap; header 'Free play · ✓ 0')
-//   free-play-next     … then the Next chevron (PZ[1], Black to move: the board flips)
-//   long-hint          PZ[95] (c0) with 💡 Hint: the longest hint of the Novice tier, in the bubble
-//   long-solved        PZ[95] solved with Qd8#: the 150-char verdict in the one-line box
-//   long-fail          PZ[95] with a wrong move (Qd7)
+//   free-play-next     … then the Next chevron (PZ[1], White to move since PZ24; it was one with Black to move and the board flipped)
+//   long-hint          c0 with 💡 Hint: a hand written hint of two sentences, in the bubble
+//   long-solved        c0 solved with Qd8#: the 150-char verdict in the one-line box
+//   long-fail          c0 with a wrong move (Qd7)
 //   rankup             the 10th Novice solve: the RANK UP overlay
 //   rankup-continue    … 'Stay in Novice' pressed (the solved puzzle under it); it was Continue until batch 18 PZ12, and still is on the top rank
 //   a06                the gallery card A-06 (puzzle with a hint showing) - the reference numbers
 'use strict';
 const PZKEY='chesstrainer.progress.v1',PZUKEY='chesstrainer.unlock.v1';
-// PZ[0..94] on the live bundle (PZGEN_RAW sorted by rating; the first 95 are g0..g94 in order)
+// 95 and 9 solved puzzles of the Novice tier (the generated ones with the lowest ratings; until PZ24 they were the first of the pack in this order)
 const FIRST95=Array.from({length:95},(_,i)=>'g'+i);
 const FIRST9=Array.from({length:9},(_,i)=>'g'+i);
+// THE PACK AS THE APP ORDERS IT, from chess.jsx's own lines PUZZLES to PZ_TIERS (CT_SRC: the source a control's bundle was built from): place(id) = {i its place in the pack, n its
+// number in its rank, of how many, p the puzzle}; null when there is no such puzzle
+const PACK=(()=>{try{const L=require('fs').readFileSync(process.env.CT_SRC||require('path').join(__dirname,'..','..','chess.jsx'),'utf8').split('\n');const a=L.findIndex(l=>l.startsWith('const PUZZLES=[')),z=L.findIndex(l=>l.startsWith('const PZ_TIERS='));
+  return Function(L.slice(a,z+1).join('\n')+';return {PZ,PZ_TIERS};')();}catch(e){return {PZ:[],PZ_TIERS:[]};}})();
+const place=(id)=>{const i=PACK.PZ.findIndex(p=>p.id===id),t=PACK.PZ_TIERS.findIndex(x=>i>=x.start&&i<x.end);return t<0?null:{i,t,n:i-PACK.PZ_TIERS[t].start+1,of:PACK.PZ_TIERS[t].count,p:PACK.PZ[i]};};
 // batch 18 PZ12 (his question 254 A): the Rank up card's way to go on where he is - 'Stay in Novice' (the tier he is training in, or free play), Continue on the top rank and on an older bundle
 const RANK_STAY=/^(Stay in (Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster|free play)|Continue)$/;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -120,7 +129,17 @@ async function scrollTo(b,where){await b.page.evaluate((w)=>{const de=document.s
 async function btnRects(b){return b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;}).map(x=>{const r=x.getBoundingClientRect();return {t:(x.innerText||x.getAttribute('aria-label')||x.title||'').replace(/\s+/g,' ').trim().slice(0,40),x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),dis:x.disabled};}));}
 async function waitMsg(b,re,ms){const t0=Date.now();while(Date.now()-t0<(ms||4000)){const m=await msg(b);if(m&&re.test(m.text))return m;await b.page.waitForTimeout(60);}return msg(b);}
 
-async function startTraining(b){await b.home();await b.tile('Puzzles');await b.settle(400);await tapBtn(b,/^(Start training|Train next puzzle)$/,900);}
+async function startTraining(b){await b.home();await b.tile('Puzzles');await b.settle(400);await tapBtn(b,/^(Start training|Solve the next puzzle)$/ /* HM21: it read Train next puzzle */,900);}
+// is puzzle p on the board: a piece on every square where its position has one and nowhere else, whichever way the board faces
+async function isUp(b,p){const on=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>1).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
+  return g?[...g.children].slice(0,64).map(c=>(c.querySelector('img')||/[\u2654-\u265F]/.test(c.textContent||''))?'1':'0').join(''):'';});
+  const want=p.fen.split(' ')[0].split('/').map(r=>r.replace(/\d/g,d=>'0'.repeat(+d)).replace(/[a-zA-Z]/g,'1')).join('');return on===want||on===[...want].reverse().join('');}
+// toPz(b,id) [PZ24]: from a puzzle of its rank (or Free play) to the puzzle with this id, as a player goes: a tap on the count, the number, Go. An older bundle has it at another number:
+// number 1 is tried too, and a puzzle that is not on the board after that is an error, never another puzzle taken for it
+async function toPz(b,id,wait){const q=place(id);if(!q)throw new Error('toPz: the pack has no '+id);
+  for(const k of [0,1]){if(await isUp(b,q.p))return q;await b.page.locator('[data-ct="pz-count"]').first().click({timeout:8000});await b.page.waitForTimeout(250);
+    const all=await b.page.getAttribute('[data-ct="pz-go-num"]','placeholder');await b.page.fill('[data-ct="pz-go-num"]',String(k?1:new RegExp(' '+PACK.PZ.length+'$').test(all||'')?q.i+1:q.n));await b.page.click('[data-ct="pz-go-btn"]');await b.page.waitForTimeout(wait==null?500:wait);}
+  if(!await isUp(b,q.p))throw new Error('toPz: '+id+' is not on the board');return q;}
 
 const S={};
 S['roadmap']=async(b)=>{await fresh(b);await b.tile('Puzzles');await b.settle(500);await scrollTo(b,'top');};
@@ -128,8 +147,9 @@ S['roadmap-bottom']=async(b)=>{await S['roadmap'](b);await scrollTo(b,'end');};
 S['roadmap-rank1']=async(b)=>{await seedSolved(b,FIRST95);await b.tile('Puzzles');await b.settle(500);await scrollTo(b,'top');};
 S['daily3']=async(b)=>{await setStore(b,{[PZKEY]:null,[PZUKEY]:null,ct_daily:null,ct_daily3:{date:today(),lesson:1,puz:0}});await b.home();await b.tapText(/Today [0-3] of 3/,{wait:800});/* #550: the Daily 3 card is the one Today card now */};
 // the Daily 3 card lands on the roadmap (setMode('puzzle')); Start training + a solve should bump ct_daily3.puz to 1
-S['daily3-solved']=async(b)=>{await S['daily3'](b);await tapBtn(b,/^(Start training|Train next puzzle)$/,900);await b.move('e1','e8',0);await waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await waitMsg(b,/^🎉/,3000);await b.settle(1400);};
-S['train']=async(b)=>{await fresh(b);await startTraining(b);};
+S['daily3-solved']=async(b)=>{await S['daily3'](b);await tapBtn(b,/^(Start training|Solve the next puzzle)$/ /* HM21: it read Train next puzzle */,900);await toPz(b,'g0');await b.move('e1','e8',0);await waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await waitMsg(b,/^🎉/,3000);await b.settle(1400);};
+S['train-first']=async(b)=>{await fresh(b);await startTraining(b);};
+S['train']=async(b)=>{await S['train-first'](b);await toPz(b,'g0');};
 S['train-show']=async(b)=>{await S['train'](b);await tapBtn(b,/^(👁 Show|Show move)$/,600);};
 S['train-step1']=async(b)=>{await S['train'](b);await b.move('e1','e8',0);await waitMsg(b,/^✓/,3000);await b.settle(900);};   // the reply Rf8 comes 450 ms later
 S['train-solved']=async(b)=>{await S['train-step1'](b);await b.move('e8','f8',0);await waitMsg(b,/^🎉/,3000);await b.settle(1400);};  // pzBurst confetti 1.2 s
@@ -139,25 +159,31 @@ S['train-fail-reset']=async(b)=>{await S['train-fail'](b);await tapBtn(b,/^(↺ 
 S['train-hint']=async(b)=>{await S['train'](b);await tapBtn(b,/^(💡 Hint|Hint)$/,600);};
 S['train-hint-show']=async(b)=>{await S['train-hint'](b);await tapBtn(b,/^(👁 Show|Show move)$/,600);};
 S['train-next-before']=async(b)=>{await S['train'](b);await tapAria(b,'Next puzzle',600);};
-S['train-prev']=async(b)=>{await S['train'](b);await tapAria(b,'Previous puzzle',600);};
+// the first puzzle itself (number 1 of its rank), for a test that reads the count or its first place
+S['first-solved']=async(b)=>{await S['train-first'](b);await b.move('b6','b8',0);await waitMsg(b,/^🎉/,3000);await b.settle(1400);};
+S['first-fail']=async(b)=>{await S['train-first'](b);await b.move('b6','b7',0);await waitMsg(b,/^✗/,3000);await b.settle(400);};
+S['first-hint']=async(b)=>{await S['train-first'](b);await tapBtn(b,/^(💡 Hint|Hint)$/,600);};
+S['train-prev']=async(b)=>{await S['train-first'](b);await tapAria(b,'Previous puzzle',600);};
 S['train-back']=async(b)=>{await S['train'](b);await tapAria(b,'Back to Journey',600).catch(()=>tapAria(b,'Back to Roadmap',600)).catch(()=>tapBtn(b,/^‹ Roadmap$/,600));await scrollTo(b,'top');};   // #550 FMT-A-02: the back is the 44x44 corner button, its words in its accessible name (the old '‹ Roadmap' text kept as the fallback for an older bundle)
 S['free-play']=async(b)=>{await S['roadmap'](b);await tapBtn(b,/^🧩 Free play/,800);};
 S['free-play-next']=async(b)=>{await S['free-play'](b);await tapAria(b,'Next puzzle',600);};
-// PZ[95] = c0 through the Novice node with 95 solved
+// c0 through the Novice node with 95 solved and the two that stand before it
 // the Novice node reads '✓ Novice' once the tier's 10 are solved (rank 1), '🌱 Novice n/10' before that
-async function openC0(b){await seedSolved(b,FIRST95);await b.tile('Puzzles');await b.settle(500);await tapBtn(b,/^(✓|🌱)\s*Novice/,900);
+async function openC0(b){await seedSolved(b,FIRST95.concat(['c2','c3']));await b.tile('Puzzles');await b.settle(500);await tapBtn(b,/^(✓|🌱)\s*Novice/,900);
   const goal=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||''):'';});
-  if(!/mate in 1/.test(goal))throw new Error('openC0: expected PZ[95] (White to play — mate in 1), got: '+goal.replace(/\s+/g,' ').slice(0,120));}
+  if(!/mate in 1/.test(goal))throw new Error('openC0: expected c0 (White to play — mate in 1), got: '+goal.replace(/\s+/g,' ').slice(0,120));}
 S['long-hint']=async(b)=>{await openC0(b);await tapBtn(b,/^(💡 Hint|Hint)$/,600);};
 S['long-solved']=async(b)=>{await openC0(b);await b.move('d1','d8',0);await waitMsg(b,/^🎉/,3000);await b.settle(1400);};
 S['long-fail']=async(b)=>{await openC0(b);await b.move('d1','d7',0);await waitMsg(b,/^✗/,3000);await b.settle(400);};
-// the 10th Novice solve: PZ[9] = g9 (Qd5xd8+, Bf6xd8, Rd1xd8#)
-S['rankup']=async(b)=>{await seedSolved(b,FIRST9);await startTraining(b);
+// tenth(b): the 10th Novice solve, on the puzzle Start training opens with FIRST9 solved: the first one left, the ladder (Rb6-b8#); until PZ24 it was g9 (Qd5xd8+, Bf6xd8, Rd1xd8#), which an
+// older bundle still opens
+async function tenth(b){if(await isUp(b,{fen:'7k/R7/1R6/8/8/8/8/6K1 w'})){await b.move('b6','b8',0);await b.settle(1600);return;}
   const goal=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||''):'';});
-  if(!/mate in 2/.test(goal))throw new Error('rankup: expected PZ[9] (White to move — mate in 2), got: '+goal.replace(/\s+/g,' ').slice(0,120));
-  await b.move('d5','d8',0);await waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('d1','d8',0);await b.settle(1600);};
+  if(!/mate in 2/.test(goal))throw new Error('tenth: expected the ladder or g9 (White to move — mate in 2), got: '+goal.replace(/\s+/g,' ').slice(0,120));
+  await b.move('d5','d8',0);await waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('d1','d8',0);await b.settle(1600);}
+S['rankup']=async(b)=>{await seedSolved(b,FIRST9);await startTraining(b);await tenth(b);};
 S['rankup-continue']=async(b)=>{await S['rankup'](b);await tapBtn(b,RANK_STAY,700);};
 S['a06']=async(b)=>{await S['train-hint'](b);await b.settle(1200);};   // #550 jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card: was b.card('A-06',7000) - the first puzzle with its hint up, now by the player's route (Puzzles -> Start training -> 💡 Hint), as gate 12 has entered it since #549
 
-module.exports={states:S,RANK_STAY,fresh,seedSolved,setStore,tapBtn,tapAria,msg,said,crosses,saidEnd,sayClose,waitMsg,sig,scrollBox,scrollTo,btnRects,startTraining,FIRST95,FIRST9,PZKEY,PZUKEY,
+module.exports={states:S,RANK_STAY,fresh,seedSolved,setStore,tapBtn,tapAria,msg,said,crosses,saidEnd,sayClose,waitMsg,sig,scrollBox,scrollTo,btnRects,startTraining,toPz,isUp,tenth,place,PACK,FIRST95,FIRST9,PZKEY,PZUKEY,
   notes:'Home -> Puzzles tile opens the roadmap (pzView roadmap): the Novice card with ▶ Start training, the road with one 96px node per tier (only unlocked nodes are enabled), then 🧩 Free play, 🌐 Online puzzles and the Unlock code row below the fold. Start training / a node / Free play open the browse view (data-ct pz-top: the header row "‹ Roadmap | n / 890 · rating | tier · ✓ solved", the goal card, a one-line verdict box on phones; the board; pz-bottom: ‹ | 💡 Hint | 👁 Show | ↺ Reset | › on one row, ‹ | Next › once solved). A hint replaces the header row (pz-hint-head, 3-line clamp) instead of the verdict box. Moves are piece-tap then target-tap. Progress persists in localStorage chesstrainer.progress.v1 ({solved:{id:1},streak,best,xp,...}) - every state clears or seeds it and reloads first.'};

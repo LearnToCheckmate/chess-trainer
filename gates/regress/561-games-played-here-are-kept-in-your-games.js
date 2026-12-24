@@ -26,7 +26,8 @@
 //  TC-RV79-h the bin asks on the card, which keeps its height; Remove takes the card away, and it stays away after a restart;
 //  TC-RV79-i a game on one device ended by mate: one row, both names and the bare result, and its review is opened from White's side as from its own last screen;
 //  TC-RV79-j an online game that ends: one row from its record, the other side's name, WON; the same record again (a word of chat) is no second row;
-//  TC-RV79-k its row removed, the next word of chat does not bring it back;
+//  TC-RV79-k its row removed, the next word of chat does not bring it back; TC-AC16p (batch 18, B2, jobs/his-pasted-games-are-kept-in-the-account-2026-12-23) nor does the record read again after
+//            the app was closed: the mark of what he took off is the account's, so it holds on his other phone too;
 //  TC-RV79-l (kunal761, se, w812h375) the card's words are whole, 12 points or more; the bin and the depth button 44 by 44 or more, clear of each other, a tap on each lands on it;
 //  TC-RV79-m (a list with an account's games) each game stands once: one played against a player an account's game also names is its own card, and one that the account's list holds
 //            itself (the same names and moves) is the account's card and no second one;
@@ -141,11 +142,13 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     try{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});r.before=await rows(b);
       await come(b,{result:'1-0',status:'over',endBy:'resign',resignedBy:'b'});await b.settle(500);r.rows=await rows(b);await come(b,{chat:[{by:'b',t:'gg',at:1}]});r.again=await rows(b);
       await list(b);r.cards=await cards(b);await b.shot('561-online-card');await tapOn(b,'game-remove',0);await tapOn(b,'game-remove-yes',0);r.gone=await rows(b);await come(b,{chat:[{by:'b',t:'gg',at:1},{by:'b',t:'again?',at:2}]});r.later=await rows(b);r.cards2=await cards(b);
+      /* AC16 (batch 18, B2) */await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN,result:'1-0',status:'over',endBy:'resign',resignedBy:'b'});await b.settle(700);r.next=await rows(b);
     }catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,220);}
     const row=r.rows&&r.rows[0],c=r.cards&&r.cards[0],why=r.err?' ('+r.err+')':'';
     L.say(!!r.before&&r.before.length===0&&!!r.rows&&r.rows.length===1&&row.here==='o'&&row.uc==='w'&&row.white==='Me'&&row.black==='Them'&&row.res==='1-0'&&row.n===10&&!!r.again&&r.again.length===1&&r.again[0].id===row.id&&!!c&&r.cards.length===1&&c.names==='Them'&&c.src==='Played here'&&c.res==='WON'&&c.side==='w',
       T+'j an online game ends (they resign): no row before ('+(r.before&&r.before.length)+'), then one from its record ('+(row?row.white+' vs '+row.black+', '+row.res:'NONE')+'), still one after a word of chat ('+(r.again&&r.again.length)+'); its card "'+(c&&c.text)+'"'+why,{rows:r.rows,card:c});
     L.say(!r.err&&!!r.gone&&r.gone.length===0&&!!r.later&&r.later.length===0&&!!r.cards2&&r.cards2.length===0,T+'k its row removed ('+(r.gone&&r.gone.length)+' left), the next word of chat does not bring it back ('+(r.later&&r.later.length)+' rows, '+(r.cards2&&r.cards2.length)+' cards)'+why,{gone:r.gone,later:r.later});
+    L.say(!r.err&&!!r.gone&&r.gone.length===0&&!!r.next&&r.next.length===0,'kunal761: TC-AC16p nor does its record, read again after the app was closed and opened ('+(r.next&&r.next.length)+' rows): on his other phone it would come back the same way'+why,{next:r.next});
     await errs(b,T,'an online game');}
   // ---- the card at three sizes ----
   const HERE=()=>{const t=Date.now();return [E.hereRow(text('You','Pip','1-0',TEN),'c','w',t-1000),E.hereRow(text('White','Black','1/2-1/2',TEN.replace('5. d3 d6','5. d4 d6')),'p','w',t-2000),E.hereRow(text('Bartholomew Featherstonehaugh','Me','1-0',TEN.replace('4. c3','4. Nc3'),'[WhiteElo "1900"]\n'),'o','b',t-3000)];};
@@ -172,7 +175,7 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
       await b.tapCt('gf-clear');await b.settle(300);const box=b.page.locator('input[data-ct="glist-search"]').first();await box.fill('played');await b.settle(500);r.found=await names();await box.fill('');await b.settle(300);
     }catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,220);}
     const why=r.err?' ('+r.err+')':'',n=(a,re)=>(a||[]).filter(x=>re.test(x)).length;
-    L.say(!!r.all&&r.all.length===12&&r.count==='12 loaded'&&n(r.all,/^Pip \[Played here\]$/)===1&&n(r.all,/^Pip \[anna\]$/)===1&&n(r.all,/^Boris \[anna\]$/)===1&&n(r.all,/Boris|Anna/)===1&&n(r.all,/\[Played here\]$/)===3&&n(r.all,/\[Pasted\]$/)===1,
+    L.say(!!r.all&&r.all.length===12&&r.count==='12 games'&&n(r.all,/^Pip \[Played here\]$/)===1&&n(r.all,/^Pip \[anna\]$/)===1&&n(r.all,/^Boris \[anna\]$/)===1&&n(r.all,/Boris|Anna/)===1&&n(r.all,/\[Played here\]$/)===3&&n(r.all,/\[Pasted\]$/)===1,
       T+'m eight of his account\'s games, three played here, one pasted, and one played here that the account holds too: '+(r.all&&r.all.length)+' cards ('+r.count+'), each game once - Pip played here and the account\'s game against a Pip are two, the game the account holds is its card alone'+why,r.all);
     L.say(!!r.chips&&r.chips.includes('Played here')&&r.chips.includes('Pasted')&&r.chips.includes('anna')&&!!r.here&&r.here.length===3&&r.here.every(x=>/\[Played here\]$/.test(x))&&!!r.found&&r.found.length===3&&r.found.every(x=>/\[Played here\]$/.test(x)),T+'n Filter has Played here beside Pasted and the account ('+(r.chips||[]).filter(x=>/Played here|Pasted|anna/.test(x)).join(', ')+'): it leaves '+(r.here&&r.here.length)+' cards, and the name box finds the same '+(r.found&&r.found.length)+' by "played"'+why,{chips:r.chips,here:r.here,found:r.found});
     L.say(!!r.won&&r.won.join()==='Pip [Played here]'&&!!r.draw&&r.draw.join()==='White vs Black [Played here]'&&!!r.lost&&r.lost.join()==='Bartholomew Featherstonehaugh [Played here]',T+'o under Played here, Won leaves "'+(r.won||[]).join('; ')+'", Draw "'+(r.draw||[]).join('; ')+'", Lost "'+(r.lost||[]).join('; ')+'"'+why,{won:r.won,draw:r.draw,lost:r.lost});

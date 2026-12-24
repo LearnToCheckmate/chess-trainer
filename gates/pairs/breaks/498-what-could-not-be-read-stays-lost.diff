@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index aa68ee36..def83873 100644
+index a86ac38..840b361 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8528,3 +8528,3 @@ function AppMain(){
+@@ -9786,3 +9786,3 @@ function AppMain(){
              return;}}
 -        if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
 +        if(k==='ct_accts'||STORE_SET_ASIDE.indexOf(k)>=0)return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
-         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
+         const revs=k===PASTE_K?pasteReviewsOf(cloudV):null;if(revs)pasteAcctRef.current=String(prog[k]);   /* AC16: the reviews that came with the rows, and the account's text as it stands */

@@ -42,6 +42,9 @@
 // the sign-in account is gone. What that phone has seen it never makes again (AC15, gate 530); whether the service takes a write from it at all in that hour was not tried. To see it:
 // sign in on two phones, delete the account on one, then solve a puzzle on the other within the hour and look in the Firebase console whether users/<his id> exists again.
 // The hint switch is reached by taps the page is given as clicks (no pointer); nothing here measures a layout.
+// CONTROL-RECORD: c3d16e0d 2026-12-24 total=10 red=5 scope=env:CT_G596_ONLY=node,CT_INDEX=index.html@96b3adcc how=#557 AC19 (batch 18, B2), THE PAGE BEFORE THIS JOB (index.html md5 d04ea7cf0f27), in node: the deletion goes on without Google's window whatever the age of the sign-in (b, c), and after a stop at the last step the next save makes the account's document again (e, f, g); this tree's page (c2b0c8487c43) 10 of 10
+// CONTROL-RECORD: c3d16e0d 2026-12-24 total=10 red=3 scope=env:CT_G596_ONLY=node,CT_INDEX=index.html+596-the-hold-ends-with-every-answer.diff how=#557 AC19 (batch 18, B2), the break the-hold-ends-with-every-answer (index.html md5 0ae37230d39d), in node: the page lets go of its hold on every failed answer, so e, f and g are red; this tree's page 10 of 10
+// CONTROL-RECORD: c3d16e0d 2026-12-24 total=10 red=2 scope=env:CT_G596_ONLY=node,CT_INDEX=index.html+596-the-deletion-goes-on-unconfirmed.diff how=#557 AC19 (batch 18, B2), the break the-deletion-goes-on-unconfirmed (index.html md5 d4f48f99732c), in node: documents are removed though Google confirmed nothing, so b and c are red; this tree's page 10 of 10
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G596_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html'),PAGE=fs.readFileSync(IDX,'utf8');
@@ -137,7 +140,7 @@ const says=(b,sel)=>ev(b,(s)=>{const e=document.querySelector(s);return e?(e.inn
 const screen=(b)=>ev(b,()=>(document.body.innerText||'').replace(/\s+/g,' '));
 const signed=(b)=>ev(b,()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||''));return x?x.title:null;});   // the button on Home: 'Account' signed in, 'Sign in' signed out
 // Home, without opening the app again (a reload would end the page, and with it the hold this gate is about): out of a lesson by its own close, out of a sheet by its own
-const goHome=async(b)=>{for(let i=0;i<3&&!(await b.onHome().catch(()=>false));i++){if(!(await click(b,'[data-ct="lesson-close"]')))await click(b,'button','^Home$');await b.settle(600);}return b.onHome().catch(()=>false);};
+const goHome=async(b)=>{for(let i=0;i<3&&!(await b.onHome().catch(()=>false));i++){if(!(await click(b,'[data-ct="lesson-close"],[data-ct="coach-home"]')))await click(b,'button','^Home$');await b.settle(600);}return b.onHome().catch(()=>false);};
 const sheet=async(b)=>{if(await says(b,'[data-ct="acct-delete"],[data-ct="acct-left"],[data-ct="acct-signout"]')!==null)return true;const ok=await ev(b,()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||''));if(!x)return false;x.click();return true;});await b.settle(650);return !!ok;};
 const shut=async(b)=>{const ok=await ev(b,()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1&&/^(Close|\u2715)$/.test((x.getAttribute('aria-label')||x.title||x.innerText||'').trim())).pop();if(!e)return false;e.click();return true;});await b.settle(450);return ok;};
 // Delete my account, tapped; the words that stand when it has answered (or null when the page was loaded again, which is what a finished deletion does)
@@ -219,14 +222,14 @@ L.run(async()=>{
     L.say(!!r.go&&/^Your data was removed from your account, but the sign-in account itself could not be removed \(auth\/network-request-failed\)\. Check your connection and tap Delete my account again\.$/.test(r.msg||'')&&a.gone&&a.names.length===0,'stop TC-AC19r Google\'s window cannot be asked, he signed in a minute ago, and the line drops before the last step: the words say what is removed and what is not ("'+r.msg+'"), and every document of his is gone ('+(a.gone?'none':a.has)+')',{r,a});
     await click(b,'[data-ct="acct-delete-cancel"]');await b.settle(300);await shut(b);await goHome(b);
     // (s) a free look at the Coach: Home's own row
-    const f0=+(await LS(b,'ct_coachfree'))||0,look=await click(b,'div','^your coach$','i');await b.settle(400);const f1=+(await LS(b,'ct_coachfree'))||0;
+    const f0=+(await LS(b,'ct_coachfree'))||0,look=await click(b,'button','Your coach: today');await b.settle(400);const f1=+(await LS(b,'ct_coachfree'))||0;
     L.say(!!look&&f1===f0+1,'stop TC-AC19s PRECONDITION a free look at the Coach was taken on Home (the count here '+f0+' to '+f1+')',{look,f0,f1});
     let t=await quiet(b,T,'TC-AC19s','the free look, 2.5 seconds on',r.at,2500);
     // (u) the first save of a sign-in: the sign-in answers again with the document gone
     await ev(b,()=>window.__g596.emit());t=await quiet(b,T,'TC-AC19u','the sign-in answers again, the account having no document',t,1500);
     // (t) a hint choice, in a lesson's practice
     await shut(b);await goHome(b);
-    const h0=await LS(b,'ct_hintprefs');await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Got it');await b.settle(500);await click(b,'button','Now I\'ll try it');await b.settle(900);
+    const h0=await LS(b,'ct_hintprefs');await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Watch the moves');await b.settle(500);await click(b,'[data-ct="lesson-try"]');await b.settle(900);
     const sw=await click(b,'[data-ct="lesson-hints"]');await b.settle(300);const h1=await LS(b,'ct_hintprefs');
     L.say(!!sw&&h1!==h0&&!!h1,'stop TC-AC19t PRECONDITION the hint switch of a lesson was reached and the choice is on this phone ('+(h0||'none')+' to '+(h1||'none')+')',{sw,h0,h1});
     t=await quiet(b,T,'TC-AC19t','the hint choice, 2 seconds on',t,2000);
@@ -248,7 +251,7 @@ L.run(async()=>{
     const n0=await OPENS(b),so=await click(b,'[data-ct="acct-signout"]');await b.settle(400);const ticked=await ev(b,()=>{const e=document.querySelector('[data-ct="acct-signout-wipe"]');return e?!!e.checked:null;});
     const t1=await NOW(b),go=await click(b,'[data-ct="acct-signout-go"]');const re=await till(b,async()=>(await OPENS(b))>n0||(await says(b,'[data-ct="acct-signout-unsent"]'))!==null,9000);const took=(await NOW(b))-t1,unsent=await says(b,'[data-ct="acct-signout-unsent"]');
     await drawn(b);await b.settle(900);const a=await absent(b),here=await LS(b,'ct_learnprog');
-    L.say(!!r.go&&!!so&&ticked===true&&!!go&&!!re&&unsent===null&&took<4000&&(await OPENS(b))>n0&&(await signed(b))==='Sign in'&&a.gone&&a.names.length===0&&here===null,'out TC-AC19v Sign out as it stands (Remove my data ticked), with a lesson marked since the stop: no question about a backup that could not be sent ('+(unsent===null?'none':'"'+unsent.slice(0,60)+'"')+'), signed out and the phone cleared in '+took+' ms, and nothing is written ('+(a.gone?'no document':'IT IS BACK with '+a.has)+')',{so,ticked,go,took,unsent,a,here});
+    L.say(!!r.go&&!!so&&ticked===true&&!!go&&!!re&&unsent===null&&took<4000&&(await OPENS(b))>n0&&(await signed(b))==='Sign in'&&a.gone&&a.names.length===0&&Object.keys(P(here)||{}).length===0 /* the app that starts on the cleared phone writes an empty record */,'out TC-AC19v Sign out as it stands (Remove my data ticked), with a lesson marked since the stop: no question about a backup that could not be sent ('+(unsent===null?'none':'"'+unsent.slice(0,60)+'"')+'), signed out and the phone cleared in '+took+' ms, and nothing is written ('+(a.gone?'no document':'IT IS BACK with '+a.has)+')',{so,ticked,go,took,unsent,a,here});
     await sheet(b);const si=await click(b,'button','Sign in with Google');await till(b,async()=>(await signed(b))==='Account',6000);await landed(b);await b.settle(1500);const d2=await MINE(b),l2=lessons(d2);
     L.say(!!si&&!!d2&&l2.length===0&&((d2.ctProgress||{}).ct_ccuser||'')!==LINKED,'out TC-AC19q signing in after it starts an empty account (its lessons: '+(l2.join(',')||'none')+', its linked name: '+(((d2||{}).ctProgress||{}).ct_ccuser||'none')+')',{si,d2:d2&&Object.keys(d2),l2});
     errs(b,T);await b.close();}
@@ -268,7 +271,7 @@ L.run(async()=>{
   // ════════ THE CONTROL: the last step succeeds ════════
   if(on('whole')){const T='whole ',b=await launch('whole',{how:{confirm:'ok',last:'ok'}});await pre(b,T);
     const r=await del(b);await drawn(b);await b.settle(900);const d=await DOCS(b),here=await LS(b,'ct_learnprog'),own=await LS(b,'ct_owner');
-    L.say(!!r.go&&r.reloaded&&left(d,UID).length===0&&!!d['games/GAME1']&&d['games/GAME1'].w.name==='Deleted player'&&here===null&&own===null&&(await signed(b))==='Sign in','whole TC-AC19y THE CONTROL the last step succeeds: no document names him ('+(left(d,UID).join(' ')||'none')+'), the phone is cleared (his lessons here: '+(here||'none')+'), and he is signed out',{r,left:left(d,UID),here,own});
+    L.say(!!r.go&&r.reloaded&&left(d,UID).length===0&&!!d['games/GAME1']&&d['games/GAME1'].w.name==='Deleted player'&&Object.keys(P(here)||{}).length===0&&own===null&&(await signed(b))==='Sign in','whole TC-AC19y THE CONTROL the last step succeeds: no document names him ('+(left(d,UID).join(' ')||'none')+'), the phone is cleared (his lessons here: '+(here||'none')+'), and he is signed out',{r,left:left(d,UID),here,own});
     await sheet(b);const si=await click(b,'button','Sign in with Google');await till(b,async()=>(await signed(b))==='Account',6000);await landed(b);await b.settle(1500);
     const d2=await DOCS(b),id2=UID+'-2',m2=d2['users/'+id2],l2=lessons(m2);
     L.say(!!si&&!!m2&&!d2['users/'+UID]&&l2.length===0&&((m2.ctProgress||{}).ct_ccuser||'')!==LINKED&&left(d2,UID).length===0,'whole TC-AC19y a sign-in after the finished deletion starts a fresh, empty account under a new id ('+(m2?'users/'+id2+' with '+Object.keys(m2).join(' ')+', lessons: '+(l2.join(',')||'none'):'NO ACCOUNT')+'), and the old one stays deleted',{si,m2:m2&&Object.keys(m2),l2});

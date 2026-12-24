@@ -529,14 +529,35 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       // ---- Friends (mutual request + accept; a friend is added by @username since ON4 - see Usernames below - or by account ID) ----
       let _frU=null,_frF=null;
       C._friendId=function(){ const u=auth.currentUser; return u?u.uid:null; };
+      /* batch 18 ON10 (jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23): TWO PLAYERS ARE FRIENDS ONCE, AND A REQUEST IS SENT ONCE. Two who had added each other and
+         both tapped Accept were each other's friend twice: an Accept wrote a friendship without looking for one, and left the other request waiting. Now:
+         (1) a pair has ONE friendship document, named by the two account IDs in order (_frId), and a request ONE document, named by its sender and its receiver. A write that crosses
+             another one then finds a document in its place, and firestore.rules refuses that to everybody (friends and friendReqs: update false); the bridge looks again and takes what
+             is there. Only a name that somebody ELSE's document holds falls back to a new one, as before, so nobody can stand between two players by taking it.
+         (2) An Add and an Accept ask the SERVER first (_frAll, _rqAll): an answer from the SDK's own memory is refused (_fromMem, below), so nothing is sent because a list looked empty.
+         (3) An Add for a player whose own request is waiting ACCEPTS it, and says so ({accepted, name}).
+         (4) What two phones of an older app left behind is put right (_frTidy) at the next Add, Accept or Remove: a friend held twice keeps ONE document, the one with the smaller
+             name - so two phones that tidy at the same moment keep the same one - and no request is left between two friends. Until then _friendsWatch shows a friend once. */
+      const _frId=function(a,b){ return a<b?a+'_'+b:b+'_'+a; };
+      const _frAll=async function(uid){ const out=[]; _fromMem(await getDocs(query(collection(db,'friends'),where('users','array-contains',uid)))).forEach(function(d){
+          const o=((d.data()||{}).users||[]).filter(function(z){ return z!==uid; })[0]; if(o) out.push({id:d.id,uid:o}); }); return out; };
+      const _rqAll=async function(uid){ const out=[]; (await Promise.all(['from','to'].map(function(f){ return getDocs(query(collection(db,'friendReqs'),where(f,'==',uid))); }))).forEach(function(sn){
+          _fromMem(sn).forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') out.push({id:d.id,from:x.from,fromName:x.fromName||'Player',to:x.to}); }); }); return out; };
+      const _frDrop=function(col,id){ return deleteDoc(doc(db,col,id)).catch(function(){}); };   /* the other phone may have been first: a document that is gone already is refused, and gone is what was wanted */
+      const _frTidy=function(uid,fr,rq){ const keep={}; fr.forEach(function(x){ if(!keep[x.uid]||x.id<keep[x.uid]) keep[x.uid]=x.id; });
+        fr.forEach(function(x){ if(x.id!==keep[x.uid]) _frDrop('friends',x.id); }); rq.forEach(function(x){ if(keep[x.from===uid?x.to:x.from]) _frDrop('friendReqs',x.id); }); };   /* never waited for */
+      let _frSeen=[],_rqSeen=[];   /* every document _friendsWatch was last told of, a friend or a sender who stands there twice with both */
       C._friendRequest=async function(toUid,toName){
         const u=auth.currentUser; if(!u) throw new Error('signin');
         toUid=(toUid||'').trim(); if(!toUid) throw new Error('empty'); if(toUid===u.uid) throw new Error('self');
-        const ex=await getDocs(query(collection(db,'friendReqs'),where('from','==',u.uid)));
-        let dup=false; ex.forEach(function(d){ const x=d.data()||{}; if(x.to===toUid&&x.status==='pending') dup=true; }); if(dup) throw new Error('pending');
-        const fr=await getDocs(query(collection(db,'friends'),where('users','array-contains',u.uid)));
-        let already=false; fr.forEach(function(d){ const x=d.data()||{}; if((x.users||[]).indexOf(toUid)>=0) already=true; }); if(already) throw new Error('already');
-        await addDoc(collection(db,'friendReqs'),{ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() });
+        const [fr,rq]=await Promise.all([_frAll(u.uid),_rqAll(u.uid)]);
+        if(fr.some(function(x){ return x.uid===toUid; })){ _frTidy(u.uid,fr,rq); throw new Error('already'); }
+        const theirs=rq.filter(function(x){ return x.from===toUid; })[0]; if(theirs){ await C._friendAccept(theirs); return {accepted:true,name:theirs.fromName}; }
+        _frTidy(u.uid,fr,rq);
+        const sent=function(list){ return list.some(function(x){ return x.to===toUid; }); }; if(sent(rq)) throw new Error('pending');
+        const r={ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() };
+        try{ await setDoc(doc(db,'friendReqs',u.uid+'_'+toUid),r); }
+        catch(e){ if(sent(await _rqAll(u.uid))) throw new Error('pending'); await addDoc(collection(db,'friendReqs'),r); }   /* a second tap, or his other phone, was first */
       };
       /* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): THE LISTS SAY WHETHER THE SERVER HAS ANSWERED THEM. On a line that is dead when the app opens the SDK
          answers a listener from its own memory, which is empty, and the sheet said "No friends yet" to a player who has friends and requests. Until the server has answered BOTH lists
@@ -546,16 +567,21 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._friendsWatch=function(cb){
         const u=auth.currentUser; if(!u){ if(typeof cb==='function') cb({incoming:[],friends:[]}); return function(){}; }
         let inc=[],fri=[], kI=false,kF=false, sI=false,sF=false, gone=false, timer=0;
-        const emit=function(){ if(gone||typeof cb!=='function') return; const o={incoming:inc.slice(),friends:fri.slice()}; if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
+        /* ON10: one row a friend (the document with the smaller name) and one a sender, and no request from a player who is a friend already. What was read whole stays in _frSeen and
+           _rqSeen: Remove and Decline take every document behind the row. */
+        const once=function(){ const at={},fr=[],by={}; fri.forEach(function(x){ const k=x.uid||('?'+x.id), i=at[k]; if(i===undefined){ at[k]=fr.length; fr.push(x); } else if(x.id<fr[i].id) fr[i]=x; });
+          return {friends:fr, incoming:inc.filter(function(x){ if(by[x.from]||at[x.from]!==undefined) return false; by[x.from]=1; return true; })}; };
+        const emit=function(){ if(gone||typeof cb!=='function') return; const o=once(); if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
         const qI=query(collection(db,'friendReqs'),where('to','==',u.uid)), qF=query(collection(db,'friends'),where('users','array-contains',u.uid));
         const mem=function(sn){ return !!(sn&&sn.metadata&&sn.metadata.fromCache===true); };
-        const readI=function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); if(mem(sn)) sI=true; else kI=true; };
-        const readF=function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); if(mem(sn)) sF=true; else kF=true; };
+        const readI=function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); _rqSeen=inc; if(mem(sn)) sI=true; else kI=true; };
+        const readF=function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); _frSeen=fri; if(mem(sn)) sF=true; else kF=true; };
         const _frAsk=function(){ if(gone||(kI&&kF)){ if(timer){ clearTimeout(timer); timer=0; } return; } if(timer) return;
           timer=setTimeout(async function(){ timer=0; if(gone||(kI&&kF)) return; let got=false;
             try{ if(!kI){ const sn=await getDocs(qI); if(!gone&&!mem(sn)){ readI(sn); got=true; } } if(!gone&&!kF){ const sn=await getDocs(qF); if(!gone&&!mem(sn)){ readF(sn); got=true; } } }catch(e){}
             if(gone) return; if(got) emit(); _frAsk(); }, 3000); };
         if(_frU){try{_frU();}catch(e){}} if(_frF){try{_frF();}catch(e){}}
+        _frSeen=[]; _rqSeen=[];
         _frU=onSnapshot(qI,function(sn){ if(gone) return; readI(sn); emit(); _frAsk(); },function(){});
         _frF=onSnapshot(qF,function(sn){ if(gone) return; readF(sn); emit(); _frAsk(); },function(){});
         emit();   /* nothing has answered yet: 'wait' */
@@ -563,14 +589,26 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       };
       C._friendAccept=async function(req){
         const u=auth.currentUser; if(!u) throw new Error('signin'); if(!req||!req.from) throw new Error('bad');
-        const names={}; names[req.from]=req.fromName||'Player'; names[u.uid]=(u.displayName||'Player');
-        /* #550 SEC-08: the friendship names the pending request it answers (req), and firestore.rules checks that request exists, was
-           sent BY req.from TO this user, and that the sender's name is the one the request carried. */
-        await addDoc(collection(db,'friends'),{ users:[req.from,u.uid], names:names, at:Date.now(), req:String(req.id||'') });
-        if(req.id){ try{ await deleteDoc(doc(db,'friendReqs',req.id)); }catch(e){} }
+        let [fr,rq]=await Promise.all([_frAll(u.uid),_rqAll(u.uid)]); const has=function(){ return fr.some(function(x){ return x.uid===req.from; }); };
+        if(!has()){
+          const names={}; names[req.from]=req.fromName||'Player'; names[u.uid]=(u.displayName||'Player');
+          /* #550 SEC-08: the friendship names the pending request it answers (req), and firestore.rules checks that request exists, was
+             sent BY req.from TO this user, and that the sender's name is the one the request carried. */
+          const f={ users:[req.from,u.uid], names:names, at:Date.now(), req:String(req.id||'') }; let id=_frId(req.from,u.uid);
+          try{ await setDoc(doc(db,'friends',id),f); fr.push({id:id,uid:req.from}); }
+          catch(e){ fr=await _frAll(u.uid); if(!has()){ id=(await addDoc(collection(db,'friends'),f)).id; fr.push({id:id,uid:req.from}); } }   /* ON10: the other's Accept was first, and the friendship is there */
+        }
+        _frTidy(u.uid,fr,rq);   /* ON10: every request between the two goes, in both directions, so nobody is shown Accept beside a friend */
       };
-      C._friendDecline=async function(reqId){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friendReqs',reqId)); };
-      C._friendRemove=async function(fid){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friends',fid)); };
+      /* ON10: every document behind the row he tapped. A sender whose request stands there twice would come back at once, and so would a friend; a request left between the two would
+         show on the other's phone as soon as the friendship is gone. */
+      C._friendDecline=async function(reqId){ const u=auth.currentUser; if(!u) throw new Error('signin'); const r=_rqSeen.filter(function(x){ return x.id===reqId; })[0];
+        if(r) _rqSeen.forEach(function(x){ if(x.from===r.from&&x.id!==reqId) _frDrop('friendReqs',x.id); });
+        await deleteDoc(doc(db,'friendReqs',reqId)); };
+      C._friendRemove=async function(fid){ const u=auth.currentUser; if(!u) throw new Error('signin'); const f=_frSeen.filter(function(x){ return x.id===fid; })[0], him=f&&f.uid;
+        if(him){ _frSeen.forEach(function(x){ if(x.uid===him&&x.id!==fid) _frDrop('friends',x.id); });
+          _rqAll(u.uid).then(function(rq){ rq.forEach(function(x){ if(x.from===him||x.to===him) _frDrop('friendReqs',x.id); }); }).catch(function(){}); }
+        await deleteDoc(doc(db,'friends',fid)); };
       // ---- Usernames (ON4, batch 18): usernames/{handle} = {uid, at}, the name a friend is added by ----
       /* A username is 3 to 20 of a-z, 0-9 and underscore, stored in small letters (so @Kunal and @kunal are one name); the document id IS
          the username. A CLAIM IS ONE TRANSACTION: it reads the account (users/{uid}.handle is the one it holds now), the wanted username

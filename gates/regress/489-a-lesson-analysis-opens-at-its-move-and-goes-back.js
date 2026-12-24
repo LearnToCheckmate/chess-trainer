@@ -180,7 +180,7 @@ async function otherDoor(){
     L.say(!!a&&r.title!=='Analysis'&&!r.back&&!r.lesson&&list,T+'New game there goes to Review\'s own page, and the board is gone',{board:!!a,title:r.title,list});
     await b.home();await b.tile('Discover');await b.settle(700);const d=await at(b);const lists=await b.page.evaluate(()=>['Openings$','Gambits','Endgames$'].filter(t=>[...document.querySelectorAll('button,div')].some(e=>new RegExp('^'+t).test((e.innerText||'').trim())&&e.children.length===0&&e.getBoundingClientRect().height>0)));
     L.say(!d.lesson&&d.title!=='Analysis'&&!d.back&&lists.length===3,T+'and Discover shows its lists: the lesson was closed, as it always was',{title:d.title,lists});
-    await D.openLesson(b,'Openings',ITALIAN,{keep:true});await b.settle(700);const card=await D.hasBtn(b,/^Got it/),p=await D.demoPly(b),s2=await K.seen(b);
+    await D.openLesson(b,'Openings',ITALIAN,{keep:true});await b.settle(700);const card=await D.hasBtn(b,/^Watch the moves/),p=await D.demoPly(b),s2=await K.seen(b);
     L.say(!card&&p===4&&sq(s2)===sq(l0.s),T+'opened again, it is at the move where he left it, with no first card',{ply:p,firstCard:card,diff:K.diff(l0.s,s2)});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
@@ -322,8 +322,8 @@ async function finishes(){
     L.say(!!on&&a2.moves.length>N&&/#$/.test(a2.moves[a2.moves.length-1]||''),T+'back at the lesson the finish goes on to the mate',{went:!!on,last:a2.moves.slice(N-1)});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();}
-  // a puzzle's finish is played out the same way (#358; the puzzle is gate 375's, number 57 of the first rank: Rxe6, and after the answer Qxg6+)
-  const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.locator('[data-ct="pz-go-num"]').first().fill('57');await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
+  // a puzzle's finish is played out the same way (#358; the puzzle is gate 375's, g56 of the first rank (number 57 until batch 18 PZ24): Rxe6, and after the answer Qxg6+)
+  const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.locator('[data-ct="pz-go-num"]').first().fill(String(require('../drive/puzzles').place('g56').n));await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
   for(const [what,go] of [['the Traxler Counterattack',async(b)=>{const n=await toEnd(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);return /Watch how it finishes/.test(n||'');}],['a puzzle solved two moves before mate',async(b)=>{const w=await puzzle(b);await b.tapCt('pz-back',300);/* the Journey, where the tab bar has Home */return /Next puzzle|Solved|solved|Nicely|nicely|mate/.test(w);}]]){
     const T='TC-LS19-11 '+SIZE[FULL].n+' '+what+', its finish still to play, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
   try{

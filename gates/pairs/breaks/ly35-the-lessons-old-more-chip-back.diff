@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index bdce857..835e726 100644
+index 9708bec..cac22a5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15803,3 +15803,3 @@ function AppMain(){
-                 if(noteSClamp>1||!notePW)return _full;let _w=1e9;try{const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));c.font='600 14.5px '+notePW.ff;_w=c.measureText(_full+(lessonFirst?' \u2026':'')).width;/* the warn line follows on the same line at move 1, so the clamp's ellipsis must fit AFTER the count, or it takes the count's last word */}catch(e){}return _w<=notePW.w-(noteOver?74:0)-2?_full:('Your move'+_cnt);})()}{lessonWarn&&<span data-ct="lesson-hint-warn" style={{fontWeight:600,color:'rgba(255,255,255,.62)'}}>{showHint?' Hints are on, so this run won\u2019t bank a day.':' Using \u{1F4A1} means this run won\u2019t bank a day.'}</span>}</span></>}
+@@ -17276,3 +17276,3 @@ function AppMain(){
+                 if(noteSClamp>1||!notePW)return _full;let _w=1e9;try{const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));c.font='600 14.5px '+notePW.ff;_w=c.measureText(_full+(lessonFirst?' \u2026':'')).width;/* the warn line follows on the same line at move 1, so the clamp's ellipsis must fit AFTER the count, or it takes the count's last word */}catch(e){}return _w<=notePW.w-(noteOver?74:0)-2?_full:('Your move'+_cnt);})()}{lessonWarn&&<span data-ct="lesson-hint-warn" style={{fontWeight:600,color:'rgba(255,255,255,.62)'}}>{showHint?' Hints are on, so this try does not count.':' You can use a hint, but then this try does not count.'}</span>}</span></>}
 -          </div></div>):null;
 +          </div>{noteOver&&<span data-ct="lesson-note-more" style={{position:'absolute',right:7,bottom:11,fontSize:12,fontWeight:800,letterSpacing:.3,color:'var(--ac2)',background:'rgba(20,24,32,.92)',border:'1px solid rgba(255,255,255,.18)',borderRadius:7,padding:'2px 7px',pointerEvents:'none'}}>more ▾</span>}</div>):null;
  

@@ -1,0 +1,12 @@
+diff --git a/delete-account.html b/delete-account.html
+--- a/delete-account.html
++++ b/delete-account.html
+@@ -17,7 +17,7 @@
+ .wrap p a,.wrap li a{text-decoration:underline;text-underline-offset:2px}
+ h1{font-size:26px;margin:.2em 0 .1em;color:#fff}.upd{color:var(--mut);font-size:13px;margin-bottom:18px}
+ h2{font-size:19px;line-height:1.35;margin:1.9em 0 .5em;color:var(--ac2)}
+-ul,ol{padding-left:1.3em;margin:.5em 0}li{margin:.4em 0}
++ul,ol{padding-left:1.3em;margin:.5em 0}li{margin:.4em 0;white-space:nowrap}
+ .note{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:14px;margin:18px 0}
+ .ph{color:#ffd27a;font-weight:600}
+ .steps{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:8px 14px 14px;margin:14px 0}

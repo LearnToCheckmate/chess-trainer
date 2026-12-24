@@ -1,0 +1,12 @@
+diff --git a/store/texts/texts.json b/store/texts/texts.json
+--- a/store/texts/texts.json
++++ b/store/texts/texts.json
+@@ -158,7 +158,7 @@
+    "forWhom": "Speaks to somebody who plays already and wants to know what went wrong. The review comes first.",
+    "name": "{name}",
+    "subtitle": "Learn from your own games",
+-   "short": "Review your games: see each mistake, the reason for it, and the better move.",
++   "short": "Review your Chess.com games: each mistake, the reason, and the better move.",
+    "shortClaims": [
+     "reason",
+     "grade"

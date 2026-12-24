@@ -1,0 +1,38 @@
+{
+ "job": "a-second-review-of-the-same-game-gives-the-same-grades-2026-12-23",
+ "about": "RV68 (#557, batch 18 B6; the app audit's A8-15): a second review of the same game gives the same grades, however many engines the phone starts. Gate 511, every line: Hamppe v Meitner reviewed three times from an empty store on his phone, on four engines, on one, and with the pool made to fail; every stored number, every grade and both accuracies are held equal (b, c), and equal to the numbers recorded in node (d). Situation: his phone 375x761, the three engine paths inside it. NOT covered here: the deeper levels and his own games (measured, claude/agents/rv68/), a phone with no Stockfish.",
+ "gate": "gates/regress/511-a-second-review-gives-the-same-grades.js",
+ "checks": [
+  "TC-RV68[a-e] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "one-engine",
+   "match": "^TC-RV68[bc] one engine"
+  },
+  {
+   "name": "no-pool",
+   "match": "^TC-RV68[bc] no pool"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-table-is-not-cleared-between-groups",
+   "patch": "breaks/511-the-table-is-not-cleared-between-groups.diff",
+   "why": "an engine keeps what it saw in the part of the game it searched before, so a position's score depends on which engine took it: four engines and one give other numbers",
+   "mustFailIn": [
+    "one-engine",
+    "no-pool"
+   ]
+  },
+  {
+   "name": "the-lone-engine-looks-less-far",
+   "patch": "breaks/511-the-lone-engine-looks-less-far.diff",
+   "why": "the phone that cannot start the pool searches two plies less deep: the review it shows is another one",
+   "mustFailIn": [
+    "no-pool"
+   ]
+  }
+ ]
+}

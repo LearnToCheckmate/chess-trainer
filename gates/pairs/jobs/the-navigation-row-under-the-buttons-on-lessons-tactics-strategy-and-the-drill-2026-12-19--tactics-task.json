@@ -7,7 +7,7 @@
  ],
  "env": {
   "CT_G433_SCREENS": "task",
-  "CT_G433_GEOS": "kunal761,se,w360"
+  "CT_G433_GEOS": "kunal761,se,w375h640"
  },
  "build": "auto",
  "situations": [
@@ -20,8 +20,8 @@
    "match": "^se "
   },
   {
-   "name": "w360",
-   "match": "^w360 "
+   "name": "375x640",
+   "match": "^w375h640 "
   }
  ],
  "breaks": [
@@ -46,7 +46,7 @@
    "patch": "breaks/433-the-taps-room-on-every-line.diff",
    "why": "his pick B on card 80 undone: the more tap's room is kept on every line of the task, so the lines above the last break early and fewer words show",
    "mustFailIn": [
-    "w360"
+    "375x640"
    ]
   }
  ],
