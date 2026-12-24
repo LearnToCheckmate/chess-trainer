@@ -3475,6 +3475,17 @@ As a player reading the review of a game, the sentence on a mistake tells me wha
 - No Mistake, Miss or Blunder is a verdict and nothing more: a forced mate or an engine line too long for the card says "It allows a forced mate in five, starting ...hxg3 with check." and the whole line is behind the more tap. (TC-RV81f)
 - When the move I played took something and a better capture was there, the two are set side by side: what I took, what the reply takes, and the count of the pieces. (TC-RV81g)
 - No grade changes, every sentence fits its place, and no sentence says a thing the test cannot check. (TC-RV81h, TC-RV81i, TC-RV81k)
+### US-R371 The reason for a good move says what it does
+*Added in batch 18 (#557, builder seat B4), jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23 (RV82), from the second app audit of 23 Dec 2026 (docs/app-audit-2-review, findings B1-03, B1-06, B1-07, B1-08 and B1-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Over 31 of his games no good move was ever called a fork, though the summaries counted 115; a move that took the queen read "The only good move. If 41.exf4, a5."; and a check was said to back up a pawn.*
+As a player reading the review of a move I played well, I am told the main thing it did, first.
+- A fork that wins something is called one, with both pieces and what I get: "It forks their king on g6 and queen on f7 with check, and wins a queen for a knight." (TC-RV82c, TC-RV82l)
+- "So it has to move" is said only of a piece that really has to: not in check, not pinned, and moved by the best answer. (TC-RV82b)
+- A check is called a check, with what it does: "It gives check, and their king has to go to e7." (TC-RV82d)
+- What the move takes comes first, also in a Great move, and "If they take, ..." follows only when that line ends in a capture, a check or mate. (TC-RV82e)
+- When the sentence on the slip before named what this move threatens, the move itself says it too: "It threatens 23.Rxh3, which wins their queen." (TC-RV82f)
+- No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. With nothing to say, the sentence stops after the verdict. (TC-RV82g)
+- "The only good move" is said when it is the only one; else "The best move by far" or "A great move". (TC-RV82h)
+- My grades stay as they were. (TC-RV82i)
 ### US-R355 A brilliant card says what the sacrifice wins
 *Added in batch 18 (#557, builder seat B6), jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23 (BR15): run question q27, item 9, the orchestrator's answer A of 23 Dec 2026. 32 of his 33 missed cards ended on the same words, "and the position still read +1.2 for you. Hard to see, and it holds." The review already holds the engine's line for each of them; the approved sentences are in claude/agents/br15/list.md.*
 As a player practising my brilliant moves, the ones I missed and the ones I played, I read what the sacrifice wins in that position.

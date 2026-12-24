@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 16c36897..d6bfc609 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4233,5 +4233,5 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
+   const take=(cap||mv.promo)&&/^(?:takes|wins|trades|gives up|starts a trade|makes a new) /.test(did[0]||'')?did[0]:'';let rest=take?did.slice(1):did.slice();
+   const f=mv.promo?[]:rtForkT(post.board,mv.tr,mv.tc,Ot);
+-  if(f.length>=2&&F&&F.after.line.ucis.length){const S=fxSure(pos,[fxU(mv)].concat(F.after.line.ucis),1),got=S.caps.some(x=>x.k>0&&x.side===M&&f.some(y=>y.sq===S.ucis[x.k].slice(2,4)));
++  if(false&&f.length>=2&&F&&F.after.line.ucis.length){const S=fxSure(pos,[fxU(mv)].concat(F.after.line.ucis),1),got=S.caps.some(x=>x.k>0&&x.side===M&&f.some(y=>y.sq===S.ucis[x.k].slice(2,4)));
+     if(S.low-(cap?(SEEVAL[cap.t]||0):0)>=1&&got){const w=take?'':fxNames(S,M,V.P(Ot)),fk='forks '+V.P(Ot)+' '+on(f[0])+' and '+on(f[1])+(ck?' with check':'')+(w?(', and wins '+w):'');return take?[take,fk]:[fk];}}
+   /* the sentence on the slip before names two men attacked at once whether or not the line wins one ('...Ne2 with check, attacking your king on g1 and rook on c1 at once'), so the move that does it says so too */
