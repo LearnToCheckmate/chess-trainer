@@ -1,0 +1,8 @@
+diff --git a/functions/index.js b/functions/index.js
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -574,3 +574,3 @@
+     const ref = _fs().collection("_limits").doc(id), c = await tx.get(ref);
+-    if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);
++    if (c.exists) tx.delete(ref);
+   }),

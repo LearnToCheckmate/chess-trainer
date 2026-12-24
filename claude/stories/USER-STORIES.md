@@ -4112,6 +4112,8 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 - Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
 - A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
 - The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. The same when I open it again in the same tab, however soon. (TC-WB12p-x) *Added by the lead's order of 23 Dec 2026 on the landing; the same tab on 24 Dec.*
+- The pages of text I read with no connection, the privacy page first, are of the app I have, from the first opening after an update; and a phone whose clock was wrong for a while gets the next builds like any other. (TC-WB12s, TC-WB12y) *From the final read of 24 Dec 2026, SS1 and SS5.*
+- On a line that hangs the app's words are true: a tournament I send twice is one tournament; Play nearby is off when the app says so (US-R331); Delete my account ends, says that my account is not deleted yet, and finishes at the next tap; and what did not work with a friend is said. (TC-WB12z, TC-WB12o) *From the final read, SS7.*
 ### US-R388 A phone that could not reach my account never writes over it, and a full phone loses nothing
 *Added in batch 18 (#557, builder seat B2), jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23 (AC17), from the batch's final read (findings ACCOUNT2-1 and ACCOUNT2-2, claude/agents/handover-557/account2.md). On a line that carries nothing the account was read from the phone's own cache, which held only the one small save that was waiting to go up; the app took that for the whole account and sent the phone's old copy over it. And on a phone whose store is full, a signed-in player's new progress was kept nowhere. What was tried is in claude/agents/AC17-offline-start-557.md.*
 As a player with two phones, what one of them did is never undone by the other because it was offline for a while, or full.
@@ -4156,8 +4158,9 @@ As a player I ask a question of my own about a move in my review, and I know who
 - Before my first question one window says that Claude, an AI made by Anthropic, answers, that my question and this game go there, and that it is for players of 18 and over. I say "I am 18 or older" or "Not now". Nothing is sent before I have said it, by the app or past it. (TC-SC7a, TC-SC7h)
 - I am asked once. My yes is in my account and holds on my other phones. (TC-SC7h, TC-SC7i)
 - Under More settings a switch shows my yes and takes it back. The next question is then refused, on every phone, and nothing goes to Claude. (TC-SC7f, TC-SC7j)
-- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note. (TC-SC7b, TC-SC7h)
+- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note, however the game I pasted is written. (TC-SC7b, TC-SC7h, TC-SC7q)
 - I may ask 20 questions a day, and the whole app 200. When a limit is reached, also the one for the month, I am told in one plain sentence and my question stays in the box. (TC-SC7d, TC-SC7k)
+- The twenty are mine as a person: who deletes his account and makes it anew with the same Google or Apple sign-in has no new ones that day, so nobody uses up the questions of the others. (TC-AC23t, TC-AC23u)
 - When no answer comes I am told in one plain sentence, and with no connection I still read this game's earlier answers. (TC-SC7c, TC-SC7e, TC-SC7l)
 - Signed out I am asked to sign in first, by the same small window the other parts use. (TC-SC7n)
 - The window and the switch are whole on a small phone, on a phone held sideways and on a computer. (TC-SC7o)
@@ -4495,6 +4498,8 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - The privacy page says who made the chess engine and the three drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
 - The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
+- Play nearby (the final read's SS6 and SS7, 24 Dec 2026: closed and opened again it had no Stop, and others went on seeing my name and area): Stop is there whenever I am on the list, also after the app was closed, and ends it for everybody; the app never says that I am off the list, or that I could not get on it, when it is not so; and an entry I forget goes by itself after 14 days. (TC-WB3t, TC-WB3u, TC-WB3v, TC-WB3w, TC-WB3x, TC-WB3z)
+- Of my postcode only the first part is kept, whatever the country. (TC-WB3y)
 
 ### US-R335 The stores get true answers, and texts that say only what the app does
 *Added in batch 18 (#557, builder seat B15), jobs/the-answers-for-both-stores-forms-2026-12-23 (WB9) and jobs/the-store-texts-2026-12-23 (WB11): his question 217 of 19 Dec 2026, and his word of 23 Dec to add now what can be built now. Both stores ask what an app keeps, sends and shows, and both take a false answer as a reason to remove it. The answers and the texts existed nowhere.*
@@ -4693,6 +4698,7 @@ As a player who deletes his account, I leave nothing behind that nobody told me 
 - I am told that it is done, and nothing more than is so: "Your account and its data are deleted.", or, where the server did not answer, "Your account and your progress are deleted." It stands in the sheet, and once more when the app has started again. (TC-AC23s)
 - Nobody can have another player's things removed, signed out nobody can ask at all, and nobody can set his own daily limits back that way. (TC-AC23b, TC-AC23c, TC-AC23f)
 - A daily count that is added later goes with the account too: there is one list, and the counters take their names from it. (TC-AC23h, TC-AC23i, TC-AC23j, TC-AC23l)
+- The numbers of that same day go by themselves within three days, or a day's limit could be begun anew by deleting. Nobody's numbers are kept longer than that, with or without an account. (TC-AC23h, TC-AC23t, TC-AC23v)
 - The privacy page and the page on deleting an account say what is asked of the server and what happens when it does not answer. When I write because I cannot sign in, my account is deleted by hand from a list that names every place. (TC-AC23m, TC-AC23n; gates 518 and 522)
 - NOT PROVEN HERE: the real service. To see it: claude/agents/wb-b15/console-steps.md, step 2.
 ### US-R415 On a shared phone I start with my own settings and my own free looks
@@ -4764,6 +4770,7 @@ As a signed-in player, I can send a friend request, accept one, and start an onl
 STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out the small sign-in pop-up asks 'Sign in to play nearby' (batch 18 AC8; gates 425 and 439). It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
 As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
 - Declining location offers the ZIP entry instead of an error.
+- I can end it whenever I like, also after I closed the app: the page says that others can see me, with Stop (US-R331, TC-WB3u).
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament

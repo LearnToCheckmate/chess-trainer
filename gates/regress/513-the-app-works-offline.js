@@ -27,6 +27,8 @@
 //  TC-WB12k a phone that shows a signal and gets nothing through: each wait ends, with a line that says to check the connection and Try again.
 //  TC-WB12l (node) the worker keeps the app before the engine, so a first visit cut short keeps it; at each open it asks for what is missing and for nothing else.
 //  TC-WB12n the file of the app breaks off on a first visit: the screen says so and it is asked for again by itself; where it never comes the wait ends with a line and Try again.
+//  TC-WB12z [the final read's SS7, B43] a tournament on such a line: the app says that it is not created yet; the next tap writes the same tournament and not a second one; when it arrives after all the
+//           form closes by itself; and one he turned away from is taken back. (Play nearby on such a line: gate 518 TC-WB3w to z. Delete my account: gate 596 TC-WB12o.)
 //  TC-WB12m zero app errors.
 // CT_G513_ONLY=<letters> runs some blocks (W the worker in node, L lessons, Z puzzles, G drills, game and reviews, D the five parts signed out, I signed in, R the way back, H the waits, E the app's own file breaks off;
 //   probes and parts of a run). CT_SW=<path> runs block W against another sw.js (the control).
@@ -39,7 +41,7 @@ const fs=require('fs'),path=require('path');
 const L=require('../lib');const SWD=require('../drive/worker');const LS=require('../drive/lesson');const PZ=require('../drive/puzzles');const PL=require('../drive/play');const RV=require('../drive/review');const LY=require('../drive/layout');
 const ONLY=process.env.CT_G513_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
 const ROOT=path.join(__dirname,'..','..'),SW=process.env.CT_SW||path.join(ROOT,'sw.js');
-const one=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,160);
+const one=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,160),J=JSON.stringify;
 const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g513-'+name},opt||{},{store:Object.assign({ct_pool:'3'},(opt&&opt.store)||{})})));
 const noWorker=(b)=>b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});   // where the page alone is asked
 const NET=/ERR_INTERNET_DISCONNECTED|Failed to fetch|Load failed/;
@@ -121,7 +123,11 @@ const blocks={
       w.asked.length=0;await within(w.keep());L.say(w.asked.length===0,T+'TC-WB12l (must not) with everything there the next open asks for none of it again (asked: '+(w.asked.join(', ')||'nothing')+')',w.asked);}
     {const w=worker(a=>/wasm$|support\.html$/.test(a)?SWD.file('no',{status:404}):good(a));const i=await within(w.install());await within(w.activate());const r=await within(w.keep());const h=w.kept();const miss=!h.includes(ENG[1])&&!h.includes('./support.html');w.net(good);w.asked.length=0;await within(w.keep());const h2=w.kept();
       L.say(i==='done'&&miss&&APP.concat(ENG[0],'./privacy.html').every(f=>h.includes(f)),T+'TC-WB12l a file that is not there stops nothing: the rest is kept, and no error page is kept in its place (install '+i+', the rest '+r+')',h);
-      L.say(ENG.every(f=>h2.includes(f))&&w.asked.sort().join(' ')==='./stockfish-18-lite-single.wasm ./support.html',T+'TC-WB12l and the next open asks for what is missing and for nothing else (asked: '+w.asked.join(', ')+')',{asked:w.asked,h2});}},
+      L.say(ENG.every(f=>h2.includes(f))&&w.asked.sort().join(' ')==='./stockfish-18-lite-single.wasm ./support.html',T+'TC-WB12l and the next open asks for what is missing and for nothing else (asked: '+w.asked.join(', ')+')',{asked:w.asked,h2});}
+    /* TC-WB12z on index.html's own account code and the real rules: two writes of one tournament are one tournament */
+    {const B=require('../drive/bridge'),R=require('../drive/rules'),X=R.load(fs.readFileSync(path.join(ROOT,'firestore.rules'),'utf8')),S=B.store({},{rules:X.forBridge()}),P=await B.phone(S,{uid:'u-me',name:'Me'}),cup=(o)=>Object.assign({name:'My cup',format:'swiss',tc:null,startAt:Date.now()+3600000,players:[{uid:'u-me',name:'Me',photo:''}]},o),all=()=>[...S.docs.keys()].filter(k=>/^tournaments\//.test(k)),out=[];
+      for(const d of [cup({id:'abcdefghij0123456789',createdAt:5}),cup({id:'abcdefghij0123456789',createdAt:5,name:'My cup, again'})])out.push(await P.C.tourCreate(d).then(x=>x,e=>'refused: '+one(e)));const n1=all(),d1=S.docs.get(n1[0])||{};const x=await P.C.tourDrop('abcdefghij0123456789').then(()=>'gone',e=>one(e)),n2=all(),y=await P.C.tourCreate(cup()).then(()=>'made',e=>one(e)),n3=all();
+      L.say(n1.length===1&&n1[0]==='tournaments/abcdefghij0123456789'&&d1.name==='My cup, again'&&d1.host==='u-me'&&d1.createdAt===5&&!('id' in d1)&&n2.length===0&&n3.length===1&&y==='made',T+'TC-WB12z the same tournament sent twice stands once, as he sent it last ('+out.join(', ')+'; '+n1.length+' there, "'+d1.name+'"); it can be taken back ('+x+'); and an app that names no ID still makes one ('+y+')',{out,n1,d1,x,n2,y,n3});}},
   // ── WITH NO CONNECTION: the lessons ──
   L:async()=>{const T='kunal761 L: ';const b=await launch('kunal761','l');await b.open();await cut(b,T);const home=await body(b);const ways=['Discover','Puzzles','Review','Play'].filter(t=>new RegExp('(^|\\n)'+t+'(\\n|$)').test(home));
     L.say(ways.length===4,T+'TC-WB12b Home is drawn with its four ways in ('+ways.join(', ')+')',home.slice(0,200));let sum=0;
@@ -193,6 +199,16 @@ const blocks={
     try{await newGame(b);await PL.tapBtn(b,/^Online$/,300);await b.tapCt('setup-start',700);}catch(e){L.note(T+'lobby: '+one(e));}
     for(const [what,re,w,again] of [['A private game',/As White$/,/Could not create the game\. Check your connection and try again\./],['Quick match',/Quick match/,/No answer yet\. Check your connection and try again\./],['Joining by a code',/^Join$/,/Could not join\. Check the code and your connection\./]]){let r=null;try{if(/Join/.test(what))await b.page.locator('[data-ct="join-code"]').fill('ABCDE');await PL.tapBtn(b,re,0);r=await until(b,LATE+4000,async()=>w.test((await body(b)).replace(/\s+/g,' ')));}catch(e){L.note(T+what+': '+one(e));}
       const t=(await body(b)).replace(/\s+/g,' ');L.say(!!r&&!BUSY.test(t),T+'TC-WB12k '+what+' that nobody answers ends by itself and says to check the connection ('+(r?r.ms+' ms':'still waiting')+')',t.slice(0,200));}
+    /* TC-WB12z: the tries of one tournament, each answered when the gate says so */
+    {let e0='';const NOT=/Not created yet\. Check your connection and tap Create again\./,sent=()=>b.page.evaluate(()=>window.__tour.map(x=>({id:x.d.id,at:x.d.createdAt,n:x.d.name}))),says=(re,ms)=>until(b,ms||LATE+4000,async()=>re.test((await body(b)).replace(/\s+/g,' '))),form=async(name)=>{await PL.tapBtn(b,/Create a tournament$/,300);await b.page.fill('input[placeholder="Friday Blitz Arena"]',name);await PL.tapBtn(b,/^Create$/,0);};let first=null,two=[],after=null,late=null,drop=[],box=null;
+      try{await b.page.evaluate(()=>{window.__tour=[];window.__drop=[];window.CTCloud.tourList=(cb)=>{setTimeout(()=>cb([]),0);return ()=>{};};window.CTCloud.tourCreate=(d)=>new Promise(ok=>{window.__tour.push({d:JSON.parse(JSON.stringify(d)),ok});});window.CTCloud.tourDrop=async(id)=>{window.__drop.push(id);};});
+        await newGame(b);await PL.tapBtn(b,TILE.tourney,500);await form('My cup');first=await says(NOT);box=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(x=>/^Not created yet\./.test((x.innerText||'').trim())).pop();if(!e)return null;const r=e.getBoundingClientRect();return {l:Math.round(r.left),r:Math.round(r.right),b:Math.round(r.bottom),cut:e.scrollWidth>e.clientWidth+1,fs:parseFloat(getComputedStyle(e).fontSize)};});
+        await b.settle(450);await PL.tapBtn(b,/^Create$/,0);await says(NOT,300);await b.settle(300);two=await sent();await b.page.evaluate(()=>window.__tour[0].ok('x'));after=await until(b,3000,async()=>{const t=await body(b);return /Create a tournament/.test(t)&&!NOT.test(t.replace(/\s+/g,' '));});
+        await form('Another cup');late=await says(NOT);await b.settle(450);await PL.tapBtn(b,/^Cancel$/,500);drop=await b.page.evaluate(()=>window.__drop);}catch(e){e0=one(e);}
+      const all=await sent().catch(()=>[]);
+      L.say(!!first&&!!box&&!box.cut&&box.fs>=12&&box.l>=0&&box.r<=375&&two.length===2&&/^[0-9a-z]{20}$/.test(two[0].id||'')&&two[0].id===two[1].id&&two[0].at===two[1].at,T+'TC-WB12z a tournament nobody answers for: "Not created yet. Check your connection and tap Create again." ('+(first?first.ms+' ms':'NOT SAID')+'), and the second tap writes the same one ('+two.map(x=>x.id).join(', ')+')'+(e0?'; '+e0:''),{first,two,box});
+      L.say(!!after,T+'TC-WB12z the first try arrives after all: the form closes and the list is there, with nothing left to say',{after,e0});
+      L.say(!!late&&all.length===3&&all[2].id!==all[0].id&&J(drop)===J([all[2].id]),T+'TC-WB12z the next tournament is another one; he turns away from it before anybody answered, and it is taken back ('+drop.join(', ')+')',{late,all,drop,e0});}
     errsOk(b,T);await b.close();},
   // ── THE APP'S OWN FILE DOES NOT ARRIVE: on a first visit, with nothing kept yet ──
   E:async()=>{const T='kunal761 E: ';let left=1;const b=await launch('kunal761','e');await noWorker(b);await b.ctx.route(/\/app\.js$/,r=>left-->0?r.abort('connectionreset'):r.fallback());
