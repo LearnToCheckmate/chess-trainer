@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index 2ce5abcc..9235fbdb 100644
+--- a/index.html
++++ b/index.html
+@@ -633,3 +633,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+     const AGAIN_MS = 30000, FILE_WAIT_MS = 45000;
+-    let files = null, ran = false, asked = false, wait = AGAIN_MS, timer = 0;
++    let files = null, ran = false, asked = false, wait = AGAIN_MS, timer = 0; const COUNT_AT = 'https://counter.example.org/hit';
+     function cloudFetch(){

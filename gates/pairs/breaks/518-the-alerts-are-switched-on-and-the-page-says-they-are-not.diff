@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index cc91a4db..0af98f69 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5446,7 +5446,7 @@ const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorag
+    turns one on. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
+    nothing on a screen promises an alert that cannot come. With them off the app is as it was: no button, no page, no word to the cloud that a game's screen is open, no `invite` on a
+    challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
+-const ALERTS_DEFAULT=false;
++const ALERTS_DEFAULT=true;
+ const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_alertson'):null;return v==='1'?true:v==='0'?false:ALERTS_DEFAULT;}catch(e){return ALERTS_DEFAULT;}})();
+ /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
+    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */

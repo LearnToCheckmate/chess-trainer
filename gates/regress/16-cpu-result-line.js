@@ -676,7 +676,7 @@ L.run(async()=>{
      // The grading of these few moves is not fixed across launches (measured over four launches: a move graded a mistake once, every move
      // still in book once, no graded mistake twice), so the coach may take any of its three branches; none may call the game clean, and
      // the no-mistake branch must name the resignation. The control's kunal761 launch landed on the 'A clean game' branch and went red.
-     if(k.id==='resign')L.say(!!r.coach&&!/^A clean game/.test(r.coach)&&(/^You resigned, yet none of your moves/.test(r.coach)||/^Most of your trouble came in /.test(r.coach)||/^Nothing to score yet/.test(r.coach)),geo+': TC-PL-063 (resign) the coach does not call the resigned game "a clean game" ("'+r.coach+'")',{coach:r.coach});
+     if(k.id==='resign')L.say(!!r.coach&&!/^A clean game/.test(r.coach)&&(/^You resigned, yet none of your moves/.test(r.coach)||/^Most of your trouble came in /.test(r.coach)||/^The toughest moment was \d/.test(r.coach)||/^Your mistakes were spread over the game\./.test(r.coach) /* RV84 (batch 18): slips spread over the game name no part, so the take opens with the toughest moment, or says they were spread */||/^Nothing to score yet/.test(r.coach)),geo+': TC-PL-063 (resign) the coach does not call the resigned game "a clean game" ("'+r.coach+'")',{coach:r.coach});
    // TC-PL-064 (US-PL-18), #549 (49) A4-R3: CTEnded IS THE APP'S PRIVATE TAG AND NEVER LEAVES IT. The summary above reads it; the PGN a
    // player takes away must not carry it - not Copy PGN (the review's ⋯ sheet) and not the paste box the game is put in. Copy is caught
    // at both of the app's clipboard routes (navigator.clipboard.writeText and the execCommand fallback's textarea). Each export is
