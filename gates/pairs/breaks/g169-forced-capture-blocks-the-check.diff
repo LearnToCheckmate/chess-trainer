@@ -1,9 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 417ed89a..703b1795 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2508,5 +2508,5 @@
+@@ -4581,7 +4581,7 @@ function reviewText0(a,ctx){
+        board: the square moved to held an enemy piece that attacked the king - then the move takes the checker, by the king or by another piece. */
      let fw=chk&&pc&&pc.t==='k'?': the king steps out of check.':chk?': it blocks the check.':'.';
-     try{const mv0=ctx.ply.move,cp=chk&&mv0?ctx.pos.board[mv0.tr][mv0.tc]:null,kg=chk?findKing(ctx.pos.board,M):null;
--      if(cp&&cp.c===Ot&&kg&&moveHits(ctx.pos.board,mv0.tr,mv0.tc,kg[0],kg[1]))fw=pc.t==='k'?(': the king takes the '+RT_PW[cp.t]+' that gives check.'):(': it takes the '+RT_PW[cp.t]+' that gives check.');}catch(e){}
-+      if(false&&cp&&cp.c===Ot&&kg&&moveHits(ctx.pos.board,mv0.tr,mv0.tc,kg[0],kg[1]))fw=pc.t==='k'?(': the king takes the '+RT_PW[cp.t]+' that gives check.'):(': it takes the '+RT_PW[cp.t]+' that gives check.');}catch(e){}
-     return {line:fit([head+fw,evenSt?'':st]),more:'',rung:'F'};}
+     try{const mv0=ctx.ply.move,er=mv0&&mv0.epCap?mv0.fr:mv0&&mv0.tr /* RV74 (RW15): a pawn taken en passant stands beside the square moved to */,cp=chk&&mv0?ctx.pos.board[er][mv0.tc]:null,kg=chk?findKing(ctx.pos.board,M):null;
+-      if(cp&&cp.c===Ot&&kg&&moveHits(ctx.pos.board,er,mv0.tc,kg[0],kg[1]))fw=pc.t==='k'?(': the king takes the '+RT_PW[cp.t]+' that gives check.'):(': it takes the '+RT_PW[cp.t]+' that gives check.');}catch(e){}
++      if(false&&cp&&cp.c===Ot&&kg&&moveHits(ctx.pos.board,er,mv0.tc,kg[0],kg[1]))fw=pc.t==='k'?(': the king takes the '+RT_PW[cp.t]+' that gives check.'):(': it takes the '+RT_PW[cp.t]+' that gives check.');}catch(e){}
+     return {line:fit([head+fw,mateIn>=1&&mateIn<=FX_MATE_SAY_MAX?rtCap(mateS.replace(/^.*?, and (?=mate comes )/,'')):evenSt?'':st]),more:'',rung:'F'};}
    if(L==='Blunder'||L==='Mistake'||L==='Inaccuracy'||L==='Miss'){
+     const size=L==='Inaccuracy'?'small slip':L==='Mistake'?'mistake':L==='Blunder'?'blunder':'miss';
