@@ -3754,6 +3754,21 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the six tiles are one row. (TC-LS30, gates 108, 158, 440)
+### US-R419 My place in First steps is the same on every phone
+*Added in batch 18 (#557, builder seat B9), jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24 (LS44): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The course kept its place and its ticks on one device (US-R358), and Sign out ended them, while the ticks in Tactics follow the account.*
+As a new player with two phones, I go on in First steps on either of them.
+- Signed in, I find the lessons I finished ticked on my other phone, and the course opens where I left it on the phone I used last. (TC-LS44)
+- A lesson I finished is never lost when the two phones meet, whichever was used last; that I know how the pieces move stays said. (TC-LS44)
+- While I am in the course my place does not move, whatever my other phone does. (TC-LS44)
+- Sign out with "Remove my data" clears them on this phone, and signing in brings them back. (TC-LS44)
+- The privacy page names them under what goes into my account. (TC-AC6b, TC-AC6e, TC-WB3)
+### US-R390 The app's codes are explained, and a first card speaks plainly
+*Added in batch 18 (#557, builder seat B9), jobs/read-chess-notation-explains-three-more-signs-2026-12-23 (LS39), from the second app audit (B2-13, B4-10): Read chess notation left out three signs the lessons use most, and the first cards of the lessons are written in move codes. The best known lessons are 21: the Italian Game and twenty more, named in gate 575. Thirteen of them had a code in the first paragraph.*
+As a player who cannot read chess notation yet, I find every sign the lessons use explained on one page, and the first card of a well known opening tells me in plain words what it is about.
+- Symbols also explains the three dots of a Black move, the marks ! and ? on a move, and the letter that says which piece goes (Nbd2), each with an example. (TC-LS39)
+- Where the signs do not fit on my screen they scroll under a fade; Back and the tabs stay, and the quiz under them stands still when I answer. (TC-LS39)
+- The first paragraph of the 21 best known lessons holds no move code; "What we're trying to do" keeps them. (TC-LS39)
+- Until I have opened the notation page once, a first card with codes on it ends in one line, "New to these codes? Two minutes here". It opens the page over the lesson, and Back returns to that card. After that no card says it again. (TC-LS39)
 ### US-R326 The app works with no connection, and says plainly what needs one
 *Added in batch 18 (#557, builder seat B12), jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23 (WB12), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: store reviewers and train rides both test this.*
 As a player on a train, I open the app and play, learn and review as ever; what cannot work without a connection tells me so at once.
