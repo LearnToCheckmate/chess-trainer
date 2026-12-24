@@ -38,4 +38,8 @@ function load(dir,db,o){o=o||{};const asked=[],logs=[],GONE={__gone:1};let n=0;
   const run=async(f)=>{const had=global.fetch;global.fetch=async(url,q)=>{asked.push('fetch '+String(url).split('?')[0]);if(!o.fetch)throw new Error('no network');return o.fetch(String(url),q||{});};try{return await f();}finally{global.fetch=had;}};
   const call=(name,uid,data)=>run(async()=>{const x=ex[name];if(!x)return {e:{code:'not-found',msg:'no such function'}};const at=asked.length;try{return {r:await x.fn({auth:uid===null?undefined:{uid},data}),asked:asked.slice(at)};}catch(e){return {e:{code:e&&e.code,msg:e&&e.message,kind:e instanceof HttpsError},asked:asked.slice(at)};}});
   return {ex,err,asked,logs,db,run,call,HttpsError};}
-module.exports={memory,load};
+// everything our server keeps under one ID and no player may remove. The endings of the counts are written here, and not read from the list under test
+const EIGHT=['','_scan','_ask','_alerts','_asks','_streak','_review','_review_deepest'];
+const kept=(id)=>Object.assign({['customers/'+id]:{stripeId:'cus_1',email:'x@example.test'},['customers/'+id+'/subscriptions/s1']:{status:'canceled'},['customers/'+id+'/subscriptions/s1/invoices/i1']:{total:99},
+  ['customers/'+id+'/payments/p1']:{amount:99},['customers/'+id+'/checkout_sessions/c1']:{price:'p'},['ownerGrants/'+id]:{pro:true}},...EIGHT.map(e=>({['_limits/'+id+e]:{'relay_2026-12-24':3}})));
+module.exports={memory,load,kept,EIGHT};

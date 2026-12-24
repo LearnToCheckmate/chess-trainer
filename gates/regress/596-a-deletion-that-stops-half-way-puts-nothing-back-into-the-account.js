@@ -32,10 +32,16 @@
 //  none   nothing was deleted, three ways (the window cannot be asked and the sign-in is old; closed; a step refused): the words each time, his progress still in the account, and a
 //         change made after it reaches the account (the hold ended).
 //  whole  THE CONTROL: the last step succeeds: every document of his is gone, the phone is cleared, he is signed out; a sign-in after it starts a fresh, empty account under a new id.
+//  server [AC23, batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24, US-R434] what only our server may remove. In the middle of the deletion, after every step of the
+//         page's own and before the sign-in account goes, the page asks our function accountLeftovers and waits ten seconds at the most. In node the page's lines and the function's own
+//         (functions/index.js, gates/drive/server.js) run over one and the same store: (o) the function is there: nothing under his id is left anywhere, and it was asked at its place; (p) not
+//         deployed, refusing, or with nothing to say: the deletion finishes, and the answer says that our server's part is not done; (q) it never answers: ten seconds, then the same; (r) a
+//         deletion that stopped before asks it for nothing. With the app: (s) in all three the deletion finishes, and the sentence he reads is true: his data are deleted, or his progress.
+//         Gate 617 holds the function itself.
 //
 // GEOMETRY: kunal761 (his phone, R19). Nothing here is a matter of size: it is what is written to the account, and what the app says.
 // THE ENGINE BRANCH: no line reads an engine's answer (Home, the Account sheet, a lesson's hint switch); ct_pool '3' keeps the review pool off.
-// CT_G596_ONLY=node,again,stop,out,none,whole takes some of the blocks. CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
+// CT_G596_ONLY=node,server,again,stop,out,none,whole takes some of the blocks (server: its lines in node and with the app; server-node, server-app the one half). CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
 // It runs in the no-browser tool as it stands (no module is imported, no request is routed), and in a browser.
 // KNOW ITS LIMIT. Firestore and Google's sign-in are stand-ins: that the service refuses the last step for a sign-in older than five minutes, and accepts it under four, is its
 // documentation, not seen here. NOT PROVEN, and it needs the real service and two phones: his other phone, open and signed in, holds a token the service accepts for up to an hour after
@@ -50,6 +56,7 @@
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G596_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html'),PAGE=fs.readFileSync(IDX,'utf8');
+const SV=require('../drive/server');
 const UID='u-g596',NAME='Test Player',J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=Date.now()-3*864e5,HOUR=3600e3;
 const OLD='Italian Game',NEW='Scotch Game',LINKED='test_cc';
 const lp={[OLD]:{learned:true,days:['2026-12-20'],bseq:1}};
@@ -67,10 +74,11 @@ const lift=(html)=>{const one=(re)=>((re.exec(html)||[])[1]||'');
   const writer=one(/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/);
   const i=html.indexOf('C._deleteAccount = async function(){'),j=i<0?-1:html.indexOf('\n      onAuthStateChanged(',i),del=i<0||j<0?'':html.slice(i,j);
   const a=html.indexOf('function _hOk(h)'),z=a<0?-1:html.indexOf('C._handleResolve=',a),claim=a<0||z<0?'':html.slice(a,z);
-  return {fac,writer,del,claim};};
+  const srv=one(/\n[ \t]*(C\._leftovers=async function\(\)\{[^\n]*)\n/);   // AC23: the page's call to our own function
+  return {fac,writer,del,claim,srv};};
 const SRC=lift(PAGE);
 // the names the lifted lines are given: the ones gate 137 (e) hands C._deleteAccount, and the store's others for the writer and the claim
-const HEAD=['C','auth','db','provider','reauthenticateWithPopup','deleteUser'];
+const HEAD=['C','auth','db','provider','reauthenticateWithPopup','deleteUser','app','getFunctions','httpsCallable','setTimeout'];
 
 // ── the stand-in Firestore: documents by path, merged, updated and refused as the service does. It is one function with nothing from outside, so the page can be given its text. ──
 const FS=function(read,keep){const cp=(o)=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);let D=read()||{};const log=[],how={refuse:{}};
@@ -109,7 +117,9 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
   const reauthenticateWithPopup=async(u)=>{calls.push(['confirm',Date.now()]);const h=cfg().confirm||'ok';if(h!=='ok')throw er(h);ps('g596in',String(Date.now()));return {user:u};};
   const deleteUser=async()=>{calls.push(['last step',Date.now()]);const h=cfg().last||'ok';if(h!=='ok')throw er(h);ps('g596out','1');ps('g596life',String((+gs('g596life')||0)+1));auth.currentUser=null;};
   const F=store.F,C=new Function('return ({\n'+a.fac+'\n})')();C._late=()=>Promise.reject(new Error('cloud-not-ready'));let bad=null;
-  try{new Function(...a.head.concat(Object.keys(F)),a.writer+'\n'+a.claim+'\n'+a.del)(C,auth,{},{},reauthenticateWithPopup,deleteUser,...Object.values(F));}catch(e){bad=String((e&&e.message)||e);}
+  /* our function, as the gate says: there (it removes what the gate names), not deployed, or slow. The app reads the answer; the function's own lines are tried in node */
+  const callable=(f,name)=>async()=>{calls.push(['our server',Date.now(),name]);const h=cfg().server||'there';if(h==='slow')return new Promise(()=>{});if(h!=='there'||name!=='accountLeftovers')throw er('functions/internal');(a.left||[]).forEach(p=>store.set(p,null));return {data:{ok:true}};};
+  try{new Function(...a.head.concat(Object.keys(F)),a.writer+'\n'+a.claim+'\n'+a.srv+'\n'+a.del)(C,auth,{},{},reauthenticateWithPopup,deleteUser,{},()=>({}),callable,(f,ms)=>window.setTimeout(f,ms),...Object.values(F));}catch(e){bad=String((e&&e.message)||e);}
   const cbs=[],pub=(u)=>u?{uid:u.uid,name:u.displayName,email:u.email,photo:u.photoURL}:null,emit=()=>{const u=pub(auth.currentUser);cbs.forEach(f=>{try{f(u);}catch(e){}});};
   window.__g596={calls,store,bad,emit};
   const base={ready:true,
@@ -126,7 +136,7 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 
 const launch=async(name,o)=>{o=o||{};const b=await L.launch({geo:'kunal761',name:'g596-'+name,store:{...STORE,...(o.store||{})}});
-  await b.ctx.addInitScript(STUB,{uid:UID,name:NAME,docs:J(o.docs||footprint()),how:J(o.how||{}),ago:o.ago==null?3*HOUR:o.ago,fs:FS.toString(),head:HEAD,fac:SRC.fac,writer:SRC.writer,claim:SRC.claim,del:SRC.del});
+  await b.ctx.addInitScript(STUB,{uid:UID,name:NAME,docs:J(o.docs||footprint()),how:J(o.how||{}),ago:o.ago==null?3*HOUR:o.ago,fs:FS.toString(),head:HEAD,fac:SRC.fac,writer:SRC.writer,claim:SRC.claim,srv:SRC.srv,del:SRC.del,left:o.left||[]});
   await b.open();return b;};
 const till=async(b,f,ms)=>{const end=Date.now()+ms;for(;;){let r=null;try{r=await f();}catch(e){}if(r||Date.now()>end)return r;await b.settle(200);}};
 const ev=(b,f,a)=>b.page.evaluate(f,a).catch(()=>null);
@@ -148,9 +158,9 @@ const shut=async(b)=>{const ok=await ev(b,()=>{const e=[...document.querySelecto
 // Delete my account, tapped; the words that stand when it has answered (or null when the page was loaded again, which is what a finished deletion does)
 const del=async(b)=>{const n0=await OPENS(b);if(await says(b,'[data-ct="acct-delete-go"]')===null){await sheet(b);await click(b,'[data-ct="acct-delete"]');await b.settle(500);}
   const at=await NOW(b),go=await click(b,'[data-ct="acct-delete-go"]');
-  const msg=await till(b,async()=>{if((await OPENS(b))!==n0)return 'RELOADED';const t=await says(b,'[data-ct="acct-delete-msg"]');return t&&!/^Deleting your account/.test(t)?t:null;},12000);
+  const msg=await till(b,async()=>{if((await OPENS(b))!==n0)return 'RELOADED';const t=await says(b,'[data-ct="acct-delete-msg"]');return t&&!/^Deleting your account/.test(t)?t:null;},20000),took=(await NOW(b))-at;
   if(msg&&/are deleted\.$/.test(msg))await till(b,async()=>(await OPENS(b))!==n0,8000);   // the finished deletion clears the phone and loads the page again 1.2 s later
-  return {go,msg:msg==='RELOADED'?null:msg,at,reloaded:(await OPENS(b))!==n0};};
+  return {go,msg:msg==='RELOADED'?null:msg,at,took,reloaded:(await OPENS(b))!==n0};};
 const mark=(b,name)=>ev(b,(n)=>{const o=JSON.parse(localStorage.getItem('ct_learnprog')||'{}');o[n]={learned:true,days:['2026-12-24'],bseq:1};localStorage.setItem('ct_learnprog',JSON.stringify(o));return Date.now();},name);   // one lesson marked here, by the store's own door (the app counts it for the backup)
 const lessons=(d)=>Object.keys(P(((d||{}).ctProgress||{}).ct_learnprog)||{});
 const left=(docs,id)=>Object.keys(docs).filter(p=>p.indexOf('games/')!==0&&(p.split('/').includes(id)||J(docs[p]).indexOf('"'+id+'"')>=0));   // every document that still names him: by its path, or by his id as a value. A game he sat in is kept for the other player with his name taken out; whether its seat keeps his id is AC14's and gate 512's, not this gate's
@@ -165,22 +175,24 @@ const quiet=async(b,T,id,what,since,wait)=>{await b.settle(wait);const a=await a
 
 L.run(async()=>{
   // ════════ the page's lines alone, in node ════════
-  if(on('node')){L.say(!!(SRC.fac&&SRC.writer&&SRC.del),'node TC-AC19a DENOMINATOR the page under test ('+path.basename(IDX)+') has the lines: the Delete account door ('+SRC.fac.length+' letters), the writer of the account\'s document ('+SRC.writer.length+'), C._deleteAccount ('+SRC.del.length+'), the username claim ('+SRC.claim.length+')',{fac:SRC.fac.length,writer:SRC.writer.length,del:SRC.del.length,claim:SRC.claim.length});
+  if(on('node')||on('server')||on('server-node')){if(on('node'))L.say(!!(SRC.fac&&SRC.writer&&SRC.del),'node TC-AC19a DENOMINATOR the page under test ('+path.basename(IDX)+') has the lines: the Delete account door ('+SRC.fac.length+' letters), the writer of the account\'s document ('+SRC.writer.length+'), C._deleteAccount ('+SRC.del.length+'), the username claim ('+SRC.claim.length+')',{fac:SRC.fac.length,writer:SRC.writer.length,del:SRC.del.length,claim:SRC.claim.length});
     if(SRC.fac&&SRC.writer&&SRC.del){const er=(c)=>{const e=new Error(c);e.code=c;return e;};
       const mk=(o)=>{o=o||{};let mem=J(o.docs||footprint());const st=FS(()=>P(mem),(D)=>{mem=J(D);}),calls=[],how={confirm:o.confirm||'ok',last:o.last||'ok'},heard=[];
         const u={uid:UID,getIdTokenResult:async()=>{if(o.token==='dead')throw er('auth/network-request-failed');return {authTime:new Date(Date.now()-(o.ago==null?3*HOUR:o.ago)).toUTCString()};}},auth={currentUser:u};
         const reauth=async()=>{calls.push('confirm');if(how.confirm!=='ok')throw er(how.confirm);},delUser=async()=>{calls.push('last step');if(how.last!=='ok')throw er(how.last);auth.currentUser=null;};
         const C=new Function('return ({\n'+SRC.fac+'\n})')();C._late=()=>Promise.reject(new Error('cloud-not-ready'));if(C.onDocGone)C.onDocGone((id)=>heard.push(id));
-        new Function(...HEAD.concat(Object.keys(st.F)),SRC.writer+'\n'+SRC.claim+'\n'+SRC.del)(C,auth,{},{},reauth,delUser,...Object.values(st.F));
-        const run=async()=>{try{await C.deleteAccount();return {ok:true};}catch(e){return {code:(e&&(e.code||e.message))||String(e),docGone:!!(e&&e.docGone)};}};
+        const waits=[],later=(f,ms)=>{waits.push(ms);return setTimeout(f,ms>=5000?25:ms);};   // a wait of ten seconds is asked for and over at once
+        const srv=o.server||(async()=>{throw er('functions/not-found');}),asked=[],call=(f,name)=>async(d)=>{asked.push({name,d,gone:!st.get('users/'+UID),signed:!!auth.currentUser,last:calls.includes('last step')});return srv(name,d,st,auth);};   // default: a project where our function is not deployed
+        new Function(...HEAD.concat(Object.keys(st.F)),SRC.writer+'\n'+SRC.claim+'\n'+SRC.srv+'\n'+SRC.del)(C,auth,{},{},reauth,delUser,{},()=>({}),call,later,...Object.values(st.F));
+        const run=async()=>{try{const said=await C.deleteAccount();return {ok:true,said};}catch(e){return {code:(e&&(e.code||e.message))||String(e),docGone:!!(e&&e.docGone)};}};
         const save=async(d)=>{try{await C._save(d);return 'done';}catch(e){return 'refused ('+((e&&(e.code||e.message))||e)+')';}},load=async()=>{try{return (await C._load())?'answered':'none';}catch(e){return 'refused ('+((e&&(e.code||e.message))||e)+')';}};
         const claim=async(h)=>{if(!C._handleClaim)return 'no claim';try{return 'claimed '+(await C._handleClaim(h));}catch(e){return 'refused ('+((e&&(e.code||e.message))||e)+')';}};
-        return {C,st,how,calls,heard,auth,u,run,save,load,claim,mine:()=>st.get('users/'+UID),names:()=>left(st.docs(),UID),whole:()=>J(st.docs())===J(o.docs||footprint())};};
+        return {C,st,how,calls,heard,auth,u,run,save,load,claim,waits,asked,mine:()=>st.get('users/'+UID),names:()=>left(st.docs(),UID),whole:()=>J(st.docs())===J(o.docs||footprint())};};
       // what a write of each kind does to the account after the deletion has answered: is there a document again?
       const KINDS=[['his progress',{ctProgress:{ct_elo:'900'}}],['his colours and hints',{theme:2,skin:1,hintprefs:{a:true}}],['his puzzles',{pz:{solved:{g1:1},xp:5}}],['the free looks',{coachfree:2}]];
       const writes=async(x)=>{const back=[];for(const [n,v] of KINDS){const r=await x.save(v);if(x.mine())back.push(n+' ('+r+')');x.st.set('users/'+UID,null);}const c=await x.claim('test_cc');if(x.mine()||x.st.get('usernames/test_cc'))back.push('a username ('+c+')');x.st.set('users/'+UID,null);x.st.set('usernames/test_cc',null);return back;};
       const goes=async(x)=>{const r=await x.save({ctProgress:{ct_elo:'901'}});const d=x.mine();return r==='done'&&!!d&&d.ctProgress.ct_elo==='901'&&(await x.load())==='answered';};   // the backup goes on: a write lands and a read answers
-      {const CODES=['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/network-request-failed','auth/web-storage-unsupported','auth/internal-error'],bad=[];
+      if(on('node')){{const CODES=['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/network-request-failed','auth/web-storage-unsupported','auth/internal-error'],bad=[];
         for(const c of CODES){const x=mk({confirm:c}),r=await x.run();if(!(r.code==='ct/unconfirmed'&&!r.docGone&&x.whole()&&!x.calls.includes('last step')&&await goes(x)))bad.push(c+': '+(r.code||'ok')+(x.whole()?'':', documents removed')+(x.calls.includes('last step')?', the last step asked':''));}
         L.say(bad.length===0,'node TC-AC19b Google\'s window cannot be asked ('+CODES.length+' reasons) and the sign-in is three hours old: nothing is deleted, the app is told that as its own reason (ct/unconfirmed), the last step is never asked, and the backup goes on ('+(bad.join('; ')||'all')+')',bad);}
       {const a=mk({confirm:'auth/popup-blocked',ago:60e3}),ra=await a.run(),b3=mk({confirm:'auth/popup-blocked',ago:3*60e3+30e3}),rb=await b3.run(),c5=mk({confirm:'auth/popup-blocked',ago:5*60e3}),rc=await c5.run(),d=mk({confirm:'auth/popup-blocked',ago:60e3,token:'dead'}),rd=await d.run(),f=mk({confirm:'auth/popup-blocked',ago:-10*60e3}),rf=await f.run();
@@ -197,7 +209,20 @@ L.run(async()=>{
       {const x=mk();x.auth.currentUser=null;const r=await x.run();x.auth.currentUser=x.u;const ok1=await goes(x),y=mk();delete y.C._deleteAccount;const r2=await y.run(),ok2=await goes(y);
         L.say(r.code==='signin'&&ok1&&r2.code==='cloud-not-ready'&&ok2,'node TC-AC19i with no sign-in ('+r.code+') and with the sign-in files not in ('+r2.code+') nothing is deleted and the backup goes on ('+(ok1&&ok2?'both':'HELD')+')',{r,r2,ok1,ok2});}
       {const x=mk(),r=await x.run(),d=x.st.docs(),g=d['games/GAME1'];
-        L.say(r.ok===true&&x.names().length===0&&x.calls[0]==='confirm'&&x.calls[x.calls.length-1]==='last step'&&!!g&&g.w.name==='Deleted player'&&g.chat.length===1,'node TC-AC19j THE CONTROL the whole deletion: Google confirms first and the sign-in account goes last ('+x.calls.join(', ')+'), no document names him ('+x.names().length+'), and the game he sat in stays for the other player with his name and words taken out',{r,left:x.names(),g});}}}
+        L.say(r.ok===true&&x.names().length===0&&x.calls[0]==='confirm'&&x.calls[x.calls.length-1]==='last step'&&!!g&&g.w.name==='Deleted player'&&g.chat.length===1,'node TC-AC19j THE CONTROL the whole deletion: Google confirms first and the sign-in account goes last ('+x.calls.join(', ')+'), no document names him ('+x.names().length+'), and the game he sat in stays for the other player with his name and words taken out',{r,left:x.names(),g});}}
+      // ════════ what only our server may remove (AC23) ════════
+      if(on('server')||on('server-node')){const T='server ',FN=path.join(__dirname,'..','..','functions'),docs=()=>Object.assign({},footprint(),SV.kept(UID),SV.kept('u-other')),ours=(x)=>Object.keys(x.st.docs()).filter(p=>/^(customers|ownerGrants|_limits)\//.test(p)&&p.includes(UID)),other=J(SV.kept('u-other')),his=(x)=>J(Object.fromEntries(Object.keys(SV.kept('u-other')).map(p=>[p,x.st.get(p)])));
+        const real=async(name,d,st,auth)=>{const f=SV.load(FN,{keys:()=>Object.keys(st.docs()),get:(p)=>st.get(p),put:(p,v)=>st.set(p,v),del:(p)=>st.set(p,null)}),r=await f.call(name,auth.currentUser&&auth.currentUser.uid,d);if(r.e)throw er('functions/'+r.e.code);return {data:r.r};};
+        const done=(x,r)=>r.ok===true&&x.calls[x.calls.length-1]==='last step'&&x.names().filter(p=>!/^(customers|ownerGrants|_limits)\//.test(p)).length===0;
+        {const x=mk({docs:docs(),server:real}),n=ours(x).length,r=await x.run(),q=x.asked[0]||{},any=Object.keys(x.st.docs()).filter(p=>p.includes(UID)||(!/^games\//.test(p)&&J(x.st.get(p)).includes(UID)));
+          L.say(!!SRC.srv&&n===14&&done(x,r)&&r.said.serverLeft===false&&any.length===0&&his(x)===other&&x.asked.length===1&&q.name==='accountLeftovers'&&q.gone&&q.signed&&!q.last&&J(q.d)==='{}',T+'TC-AC23o our function is there: of the '+n+' documents only our server may remove none is left, nor anything else under his id ('+(any.join(' ')||'none')+'); it was asked once, with his progress already gone ('+q.gone+') and he still signed in ('+q.signed+'), and the other player\'s documents stand as they were',{any,asked:x.asked,said:r.said});}
+        {const no=(c)=>async()=>{throw er(c);},WAYS=[['not deployed',no('functions/not-found')],['not reached',no('functions/internal')],['it refuses',no('functions/failed-precondition')],['it says nothing',async()=>({data:null})],['it says no',async()=>({data:{ok:false}})]],bad=[];
+          for(const [w,srv] of WAYS){const x=mk({docs:docs(),server:srv}),r=await x.run();if(!(done(x,r)&&r.said.serverLeft===true&&ours(x).length===13/* the open checkout is the page's own step */&&his(x)===other))bad.push(w+': '+(r.code||'finished, serverLeft '+(r.said||{}).serverLeft)+', '+ours(x).length+' left');}
+          L.say(bad.length===0,T+'TC-AC23p '+WAYS.map(x=>x[0]).join(', ')+': the deletion finishes each time, everything the page itself removes is gone, and the answer says that our server\'s part is not done ('+(bad.join('; ')||'all '+WAYS.length)+')',bad);}
+        {const x=mk({docs:docs(),server:()=>new Promise(()=>{})}),r=await x.run();
+          L.say(done(x,r)&&r.said.serverLeft===true&&x.waits.filter(ms=>ms>=5000).join()==='10000',T+'TC-AC23q it never answers: the page waits '+(x.waits.filter(ms=>ms>=5000).map(ms=>ms/1000).join(' and ')||'0')+' seconds and not longer, then the deletion finishes and says the same ('+(r.code||'serverLeft '+(r.said||{}).serverLeft)+')',{r,waits:x.waits});}
+        {const a=mk({docs:docs(),server:real,confirm:'auth/popup-closed-by-user'}),ra=await a.run(),b=mk({docs:docs(),server:real});b.st.how.refuse={friends:'permission-denied'};const rb=await b.run(),c=mk({docs:docs(),server:real,last:'auth/network-request-failed'}),rc=await c.run();c.how.last='ok';const rc2=await c.run();
+          L.say(!ra.ok&&a.asked.length===0&&ours(a).length===14&&rb.code==='partial'&&b.asked.length===0&&ours(b).length===13&&rc.docGone===true&&ours(c).length===0&&rc2.ok===true&&rc2.said.serverLeft===false&&c.asked.length===2,T+'TC-AC23r a deletion that stopped before asks it for nothing: closed by him ('+a.asked.length+' asked), a step refused ('+b.asked.length+'); one that stopped after it and is tapped again asks once more and finishes ('+(rc2.code||'serverLeft '+(rc2.said||{}).serverLeft)+')',{ra,rb,rc,rc2});}}}}
 
   // ════════ the reader's case: the last step wants a fresh sign-in ════════
   if(on('again')){const T='again ',b=await launch('again',{how:{confirm:'ok',last:'auth/requires-recent-login'}});await pre(b,T);
@@ -269,6 +294,14 @@ L.run(async()=>{
     await HOW(b,{confirm:'ok',last:'ok'});await ev(b,()=>{window.__g596.store.how.refuse={friends:'permission-denied'};});const r3=await del(b),d3=await MINE(b),g3=await reaches('Four Knights Game');
     L.say(/^Could not finish deleting \(partial\)\. Your progress is still in your account; what was already removed stays removed\. Check your connection and tap Delete my account again\.$/.test(r3.msg||'')&&!!d3&&lessons(d3).includes(OLD)&&g3,'none TC-AC19x a step the service refuses: the app says what stays and what does not ("'+r3.msg+'"), his progress is still in the account ('+(d3?lessons(d3).join(','):'GONE')+'), and a lesson marked after it reaches the account ('+(g3?'it does':'HELD')+')',{r3,g3});
     errs(b,T);await b.close();}
+
+  // ════════ what only our server may remove, with the app: the sentence he reads (AC23) ════════
+  if(on('server')||on('server-app')){const T='server ',KEPT=SV.kept(UID),mine=(d)=>Object.keys(d).filter(p=>p.includes(UID)||(p.indexOf('games/')!==0&&J(d[p]).includes('"'+UID+'"'))),out=[];
+    for(const [way,words,most] of [['there',/^Your account and its data are deleted\.$/,0],['not deployed',/^Your account and your progress are deleted\.$/,13],['slow',/^Your account and your progress are deleted\.$/,13]]){
+      const b=await launch('server-'+way.split(' ')[0],{docs:Object.assign({},footprint(),KEPT),left:Object.keys(KEPT),how:{confirm:'ok',last:'ok',server:way}});await pre(b,T+way+': ');
+      const r=await del(b);await drawn(b);await b.settle(600);const d=await DOCS(b),left1=mine(d),who=await signed(b);out.push({way,msg:r.msg,took:r.took,left:left1.length,who,errs:b.errs.slice(0,2),ok:!!r.go&&r.reloaded&&words.test(r.msg||'')&&left1.length===most&&who==='Sign in'&&(way==='slow'?r.took>=9500&&r.took<=16000:r.took<9000)});await b.close();}
+    L.say(out.every(x=>x.ok),T+'TC-AC23s with the app, in all three the account is deleted, he is signed out and the sentence is true: '+out.map(x=>x.way+' "'+x.msg+'" after '+Math.round((x.took||0)/100)/10+' s, '+x.left+' documents of his left').join('; '),out);
+    L.say(out.every(x=>x.errs.length===0),T+'TC-AC19z zero app errors, all three',out.map(x=>x.errs));}
 
   // ════════ THE CONTROL: the last step succeeds ════════
   if(on('whole')){const T='whole ',b=await launch('whole',{how:{confirm:'ok',last:'ok'}});await pre(b,T);

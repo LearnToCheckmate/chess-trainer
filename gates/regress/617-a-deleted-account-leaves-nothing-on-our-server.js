@@ -26,10 +26,7 @@ const ONLY=(process.env.CT_G617_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY
 const ROOT=process.env.CT_ROOT||path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},J=JSON.stringify;
 const ME='uG617meAbCdEfGhIjKlMnOpQrSt',HE='uG617heAbCdEfGhIjKlMnOpQrSt',DAY=86400000;
 let LO={COUNTS:{}};try{LO=require(path.resolve(FN,'leftovers.js'));}catch(e){}
-const KINDS=Object.keys(LO.COUNTS),EIGHT=['','_scan','_ask','_alerts','_asks','_streak','_review','_review_deepest'];
-// everything our server keeps under one ID, the counts by the endings written here, not by the list under test
-const kept=(id)=>Object.assign({['customers/'+id]:{stripeId:'cus_'+id,email:'x@example.test'},['customers/'+id+'/subscriptions/s1']:{status:'canceled'},['customers/'+id+'/subscriptions/s1/invoices/i1']:{total:99},
-  ['customers/'+id+'/payments/p1']:{amount:99},['customers/'+id+'/checkout_sessions/c1']:{price:'p'},['ownerGrants/'+id]:{pro:true}},...EIGHT.map(e=>({['_limits/'+id+e]:{'relay_2026-12-24':3}})));
+const KINDS=Object.keys(LO.COUNTS),EIGHT=S.EIGHT,kept=S.kept;
 const ALL={'_limits/all_ask':{'relay_2026-12-24':7},'_limits/all_alerts':{'relay_2026-12-24':9}},his=(docs,id)=>Object.keys(docs).filter(p=>p.includes(id)||J(docs[p]).includes(id));
 const open=(docs,o)=>S.load(FN,S.memory(docs),o);
 const errLine=(x)=>x&&x.e?x.e.code+' "'+x.e.msg+'"':J(x&&x.r);
