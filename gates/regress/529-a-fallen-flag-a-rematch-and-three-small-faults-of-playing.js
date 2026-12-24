@@ -89,7 +89,7 @@ async function lateMoves(){
     L.say(stood&&!went&&/^You lost on time$/.test(c||''),T+'the piece stands where it stood and the card says so ("'+c+'")',{stood,went,c});
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();
   }
-  {const T='TC-PL15c the winner\'s phone, the same game: ';const {b,ok}=await join('claim',{meWhite:false,inc:1,sinceMs:63000,moves:[]});let tapped=true;await b.tapText(/^Claim win \(Them flagged\)$/).catch(()=>{tapped=false;});await b.settle(600);const w=await wrote(b),last=w[w.length-1]||null;
+  {const T='TC-PL15c the winner\'s phone, the same game: ';const {b,ok}=await join('claim',{meWhite:false,inc:1,sinceMs:63000,moves:[]});let tapped=true;await b.tapText(/^Claim win \(Them ran out of time\)$/).catch(()=>{tapped=false;});await b.settle(600);const w=await wrote(b),last=w[w.length-1]||null;
     L.say(ok&&tapped&&!!mine&&same(end(last),mine)&&Object.keys(last).length===3,T+'Claim win writes what the late mover\'s phone wrote, field for field: '+JSON.stringify(last)+' and '+JSON.stringify(mine),{w,mine});await b.close();}
   {const T='TC-PL15c in time: ';const {b,ok}=await join('intime',{meWhite:true,inc:1,sinceMs:10000,moves:[]});await b.move('e2','e4',600);const r=await b.page.evaluate(()=>({p:window.__vc.pushes,t0:window.__vc.t0}));const p=r.p[0]||{};const left=60000-((p.moveAt||0)-r.t0);
     L.say(ok&&r.p.length===1&&same(p.moves,['e4'])&&!p.result&&!!p.clk&&p.clk.w===left+1000&&p.clk.b===60000&&await pieceAt(b,'e4'),T+'the move is played and written, with the '+(p.clk&&Math.round((p.clk.w-left)))+' ms added to the '+Math.round(left/100)/10+' s he had',r.p);await b.close();}

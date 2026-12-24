@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f07c5ba..5f06e5a 100644
+index a7fa9b5..c376ef8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9254,3 +9254,3 @@ function AppMain(){
-       const pzToo=done?C.save({pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along */
--      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
-+      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+@@ -9356,3 +9356,3 @@ function AppMain(){
+       const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
+-      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
++      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
    const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;

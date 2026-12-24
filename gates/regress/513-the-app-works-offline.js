@@ -142,7 +142,7 @@ const blocks={
       await walk(b,T,'TC-WB12e',what,{count:'[data-ct="'+c+'"]',re,next:'[data-ct="'+n+'"]',words:['[data-ct="tactics-name"]','[data-ct="tactics-idea"]','[data-ct="tactics-strat-text"]','[data-ct="tactics-strat-title"]','[data-ct="tactics-card"]']});}
     let solved=false,err='';try{await LY.drivers.own.states['drill-analysis'](b);solved=true;}catch(e){err=one(e);}L.say(solved,T+'TC-WB12e a card of the mistakes drill is solved by its answer, and offers Analyze'+(err?' ('+err+')':''),err);
     let st='',ms=0;err='';try{await PL.states['cpu-viktor-1e4'](b);ms=await PL.waitPlies(b,2,30000);await b.settle(400);st=((await PL.status(b))||{}).txt||'';}catch(e){err=one(e);}
-    L.say(!err&&ms>=0&&!/Engine not loaded|reduced strength/i.test(st+(await body(b))),T+'TC-WB12f Viktor answers 1.e4 with Stockfish ('+(err||Math.round(ms/100)/10+' s, "'+st.slice(0,60)+'"')+')',{st,err});
+    L.say(!err&&ms>=0&&!/The chess engine did not start|No chess engine|reduced strength/i.test(st+(await body(b))),T+'TC-WB12f Viktor answers 1.e4 with Stockfish ('+(err||Math.round(ms/100)/10+' s, "'+st.slice(0,60)+'"')+')',{st,err});
     const rev=async(what,open)=>{let r=null,e2='';try{await open();r=await L.readReview(b.page);}catch(e){e2=one(e);}const n=r&&r.analysis?r.analysis.filter(x=>x&&x.cls&&x.cls.label).length:0;
       L.say(!!r&&n>=7&&!!r.engine&&/^(pool|single|worker)/.test(String(r.engine.path)),T+'TC-WB12g '+what+' is reviewed with no connection, by Stockfish ('+(r?n+' of '+(r.plies||[]).length+' moves graded, engine path '+(r.engine&&r.engine.path):e2)+')',{e2,path:r&&r.engine});};
     await rev('a pasted game',()=>RV.importPgn(b,RV.PGN_CORNER,100000));

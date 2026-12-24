@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02d57182..73a8da18 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2901,5 +2901,5 @@ function brilLineRead(pos,ucis,sq){
+     if(cap){R.caps.push({k,mine:g.turn===me,t:cap,at:to});if(g.turn===them&&k>0&&at&&to===at&&!R.taken)R.taken={k,t:cap};}
+     if(g.turn===me&&k>0&&at&&!R.taken){
+-      if(fr===at){if(cap){at=null;R.on=k;}else at=to;}   /* it moves on: followed while it takes nothing; once it takes a man itself the offer is over, and no later man on that square is it */
++      if(fr===at){if(cap){R.on=k;}else at=to;}   /* it moves on: followed while it takes nothing; once it takes a man itself the offer is over, and no later man on that square is it */
+       else if(m.castle&&rc2sq(m.tr,m.castle==='K'?7:0)===at)at=rc2sq(m.tr,m.castle==='K'?5:3);}   /* the rook he left to be taken castles */
+     if(m.promo)R.promo={k,mine:g.turn===me,t:String(m.promo).toLowerCase()};

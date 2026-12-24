@@ -1,0 +1,9 @@
+diff --git a/lessons.js b/lessons.js
+index 463f84f..eedaa53 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -1598,3 +1598,3 @@ const MORE=[
+ ];
+-window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
++window.CTLESSON={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
+ })();

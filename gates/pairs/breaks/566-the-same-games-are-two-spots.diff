@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6368,7 +6368,7 @@
+     c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.under>=SPOT_UNDER||c.back;c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
+   const K={takes:0,reply:1,pos:2};
+   G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(K[a.kind]-K[b.kind])||((b.at||0)-(a.at||0))||(a.id<b.id?-1:1));
+-  const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
++  const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return false;},kept=[],gone=[];
+   for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c)))continue;let x=c;
+     if(c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
+     kept.push(x);gone.push(x,c);}

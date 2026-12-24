@@ -56,8 +56,8 @@ const back=(b)=>b.page.evaluate(()=>{document.dispatchEvent(new Event('visibilit
 const store=(b,k)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},k);
 const listed=async(b)=>((await store(b,'ct_accts'))||[]).map(x=>x.replace(/^cc:/,''));
 const cards=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-names"]')].filter(e=>e.getBoundingClientRect().height>0).slice(0,4).map(e=>(e.innerText||'').replace(/\s+/g,' ').replace(/^!! ?/,'').trim()));
-const panel=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('textarea,input')].find(x=>/^Paste (a )?PGN$/.test(x.placeholder||''));return !!e&&e.getBoundingClientRect().height>0;});
-const type=async(b,v)=>{if(!(await panel(b)))await press(b,'add-games-toggle',400);const i=b.page.locator('input[placeholder$="username"]').first();await i.fill(v);await b.settle(150);};
+const panel=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('textarea,input')].find(x=>/^Paste( a game)?$/.test(x.placeholder||''));return !!e&&e.getBoundingClientRect().height>0;});
+const type=async(b,v)=>{if(!(await panel(b)))await press(b,'add-games-toggle',400);const i=b.page.locator('input[placeholder="Username"]').first();await i.fill(v);await b.settle(150);};
 const press=async(b,ct,ms)=>{await b.page.locator('[data-ct="'+ct+'"]').last().click();await b.settle(ms==null?400:ms);};   // scrolled to where a finger could reach it, then tapped
 const NOTE=()=>{const t=[...document.querySelectorAll('body *')].find(e=>!e.children.length&&/accounts is the most this list holds/.test(e.textContent||'')&&e.getBoundingClientRect().height>0);if(!t)return null;const x=t.parentElement,v=[...x.querySelectorAll('*')].filter(e=>!e.children.length&&(e.textContent||'').trim());
   const q=x.getBoundingClientRect();return {t:(x.innerText||'').replace(/\s+/g,' ').trim(),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth,pt:Math.min(...v.map(e=>parseFloat(getComputedStyle(e).fontSize))),cut:v.filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').length,

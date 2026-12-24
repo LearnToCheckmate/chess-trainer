@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..1bf201a 100644
+index 02d5718..319c25e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8598,3 +8598,3 @@ function AppMain(){
+@@ -8996,3 +8996,3 @@ function AppMain(){
        case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
 -      case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
 +      case 'ct_elo':setCpuElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
        case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
-@@ -8610,3 +8610,3 @@ function AppMain(){
+@@ -9008,3 +9008,3 @@ function AppMain(){
        case 'ct_sound':setSoundOn(v!=='0');break;
 -      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
 +      case 'ct_bot':setSelBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
-       case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
-@@ -11137,3 +11137,3 @@ function AppMain(){
+       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
+@@ -11634,3 +11634,3 @@ function AppMain(){
      coachIdRef.current=r.coach?r.coach.id:null;setCoachGame(!!r.coach);setCoachNotes(r.coach?r.coach.notes:{});setCoachReqs(r.coach?r.coach.reqs:[]);setCoachNoteAt(null);setCoachEngTxt('');
 -    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);pinLevel({elo:typeof r.elo==='number'?r.elo:myElo,bot:r.bot||null});   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */
 +    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);setCpuElo(r.elo);setSelBot(r.bot);   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */

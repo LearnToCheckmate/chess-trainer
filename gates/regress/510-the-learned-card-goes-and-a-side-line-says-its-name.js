@@ -64,7 +64,7 @@ const boardAt=async(b)=>{const g=await b.board();return g?[Math.round(g.x*10)/10
 const same=(x,y)=>!!x&&!!y&&x.every((v,i)=>Math.abs(v-y[i])<=0.5);
 const moreSheet=async(b)=>{await D.tapBtn(b,/^More for this lesson$/,600);};
 // a line of the lesson from its More sheet (not a lesson of the same name elsewhere)
-const pick=async(b,re)=>{await moreSheet(b);const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:re}).first();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(500);};
+const pick=async(b,re)=>{await D.pickLine(b,re);};   // batch 18 LS37: the first time a side line opens, its first card comes up; the driver closes it with its button (gate 576 reads the card)
 const pause=async(b)=>{if((await D.playBtnLabel(b))==='\u23F8')await D.tapBtn(b,/^Play or pause$/,200);};
 const countBox=async(b,geo)=>{if(geo==='se')await moreSheet(b);return see(b);};
 const closeSheet=async(b,geo)=>{if(geo==='se'){await b.page.mouse.click(8,8);await b.settle(400);}};
