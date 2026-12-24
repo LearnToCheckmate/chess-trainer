@@ -2769,6 +2769,15 @@ own picture. Its controls are the three breaks of gates/pairs/jobs/look-and-feel
 |---|---|---|
 | TC-LY32 | US-R291 | Gate 480. At 812x375 with the real insets and bare, and at 667x375: (a) the sheet is up from Home's button with 64 squares, twelve colours, five piece sets, two rows and its X; (b) the whole board and every button are on the screen at once and nothing scrolls; (c) the board is at the left and takes at least 85 in a hundred of the height between the strips; (d) every button is 44 or more both ways, none over another, and the sheet is out of the side strips and off the home bar; (e) each colour and (f) each piece set, tapped, is on the whole board at once with its name over it; (g) no text but the board's letters is under 12 and none is cut. At 568x320: (h) the board is whole and does not move while the choices scroll beside it, each reachable. Upright at 375x761 with his insets and 320x568: (i) the sheet is as it was. |
 
+## Registered at batch 18 from the gate's own source - Review held sideways (gates/regress/548-review-held-sideways-uses-the-width.js)
+
+LY36 (batch 18, B7). The list and the waiting screen are found by the names they had before; the job's own mark is read only where it must be absent. Its controls are the three breaks of
+gates/pairs/jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23.json.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LY36 | US-R363 | Gate 548. At 812x375 with the real insets, 761x375, 667x375 and 568x320: (a) Review's list is up with game cards, the name box, the two practice cards and Add games; (b) its column starts at most 16 from the left strip and ends at most 12 before the menu button; (c) none of its words is cut, the empty fields' own words among them, and none is under 12 points, with Add games closed and open; (d) nothing of it is under the tab rail, the menu button or in a strip. A review running: (e) the board is at the left, whole, as tall as the screen less at most 24, and gives way only where the words would have less than 240 beside it, to exactly that; (f) Stop, the strip, the count, the time, Keep the app open and the puzzle beside it in that order, on the screen, over nothing, and nothing scrolls; (g) no word cut or under 12 points, Stop and Try it 44; (h) Stop's question whole and over nothing, the board and the count where they were, and Keep going brings the two cards back to their places; (i) one box for the board in every painted frame. (j) At 375x761 with his insets, 320x568, 820x1180 and 1280x800 no mark, the list centered, the count under the board. (k) Zero app errors. |
+
 ## Registered at batch 18 from the gate's own source - New game held sideways in two halves (gates/regress/502-new-game-sheet-sideways-is-two-halves-at-full-size.js)
 
 LY27, its gap of 23 Dec (batch 18, B3 and B5). The size of a word is read as it is drawn, by two instruments that must agree: the font size times every zoom and scale above it, and the
