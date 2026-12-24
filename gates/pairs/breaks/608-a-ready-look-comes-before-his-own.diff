@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8156,7 +8156,7 @@
+   const few=(R,z)=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME;
+   const fill=(fine,turn)=>{const R=back.slice();
+     for(const f of turn)while(ok(R,f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>few(R,z)),F=one.length?one:free;if(!F.length)break;
+-      const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s&&!z.x.gid===!F[0].x.gid);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
++      const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
+     const free=(y,z)=>!y.ok===!z.x.ok&&!back.includes(y),other=R.length&&R.every(x=>x.k===R[0].k)?A.find(z=>z.x.k!==R[0].k&&few(R,z)&&R.some(y=>free(y,z))):null;if(other)R[R.map(y=>free(y,other)).lastIndexOf(true)]=other.x;   // all of one kind: the last of them gives its place to one of the other
+     return R;};
+   const all=[];for(let f=Math.max(LOOK_FEW,ok(back,true));f<=Math.min(most,LOOK_N-ok(back,false));f++){const a=fill(f,[false,true]),b=fill(f,[true,false]);all.push(own(b)>own(a)?b:a);}

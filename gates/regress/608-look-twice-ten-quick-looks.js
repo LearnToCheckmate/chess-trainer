@@ -19,7 +19,8 @@
 //   TC-DR18f the ready ones: sixty or more, fifteen or more of each sort, he is White in some and Black in some, no board twice, and each holds at depth 18 by the engine's numbers in
 //            gates/fixtures/608-ready-looks.json (no gate runs the engine again).
 //   TC-DR18g the rounds: ten different looks, four to six fine ones, both kinds; the ones he missed come back in the very next round; and in 200 rounds no order of answers comes twice.
-//   TC-DR18h his own looks come before the ready ones, no more than two from one game while there are others, the ones not seen yet first, then the ones seen longest ago.
+//   TC-DR18h A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, and a ready one takes only a place that is left: held to the most that can be found by trying every choice. No more than
+//            two from one game while there are others, the ones not seen yet first, then the ones seen longest ago.
 //   TC-DR18i the two stores: a value of the wrong kind is no value, and what is good beside it stays; an older version's list of looks is read again.
 //   THE SCREEN, in a browser, at 375x761, 320x568, 375x667, sideways and on an iPad upright:
 //   TC-DR18p the door on the Puzzles page is 44 or taller and opens a round.
@@ -28,13 +29,14 @@
 //   TC-DR18s after a right "Yes, a slip" a wrong move goes back with its reason, the right one is played, and Show me shows it.
 //   TC-DR18t the board does not move from the first look to the last.
 //   TC-DR18u the end says how many he had right; the ones he missed are in the next round; the round counts once for the day's practice; Back leads to Puzzles.
-//   TC-DR18v a player with reviewed games gets looks out of them; without a connection the ready ones come just as well.
+//   TC-DR18v a player with reviewed games gets looks out of them, as many as TC-DR18h says, in his very first round: it waits for his games to be read. Without a connection the ready ones come just as well.
 //   TC-DR18w zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no line uses an engine. The looks are read from stored reviews and from the ready list; the page lines run with whatever pool the machine gives, idle.
 // HOW TO RUN A PART: CT_G608_ONLY=node or page; CT_G608_PARTS=a,b,c,d,e,f,g,h,i (node) and p,s,u,v (page; p has q, r and t with it); CT_G608_GEOS=kunal761,se,w375h667,w761h375,w810h1080.
 // KNOW ITS LIMIT: that the looks out of HIS games are right is read over his games by node gates/look-twice.js <his games>.pgn --check and by a second reader, outside the repository: his games are not in it.
-// CONTROLS: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json and its second file, --page.json. The five node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC), part by part; neither
-// file has run as a whole, and no line of the page has run. (NOW, the page half's reader of the screen, was tried the same day in the builder's own look at the five sizes: 121 readings, each as it should be.)
+// CONTROLS: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json and its second file, --page.json. The six node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC), part by part; neither
+// file has run as a whole. The page half ran the same day at the five sizes (the orchestrator, on 97c2561d: 90 pass, 1 fail). The one that failed was right: TC-DR18v found that a first round held two or four of his own
+// looks where eight had room. On the mended app part v is green, eight of ten.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=33 red=1 scope=env:CT_G608_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json, break a-slip-from-a-pawn-and-a-half: a move that gives away a pawn and a half is called a slip, so he is asked about moves with nothing to see - red: TC-DR18a; the code as it stands 33 of 33 in the same scope
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=33 red=1 scope=env:CT_G608_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json, break the-same-order-of-answers-again: a round's order of answers is not held against the ones before it - red: TC-DR18g; the code as it stands 33 of 33 in the same scope
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
@@ -183,6 +185,17 @@ L.run(async()=>{
    for(let r=0;r<3;r++){const D=E.lookDeal(P,W,rnd);rounds.push(D);W=E.lookBegin(W,D);for(const x of D){W=E.lookMark(W,x.id,false);seen.push(x.id);}}
    const g=rounds.map(D=>{const n={};D.forEach(x=>{if(x.gid)n[x.gid]=(n[x.gid]||0)+1;});return Math.max(...Object.values(n));});
    L.say(rounds.length===3&&rounds[0].every(x=>x.gid)&&rounds[1].every(x=>x.gid)&&g[0]<=2&&g[1]<=2&&new Set(seen.slice(0,30)).size===30,'TC-DR18h with '+own.length+' looks from nine of his games the first two rounds are his own alone, no more than two from one game, and 30 looks are 30 different ones',{own:rounds.map(D=>D.filter(x=>x.gid).length),most:g});
+   // v's player: nine looks out of five games, three slips and six fine moves, three of the nine from one game. By hand: all three slips; of the fine ones five, as the game with three gives two; so eight, and never in
+   // a round of only four fine ones, which has room for seven. (Until 24 Dec 2026 which kind comes next was asked before whose game a look is from, which cost him one; on the screen a first round had two or four, as
+   // the app read his games for 300 milliseconds before it: TC-DR18v holds that.)
+   const his=(L)=>L.map(([g,i,k,ok])=>({id:'k'+g+'#'+i,gid:'k'+g,k,ok})),few9=his([[4,9,'me',1],[3,6,'me',1],[2,6,'they',0],[2,9,'me',1],[2,10,'they',1],[1,6,'they',0],[1,9,'me',1],[0,7,'they',0],[0,17,'they',1]]),got=[],fines=new Set();
+   for(let r=0;r<100;r++){const D=E.lookDeal(few9.concat(E.lookReady),E.lookTidy(null),rnd);got.push(D.filter(x=>x.gid).length);fines.add(D.filter(x=>x.ok).length);}
+   L.say(got.length===100&&got.every(n=>n===8)&&[...fines].sort().join()==='5,6','TC-DR18h nine looks out of five of his games: each of 100 first rounds holds eight of them, the most there can be, with five or six fine ones',{got:[...new Set(got)],fine:[...fines]});
+   // the most there can be, found by trying every choice of his looks that keeps the rules: ten at the most, six of one answer at the most, two from a game, both kinds
+   const most=(O)=>{let top=0;for(let m=0;m<1<<O.length;m++){let n=0,f=0,me=0,ok=true;const g={};for(let i=0;i<O.length&&ok;i++)if(m>>i&1){const x=O[i];n++;f+=x.ok;me+=x.k==='me'?1:0;g[x.gid]=(g[x.gid]||0)+1;if(g[x.gid]>2||n>10)ok=false;}if(ok&&n>top&&f<=6&&n-f<=6&&!(n===10&&(me===0||me===10)))top=n;}return top;},
+    toss=(a,b)=>a+Math.floor(rnd()*(b-a+1)),less=[],tops=new Set();for(let q=0;q<200;q++){const O=his(Array.from({length:toss(0,12)},(_,i)=>[toss(0,toss(0,7)),i,rnd()<0.5?'me':'they',rnd()<0.6?1:0])),D=E.lookDeal(O.concat(E.lookReady),E.lookTidy(null),rnd),n=D.filter(x=>x.gid).length,top=most(O);tops.add(top);if(n!==top||D.length!==10)less.push([n,top,O.map(x=>x.gid+' '+x.k+' '+x.ok)]);}
+   L.say(tops.size>=9&&!less.length,'TC-DR18h over 200 made-up players with none to twelve looks of their own a round holds as many of them as any choice could, from '+Math.min(...tops)+' to '+Math.max(...tops),less.slice(0,3));
+   const one=E.lookDeal(his(Array.from({length:12},(_,g)=>[g,1,'they',g%2])).concat(E.lookReady),E.lookTidy(null),rnd);L.say(one.filter(x=>x.gid).length===9&&one.filter(x=>x.k==='me').length===1,'TC-DR18h where all of his are of one kind, one place goes to the other kind',one.map(x=>x.id));
    // with nothing new left the ones seen longest ago come first
    const few=E.lookReady.filter(x=>x.ok).slice(0,8).concat(E.lookReady.filter(x=>!x.ok).slice(0,8));let V=E.lookTidy(null);const at=[];for(let r=0;r<4;r++){const D=E.lookDeal(few,V,rnd);V=E.lookBegin(V,D);D.forEach(x=>{V=E.lookMark(V,x.id,false);});at.push(D.map(x=>x.id));}
    const gone=few.map(x=>x.id).filter(id=>!at[0].includes(id));L.say(few.length===16&&gone.length===6&&gone.every(id=>at[1].includes(id)),'TC-DR18h of sixteen looks the six the first round left out are all in the second',{gone,second:at[1]});}
@@ -263,7 +276,7 @@ L.run(async()=>{
      if(SLIP[i]){const [k,r]=SLIP[i],s=k%2?1:-1;for(let j=k+1;j<n;j++)e.evW[j]=s*330;e.ev2W[k+1]=20;e.bU[k+1]=r;}cache[E.evalCacheKeyOf(R.plies,'')]=e;E.lookScan(R,e,side).forEach(x=>own.push({x:{id:'cc:'+at+':'+w+':'+bl+'#'+x.i,k:x.k,ok:x.ok,r:x.r},g:i,y:E.lookRead({id:'o',k:x.k,ok:x.ok,fen:four(R.positions[x.i]),mv:uci(R.plies[x.i].move),r:x.r})}));});
    const nSlip=own.filter(z=>!z.x.ok).length;L.say(own.length>=6&&nSlip>=2&&own.every(x=>x.y),'TC-DR18v five made-up reviewed games hold '+own.length+' looks, '+nSlip+' of them slips',own.map(x=>[x.g,x.y&&Q(x.y)]));
    await launch('kunal761','own',{ct_accts:['cc:example_player'],ct_ccuser:'example_player',ct_acctgames:{'cc:example_player':games},ct_gamestats:stats,ct_evalcache:cache});let m=await enter();const q=[];for(let i=0;i<10;i++){const z=who(m,own.concat(READY));if(!z){q.push(null);break;}q.push(z.g===undefined?'ready':'own');await answer(z,'wrong');await b.tapCt('twice-next',450);m=await read();}
-   const n=q.filter(x=>x==='own').length;L.say(q.length===10&&!q.includes(null)&&n>=Math.min(6,own.length),'TC-DR18v a player with reviewed games is asked about them: '+n+' of the ten looks are from his own games, the rest are ready ones',q);await close('his own games');
+   const n=q.filter(x=>x==='own').length;L.say(q.length===10&&!q.includes(null)&&own.length===9&&n===8,'TC-DR18v a player with reviewed games is asked about them in his first round: '+n+' of the ten looks are from his own games, as many as the rules allow (his nine less the third of one game), the rest are ready ones',q);await close('his own games');
    await launch('kunal761','offline',{});await b.ctx.setOffline(true);m=await enter();const q2=[];for(let i=0;i<10;i++){const z=who(m,READY);if(!z){q2.push(m.text);break;}q2.push(z.x.id);await answer(z,'wrong');await b.tapCt('twice-next',450);m=await read();}
    L.say(q2.length===10&&new Set(q2).size>=8&&/^0 of 10 right\.$/.test(m.head)&&m.text==='The 10 you missed are in the next round.','TC-DR18v with no game and no connection a whole round comes from the ready ones: "'+m.head+' '+m.text+'"',q2);await b.ctx.setOffline(false);await close('no connection');}
   }catch(e){L.say(false,'TC-DR18q could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));if(b)await b.close().catch(()=>{});b=null;}

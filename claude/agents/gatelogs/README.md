@@ -30,7 +30,8 @@ Never edit a log. Rename it if the name is wrong, and say so here.
 ## The one edit: the names of other players (24 Dec 2026)
 
 The rule above has one exception. The repository is public, and 204 of these logs held the account names of people Kunal played against, printed by tests that read his games. On 24 Dec 2026 each of
-those names became an invented one of the same length, the same one in every file (jobs/names-of-other-players-leave-the-repository-2026-12-24, QA52). Nothing else in a log was touched: no line was
+those names became an invented one of the same length, the same one in every file (jobs/names-of-other-players-leave-the-repository-2026-12-24, QA52). The numbers chess.com gives his games became invented ones too, as long as the real ones and in
+the same order. Nothing else in a log was touched: no line was
 added, taken out or moved, and no count, grade or time changed. `gates/verify-log.sh` gives the same answer, line for line, on the four asked before and after (423, 530, 549, 553c). A log's own
 checksum did change. Six are cited elsewhere in the repository with the checksum they had before:
 
@@ -40,8 +41,8 @@ checksum did change. Six are cited elsewhere in the repository with the checksum
 | `416-branch-all.log` | `7c6dea501577` | `d4f36af6771d` |
 | `422-all.log` | `119bebbdbc4e` | `f6ee5322a53c` |
 | `423-all.log` | `07011c8ae595` | `c71dd32d6620` |
-| `513-all.log` | `6bf3fe80f794` | `dfe2e2d50e6a` |
-| `514-all.log` | `a088691826e6` | `56b5b68f6a49` |
+| `513-all.log` | `6bf3fe80f794` | `f3af84dd179b` |
+| `514-all.log` | `a088691826e6` | `dcb4b4910280` |
 
 ## A green log in here is not a permission, and since #450 there is a place that says so
 

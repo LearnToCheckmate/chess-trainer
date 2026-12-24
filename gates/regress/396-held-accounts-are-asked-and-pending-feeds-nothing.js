@@ -17,7 +17,7 @@ const L=require('../lib');
 const PGN=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.01"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "PeterPatzer"]
 [Result "1-0"]
 [WhiteElo "1523"]
@@ -27,7 +27,7 @@ const PGN=`[Event "Live Chess"]
 
 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
 const ID='cc:peterpatzer';
-const mk=(extra)=>({ct_grades2:'0',ct_pool:'3',ct_ccuser:'kunalown',ct_accts:[ID,'cc:kunalown'],ct_acctgames:{[ID]:[{src:'cc',acct:'peterpatzer',pgn:PGN,white:'Jsmiller1112',black:'PeterPatzer',wr:'win',tc:'blitz',date:Date.now()-86400000}],'cc:kunalown':[]},...extra});
+const mk=(extra)=>({ct_grades2:'0',ct_pool:'3',ct_ccuser:'kunalown',ct_accts:[ID,'cc:kunalown'],ct_acctgames:{[ID]:[{src:'cc',acct:'peterpatzer',pgn:PGN,white:'Jfiddler1112',black:'PeterPatzer',wr:'win',tc:'blitz',date:Date.now()-86400000}],'cc:kunalown':[]},...extra});
 async function stub(b){await b.ctx.route(/api\.chess\.com/,(route)=>route.fulfill({status:404,contentType:'application/json',body:'{}'}));}
 const ask=(b)=>b.page.evaluate(()=>{const vis=x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
   const leaves=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Is \S+ your account\?$/.test((x.textContent||'').trim())&&vis(x));

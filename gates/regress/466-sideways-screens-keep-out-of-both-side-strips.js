@@ -45,8 +45,8 @@ const SWEEP=(process.env.CT_G466_SWEEP||'').split(',').map(s=>s.trim()).filter(B
 const SEVEN=['Back a move',"Now I'll try it",'Play or pause','Analyze this line','More for this lesson','Flip board','Forward a move'];
 const SIX=SEVEN.filter(x=>x!=='Analyze this line'),FIVE=SIX.filter(x=>x!=='Flip board');
 // a short game for the summary (Scholar's mate): what is read there is the page's own rows, not the game
-const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.11.12"]\n[White "Jsmiller1112"]\n[Black "DukeKarl"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
-const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[{src:'cc',acct:'jsmiller1112',white:'Jsmiller1112',black:'DukeKarl',wr:'win',tc:'blitz',date:1762900000000,pgn:PGN}]}};
+const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.11.12"]\n[White "Jfiddler1112"]\n[Black "DukeKarl"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
+const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':[{src:'cc',acct:'jfiddler1112',white:'Jfiddler1112',black:'DukeKarl',wr:'win',tc:'blitz',date:1762900000000,pgn:PGN}]}};
 // THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
 // CONTROL-ASSERT-CALL: say
 const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);const say=L.say;

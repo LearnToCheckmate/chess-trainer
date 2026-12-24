@@ -31,7 +31,7 @@
 //  TC-RV84d slips spread over the game name no part: no take whose slips are, counted here, under two thirds in any one part names one; and (must still) where two or more fell in one part a take
 //           says it, or something dearer they had in common.
 //  TC-RV84e the count is right: "four of your five mistakes and blunders" are, counted here, five of that side, four of them made in that part, and called by the names they are graded.
-//  TC-RV84f his game 996009534 named "the endgame" and never has six pieces or fewer on: it names the middlegame. Three more of his games: the part their slips came in, read by the app
+//  TC-RV84f his game 980556878 named "the endgame" and never has six pieces or fewer on: it names the middlegame. Three more of his games: the part their slips came in, read by the app
 //           and here, and two of them to the letter.
 //  TC-RV84g set up from the boards the finding prints (k018 at 35.Rf6, k023 at 26...Ra8, k111 at move 39 with its 11 men), two blunders each: each is the endgame. (must still: RV74 read a set-up
 //           board's men; the job's close line asks it by name.)
@@ -86,9 +86,9 @@ function setUp(fen,moves,bad,result){const txt='[White "A"]\n[Black "B"]\n[Resul
   return {ok:true,rv,uc,t,parts:partsOf(rv),big:G.positions.map(p=>men(E.toFEN(p)).big),at:readTake(t).part};}
 // three more of his games: [id, the part its slips came in (-1: spread over the game), what stood there before RV84, words that must be in the take, or '']
 const HIS=[
-  ['174300993606',2,'it said the middlegame, two slips and two by the move numbers; on the board three of his four came in the ending',''],
-  ['173941014600',-1,'it said the endgame; three of his slips came in the middlegame and three in the ending, so no part is named',''],
-  ['174295089198',2,'two of his three slips came in the ending, the costliest one before it',''],
+  ['830488823238',2,'it said the middlegame, two slips and two by the move numbers; on the board three of his four came in the ending',''],
+  ['807013122613',-1,'it said the endgame; three of his slips came in the middlegame and three in the ending, so no part is named',''],
+  ['827884957775',2,'two of his three slips came in the ending, the costliest one before it',''],
 ];
 // the boards finding B1-11 prints (k018 at 35.Rf6, k023 at 26...Ra8, k111 from move 39 with its 11 men), each with moves that are legal there; the mover's first two moves are the slips
 const BOARDS=[
@@ -131,8 +131,8 @@ L.run(async()=>{
   L.say(named.length>=8&&count.length===0,'TC-RV84e the count beside the part is right: as many of that side\'s Mistakes and Blunders, and as many of them made there, as counted here ('+count.length+' of '+named.length+' are wrong'+(count.length?': '+count.slice(0,3).join('; '):'')+')',count.slice(0,6));
   // f: his own games, by name
   const mine=(id)=>rows.find(x=>x.g.id===id);
-  {const x=mine('996009534'),least=x?Math.min(...x.g.rv.positions.map(p=>men(E.toFEN(p)).big)):-1;
-    L.say(!!x&&least>6&&/ Four of your five mistakes and blunders came in the middlegame\. /.test(x.t),'TC-RV84f his game 996009534 never has six pieces or fewer on (the fewest: '+least+') and its slips came with more: "'+(x?x.t:'not read')+'" (it said the endgame)',x&&x.t);}
+  {const x=mine('980556878'),least=x?Math.min(...x.g.rv.positions.map(p=>men(E.toFEN(p)).big)):-1;
+    L.say(!!x&&least>6&&/ Four of your five mistakes and blunders came in the middlegame\. /.test(x.t),'TC-RV84f his game 980556878 never has six pieces or fewer on (the fewest: '+least+') and its slips came with more: "'+(x?x.t:'not read')+'" (it said the endgame)',x&&x.t);}
   for(const [id,want,why,words] of HIS){const x=mine(id),got=!x?null:!x.one?-1:x.top,app=!x?null:(()=>{const n=[0,0,0];x.at.forEach(i=>{n[x.app[i]]++;});const k=n.indexOf(Math.max(...n));return n[k]*3>=x.tot*2?k:-1;})();
     L.say(!!x&&got===want&&app===want&&(x.r.part<0||x.r.part===want)&&x.t.indexOf(words)>=0,'TC-RV84f his game '+id+' ('+why+'): its slips are of '+(want<0?'no one part':NAME[want])+', by the app\'s reading and by this file\'s ('+(x?x.n.join('/')+' by part, the app '+(app<0?'none':NAME[app]):'not read')+'): "'+(x?x.t:'')+'"',x&&x.t);}
   }
