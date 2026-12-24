@@ -120,7 +120,7 @@ self.addEventListener('fetch', (e) => {
   if (nav) e.waitUntil(keepRest());
   if (u) {
     const net = () => fetch(e.request, { cache: 'no-cache' });   // nothing kept, or a phone whose cache cannot be read
-    e.respondWith(nav && u === SET[0] ? openApp(e).then((r) => r || net(), net).catch(() => noNetwork(e.request, url)) : fromSet(u).catch(() => null).then((r) => r || net()));
+    e.respondWith((nav && u === SET[0] ? openApp(e).then((r) => r || net(), net) : fromSet(u).catch(() => null).then((r) => r || net())).catch(() => noNetwork(e.request, url)));
   } else if (nav) {
     // A PAGE OF TEXT: the network goes first and is waited for as long as the app is, whole; else the kept copy. The same page again (its ETag) is not downloaded again.
     const cached = caches.match(e.request).catch(() => undefined);

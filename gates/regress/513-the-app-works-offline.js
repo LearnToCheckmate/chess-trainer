@@ -30,8 +30,8 @@
 //  TC-WB12m zero app errors.
 // CT_G513_ONLY=<letters> runs some blocks (W the worker in node, L lessons, Z puzzles, G drills, game and reviews, D the five parts signed out, I signed in, R the way back, H the waits, E the app's own file breaks off;
 //   probes and parts of a run). CT_SW=<path> runs block W against another sw.js (the control).
-const fs=require('fs'),path=require('path'),vm=require('vm');
-const L=require('../lib');const LS=require('../drive/lesson');const PZ=require('../drive/puzzles');const PL=require('../drive/play');const RV=require('../drive/review');const LY=require('../drive/layout');
+const fs=require('fs'),path=require('path');
+const L=require('../lib');const SWD=require('../drive/worker');const LS=require('../drive/lesson');const PZ=require('../drive/puzzles');const PL=require('../drive/play');const RV=require('../drive/review');const LY=require('../drive/layout');
 const ONLY=process.env.CT_G513_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
 const ROOT=path.join(__dirname,'..','..'),SW=process.env.CT_SW||path.join(ROOT,'sw.js');
 const one=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,160);
@@ -99,24 +99,22 @@ const cloud=(b)=>b.ctx.route(u=>u.href.startsWith(GS),(r)=>{const f=r.request().
 const YM=()=>{const d=new Date(Date.now()-3600000);return d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0');};
 const ccGame=(u)=>({url:'https://www.chess.com/game/live/513',end_time:Math.floor(Date.now()/1000)-3600,time_class:'blitz',time_control:'300',white:{username:u,result:'win',rating:1200},black:{username:'Opponent513',result:'resigned',rating:1210},pgn:'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+u+'"]\n[Black "Opponent513"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0'});
 const site=(b,u)=>b.ctx.route(/api\.chess\.com/,(r)=>{const a=r.request().url();const j=/\/games\/archives$/.test(a)?{archives:['https://api.chess.com/pub/player/'+u+'/games/'+YM()]}:/\/games\/\d{4}\/\d{2}$/.test(a)?{games:[ccGame(u)]}:{};return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(j)});});
-// ── the worker, in node: sw.js run in a vm over a cache kept in memory (gates 161 and 490's way); net(address) answers, throws or never does ──
-function worker(net){const B='https://example.test/app/',store=new Map(),asked=[],ev={};const abs=(x)=>new URL(typeof x==='string'?x:x.url,B).href,short=(u)=>u.replace(B,'./');
-  const go=(x)=>{const a=short(abs(x));asked.push(a);return net(a);};const get=async(k)=>{const r=store.get(abs(k));return r?r.clone():undefined;};
-  const cache={addAll:async(l)=>{const got=await Promise.all(l.map(async u=>{const r=await go(u);if(!r.ok)throw new TypeError('addAll: '+u);return [u,r];}));got.forEach(([u,r])=>store.set(abs(u),r));},add:async(u)=>{const r=await go(u);if(!r.ok)throw new TypeError('add: '+u);store.set(abs(u),r);},put:async(k,r)=>{store.set(abs(k),r);},match:get,keys:async()=>[...store.keys()].map(url=>({url}))};
-  vm.runInNewContext(fs.readFileSync(SW,'utf8'),{self:{location:new URL(B+'sw.js'),addEventListener:(t,f)=>{ev[t]=f;},skipWaiting:()=>{},clients:{claim:()=>{}}},caches:{open:async()=>cache,match:get,keys:async()=>[],delete:async()=>true},fetch:go,URL,Promise,Response,Error,TypeError,setTimeout,clearTimeout,console});
-  const run=async(k,e,ms)=>{const w=[];if(!ev[k])return 'no listener';ev[k](Object.assign({waitUntil:p=>w.push(p)},e));return Promise.race([Promise.all(w).then(()=>'done',x=>'failed: '+one(x)),new Promise(ok=>setTimeout(()=>ok('still going'),ms||400))]);};
-  const ask=async(a,mode)=>{const w=[];let p=null;ev.fetch({request:{method:'GET',url:abs(a),mode:mode||'navigate'},respondWith:x=>{p=x;},waitUntil:x=>w.push(x)});let r=null;try{r=await p;}catch(e){}await Promise.race([Promise.all(w).catch(()=>{}),new Promise(ok=>setTimeout(ok,200))]);return r?r.text():'nothing';};
-  return {has:()=>[...store.keys()].map(short),asked,net:(f)=>{net=f;},install:()=>run('install'),keep:()=>run('message',{data:{kind:'keep'}}),ask};}
-const APP=['./','./index.html','./app.js','./lessons.js'],ENG=['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
-const good=async(a)=>new Response('['+a+']',{status:200,headers:{etag:'"1"'}});
+// ── the worker, in node: sw.js run in a vm over caches kept in memory, through gates/drive/worker.js - the one stand-in, which gates 161 and 490 read it through too [#557 WB12, batch
+// 18, B12: this gate had a worker of its own over ONE cache, with no caches.keys() and no cache's name in caches.match, so the worker that keeps the app as a set (sw.js, THE APP IS ONE
+// SET) could not be read through it]. net(address) answers, throws or never does; a step that is not over in 400 ms is 'still going' ──
+const worker=(net)=>SWD.worker(SW,net);
+const within=(p,ms)=>Promise.race([Promise.resolve(p).then(()=>'done',x=>'failed: '+one(x)),new Promise(ok=>setTimeout(()=>ok('still going'),ms||400))]);
+// RE-KEYED with the one set: the app is the three files of the set, the page once, as index.html (the worker before kept a second copy of it as './')
+const APP=['./index.html','./app.js','./lessons.js'],ENG=['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
+const good=(a)=>SWD.file('['+a+']',{etag:'"1"'});
 
 const blocks={
   W:async()=>{const T='node W: ';const never=()=>new Promise(()=>{});
-    {const w=worker(a=>/stockfish/.test(a)?never():good(a));const r=await w.install();const h=w.has();w.keep();await new Promise(ok=>setTimeout(ok,80));w.net(async()=>{throw new TypeError('Failed to fetch');});const home=await w.ask('./');
-      L.say(r==='done'&&APP.every(f=>h.includes(f))&&home==='[./]',T+'TC-WB12l a first visit cut short before the engine is in still keeps the app: the install is '+r+' with '+h.length+' files ('+APP.filter(f=>!h.includes(f)).join(', ')+(APP.every(f=>h.includes(f))?'all of the app':' missing')+'), and with no network the app\'s address gives '+home,{r,h,home});}
-    {const w=worker(good);await w.install();const r=await w.keep();const h=w.has();L.say(ENG.every(f=>h.includes(f))&&h.includes('./privacy.html'),T+'TC-WB12l the engine and the pages of text come behind it, once the page asks ('+r+', '+h.length+' files, missing: '+(ENG.concat(['./privacy.html']).filter(f=>!h.includes(f)).join(', ')||'none')+')',h);
-      w.asked.length=0;await w.keep();L.say(w.asked.length===0,T+'TC-WB12l (must not) with everything there the next open asks for none of it again (asked: '+(w.asked.join(', ')||'nothing')+')',w.asked);}
-    {const w=worker(a=>/wasm$|support\.html$/.test(a)?Promise.resolve(new Response('no',{status:404})):good(a));const i=await w.install(),r=await w.keep();const h=w.has();const miss=!h.includes(ENG[1])&&!h.includes('./support.html');w.net(good);w.asked.length=0;await w.keep();const h2=w.has();
+    {const w=worker(a=>/stockfish/.test(a)?never():good(a));const r=await within(w.install());await within(w.activate());const h=w.kept();w.keep().catch(()=>{});await SWD.wait(80);w.net(()=>{throw new TypeError('Failed to fetch');});const home={t:''},hs=await within(w.ask('./').then(x=>{home.t=x.t||x.type;}),4000);
+      L.say(r==='done'&&APP.every(f=>h.includes(f))&&/^\[\.\/(index\.html)?\]$/.test(home.t),T+'TC-WB12l a first visit cut short before the engine is in still keeps the app: the install is '+r+' with '+h.length+' files ('+APP.filter(f=>!h.includes(f)).join(', ')+(APP.every(f=>h.includes(f))?'all of the app':' missing')+'), and with no network the app\'s address gives '+(home.t||'nothing ('+hs+')'),{r,h,home:home.t,hs});}
+    {const w=worker(good);await within(w.install());await within(w.activate());const r=await within(w.keep());const h=w.kept();L.say(ENG.every(f=>h.includes(f))&&h.includes('./privacy.html'),T+'TC-WB12l the engine and the pages of text come behind it, once the page asks ('+r+', '+h.length+' files, missing: '+(ENG.concat(['./privacy.html']).filter(f=>!h.includes(f)).join(', ')||'none')+')',h);
+      w.asked.length=0;await within(w.keep());L.say(w.asked.length===0,T+'TC-WB12l (must not) with everything there the next open asks for none of it again (asked: '+(w.asked.join(', ')||'nothing')+')',w.asked);}
+    {const w=worker(a=>/wasm$|support\.html$/.test(a)?SWD.file('no',{status:404}):good(a));const i=await within(w.install());await within(w.activate());const r=await within(w.keep());const h=w.kept();const miss=!h.includes(ENG[1])&&!h.includes('./support.html');w.net(good);w.asked.length=0;await within(w.keep());const h2=w.kept();
       L.say(i==='done'&&miss&&APP.concat(ENG[0],'./privacy.html').every(f=>h.includes(f)),T+'TC-WB12l a file that is not there stops nothing: the rest is kept, and no error page is kept in its place (install '+i+', the rest '+r+')',h);
       L.say(ENG.every(f=>h2.includes(f))&&w.asked.sort().join(' ')==='./stockfish-18-lite-single.wasm ./support.html',T+'TC-WB12l and the next open asks for what is missing and for nothing else (asked: '+w.asked.join(', ')+')',{asked:w.asked,h2});}},
   // ── WITH NO CONNECTION: the lessons ──
