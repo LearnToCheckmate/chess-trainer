@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8041,7 +8041,7 @@
-   for(const f of [true,false])while(ok(f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME),F=one.length?one:free;if(!F.length)break;
-     const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
+@@ -8162,7 +8162,7 @@
+   const all=[];for(let f=Math.max(LOOK_FEW,ok(back,true));f<=Math.min(most,LOOK_N-ok(back,false));f++){const a=fill(f,[false,true]),b=fill(f,[true,false]);all.push(own(b)>own(a)?b:a);}
+   const top=Math.max(...all.map(own)),best=all.filter(x=>own(x)===top),R=best[any(best.length)];
    const mix=(a)=>{for(let i=a.length-1;i>0;i--){const j=any(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 -  for(let t=0;t<60;t++)if(!W.ord.includes(lookOrd(mix(R))))return R;
 +  return mix(R);
-   const F=R.filter(x=>x.ok),B=R.filter(x=>!x.ok),all=[];for(let m=0;m<1<<R.length;m++){const s=m.toString(2).padStart(R.length,'0');if(s.split('1').length-1===F.length)all.push(s);}   // every order of so many fine ones: one he has not had, or the one he had longest ago
-   const s=all.find(o=>!W.ord.includes(o))||W.ord.find(o=>all.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
+   const F=R.filter(x=>x.ok),B=R.filter(x=>!x.ok),ways=[];for(let m=0;m<1<<R.length;m++){const s=m.toString(2).padStart(R.length,'0');if(s.split('1').length-1===F.length)ways.push(s);}   // every order of so many fine ones: one he has not had, or the one he had longest ago
+   const s=ways.find(o=>!W.ord.includes(o))||W.ord.find(o=>ways.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
  /* what a round leaves behind: lookBegin when it is dealt (its number and its order), lookMark at each answer (missed: it is in the next round) */

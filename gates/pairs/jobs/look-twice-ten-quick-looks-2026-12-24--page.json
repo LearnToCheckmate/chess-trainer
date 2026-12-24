@@ -42,6 +42,14 @@
     "a small phone",
     "sideways"
    ]
+  },
+  {
+   "name": "the-round-does-not-wait-for-his-games",
+   "patch": "breaks/608-the-round-does-not-wait-for-his-games.diff",
+   "why": "the round is dealt without reading his games, so a player's first round has none of his own in it",
+   "mustFailIn": [
+    "his own games, and no connection"
+   ]
   }
  ]
 }

@@ -8086,7 +8086,7 @@ const LOOK_FINE=30;
 const LOOK_FROM=6;       // the first three moves of a game are never asked about
 const LOOK_GAME=2;       // of the fine moves of a game so many of each kind are kept, and no more than so many looks of a round come from one game
 const LOOK_KEEP=200;     // no order of answers comes again within so many rounds
-const LOOK_SOON=300;     // milliseconds a tap may wait while games not read yet are read
+const LOOK_WAIT=3000;    // milliseconds a tap waits at the most while his games are read for the round it opens
 const LOOK_BUB=112;      // the bubble is as tall as this where it has the room, whatever it says
 const lookV=(t)=>SEEVAL[t]||0;
 const lookGot=(g,m)=>g.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(g.turn)}:null);
@@ -8145,19 +8145,26 @@ function lookRead(x){try{const g0=fromFEN(spotFen(x.fen)),mv=uciToMove(g0,x.mv);
 /* the first line of the answer. right: he said it. The words of a wrong answer say what he said, so that "wrong" cannot be read as the verdict */
 const lookHead=(x,right)=>x.k==='they'?(x.ok?(right?'It is fine. Right.':'It is fine. You said slip.'):(right?'A slip. Right.':'It is a slip. You said fine.')):(x.ok?(right?'Safe. Right.':'It is safe. You said not safe.'):(right?'Not safe. Right.':'It is not safe. You said safe.'));
 /* THE ROUNDS. P: the looks there are, in the order they are wanted, his own before the ready ones; an id, the kind, ok, and gid, the game it is from. W, what is kept of him: {n, ord, back, seen}: how many
-   rounds, the orders of answers they had, the looks he missed, and for each look the round it was last in. lookDeal answers the ten of the next round:
-     the ones he missed first, all of them; four to six fine ones; both kinds; the ones he has not seen before the ones he has, the longest ago first; no more than LOOK_GAME from one game while there are others;
-     and in an order of answers that no round of the last LOOK_KEEP had. rnd: a number from 0 to 1, as Math.random gives it. */
+   rounds, the orders of answers they had, the looks he missed, and for each look the round it was last in. lookDeal answers the ten of the next round.
+   THE RULE: A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, AND A READY ONE TAKES ONLY A PLACE THAT IS LEFT. The other rules: the ones he missed come first, all of them; four to six
+     fine ones, and of these numbers the one that has room for the most of his own; the ones he has not seen before the ones he has, the longest ago first; no more than LOOK_GAME from one game while there are
+     others; both kinds; and an order of answers that no round of the last LOOK_KEEP had. Which kind comes next is asked last (until 24 Dec 2026 before whose game a look
+     is from, which gave a place of his to a ready one). rnd: a number from 0 to 1, as Math.random gives it. */
 const lookOrd=(R)=>R.map(x=>x.ok?1:0).join('');
-function lookDeal(P,W,rnd){const by=new Map(P.map(x=>[x.id,x])),R=[],ok=(f)=>R.filter(x=>!!x.ok===f).length,any=(n)=>Math.min(n-1,Math.floor(rnd()*n)),most=LOOK_N-LOOK_FEW,A=P.map((x,i)=>({x,i,s:W.seen[x.id]||0})).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
-  for(const id of W.back){const x=by.get(id);if(x&&!R.includes(x)&&ok(!!x.ok)<most)R.push(x);}
-  const lo=Math.max(LOOK_FEW,ok(true)),fine=lo+any(Math.min(most,LOOK_N-ok(false))-lo+1);
-  for(const f of [true,false])while(ok(f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME),F=one.length?one:free;if(!F.length)break;
-    const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
+function lookDeal(P,W,rnd){const by=new Map(P.map(x=>[x.id,x])),back=[],ok=(R,f)=>R.filter(x=>!!x.ok===f).length,own=(R)=>R.filter(x=>x.gid).length,any=(n)=>Math.min(n-1,Math.floor(rnd()*n)),most=LOOK_N-LOOK_FEW,A=P.map((x,i)=>({x,i,s:W.seen[x.id]||0})).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
+  for(const id of W.back){const x=by.get(id);if(x&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}
+  const few=(R,z)=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME;
+  const fill=(fine,turn)=>{const R=back.slice();
+    for(const f of turn)while(ok(R,f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>few(R,z)),F=one.length?one:free;if(!F.length)break;
+      const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s&&!z.x.gid===!F[0].x.gid);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
+    const free=(y,z)=>!y.ok===!z.x.ok&&!back.includes(y),other=R.length&&R.every(x=>x.k===R[0].k)?A.find(z=>z.x.k!==R[0].k&&few(R,z)&&R.some(y=>free(y,z))):null;if(other)R[R.map(y=>free(y,other)).lastIndexOf(true)]=other.x;   // all of one kind: the last of them gives its place to one of the other
+    return R;};
+  const all=[];for(let f=Math.max(LOOK_FEW,ok(back,true));f<=Math.min(most,LOOK_N-ok(back,false));f++){const a=fill(f,[false,true]),b=fill(f,[true,false]);all.push(own(b)>own(a)?b:a);}
+  const top=Math.max(...all.map(own)),best=all.filter(x=>own(x)===top),R=best[any(best.length)];
   const mix=(a)=>{for(let i=a.length-1;i>0;i--){const j=any(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
   for(let t=0;t<60;t++)if(!W.ord.includes(lookOrd(mix(R))))return R;
-  const F=R.filter(x=>x.ok),B=R.filter(x=>!x.ok),all=[];for(let m=0;m<1<<R.length;m++){const s=m.toString(2).padStart(R.length,'0');if(s.split('1').length-1===F.length)all.push(s);}   // every order of so many fine ones: one he has not had, or the one he had longest ago
-  const s=all.find(o=>!W.ord.includes(o))||W.ord.find(o=>all.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
+  const F=R.filter(x=>x.ok),B=R.filter(x=>!x.ok),ways=[];for(let m=0;m<1<<R.length;m++){const s=m.toString(2).padStart(R.length,'0');if(s.split('1').length-1===F.length)ways.push(s);}   // every order of so many fine ones: one he has not had, or the one he had longest ago
+  const s=ways.find(o=>!W.ord.includes(o))||W.ord.find(o=>ways.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
 /* what a round leaves behind: lookBegin when it is dealt (its number and its order), lookMark at each answer (missed: it is in the next round) */
 const lookBegin=(W,R)=>({...W,n:W.n+1,ord:W.ord.concat(lookOrd(R)).slice(-LOOK_KEEP)});
 const lookMark=(W,id,missed)=>({...W,back:W.back.filter(x=>x!==id).concat(missed?[id]:[]),seen:{...W.seen,[id]:W.n}});
@@ -21119,32 +21126,39 @@ function AppMain(){
        end    the round is over
      A LOOK IS MISSED, and is in the next round, when his answer was wrong, when a wrong move came before the right one, or when he had to be shown the move: the drills' own rule. The tenth answer makes the round one of
      the day's puzzles (bumpDaily), as a turn in Strategy is.
-     HIS GAMES ARE READ from their stored reviews, no engine is asked: the newest that are not read yet for LOOK_SOON when a round is opened, the others a few milliseconds at a time while he looks (lookFind). */
+     HIS GAMES ARE READ from their stored reviews, no engine is asked. A tap on the door reads them, the newest first, until his own looks can fill the round (lookFull), or all are read, or LOOK_WAIT is over; what is
+     tapped says so when it takes longer than a moment. (Until 24 Dec 2026 a tap read for 300 milliseconds, one game or two, and a first round held two or four looks of his own where eight had room: gate 608,
+     TC-DR18v.) The others are read a few milliseconds at a time while he looks. Each game is read once (lookFind). */
   const [lookSt,setLookSt]=useState(null),lookStRef=useRef(null);lookStRef.current=lookSt;
-  const lookWorkRef=useRef(null),lookOwnRef=useRef(null),lookNoRef=useRef(new Set()),lookRunRef=useRef(null),lookBusyRef=useRef(false);
+  const lookWorkRef=useRef(null),lookOwnRef=useRef(null),lookNoRef=useRef(new Set()),lookRunRef=useRef(null),lookBusyRef=useRef(false),lookSpotRef=useRef(null) /* the place he is at (navPlace) */;const [lookWait,setLookWait]=useState(false);
   const lookWork=()=>lookWorkRef.current||(lookWorkRef.current=lookLoad()),lookKeep=(W)=>{lookWorkRef.current=W;lookSave(W);},lookOwn=()=>lookOwnRef.current||(lookOwnRef.current=lookOwnLoad());
   const lookFrom=()=>drillKindRef.current==='look'&&lookRunRef.current?lookRunRef.current.from:null,lookNow=()=>{const X=lookRunRef.current;return X?X.cards[drillPosRef.current]||null:null;};
   const lookOn=mode==='puzzle'&&mistakeMode&&drillKindRef.current==='look'&&!!lookSt;
   // his own games with a real review, the newest first, by key
   const lookGames=()=>{const S=gameStatsRef.current||{},A=[];for(const g of glWaitRef.current||ccGames||[]){const k=g&&gkey(g),s=k&&S[k];if(!s||s.src==='est')continue;const r=myRow(g);if(r)A.push([k,g,r]);}return new Map(A.sort((a,b)=>b[2].at-a[2].at).map(x=>[x[0],x]));};
-  const lookFind=async(alive,ms)=>{const O=lookOwn(),G=lookGames(),t0=Date.now();let all=null,n=0,t=t0;
-    for(const [k,g,row] of G.values()){if(O[k]||lookNoRef.current.has(k))continue;if(ms&&Date.now()-t0>=ms)break;let v=null;all=all||evalCacheAll();
+  // all the looks there are now, his own first; and whether his own can fill the next round (the ones he missed are in it whosever they are)
+  const lookList=()=>{const O=lookOwn(),P=[];for(const k of lookGames().keys())for(const [i,ok,th,r] of O[k]||[])P.push({id:k+'#'+i,gid:k,i,k:th?'they':'me',ok,r});P.push(...lookReady);return P;};
+  const lookFull=()=>lookDeal(lookList(),lookWork(),Math.random).every(x=>x.gid||lookWork().back.includes(x.id));
+  const lookFind=async(alive,tap)=>{const O=lookOwn(),G=lookGames(),t0=Date.now(),work=tap?30:8,late=()=>!!tap&&Date.now()-t0>=LOOK_WAIT;let all=null,n=0,t=t0;const keep=()=>{if(n)lookOwnSave(O,[...G.keys()]);};
+    const on=async()=>{if(Date.now()-t<=work)return true;await new Promise(r=>setTimeout(r,tap?0:24));t=Date.now();return alive()&&!late();};   // the page is drawn and a finger is heard between two pieces of work
+    for(const [k,g,row] of G.values()){if(O[k]||lookNoRef.current.has(k))continue;if(!await on()){keep();return;}let v=null;all=all||evalCacheAll();
       try{const R=loadSANs(parsePGN(g.pgn)),N=R.plies.length,b=N?evalCacheKey(R.plies,''):'';for(let l=REV_DEPTHS.length-1;N&&l>=0&&!v;l--){const c=all[revCacheKey(b,l)];if(c&&evCacheWhole(c,N,R.positions))v=[R,c];}}catch(e){}
       if(!v){lookNoRef.current.add(k);continue;}   // reviewed on another phone, or its review has given way: nothing to read here
-      let s=null;try{const it=lookSteps(v[0],v[1],row.side);s=it.next();while(!s.done){if(!ms&&Date.now()-t>8){await new Promise(r=>setTimeout(r,24));if(!alive())return;t=Date.now();}s=it.next();}}catch(e){lookNoRef.current.add(k);continue;}
-      O[k]=s.value.map(x=>[x.i,x.ok,x.k==='they'?1:0,x.r]);n++;if(!ms&&n%4===0)lookOwnSave(O,[...G.keys()]);}
-    if(n)lookOwnSave(O,[...G.keys()]);};
+      let s=null;try{const it=lookSteps(v[0],v[1],row.side);s=it.next();while(!s.done){if(!await on()){keep();return;}s=it.next();}}catch(e){lookNoRef.current.add(k);continue;}
+      O[k]=s.value.map(x=>[x.i,x.ok,x.k==='they'?1:0,x.r]);n++;if(tap&&lookFull())break;if(!tap&&n%4===0)keep();}
+    keep();};
   useEffect(()=>{if(!lookOn)return;let dead=false;const t=setTimeout(()=>{lookFind(()=>!dead).catch(()=>{});},1500);return()=>{dead=true;clearTimeout(t);};},[lookOn]);
-  const startLook=async(from)=>{if(lookBusyRef.current)return;lookBusyRef.current=true;try{
+  const startLook=async(from)=>{if(lookBusyRef.current)return;lookBusyRef.current=true;const at=lookSpotRef.current,here=()=>lookSpotRef.current===at,say=setTimeout(()=>setLookWait(true),150);try{
       if(!acctLoadedRef.current)await Promise.race([acctReady(),new Promise(r=>setTimeout(r,800))]);   // the app was just opened: his games are not off the phone's store yet
-      await lookFind(()=>true,LOOK_SOON);
-      const O=lookOwn(),G=lookGames(),R=new Map(),P=[];for(const k of G.keys())for(const [i,ok,th,r] of O[k]||[])P.push({id:k+'#'+i,gid:k,i,k:th?'they':'me',ok,r});P.push(...lookReady);
+      if(!lookFull())await lookFind(here,true);
+      if(!here())return;   // he has gone elsewhere meanwhile
+      const G=lookGames(),R=new Map(),P=lookList();
       const make=(x)=>{if(!x.gid)return lookRead(x);try{if(!R.has(x.gid))R.set(x.gid,loadSANs(parsePGN(G.get(x.gid)[1].pgn)));const g=R.get(x.gid);return lookRead({...x,fen:toFEN(g.positions[x.i]).split(' ').slice(0,4).join(' '),mv:_mvUci(g.plies[x.i].move)});}catch(e){return null;}};
       let Q=P,C=[];for(let t=0;t<6;t++){const D=lookDeal(Q,lookWork(),Math.random);C=D.map(make);const bad=D.filter((x,i)=>!C[i]);if(!bad.length)break;Q=Q.filter(x=>!bad.includes(x));C=C.filter(Boolean);}   // one that no longer reads on the board gives way to another
       if(!C.length)return;
       lookKeep(lookBegin(lookWork(),C));lookRunRef.current={cards:C,right:0,done:0,from};drillKindRef.current='look';drillSolvedRef.current={};mistakeQueueRef.current=C;drillPlayRef.current=C.map((_,i)=>i);
       setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('puzzle');pzKeyOn('');lookAt(0);
-    }catch(e){}finally{lookBusyRef.current=false;}};
+    }catch(e){}finally{clearTimeout(say);setLookWait(false);lookBusyRef.current=false;}};
   const lookAt=(i)=>{const x=lookRunRef.current.cards[i];drillPosRef.current=i;mistakeIdxRef.current=i;setLookSt({ph:'ask'});
     loadExternal({pos:x.pos,id:'look:'+x.id,sol:x.sol,reply:[],side:x.side,ext:true,url:null,motif:null,level:null,goal:vp.h>=740?x.ask+' '+x.q:x.q,hint:'',explain:'',last:x.last,look:x,ask:{text:x.ask+' '+x.q,from:'',at:null}});setPuzSide(null);};   // no side is to move: the board waits for the answer
   const lookTap=(v)=>{const S=lookStRef.current,x=lookNow();if(!S||S.ph!=='ask'||!x)return;const right=!!v===!!x.ok;if(right&&x.sol.length){setLookSt({ph:'play',miss:false});setPuzSide(x.side);}else lookSaid(right,null);};
@@ -21160,7 +21174,7 @@ function AppMain(){
     if(S.ph==='ask')body=(<><div data-ct="twice-ask">{x.ask}</div><div data-ct="twice-q" style={{marginTop:6,fontSize:16.5,lineHeight:'22px',fontWeight:800,color:MVB_INK.info}}>{x.q}</div></>);
     else if(S.ph==='play'){const w=S.msg?mvSplit(S.msg):{head:lookHead(x,true),body:'Now play the move that makes use of it.'};head=w.head;ink=S.msg?'bad':'ok';body=sanTx(w.body,true);}
     else if(S.ph==='done'){head=S.played?x.use[0].toUpperCase()+x.use.slice(1)+'. Right.':S.shown?'The move is '+x.use+'.':lookHead(x,S.right);ink=S.played||S.right?'ok':S.shown?'info':'bad';body=x.say;}
-    else{head=k?X.right+' of '+n+' right.':'All '+(n===10?'ten':n)+' right.';ink=k>n/2?'info':'ok';body=k===1?'The one you missed is in the next round.':k?'The '+k+' you missed are in the next round.':'The next round has other ones.';}
+    else{head=k?X.right+' of '+n+' right.':'All '+(n===10?'ten':n)+' right.';ink=k>n/2?'info':'ok';body=lookWait?'Reading your games.':k===1?'The one you missed is in the next round.':k?'The '+k+' you missed are in the next round.':'The next round has other ones.';}
     return(<MvBubble key="pz-say" fix fixKey={S.ph+x.id+(S.msg||'')} tall={LOOK_BUB} ct="pz-msg" txtCt="pz-msg-text" label={S.ph==='ask'?'The question':'The answer'} head={head?sanTx(head,true):null} ink={ink} side={side} z={60}
       topAt={()=>{const e=q(side?'pz-card':'pz-toprow')();return e?(side?e.getBoundingClientRect().top:e.getBoundingClientRect().bottom+2):null;}} botAt={side?(()=>{const b=pzBotRef.current;return b?b.getBoundingClientRect().top-4:null;}):undefined}>{body}</MvBubble>);};
   /* the two rows under the board, as tall together as the drills' two: the buttons, the same look for both answers, and the count */
@@ -21763,6 +21777,7 @@ function AppMain(){
     :mode==='puzzle'?(mistakeMode?(drillKindRef.current==='great'?'learn/great/play'/* LS45 */:lookFrom()==='puzzle'?'puzzle/look'/* DR18 */:'analyze/drill'):pzView==='roadmap'?'puzzle':headUp?'puzzle/head'/* PZ26 */:pzSet?'learn/tactics/play'/* TS11 */:'puzzle/play')
     :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
     :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
+  lookSpotRef.current=(navPlace||'home')+(menuOpen?' menu':'');   // DR18: a round waits for the reading of his games, and opens only where he tapped for it
   /* AC12, rule 7: the synced values that are on this screen. A board he is at shows the board settings, a list or a plan he is editing shows itself; the menu and the Look sheet show the
      settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
   syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics(\/play)?|great\/play|notation|first)$|^puzzle\/(play|look|head)$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
@@ -25859,7 +25874,7 @@ function AppMain(){
             <button data-ct="pz-three" onClick={()=>runOpen()} aria-label={'3 minutes: how many puzzles can you solve? Your best is '+(runBest?runBest.n:0)} style={modeS(1)}>{modeW('3 minutes','best '+(runBest?runBest.n:0))}</button>
           </div>
           {/* batch 18 DR18 (his yes to question 316): the door to Look twice, a row in the tiles' own look, under them */}
-          <button data-ct="twice-door" onClick={()=>startLook('puzzle')} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',marginTop:10,padding:'6px 12px',minHeight:52,display:'flex',alignItems:'center',gap:10,textAlign:'left',lineHeight:1.2}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u{1F440}'}</span><span style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:1}}><span style={{fontWeight:700}}>Look twice</span><span style={{fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)',whiteSpace:'normal'}}>Did they slip? Is it safe?</span></span><span aria-hidden="true" style={{fontSize:18,color:'rgba(255,255,255,.72)'}}>{'\u203a'}</span></button>
+          <button data-ct="twice-door" onClick={()=>startLook('puzzle')} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',marginTop:10,padding:'6px 12px',minHeight:52,display:'flex',alignItems:'center',gap:10,textAlign:'left',lineHeight:1.2}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u{1F440}'}</span><span style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:1}}><span style={{fontWeight:700}}>Look twice</span><span style={{fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)',whiteSpace:'normal'}}>{lookWait?'Reading your games':'Did they slip? Is it safe?'}</span></span><span aria-hidden="true" style={{fontSize:18,color:'rgba(255,255,255,.72)'}}>{'\u203a'}</span></button>
           {(total+pzOSolved>=HEAD_SEEN||headFound(pzSolvedMap,2)>0)&&<button data-ct="pz-head" onClick={()=>setPzView('head')} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',padding:'6px 12px',minHeight:52,marginTop:10,display:'flex',alignItems:'center',gap:10,textAlign:'left',lineHeight:1.2}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u{1F9E0}'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontWeight:700}}>In your head</span><span style={{display:'block',marginTop:1,whiteSpace:'normal',fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)'}}>follow moves you do not see</span></span><span aria-hidden="true" style={{fontSize:18,color:'rgba(255,255,255,.62)'}}>{'\u203a'}</span></button>}{/* batch 18 PZ26: under the tiles, from twenty solved puzzles on */}
         </div>
         <div style={{...SEC_LABEL,textAlign:'left'}}>YOUR JOURNEY · {total} / {PZ.length} SOLVED</div>
