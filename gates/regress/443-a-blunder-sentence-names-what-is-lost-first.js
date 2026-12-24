@@ -16,6 +16,7 @@
 //
 // NOT THE SAME OBJECT TWICE (CLAUDE.md): the walk judges each sentence with THIS FILE'S OWN reading - its own count of an exchange (swap), its own replay of the recorded engine line -
 // and never with seeSq, rtLefts, rtTakenOn, rtLostQ or the ladder's own checks. The audit's moves are pinned to their EXACT sentences.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=20 red=1 scope=env:CT_G443_NODE_ONLY=1,CT_G443_GAMES=4 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23.json, break a-piece-is-called-lost-that-is-not: the piece is named without asking what the exchange costs or whether the engine's line takes it: 32.Rxf2, a rook for a rook, reads 'White’s rook takes a rook but can be taken straight back' - red: TC-RV51d; the code as it stands 20 of 20 in the same scope
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');

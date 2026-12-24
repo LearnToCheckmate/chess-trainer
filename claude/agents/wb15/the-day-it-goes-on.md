@@ -68,7 +68,7 @@ backlog, the process log, the gate logs. `telemetry/README.md` says that an open
 | the right kind for `.wasm` and `.js` | the engine is read while it comes in; a page takes a program only as a program | yes | yes |
 | no `Cross-Origin-Opener-Policy` | with it the new page cannot reach the old one that hands the progress over, nor Google's window the app | none | none unless we write it. We do not |
 | no `Cross-Origin-Embedder-Policy` | it would shut out Google's files. The engine runs on one thread and never asks for shared memory | none | none unless we write it |
-| a page at its own address | Cloudflare sends `/privacy.html` on to `/privacy`, and `/index.html` on to `/` | both answer | sent on (308). A BROWSER OPENS NO PAGE FROM A KEPT ANSWER THAT WAS SENT ON, so the app would not have opened a second time there. The worker keeps a plain copy now (`sw.js`, `plain`) |
+| a page at its own address | Cloudflare sends `/privacy.html` on to `/privacy`, and `/index.html` on to `/` | both answer | sent on (308). A BROWSER OPENS NO PAGE FROM A KEPT ANSWER THAT WAS SENT ON, so the app would not have opened a second time there. The worker keeps a plain copy now (`sw.js`, `plain`), with a mark of its own, and looks for a page without its ending only where it finds that mark. GitHub sends nothing on, so there it does what it did: 255 answers beside today's worker, none differs (`same-as-today.js` in this folder) |
 | its own 404 page | without one Cloudflare answers every missing address with the app | ours is in the small repository | `404.html` |
 
 How long: the pages and the app are asked for every time (the worker does the keeping), the engine, the reader and the front page's pictures for a year. The pages of text also say that no program may run in

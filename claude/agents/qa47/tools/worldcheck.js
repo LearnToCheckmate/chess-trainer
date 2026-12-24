@@ -1,0 +1,9 @@
+// worldcheck.js : what the example player of the trouble spots' cards has in his store, worked out by the app's own functions, without a browser: his games, the wins that got away, the level endings, the moves made too fast
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W=require('path').join(__dirname,'..','..','..','..')+'/';const E=require(W+'gates/engine-extract'),fs=require('fs'),vm=require('vm');const s=fs.readFileSync(W+'chess.jsx','utf8');
+const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw new Error(a);return s.slice(i,j);};
+const c=Object.assign({console},E,{galT0:Date.now(),dayNo:(t)=>Math.floor(t/864e5)});vm.createContext(c);
+const code=(cut('const GAL_ME=','const GAL_RUY=').trim().replace(/;?\s*$/,';')+'\n'+cut('const GAL_DAY=','\n')+'\n'+cut('const galPgn=','\n')+'\n'+cut('const GAL_FAM=','function galSeed(')).replace(/^const /gm,'var ').replace(/,GAL_FR=/,';var GAL_FR=');
+vm.runInContext(code+'\nvar OUT=galSpots();',c);const o=c.OUT,rows=o.ct_acctgames['cc:example_player'],t=o.ct_spots.t,w=o.ct_spots.w;console.log(rows.length,'games;',Object.keys(w).length,'read;',Object.keys(t).length,'with times; all kept:',Object.values(w).every(x=>E.wholeKeep(x)===x),Object.values(t).every(x=>E.fastKeep(x)===x));
+const R=rows.map(g=>{const he=g.white==='example_player'?'w':'b';return {k:'cc:'+g.date+':'+g.white+':'+g.black,side:he,res:g.wr==='agreed'?'draw':((g.wr==='win')===(he==='w'))?'win':'loss',at:g.date,sans:[]};});
+const T=E.fastTally(R,t,()=>false);console.log(E.fastCount(T),'|',E.fastSay(T),'|',JSON.stringify(T));for(const x of E.awayNew(R).filter(r=>t[r.k]))console.log('  ',new Date(x.at).toISOString().slice(0,10),x.k.split(':').slice(2).join(' '),E.fastGame(t[x.k]).say,E.fastRow(t[x.k])?'FAST':'');
+const A=E.awayTally(R,w),D=E.endTally(R,w);console.log(E.awaySay(A),JSON.stringify(A));console.log(E.endSay(D),JSON.stringify(D));console.log(JSON.stringify(o).length,'characters of store');

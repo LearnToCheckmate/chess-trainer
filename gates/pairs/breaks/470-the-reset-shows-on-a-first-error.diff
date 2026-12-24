@@ -1,9 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e0bdf6..8d5b7dd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7667,5 +7667,5 @@
-     try{sessionStorage.removeItem(ERR_ROW_K);}catch(e){}
-     try{window.location.reload();}catch(e){}}
+@@ -11308,3 +11308,3 @@ class CtErrorBoundary extends Component{
+     await ctStartOver({set:own?{ct_owner:own}:{}});}
 -  render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask;
 +  render(){if(!this.state.err)return this.props.children;const again=this.state.row>0/* BREAK: a first error offers the reset */,ask=this.state.ask;
      const B=(bg,ink)=>({minHeight:46,minWidth:160,padding:'0 16px',borderRadius:12,border:bg?'none':'1px solid rgba(255,255,255,.34)',background:bg||'transparent',color:ink,fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit'});
-     return(<div data-ct="app-error" role="alert" style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',zIndex:99999}}>

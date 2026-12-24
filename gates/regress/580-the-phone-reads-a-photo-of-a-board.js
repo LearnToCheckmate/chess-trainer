@@ -47,6 +47,7 @@
 //             three states; the picture stands in one place in all three. Check the board carries its marks.
 //    TC-SC5s  zero app errors, every launch.
 // CT_G580_ONLY=R,W,A,O,P,S picks blocks; CT_G580_GEOS the sizes of block S.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=22 red=1 scope=env:CT_G580_ONLY=R,W how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23.json, break the-reader-comes-with-the-app: the service worker fetches the reader's file behind every install, so everybody downloads it and not only who scans - red: TC-SC5f; the code as it stands 22 of 22 in the same scope
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),READER=process.env.CT_READER||path.join(ROOT,'board-reader-1.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js'),BR=path.join(ROOT,'gates','board-reader');
 const ONLY=(process.env.CT_G580_ONLY||'R,W,A,O,P,S').split(',');const one=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);

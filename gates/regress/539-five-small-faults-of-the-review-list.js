@@ -30,14 +30,16 @@
 //  B  (f) an account with games held and no whole ask on record is asked for all 200; (g) the next check, minutes later, asks from 36 hours before the newest game held, and the game he
 //       played meanwhile is on the list, every older one still there; (h) an empty answer is a good one: nothing is said and nothing is lost; (i) eight days on all 200 are asked for.
 //  C  (j) at the end of a long list Load older games fails: the button itself says so, whole, inside itself, 12 points or more; nothing is said at the top of the page and the last card
-//       has not moved; (k) a tap on it tries again, and with the site back the older games come and the button has its own words again;
-//     (l) with no connection it says so, a second tap says it in other words, and back online its own words are back.
+//       has not moved; (k) a tap on it tries again, and with the site back the older games come;
+//     (l) with no connection it says so, a second tap says it in other words, and back online its own words are back. l RUNS FIRST, before j: after k every game is in and the app takes the
+//       button away, as it should.
 //  D  (m) a game of the list whose start position cannot be read, and one with no moves: a tap says so over the list, and nothing is written into the Add games box.
 //  E  (n) with three accounts the Add games row's second line is whole at both sizes. (z) No app error.
 // lichess.org and chess.com are stand-ins here. The clock is driven (g539_skew ms are added to Date.now).
 // CT_G539_ONLY=N,A,B,C,D,E runs some blocks (a part is never the whole gate). CT_SRC=<chess.jsx> is the source block N reads, the bundle (CT_APP) every other block's.
-// RUN SO FAR, 24 Dec 2026: block N in Node, 7 of 7 on the tree that carries RV75 (chess.jsx 40f03961c5cd), and its three controls below. BLOCKS A TO E HAVE NOT RUN: no control of
-// theirs is claimed until a record stands here.
+// RUN SO FAR, 24 Dec 2026: block N in Node, 7 of 7 on the tree that carries RV75 (chess.jsx 40f03961c5cd), and its three controls below; the whole gate once in a browser by the orchestrator
+// on 1f646492, one line red, TC-RV75-l, and that was this file's own (see block C). BLOCK C HAS NOT RUN SINCE IT WAS PUT RIGHT, and no control of blocks A to E is claimed until a record
+// stands here.
 // CONTROL-RECORD: 6142fc39 2026-12-24 total=6 red=3 scope=env:CT_G539_ONLY=N,CT_SRC=9015c1100697 how=THE TREE BEFORE (b18-int 03dc83e0's chess.jsx as CT_SRC): both TC-RV75-c lines (up to 125 steps between two pauses; the brilliant test after other work every time, 200 of 200) and TC-RV75-d (no rule for how far back Lichess is asked) red; a and b green, as they must be: the reading and the ranking give what they gave
 // CONTROL-RECORD: 6142fc39 2026-12-24 total=7 red=1 scope=env:CT_G539_ONLY=N,CT_SRC=7649daea3d62 how=the pairs break the-count-holds-the-page (a piece of the count a hundred times as long): TC-RV75-c red, up to 105 steps between two pauses
 // CONTROL-RECORD: 6142fc39 2026-12-24 total=7 red=1 scope=env:CT_G539_ONLY=N,CT_SRC=5308f6e7b339 how=the pairs break lichess-is-asked-for-all-of-them: the second TC-RV75-d line red (never from a time on)
@@ -165,7 +167,17 @@ async function blockC(geo){const q=NAME[geo]+' '+T;const WHO='kunal2023',ID='cc:
   const api=(g)=>({url:'https://www.chess.com/game/live/'+g.date,pgn:g.pgn,white:{username:g.white,result:'win'},black:{username:g.black,result:'resigned'},time_class:'blitz',rules:'chess',end_time:Math.floor(g.date/1000)}),ALL=G.concat(more);
   const months=[...new Set(ALL.map(g=>ym(g.date)))].sort();
   const [b,n]=await start(geo,'c'+geo,phone({[ID]:G.map(g=>({...g,date:Math.floor(g.date/1000)*1000}))},{ct_acctcap:{[ID]:'games'}}),{months:(w)=>months.map(m=>'https://api.chess.com/pub/player/'+w+'/games/'+m),cc:(w,u)=>ALL.filter(g=>u.slice(-7)===ym(g.date)).map(api)});
-  try{await list(b);await asked(b,n,1);await b.page.waitForFunction(()=>document.querySelectorAll('[data-ct="game-row"]').length>=200,null,{timeout:15000});await toEnd(b);await b.settle(500);const e0=await b.page.evaluate(END);
+  try{await list(b);await asked(b,n,1);await b.page.waitForFunction(()=>document.querySelectorAll('[data-ct="game-row"]').length>=200,null,{timeout:15000});await toEnd(b);await b.settle(500);
+    /* l STANDS BEFORE j AND k [the orchestrator's run of this gate on 1f646492, 24 Dec 2026: one line red, this one]. It stood behind k, and k brings in all 206 games: with no older ones
+       left the app takes the button away (acctCanGrow), so l looked for a button that was rightly gone and was red on a healthy app. It taps only what it has read, so a red here leaves j
+       and k their turn. */
+    if(geo==='kunal761'){let w0=null,o1=null,o2=null,o3=null,err='';try{w0=await b.page.evaluate(END);await b.ctx.setOffline(true);await b.page.evaluate(()=>window.dispatchEvent(new Event('offline')));await b.settle(300);
+        if(w0&&/^Load older games$/.test(w0.t||'')){await tapEnd(b,/^Load older games$/);await b.settle(400);o1=await b.page.evaluate(END);}
+        if(o1&&/Tap to try again\.$/.test(o1.t||'')){await tapEnd(b,/Tap to try again\.$/);await b.settle(400);o2=await b.page.evaluate(END);}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
+      await b.ctx.setOffline(false);await b.page.evaluate(()=>window.dispatchEvent(new Event('online'))).catch(()=>{});await b.settle(700);o3=await b.page.evaluate(END);
+      L.say(!!w0&&/^Load older games$/.test(w0.t||'')&&!!o1&&/^You are offline\. Tap to try again\.$/.test(o1.t||'')&&!!o2&&/^Still no connection\. Tap to try again\.$/.test(o2.t||'')&&!!o3&&/^Load older games$/.test(o3.t||''),q+'l with no connection "'+(w0&&w0.t)+'" says "'+(o1&&o1.t)+'", at a second tap "'+(o2&&o2.t)+'", and back online "'+(o3&&o3.t)+'"'+(err?' ('+err+')':''),{w0,o1,o2,o3});
+      await until(b,async()=>{const x=await b.page.evaluate(END);return !!x&&!x.busy&&x.t==='Load older games';},8000);await toEnd(b);await b.settle(500);}   // what comes back with the connection has come to rest before j looks
+    const e0=await b.page.evaluate(END);
     L.say(!!e0&&/^Load older games$/.test(e0.t||'')&&e0.rows===200,q+'j DENOMINATOR two hundred cards, and under the last one the button "'+(e0&&e0.t)+'"',e0);
     n.down=true;await tapEnd(b,/^Load older games$/);await until(b,async()=>{const x=await b.page.evaluate(END);return !!x&&!x.busy&&x.t!=='Load older games';},6000);await b.settle(500);const e1=await b.page.evaluate(END),t1=await box(b);
     L.say(!!e1&&/^Couldn.t load older games for kunal2023\. Tap to try again\.$/.test(e1.t||''),q+'j the site does not answer: the button he tapped says so ("'+(e1&&e1.t)+'")',e1);
@@ -173,10 +185,6 @@ async function blockC(geo){const q=NAME[geo]+' '+T;const WHO='kunal2023',ID='cc:
     L.say(!!e0&&!!e1&&!/older games/i.test(t1||'')&&Math.abs(e1.last-e0.last)<=1,q+'j nothing is said of it at the top of the page ("'+t1+'"), and the last card stands where it stood ('+(e1&&e1.last)+', was '+(e0&&e0.last)+')',{t1});
     n.down=false;await tapEnd(b,/Tap to try again\.$/);await until(b,async()=>(await b.page.evaluate(()=>document.querySelectorAll('[data-ct="game-row"]').length))>200,10000);await b.settle(700);const c2=await cards(b),e2=await b.page.evaluate(END);
     L.say(c2.length===206&&/^Elder5 vs /.test(c2[205]||'')&&!!e2&&!/Tap to try again/.test(e2.t||''),q+'k a tap on it tries again, and with the site back the six older games are there ('+c2.length+' cards, the last "'+c2[c2.length-1]+'")',{end:e2});
-    if(geo==='kunal761'){await b.ctx.setOffline(true);await b.page.evaluate(()=>window.dispatchEvent(new Event('offline'))).catch(()=>{});await b.settle(300);
-      const again=!!e2&&/^Load older games$/.test(e2.t||'');let o1=null,o2=null,o3=null;if(again){await tapEnd(b,/^Load older games$/);await b.settle(400);o1=await b.page.evaluate(END);await tapEnd(b,/Tap to try again\.$/);await b.settle(400);o2=await b.page.evaluate(END);}
-      await b.ctx.setOffline(false);await b.page.evaluate(()=>window.dispatchEvent(new Event('online'))).catch(()=>{});await b.settle(700);o3=await b.page.evaluate(END);
-      L.say(again?(!!o1&&/^You are offline\. Tap to try again\.$/.test(o1.t||'')&&!!o2&&/^Still no connection\. Tap to try again\.$/.test(o2.t||'')&&!!o3&&/^Load older games$/.test(o3.t||'')):false,q+'l with no connection it says "'+(o1&&o1.t)+'", at a second tap "'+(o2&&o2.t)+'", and back online "'+(o3&&o3.t)+'"',{o1,o2,o3,e2});}
   }catch(e){arm(q+'j ',e);}
   errs(b,q);await b.close();}
 
