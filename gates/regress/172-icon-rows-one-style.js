@@ -37,6 +37,7 @@
 // CONTROL-RECORD: 609b35c0 2026-12-23 total=127 red=8 scope=env:CT_G172_ONLY=drill-top,tactics-top,tactics-answered-top,strategy-top,lesson-count,trial:e093ee2e4672 how=batch 18 B2, TC-R237b re-keyed to 320x568 on LY21's five three-box rows (the lead's ruling): a tree whose three-box row NEVER drops its words (NavRow3's 'if(cut)setBare(true)' switched off) - TC-R237b red at 320x568 on drill-top, tactics-top, tactics-answered-top and strategy-top in both skins ("Previous", "Next" on the row), every other line green; lesson-count is NOT reddened by this control (its row kept no word at 320x568 on that tree), so its 320x568 line rests on the older records; the merged trial 296b0890e157 reads 127/0 on the same five rows
 // CONTROL-RECORD: e1fed93e 2026-12-21 total=22 red=2 scope=env:CT_G172_ONLY=play-over-sideways,trial:a01d71d1a764 how=#557 B6, play-over-sideways read inside land-over-btns: a break giving the four sideways game-over buttons columns 1fr 1fr 1fr 0.6fr - TC-R237c red in classic and medieval (104.2 x3 against More 62.5); the merged head (trial 37136ca4f259) and PL9's parent d97d3625 (trial 69bd3913e8b4) 11/0 per bundle with all four 93.8
 // CONTROL-RECORD: 0835e048 2026-12-21 total=13 red=10 scope=env:CT_G172_ONLY=play-over-sideways,trial:804514a49038 how=#557 PL9 B6 re-key (his Desk 233 B), THE TREE BEFORE (d7673964's chess.jsx): play-over-sideways read inside play-ctlrow - TC-R237a..e red in classic and medieval (Review and Rematch missing; the row was Back, Moves, Hint, More, Flip, Forward at 63.2); the fix (trial a5d8b2fab457) 13/0, the seven at 53.6x44
+// CONTROL-RECORD: 21f9cb52 2026-12-24 total=21 red=4 scope=env:CT_G172_ONLY=menu-share,trial:6aa88f7ebc4b how=#557 batch 18 B8, the menu's Feedback says Feedback: the tree before (f8-small, 3710b479, where the developer's button beside Share is a speech bubble alone; the pair file ...--the-menus-share breaks it the same way) - TC-R237b red at 375x761 and at 320x568 in both skins; this tree (trial d9550c0bf731) 21 of 21
 // SELECTOR-OPENED: lesson-icon-row control=13410212 B6 batch 17: the row scope: the recorded control on the tree without these hooks (no lesson-icon-row, lesson-top or lesson-count-row) went red on every re-keyed lesson row
 // SELECTOR-OPENED: lesson-top control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // SELECTOR-OPENED: lesson-count-row control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
@@ -126,8 +127,8 @@ const ROWS=[
      Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
      read here is the six. Was the six plus the two triangles as one size. */
   ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,'kunal761'],
-  /* RE-KEYED batch 18 B8 (the orchestrator's look at the finished screens, 24 Dec 2026): the menu's Share says Share the app beside its icon, as every other row of the menu has words; the developer's Feedback stays an icon in a small box of its own. */
-  ['menu-share',b=>M.states['menu-discover'](b),[['Share the app'],['Send feedback','Feedback']],{words:{'Share the app':'Share the app'}}],
+  /* RE-KEYED batch 18 B8 (the orchestrator's look at the finished screens, 24 Dec 2026): the menu's Share says Share the app beside its icon, as every other row of the menu has words, and the developer's Feedback beside it says Feedback. */
+  ['menu-share',b=>M.states['menu-discover'](b),[['Share the app'],['Send feedback','Feedback']],{words:{'Share the app':'Share the app','Send feedback':'Feedback'}}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
 const ONLY=(process.env.CT_G172_ONLY||'').split(',').filter(Boolean);
@@ -151,6 +152,7 @@ const isStep=m=>m.shapes.some(x=>x.tag==='polygon'&&x.fill==='rgb(255, 255, 255)
 const isNav=m=>m.shapes.some(x=>x.tag==='polygon'&&_none(x.fill)&&x.stroke==='rgb(255, 255, 255)')&&m.shapes.some(x=>x.tag==='rect'&&!_none(x.fill))&&!m.shapes.some(x=>x.tag==='polyline'||(x.tag==='polygon'&&!_none(x.fill)))&&!_blue(m);
 const inRole=(m,list)=>!!list&&list.some(x=>x.endsWith('*')?m.name.startsWith(x.slice(0,-1)):m.name===x);
 L.run(async()=>{
+  if(!require('../drive/switch-names')(L,'CT_G172_ONLY',ROWS.map(r=>r[0])))return;   // a name it does not have ends the test red, in one sentence
   await L.serve();   // two first launches at once would each start the bundle's server
   // ONE LAUNCH PER SCREEN STATE [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: rows that enter the SAME
   // state (the same entry step and the same seeded store, e.g. puzzle-short and puzzle-short-top, drill and drill-top, lesson-top and

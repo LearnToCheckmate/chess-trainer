@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--142",
+ "about": "QA49 (batch 18, B17), the control record of gate 142: LY39 moved its line about the two halves, so its records no longer stood. The break is the layout before LY39: White or Black stands under the opponents.",
+ "gate": "gates/regress/142-play-setup-fits-wide-windows.js",
+ "checks": [
+  "TC-R218b two halves"
+ ],
+ "situations": [
+  {
+   "name": "a computer's window",
+   "match": "^1920x970: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "play-as-stands-in-the-left-half",
+   "patch": "breaks/qa49-142-play-as-stands-in-the-left-half.diff",
+   "why": "Play as stands in the left half under the opponents, so the right half has one row less",
+   "mustFailIn": [
+    "a computer's window"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

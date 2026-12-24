@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2c9937b8..390f1449 100644
+index 51b4d02..c6c17f9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21938,3 +21938,3 @@ function AppMain(){
-               {(()=>{const tile=(t)=>{const set=DISC_SETS[SK.key],svg=set&&set.svg[t.k],sz=pageRail?_railIc:(vp.h<620?44:52);return(   /* LS31 (batch 18; his pick A on question 277, 'beside the notation guide'): First steps stands beside it, two small tiles in the one row; sideways the six stand in one row */
+@@ -25446,3 +25446,3 @@ function AppMain(){
+               {(()=>{const tile=(t)=>{const set=DISC_SETS[SK.key],svg=set&&set.svg[t.k],sz=pageRail?_railIc:(vp.h<620?38:52);return(   /* LS31 (batch 18; his pick A on question 277, 'beside the notation guide'): First steps stands beside it, two small tiles in the one row; sideways the six stand in one row */
 -              <button key={t.k} data-ct={'disc-'+t.k} onClick={()=>setLearnGroup(t.k)} style={pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
 +              <button key={t.k} data-ct={'disc-'+t.k} onClick={()=>setLearnGroup(t.k)} style={t.k==='notation'?{display:'none'}:pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
-                 :{minWidth:0,background:'transparent',border:'none',padding:'6px 2px',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',justifyContent:'center',gap:vp.w<360?8:10,color:'inherit'}}>
+                 :{minWidth:0,background:'transparent',border:'none',padding:vp.h<620?'2px 0':'6px 0',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',gap:vp.h<620?3:6,color:'inherit'}/* LS45: three stand in the row, so each has its name under its picture (two stood side by side, the words beside the picture) */}>

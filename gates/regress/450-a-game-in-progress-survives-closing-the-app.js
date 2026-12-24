@@ -55,6 +55,12 @@
 const L=require('../lib');
 const P=require('../drive/play');
 const S=require('../drive/scan');
+// ── TWO ARMS AT A TIME, THE ONES A CLOCK JUDGES ALONE [batch 18 QA51, #557] ── this gate read 418 s when it last ran: some thirty browsers one after another, nearly all of it
+// fixed settles with the machine idle. The arms that read a settled screen or a stored record go on gates/drive/stage.js now, two wide, through the same steps and settles: the
+// case without a clock (01, as Black), the two computers (04), the four doors (06), 09, the two tabs (10) and the account (11). The others run one after another when the stage is
+// empty (`alone`): every arm that compares a running chess clock to a second or two (01 with a time, 02, 03, 08), the app closed while Stockfish thinks (04), the result card that
+// fades (05), Home read on every frame (07) and the gallery's game that plays itself (11). No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one arm at a time.
+const ST=require('../drive/stage')(L,{width:2});const alone=[];
 const GEOS=(process.env.CT_G450_GEOS||'kunal761,se,w761h375,w568h320,w1280h800,w1280h600').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G450_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const FULL=GEOS[0];
@@ -65,7 +71,7 @@ const arm=(T,e)=>L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice
 // ── 01 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function theCase(){
   const pick=(process.env.CT_G450_CASE||'').split(',').filter(Boolean).map(Number);   // one of the three by number, so a part ends sooner
-  for(const o of [{bot:'Pip',time:'10 min',say:'your move'},{pp:1,time:'5 min',say:'White to move'},{bot:'Pip',black:1,say:'your move'}].filter((x,i)=>!pick.length||pick.includes(i))){
+  for(const o of [{bot:'Pip',time:'10 min',say:'your move'},{pp:1,time:'5 min',say:'White to move'},{bot:'Pip',black:1,say:'your move'}].filter((x,i)=>!pick.length||pick.includes(i))){const one=async()=>{
     const T='TC-PL10-01 '+FULL+' '+(o.pp?'Pass and Play':'against Pip')+(o.black?' as Black':'')+(o.time?', '+o.time:', no clock')+': ';
     const b=await L.launch({geo:FULL,name:'pl10-case'});await b.open();
     try{
@@ -96,7 +102,7 @@ async function theCase(){
       L.say(gone===null&&r2===null&&r3===null&&w2===null,T+'resigned, nothing is left of it: not on Home, not after opening again, not on New game',{gone,r2,r3,w2});
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
-  }
+  };if(o.time)alone.push(one);else ST.play('01 no clock',one);}
 }
 
 // ── 02 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +148,7 @@ async function theClock(){
 // ── 04 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function theComputer(){
   const START='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1';
-  for(const [name,bot,elo] of [['the app\'s own engine (Pip)','pip',500],['Stockfish (Astrid)','astrid',1900]]){
+  for(const [name,bot,elo] of [['the app\'s own engine (Pip)','pip',500],['Stockfish (Astrid)','astrid',1900]])ST.play('04 '+bot,async()=>{
     const T='TC-PL10-04 '+FULL+' '+name+': ';const who=bot==='pip'?'Pip':'Astrid';
     const b=await L.launch({geo:FULL,name:'pl10-cpu',store:{[KEY]:{...GOOD,opp:'computer',elo,bot,tc:null,clk:null,mv:['e2e4'],fen:START}}});await b.open();
     try{
@@ -154,8 +160,9 @@ async function theComputer(){
       L.say(!!two&&n2===4,T+'and answers his next move, once',{n2});
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
-  }
+  });
   // closed while it is really thinking: Stockfish is asked, and the app goes away before it answers
+  alone.push(async()=>{
   const T='TC-PL10-04 '+FULL+' closed while Stockfish thinks: ';const b=await L.launch({geo:FULL,name:'pl10-think'});await b.open();
   try{
     await clockGame(b,{bot:'Astrid'});await b.tapSq('e2');const c=await b.sqCenter('e4');await b.page.mouse.click(c.x,c.y);await b.settle(120);const n0=await nMoves(b);await closeApp(b,2500);await b.open();await b.settle(300);
@@ -163,6 +170,7 @@ async function theComputer(){
     await tapRow(b,0);await until(b,12000,async()=>(await nMoves(b))>=2);await b.settle(3500);const n1=await nMoves(b);L.say(n1===2,T+'back on the board it moves, once',{n1});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
+  });
 }
 
 // ── 05 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -172,7 +180,7 @@ async function theEnd(){
     ['a draw agreed',null,async(b)=>{await b.move('e2','e4',250);await b.move('e7','e5',250);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-draw',600);await b.tapCt('more-draw',700);},/^Draw Draw agreed$/,true],
     ['out of time',{...GOOD,clk:{w:2500,b:100000,run:true}},async(b)=>{await until(b,9000,async()=>!!(await b.rect('[data-ct="result-card"]')));},/^Time! Black wins$/,false],
     ['a draw by the material left',{...GOOD,tc:null,clk:null,start:K1,mv:[],fen:K1},async(b)=>{await b.move('e3','e4',500);},/^Draw Too few pieces left to checkmate$/,false]];
-  for(const [name,seed,end,card,own] of ENDS){
+  for(const [name,seed,end,card,own] of ENDS)alone.push(async()=>{
     const T='TC-PL10-05 '+FULL+' '+name+': ';const b=await L.launch({geo:FULL,name:'pl10-end',store:seed?{[KEY]:seed}:{}});await b.open();
     try{
       if(own)await clockGame(b,{pp:1});else await tapRow(b);
@@ -184,24 +192,25 @@ async function theEnd(){
       L.say(k===null&&r===null&&r2===null&&w===null,T+'it is not offered back: not on Home, not after opening again, not on New game',{k,r,r2,w});
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
-  }
+  });
 }
 
 // ── 06 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function theDoors(){
   const AGAIN='Tap again to discard your game';
-  const go=async(name,f)=>{const T='TC-PL10-06 '+FULL+' '+name+': ';const b=await L.launch({geo:FULL,name:'pl10-door',store:{[KEY]:GOOD,ct_demodone:'1'}});await b.open();
+  const door=async(name,f)=>{const T='TC-PL10-06 '+FULL+' '+name+': ';const b=await L.launch({geo:FULL,name:'pl10-door',store:{[KEY]:GOOD,ct_demodone:'1'}});await b.open();
     try{const r=await row(b);L.say(!!r,T+'DENOMINATOR a game is kept from before the app was opened',r&&r.say);await f(b,T);}catch(e){arm(T,e);}errs(b,T);await b.close();};
+  const go=(name,f)=>ST.play('06 '+name,()=>door(name,f));   // four doors, each its own browser: put in line here, driven two at a time
   const kept=async(b)=>{const k=await rec(b);return !!k&&k.id==='g450';};
-  await go('Start game',async(b,T)=>{await newGame(b);await P.tapBtn(b,/^Pass & Play$/,400);await P.tapBtn(b,/^Start game$/,500);const s=await b.text('[data-ct="setup-start"]');
+  go('Start game',async(b,T)=>{await newGame(b);await P.tapBtn(b,/^Pass & Play$/,400);await P.tapBtn(b,/^Start game$/,500);const s=await b.text('[data-ct="setup-start"]');
     L.say(s===AGAIN&&await kept(b),T+'one tap asks and takes nothing',{s});await b.tapCt('setup-start',800);L.say(await rec(b)===null&&(await P.plies(b))===0,T+'the second starts the new game and the old one is gone',{plies:await P.plies(b)});
     await b.move('d2','d4',400);const k=await rec(b);L.say(!!k&&k.id!=='g450'&&k.mv.join()==='d2d4',T+'which is kept from its first move',{mv:k&&k.mv});});
-  await go('the menu\'s Game setup',async(b,T)=>{await tapRow(b);await b.tapCt('play-menu',600);const p=async()=>{const e=b.page.locator('[data-ct="setup-clock-3 min"]').last();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(300);};await p();
+  go('the menu\'s Game setup',async(b,T)=>{await tapRow(b);await b.tapCt('play-menu',600);const p=async()=>{const e=b.page.locator('[data-ct="setup-clock-3 min"]').last();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(300);};await p();
     const w=await b.text('[data-ct="setup-reset-warn"]');L.say(w===AGAIN&&await kept(b),T+'one tap on a time asks and takes nothing',{w});await p();L.say(!(await kept(b)),T+'the second starts again with that time');});
-  await go('a game from a photo',async(b,T)=>{const F='4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';await S.scan(b,{fen:F});await S.next(b);await S.answer(b,'turn','White');await S.answer(b,'side','White');await S.tapBtn(b,'Play');const c=await S.check(b);
+  go('a game from a photo',async(b,T)=>{const F='4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';await S.scan(b,{fen:F});await S.next(b);await S.answer(b,'turn','White');await S.answer(b,'side','White');await S.tapBtn(b,'Play');const c=await S.check(b);
     L.say(!!c&&c.step===2&&c.line==='Tap Play again to discard your game'&&await kept(b),T+'one tap on Play asks and takes nothing',{line:c&&c.line,step:c&&c.step});L.say(!!c&&!!c.lineBox&&c.lineBox.sh<=c.lineBox.ch+1,T+'and the question is whole',c&&c.lineBox);
     await S.tapBtn(b,'Play');await b.settle(700);const k=await rec(b);L.say(!!k&&k.id!=='g450'&&k.start&&k.start.split(' ')[0]===F.split(' ')[0]&&!!k.scan,T+'the second starts it, and it is kept at once, before a move',{start:k&&k.start,scan:k&&k.scan});});
-  await go('a lesson\'s Play this position',async(b,T)=>{await require('../drive/lesson').states['practice-more'](b);await b.settle(300);
+  go('a lesson\'s Play this position',async(b,T)=>{await require('../drive/lesson').states['practice-more'](b);await b.settle(300);
     const has=await b.rect('[data-ct="learn-play-position"]');L.say(!!has,T+'DENOMINATOR the lesson\'s sheet has it',has&&has.text);
     if(has){await b.tapCt('learn-play-position',500);const t=await b.text('[data-ct="learn-play-position"]');L.say(!!t&&t.indexOf(AGAIN)>=0&&await kept(b),T+'one tap asks and takes nothing',{t});
       await b.tapCt('learn-play-position',800);L.say(!(await kept(b)),T+'the second starts it');}});
@@ -219,6 +228,7 @@ async function onHome(){
   const LONG={...GOOD,opp:'computer',elo:800,bot:null,pc:'b',tc:{label:'10 min',init:600,inc:0},clk:{w:581000,b:590000,run:true}};   // he is Black and picked no opponent card: "Game in progress, the computer to move", the longest there is
   for(const geo of GEOS)for(const [who,store] of [['a returning player',{ct_demodone:'1'}],['a new player',{}]]){
     if(who==='a returning player'&&!L.geoIs(geo,375,761)&&!L.geoIs(geo,320,568)&&!L.geoIs(geo,568,320))continue;   // both players on the upright phones and on the smallest sideways; elsewhere the new player's Home, which is the fuller one and holds the longer sentence
+    alone.push(async()=>{
     const desk=L.GEOS[geo].w>=1024;const T='TC-PL10-07 '+geo+' '+who+': ';const b=await L.launch({geo,name:'pl10-home-'+geo,dev:false,store:{...store,[KEY]:who==='a new player'?LONG:CPU}});await b.ctx.addInitScript(FRAMES);await b.open();await b.settle(3300);
     try{
       const r=await row(b);const m=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]'),col=document.querySelector('[data-ct="home-col"]');const kids=[...col.children].filter(x=>x.getBoundingClientRect().height>0);
@@ -241,12 +251,13 @@ async function onHome(){
       if(geo===FULL&&!bare){await tapRow(b);await b.settle(300);await b.page.evaluate(()=>window.__frGo());await goHome(b);await b.settle(3000);const g=moved(await b.page.evaluate(()=>window.__fr));L.say(!!g&&g.first===0&&g.worst<=0.5,T+'coming from the board, the same',g);}
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
+    });
   }
 }
 
 // ── 08 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function otherScreens(){
-  for(const where of ['a lesson','a puzzle']){
+  for(const where of ['a lesson','a puzzle'])alone.push(async()=>{
     const T='TC-PL10-08 '+FULL+' '+where+' over the board: ';const b=await L.launch({geo:FULL,name:'pl10-over'});await b.open();
     try{
       await clockGame(b,{pp:1,time:'5 min'});for(const [f,t] of [['e2','e4'],['e7','e5'],['g1','f3']])await b.move(f,t,300);await b.settle(300);const s0=await seen(b);
@@ -258,13 +269,13 @@ async function otherScreens(){
       await b.move('b8','c6',500);L.say((await nMoves(b))===4,T+'and plays on',{n:await nMoves(b)});
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
-  }
+  });
 }
 
 // ── 09 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function asItWas(){
   const T='TC-PL10-09 '+FULL+' ';
-  {const b=await L.launch({geo:FULL,name:'pl10-tb'});await b.open();
+  ST.play('09 takeback',async()=>{const b=await L.launch({geo:FULL,name:'pl10-tb'});await b.open();
    try{await clockGame(b,{bot:'Pip',coach:1});await b.move('e2','e4',0);await until(b,9000,async()=>(await nMoves(b))>=2);
      // a note on the last move, then a move, the reply and a takeback
      await P.tapBtn(b,/^More$/,500);await b.tapCt('more-coach-note',500);await b.page.locator('textarea').last().fill('my plan');await P.tapBtn(b,/^Save/,500);
@@ -273,20 +284,20 @@ async function asItWas(){
      await P.tapBtn(b,/^More$/,500);const note=!!(await b.rect('[data-ct="more-coach-note"]'));const k=await rec(b);const saved=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_coachgames')||'[]').length);
      L.say(note&&!!k.coach&&Object.values(k.coach.notes||{}).join()==='my plan'&&saved===1,T+'Coach mode is on, its note is there, and it is still one saved coach game',{note,notes:k.coach&&k.coach.notes,saved});
      await b.tapCt('more-takeback',500);await reopen(b,300);const r=await row(b);await tapRow(b);const s2=await seen(b);L.say(!!r&&r.say==='Game in progress, your move'&&!!s2&&s2.n===32&&(await P.plies(b))===0,T+'taken back to the first move it is still his game',{r:r&&r.say,plies:await P.plies(b)});
-   }catch(e){arm(T,e);}errs(b,T+'(takeback) ');await b.close();}
-  {const F='8/P6k/8/8/8/8/8/K7 w - - 0 1';const b=await L.launch({geo:FULL,name:'pl10-promo',store:{[KEY]:{...GOOD,tc:null,clk:null,start:F,began:false,mv:[],fen:F}}});await b.open();
+   }catch(e){arm(T,e);}errs(b,T+'(takeback) ');await b.close();});
+  ST.play('09 promotion',async()=>{const F='8/P6k/8/8/8/8/8/K7 w - - 0 1';const b=await L.launch({geo:FULL,name:'pl10-promo',store:{[KEY]:{...GOOD,tc:null,clk:null,start:F,began:false,mv:[],fen:F}}});await b.open();
    // the picker as gate 65 finds it: the full-screen layer whose words begin "Promote to"; the middle of each of its pieces
    const pick=()=>b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>/^Promote to/.test((d.innerText||'').trim())&&getComputedStyle(d).position==='fixed');return ov?[...ov.querySelectorAll('button')].filter(x=>x.querySelector('img')&&x.getBoundingClientRect().width>1).map(x=>{const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}):[];});
    try{const r=await row(b);L.say(!!r&&r.say==='Game in progress, White to move',T+'a set-up position is kept before a move is played',r);await tapRow(b);await b.move('a7','a8',500);const p=await pick();await reopen(b,300);await tapRow(b);const q=await pick(),s=await seen(b);
      L.say(p.length===4&&q.length===0&&!!s&&s.n===3&&(await nMoves(b))===0,T+'closed on the promotion picker: the pawn is where it was and nothing was chosen for him',{p:p.length,q:q.length,n:s&&s.n});
      await b.move('a7','a8',500);const c=await pick();if(c.length===4){await b.page.mouse.click(c[1][0],c[1][1]);await b.settle(500);}const s1=await seen(b),k=await rec(b);await reopen(b,300);await tapRow(b);const s2=await seen(b);
      L.say(!!k&&k.mv.length===1&&/^a7a8[rbn]$/.test(k.mv[0])&&!!s1&&!!s2&&s1.sq===s2.sq,T+'the piece he promoted to is the piece that comes back',{mv:k&&k.mv});
-   }catch(e){arm(T,e);}errs(b,T+'(promotion) ');await b.close();}
-  {const F='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1';const b=await L.launch({geo:FULL,name:'pl10-photo'});await b.open();
+   }catch(e){arm(T,e);}errs(b,T+'(promotion) ');await b.close();});
+  ST.play('09 photo',async()=>{const F='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1';const b=await L.launch({geo:FULL,name:'pl10-photo'});await b.open();
    try{await S.through(b,{fen:F,turn:'b',side:'b',kind:'Play'});await b.settle(900);const s0=await seen(b);await reopen(b,300);await tapRow(b);await b.settle(700);const s1=await seen(b),best=await S.best(b);
      L.say(!!s0&&!!s1&&s0.sq===s1.sq&&s0.files===s1.files&&/^a/.test(s1.files),T+'a game from a photo comes back the way the photo shows it (White at the foot, he plays Black)',{was:s0&&s0.files,is:s1&&s1.files});
      L.say(!!best&&/^best$/i.test(best.head||''),T+'with its best moves row',best&&best.head);
-   }catch(e){arm(T,e);}errs(b,T+'(photo) ');await b.close();}
+   }catch(e){arm(T,e);}errs(b,T+'(photo) ');await b.close();});
 }
 
 // ── 10 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -316,27 +327,31 @@ const CLOUD=()=>{const me={uid:'u-me',name:'Me'};const saves=window.__saves=[];c
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 async function itsOwn(){
   const T='TC-PL10-11 '+FULL+' ';
-  {const b=await L.launch({geo:FULL,name:'pl10-cloud',store:{[KEY]:GOOD}});await b.ctx.addInitScript(CLOUD);await b.open('index.html?g=ABCDE');
+  ST.play('11 account',async()=>{const b=await L.launch({geo:FULL,name:'pl10-cloud',store:{[KEY]:GOOD}});await b.ctx.addInitScript(CLOUD);await b.open('index.html?g=ABCDE');
    try{await b.settle(1200);const on=await b.page.evaluate(()=>/Them/.test((document.querySelector('[data-ct="pbar-top"]')||{}).innerText||''));const k0=await rec(b);
      L.say(on&&!!k0&&k0.id==='g450',T+'an online game opened from a link does not take the kept game\'s place',{on,id:k0&&k0.id});
      await goHome(b);const r=await row(b);L.say(!!r&&r.say==='Game in progress, White to move',T+'and Home offers it still',r);await tapRow(b);await b.move('g1','f3',500);const s=await seen(b);L.say((await nMoves(b))===3&&!!s&&/White/.test(s.top+s.bot)&&/Black/.test(s.top+s.bot),T+'it opens, and it is the game against the person beside him (White and Black), not the one online',{top:s&&s.top,bot:s&&s.bot});
      await b.settle(4500);const sv=await b.page.evaluate(()=>window.__saves);L.say(sv.length>0,T+'DENOMINATOR the signed-in account was sent a backup',{n:sv.length});L.say(sv.length>0&&!sv.some(x=>/keptgame|g450/.test(x)),T+'and the game is not in it: it stays on this phone');
-   }catch(e){arm(T,e);}errs(b,T+'(online) ');await b.close();}
-  {const b=await L.launch({geo:FULL,name:'pl10-gallery',store:{[KEY]:GOOD}});await b.open();
-   try{await b.card('ROW',4500);/* the card's first step is a game against the computer that plays itself: 1.e4 and the reply */const s=await seen(b);const k=await rec(b);L.say(!!s&&/1\.?e4/.test(s.moves)&&!!k&&k.id==='g450'&&k.mv.length===2,T+'a scripted game against the computer in the preview gallery is not kept and leaves his alone',{moves:s&&s.moves.slice(-30),id:k&&k.id,mv:k&&k.mv});
-   }catch(e){arm(T,e);}errs(b,T+'(gallery) ');await b.close();}
+   }catch(e){arm(T,e);}errs(b,T+'(online) ');await b.close();});
+  alone.push(async()=>{const b=await L.launch({geo:FULL,name:'pl10-gallery',store:{[KEY]:GOOD}});await b.open();
+   try{await b.card('k8',4500);/* re-keyed batch 18 QA47: card ROW is flushed; the harness's own state card k8 plays a scripted game the same way: 1.e4, the reply, 2.Nf3 */const s=await seen(b);const k=await rec(b);L.say(!!s&&/1\.?e4/.test(s.moves)&&!!k&&k.id==='g450'&&k.mv.length===2,T+'a scripted game in the preview gallery is not kept and leaves his alone',{moves:s&&s.moves.slice(-30),id:k&&k.id,mv:k&&k.mv});
+   }catch(e){arm(T,e);}errs(b,T+'(gallery) ');await b.close();});
 }
 
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
+  // each of these puts its arms in line: on the stage, or behind it in `alone`
   if(runs('case'))await theCase();
-  if(runs('bad'))await badRecords();
-  if(runs('clock'))await theClock();
+  if(runs('bad'))alone.push(badRecords);
+  if(runs('clock'))alone.push(theClock);
   if(runs('computer'))await theComputer();
   if(runs('end'))await theEnd();
   if(runs('doors'))await theDoors();
   if(runs('home'))await onHome();
   if(runs('over'))await otherScreens();
   if(runs('was'))await asItWas();
-  if(runs('tabs'))await twoTabs();
+  if(runs('tabs'))ST.play('10 two tabs',twoTabs);
   if(runs('own'))await itsOwn();
+  await ST.all();
+  for(const arms of alone)await arms();   // one browser on the machine, in the order they always ran in
 },'450-a-game-in-progress-survives-closing-the-app');

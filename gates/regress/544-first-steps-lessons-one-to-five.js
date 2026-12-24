@@ -37,6 +37,7 @@
 // and of the end of each lesson at each size.
 // CONTROLS: gates/pairs/jobs/first-steps-lessons-one-to-five-2026-12-23.json. The one for (p), the-tick-keeps-its-place-in-every-row, has not run yet (24 Dec 2026).
 // KNOW ITS LIMIT: see gates/drive/first-steps.js; the walk uses the document's wrong taps, so a wrong tap the document does not name is read in node only.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=6 red=2 scope=env:CT_G544_ONLY=node how=THE PAIRS BREAK 544-one-square-a-piece-can-reach-is-left-out applied to the tree, the lines that need no browser: TC-LS30b and TC-LS30c red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const TC='TC-LS30',FROM=1,TO=5,STEPS=25;

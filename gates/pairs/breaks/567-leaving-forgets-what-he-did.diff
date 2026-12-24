@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 177eb83..e434fed 100644
+index be3b75e..10eb070 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19147,3 +19147,3 @@ function AppMain(){
+@@ -19315,3 +19315,3 @@ function AppMain(){
    const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
 -  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
 +  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});};
-   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
+   /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */

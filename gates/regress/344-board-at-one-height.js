@@ -94,7 +94,8 @@ const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\
   const parts={};for(const k of ['rev-toolbar','play-toolbar','pz-row','drill-row','tactics-row','strat-next','lesson-icon-row','eval-graph','strip-row','pbar-top','moves-panel'])parts[k]=q(k);
   return {vw:innerWidth,vh:innerHeight,board:R(g),parts};};
 const tops={};
-L.run(async()=>{
+L.run(async()=>{const known=require('../drive/switch-names');
+  if(!known(L,'CT_G990_ONLY',SCREENS.map(s=>s[0]).concat('q19','q21'))||!known(L,'CT_G990_GEOS',['kunal761','app','390','se'],{also:(g)=>!!L.GEOS[g],more:'the other sizes of gates/lib.js'}))return;   // a name it does not have ends the test red, in one sentence
   await L.serve();const together=[];   // two first launches at once would each start the bundle's server
   for(const geo of GEOS){const tall=geo!=='se';const mine=[];
     for(const [nm,go,marker,foot] of SCREENS){if(ONLY.length&&!ONLY.includes(nm))continue;const T=geo+' '+nm+': ';

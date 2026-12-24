@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 754e5f8..ad540a9 100644
+index 874348ab..357596f3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15861,5 +15861,5 @@ function AppMain(){
-   const anaPartAll=()=>{try{const o=skMap(skRec({r:skObj}))(JSON.parse(localStorage.getItem('ct_anapart')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12 */
-   const anaPartGet=(k,g)=>{const v=(g?g.pt:anaPartAll())[k];return (v&&v.r)?v.r:{};};
--  const anaPartPut=(k,rs,g,w)=>{if(g){const c=(g.pt[k]&&g.pt[k].r)||{};for(const i of Object.keys(rs))c[i]=rs[i];g.pt[k]={r:c,at:Date.now()};return;}try{const all=anaPartAll(),old=all[k]||{};const cur=old.r||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={...(w||{}),g:(w&&w.g)||old.g||null,r:cur,at:Date.now()};
-+  const anaPartPut=(k,rs,g,w)=>{try{const all=anaPartAll(),old=all[k]||{};const cur=old.r||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={...(w||{}),g:(w&&w.g)||old.g||null,r:cur,at:Date.now()};
-     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
-     roomSet('ct_anapart',JSON.stringify(all));}catch(e){}};
+@@ -11317,5 +11317,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+   try{
+     P.getItem=function(k){if(this!==ls)return R.getItem.call(this,k);const v=m.get(String(k));return v===undefined?null:v;};
+-    P.setItem=function(k,v){if(this!==ls)return R.setItem.call(this,k,v);m.set(String(k),String(v));};
++    P.setItem=function(k,v){if(this!==ls)return R.setItem.call(this,k,v);m.set(String(k),String(v));if(k==='ct_anapart')R.setItem.call(this,k,v);};
+     P.removeItem=function(k){if(this!==ls)return R.removeItem.call(this,k);m.delete(String(k));};
+     P.key=function(i){if(this!==ls)return R.key.call(this,i);const a=[...m.keys()];return i>=0&&i<a.length?a[i]:null;};

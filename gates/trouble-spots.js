@@ -5,7 +5,7 @@
 // his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
-// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]
+// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games] | --wins [--reviews <file>] [--games]
 //   --me      his names in the file; left out, the name that stands in most games
 //   --openings  (batch 18 DR17, jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24) the Train page's list From your games over every game of his in the file, each row beside
 //             what the two other places count for it - the box on the lesson's first card (LS40) and Your trouble spots -, the weak spot the page names, and how many games have no name, now and
@@ -21,6 +21,10 @@
 //             node gates/trouble-spots.js gates/fixtures/kunal/kunal-40.pgn --engine --practice --reviews gates/fixtures/kunal/kunal-40-evals.json --cards gates/fixtures/567-spot-cards.json
 //   --top     how many of the groups to print beside the spots (default 15), so that a near miss can be seen
 //   --games   prints the games behind each spot, with what was read of them
+//   --wins    (batch 18 DR15 and DR19, jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24 and level-endings-are-played-again-2026-12-24) nothing of the above, but the two cards over it: the
+//             games he was winning and what became of them, the same for the players he met, the ones that got away each at its slip, and his level endings with their two slips. Every game is read to
+//             its end as the app reads it (wholeRead, the light search), 1 to 3 seconds a game; --reviews takes the numbers from stored reviews and asks the engine nothing; --games prints every game
+//   --again   (batch 18 DR16) after --wins: what the practice says of the first ten wins and the first ten endings, looked at deeper, for the second reader (gates/wins-again.js; a minute more)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const E=require('./engine-extract');
@@ -34,28 +38,46 @@ function rowsOf(file,names){
   const games=fs.readFileSync(file,'utf8').replace(/\r/g,'').split(/\n(?=\s*\[Event )/).filter(s=>/\[White /.test(s));const n={};
   for(const p of games)for(const k of ['White','Black']){const w=tag(p,k).toLowerCase();if(w)n[w]=(n[w]||0)+1;}
   const me=names&&names.length?names.map(x=>x.toLowerCase()):[Object.keys(n).sort((a,b)=>n[b]-n[a])[0]];let out=0;
-  const rows=[];games.forEach((p,i)=>{const w=tag(p,'White').toLowerCase(),b=tag(p,'Black').toLowerCase(),side=me.includes(w)?'w':me.includes(b)?'b':null,R=tag(p,'Result');
+  const rows=[],whole={};games.forEach((p,i)=>{const w=tag(p,'White').toLowerCase(),b=tag(p,'Black').toLowerCase(),side=me.includes(w)?'w':me.includes(b)?'b':null,R=tag(p,'Result');
     if(!side||!/^(1-0|0-1|1\/2-1\/2)$/.test(R)||/\[\s*FEN\s+"/.test(p)){out++;return;}
     const day=tag(p,'UTCDate')||tag(p,'EndDate')||tag(p,'Date'),at=Date.parse(day.replace(/\./g,'-')+'T'+(tag(p,'UTCTime')||tag(p,'EndTime')||'00:00:00').slice(0,8)+'Z')||i;
-    rows.push(E.gamesRow({pgn:p,date:at},'k'+String(i).padStart(3,'0'),side,R==='1/2-1/2'?'draw':((R==='1-0')===(side==='w')?'win':'loss'),OPENINGS));});
-  return {rows,me,out,all:games.length};}
+    const k='k'+String(i).padStart(3,'0');whole[k]={sans:E.parsePGN(p),timed:E.awayTimed(p)};rows.push(E.gamesRow({pgn:p,date:at},k,side,R==='1/2-1/2'?'draw':((R==='1-0')===(side==='w')?'win':'loss'),OPENINGS));});
+  return {rows,me,out,all:games.length,whole};}
 
 // the app's engine in node, asked as the app asks it for a light search
 function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-18-lite-single.js')],{stdio:['pipe','pipe','ignore']});let buf='',on=null;
   p.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(on)on(l);}});
   const send=(s)=>p.stdin.write(s+'\n'),until=(f)=>new Promise(r=>{on=(l)=>{if(f(l)){on=null;r();}};}),seen=new Map();
   return {n:0,async start(){send('uci');await until(l=>l==='uciok');send('setoption name Hash value 64');send('setoption name MultiPV value 1');send('isready');await until(l=>l==='readyok');},fresh(){send('ucinewgame');},
-    ask(fen){const k=fen.split(' ').slice(0,4).join(' ');if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;
+    ask(fen,deep){const k=fen.split(' ').slice(0,4).join(' ')+(deep?'|near':'')/* DR15: a number near a line, asked for again as deep as a review */;if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;if(deep)this.d=(this.d||0)+1;const w=fen.split(' ')[1]==='w'?1:-1;
       return new Promise(r=>{let v=null;on=(l)=>{const m=l.startsWith('info ')?/ score (cp|mate) (-?\d+)/.exec(l):null;if(m)v=w*(m[1]==='mate'?(+m[2]>0?99900:-99900):+m[2]);
           else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={cp:v,best:b==='(none)'?null:b};seen.set(k,o);r(o);}};
-        send('position fen '+fen);send('go depth '+DEPTH+' nodes '+NODES);});},
+        send('position fen '+fen);send('go depth '+(deep?E.SPOT_DEEP:DEPTH)+' nodes '+(deep?NODES*10:NODES));});},
     // DR13: as the app looks at a position he is asked about (sfEval1 to depth SPOT_DEEP, two lines, an empty table): {cp, best, cp2, alt}
     deep(fen){const k=fen.split(' ').slice(0,4).join(' ')+'|deep';if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;send('setoption name MultiPV value 2');send('ucinewgame');
       return new Promise(r=>{const v={cp:null,cp2:null,alt:null};on=(l)=>{const m=l.startsWith('info ')?/ multipv (\d) .*?score (cp|mate) (-?\d+).* pv (\S+)/.exec(l):null;if(m){const x=w*(m[2]==='mate'?(+m[3]>0?99900:-99900):+m[3]);if(m[1]==='1')v.cp=x;else{v.cp2=x;v.alt=m[4];}}
           else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={...v,best:b==='(none)'?null:b};send('setoption name MultiPV value 1');seen.set(k,o);r(o);}};
         send('position fen '+fen);send('go depth '+E.SPOT_DEEP);});},
+    raw(cmds,f){on=(l)=>{if(f(l))on=null;};cmds.forEach(send);},   // wins-again.js
     stop(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},200);}};}
 
+// DR15 and DR19: the two cards of the whole games
+async function wins(T,rows,reviews,every){const W={},t=Date.now(),en=reviews?null:engine(),D=reviews?JSON.parse(fs.readFileSync(reviews,'utf8')).games:{},by=new Map(Object.values(D).map(x=>['k'+String(x.gi).padStart(3,'0'),x.entry]));if(en)await en.start();
+  let half=0,of=0,most=0;for(const r of rows){const g=T.whole[r.k],e=by.get(r.k);if(reviews&&!e)continue;const t0=Date.now(),n0=en?en.n:0;if(en)en.fresh();
+    const v=await E.wholeRead(g.sans,r.side,r.res,g.timed,e?async(f,i)=>({cp:e.evW[i],best:e.bU[i]||null}):(f,i,deep)=>en.ask(f,deep));if(!v){console.log('   '+r.k+': the engine gave no answer');continue;}W[r.k]=v;half+=v.n+1;of+=en?en.n-n0:0;most=Math.max(most,Date.now()-t0);}
+  const c=E.awayTally(rows,W),e=E.endTally(rows,W),A=E.awayList(rows,W),N=E.endList(rows,W),day=(d)=>new Date(d).toISOString().slice(0,10),no=(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.'),p1=(x)=>(x>=0?'+':'')+x.toFixed(1),per=(o)=>o.n?(100*o.w/o.n).toFixed(1):'-';
+  console.log('\nREAD: '+c.read+' of '+c.of+' games to the end'+(en?', '+of+' positions of '+half+' asked for (depth '+DEPTH+', '+NODES+' nodes at the most'+(en.d?'; '+en.d+' of them again at depth '+E.SPOT_DEEP+', near a line':'')+'), '+((Date.now()-t)/1000).toFixed(0)+' s, '+((Date.now()-t)/Math.max(1,of)).toFixed(0)+' ms a position, the longest game '+(most/1000).toFixed(1)+' s':', from stored reviews'));
+  console.log('\nWINS THAT GOT AWAY (3.0 ahead for three half-moves in a row)');
+  console.log('he:   '+c.n+' games: '+c.w+' won, '+c.d+' drawn, '+c.l+' lost; '+per(c)+' in 100 won; '+c.clock+' of them got away on the clock, still 2.0 or more ahead');
+  console.log('they: '+c.them.n+' games: '+c.them.w+' won; '+per(c.them)+' in 100 won');
+  const late=rows.filter(r=>r.res==='loss'&&W[r.k]&&W[r.k].h&&T.whole[r.k].timed);console.log('lost on time after he had been winning, whatever the end was worth: '+late.length+' ('+late.map(r=>r.k+(W[r.k].h[1]==='clock'?' clock':' '+no(W[r.k].h[2])+W[r.k].h[6]+' first')).join(', ')+')');
+  console.log('THE ONES THAT GOT AWAY, newest first:');for(const x of A)console.log('   '+x.gid+' '+day(x.date)+' '+(x.side==='w'?'White':'Black')+' '+x.res+', winning by half-move '+x.from+'; '+(x.how==='slip'?'the slip '+no(x.ply)+x.played+' from '+p1(x.lead)+' to '+p1(x.after)+(x.best?' (best '+x.best+')':''):x.how==='clock'?'the clock, at '+p1(x.lead)+' on move '+no(x.ply):'it ended at '+p1(x.lead)+(x.played?', his last move '+no(x.ply)+x.played:', on his move '+no(x.ply)))+' | '+x.fen);
+  console.log('\nLEVEL ENDINGS ('+E.END_SIDE+' and '+E.END_BOTH+' in pieces, under '+(E.END_LEVEL/100).toFixed(1)+' for either side)');
+  console.log(e.all+' of '+e.read+' games came to an ending, '+e.n+' of them level: '+e.w+' won, '+e.d+' drawn, '+e.l+' lost');
+  for(const x of N)console.log('   '+x.gid+' '+day(x.date)+' '+(x.side==='w'?'White':'Black')+' '+x.res+', it began at half-move '+x.ply+' at '+p1(x.lead)+x.slips.map(s=>'; '+no(s.ply)+s.san+' '+p1(s.lead)+' to '+p1(s.after)+(s.best?' (best '+s.best+')':'')).join('')+' | '+x.fen);
+  if(every){console.log('\nEVERY GAME: key, side, result, half-moves, his wins, theirs, the ending');for(const r of rows)if(W[r.k])console.log('   '+r.k+' '+r.side+' '+r.res+' '+W[r.k].n+' | '+JSON.stringify(W[r.k].h&&W[r.k].h.slice(0,5))+' | '+JSON.stringify(W[r.k].o&&W[r.k].o.slice(0,5))+' | '+JSON.stringify(W[r.k].e&&W[r.k].e.slice(0,2)));}
+  if(process.argv.includes('--again')){const z=en||engine();if(!en)await z.start();await require('./wins-again').again(E,z,A,N);if(!en)z.stop();}   // DR16 and DR19: what the practice says of them
+  if(en)en.stop();}
 // DR17: the list, and whether the three places agree on it
 function openingsList(rows){
   const P=E.gamesPlayed(rows,OPENINGS),all=[...CT.OPENINGS,...(CT.ENDGAMES||[]),...(CT.MORE||[])],t3=(a)=>({n:a.length,w:a.filter(r=>r.res==='win').length,d:a.filter(r=>r.res==='draw').length,l:a.filter(r=>r.res==='loss').length}),same=(a,b)=>['n','w','d','l'].every(k=>a[k]===b[k]);
@@ -74,11 +96,12 @@ const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
   const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]');process.exit(2);}
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
   if(a.includes('--openings')){openingsList(T.rows);return;}
 
+  if(a.includes('--wins'))return wins(T,rows,val('--reviews'),a.includes('--games'));
   console.log('\nTHE THREE FIGURES OF QUESTION 293, asked straight (no finder, no engine)');
   const ask=(q)=>E.gamesAsk(rows,q),byId=new Map(E.spotGroups(rows,OPENINGS).G.map(g=>[g.id,g])),grp=(id)=>{const g=byId.get(id);return g?tell(E.spotTally(g.rows)):'fewer than '+E.SPOT_MIN+' games';};
   const ES='b|takes|Ruy L\u00f3pez (Spanish)|c6,e5',col={side:'w',has:['Pd4','Pe3','Nf3'],reply:'g6'},eng=(op)=>({side:'b',op,reply:'dxe5'});

@@ -28,13 +28,15 @@
 // side could still win there; the gate holds it to one of the two).
 // A SENTENCE THE GATE CANNOT READ IS A RED (TC-BR15c), so a new wording cannot pass unread.
 //
-// THE APPROVED WORDS (TC-BR15a): the 23 cards of claude/agents/br15/list.md, word for word. 22 are as the lead read them on 23 Dec 2026. The 23rd, 28.Bxb7 of game 186474370120,
+// THE APPROVED WORDS (TC-BR15a): the 23 cards of claude/agents/br15/list.md, word for word. 22 are as the lead read them on 23 Dec 2026. The 23rd, 28.Bxb7 of game g42,
 // read "You win the queen, a knight and two pawns for a rook." in the draft only because the draft took a rook captured on b7 for the bishop (the fault the list itself names as
 // its first); the bishop is never taken in the line, so the card says "Black does best to leave it, and you win ...", the form the list has for 20...Rxd1 and 25...Bxf2.
 //
 // CONTROLS: the five breaks of gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json and THE TREE BEFORE (b18-int d1e3a020: brilCardWhy takes no
-// line, so every card closes on the number and "Hard to see, and it holds."). No CONTROL-RECORD line is written here yet: no proof run has been made (phase 2 of batch 18 builds
-// first; the proof runs come with the checks at the end).
+// line, so every card closes on the number and "Hard to see, and it holds."). The breaks that Node can see have run (the lines under this); the others, and the
+// tree before, come with the checks at the end of batch 18.
+// CONTROL-RECORD: a74cdf5c 2026-12-24 total=34 red=20 scope=env:CT_G541_GEOS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json, break the-card-does-not-read-the-line: the review's line is not read: every card says only how he stands by the score, as it did before with the engine's number - red: TC-BR15a, TC-BR15c, TC-BR15d, TC-BR15e, TC-BR15f, TC-BR15g, TC-BR15h, TC-BR15i, TC-BR15j, TC-BR15k, TC-BR15l, TC-BR15o, TC-BR15v; the code as it stands 34 of 34 in the same scope
+// CONTROL-RECORD: a74cdf5c 2026-12-24 total=34 red=3 scope=env:CT_G541_GEOS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json, break the-count-runs-to-the-end-of-the-line: the men are counted to the line's last move, in the middle of an exchange, so a card names a man the next move takes back - red: TC-BR15a, TC-BR15d; the code as it stands 34 of 34 in the same scope
 const L=require('../lib');const E=require('../engine-extract.js');const fs=require('fs'),path=require('path');
 const FX=require('../fixtures/541-brilliants-of-42-games.json').rows;
 const GEOS=(process.env.CT_G541_GEOS||'node,kunal761,se').split(',');
@@ -44,29 +46,29 @@ const apos=(s)=>String(s).replace(/\u2019/g,"'");
 
 // ── the 23 cards of the list, as approved (28.Bxb7 as said above) ───────────────────────────────────────────────────────────────────────────────
 const LIST=[
- ['1030379640 8...Bxf2','You gave up the bishop for a pawn. If Kxf2, Bxc4 dxc4 Nxe4, and you win a rook and two pawns for a bishop and a knight.'],
- ['1030379640 16...Nd5','You gave up the knight on d5. If exd5, exd5, and the piece comes back.'],
- ['1034559274 30.Rd1','You left the bishop on d4 to be taken. It is mate in seven, taken or not.'],
- ['1035735492 9...Nxe4','You gave up the knight for a pawn. If Nxe4, Nxd4, and the piece comes back with a pawn more.'],
- ['173897575624 17.Bxf5','You gave up the bishop for a pawn. You win the queen and a pawn for a rook and a knight.'],
- ['173897575624 34.Rxe5','You gave up the rook for a knight. If Qxe5, Bd6, and you are still well ahead.'],
- ['173922815280 20.a4','You left the bishop on a6 to be taken. If Qxa6, axb5 Qxb5 Rxa7, and you are still well ahead.'],
- ['174431023868 4...Nxe4','You gave up the knight for a pawn. If Nxe4, d5, and the piece comes back, at the cost of a pawn.'],
- ['174433078044 25.Qa4','You left the bishop on f8 to be taken. After g6, Qa8 is mate.'],
- ['184024052818 17...Bxh3','You gave up the bishop for a pawn. If gxh3, Rxf3, and the piece comes back with a pawn more.'],
- ['184024052818 18...Rxf3',"You gave up the rook for a knight. If gxf3, Bxh3 takes a pawn too, and White's king is left open."],
- ['184116683632 13...Bxh3',"You gave up the bishop for a pawn. If gxh3, Nxh3 takes another, and White's king is left open."],
- ['184222697658 25...Bxf2','You gave up the bishop for a pawn. White does best to leave it, and you win two pawns.'],
- ['184628225358 9...Nxe5','You gave up the knight for a pawn. If Nxe5, dxe5, and the piece comes back.'],
- ['184766858946 33.Bf5','You gave up the bishop on f5. If Qxf5, Qc7 is mate.'],
- ['184924183572 14.Nxe4','You gave up the knight for a pawn. The piece comes back: Rxg2 takes a knight.'],
- ['185267153616 19.Bc4',"You left the knight on g5 to be taken. If hxg5, Qxg6, and you get three pawns for the knight; Black's king is left open."],
- ['185328827408 27.Ng4','You gave up the knight on g4. The piece comes back with a bishop more.'],
- ['185445195262 26.Ng6','You gave up the knight on g6. If hxg6, Rh1 is mate.'],
- ['185445195262 29.Rxh5','You left the knight on g6 to be taken. It is mate in seven, taken or not.'],
- ['185762944264 20...Rxd1','You gave up the rook for a bishop. White does best to leave it, and you win a rook and two bishops.'],
- ['186134847868 18...Rxg3','You gave up the rook for a pawn. If fxg3, Qxg3 Kh1, and Qh2 is mate.'],
- ['186474370120 28.Bxb7','You gave up the bishop for a pawn. Black does best to leave it, and you win the queen, a knight and two pawns for a rook.'],
+ ['g1 8...Bxf2','You gave up the bishop for a pawn. If Kxf2, Bxc4 dxc4 Nxe4, and you win a rook and two pawns for a bishop and a knight.'],
+ ['g1 16...Nd5','You gave up the knight on d5. If exd5, exd5, and the piece comes back.'],
+ ['g2 30.Rd1','You left the bishop on d4 to be taken. It is mate in seven, taken or not.'],
+ ['g3 9...Nxe4','You gave up the knight for a pawn. If Nxe4, Nxd4, and the piece comes back with a pawn more.'],
+ ['g6 17.Bxf5','You gave up the bishop for a pawn. You win the queen and a pawn for a rook and a knight.'],
+ ['g6 34.Rxe5','You gave up the rook for a knight. If Qxe5, Bd6, and you are still well ahead.'],
+ ['g7 20.a4','You left the bishop on a6 to be taken. If Qxa6, axb5 Qxb5 Rxa7, and you are still well ahead.'],
+ ['g14 4...Nxe4','You gave up the knight for a pawn. If Nxe4, d5, and the piece comes back, at the cost of a pawn.'],
+ ['g15 25.Qa4','You left the bishop on f8 to be taken. After g6, Qa8 is mate.'],
+ ['g18 17...Bxh3','You gave up the bishop for a pawn. If gxh3, Rxf3, and the piece comes back with a pawn more.'],
+ ['g18 18...Rxf3',"You gave up the rook for a knight. If gxf3, Bxh3 takes a pawn too, and White's king is left open."],
+ ['g19 13...Bxh3',"You gave up the bishop for a pawn. If gxh3, Nxh3 takes another, and White's king is left open."],
+ ['g21 25...Bxf2','You gave up the bishop for a pawn. White does best to leave it, and you win two pawns.'],
+ ['g24 9...Nxe5','You gave up the knight for a pawn. If Nxe5, dxe5, and the piece comes back.'],
+ ['g26 33.Bf5','You gave up the bishop on f5. If Qxf5, Qc7 is mate.'],
+ ['g28 14.Nxe4','You gave up the knight for a pawn. The piece comes back: Rxg2 takes a knight.'],
+ ['g31 19.Bc4',"You left the knight on g5 to be taken. If hxg5, Qxg6, and you get three pawns for the knight; Black's king is left open."],
+ ['g32 27.Ng4','You gave up the knight on g4. The piece comes back with a bishop more.'],
+ ['g33 26.Ng6','You gave up the knight on g6. If hxg6, Rh1 is mate.'],
+ ['g33 29.Rxh5','You left the knight on g6 to be taken. It is mate in seven, taken or not.'],
+ ['g35 20...Rxd1','You gave up the rook for a bishop. White does best to leave it, and you win a rook and two bishops.'],
+ ['g39 18...Rxg3','You gave up the rook for a pawn. If fxg3, Qxg3 Kh1, and Qh2 is mate.'],
+ ['g42 28.Bxb7','You gave up the bishop for a pawn. Black does best to leave it, and you win the queen, a knight and two pawns for a rook.'],
 ];
 
 // ── the card's sentence for a fixture row, by the shipped builder, exactly as the review calls it ────────────────────────────────────────────────
@@ -133,7 +135,7 @@ function read(c,foe){let m;const F=foe.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 // ── the cards for the bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const cardOf=(x,extra)=>{const r=rowOf(x);return Object.assign({fen:x.fen,uci:x.uci,label:'Brilliant',ts:1791000000000,last:null,no:x.no,why:r.why,...E.brilKeep(x.line)},x.kind==='missed'?{missed:true,played:x.played||''}:{},extra||{});};
-const X_LONG=FX.find(x=>x.gid==='1030379640'&&x.no===8),X_MATE=FX.find(x=>x.gid==='1034559274'&&x.no===30&&x.kind==='missed'),X_OLD=FX.find(x=>x.gid==='173897575624'&&x.no===34);
+const X_LONG=FX.find(x=>x.gid==='g1'&&x.no===8),X_MATE=FX.find(x=>x.gid==='g2'&&x.no===30&&x.kind==='missed'),X_OLD=FX.find(x=>x.gid==='g6'&&x.no===34);
 // one Brilliant he missed in his 40 recorded games (gates/fixtures/kunal): game 1, where he played 18...Qc8 and 18...Rxf3 was there; the line is the one recorded for that position
 const MISSED={gi:0,no:'18...Qc8',i:35,uci:'f8f3',old:'You gave up the rook for a knight.',why:'You gave up the rook for a knight. If gxf3, Bxh3, and the rook comes back with a pawn more.',bl:'g2f3,d7h3,c2c1'};
 const OLD_WHY='You gave up the rook for a knight and the position still read +5.1 for you. Hard to see, and it holds.';
@@ -202,7 +204,7 @@ L.run(async()=>{
       L.say(A.length>=4&&badA.length===0,'TC-BR15i "you are still well ahead" ('+A.length+'): three points or more ahead in men where the line rests, and the review\'s score is +3 or more for him',badA.slice(0,3).map(s=>id(s.x)+' men '+s.O.mat[s.R.stop+1]+' score '+s.O.sc));
       L.say(D.length>=6&&badD.length===0&&N.length>=2&&badN.length===0,'TC-BR15i how he stands is said by the review\'s score for him ('+D.length+': 300 and more winning, 100 and more a clear edge, down to -30 hold, below stay in the game), and "nothing is lost" ('+N.length+') is no man won or lost, the piece never taken and no edge of a pawn',badD.concat(badN).slice(0,3).map(s=>id(s.x)+' '+s.O.sc+': '+s.why));}
     // j. the piece that takes a man itself
-    {const s=S.find(q=>q.x.gid==='1035761290'&&q.x.san==='Nf5'),t=S.find(q=>q.x.gid==='185762944264'&&q.x.no===20);
+    {const s=S.find(q=>q.x.gid==='g4'&&q.x.san==='Nf5'),t=S.find(q=>q.x.gid==='g35'&&q.x.no===20);
       L.say(!!s&&s.O.on===4&&!s.O.taken&&s.R.on===4&&!s.R.taken&&!/comes back|the piece/.test(s.why)&&/White does best to leave it, and nothing is lost\.$/.test(s.why),
         'TC-BR15j 15...Nf5: the knight takes a pawn on h6 itself (move 4 of the line) and no man that later stands on f5 is taken for it; the draft said "The piece comes back: gxf5 takes a pawn" ("'+(s&&s.why)+'")');
       L.say(!!t&&t.O.on===2&&t.R.on===2&&!t.R.taken&&t.O.mv[15].cap&&t.O.mv[15].cap.at==='h4','TC-BR15j 20...Rxd1: the rook goes on taking (move 2), so its end on h4 at the line\'s last move is counted like any other man, not as the offer accepted');
@@ -215,7 +217,7 @@ L.run(async()=>{
         'You gave up the knight for a pawn, and you keep a clear edge. It forks the queen and the rook.','You gave up the knight for a pawn, and you keep a clear edge. A discovered check, which is why it lands so hard.','You gave up the knight for a pawn, and you keep a clear edge. The pawn promotes.'];
       const bad=got.map((x,i)=>x===want[i]?null:i+': "'+x+'"').filter(Boolean);
       L.say(bad.length===0,'TC-BR15k with no line the card says how the mover stands by the review\'s score, in words, from his own side (a Black player at -3.1 is winning), a mating score too, and names a fork, a discovered check or a promotion after it',bad);
-      const f=S.find(q=>q.x.gid==='173922905524'&&q.x.no===11)||S.find(q=>(q.x.motifs||[]).indexOf('fork')>=0&&q.p&&q.p.k==='men');
+      const f=S.find(q=>(q.x.motifs||[]).indexOf('fork')>=0&&q.p&&q.p.k==='men');
       const cut=f?rowOf(f.x,f.x.line.slice(0,1)).why:'',full=f?f.why:'';
       L.say(!!f&&(f.x.motifs||[]).indexOf('fork')>=0&&!/forks/.test(full)&&/you win/.test(full)&&/ It forks /.test(cut),'TC-BR15k a fork is named only when the line shows nothing won: '+(f&&id(f.x))+' with its line says "'+full+'", and with no line "'+cut+'"');}
     // l. the give claim the board refuses
