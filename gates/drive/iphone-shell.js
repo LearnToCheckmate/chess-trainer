@@ -11,7 +11,7 @@
 const fs=require('fs'),path=require('path'),os=require('os'),http=require('http');
 const C=require('./cloud');
 const WINDOW={geo:{w:375,h:812,safe:''},screen:{w:375,h:812},realInsets:'51,31'};
-const KIND={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm','.css':'text/css'};
+const KIND={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.wasm':'application/wasm','.css':'text/css'};
 const PHONE=(plan)=>{if(window.top!==window)return;const calls=window.__asked=[];window.__phone=plan||{};const answer=(name)=>(o)=>{calls.push([name,o||null]);const a=window.__phone[name];
     return new Promise((yes,no)=>setTimeout(()=>{if(!a)return yes(undefined);if(a.code)return no(Object.assign(new Error(a.message||a.code),{code:a.code}));yes(a);},a&&a.wait||30));};
   window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',Plugins:{Shell:{open:answer('open'),google:answer('google'),apple:answer('apple')}}};};
