@@ -19,6 +19,8 @@
 import os, sys, io, json, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import draw
 
 CLASSES = ' PNBRQKpnbrqk'      # the 13 answers; 0 is the empty square
 PIECES = 'KQRBNP'
@@ -179,9 +181,11 @@ def load_sets(work, tsv=None, roles=None):
         elif kind == 'shape':
             solid = {p: _load_rgba(os.path.join(sp, sid, p + '.png'))[1] for p in PIECES}
             base = {'solid': _fit_shapes([solid])[0]}
-        elif kind == 'line':          # a line drawing for White, a filled companion (the column 'with') for Black
+        elif kind == 'drawn':         # the pieces draw.py makes itself: a new set each time one is asked for
+            base = {}
+        elif kind == 'line':          # a line drawing for White; for Black its filled companion (the column 'with') or, where there is none, all it encloses
             line = {p: _load_rgba(os.path.join(sp, sid, p + '.png'))[1] for p in PIECES}
-            solid = {p: _load_rgba(os.path.join(sp, row['with'], p + '.png'))[1] for p in PIECES}
+            solid = {p: _load_rgba(os.path.join(sp, row['with'], p + '.png'))[1] for p in PIECES} if row['with'] else {p: _inside(a) for p, a in line.items()}
             line, solid = _fit_shapes([line, solid])
             base = {'line': line, 'solid': solid}
         elif kind == 'font':
@@ -250,17 +254,34 @@ def _shade(L, A, st):
         L = L + st['spec'] * np.exp(-((xx - st['sx']) ** 2 + (yy - st['sy']) ** 2) / (2 * 0.13 ** 2))
     return np.clip(L, 0, 1).astype(np.float32), A
 
+def _soft_field(rng, amp):
+    """Where each point of the frame comes from: its own place moved by a slow field of about amp points."""
+    f = rng.normal(0, amp, (2, 4, 4)).astype(np.float32); yy, xx = np.mgrid[0:M, 0:M].astype(np.float32)
+    dx, dy = [np.asarray(Image.fromarray(g).resize((M, M), Image.BICUBIC), np.float32) for g in f]
+    return np.clip(xx + dx, 0, M - 1.001), np.clip(yy + dy, 0, M - 1.001)
+
+def _pull(a, X, Y):
+    x0 = X.astype(np.int32); y0 = Y.astype(np.int32); fx = X - x0; fy = Y - y0; i = y0 * M + x0; r = a.ravel()
+    return (r[i] * (1 - fx) + r[i + 1] * fx) * (1 - fy) + (r[i + M] * (1 - fx) + r[i + M + 1] * fx) * fy
+
 def styled(ps, rng):
     """Twelve pieces of one set in one look: {'wK': (grey, alpha), ...}, M x M, float32."""
-    wfill = float(rng.uniform(0.86, 1.0))
+    wfill = float(rng.uniform(0.86, 1.0)) if rng.random() < 0.8 else float(rng.uniform(0.72, 0.9))     # a cream or a light grey White is one in five
     # White's edge is dark in most sets; one look in five has a pale edge or none (a flat set: White is a light shape, no more)
     wedge = float(rng.uniform(0.0, 0.28)) if rng.random() < 0.8 else wfill - float(rng.uniform(0.0, 0.3))
     st = dict(edge=int(rng.integers(2, 6)), wfill=wfill, wedge=wedge,
-              bfill=float(rng.uniform(0.02, 0.30)), bedge=int(rng.integers(1, 3)) if rng.random() < 0.3 else 0, bedgec=float(rng.uniform(0.7, 1.0)),
+              bfill=float(rng.uniform(0.02, 0.30)) if rng.random() < 0.85 else float(rng.uniform(0.28, 0.42)), bedge=int(rng.integers(1, 3)) if rng.random() < 0.3 else 0, bedgec=float(rng.uniform(0.7, 1.0)),
               grad=float(rng.uniform(-0.4, 0.4)), gdir=float(rng.uniform(0, 2 * math.pi)), spec=float(rng.uniform(0.05, 0.3)) if rng.random() < 0.5 else 0.0,
               sx=float(rng.uniform(-0.25, 0.1)), sy=float(rng.uniform(-0.3, 0.0)))
     out = {}
-    if ps.kind == 'full':
+    if ps.kind == 'drawn':
+        d = draw.shapes(rng); lb = float(rng.uniform(0.45, 1.0)) if rng.random() < 0.6 else None    # Black's inner lines are light, or it has none
+        for p in PIECES:
+            S, ln = d['solid'][p], d['lines'][p]
+            L, A = _from_shape(S, True, rng, st); out['w' + p] = ((L * (1 - ln) + min(st['wedge'], 0.5) * ln).astype(np.float32), A)
+            L, A = _from_shape(S, False, rng, st); out['b' + p] = ((L * (1 - ln) + lb * ln).astype(np.float32) if lb is not None else L, A)
+        shade = rng.random() < 0.35
+    elif ps.kind == 'full':
         mode = rng.choice(['asis', 'asis', 'asis', 'asis', 'tone', 'flat'])
         for k, (L, A) in ps.base.items():
             white = k[0] == 'w'
@@ -301,6 +322,13 @@ def styled(ps, rng):
             pl = np.asarray(Image.fromarray(np.clip(L * A * 255 + 0.5, 0, 255).astype(np.uint8)).transform((M, M), Image.AFFINE, co, Image.BICUBIC), np.float32) / 255
             return np.where(pa > 1e-3, pl / np.maximum(pa, 1e-3), 0).clip(0, 1).astype(np.float32), pa
         out = {k: bend(L, A) for k, (L, A) in out.items()}
+    if rng.random() < 0.6:    # and no two makers give a head, a neck and a foot the same share of the piece: each kind of piece is pulled about softly, both sides alike
+        amp = float(rng.uniform(0.008, 0.03)) * M
+        for p in PIECES:
+            ix, iy = _soft_field(rng, amp)
+            for c in 'wb':
+                L, A = out[c + p]; pa = _pull(A, ix, iy); pl = _pull(L * A, ix, iy)
+                out[c + p] = (np.where(pa > 1e-3, pl / np.maximum(pa, 1e-3), 0).clip(0, 1).astype(np.float32), pa)
     r = rng.random()
     if r < 0.10:        # thinner, as a light print or a thin face
         out = {k: (L, _minf(A, 1)) for k, (L, A) in out.items()}
@@ -672,15 +700,20 @@ class Maker:
     """Makes pictures from a seed. sets: the PieceSets to draw with; positions: placements of real games (or none)."""
     def __init__(self, sets, positions=None, kinds=('shot', 'photo', 'print'), weights=(0.4, 0.4, 0.2)):
         self.sets, self.positions, self.kinds, self.weights = sets, positions or [], kinds, weights
-        w = np.array([2.0 if s.kind == 'full' else 1.0 for s in sets])      # a drawn set of twelve is taken twice as often as an icon set or a font
-        self.setw = w / w.sum()
+        w = np.array([2.0 if s.kind == 'full' else 1.0 for s in sets])      # a maker's set of twelve is taken twice as often as an icon set or a font
+        own = np.array([s.kind == 'drawn' for s in sets])
+        if own.any() and not own.all(): w[own] = w[~own].sum() * 0.8 / own.sum()     # and of nine pictures four show pieces draw.py made itself
+        self.setw = w / w.sum(); self.look = None
 
     def picture(self, rng, kind=None, big=False, ps=None):
         kind = kind or self.kinds[int(rng.choice(len(self.kinds), p=self.weights))]
-        ps = ps or self.sets[int(rng.choice(len(self.sets), p=self.setw))]
+        if ps is None and self.look is not None: ps, pieces = self.look; self.look = None      # a set in one look serves two pictures: drawing it is a third of the work
+        else:
+            own = ps is None; ps = ps or self.sets[int(rng.choice(len(self.sets), p=self.setw))]; pieces = styled(ps, rng)
+            if own: self.look = (ps, pieces)
         grid, flip = random_grid(rng, self.positions)
         s0 = int(rng.choice([64, 72, 80, 96])) if big else int(rng.choice([40, 48, 56, 64]))
-        canvas, rect = compose(rng, grid, flip, styled(ps, rng), kind, s0)
+        canvas, rect = compose(rng, grid, flip, pieces, kind, s0)
         pic, q = capture(rng, canvas, rect, kind, big)
         return dict(pic=pic, corners=q, grid=grid, flip=flip, kind=kind, set=ps.id)
 

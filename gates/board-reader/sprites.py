@@ -38,14 +38,22 @@ def main(argv):
         for p in ('wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'):
             draw(open(os.path.join(lila, s, p + '.svg'), 'rb').read(), os.path.join(outd, 'lila-' + s.lower(), p + '.png'))
         done['lila-' + s.lower()] = 12
+    monge = os.path.join(dl, 'monge')
+    for s in sorted(os.listdir(monge)) if os.path.isdir(monge) else []:
+        for p in ('wk', 'wq', 'wr', 'wb', 'wn', 'wp', 'bk', 'bq', 'br', 'bb', 'bn', 'bp'):
+            draw(open(os.path.join(monge, s, p + '.svg'), 'rb').read(), os.path.join(outd, 'monge-' + s, p[0] + p[1].upper() + '.png'))
+        done['monge-' + s] = 12
     icons = os.path.join(dl, 'icons')
     for s in sorted(os.listdir(icons)) if os.path.isdir(icons) else []:
-        for p, L in (('king', 'K'), ('queen', 'Q'), ('rook', 'R'), ('bishop', 'B'), ('knight', 'N'), ('pawn', 'P')):
-            svg = open(os.path.join(icons, s, p + '.svg'), encoding='utf8').read().replace('currentColor', '#000')
-            if s == 'gameicons':   # these are white on a black tile: the tile is taken away and the shape drawn black, as the other icon sets are
-                svg = svg.replace('<path d="M0 0h512v512H0z"/>', '').replace('fill="#fff"', 'fill="#000"')
-            draw(svg.encode('utf8'), os.path.join(outd, 'icon-' + s, L + '.png'))
-        done['icon-' + s] = 6
+        # a family that draws a second king, bishop and pawn gives a second set, <name>-2, whose queen, rook and knight are the first's
+        for second in ((False, True) if os.path.exists(os.path.join(icons, s, 'king_2.svg')) else (False,)):
+            for p, L in (('king', 'K'), ('queen', 'Q'), ('rook', 'R'), ('bishop', 'B'), ('knight', 'N'), ('pawn', 'P')):
+                f2 = os.path.join(icons, s, p + '_2.svg')
+                svg = open(f2 if second and os.path.exists(f2) else os.path.join(icons, s, p + '.svg'), encoding='utf8').read().replace('currentColor', '#000')
+                if s == 'gameicons':   # these are white on a black tile: the tile is taken away and the shape drawn black, as the other icon sets are
+                    svg = svg.replace('<path d="M0 0h512v512H0z"/>', '').replace('fill="#fff"', 'fill="#000"')
+                draw(svg.encode('utf8'), os.path.join(outd, 'icon-' + s + ('-2' if second else ''), L + '.png'))
+            done['icon-' + s + ('-2' if second else '')] = 6
     print('sprites: %d pictures of %dx%d in %s (%s)' % (sum(done.values()), SIZE, SIZE, outd, ', '.join(sorted(done))))
     return 0
 

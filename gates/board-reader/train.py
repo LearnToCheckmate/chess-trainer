@@ -2,6 +2,7 @@
 # gates/board-reader/train.py - SC5 (batch 18, B18). TRAINS THE SMALL NETWORK THAT NAMES ONE SQUARE (13 answers), in numpy alone.
 #
 #   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I gates/board-reader/train.py run <work> [--rounds N] [--roles train] [--dev dev] [--name NAME]
+#                                                             [--from <state.npz>] [--arch wide] [--lr 0.002]
 #   python3 -I gates/board-reader/train.py gradcheck          the hand-written gradients against numbers (must print OK)
 #   python3 -I gates/board-reader/train.py speed              squares a second, forward and backward
 #
@@ -10,9 +11,14 @@
 # a round in progress.jsonl. Started again with the same line it goes on from the last finished round. It stops cleanly when a file
 # named STOP is put beside the state, or on TERM.
 # A round: 400 new pictures are made (their squares join a store of the newest 220,000), then the network takes 500 steps of 128
-# squares drawn from the store. Every tenth round it is measured on pictures of the sets kept for that (--dev), made once from a seed.
+# squares drawn from the store. Every fifth round it is measured on pictures of the sets kept for that (--dev), made once from a seed.
 # THE NETWORK (ARCH below): four layers of windows with batch norm (5x5 stepping by two, 3x3 stepping by two, 3x3, a 2x2 max, 3x3)
 # and one layer that gives the 13 answers; 110,365 weights. About 1,000 squares a second forward and backward on one thread here.
+# --arch wide is the same network with more answers a layer (WIDE, 170,000 weights). --from starts from a trained state; where the new
+# network is wider the old one is laid into it so that it answers as before on its first step, and the added part starts by lot.
+# While it learns, a quarter of what the last layer reads is left out by lot at every step, so that no answer hangs on one detail of a piece.
+# WHAT IS MEASURED AND KEPT is the slow mean of the weights (each step moves it a thousandth of the way), which reads new pictures better
+# than the weights of any one step.
 import os, sys, json, math, time, signal
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +26,8 @@ import make
 
 # conv: (answers out, the side of its window, its step); the edges are padded with zeros by half a window. Each is followed by batch norm and ReLU.
 ARCH = [('conv', 16, 5, 2), ('conv', 32, 3, 2), ('conv', 64, 3, 1), ('pool',), ('conv', 96, 3, 1), ('dense', 13)]
+WIDE = [('conv', 16, 5, 2), ('conv', 40, 3, 2), ('conv', 80, 3, 1), ('pool',), ('conv', 128, 3, 1), ('dense', 13)]
+DROP = 0.25
 EPS = 1e-5
 
 def im2col(x, k, s):
@@ -57,8 +65,9 @@ class Net:
                 n = hw * hw * c
                 self.P['w%d' % i] = (rng.standard_normal((n, L[1])) * math.sqrt(1.0 / n)).astype(dtype); self.P['b%d' % i] = np.zeros(L[1], dtype)
 
-    def forward(self, x, train=False, mom=0.97):
-        """x: (N, H, W, 1). Returns the 13 scores of each (before the softmax). With train, what backward needs is kept."""
+    def forward(self, x, train=False, mom=0.97, drop=None):
+        """x: (N, H, W, 1). Returns the 13 scores of each (before the softmax). With train, what backward needs is kept; drop: a generator, and a
+        quarter of what the last layer reads is left out by lot."""
         self.cache = []; h = x
         for i, L in enumerate(self.arch):
             if L[0] == 'conv':
@@ -78,8 +87,10 @@ class Net:
                 if train: self.cache.append(('pool', i, h, o))
                 h = o
             else:
-                N = h.shape[0]; f = h.reshape(N, -1); o = f @ self.P['w%d' % i] + self.P['b%d' % i]
-                if train: self.cache.append(('dense', i, f, h.shape))
+                N = h.shape[0]; f = h.reshape(N, -1); keep = None
+                if train and drop is not None: keep = ((drop.random(f.shape, dtype=np.float32) >= DROP) * np.float32(1 / (1 - DROP))).astype(self.dtype); f = f * keep
+                o = f @ self.P['w%d' % i] + self.P['b%d' % i]
+                if train: self.cache.append(('dense', i, f, h.shape, keep))
                 h = o
         return h
 
@@ -88,8 +99,10 @@ class Net:
         G = {}; d = dout
         for item in reversed(self.cache):
             if item[0] == 'dense':
-                _, i, f, shp = item
-                G['w%d' % i] = f.T @ d; G['b%d' % i] = d.sum(0); d = (d @ self.P['w%d' % i].T).reshape(shp)
+                _, i, f, shp, keep = item
+                G['w%d' % i] = f.T @ d; G['b%d' % i] = d.sum(0); d = d @ self.P['w%d' % i].T
+                if keep is not None: d = d * keep
+                d = d.reshape(shp)
             elif item[0] == 'pool':
                 _, i, h, o = item
                 g = np.zeros(h.shape, h.dtype)
@@ -170,16 +183,45 @@ def evaluate(net, X, Y, meta=None):
                 a = res.setdefault(key, [0, 0]); a[0] += int(o.sum()); a[1] += 64
     return res
 
-def save_state(path, net, opt, extra):
-    d = {'P_' + k: v for k, v in net.P.items()}; d.update({'S_' + k: v for k, v in net.S.items()})
+def widen(net, z):
+    """Lays a trained state (an npz of save_state, of the same layers with as many or fewer answers) into net: the old answers stay what they were, since what
+    they are given of the added inputs weighs nothing; the added answers keep the weights they were given by lot, and the last layer starts without them."""
+    old = [tuple(L) for L in json.loads(str(z['extra']))['arch']]; cin_o = cin_n = 1
+    assert [L[0] for L in old] == [L[0] for L in net.arch], 'not the same layers'
+    for i, (a, b) in enumerate(zip(old, net.arch)):
+        if a[0] == 'pool': continue
+        W = net.P['w%d' % i]; Wo = z['P_w%d' % i]; co, cn = Wo.shape[1], W.shape[1]; places = Wo.shape[0] // cin_o
+        assert places * cin_n == W.shape[0] and cn >= co, 'layer %d does not fit' % i
+        R = W.reshape(places, cin_n, cn); R[:, :, :co] = 0; R[:, :cin_o, :co] = Wo.reshape(places, cin_o, co)
+        for k in ('g', 'b'):
+            if k + str(i) in net.P: net.P[k + str(i)][:co] = z['P_' + k + str(i)]
+        for k in ('m', 'v'):
+            if k + str(i) in net.S: net.S[k + str(i)][:co] = z['S_' + k + str(i)]
+        cin_o, cin_n = co, cn
+
+class Shadow:
+    """The slow mean of a network's weights and of its batch norm's running numbers, as a network of its own."""
+    def __init__(self, net, rate=0.001):
+        self.net = Net(arch=net.arch); self.rate = rate; self.net.P = {k: v.copy() for k, v in net.P.items()}; self.net.S = {k: v.copy() for k, v in net.S.items()}
+    def step(self, net):
+        for a, b in ((self.net.P, net.P), (self.net.S, net.S)):
+            for k in a: a[k] += (self.rate * (b[k] - a[k])).astype(a[k].dtype)
+
+def save_state(path, net, opt, extra, shadow=None):
+    """P_, S_: the weights that read (the slow mean where there is one); T_, U_: the weights as the last step left them; M_, V_: the optimiser's."""
+    top = shadow.net if shadow else net
+    d = {'P_' + k: v for k, v in top.P.items()}; d.update({'S_' + k: v for k, v in top.S.items()})
+    if shadow: d.update({'T_' + k: v for k, v in net.P.items()}); d.update({'U_' + k: v for k, v in net.S.items()})
     d.update({'M_' + k: v for k, v in opt.m.items()}); d.update({'V_' + k: v for k, v in opt.v.items()})
     d['extra'] = np.array(json.dumps(dict(extra, t=opt.t, arch=net.arch)))
     tmp = path + '.tmp.npz'; np.savez(tmp, **d); os.replace(tmp, path)
 
-def load_state(path, net, opt):
-    z = np.load(path, allow_pickle=False)
-    for k in net.P: net.P[k] = z['P_' + k]
-    for k in net.S: net.S[k] = z['S_' + k]
+def load_state(path, net, opt, shadow=None):
+    """With shadow the training goes on from here; without it net gets the weights that read."""
+    z = np.load(path, allow_pickle=False); own = shadow is not None and 'T_b0' in z.files
+    for k in net.P: net.P[k] = z[('T_' if own else 'P_') + k]
+    for k in net.S: net.S[k] = z[('U_' if own else 'S_') + k]
+    if shadow is not None: shadow.net.P = {k: z['P_' + k].copy() for k in net.P}; shadow.net.S = {k: z['S_' + k].copy() for k in net.S}
     for k in opt.m: opt.m[k] = z['M_' + k]; opt.v[k] = z['V_' + k]
     extra = json.loads(str(z['extra'])); opt.t = extra['t']; return extra
 
@@ -188,16 +230,18 @@ def run(argv):
     def opt_(name, default):
         return a[a.index(name) + 1] if name in a else default
     rounds = int(opt_('--rounds', 300)); roles = opt_('--roles', 'train').split(','); devroles = opt_('--dev', 'dev').split(',')
-    name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002))
+    name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE}[opt_('--arch', 'small')]; first = opt_('--from', None)
     per_round = int(opt_('--pictures', 400)); steps = int(opt_('--steps', 500)); batch = 128; store_max = 220000
     out = os.path.join(work, 'train', name); os.makedirs(out, exist_ok=True)
     state = os.path.join(out, 'state.npz'); prog = os.path.join(out, 'progress.jsonl'); stopf = os.path.join(out, 'STOP')
     pos = make._positions(work)
     sets = make.load_sets(work, roles=roles); mk = make.Maker(sets, pos['train'])
     devsets = make.load_sets(work, roles=devroles) if devroles != ['none'] else []
-    net = Net(seed=seed); opt = Adam(net.P); start = 0; best = 0.0
+    net = Net(arch=arch, seed=seed); opt = Adam(net.P); start = 0; best = 0.0
+    if first and not os.path.exists(state): widen(net, np.load(first, allow_pickle=False))
+    shadow = Shadow(net)
     if os.path.exists(state):
-        ex = load_state(state, net, opt); start = ex['round']; best = ex.get('best', 0.0)
+        ex = load_state(state, net, opt, shadow); start = ex['round']; best = ex.get('best', 0.0)
     stop = {'now': False}
     signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__('now', True))
     # the pictures it is measured on while it learns: made once, from a seed of their own
@@ -210,7 +254,9 @@ def run(argv):
     SX = np.empty((store_max, make.CROP, make.CROP), np.uint8); SY = np.empty(store_max, np.int64); n_store = 0; w_at = 0
     with open(prog, 'a') as fh:
         fh.write(json.dumps(dict(event='start', at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), round=start, rounds=rounds, sets=[s.id for s in sets], dev=[s.id for s in devsets],
-                                 arch=ARCH, weights=int(sum(v.size for v in net.P.values())), pictures=per_round, steps=steps, lr=lr0, seed=seed)) + '\n')
+                                 arch=arch, weights=int(sum(v.size for v in net.P.values())), pictures=per_round, steps=steps, lr=lr0, seed=seed, first=first)) + '\n')
+        if DX is not None and start == 0 and first:      # what it reads before its first step
+            fh.write(json.dumps(dict(event='as laid in', dev={k: round(v[0] / v[1], 4) for k, v in evaluate(net, DX, DY, meta).items()})) + '\n')
     for rnd in range(start, rounds):
         t0 = time.time(); rng = np.random.default_rng([seed, rnd])
         # a store that is empty (a first round, or a start after a stop) is filled with three rounds' worth first
@@ -232,17 +278,17 @@ def run(argv):
         for s in range(steps):
             if stop['now'] or (s % 25 == 0 and os.path.exists(stopf)): cutshort = True; break
             idx = rng.integers(0, n_store, batch); xb = prep(SX[idx], rng); yb = SY[idx]
-            sc = net.forward(xb, train=True); L, d, p = loss_and_slope(sc, yb); G = net.backward(d); opt.step(net.P, G, lr)
+            sc = net.forward(xb, train=True, drop=rng); L, d, p = loss_and_slope(sc, yb); G = net.backward(d); opt.step(net.P, G, lr); shadow.step(net)
             tl += L; ta += int((p.argmax(1) == yb).sum())
         if cutshort:      # a round cut short is not kept: the state on disk is the last whole round, and the next start repeats this one
             with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='stopped', round=rnd, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))) + '\n')
             return 0
         line = dict(round=rnd + 1, loss=round(tl / steps, 4), acc=round(ta / (steps * batch), 4), lr=round(lr, 6), make_s=round(t1 - t0, 1), train_s=round(time.time() - t1, 1), store=n_store)
-        if DX is not None and ((rnd + 1) % 10 == 0 or rnd + 1 == rounds):
-            r = evaluate(net, DX, DY, meta); line['dev'] = {k: round(v[0] / v[1], 4) for k, v in r.items()}
+        if DX is not None and ((rnd + 1) % 5 == 0 or rnd + 1 == rounds):
+            r = evaluate(shadow.net, DX, DY, meta); line['dev'] = {k: round(v[0] / v[1], 4) for k, v in r.items()}
             if line['dev']['all'] > best:
-                best = line['dev']['all']; save_state(os.path.join(out, 'best.npz'), net, opt, dict(round=rnd + 1, best=best))
-        save_state(state, net, opt, dict(round=rnd + 1, best=best))
+                best = line['dev']['all']; save_state(os.path.join(out, 'best.npz'), net, opt, dict(round=rnd + 1, best=best), shadow)
+        save_state(state, net, opt, dict(round=rnd + 1, best=best), shadow)
         with open(prog, 'a') as fh: fh.write(json.dumps(line) + '\n')
     with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='done', round=rounds, best=best)) + '\n')
     return 0
