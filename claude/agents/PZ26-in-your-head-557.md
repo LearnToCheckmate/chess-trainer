@@ -28,4 +28,10 @@ a move in words ("rook e1 to e8, check", "bishop f6 takes d8", "castles, king to
 The sentence is read off the board he should have in his head. In order: the man he saw there has gone, and where to; what stands in the way, and where it came from; his king in check, and from what; the man that takes
 his piece there; no check where a mate is asked for; the piece he was asked to win. Gate 613 checks each of them over every line in use, with a board of its own that plays the moves from the words alone:
 every first tap, every pair of squares, every legal move. A pawn that became a queen on the way is
-called that ("their new queen on h8 takes it", "their pawn went to h8 and is a queen now"); the gate found three sentences at four moves ahead that did not say so.
+called that ("their new queen on h8 takes it", "their pawn went to h8 and is a queen now"); the gate found one line at four moves ahead whose sentences did not say so.
+
+## What was checked, and what was not
+Gate 613's node half: 11 of 11, over 950 lines and 502,524 sentences (49 seconds); its five breaks are red. Its page half is written and HAS NOT RUN (no test ran in a browser that day). The screen was looked at
+once, with a small script, at 375x812 from the Home Screen icon, 375x761, 375x667, 320x568, 761x375, 820x1180 and 1280x800: no app error, the board as wide as an upright screen and as tall as a sideways one, the
+bubble on none of its squares. Pictures: claude/agents/shots/557-PZ26-in-your-head-375x761.png (the sentence above four moves was shortened to one line after them).
+At five and six moves the moves are set in 13-point letters; a long red sentence over them can push the last move under the bubble's edge, where it scrolls, and the next tap on a piece of his brings all of them back.
