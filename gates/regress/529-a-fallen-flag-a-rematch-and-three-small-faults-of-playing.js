@@ -1,6 +1,6 @@
 'use strict';
 // GEOMETRY: nothing in arms (a), (b), (c), (d) and (g) depends on the screen, so his phone (kunal761, 375x761 with insets, R19) is the one size; (e) is about a sideways column narrower
-// than its line and is read in two windows of 568x320, each a phone turned in the middle of a game: 320x568 turned (se), and his phone's launch with the window set to 568x320 (see LINES).
+// than its line and is read in two windows, each reached by turning the phone in the middle of a game: 568x320 (a column drawn 302 wide) and 480x320 (250, the narrowest): see LINES.
 // THE ENGINE BRANCH: no launch names ct_pool. The computer in (e) and (f) is Pip, the app's own engine; the other arms need none.
 // gates/regress/529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js - PL15. TC-PL15a..g. US-R342.
 //
@@ -13,7 +13,8 @@
 //   b  on his phone, his flag down: a move with 1+1 and a mate without added seconds are not played, and the game is lost on time
 //   c  the winner's phone claims the same game: the same fields; and a move in time still gets its second
 //   d  a rematch is counted in the rating, once each, on the phone that accepts it, and the first game stays counted once
-//   e  568x320, twice: a line longer than the column stands whole - on one line of 12 where that holds it, else on two - between the bar and the graph, and nothing round it moves
+//   e  568x320 and 480x320: a line longer than the column stands whole - on one line of 12 where that holds it (568x320), else on two (480x320) - between the bar and the graph, and
+//      nothing round it moves
 //   f  after 1.e4 e5 2.Nf3 Nc6 in the Italian lesson, Play this position numbers the next move 3
 //   g  the menu's Online keeps the kept game, in one tap; a finished game, which nothing keeps, still asks
 // HOW, AND ITS LIMIT: gate 103's stand-in window.CTCloud (the real bridge is blocked here), one phone at a time; that both phones write the same is read off what each writes.
@@ -118,23 +119,25 @@ const LINE=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
   const g=document.createRange();g.selectNodeContents(e);const rows=[];for(const y of g.getClientRects()){if(y.width<1)continue;const m=(y.top+y.bottom)/2;const o=rows.find(z=>Math.abs((z.t+z.b)/2-m)<5);if(o){o.l=Math.min(o.l,y.left);o.r=Math.max(o.r,y.right);}else rows.push({t:y.top,b:y.bottom,l:y.left,r:y.right});}
   const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,z)=>z.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   return {t:t==='\u00a0'?'':t,need:r1(c.measureText(t).width),fs:parseFloat(cs.fontSize),op:+cs.opacity,rows:rows.map(z=>({l:r1(z.l),t:r1(z.t),r:r1(z.r),b:r1(z.b)})),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,box:R(e),around:{bar:R(q('pbar-top')),slot:R(q('play-context')),graph:R(q('play-graph')),moves:R(q('play-moverow')),his:R(q('pbar-bottom')),row:R(q('play-ctlrow')),board:R(bd)}};};
-// TWO WINDOWS OF 568x320, EACH A PHONE TURNED IN THE MIDDLE OF A GAME [mended batch 18, B4, with the red of this arm's first run in a browser]:
-//   turned     320x568 turned on its side: the small phone itself, with the narrowest column there is. The eval bar beside the board takes its 18 out of what the column asks for.
-//   his-insets the window this arm read from the start: his phone's launch (kunal761; the harness keeps its insets of 51 and 31 over and under) with the window then set to 568x320. No
-//              phone is shaped so, but it is where the fault stood: the board is 228, the column asks for 320 and is drawn 302 wide, and 'The knight on f6 attacks your pawn on e4.' needs
-//              310.6 - wider than the column, narrower than what the column asks for. The app tested the width it asks for, took the line to fit and cut it (the red of 23 Dec, c3d44714).
+// TWO WINDOWS, EACH REACHED AS A PLAYER REACHES IT, BY TURNING THE PHONE IN THE MIDDLE OF A GAME [mended batch 18, B4, with the red of this arm's first run in a browser]:
+//   568x320  the window this arm read from the start, and where the fault stood: the board is 228, the column asks for 320 (sideW) and is drawn 302 wide, for the eval bar beside the board
+//            takes its 18 out of it. 'The knight on f6 attacks your pawn on e4.' needs 310.6 - wider than the column, narrower than what the column asks for. The app tested the width it
+//            asks for, took the line to fit and cut it (the red on c3d44714). It stands whole on one line of 12 now (286.7 wide), on the row's own line.
+//   480x320  the narrowest sideways column there is, 250: the same line takes two lines of 12 there, in the row's 18 and the gaps over and under it (99 to 129, the bar's foot to the graph).
 // What stands under the line is the eval graph where it is drawn, else the moves' row: the line must end above whichever it is.
-const LINES={turned:{geo:'se',say:'320x568 turned to 568x320'},'his-insets':{geo:FULL,say:'568x320 with his phone\'s insets kept'}};
+// (WITHDRAWN, 91b20930's second window: it read 320x568 turned beside "568x320 with his insets kept" and found the two alike to the point - board 228, column 302, bar to 99, graph from 129.
+// The launch's insets change nothing sideways here, so that was one window read twice, and its note that no phone is shaped so was wrong.)
+const LINES={'568x320':{w:568,h:320},'480x320':{w:480,h:320}};
 async function line(cell){
-  const C=LINES[cell],T='TC-PL15e '+C.say+', against Pip: ';const b=await L.launch({geo:C.geo,name:'g529-line-'+cell});await b.open();const seen=[];
+  const C=LINES[cell],T='TC-PL15e '+cell+', against Pip: ';const b=await L.launch({geo:FULL,name:'g529-line-'+cell});await b.open();const seen=[];
   const wide=(s)=>s.around.slot.r-s.around.slot.l,under=(s)=>s.around.graph||s.around.moves;
   const watch=async(ms)=>{for(let t=0;t<ms;t+=150){const m=await b.page.evaluate(LINE);if(m&&m.around.slot&&!seen.some(s=>s.t===m.t&&same(s.around,m.around)))seen.push(m);await b.settle(150);}};
-  try{await P.states['cpu-m0'](b);await b.page.setViewportSize({width:568,height:320});await b.settle(1500);await watch(300);
+  try{await P.states['cpu-m0'](b);await b.page.setViewportSize({width:C.w,height:C.h});await b.settle(1500);await watch(300);
     for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['d2','d3'],['b1','c3']]){if(seen.some(s=>s.op===1&&!/thinking\u2026$/.test(s.t)&&s.need>wide(s)))break;   /* until a long line that stays was shown: in the narrow column the passing 'thinking' line is a long one too, and it is read with the rest */await b.move(f,t,0).catch(()=>{});await watch(2600);}
   }catch(e){L.note(T+String(e).slice(0,160));}
   const long=seen.filter(s=>s.op===1&&s.need>wide(s)),short=seen.filter(s=>s.need<=wide(s));const z=long.slice().sort((a,c)=>c.need-a.need)[0]||null;
   L.say(long.length>0&&short.length>0&&!!z&&!!z.around.bar&&!!under(z),T+'DENOMINATOR a line longer than the column was shown'+(z?' ("'+z.t+'", '+z.need+' in '+Math.round(wide(z))+')':'')+' and one that is not ("'+(short[0]&&short.map(s=>s.t).sort((a,c)=>c.length-a.length)[0])+'"), with the bar over it and '+(z&&z.around.graph?'the graph':'the moves')+' under it',seen.map(s=>[s.t,s.need,Math.round(wide(s))]));
-  if(process.env.CT_G529_SHOT&&z)await b.shot(process.env.CT_G529_SHOT+'-568x320'+(cell==='turned'?'-turned':''));
+  if(process.env.CT_G529_SHOT&&z)await b.shot(process.env.CT_G529_SHOT+'-'+cell);
   if(z&&z.around.bar&&under(z)){const bad=long.filter(s=>s.cut||s.rows.length>2||s.fs<12||s.rows.some(r=>r.l<s.around.slot.l-0.5||r.r>s.around.slot.r+0.5||r.t<s.around.bar.b||r.b>under(s).t));
     L.say(!bad.length,T+'the whole of each of the '+long.length+' stands in at most 2 lines of 12 or more, inside the column, between the bar ('+z.around.bar.b+') and what is under it ('+under(z).t+'): "'+z.t+'" in '+z.rows.length+' of '+z.fs+', '+z.rows.map(r=>r.t+'..'+r.b).join(' and '),bad.map(s=>({t:s.t,cut:s.cut,fs:s.fs,rows:s.rows,around:s.around})));
     const base=(short[0]||z).around,moved=seen.filter(s=>!same(s.around,base)).map(s=>[s.t,s.around]);
@@ -178,7 +181,7 @@ L.run(async()=>{
   if(runs('unit'))unit();
   if(runs('late'))await lateMoves();
   if(runs('rematch'))await rematch();
-  if(runs('line')){await line('turned');await line('his-insets');}
+  if(runs('line')){await line('568x320');await line('480x320');}
   if(runs('lesson'))await lesson();
   if(runs('menu'))await menu();
 },'529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing');

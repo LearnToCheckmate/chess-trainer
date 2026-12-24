@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index bb05c095..e2584f03 100644
+index babef48c..20305180 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -18298,5 +18298,5 @@ function AppMain(){
@@ -14,5 +14,5 @@ index bb05c095..e2584f03 100644
          </div>):(        <div data-ct="play-context" aria-live="polite" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,marginBottom:landGraph?0:7 /* #550 a36 */,height:18,flexShrink:0,...(railed?{position:'sticky',top:0,zIndex:4,background:baseBg}:null),...(null /* batch 18 PL9, his Desk 233 B: shown at a sideways game over too (was landPlay&&_done?{display:'none'}), where it holds the strength line */) /* #547 item (126), jobs/the-landscape-result-line-lives-in-a-scroller-that-can-take-it-off-screen-2026-09-29: in the landscape rail this row is the only statement of the result, and the rail scrolls (410 vs 224), so scrolling to the Analyze hint took the result off screen or cut it in half. It is pinned to the top of the rail instead. */}}>
 -          <span data-ct="play-opening" style={{fontSize:'clamp(13px,2.4vw,13px)',color:status==='check'?'#ff6b6b':(_op&&_txt===_op?'rgba(255,255,255,.62)':'rgba(255,255,255,.8)'),fontWeight:600,opacity:_txt?1:0,transition:'opacity .12s',overflow:'hidden',...(()=>{const one={whiteSpace:'nowrap',textOverflow:'ellipsis',maxWidth:'96vw'};if(!landPlay||!_txt)return one;
 +          <span data-ct="play-opening" style={{fontSize:'clamp(13px,2.4vw,13px)',color:status==='check'?'#ff6b6b':(_op&&_txt===_op?'rgba(255,255,255,.62)':'rgba(255,255,255,.8)'),fontWeight:600,opacity:_txt?1:0,transition:'opacity .12s',overflow:'hidden',...(()=>{const one={whiteSpace:'nowrap',textOverflow:'ellipsis',maxWidth:'96vw'};if(true)return one;
-               const col=(railW>0?railW:Math.min(sideW,vp.w-boardPx-20-_grpEv))-2;   /* the column as it is drawn (railW, read from the page), not the width it asks for: with the eval bar beside the board the column is 302 where sideW says 320 (568x320 with his insets), so a line of 310 was taken to fit and was cut */
+               const col=(railW>0?railW:Math.min(sideW,vp.w-boardPx-20-_grpEv))-2;   /* the column as it is drawn (railW, read from the page), not the width it asks for: with the eval bar beside the board the column is 302 where sideW says 320 (568x320 against the computer), so a line of 310 was taken to fit and was cut */
                if(textW(_txt,"600 13px 'Segoe UI',system-ui,sans-serif")<=col)return one;
