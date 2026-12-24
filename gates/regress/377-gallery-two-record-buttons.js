@@ -13,7 +13,7 @@
 //  so the two plays that stood here (TC-R556qa44e) are gone.
 //  TC-R556qa44a the gallery shows the five Record buttons first (upright, then sideways), then the hands-on opener, and no other control above the line.
 //  TC-R556qa44b every job he owes a look on has a card in its group (OWED).
-//  TC-R556qa44c no card sits in the wrong group: each card's jobs are owed in that card's group.
+//  TC-R556qa44c no card sits in the wrong group: each card's jobs are owed in that card's group (upright, sideways, and since LY37 to LY40 an iPad upright, and an iPad sideways with the computer).
 //  TC-R556qa44d the flush: no #556 card is left (FLUSHED), no job that only his hands or a second device can show has a card (DESK), and every caption says what to look at.
 //  TC-R556qa44f the harness's fixed states are below the line, labelled '^N \u00b7 <id> \u00b7' as before.
 // CONTROL-RECORD: afb6fc88 2026-12-16 total=45 red=38 scope=trial:bbb4c82964d0 how=QA44 (batch 17, B2), THE TREE BEFORE: f9a3dcaf's chess.jsx (one Play all button, the 15 Dec PASS steps, DSK/SPD/DSX in the queue, no window.__ctGallery) - red on the two Record buttons (none above the line), the queue it exposes (none), per-look and per-job coverage, the groups and RECORDING COMPLETE; green only on the 8 state cards and the walk below the line, which that tree already had
@@ -21,7 +21,9 @@
 const L=require('../lib');
 /* OWED: what each recording shows him, by job. Changed in the same commit as the cards, never read from them. */
 const OWED={up:'DR13 DR14 LS40 LS42 PZ23 RV85 TS13 TS14 HM18 RV82 LS43 DR12 LS27 HM22 HM23 RV78 LS37 LS38 LS41 TS11 TS12 LS39 PZ24 PZ21 RV77 RV80 RV81 RV74 RV75 LY33 RV63 LS30 LS31 PL16 RV73 RV76 BR8 RV72 AC14 AC17 TS10 LS34 PZ10 PZ11 LS32 RV64 TS9 DR9 DR10 LS19 RV61 LY6 LY13 LY27 LS18 LS20 LS21 TS6 TS7 TS8 PZ15 DR7 DR8 RV58 RV60 PL13 HM11 LS13 LS14 LS15 LS16 LS7 LY21 LY24 RV26 QA36 RV18 PL10 PL11 PL5 LY8 LY14 LY23 HM4 LY26 TS2 TS5 TS4 PZ5 PZ8 PZ4 PZ6 PZ12 PZ13 DR6 DR4 DR3 LY22 RV44 RV53 RV5 RV14 RV25 RV29 RV39 RV9 RV47 RV49 RV50 RV51 RV32 RV7 PL12 PL8 RV41 RV28 RV19 RV20 RV24 RV30 SP3 RV48 RV33 RV23 RV27 RV46 RV37'.split(' '),
-  sw:'LY41 LS27 LY36 PL17 BR15 ON7 ON8 RV79 ON9 ON6 PZ20 BR13 PZ16 PZ18 PZ19 TS9 LS26 LY27 RV52 LY32 RV40 HM13 RV56 LS22 PZ14 AC9 RV45 RV43 RV42 LY5 LY10 LY30 BR10 BR14 LS12 LS9 LS17 LY12 TS3 TS1 LY25 PZ13 LY26 PL9 PL7 LY1 SC4 AC8 HM10 AC7 BR2 BR3 BR6 BR7 BR9 BR12 RV54 RV55 RV57 LY24 LY3 ON4 HM7'.split(' ')};
+  sw:'LY41 LS27 LY36 PL17 BR15 ON7 ON8 RV79 ON9 ON6 PZ20 BR13 PZ16 PZ18 PZ19 TS9 LS26 LY27 RV52 LY32 RV40 HM13 RV56 LS22 PZ14 AC9 RV45 RV43 RV42 LY5 LY10 LY30 BR10 BR14 LS12 LS9 LS17 LY12 TS3 TS1 LY25 PZ13 LY26 PL9 PL7 LY1 SC4 AC8 HM10 AC7 BR2 BR3 BR6 BR7 BR9 BR12 RV54 RV55 RV57 LY24 LY3 ON4 HM7'.split(' '),
+  pd:'LY37 LY38 LY40'.split(' '),wd:'LY39 LY40'.split(' ')/* what only an iPad held upright, and an iPad held sideways or a computer, can show: each group's own card is played first in its recordings (gate 397) */};
+const HELD={up:'upright',sw:'sideways',pd:'on an iPad held upright',wd:'on an iPad held sideways and on the computer'};
 /* every #556 card, flushed (BRX keeps its id with other steps) */
 const FLUSHED=['SCR','LSN','DRL','PLY','RVW','LST','PZS','BRD','RVX','HOM','SDU','ROW','PZW','PZL','DRX','RV6','RE1','RVF','RVE','TLY','MNU','KEV','LNG','SDW','SPZ','SRV','SBD','SRW','RVQ','RVA'];
 /* looks the app cannot set up honestly: a second device, his own account or game, his own finger. Each is a hands-on line or a Desk item, never a card */
@@ -39,9 +41,9 @@ L.run(async()=>{
     const gal=m.gal||[];
     /* QA47 (batch 18, B3): the two Record buttons are the FIRST TWO of five one-press items and a sixth control opens the hands-on list; gate 397 owns the five and the list, this line pins that nothing ELSE sits above the line and that the two iPhone buttons still come first, upright then sideways */
     L.say(m.above.length===6&&/^gal-rec-up\|/.test(m.above[0])&&/^gal-rec-sw\|/.test(m.above[1])&&/^gal-rec-pdu\|/.test(m.above[2])&&/^gal-rec-pds\|/.test(m.above[3])&&/^gal-rec-dsk\|/.test(m.above[4])&&/^gal-hands\|/.test(m.above[5]),'TC-R556qa44a above the line: exactly the five Record buttons (iPhone upright, iPhone sideways, iPad upright, iPad sideways, the computer screen) and the hands-on opener ('+m.above.join(' ; ')+')',m.above);
-    for(const g of ['up','sw']){const has=new Set(gal.filter(x=>x.g===g).flatMap(x=>x.jobs));const miss=OWED[g].filter(j=>!has.has(j));
-      L.say(gal.some(x=>x.g===g)&&miss.length===0,'TC-R556qa44b each of the '+OWED[g].length+' jobs he looks at '+(g==='up'?'upright':'sideways')+' has a card in that group (missing: '+(miss.join(', ')||'none')+')',miss);}
-    const wrong=gal.filter(x=>!(x.g==='up'||x.g==='sw')||!x.jobs.length||x.jobs.some(j=>!OWED[x.g]||!OWED[x.g].includes(j)));
+    for(const g of Object.keys(OWED)){const has=new Set(gal.filter(x=>x.g===g).flatMap(x=>x.jobs));const miss=OWED[g].filter(j=>!has.has(j));
+      L.say(gal.some(x=>x.g===g)&&miss.length===0,'TC-R556qa44b each of the '+OWED[g].length+' jobs he looks at '+HELD[g]+' has a card in that group (missing: '+(miss.join(', ')||'none')+')',miss);}
+    const wrong=gal.filter(x=>!OWED[x.g]||!x.jobs.length||x.jobs.some(j=>!OWED[x.g].includes(j)));
     L.say(gal.length>0&&wrong.length===0,'TC-R556qa44c no card sits in the wrong group: each card\'s jobs are owed in its group ('+(wrong.map(x=>x.id+'['+x.g+':'+x.jobs.filter(j=>!(OWED[x.g]||[]).includes(j)).join('/')+']').join(', ')||'none of '+gal.length)+')',wrong.map(x=>x.id));
     const left=gal.map(x=>x.id).filter(id=>FLUSHED.includes(id));
     L.say(gal.length>0&&left.length===0,'TC-R556qa44d flushed: no #556 card is left ('+(left.join(', ')||'none')+')',left);
@@ -50,7 +52,7 @@ L.run(async()=>{
     const noCap=gal.filter(x=>!x.c||x.c.length<10||!x.steps.length||x.steps.some(s=>!s.l||s.l.length<20));
     L.say(gal.length>0&&noCap.length===0,'TC-R556qa44d every card has a title and every step says what to look at (20 characters or more): '+(noCap.map(x=>x.id).join(', ')||'all '+gal.length+' cards, '+gal.flatMap(x=>x.steps).length+' steps'),noCap.map(x=>x.id));
     /* from gate 374: an upright recording never asks him to turn the phone, and never says sideways */
-    const turns=gal.filter(x=>x.g==='up').flatMap(x=>[x.c].concat(x.steps.map(s=>s.l)).filter(t=>/sideways|landscape|turn the phone/i.test(t)).map(t=>x.id+': '+t.slice(0,50)));
+    const turns=gal.filter(x=>x.g==='up'||x.g==='pd').flatMap(x=>[x.c].concat(x.steps.map(s=>s.l)).filter(t=>/sideways|landscape|turn the phone/i.test(t)).map(t=>x.id+': '+t.slice(0,50)));
     L.say(gal.some(x=>x.g==='up')&&turns.length===0,'TC-R556qa44c no upright card asks him to turn the phone or says sideways ('+(turns.join(' | ')||'none')+')',turns);
     L.say(m.ts.length===8&&m.ts.every(x=>x.below&&/^\d+ \u00b7 [A-Za-z0-9-]+ \u00b7 /.test(x.t))&&m.walkBelow,'TC-R556qa44f the harness fixed states sit below the line: the 8 state cards, each labelled N \u00b7 id \u00b7, and the full walk ('+m.ts.map(x=>x.t.split(' \u00b7 ')[1]).join(', ')+'; walk below: '+m.walkBelow+')',m.ts.slice(0,4));
     L.say(b.errs.length===0,'TC-R556qa44 zero app errors',b.errs.slice(0,3));await b.browser.close();
