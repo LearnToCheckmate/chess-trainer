@@ -9201,8 +9201,9 @@ const PAD_UP_W=600,PAD_ROW=52,PAD_GUT=4,PAD_CARD_GAP=6;
 /* LY37, his A on question 324 (Thu 24 Dec 2026, way 2 of claude/agents/shots/557-question-short-ipads.png): WHERE THE CARD OF TACTICS AND STRATEGY HAS NO ROOM FOR THE ROW OF ITS TWO TABS - the shorter iPads,
    810x1080 and 768x1024, whose card is 102 and 88 tall over the whole board (82 and 68 from the Home Screen) - THE TWO TABS STAND IN THE TOP ROW IN PLACE OF THE TITLE, the one he is in lit, on both pages at
    the same place. The row was half cut or out of sight on every idea there, and at 768x1024 the last line of 13 of the 18 lessons was cut too. The card keeps its whole height for the words, its lines a little
-   closer (1.2), at the largest type of 15 to 18 that shows them all. PAD_PAIR: the least card that has a row for them: its first line, two lines beside the button, the row, and the space round them. */
-const PAD_PAIR=124;
+   closer (1.2), at the largest type of 15 to 18 that shows them all. PAD_PAIR: the least card that has a row for them: its first line, two lines beside the button, the row, and the space round them. A card
+   under PAD_LOW (768x1024 from the Home Screen: 68) takes the 6 points over it as well, and one whose words do not fit at 15 draws its lines at 17 with its edge closer: four lines need 74 there. */
+const PAD_PAIR=124,PAD_LOW=78;
 /* batch 18, the 13-inch iPad's endless draw (found by B3 on Puzzles at 1032x1376, Thu 24 Dec 2026): THE FREE ROOM OF A PAGE WITH A BOARD IS SHARED IN ONE SUM. The room above the board (what
    puts its top at BOARD_AT) and, on an upright iPad, the rows under it (44, up to PAD_ROW) live on the same spare points, and LY37 let each take them off the same reading. Where there was
    not enough for both - 16 points for Puzzles, the drills and a lesson, so wherever the page's height less its width and its insets is under about 350: 768x1024, 810x1080, 1024x1366,
@@ -9251,8 +9252,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tactics-idea"]>*,'+U+'[data-ct="tactics-strat-text"]>*{flex:0 0 auto}',
   ct('tactics-head')+'{order:2;margin:7px 0 0!important;font-size:14px}',
   U+'[data-ct="tactics-head"]>span:empty{display:none}',
-  U+'[data-ct="tactics-above"][data-pair="top"]>:is([data-ct="tactics-idea"],[data-ct="tactics-strat-text"]){line-height:1.2!important;padding:5px 14px!important}',
-  U+'[data-ct="tactics-above"][data-pair="top"]>[data-ct="tactics-strat-text"]>div:first-child{margin-bottom:2px!important}',
+  U+'[data-ct="tactics-above"][data-pair="top"]>:is([data-ct="tactics-idea"],[data-ct="tactics-strat-text"]){line-height:var(--plh,1.2)!important;padding:var(--ppad,5px) 14px!important}',
+  U+'[data-ct="tactics-above"][data-pair="top"]>[data-ct="tactics-strat-text"]>div:first-child{margin-bottom:var(--pgap,2px)!important}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it on the same line, so a capture never moves the name */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:12px}',
   U+'[data-pcol="1"]>div:first-child{flex:0 1 auto}',
@@ -10884,7 +10885,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const LB=land?sideBoardOf(lvp.w,lvp.h):0;   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29): a board screen draws no tab bar, so no rail is reserved */
   const tlRef=useRef(null);const [tlW,setTlW]=useState(0);useLayoutEffect(()=>{if(!land)return;const w=tlRef.current?Math.round(tlRef.current.clientWidth):0;if(w&&w!==tlW)setTlW(w);});   /* batch 18 LY30: the page's own width with both side strips off it, which the script cannot read from the window */
   const [tflip,setTflip]=useState(false);   /* batch 17 LY20 (his q6 = Desk 202 A): the Tactics row ends with Flip */
-  const [footH,setFootH]=useState(0);/* TS11: the room left under the count row (see fit) */const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
+  const [footH,setFootH]=useState(0);/* TS11: the room left under the count row (see fit) */const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);const [upLow,setUpLow]=useState(false);/* LY37: see PAD_LOW */   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
   const stratRef=useRef(null);const [stratMore,setStratMore]=useState(false);const stratCheck=()=>{const el=stratRef.current;setStratMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P2: the strategy text fades at its foot too
   const hintRef=useRef(null);const [hintMore,setHintMore]=useState(false);const hintCheck=()=>{const el=hintRef.current;setHintMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P1: the hint fades at its foot while there is more
   const ansRef=useRef(null);const [ansMore,setAnsMore]=useState(false);const ansCheck=()=>{const el=ansRef.current;setAnsMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 a26: the answer box fades at its foot while there is more to read, as the idea box does
@@ -11002,7 +11003,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
          lines (TT_BELOW.phone less the row); the board keeps the size above (the same room is counted), and what is left is the foot under
          the row. av2 is counted from the board's top with no box above it, so the room is av2 - c2 - the row. */
       const up=upRef.current,barEl=up&&up.parentElement&&up.parentElement.querySelector('[data-ct="tactics-bar"]');
-      if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc;
+      if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc+(padU?6-(parseFloat(getComputedStyle(up).marginTop)||0):0) /* counted from under the 6 over the card, whether it has taken them (PAD_LOW) or not */;
         /* LY33's red (gate 493 TC-LY33e, Thu 24 Dec 2026; his rule that the board never jumps): THE ROWS END WHERE PUZZLES' AND A LESSON'S END. The 6 in av2 was the gap
            over the tab bar. A page with a board has drawn no tab bar since #555, and Puzzles and a lesson keep only the column's own 8 under their two rows; this page still
            kept 14, so wherever the screen's height decides, its board stood 6 higher than theirs: 132 against Puzzles' 138 at 320x568, and 224 against the lesson's 226.13 on
@@ -11016,7 +11017,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-ln-_cr));setCap(c3);   /* so the board is the size it was */
         const want=Math.floor(BOARD_AT-6-(upTop-sc));   /* the box, then 6, then the board at the target - batch 17 LY19: 226 from the top of the page (the screen's top in the Home Screen app), not from the top bar, which sits under the status bar there */
         const minUp=TT_BELOW.phone-ACT_H-8-10+ln,maxUp=R-c3-6-8-ACT_H-_cr;
-        const _u=Math.max(minUp,Math.min(want,maxUp));setUpH(_u);const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
+        const _u=Math.max(minUp,Math.min(want,maxUp)),_lw=padU&&_u<PAD_LOW;setUpLow(_lw);setUpH(_u+(_lw?6:0));const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
         /* TS11: the room left under the count row, down to the home bar's strip and the page's own 8. From the Home Screen icon the app paints his whole screen (812) while the window still says 761
            (index.html's __ctFullH): those 51 are at the foot, under the rows, so they count here - 70 there against 19 in a browser tab. The board's own sums do not need them. */
         setFootH(Math.max(0,maxUp-_u-2*(_rh-44)+((window.__ctFullH>0)?Math.max(0,Math.round(window.__ctFullH-window.innerHeight)):0)));setBelowH(0);return;}
@@ -11045,7 +11046,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   /* LY37: ON AN UPRIGHT IPAD THE CARD'S WORDS ARE AS LARGE AS ITS ROOM LETS THEM BE - 20 at most (a lesson of Strategy 18), 15 at least, a point at a time, before paint and before the fold below
      reads the box. The room is the 168 between the top row and the board at 226, and 90 at 768x1024, where the board starts higher. */
   useLayoutEffect(()=>{if(!padU)return;const box=tab==='strategy'?stratRef.current:ideaRef.current,host=upRef.current;if(!box||!host)return;let k=tab==='strategy'?18:20;
-    for(;;k--){host.style.setProperty('--tfs',k+'px');if(k<=15||box.scrollHeight<=box.clientHeight+1)break;}if(k!==tfs)setTfs(k);if(tab==='strategy')stratCheck();/* the fade was read before the type shrank: it stayed on a card that hides nothing */},[padU,tab,mi,si,upH,sel,solved,shown,leg,foldTick]);
+    const P=host.getAttribute('data-pair')==='top',lay=(l,p,g)=>{if(P)for(const [n,v] of [['--plh',l],['--ppad',p+'px'],['--pgap',g+'px']])host.style.setProperty(n,v);},fits=()=>box.scrollHeight<=box.clientHeight+1;lay('1.2',5,2);
+    for(;;k--){host.style.setProperty('--tfs',k+'px');if(k<=15||fits())break;}if(P&&!fits()){lay('1.2',3,2);if(!fits())lay('1.134',1.5,1);}if(k!==tfs)setTfs(k);if(tab==='strategy')stratCheck();/* the fade was read before the type shrank: it stayed on a card that hides nothing */},[padU,tab,mi,si,upH,sel,solved,shown,leg,foldTick]);
   useEffect(()=>{let ok=true;const f=()=>{if(ok)setFoldTick(t=>t+1);};window.addEventListener('resize',f);try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);}catch(e){}return()=>{ok=false;window.removeEventListener('resize',f);};},[]);
   useEffect(()=>{setTaskOpen(false);},[mi,tab,showHint,sel,solved,shown,wrong]);
   /* TS9: the Strategy card on a phone is folded the same way, upright and sideways: its two parts are the eyes line and the lesson, which is always ONE line here
@@ -11339,7 +11341,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
       </div>
       {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
-      <div ref={upRef} data-ct="tactics-above" data-pair={pairTop?'top':undefined} data-say={(padU&&_say)?'1':undefined /* LY37: while the bubble is up the card stands at the top of its box, so a hint never lies on the task */} style={{...(padU?{'--tfs':tfs+'px'}:null) /* LY37 */,height:upH||undefined,display:'flex',flexDirection:'column',marginTop:6,minHeight:0,padding:'0 4px',position:'relative'}}>
+      <div ref={upRef} data-ct="tactics-above" data-pair={pairTop?'top':undefined} data-say={(padU&&_say)?'1':undefined /* LY37: while the bubble is up the card stands at the top of its box, so a hint never lies on the task */} style={{...(padU?{'--tfs':tfs+'px'}:null) /* LY37 */,height:upH||undefined,display:'flex',flexDirection:'column',marginTop:upLow?0:6,minHeight:0,padding:'0 4px',position:'relative'}}>
         {/* batch 18 LY21's third gap: where the box cannot hold its task whole (320x568: 72 tall for up to 109), the more tap at the end of the last line shown; it opens the whole of it in the white bubble (taskOpen, see _mvB). The tap is beside the box, not in it: the box's children stay the chips and the task */}
         {_tf&&(<button type="button" data-ct="tactics-task-more" aria-label="Show the whole task" onClick={()=>setTaskOpen(true)} style={{position:'absolute',right:6,top:taskFold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:taskFold.mid-22 /* the pill sits on the line it ends; its 44 tap stays inside the box's row */,fontSize:12.5,fontWeight:700,lineHeight:'15px',color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fold={_tf?'1':undefined} onScroll={ideaCheck} style={{..._box,...(_tf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined}}>
