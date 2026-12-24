@@ -28,7 +28,7 @@ async function stop(b,tag){
   const t0=Date.now();let n=null,first=null,t='';
   while(Date.now()-t0<10000){t=await read(b);const el=Date.now()-t0;
     if(n===null&&t&&NUM.test(t))n=el;if(hasVar(t)){first=el;break;}await b.page.waitForTimeout(50);}
-  L.say(n!==null&&n<=200&&!/not loaded/i.test(t||''),'TC-R364 '+GEO+' '+tag+': the engine row shows its number within 200ms ('+n+'ms)',{n,row:t});
+  L.say(n!==null&&n<=200&&!/has not started/i.test(t||''),'TC-R364 '+GEO+' '+tag+': the engine row shows its number within 200ms ('+n+'ms)',{n,row:t});
   L.say(first!==null,'TC-R365 '+GEO+' '+tag+': the engine row shows a variation within 10s ('+first+'ms)',{first,row:t});
 }
 L.run(async()=>{

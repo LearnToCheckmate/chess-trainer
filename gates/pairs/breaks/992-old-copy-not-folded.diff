@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..8d608a9 100644
+index d06dff4..0e67f5f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8618,3 +8618,3 @@ function AppMain(){
+@@ -9869,3 +9869,3 @@ function AppMain(){
      syncLastPullRef.current=Date.now();syncAgainRef.current=null;
--    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
-+    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=d&&d.ctProgress;   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+-    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));if(said===askSaidRef.current)setAskYes(!!(d&&d.ask18===true));/* SC7 */const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
++    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));if(said===askSaidRef.current)setAskYes(!!(d&&d.ask18===true));/* SC7 */const prog=d&&d.ctProgress;   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
        const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */

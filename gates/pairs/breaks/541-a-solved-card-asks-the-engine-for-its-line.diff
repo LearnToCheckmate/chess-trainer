@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02d57182..bbceb0d1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16154,5 +16154,5 @@ function AppMain(){
+     /* BR15: his own card (and a followed player's) plays the review's line it kept (bl: engine moves after the Brilliant) where a famous card plays its game's moves; blEng says the
+        line is the engine's, so a "mate in N" in the card's words may be played from it (brilMateLine). Set here, not in the long line above: seven other jobs' breaks are cut from it. */
+-    if(isB&&!o.bline&&Array.isArray(m.bl)&&m.bl.length){o.bline=m.bl;o.blEng=true;}
++    if(false&&isB&&!o.bline&&Array.isArray(m.bl)&&m.bl.length){o.bline=m.bl;o.blEng=true;}
+     /* #550 item (51): the review's second move rides on the card only when it is a legal move here and not the stored one */
+     if(!isB&&m.alt2&&m.alt2.uci&&m.alt2.uci!==m.uci&&uciToMove(g,m.alt2.uci))o.alt2={san:m.alt2.san,label:m.alt2.label};

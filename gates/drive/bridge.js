@@ -1,0 +1,125 @@
+'use strict';
+// gates/drive/bridge.js - INDEX.HTML'S OWN CLOUD BRIDGE, RUN IN NODE ON A STORE KEPT IN MEMORY WHOSE LINE CAN DROP. [ON9, batch 18 #557, seat B1]
+//
+// WHY: the bridge - index.html's two scripts, the CTCloud facade and cloudRun - is the only code that touches Firestore, and what it does
+// with an answer that comes from the SDK's own MEMORY could not be tried anywhere: gate 428's stand-in SDK always answers from the store, and
+// a real SDK needs a real service. Here the two scripts run as they are in a fresh context (only `import(` is turned into a call that hands
+// over the stand-in modules below), one context a phone, any number of phones on one store.
+//
+//   const B=require('../drive/bridge');const S=B.store({'usernames/kunalm':{uid:'u1',at:1}});
+//   const P=await B.phone(S,{uid:'u1',name:'Kunal'});      // index.html of this tree, or {index:'<file>'} for a control
+//   await P.C.handleMine();  P.line('mem');  S.docs / S.log / S.put(path,doc) / S.del(path)   P.asked (what this phone asked the SDK, in order)
+//
+// THE LINE OF ONE PHONE, P.line(state):
+//   'up'    every read and write reaches the server (the start).
+//   'mem'   the SDK believes it is offline while the network is in fact back - the state it is in for up to a minute after a connection
+//           dropped. A query (getDocs) is answered AT ONCE from the SDK's memory and says so (metadata.fromCache true); that memory holds
+//           only what this phone's own listeners were last told, so a query nobody listens to comes back EMPTY. A listener that starts now
+//           gets the same as its first answer. One document (getDoc) is refused 'unavailable'. A TRANSACTION is not answered from memory:
+//           it asks the server, and goes through. A lone write waits until the line is up, then lands.
+//   'dead'  as 'mem', and a transaction is refused 'unavailable' too.
+// CALIBRATED ON THE REAL SDK, not on a reading of it: firebase 10.12.2 (the version index.html loads) pointed at a closed port, 24 Dec 2026
+// (the final reader's trial q1): getDocs(usernames where uid == me) ANSWERED in 0.1 s with size 0, fromCache true; getDoc REFUSED
+// 'unavailable'; runTransaction refused after 8.8 s; onSnapshot's first answer came after 2.0 s: size 0, fromCache true.
+// A LISTENER HERE IS THE SDK'S DEFAULT ONE (the bridge passes no includeMetadataChanges): after its first answer it speaks again only when
+// its DOCUMENTS change. So when the line comes back and the server confirms a list exactly as memory had it - a player with no friends -
+// NOTHING is raised. That is the SDK's own rule (firestore 10.12.2, QueryListener.shouldRaiseEvent: with no document change an event is
+// raised only for includeMetadataChanges), read in the shipped file and not measured here: no service runs on this machine.
+// THE RULES ARE THE GATE'S TO GIVE [ON10]: store(seed, {rules: (op, path, cur, next, who, docs) => true|false}) is asked before every write
+// ('create', 'update', 'delete'; in a transaction every write is asked first and nothing lands unless all pass) and before the read of one
+// document ('get', cur null when it is not there); a false is refused 'permission-denied', as the service refuses. A query is not asked.
+// A DELETE of a document that is not there is asked too, with cur null (the rules' own `resource` is null then), so a rule that reads the
+// document refuses it: two phones that delete the same document are one delete and one refusal.
+// With no rules given everything is allowed. Two writes of one new document made in the same moment are a create and then an UPDATE.
+// WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
+// machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
+// {wait:ms} to phone() to hold one).
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const clone=(x)=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+const idOf=(p)=>p.slice(p.lastIndexOf('/')+1);
+const fail=(code,msg)=>Object.assign(new Error(msg||code),{code,name:'FirebaseError'});
+
+// ── THE SERVER: documents by path, and every write that reached it ──
+function store(seed,opt){const docs=new Map(Object.entries(clone(seed||{}))),log=[],phones=[],denied=[];let auto=0,txn=0;const rules=(opt&&opt.rules)||null;
+  const allow=(op,p,cur,next,who)=>{if(!rules)return;let ok=false;try{ok=!!rules(op,p,cur,next,who,docs);}catch(e){ok=false;}if(!ok){denied.push({who,op,path:p});throw fail('permission-denied','Missing or insufficient permissions.');}};
+  const merged=(cur,data,merge)=>{const base=(merge&&cur)?clone(cur):{};for(const k of Object.keys(data||{})){const v=data[k];
+      if(v&&v.__op==='union'){const a=Array.isArray(base[k])?base[k]:[];for(const it of v.items)if(!a.some(e=>JSON.stringify(e)===JSON.stringify(it)))a.push(clone(it));base[k]=a;}
+      else if(v&&v.__op==='remove')base[k]=(Array.isArray(base[k])?base[k]:[]).filter(e=>!v.items.some(it=>JSON.stringify(it)===JSON.stringify(e)));
+      else if(v!==undefined)base[k]=clone(v);}return base;};
+  const match=(q,from)=>{const out=[];for(const [p,v] of (from||docs)){if(p.indexOf(q.path+'/')!==0||p.slice(q.path.length+1).indexOf('/')>=0)continue;
+      if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}return out.sort();};
+  // one commit: every write is prepared first and nothing is applied unless all can be, as a transaction (or a lone write) is
+  const commit=(who,ops,tx)=>{const plan=[];for(const o of ops){const cur=docs.has(o.path)?docs.get(o.path):null;
+      if(o.k==='delete'){allow('delete',o.path,cur,null,who);if(cur)plan.push({op:'delete',path:o.path});}
+      else if(o.k==='update'){if(!cur)throw fail('not-found','No document to update: '+o.path);const nx=merged(cur,o.data,true);allow('update',o.path,cur,nx,who);plan.push({op:'update',path:o.path,data:nx});}
+      else{const nx=merged(cur,o.data,!!o.merge);allow(cur?'update':'create',o.path,cur,nx,who);plan.push({op:cur?'update':'create',path:o.path,data:nx});}}
+    for(const w of plan){if(w.op==='delete')docs.delete(w.path);else docs.set(w.path,w.data);log.push({who,op:w.op,path:w.path,tx:tx||null});}
+    for(const p of phones)p._heard();};
+  const S={docs,log,phones,denied,allow,match,commit,merged,newId:()=>'auto'+(++auto),newTx:()=>++txn,
+    put(p,v){docs.set(p,clone(v));log.push({who:'(the gate)',op:'put',path:p,tx:null});for(const x of phones)x._heard();},
+    del(p){docs.delete(p);log.push({who:'(the gate)',op:'del',path:p,tx:null});for(const x of phones)x._heard();},
+    dump(){const o={};for(const [p,v] of docs)o[p]=clone(v);return o;},
+    names(){return [...docs.keys()].filter(p=>p.indexOf('usernames/')===0).sort().map(p=>idOf(p)+' -> '+docs.get(p).uid).join(', ')||'(none)';}};
+  return S;}
+
+// ── ONE PHONE: its SDK (the four modules index.html imports), its line, and the bridge's two scripts run over them ──
+async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed out)';const tick=()=>new Promise(r=>setImmediate(r));
+  let line='up';const subs=new Set(),queue=[],asked=[];
+  const memory=()=>{const m=new Map();for(const s of subs)if(s.last)for(const [p,v] of s.last)m.set(p,v);return m;};   // what this phone's listeners were last told
+  const snap=(p,from,mem)=>({id:idOf(p),ref:{path:p,id:idOf(p)},exists:()=>from.has(p),data:()=>from.has(p)?clone(from.get(p)):undefined,metadata:{fromCache:!!mem,hasPendingWrites:false}});
+  const qsnap=(ps,from,mem)=>{const ds=ps.map(p=>snap(p,from,mem));return {docs:ds,size:ds.length,empty:!ds.length,forEach:(f)=>ds.forEach(f),metadata:{fromCache:!!mem,hasPendingWrites:false}};};
+  const view=(t)=>{const m=new Map();for(const p of (t.coll?S.match(t):(S.docs.has(t.path)?[t.path]:[])))m.set(p,clone(S.docs.get(p)));return m;};
+  const same=(a,b)=>!!a&&!!b&&JSON.stringify([...a])===JSON.stringify([...b]);
+  const say=(s,m,mem)=>{s.last=m;s.told++;try{s.cb(s.t.coll?qsnap([...m.keys()],m,mem):snap(s.t.path,m,mem));}catch(e){}};
+  const hold=async()=>{if(opt.wait)await new Promise(r=>setTimeout(r,opt.wait));else await tick();};
+  const write=(ops)=>new Promise((ok,no)=>{const go=()=>{try{S.commit(who,ops,null);ok();}catch(e){no(e);}};if(line==='up')setImmediate(go);else queue.push(go);});
+  const storeMod={getFirestore:()=>({standin:true}),
+    doc:(a,...p)=>{const pth=((a&&a.coll)?[a.path]:[]).concat(p).join('/');return {path:pth,id:idOf(pth)};},collection:(a,...p)=>({path:p.join('/'),coll:true,wh:[]}),
+    where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w)}),
+    arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),
+    getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
+    getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}return qsnap(S.match(q),S.docs,false);},
+    setDoc:(r,d,o)=>{asked.push('setDoc '+r.path);return write([{k:'set',path:r.path,data:d,merge:!!(o&&(o.merge||o.mergeFields))}]);},
+    updateDoc:(r,d)=>{asked.push('updateDoc '+r.path);return write([{k:'update',path:r.path,data:d}]);},
+    deleteDoc:(r)=>{asked.push('deleteDoc '+r.path);return write([{k:'delete',path:r.path}]);},
+    addDoc:(c,d)=>{const p=c.path+'/'+S.newId();asked.push('addDoc '+p);return write([{k:'set',path:p,data:d}]).then(()=>({path:p,id:idOf(p)}));},
+    // the default listener: a first answer (the server's on a line that is up; memory's, marked so, when the SDK is offline), then only when its documents change
+    onSnapshot:(t,cb,no)=>{if(typeof cb!=='function')throw new Error('bridge.js: this stand-in knows onSnapshot(target, next, error) only');
+      const s={t,cb,last:null,told:0};subs.add(s);asked.push('onSnapshot '+t.path);
+      setImmediate(()=>{if(!subs.has(s)||s.told)return;if(line==='up')say(s,view(t),false);else say(s,new Map(),true);});return ()=>{subs.delete(s);};},
+    // a transaction asks the server: its reads see the store as it is, a read after a write is refused as the SDK refuses it, a throw inside writes nothing
+    runTransaction:async(db,fn)=>{asked.push('runTransaction'+(line==='dead'?' (refused: offline)':''));await hold();if(line==='dead')throw fail('unavailable','No connection established.');
+      const n=S.newTx(),ops=[];let wrote=false;
+      const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
+        set:(r,d,o)=>{wrote=true;ops.push({k:'set',path:r.path,data:d,merge:!!(o&&o.merge)});return tx;},update:(r,d)=>{wrote=true;ops.push({k:'update',path:r.path,data:d});return tx;},delete:(r)=>{wrote=true;ops.push({k:'delete',path:r.path});return tx;}};
+      const out=await fn(tx);S.commit(who,ops,n);return out;}};
+  const auth={currentUser:user?{uid:user.uid,displayName:user.name||null,email:user.email||'',photoURL:user.photo||'',getIdToken:async()=>'token-of-'+user.uid}:null,_cbs:[]};
+  const authMod={getAuth:()=>auth,GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{throw fail('auth/popup-blocked');},signInWithRedirect:async()=>{},getRedirectResult:async()=>null,
+    signOut:async()=>{auth.currentUser=null;auth._cbs.forEach(c=>c(null));},onAuthStateChanged:(a,cb)=>{auth._cbs.push(cb);setImmediate(()=>cb(auth.currentUser));return ()=>{};},
+    reauthenticateWithPopup:async()=>{if(opt.reauth)return opt.reauth();},deleteUser:async(u)=>{if(opt.deleteUser)return opt.deleteUser(u);auth.currentUser=null;auth._cbs.forEach(c=>c(null));}};
+  const mods={app:{initializeApp:(o)=>({options:o})},auth:authMod,firestore:storeMod,functions:{getFunctions:()=>({}),httpsCallable:()=>async()=>({data:null})}};
+  const file=opt.index||path.join(__dirname,'..','..','index.html');const html=fs.readFileSync(file,'utf8');
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  const s1=scripts.find(s=>/window\.CTCloud = \{/.test(s)),s2=scripts.find(s=>/function cloudRun\(/.test(s));
+  if(!s1||!s2)throw new Error('bridge.js: the bridge\'s two scripts were not found in '+file);
+  const ls=new Map([['ct_owner',who]]);   // an account on this phone: the page asks for the SDK's files at once
+  const win={addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:false}),navigator:{onLine:true,standalone:false},location:{search:'',href:'http://app.test/',assign(){}}};
+  const box={window:win,document:{addEventListener(){},getElementById(){return null;},hidden:false,visibilityState:'visible'},navigator:win.navigator,location:win.location,console:{error(){},log(){},warn(){}},
+    setTimeout,clearTimeout,setInterval,clearInterval,AbortController,requestAnimationFrame:(f)=>setTimeout(f,0),
+    crypto:{getRandomValues:(a)=>require('crypto').randomFillSync(a)},localStorage:{getItem:(k)=>ls.has(k)?ls.get(k):null,setItem:(k,v)=>{ls.set(k,String(v));},removeItem:(k)=>{ls.delete(k);}},
+    fetch:async()=>({ok:true,status:200,arrayBuffer:async()=>new ArrayBuffer(0)}),
+    __imp:async(u)=>{const m=/firebase-([a-z]+)\.js/.exec(String(u));return (m&&mods[m[1]])||{};}};
+  win.localStorage=box.localStorage;vm.createContext(box);vm.runInContext(s1,box,{filename:'index.html (the facade)'});
+  if(!/\bimport\(/.test(s2))throw new Error('bridge.js: cloudRun\'s script imports nothing - the page loads the SDK another way now, and this driver does not follow it');
+  vm.runInContext(s2.replace(/\bimport\(/g,'__imp('),box,{filename:'index.html (cloudRun)'});
+  const C=box.window.CTCloud;await C._when();
+  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,
+    line(v){if(v===undefined)return line;if(['up','mem','dead'].indexOf(v)<0)throw new Error('bridge.js: a line is up, mem or dead');const was=line;line=v;
+      if(v==='up'&&was!=='up'){for(const go of queue.splice(0))go();P._heard();}return was;},
+    // the server changed, or this phone's line came back: a listener speaks when its documents are not what it last told (and never for a line that is not up)
+    _heard(){if(line!=='up')return;for(const s of [...subs]){const m=view(s.t);if(s.told&&same(s.last,m))continue;setImmediate(()=>{if(subs.has(s)&&line==='up'){const now=view(s.t);if(!s.told||!same(s.last,now))say(s,now,false);}});}}};
+  S.phones.push(P);return P;}
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+// lets what is on its way land: the stand-in answers on the next turn of the loop, so a few turns are a round trip
+const settle=async(n)=>{for(let i=0;i<(n||6);i++)await new Promise(r=>setImmediate(r));};
+module.exports={store,phone,sleep,settle,md5:(f)=>require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0,12)};

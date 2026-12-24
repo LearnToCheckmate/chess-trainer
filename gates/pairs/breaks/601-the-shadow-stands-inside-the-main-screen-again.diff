@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index a687ba66..6264eaef 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7651,3 +7651,2 @@ const SHEET_X={...TOP_BTN,fontSize:16,margin:'-7px -6px -7px 0'};
+ const SHEET_EDGE=12,SHEET_R=16,SHEET_PAD=14;
+-const SHADOW_CARD='0 4px 0 rgba(0,0,0,.32),0 14px 30px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.14)';   /* the box's shadow: it stood inside AppMain, and the box 'We have a new home' (MoveOut, WB4) stands outside it, so that box could not be drawn at all */
+ /* batch 18 LY31 (jobs/every-control-reaches-44-points-2026-12-23): hitScaled - a screen the app draws scaled to fit (Home, New game on a wide window; z is its zoom, under 1)
+@@ -16498,2 +16497,3 @@ function AppMain(){
+   const SHADOW_BOX=boardDepth?'0 3px 0 rgba(0,0,0,.28),0 9px 22px rgba(0,0,0,.34),inset 0 1.5px 0 rgba(255,255,255,.16),inset 0 -4px 10px rgba(0,0,0,.24)':'0 2px 0 rgba(0,0,0,.20),0 6px 15px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.08)';
++  const SHADOW_CARD='0 4px 0 rgba(0,0,0,.32),0 14px 30px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.14)';
+   // #404: THE NARROW-PHONE THRESHOLD, MEASURED RATHER THAN INHERITED. Kunal's answer to

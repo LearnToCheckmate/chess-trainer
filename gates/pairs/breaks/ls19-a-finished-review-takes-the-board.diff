@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index be295b2..0e91a5b 100644
+index 754e5f8..458a6f6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12969,3 +12969,3 @@ function AppMain(){
-     const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:(meta&&meta.deeper)?(({deeper,again,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
+@@ -13094,3 +13094,3 @@ function AppMain(){
+     const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:meta?(({deeper,again,...m})=>(m.live&&m.live.grow)?{...m,live:(({grow,...l})=>l)(m.live)}:m)(meta):null,/* RV72: nor that it had grown by new moves - a deeper level picked after that ran as if it were new moves, with no 'Going deeper' line */coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
 -    const _bd=drillAnaRef.current;   /* LS19: a card's or a lesson's analysis board is up: this review takes its place behind it (dropAnaBoard brings it) */
 +    const _bd=null;
-     if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
+     if(_grow){if(_anaStop.on)return;/* RV72: ended: whatever runs now is not this one's */analyzingRef.current=false;growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;

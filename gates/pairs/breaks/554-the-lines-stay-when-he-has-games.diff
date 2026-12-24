@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21136,3 +21136,3 @@
+               sits here as it did; with games it is the top of the games box (below), so it never squeezes that box */}
+-            {acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0)&&!(ACCT_UNREAD&&ccAccts.length>0)&&<RevFirst vw={vp.w} vh={vp.h}/>/* RV78 */}
++            {<RevFirst vw={vp.w} vh={vp.h}/>/* RV78 */}
+           {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (1), his answer of 18 Nov 2026 ("Own section"): YOUR GAMES IS ITS

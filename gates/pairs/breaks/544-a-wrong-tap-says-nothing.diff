@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 544bb19b..99a38259 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8397,5 +8397,5 @@ function FirstSteps({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDone,on
+   const tap=(s)=>{const X=SR.current;if(!st){return;}if(X.ok){if(X.wait)next();return;}if(X.busy||promo)return;const g=X.g,p=fsAt(g,s);
+     if(['sq','line','men','reach','can','tell'].includes(st.k)){if(X.found.includes(s)&&!tell)return;
+-      const ok=st.k==='sq'?s===st.ask[X.i]:right.includes(s);if(!ok){bad(fsTapSay(st,g,s,X.i,li),s);return;}good();
++      const ok=st.k==='sq'?s===st.ask[X.i]:right.includes(s);if(!ok){return;}good();
+       if(st.k==='line'){put({found:right});finish(st.line.length>2?'The whole diagonal.':st.line>='a'?'The whole '+st.line+'-file.':'The whole '+({1:'1st',2:'2nd',3:'3rd'}[st.line]||st.line+'th')+' rank.');return;}
+       if(tell){const c=right[0]!==fsKing(g,'b'),i=X.i+1;put({found:[s],busy:true,say:c?'Check, and no way out: checkmate.':'No check, and no move: stalemate, a draw.'});later(()=>{if(i<st.boards.length)put({g:fsGame(st.boards[i]),i,found:[],busy:false,say:null});else finish('All '+i+' right.');},1700);return;}

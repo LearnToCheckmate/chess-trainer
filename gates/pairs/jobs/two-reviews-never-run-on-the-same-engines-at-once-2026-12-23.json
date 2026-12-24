@@ -1,0 +1,66 @@
+{
+ "job": "two-reviews-never-run-on-the-same-engines-at-once-2026-12-23",
+ "about": "RV72 (#557, batch 18 B13; the review words reader's RW1, RW2, RW9 and RW12, P1): a review that starts ends the one that runs, whatever door it came through, and what that one had finished is kept and shown on its game's card. Gate 533, every line, on a stand-in engine of its own: at his phone (375x761 with 51,31) a listed game's review runs while he plays a short game and taps Review at its end, its card says how far it came and goes on from there, and 'Your review is ready' comes for it; a game played here gets a card of its own when its review is stopped or ended; a game in progress grows at the level it was reviewed at, counts in moves, stops when he leaves it and goes on when he is back; a review that ends while Go to a puzzle is open shows its card once the sheet is closed. 320x568 plays the first of these; 320x568, 812x375 with his real side insets and 1280x800 read the note on three cards. NOT COVERED: the real engine's timing and answers (gates 33, 86, 190, 418), a review on the server (not live), a phone whose storage is full, and his look on his phone.",
+ "gate": "gates/regress/533-one-review-runs-at-a-time.js",
+ "checks": [
+  "TC-RV72[a-z] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-insets",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "1280x800",
+   "match": "^w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "two-reviews-run-at-once",
+   "patch": "breaks/533-two-reviews-run-at-once.diff",
+   "why": "the tree before: the review that starts takes the first one's handle and leaves it running, so both search on the same engines, and the first one's end is never told",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-game-in-progress-goes-on-searching",
+   "patch": "breaks/533-a-game-in-progress-goes-on-searching.diff",
+   "why": "the tree before for a game in progress: the new moves being added are not stopped when he leaves it or opens another game",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "new-moves-fall-back-to-quick",
+   "patch": "breaks/533-new-moves-fall-back-to-quick.diff",
+   "why": "the look at the game asks for its new moves without the level of the review that is open, so a review at Deep is made again at Quick",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-card-says-nothing",
+   "patch": "breaks/533-the-card-says-nothing.diff",
+   "why": "the card of a game whose review was ended says nothing about it, as before",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-insets",
+    "1280x800"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

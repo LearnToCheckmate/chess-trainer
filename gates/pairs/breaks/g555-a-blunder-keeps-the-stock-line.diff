@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3ff71c92..09b3cb0f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4270,5 +4270,5 @@ function reviewText0(a,ctx){
+          what it goes for - what it takes, a piece it pins, a piece it attacks that can then be won - and then what the slip came to: the count of the board where the engine's line ends with the
+          mover behind, or the standing in words. A small slip keeps the old words. Each form is tried whole and the first that fits the box is said. */
+-      const big=L!=='Inaccuracy',rep8=(ctx.next&&ctx.next.bestMove)||(ctx.nextPly&&ctx.nextPly.move)||null;
++      const big=false,rep8=(ctx.next&&ctx.next.bestMove)||(ctx.nextPly&&ctx.nextPly.move)||null;
+       const w8=()=>{try{if(!big||!r.RF||!rep8||!ctx.nextPos||!ctx.pos||!ctx.ply||!ctx.ply.move)return null;const post=ctx.nextPos,mv=ctx.ply.move,g3=makeMove(post,rep8),RN=rtN(post,rep8,M==='w'?num:num+1,true);
+           const y=rep8.epCap?{t:'p',c:M}:post.board[rep8.tr][rep8.tc],took=!!(ctx.pos.board[mv.tr][mv.tc]||mv.epCap);let idea='';

@@ -41,6 +41,16 @@ test('users: owner only; coachfree only grows', async () => {
 });
 
 // ── users.dev (#550 wording check, "Only you"): set only in the console; no client write may create or change it
+// SC7 (batch 18, #557): the yes before the first Ask why question is the player's own to give and to take back, on his own document alone. functions/index.js askWhy reads it there.
+test('users: a player says he is 18 or older, and takes it back', async () => {
+  await seed((db) => setDoc(doc(db, 'users/u-g'), {handle: 'g', coachfree: 1}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: true}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: false}));
+  await assertSucceeds(setDoc(doc(as('u-new18'), 'users/u-new18'), {ask18: true}, {merge: true}));
+  await assertFails(updateDoc(doc(as('u-other'), 'users/u-g'), {ask18: true}));
+  await assertFails(updateDoc(doc(as(null), 'users/u-g'), {ask18: true}));
+});
+
 test('users: a client can never set or change dev', async () => {
   await assertFails(setDoc(doc(as('u-n'), 'users/u-n'), {dev: true}));
   await assertSucceeds(setDoc(doc(as('u-n'), 'users/u-n'), {ctProgress: {}}, {merge: true}));
@@ -90,6 +100,19 @@ test('games: seats cannot be swapped and a player may rewrite only their own sea
   await assertSucceeds(updateDoc(doc(as('u-a'), 'games/G1'), {w: {uid: 'u-a', name: 'Deleted player', photo: ''}}));
   await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {status: 'waiting'}));
 });
+// batch 18 AC14: Delete account takes the user ID out of the player's own seat of a started game
+test('games: a deleted account leaves its own seat with no user ID, and nobody can take it', async () => {
+  await seed((db) => setDoc(doc(db, 'games/G1'), game()));
+  await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {b: {uid: '', name: 'Deleted player', photo: ''}}));   // the other player's seat
+  await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {w: {uid: '', name: 'A', photo: ''}}));                // only as "Deleted player"
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'games/G1'), {w: {uid: '', name: 'Deleted player', photo: ''}}));
+  await assertFails(getDoc(doc(as('u-a'), 'games/G1')));                                                         // no longer a player of it
+  await assertSucceeds(getDoc(doc(as('u-b'), 'games/G1')));
+  await assertFails(updateDoc(doc(as('u-x'), 'games/G1'), {w: {uid: 'u-x', name: 'X'}}));                        // a stranger
+  await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {w: {uid: 'u-b', name: 'B'}}));                        // or the opponent
+  await seed((db) => setDoc(doc(db, 'games/G2'), game({code: 'G2', status: 'waiting', b: null})));
+  await assertFails(updateDoc(doc(as('u-a'), 'games/G2'), {w: {uid: '', name: 'Deleted player', photo: ''}}));   // a waiting invite is deleted instead
+});
 
 // ── call signalling (SEC-05)
 test('call: only the two players read or write the offer, answer and ICE candidates', async () => {
@@ -99,6 +122,19 @@ test('call: only the two players read or write the offer, answer and ICE candida
   await assertFails(setDoc(doc(as('u-x'), 'games/G1/call/signal'), {rtc: {from: 'u-x', offer: {sdp: 'v=0'}}}));
   await assertFails(setDoc(doc(as('u-a'), 'games/G1/call/signal'), {rtc: {from: 'u-x', offer: {sdp: 'v=0'}}}));
   await assertSucceeds(setDoc(doc(as('u-b'), 'games/G1/call/signal'), {rtcC_b: ['{}']}, {mergeFields: ['rtcC_b']}));
+});
+// ── the open screen's word (ON6, batch 18): games/{code}/call/here_<uid> is that player's alone - the other player of the game cannot write it (and so
+// silence his alerts), read it (and see whether his screen is open) or delete it. Written, not run here (no emulator); gate 582 TC-ON6-14 and TC-ON6-25.
+test('call: here_<uid> is read, written and deleted by that player alone', async () => {
+  await seed(async (db) => { await setDoc(doc(db, 'games/G1'), game()); });
+  await assertSucceeds(setDoc(doc(as('u-a'), 'games/G1/call/here_u-a'), {n: 3, at: 1}));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'games/G1/call/here_u-a')));
+  await assertFails(setDoc(doc(as('u-b'), 'games/G1/call/here_u-a'), {n: 99, at: 1}));       // the other player says his screen is open
+  await assertFails(getDoc(doc(as('u-b'), 'games/G1/call/here_u-a')));                        // or looks whether it is
+  await assertFails(deleteDoc(doc(as('u-b'), 'games/G1/call/here_u-a')));
+  await assertFails(setDoc(doc(as('u-x'), 'games/G1/call/here_u-x'), {n: 1, at: 1}));        // a stranger to the game
+  await assertSucceeds(setDoc(doc(as('u-b'), 'games/G1/call/here_u-b'), {n: 3, at: 1}));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'games/G1/call/here_u-a')));
 });
 
 // ── mm (SEC-06)
@@ -136,6 +172,20 @@ test('friends: requests under your own uid; a friendship only from a pending req
   await assertSucceeds(addDoc(collection(as('u-b'), 'friends'), {users: ['u-a', 'u-b'], names: {'u-a': 'A', 'u-b': 'B'}, at: 1, req: 'R1'}));
   await assertSucceeds(getDocs(query(collection(as('u-a'), 'friends'), where('users', 'array-contains', 'u-a'))));
   await assertFails(getDocs(query(collection(as('u-x'), 'friends'), where('users', 'array-contains', 'u-a'))));
+});
+// ON10 (batch 18, jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23): the app names a pair's one friendship by the two IDs and a request by its sender and its receiver,
+// and leans on these refusals: the second of two writes that cross is an update, which nobody may make. Written, NOT RUN here (no emulator); gate 598 drives index.html's own bridge
+// against a function that models these two blocks, and its TC-ON10q checks the rules TEXT.
+test('friends: two Accepts that cross make one friendship; a request is not sent twice; each end may clear a request', async () => {
+  const F = (from, me) => ({users: [from, me], names: {[from]: from === 'u-a' ? 'A' : 'B', [me]: me === 'u-a' ? 'A' : 'B'}, at: 1, req: from + '_' + me});
+  await assertSucceeds(setDoc(doc(as('u-a'), 'friendReqs/u-a_u-b'), {from: 'u-a', fromName: 'A', to: 'u-b', status: 'pending', at: 1}));
+  await assertFails(setDoc(doc(as('u-a'), 'friendReqs/u-a_u-b'), {from: 'u-a', fromName: 'A', to: 'u-b', status: 'pending', at: 2}));   // a second tap
+  await assertSucceeds(setDoc(doc(as('u-b'), 'friendReqs/u-b_u-a'), {from: 'u-b', fromName: 'B', to: 'u-a', status: 'pending', at: 1}));
+  await assertSucceeds(setDoc(doc(as('u-b'), 'friends/u-a_u-b'), F('u-a', 'u-b')));                                                     // B accepts A's request
+  await assertFails(setDoc(doc(as('u-a'), 'friends/u-a_u-b'), F('u-b', 'u-a')));                                                        // A accepts B's in the same moment
+  await assertSucceeds(deleteDoc(doc(as('u-b'), 'friendReqs/u-a_u-b')));                                                                // each request is cleared by either end
+  await assertSucceeds(deleteDoc(doc(as('u-b'), 'friendReqs/u-b_u-a')));
+  await assertFails(deleteDoc(doc(as('u-a'), 'friendReqs/u-b_u-a')));                                                                   // gone already: refused, and the app passes over it
 });
 
 // ── usernames (ON4, batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the @username a friend is added by.
@@ -301,4 +351,18 @@ test('pushTokens: owner only, the app\'s shape', async () => {
   await assertFails(getDocs(collection(as('u-a'), 'pushTokens')));                                           // nobody lists them
   await assertFails(deleteDoc(doc(as('u-b'), 'pushTokens/u-a')));
   await assertSucceeds(deleteDoc(doc(as('u-a'), 'pushTokens/u-a')));
+});
+// ── pushTokens with the alert kinds (ON6, batch 18): the same document also says which of the account's phones want which alert - `move` and `ask`,
+// each a list of at most 10 - and it is still the owner's alone. Written, not run here (no emulator); gate 582 TC-ON6-14 checks the rules TEXT and
+// gate 582's stand-in store applies the same rules to the app's own writes.
+test('pushTokens: the alert kinds are the owner\'s own, in the app\'s shape', async () => {
+  const ok = {tokens: ['t1', 't2'], move: ['t1'], ask: ['t1', 't2'], at: 1};
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), ok));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: ['t1'], move: [], ask: [], at: 2}));    // a switch turned off
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: ['t1'], at: 3}));                       // the review's own shape still passes
+  await assertFails(setDoc(doc(as('u-b'), 'pushTokens/u-a'), ok));                                               // another player turns his alerts on, or off
+  await assertFails(getDoc(doc(as('u-b'), 'pushTokens/u-a')));                                                   // or reads where they go
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {move: 't1'})));              // a kind that is not a list
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {ask: Array.from({length: 11}, (_, i) => 't' + i)})));   // 11
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {streak: ['t1']})));          // a kind these rules do not know
 });

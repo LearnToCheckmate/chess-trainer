@@ -269,15 +269,7 @@ L.run(async()=>{
       const c=/(?:Puzzle )?(\d+) of (\d+)/.exec(top);if(!c)return null;   /* RE-KEYED [#554 seat B4, f1]: on a short phone the count drops the word 'Puzzle' where it does not fit its middle (at 320x568 'Puzzle 53 of 111' is 112.8 in a 112 box, measured), so the number is read with or without it */const k=ord.names.findIndex(n=>new RegExp('\\b'+n+' \\d+/\\d+').test(top));
       return (k>=0&&ord.T[k]&&ord.T[k].end-ord.T[k].start===+c[2])?ord.T[k].start+(+c[1]):null;}
     function pzOrder(src){
-      const a=src.indexOf('const PUZZLES=[');let i=src.indexOf('[',a),d=0,j=i;
-      for(;j<src.length;j++){const c=src[j];if(c==='"'||c==="'"||c==='`'){const q=c;j++;while(j<src.length&&src[j]!==q){if(src[j]==='\\')j++;j++;}continue;}if(c==='[')d++;else if(c===']'){d--;if(d===0)break;}}
-      const PUZZLES=Function('return '+src.slice(i,j+1))();
-      const g=src.indexOf('const PZGEN_RAW=');const gl=src.indexOf('\n',g);const RAW=JSON.parse(src.slice(src.indexOf('[',g),gl).replace(/;\s*$/,''));
-      const GEN=RAW.map((p,k)=>({id:'g'+k,rating:p.r}));
-      const CUR=PUZZLES.map((p,k)=>{const base=p.level==='Easy'?760:p.level==='Medium'?1240:1660;const bump=/trap|smother/i.test(p.motif)?150:0;return {id:'c'+k,rating:Math.min(2050,base+bump+(k%5)*13),motif:p.motif};});
-      const PZ=CUR.concat(GEN).sort((x,y)=>x.rating-y.rating);
-      const K=(src.match(/const _RANKS=\[(.*?)\];/)[1].match(/\['/g)||[]).length,N=PZ.length,T=[];
-      for(let k=0;k<K;k++){const s=Math.round(N*k/K),e=Math.round(N*(k+1)/K);T.push({start:s,end:e,ids:PZ.slice(s,e).map(p=>p.id)});}
+      const PZ=Z.PACK.PZ,T=Z.PACK.PZ_TIERS,N=PZ.length,K=T.length;if(!N||!K)throw new Error('the pack could not be read');   /* RE-KEYED batch 18 PZ24: the order is no longer the rating alone, so the driver runs the app's own lines (Z.PACK) and no copy of the rule stands here */
       const names=[...src.match(/const _RANKS=\[(.*?)\];/)[1].matchAll(/\['([^']+)'/g)].map(x=>x[1]);
       return {PZ,T,N,K,names};
     }
@@ -304,7 +296,7 @@ L.run(async()=>{
       for(const [label,geo] of [['375x730',{w:375,h:730,safe:''}],['320x568',{w:320,h:568,safe:''}]]){
         const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r84-'+geo.w+'x'+geo.h});await b.open();
         const at=async()=>absIdx(await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]'),c=document.querySelector('[data-ct="pz-count-row"]');/* RE-KEYED batch 18 LY24 (his A2): 700 tall and over the count is the count row under the buttons */return t?((t.innerText||'')+' '+(c?(c.innerText||''):'')).replace(/\s+/g,' '):'';}),ord);
-        let ok=true;try{await Z.states['train'](b);await b.settle(500);}catch(e){ok=false;}
+        let ok=true;try{await Z.states['train-first'](b);await b.settle(500);}catch(e){ok=false;}
         const i0=await at();
         if(!L.say(ok&&i0===T0.start+1,'TC-R84 '+label+' PRECONDITION a fresh store starts training on the first tier\'s first puzzle ('+i0+' of '+ord.N+', tier 1 spans '+(T0.start+1)+'..'+T0.end+')',{i0,start:T0.start+1,end:T0.end})){await b.close();continue;}
         let t1=true;try{await Z.tapAria(b,'Previous puzzle',700);}catch(e){t1=false;}const i1=await at();
@@ -318,13 +310,15 @@ L.run(async()=>{
         await b.close();}
     }else L.say(false,'TC-R84 PRECONDITION the tier order computes from chess.jsx',null);
     const at=ord?ord.PZ.findIndex(q=>q.id==='c7'):-1;const ti=ord?ord.T.findIndex(x=>x.ids.includes('c7')):-1;
-    L.say(at>=0&&ti>=0&&at-ord.T[ti].start>=9,'TC-R58 PRECONDITION the puzzle order computes from chess.jsx and c7 sits at least 10th in its tier (absolute '+at+', tier '+ti+')',{at,tier:ti,rel:ti>=0?at-ord.T[ti].start:null});
+    /* RE-KEYED batch 18 PZ24: c7 is the first puzzle of its rank now, so the nine solves before it are the rank's last nine, and Start training opens c7 by itself */
+    const nine=ti>=0?ord.T[ti].ids.filter(id=>id!=='c7').slice(-9):[];
+    L.say(at>=0&&ti>=0&&nine.length===9,'TC-R58 PRECONDITION the puzzle order computes from chess.jsx, and nine other puzzles of c7\'s tier can be solved before it (absolute '+at+', tier '+ti+')',{at,tier:ti,rel:ti>=0?at-ord.T[ti].start:null});
     if(at>=0&&ti>=0){
-      const seed=ord.PZ.slice(0,ord.T[ti].start+9).map(q=>q.id);const startAt=seed.length;
+      const seed=ord.PZ.slice(0,ord.T[ti].start).map(q=>q.id).concat(nine);
       for(const [label,geo] of [['375x761 real',{w:375,h:761,safe:'51,31'}],['320x568',{w:320,h:568,safe:''}],['390x844',{w:390,h:844,safe:''}]]){
         const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r58-'+geo.w+'x'+geo.h});await b.open();
         let ok=true;
-        try{await Z.seedSolved(b,seed);await Z.startTraining(b);for(let k=startAt;k<at;k++)await Z.tapAria(b,'Next puzzle',120);await b.settle(500);}catch(e){ok=false;}
+        try{await Z.seedSolved(b,seed);await Z.startTraining(b);await Z.toPz(b,'c7');await b.settle(500);}catch(e){ok=false;}
         const top=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]'),c=document.querySelector('[data-ct="pz-count-row"]');/* RE-KEYED batch 18 LY24 (his A2): 700 tall and over the count is the count row under the buttons */return t?((t.innerText||'')+' '+(c?(c.innerText||''):'')).replace(/\s+/g,' '):'';});
         L.say(ok&&absIdx(top,ord)===at+1&&/Smothered mate|mate in 2/i.test(top),'TC-R58 '+label+' PRECONDITION the screen is on c7: header '+(at+1)+'/'+ord.N+', mate in 2',{top:top.slice(0,140)});
         await b.move('d5','g8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('h6','f7',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1500);

@@ -79,7 +79,7 @@ const walk=(b,dir)=>b.page.evaluate(async(dir)=>{const rd=window.__g456;const fr
     const a=out[out.length-1].name;k.click();const t0=performance.now();while(rd().name===a&&performance.now()-t0<4000)await fr();await fr();await fr();const s=rd();out.push(s.name===a?{...s,stuck:true}:s);if(s.name===a)break;}
   return out;},dir);
 const list=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="lesson-pick-row"]')].map(e=>{const s=[...e.querySelectorAll('span')];return {n:((s[0]||{}).innerText||'').trim(),name:((s[1]||{}).innerText||'').trim(),lab:e.getAttribute('aria-label')||'',on:e.getAttribute('data-on')==='1'};}));
-const gotIt=async(b)=>{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,200);};
+const gotIt=async(b)=>{if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,200);};
 // a real press of a button by its hook; then the lesson that opened, its card put away
 async function press(b,ct){const was=(await read(b)).name;await click(b,'[data-ct="'+ct+'"]');
   await b.page.waitForFunction((was)=>{const n=window.__g456().name;return n&&n!==was;},was,{timeout:4000}).catch(()=>{});await b.settle(150);await gotIt(b);return read(b);}

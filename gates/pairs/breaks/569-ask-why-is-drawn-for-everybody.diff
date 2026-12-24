@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c08707e8..9dee0494 100644
+index d06dff4..6cf88a1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8408,5 +8408,5 @@ function AppMain(){
-      Two names, because they part again: scanOn goes back to everybody when the phone reads a photo itself (SC5), askOn changes when Ask why runs on
-      Claude for players who say they are 18 or older (SC7). Gate 569. */
--  const scanOn=devOn,askOn=devOn;
-+  const scanOn=devOn,askOn=true;
-   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
-   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
+@@ -9517,3 +9517,3 @@ function AppMain(){
+      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
+-  const scanOn=devOn,askOn=devOn||ASK_LIVE;
++  const scanOn=devOn,askOn=true||ASK_LIVE;
+   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */

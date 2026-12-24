@@ -21,7 +21,7 @@ async function stub(b){const hits=[];
     return route.fulfill({status:404,contentType:'application/json',body:'{}'});});return hits;}
 const signIn=(b,prog)=>b.page.evaluate((prog)=>{const C=window.CTCloud;window.__saved=[];C._load=()=>Promise.resolve({ctProgress:prog});C._save=(d)=>{window.__saved.push(JSON.parse(JSON.stringify(d)));return Promise.resolve();};
   C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});},prog);
-const box=(b)=>b.page.evaluate(()=>{const i=document.querySelector('input[placeholder="Chess.com username"]');return i?i.value:null;});
+const box=(b)=>b.page.evaluate(()=>{const i=document.querySelector('input[placeholder="Username"]');return i?i.value:null;});
 L.run(async()=>{
   { // (a)(b)(c) a fresh device, already on Review when the account arrives
     const b=await L.launch({geo:'kunal761',name:'names138'});const hits=await stub(b);await b.open();
