@@ -91,6 +91,8 @@ only-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finis
 only-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
 only-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
+only-firststeps	code	chess.jsx	const FS_PLACE='ct_firststeps'	kept on the device; it is not in SYNC_KEYS (gate 441 holds that)
+only-firststeps	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify({l:li,s:si,d:done	the lesson, the step and the lessons he finished
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device

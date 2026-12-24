@@ -7,13 +7,14 @@
 // the pieces"]: nothing in the app taught how a piece moves - New to chess opened the Italian Game. The course is ten lessons of about two minutes on the Tactics page's layout: one line
 // at the top, the words in the white bubble, the board full size in the same place, then the bulb, the eye and Flip, then Previous, "Lesson 4 of 10" and Next. This gate holds the
 // page and lessons 1 to 5 (the board and the squares; rook, bishop and queen; the king; the knight; the pawn, and becoming a queen); gate 545 holds lessons 6 to 10 and the way in.
-// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); and the words as they were approved
+// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); the course's words and positions out of lessons.js (window.CTFIRST;
+// CT_LESSONS names another copy), where they live since 24 Dec 2026 so that the bundle Home waits for does not carry them; and the words as they were approved
 // (claude/agents/first-steps/first-steps.md). gates/drive/first-steps.js holds the three to one another and says how a step is walked.
 // GEOMETRY: the sizes the job names - his phone (kunal761, R19), 375x667, 320x568 (se), an iPad upright (820x1180), and sideways his phone with its real insets (812x375,
 // 0,21,47,47) and 568x320. THE ENGINE BRANCH: see the first line.
 //  node, no browser:
 //  (a) DENOMINATOR ten lessons in the app and in the document, 25 steps in lessons 1 to 5; every title, sentence, bulb line and last line is the approved one, and every board is the
-//      one the document names;
+//      one the document names; the words and positions are read from the lessons file, none of their sentences stands in the app's own source, and the app's count (FS_N) is the file's;
 //  (b) what is right comes from the app's move rules: the squares to tap, the fewest moves - counted here from the rules, counted by the page, and written in the document;
 //  (c) no wrong tap is met with silence: every square that is not right gets a line of its own; the document's own wrong taps get the document's own lines;
 //  at each size, in a browser:
