@@ -37,7 +37,11 @@
   },
   {
    "name": "the app makes a position ready",
-   "match": "^TC-DR13v "
+   "match": "^TC-DR13v (a position|the practice)"
+  },
+  {
+   "name": "a first visit",
+   "match": "^TC-DR13v on a first visit"
   }
  ],
  "breaks": [
@@ -72,6 +76,14 @@
    "why": "what he solved is not written down, so the practice starts again from its first position",
    "mustFailIn": [
     "leaving and coming back"
+   ]
+  },
+  {
+   "name": "the-practice-waits-for-every-game",
+   "patch": "breaks/567-the-practice-waits-for-every-game.diff",
+   "why": "the first spot's positions are made ready only when all his games are read, which is minutes on a first visit",
+   "mustFailIn": [
+    "a first visit"
    ]
   }
  ],

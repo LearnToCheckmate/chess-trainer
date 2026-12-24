@@ -6837,6 +6837,7 @@ const SPOT_NODES=300000;   // and never more than this many positions
 const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
 const SPOT_FEW=4;          // and reads so many games,
 const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
+const SPOT_LONG=20;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -18563,24 +18564,30 @@ function AppMain(){
       let F=null,all=null,prep=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
       const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s);return {...s,slip,line:spotLine(slip)};})});};
       show();const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
-      while(!dead&&miss<3&&(q=next())){const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
+      /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to
+         read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
+         stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
+         (back). ready answers false where all of it stops: he has left, or the engine is not there and the next visit goes on. */
+      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set();
+      const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
+      const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
+        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again)),cards=[],stop=()=>{prep=null;if(!dead)show();return false;};prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
+        for(const p of D){if(cards.length>=SPOT_DEAL)break;let c=K.c[p.fen];
+          if(c===undefined){const v=await spotProve(p,s.rows,ask);if(dead||v===null)return stop();c=v?await spotRun(v,rows,ask):0;if(dead||c===null)return stop();}
+          if(c)c={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};   // his games may have come to it again since
+          K.c[p.fen]=c;if(!c)continue;cards.push(p.fen);spotSave(K);prep={...prep,n:cards.length};show();}
+        if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
+        spotSave(K);prep=null;show();return true;};
+      while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s))){if(n)spotSave(K);return;}continue;}
+        if(!(q=next()))break;const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
         const v=await spotRead(r,q[1],spotAsker(g,q[0],alive,kept),reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
         miss=0;reads[r.k]=v;n++;if(Date.now()-t>1500||n%SPOT_FEW===0||!next()){spotSave(K);show();t=Date.now();}
         await rest(page||n%SPOT_FEW?20:SPOT_REST);}
       if(n)spotSave(K);if(!page||dead||next())return;
-      /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone, once its games are read: spot after spot, a card at a time, and each is kept. A practice he is in the middle of stays as it
-         is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along (back). */
-      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);};
-      for(const s of F.spots){const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))continue;
-        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again)),cards=[];prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
-        for(const p of D){if(cards.length>=SPOT_DEAL)break;let c=K.c[p.fen];
-          if(c===undefined){const v=await spotProve(p,s.rows,ask);if(dead)return;if(v===null){prep=null;show();return;}/* the engine is not there: the next visit goes on */c=v?await spotRun(v,rows,ask):0;if(dead)return;if(c===null){prep=null;show();return;}}
-          if(c)c={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};   // his games may have come to it again since
-          K.c[p.fen]=c;if(!c)continue;cards.push(p.fen);spotSave(K);prep={...prep,n:cards.length};show();}
-        if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
-        spotSave(K);prep=null;show();}
-      const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));let old=false;for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
+      for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s)))return;
+      let old=false;for(const id of Object.keys(K.p))if(!F.spots.some(s=>s.id===id)&&!spotWork().s[id]){delete K.p[id];old=true;}   // made for a spot that the later games took off the list, and never begun
+      const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
     })();
     return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,libReady]);
   /* DR13: THE PRACTICE OF A SPOT is the mistakes drill's own screen with a third kind of card (drillKindRef 'spot'): the spot's name for a title, the positions of his own games for cards, and each of
