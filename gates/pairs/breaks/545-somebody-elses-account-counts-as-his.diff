@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14371,3 +14371,3 @@ function AppMain(){
+   const fsNew=()=>!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);
+-  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome');return fsNew()&&w!=='club'&&w!=='strong'&&fsOn(fsPlaceRead())&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.some(id=>(acctMine||{})[id]!==false))
++  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome');return fsNew()&&w!=='club'&&w!=='strong'&&fsOn(fsPlaceRead())&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.length>0)
+     &&(!_libReady||FSTEPS.length>0);}catch(e){return false;}};   /* a lessons file without the course (an older copy): the card and Next do what they did before */
