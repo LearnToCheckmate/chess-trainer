@@ -3,7 +3,9 @@
 //   375x667, pool 3, with the
 //   engine's failure modes this gate forces itself.
 //   NEVER VISITS: a failure on the single-worker path (pool 1), a game longer than the bench game, a failure while the board is flipped or
-//   on the analysis board, the 38 other games of his corpus.
+//   on the analysis board, the 38 other games of his corpus; and, since RV64 (batch 18), the explanation band with a RESERVED height
+//   (_whyH: a tablet and a computer, where Review keeps its rows in the band) - on a phone the three rows the THREE-ROW block reads
+//   stand in the white bubble, which is as tall as what it holds and scrolls the rest.
 // regress/22-engline-recovery.js  #389, flag uat387-engine-wasm-trap-ply25 (headless UAT lane, P2).
 //
 // THE DEFECT, measured on #387 before a line was changed. Stepping the Opera Game review with the engine
@@ -191,7 +193,15 @@ L.run(async()=>{
   })();
   L.say(!!negPly,'COMPANION: found a ply whose verdict is negative AND carries a best-move chip - without one the three-row state cannot be entered and everything below would be vacuous',negPly);
   if(negPly){
-    await b.tapText(/^best/,{wait:900}).catch(async()=>{await b.page.locator('[data-ct="rev-best"]').first().click({timeout:5000}).catch(()=>{});});
+    /* RE-KEYED RV64 (batch 18, B4; jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23, his A on question 274): THE BEST MOVE IS A BUTTON OF THE WHITE BUBBLE, 'Best Qf6', under
+       the sentence. This block found it by its word, tapText(/^best/), and since RV64 the one thing on the screen that starts with a small 'best' is the label of the three line cards
+       ('best 3', there since #555), whose middle lies under the bubble. Measured at 375x730 on the tree with RV64 (trial 4d40ebb7b586): the tap landed on the bubble's engine line, nothing
+       threw, so the fall-back to the hook never ran, rev-best was never pressed and rev-bestline never came - the companion line below read ["rev-why-txt","rev-engline"] and the two
+       THREE-ROW lines with it. The button is pressed by its hook now, as a finger does it (drive/review.js gradeTap: where it stands, or after the bubble's own scroller brings it up), and a
+       press that cannot be made is noted and leaves the companion red. THE THREE LINES ARE UNCHANGED. What they read is the same three rows in the bubble's part that scrolls: on that
+       tree rev-bestline 15, rev-why-txt 44 and rev-engline 20 in a rev-why of 83 with two gaps of 2, no row shorter than its content. The band with the RESERVED height (_whyH), which the
+       first two paragraphs above are about, is drawn off the phone only since #554's q19 C (a tablet, a computer): see NEVER VISITS at the top. */
+    await require('../drive/review').gradeTap(b,'rev-best',900).catch((e)=>{L.note('     THREE-ROW: rev-best was not pressed - '+String(e&&e.message||e).slice(0,200));});
     await b.settle(2500);
     const fit3=await b.page.evaluate(()=>{
       const p=document.querySelector('[data-ct="rev-why"]'); if(!p)return null;
