@@ -66,12 +66,18 @@ service cloud.firestore {
                    && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
                || (added.size() == 0 && n.size() < o.size())));
       }
+      // a seat keeps its player. One exception (batch 18 AC14): whoever deletes the account takes the user ID out of their OWN seat of a
+      // started game. The seat then reads "Deleted player" and is nobody's; it cannot be filled again (isJoin wants a waiting game).
+      function keepsSeat(s) {
+        return seatUid(request.resource.data, s) == seatUid(resource.data, s)
+          || (seatUid(resource.data, s) == me() && resource.data.status != 'waiting'
+              && request.resource.data[s].uid == '' && request.resource.data[s].name == 'Deleted player');
+      }
       // a player's update: seats keep their players (a player may rewrite only their OWN seat's name and photo), the code and the
       // creation time never change, a started game never goes back to waiting, and chat follows chatOk.
       function isPlayerUpdate() {
         return isPlayerOf(resource.data)
-          && seatUid(request.resource.data, 'w') == seatUid(resource.data, 'w')
-          && seatUid(request.resource.data, 'b') == seatUid(resource.data, 'b')
+          && keepsSeat('w') && keepsSeat('b')
           && (!('w' in changed()) || seatUid(resource.data, 'w') == me())
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed())

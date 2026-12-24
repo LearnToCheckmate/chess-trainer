@@ -90,6 +90,19 @@ test('games: seats cannot be swapped and a player may rewrite only their own sea
   await assertSucceeds(updateDoc(doc(as('u-a'), 'games/G1'), {w: {uid: 'u-a', name: 'Deleted player', photo: ''}}));
   await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {status: 'waiting'}));
 });
+// batch 18 AC14: Delete account takes the user ID out of the player's own seat of a started game
+test('games: a deleted account leaves its own seat with no user ID, and nobody can take it', async () => {
+  await seed((db) => setDoc(doc(db, 'games/G1'), game()));
+  await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {b: {uid: '', name: 'Deleted player', photo: ''}}));   // the other player's seat
+  await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {w: {uid: '', name: 'A', photo: ''}}));                // only as "Deleted player"
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'games/G1'), {w: {uid: '', name: 'Deleted player', photo: ''}}));
+  await assertFails(getDoc(doc(as('u-a'), 'games/G1')));                                                         // no longer a player of it
+  await assertSucceeds(getDoc(doc(as('u-b'), 'games/G1')));
+  await assertFails(updateDoc(doc(as('u-x'), 'games/G1'), {w: {uid: 'u-x', name: 'X'}}));                        // a stranger
+  await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {w: {uid: 'u-b', name: 'B'}}));                        // or the opponent
+  await seed((db) => setDoc(doc(db, 'games/G2'), game({code: 'G2', status: 'waiting', b: null})));
+  await assertFails(updateDoc(doc(as('u-a'), 'games/G2'), {w: {uid: '', name: 'Deleted player', photo: ''}}));   // a waiting invite is deleted instead
+});
 
 // ── call signalling (SEC-05)
 test('call: only the two players read or write the offer, answer and ICE candidates', async () => {

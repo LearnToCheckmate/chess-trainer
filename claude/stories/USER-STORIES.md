@@ -3542,7 +3542,28 @@ As a player signing out, deleting my account or letting someone else sign in on 
 - My ticks in Tactics & Strategy are in my account, from every phone, and are back when I sign in. (TC-AC13e)
 - What I did last is sent before the phone is cleared; if my account cannot be reached I am asked, and nothing is cleared until I answer. (TC-AC13g, TC-AC13h, TC-AC13i, TC-AC13j)
 - The opponent I chose goes with my level, and comes back with it. (TC-AC13f)
+- Closing the sheet while it is still sending takes the sign-out back. (TC-AC13l)
 - Signing out works offline too. (TC-AC13k)
+### US-R325 I can delete my account from the menu, and I am not charged for it afterwards
+*Added in batch 18 (#557, builder seat B2), jobs/delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23 (AC14), from findings A7-10 and A7-11 of the app audit, which both stores ask about too. Until then Delete account in the menu opened a page of text also for a signed-in player, its second step named a button that is not there, and with Pro the question said "cancel it first" while the button deleted the account all the same: the subscription would have gone on.*
+As a player who wants to leave, one tap in the menu brings me to the question, and the app does not let me delete an account that is still being charged.
+- Signed in, Delete account in the menu opens the Account sheet at its delete question; signed out it opens the page that says how. (TC-AC14a, TC-AC14b)
+- With a running subscription, or one whose payment failed, Manage subscription comes first, and Delete my account is off and says why. (TC-AC14c, TC-AC14e)
+- Once I have cancelled it, Delete my account works, also while the time I paid for still runs. (TC-AC14d)
+- Until the app knows whether I have a subscription it says that it is checking. A Pro I was given has nothing to cancel. (TC-AC14f, TC-AC14g)
+- The page's steps use the names I see in the app. (TC-AC14i)
+- In the online games I played my seat reads "Deleted player", with no user ID any more once the new database rules are published. (TC-R213e)
+- Signed in, no message tells me to sign in. (TC-AC14j, TC-AC14k)
+### US-R343 Two phones, or two tabs, never lose each other's part
+*Added in batch 18 (#557, builder seat B2), jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23 (AC15), from the run's play and account reader (PA11, PA12, PA14, PA16, PA21). Until then some values were taken whole from the phone that changed them last, two tabs each wrote their own copy over the other's, and a device that was still open wrote a deleted account back.*
+As a player with two phones, or with the app open twice, whatever I did on one of them is still there afterwards.
+- The accounts I marked "not mine" keep their mark, whichever phone I marked them on, and an account I have not answered about yet is asked about on each phone and feeds no drill. (TC-AC15a, TC-AC15e, TC-AC15f)
+- The coach plan with more tiers cleared stands, with its openings; a lesson's training is the later one; a streak is the days of both phones. (TC-AC15b, TC-AC15c, TC-AC15d)
+- A friend whose chess.com name has a hyphen is found when I type it that way. (TC-AC15g)
+- Colours and a style I pick without a connection stay, and reach my account later. (TC-AC15h, TC-AC15i)
+- A mistake, a solved puzzle or a pasted game saved in one tab is in the other at once, and nothing drops it. (TC-AC15j)
+- When I sign out in one tab and remove my data, the other tab starts again and puts nothing back. (TC-AC15k)
+- When I delete my account on one device, another one that is still open writes nothing back, signs me out, tells me, and offers to remove what is left on it. (TC-AC15l, TC-AC15m, TC-AC15n, TC-AC15o)
 ### US-R297 An opening is named only once the game has reached it
 *Added in batch 18 (#557, builder seat B10), jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23 (PL13): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A2-04 - "The line above the board names an opening only when the game has reached the position that defines it ... Before that it shows the family name or nothing." Until then the name was that of the first lesson sharing four half-moves with the game: a Petrov read "Stafford Gambit: Mating Trap", and 3.Be2 still "Italian Game". The names now come from the 3,865 line opening list, by position, in the lessons' own words; the five trap lessons are named where their line sets the trap.*
 As a player, the name I read over the board, or in my game's review, is the opening I am in, and never one I have not reached.
@@ -3600,6 +3621,16 @@ As a player with two phones, what one of them did is never undone by the other b
 - If that progress has not reached my account yet, Sign out with "Remove my data" asks me first, and clears nothing. Opened again with room, the phone has it back from my account. (TC-AC17s, TC-AC17t)
 - A puzzle my other phone solved today is solved here after this phone's next backup, and playing it here is a practice run. One my other phone only finished with the answer shown is not made a solved one. (TC-AC17u, TC-AC17v, TC-AC17w, TC-AC17x)
 - The app reads my account from the server only: an answer from the phone's own cache is a failed read, tried again later. (TC-AC17b, TC-AC17y)
+### US-R411 When I delete my account, nothing of mine comes back into it, and nothing is deleted unless all of it can be
+*Added in batch 18 (#557, builder seat B2), jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23 (AC19), from the batch's final read (finding ACCOUNT3-1, claude/agents/handover-557/account3.md). Where Google's confirmation window could not be asked, the deletion went on all the same: every document was removed, and then the sign-in account itself could not be, because the sign-in was older than the few minutes the service allows. He was still signed in and the backup still ran, so seconds later all his progress and his chess.com name were back in the account he had been told was removed. What was tried is in claude/agents/AC19-deletion-half-way-557.md.*
+As a player who taps Delete my account, either all of it goes, or I am told plainly what went and what did not, and nothing I deleted is ever written back.
+- When Google cannot confirm it is me and I signed in a while ago, nothing is deleted, and the app says so and how to get there: sign out, sign in again, and delete within a few minutes. Signed in under four minutes ago, the deletion goes through without Google's window. (TC-AC19b, TC-AC19c, TC-AC19x, TC-AC19w)
+- When I close Google's window, or a step is refused, nothing of my progress is deleted, the app says so, and my backup goes on as before. (TC-AC19d, TC-AC19h, TC-AC19i, TC-AC19x)
+- When the deletion stops at the very last step (Google wants a fresh sign-in after all, or the line drops), my data is gone from the account and stays gone: coming back to the app, marking a lesson, a free look at the Coach, a hint choice, a sign-in that answers again and a username claim write nothing. (TC-AC19e, TC-AC19f, TC-AC19m, TC-AC19n, TC-AC19s, TC-AC19t, TC-AC19u)
+- The words after such a stop say what is removed (my data in the account) and what is not (the sign-in account itself, and this phone's copy), and what to do. A second try that I close says the same, and still writes nothing; a later try finishes it. (TC-AC19l, TC-AC19r, TC-AC19o, TC-AC19g)
+- If I open the app again after such a stop, I am signed out and told why, nothing is written, and what is on the phone stays until I remove it or sign in. The Account sheet says that signing in again removes it and starts a new, empty account, and that is what happens. (TC-AC19p, TC-AC19q)
+- Signing out after such a stop does not ask me about a backup that could not be sent, and writes nothing either. (TC-AC19v)
+- When the last step succeeds, every document that names me is gone, the phone is cleared and I am signed out; signing in afterwards starts a fresh, empty account. (TC-AC19j, TC-AC19y)
 ### US-R384 Nothing of mine goes to Google's Gemini: Photo to board and Ask why are on the owner's account only
 *Added in batch 18 (#557, builder seat B15), jobs/gemini-serves-the-owners-account-only-2026-12-23 (SC4), his answers 281 A and 292 A of Wed 23 Dec 2026: Google's terms do not allow Gemini in an app that people under 18 are likely to use, and until this job every signed-in player reached it through Photo to board. The owner's account is the one whose own document carries the developer mark, set in the Firebase console and writable by no client.*
 As a player, signed in or not, I am shown no button that would send a photo or a question of mine to Gemini, and I am never refused.
