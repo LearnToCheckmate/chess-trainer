@@ -12,7 +12,7 @@ const F=__dirname,DATA=process.env.BR11_DATA||__dirname,IN=process.argv[2]||path
 delete process.env.CT_SRC;
 const _w=process.stderr.write.bind(process.stderr);process.stderr.write=()=>true;const E=require(W+'/gates/engine-extract');process.stderr.write=_w;
 const CC=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;
-const H={};let fixes=0;for(const l of fs.readFileSync(IN,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(o.fixesDone){(H[o.gid]=H[o.gid]||{}).__fixed=true;continue;}const h=H[o.gid]=H[o.gid]||{};
+const IDS=require('./ids.js')(DATA);const H={};let fixes=0;for(const l of fs.readFileSync(IN,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);o.gid=IDS.idOf(o.gid);if(o.fixesDone){(H[o.gid]=H[o.gid]||{}).__fixed=true;continue;}const h=H[o.gid]=H[o.gid]||{};
   if(o.fix!=null){if(o.r){h[o.fix]=Object.assign({},o.r,{refixed:true,first:h[o.fix]});fixes++;}}else for(const p of Object.keys(o.rs))if(!h[p])h[p]=o.rs[p];}
 const uciOf=m=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 const rows=[],games=[];let skipped=0;

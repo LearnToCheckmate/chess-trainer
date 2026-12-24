@@ -1,0 +1,30 @@
+# BR11 candidates | numbers: APP CADENCE, every position of the 42 saved-review games (Hash 64, table cleared every 4 positions), Quick only | chess.jsx 90b6edc098ae | Quick 6ae07d87030a
+# cell: chess.com Brilliants kept of 33, extras | levels: Quick | 33.Reg6+ and 26...Qxa2 per level
+A      today's rule (3.68% line on the level's own numbers) | 32,10 | Reg6+ Y | Qxa2 -
+P      the picked rule (E, cap waived at +5) | 32,10 | Reg6+ Y | Qxa2 -
+D      the 8.21 line on the level's own numbers (the rule before BR7) | 33,13 | Reg6+ Y | Qxa2 -
+D+w    D with the cap waived at +5 | 33,14 | Reg6+ Y | Qxa2 -
+D+w+T  D with the waiver and both tests (S1q+R1) | 33,9 | Reg6+ Y | Qxa2 -
+N3     P and: without the move the mover would be under +3 | 26,5 | Reg6+ n | Qxa2 -
+N5     P and: ... under +5 | 31,8 | Reg6+ n | Qxa2 -
+N7     P and: ... under +7 | 31,10 | Reg6+ n | Qxa2 -
+N10    P and: ... under +10 | 32,10 | Reg6+ Y | Qxa2 -
+Nmate  P and: ... the other best move is not a forced mate | 32,10 | Reg6+ Y | Qxa2 -
+F-0.7  P and: the mover is no worse than -0.7 after the move (today -1.0) | 32,8 | Reg6+ Y | Qxa2 -
+F-0.5  P and: ... no worse than -0.5 | 31,8 | Reg6+ Y | Qxa2 -
+F0     P and: ... not worse at all (0.0) | 30,8 | Reg6+ Y | Qxa2 -
+M5     P and: the mover was not already 5 or more points of material ahead | 32,7 | Reg6+ Y | Qxa2 -
+C      P and: a piece that could already be won where it stood never counts (BR1's rule C) | 32,8 | Reg6+ Y | Qxa2 -
+S1     P and: a piece put where it can be taken counts only if that exchange, played out, loses the mover material | 31,9 | Reg6+ Y | Qxa2 -
+S2     P and: ... loses the mover 2 points or more | 19,8 | Reg6+ Y | Qxa2 -
+R1     P and: a piece left where it can be taken does not count when taking it costs the taker as much or more, by a threat the move made | 32,6 | Reg6+ Y | Qxa2 -
+R3     P and: ... does not count when taking it allows mate in one | 30,9 | Reg6+ Y | Qxa2 -
+S1q    P and: a QUEEN put where it can be taken counts only if that exchange, played out, loses the mover material | 32,9 | Reg6+ Y | Qxa2 -
+R1s    P and: as R1, but only when taking it costs the taker MORE than it wins | 32,9 | Reg6+ Y | Qxa2 -
+S1+R1  both | 31,5 | Reg6+ Y | Qxa2 -
+S1q+R1 both (the queen form of S1) | 32,5 | Reg6+ Y | Qxa2 -
+S1q+R1s | 32,8 | Reg6+ Y | Qxa2 -
+S1+R1+R3  all three | 29,4 | Reg6+ Y | Qxa2 -
+S1q+R1+F-0.7 | 32,3 | Reg6+ Y | Qxa2 -
+S1q+R1+M5 | 32,3 | Reg6+ Y | Qxa2 -
+# the totals only: the moves behind each count are not kept in the public repository, because they name his games

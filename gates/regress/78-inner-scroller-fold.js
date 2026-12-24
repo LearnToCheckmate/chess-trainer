@@ -29,6 +29,11 @@ const P=require('../drive/play');
 const D=require('../drive/lesson');
 const Z=require('../drive/puzzles');
 const R=require('../drive/review');
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 374 s when it last ran: some twenty-five browsers one after another, nearly all of it fixed settles with the machine
+// idle (every card of Tactics and Strategy at seven sizes is over half of it). Each size of each block goes on gates/drive/stage.js now, two wide, in the order they always ran in,
+// through the same steps and settles - except TC-INV-08p, which provokes a layout in the frame after a card change: it runs first, alone, before anything is on the stage. The three
+// printed summaries wait for their own sizes. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one size at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 // measured at #545 on app.js 049b41dfb6f1, px of "Start game"'s bottom past innerHeight on arrival (<= 0: on screen)
 // #550 RE-PINNED for the formatting audit (A-07/B-07: Start game 48 -> 44 and the setup sheet's rows, Kunal's pick 12 Nov), measured on t164 dc4dce763f87 -
 // every geometry moved UP (by 10..28px); at 414x896 the button is now on screen (-2.5). Still below the fold at five of seven: the options-row build retires it.
@@ -93,6 +98,7 @@ L.run(async()=>{
    L.say(b.errs.length===0,'TC-INV-08p '+g+' zero app errors',b.errs.slice(0,3));
    await b.close();}
   if(process.env.CT_G78_08P_ONLY)return;
+  await L.serve();const prims=[],folds=[],cards8=[];   // two first launches at once would each start the bundle's server; the sizes of the three blocks a printed summary waits for
   // TC-INV-08f..08j [#549, item (90); jobs/bench-inner-scrollers-invisible-to-the-overflow-rule-2026-09-28, Q2 as the orchestrator
   // ruled it on 4 Nov 2026 (decisions/the-orchestrators-calls-on-the-jobs-batch-8-left-out-for-them-2026-11-04): "on Puzzles (the
   // list of packs) the control that opens the first pack; on Review (the import box) its import button; each named by selector".
@@ -141,6 +147,7 @@ L.run(async()=>{
     {key:'review-stored',label:'Review list (stored games)',re:/^Add games(\s|$)/,name:'"Add games"',go:b=>R.states['list-stored'](b),pinned:false}];
   for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
+    prims.push(ST.play('primary actions '+n,async()=>{
     const b=await L.launch(L.geoOpts({geo:g,name:'prim-'+n}));await b.open();
     for(const s of SURF){
       let reached=true;try{await s.go(b);}catch(e){reached=false;}
@@ -164,12 +171,16 @@ L.run(async()=>{
       L.say(!reach.blocked&&reach.top>=0&&reach.bottom<=reach.fold&&reach.owns,n+' '+s.key+': TC-INV-08j and '+s.name+' is REACHABLE - after its own scroller is scrolled it sits above the fold and owns its centre',reach);
     }
     await b.close();
+    }));
   }
+  const primSaid=Promise.all(prims).then(()=>{
   L.note('    PRIMARY ACTIONS MEASURED (px past the fold on arrival): '+JSON.stringify(pv));
-  if(process.env.CT_G78_PRIM_ONLY)return;
+  });
+  if(process.env.CT_G78_PRIM_ONLY){await primSaid;await ST.all();return;}
   const got={};
   for(const g of L.TA7){
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h;
+    folds.push(ST.play('New game '+n,async()=>{
     const b=await L.launch(L.geoOpts({geo:g,name:'fold-'+n}));await b.open();
     let reached=true;try{await P.states['setup'](b);}catch(e){reached=false;}
     const m=reached?await b.metrics():null;
@@ -177,7 +188,7 @@ L.run(async()=>{
     const r=reached?await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^Start game$/.test((x.innerText||'').trim()));
       if(!btn)return null;const q=btn.getBoundingClientRect();return {top:Math.round(q.top*10)/10,bottom:Math.round(q.bottom*10)/10,vh:innerHeight};}):null;
     L.say(reached&&!!r,n+': TC-INV-08a the Play setup sheet was reached and carries "Start game" - the denominator, so a missing button reads red and not as on-screen',{reached,button:r});
-    if(!r){await b.close();continue;}
+    if(!r){await b.close();return;}
     const past=Math.round((r.bottom-r.vh)*10)/10;got[n]=past;
     const hidden=sc.reduce((a,x)=>a+x.hiddenY,0);
     L.note('    '+n+': Start game bottom '+r.bottom+' on a '+r.vh+'px viewport -> '+(past>0?past+'px BELOW the fold':'on screen ('+(-past)+'px above the fold)')+';  over() reads '+(m&&m.over?m.over.over:'?')+';  inner scrollers: '+(sc.map(x=>x.id+' hides '+x.hiddenY+'px').join(', ')||'none'));
@@ -194,8 +205,11 @@ L.run(async()=>{
       return {top:Math.round(q.top),bottom:Math.round(q.bottom),vh:innerHeight,owns:!!hit&&(hit===btn||btn.contains(hit))};});
     L.say(!reach.blocked&&reach.top>=0&&reach.bottom<=reach.vh&&reach.owns,n+': TC-INV-08c and it is REACHABLE - after its own scroller is scrolled it sits fully on screen and owns its centre, so the pin above can never hide "unreachable" behind "below the fold"',reach);
     await b.close();
+    }));
   }
+  const foldSaid=Promise.all(folds).then(()=>{
   L.note('    FOLD MEASURED (px past the fold on arrival): '+JSON.stringify(got));
+  });
   // TC-INV-08d/08e [#549, item (87); jobs/tactics-landing-overflows-104px-and-sits-under-the-tab-bar-2026-09-28; Kunal's default
   // (5) on questions/B8-SMALL-DEFAULTS, 4 Nov 2026: "Tactics keeps the board clear of the tab bar, as Lessons and Puzzles do"].
   // Discover -> Tactics, both of its tabs, AT REST (#root unscrolled): the board is the thing that screen is for, and its bottom
@@ -236,6 +250,7 @@ L.run(async()=>{
   const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
   for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
+    cards8.push(ST.play('Tactics and Strategy '+n,async()=>{
     const b=await L.launch(L.geoOpts({geo:g,name:'tactics-'+n}));await b.open();
     let reached=true;try{await D.states['tactics'](b);await b.settle(400);}catch(e){reached=false;}
     for(const tab of ['Tactics','Strategy']){
@@ -279,8 +294,11 @@ L.run(async()=>{
       L.say(ws.length===1,n+' '+tab+': TC-INV-08k the board is ONE width on every card ('+ws.join(', ')+'px'+(ws.length>1?', cards '+cards.map((c,k)=>(k+1)+':'+c.w).join(' '):'')+') - the board must never jump between cards',{widths:cards.map(c=>c.w),tops:cards.map(c=>c.top)});
     }
     await b.close();
+    }));
   }
+  const cardsSaid=Promise.all(cards8).then(()=>{
   L.note('    TACTICS BOARD vs TAB BAR (px under the bar at rest; <= 0 is clear): '+JSON.stringify(tgot));
+  });
   // TC-INV-08n [#550 answer a18 on jobs/bench-inner-scrollers-invisible-to-the-overflow-rule-2026-09-28, the orchestrator's ruling a18: "no single
   // control. Home's four tiles (Discover, Puzzles, Review and Play) are its primary actions, so TC-INV-08's Home arm in gate 78 asks that each be
   // fully on screen at rest at 375x761 and at 320x568, with its control; a tile found below the fold is pinned, not passed ... until his answer on
@@ -299,7 +317,7 @@ L.run(async()=>{
      320x568 overflow first'; Amber: flags/amber-553-home-phone-fit-and-spread]: Home is fitted to the window on a phone, so at 320x568 the
      Review and Play tiles are on screen at rest (37.8px clear, measured on the trial 12d354e48f34) and the check is the stricter one: fully on screen. */
   {const HOME_PIN={};   // was {'320x568':{analyze:57,play:57}}   // px past the fold, measured on fe3b8fd's tree (41 before the Today card, 88 before AUD-H01)
-   for(const g of ['kunal761','se']){
+   for(const g of ['kunal761','se'])ST.play('Home '+g,async()=>{
      const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
      const b=await L.launch(L.geoOpts({geo:g,name:'home-tiles-'+n}));await b.open();await b.settle(1200);
      const t=await b.page.evaluate(()=>{const o={};const ov=document.querySelector('[data-ct="tile-ic-learn"]');const sc=ov&&ov.closest('div[style*="overflow"]');
@@ -310,7 +328,8 @@ L.run(async()=>{
      for(const k of ks){if(!t.tiles[k])continue;const past=Math.round((t.tiles[k].bottom-t.fold)*10)/10;const pin=HOME_PIN[n]&&HOME_PIN[n][k];
        if(pin==null)L.say(past<=0,n+' '+k+': TC-INV-08n at rest the tile is fully on screen ('+(past<=0?(-past)+'px clear':past+'px BELOW the fold')+')',{past,tile:t.tiles[k],fold:t.fold});
        else L.say(Math.abs(past-pin)<=1,n+' '+k+': TC-INV-08n the tile sits '+past+'px past the fold at rest, as PINNED ('+pin+'): a known below-the-fold tile at this geometry after AUD-H01, pinned not passed; a move either way is red',{past,pin});}
-     await b.close();}}
+     await b.close();});}
+  await primSaid;await foldSaid;await cardsSaid;await ST.all();
 },'78-inner-scroller-fold');
 // THE CONTROL RECORD gates/control-audit.js READS [#546 item (89)]. #545 measured this control and deferred the line so its gated
 // tree would not change; its trial bundle did not survive its container, so it was REBUILT from the recipe at #546 with
