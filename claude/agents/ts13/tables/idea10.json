@@ -1,0 +1,1 @@
+{"n": 10, "fen": "rnb1kbnr/ppp1pppp/8/3p4/2qP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 1", "goal": "js:ahead()>=0", "depth": 18, "max": 5}
