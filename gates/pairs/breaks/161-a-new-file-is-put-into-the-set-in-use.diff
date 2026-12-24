@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index 68cad2cf..dbfe827d 100644
+--- a/sw.js
++++ b/sw.js
+@@ -66,3 +66,3 @@ async function newer(use) {
+   const name = writing = SETS + String(Date.now()).padStart(15, '0');
+-  const stored = Promise.all([caches.open(name), ...all.map((r) => r.clone())]).then(([c, ...r]) => Promise.all(SET.map((u, i) => c.put(u, r[i]))).then(() => c.put(WHOLE, new Response(''))));
++  const stored = Promise.all([caches.open(use ? use.k : name), ...all.map((r) => r.clone())]).then(([c, ...r]) => Promise.all(SET.map((u, i) => c.put(u, r[i]))).then(() => c.put(WHOLE, new Response(''))));
+   const stays = await stored.then(() => true, () => false);   // a file is stored when its last byte is in
