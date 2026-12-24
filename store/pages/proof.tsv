@@ -11,7 +11,7 @@ short-account	code	index.html	C._save    = async function(d){ const u=auth.curre
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
-short-ai	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+short-ai	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 short-ai	code	chess.jsx	const SCAN_PHONE_DEFAULT=false;	SC5: the phone's own reader, which gives the scan buttons to everybody and sends nothing, is built and switched off. The day this reads true the sentence changes
 short-ai	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
 short-ai	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	Ask why is not open to players: the app shows it on the developer's account alone
@@ -81,6 +81,8 @@ sync-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finis
 sync-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
 sync-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
 sync-pasted	code	chess.jsx	prog.ct_pasted=pasteForSync(full,null,0);	their reviews stay behind when the account is nearly full
+sync-chatok	code	chess.jsx	case 'ct_chatok':setChatOk(!!v);break;	comes down from the account (ON8)
+sync-chatok	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coach	code	chess.jsx	case 'ct_coachtargets':	comes down from the account
 sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis	the free looks he has used himself, not the phone's (AC20)
 sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;	goes up to the account
@@ -108,13 +110,17 @@ only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
-only-askwhy	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+only-askwhy	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
 alerts-later	code	chess.jsx	const ALERTS_DEFAULT=false;	not switched on: no page, no row in the menu
 alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]);	turned on, the phone's address goes into the account's own list
-alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list. Turning an alert off stops it at once and takes the address out of that alert's list only, so the page does not say that turning off removes it
+alerts-later	code	index.html	if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),	with the last switch turned off the address goes out of the account (AC22)
+alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list
+alerts-later	code	chess.jsx	{k:'streak',t:'Keep your streak',s:'One in the evening, if today is empty'}	the third kind (ON7)
+alerts-later	code	index.html	if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();	how far the clock is from UTC, only while a phone has the evening alert on
+alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven; the next change of a switch leaves it out
 alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
 meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it
 meet-signedin	code	index.html	C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');	so does an online game
@@ -130,7 +136,7 @@ game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	t
 game-remove	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
 mm-what	code	index.html	{uid:u.uid,name:me.name,photo:me.photo,tc:tc||null,status:'waiting',t:Date.now()});	the entry in the list
-mm-why	code	index.html	let cand=null; snap.forEach(function(d){ const e=d.data()||{}; if(!cand && e.uid && e.uid!==u.uid	another player's search looks through the list
+mm-why	code	index.html	const cands=[]; snap.forEach(function(d){ const e=d.data()||{}; if(e.uid && e.uid!==u.uid && e.status==='waiting'	another player's search looks through the list
 mm-where	code	firestore.rules	allow list: if signedIn() && resource.data.status == 'waiting';	every signed-in player may read who is waiting
 mm-long	code	index.html	if(e&&e.status==='matched'&&e.gameId){	removed when a game is found
 mm-long	code	index.html	C._mmCancel = function(){	removed when he stops looking
@@ -154,11 +160,25 @@ fr-long	code	index.html	rq.forEach(function(x){ if(keep[x.from===uid?x.to:x.from
 fr-long	code	index.html	await deleteDoc(doc(db,'friendReqs',reqId));	or declined
 fr-long	code	index.html	C._friendRemove=async function(fid){	a friendship
 fr-long	code	index.html	if(oref) tx.delete(oref);	the old username
-fr-remove	code	chess.jsx	aria-label="Remove friend"	the cross
+fr-remove	code	chess.jsx	{k:'remove',t:'Remove friend',go:async()=>{	the first line under the three dots (ON8)
 fr-remove	code	index.html	await step('friends', function(){ return delAll(	with the account
 fr-remove	code	index.html	await step('friendReqs from', function(){	requests sent
 fr-remove	code	index.html	await step('friendReqs to', function(){	requests received
 fr-remove	code	index.html	await step('usernames', async function(){	the username
+rep-what	code	index.html	return { by:String(uid||''), byName:t(name||'Player',80), who:t(d.who,128), whoName:t(d.whoName||'Player',80),	a report, its ten fields
+rep-what	code	chess.jsx	const reportSaid=(chat)=>	the last ten messages of the game
+rep-what	code	index.html	await setDoc(ref,{by:u.uid,who:who,name:String(name||'Player').slice(0,80),at:Date.now()});	a block
+rep-why	code	firestore.rules	function apart(a, b) { return hasBlocked(a, b) || hasBlocked(b, a); }	every way from one player to the other asks this
+rep-where	code	firestore.rules	match /blocks/{id} {	the blocks
+rep-where	code	firestore.rules	match /reports/{id} {	the reports
+rep-where	code	chess.jsx	const BLOCKS_K='ct_blocks';	and on the device
+rep-seen	code	firestore.rules	match /blocks/{id} {\n      allow read: if signedIn() && resource.data.by == me();	a block: only the player who made it
+rep-seen	gate	gates/regress/570-report-and-block-beside-the-other-players-name.js	TC-ON8g	the blocked player can neither read it nor ask for it
+rep-long	code	index.html	C._blockEnd=async function(who){	taken back
+rep-long	code	index.html	await step('blocks', async function(){	or deleted with the account
+rep-long	none	functions/index.js functions/alerts.js	collection("reports")	nothing removes a report by itself
+rep-remove	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends
+rep-remove	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
 to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]})	the record
 to-what	code	chess.jsx	const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;	a player in it
 to-why	code	chess.jsx	const ids=((sel.players)||[]).map(p=>p.uid);	the pairings are made from the list of players
@@ -174,7 +194,7 @@ near-why	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==
 near-where	code	firestore.rules	match /nearby/{uid} {\n      allow read: if signedIn();	every signed-in player may read it
 near-where	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the app asks for its own area only
 near-long	code	index.html	C._nearbyLeave=async function(){	Stop
-near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
+near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
 near-long	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	deleting the account
 near-long	code	chess.jsx	const cutoff=Date.now()-14*24*3600*1000;	14 days
 near-remove	code	chess.jsx	onClick={nearbyLeave}	the Stop button
@@ -183,6 +203,8 @@ call-what	code	chess.jsx	const vcStart=async()=>{	asked for when a call is start
 call-what	code	chess.jsx	const vcAccept=async()=>{	or answered
 call-what	code	chess.jsx	const pc=new RTCPeerConnection({iceServers:VC_ICE});	straight between the two devices, with no server for the picture
 call-what	none	chess.jsx index.html	MediaRecorder	nothing records
+call-what	code	chess.jsx	if(!isFriend(((mc==='w'?og.b:og.w)||{}).uid))return;/* ON8 */	only a friend can be called
+call-what	code	chess.jsx	if(vcNoRingRef.current||!fr){	and only a friend's call rings
 call-why	code	chess.jsx	<video ref={vcRemoteRef}	the opponent's picture
 call-ip	code	chess.jsx	const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];	the STUN servers
 call-ip	code	chess.jsx	pc.onicecandidate=(ev)=>{if(ev.candidate){vcCandsRef.current.push(	the addresses are sent to the other side
@@ -192,13 +214,13 @@ call-long	code	chess.jsx	const d={rtc:{from:cloudUser.uid,id:sess,offer:{type:of
 call-long	code	chess.jsx	C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid})}).catch(()=>{});}};	hanging up only marks it
 call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
-call-remove	code	chess.jsx	<span>Let opponents video call me</span>	the switch
-call-remove	code	chess.jsx	declined:'noring'	declined without ringing
-ai-owner	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+call-remove	code	chess.jsx	<span>Let friends video call me</span>	the switch
+call-remove	code	chess.jsx	declined:fr?'noring':'friends'	declined without ringing
+ai-owner	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 ai-owner	code	chess.jsx	const SCAN_PHONE_DEFAULT=false;	SC5: the phone's own reader, which gives the scan buttons to everybody and sends nothing, is built and switched off. The day this reads true the sentence changes
 ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev;	the mark: the account's own document says dev, which only the Firebase console can write
 ai-owner	code	firestore.rules	allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);	no player can give it to themself
-ai-owner	code	chess.jsx	{scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2'	the two scan buttons of New game
+ai-owner	code	chess.jsx	{scanOn&&(<div data-ct="setup-scan"	the two scan buttons of New game
 ai-owner	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds it signed out and for a signed-in player
 ai-yours	code	functions/index.js	return !!(d && d.exists === true && (d.data() || {}).dev === true);	whose account it is
 ai-yours	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
@@ -213,7 +235,7 @@ ai-before	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in
 ai-before	page	https://ai.google.dev/gemini-api/docs/usage-policies	Google keeps prompts, context and output for 55 days to find misuse	read through the search tool on 23 Dec 2026
 ai-before	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	nothing but the developer's account is sent on now
 ask-shut	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players
-ask-shut	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=devOn||ASK_LIVE;	the account with the developer's mark has it
+ask-shut	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the account with the developer's mark has it
 ask-shut	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7m	holds that a signed-in player has neither the button nor the switch today
 ask-who	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	our server asks Anthropic
 ask-who	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	and the model is Claude
@@ -300,6 +322,13 @@ cho-perm	code	chess.jsx	navigator.geolocation.getCurrentPosition(async(pos)=>{	t
 cho-perm	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'user'	camera and microphone: in a call
 cho-rights	his	-	he answers such letters	the law gives these rights; the page only says how to use them
 kids	his	-	the minimum age, and that he removes a child's account	his answer 302 A of 23 Dec 2026: the youngest age is 13
+kids-store	code	android/app/src/main/java/app/twa/Age.java	if (!rules.features().contains(ApplicableAgeFeature.MANDATORY_SHARING)) {	WB13: the Android app asks Google Play first if such a law holds, and nothing more where none does
+kids-store	code	ios/App/App/ShellPlugin.swift	rules.contains(.declaredAgeRangeRequired)	WB13: the iPhone app asks Apple the same first
+kids-use	code	chess.jsx	const AGE_SHUT=['under13','wait','no','hidden','unknown'];	WB13: the words that close the account: under 13, a parent's yes that is missing or refused, an age not shared, an age not known
+kids-use	code	chess.jsx	const cloudUser=ageShut?null:cloudSeen;	with one of them nobody is signed in, and online games, chat, calls and tournaments all need somebody signed in
+kids-use	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	under 18 Ask why is not there
+kids-kept	gate	gates/regress/572-the-store-apps-read-the-age-the-store-sends.js	TC-WB13d	holds that the age group is in no storage, no request and no log
+kids-kept	page	https://developer.android.com/google/play/age-signals/overview	No data is collected by the Play Age Signals client library.	read 24 Dec 2026
 changes	text	-	-	the check holds it: the date on the page is never older than the last change of its words
 cred-engine	code	stockfish-18-lite-single.js	 * License: GPLv3	the engine file's own header
 cred-engine	code	stockfish-18-lite-single.js	 * https://github.com/nmrugg/stockfish.js	and where it comes from
@@ -354,6 +383,7 @@ d-friends	code	index.html	await step('friendReqs from', function(){	sent
 d-friends	code	index.html	await step('friendReqs to', function(){	received
 d-friends	code	index.html	await step('friends', function(){ return delAll(	friendships
 d-friends	code	index.html	await step('usernames', async function(){	the username
+d-friends	code	index.html	await step('blocks', async function(){	the players he blocked (ON8)
 d-tournaments	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	hosted
 d-tournaments	code	index.html	ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}));	joined
 d-invites	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	invites
@@ -376,6 +406,9 @@ k-google	page	https://firebase.google.com/support/privacy	180 days for a deleted
 k-google	page	https://ai.google.dev/gemini-api/docs/usage-policies	55 days	read through the search tool on 23 Dec 2026
 k-others	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	a finished online game is kept with both names (RV79)
 k-others	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	their statistics name each game by its two players
+k-others	code	firestore.rules	allow delete: if signedIn() && resource.data.by == me();\n    }\n\n    // ── reports/	only the player who blocked can take the block away (ON8)
+k-reports	code	firestore.rules	&& shortStr(request.resource.data.build, 60) && request.resource.data.status == 'open';\n      allow read, update, delete: if false;	no player can delete one (ON8)
+k-reports	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
 k-devices	code	chess.jsx	function ctDeviceWipeKeys(){	the clearing is done on the device it runs on
 k-devices	code	chess.jsx	s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.	what the app says there, once it has read that the account is gone (AC15)
 k-devices	code	chess.jsx	data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});	the button in the Account sheet, there where the app itself found the account's document gone. Where Google's sign-in code drops the account first, at the start of the app, the sheet has only Sign in, so the page names the browser's own way too
@@ -386,7 +419,8 @@ p-accounts	code	chess.jsx	<button data-ct="acct-rm"	Remove
 p-pasted	code	chess.jsx	aria-label={g.here?'Remove this game':'Remove this pasted game'}	the button on the card, for both kinds
 p-pasted	code	chess.jsx	RV57: the bin, 30 in a 44 tap box	it is drawn as a bin
 p-pasted	code	chess.jsx	['game-remove-yes','Remove'	the card then asks: Keep or Remove
-p-friend	code	chess.jsx	aria-label="Remove friend"	the cross
+p-friend	code	chess.jsx	{k:'remove',t:'Remove friend',go:async()=>{	the first line under the three dots (ON8)
+p-block	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends (ON8)
 p-nearby	code	chess.jsx	onClick={nearbyLeave}	Stop
 d-ask	his	-	the address, the number of days, and that he does it	the address from app-settings.json; the days are his answer 302 A of 23 Dec 2026: within 30 days
 d-more	text	-	-	two links
@@ -418,8 +452,14 @@ q-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
 q-askwhy	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	Claude answers
 q-askwhy	code	functions/index.js	if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);	for players who say they are 18 or older
 q-offline	code	chess.jsx	const OFF_WORDS='You are offline. Lessons, puzzles and saved games still work.'	the app's own words
-q-rude	code	chess.jsx	<span>Let opponents video call me</span>	the switch
-q-rude	his	-	he answers such letters	the app has no Report and no Block yet; asked in question (a) of 23 Dec
+q-rude	code	chess.jsx	<DotsBtn ct="talk-dots" name={oppName}	the three dots in the chat (ON8)
+q-rude	code	chess.jsx	<DotsBtn name={f.name}	and in Friends
+q-rude	code	firestore.rules	function apart(a, b) { return hasBlocked(a, b) || hasBlocked(b, a); }	a block ends messages, calls and new games, both ways
+q-rude	code	chess.jsx	said:reportSaid(r.chat)	the last messages go with a report
+q-rude	his	-	he reads every report, removes messages and closes accounts	in the Firebase console; both stores expect a timely answer
+q-rude-more	code	chess.jsx	if(!isFriend(((mc==='w'?og.b:og.w)||{}).uid))return;/* ON8 */	only a friend can be called
+q-rude-more	code	chess.jsx	<span>Let friends video call me</span>	the switch
+q-rude-more	code	terms.html	<h2 id="players">3. Acceptable use</h2>	the rules
 q-buy	code	chess.jsx	const PRO_ON_SALE=false;	the switch
 q-buy	code	chess.jsx	Nothing to buy yet.</div>	the app's own words
 q-broken	code	chess.jsx	:'This screen hit an error. Your progress is saved on this device. Reload to carry on.'	the app's own words

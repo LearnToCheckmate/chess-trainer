@@ -26,12 +26,12 @@ const fs=require('fs'),path=require('path');
 const STUB=(cfg)=>{
   const me={uid:'u-me',name:'Me'},them={uid:'u-them',name:'Them'};const meW=cfg.meWhite;
   const doc={id:'g1',code:'ABCDE',status:'active',moves:[],chat:[],tc:{kind:'blitz',init:60,inc:0,label:'1 min'},clk:{w:60000,b:60000},moveAt:Date.now()-cfg.sinceMs,w:meW?{uid:me.uid,name:me.name}:{uid:them.uid,name:them.name},b:meW?{uid:them.uid,name:them.name}:{uid:me.uid,name:me.name}};
-  const watchers=[];const pushes=[];
+  const watchers=[];const pushes=[];const fw=[];let fr=!!cfg.friend;const sayFriends=()=>{for(const cb of fw)cb({incoming:[],friends:fr?[{id:'f1',uid:them.uid,name:them.name,at:1}]:[]});};   /* ON8 (batch 18, B2): only a friend may be called, so the gates that borrow this stand-in say whether the other player is one (cfg.friend, __vc.friends) */
   const deliver=()=>{const snap=JSON.parse(JSON.stringify(doc));for(const cb of watchers)try{cb(snap);}catch(e){}};
-  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},
+  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},friendsWatch(cb){fw.push(cb);setTimeout(sayFriends,30);return ()=>{};},
     gameJoin:async()=>({id:'g1',color:meW?'w':'b'}),gameWatch(id,cb){watchers.push(cb);setTimeout(deliver,30);return ()=>{};},
     gamePush:async(id,d)=>{pushes.push(JSON.parse(JSON.stringify(d)));Object.assign(doc,d);setTimeout(deliver,20);return true;}};
-  window.__vc={doc,pushes,them,deliver,push(d){Object.assign(doc,d);deliver();}};
+  window.__vc={doc,pushes,them,deliver,friends(on){fr=!!on;sayFriends();},push(d){Object.assign(doc,d);deliver();}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   // index.html's own bridge script assigns window.CTCloud AFTER this init script; a setter that ignores the write keeps the stand-in
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
@@ -45,7 +45,7 @@ L.run(async()=>{
   L.say(!!mm&&+mm[1]===15000,'TC-PL-070 the grace is 15 seconds (FLAG_GRACE_MS: '+(mm?mm[1]:'absent')+')',{m:mm&&mm[1]});
   for(const [id,meWhite,sinceMs,who] of [['TC-PL-070a',true,80000,'loser'],['TC-PL-070b',false,80000,'winner'],['TC-PL-070c',false,65000,'winner, early']]){
     const b=await L.launch({geo:'kunal761',name:'flag-'+id,store:{}});await b.ctx.addInitScript(STUB,{meWhite,sinceMs});await b.open('index.html?g=ABCDE');
-    const ok=await b.page.waitForSelector('[data-ct="vc-start"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);   // #550 BSA-P-01: Video call now sits in the closed Chat & video call sheet - present in the page once the game is joined, not visible
+    const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);   // the chat button is in the page once the game is joined (it was Video call until ON8, #557: a stranger has no such button now)
     L.say(ok,id+' DENOMINATOR the stand-in game (1 min, White\'s flag fell '+(sinceMs-60000)/1000+'s before opening) was joined on the '+who+'\'s phone',{ok});
     if(ok){
       if(sinceMs<75000){await b.settle(4000);const r0=await results(b);L.say(r0.length===0,id+' nothing is written inside the 15s grace (read 4s after opening, '+(sinceMs-60000)/1000+'s after the flag)',r0);await b.settle(13000);}

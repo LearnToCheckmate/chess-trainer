@@ -1,0 +1,81 @@
+{
+ "job": "reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23",
+ "about": "LY36 (batch 18, B7; question 307, his A of Thu 24 Dec 2026, with the picture claude/agents/shots/557-LY36-question.png): on a phone held sideways Review's list of games is as wide as the screen, up to the menu button, and no word of it is cut, with Add games closed or open; and while a review runs the board stands at the left, as tall as the screen, with Stop, the strip, the count, Keep the app open and the puzzle beside it, Stop's question in the place of the two cards. The gate reads both at 812x375 with the real insets, 761x375, 667x375 and 568x320: every text against the boxes that could hide it, an empty field's words against its room, every part against the tab rail, the menu button and the strips, and the board's box in every painted frame. Upright, at 820x1180 and at 1280x800 both are as they were (j). NOT covered: the panel of a review that stopped before it finished, a review on the server, a real phone's strips. The three breaks: the list back in the board's column, the waiting board back over its words, and Stop's question laid over the cards.",
+ "gate": "gates/regress/548-review-held-sideways-uses-the-width.js",
+ "cmd": [
+  "node",
+  "gates/regress/548-review-held-sideways-uses-the-width.js"
+ ],
+ "checks": [
+  "TC-LY36[a-k] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "sideways-real-insets",
+   "match": "^812x375\\+0,21,47,47 "
+  },
+  {
+   "name": "761x375-no-strips",
+   "match": "^761x375 "
+  },
+  {
+   "name": "667x375-no-strips",
+   "match": "^667x375 "
+  },
+  {
+   "name": "568x320-no-strips",
+   "match": "^568x320 "
+  },
+  {
+   "name": "kunal761",
+   "match": "^375x761\\+51,31 "
+  },
+  {
+   "name": "small",
+   "match": "^320x568 "
+  },
+  {
+   "name": "ipad",
+   "match": "^820x1180 "
+  },
+  {
+   "name": "computer",
+   "match": "^1280x800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-list-in-the-boards-column-again",
+   "patch": "breaks/548-the-list-in-the-boards-column-again.diff",
+   "why": "the list is as wide as a sideways board may be again, in the middle of the screen: it ends far from the menu button and the name box and the lines are cut",
+   "mustFailIn": [
+    "sideways-real-insets",
+    "761x375-no-strips",
+    "667x375-no-strips",
+    "568x320-no-strips"
+   ]
+  },
+  {
+   "name": "the-waiting-board-over-its-words-again",
+   "patch": "breaks/548-the-waiting-board-over-its-words-again.diff",
+   "why": "the waiting screen is one column again: the words stand under the board, off the screen, and the page scrolls",
+   "mustFailIn": [
+    "sideways-real-insets",
+    "761x375-no-strips",
+    "667x375-no-strips",
+    "568x320-no-strips"
+   ]
+  },
+  {
+   "name": "the-question-over-the-cards",
+   "patch": "breaks/548-the-question-over-the-cards.diff",
+   "why": "the two cards stay when Stop asks, so the question is laid over Keep the app open",
+   "mustFailIn": [
+    "sideways-real-insets",
+    "761x375-no-strips"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

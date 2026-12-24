@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 92d090c..3e90cc2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16737,3 +16737,3 @@ function AppMain(){
+   const onlineSendChat=()=>{const og=onlineGameRef.current,C=window.CTCloud,t=String(chatInput||'').trim();if(!og||!t||!C||!cloudUser)return;if(!chatOkRef.current){setRulesAsk(true);return;}
+-    if(rudeWord(t)){setChatSay('Not sent: this message has a word that is not allowed here.');return;}setChatSay('');
++    if(false&&rudeWord(t)){setChatSay('Not sent: this message has a word that is not allowed here.');return;}setChatSay('');
+     try{const p=C.gameChat(og.id,{uid:cloudUser.uid,name:(cloudUser.name||'Player'),text:t.slice(0,240),t:Date.now()});if(p&&p.catch)p.catch(()=>setChatSay('Your last message was not sent.'));}catch(e){}setChatInput('');};

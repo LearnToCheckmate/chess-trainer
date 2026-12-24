@@ -165,6 +165,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>Nobody has seen it build. The first run of step 3 shows that, once the test build is switched on.</li>
 <li>Google asks every app where players can write to each other for a way to report and to block a player. The app has a chat in online games and no such button yet.</li>
+<li>Texas, and California from January 2027, make Google tell the app the age group of its user. The part that reads it is built and switched off. Before step 9 Claude switches it on, and you try it with a test account from the Play Console.</li>
 <li>Pro is not on sale. If you sell it inside the Android app, Google asks for its own way of paying.</li>
 <li>Holding the icon offers Play, Puzzles, Review and Discover. Each opens its screen once the app knows these four addresses. Until then they open Home.</li>
 </ul>

@@ -196,7 +196,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameChat:function(id,m){ return this._gameChat ? this._gameChat(id,m) : Promise.resolve(); },
       gameLeave:function(){ return this._gameLeave ? this._gameLeave() : undefined; },
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
-      mmFind:function(tc,cb){ return this._mmFind ? this._mmFind(tc,cb) : this._late('_mmFind',[tc,cb]); },
+      mmFind:function(tc,cb,skip){ return this._mmFind ? this._mmFind(tc,cb,skip) : this._late('_mmFind',[tc,cb,skip]); },   /* ON8: skip - the accounts he has blocked, never paired with */
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
       proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false,null), this._lateWatch('_proWatch',[cb])); },
       proCheckout:function(p){ return this._proCheckout ? this._proCheckout(p) : this._late('_proCheckout',[p]); },
@@ -207,6 +207,19 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       friendAccept:function(r){ return this._friendAccept ? this._friendAccept(r) : this._late('_friendAccept',[r]); },
       friendDecline:function(id){ return this._friendDecline ? this._friendDecline(id) : this._late('_friendDecline',[id]); },
       friendRemove:function(id){ return this._friendRemove ? this._friendRemove(id) : this._late('_friendRemove',[id]); },
+      /* ON8 (batch 18; jobs/report-and-block-beside-the-other-players-name-2026-12-23, his answer A to question 289): REPORT AND BLOCK.
+         blockAdd(uid, name) writes blocks/{me}_{uid}, which every way from one player to the other asks first (firestore.rules, apart), and takes away what joins the two: the
+         friendship and every request between them. It rejects when the block could not be written (no connection, or the rules are not published yet); the friendship is gone all
+         the same, and the app keeps the block on this device and sends it again later. blockEnd(uid) takes it back. blocksWatch(cb): his own blocks as the SERVER has them,
+         [{who, name, at}], or null when they cannot be read; an answer from the SDK's memory is not passed on. The blocked player can read none of this.
+         reportSend(d) writes one report ({who, whoName, why, code, said, at, build}) and answers its number of the day, 1 to 5; the sixth is refused by the rules. */
+      blockAdd:function(who,name){ return this._blockAdd ? this._blockAdd(who,name) : this._late('_blockAdd',[who,name]); },
+      blockEnd:function(who){ return this._blockEnd ? this._blockEnd(who) : this._late('_blockEnd',[who]); },
+      blocksWatch:function(cb){ return this._blocksWatch ? this._blocksWatch(cb) : this._lateWatch('_blocksWatch',[cb]); },
+      reportSend:function(d,n){ return this._reportSend ? this._reportSend(d,n) : this._late('_reportSend',[d,n]); },
+      /* the report exactly as firestore.rules' reports block accepts it: these ten keys and no others, the sizes capped. Pure, so gate 570 checks the shape without a network. */
+      reportDoc:function(uid,name,d){ d=d||{}; const t=function(v,n){ return String(v==null?'':v).slice(0,n); }; return { by:String(uid||''), byName:t(name||'Player',80), who:t(d.who,128), whoName:t(d.whoName||'Player',80),
+        why:['words','hate','name','other'].indexOf(d.why)>=0?d.why:'other', code:t(d.code,12), said:t(d.said,4000), at:(typeof d.at==='number'&&isFinite(d.at))?d.at:Date.now(), build:t(d.build,60), status:'open' }; },
       /* ON4 (batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20, Kunal's Desk 228 pick A): the @username a friend
          is added by. handleMine: this account's username, or null. handleClaim(h): claim h for this account - it rejects 'taken' when another
          player has it and 'invalid' when it is not 3 to 20 letters, digits or underscore - and frees the account's old one. handleResolve(h):
@@ -229,7 +242,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       /* ON6 (#557 batch 18, NOT LIVE - chess.jsx shows the Alerts page only with ALERTS on; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23,
          his answer A to question 279): THIS PHONE'S ALERTS. alertsState: {move, ask, streak} - which kinds this phone is sent, by the account's own document.
          alertsSet(kind, on): turns one kind on or off FOR THIS PHONE and answers the new state; on, it needs the permission already given (the app asks,
-         in the tap itself) and rejects 'perm', 'nokey' (no Web Push key in this file yet), 'signin' or what the cloud said. alertsFresh: once a day, for
+         in the tap itself) and rejects 'perm', 'nokey' (no Web Push key in this file yet), 'signin' or what the cloud said. Off, it counts on this phone at
+         once, and `later` with the answer says that the account has not heard yet (AC22). alertsFresh: tells the account what it has not heard; and once a day, for
          a phone that has a kind on, checks its address with the push service is still the one the account holds. gameHere(id, n) and gameAway(id): this
          player's own word that a game's screen is open in front of him and shows n moves, so no alert is sent for a move he is looking at. */
       alertsReady:function(){ return this._alertsReady ? this._alertsReady() : null; },   /* true once this file carries the Web Push key; false: no switch can be turned on yet, and the app does not ask the phone for nothing; null: not known yet */
@@ -434,6 +448,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(g.w&&g.w.uid===u.uid){ await remember(); return {id:code,color:'w'}; }
         if(g.b&&g.b.uid===u.uid){ await remember(); return {id:code,color:'b'}; }
         const free=g.w?(g.b?null:'b'):'w'; if(!free) throw new Error('full');
+        /* ON8: a game made by a player he has blocked is not joined, and he is told why (his own block is no secret to him). Where it is the other who has blocked HIM the rules
+           refuse the join, and the app says only that this game cannot be joined. */
+        const host=(g.w||g.b||{}).uid; if(meta&&Array.isArray(meta.skip)&&meta.skip.indexOf(host)>=0) throw new Error('blocked');
         /* #416: THE CLOCK MUST START WHEN THE GAME STARTS, NOT WHEN THE INVITE WAS WRITTEN.
            _gameCreate (above) seeds clk AND writes moveAt while status is still 'waiting'. This update flipped
            status to 'active' and never touched moveAt, so the entire time an invite sat unaccepted was charged
@@ -446,7 +463,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            from the waiting period survives into the live game. */
         const _jtc=g.tc, _jlive=_jtc&&_jtc.kind!=='corr'&&_jtc.init;
         const upd={status:'active',updatedAt:Date.now(),moveAt:Date.now()}; if(_jlive)upd.clk={w:_jtc.init*1000,b:_jtc.init*1000};
-        upd[free]=me; await updateDoc(ref,upd);
+        upd[free]=me; try{ await updateDoc(ref,upd); }catch(e){ if(e&&e.code==='permission-denied') throw new Error('refused'); throw e; }
         await remember(); return {id:code,color:free}; };
       C._gameList = async function(){ const u=auth.currentUser; if(!u) return [];
         let codes=[]; try{ const snap=await getDoc(doc(db,'users',u.uid)); const d=snap.exists()?snap.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice(-40):[]; }catch(e){ return []; }
@@ -502,18 +519,26 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         return {code:code, color:iAmWhite?'w':'b'};
       }
       C._mmCancel = function(){ const u=auth.currentUser; if(_mmu){ try{_mmu();}catch(e){} _mmu=null; } if(u){ deleteDoc(doc(db,'mm',u.uid)).catch(function(){}); } };
-      C._mmFind = async function(tc, cb){
-        const u=auth.currentUser; if(!u) throw new Error('signin');
-        const me={uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''};
+      /* ON8: HE IS NEVER PAIRED WITH A PLAYER HE HAS BLOCKED (skip), nor with one who has blocked him: for that one firestore.rules refuses the game, nothing says why, and the next
+         player in the queue is asked. own: his own entry is in the queue too, and is taken out in the same transaction that claims the other's - so of two searches that find each
+         other in the same moment one wins, the other's claim finds its own entry gone, and there is one game. */
+      const _mmTry = async function(u, me, tc, skip, own){
         let snap; try{ snap=await getDocs(query(collection(db,'mm'), where('status','==','waiting'))); }catch(e){ throw new Error('mm-read'); }   /* #550 SEC-06: rules list only waiting entries */
-        let cand=null; snap.forEach(function(d){ const e=d.data()||{}; if(!cand && e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, tc||null)) cand=e; });
-        if(cand){
-          const g=await _newPairedGame(me, {uid:cand.uid,name:cand.name||'Player',photo:cand.photo||''}, tc||null);
-          let claimed=false;
-          try{ await runTransaction(db, async function(tx){ const ref=doc(db,'mm',cand.uid); const cur=await tx.get(ref); if(!cur.exists()||(cur.data()||{}).status!=='waiting') throw new Error('taken'); tx.update(ref,{status:'matched',gameId:g.code,matchedAt:Date.now()}); }); claimed=true; }catch(e){ claimed=false; }
-          if(claimed){ try{ await deleteDoc(doc(db,'mm',u.uid)); }catch(e){} if(typeof cb==='function') cb({id:g.code,color:g.color}); return {id:g.code,color:g.color}; }
+        const cands=[]; snap.forEach(function(d){ const e=d.data()||{}; if(e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, tc||null) && skip.indexOf(e.uid)<0) cands.push(e); });
+        for(let i=0;i<cands.length&&i<5;i++){ const cand=cands[i]; let g=null, out=false;
+          try{ g=await _newPairedGame(me, {uid:cand.uid,name:cand.name||'Player',photo:cand.photo||''}, tc||null); }catch(e){ if(e&&e.code==='permission-denied') continue; throw e; }
+          try{ await runTransaction(db, async function(tx){ const ref=doc(db,'mm',cand.uid), mref=doc(db,'mm',u.uid);
+              if(own){ const m=await tx.get(mref); if(!m.exists()||(m.data()||{}).status!=='waiting'){ out=true; throw new Error('mine'); } }
+              const cur=await tx.get(ref); if(!cur.exists()||(cur.data()||{}).status!=='waiting') throw new Error('taken');
+              if(own) tx.delete(mref); tx.update(ref,{status:'matched',gameId:g.code,matchedAt:Date.now()}); }); return g; }catch(e){}
           try{ await deleteDoc(doc(db,'games',g.code)); }catch(e){}
-        }
+          if(out) return null; }   /* he has been matched, or has stopped looking, meanwhile */
+        return null; };
+      C._mmFind = async function(tc, cb, skip){
+        const u=auth.currentUser; if(!u) throw new Error('signin');
+        const me={uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''}; skip=Array.isArray(skip)?skip:[];
+        const won=function(g){ const r={id:g.code,color:g.color}; if(typeof cb==='function') cb(r); return r; };
+        const g=await _mmTry(u,me,tc,skip,false); if(g){ try{ await deleteDoc(doc(db,'mm',u.uid)); }catch(e){} return won(g); }
         await setDoc(doc(db,'mm',u.uid), {uid:u.uid,name:me.name,photo:me.photo,tc:tc||null,status:'waiting',t:Date.now()});
         if(_mmu){ try{_mmu();}catch(e){} _mmu=null; }
         _mmu=onSnapshot(doc(db,'mm',u.uid), function(s){ const e=s.exists()?s.data():null;
@@ -523,6 +548,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
               if(!gd||!((gd.w&&gd.w.uid===u.uid)||(gd.b&&gd.b.uid===u.uid))) return; mine(u, {games:arrayUnion(gid), updatedAt:Date.now()}).catch(function(){}); if(typeof cb==='function') cb({id:gid,color:color}); }).catch(function(){ if(typeof cb==='function') cb({id:gid,color:'b'}); });
           }
         }, function(){});
+        /* ACCOUNT3-6 (the final read of batch 18): TWO WHO TAP IN THE SAME MOMENT FIND EACH OTHER. Each read the queue before the other was in it, wrote its own entry and then listened
+           to that alone, so both waited for a third. With his entry in the queue it is read once more: whoever wrote second sees the first. */
+        const off=_mmu; _mmTry(u,me,tc,skip,true).then(function(g2){ if(!g2) return; if(_mmu===off&&_mmu){ try{_mmu();}catch(e){} _mmu=null; } won(g2); }).catch(function(){});
         return {waiting:true};
       };
       C._gameLeave = function(){ if(_gu){ _gu(); _gu=null; } };
@@ -659,6 +687,24 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(him){ _frSeen.forEach(function(x){ if(x.uid===him&&x.id!==fid) _frDrop('friends',x.id); });
           _rqAll(u.uid).then(function(rq){ rq.forEach(function(x){ if(x.from===him||x.to===him) _frDrop('friendReqs',x.id); }); }).catch(function(){}); }
         await deleteDoc(doc(db,'friends',fid)); };
+      // ---- Report and Block (ON8, batch 18; blocks/{blocker}_{blocked} and reports/{reporter}_{day}_{1 to 5}, firestore.rules) ----
+      C._blockAdd=async function(who,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); who=String(who||''); if(!who||who===u.uid) throw new Error('bad');
+        const ref=doc(db,'blocks',u.uid+'_'+who); let err=null;
+        try{ await setDoc(ref,{by:u.uid,who:who,name:String(name||'Player').slice(0,80),at:Date.now()}); }
+        catch(e){ err=e; if(e&&e.code==='permission-denied'){ try{ if((await getDoc(ref)).exists()) err=null; }catch(e2){} } }   /* a block that is there already is an update, which the rules refuse: it is there, and that is what was wanted */
+        /* what joins the two goes, on both sides, also where the block itself could not be written */
+        try{ const [fr,rq]=await Promise.all([_frAll(u.uid),_rqAll(u.uid)]);
+          await Promise.all(fr.filter(function(x){ return x.uid===who; }).map(function(x){ return _frDrop('friends',x.id); }).concat(rq.filter(function(x){ return x.from===who||x.to===who; }).map(function(x){ return _frDrop('friendReqs',x.id); }))); }catch(e){}
+        if(err) throw err; };
+      C._blockEnd=async function(who){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'blocks',u.uid+'_'+String(who||''))); };
+      C._blocksWatch=function(cb){ const u=auth.currentUser; if(!u) return function(){};
+        return onSnapshot(query(collection(db,'blocks'),where('by','==',u.uid)), function(sn){ if(sn.metadata&&sn.metadata.fromCache===true) return;   /* ON9: the SDK's memory is not the account's answer */
+          const out=[]; sn.forEach(function(d){ const x=d.data()||{}; if(typeof x.who==='string'&&x.who) out.push({who:x.who,name:x.name||'Player',at:x.at||0}); }); cb(out); }, function(){ cb(null); }); };
+      /* n: how many this phone knows it has sent today, so the first number asked for is a free one; a number taken by his other phone is refused, and the next one is tried */
+      C._reportSend=async function(d,n){ const u=auth.currentUser; if(!u) throw new Error('signin'); const t=new Date(), day=t.getUTCFullYear()+'-'+(t.getUTCMonth()+1)+'-'+t.getUTCDate();
+        const r=C.reportDoc(u.uid,u.displayName,d); let last=new Error('cap');
+        for(let i=Math.max(0,n|0)+1;i<=5;i++){ try{ await setDoc(doc(db,'reports',u.uid+'_'+day+'_'+i),r); return i; }catch(e){ last=e; if(!(e&&e.code==='permission-denied')) throw e; } }
+        throw last; };
       // ---- Usernames (ON4, batch 18): usernames/{handle} = {uid, at}, the name a friend is added by ----
       /* A username is 3 to 20 of a-z, 0-9 and underscore, stored in small letters (so @Kunal and @kunal are one name); the document id IS
          the username. A CLAIM IS ONE TRANSACTION: it reads the account (users/{uid}.handle is the one it holds now), the wanted username
@@ -734,7 +780,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          WHO IS SIGNED IN HERE is also told to the service worker, through the cache 'ct-alerts' (sw.js reads it at each push): the account's ID while
          its alerts are on at this phone, '' once it has signed out. A SIGN-OUT ENDS THIS PHONE'S ALERTS three ways, so that one that cannot be done
          (no connection) does not leave them coming: the phone's address comes off the account, the push service is told to forget the address, and
-         the worker shows nothing addressed to an account that is not signed in here. DELETING THE ACCOUNT deletes the document (_deleteAccount below). */
+         the worker shows nothing addressed to an account that is not signed in here. DELETING THE ACCOUNT deletes the document (_deleteAccount below).
+         THE LAST SWITCH TURNED OFF ENDS THEM THE SAME THREE WAYS (AC22, batch 18, B2; jobs/turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24): with no kind on, the
+         account holds this phone's address nowhere; it stayed in `tokens` until a sign-out. A SWITCH TURNED OFF COUNTS HERE FIRST: the phone's own record says what the account is to say,
+         with `due` on it until the account has heard (_aTell: at the tap, and after a tap with no connection at the next one, by _alertsFresh or _alertsState). The worker's word is
+         then 'off': alerts are off here, though he is signed in. The notification of a review made on the server uses the same address; _pushEnable puts it back with the next such
+         review. */
       const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
       const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */
       const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };
@@ -742,9 +793,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       function _aKeep(o){ try{ if(o) localStorage.setItem(A_KEY,JSON.stringify(o)); else localStorage.removeItem(A_KEY); }catch(e){} }
       function _aOwner(uid){ try{ return caches.open('ct-alerts').then(function(c){ return c.put('./__alerts-owner',new Response(String(uid||''))); }).catch(function(){}); }catch(e){ return Promise.resolve(); } }
       function _aOwnerNow(){ try{ return caches.open('ct-alerts').then(function(c){ return c.match('./__alerts-owner'); }).then(function(r){ return r?r.text():null; }).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
-      let _aM=null;
+      let _aM=null, _aBye=null;   /* _aBye: the push service is being told to forget this phone (AC22); an address asked for meanwhile waits, or it would be forgotten too */
       async function _aMsg(){ if(!_aM){ const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js"); _aM={M:M,m:M.getMessaging(app)}; } return _aM; }   /* loaded only by a phone that turns an alert on (or has one on) */
-      async function _aToken(fresh){ const x=await _aMsg();
+      async function _aToken(fresh){ const x=await _aMsg(); if(_aBye) await Promise.race([_aBye,new Promise(function(ok){ setTimeout(ok,5000); })]);
         const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){ setTimeout(function(){ no(new Error('nosw')); },8000); })]);
         if(fresh){ try{ await x.M.deleteToken(x.m); }catch(e){} }
         const tok=await x.M.getToken(x.m,{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) throw new Error('notoken'); return tok; }
@@ -754,26 +805,41 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
         tx.set(ref,o); return L; }); }
       const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };
+      const _aAny=function(o){ return !!o&&A_KINDS.some(function(k){ return !!o[k]; }); };
+      /* the account is told what this phone's switches say (me.on). later: it could not be told, and the phone keeps `due` */
+      async function _aTell(uid,me){ const was=JSON.stringify(me), out=function(t){ return t!==me.tok; };
+        try{ if(navigator.onLine===false) throw new Error('offline');
+          await Promise.race([_aWrite(uid,me.tok,function(L){ A_KINDS.forEach(function(k){ if(!me.on[k]) L[k]=L[k].filter(out); }); if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),
+            new Promise(function(_,no){ setTimeout(function(){ no(new Error('late')); },8000); })]); }
+        catch(e){ return Object.assign({},me.on,{later:true}); }
+        if(JSON.stringify(_aLocal())===was){   /* another tap may have come in between: then the record is that one's */
+          if(_aAny(me.on)){ const n=Object.assign({},me); delete n.due; _aKeep(n); }
+          else { _aKeep(null); _aBye=_aMsg().then(function(x){ return x.M.deleteToken(x.m); }).catch(function(){}).then(function(){ _aBye=null; }); } }
+        return Object.assign({},me.on); }
       const _aPerm=function(){ try{ return typeof Notification!=='undefined'&&Notification.permission==='granted'; }catch(e){ return false; } };
       C._alertsReady=function(){ return !!CT_VAPID_KEY; };
       C._alertsState=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok) return A_OFF();
+        if(me.due) return _aTell(u.uid,me);   /* AC22: the phone's own word is newer than the account's */
         if(!_aPerm()) return A_OFF();   /* the permission was taken back in the phone's settings: nothing reaches it, so nothing reads as on */
+        if(navigator.onLine===false) return Object.assign(A_OFF(),me.on||{});
         try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)); const on=_aOn(_aLists(sn.exists()?sn.data():null),me.tok); _aKeep(Object.assign({},me,{on:on})); return on; }
         catch(e){ return Object.assign(A_OFF(),me.on||{}); } };
       C._alertsSet=async function(kind,on){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(A_KINDS.indexOf(kind)<0) throw new Error('kind');
         let me=_aLocal(); if(me&&me.uid!==u.uid) me=null;
         if(!on){ if(!me||!me.tok) return A_OFF();
-          const L0=await _aWrite(u.uid,me.tok,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
+          me=Object.assign({},me,{on:Object.assign(A_OFF(),me.on||{}),due:1}); me.on[kind]=false; _aKeep(me); if(!_aAny(me.on)) await _aOwner('off'); return _aTell(u.uid,me); }
         if(!CT_VAPID_KEY) throw new Error('nokey');
         if(!_aPerm()) throw new Error('perm');
         const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
         const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
-        const L1=await _aWrite(u.uid,tok,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
+        const gone=(me&&me.due)?A_KINDS.filter(function(k){ return k!==kind&&!(me.on&&me.on[k]); }):[];   /* AC22: a kind turned off here that the account has not heard of goes with this write */
+        const L1=await _aWrite(u.uid,tok,function(L){ gone.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
           L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
         const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now(),off:_aOff()}); await _aOwner(u.uid); return s1; };
-      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
+      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(u&&me&&me.uid===u.uid&&me.tok&&me.due) return !(await _aTell(u.uid,me)).later;   /* AC22 */
+        if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
         const moved=!!(me.on&&me.on.streak)&&me.off!==_aOff();   /* ON7: under another clock than when it was last written: at once, not once a day */
-        if(!(me.on&&A_KINDS.some(function(k){ return me.on[k]; }))||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;
+        if(!_aAny(me.on)||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;
         const tok=await _aToken(false); await _aOwner(u.uid);
         if(tok===me.tok&&!moved){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
         const L=await _aWrite(u.uid,tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now(),off:_aOff()}); return true; };
@@ -827,6 +893,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         /* ON4: the account's username is freed. Before firestore.rules is published the usernames collection is refused to everyone - and
            then no account has a username to free - so that refusal is not a failure (it must never stop an account being deleted). */
         await step('usernames', async function(){ try{ await delAll(query(collection(db,'usernames'),where('uid','==',uid))); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
+        /* ON8: the players he has blocked. What others wrote about him - their blocks, and reports - is not his to delete (delete-account.html says so) */
+        await step('blocks', async function(){ try{ await delAll(query(collection(db,'blocks'),where('by','==',uid))); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
         /* ON6: where his alerts went (the phones' addresses and the kinds each turned on). As with the usernames, a refusal before firestore.rules is
            published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
         await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });

@@ -1,9 +1,9 @@
 diff --git a/index.html b/index.html
-index 0a837f06..77346eff 100644
+index cf4794b..ac95036 100644
 --- a/index.html
 +++ b/index.html
-@@ -725,3 +725,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-       C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
+@@ -840,3 +840,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
 -        const moved=!!(me.on&&me.on.streak)&&me.off!==_aOff();   /* ON7: under another clock than when it was last written: at once, not once a day */
 +        const moved=false;   /* ON7: under another clock than when it was last written: at once, not once a day */
-         if(!(me.on&&A_KINDS.some(function(k){ return me.on[k]; }))||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;
+         if(!_aAny(me.on)||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;

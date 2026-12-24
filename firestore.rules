@@ -23,6 +23,12 @@ service cloud.firestore {
     function seatUid(d, s) { return (d.get(s, null) is map) ? d.get(s, {}).get('uid', '') : ''; }
     function isPlayerOf(d) { return signedIn() && (seatUid(d, 'w') == me() || seatUid(d, 'b') == me()); }
     function shortStr(v, n) { return v is string && v.size() <= n; }
+    // ON8 (batch 18; jobs/report-and-block-beside-the-other-players-name-2026-12-23, his answer A to question 289): has one of the two blocked the
+    // other? blocks/{blocker}_{blocked} is one player's own word (below); a block works both ways, so both names are looked for. Every line that lets one
+    // player reach another asks this: a message, a call, a game with both in it, a join, a rematch, a friend request, a friendship, a Quick match.
+    // It costs two looks at the database, so the lines that are written often (a move, a clock) never get as far as asking it.
+    function hasBlocked(a, b) { return exists(/databases/$(database)/documents/blocks/$(a + '_' + b)); }
+    function apart(a, b) { return hasBlocked(a, b) || hasBlocked(b, a); }
 
     // ── users/{uid}: progress sync (ctProgress, theme, skin, elo, hintprefs, pz, learnprog, coach*), the list of game codes, and
     // the free Coach previews used (coachfree), which may only grow (SEC-02: a cleared phone does not hand three more back).
@@ -52,7 +58,8 @@ service cloud.firestore {
                 && changed().hasOnly(['b', 'status', 'updatedAt', 'moveAt', 'clk']))
            || (waitingForSeat('w') && seatUid(resource.data, 'b') != '' && seatUid(request.resource.data, 'w') == me()
                 && changed().hasOnly(['w', 'status', 'updatedAt', 'moveAt', 'clk'])))
-          && request.resource.data.status == 'active';
+          && request.resource.data.status == 'active'
+          && !apart(me(), seatUid(resource.data, 'w')) && !apart(me(), seatUid(resource.data, 'b'));   // ON8 (the empty seat is nobody, and nobody has blocked anybody)
       }
       // chat: append-only, one message at a time, written under the writer's own uid; a player may also REMOVE lines (account deletion
       // scrubs its own chat). The writer's uid is checked; the name beside it is the writer's own client's word, length-limited.
@@ -82,7 +89,26 @@ service cloud.firestore {
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed())
           && (request.resource.data.status != 'waiting' || resource.data.status == 'waiting')
-          && chatOk();
+          && chatOk() && noticeOk()
+          && (!reaches() || !apart(seatUid(resource.data, 'w'), seatUid(resource.data, 'b')));
+      }
+      // ON8: WHAT A BLOCK STOPS IN A GAME THE TWO ARE IN ALREADY: a message, an offer of another game, starting one again, and a new name or picture in a
+      // seat (only the "Deleted player" of a deletion still goes in). Moves, the clock, a draw offer and resigning go on, so a game that was running when
+      // one of them blocked the other can be finished.
+      function renames(s) { return s in changed() && request.resource.data[s].get('name', '') != 'Deleted player'; }
+      function reaches() {
+        return request.resource.data.get('chat', []).size() > resource.data.get('chat', []).size()
+          || ('rematchBy' in changed() && request.resource.data.get('rematchBy', null) != null)
+          || (resource.data.get('result', null) != null && request.resource.data.get('result', null) == null)
+          || renames('w') || renames('b');
+      }
+      // the note the other player's screen shows after a refused draw or rematch: the app's own two sentences and no others. It was free text, so a changed
+      // client could write anything there, past the chat's own checks and past a block.
+      function noticeOk() {
+        let n = request.resource.data.get('notice', null);
+        return !('notice' in changed()) || n == null
+          || (n is map && n.keys().hasOnly(['for', 'msg', 't']) && n.get('for', '') in ['w', 'b']
+              && n.get('msg', '') in ['Rematch declined', 'Draw declined']);
       }
       // (a code that does not exist reads as 'not found', which tells a stranger nothing about anyone's game)
       allow get: if signedIn() && (resource == null || isPlayerOf(resource.data) || resource.data.status == 'waiting');
@@ -92,7 +118,15 @@ service cloud.firestore {
       allow create: if signedIn() && isPlayerOf(request.resource.data)
         && request.resource.data.code == code
         && request.resource.data.status in ['waiting', 'active']
-        && request.resource.data.get('chat', []).size() == 0;
+        && request.resource.data.get('chat', []).size() == 0
+        // a game begins with no move and no result (ACCOUNT3-5, the final read of batch 18: anybody could write a finished game with another player in it, and that
+        // player's app then counted it in their rating; what is left of that is under RESIDUAL below)
+        && request.resource.data.get('moves', []).size() == 0 && request.resource.data.get('result', null) == null
+        // ON8: not with a player one of the two has blocked, neither in the other seat (Quick match) nor as the friend the game is made for (ON6's invite)
+        && (seatUid(request.resource.data, 'w') == '' || seatUid(request.resource.data, 'b') == ''
+            || !apart(seatUid(request.resource.data, 'w'), seatUid(request.resource.data, 'b')))
+        && (!('invite' in request.resource.data)
+            || (request.resource.data.invite is string && request.resource.data.invite.size() > 0 && !apart(me(), request.resource.data.invite)));
       allow update: if isJoin() || isPlayerUpdate();
       // delete: a player may delete a game nobody has moved in (an unanswered invite; a Quick match pairing that lost its race)
       allow delete: if isPlayerOf(resource.data)
@@ -108,8 +142,12 @@ service cloud.firestore {
       match /call/{docId} {
         function game() { return get(/databases/$(database)/documents/games/$(code)).data; }
         function mine() { return !docId.matches('here_.*') || docId == 'here_' + me(); }
+        // ON8: no call between two players one of whom has blocked the other. That a call is for friends only is held by the two apps and not here: a friendship
+        // made before ON10 (batch 18) has a document with a name of its own, which a rule cannot find. The app of whoever is called shows no call from a
+        // player who is not a friend and never answers it, so nothing of theirs (their picture, sound or IP address) goes out.
+        function callOk() { return docId != 'signal' || !apart(seatUid(game(), 'w'), seatUid(game(), 'b')); }
         allow read, delete: if isPlayerOf(game()) && mine();
-        allow create, update: if isPlayerOf(game()) && mine()
+        allow create, update: if isPlayerOf(game()) && mine() && callOk()
           && (!('rtc' in request.resource.data) || request.resource.data.rtc == null
               || request.resource.data.rtc.get('from', '') in [seatUid(game(), 'w'), seatUid(game(), 'b')]);
       }
@@ -123,7 +161,9 @@ service cloud.firestore {
     match /mm/{uid} {
       function pairs(gid) {
         let g = get(/databases/$(database)/documents/games/$(gid)).data;
-        return (seatUid(g, 'w') == uid && seatUid(g, 'b') == me()) || (seatUid(g, 'w') == me() && seatUid(g, 'b') == uid);
+        // ... and one that has just been made for this: no move in it and no result (ACCOUNT3-5: an old or finished game of the two could be handed over)
+        return g.status == 'active' && g.get('moves', []).size() == 0 && g.get('result', null) == null
+          && ((seatUid(g, 'w') == uid && seatUid(g, 'b') == me()) || (seatUid(g, 'w') == me() && seatUid(g, 'b') == uid));
       }
       function ownEntry() {
         return request.resource.data.uid == uid && request.resource.data.status == 'waiting'
@@ -137,7 +177,7 @@ service cloud.firestore {
         || (me() != uid && resource.data.status == 'waiting' && request.resource.data.status == 'matched'
             && changed().hasOnly(['status', 'gameId', 'matchedAt'])
             && request.resource.data.gameId is string && exists(/databases/$(database)/documents/games/$(request.resource.data.gameId))
-            && pairs(request.resource.data.gameId)));
+            && pairs(request.resource.data.gameId) && !apart(uid, me())));   // ON8
       allow delete: if signedIn() && me() == uid;
     }
 
@@ -168,14 +208,16 @@ service cloud.firestore {
     // ── friendReqs/{id} and friends/{id} (SEC-08). A request is sent only under your own uid and read or withdrawn only by its two
     // ends. A friendship can only be made by the person a pending request was addressed to, naming that request (field req), and
     // only between those two people. Only its members can read or end it. Nothing is ever edited in place.
-    // RESIDUAL: there is no block or rate limit on requests. (Until ON4, batch 18, the friend ID a player shared was their uid; players
+    // ON8 (batch 18): no request, and no friendship, between two players one of whom has blocked the other.
+    // RESIDUAL: there is no rate limit on requests. (Until ON4, batch 18, the friend ID a player shared was their uid; players
     // now share a @username - usernames/{handle} below - and a pasted uid still works. A request is still addressed to a uid.)
     match /friendReqs/{id} {
       allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
       allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to is string
         && request.resource.data.to != me() && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'status', 'at'])
-        && shortStr(request.resource.data.get('fromName', ''), 80);
+        && shortStr(request.resource.data.get('fromName', ''), 80)
+        && !apart(me(), request.resource.data.to);
       allow update: if false;
       allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
     }
@@ -188,8 +230,48 @@ service cloud.firestore {
         && request.resource.data.users == [reqDoc().from, me()]
         && request.resource.data.names.get(reqDoc().from, '') == reqDoc().get('fromName', 'Player')
         && shortStr(request.resource.data.names.get(me(), ''), 80)
-        && request.resource.data.keys().hasOnly(['users', 'names', 'at', 'req']);
+        && request.resource.data.keys().hasOnly(['users', 'names', 'at', 'req'])
+        && !apart(me(), reqDoc().from);
       allow update: if false;
+    }
+
+    // ── blocks/{blocker}_{blocked} (ON8, batch 18; jobs/report-and-block-beside-the-other-players-name-2026-12-23): ONE PLAYER HAS BLOCKED ANOTHER.
+    // {by, who, name, at}: who did it, whom, the name they knew them by (for their own list), when. Every other block of these rules asks apart().
+    //   read, delete: only the player who blocked. THE OTHER IS NOT TOLD: they can neither read the document nor list it; what they try is refused in the
+    //                 same words as anything else that is refused.
+    //   create:       only under your own name, about somebody else, one document a pair (its name is the pair).
+    // RESIDUAL: nothing limits how many a player may write. Blocking somebody twice is a write to a document that is there, so it is refused, and the
+    // app takes that as done.
+    match /blocks/{id} {
+      allow read: if signedIn() && resource.data.by == me();
+      allow create: if signedIn() && request.resource.data.by == me()
+        && request.resource.data.who is string && request.resource.data.who.size() > 0 && request.resource.data.who.size() <= 128
+        && request.resource.data.who != me() && id == me() + '_' + request.resource.data.who
+        && request.resource.data.keys().hasOnly(['by', 'who', 'name', 'at'])
+        && shortStr(request.resource.data.get('name', ''), 80) && request.resource.data.at is number;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.by == me();
+    }
+
+    // ── reports/{reporter}_{day}_{1 to 5} (ON8, batch 18): A PLAYER REPORTS ANOTHER. It goes where the feedback notes go - this database, read by Kunal in the
+    // Firebase console (Firestore > reports), which these rules do not stop - and nobody else can read, change or delete one, not even its sender.
+    // {by, byName, who, whoName, why, code, said, at, build, status}: who reports, whom, what is wrong ('words', 'hate', 'name' or 'other'), the game's code
+    // ('' from the Friends list), its last messages as text (the game itself, games/{code}, has them as they were written), when, the app's build, 'open'.
+    // ONE ACCOUNT CANNOT FLOOD IT: the document's name is the sender, the day (UTC, as this server has it: 2026-12-24, 2027-1-5) and a number from 1 to 5,
+    // and a name that is taken cannot be written again. So five a day, whatever a changed client does.
+    match /reports/{id} {
+      function today() { return string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day()); }
+      allow create: if signedIn() && request.resource.data.by == me() && id.matches(me() + '_' + today() + '_[1-5]')
+        && request.resource.data.keys().hasOnly(['by', 'byName', 'who', 'whoName', 'why', 'code', 'said', 'at', 'build', 'status'])
+        && request.resource.data.who is string && request.resource.data.who.size() > 0 && request.resource.data.who.size() <= 128
+        && request.resource.data.who != me()
+        && shortStr(request.resource.data.byName, 80) && shortStr(request.resource.data.whoName, 80)
+        && request.resource.data.why in ['words', 'hate', 'name', 'other']
+        && shortStr(request.resource.data.code, 12) && shortStr(request.resource.data.said, 4000)
+        && request.resource.data.at is number
+        && request.resource.data.at > request.time.toMillis() - 86400000 && request.resource.data.at < request.time.toMillis() + 86400000
+        && shortStr(request.resource.data.build, 60) && request.resource.data.status == 'open';
+      allow read, update, delete: if false;
     }
 
     // ── usernames/{handle}: the @username a player shares so a friend can add them (ON4, batch 18; jobs/friends-add-each-other-by-a-

@@ -6,6 +6,8 @@ plugins {
 
 // Every value of the app stands in twa-manifest.json, in Bubblewrap's own format. Nothing is typed again here.
 def twa = new JsonSlurper().parse(rootProject.file('twa-manifest.json'))
+// What is switched on or off in this shell and is no value of Bubblewrap's: ageSignals, see Age.java
+def switches = new JsonSlurper().parse(rootProject.file('switches.json'))
 // Android wants \ ' and " in a text written with a \ in front
 def text = { it.toString().replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"') }
 
@@ -43,6 +45,7 @@ android {
         resValue 'color', 'backgroundColor', twa.backgroundColor
 
         resValue 'bool', 'enableNotification', twa.enableNotifications.toString()
+        resValue 'bool', 'ageSignals', switches.ageSignals.toString()
         resValue 'integer', 'splashScreenFadeOutDuration', twa.splashScreenFadeOutDuration.toString()
 
         // the four entries of a long press on the icon; res/xml/shortcuts.xml says what each one opens
@@ -75,4 +78,6 @@ android {
 dependencies {
     // Google's own library for this kind of app, the version Bubblewrap 1.28.1 uses
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    // Google Play's own library for the age group a state makes it send (Age.java); the newest version on 24 December 2026
+    implementation 'com.google.android.play:age-signals:0.0.6'
 }
