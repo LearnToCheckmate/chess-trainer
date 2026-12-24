@@ -2741,6 +2741,7 @@ As a player moving between screens, the back and menu buttons are always in the 
 - Section labels (Play setup, Puzzles, a lesson's MOVES) share one style. (TC-R215p)
 - The tabs, the drill's card counter and the unlock code box are 44pt targets. (TC-R215q)
 - The main buttons (Start review, Back to games, Start game) are 44 high with radius 12. (TC-R215r)
+- Online puzzles with none up (no connection, or still loading) keeps the board's place as an empty outline, also held sideways, on an iPad and on a computer: the way back, the title and what went wrong stand beside it. (TC-R562a, TC-R562b, TC-R562e)
 
 ### US-R155 Review, the drill and Home stay fast with his data on a slow phone
 *Added #550, run-answers build__1794388896663-hold-landing (THE SPEED CHECK, SPD-01..03: three regressions of this batch, fixed before landing).*
@@ -3576,6 +3577,7 @@ As a player with an iPad held sideways, or at a computer, I find the title, the 
 - The board is as large as it was, the page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
 - New game has two halves: the opponents at the left; White or Black, Coach mode and Time at the right. Both start and end on one line. (TC-LY39k)
 - Home's small pieces are drawn whole for as long as I can see them. (TC-LY39l)
+- Each player's name is whole in its bar, also beside a clock: where the column is narrow the pieces taken stand under the name, as on a phone held sideways. (TC-LY39o)
 - On my phone, held either way, nothing changes. (TC-LY39m)
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
