@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here. The gate reads Home, a lesson's first screen and Discover; nothing in it
 // depends on which engine a device takes.
-// gates/regress/453-streak-card-opens-the-first-lesson.js - A NEW PLAYER'S STREAK CARD OPENS HIS FIRST LESSON, NOT DISCOVER. TC-HM11a..h.
+// gates/regress/453-streak-card-opens-the-first-lesson.js - A NEW PLAYER'S STREAK CARD OPENS HIS FIRST LESSON, NOT DISCOVER. TC-HM11a..i.
 //
 // WHY [#557 HM11, batch 18 B13; jobs/the-streak-card-opens-the-first-lesson-2026-12-23, his idea 2 of 7, Wed 23 Dec 2026]: "While no lesson has been
 // started, Home's Start a streak card opens the same first lesson as the New here card, not Discover. Once a lesson has been started nothing changes."
@@ -26,11 +26,15 @@
 //           opens Discover, as before.
 //  TC-HM11f with a lesson to go on with the card says 'Continue: <its name>' and opens that one, as before - for a player the New here card still
 //           counts as new, too.
+//  TC-HM11i with a lesson to go on with the card is as tall as without one and what stands under it has not moved: the three dots and Next are on one line, both Puzzles and Next whole, and the
+//           lesson's name ends in three dots where it is too long for its place, with four letters of it to read at least. Read with the Queen's Gambit and with the longest name of the library. (His
+//           pictures, 24 Dec 2026: Next fell on a line of its own, with a longer name a Puzzle too, and the page moved. A 320 wide phone, and a card that has half a sideways screen, say the
+//           name alone, without 'Continue:'.) Not read here: 568x320 with the New here card up, where the card has two lines with a name and without one.
 //  TC-HM11g tapped before the lessons have loaded (lessons.js held back) both cards still open a club player's own first lesson once it is there.
 //  TC-HM11h zero app errors.
-// His phone (kunal761) runs all of it; 320x568, his phone sideways (761x375) and the laptop (1280x800) run New to chess (a to d) and e.
+// His phone (kunal761) runs all of it; 320x568, his phone sideways (761x375) and the laptop (1280x800) run New to chess (a to d), e and i.
 // CT_G453_GEOS=kunal761,se,w761h375,w1280h800 narrows a run (a subset is never the whole gate).
-// CONTROLS: gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json.
+// CONTROLS: gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json. The one for TC-HM11i (the-lessons-name-takes-a-second-line) has not run yet (24 Dec 2026).
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=49 red=22 scope=trial:daeb79a985d1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json, break streak-card-back-to-discover: the streak card's Next goes to Discover for a new player again (the tree before): 166 lessons to choose from, one row above the card that opens the lesson - red: TC-HM11b, TC-HM11d, TC-HM11c, TC-HM11g; the real code (bundle c233c8b77a6b) 49 of 49 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=49 red=12 scope=trial:f5b44a852e42 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json, break not-his-pick: the streak card opens the first lesson in the list for everyone, not the one his level picked at the welcome, and closing it goes to Discover instead of Home - red: TC-HM11d, TC-HM11b, TC-HM11c, TC-HM11g; the real code (bundle c233c8b77a6b) 49 of 49 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=49 red=1 scope=trial:c61e82a0d951 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json, break forgets-the-lesson-to-go-on-with: the streak card says 'Continue: <lesson>' and opens the first lesson instead, for a player who opened a lesson and left it - red: TC-HM11f; the real code (bundle c233c8b77a6b) 49 of 49 in the same run
@@ -50,7 +54,7 @@ function read(FIRST){
   const leaf=[...document.querySelectorAll('div,span,h1,h2,h3,b')].filter(e=>e.children.length===0&&on(e));
   const names=[...new Set(leaf.map(tx).filter(t=>FIRST.includes(t.replace(/\u2019/g,'\''))))];
   const nm=[...document.querySelectorAll('[data-ct="lesson-name"]')].filter(on).map(tx)[0]||null;
-  const fsb=document.querySelector('[data-ct="fs-board"]'),course=!!fsb&&on(fsb)&&[...document.querySelectorAll('[data-ct="top-title"]')].some(e=>on(e)&&tx(e)==='First steps')&&leaf.some(e=>/^Lesson \d+ of 10/.test(tx(e))&&!!front(e));   // LS31: the course's own page - its board, its title and its count
+  const fsb=document.querySelector('[data-ct="fs-board"]'),course=!!fsb&&on(fsb)&&[...document.querySelectorAll('[data-ct="top-title"]')].some(e=>on(e)&&tx(e)==='First steps')&&[...document.querySelectorAll('span')].some(e=>on(e)&&/^(Lesson )?\d+ of 10\s*\u25be?$/.test(tx(e))&&!!front(e));   // LS31: the course's own page - its board, its title and its count. KEYED AGAIN 24 Dec 2026: the count has its small arrow in it as a piece of its own, so it is no leaf, and the course opened by the card read as 'no lesson and no Discover' (15 of 49 red at 4298c830)
   return {welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)) /* not Home's coach line, 'New to chess? Lock in the endgame basics' */,today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),
     name:course?'First steps':(nm||names[0]||null),course,names,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
     gotIt:!!btns.find(e=>/^Watch the moves/.test(tx(e))&&on(e)),ll:localStorage.getItem('ct_lastlesson'),first:localStorage.getItem('ct_firstlesson'),lib:!!window.__ctLessonsLoaded};
@@ -68,6 +72,13 @@ L.run(async()=>{
     const libUp=()=>b.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).then(()=>b.settle(300)).catch(()=>L.note(P+'the lessons did not load in 15 s'));
     const pick=async(words)=>{await b.page.locator('[data-ct="welcome"] button',{hasText:words}).first().click();await b.settle(700);};
     const tap=async(c)=>{await b.page.mouse.click(c.x,c.y);await b.settle(1500);};
+    // the streak card's row as it is painted, found by its words: the pieces between its first line and the line under them, the lesson's label, and the top of the Discover tile under the card (beside it sideways)
+    const row=()=>b.page.evaluate(()=>{const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=(x)=>Math.round(x*10)/10,at=(e)=>{const q=e.getBoundingClientRect(),h=q.width>1?document.elementFromPoint(q.left+q.width/2,Math.min(innerHeight-2,q.top+q.height/2)):null;return !!h&&(h===e||e.contains(h));};
+      const c=[...document.querySelectorAll('button')].find(e=>/Today [0-3] of 3/.test(tx(e)));if(!c)return null;const nx=[...c.querySelectorAll('span')].find(e=>/^Next \u203a$/.test(tx(e)));if(!nx)return null;const q=c.getBoundingClientRect(),kids=[...nx.parentElement.children];
+      const lab=kids[0].lastElementChild,cs=getComputedStyle(lab),wide=(t)=>{const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+cs.font;m.textContent=t;document.body.appendChild(m);const w=m.getBoundingClientRect().width;m.remove();return w;};
+      const name=lab.textContent.replace(/^Continue: /,''),head=lab.textContent.slice(0,lab.textContent.length-name.length),tile=[...document.querySelectorAll('button')].find(e=>/^\S* ?Discover\b/.test(tx(e))&&e.getBoundingClientRect().height>60&&at(e));
+      return {h:r1(q.height),right:r1(q.right),tile:tile?r1(tile.getBoundingClientRect().top):null,name,cut:lab.scrollWidth>lab.clientWidth+1,dots:cs.textOverflow==='ellipsis'&&cs.whiteSpace==='nowrap'&&cs.overflowX==='hidden',box:lab.clientWidth,four:Math.ceil(wide(head+name.slice(0,4)+'\u2026')),
+        kids:kids.map(e=>{const k=e.getBoundingClientRect(),t=e.lastElementChild||e;return {t:tx(e),l:r1(k.left),r:r1(k.right),cy:r1(k.top+k.height/2),whole:t.scrollWidth<=t.clientWidth+1||!t.clientWidth};})};});
     const where=(m)=>(m.today?'Home is still up':m.discover?'Discover ("What do you want to learn?")':m.name?'the lesson '+m.name:'no lesson and no Discover');
     let QG=null;   // the Queen's Gambit's stored number, read from the pick below
     if(ONLY==='g'){await reset();await libUp();await pick('I play sometimes');QG=(await look()).first;}
@@ -94,7 +105,16 @@ L.run(async()=>{
     if(ONLY!=='g'){await reset({ct_welcome:'new',ct_firstlesson:'0',ct_demodone:'1'});await libUp();const h=await look();
       L.say(!!h.today&&!h.nh&&!/Continue:/.test(h.today.txt),P+'TC-HM11e DENOMINATOR once the app has been used the New here card is gone and the streak card has no lesson to go on with',{today:h.today&&h.today.txt,nh:!!h.nh});
       if(h.today){await tap(h.today);const a=await look();
-        L.say(a.discover&&!a.today&&a.ll==null,P+'TC-HM11e its streak card opens Discover, as before: '+where(a),{discover:a.discover,ll:a.ll});}}
+        L.say(a.discover&&!a.today&&a.ll==null,P+'TC-HM11e its streak card opens Discover, as before: '+where(a),{discover:a.discover,ll:a.ll});}
+      // i: Home without and with a lesson to go on with, the Queen's Gambit and then the longest name of the library: once the app has been used, and on his phone, upright and sideways, with the New here
+      // card still up (sideways it stands beside this card, which has half the screen then)
+      const lib=await b.page.evaluate(()=>{const C=window.CTLESSONS||{},A=[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]).map(o=>o.name),long=A.slice().sort((x,y)=>y.length-x.length)[0];return [["Queen's Gambit",A.indexOf("Queen's Gambit")],[long,A.indexOf(long)]];});
+      for(const [who,used] of [['the app used',{ct_demodone:'1'}]].concat(geo==='kunal761'||geo==='w761h375'?[['New here still up',{}]]:[])){const as=async(o)=>{await reset(Object.assign({ct_welcome:'new',ct_firstlesson:'0',ct_libmig549:'1',ct_libmig550:'1',ct_libmig557:'1'},used,o));await libUp();return row();};const r0=await as({});
+       for(const [name,at] of lib){const r=await as({ct_lastlesson:String(at)}),k=r?r.kids:[],bad=[];
+        if(!r||!r0)bad.push('no card to read');else{if(at<0||r.name!==name)bad.push('the card names '+r.name);if(k.length!==4||k[1].t!=='Puzzle'||k[2].t!=='Puzzle')bad.push('its pieces read '+k.map(x=>x.t).join(' | '));if(Math.abs(r.h-r0.h)>0.5)bad.push('the card is '+r.h+' tall, '+r0.h+' without a lesson');if(r.tile==null||Math.abs(r.tile-r0.tile)>0.5)bad.push('Discover stands at '+r.tile+', '+r0.tile+' without a lesson');
+          if(k.some(x=>Math.abs(x.cy-k[0].cy)>1.5))bad.push('not on one line: '+k.map(x=>x.cy).join(', '));if(k.some((x,i)=>i&&x.l<k[i-1].r-0.5)||(k.length&&k[k.length-1].r>r.right-8))bad.push('a piece runs over the next or out of the card: '+k.map(x=>x.l+' to '+x.r).join(', '));if(k.slice(1).some(x=>!x.whole))bad.push('a Puzzle or Next is cut');
+          if(r.cut&&!r.dots)bad.push('the name is cut without three dots');if(r.cut&&r.box<r.four)bad.push('fewer than four letters of the name to read ('+r.box+' points, they need '+r.four+')');}
+        L.say(!bad.length,P+'TC-HM11i '+who+', with "'+name+'" to go on with the card is '+(r&&r.h)+' tall, as without a lesson, and the three dots and Next stand on one line; the name '+(r&&r.cut?'ends in three dots':'is whole')+(bad.length?' - NOT: '+bad.join('; '):''),{r,r0:r0&&[r0.h,r0.tile]});}}}
     if(FULL[geo]){
       // f: a lesson to go on with - for a player the New here card still counts as new (opened and left), and for one who has used the app
       for(const [who,store] of ONLY==='g'?[]:[['a lesson opened and left, New here still up',{}],['the app used',{ct_demodone:'1'}]]){

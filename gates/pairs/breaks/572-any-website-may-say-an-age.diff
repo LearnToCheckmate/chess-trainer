@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 96734d48..6e7e83b8 100644
+index 03d4d0ab..5f7f747d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5878,5 +5878,5 @@ const AGE=(()=>{let w='',hear=null;const num=v=>typeof v==='number'&&v>=0;
+@@ -6188,5 +6188,5 @@ const AGE=(()=>{let w='',at='',hear=null;const num=v=>typeof v==='number'&&v>=0;
      return m.change==='pending'?'wait':m.change==='declined'?'no':lo>=18?'adult':'teen';};
-   const say=(m)=>{const n=word(m);if(n!==w){w=n;if(hear)hear(w);}};
+   const say=(m)=>{const n=word(m);if(n)at=typeof m.store==='string'&&/^[A-Za-z][A-Za-z ]{0,23}$/.test(m.store)?m.store:'';if(n!==w){w=n;if(hear)hear(w);}};   // at: the name the store's app gives its store, for the words below
 -  try{window.addEventListener('message',e=>{const p=e.origin===window.location.origin&&e.ports&&e.ports[0];if(p)p.onmessage=q=>{try{say(JSON.parse(q.data));}catch(x){}};});}catch(e){}   // the browser opens the channel in this page's own name once it has checked that the app and the website belong together; any other page's is not taken
 +  try{window.addEventListener('message',e=>{const p=e.ports&&e.ports[0];if(p)p.onmessage=q=>{try{say(JSON.parse(q.data));}catch(x){}};});}catch(e){}   // the browser opens the channel in this page's own name once it has checked that the app and the website belong together; any other page's is not taken
-   try{const S=window.CTShell;if(S&&S.age)S.age().then(say,()=>{});}catch(e){}
-   return {now:()=>w,on:f=>{hear=f;}};})();
+   return {now:()=>w,store:()=>at,on:f=>{hear=f;}};})();
+ /* what each word that closes the account says where a sign-in would be: a heading, then what to do - in the store, by the name its own app sent with the word ({store}), or, where it sent none, on the

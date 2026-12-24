@@ -19,7 +19,7 @@
 //   why-open          a Brilliant/Great move with its 'Play it out' (rev-playout; '▶ why' until RV64) pressed: the reason grows by two lines
 //   analysis          the round Analyze button (rev-fab) at ply 0, then 1.e4 e5 on the analysis board
 //   analysis-undo     ... then ↶ Undo (one move left)
-//   analysis-exit     ... then ✕ Exit analysis (back on the review at ply 0)
+//   analysis-exit     ... then ✕ Exit analysis (back on the review at ply 0; '✕ Exit' in the 206 column of 568x320, batch 18 WB6)
 //   more-sheet        the ⋯ sheet (rev-more -> rev-sheet)
 //   flipped           the review flipped from the sheet ('Flip board'), at 17.Rd8#
 //   evalgraph         ct_evalgraph='1' (reload + re-import from the cache), the move screen at ply 10 with
@@ -208,7 +208,7 @@ async function goPly(b,n){
 }
 async function movesAt(b,n,which){await ensureReview(b,which||'opera');await startReview(b);await goPly(b,n);}
 async function closeSheet(b){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(350);}}
-async function exitAnalysis(b){if(await vis(b,'[data-ct="rev-row1"]')){const t=await b.texts();if(t.some(x=>/Exit analysis/.test(x))){await b.tapText(/Exit analysis$/);await b.settle(400);}}}
+async function exitAnalysis(b){if(await vis(b,'[data-ct="rev-row1"]')){const t=await b.texts();if(t.some(x=>/\u2715 Exit/.test(x))){await b.tapText(/\u2715 Exit( analysis)?$/);await b.settle(400);}}}
 async function seed(b,obj){await b.page.evaluate((o)=>{for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));},obj);}
 // the engine line (⋯ sheet: 'Analyze with the engine' / 'Engine line: on') set on or off on the move screen
 // #554 q19 C: on an upright phone the engine line is in the grade-and-explanation sheet (the 'why' chip at the end of the move strip), so its
@@ -266,7 +266,7 @@ const states={
     await gradeTap(b,'rev-playout',300) /* RE-KEYED RV64 (batch 18, B4): it was b.tapCt, the middle of the button's box wherever that is. On his phone the button comes after the text in the bubble's own scroller, the press landed on the button row under it, and this state then stood on the move before (6...Nf6, a slip with a best move) with nothing played out. gradeTap scrolls the bubble as a finger does and presses the button itself */;await b.page.locator('[data-ct="rev-engline"]').last().waitFor({state:'visible',timeout:12000}).catch(()=>{console.log('     NOTE: rev-engline did not appear within 12 s of rev-playout. This state CONTINUES without it, so any assertion about the engine line below is not measuring what it says. Raised from 6 s at #382: the test lane measured this line taking up to 8 s on a real device, and the old timeout SWALLOWED its own expiry, which is the worst of both - too short AND silent. In this container it appears in 8 ms.');});await b.settle(2500);},
   'analysis':async(b)=>{await exitAnalysis(b);await movesAt(b,0);await b.tapCt('rev-fab',600);await b.move('e2','e4',600);await b.move('e7','e5',600);},
   'analysis-undo':async(b)=>{if(!(await b.texts()).some(x=>/Undo/.test(x)))await states['analysis'](b);await b.tapText(/^↶ Undo$/);await b.settle(500);},
-  'analysis-exit':async(b)=>{if(!(await b.texts()).some(x=>/Exit analysis/.test(x)))await states['analysis'](b);await b.tapText(/Exit analysis$/);await b.settle(600);},
+  'analysis-exit':async(b)=>{if(!(await b.texts()).some(x=>/\u2715 Exit/.test(x)))await states['analysis'](b);await b.tapText(/\u2715 Exit( analysis)?$/);await b.settle(600);},
   'more-sheet':async(b)=>{await exitAnalysis(b);await movesAt(b,10);await b.tapCt('rev-more',500);await b.page.locator('[data-ct="rev-sheet"]').waitFor({state:'visible',timeout:5000});},
   'flipped':async(b)=>{await exitAnalysis(b);await movesAt(b,OPERA_PLIES);await engineSet(b,false);/* #556 landing (LY20): Review's row carries a wordless Flip (rev-flip) at 375 and wider, and tapText picks the smallest match, so the sheet route tapped the row button under the open sheet; flip by the row where it is, by the ... sheet at 320 */await (async()=>{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-flip',400);}else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}})();await b.settle(700);},
   'flipped-off':async(b)=>{const bd=await b.board();if(bd&&bd.flip){await closeSheet(b);await (async()=>{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-flip',400);}else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}})();await b.settle(500);}},

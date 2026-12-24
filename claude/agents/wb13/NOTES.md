@@ -36,7 +36,8 @@ Only the age group and a parent's answer are read. Google's other fields (how th
 
 The answer becomes one word in a variable of the open page (chess.jsx, AGE). It is in no storage, no request and no log. When the page is loaded again the app tells it again.
 Android: Age.java asks, and speaks to the page over the browser's own channel between an app and its website, in the website's own name and only to it. It is not put in the address: the browser would keep that in its history.
-iPhone: ShellPlugin.swift asks, ios/shell/shell.js hands it to the page.
+iPhone: ShellPlugin.swift asks, and ios/shell/shell.js tells the page once it has loaded, by the same kind of message, so the website's files know nothing of the iPhone app.
+Where the sentence sends him: the Android app sends its store's name with the answer, and the sentence names it. The iPhone app sends none, and the sentence names the iPhone or its Settings. The web app names no store itself: Apple's rule 2.3.10 takes no other store's name in an iPhone app, and the files are the same.
 
 One choice in it, made the simple way: Apple also says how an age was given. An adult who typed it in without a check (selfDeclared) counts as 18 and over here, as Apple sends it. The laws let an app rely on what the store sends. Apple's own example (developer.apple.com/documentation/declaredagerange/implementing-age-assurance-and-permissions) holds such a person back, but only when the app has a significant change to tell. Google holds an unchecked adult back itself: its answer is then "not known yet".
 

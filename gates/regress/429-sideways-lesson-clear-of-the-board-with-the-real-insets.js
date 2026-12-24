@@ -131,8 +131,9 @@ const key=C=>C.g+(C.ins?'+'+C.ins:'');
 const label=C=>C.g.replace(/^w(\d+)h(\d+)$/,'$1x$2')+(C.ins?'+'+C.ins:'');
 const ONLY=(process.env.CT_G429_CELLS||'').split(';').map(s=>s.trim()).filter(Boolean);
 // the board as the tree before (b6eb08c4, trial 7988c501ed7a) measured it at each cell, [left, top, width]
-const BOARD={'w812h375+0,21,47,47':[50,0,375],'w844h390+0,21,47,47':[50,0,390],'w761h375+0,21,47,47':[50,0,375],'w761h375':[3,0,375],'w667h375':[3,0,375],'w568h320':[3,21,278],'w1280h600+0,0,47,0':[96.5,0,600],
-  'w720h360':[3,0,360],'w640h360':[3,5,350]};   /* these two: the tree before the label fix, trial b480d07df6e4 */
+const BOARD={'w812h375+0,21,47,47':[50,0,375],'w844h390+0,21,47,47':[50,0,390],'w761h375+0,21,47,47':[50,0,375],'w761h375':[3,0,375],'w667h375':[3,0,375],'w568h320':[3,0,320],'w1280h600+0,0,47,0':[96.5,0,600],
+  'w720h360':[3,0,360],'w640h360':[3,0,360]};   /* these two: the tree before the label fix, trial b480d07df6e4 */
+// RE-KEYED batch 18 WB6 (B5, 24 Dec 2026): the board takes the whole height at every size here - 568x320 was [3,21,278] and 640x360 [3,5,350] while a lesson's column kept 270 of the width; it keeps 226 now. The foot's rows below hold, they stand on the window's edge.
 // the tops of the foot's two rows on the tree before the label fix (trial b480d07df6e4): [the icon row, the lesson row]; each row is 44 tall
 const ROWS={'w812h375+0,21,47,47':[259,306],'w844h390+0,21,47,47':[274,321],'w761h375+0,21,47,47':[259,306],'w761h375':[280,327],'w720h360':[265,312],'w667h375':[280,327],'w640h360':[265,312],'w568h320':[225,272],'w1280h600+0,0,47,0':[482,538] /* LY39: [505,552] until then */};
 // RE-KEYED batch 18 LY39 (B20; his A on question 284, 'yes, one right column on every screen with a board'; gate 593): in a window 600 or more tall, an iPad's or a computer's, each of the two rows

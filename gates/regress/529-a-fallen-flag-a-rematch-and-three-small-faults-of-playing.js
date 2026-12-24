@@ -1,6 +1,6 @@
 'use strict';
 // GEOMETRY: nothing in arms (a), (b), (c), (d) and (g) depends on the screen, so his phone (kunal761, 375x761 with insets, R19) is the one size; (e) is about a sideways column narrower
-// than its line and is read in two windows, each reached by turning the phone in the middle of a game: 568x320 (a column drawn 302 wide) and 480x320 (250, the narrowest): see LINES.
+// than its line and is read in two windows, each reached by turning the phone in the middle of a game: 660x320 (a column drawn 302 wide) and 568x320 (210, the smallest phone): see LINES.
 // THE ENGINE BRANCH: no launch names ct_pool. The computer in (e) and (f) is Pip, the app's own engine; the other arms need none.
 // gates/regress/529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js - PL15. TC-PL15a..g. US-R342.
 //
@@ -13,7 +13,7 @@
 //   b  on his phone, his flag down: a move with 1+1 and a mate without added seconds are not played, and the game is lost on time
 //   c  the winner's phone claims the same game: the same fields; and a move in time still gets its second
 //   d  a rematch is counted in the rating, once each, on the phone that accepts it, and the first game stays counted once
-//   e  568x320 and 480x320: a line longer than the column stands whole - on one line of 12 where that holds it (568x320), else on two (480x320) - between the bar and the graph, and
+//   e  660x320 and 568x320: a line longer than the column stands whole - on one line of 12 where that holds it (660x320), else on two (568x320) - between the bar and the graph, and
 //      nothing round it moves
 //   f  after 1.e4 e5 2.Nf3 Nc6 in the Italian lesson, Play this position numbers the next move 3
 //   g  the menu's Online keeps the kept game, in one tap; a finished game, which nothing keeps, still asks
@@ -113,21 +113,23 @@ async function rematch(){
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();
 }
 
-// ── (e) the line over the moves at 568x320 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ── (e) the line over the moves, sideways ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const LINE=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return q.height<1?null:{l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom)};};const q=k=>[...document.querySelectorAll('[data-ct="'+k+'"]')].find(e=>e.getBoundingClientRect().height>0)||null;
   const e=q('play-opening');if(!e)return null;const t=(e.innerText||'').replace(/\s+/g,' ').trim();const cs=getComputedStyle(e);const c=document.createElement('canvas').getContext('2d');c.font='600 13px '+cs.fontFamily;
   const g=document.createRange();g.selectNodeContents(e);const rows=[];for(const y of g.getClientRects()){if(y.width<1)continue;const m=(y.top+y.bottom)/2;const o=rows.find(z=>Math.abs((z.t+z.b)/2-m)<5);if(o){o.l=Math.min(o.l,y.left);o.r=Math.max(o.r,y.right);}else rows.push({t:y.top,b:y.bottom,l:y.left,r:y.right});}
   const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,z)=>z.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   return {t:t==='\u00a0'?'':t,need:r1(c.measureText(t).width),fs:parseFloat(cs.fontSize),op:+cs.opacity,rows:rows.map(z=>({l:r1(z.l),t:r1(z.t),r:r1(z.r),b:r1(z.b)})),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,box:R(e),around:{bar:R(q('pbar-top')),slot:R(q('play-context')),graph:R(q('play-graph')),moves:R(q('play-moverow')),his:R(q('pbar-bottom')),row:R(q('play-ctlrow')),board:R(bd)}};};
 // TWO WINDOWS, EACH REACHED AS A PLAYER REACHES IT, BY TURNING THE PHONE IN THE MIDDLE OF A GAME [mended batch 18, B4, with the red of this arm's first run in a browser]:
-//   568x320  the window this arm read from the start, and where the fault stood: the board is 228, the column asks for 320 (sideW) and is drawn 302 wide, for the eval bar beside the board
+// THE WINDOWS WERE 568x320 (this 302) AND 480x320 (250) UNTIL batch 18 WB6 (B5): the column of a small phone gives way to the board now, so at 568x320 the board is 320 of 320 and the column
+// is drawn 210. The column of 302 that asks for 320, where the fault stood, is 660x320's, and the narrow one is the smallest phone's own.
+//   660x320  the column this arm read from the start, and where the fault stood: it asks for 320 (sideW) and is drawn 302 wide, for the eval bar beside the board
 //            takes its 18 out of it. 'The knight on f6 attacks your pawn on e4.' needs 310.6 - wider than the column, narrower than what the column asks for. The app tested the width it
 //            asks for, took the line to fit and cut it (the red on c3d44714). It stands whole on one line of 12 now (286.7 wide), on the row's own line.
-//   480x320  the narrowest sideways column there is, 250: the same line takes two lines of 12 there, in the row's 18 and the gaps over and under it (99 to 129, the bar's foot to the graph).
+//   568x320  the smallest phone there is, a column of 210: the same line takes two lines of 12 there, in the row's 18 and the gaps over and under it (99 to 129, the bar's foot to the graph).
 // What stands under the line is the eval graph where it is drawn, else the moves' row: the line must end above whichever it is.
 // (WITHDRAWN, 91b20930's second window: it read 320x568 turned beside "568x320 with his insets kept" and found the two alike to the point - board 228, column 302, bar to 99, graph from 129.
 // The launch's insets change nothing sideways here, so that was one window read twice, and its note that no phone is shaped so was wrong.)
-const LINES={'568x320':{w:568,h:320},'480x320':{w:480,h:320}};
+const LINES={'660x320':{w:660,h:320},'568x320':{w:568,h:320}};
 async function line(cell){
   const C=LINES[cell],T='TC-PL15e '+cell+', against Pip: ';const b=await L.launch({geo:FULL,name:'g529-line-'+cell});await b.open();const seen=[];
   const wide=(s)=>s.around.slot.r-s.around.slot.l,under=(s)=>s.around.graph||s.around.moves;
@@ -181,7 +183,7 @@ L.run(async()=>{
   if(runs('unit'))unit();
   if(runs('late'))await lateMoves();
   if(runs('rematch'))await rematch();
-  if(runs('line')){await line('568x320');await line('480x320');}
+  if(runs('line')){await line('660x320');await line('568x320');}
   if(runs('lesson'))await lesson();
   if(runs('menu'))await menu();
 },'529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing');
