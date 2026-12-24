@@ -1,14 +1,15 @@
 'use strict';
-// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366 - and the 13-inch one, 1032x1376, all fifteen screens; the first of them also with Tactics' hint up, and from its Home Screen
+// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366 - and the 13-inch one, 1032x1376, all fifteen screens; the first of them also with Tactics' hint up, the first two with the four screens of 24 Dec 2026, and from its Home Screen
 // icon (real insets 24 and 20, nine screens), and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change (six screens).
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: a lesson in its demo, in practice and done; Tactics and Strategy at their first card, a motif solved; Puzzles in training, with a hint, solved and after a wrong move, and free play;
 //   the mistakes drill; a game against the computer after two moves of each side and one given up; Pass & Play; a live online game by a stand-in; Review on a move with its bubble closed and
-//   open, and its analysis board (one recorded game). NEVER VISITS: the Brilliant drill (the mistakes drill's own component), the Lichess page, First steps and the notation page (their own
+//   open, and its analysis board (one recorded game); Look twice at its first look, 3 minutes before its first move, In your head at its first question, and a great game at its first move (820x1180
+//   and 768x1024). NEVER VISITS: the drill's other uses (a win or a level ending played again, moves made too fast: the mistakes drill's own component), a run of 3 minutes that has ended, the Brilliant drill (the mistakes drill's own component), the Lichess page, First steps and the notation page (their own
 //   gates 544, 545 and 474), a coach game, a game with a clock against the computer, larger system text, the split view of two apps, iOS Safari's own fonts.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; the review is recorded (gates/fixtures/opera-review-cache.json); the game against the computer is played by the app's own engine and no
 // assertion reads what it answered.
-// gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js - LY37. TC-LY37a..p. US-R406.
+// gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js - LY37. TC-LY37a..q. US-R406.
 //
 // WHY [batch 18, jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23; Kunal's answer A on question 282, 4:11pm ET Wed 23 Dec 2026, 'yes, one rule for every screen with a board on
 // an upright iPad', on the picture the Desk holds for that question]: every screen with a board had its own widths and a phone's words on an iPad - Puzzles' card and rows 440 wide under a board of
@@ -23,6 +24,8 @@
 //   g  a player's name stands in the middle of its bar
 //   h  the board's letters have one ink on every board, and the pieces one size (the pieces on a phone too: 24 Dec 2026, Tactics and Strategy drew them 37 in a square of 46.9)
 //   i  Review has its own top row - Back, the title, More, the menu - and its sentence in the white bubble
+//   q  [24 Dec 2026, B20: the four screens that came that day] Look twice and 3 minutes have one row of buttons, and keep the place of the second under it: Look twice's count stands there, and under
+//      a run nothing, so that the board stands where it stands on Puzzles
 //   j  on a phone nothing of it is on the page: no mark, no sheet, rows of 44, the card and the board where they were
 //   k  zero app errors
 //   o  [the lead, from B3's store pictures, Thu 24 Dec 2026: a hint's bubble lay on the task while the room over the card stood empty] while the app says something in the white bubble the card stands
@@ -73,6 +76,9 @@ const READ=()=>{const f=(v)=>Math.round(v*10)/10,cs=(e)=>getComputedStyle(e);con
 // each screen: what it stores, how it is opened; its rows under the board by the names of the buttons that must be in them
 // from, then: the screen grows out of the one before it by its own tap, so no new page is loaded for it
 const TRY=/^(✋ Now I'll try it|Now I'll try it)$/;
+// a tab, then one door after another; the last name is what must be on the page at the end. In your head opens once twenty puzzles are solved: two more here
+const doors=async(b,tab,ks)=>{await b.tile(tab);for(let i=0;i<ks.length;i++){const e=b.page.locator('[data-ct="'+ks[i]+'"]').first();await e.waitFor({state:'visible',timeout:15000});if(i===ks.length-1)break;await e.scrollIntoViewIfNeeded();await b.settle(200);await e.click();}await b.settle(700);};
+const NEW_AT=['w820h1180','w768h1024'],NEW_STORE={ct_demodone:'1',ct_bril_reset_v1:'1'},HEAD_STORE={...NEW_STORE,[Z.PZKEY]:{solved:Object.fromEntries(((Z.PACK&&Z.PACK.PZ)||[]).slice(0,22).map(p=>[p.id,1])),streak:4,streakAt:1791000000000,best:6,xp:900,online:0,onlineIds:{}}};
 const SCREENS={
   demo:{open:async b=>{await D.states['demo-m4'](b);},rows:[/^Forward a move$/,/^Next lesson/],card:'words',line:/^1\./},
   practice:{open:async b=>{await D.states['practice-m0'](b);},from:'demo',then:async b=>{await D.tapBtn(b,TRY,600);},rows:[/^More for this lesson$/,/^Next lesson/]},
@@ -90,6 +96,11 @@ const SCREENS={
   review:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);},rows:[/^Next move$/],bars:true,review:true},
   reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await WHY(b);},from:'review',then:async b=>{await WHY(b);},rows:[/^Next move$/],review:true,bubble:true},
   analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/^Back to the game$/],bars:true,review:true,ana:true},
+  /* the screens of 24 Dec 2026: Look twice (DR18), 3 minutes (PZ25), In your head (PZ26), a great game (LS45). one: a single row, with the second row's place kept under it */
+  twice:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Puzzles',['twice-door','twice-q']);},rows:[/^Yes, a slip$/],one:true},
+  run3:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Puzzles',['pz-three','run-box']);},rows:[/^Skip/],one:true},
+  head:{at:NEW_AT,store:HEAD_STORE,open:async b=>{await doors(b,'Puzzles',['pz-head','head-say']);},rows:[/^Show me$/]},
+  great:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Discover',['disc-great','great-row','pz-msg']);},rows:[/^Show move$/,/^Previous move$/]},
   engine:{at:['w820h1180','w768h1024'],own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await ENG(b);},from:'analysis',then:async b=>{await P.tapBtn(b,/Exit analysis$/,800);await R.goPly(b,10);await ENG(b);},rows:[/^Next move$/],bars:true,review:true,cards:true},
 };
 const WHY=async b=>{R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);};
@@ -131,7 +142,8 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
 function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=up.length?out[up[0]].vw:0,t=W.map(x=>x[2]);
   // the board is the page's whole width everywhere, and starts at 226; higher only where the page is too short for that: then nothing is left under its rows, which are at their 44
   const under=(k)=>{const o=out[k],u=o.btn.filter(x=>x.top&&x.t>=o.board.b-0.5);return {free:r1(o.vh-o.safeB-Math.max(...u.map(x=>x.b))),row:r1(Math.max(...u.map(x=>x.b-x.t)))};},high=W.filter(x=>x[2]<226-1.5).map(x=>[x[0],x[2],under(x[0])]);
-  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&t.every(v=>v<=226+1.5)&&high.every(x=>x[2].row<=45.5&&x[2].free<=15),geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, the whole page; it starts at 226 on '+(up.length-high.length)+' of them'+(high.length?', higher where the page has no room left: '+high.map(x=>x[0]+' '+x[1]).join(', '):''),{W,high});
+  const kept=(k)=>SCREENS[k]&&SCREENS[k].one?ROW:0;   /* q: the second row's place under a single row is no free room */
+  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&t.every(v=>v<=226+1.5)&&high.every(x=>x[2].row<=45.5&&x[2].free<=15+kept(x[0])),geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, the whole page; it starts at 226 on '+(up.length-high.length)+' of them'+(high.length?', higher where the page has no room left: '+high.map(x=>x[0]+' '+x[1]).join(', '):''),{W,high});
   const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]);
   L.say(ink.length>1&&new Set(ink.map(x=>x[1])).size===1&&ink[0][1].length>0,geo+': TC-LY37h the board\'s letters have one ink on every board: '+[...new Set(ink.map(x=>x[1]))].join(' AND '),ink);
   pieces(geo,out);}

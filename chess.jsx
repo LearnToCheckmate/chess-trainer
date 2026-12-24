@@ -8303,11 +8303,12 @@ function runEndTxt(r){const b=runBestTidy(r.was),m=r.miss.length,best=r.n>(b?b.n
     say:best?'Your best so far.'+(b?' It was '+b.n+'.':''):!b?'Try again: the first ones are easy.':r.n===b.n?'As many as your best.':'Your best is '+b.n+(b.d?', from '+glDay(b.d+'T12:00:00'):'')+'.'};}
 /* the box over the board by the room it has (w by h): the sizes of its words, its marks and its edges, and whether the task takes one line or two. The longest task ("White to move: find the best move") is
    19.6 times its size wide in the widest face a phone may draw it in; 13.5 is the smallest it gets on one line. tall: as drawn. big: an iPad's, from 360 wide. low: 320x568, and two lines where the box is
-   narrow (a small phone sideways). row: there is room for one line only (360x512), and all stands beside each other. The heights: each edge y and 1, the task's lines at 1.25, the clock, the names at 1.25 */
+   narrow (a small phone sideways). row: there is room for one line only (360x512), and all stands beside each other. The heights: each edge y and 1, the task's lines at 1.25, the clock, the names at 1.25.
+   On an iPad and a computer (big) the iPads' own rule holds here too (LY37 and LY39): the task is 17 or more, on two lines where one has no room for that, and its small words 13 or more; where none of that fits, the phone's own */
 function runForm(w,h,big){
-  const low={k:'low',y:6,x:12,f:15,c:30,n:26,d:15,l:12,g:6,s:14,lines:1};
-  for(const s of [{k:'big',y:12,x:18,f:20,c:48,n:42,d:21,l:15,g:9,s:28,lines:1},{k:'tall',y:10,x:14,f:16,c:39,n:34,d:17,l:12.5,g:7,s:28,lines:1},low,{...low,lines:2}].slice(big&&w>=360?0:1)){
-    const f=s.lines===1?Math.min(s.f,Math.floor((w-2*s.x-2)/19.8*2)/2):s.f;if(f>=13.5&&2*s.y+2+s.lines*f*1.25+s.c+s.l*1.25<=h)return {...s,f};}
+  const tall={k:'tall',y:10,x:14,f:16,c:39,n:34,d:17,l:12.5,g:7,s:28,lines:1},low={k:'low',y:6,x:12,f:15,c:30,n:26,d:15,l:12,g:6,s:14,lines:1},two=(q)=>({...q,lines:2}),pad=(q)=>({...q,f:17,l:13}),own=[tall,low,two(low)];
+  for(const s of big?[...(w>=360?[{k:'big',y:12,x:18,f:20,c:48,n:42,d:21,l:15,g:9,s:28,lines:1}]:[]),...[tall,...(w>=300?[two(tall)]:[]),low,two(low)].map(pad),...own]:own){
+    const f=s.lines===1?Math.min(s.f,Math.floor((w-2*s.x-2)/19.8*2)/2):s.f;if(f>=(s.f>=17?17:13.5)&&2*s.y+2+s.lines*f*1.25+s.c+s.l*1.25<=h)return {...s,f};}
   return {k:'row',y:0,x:10,f:13,c:21,n:21,d:13,l:12,g:3,s:8,lines:2};}
 // the last words of the practice of the ones he missed (drillEndTxt asks). tight: the one line of a short phone's card
 function runMissTxt(d,tight){const pop=d.fixed>0?'\u{1F389} ':'';return pop+(tight?(d.n===1?(d.fixed?'You found it':'Not this time'):('You found '+d.fixed+' of '+d.n)):d.n===1?(d.fixed?'You found the one you missed.':'That was the only one: not this time.'):('That was the last one: you found '+d.fixed+' of the '+d.n+' you missed.'));}
@@ -8324,7 +8325,7 @@ function pzHeadFit(W,w,T,S){const v=(k)=>w[k]||0,g=W<300?8:12,dT=T*1.08,dS=S*1.0
    pop-up on the board (the end, or Go on after he has left the app). THE SCREEN UNDER IT STAYS WHOLE: Puzzles' card and its rows of buttons keep their places, unseen (RUN_CSS), and these parts are laid
    over them by their own measure (room), so the board stands where it stands on Puzzles at every size and text size, and no rule of the screen has to know of the run. The box stands 8 above the board, in
    the room between the top row and it: 108 tall as drawn, less where there is less (80 at 320x568), and one line where there is no more than that (360x512; runForm). Sideways it is under the top row, and Skip
-   and Stop are over the buttons' first row. */
+   and Stop are over the buttons' first row (on an iPad and a computer over their last, at the foot, where every screen's last row ends: LY39). */
 const RUN_CSS='[data-ct="pz-card"],[data-ct="pz-head-room"],[data-ct="pz-bottom"]{visibility:hidden!important}';
 function RunClock({r}){const say=()=>fmtClock(runLeft(r,Date.now()));const [,set]=useState('');useEffect(()=>{if(r.at===null)return;const t=setInterval(()=>set(say()),100);return()=>clearInterval(t);},[r.at,r.left]);return say();}
 function RunBox({r,p,h,w,big}){
@@ -16597,7 +16598,7 @@ function AppMain(){
   useEffect(()=>{if(runRankRef.current&&mode==='puzzle'&&pzView==='roadmap'&&!homeScreen&&!mistakeMode){setPzCelebrate(runRankRef.current);runRankRef.current=null;}},[mode,pzView,homeScreen,mistakeMode]);
   const modeS=(c)=>({...btn(c?'rgba(var(--acr),.42)':'rgba(255,255,255,.1)',c?'2px solid var(--ac2)':'1px solid rgba(255,255,255,.24)','#fff'),backgroundImage:'none',boxShadow:'none',textShadow:'none',letterSpacing:0,padding:c?'7px 4px':'8px 5px',minHeight:58,flex:'1 1 0px',minWidth:'min-content',flexDirection:'column',gap:3,lineHeight:1.2}),modeW=(a,b)=>(<><span data-ct="pz-mode-name" style={{fontWeight:800,whiteSpace:'nowrap',...(_npG(boardPx)<300?{fontSize:13}:null)}}>{a}</span><span data-ct="pz-mode-say" style={{fontSize:12.5,fontWeight:500,color:'rgba(255,255,255,.82)',whiteSpace:'nowrap'}}>{b}</span></>);   // the three small tiles on Puzzles (pz-modes): the box, blue for 3 minutes, and its two lines
   /* what the run draws (RunScreen), once, over the screen: where its parts go is read off the screen itself */
-  const runRoom=()=>{const f=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};},T=pzTopRef.current,q=T&&T.querySelector('[data-ct="pz-toprow"]'),c=T&&T.querySelector('[data-ct="pz-card"]'),w=pzBotRef.current&&pzBotRef.current.firstElementChild;if(!q||!c||!w||!boardRef.current)return null;
+  const runRoom=()=>{const f=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};},T=pzTopRef.current,q=T&&T.querySelector('[data-ct="pz-toprow"]'),c=T&&T.querySelector('[data-ct="pz-card"]'),B=pzBotRef.current,w=B&&((padSide&&B.querySelector('[data-ct="pz-count-row"]') /* LY39: beside the board of an iPad or a computer the last row stands on the foot, as on every screen */)||B.firstElementChild);if(!q||!c||!w||!boardRef.current)return null;
     const card=f(c),row=f(w),board=f(boardRef.current),t=f(q);return {card,row,board,top:t.t+t.h+((pzShort||pzSideLow)?4:8),floor:(wide?row.t:board.t)-8,low:!wide};};
   const runEl=()=><RunScreen r={pzRun} p={curPuz} big={padUp||padSide} room={runRoom} btn={btn} on={{skip:runSkip,stop:runStop,go:runGo,again:()=>runOpen(),practice:runPractice}}/>;
   /* the ones he missed, in the mistakes drill's own screen (drillKindRef 'run'): the puzzle whole, with its hint, its answer and its reasons, and no clock. As on every card of the drill nothing is counted there */
