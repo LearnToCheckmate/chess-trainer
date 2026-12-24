@@ -10,6 +10,6 @@ def ed(p,pairs):
 ed(F+'gal3.jsx',[
  ("fn:(A)=>{A.review(GAL_LONG);},on:()=>[galCt('ana-board'),galCt('ana-progress')],t:6500}","fn:(A)=>{A.review(GAL_LONG,{userColor:'b'});},on:()=>[galCt('ana-board'),galCt('ana-progress')],t:6500}"),
  ("if(!GAL.ready&&!A.busy()){A.review(GAL_LONG);","if(!GAL.ready&&!A.busy()){A.review(GAL_LONG,{userColor:'b'});"),
- ("{id:'MIS',g:'up',jobs:","{id:'MIS',g:'up',w:'all'/* the long review just put its own slips into the drill, as a player's review does */,jobs:"),
+ ("{id:'MIS',g:'up',jobs:","{id:'MIS',g:'up',w:'drill'/* the long review just put its own slips into the drill, as a player's review does */,jobs:"),
 ])
 print('ok')
