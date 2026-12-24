@@ -88,6 +88,17 @@ async function textNodes(b,minFs){return b.page.evaluate((mf)=>{const out=[];con
   out.push({t:t.slice(0,44),fs:Math.round(fs*10)/10,x:Math.round(r.left*10)/10,y:Math.round(r.top*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,right:Math.round(r.right*10)/10,bottom:Math.round(r.bottom*10)/10,visible,clipped:el.scrollWidth>el.clientWidth+1&&st.overflow!=='visible'});}
   return out;},minFs==null?null:minFs);}
 
+// HOME'S DOOR TO THE COACH (#557, batch 18 B11; gate 525 TC-LS27-04 was red on the merged tree): the coach line where Home has room for it, and where it has none - a game
+// in progress on a full Home, a phone held sideways with a game, the smallest sideways phone always - the Coach button in the foot row. Both are found by their WORDS, never
+// by a hook, so a tree with no button reads as no button. Returns {line, button} and, for the one that is there (the line first), its words, its box on the screen, whether
+// it is what is under the finger at its centre, the size of its words on the screen (the column's scale counted) and whether they are cut.
+const COACH_LINE='^\\u{1F393} .* (open|PRO)$',COACH_DOOR='^\\u{1F393}\\s*Coach( PRO)?$';
+async function coachDoor(b){return b.page.evaluate(([ls,ds])=>{const col=document.querySelector('[data-ct="home-col"]');if(!col)return {line:false,button:false,home:false};
+  const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=(n)=>Math.round(n*10)/10;const bs=[...col.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0);
+  const line=bs.find(x=>new RegExp(ls,'u').test(tx(x))),but=bs.find(x=>new RegExp(ds,'u').test(tx(x)));const e=line||but;if(!e)return {line:false,button:false,home:true};
+  const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),z=parseFloat(getComputedStyle(col).zoom)||1;
+  return {line:!!line,button:!!but,home:true,t:tx(e),x:r1(r.left),y:r1(r.top),w:r1(r.width),h:r1(r.height),hit:!!h&&(h===e||e.contains(h)),pt:r1(parseFloat(getComputedStyle(e).fontSize)*z),cut:e.scrollWidth>e.clientWidth+1,vw:innerWidth,vh:innerHeight};},[COACH_LINE,COACH_DOOR]);}
+
 const S={};
 S['home']=async(b)=>{await fresh(b);};
 S['home-bottom']=async(b)=>{await fresh(b);await scrollHome(b,'end');};
@@ -129,7 +140,7 @@ S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapAria(b,/^
 // player does not have (it is their account then), so it is a signed-out state like menu.js's menu-signin: sweep.js reports its Playful runs
 // (the Pro stand-in, signed in) as N/A instead of a locator timeout.
 const signedOut=['home-wave','home-style'];   // home-style taps a Pro style (Look and feel -> Style; the Style chip until #555) as a player WITHOUT Pro (the account sheet's upgrade message); for the Pro stand-in the chip switches the skin, so it is N/A there too
-module.exports={signedOut,states:S,fresh,setStore,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
+module.exports={signedOut,states:S,fresh,setStore,coachDoor,COACH_LINE,COACH_DOOR,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
   notes:'Home is a fixed overlay (zIndex 500, overflowY auto) over Discover: measure its scroll with overlay(b), not lib over(). '+
         'The 🎬/💬 buttons are fixed zIndex 9997 and exist only while Home is up; 👋 is button[title="Sign in"]. Discover is reached by the Discover tile; '+
         'its lists scroll the document (scrollBox/scrollTo). States reset ct_lastlesson/ct_daily3/puzzle progress so the card set is deterministic.'};

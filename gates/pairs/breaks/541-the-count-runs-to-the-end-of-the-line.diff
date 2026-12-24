@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02d57182..9a230bb9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2906,5 +2906,5 @@ function brilLineRead(pos,ucis,sq){
+     g=makeMove(g,m);R.poss.push(g);if(getStatus(g)==='checkmate'){R.mate=true;break;}}
+   const n=R.sans.length;
+-  if(R.mate)R.stop=n-1;else{const cp=new Set(R.caps.map(c=>c.k));for(let k=n-1;k>=0;k--){if(cp.has(k))continue;const end=R.poss[k+1];if(k<n-1?!cp.has(k+1):!(end.turn===them&&_brilWinCap(end))){R.stop=k;break;}}}
++  if(R.mate||n>0)R.stop=n-1;else{const cp=new Set(R.caps.map(c=>c.k));for(let k=n-1;k>=0;k--){if(cp.has(k))continue;const end=R.poss[k+1];if(k<n-1?!cp.has(k+1):!(end.turn===them&&_brilWinCap(end))){R.stop=k;break;}}}
+   const won=[],lost=[];for(const c of R.caps)if(c.k<=R.stop)(c.mine?won:lost).push(c.t);
+   const W=won.slice(),L=[];for(const t of lost){const i=W.indexOf(t);if(i>=0)W.splice(i,1);else L.push(t);}

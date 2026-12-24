@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 761b8351..012d671d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4048,3 +4048,3 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
+      42.d5 of a game set up at move 41 was 'in the opening'; the board says that too, and its cases stand (gate 535, TC-RV74e) */
+-  const _P=revParts(rv),part=(i)=>_P[i]==null?1:_P[i];
++  const _P=revParts(rv),part=(i)=>{const k=i+revBase(rv);return k<16?0:k<50?1:2;};
+   let op=0,mid=0,end=0,blun=0;

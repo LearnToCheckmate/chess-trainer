@@ -42,7 +42,11 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
         let t=Math.max(bq.top,0),b=Math.min(bq.bottom,innerHeight);for(let x=n.parentElement;x&&x!==box;x=x.parentElement){if(getComputedStyle(x).overflowY==='visible')continue;const o=x.getBoundingClientRect();t=Math.max(t,o.top);b=Math.min(b,o.bottom);}
         return {t:r1(q.top),b:r1(q.bottom),see:[r1(t),r1(b)],in:q.height>0&&q.top>=t-1&&q.bottom<=b+1};};
       const st0=sc?sc.scrollTop:0;const got={};
-      for(const k of ['head','text']){const ns=parts[k];if(!ns.length)continue;const f=ns[0],l=ns[ns.length-1];if(sc)sc.scrollTop=0;const a=at(f,f.data.search(/\S/));if(sc)sc.scrollTop=sc.scrollHeight;const z=at(l,l.data.replace(/\s+$/,'').length-1);got[k]={first:a,last:z,n:ns.length};}
+      for(const k of ['head','text']){const ns=parts[k];if(!ns.length)continue;const f=ns[0],l=ns[ns.length-1];if(sc)sc.scrollTop=0;const a=at(f,f.data.search(/\S/));if(sc)sc.scrollTop=sc.scrollHeight;let z=at(l,l.data.replace(/\s+$/,'').length-1);
+        /* TS11: a bubble may end in a button under its words (the practice set's, 44 tall, the last line of what scrolls). With the text at its very end the last WORD then stands above what shows, though a finger
+           brings it back by scrolling up again: where the last character is over the top of what shows, the text is really scrolled back by that much and read once more. A text that cannot be scrolled is not helped by this */
+        if(sc&&!z.in&&z.t<z.see[0]){sc.scrollTop=Math.max(0,sc.scrollTop-(z.see[0]-z.t)-1);z=at(l,l.data.replace(/\s+$/,'').length-1);}
+        got[k]={first:a,last:z,n:ns.length};}
       if(sc)sc.scrollTop=st0;const ks=Object.keys(got);if(ks.length)ends={parts:got,all:ks.every(k=>got[k].first.in&&got[k].last.in)};}
     const clamps=[box,...box.querySelectorAll('*')].filter(e=>{const v=getComputedStyle(e).webkitLineClamp;return v&&v!=='none';}).length;
     const cl=[...box.querySelectorAll('button')].find(e=>/^Close/.test(e.getAttribute('aria-label')||''))||null;let clHit=null;if(cl){const q=cl.getBoundingClientRect();const h=hitOf(q.left+q.width/2,q.top+q.height/2);clHit=!!h&&cl.contains(h);}

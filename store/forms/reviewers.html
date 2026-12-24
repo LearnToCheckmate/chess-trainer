@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title data-app="For app reviewers · {name}">For app reviewers · Chess Trainer</title>
+<style>
+:root{--bg:#0f1217;--ac:#6ea8fe;--ac2:#9cc1ff;--tx:#e7ecf3;--mut:#a7b2c1;--bd:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+.logo{font-weight:800;font-size:18px;color:#fff;letter-spacing:.2px;padding-bottom:14px;border-bottom:1px solid var(--bd);margin-bottom:22px}.logo span{color:var(--ac)}
+h1{font-size:26px;line-height:1.25;margin:.2em 0 .4em;color:#fff}h2{font-size:19px;line-height:1.35;margin:0 0 .2em;color:var(--ac2)}
+.lead{max-width:660px}.part{margin:36px 0 0}.part p{margin:.2em 0 .8em;max-width:660px}
+.part img{display:block;width:100%;max-width:375px;height:auto;border-radius:18px;border:1px solid var(--bd)}
+@media(min-width:760px){.parts{display:grid;grid-template-columns:1fr 1fr;gap:44px 40px;margin-top:36px}.part{margin:0}}
+nav.legal{display:flex;gap:0 14px;flex-wrap:wrap;margin-top:40px;padding-top:8px;border-top:1px solid var(--bd);font-size:14px}
+nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--ac);text-decoration:none}
+</style>
+</head>
+<body>
+<!-- batch 18 WB9: for the people at both stores who look at the app before it goes in, and would rather not sign in. The notes in answers.json point here.
+     The pictures are drawn from the app itself by store/forms/draw.js, with invented players. Nothing links here from the app. -->
+<div class="wrap">
+<div class="logo" data-app="logo">Chess<span>Trainer</span></div>
+<h1>The parts that need an account</h1>
+<p class="lead">Most of the app works without signing in: the openings, the puzzles, the review of a game, and games against the computer. The parts on this page need a Google account. Each picture comes from the app itself. The players in them are invented.</p>
+<div class="parts">
+<section class="part" data-need="online-start"><h2>Online games and Quick match</h2><p>Play, Online, Start game. Quick match finds another player. As White or As Black starts a private game, with a code to share.</p><img src="pics/online-start.jpg" width="750" height="1522" loading="lazy" alt="The screen Play online, with Quick match, As White, As Black, and a box for a code"></section>
+<section class="part" data-need="online-game"><h2>A game against another player</h2><p>Both players see the same board. The row under it has the chat, the draw offer and the way to resign.</p><img src="pics/online-game.jpg" width="750" height="1522" loading="lazy" alt="An online game after three moves, with the other player's name over the board"></section>
+<section class="part" data-need="chat"><h2>Chat and video call</h2><p>Only the two players of a game can write to each other or call. A call starts when one of them taps the button and the other one answers.</p><img src="pics/chat.jpg" width="750" height="1522" loading="lazy" alt="The sheet Chat and video call, with three short messages"></section>
+<section class="part" data-need="friends"><h2>Friends</h2><p>A player adds a friend by username, and the friend has to accept.</p><img src="pics/friends.jpg" width="750" height="1522" loading="lazy" alt="The screen Friends, with the player's own username and three friends"></section>
+<section class="part" data-need="nearby"><h2>Play nearby</h2><p>Only when a player turns it on. Others see the name and a rough area, not the exact place. Stop turns it off.</p><img src="pics/nearby.jpg" width="750" height="1522" loading="lazy" alt="The screen Play nearby, with two players in the same area and the Stop button"></section>
+<section class="part" data-need="tournaments"><h2>Tournaments</h2><p>A player makes one, or joins one that somebody else made.</p><img src="pics/tournaments.jpg" width="750" height="1522" loading="lazy" alt="The screen Tournaments, with two tournaments that have not started"></section>
+<section class="part" data-need="account"><h2>The account, and how to delete it</h2><p>The round Account button at the top of Home. Delete account asks once more, and then removes the account and its data.</p><img src="pics/account.jpg" width="750" height="1522" loading="lazy" alt="The sheet Account, with Sign out and Delete account"></section>
+</div>
+<nav class="legal"><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a><a href="../../delete-account.html">Delete account</a><a href="../../">The app</a></nav>
+</div>
+</body>
+</html>
