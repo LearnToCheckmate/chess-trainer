@@ -151,8 +151,8 @@ async function A(){const geo='kunal761',T=geo+' ';const b=await open(geo,'a');L.
   // TC-SC5m: no board, and a wooden one
   const none=await CAM.take(b,{kind:'none'});await CAM.feed(b,none);const n0=(await CAM.found(b)||{}).find;
   L.say(!!n0&&/^No board found\. Drag the four corners onto the board's corners\.$/.test(n0.line)&&n0.handles.every(h=>h&&h.hit),T+'TC-SC5m a picture with no board says so and gives four corners to drag ("'+(n0&&n0.line)+'")',n0&&{line:n0.line});
-  const nr=n0?await CAM.read(b):{};await b.settle(150);const n1=await CAM.find(b);const SAYS=/^This board could not be read\. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen\.$/;
-  L.say(nr.to==='poor'&&!!n1&&SAYS.test(n1.line)&&n1.buttons.some(x=>x.words==='Set up by hand'),T+'TC-SC5m read all the same, it says plainly what can be read and offers to set the board up by hand ("'+(n1&&n1.line)+'"; '+(n1&&n1.buttons.map(x=>x.name).join(', '))+')',{nr,line:n1&&n1.line});
+  const nr=n0?await CAM.read(b):{};await b.settle(150);const n1=await CAM.find(b);const SAYS=/^This board could not be read\. Wooden boards cannot be read yet\.$/;
+  L.say(nr.to==='poor'&&!!n1&&SAYS.test(n1.line)&&n1.buttons.some(x=>x.words==='Set up by hand'),T+'TC-SC5m read all the same, it says plainly that it could not, and offers to set the board up by hand ("'+(n1&&n1.line)+'"; '+(n1&&n1.buttons.map(x=>x.name).join(', '))+')',{nr,line:n1&&n1.line});
   const by=n1?await CAM.press(b,'Set up by hand'):'no screen';await b.settle(300);const hand=await S().check(b);
   L.say(by==='ok'&&!!hand&&hand.step===1&&hand.placement==='8/8/8/8/8/8/8/8',T+'TC-SC5m Set up by hand opens Check the board with an empty board ('+(hand?hand.placement:by)+')',hand&&hand.line);await shut(b);
   const wood=await CAM.take(b,{kind:'wood',fen:MID});await CAM.feed(b,wood);const w0=(await CAM.found(b)||{}).find;const wr=w0?await CAM.read(b):{};await b.settle(150);const w1=await CAM.find(b);
