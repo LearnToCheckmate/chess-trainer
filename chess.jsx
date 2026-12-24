@@ -7241,12 +7241,12 @@ const endSay=(t)=>{const F=[[1,2,'half of them were'],[1,3,'one of three was'],[
    and in a game that was won the moment it had stood for three. */
 const wholePicks=(t)=>[['all','All',t.n],['won','Won',t.w],['drawn','Drawn',t.d],['lost','Lost',t.l],['clock','On the clock',t.clock||0],['them','Theirs',t.them?t.them.n:0]].filter(x=>x[2]>0);
 const wholeIs=(kind,pick,r,x)=>{if(!x)return false;if(pick==='them')return kind==='wins'&&!!x.o;if(kind==='wins'?!x.h:!(x.e&&x.e.length>3))return false;return pick==='all'||(pick==='won'?r.res==='win':pick==='drawn'?r.res==='draw':r.res==='loss'&&(pick==='lost'||x.h[1]==='clock'));};
-const wholeSay=(kind,t)=>kind==='wins'?'Winning here is three pawns ahead or more for three moves in a row, yours and theirs counted. You won '+t.w+' of '+t.n+' such games'+(t.them.n?', the players you met '+t.them.w+' of their '+t.them.n:'')+'.'
+const wholeSay=(kind,t)=>kind==='wins'?'Three pawns ahead or more for three moves in a row, yours and theirs counted. You won '+t.w+' of '+t.n+' such games'+(t.them.n?', the players you met '+t.them.w+' of their '+t.them.n:'')+'.'
   :'An ending begins when few pieces are left. '+t.all+' of '+t.read+' games came to one, and in '+t.n+' of those neither side was two pawns ahead there.';
 const awayNum=(v,side)=>{const w=side==='b'?-v:v;return w>=1000?'over +10':w<=-1000?'under -10':evTxt(Math.round(w/10)*10||0);};   // a mate, or ten pawns and more
 const halfNo=(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.');
 function wholeRow(kind,pick,r,x){if(kind==='wins'){const them=pick==='them',s=them?opp(r.side):r.side,q=them?x.o:x.h,[c,how,i,lead,after,,played]=q;if(q.length<2)return {at:c,say:(them?'They were three':'Three')+' pawns ahead by move '+Math.ceil(c/2)+'.'};
-    return how==='slip'?{at:i+1,say:(them?'They':'You')+' let it go with '+halfNo(i)+played+', from '+awayNum(lead,s)+' to '+awayNum(after,s)+'.'}:{at:i+(played?1:0),say:how==='clock'?(them?'Their':'Your')+' time ran out at '+awayNum(lead,s)+'.':'The game ended at '+awayNum(after,s)+', with the win still there.'};}
+    return how==='slip'?{at:i+1,say:(them?'They':'You')+' let it go: '+halfNo(i)+played+', '+awayNum(lead,s)+' to '+awayNum(after,s)+'.'}:{at:i+(played?1:0),say:how==='clock'?(them?'Their':'Your')+' time ran out at '+awayNum(lead,s)+'.':'The game ended at '+awayNum(after,s)+', with the win still there.'};}
   const [e,cp,,S]=x.e;return {at:S.length?S[0][0]+1:e,say:'The ending began at move '+(Math.floor(e/2)+1)+', at '+awayNum(cp,'w')+'.'+(S.length?' What cost most: '+S.map(q=>halfNo(q[0])+q[1]).join(', then ')+'.':'')};}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
