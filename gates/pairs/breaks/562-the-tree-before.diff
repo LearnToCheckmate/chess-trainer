@@ -1,5 +1,5 @@
 diff --git a/lessons.js b/lessons.js
-index deae55a..dc20b2e 100644
+index 7cde43c..6b7f06e 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -6,3 +6,3 @@ const OPENINGS=[
@@ -69,19 +69,19 @@ index deae55a..dc20b2e 100644
 -    notes:["The queen sacrifices herself to clear b7 and open the a6-c8 diagonal.","Forced to recapture (every other square is covered).","Mate! The light bishop checks along a6-c8, the dark bishop covers b8 and c7, and the king's own rook and knight block the rest. The classic Boden's Mate, two bishops criss-crossing."] },
 +    notes:["The queen sacrifices herself to blast open the b7-square and the long diagonal.","Forced to recapture (every other square is covered).","Mate! The light bishop checks along a6-c8, the dark bishop covers b8 and c7, and the king's own rook and knight block the rest. The classic Boden's Mate, two bishops criss-crossing."] },
    { name:"Queen vs Pawn (on the 7th)", video:{ id:"Ji8NjJknEjY", title:"Queen vs Pawn Endgames", author:"Hanging Pawns", length:"17 min" }, eco:"Q v P", side:"w", cat:"♚ Endgames & Theory",
-@@ -1239,3 +1239,3 @@ const MORE=[
+@@ -1273,3 +1273,3 @@ const MORE=[
     idea:"White brings out both knights before committing the bishop. If Black sidesteps the Four Knights with …g6, White seizes the center with d4.",
 -   notes:["King's pawn forward.", "Black answers in the center.", "Develop and pressure e5.", "Defend the e5-pawn.", "Develop the second knight, eyeing d5 and e4.", "Black fianchettoes instead of …Nf6.", "Strike the center while Black is uncastled.", "Black captures.", "Recapture, centralizing the knight.", "Complete the fianchetto and prepare to castle."],
 +   notes:["King's pawn forward.", "Black answers in the center.", "Develop and pressure e5.", "Defend the e5-pawn.", "Develop the second knight, eyeing d5 and e4.", "Black fianchettoes instead of …Nf6.", "Strike the center while Black is uncastled.", "Black must capture.", "Recapture, centralizing the knight.", "Complete the fianchetto and prepare to castle."],
     plans:"White enjoys a strong center and easy development (Be2/Be3, O-O). Black castles, plays …Nf6 and …d6, and chips at d4 with …Nxd4 or a later …d5 break."},
-@@ -1244,4 +1244,4 @@ const MORE=[
+@@ -1278,4 +1278,4 @@ const MORE=[
     idea:"Black answers the Italian bishop with the modest …Be7, sidestepping the Evans Gambit and Fried Liver. Solid and safe, if a touch passive.",
 -   notes:["King's pawn forward.", "Black mirrors in the center.", "Develop and pressure e5.", "Defend e5.", "The Italian bishop aims at f7.", "The quiet move, avoiding all the sharp Italian lines.", "White grabs the center.", "Black captures.", "Recapture, centralizing.", "Develop and hit e4, getting on with the game."],
 -   plans:"Black aims for a sturdy …d6, …O-O, …Re8 setup and looks to free the game with …d5 later. White has more space and tries to make it count."},
 +   notes:["King's pawn forward.", "Black mirrors in the center.", "Develop and pressure e5.", "Defend e5.", "The Italian bishop aims at f7.", "The quiet retreat, avoiding all the sharp Italian lines.", "White grabs the center.", "Black captures.", "Recapture, centralizing.", "Develop and hit e4, getting on with the game."],
 +   plans:"Black aims for a sturdy …d6, …O-O, …Re8 setup and looks to free the game with …d5 later. White has more space and tries to make the bishop pair and central majority count."},
-   {name:"Caro-Kann: Classical", video:{ id:"OiMf511N_xc", title:"Caro-Kann, Classical Variation (Bf5) | Complete Chess Openings", author:"Hanging Pawns", length:"54 min" },eco:"B18",side:"b",cat:"Defenses to 1. e4",
-@@ -1324,3 +1324,3 @@ const MORE=[
+   {name:"Sicilian: Classical",eco:"B56",side:"b",cat:"Defenses to 1. e4",
+@@ -1382,3 +1382,3 @@ const MORE=[
     notes:["White opens with the queen's pawn.", "Black answers with the Dutch, grabbing kingside space with the f-pawn.", "White fianchettoes, the standard antidote to the Dutch.", "Black develops the knight.", "The bishop takes the long diagonal.", "Black prepares a kingside fianchetto of his own, the Leningrad System.", "White develops the knight.", "Black's bishop reaches g7, raking the long diagonal toward White's center.", "White castles.", "Black castles, reaching the classic Leningrad setup.", "White grabs central space with c4.", "Black supports a future ...e5 break. The Leningrad is the most aggressive Dutch, combining a fianchetto with the bite of ...f5."],
 -   plans:"Black castles, then strikes the center with ...e5 (after ...Nc6 or ...Qe8 to prepare it), or expands on the kingside. White uses the extra central space and the long-diagonal bishop, often probing with d5 or with b4-b5 on the queenside."},
 +   plans:"Black castles, then strikes the center with ...e5 (after ...Nc6 or ...Qe8 to prepare it), or expands on the kingside. White uses the extra central space and the long-diagonal bishop, often probing with d5 or play down the half-open c-file."},

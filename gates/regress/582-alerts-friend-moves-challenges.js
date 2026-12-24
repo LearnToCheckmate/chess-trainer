@@ -226,8 +226,9 @@ function rulesPart(){const T='rules ';const fr=fs.readFileSync(RULES,'utf8').rep
   const keys=(((cu&&cu.cond.match(/keys\(\)\.hasOnly\(\[([^\]]*)\]\)/))||[])[1]||'').split(',').map(x=>x.trim().replace(/'/g,'')).filter(Boolean).sort().join(',');
   L.say(!!pt&&a.length===3&&!!g&&g.cond===own&&!!d&&d.cond===own&&!!cu&&cu.cond.startsWith(own+' && ')&&!a.some(x=>/list|read|write/.test(x.ops)),T+'TC-ON6-14 pushTokens/{uid}: get, create/update and delete for its signed-in owner only; nobody lists it and there is no other allow line ('+a.map(x=>x.ops).join(' | ')+')',a);
   const tl=(pt.match(/function tokenList\(k\)\s*\{\s*return ([^}]*?);\s*\}/)||[])[1]||'';
-  L.say(!!cu&&keys==='ask,at,move,tokens'&&/request\.resource\.data\.tokens is list && request\.resource\.data\.tokens\.size\(\) <= 10/.test(cu.cond)&&/tokenList\('move'\) && tokenList\('ask'\)/.test(cu.cond)&&/request\.resource\.data\[k\] is list && request\.resource\.data\[k\]\.size\(\) <= 10/.test(tl),
-    T+'TC-ON6-14 a write holds only tokens, move, ask and at ('+keys+'), each of the three a list of at most 10',{keys,tl});
+  /* RE-KEYED batch 18 ON7, B6 (jobs/an-evening-alert-that-keeps-your-streak-2026-12-23): the document also holds the third kind, streak, and off and here beside it (gate 583 TC-ON7-09 reads those three); the keys were ask,at,move,tokens */
+  L.say(!!cu&&keys==='ask,at,here,move,off,streak,tokens'&&/request\.resource\.data\.tokens is list && request\.resource\.data\.tokens\.size\(\) <= 10/.test(cu.cond)&&/tokenList\('move'\) && tokenList\('ask'\)/.test(cu.cond)&&/request\.resource\.data\[k\] is list && request\.resource\.data\[k\]\.size\(\) <= 10/.test(tl),
+    T+'TC-ON6-14 a write holds only tokens, move, ask and at, and what ON7 added ('+keys+'); tokens, move and ask are each a list of at most 10',{keys,tl});
   const call=block('match /call/{docId} {'),ca=allows(call),mine=(call.match(/function mine\(\)\s*\{\s*return ([^}]*?);\s*\}/)||[])[1]||'';
   L.say(mine.replace(/\s+/g,' ')==="!docId.matches('here_.*') || docId == 'here_' + me()"&&ca.length===2&&ca.every(x=>/^isPlayerOf\(game\(\)\) && mine\(\)/.test(x.cond)),T+'TC-ON6-14 games/{code}/call/here_<uid>: read, written and deleted by that player alone, on both allow lines ('+mine.replace(/\s+/g,' ')+')',ca);
 }
@@ -272,7 +273,7 @@ const tapAt=async(b,p,wait)=>{await b.page.mouse.click(p.x,p.y);await b.settle(w
 const openPage=async(b)=>{const m=await openMenu(b);const a=m&&m.btns.find(x=>x.t==='Alerts');if(!a)return {menu:m,page:{open:false}};await tapAt(b,a,600);return {menu:m,page:await LAYER(b,'Alerts')};};
 const fit=(s)=>{const W=s.W;const out=s.texts.filter(x=>x.l<-0.5||x.r>W+0.5),cut=s.texts.filter(x=>x.cut),small=s.texts.filter(x=>x.fs<12-0.01),low=s.sw.filter(x=>x.h<44-0.01||x.l<-0.5||x.r>W+0.5);
   return {ok:s.texts.length>=6&&s.sw.length>=2&&s.spill===0&&s.sw_<=s.cw+0.5&&s.docSw<=W+0.5&&!out.length&&!cut.length&&!small.length&&!low.length,say:s.texts.length+' texts, '+s.sw.length+' rows of '+s.sw.map(x=>x.h).join('/')+' tall, '+s.spill+' boxes past the edge, cut '+J(cut.map(x=>x.t))+', smallest text '+Math.min(...s.texts.map(x=>x.fs))+', page width '+s.docSw+' of '+W};};
-const MOVED='A friend has moved',ASKS='A friend challenges you';
+const MOVED='A friend has moved',ASKS='A friend challenges you',EVE='Keep your streak';   // EVE: ON7's row, the picture's third (gate 583 is its own)
 const SEED_OTHER={['pushTokens/'+ME]:{tokens:[OTHER],move:[OTHER],ask:[],at:1}};
 async function pagePart(geo){const T=geo+' ';
   // ── flag off ──
@@ -291,10 +292,10 @@ async function pagePart(geo){const T=geo+' ';
     if(m){const al=m.btns.find(x=>x.t==='Alerts'),so=m.btns.find(x=>x.t==='Sign out');
       L.say(!!al&&!!so&&Math.abs(al.top-so.top)<1&&al.r<=so.l+0.5&&al.h>=44-0.01&&so.h>=44-0.01&&Math.abs((al.r-al.l)-(so.r-so.l))<=1.5&&wOff!==null&&Math.abs((so.r-al.l)-wOff)<=1.5,T+'TC-ON6-16 with the flag on Alerts sits beside Sign out, on one row, each 44 or taller and as wide as the other, the two together as wide as Sign out alone was ('+(al?al.l+'..'+al.r+' x '+al.h:'no Alerts')+'; '+(so?so.l+'..'+so.r+' x '+so.h:'no Sign out')+'; alone '+wOff+')');
       L.say(hOff!==null&&m.sh===hOff,T+'TC-ON6-16 and the menu is no taller for it ('+m.sh+' with the flag on, '+hOff+' with it off)');}
-    const p=p0;const r1=row(p,MOVED),r2=row(p,ASKS);
-    L.say(!!p.open&&p.front&&!!r1&&!!r2&&p.sw.length===2&&r1.words[1]==='In an online game'&&r2.words[1]==='Or sends a request'&&says(p,'Off until you turn them on.'),T+'TC-ON6-16 the page is his picture\'s: Alerts, a row for each kind with its two lines, and "Off until you turn them on." ('+(p.open?p.sw.map(x=>x.words.join(' / ')).join(' | '):'no page')+')');
+    const p=p0;const r1=row(p,MOVED),r2=row(p,ASKS);   /* RE-KEYED batch 18 ON7, B6 (jobs/an-evening-alert-that-keeps-your-streak-2026-12-23): the page has three rows; it had two */
+    L.say(!!p.open&&p.front&&!!r1&&!!r2&&p.sw.length===3&&!!row(p,EVE)&&r1.words[1]==='In an online game'&&r2.words[1]==='Or sends a request'&&says(p,'Off until you turn them on.'),T+'TC-ON6-16 the page is his picture\'s: Alerts, a row for each kind with its two lines, and "Off until you turn them on." ('+(p.open?p.sw.map(x=>x.words.join(' / ')).join(' | '):'no page')+')');
     {const st=await AC.store(b),pm=await perm(b),ms=await AC.msg(b);
-      L.say(!!p.open&&p.sw.length===2&&p.sw.every(x=>x.on==='false')&&!!pm&&pm.asks===0&&ms.calls.length===0&&tokWrites(st).length===0,T+'TC-ON6-16 every switch is off, and opening the page asked the phone nothing and wrote nothing ('+(p.open?p.sw.map(x=>x.on).join(','):'-')+'; asked '+(pm?pm.asks:'?')+'; '+tokWrites(st).length+' writes)');}
+      L.say(!!p.open&&p.sw.length===3&&p.sw.every(x=>x.on==='false')&&!!pm&&pm.asks===0&&ms.calls.length===0&&tokWrites(st).length===0,T+'TC-ON6-16 every switch is off, and opening the page asked the phone nothing and wrote nothing ('+(p.open?p.sw.map(x=>x.on).join(','):'-')+'; asked '+(pm?pm.asks:'?')+'; '+tokWrites(st).length+' writes)');}
     if(p.open){const f=fit(p);L.say(f.ok,T+'TC-ON6-17 the page fits and reads: '+f.say);const c=await contrast(b);L.say(c.seen>=5&&c.low.length===0,T+'TC-ON6-17 every text on it reads at or over its contrast line ('+c.seen+' read; under: '+(c.low.join('; ')||'none')+')',c.low);}
     // 18: one on
     if(r1){await tapAt(b,r1,300);const p1=await until(b,async()=>{const s=await LAYER(b,'Alerts');const r=row(s,MOVED);return r&&r.on==='true'?s:null;});const st=await AC.store(b),pm=await perm(b),ms=await AC.msg(b),d=tokDoc(st)||{},w=tokWrites(st);
@@ -302,7 +303,7 @@ async function pagePart(geo){const T=geo+' ';
       L.say(!!pm&&pm.asks===1&&pm.inTap===true,T+'TC-ON6-18 the phone was asked once, inside the tap ('+(pm?pm.asks+' asks, in the tap '+pm.inTap:'no reading')+')');
       L.say(ms.calls.length===1&&ms.calls[0].key===KEY&&ms.calls[0].reg===true,T+'TC-ON6-18 this phone\'s address was asked for once, with the key and the app\'s own worker ('+J(ms.calls)+')');
       L.say(J(d.move)===J([THIS,OTHER])&&J(d.ask)===J([])&&J(d.tokens)===J([THIS,OTHER]),T+'TC-ON6-18 the account\'s document has this phone under that kind only (tokens '+J(d.tokens)+', move '+J(d.move)+', ask '+J(d.ask)+')');
-      L.say(w.length===1&&w[0].tx!=null&&Object.keys(d).sort().join(',')==='ask,at,move,tokens'&&st.denied.length===0,T+'TC-ON6-18 written once, in one transaction, in the shape the rules allow ('+w.length+' write, transaction '+(w[0]&&w[0].tx)+', keys '+Object.keys(d).sort().join(',')+', '+st.denied.length+' refused)',st.denied);
+      L.say(w.length===1&&w[0].tx!=null&&Object.keys(d).sort().join(',')==='ask,at,move,streak,tokens'&&J(d.streak)===J([])/* ON7: the third list, empty, and no `off` beside it */&&st.denied.length===0,T+'TC-ON6-18 written once, in one transaction, in the shape the rules allow ('+w.length+' write, transaction '+(w[0]&&w[0].tx)+', keys '+Object.keys(d).sort().join(',')+', '+st.denied.length+' refused)',st.denied);
       L.say((await owner(b))===ME,T+'TC-ON6-18 and the worker is told who turned alerts on here');
       // the second kind
       const r2b=row(p1||{open:false},ASKS);if(r2b){await tapAt(b,r2b,300);await until(b,async()=>{const s=await LAYER(b,'Alerts');const r=row(s,ASKS);return r&&r.on==='true'?s:null;});}
