@@ -98,7 +98,7 @@ function openingsList(rows){
   console.log('games with no name: '+rows.filter(r=>!E.gameLesson(r,OPENINGS)).length+' of '+rows.length+'; by the exact order of the moves, as before DR17: '+rows.filter(r=>!before(r.sans)).length);}
 
 // DR22: the page Your openings. One position as the page shows it, or the positions most of his games came to
-async function map(rows,way,as,top,engine){const LIB=[...CT.OPENINGS,...(CT.ENDGAMES||[]),...(CT.MORE||[])],F=E.spotFind(rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP),{},OPENINGS).spots.map(s=>E.gmapSpot(s,rows)).filter(Boolean),wide=(t)=>t.length<=200;
+async function map(rows,way,as,top,engine){const LIB=[...CT.OPENINGS,...(CT.ENDGAMES||[]),...(CT.MORE||[])],F=E.spotFind(rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP),{},OPENINGS).spots.map(s=>E.gmapSpot(s,rows,OPENINGS)).filter(Boolean),wide=(t)=>t.length<=200;
   // the second count: every game read with the app's full reader, every position it stood in, a game once
   const full=new Map(rows.map(r=>[r.k,E.loadSANs(r.sans).positions.map(g=>E.gamesPos(g))])),again=(side,pos)=>{const R=rows.filter(r=>r.side===side&&full.get(r.k).includes(pos));return {n:R.length,w:R.filter(r=>r.res==='win').length,d:R.filter(r=>r.res==='draw').length,l:R.filter(r=>r.res==='loss').length};};
   const agree=(a,b)=>['n','w','d','l'].every(k=>a[k]===b[k]);
