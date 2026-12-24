@@ -4519,14 +4519,14 @@ const takeSan=(g,m)=>{try{return rtSay(toSAN(g,m,applyMove(g.board,m))).replace(
 const takeWide=(w)=>{let x=0;for(const c of w.replace(/(^|[^A-Za-z0-9])[KQRBN](?=[a-h]?[1-8]?x?[a-h][1-8])/g,'$1\u25a0'))x+=c==='\u25a0'?13.2:/[ijl.,:'\u2019]/.test(c)?4.1:/[frt]/.test(c)?5.2:/[sckz]/.test(c)?7.2:c==='m'?12.7:c==='w'?10.7:/[A-Z]/.test(c)?9.2:8.3;return x;};
 function takeFits(t){let x=0,n=0;for(const w of String(t).split(' ')){const l=takeWide(w);if(x&&x+4.1+l>(n?254:155)){if(++n>1)return false;x=l;}else x+=(x?4.1:0)+l;}return true;}
 const takePick=(forms)=>{const f=forms.filter(Boolean);return f.find(takeFits)||f[f.length-1]||'';};
-/* one slip with what the review says of it: w the ladder's rung, reply their best move after it, best the move that was better, T the threat its sentence names, hit what that threat is of
+/* one slip with what the review says of it: w the ladder's rung, reply their best move after it as that sentence names it, line0 the first move of the engine's line after it, best the move that was better, T the threat its sentence names, hit what that threat is of
    ('mate', 'queen', ... in the sentence's own words), back a capture its sentence says is taken straight back, e0 and e1 the score before and after it from that side; null for any other move */
 function takeSlip(rv,i,uc){const a=rv.analysis[i],pl=rv.plies[i],pos=rv.positions[i],post=rv.positions[i+1];if(!a||!pl||!pl.move||!pos||!post)return null;const L=effLabel(a.cls,i,(rv.summary&&rv.summary.book)||0);if(!TOUGH_GRADES.test(L||''))return null;
   const side=pos.turn,sg=side==='w'?1:-1,nx=rv.analysis[i+1],np=rv.plies[i+1],F=a.fx||null,n=revNo(rv,i),hang=/which wins (?:your|their|White.s|Black.s|an?) (queen|rook|bishop|knight)\b/;let r=null;
   try{r=rtLadder(a,{pos,ply:pl,next:nx,nextPly:np,nextPos:post,moveNo:n},rtV(uc),L);}catch(e){}r=r||{w:'W8'};
-  const lead=(F&&F.after.line.ucis[0]&&(/^W[17]$/.test(r.w)||!(nx&&nx.bestMove)))?uciToMove(post,F.after.line.ucis[0]):null,rep=lead||(nx&&nx.bestMove)||(np&&np.move)||null;
+  const said=(nx&&nx.bestMove)||(np&&np.move)||null,first=(F&&F.after.line.ucis[0])?uciToMove(post,F.after.line.ucis[0]):null,rep=(/^W[17]$/.test(r.w)&&first)||said||first,W2=r.w!=='W2'?'':/ taken straight back/.test(r.t||'')?rc2sq(pl.move.tr,pl.move.tc):(/ on ([a-h][1-8]) can be taken/.exec(r.t||'')||[])[1]||'';   // W2: the square of the piece that sentence says can be taken
   return {i,L,n,a,F,pos,post,mv:pl.move,side,Ot:side==='w'?'b':'w',w:r.w,back:/ taken straight back/.test(r.t||''),hit:r.w!=='W5'?'':/threatening (?:mate|a forced mate)\b/.test(r.t)?'mate':(hang.exec(r.t)||[])[1]||'',
-    wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',best:a.bestMove?takeSan(pos,a.bestMove):'',T:(r.w==='W5'&&F&&F.threat)||null};}
+    wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',line0:first?takeSan(post,first):'',left:W2,best:a.bestMove?takeSan(pos,a.bestMove):'',T:(r.w==='W5'&&F&&F.threat)||null};}
 /* one side's slips, each with the part of the game it was made in */
 const takeSlips=(rv,side,uc)=>{const P=revParts(rv);return (rv.analysis||[]).map((a,i)=>{if(revMover(rv,i)!==side)return null;const s=takeSlip(rv,i,uc);if(s)s.part=P[i];return s;}).filter(Boolean);};
 /* what a line wins for `me`, by name, counted capture by capture with like for like crossed out: 'your queen', 'a rook for a knight', 'a knight and a pawn'; '' when it is nothing, or too
@@ -4535,16 +4535,17 @@ function takeWonTxt(caps,n,me,gave0,poss){const got=[],gave=(gave0||[]).slice();
   for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
   const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0),v=w(got)-w(gave);if(!got.length||v<1)return {v,t:''};
   if(gave.length)return {v,t:(got.length<=2&&gave.length<=2)?(_matWords(got)+' for '+_matWords(gave)):''};
-  return {v,t:(got.length===1&&got[0]!=='p')?(poss+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):''};}
+  return {v,one:got.length===1?got[0]:'',t:(got.length===1&&got[0]!=='p')?(poss+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):''};}
 /* what the slip lost along the engine's line after it: {t, v, k} - in words, in pawns, and the half move of the line that takes it (0: their very next move) - or null. The reply may be quiet
    (a fork takes on its second move), the same allowance rtLostQ makes. A review with no engine lines (graded by the built-in engine, or kept from before the sheet) is read off the board: the
    piece their reply takes, where nothing can take back for it */
 function takeLost(s,V){const F=s.F,took=s.mv.epCap?{t:'p'}:s.pos.board[s.mv.tr][s.mv.tc];if(s.mv.promo)return null;
-  if(!F){const q=s.w==='W2'&&s.rep?s.post.board[s.rep.tr][s.rep.tc]:null,v=q&&q.c===s.side?SEEVAL[q.t]||0:0,net=v-(took?SEEVAL[took.t]||0:0);return v&&net>=1&&seeSq(s.post,s.rep.tr,s.rep.tc,s.Ot)===v?{t:took?(_matWords([q.t])+' for '+_matWords([took.t])):(V.P(s.side)+' '+RT_PW[q.t]),v:net,k:0}:null;}
-  if(!F.after||!F.after.line)return null;try{const L=F.lost>=1?F.after.line:fxLine(s.post,F.after.line.ucis,16,1),at={};for(const x of L.caps)at[x.k]=x;
-    const whole=L.net-F.moveGain;if(whole<1)return null;let net=-F.moveGain,best=null;
+  if(!F){const q=s.left&&s.rep&&rc2sq(s.rep.tr,s.rep.tc)===s.left?s.post.board[s.rep.tr][s.rep.tc]:null,v=q&&q.c===s.side?SEEVAL[q.t]||0:0,net=v-(took?SEEVAL[took.t]||0:0);return v&&net>=1&&seeSq(s.post,s.rep.tr,s.rep.tc,s.Ot)===v?{t:took?(_matWords([q.t])+' for '+_matWords([took.t])):(V.P(s.side)+' '+RT_PW[q.t]),v:net,k:0}:null;}
+  if(!F.after||!F.after.line)return null;try{const ld=F.lost>=1?0:1,L=ld?fxLine(s.post,F.after.line.ucis,16,1):F.after.line,at={};for(const x of L.caps)at[x.k]=x;
+    const whole=Math.min(L.net,fxSure(s.post,F.after.line.ucis,ld).low)-F.moveGain;if(whole<1)return null;   // what is still lost at the end of the line, as RV81 counts it: 18...Bxb2 'lost a rook for a pawn' to a bishop that is taken two moves later
+    let net=-F.moveGain,best=null;const to=(u)=>String(u||'').slice(2,4),say=(n)=>takeWonTxt(L.caps,n,s.Ot,took?[took.t]:[],V.P(s.side)),t0=at[0]&&!(at[1]&&to(L.ucis[1])===to(L.ucis[0]))?say(1).t:'';   // t0: what their very next move takes, when it is not taken back
     for(let k=0;k<Math.min(L.sans.length,9);k++){const x=at[k];if(!x)continue;net+=(x.side===s.Ot?1:-1)*(SEEVAL[x.t]||0);if(net<1||at[k+1])continue;
-      const w=takeWonTxt(L.caps,k+1,s.Ot,took?[took.t]:[],V.P(s.side));if(w.t&&w.v<=whole+1&&(!best||w.v>best.v+1))best={t:w.t,v:w.v,k};}
+      const w=say(k+1);if(w.t&&w.v<=whole+(w.one==='q'?2:1)&&(!best||w.v>best.v+1))best={t:w.t,v:w.v,k:w.t===t0?0:k};}   // a queen lost is a queen lost, whatever two pawns do later
     return best;}catch(e){return null;}}
 /* 1 THE MOVE AND WHAT IT COST, in its forms, the fullest first. The reasons stand in the order the review's own sentence has them (the rung), then what the engine's line shows, then where the
    move left that side, in words */
@@ -4556,11 +4557,11 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
   // a mate, or a capture, that this side had
   const bm=s.a.bestMove,hm=F&&F.best&&F.best.mate&&F.best.mate.side===s.side?F.best.mate.n:0,big=s.e0-s.e1;
   const missed=()=>{if(!BN)return null;if(hm)return hm===1?say('missed '+BN+' mate'):say('missed '+mates(hm)+': '+BN,'missed '+mates(hm));
-    const tk=s.pos.board[bm.tr][bm.tc],bl=F&&F.best&&F.best.line,g=bl?takeWonTxt(bl.caps,9,s.side,[],their):null,v=bl?bl.net:tk?(SEEVAL[tk.t]||0)-seeSq(makeMove(s.pos,bm),bm.tr,bm.tc,s.Ot):0;if(!(v>=1))return null;
+    const tk=s.pos.board[bm.tr][bm.tc],bl=F&&F.best&&F.best.line,g=bl?takeWonTxt(bl.caps,9,s.side,[],their):null,v=bl?fxSure(s.pos,bl.ucis,0).low:tk?(SEEVAL[tk.t]||0)-seeSq(makeMove(s.pos,bm),bm.tr,bm.tc,s.Ot):0;if(!(v>=1))return null;
     const what=(tk&&tk.t!=='p'&&v>=(SEEVAL[tk.t]||0)-1)?(their+' '+RT_PW[tk.t]):(g&&g.t&&Math.abs(g.v-v)<=1)?g.t:'';return what?say('missed '+BN+', winning '+what,'missed '+BN):s.w==='W3'?say('missed '+BN):null;};
   if(s.w==='W3'){const t=missed();if(t)return t;}
   // what the move lost
-  const L=takeLost(s,V);if(L&&!(L.v<=1&&big>=3))return say('lost '+L.t+(L.k===0?' to ':' after ')+RN,'lost '+L.t);
+  const L=takeLost(s,V),by=F&&s.line0?(W?('...'+s.line0):((s.n+1)+'.'+s.line0)):RN;if(L&&!(L.v<=1&&big>=3))return say(by&&('lost '+L.t+(L.k===0?' to ':' after ')+by),'lost '+L.t);   // the line it is read from begins with this move
   // a reply that hits two pieces, or a threat
   if(RN&&s.w==='W4'){const f=rtForkT(makeMove(s.post,s.rep).board,s.rep.tr,s.rep.tc,s.side);if(f.length>1)return say('allowed '+RN+', forking '+RT_PW[f[0].t]+' and '+RT_PW[f[1].t],'allowed '+RN+', a fork');}
   if(RN&&s.T){if(s.T.mate)return say('allowed '+RN+', threatening mate','allowed '+RN);
@@ -4636,7 +4637,8 @@ function takeStale(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N]
 function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [];const Q=rv.summary||{},uc=(Q.userColor==='w'||Q.userColor==='b')?Q.userColor:null,V=rtV(uc),bk=Q.book||0,ended=String((rv.headers&&rv.headers.CTEnded)||'');
   const lab=(i)=>effLabel(an[i]&&an[i].cls,i,bk),n=(c)=>an.filter((a,i)=>a&&revMover(rv,i)===c&&lab(i)!=='Book').length,win=revWinner(rv),won=!!uc&&win===uc,lost=!!uc&&!!win&&win!==uc,go='Start the review to step through the game.';
   if((uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
-  const stale=takeStale(rv,uc),tI=revToughI(rv,uc),side=tI>=0?revMover(rv,tI):(uc||win||'w'),S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
+  const stale=takeStale(rv,uc),who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
+    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
   /* the positions this game put into Practice your mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
   let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
   const todo=takeDo({k:com?com.k:'',cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best});
