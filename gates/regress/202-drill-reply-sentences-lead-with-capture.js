@@ -12,7 +12,7 @@
 //   S3 every capture phrase names the piece actually taken ("taking your knight", "trading queens"), and "check" is said only of a check;
 //   S4 missWhy letsgo: "take the X" only for a capture of an X, "with check" iff it checks, "give check" only for a check with no capture,
 //      "get away"/"guard" only when the reply neither captures nor checks.
-// Alternation note (CLAUDE.md): every pattern is read against ALL the branches of replyWhy (mate / forking check / fork / discovered check /
+// Alternation note (CLAUDE.md): every pattern is read against ALL the branches of replyWhy (mate / a check that also hits a piece / a check and a fork / fork / discovered check /
 // winning the X / capture phrase with or without band / gist / band) and missWhy letsgo (off the hook / take / give check / get away / guard).
 // CONTROL-RECORD: df02593e 2026-12-01 total=10 red=2 scope=full how=#554 B2 item 38 back-fill from the grading machine (node gate: it reads the break's chess.jsx in the try's worktree, so no bundle names it) (gates/pairs/jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13.json): break letsgo-capture-called-guard, the capture branch of letsgo is skipped, so a queen taking a pawn with check reads 'lets them guard the rook' again (the job's defect text) - situation ? of: node (missWhy scan) 2 FAIL; real node (missWhy scan) 3/3
 // CONTROL-RECORD: df02593e 2026-12-01 total=10 red=2 scope=full how=#554 B2 item 38 back-fill from the grading machine (node gate: it reads the break's chess.jsx in the try's worktree, so no bundle names it) (gates/pairs/jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13.json): break letsgo-drops-with-check, the capture is named but its check is not: 'lets them take the pawn (Qxf2+)' - situation ? of: node (missWhy scan) 2 FAIL; real node (missWhy scan) 3/3
@@ -34,7 +34,7 @@ const SCORES=[[{cp:300,mate:null},0],[{cp:150,mate:null},1.0],[{cp:40,mate:null}
 const SIDE=/fork|discovered|which (hits|chases|pins)|a check that/;
 const stats={replies:0,sentences:0,capFork:0,capSide:0,chkSide:0,letsgo:0,letsCap:0,letsChk:0,letsCapChk:0,letsPlain:0};
 const bad={S1:[],S2:[],S3:[],S4:[]};
-const piecesOf=(s)=>{const m=[];const r=/(?:taking your|winning the|take the|trading its|for your) (\w+)/g;let x;while((x=r.exec(s)))m.push(x[1]);return m;};
+const piecesOf=(s)=>{const m=[];const r=/(?:taking your|winning the|take the|trading their|for your) (\w+)/g;let x;while((x=r.exec(s)))m.push(x[1]);return m;};
 L.run(async()=>{
  let nFen=0;
  for(const P of POS){
