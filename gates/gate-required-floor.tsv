@@ -345,3 +345,9 @@
 459	457	raise	2026-12-24	557	build__1797783639411	B9: LS30 and LS31, first steps for a new player (ten lessons, a sixth Discover tile, the way in from Home; gates 544, 545; not run in a browser)	-	729a11d008b1
 460	459	raise	2026-12-24	557	build__1797783639411	B13: DR12 first part, the one question the app can ask of his own games (gamesAsk, myGameRows; gate 566 in node 23 of 23)	-	73492df2b030
 461	460	raise	2026-12-24	557	build__1797783639411	B11: LS35 what lesson notes say is true on the board (19 texts corrected; gate 562 in node 9 of 9 on the same bytes)	-	a65ebb51fb84
+462	461	raise	2026-12-24	557	build__1797783639411	B1: ON9 his @username never changes by itself (gate 597: the bridge in node 23 of 23, proof run CHECKED, five breaks caught; browser lines not run)	-	037af36dc8f8
+463	462	raise	2026-12-24	557	build__1797783639411	B13: RV72 one review runs at a time, and an ended one is gone on with from its card (gate 533, new; not run on a merged tree)	-	8dc2506d28c9
+464	463	raise	2026-12-24	557	build__1797783639411	B19: ON6 alerts when a friend moves, challenges or sends a request (gate 582: node parts 48 of 48; browser parts never run; switched off)	-	aaee4de45de5
+467	464	raise	2026-12-24	557	build__1797783639411	B2: AC15 two phones and two tabs keep both their parts, a deleted account stays deleted; AC19 a deletion that stops half way puts nothing back (gates 512, 530, 596; not run in a browser)	-	8be060a553ed
+468	467	raise	2026-12-24	557	build__1797783639411	B1: ON10 two friends who both tap Accept are friends once (gate 598, new; node 24 of 24; the app's block not run); the story and cases ON4 never had	-	2c43927b2baa
+469	468	raise	2026-12-24	557	build__1797783639411	B10: RV79 games played here are kept in Review's list (gate 561, new; node part 5 of 5; the card not seen painted)	-	dcd963e53a4d

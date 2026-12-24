@@ -89,6 +89,16 @@
    "mustFailIn": [
     "the join in node"
    ]
+  },
+  {
+   "name": "the-list-of-accounts-does-not-arrive",
+   "patch": "breaks/514-the-list-of-accounts-does-not-arrive.diff",
+   "why": "at an address with no list of its own the list of followed accounts is not written: everything else arrives, and his accounts are gone from the list (the line of the second try used to leave out every value beginning ct_acct or ct_sync, so it could not see this)",
+   "mustFailIn": [
+    "the join in node",
+    "the tap at the old address",
+    "broken off, damaged, a stranger, another account, no room"
+   ]
   }
  ],
  "timeoutSec": 1500

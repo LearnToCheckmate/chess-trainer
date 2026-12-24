@@ -12,7 +12,7 @@
 // functions/reviewjob.js and functions/index.js as text.
 //  fr1 reviewJobs/{id}: get and list only when signed in and the document's uid is the reader's; write (so create, update and delete) is
 //      false; no other allow line in the block.
-//  fr2 pushTokens/{uid}: get, create/update and delete only for the signed-in owner of that uid; create/update keys hasOnly tokens and at,
+//  fr2 pushTokens/{uid}: get, create/update and delete only for the signed-in owner of that uid; create/update keys hasOnly tokens, at and (ON6, batch 18) move and ask,
 //      tokens a list of at most 10; no list and no other allow line.
 //  fr3 nothing else opens them: the catch-all match /{document=**} denies read and write, and no other match names either collection.
 //  fr4 the app is inside those rules: index.html only READS reviewJobs (one document, onSnapshot - a get), never writes one; its pushTokens
@@ -47,8 +47,9 @@ L.run(async()=>{
   const g=a.find(x=>x.ops==='get'),cu=a.find(x=>x.ops==='create,update'),d=a.find(x=>x.ops==='delete');
   const hk=((cu&&cu.cond.match(/keys\(\)\.hasOnly\(\[([^\]]*)\]\)/))||[])[1]||'';const keys=hk.split(',').map(x=>x.trim().replace(/'/g,'')).filter(Boolean).sort().join(',');
   L.say(!!b&&!!g&&g.cond===own&&!!d&&d.cond===own&&!!cu&&cu.cond.startsWith(own+' && '),'TC-R555fr2 pushTokens/{uid}: get, create/update and delete only for the signed-in owner of that uid ('+a.map(x=>x.ops).join(' | ')+')',{a});
-  L.say(!!cu&&keys==='at,tokens'&&/request\.resource\.data\.tokens is list/.test(cu.cond)&&/request\.resource\.data\.tokens\.size\(\) <= 10/.test(cu.cond)&&a.length===3&&!a.some(x=>/list|read|write/.test(x.ops)),
-   'TC-R555fr2 pushTokens/{uid}: a write holds only tokens and at ('+keys+'), tokens a list of at most 10; nobody lists them, no other allow line ('+a.length+' allow lines)');}
+  /* ON6 (batch 18, B19; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23) keyed again: the document also holds the alert kinds move and ask, each a list of at most 10 (gate 582 TC-ON6-14 reads those two); the keys were at,tokens */
+  L.say(!!cu&&keys==='ask,at,move,tokens'&&/request\.resource\.data\.tokens is list/.test(cu.cond)&&/request\.resource\.data\.tokens\.size\(\) <= 10/.test(cu.cond)&&a.length===3&&!a.some(x=>/list|read|write/.test(x.ops)),
+   'TC-R555fr2 pushTokens/{uid}: a write holds only tokens, at and the alert kinds move and ask ('+keys+'), tokens a list of at most 10; nobody lists them, no other allow line ('+a.length+' allow lines)');}
  // fr3
  {const cat=block(fr,'match /{document=**}');const ca=allowsOf(cat);
   const heads=[...fr.matchAll(/match\s+(\/[^{\s]*(?:\{[^}]*\}[^{\s]*)*)\s*\{/g)].map(m=>m[1]);
@@ -62,6 +63,7 @@ L.run(async()=>{
   const jobReads=jobRefs.filter(s=>/onSnapshot\s*\(\s*doc\s*\(\s*db\s*,\s*'reviewJobs'/.test(s));
   L.say(jobReads.length===1&&jobWrites.length===0,'TC-R555fr4 the app only reads reviewJobs - one document watched ('+jobReads.length+' onSnapshot(doc) lines), no client write ('+jobWrites.length+')');
   const pt=(ih.match(/const ref=doc\(db,'pushTokens',u\.uid\);[^\n]*\n[^\n]*/)||[''])[0];
-  L.say(/setDoc\(ref,\{tokens:\[tok\]\.concat\(t\)\.slice\(0,10\),at:Date\.now\(\)\}\)/.test(pt),'TC-R555fr4 the app\'s pushTokens write is {tokens, at} under the signed-in user\'s own uid with the list cut to 10, inside the rule ("'+pt.replace(/\s+/g,' ').slice(0,200)+'")');
+  /* ON6 (batch 18, B19) keyed again: the same write, merged ({merge:true}), so it no longer wipes the alert kinds the account's phones turned on; it was a plain set */
+  L.say(/setDoc\(ref,\{tokens:\[tok\]\.concat\(t\)\.slice\(0,10\),at:Date\.now\(\)\},\{merge:true\}\)/.test(pt),'TC-R555fr4 the app\'s pushTokens write is {tokens, at}, merged, under the signed-in user\'s own uid with the list cut to 10, inside the rule ("'+pt.replace(/\s+/g,' ').slice(0,200)+'")');
   L.say(/collection\("reviewJobs"\)/.test(fi)&&/require\("firebase-admin/.test(fi),'TC-R555fr4 the functions write jobs through the admin Firestore (functions/index.js names collection("reviewJobs") and loads firebase-admin), which the rules do not bind');}
 },'358-server-review-rules');
