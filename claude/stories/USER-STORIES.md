@@ -3506,7 +3506,7 @@ As a player who tries a wrong move in a puzzle, I am told the real reason it fai
 - An even trade says so: "Qxg3 only trades queens." A piece given up for less names what I get for it: "gives up the queen for a rook". A move that has won something is not told it lost it. (TC-PZ22b, TC-PZ22c, TC-PZ22j)
 - When the line names a capture, it is one they would make. Where taking my piece lets me mate, or leaves my answer standing, no piece is said to hang. (TC-PZ22d, TC-PZ22j)
 - When the engine names the reply, a piece taken back is a trade or "taking back", never "winning the queen"; a pawn that becomes a queen is called a new queen. (TC-PZ22e)
-- A move that lets the win go says that, and how I stand now: "Rbd1 lets the win go: the game is level." On a puzzle that asks for mate: "Bh6 lets the mate go: you are clearly worse." (TC-PZ22f, TC-PZ22m)
+- A move that lets the win go says that, with their best reply and how I stand after it: "Bh6 lets the mate go (O-O): you are clearly worse." (TC-PZ22f, TC-PZ22m)
 - The first wrong move already gets a reason. Only a move that is as good as the answer to within half a pawn still reads "isn't it". (TC-PZ22g)
 - The second try says something new and whose piece it is about: "misses their queen on f6". (TC-PZ22h, TC-PZ22n)
 - Tactics, the lessons and the mistakes drill read the same reasons. (TC-PZ22j, TC-PZ22k)
