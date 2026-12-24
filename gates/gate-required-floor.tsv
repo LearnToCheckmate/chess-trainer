@@ -388,3 +388,5 @@
 509	508	raise	2026-12-24	557	build__1797783639411	WB6: gate 515 (every screen fits common Android phones, and Back works)	-	9cbabb43babd
 510	509	raise	2026-12-24	557	build__1797783639411	LY38: gate 592 (iPad upright: the pages without a board)	-	dcd7b6271321
 511	510	raise	2026-12-24	557	build__1797783639411	PZ22: gate 550 (a wrong move in a puzzle gets its true reason)	-	7840ad9fa6e1
+512	511	raise	2026-12-24	557	build__1797783639411	LY40: gate 594 (Review on the iPad sideways and the computer)	-	36be7d1713d9
+513	512	raise	2026-12-24	557	build__1797783639411	LS43: gate 560 (tap a chess word to see what it means)	-	c2ce4fc68d97

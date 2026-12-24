@@ -1,0 +1,85 @@
+{
+ "job": "tap-a-chess-word-to-see-what-it-means-2026-12-23",
+ "about": "LS43 (batch 18, B3; his answer A on question 288 and its picture; the second app audit's B4-12): 27 chess words have dots under them in lesson notes, first cards, Strategy and Coach's take, a tap shows the word's line in the white bubble, the x or a second tap brings the note back, and Read chess notation has the list in a fourth tab. Gate 560 reads every use in the texts against its own table of stems (node) and presses the words on the screen. HERE IT RUNS THE BLOCKS note AND card, WHICH THE FOUR BREAKS TOUCH, at all four sizes; the whole gate is the suite's.",
+ "gate": "gates/regress/560-a-chess-word-says-what-it-means.js",
+ "cmd": [
+  "node",
+  "gates/regress/560-a-chess-word-says-what-it-means.js"
+ ],
+ "env": {
+  "CT_G560_BLOCKS": "note,card"
+ },
+ "checks": [
+  "TC-LS43[a-e] ",
+  "TC-LS43[f-m] ",
+  "TC-LS43q ",
+  "TC-LS43z "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-list-in-the-files",
+   "match": "^files "
+  },
+  {
+   "name": "his-phone-home-screen-app",
+   "match": "^375x761\\+51,31 "
+  },
+  {
+   "name": "small",
+   "match": "^320x568 "
+  },
+  {
+   "name": "his-phone-sideways",
+   "match": "^812x375 sideways "
+  },
+  {
+   "name": "ipad-upright",
+   "match": "^820x1180 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-tap-is-the-letters-alone",
+   "patch": "breaks/560-the-tap-is-the-letters-alone.diff",
+   "why": "a word takes a tap only on its own letters, 17 points tall, so a finger beside them does nothing",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "small",
+    "his-phone-sideways",
+    "ipad-upright"
+   ]
+  },
+  {
+   "name": "a-name-is-marked-too",
+   "patch": "breaks/560-a-name-is-marked-too.diff",
+   "why": "names get dots as well: King's Gambit, the Fianchetto Variation, the Gambits tab",
+   "mustFailIn": [
+    "the-list-in-the-files"
+   ]
+  },
+  {
+   "name": "the-demo-plays-on",
+   "patch": "breaks/560-the-demo-plays-on.diff",
+   "why": "a lesson that plays by itself goes on under the word's line, so the line is gone after a second and a half and he comes back to another note",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "small",
+    "his-phone-sideways",
+    "ipad-upright"
+   ]
+  },
+  {
+   "name": "the-x-folds-the-note",
+   "patch": "breaks/560-the-x-folds-the-note.diff",
+   "why": "the x of a word's line folds the lesson's note to one line in place of bringing it back",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "small",
+    "his-phone-sideways",
+    "ipad-upright"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
