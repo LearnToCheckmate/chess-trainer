@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f1c5e365..f2ccb506 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8915,3 +8915,3 @@ function wordMarks(s){let a=wordSeen.get(s);if(a)return a;a=[];let m;WORD_RE.las
+   while((m=WORD_RE.exec(s))){const at=m.index+m[1].length,x=m[0].slice(m[1].length),i=m.slice(2).findIndex(q=>q!==undefined),no=CHESS_WORDS[i].not;WORD_RE.lastIndex=at+x.length;
+-    if(no&&no.test(s.slice(0,at)))continue;if(x[0]===x[0].toLowerCase()||x==='IQP'||/(?:^|[.!?:;]\s+["'\u2018\u201c(]?|^["'\u2018\u201c(])$/.test(s.slice(0,at)))a.push({at,end:at+x.length,i});}
++    if(no&&no.test(s.slice(0,at)))continue;if(x||x==='IQP'||/(?:^|[.!?:;]\s+["'\u2018\u201c(]?|^["'\u2018\u201c(])$/.test(s.slice(0,at)))a.push({at,end:at+x.length,i});}
+   if(wordSeen.size>400)wordSeen.clear();wordSeen.set(s,a);return a;}

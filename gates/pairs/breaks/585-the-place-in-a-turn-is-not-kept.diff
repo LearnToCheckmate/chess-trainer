@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index f1c5e36..aa8149c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8933,5 +8933,5 @@
-       if(tu.done){if(k&&k.s===tu.s)keepRef.current=null;if(!tu.shown&&_own&&mDone.indexOf(100+tu.s)<0){markDone(100+tu.s);if(onTurn)onTurn(tu.s+1);}}
+@@ -9450,3 +9450,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
        else if(tu.mv.length)keepRef.current={s:tu.s,mv:tu.mv,shown:tu.shown};}
--    if(!_own)return;try{const p=tacPlaceRead()||{t:tab,m:mi,s:si},q=keepRef.current;if(q&&q.mv.length)p.u={s:q.s,mv:q.mv,...(q.shown?{shown:1}:null)};else delete p.u;localStorage.setItem(TAC_PLACE,JSON.stringify(p));}catch(e){}
-+    if(!_own)return;try{const p=tacPlaceRead()||{t:tab,m:mi,s:si},q=keepRef.current;if(false)p.u={s:q.s,mv:q.mv,...(q.shown?{shown:1}:null)};else delete p.u;localStorage.setItem(TAC_PLACE,JSON.stringify(p));}catch(e){}
+-    if(!_keep)return;try{const p=tacPlaceRead()||{t:tab,m:mi,s:si},q=keepRef.current;if(q&&q.mv.length)p.u={s:q.s,mv:q.mv,...(q.shown?{shown:1}:null)};else delete p.u;localStorage.setItem(TAC_PLACE,JSON.stringify(p));}catch(e){}
++    if(!_keep)return;try{const p=tacPlaceRead()||{t:tab,m:mi,s:si},q=keepRef.current;if(false)p.u={s:q.s,mv:q.mv,...(q.shown?{shown:1}:null)};else delete p.u;localStorage.setItem(TAC_PLACE,JSON.stringify(p));}catch(e){}
    },[tab,mi,si,tu&&tu.mv,tu&&tu.done,tu&&tu.wait]);   /* after TS7's write above, which holds the tab, the motif and the idea only */
-   const ideaCheck=()=>{const el=ideaRef.current;setIdeaMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};

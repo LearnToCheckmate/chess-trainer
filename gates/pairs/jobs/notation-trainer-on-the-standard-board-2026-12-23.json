@@ -1,47 +1,47 @@
 {
  "job": "notation-trainer-on-the-standard-board-2026-12-23",
- "about": "batch 18 #557 B2, LS20 (the app audit's finding A5-09): Read chess notation is drawn on the standard board - its box is the Tactics board's at every size, its letters the same size - its three tabs and the quiz's answers are 44 tall, and a wrong tap names the square that was tapped (\"That is c4.\"); its words are whole, it has one Back and one menu and no tab bar as every page with a board, and the board does not move while he plays (TC-LS20a..k, gate 474). Graded at 375x812, se, kunal761, 375x667, 360x640, 820x1180, 812x375 with the real insets, 568x320 and 1280x800. NOT covered: a round from Black's side (not part of the job); his look in the gallery set.",
+ "about": "batch 18 #557 B2, LS20 (the app audit's finding A5-09): Read chess notation is drawn on the standard board - its box is the Tactics board's at every size, its letters the same size - its three tabs and the quiz's answers are 44 tall, and a wrong tap names the square that was tapped (\"That is c4.\"); its words are whole, it has one Back and one menu and no tab bar as every page with a board, and the board does not move while he plays (TC-LS20a..k, gate 474). Since LY37 and LY39 (B20) what he reads is larger on an upright iPad and in a computer's window (TC-LS20l). Graded at 375x812, se, kunal761, 375x667, 360x640, 820x1180, 812x375 with the real insets, 568x320 and 1280x800. NOT covered: a round from Black's side (not part of the job); his look in the gallery set.",
  "gate": "gates/regress/474-the-notation-page-uses-the-standard-board.js",
  "checks": [
-  "^TC-LS20[a-k] "
+  "^TC-LS20[a-l] "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "w375h812",
-   "match": "^TC-LS20[a-k] w375h812 "
+   "match": "^TC-LS20[a-l] w375h812 "
   },
   {
    "name": "se",
-   "match": "^TC-LS20[a-k] se "
+   "match": "^TC-LS20[a-l] se "
   },
   {
    "name": "kunal761",
-   "match": "^TC-LS20[a-k] kunal761 "
+   "match": "^TC-LS20[a-l] kunal761 "
   },
   {
    "name": "w375h667",
-   "match": "^TC-LS20[a-k] w375h667 "
+   "match": "^TC-LS20[a-l] w375h667 "
   },
   {
    "name": "w360",
-   "match": "^TC-LS20[a-k] w360 "
+   "match": "^TC-LS20[a-l] w360 "
   },
   {
    "name": "w820h1180",
-   "match": "^TC-LS20[a-k] w820h1180 "
+   "match": "^TC-LS20[a-l] w820h1180 "
   },
   {
    "name": "w812h375-insets",
-   "match": "^TC-LS20[a-k] w812h375-insets "
+   "match": "^TC-LS20[a-l] w812h375-insets "
   },
   {
    "name": "w568h320",
-   "match": "^TC-LS20[a-k] w568h320 "
+   "match": "^TC-LS20[a-l] w568h320 "
   },
   {
    "name": "w1280h800",
-   "match": "^TC-LS20[a-k] w1280h800 "
+   "match": "^TC-LS20[a-l] w1280h800 "
   }
  ],
  "breaks": [
@@ -90,6 +90,15 @@
     "w820h1180",
     "w812h375-insets",
     "w568h320",
+    "w1280h800"
+   ]
+  },
+  {
+   "name": "the-ipads-words-stay-a-phones",
+   "patch": "breaks/474-the-ipads-words-stay-a-phones.diff",
+   "why": "on an upright iPad and in a computer's window the rule of the notation page is 14 points again, a phone's size",
+   "mustFailIn": [
+    "w820h1180",
     "w1280h800"
    ]
   }
