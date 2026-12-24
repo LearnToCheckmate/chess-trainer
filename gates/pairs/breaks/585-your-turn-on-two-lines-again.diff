@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10458,5 +10458,5 @@
+@@ -11143,5 +11143,5 @@
      /* batch 18 TS12 (his picture on question 278): a button at the end of the words - Your turn at the lesson's end, in the bubble's corner; on a tablet, where the card holds the lesson, beside its words, and
         The idea beside the task's. One button everywhere: its words on one line with room round them, 44 tall to the tap, the text clear of it (MvBubble's end). */
 -    const _goBtn=(lbl,ct,fn,dark)=>(<button type="button" data-end="btn" data-ct={ct} aria-label={lbl} onClick={(e)=>{e.stopPropagation();fn();}} style={{position:'absolute',right:0,...(dark?{top:0}:{bottom:0}),zIndex:1,height:44,minWidth:44,padding:0,margin:0,boxSizing:'border-box',background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontFamily:'inherit'}}><span style={{display:'flex',alignItems:'center',justifyContent:'center',height:dark?36:32,minWidth:dark?104:84,boxSizing:'border-box',padding:'0 8px',borderRadius:10,fontSize:dark?15:13,fontWeight:800,lineHeight:'16px',whiteSpace:'nowrap',...(dark?{color:'var(--acInk,#0b0d10)',background:'var(--acf)'}:{color:'#fff',background:MVB_INK.info})}}>{lbl}</span></button>);
