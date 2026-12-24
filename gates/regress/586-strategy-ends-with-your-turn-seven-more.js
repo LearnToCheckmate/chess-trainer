@@ -13,6 +13,8 @@
 //  with the engine (block engine, one thread, depth 18): TC-TS13g the moves that keep the goal are its best, the next is worse by a pawn or more, after a slip the goal is gone, Black's answers give nothing away.
 //  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets and 820x1180: TC-TS13h..t and z as TC-TS12h..t and z.
 // THE ENGINE BRANCH: as gate 585 - the page runs no engine in a turn, every launch passes ct_pool '3', and the block 'engine' asks the repository's own Stockfish in node.
+// CONTROLS: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json (one castling alone is taken; the black king stands nearer; taking the knight is called right) and the
+// file of the same name without --the-judge (a slip is refused without a word). None has been run yet (24 Dec 2026): the breaks apply, and are not shown to turn a line red.
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
 // CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
 const L=require('../lib');
