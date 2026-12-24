@@ -17016,7 +17016,7 @@ function AppMain(){
   useEffect(()=>{if(shareOpen&&!inReview)setShareOpen(false);},[shareOpen,inReview]);
   const shareShow=()=>{setRevMore(false);setShareNames(false);setShareNote('');setShareReady(false);shareShutRef.current=false;setShareOpen(true);};
   const shareCan={move:!!(inReview&&review&&!anaMode&&ply>0&&curAnno&&curCls&&review.plies[ply-1]&&review.positions&&review.positions[ply]),review:!!(inReview&&review&&review.summary&&review.summary.w&&review.summary.b&&!review.fromDrill&&review.plies.length>0)};
-  const shareWhy=()=>{try{const ai=ply-1,R=sacRef.current.byPly[ai],refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
+  const shareWhy=()=>{try{const ai=ply-1,R=sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[ai]:null /* RV83: only a line kept for this game */,refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
       const r=reviewText(curAnno,{mover:revMover(review,ai)==='w'?'White':'Black',label:(curCls&&curCls.label)||null,moveNo:Math.floor((revBase(review)+ai)/2)+1,opening:openingAt(review.openingName,ai+1),userColor:null,pos:review.positions&&review.positions[ai],ply:review.plies[ai],prev:revPrev(review,ai),next:review.analysis[ai+1],nextPly:review.plies[ai+1],nextPos:review.positions&&review.positions[ai+1],refute,refuteDue:false,maxw:150});
       return (r&&r.line)||'';}catch(e){return '';}};
   const shareModel=(kind,names)=>{const H=review.headers||{},base={kind,app:APP_SET.name,names:names?{w:String(H.White||'White'),b:String(H.Black||'Black')}:null,light:TH.light,dark:TH.dark,accent:TH.accent2};
