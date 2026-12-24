@@ -20,7 +20,8 @@
 //  TC-RV79-e a game against the computer, resigned after five moves a side: it is one row at once, played here, with Pip's name, his side and the result;
 //  TC-RV79-f Review from the game's last screen is that row's review (its key, You on his side), and after Back to games the card says Played here, names Pip, says LOST, the day,
 //            and carries the review's own counts;
-//  TC-RV79-g after a restart the card is there word for word, and a tap opens the stored review: the same accuracies, not one position of the game searched again;
+//  TC-RV79-g after a restart the card is there word for word, and again a day later (the clock moved on by 25 hours); a tap opens the stored review: the same accuracies, not one
+//            position of the game searched again;
 //  TC-RV79-h the bin asks on the card, which keeps its height; Remove takes the card away, and it stays away after a restart;
 //  TC-RV79-i a game on one device ended by mate: one row, both names and the bare result, and its review is opened from White's side as from its own last screen;
 //  TC-RV79-j an online game that ends: one row from its record, the other side's name, WON; the same record again (a word of chat) is no second row;
@@ -74,7 +75,8 @@ const come=async(b,d)=>{await b.page.evaluate((x)=>window.__vc.push(Object.assig
 // one account's games (chess.com, never fetched: the site is refused)
 const acctGame=(k,w,bl,t,mv,res)=>({src:'cc',acct:'anna',pgn:'[Event "Live Chess"]\n[White "'+w+'"]\n[Black "'+bl+'"]\n[Result "'+(res||'1-0')+'"]\n\n'+mv+' '+(res||'1-0'),white:w,black:bl,wr:(res||'1-0')==='1-0'?'win':'resigned',tc:'blitz',date:t});
 L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G561_ONLY=node,cpu,pp,online,card,beside runs some blocks (controls; never the graded run)
-  const start=async(geo,name,store,stub)=>{const b=await L.launch({geo,name:'g561-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1'},store||{})});await b.page.addInitScript(recordPos);if(stub)await b.page.addInitScript(STUB,stub);return b;};
+  const start=async(geo,name,store,stub)=>{const b=await L.launch({geo,name:'g561-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1'},store||{})});await b.page.addInitScript(recordPos);
+    await b.page.addInitScript(()=>{try{const n=Date.now.bind(Date);Date.now=()=>n()+(+localStorage.getItem('g561_skew')||0);}catch(e){}});/* the clock, moved on by localStorage g561_skew: a day later is one write */if(stub)await b.page.addInitScript(STUB,stub);return b;};
   const errs=async(b,T,name)=>{L.say(b.errs.length===0,T+'p zero app errors, '+name,b.errs.slice(0,3));await b.close();};
   // ---- in node, on the app's own functions ----
   if(on('node')){const T='node: TC-RV79-',T0=1798000000000;
@@ -108,6 +110,7 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
       await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Resign$/,600);await P.tapBtn(b,/^Tap again to resign$/,1100);await b.settle(600);r.rows=await rows(b);await b.shot('561-resigned');
       await b.tapCt('play-review');await toSummary(b);r.rev=await review(b);await b.shot('561-its-review');await back(b);r.cards=await cards(b);r.after=await rows(b);await b.shot('561-played-here-card');
       await reload(b);r.cards2=await cards(b);await b.page.evaluate(()=>{window.__ctPos=[];});await b.page.locator('[data-ct="game-row"]').first().click();await toSummary(b,60000);r.rev2=await review(b);await back(b);
+      await b.page.evaluate(()=>localStorage.setItem('g561_skew',String(25*3600e3)));await reload(b);r.cards3=await cards(b);   // and a day later
       const h0=(await cards(b))[0];await tapOn(b,'game-remove',0);r.ask=(await cards(b))[0];r.h0=h0&&h0.box.h;await tapOn(b,'game-keep',0);r.kept=await cards(b);await tapOn(b,'game-remove',0);await tapOn(b,'game-remove-yes',0);r.gone=await cards(b);r.goneRows=await rows(b);
       await reload(b);r.gone2=await cards(b);
     }catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,220);}
@@ -115,7 +118,7 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(!!r.before&&r.before.length===0&&!!r.rows&&r.rows.length===1&&row.here==='c'&&row.uc==='w'&&row.white==='You'&&row.black==='Pip'&&row.res==='0-1'&&row.n===10&&isToday(row.day),T+'e five moves a side against Pip, resigned: no row while it is played ('+(r.before&&r.before.length)+'), then one, played here: '+(row?row.white+' vs '+row.black+', '+row.res+', his side '+row.uc+', '+row.n+' half moves, '+row.day:'NONE')+why,r.rows);
     L.say(!r.err&&!!r.rev&&!!row&&r.rev.key==='pg:'+row.id&&r.rev.uc==='w'&&r.rev.plies===10&&/You vs Pip/.test(r.rev.players||''),T+'f Review from the game\'s last screen is that row\'s review: its key '+(r.rev&&r.rev.key)+', '+(r.rev&&r.rev.plies)+' half moves, "'+(r.rev&&r.rev.players)+'", his side '+(r.rev&&r.rev.uc)+why,r.rev);
     L.say(!!c&&r.cards.length===1&&c.names==='Pip'&&c.src==='Played here'&&c.res==='LOST'&&c.side==='w'&&!!c.date&&c.counts.bril!=null&&c.counts.blun!=null&&!!r.rev&&c.counts.bril===r.rev.mine.bril&&c.counts.blun===r.rev.mine.blun&&c.binName==='Remove this game',T+'f after Back to games its card: "'+(c&&c.text)+'" - '+(c?c.names+', '+c.src+', '+c.res+', played '+c.side+', '+c.date+', its review\'s counts '+JSON.stringify(c.counts):'NO CARD')+why,c);
-    L.say(!!c&&!!c2&&r.cards2.length===1&&c2.text===c.text&&!!r.rev2&&!!r.rev&&r.rev2.path==='cache'&&r.rev2.searched===0&&r.rev2.key===r.rev.key&&r.rev2.acc.join()===r.rev.acc.join()&&r.rev2.uc==='w',T+'g after a restart the card reads the same, and a tap opens the stored review: '+(r.rev2?r.rev2.acc.join(',')+' as at first ('+(r.rev&&r.rev.acc.join(','))+'), engine path '+r.rev2.path+', '+r.rev2.searched+' positions of the game searched again':'NOT OPENED')+why,r.rev2);
+    L.say(!!c&&!!c2&&r.cards2.length===1&&c2.text===c.text&&!!r.cards3&&r.cards3.length===1&&r.cards3[0].text===c.text&&!!r.rev2&&!!r.rev&&r.rev2.path==='cache'&&r.rev2.searched===0&&r.rev2.key===r.rev.key&&r.rev2.acc.join()===r.rev.acc.join()&&r.rev2.uc==='w',T+'g after a restart the card reads the same, and again a day later ('+(r.cards3&&r.cards3.length)+' card); a tap opens the stored review: '+(r.rev2?r.rev2.acc.join(',')+' as at first ('+(r.rev&&r.rev.acc.join(','))+'), engine path '+r.rev2.path+', '+r.rev2.searched+' positions of the game searched again':'NOT OPENED')+why,r.rev2);
     L.say(!!r.ask&&r.ask.ask==='Remove this game?'&&Math.abs(r.ask.box.h-r.h0)<=0.5&&!!r.kept&&r.kept.length===1&&!r.kept[0].ask&&!!r.gone&&r.gone.length===0&&!!r.goneRows&&r.goneRows.length===0&&!!r.gone2&&r.gone2.length===0,T+'h the bin asks on the card ("'+(r.ask&&r.ask.ask)+'", '+(r.ask&&r.ask.box.h)+' tall as before, '+r.h0+'); Keep keeps it; Remove takes it away ('+(r.gone&&r.gone.length)+' cards), and it stays away after a restart ('+(r.gone2&&r.gone2.length)+')'+why,{ask:r.ask&&r.ask.ask,gone:r.gone&&r.gone.length});
     await errs(b,T,'a game against the computer');}
   // ---- a game on one device ----
