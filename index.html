@@ -188,7 +188,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameCreate:function(c,tc,meta){ return this._gameCreate ? this._gameCreate(c,tc,meta) : this._late('_gameCreate',[c,tc,meta]); },
       gameJoin:function(c,meta){ return this._gameJoin ? this._gameJoin(c,meta) : this._late('_gameJoin',[c,meta]); },
       gameWatch:function(id,cb){ return this._gameWatch ? this._gameWatch(id,cb) : this._lateWatch('_gameWatch',[id,cb]); },
-      gamePush:function(id,d){ return this._gamePush ? this._gamePush(id,d) : Promise.resolve(); },
+      gamePush:function(id,d,at){ return this._gamePush ? this._gamePush(id,d,at) : Promise.resolve(); },   /* at {n, g}: the position this phone knows (how many moves, of which rematch), for a write that ends the game */
+      gameLate:function(id,was,side,left){ return this._gameLate ? this._gameLate(id,was,side,left) : Promise.resolve(false); },   /* a move that was long on its way: its time, and his own clock, put right */
       /* ON5 (batch 18), TEMPORARY - the online move delay readout (chess.jsx odRef), called only with the developer switch on:
          srvStamp is the server-timestamp marker a mover adds to its move as dbg.at; clockProbe measures this device's clock against the server's. */
       srvStamp:function(){ return this._srvStamp ? this._srvStamp() : null; },
@@ -473,14 +474,37 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          or write. The app is unchanged: gamePush routes rtc / rtcC_w / rtcC_b there, and gameWatch merges that document back into the
          game it delivers, so chess.jsx still reads og.rtc and og.rtcC_*. */
       const _RTCK=['rtc','rtcC_w','rtcC_b'];
+      /* batch 18, the final read's AO-E and AO-Q (jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622; the rules of it are chess.jsx's onlineHand):
+         (1) THE SERVER'S TIME STANDS BESIDE EVERY WRITE THAT STARTS A CLOCK. A move waits in the phone until its line is back, and moveAt is when it was tapped, by that phone's own clock, so the other
+         phone could not tell when the server had it. srv says so: {of: the moveAt it belongs to, at: the server's time}. gameWatch hands it on as hadAt, BY THIS PHONE'S CLOCK: what the two clocks
+         differ by is read off his own moves (the server's time on one less the moment it came back here; of the last eight the largest, which came back soonest), so no request is made for it. There is
+         no hadAt for an older app's move, nor before a move of his own has come back.
+         (2) WHAT ENDS A GAME IS WRITTEN ON THE SERVER'S OWN COPY, in a transaction: not when that has a result already, and not when it has a move, or a rematch, this phone has not heard of (at). So a
+         phone that has just woken up, or whose line is gone, ends nothing by what it remembers. A move that ends the game goes the same way, the move and the result together; where there is no line the
+         move alone waits for it, as every move does, and the app writes the result once the server has it. firestore.rules holds the same for an older app (resultStands), once he has published them. */
+      const _srvNow = typeof storeMod.serverTimestamp==='function' ? storeMod.serverTimestamp : null;
+      const _stamp = function(g){ if(_srvNow&&typeof g.moveAt==='number') g.srv={of:g.moveAt, at:_srvNow()}; g.updatedAt=Date.now(); return g; };
+      const _offs=[]; let _ownAt=0;
+      const _hadAt = function(g){ const s=g.srv; if(!s||s.of!==g.moveAt||!s.at||typeof s.at.toMillis!=='function') return null; const ms=s.at.toMillis();
+        if(s.of===_ownAt){ _ownAt=0; _offs.push(ms-Date.now()); if(_offs.length>8) _offs.shift(); }
+        return _offs.length ? ms-Math.max.apply(null,_offs) : null; };
+      const _gameEnd = function(id,g,at){ const ref=doc(db,'games',id), no=function(w){ const e=new Error(w); e.code='ct/'+w; return e; };
+        return runTransaction(db, async function(tx){ const s=await tx.get(ref), cur=s.exists()?s.data():null; if(!cur) throw no('gone'); if(cur.result!=null) throw no('over');
+            if(at&&((cur.rematches||0)!==(at.g||0)||(typeof at.n==='number'&&(cur.moves||[]).length!==at.n))) throw no('moved');
+            tx.update(ref, _stamp(Object.assign({}, g))); })
+          .catch(function(e){ if(!g.moves||!e||e.code!=='unavailable') throw e; const m=Object.assign({}, g); delete m.result; delete m.status; delete m.endBy; return updateDoc(ref, _stamp(m)); }); };
+      /* a move of his that the server had long after its tap, with nothing answered yet: an older app counts from moveAt, so the time is put right for it, and his own clock with it */
+      C._gameLate = function(id,was,side,left){ const ref=doc(db,'games',id); return runTransaction(db, async function(tx){ const s=await tx.get(ref), cur=s.exists()?s.data():null;
+          if(!cur||cur.result!=null||cur.moveAt!==was) return false;
+          const p={moveAt:Date.now()}; if(cur.clk&&typeof left==='number'){ p.clk=Object.assign({}, cur.clk); p.clk[side]=left; } tx.update(ref, _stamp(p)); return true; }); };
       C._gameWatch = function(id,cb){ if(_gu)_gu(); let g=null,c=null,seen=false;
-        const emit=function(){ if(!seen) return; if(!g){ cb(null); return; } const out=Object.assign({}, g); if(c){ _RTCK.forEach(function(k){ if(k in c) out[k]=c[k]; }); } cb(out); };
+        const emit=function(){ if(!seen) return; if(!g){ cb(null); return; } const out=Object.assign({}, g), had=_hadAt(g); delete out.srv; if(had!==null) out.hadAt=had; if(c){ _RTCK.forEach(function(k){ if(k in c) out[k]=c[k]; }); } cb(out); };
         const u1=onSnapshot(doc(db,'games',id), function(s){ seen=true; g=s.exists()?s.data():null; emit(); }, function(){ cb(null); });
         const u2=onSnapshot(doc(db,'games',id,'call','signal'), function(s){ c=s.exists()?s.data():null; emit(); }, function(){ c=null; });
         _gu=function(){ try{u1();}catch(e){} try{u2();}catch(e){} }; return _gu; };
-      C._gamePush  = function(id,d){ const g={},c={}; let nc=0,ng=0; Object.keys(d||{}).forEach(function(k){ if(_RTCK.indexOf(k)>=0){ c[k]=d[k]; nc++; } else { g[k]=d[k]; ng++; } });
+      C._gamePush  = function(id,d,at){ const g={},c={}; let nc=0,ng=0; Object.keys(d||{}).forEach(function(k){ if(_RTCK.indexOf(k)>=0){ c[k]=d[k]; nc++; } else { g[k]=d[k]; ng++; } });
         const ps=[]; if(nc) ps.push(setDoc(doc(db,'games',id,'call','signal'), c, {mergeFields:Object.keys(c)}));
-        if(ng||!nc) ps.push(updateDoc(doc(db,'games',id), Object.assign({}, g, {updatedAt:Date.now()})));
+        if(ng||!nc){ if(typeof g.moveAt==='number') _ownAt=g.moveAt; ps.push(g.result!=null ? _gameEnd(id,g,at) : updateDoc(doc(db,'games',id), _stamp(g))); }
         return Promise.all(ps); };
       C._gameChat  = function(id,m){ return updateDoc(doc(db,'games',id), {chat:arrayUnion(m)}); };
       /* ON5 (batch 18), TEMPORARY: the two pieces the move delay readout needs from the cloud. Neither runs unless the developer switch is

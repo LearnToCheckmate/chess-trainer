@@ -155,10 +155,95 @@ const flagDrawTxt=(who,left)=>'Time ran out, but '+who+(who==='you'?' have ':' h
    before the move: the very fields Claim win and the automatic end write, on the board before it, so whichever phone writes first the game ends the same; null while he has time. The added
    seconds were counted before the clock was read, so with 1+1, 2+1 or 3+1 a player out of time could go on for the 15 seconds the automatic end waits, and a mate given after the flag wrote
    its win over the loss on time. */
-const onlineOut=(og,auth,now)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&(og.clk[auth.turn]||0)-(now-(og.moveAt||now))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
+// left: what his clock has, as this phone counts it (onlineHand, below); without it, what the record alone says
+const onlineOut=(og,auth,now,left)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&(left!=null?left:(og.clk[auth.turn]||0)-(now-(og.moveAt||now)))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
 /* PL15 (PA18): the name a finished online game is counted under in the rating (ct_rated). A rematch keeps the game's id, so it was taken for the game already counted and never was one; its
    number goes with the id now (rematches, written by the phone that accepts it). */
 const onlineRatedKey=(og)=>{const id=String(og.id||og.code);return og.rematches>0?id+'.'+og.rematches:id;};
+/* #549 item (92): what a position ends an online game with, as the fields of the record; null while it goes on. The same rule draws a local game ends on, declared by the mover's phone exactly as
+   stalemate is (there is no server game logic); both phones show the result from the record, so they cannot disagree. */
+const onlineOver=(g)=>{const st=getStatus(g),end=(result,endBy)=>({result,status:'over',endBy});
+  if(st==='checkmate')return end(g.turn==='w'?'0-1':'1-0','mate');
+  if(st==='stalemate')return end('1/2-1/2','stalemate');
+  if(insufficientMaterial(g.board))return end('1/2-1/2','material');
+  if(deadPosition(g))return end('1/2-1/2','dead');
+  return null;};
+// the position of a record, replayed from its moves (every online game starts from the first position); null where one of them will not replay
+const onlineGameAt=(og)=>{let g=initGame();for(const s of og.moves||[]){const m=findMoveBySAN(g,s);if(!m)return null;g=makeMove(g,m);}return g;};
+const onlineClocked=(og)=>!!(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk);
+const onlineAt=(og)=>({n:(og.moves||[]).length,g:og.rematches||0});   // the position a phone has in front of it: how many moves, of which rematch
+// one move as the fields of the record: the move, the time of the tap, both clocks (left: his own, before the seconds a move adds), and the end where it ends the game
+const onlinePush=(og,auth,mv,left,now)=>{const ng=makeMove(auth,mv),me=auth.turn,push={moves:[...(og.moves||[]),toSAN(auth,mv,ng.board)],drawBy:null,moveAt:now};
+  if(onlineClocked(og)){push.clk={};push.clk[me]=left+(og.tc.inc||0)*1000;push.clk[opp(me)]=og.clk[opp(me)]||0;}
+  return Object.assign(push,onlineOver(ng));};
+/* batch 18, the final read's AO-E and AO-Q (24 Dec 2026; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622): ONE PHONE'S PART IN AN ONLINE GAME, so that nobody wins or loses
+   because a line dropped or a phone slept. The record says what was played, what each clock had left and when the last move was TAPPED, by the clock of the phone it was tapped on, and both phones
+   went by that alone. But a move waits in its phone until the line is back: the other's clock had run, or run out, before he could see it, and the phone without a line wrote his loss. And a phone
+   that woke up read the record from before it slept, took the other's clock for empty and wrote that he had lost, though he had moved long ago. THE RULES NOW:
+   1 MY clock starts when this phone shows me the move, THE OTHER'S when the server has mine. No clock is read against the other phone's, so one that is some seconds ahead costs nobody time.
+   2 What my line, or my phone asleep, costs the game is mine: 15 seconds of it in a whole game are given (FLAG_GRACE_MS, the same 15 a fallen flag waits), the rest comes off my clock. So
+     nobody gains more than that by pulling the line.
+   3 A clock that has run out ends the game 15 seconds later, or at Claim win. A phone may say so only once the server has its own last move, and it is written on the server's copy of the game
+     (index.html _gameEnd), which refuses when that has a result, or a move this phone has not heard of. So a phone that slept, or has no line, ends nothing by what it remembers; and where the
+     other really is gone, the next look ends the game all the same, also after this phone has slept.
+   An older app beside this one goes by the time of the tap alone: a move of mine that was long on its way has its time put right for it (gameLate), and where its clock is seen to be ahead of this
+   phone's, the time is written as that clock has it. clock and noLine are for the gate, which plays both phones in Node. */
+const ONLINE_LATE_MS=2000,ONLINE_ASLEEP_MS=3000,ONLINE_WAIT_MS=4000;
+function onlineHand(clock,noLine){
+  const now=clock||(()=>Date.now()),dead=noLine||ctOffline,len=(og)=>(og.moves||[]).length,turn=(n)=>n%2?'b':'w';
+  /* K: the game (id) and the position this phone knows (g: which rematch, n: how many moves); me: my color; had: when the server had that position, from: when my clock started; sent: when I tapped a
+     move the server does not have yet; left: my clock after my last move; gone: how much of the 15 seconds is used up; awake: the last moment this page ran and had a line (0: the game was opened just
+     now), hole: the last stretch it did not; ahead: how far the other's clock is seen to be ahead; over: what the position ends the game with; done: the game had its result */
+  let K=null,wait=0;
+  const behind=(og)=>K.n===len(og)+1&&turn(K.n-1)===K.me;   // this copy of the record does not have my last move yet
+  const holds=(og)=>!!K&&K.id===String(og.id||og.code)&&K.g===(og.rematches||0)&&(K.n===len(og)||behind(og));
+  const mine=(og)=>Math.min((og.clk||{})[K.me]||0,K.left!=null?K.left:Infinity),free=(k)=>Math.max(0,FLAG_GRACE_MS-k.gone);
+  const H={
+    // a game this page has seen begin (Quick match found it): it is not one that was opened later
+    begin(id){K={id:String(id),g:-1,n:-1,awake:now(),hole:null,gone:0,left:null,sent:null,ahead:0};},
+    // the record, as this phone has just heard it
+    hear(og,me){const t=now(),g=og.rematches||0,n=len(og),id=String(og.id||og.code);
+      if(!K||K.id!==id){H.begin(id);K.awake=0;}
+      K.me=me;if(og.status==='waiting'){K.awake=t;return;}
+      const again=!!K.done&&og.result==null;   // another game under the same name: an older app's rematch has no number
+      if(!again&&holds(og)){K.done=og.result!=null;return;}
+      if(!again&&(g<K.g||g===K.g&&n<K.n))return;   // an older copy
+      const on=!again&&K.g===g,ago=(x)=>Math.max(0,t-(x||t));
+      const slept=t-K.awake>ONLINE_ASLEEP_MS?K.awake:(K.hole&&t-K.hole[1]<FLAG_GRACE_MS?K.hole[0]:null);
+      // how long the server has had this position: its own word (hadAt); else, of a game opened just now, or after this phone slept or had no line, what the time of the tap says
+      const late=og.hadAt!=null?ago(og.hadAt):!K.awake?ago(og.moveAt):slept!=null?Math.min(ago(slept),ago(og.moveAt)):0;
+      // a page that opens a running game has nothing of the 15 seconds left: closing the app and opening it again brings no time
+      const gone=on?K.gone:K.awake||(!n&&late<ONLINE_ASLEEP_MS)?0:FLAG_GRACE_MS,give=turn(n)===me?Math.min(late,FLAG_GRACE_MS-gone):0;
+      const ahead=n&&turn(n-1)!==me&&og.moveAt?Math.max(K.ahead,og.moveAt-t):K.ahead;
+      K={...K,g,n,ahead,gone:gone+give,left:on?K.left:null,sent:null,had:t-late,from:t-late+give,over:undefined,done:og.result!=null,awake:t,hole:null};},
+    // what the clock of a color has left, for the screen and for a tap; it can be under nothing
+    left(og,col,at){const t=at!=null?at:now(),all=(og.clk||{})[col]||0,ran=(x)=>Math.max(0,t-x);
+      if(!holds(og))return all-(turn(len(og))===col?t-(og.moveAt||t):0);
+      if(col!==K.me)return turn(K.n)===col&&K.had!=null?all-ran(K.had):all;   // his starts when the server has my move
+      if(turn(K.n)===col)return mine(og)-ran(K.from);
+      return mine(og)-(K.sent!=null?Math.max(0,ran(K.sent)-free(K)):0);},   // and mine goes on while my move waits here
+    busy:(og)=>holds(og)&&K.sent!=null&&behind(og),   // a move of mine is on its way, and this copy of the record does not have it
+    // my move, or the first position of a rematch, goes out
+    send(C,og,push){const t=now(),n=len(push),was=K,k={...K,g:push.rematches!=null?push.rematches:(og.rematches||0),n,left:n&&push.clk?push.clk[K.me]:null,gone:n?K.gone:0,sent:t,had:null,from:t,over:undefined,done:false};
+      push.moveAt=t+Math.max(0,K.ahead);K=k;
+      return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
+          if(K===k)K={...k,sent:null,had:a,gone:k.gone+give,left};
+          if(long>ONLINE_LATE_MS&&push.result==null&&C.gameLate)Promise.resolve(C.gameLate(og.id,push.moveAt,k.me,left)).catch(()=>{});
+          return r;},(e)=>{if(K===k)K={...was,awake:k.awake,hole:k.hole};throw e;});},
+    // the loser's time has run out and the other claims it; null while there is time left
+    claim(C,og,board){const side=turn(len(og));return onlineClocked(og)&&H.left(og,side)<=0?C.gamePush(og.id,onlineFlagEnd(board,side),onlineAt(og)):null;},
+    /* once a second, whatever screen he is on: a flag that fell 15 seconds ago, or a position that ends the game with no result beside it (its phone was gone before it could write one), ends the
+       game. boardOf: the board of the record. Answers true while a move of mine has been waiting for the line for some seconds */
+    look(C,og,boardOf){const t=now();if(K&&!dead()){if(K.awake&&t-K.awake>ONLINE_ASLEEP_MS)K.hole=[K.awake,t];K.awake=t;}
+      if(!C||og.result!=null||og.status!=='active'||!holds(og))return false;
+      if(K.sent!=null)return t-K.sent>ONLINE_WAIT_MS;
+      if(behind(og)||t<wait)return false;
+      if(K.over===undefined){const g=onlineGameAt(og);K.over=g?onlineOver(g):null;}
+      const side=turn(K.n),fell=!K.over&&onlineClocked(og)&&t-K.had-(side===K.me?mine(og):og.clk[side]||0)>=FLAG_GRACE_MS;
+      const d=K.over||(fell?Object.assign(onlineFlagEnd(boardOf(og),side),{autoEnded:true}):null);
+      if(d){wait=t+30000;const then=()=>{wait=now()+5000;};Promise.resolve(C.gamePush(og.id,d,onlineAt(og))).then(then,then);}
+      return false;}};
+  return H;}
 // the same in the line above the board, which has two short lines: 'has only a king and bishop' was cut there at 320 wide (gate 449, 23 Dec 2026). The card says what is left.
 const flagDrawLine=(who)=>'Time ran out, but '+who+' cannot mate';
 // #547 item (106): a position neither side can mate in is a draw by INSUFFICIENT MATERIAL - K v K, K + one minor v K, and any
@@ -12783,6 +12868,7 @@ function AppMain(){
   const [myGamesLoading,setMyGamesLoading]=useState(false);
   const [corrNow,setCorrNow]=useState(Date.now());  // ticks so "time left" labels refresh
   const [liveNow,setLiveNow]=useState(Date.now());  // fast tick for the live online clock
+  const onHandRef=useRef(null),onHand=onHandRef.current||(onHandRef.current=onlineHand());   // his hand in the online game: which clock runs since when, and what this phone may write (onlineHand)
   /* batch 18 AC12, rule 6: HIS LEVEL AND OPPONENT ARE ONE THING, A GAME'S OWN ARE ANOTHER. myElo and myBot are what he set, or reached: they are stored (ct_elo, ct_bot), they follow the
      account, and New game opens with them. gameLvl is what the game on the board is played at: taken when it starts, or from the kept game's record when it is gone back to (resumeKept),
      and it stays until the next game starts. They were one, so a pull that landed in a game turned Rosa 900 into Viktor 2350 on the board and in the kept record, and going back to a
@@ -18628,21 +18714,21 @@ function AppMain(){
       if(!ok||auth.turn!==myColorRef.current){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
       const authMv=getLegal(auth).find(x=>x.fr===mv.fr&&x.fc===mv.fc&&x.tr===mv.tr&&x.tc===mv.tc&&(x.promo||null)===(mv.promo||null));
       if(!authMv){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
-      const _now=Date.now(),_out=onlineOut(og,auth,_now);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
-      if(_out){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});still();return;}
-      const nb=applyMove(auth.board,authMv);const san=toSAN(auth,authMv,nb);const ng=makeMove(auth,authMv);
-      if(front){setGame(ng);setLastMv(authMv);setPlayHintMv(null);}
-      const st=getStatus(ng);const push={moves:[...moves,san],drawBy:null,moveAt:_now};
-      if(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk){const _mc=myColorRef.current,_oc=(_mc==='w'?'b':'w');const _used=_now-(og.moveAt||_now);const _rem=Math.max(0,(og.clk[_mc]||0)-_used)+((og.tc.inc||0)*1000);push.clk={};push.clk[_mc]=_rem;push.clk[_oc]=(og.clk[_oc]||0);}
-      if(st==='checkmate'){push.result=(auth.turn==='w'?'1-0':'0-1');push.status='over';push.endBy='mate';}
-      else if(st==='stalemate'){push.result='1/2-1/2';push.status='over';push.endBy='stalemate';}
-      /* #549 item (92): the same rule draws a local game ends on, declared by the mover's client exactly as stalemate is one line up
-         (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
-      else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
-      else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
-      const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
-      if(window.CTCloud){const _pp=window.CTCloud.gamePush(og.id,push);if(_od&&_pp&&_pp.then)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');if(!front)setOnLater('');   /* #550: no message asks a player to change the database rules */});}
+      onHand.hear(og,myColorRef.current);if(onHand.busy(og)){still();return;}
+      const _now=Date.now(),_left=onHand.left(og,auth.turn,_now),_out=onlineOut(og,auth,_now,_left);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
+      if(_out){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out,onlineAt(og)).catch(()=>{});still();return;}
+      const push=onlinePush(og,auth,authMv,_left,_now);
+      if(front){setGame(makeMove(auth,authMv));setLastMv(authMv);setPlayHintMv(null);}
+      const _od=odOnRef.current?odSend(og.id,push,push.moves[moves.length]):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
+      if(window.CTCloud){const _pp=onHand.send(window.CTCloud,og,push);if(_od)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(e=>onlineRefused(e,og.id,front));}
       still();};
+  /* A MOVE THE SERVER DID NOT TAKE. A line that is gone refuses nothing: the move waits, and goes out when the line is back (the look below says so meanwhile). What is refused came too late: the game had
+     its result by then, or the record had gone on. The phone's own copy is put right by the watch, so it is read a moment later. */
+  const onlineRefused=(e,id,front)=>{const c=(e&&e.code)||'';setTimeout(()=>{const r=onlineGameRef.current;if(!r||r.id!==id)return;if(!front)setOnLater('');
+      if(r.result!=null||c==='ct/over')setOnlineInfo('Your move came too late. The game was over.');
+      else if(c==='permission-denied'||c==='ct/moved')setOnlineInfo('Syncing… give it a second and tap your move again.');
+      else setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */
+      if(front&&r.result==null&&modeRef.current==='play'&&opponentRef.current==='online'){const g=onlineGameAt(r);if(g)setGame(g);}},800);};
   const doMove=(g,mv)=>{
     /* #439, AND THIS IS THE GUARD THAT ACTUALLY CLOSES THE DEFECT - the one on humanCanMove below is the
        interaction layer and this is the commit layer. Antagonist A broke the first version of this fix by
@@ -19019,12 +19105,14 @@ function AppMain(){
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
   const onlineEndSearch=()=>{if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place
+  /* the record of his online game, each time this phone hears it: read by his hand in the game first (onlineHand: whose clock starts when), then put on the screen */
+  const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     if(needNet('online',()=>onlineCreate(color,invite)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
     try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,Object.assign({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n},(ALERTS&&typeof invite==='string'&&invite)?{invite}:null)));setMyColor(color);
-      C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
+      onlineWatch(r.id,color);
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
       setOnlineInfo('');if(opponentRef.current==='online')/* PL16: not over another game he has started meanwhile */fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Check your connection and try again.');setOnlineInfo('');}};
@@ -19038,11 +19126,11 @@ function AppMain(){
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));setMyColor(r.color);
-      C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
+      onlineWatch(r.id,r.color);
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
@@ -19051,19 +19139,23 @@ function AppMain(){
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
-  const onlineBoard=(og)=>{let g=initGame();try{for(const sn of (og&&og.moves)||[]){const m=findMoveBySAN(g,sn);if(!m)return gameRef.current.board;g=makeMove(g,m);}}catch(e){return gameRef.current.board;}return g.board;};
-  const onlineClaimTime=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C||!og.tc||og.tc.kind!=='corr')return;C.gamePush(og.id,onlineFlagEnd(onlineBoard(og),myColorRef.current==='w'?'b':'w'));};   /* PL11: a multi-day game out of time is the same flag */
+  const onlineBoard=(og)=>{let g=null;try{g=onlineGameAt(og);}catch(e){}return (g||gameRef.current).board;};
+  /* what he ends himself, with a tap: on the server's own copy (index.html _gameEnd), so it needs a line. A result that stood already, or a move that came in between, is on his screen in a moment and is
+     not an error of his. */
+  const onlineEndNow=(p)=>{if(p)netWait(p).catch(e=>{if(e&&(e.code==='unavailable'||e.message==='no answer'))setOnlineInfo('Could not end the game. Check your connection and try again.');});};
+  const onlineClaimTime=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C||!og.tc||og.tc.kind!=='corr')return;onlineEndNow(C.gamePush(og.id,onlineFlagEnd(onlineBoard(og),myColorRef.current==='w'?'b':'w'),onlineAt(og)));};   /* PL11: a multi-day game out of time is the same flag */
   /* #550 item (101) [jobs/online-clock-flag-fall-auto-end; Kunal's Desk answer 'it should be automatic', 22 Sep 2026; in scope on his
      word of 10 Nov]: a flag nobody claims still ends the game. While a live-clock online game with no result is open, each second the
      side to move's clock is checked; FLAG_GRACE_MS after it reached zero, this phone - whichever of the two has the game open - records
-     the loss on time exactly as Claim win does (the same result fields, so two phones writing it write the same thing). */
-  useEffect(()=>{const og=onlineGame;if(!og||og.result||og.status!=='active'||!og.tc||og.tc.kind==='corr'||!og.clk)return;
-    const t=setInterval(()=>{const g=onlineGameRef.current,C=window.CTCloud;if(!g||g.result||!C||!g.clk)return;const side=((g.moves||[]).length%2)?'b':'w';   /* PL11: read off the game's own record, never off the board on screen - this runs on every screen, and in a lesson that board is the lesson's */
-      const over=(Date.now()-(g.moveAt||Date.now()))-(g.clk[side]||0);if(over<FLAG_GRACE_MS)return;
-      clearInterval(t);C.gamePush(g.id,Object.assign(onlineFlagEnd(onlineBoard(g),side),{autoEnded:true})).catch(()=>{});},1000);
-    return ()=>clearInterval(t);},[onlineGame]);
-  const onlineClaimFlag=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C||!og.tc||og.tc.kind==='corr'||!og.clk)return;const side=gameRef.current.turn;const rem=Math.max(0,(og.clk[side]||0)-(Date.now()-(og.moveAt||Date.now())));if(rem>0)return;C.gamePush(og.id,onlineFlagEnd(onlineBoard(og),side));};
-  const onlineResign=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;const result=myColorRef.current==='w'?'0-1':'1-0';C.gamePush(og.id,{result,status:'over',endBy:'resign',resignedBy:myColorRef.current,drawBy:null});};
+     the loss on time exactly as Claim win does (the same result fields, so two phones writing it write the same thing).
+     AO-E, AO-Q (batch 18): whose clock has run out, and whether this phone may say so, is onlineHand's to answer (look): it asks again until the record has its result, so a game does not hang on one try. It
+     runs in a game without a clock too, for a last move whose result was never written, and while he waits for a friend or for the answer to a rematch, so that his page is known to be awake. */
+  const _onRun=onlineGame?onlineGame.id:null;
+  useEffect(()=>{if(!_onRun)return;let said=false;const sent=()=>setOnlineInfo(i=>/^No connection\. Your move/.test(i)?'':i);
+    const t=setInterval(()=>{const g=onlineGameRef.current;if(!g)return;const w=onHand.look(window.CTCloud,g,onlineBoard);if(w===said)return;said=w;if(w)setOnlineInfo('No connection. Your move is sent when it is back.');else sent();},1000);
+    return ()=>{clearInterval(t);if(said)sent();};},[_onRun]);
+  const onlineClaimFlag=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;onlineEndNow(onHand.claim(C,og,onlineBoard(og)));};
+  const onlineResign=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;const result=myColorRef.current==='w'?'0-1':'1-0';onlineEndNow(C.gamePush(og.id,{result,status:'over',endBy:'resign',resignedBy:myColorRef.current,drawBy:null},{g:og.rematches||0}/* whatever was played meanwhile */));};
   const onlineOfferRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!og.result||!C)return;C.gamePush(og.id,{rematchBy:myColorRef.current,notice:null});setOnlineInfo('');};
   const onlineCancelRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{rematchBy:null});};
   const onlineAcceptRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;/* #416: reset clk too. This pushed moveAt but not clk, so a rematch after a LIVE game began with the
@@ -19071,10 +19163,10 @@ function AppMain(){
        "Claim win" control live on move zero of the new game. Same cause as the join defect in index.html and
        newly reachable for the same reason: the minute-clock pills shipped at #399. */
     const _rtc=og.tc, _rlive=_rtc&&_rtc.kind!=='corr'&&_rtc.init;
-    C.gamePush(og.id,Object.assign({moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1 /* PL15: which rematch this is, so it is counted in the rating (onlineRatedKey) */,moveAt:Date.now()},_rlive?{clk:{w:_rtc.init*1000,b:_rtc.init*1000}}:{}));setOnlineInfo('');setConfirmResign(false);};
+    onHand.send(C,og,Object.assign({moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1 /* PL15: which rematch this is, so it is counted in the rating (onlineRatedKey) */,moveAt:Date.now()},_rlive?{clk:{w:_rtc.init*1000,b:_rtc.init*1000}}:{})).catch(()=>{});setOnlineInfo('');setConfirmResign(false);};
   const onlineDeclineRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{rematchBy:null,notice:{for:og.rematchBy,msg:'Rematch declined',t:Date.now()}});};
   const onlineOfferDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;C.gamePush(og.id,{drawBy:myColorRef.current,notice:null});};
-  const onlineAcceptDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{result:'1/2-1/2',status:'over',drawBy:null,endBy:'draw',notice:null});};
+  const onlineAcceptDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;onlineEndNow(C.gamePush(og.id,{result:'1/2-1/2',status:'over',drawBy:null,endBy:'draw',notice:null},onlineAt(og)));};
   const onlineDeclineDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{drawBy:null,notice:{for:og.drawBy,msg:'Draw declined',t:Date.now()}});};
   const onlineDismissNotice=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{notice:null});};
   // Shared invite link (?g=CODE): land on the Online tab with the code prefilled, then auto-join once signed in
@@ -25819,8 +25911,7 @@ function AppMain(){
               </div>);
             })()}
             {og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&!og.result&&og.status==='active'&&(()=>{
-              const oc=myColor==='w'?'b':'w';const base=liveNow-(og.moveAt||liveNow);
-              const remOf=(side)=>Math.max(0,(og.clk[side]||0)-(side===game.turn?base:0));
+              const oc=myColor==='w'?'b':'w';const remOf=(side)=>Math.max(0,onHand.left(og,side,liveNow));
               const myRem=remOf(myColor),opRem=remOf(oc);const opFlag=opRem<=0&&game.turn===oc;const myFlag=myRem<=0&&game.turn===myColor;if(_on5&&!opFlag&&!myFlag)return null;   /* batch 17 ON1: upright, no empty box (it cost the card a 6px gap that a finished game does not have, so the board moved 6px at the end on a short phone) */
               const Clk=(label,ms,active)=>(<div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',padding:'8px 6px',borderRadius:11,background:active?'rgba(110,168,254,.16)':'rgba(0,0,0,.22)',border:'1px solid '+(active?'rgba(110,168,254,.45)':'rgba(255,255,255,.1)')}}><span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.6)',fontWeight:700,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{label}</span><span style={{fontFamily:'monospace',fontSize:'clamp(17px,4.6vw,23px)',fontWeight:800,color:ms<=10000?'#ec9a90':(active?'#86d99a':'#fff')}}>{clockFmt(ms)}</span></div>);
               return(<div style={{display:'flex',flexDirection:'column',gap:8}}>{opFlag&&<button onClick={onlineClaimFlag} style={{...btn('rgba(134,217,154,.2)','1px solid rgba(134,217,154,.5)','#86d99a'),width:'100%',minHeight:48,fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800}}>{mateLeft(game.board,myColor)?'Claim draw':'Claim win'/* PL11 */} ({oppName} ran out of time)</button>}{myFlag&&<div style={{textAlign:'center',fontSize:'clamp(14px,2.5vw,14px)',color:'#ec9a90',fontWeight:700}}>You ran out of time. Waiting for {oppName} to claim {mateLeft(game.board,opp(myColor))?'a draw':'the win'}.</div>}</div>);
@@ -26778,7 +26869,7 @@ function AppMain(){
             else if(col===myColor)rating=String(Math.round(ratingRef.current.r));}
           const flag=inReview?flagOf(revFlags[col]||''):'';
           let clk=null, ticking=false, clkMs=null;
-          if(_isOnlineG&&_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk){ const base=liveNow-(_og.moveAt||liveNow); const rem=Math.max(0,(_og.clk[col]||0)-(col===game.turn?base:0)); clk=clockFmt(rem); clkMs=rem; ticking=(col===game.turn)&&_og.status==='active'&&!_og.result; }
+          if(_isOnlineG&&_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk){ const rem=Math.max(0,onHand.left(_og,col,liveNow)); clk=clockFmt(rem); clkMs=rem; ticking=(col===game.turn)&&_og.status==='active'&&!_og.result; }
           else if(!inReview&&!_isOnlineG&&timeCtrl&&timeCtrl.kind!=='corr'&&clock){ clk=clockFmt(clock[col]); clkMs=clock[col]; ticking=(col===game.turn)&&!_gameOver; }
           const _myTurn=inReview?(col===boardGame.turn):((col===game.turn)&&!_gameOver&&!(_isOnlineG&&_og&&_og.result)); /* #437: was !isOver&&!playEnd, which re-lit the turn highlight on a finished game the moment you stepped back */
           const _lightBar=(col==='w');

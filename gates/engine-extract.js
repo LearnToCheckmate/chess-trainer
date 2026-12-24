@@ -159,6 +159,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'FAST_COST','FAST_UNDER','FAST_PART','FAST_MIN','FAST_SET','CLK_AT','clkCtl','clkMay','clkAll','clkTimes','fastIs','_revTimes','revTimes','fastOf','takeFast','fastSecs','clkTxt','fastTxt','fastRead','fastKeep','fastRow','fastTally','fastList','FAST_NO','fastWord','fastCard','fastCount','fastAbout','fastLeft','fastSay','fastPicks','FAST_RULE','fastGame','fastDeal','fastDoor','FAST_NAME','fastPut','fastAsk',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone',
+  // batch 18, the final read AO-E and AO-Q (gate 622): an online game as one phone counts it - the flag, the end of a position, a move as the fields of the record, and the hand that knows whose clock runs since when, so the gate plays both phones with the shipped functions (no apostrophe here, gate 79 X1)
+  'FLAG_GRACE_MS','ctOffline','flagEnd','onlineFlagEnd','onlineOut','onlineClocked','onlineAt','onlineOver','onlineGameAt','onlinePush','ONLINE_LATE_MS','onlineHand',
   // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
   'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
