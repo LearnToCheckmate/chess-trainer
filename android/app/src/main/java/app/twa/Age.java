@@ -30,7 +30,8 @@ import com.google.androidbrowserhelper.trusted.QualityEnforcer;
  * web app over the browser's own channel between an app and its website, and only to our own address. It is held in {@link #said} while the app runs and is nowhere else: not in the address, not in
  * storage, not in a log. When Google Play cannot answer (no network, an old version of it) nothing is said and the app opens as it always does.
  *
- * <p>chess.jsx (AGE) reads what is said: {"lower":13,"upper":15,"change":"pending"}, or {"say":"unknown"}, or {"say":"hidden"}.
+ * <p>chess.jsx (AGE) reads what is said: {"lower":13,"upper":15,"change":"pending"}, or {"say":"unknown"}, or {"say":"hidden"}, each with "store":"Google Play", the name the app's own words
+ * send the user to. The web app names no store itself, for the iPhone app has the same files.
  */
 final class Age extends QualityEnforcer {
     /** The number of the browser session the app opens. This class speaks on the same one. */
@@ -96,7 +97,7 @@ final class Age extends QualityEnforcer {
     }
 
     private void say(String answer) {
-        said = answer;
+        said = answer.substring(0, answer.length() - 1) + ",\"store\":\"Google Play\"}";
         open();
     }
 
