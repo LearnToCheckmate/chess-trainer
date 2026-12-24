@@ -1,0 +1,44 @@
+{
+ "job": "a-low-players-bar-holds-one-line-2026-12-24",
+ "about": "#557 batch 18 B4 (Thu 24 Dec 2026; no job of its own on the tracker: two findings of the look at the finished screens, B2's in a game over days at 375x761 and B3's store pictures at 360x640). A player's bar under 40 tall held two lines that need 34, and the name stood on the bar's edge. It holds one line now, in every kind of game and in Review, by its own height read off the page. Gate 128's low bars (CT_G128_ONLY=low): the online game with a clock at 375x667 and 320x568 with twelve captured pieces and two long names, the game over days on his phone, Pass and Play at 320x568, the computer at 360x640. NOT COVERED here: Review's low bar, which is gate 315's TC-R566g; bars that grow with the room (the computer at 320x568, 57 tall), which keep two lines; his look on his phone.",
+ "gate": "gates/regress/128-board-as-big-as-the-screen.js",
+ "env": {
+  "CT_G128_ONLY": "low"
+ },
+ "checks": [
+  "TC-R204k "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "online-with-a-clock",
+   "match": "TC-R204k online with a clock"
+  },
+  {
+   "name": "over-days",
+   "match": "TC-R204k over days"
+  },
+  {
+   "name": "pass-and-play",
+   "match": "TC-R204k Pass and Play"
+  },
+  {
+   "name": "the-computer",
+   "match": "TC-R204k against the computer"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-low-bar-holds-two-lines",
+   "patch": "breaks/g128-a-low-bar-holds-two-lines.diff",
+   "why": "the bar's height is not read, so a bar of 32 holds the name over the captured pieces again: 34 in 32, the name on the bar's edge and the picture 3 out of it (as it was until Thu 24 Dec 2026)",
+   "mustFailIn": [
+    "online-with-a-clock",
+    "over-days",
+    "pass-and-play",
+    "the-computer"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

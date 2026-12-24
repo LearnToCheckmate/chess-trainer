@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2a648e46..6abbf207 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22021,3 +22021,3 @@ function AppMain(){
+         const lbl=(on)=>({fontSize:12,lineHeight:'13px' /* #553 q23 part 2a (his pick A, 12px minimum): was 11 (a 12px line box would cut the descenders under overflow:hidden); the chip's padding gives the extra 1px back */,letterSpacing:-0.3,fontWeight:700,color:on?'var(--ac2)':'rgba(255,255,255,.72)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'});
+-        const sets=[['classic','Classic'],['chessnut','Chessnut'],['spatial','Spatial'],['symbol','Symbol']];
++        const sets=[['classic','Classic'],['merida','Merida'],['chessnut','Chessnut'],['spatial','Spatial'],['symbol','Symbol']];
+         /* #550 helper B, Kunal's q50 answer: AT 320x568 ONLY (a phone under 620 tall and under 360 wide) the swatches and the piece chips lose

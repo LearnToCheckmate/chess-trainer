@@ -129,8 +129,9 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   board is the same size in the same place with the note and without it. (TC-RV55; RV55, batch 18, his pick of 23 Dec 2026)
 - Held sideways, the white bubble's tail is one short point: at the row of the move's square, and at the bubble's own nearer end where the
   square stands higher or lower than the bubble, as in Puzzles. No line runs from it beside Back. (TC-RV42g, TC-RV42t; batch 18, B4)
-- On a short phone (320x568, an iPhone SE in Safari) the lower player's name, the pieces he took and his rating stand in one line, so the board
-  cuts no name. The bar is no taller and the board stays where it was. (TC-R566g; batch 18, B4)
+- On a short phone (320x568, 360x640, an iPhone SE in Safari) the player's bar holds one line: name, captured pieces, rating. So the board cuts no
+  name. The bar is no taller and the board stays where it was. A game's low bar is the same, with the clock at its end (US-R136).
+  (TC-R566g, TC-R204k; batch 18, B4)
 - A pasted game is read move for move, whatever stands between its moves: side lines inside side lines to any depth, comments with brackets or
   moves in them, codes, marks, clock notes, results in odd places, a second game after it. Where the text cannot be followed (a bracket that
   never closes, a missing or repeated move, a word that is not a move) the reader stops there and the review says where and why; it never plays a
@@ -3553,6 +3554,7 @@ As a player with an iPad held upright, I find the board, the card and the button
 - Review has its own top row, with Back, its title, More and the menu, and its sentence opens in the white bubble over the board. (TC-LY37i)
 - On my phone nothing changes. (TC-LY37j)
 - On every iPad, the 13-inch one too, and each time I turn it, the page comes to rest at once and the board lies on nothing. (TC-LY37m, TC-LY37n)
+- While the app says something in the white bubble - a hint, what my move was, the solved line - the task stands over it, under the top row, and I can read both; the board does not move. On the shortest iPads the board has most of that room: a hint leaves the task to be read there, a long line may lie on it until I close it. (TC-LY37o)
 ### US-R408 On an iPad held sideways and on a computer every board has the same right column
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
 As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
@@ -4355,7 +4357,7 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - What Apple and Google ask of these pages is one list, each point with its page, its day and the sentence that answers it. (TC-WB3k, TC-WB3l)
 - The pages read well on my phone, on a small one, sideways and on a laptop, and after one visit they open with no connection. (TC-WB3m, TC-WB3n, TC-WB3o, TC-WB3p, TC-WB3q, TC-WB3r)
 - What only the owner can give, his address first of all, is a marked gap; nobody makes one up. (TC-WB3k)
-- The privacy page says who made the chess engine and the four drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
+- The privacy page says who made the chess engine and the three drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
 - The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
 
@@ -4746,3 +4748,12 @@ As a player, I can sign in with Apple, and everything after it is as it is with 
 - The first time, my name comes with it. If I hide my email, the app says so and never shows the address Apple made up for me. On a second device I am in the same account, with my name. (TC-WB8b, TC-WB8c, TC-WB8d, TC-WB8o, TC-WB8s)
 - If my email already has an account opened the other way, I am told which button opens it, and from then on both do. I can also add the other way from my account. Two accounts are never joined into one. (TC-WB8f, TC-WB8g, TC-WB8h, TC-WB8p, TC-WB8q)
 - Signing out and deleting my account go as they do with Google. When the account goes, Apple's token is taken back; where that fails the account is deleted all the same and I am told where to remove the app at Apple myself. (TC-WB8e, TC-WB8i, TC-WB8r, TC-WB8t)
+
+### US-R421 One style of pieces is gone, and I have Classic without doing anything
+*Added in batch 18 (#557, builder seat B15), jobs/merida-leaves-the-piece-styles-and-classic-names-its-freer-license-2026-12-24. LY41: his answer A to question 310, 24 Dec 2026 - the engine stays, Merida goes, and Classic names its freer license.*
+STATE: Merida is out. Classic's license still reads as before: the twelve pages that name the freer one could not be opened from where this was built (claude/agents/LY41-557.md).
+As a player who had Merida, I find Classic on my boards and nothing asks me about it.
+- Look and feel has four styles: Classic, Chessnut, Spatial and Symbol, in one row that fills its width at every size. (TC-LY41j, TC-LY41m)
+- My phone changes by itself as the app starts, and my account does not bring the old style back. (TC-LY41d, TC-LY41e, TC-LY41i, TC-LY41k, TC-LY41l)
+- A style I picked later on another phone stands. (TC-LY41f, TC-LY41g, TC-LY41h)
+- No file of the app holds one of its drawings. (TC-LY41a, TC-LY41b, TC-LY41c)
