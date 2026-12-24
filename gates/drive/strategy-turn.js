@@ -170,7 +170,7 @@ const MINFS=(t)=>{const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width
 const NAMES=[/^Back$/,/^Menu and settings$/,/^Flip$/,/^Previous idea$/,/^Next idea$/,/^Idea \d+ of \d+/];const sig=(m)=>m?NAMES.map(re=>byName(m,re)[0]||null):[];const eq=(p,q)=>!!p&&!!q&&p.length===q.length&&p.every((x,i)=>same(x,q[i]));
 const GOLD='rgb(216, 178, 74)',GREEN='rgb(82, 183, 136)';
 
-const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g'+O.gate+'-'+G.k);let err=null,t0=null;const R={};const need=[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show me$/,/^Flip$/,/^Previous idea$/,/^Next idea$/,/^Idea \d+ of \d+/];const GB=Object.assign({},G,{need});
+const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g'+O.gate+'-'+G.k);let err=null,t0=null;const R={};const need=[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show me$/,/^Flip$/,/^Previous idea$/,/^Next idea$/,/^Idea \d+ of \d+/];const GB=Object.assign({},G,{need,own:G.side?[/^Tactics$/,/^Strategy$/,/^Show the whole lesson$/]:null /* sideways the card is two boxes, the one with the switch and the one with the words, and the bubble stands over both (his picture H2) */});
   const wait=(ms)=>b.page.waitForTimeout(ms);const rd=(a)=>b.page.evaluate(READ,a||{});const pics=()=>b.page.evaluate(PICS);
   const store=()=>b.page.evaluate(()=>{const j=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};return {place:j('ct_tacplace'),d3:j('ct_daily3'),tac:j('ct_tacsolved')};});
   /* a control by its name (its aria-label, else its words), the one that is on top where it stands */
