@@ -3754,7 +3754,7 @@ As a player who had the game in hand and did not win it, I play it on from one s
 - Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
 - A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
 - I can leave and come back, on my other phone too: it goes on at the first one I have not won. A set I began while my games were still being read fills up to ten. (TC-DR16f, TC-DR16t)
-- A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
+- A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again, and the card after the last one counts none of those. (TC-DR16f, TC-DR16l)
 - A win I threw away and then won needed a second try, whether I tapped Try again, went Next and Previous, or left and came back. (TC-DR16r, TC-DR16n)
 - What Review and the page call due is what the buttons open: nothing is due of a game that is no longer mine or no longer there. (TC-DR16z)
 - The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
@@ -3764,7 +3764,7 @@ As a player who had the game in hand and did not win it, I play it on from one s
 As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
 - At the foot of Trouble spots stands a card, Level endings: the endings that began with neither side two pawns ahead, how many I won, drew and lost, and in words how large a part was lost. It needs five of them. (TC-DR19b, TC-DR19c, TC-DR19j, TC-DR19s)
 - A tap on it opens the games behind every number, each with the move its ending began at and the two moves that cost most, and a tap on a game opens its review on the worst of them. (TC-DR19d, TC-DR19k, TC-DR19t)
-- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first, also when it is the first one of all, and whatever I tap meanwhile. (TC-DR19m, TC-DR19n, TC-DR19p, TC-DR19u)
+- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first, also when it is the first one of all, and whatever I tap meanwhile; where no engine answers it says so and offers the ending again. (TC-DR19m, TC-DR19n, TC-DR19p, TC-DR19u, TC-DR19w)
 - I hold it with a draw by any rule, or when neither side is more than a pawn ahead after thirty more moves; I win it as a win that got away is won. Either one is done, and comes back once 3 to 7 days later. (TC-DR19l, TC-DR19m, TC-DR19q, TC-DR19r)
 - When I am three pawns or more behind the try stops: the bubble names the move that did it and why, and Try again starts one move before it. (TC-DR19l, TC-DR19n, TC-DR19r)
 - At the end the board shows where it slipped in my own game, my move with a red arrow and the better one with a green one, and the bubble says what my move did, in the words the app has for a wrong move. (TC-DR19n, TC-DR19q)

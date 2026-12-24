@@ -1,13 +1,13 @@
 {
  "job": "a-win-that-got-away-is-won-again-to-the-end-2026-12-24",
- "about": "DR16 (#557, batch 18, B37), WHAT THE FINAL READ OF 24 DEC 2026 FOUND AROUND THE PRACTICE, in a browser over the made-up player of gates/drive/whole-games.js: what is due is what the two buttons deal and nothing else (z). And a try that was lost is remembered wherever he goes from it (n).",
+ "about": "DR16 (#557, batch 18, B37), WHAT THE FINAL READ OF 24 DEC 2026 FOUND AROUND THE PRACTICE, in a browser over the made-up player of gates/drive/whole-games.js: what is due is what the two buttons deal and nothing else (z). And a try that was lost is remembered wherever he goes from it (n). And the last card of a set of which nothing was a win after all (l, in part s).",
  "gate": "gates/regress/607-a-win-that-got-away-is-won-again-to-the-end.js",
  "env": {
   "CT_G607_ONLY": "page",
-  "CT_G607_PARTS": "d,n"
+  "CT_G607_PARTS": "d,n,s"
  },
  "checks": [
-  "^TC-DR16[zn] "
+  "^TC-DR16[lnz] "
  ],
  "build": "auto",
  "situations": [
@@ -18,6 +18,10 @@
   {
    "name": "a lost try",
    "match": "^TC-DR16n "
+  },
+  {
+   "name": "nothing was a win after all",
+   "match": "^TC-DR16l "
   }
  ],
  "breaks": [
@@ -35,6 +39,14 @@
    "why": "a win that was thrown away and then won counts as won at the first try when he went Next and Previous, or left, in between",
    "mustFailIn": [
     "a lost try"
+   ]
+  },
+  {
+   "name": "none-of-these-0",
+   "patch": "breaks/607-none-of-these-0.diff",
+   "why": "the card after the last one says None of these 0 is won yet where a closer look has taken the only win out",
+   "mustFailIn": [
+    "nothing was a win after all"
    ]
   }
  ]
