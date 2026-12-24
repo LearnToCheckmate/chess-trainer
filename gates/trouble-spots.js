@@ -5,14 +5,16 @@
 // his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
-// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>]] [--top <n>] [--games]
+// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]
 //   --me      his names in the file; left out, the name that stands in most games
 //   --engine  reads the games as the app does (spotRead: the app's own engine, stockfish-18-lite-single, depth SPOT_DEPTH, at most SPOT_NODES), about 1 to 2 seconds a game that is
 //             read whole; without it only the figures that need no engine are printed
 //   --practice  (batch 18 DR13, jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23) with --engine: the positions each spot is practiced from, made as the app makes them
 //             (spotDeal, spotProve, spotRun: the app's own engine to depth SPOT_DEEP, two lines). For each: the games it is from and what he played there with what it cost, the right move and
 //             what is as good, the moves the other side answers with the games they were played in (or that the engine chose them), the question, and the sentence at the end - what the second
-//             reader reads. About 4 seconds a position; --only <n> takes the n-th spot alone
+//             reader reads. About 4 seconds a position; --only <n> takes the n-th spot alone; --cards <file> writes the positions as the app keeps them, {cards, none} (none: no slip at that depth)
+//   --reviews <file>  the games are read from stored reviews (the shape of gates/fixtures/kunal/kunal-40-evals.json) and not by a light search. gates/fixtures/567-spot-cards.json is made with it:
+//             node gates/trouble-spots.js gates/fixtures/kunal/kunal-40.pgn --engine --practice --reviews gates/fixtures/kunal/kunal-40-evals.json --cards gates/fixtures/567-spot-cards.json
 //   --top     how many of the groups to print beside the spots (default 15), so that a near miss can be seen
 //   --games   prints the games behind each spot, with what was read of them
 'use strict';
@@ -54,8 +56,8 @@ const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');
 const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
-  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>]] [--top <n>] [--games]');process.exit(2);}
+  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews'].includes(a[i-1]));
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
 
@@ -79,17 +81,18 @@ const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
     const top=+(val('--top')||15);console.log('the '+Math.min(top,F.groups.length)+' strongest of '+F.groups.length+' groups (* meets the rule for a spot; cost: what the order goes by):');
     for(const g of F.groups.slice(0,top))console.log('  '+(g.is?'* ':'  ')+g.cost.toFixed(0).padStart(4)+'  '+(g.side==='w'?'White':'Black')+'  '+E.spotName(g).padEnd(40)+' '+tell(g)+'; '+g.under.toFixed(1)+' under'+(g.read?'; after move 10 '+f2(g.mid)+', a pawn behind in '+g.behind+' of '+g.read:'')+'  ['+g.kind+']');};
   let F=E.spotFind(rows,reads,OPENINGS);print(F,'THE FINDER, before any game is read by the engine');
-  if(a.includes('--engine')){const en=engine();await en.start();const t=Date.now();let n=0;
+  if(a.includes('--engine')){const en=engine();await en.start();const t=Date.now();let n=0;const cards=[],none=[];
+    if(val('--reviews')){const D=JSON.parse(fs.readFileSync(val('--reviews'),'utf8')).games;for(const u of Object.keys(D)){const r=row.get('k'+String(D[u].gi).padStart(3,'0')),e=D[u].entry;if(r){reads[r.k]=await E.spotRead(r,true,async(fen,j)=>({cp:e.evW[j],best:e.bU[j]||null}));n++;}}F=E.spotFind(rows,reads,OPENINGS);}
     while(F.need.length){for(const [k,whole] of F.need){en.fresh();reads[k]=await E.spotRead(row.get(k),whole,(fen)=>en.ask(fen),reads[k]);n++;}F=E.spotFind(rows,reads,OPENINGS);}
     print(F,'THE FINDER, with '+n+' readings of '+Object.keys(reads).length+' games ('+en.n+' searches to depth '+DEPTH+', '+((Date.now()-t)/1000).toFixed(0)+' s)');
     if(a.includes('--practice'))for(const [i,s] of F.spots.entries()){if(val('--only')&&+val('--only')!==i+1)continue;const D=E.spotDeal(s.rows,reads,OPENINGS),day=(k)=>new Date(row.get(k).at).toISOString().slice(0,10),no=(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.');let n=0;
       console.log('\nTHE PRACTICE OF SPOT '+(i+1)+', '+s.name+': '+D.length+' positions where his games slipped by 0.7 or more, the first '+E.SPOT_DEAL+' that hold at depth '+E.SPOT_DEEP);
-      for(const p of D){if(n>=E.SPOT_DEAL)break;const c=await E.spotProve(p,s.rows,(f)=>en.deep(f));if(!c){console.log('   left out: '+p.at.map(x=>x[0]+' '+no(x[1])+cleanMove(row.get(x[0]),x[1])).join(', ')+' ('+p.san+' at the light search), no slip at depth '+E.SPOT_DEEP);continue;}
-        const r=await E.spotRun(c,rows,(f)=>en.deep(f)),g0=E.fromFEN(E.spotFen(c.fen)),I=E.spotIdea(g0,E.uciToMove(g0,c.uci),c.last);n++;
+      for(const p of D){if(n>=E.SPOT_DEAL)break;const c=await E.spotProve(p,s.rows,(f)=>en.deep(f));if(!c){none.push(p.fen);console.log('   left out: '+p.at.map(x=>x[0]+' '+no(x[1])+cleanMove(row.get(x[0]),x[1])).join(', ')+' ('+p.san+' at the light search), no slip at depth '+E.SPOT_DEEP);continue;}
+        const r=await E.spotRun(c,rows,(f)=>en.deep(f));cards.push(r);const g0=E.fromFEN(E.spotFen(c.fen)),I=E.spotIdea(g0,E.uciToMove(g0,c.uci),c.last);n++;
         console.log(n+'. '+c.fen);for(const [k,i] of c.at){const m=E.findMoveBySAN(g0,E.cleanSAN(row.get(k).sans[i]));const z=m&&E.getStatus(E.makeMove(g0,m))!=='checkmate'?await en.deep(E.toFEN(E.makeMove(g0,m))):null;console.log('   game '+k+' of '+day(k)+': he played '+no(i)+cleanMove(row.get(k),i)+(z?', '+(Math.abs(E.spotHis(c.v.cp,s.side)-E.spotHis(z.cp,s.side))/100).toFixed(1)+' under the best':''));}
         console.log('   asked: '+E.spotAskTxt(c,I.fact)+' ['+E.spotFrom(c)+']');
         r.sol.forEach((m,k)=>console.log('   his move '+(k+1)+': '+m+' '+f2(r.cps[k])+(r.also[k].length?', '+r.also[k].join(', ')+' is as good':r.only[k]?', nothing else is as good':'')+(r.reply[k]?'; then '+r.reply[k]+(r.from[k]?', played in '+r.from[k]+' of his games: '+(()=>{let g=g0;for(let j=0;j<=k;j++){g=E.makeMove(g,E.findMoveBySAN(g,r.sol[j]));if(j<k)g=E.makeMove(g,E.findMoveBySAN(g,r.reply[j]));}return E.spotReply(rows.filter(x=>x.side===s.side),g).keys.join(', ');})():', the engine\'s'):'')));
         console.log('   the sentence ('+I.k+'): '+I.say);}
       if(!n)console.log('   none');}
-    en.stop();}
+    if(val('--cards'))fs.writeFileSync(val('--cards'),JSON.stringify({cards,none})+'\n');en.stop();}
 })();

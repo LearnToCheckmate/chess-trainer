@@ -3528,6 +3528,17 @@ As a player with games in the app, I am shown where I lose most in my own games,
 - Each game is read once. The reading never runs while I play, practice or review, and never before I have opened the page. (TC-DR12k, TC-DR12n, TC-DR12t)
 - As the developer, every page that counts my games asks one question: how many I won, drew and lost with a color, in an opening by its name, with a set-up whatever the order of moves, from an exact position, or against one early move of the other side. Every figure names the games behind it, newest first. (TC-DR12a, TC-DR12b, TC-DR12c, TC-DR12d, TC-DR12e, TC-DR12f, TC-DR12g)
 - As the developer, a game is played out once, a few at a time, so no page waits for it. (TC-DR12h)
+### US-R382 I practice a trouble spot from my own positions
+*Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
+As a player who was shown where he loses, I practice exactly those positions, out of my own games.
+- Practice this on a spot's card opens up to eight positions of my own games, the ones I missed most often first. A position two of my games reached comes once and says so. The same right move is never asked twice in a row. (TC-DR13a, TC-DR13h, TC-DR13j, TC-DR13p)
+- Each position says what is so on the board where the right move is about it, how often I missed it and which game it is from: "The bishop on g4 pins your knight. In 5 of your games you missed the right move. What is it?" (TC-DR13e, TC-DR13g, TC-DR13q)
+- The engine has looked at every position to depth 16 before I am asked. Any move within 0.3 of the best is right; a move nobody thought of is looked at while it stands on the board. (TC-DR13b, TC-DR13d, TC-DR13t)
+- After my move the other side answers as my opponents did, the most common answer first, and the bubble says in how many of my games; where nobody I met played on, the engine answers, and I am asked again only while there is one right move to find. (TC-DR13c, TC-DR13d, TC-DR13r)
+- A wrong move goes back with its reason, and Hint, Show move, Reset and Flip work as in the mistakes drill. (TC-DR13s)
+- At the end one sentence says what the move does, read off the board: "When a bishop pins your knight on f3, h3 asks it to decide." Where no rule fits, the move is named and nothing is claimed. (TC-DR13e, TC-DR13f, TC-DR13r)
+- I can leave and come back: it goes on at the first position I have not solved, on my other phone too. The end says how many I found at the first try and how many come back. (TC-DR13h, TC-DR13i, TC-DR13u)
+- The board keeps its place and its full size from the first position to the last. (TC-DR13q)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.
