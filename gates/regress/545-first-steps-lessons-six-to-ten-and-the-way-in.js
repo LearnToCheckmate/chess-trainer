@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here. The king of lesson 10 answers from the app's own table of the ending (chess.jsx mateTable), the same on
 // every device, and this gate's moves come from the gates' own table (gates/lone-king-table.js); ct_pool '3' keeps the review's workers off.
-// gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js - FIRST STEPS, LESSONS 6 TO 10, AND THE WAY IN FOR A BRAND NEW PLAYER. TC-LS31a..x, US-R359.
+// gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js - FIRST STEPS, LESSONS 6 TO 10, AND THE WAY IN FOR A BRAND NEW PLAYER. TC-LS31a..y, US-R359.
 //
 // WHY [#557 batch 18 B9, LS31; jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23; his pick A on question 277, Wed 23 Dec 2026]: the other five lessons of the course -
 // taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen against the app's own
@@ -35,14 +35,19 @@
 //  (w) zero app errors;
 //  (x) on his phone, the card tapped BEFORE the lessons file is here (the course's words are in lessons.js since 24 Dec 2026; this gate holds the file back on a context of its own, as gate
 //      434 does): the screen says Loading the lessons, the course is not drawn and nothing breaks; when the file comes the course opens on lesson 1 by itself.
-// CT_G545_CELLS=<a,b> runs some sizes; CT_G545_ONLY=node|walk|wayin runs a part (a subset is never the whole gate). CT_G545_SHOT=<path prefix> takes pictures.
+//  (y) who is brand new, on his phone and at 320x568 [the orchestrator's finding, 24 Dec 2026: a player with his Chess.com account linked, or with a game finished here, was offered First steps until his
+//      first lesson or puzzle]: with nothing learned and no puzzle solved, his own account linked (its games already in the app's own store, so they are read after Home is drawn), one game finished here, or a
+//      rated online game: the card says "Learn your first opening", whole, the same from its first frame on, and it and Next open that lesson. MUST NOT: a linked account that he said is somebody else's, and a
+//      name typed for which no games came, say nothing of him: the card is the course's.
+// CT_G545_CELLS=<a,b> runs some sizes; CT_G545_ONLY=node|walk|wayin|known runs a part (a subset is never the whole gate). CT_G545_SHOT=<path prefix> takes pictures.
 // CONTROLS: gates/pairs/jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23.json.
 // KNOW ITS LIMIT: see gates/drive/first-steps.js. "Home is the same as before this job" is read here as: the same whatever the course's place is; the tree before is the pairs' side.
 // CONTROL-RECORD: 85130d28 2026-12-24 total=6 red=1 scope=env:CT_G545_ONLY=node how=THE PAIRS BREAK 545-a-check-counts-as-checkmate applied to the tree, the lines that need no browser: TC-LS31b red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const L=require('../lib');
 const F=require('../drive/first-steps');
+const H=require('../drive/home');
 const TC='TC-LS31',FROM=6,TO=10,STEPS=22;
-const CELLS=[{tag:'kunal761',all:true,roomy:true,way:'all'},{tag:'w375h667',roomy:true},{tag:'se',way:'new'},{tag:'w820h1180',roomy:true,type:[18,25] /* batch 18 LY37 (B20; his A on question 282, gate 591): what he reads on an upright iPad is 17 to 20 points */},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true,way:'new'},{tag:'w568h320'}];
+const CELLS=[{tag:'kunal761',all:true,roomy:true,way:'all',known:true},{tag:'w375h667',roomy:true},{tag:'se',way:'new',known:true},{tag:'w820h1180',roomy:true,type:[18,25] /* batch 18 LY37 (B20; his A on question 282, gate 591): what he reads on an upright iPad is 17 to 20 points */},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true,way:'new'},{tag:'w568h320'}];
 const ONLY=(process.env.CT_G545_CELLS||'').split(',').filter(Boolean),PART=process.env.CT_G545_ONLY||'',SHOT=process.env.CT_G545_SHOT||'';
 const CARD=['New here? Start here','First steps: how the pieces move \u2192','Ten short lessons, two minutes each. You move the pieces yourself from the first tap.'];
 const OLD=['New here? Start here','Learn your first opening \u2192','Two minutes, move by move. Then play it yourself from memory.'];
@@ -143,5 +148,22 @@ L.run(async()=>{
         L.say(!!w1&&w1.wait&&/Loading the lessons/.test(w1.text)&&!w1.board&&!w1.loaded,TC+'x '+T+'a tap on the card before the lessons file is here: the screen says "'+(w1?w1.text.slice(0,40):'')+'" and the course is not drawn',{w1});
         L.say(!!w2&&w2.loaded&&!w2.wait&&w2.board&&!!a&&a.course&&!!r&&r.head===F.E.FSTEPS[0].steps[0].head&&/^Lesson 1 of 10/.test(r.navTxt||''),TC+'x '+T+'when the file comes the course opens by itself on lesson 1 ("'+(r?r.head:'')+'", "'+(r?r.navTxt:'')+'")',{w2,head:r&&r.head});
         L.say(b2.errs.length===0,TC+'x '+T+'zero app errors with the file late',b2.errs.slice(0,3));await b2.close();}}
+    // ════════ who is brand new ════════
+    if(cell.known&&(!PART||PART==='known')){
+      const b=await L.launch(Object.assign({},base,{name:'g545y-'+cell.tag,store:{ct_pool:'3',ct_welcome:'new'}}));
+      await b.ctx.addInitScript(()=>{const S=window.__g545y=[];const t=()=>{const e=document.querySelector('[data-ct="home-newhere"]'),x=e&&e.children[1]?(e.children[1].textContent||'').trim():'';if(x&&S[S.length-1]!==x)S.push(x);requestAnimationFrame(t);};requestAnimationFrame(t);});   // every heading the card has had since the page began
+      await b.open();
+      const begin=async(st,n)=>{await b.page.evaluate((o)=>{for(const k of Object.keys(localStorage))if(!/^ct_(safe|engdet|pool|fullh)$/.test(k))localStorage.removeItem(k);for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));},Object.assign({ct_welcome:'new'},st));
+        for(let i=0;i<n;i++){await b.open();await b.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).catch(()=>L.note(T+'the lessons did not load in 15 s'));await b.settle(500);}   // 2: the first start moves the account's games into the app's own store, so the second is the one he has every day
+        const h=await LOOK(b);return Object.assign(h,await b.page.evaluate(()=>({heads:window.__g545y.slice(),moved:localStorage.getItem('ct_acctgames')==null})));};
+      const at=(m)=>(m.today?'Home':m.course?'First steps':m.name?'the lesson '+m.name:m.discover?'Discover':'nothing known'),go=async(c)=>{if(!c)return 'nothing';await b.page.mouse.click(c.x,c.y);await b.settle(1300);return at(await LOOK(b));};
+      const theirs=Object.assign({},H.LINKED,{ct_acctmine:{'cc:example-player':false}});
+      for(const [nm,st,known] of [['his own Chess.com account is linked, with a game',H.LINKED,true],['he has finished a game here',H.played(),true],['he has finished a rated online game',{ct_rating:{r:1210,n:1}},true],
+          ['the account that is linked is somebody else\'s',theirs,false],['he has typed a Chess.com name, and no games came',{ct_ccuser:'example-player'},false]]){
+        const want=known?OLD:CARD,to=known?'the lesson Italian Game':'First steps',h=await begin(st,2),c=h.nh,ok=!!c&&!c.cut&&c.l>=-0.5&&c.r<=h.vw+0.5&&c.t>=-0.5&&c.b<=h.vh+0.5;if(SHOT&&st===H.LINKED)await b.page.screenshot({path:SHOT+'-'+cell.tag+'-home-linked.png'});
+        const a=await go(c),h2=await begin(st,1),n=await go(h2.today);
+        L.say(says(c,want)&&ok&&h.moved&&h.heads.length===1&&h.heads[0]===want[1]&&a===to&&n===to,TC+'y '+T+'nothing learned and no puzzle solved, '+(known?'but ':'(must not) and ')+nm+': the card says "'+(c?c.lines[1]:'(no card)')+'", '+(ok?'whole, ':'NOT WHOLE, ')+
+          'from its first frame on ('+h.heads.join(' / ')+'), it opens '+a+' and Next opens '+n,{nh:c,heads:h.heads,moved:h.moved,a,n});}
+      L.say(b.errs.length===0,TC+'y '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
   }
 },'545-first-steps-lessons-six-to-ten-and-the-way-in');

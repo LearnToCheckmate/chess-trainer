@@ -1186,7 +1186,8 @@ if(blk('F'))for(const geo of ['se','kunal730'].filter(g=>GEOS.includes(g)))ST.pl
 // lesson in ct_lastlesson. The earned pass still reds for a handler that ignores ct_lastlesson: that store has used the app (120 XP), so
 // such a handler goes to Discover there.
 // SINCE LS31 (batch 18, seat B9; his pick A on question 277) A BRAND NEW PLAYER'S FIRST LESSON IS FIRST STEPS, THE COURSE: on the fresh store Today and New here land on it. What they did on that
-// store until then - land on the first opening - is what they do for a new player who KNOWS the moves, the fourth shape below, where those two are driven (the other controls are the fresh store's).
+// store until then - land on the first opening - is what they do for a new player who KNOWS the moves: he said so, or his account with games is linked, or he has finished a game here. Those are three
+// more shapes below, where the two are driven (the other controls are the fresh store's).
 //
 // The seven that leave Home up on a fresh store are not a gap: ☰, 👋,
 // Colours & pieces, Style, 🎬, 💬 and the intro block all open a sheet OVER Home or do nothing, and
@@ -1251,6 +1252,9 @@ const rosterAt=(geo,S)=>NOLINE(geo,!!S.isNew)?S.roster.map(r=>r.id==='coachline'
 const HOME_STORES=[
   {store:'fresh',  roster:HOME_ROSTER,        seed:{}, isNew:true},
   {store:'knows',  roster:HOME_ROSTER_KNOWS,  seed:H.KNOWS, isNew:true, only:['today','newhere']},
+  // 24 Dec 2026 (the orchestrator's finding after LS31): an account of his with games, and a game finished here, say that he knows the moves as well as his own word does
+  {store:'linked', roster:HOME_ROSTER_KNOWS,  seed:H.LINKED, isNew:true, only:['today','newhere']},
+  {store:'played', roster:HOME_ROSTER_KNOWS,  seed:H.played(), isNew:true, only:['today','newhere']},
   {store:'earned', roster:HOME_ROSTER_EARNED, seed:{ct_daily:{date:TODAY,streak:4,count:2},
     'chesstrainer.progress.v1':{solved:{g0:1,g1:1},streak:2,best:3,xp:120,online:0,onlineIds:{}},
     ct_lastlesson:'0'}},
@@ -1322,7 +1326,7 @@ const LANDED={course:(w)=>w.course,lesson:(w)=>w.lesson,learn:(w)=>w.learn,puzzl
 // a default. CT_HM_STORES is the same shape and ITS default is both shapes, for the same reason.
 const blkG=async(geo)=>{
   const b=await launch({geo,name:'home-g-class-'+geo});await b.open();
-  const stores=HOME_STORES.filter(s=>(process.env.CT_HM_STORES||'fresh,knows,earned,lessondone').split(',').map(x=>x.trim()).indexOf(s.store)>=0);
+  const stores=HOME_STORES.filter(s=>(process.env.CT_HM_STORES||'fresh,knows,linked,played,earned,lessondone').split(',').map(x=>x.trim()).indexOf(s.store)>=0);
   for(const S of stores){
   const tag=geo+'/'+S.store;
   await H.fresh(b,S.seed);
