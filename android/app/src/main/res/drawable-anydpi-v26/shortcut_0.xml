@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/shortcut_background" />
+    <foreground>
+        <!-- 32 of 108 free on each side leaves 44 for the drawing -->
+        <inset
+            android:drawable="@drawable/shortcut_0_monochrome"
+            android:inset="32dp" />
+    </foreground>
+</adaptive-icon>
