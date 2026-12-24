@@ -30,6 +30,7 @@
 // KNOW ITS LIMIT: it reads sizes, kinds and the words the command saw on each screen; whether a picture LOOKS right is his to say (the examples under claude/agents/shots/).
 // The five sets not made here (the large iPhone, the two tablets, the folding phones) are made by the same lines of the same command with other numbers. What a store
 // decides when it looks at a picture is the store's.
+// CONTROL-RECORD: 126a6279 2026-12-24 total=4 red=1 scope=env:CT_G523_ONLY=files how=the break 523-the-banner-has-a-headline-of-its-own (the command types a headline in place of reading the front page's): TC-WB10c red, the other three green; and the break 523-a-set-says-the-wrong-size: TC-WB10a red, the other three green. The lines that run the command, and the third break, are the pairs run's.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),W=require('../drive/showcase'),I=require('../../store/icon');
 const ROOT=L.ROOT,STORE=path.join(ROOT,'store'),ONLY=process.env.CT_G523_ONLY||'',WORDS=path.resolve(process.env.CT_G523_WORDS||path.join(STORE,'words.json'));
 const SCREENS=['review','summary','mistakes','lesson','puzzle','play','road'];
