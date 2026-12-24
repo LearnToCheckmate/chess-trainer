@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2731444..006405c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5922,5 +5922,5 @@ function pgnSans(pgn,max){
+    is played out once (gamesLook keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
+ function gamesRow(g,k,side,res,openings){const sans=pgnSans(g&&g.pgn,40);return {k,side,res,at:+(g&&g.date)||0,sans,op:sans.length?(openingByMoves(sans,openings)||null):null};}
+-const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
++const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0];};   // a position as the question compares it: the board and the side to move
+ const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
+ const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again

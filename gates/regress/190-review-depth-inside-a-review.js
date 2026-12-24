@@ -13,7 +13,7 @@
 //   TC-R280 the More sheet carries 'Review depth: Quick' with a 44px tap box on the opening's line; the opening's name is not cut (no text box
 //           overflows its own height or width); and the sheet fits the screen without scrolling (scrollHeight <= clientHeight + 1).
 //   TC-R281 tapping it opens the depth menu over the sheet with Quick ticked; picking Deep closes the menu and the sheet and leaves him in the
-//           moves view on the same ply (no summary, no analysing panel); the 'Going deeper: Deep, N of 33' line shows (under the Game review
+//           moves view on the same ply (no summary, no analysing panel); the 'Going deeper: Deep, N of 17' line shows (moves; N of 33 until RV72) (under the Game review
 //           title where the moves view has one, in the bottom player bar's second line where it has none); and the board and the explanation
 //           box did not move by a pixel.
 //   TC-R282 every search of that pass is 'go depth 18' (the Worker's own messages, recorded at the Worker; at least 34 for 34 positions; none at
@@ -86,7 +86,7 @@ L.run(async()=>{
     const bd1=await b.board();
     L.say(!!s1&&!s1.menu&&!s1.sheet&&s1.moves&&!s1.summary&&s1.ply===PLY,'TC-R281 '+gn+' picking Deep closes the menu and the sheet and leaves him in the moves view on ply '+(s1&&s1.ply)+' (summary up: '+(s1&&s1.summary)+')',s1&&{menu:s1.menu,sheet:s1.sheet,moves:s1.moves,summary:s1.summary,ply:s1.ply});
     const where=L.geoIs(geo,320,568)?(s1&&s1.inBar):(s1&&s1.inTitle);
-    L.say(!!s1&&/^Going deeper: Deep, \d+ of 33$/.test(s1.prog||'')&&!!where&&!!s1.progR&&s1.progR.r<=b.page.viewportSize().width+0.6,'TC-R281 '+gn+' the line reads "'+(s1&&s1.prog)+'" '+(L.geoIs(geo,320,568)?'in the bottom player bar (no title row here)':'under the Game review title'),s1&&{inTitle:s1.inTitle,inBar:s1.inBar,r:s1.progR});
+    L.say(!!s1&&/^Going deeper: Deep, \d+ of 17$/ /* RE-KEYED batch 18 RV72: the game's 17 moves, as the waiting line counts them (RV62); it counted 33 half-moves */.test(s1.prog||'')&&!!where&&!!s1.progR&&s1.progR.r<=b.page.viewportSize().width+0.6,'TC-R281 '+gn+' the line reads "'+(s1&&s1.prog)+'" '+(L.geoIs(geo,320,568)?'in the bottom player bar (no title row here)':'under the Game review title'),s1&&{inTitle:s1.inTitle,inBar:s1.inBar,r:s1.progR});
     L.say(!!s1&&same(bd0,bd1)&&same(s0.why,s1.why)&&(L.geoIs(geo,320,568)||same(s0.title,s1.title)),'TC-R281 '+gn+' while it runs the board ('+(bd1&&bd1.y.toFixed(1))+', '+(bd1&&bd1.w.toFixed(1))+'), the explanation box'+(L.geoIs(geo,320,568)?'':' and the title row')+' did not move',{bd0,bd1,why0:s0.why,why1:s1&&s1.why,t0:s0.title,t1:s1&&s1.title});
     // TC-R282 the pass
     let s2=null;for(let i=0;i<240;i++){await b.settle(1000);s2=await read(b);if(!s2.prog&&s2.eng&&s2.eng.level===1)break;if(!s2.prog&&i>5)break;}
@@ -106,7 +106,7 @@ L.run(async()=>{
         for(let i=0;i<40;i++){await b.settle(500);s3=await read(b);if(s3.prog&&/ [1-9]\d* of /.test(s3.prog))break;}
         await b.tapCt('rev-back',600);await b.tapText(/^‹ Back to games$/);await b.settle(800);const n0=(await goList(b)).length;await b.settle(6000);const n1=(await goList(b)).length;const s4=await read(b);
         stopped={n0,n1,d20:s4.ec.filter(k=>/-d20$/.test(k)),gd:s4.gd[KEY]};}catch(e){L.note(gn+' leave: '+String(e).slice(0,140));}
-      L.say(!!s3&&/^Going deeper: Deeper, [1-9]\d* of 33$/.test(s3.prog||'')&&!!stopped&&stopped.n1===stopped.n0&&stopped.d20.length===0,'TC-R284 '+gn+' leaving the review during a Deeper pass ("'+(s3&&s3.prog)+'") stops it: '+(stopped?(stopped.n1-stopped.n0)+' searches posted in the 6 s after leaving, '+stopped.d20.length+' depth-20 evaluations stored':'not reached'),stopped);
+      L.say(!!s3&&/^Going deeper: Deeper, [1-9]\d* of 17$/.test(s3.prog||'')&&!!stopped&&stopped.n1===stopped.n0&&stopped.d20.length===0,'TC-R284 '+gn+' leaving the review during a Deeper pass ("'+(s3&&s3.prog)+'") stops it: '+(stopped?(stopped.n1-stopped.n0)+' searches posted in the 6 s after leaving, '+stopped.d20.length+' depth-20 evaluations stored':'not reached'),stopped);
     }
     L.say(b.errs.length===0,'TC-R285 '+gn+' zero app errors',b.errs.slice(0,3));
     await b.close();

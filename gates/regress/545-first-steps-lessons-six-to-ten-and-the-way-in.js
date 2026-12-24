@@ -23,7 +23,8 @@
 //      back, a move that wins more slowly is kept, every answer of the king is legal and holds out as long as any could, the bubble's count is the table's, and it ends in checkmate;
 //  (q) the end of lesson 10 says the Italian Game is next, and its button opens the Italian Game;
 //  the way in:
-//  (r) a brand new phone, New to chess picked at the welcome (and Skip for now): Home's card says "New here? Start here", "First steps: how the pieces move" and the approved line,
+//  (r) a brand new phone: the welcome's first answer says "you start with First steps: how the pieces move" (it promised the Italian Game); New to chess picked (and Skip for
+//      now): Home's card says "New here? Start here", "First steps: how the pieces move" and the approved line,
 //      whole and on the screen; a tap opens lesson 1; its Back comes back to Home;
 //  (s) the Today card's Next opens the lesson the course is on (lesson 3, two finished), and with the day's lesson done it goes where it went before;
 //  (t) lesson 1 shows the small line "I know how the pieces move", 44 to a finger; a tap opens his first lesson, the Italian Game, and the course is his next step no longer: Home's
@@ -85,8 +86,10 @@ L.run(async()=>{
       const closeLesson=async()=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
         const ok=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});await b.settle(900);return ok;};
       for(const words of cell.way==='all'?['New to chess','Skip for now']:['New to chess']){const P=T+'"'+words+'": ';
-        // r: the card, the course, Back
-        await reset();await pick(words);let h=await LOOK(b);if(SHOT)await b.page.screenshot({path:SHOT+'-'+cell.tag+'-home-new.png'});
+        // r: the welcome's own words for a brand new player, then the card, the course, Back
+        await reset();const wl=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="welcome"] button')].map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()));
+        if(words==='New to chess')L.say(wl.some(t=>/New to chess/.test(t)&&/Gentle computer, and you start with First steps: how the pieces move$/.test(t))&&!wl.some(t=>/New to chess/.test(t)&&/Italian Game/.test(t))&&wl.some(t=>/Queen.s Gambit$/.test(t))&&wl.some(t=>/Sicilian Defense$/.test(t)),TC+'r '+P+'the welcome says where each answer starts: New to chess with First steps (it promised the Italian Game, which is no longer first), the other two with their openings',wl);
+        await pick(words);let h=await LOOK(b);if(SHOT)await b.page.screenshot({path:SHOT+'-'+cell.tag+'-home-new.png'});
         L.say(!h.welcome&&!!h.today&&/Start a streak/.test(h.today.txt)&&says(h.nh,CARD)&&whole(h.nh,h),TC+'r '+P+'Home\'s card for a brand new player says "'+(h.nh?h.nh.lines.join('" / "'):'(no card)')+'", whole and on the screen',{nh:h.nh,today:h.today&&h.today.txt});
         let a=null,r=null,back=null;if(h.nh){await tap(h.nh);a=await LOOK(b);r=await F.READ(b);if(SHOT)await b.page.screenshot({path:SHOT+'-'+cell.tag+'-lesson-1-from-home.png'});await F.tapCt(b,'fs-back',700);back=await LOOK(b);}
         L.say(!!a&&a.course&&!a.today&&!!r&&r.head===F.E.FSTEPS[0].steps[0].head&&/^Lesson 1 of 10/.test(r.navTxt||'')&&!!back&&!!back.today&&!!back.nh&&!back.discover,TC+'r '+P+'a tap on it opens '+(a?where(a):'nothing')+' at "'+(r?r.head:'')+'", and its Back comes back to '+(back?where(back):'nothing'),{a:a&&where(a),head:r&&r.head,back:back&&where(back)});

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2731444..2869f4a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5939,5 +5939,5 @@ function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o
+     if(i+1>=4)pos.push(gamesPos(g));   // from the position move 3 is played in to the one after Black's eighth move
+   }
+-  o={own,pos};GAMES_LOOK.set(id,o);return o;}
++  o={own,pos};return o;}
+ function gamesAsk(rows,q){q=q||{};
+   const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
