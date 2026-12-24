@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index ef9a2c72..f97b25c9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21400,5 +21400,5 @@ function AppMain(){
+   useEffect(()=>{if(!shareOpen||!review||!review.plies)return;const t=setTimeout(()=>{try{_linkBody();}catch(e){}},0);return()=>clearTimeout(t);},[shareOpen,review]);
+   const shareUrl=(kind,names)=>{const H=review.headers||{},nm=(x)=>(!x||x==='You'||x==='White'||x==='Black')?'':String(x),one=kind==='move',nw=nm(H.White),nb=nm(H.Black);let t='';
+-    try{t=linkWrite({positions:review.positions,plies:review.plies,body:_linkBody(),set:!!review.startFen,no:revNo(review,0),result:H.Result,ply:one?ply:0,grade:one?curCls.label:'',turned:!!flip,names:names&&(nw||nb)?{w:nw,b:nb}:null});}catch(e){t='';}
++    try{t=linkWrite({positions:review.positions,plies:review.plies,body:_linkBody(),set:!!review.startFen,no:revNo(review,0),result:H.Result,ply:one?ply:0,grade:one?curCls.label:'',turned:!!flip,names:(nw||nb)?{w:nw,b:nb}:null});}catch(e){t='';}
+     return APP_SET.address+(t?'#g='+t:'');};
+   const shareFiles=useMemo(()=>{try{return typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&!!navigator.canShare({files:[new File([new Uint8Array(1)],'a.png',{type:'image/png'})]});}catch(e){return false;}},[shareOpen]);   /* no link goes with a picture that can only be saved, and the sheet does not say so there */

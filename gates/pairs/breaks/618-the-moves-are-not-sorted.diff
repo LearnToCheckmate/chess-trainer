@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index ef9a2c72..8d7f0b66 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9074,5 +9074,5 @@ function linkSum(t){let r=0x3FFFF;for(const c of t){r^=LINK_ABC.indexOf(c)<<12;f
+ const linkSq=(r,c)=>(7-r)*8+c;
+ const linkKey=(m)=>(linkSq(m.fr,m.fc)*64+linkSq(m.tr,m.tc))*5+'qrbn'.indexOf(m.promo||'-')+1;
+-const linkMoves=(g)=>{const by=new Map();for(const m of getLegal(g))by.set(linkKey(m),m);return [...by.keys()].sort((a,b)=>a-b).map(k=>by.get(k));};
++const linkMoves=(g)=>{const by=new Map();for(const m of getLegal(g))by.set(linkKey(m),m);return [...by.values()];};
+ /* bytes as letters, six bits each; a name cut at a whole sign, without what would break the game's own text ([White "..."]) */
+ const linkBytes=(b)=>{let o='',v=0,n=0;for(const x of b){v=(v<<8)|x;n+=8;while(n>=6){n-=6;o+=LINK_ABC[(v>>n)&63];v&=(1<<n)-1;}}return n?o+LINK_ABC[(v<<(6-n))&63]:o;};
