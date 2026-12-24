@@ -53,3 +53,35 @@ To deploy (Kunal, after his OK on cost and cap):
 8. The caps, built (his q33 A): 10 server reviews started per account a day (`REVIEW_PER_DAY`), at most 3 of them at Deepest
    (`REVIEW_DEEPEST_PER_DAY`, its own counter `<uid>_review_deepest` in `_limits`; a refused Deepest costs none of the ten); at most 6 legs
    of 8 minutes per review; games over 400 half-moves refused; `maxInstances: 10` on `reviewRun`. Gate 356 TC-R555sr4, sr10 and sr11.
+
+## Alerts (alertGame, alertRequest) - NOT LIVE
+
+ON6, #557 batch 18, jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23 (his answer A to question 279, Wed 23 Dec 2026). "Your move" when a
+friend moves in a game over days, "<name> challenges you" for a game a friend made for you, and one for a friend request, each only to the phones that
+turned that kind on. Off until Kunal has done the steps below. Files:
+
+- `alerts.js` - who is sent an alert, its words and the daily caps (60 alerts to one account, 20 challenges and requests caused by one account, 20,000
+  for the whole project). It talks to the cloud through a store, so gate 582 runs it with stand-ins and never asks a real push service.
+- `index.js` - `alertGame` (every write of `games/{code}`) and `alertRequest` (a new `friendReqs/{id}`), both behind the parameter `ALERTS`, which is `off`.
+- In the app: the Alerts page and the flag `ALERTS_DEFAULT` (chess.jsx, false), the bridge and `CT_VAPID_KEY` (index.html), and what a push shows (sw.js).
+- What works on which phone, the calls a month and the words nobody picked: `claude/agents/ON6-alerts-557.md`.
+
+His steps, about 5 minutes, in the one console sitting after the landing (OP16):
+
+1. **Make the Web Push key pair.** Firebase console, the gear, Project settings, the tab Cloud Messaging, under "Web configuration", "Web Push
+   certificates": Generate key pair. Copy the text under "Key pair" (87 characters, it starts with B). That is the public half; the private half stays
+   with Google, so there is nothing to keep secret. On the same tab "Firebase Cloud Messaging API (V1)" must read Enabled.
+2. **Hand that text to the build** (or put it in index.html yourself, between the quotes of `const CT_VAPID_KEY='';`). It is the same key the server
+   review's notification waits for (step 5 above).
+3. **Publish the rules**: `firebase deploy --only firestore:rules`, as the sitting already does. The alerts need the `pushTokens` block and the
+   `here_` line of the `call` block.
+4. **Switch the functions on and deploy them.** In the folder `functions/` make a file named `.env.` followed by the project's ID (the ID is `projectId` in
+   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest`. Anything other than `on` is off: nothing is read and
+   nothing is sent. (A parameter that has a default is not asked for at the deploy, so it has to stand in that file. This is how the Firebase
+   documentation described it when last read; the page could not be opened from the build machine on 23 Dec 2026. If the deploy does ask, type `on`.)
+5. **Say that it is done.** The next build sets `ALERTS_DEFAULT` to true, and the Alerts button appears in the menu beside Sign out. Until then no
+   screen names the alerts.
+6. **Try it once.** On the iPhone the app has to be on the Home Screen (Share, Add to Home Screen) and opened from there: Menu, Alerts, turn on
+   "A friend has moved", Allow. From a second account on another phone, move in a game over days against yours: "Your move" comes; a tap opens the game.
+
+Nothing is charged for sending. What it adds to the functions' and the database's counts is in the note named above.

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f15535..59883a8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5944,5 +5944,5 @@ function gamesAsk(rows,q){q=q||{};
+     if(!r||(q.side&&r.side!==q.side)||(q.op&&r.op!==q.op))continue;
+     if(rep&&gamesReps(r).indexOf(rep)<0)continue;
+-    if(has||want){const L=gamesLook(r);if(has&&!L.own.some(S=>has.every(x=>S[x])))continue;if(want&&L.pos.indexOf(want)<0)continue;}
++    if(has||want){const L=gamesLook(r);if(has&&!L.own.slice(-1).some(S=>has.every(x=>S[x])))continue;if(want&&L.pos.indexOf(want)<0)continue;}
+     hit.push(r);}
+   const tally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}return o;};
