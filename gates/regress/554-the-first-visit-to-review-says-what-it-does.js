@@ -17,7 +17,7 @@
 // CT_G554_BLOCKS=lines,help,first,never CT_G554_GEOS=kunal761,se run parts of it (never the graded run).
 const L=require('../lib');const R=require('../drive/review');
 const BLOCKS=(process.env.CT_G554_BLOCKS||'lines,help,first,never').split(',');const on=(k)=>BLOCKS.includes(k);
-const SIZES={kunal761:{geo:'kunal761',realInsets:'51,31,0,0'},se:{geo:'se'},'430':{geo:'430'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};
+const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},'430':{geo:'430'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};
 const SAY={kunal761:'his phone',se:'320x568','430':'430x932',w812h375:'his phone sideways',w820h1180:'820x1180',w1280h800:'1280x800'};
 const GEOS=(process.env.CT_G554_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]);
 const LINES=['See where your games turned, move by move.','Play the computer, then tap the magnifier when the game ends.','Or type your Chess.com or Lichess name above.'];
