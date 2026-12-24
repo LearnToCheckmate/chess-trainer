@@ -1231,14 +1231,22 @@ const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(
 function moveJoin(here,b,first){
   const H=here.keys,T=b.keys,puts={},games={};if(H.ct_owner&&T.ct_owner&&H.ct_owner!==T.ct_owner)return {other:1};
   const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),get=(k)=>puts[k]!==undefined?puts[k]:H[k];
-  Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;
+  Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||k==='ct_acctout'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;
     const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm);
     if(r!=null&&r!==h)puts[k]=r;});
   if(puts.ct_lastlesson!==undefined&&T.ct_lastlessonname)puts.ct_lastlessonname=T.ct_lastlessonname;else if(H.ct_lastlessonname!=null)delete puts.ct_lastlessonname;   // the lesson's name goes with its number
-  const ta=T.ct_accts==null?null:storeFit('ct_accts',T.ct_accts);
-  if(ta!=null){if(H.ct_accts==null)puts.ct_accts=ta;else{const v=syncMerge('ct_accts',H.ct_accts,ta,lm,cm,mm,{box:[acctId('cc',get('ct_ccuser')),acctId('li',get('ct_liuser'))],mine:moveObj(get('ct_acctmine'))||{}});if(v!=null&&v!==H.ct_accts)puts.ct_accts=v;}}
+  const list=(t)=>{const a=moveObj(t);return Array.isArray(a)?a:null;},ta=T.ct_accts==null?null:storeFit('ct_accts',T.ct_accts);
+  /* the followed accounts of both addresses, never more than the app keeps (AC12, rule 3). Who stays is the cut's own question, so it is told what the account's pull tells it (acctWho):
+     his names, his answers and the questions still open, as they stand after the join (AC18: an account he said is his is not put out before one he was not asked about) */
+  if(ta!=null){if(H.ct_accts==null)puts.ct_accts=ta;else{const v=syncMerge('ct_accts',H.ct_accts,ta,lm,cm,mm,{box:[acctId('cc',get('ct_ccuser')),acctId('li',get('ct_liuser'))],mine:moveObj(get('ct_acctmine'))||{},asked:moveObj(get('ct_acctasked'))||{},pend:list(get('ct_acctask_pending'))||[]});if(v!=null&&v!==H.ct_accts)puts.ct_accts=v;}}
   if(T[SYNC_META]!=null){const m=H[SYNC_META]==null?T[SYNC_META]:JSON.stringify(syncMetaPrune(mm));if(m!==H[SYNC_META])puts[SYNC_META]=m;}
-  const list=(t)=>{const a=moveObj(t);return Array.isArray(a)?a:null;},now=list(get('ct_accts')),was=list(H.ct_accts)||[];
+  const now=list(get('ct_accts')),was=list(H.ct_accts)||[];
+  /* WHAT THE COUNT TOOK OFF HIS LIST IS SAID, HERE AS AFTER A PULL (RV70, ct_acctout: kept until he has read it). The names waiting at either address, and the accounts of either list
+     that this join puts out: told from one he took off himself by the cut's own mark, removed one after it was followed. Never one that is on the list again (AC18). Without this the
+     list of one address stood in the other's place and its games went without a word. */
+  {const S=mm.s.ct_accts||{},cut=(id)=>{const p=S[id];return !!p&&(+p[1]||0)===(+p[0]||0)+1;},said=(t)=>list(t==null?null:storeFit('ct_acctout',t))||[];
+    const out=[...new Set([...said(H.ct_acctout),...said(T.ct_acctout),...(now?was.concat(list(ta)||[]).filter(id=>now.indexOf(id)<0&&cut(id)):[])])].filter(id=>typeof id==='string'&&!(now&&now.indexOf(id)>=0)),o=JSON.stringify(out);
+    if(H.ct_acctout==null?out.length>0:o!==H.ct_acctout)puts.ct_acctout=o;}
   Object.keys(b.games||{}).forEach(id=>{const h=here.games[id],r=b.games[id];if(id.indexOf('aside:')===0){if(h===undefined)games[id]=r;return;}
     if(!Array.isArray(r)||(now&&now.indexOf(id)<0))return;const m=h?acctMergeRows(h,r,ACCT_GMAX_STORE):r;if(!h||m.length!==h.length||m.some((g,i)=>g!==h[i]))games[id]=m;});
   return {puts,games,dels:now?Object.keys(here.games).filter(id=>was.indexOf(id)>=0&&now.indexOf(id)<0):[]};}

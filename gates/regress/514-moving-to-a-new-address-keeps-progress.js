@@ -2,9 +2,10 @@
 // GEOMETRY: his phone (kunal761, 375x761, R19) for every hand over; that phone, 320x568 (se) and the phone sideways (w812h375) for the sheet at the old address and the page at the new one,
 //   because three steps that run off the screen are no help. What arrives does not depend on the size.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-//   VISITS: the app served at two local addresses (two ports: two stores), the bundle under test with nothing changed in it but the two addresses in its settings line; a made-up store of 70
+//   VISITS: the app served at two local addresses (two ports: two stores), the bundle under test with nothing changed in it but the two addresses in its settings line; a made-up store of 71
 //   values and 1125 games, larger than his; the tap on an empty address, on one that was only opened once, and a second one after both were used; a hand over that is closed before it
 //   arrives, one that arrives damaged, one from a stranger's page, one for another account, one with no room; the file from an iPhone's Home Screen app; the app at its real address, answered here.
+//   In node (block J) the join alone, on that store, on two stores of a second visit, and on two lists of followed accounts that add up to nine.
 //   NEVER VISITS: Safari, a real Home Screen icon, a real new address, a sign-in at one (Firebase must know it first: gates/app-settings.js, MOVING TO A NEW ADDRESS).
 // THE ENGINE BRANCH: nothing here asks an engine for anything.
 // gates/regress/514-moving-to-a-new-address-keeps-progress.js - WB4. TC-WB4a..n, story US-R327.
@@ -28,7 +29,19 @@
 //  TC-WB4m the icon on an iPhone's Home Screen: three steps with the file, whole on the screen; the file brings every value and game to a new icon, from its first screen (the welcome); a file
 //          that is damaged, or none of ours, is refused in words and changes nothing.
 //  TC-WB4n no app errors.
-const fs=require('fs'),path=require('path'),os=require('os'),http=require('http');const L=require('../lib');const A=require('../app-settings');
+// THE JOIN ITSELF, IN NODE (block J; chess.jsx's own moveRead and moveJoin through gates/engine-extract.js, whose source md5 is printed): which copy stands is a rule, and a rule is read
+// where it can be read in a second, with no browser. The blocks above show that the page hands it what the address holds and writes what it answers.
+//  TC-WB4o [node] an empty address: what the join writes is every value that is handed over, letter for letter, and every game; nothing else, and nothing is deleted.
+//  TC-WB4p [node] a second visit, both addresses used since (block V's two stores): what is newer here stays, what is newer there comes, nothing is there twice; and (must not) the same
+//          store handed over once more changes nothing at all.
+//  TC-WB4q [node] the progress of another account is refused whole: no value, no game.
+//  TC-WB4r [node] what arrives is read only when it is ours and whole: a changed letter, a missing end, a newer kind and another file are each refused by their own reason.
+//  TC-WB4s [node] two lists of followed accounts that add up to more than eight: eight stay, his own among them (the cut is told his answers, AC18), the one put out is named for
+//          the line under Add games (RV70, ct_acctout), its games do not come and the ones here go; a name that waited at either address is kept unless it is on the list again; and
+//          an account he took off himself is not named.
+// CT_G514_ONLY=<letters> runs some blocks: S the settings and J the join (both in node: with only these no page is opened and no bundle read), N today's app, T the tap, V a second
+//   visit, B the broken ones, F the file, G the three sizes. CT_SRC=<path> runs block J against another chess.jsx (the control). CT_G514_GEOS names block G's sizes.
+const fs=require('fs'),path=require('path'),os=require('os'),http=require('http');const L=require('../lib');const A=require('../app-settings');const E=require('../engine-extract.js');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=(process.env.CT_G514_ONLY||'').split(',').filter(Boolean),GEOS=(process.env.CT_G514_GEOS||'kunal761,se,w812h375').split(',');
 const J=JSON.stringify,one=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,160),want=(k)=>!ONLY.length||ONLY.includes(k);
 
@@ -74,7 +87,7 @@ function made(){let s=557;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4
     ct_evalcache:ec,ct_anapart:{'partial:1':{r:{0:{e:12,b:'e2e4'},1:{e:-7,b:'d7d5'}},at:T}},ct_askwhy:Object.fromEntries(some(24,(_,i)=>['ask'+i,{qa:[{q:'Why is this a mistake?',a:'Because the rook on a8 can take on a2.',mv:'Rxa2',ply:21,at:T-i*day}]}])),
     ct_pasted:some(40,(_,i)=>({src:'pg',id:'paste'+i+'-60',pgn:pgn(T-i*day,'Reader','Friend',60),white:'Reader',black:'Friend',res:'1-0',day:'2025.11.02',at:T-i*day,mv:some(60,mv).join('').trim()})),
     ct_lessonplace:Object.fromEntries(names.map((n,i)=>[n,i%9?{}:{p:'d',v:'',k:4}])),ct_keptgame:{v:1,id:'k1',at:T-5000,opp:'computer',pc:'w',elo:1250,bot:'viktor',tc:null,clk:null,start:null,began:true,mv:['e2e4','e7e5'],fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2'},
-    ct_feedback:Object.fromEntries(names.slice(0,9).map(n=>[n,'up'])),ct_feedback_notes:some(12,(_,i)=>({t:'a note '+i,ctx:'Home',ts:T-(12-i)*day})),ct_acctfresh:Object.fromEntries(accts.map(a=>[a,{ok:Date.now(),at:Date.now()}])),ct_acctcap:Object.fromEntries(accts.map(a=>[a,{n:12}])),ct_acctwait:{'cc:followed-two':{m:[card(5000)],b:[],d:[]}},ct_country:{'example-player':{c:'GB'}},
+    ct_feedback:Object.fromEntries(names.slice(0,9).map(n=>[n,'up'])),ct_feedback_notes:some(12,(_,i)=>({t:'a note '+i,ctx:'Home',ts:T-(12-i)*day})),ct_acctfresh:Object.fromEntries(accts.map(a=>[a,{ok:Date.now(),at:Date.now()}])),ct_acctcap:Object.fromEntries(accts.map(a=>[a,{n:12}])),ct_acctwait:{'cc:followed-two':{m:[card(5000)],b:[],d:[]}},ct_acctout:['cc:left-long-ago'],ct_country:{'example-player':{c:'GB'}},
     'chesstrainer.progress.v1':{solved,streak:9,streakAt:T-7200000,best:31,xp:18450,online:120,onlineIds:online},'chesstrainer.unlock.v1':'1'};
   const keys={};Object.keys(v).forEach(k=>{keys[k]=typeof v[k]==='string'?v[k]:J(v[k]);});return {keys,games,T,day,names};}
 
@@ -94,6 +107,52 @@ const see=(p,ct)=>p.evaluate((ct)=>{const e=document.querySelector('[data-ct="'+
   return {st:e.getAttribute('data-st'),t:e.innerText.replace(/\s+/g,' ').trim(),box:[r.left,r.top,r.right,r.bottom].map(Math.round),whole:r.left>=0&&r.top>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5&&e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1,scroll:e.scrollHeight-e.clientHeight,B};},ct);
 const words=(p)=>p.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').trim());
 
+// ── A SECOND VISIT: the made-up store at both addresses, and both used since. N is the new address, O the old one ──
+// a copy of the store with its change marks: o.t a value's time, o.s a card's or an account's [added, removed], o.j a value rewritten
+const mk=(M,f)=>{const P=JSON.parse,o={keys:{...M.keys},games:P(J(M.games))},m=P(o.keys.ct_syncmeta);o.t=(k,t)=>{m.t[k]=t;};o.s=(k,id,p)=>{(m.s[k]=m.s[k]||{})[id]=p;};o.j=(k,g)=>{const v=P(o.keys[k]);o.keys[k]=J(g(v)||v);};f(o);o.keys.ct_syncmeta=J(m);return {keys:o.keys,games:o.games};};
+function twice(M){const P=JSON.parse,D=M.day,X=Date.now()-D,cards=P(M.keys.ct_mymistakes),gone=cards[3].fen,fresh='8/8/8/4k3/8/8/4K3/7R w - - 0 1';
+  const N=mk(M,o=>{o.keys.ct_movedin=J({at:M.T});o.keys.ct_elo='1300';o.t('ct_elo',X);o.keys.ct_theme='1';o.j('ct_mymistakes',v=>v.filter(c=>c.fen!==gone));o.t('ct_mymistakes',X);o.s('ct_mymistakes',gone,[cards[3].ts,X]);
+    o.j('ct_accts',v=>v.filter(x=>x!=='cc:followed-two'));o.t('ct_accts',X);o.s('ct_accts','cc:followed-two',[M.T,X]);delete o.games['cc:followed-two'];o.j('chesstrainer.progress.v1',v=>{v.streak=2;v.streakAt=X;v.solved.p700=1;v.xp=19000;});o.j('ct_daily',v=>{v.date=new Date().toISOString().slice(0,10);v.streak=43;});});
+  const O=mk(M,o=>{o.keys.ct_moved=J({said:1,at:M.T});o.keys.ct_elo='1260';o.t('ct_elo',X-D/2);o.keys.ct_theme='3';o.j('ct_mymistakes',v=>[{...v[0],fen:fresh,ts:X},...v.slice(0,-1)]);o.t('ct_mymistakes',X-1000);o.s('ct_mymistakes',fresh,[X,0]);
+    o.j('ct_learnprog',v=>{v['A lesson learned there']={learned:true,days:['2026-12-21'],bseq:1};});o.t('ct_learnprog',X);o.j('chesstrainer.progress.v1',v=>{v.solved.p701=1;v.streak=33;v.streakAt=X-D/2;v.best=33;});
+    o.j('ct_accts',v=>v.concat('li:new-one'));o.t('ct_accts',X-1000);o.s('ct_accts','li:new-one',[X,0]);o.games['li:new-one']=[{...o.games['li:example_li'][0],acct:'new-one',white:'new-one'}];o.games['cc:example-player'].unshift({...o.games['cc:example-player'][0],date:X});});
+  return {N,O,gone,fresh,X};}
+
+// ── [node] THE JOIN: chess.jsx's own functions, with no page ─────────────────────────────────────────────────
+function join(M){const T='node J: ',P=JSON.parse,D=M.day,own=(o)=>Object.fromEntries(Object.entries(o).filter(([k])=>E.moveKey(k)));
+  L.note(T+'chess.jsx '+E.SOURCE_MD5+' read through gates/engine-extract.js');
+  const after=(h,j)=>{const keys={...h.keys,...j.puts},games={...h.games,...j.games};(j.dels||[]).forEach(id=>{delete games[id];});return {keys,games};};   // the address once it has written what the join answers
+  // an empty address
+  {const j=E.moveJoin({keys:{},games:{}},{keys:M.keys,games:M.games},true),sent=own(M.keys),d=diff(sent,j.puts||{}),dg=diff(Object.fromEntries(Object.entries(M.games).map(([k,v])=>[k,J(v)])),Object.fromEntries(Object.entries(j.games||{}).map(([k,v])=>[k,J(v)]))),n=Object.values(j.games||{}).reduce((s,a)=>s+a.length,0);
+    L.say(!j.other&&Object.keys(sent).length>=60&&n>=1000&&!d.length&&!dg.length&&!(j.dels||[]).length,T+'TC-WB4o an empty address: the join writes '+Object.keys(j.puts||{}).length+' values and '+n+' games, each as it was handed over, and deletes nothing',{d:show(d,sent,j.puts||{}),dg,dels:j.dels});}
+  // a second visit
+  {const {N,O,gone,fresh}=twice(M),here={keys:own(N.keys),games:N.games},j=E.moveJoin(here,{keys:own(O.keys),games:O.games},false),r=after(here,j),g=(k)=>{try{return P(r.keys[k]);}catch(e){return null;}};
+    const acc=g('ct_accts')||[],mis=(g('ct_mymistakes')||[]).map(x=>x.fen),pz=g('chesstrainer.progress.v1')||{solved:{}},ex=r.games['cc:example-player']||[];
+    L.say(!j.other&&r.keys.ct_elo==='1300'&&r.keys.ct_theme==='1'&&!mis.includes(gone)&&!acc.includes('cc:followed-two')&&!r.games['cc:followed-two']&&pz.streak===2&&pz.solved.p700===1&&pz.xp===19000&&(g('ct_daily')||{}).streak===43,T+'TC-WB4p a second visit leaves what is newer here: level '+r.keys.ct_elo+', theme '+r.keys.ct_theme+', the solved card '+(mis.includes(gone)?'back':'still solved')+', the account taken off '+(acc.includes('cc:followed-two')?'back':'still off')+', the streak '+pz.streak,{acc});
+    L.say(!j.other&&mis.includes(fresh)&&!!(g('ct_learnprog')||{})['A lesson learned there']&&pz.solved.p701===1&&pz.best===33&&acc.includes('li:new-one')&&!!r.games['li:new-one'],T+'TC-WB4p and brings what is newer there: a card, a lesson, a puzzle, an account with its games',{mis:mis.length,acc,games:Object.keys(r.games)});
+    L.say(ex.length===466&&new Set(ex.map(x=>x.date+x.white+x.black)).size===466&&mis.length>0&&mis.length===new Set(mis).size&&acc.length===new Set(acc).size,T+'TC-WB4p nothing is there twice ('+ex.length+' games of the first account, '+mis.length+' cards, '+acc.length+' accounts)',ex.length);
+    const k=E.moveJoin(r,{keys:own(O.keys),games:O.games},false),again=Object.keys(k.puts||{}).filter(x=>x!=='ct_syncmeta');
+    L.say(!k.other&&!again.length&&!Object.keys(k.games||{}).length&&!(k.dels||[]).length,T+'TC-WB4p (must not) the same store handed over once more changes nothing ('+(again.join(', ')||'no value')+', '+Object.keys(k.games||{}).length+' accounts\' games, '+(k.dels||[]).length+' deleted)',{again,games:Object.keys(k.games||{}),dels:k.dels});}
+  // another account's
+  {const j=E.moveJoin({keys:{ct_owner:'u-here',ct_elo:'900'},games:{}},{keys:{...M.keys,ct_owner:'u-there'},games:M.games},false),same=E.moveJoin({keys:{ct_owner:'u-one',ct_elo:'900'},games:{}},{keys:{ct_owner:'u-one',ct_elo:'1250',ct_syncmeta:J({t:{ct_elo:M.T},s:{}})},games:{}},false);
+    L.say(j.other===1&&!j.puts&&!j.games&&!same.other&&(same.puts||{}).ct_elo==='1250',T+'TC-WB4q the progress of another account is refused whole (no value, no game); one account\'s own is joined',{j:Object.keys(j),same:same.puts});}
+  // what arrives is read only when it is ours and whole
+  {const body=J({at:M.T,keys:M.keys,games:M.games}),pack=(b,h)=>J({progress:1,app:'x',sum:E.moveSum(b),...h})+'\n'+b,text=pack(body),why=(t)=>{const r=E.moveRead(t);return r.b?'read':r.why;};
+    const got=E.moveRead(text),r=[why(text),why(text+'\n'),why(text.replace('Rxa2','Rxa3')),why(text.slice(0,-1)),why(pack(body,{progress:2})),why('a shopping list\nmilk'),why(''),why(pack(J({at:1,keys:[],games:{}})))];
+    L.say(text.length>1e6&&!!got.b&&J(got.b.keys)===J(M.keys)&&J(r)===J(['read','read','cut','cut','newer','kind','kind','cut']),T+'TC-WB4r a store of '+Math.round(text.length/1000)+' thousand letters is read when it is whole, also with a line break after it; a changed letter and a missing end are "cut", a newer kind "newer", another file and nothing "kind", values that are no record "cut" ('+r.join(', ')+')',r);}
+  // the followed accounts: five here and five there, his own on both, more than the app keeps
+  {const me='cc:example-player',t0=M.T-30*D,list=(pre)=>[me].concat([1,2,3,4].map(i=>'cc:'+pre+i)),meta=(ids,at)=>J({t:{ct_accts:at},s:{ct_accts:Object.fromEntries(ids.map((id,i)=>[id,[id===me?t0:t0+(i+1)*D,0]]))}});
+    const rows=(id,n)=>Array.from({length:n},(_,i)=>({src:'cc',acct:id.slice(3),pgn:'1. e4 e5',white:id.slice(3),black:'o'+i,wr:'win',tc:'rapid',date:t0+i*3600000}));
+    const hereL=list('here'),thereL=list('there'),asked={[me]:t0},side=(ids,at,x)=>({keys:{ct_accts:J(ids),ct_syncmeta:meta(ids,at),ct_acctasked:J(asked),ct_ccuser:'A-Friend',...x},games:Object.fromEntries(ids.map(id=>[id,rows(id,3)]))});
+    const here=side(hereL,M.T,{ct_acctout:J(['cc:left-here','cc:there2'])}),there=side(thereL,M.T-D,{ct_acctout:J(['cc:left-there'])}),j=E.moveJoin(here,there,false),r=after(here,j),P2=(k)=>{try{return P(r.keys[k])||[];}catch(e){return [];}};
+    const acc=P2('ct_accts'),out=P2('ct_acctout'),all=[...new Set(hereL.concat(thereL))],put=all.filter(id=>!acc.includes(id)),S=(P(r.keys.ct_syncmeta||'{}').s||{}).ct_accts||{},mark=put.every(id=>S[id]&&S[id][1]===S[id][0]+1);
+    L.say(all.length===9&&acc.length===8&&acc.includes(me)&&put.length===1&&put[0]!==me&&mark,T+'TC-WB4s nine followed accounts between the two addresses: eight stay, his own among them though it was followed first and his name is in no box (put out: '+(put.join(', ')||'none')+', marked as the count marks it: '+mark+')',{acc,put,S});
+    L.say(put.length===1&&out.includes(put[0])&&!r.games[put[0]]&&acc.every(id=>(r.games[id]||[]).length===3),T+'TC-WB4s the one put out is named for the line under Add games and has no games here; every account on the list has its games ('+out.join(', ')+')',{out,games:Object.keys(r.games)});
+    L.say(out.includes('cc:left-here')&&out.includes('cc:left-there')&&!out.includes('cc:there2')&&acc.includes('cc:there2'),T+'TC-WB4s a name that waited at either address is kept, and one that is on the list again is not named ('+out.join(', ')+')',out);
+    // an account he took off himself at the new address stays off, and is not named
+    const off='cc:here4',h2=side(hereL.filter(x=>x!==off),M.T,{}),m2=P(h2.keys.ct_syncmeta);m2.s.ct_accts[off]=[t0+4*D,M.T];h2.keys.ct_syncmeta=J(m2);const t2=side([me,off],M.T-D,{}),j2=E.moveJoin(h2,t2,false),r2=after(h2,j2),a2=(()=>{try{return P(r2.keys.ct_accts);}catch(e){return [];}})(),o2=(()=>{try{return P(r2.keys.ct_acctout||'[]');}catch(e){return ['unreadable'];}})();
+    L.say(!a2.includes(off)&&!o2.includes(off)&&!r2.games[off]&&a2.includes(me),T+'TC-WB4s (must not) an account he took off himself stays off, without its games, and is not named as one the count took ('+(o2.join(', ')||'nobody named')+')',{a2,o2});}}
+
 // ── [node] THE SETTINGS ────────────────────────────────────────────────────────────────────────────────────────
 function settings(){const d=fs.mkdtempSync(path.join(os.tmpdir(),'ct514-'));process.on('exit',()=>{try{fs.rmSync(d,{recursive:true,force:true});}catch(e){}});
   const now=JSON.parse(fs.readFileSync(path.join(ROOT,'app-settings.json'),'utf8')),to='https://play.example.test/',f=path.join(d,'app-settings.json');
@@ -107,8 +166,10 @@ function settings(){const d=fs.mkdtempSync(path.join(os.tmpdir(),'ct514-'));proc
 
 L.run(async()=>{
   if(want('S'))settings();
+  const M=made();if(want('J'))join(M);
+  if(ONLY.length&&ONLY.every(k=>k==='S'||k==='J')){L.note('514 NARROWED by CT_G514_ONLY='+ONLY.join(',')+': the node lines only - no page was opened and no bundle read');return;}
   const js=fs.readFileSync(APP,'utf8');const old=await address(),neu=await address(),far=await address();const jsM=moved(js,neu.url,old.url);old.js=neu.js=far.js=jsM||js;
-  const M=made();const size=Object.keys(M.keys).reduce((n,k)=>n+k.length+M.keys[k].length,0),nG=Object.values(M.games).reduce((n,a)=>n+a.length,0);
+  const size=Object.keys(M.keys).reduce((n,k)=>n+k.length+M.keys[k].length,0),nG=Object.values(M.games).reduce((n,a)=>n+a.length,0);
   L.note('the made-up store: '+Object.keys(M.keys).length+' values, '+Math.round(size/1000)+' thousand letters, and '+nG+' games, '+Math.round(J(M.games).length/1000)+' thousand');
   const errsOk=(b,T)=>L.say(b.errs.length===0,T+'TC-WB4n zero app errors',b.errs.slice(0,3));
   const launch=async(geo,tag,o)=>L.launch({geo,name:'g514-'+tag,dev:false,welcome:true,engDet:false,...(o||{})});
@@ -156,14 +217,7 @@ L.run(async()=>{
     await p.bringToFront();await p.screenshot({path:path.join(process.env.CT_SHOTDIR||os.tmpdir(),'557-wb4-new-home-kunal761.png')}).catch(()=>{});errsOk(b,T);await b.close();}
 
   if(want('V')){ // ── the second visit: both addresses were used since the first ──
-    const T='kunal761 V: ',b=await launch('kunal761','visit');const P=JSON.parse,D=M.day,X=Date.now()-D;
-    const mk=(f)=>{const o={keys:{...M.keys},games:JSON.parse(J(M.games))},m=P(o.keys.ct_syncmeta);o.t=(k,t)=>{m.t[k]=t;};o.s=(k,id,p)=>{(m.s[k]=m.s[k]||{})[id]=p;};o.j=(k,g)=>{const v=P(o.keys[k]);o.keys[k]=J(g(v)||v);};f(o);o.keys.ct_syncmeta=J(m);return {keys:o.keys,games:o.games};};
-    const cards=P(M.keys.ct_mymistakes),gone=cards[3].fen,fresh='8/8/8/4k3/8/8/4K3/7R w - - 0 1';
-    const N=mk(o=>{o.keys.ct_movedin=J({at:M.T});o.keys.ct_elo='1300';o.t('ct_elo',X);o.keys.ct_theme='1';o.j('ct_mymistakes',v=>v.filter(c=>c.fen!==gone));o.t('ct_mymistakes',X);o.s('ct_mymistakes',gone,[cards[3].ts,X]);
-      o.j('ct_accts',v=>v.filter(x=>x!=='cc:followed-two'));o.t('ct_accts',X);o.s('ct_accts','cc:followed-two',[M.T,X]);delete o.games['cc:followed-two'];o.j('chesstrainer.progress.v1',v=>{v.streak=2;v.streakAt=X;v.solved.p700=1;v.xp=19000;});o.j('ct_daily',v=>{v.date=new Date().toISOString().slice(0,10);v.streak=43;});});
-    const O=mk(o=>{o.keys.ct_moved=J({said:1,at:M.T});o.keys.ct_elo='1260';o.t('ct_elo',X-D/2);o.keys.ct_theme='3';o.j('ct_mymistakes',v=>[{...v[0],fen:fresh,ts:X},...v.slice(0,-1)]);o.t('ct_mymistakes',X-1000);o.s('ct_mymistakes',fresh,[X,0]);
-      o.j('ct_learnprog',v=>{v['A lesson learned there']={learned:true,days:['2026-12-21'],bseq:1};});o.t('ct_learnprog',X);o.j('chesstrainer.progress.v1',v=>{v.solved.p701=1;v.streak=33;v.streakAt=X-D/2;v.best=33;});
-      o.j('ct_accts',v=>v.concat('li:new-one'));o.t('ct_accts',X-1000);o.s('ct_accts','li:new-one',[X,0]);o.games['li:new-one']=[{...o.games['li:example_li'][0],acct:'new-one',white:'new-one'}];o.games['cc:example-player'].unshift({...o.games['cc:example-player'][0],date:X});});
+    const T='kunal761 V: ',b=await launch('kunal761','visit');const P=JSON.parse,{N,O,gone,fresh}=twice(M);
     await (await at(b,old,{...O,clear:1})).close();await (await at(b,neu,{...N,clear:1})).close();
     await openOld(b);await b.settle(1500);const auto=await see(b.page,'move-out');await fromMenu(b);const p=await tap(b,{hold:true}),ok=await arrived(p),r=ok?await dump(p):{keys:{},games:{}};const g=(k)=>{try{return P(r.keys[k]);}catch(e){return null;}};
     const acc=g('ct_accts')||[],mis=(g('ct_mymistakes')||[]).map(x=>x.fen),pz=g('chesstrainer.progress.v1')||{solved:{}},ex=P(r.games['cc:example-player']||'[]');
