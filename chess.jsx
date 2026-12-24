@@ -6409,11 +6409,11 @@ const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgame
 const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
 /* batch 18 LS38 (jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23; the second app audit's B2-15): THE ENDGAMES GO FROM EASY TO HARD, in three sections, each
    lesson by its name. They stood in the order they were added: Two Bishops Mate (12 moves, very rare) was the fourth and Back-Rank Mate, which its own card calls the most common mate
-   in all of chess, the sixth. A new endgame gets its place here; one that is not named comes last. The two names after Epaulette Mate are LS36's: the lesson that was named Dovetail
-   Mate shows the swallow's tail, and the true Dovetail stands beside it. Gate 577. */
+   in all of chess, the sixth. A new endgame gets its place here, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves); one that is not
+   named here comes last. Gate 577. */
 const LIB_END=[['First mates',["Fool's Mate",'Back-Rank Mate','Queen Mate: the Box Method','King & Queen Mate','Two-Rook Checkmate','King & Rook Mate']],
   ['Pawns and rooks',['Square of the Pawn','King & Pawn: the 6th Rank','Queen vs Pawn (on the 7th)','Rook vs Pawn','Philidor Position (the draw)','Lucena Position']],
-  ['Mating pictures',['Arabian Mate','Smothered Mate',"Anastasia's Mate","Boden's Mate",'Epaulette Mate','Dovetail Mate',"Swallow's Tail Mate","Dovetail Mate (Cozio's Mate)",'Two Bishops Mate','Rook & Knight Mate','Bishop & Knight Mate']]];
+  ['Mating pictures',['Arabian Mate','Smothered Mate',"Anastasia's Mate","Boden's Mate",'Epaulette Mate',"Swallow's Tail Mate","Dovetail Mate (Cozio's Mate)",'Two Bishops Mate','Rook & Knight Mate','Bishop & Knight Mate']]];
 function libGroups(grp,keep){
   const first=op=>{const f=op.line&&op.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
   const pick=(pred)=>LIB.map((op,i)=>pred(op)&&(!keep||keep(op))?i:-1).filter(i=>i>=0);
@@ -6485,7 +6485,12 @@ function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='stri
    161 "Ruy Lopez: Marshall Attack" (post-#549 indices). What was banked under a removed or old name moves to the survivor through the same two
    re-keyings, and ct_lastlesson through a SECOND index epoch chained after #549's (LIB_IDX_550, its own per-device flag ct_libmig550 and its own
    cloud stamp ct_lastlesson550, read exactly as #549's ct_lastlesson549 is). */
-const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicilian: Closed':'Closed Sicilian','Sicilian: Dragon':'Sicilian Dragon','Sicilian: Sveshnikov':'Sveshnikov Sicilian','Ruy Lopez: Marshall Attack':'Marshall Attack'};
+const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicilian: Closed':'Closed Sicilian','Sicilian: Dragon':'Sicilian Dragon','Sicilian: Sveshnikov':'Sveshnikov Sicilian','Ruy Lopez: Marshall Attack':'Marshall Attack',
+  /* LS36 (#557, batch 18, B11; jobs/five-gambit-lessons-teach-the-right-move-and-the-true-score-2026-12-23, the second audit's B2-08): the lesson that was named
+     Dovetail Mate shows the swallow's tail, and has that name now. What a player banked under the old name follows it by the same re-keyings. The true Dovetail
+     is a NEW lesson with a name of its own ("Dovetail Mate (Cozio's Mate)"), because a lesson named exactly as an entry of this map could never keep a day;
+     it stands after every lesson that was there, so no stored index (ct_lastlesson) moves, and it names its neighbour in `beside` (libGroups). */
+  'Dovetail Mate':"Swallow's Tail Mate"};
 const LIB_IDX_550={149:62,158:83,159:82,161:90};   // a removed post-#549 index -> its survivor's index (all below 149, so unmoved)
 const LIB_IDX_MOVED={removedAt:149,survivorAt:35};
 /* #550 wording check TXT-36 (Kunal, run-answers q46: US spelling everywhere, the lesson names included): five VARIATION names changed spelling,
@@ -7172,14 +7177,144 @@ function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
 function _SheetItem({icon,label,on,dis,warn,ct}){
   return(
     <button data-ct={ct} onClick={dis?undefined:on} disabled={dis} style={{
-      display:'flex',alignItems:'center',gap:11,width:'100%',padding:'12px 13px',borderRadius:11,marginBottom:7,
+      display:'flex',alignItems:'center',gap:11,width:'100%',padding:'var(--shp,12px) 13px',minHeight:44,borderRadius:11,marginBottom:7,   /* RV80: a sheet that must fit a short phone sets --shp; 44 stays the least */
       background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',cursor:dis?'default':'pointer',
       color:dis?'rgba(255,255,255,.32)':warn?'#f0a99f':'#fff',fontSize:14,fontWeight:700,textAlign:'left',opacity:dis?.6:1
     }}>
-      <span style={{color:dis?'rgba(255,255,255,.3)':warn?'#ec7b6e':'var(--ac2)',display:'flex'}}><_CIcon name={icon} size={19}/></span>{label}
+      <span style={{color:dis?'rgba(255,255,255,.3)':warn?'#ec7b6e':'var(--ac2)',display:'flex'}}>{icon==='share'?<RowIcon name="share" size={18.6}/>/* RV80: the share arrow is the row buttons' own, drawn 19 like its neighbours */:<_CIcon name={icon} size={19}/>}</span>{label}
     </button>
   );
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   batch 18 RV80 (jobs/share-a-move-or-a-review-as-a-picture-2026-12-23; his answer A on question 280, Wed 23 Dec 2026: 'both: one move, or the whole review with both
+   accuracies'; the picture he saw is the Desk's for that question): A MOVE OR A WHOLE REVIEW GOES OUT AS A PICTURE. Gate 584, US-R399.
+   IT IS DRAWN HERE, ON THE PHONE: a canvas of 1080 by 1350, text and shapes and the pieces the board itself uses (data: pictures that are part of the app), so nothing is
+   fetched, nothing is uploaded and it works with no network. sharePicture(model, kit) draws one and hands back the canvas; it reads nothing of the page, so a test can
+   draw any model through window.__ctShareDraw (the door window.__ctReview is for the review).
+   NOTHING IN IT IS UNDER 12 POINTS at his phone's width: 1080 pixels over 375 points make 12 points 34.56 pixels, and SHARE_FS (36) is the smallest text drawn. Words that
+   are too wide are set smaller down to that size and then on more lines, and the board takes the room that is left. Only a player's NAME is ever cut, with dots, as in the
+   player bars (RV62).
+   THE NAME IS NOT FINAL: the foot writes APP_SET.name as text each time a picture is drawn; no picture file of the app holds it.
+   NAMES ARE LEFT OFF: model.names is null unless he switched Add names on for this picture, and neither the file's name nor the words sent with it hold a name.
+   EVERY SCORE IS WHITE'S: the graph is the review's own (EvalGraph's numbers and fills, White's side light from below); no other score is written. */
+const SHARE_W=1080,SHARE_H=1350,SHARE_PAD=64,SHARE_FS=36,SHARE_FOOT=84;
+const SHARE_FACE="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
+const SHARE_TAG='Review your own games, free';
+const SHARE_BG='#141a26',SHARE_SOFT='rgba(255,255,255,.82)',SHARE_DIM='rgba(255,255,255,.62)';
+const SHARE_SAVED='Saved to your downloads. This browser cannot share a picture.',SHARE_SHUT='The share list did not open. Tap again to save the picture instead.',SHARE_SAVED_ONLY='Saved to your downloads.',SHARE_NONE='This device could not make the picture.';
+const shFont=(px,wt)=>(wt||500)+' '+px+'px '+SHARE_FACE;
+const shWidth=(g,t,px,wt)=>{g.font=shFont(px,wt);return g.measureText(t).width;};
+function shText(g,t,x,y,px,wt,col,al){g.font=shFont(px,wt);g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,x,y);}
+const shFit=(g,t,room,px,wt)=>{let p=px;while(p>SHARE_FS&&shWidth(g,t,p,wt)>room)p-=2;return Math.max(SHARE_FS,p);};   // the size, from px down to SHARE_FS, at which t is no wider than room
+function shClip(g,t,room,px,wt){g.font=shFont(px,wt);let s=String(t);if(g.measureText(s).width<=room)return s;while(s.length>1&&g.measureText(s+'\u2026').width>room)s=s.slice(0,-1);return s+'\u2026';}   // a NAME still too wide is cut with dots
+/* words on lines no wider than room: the lead (the move) bold and whole, the rest word by word. [[{t,b,x}]] */
+function shLines(g,lead,text,room,px,wt){const sp=shWidth(g,' ',px,wt||500),out=[];let ln=[],x=0;
+  const put=(t,b)=>{const w=shWidth(g,t,px,b?800:(wt||500));if(ln.length&&x+w>room){out.push(ln);ln=[];x=0;}ln.push({t,b,x});x+=w+sp*(b?1.7:1);};
+  if(lead)put(lead,true);for(const w of String(text||'').split(/\s+/).filter(Boolean))put(w,false);if(ln.length)out.push(ln);return out;}
+function shRound(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+/* a grade's mark as the board's badge has it: its sign in white on its colour, h tall - a disc, or wider where two signs need the room */
+const shMarkW=(g,cls,h,px)=>Math.max(h,Math.ceil(shWidth(g,cls.i,px,900)+h*0.5));
+function shMark(g,cls,x,y,h,px,ring){const w=shMarkW(g,cls,h,px);g.fillStyle=cls.c;shRound(g,x,y,w,h,h/2);g.fill();if(ring){g.strokeStyle='#fff';g.lineWidth=ring;g.stroke();}
+  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=Math.max(2,px*0.1);g.shadowOffsetY=Math.max(1,px*0.05);g.font=shFont(px,900);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(cls.i,x+w/2,y+h/2+px*0.05);g.restore();return w;}
+/* THE BOARD AS REVIEW DRAWS IT (the grid in AppMain): the theme's two colours, the move's two squares washed in the grade's colour, the letters and numbers in the edge
+   squares, the king in check on red, each piece 1.06 of its square, the grade's badge on the corner of the square the move went to. That square also gets a frame, so the
+   picture marks it at any size. */
+function shBoard(g,o){const S=o.size/8,B=o.board,fl=!!o.flip,L=o.last,C=o.cls,X=o.x,Y=o.y,lab=Math.max(SHARE_FS,Math.round(S*0.26)),P=S*1.06;
+  const hot=(r,c)=>!!(L&&C&&((L.fr===r&&L.fc===c)||(L.tr===r&&L.tc===c)));
+  g.save();shRound(g,X,Y,o.size,o.size,8);g.clip();
+  for(let R=0;R<8;R++)for(let K=0;K<8;K++){const ar=fl?7-R:R,ac=fl?7-K:K,x=X+K*S,y=Y+R*S,base=(R+K)%2===0?o.light:o.dark,ink=(R+K)%2===0?o.dark:o.light,h=hot(ar,ac),ck=!!(o.check&&o.check.r===ar&&o.check.c===ac);
+    g.fillStyle=base;g.fillRect(x,y,S,S);
+    if(h){g.globalAlpha=0.3;g.fillStyle=C.c;g.fillRect(x,y,S,S);g.globalAlpha=1;}
+    if(ck){   /* the king in check stands on red, the mated king on the deeper red with its ring: the screen's own two looks (HL_CHK and the checkmate square) */
+      if(o.check.mate){const gr=g.createRadialGradient(x+S/2,y+S/2,0,x+S/2,y+S/2,S*0.71);gr.addColorStop(0,'rgba(229,57,53,.92)');gr.addColorStop(1,'rgba(120,10,10,.82)');g.fillStyle=gr;g.fillRect(x,y,S,S);const bw=Math.max(4,Math.round(S*0.06));g.strokeStyle='#ff5252';g.lineWidth=bw;g.strokeRect(x+bw/2,y+bw/2,S-bw,S-bw);}
+      else{g.fillStyle=HL_CHK;g.fillRect(x,y,S,S);}}
+    /* the letters keep their own contrast: where something lies over the square each stands on a chip of the square's own colour (#548 item 134) */
+    if(K===0){const t=fl?String(R+1):String(8-R),tw=shWidth(g,t,lab,700);if(h||ck){g.fillStyle=base;g.fillRect(x+S*0.03,y+S*0.03,tw+S*0.05,lab*0.86);}g.fillStyle=ink;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(t,x+S*0.055,y+S*0.03+lab*0.76);}
+    if(R===7){const t='abcdefgh'[fl?7-K:K],tw=shWidth(g,t,lab,700);if(h||ck){g.fillStyle=base;g.fillRect(x+S*0.97-tw-S*0.05,y+S*0.97-lab*0.86,tw+S*0.05,lab*0.86);}g.fillStyle=ink;g.textAlign='right';g.textBaseline='alphabetic';g.fillText(t,x+S*0.945,y+S*0.97-lab*0.2);}}
+  if(L&&C){const bw=Math.max(5,Math.round(S*0.06));g.strokeStyle=C.c;g.lineWidth=bw;g.strokeRect(X+(fl?7-L.tc:L.tc)*S+bw/2,Y+(fl?7-L.tr:L.tr)*S+bw/2,S-bw,S-bw);}
+  for(let R=0;R<8;R++)for(let K=0;K<8;K++){const pc=B[fl?7-R:R][fl?7-K:K];if(!pc)continue;const cx=X+K*S+S/2,cy=Y+R*S+S/2,im=o.glyphs?null:(o.imgs&&o.imgs[pc.c+pc.t]);
+    if(im){if(pc.c==='b'){g.shadowColor='rgba(255,255,255,.6)';g.shadowBlur=S*0.035;}g.drawImage(im,cx-P/2,cy-P/2,P,P);g.shadowColor='rgba(0,0,0,0)';g.shadowBlur=0;}
+    else{const u=UNI[pc.c][pc.t];g.font=shFont(Math.round(S*0.76),400);g.textAlign='center';g.textBaseline='middle';   /* the symbol set, and a browser that will not draw the piece pictures on a canvas */
+      g.shadowColor=pc.c==='w'?'rgba(0,0,0,.9)':'rgba(255,255,255,.6)';g.shadowBlur=S*0.045;g.fillStyle=pc.c==='w'?'#fff':'#1a1a1a';g.fillText(u,cx,cy+S*0.04);g.shadowColor='rgba(0,0,0,0)';g.shadowBlur=0;
+      if(pc.c==='w'){g.lineWidth=Math.max(1,S*0.018);g.strokeStyle='#444';g.strokeText(u,cx,cy+S*0.04);}}}
+  if(L&&C){const x=X+(fl?7-L.tc:L.tc)*S,y=Y+(fl?7-L.tr:L.tr)*S,bs=Math.max(64,Math.round(S*0.5)),px=Math.max(SHARE_FS,Math.round(bs*(C.i.length>1?0.5:0.62))),w=shMarkW(g,C,bs,px);
+    shMark(g,C,Math.max(X+3,Math.min(X+o.size-w-3,x+S-bs*0.62)),Math.max(Y+3,y-bs*0.38),bs,px,Math.max(4,Math.round(S*0.05)));}   /* clamped inside the board, as on the screen (#373) */
+  g.restore();
+  g.strokeStyle='#4a6741';g.lineWidth=6;shRound(g,X-3,Y-3,o.size+6,o.size+6,11);g.stroke();}
+function shGraphMark(g,m,x,y,r){g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.55)';g.fillStyle=m.c;g.beginPath();
+  if(m.shape==='diamond'){g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.fill();g.stroke();}
+  else if(m.shape==='square'){g.rect(x-r,y-r,2*r,2*r);g.fill();g.stroke();}
+  else if(m.shape==='ring'){g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.fillStyle='#14161c';g.arc(x,y,r*0.42,0,Math.PI*2);g.fill();}
+  else if(m.shape==='cross'){const q=r*0.75;g.strokeStyle=m.c;g.lineWidth=r*0.6;g.lineCap='round';g.moveTo(x-q,y-q);g.lineTo(x+q,y+q);g.moveTo(x+q,y-q);g.lineTo(x-q,y+q);g.stroke();g.lineCap='butt';}
+  else if(m.shape==='triangle'){g.moveTo(x-r,y-r*0.8);g.lineTo(x+r,y-r*0.8);g.lineTo(x,y+r);g.closePath();g.fill();g.stroke();}
+  else{g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();}}
+/* the review's graph as EvalGraph draws it: the same numbers (evalAfter is White's score, held to six pawns each way), White's side light from below, each grade's own mark */
+function shGraph(g,o){const A=o.analysis||[],n=A.length,X=o.x,Y=o.y,W=o.w,H=o.h,GX=18,pad=15;if(!n)return;
+  const xAt=(i)=>X+GX+(i/(n-1||1))*(W-2*GX),yAt=(i)=>Y+H/2-(Math.max(-6,Math.min(6,+A[i].evalAfter||0))/6)*(H/2-pad);
+  g.save();shRound(g,X,Y,W,H,14);g.clip();g.fillStyle=GRAPH_FILL.black;g.fillRect(X,Y,W,H);
+  g.beginPath();g.moveTo(X,Y+H);g.lineTo(X,yAt(0));for(let i=0;i<n;i++)g.lineTo(xAt(i),yAt(i));g.lineTo(X+W,yAt(n-1));g.lineTo(X+W,Y+H);g.closePath();g.fillStyle=GRAPH_FILL.white;g.fill();
+  g.setLineDash([10,8]);g.strokeStyle=GRAPH_FILL.mid;g.lineWidth=2;g.beginPath();g.moveTo(X,Y+H/2);g.lineTo(X+W,Y+H/2);g.stroke();g.setLineDash([]);
+  g.beginPath();for(let i=0;i<n;i++){if(i)g.lineTo(xAt(i),yAt(i));else g.moveTo(xAt(i),yAt(i));}g.strokeStyle=GRAPH_FILL.line;g.lineWidth=3;g.stroke();
+  for(let i=0;i<n;i++){const m=GRAPH_MARK[effLabel(A[i].cls,i,o.bookN||0)];if(m)shGraphMark(g,m,xAt(i),yAt(i),m.r*2.5);}
+  g.restore();}
+const shSide=(g,side,x,y,d)=>{g.fillStyle=side==='w'?'#f3f1ea':'#262a33';shRound(g,x,y,d,d,7);g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.stroke();};   // a small square of the side's colour
+/* the foot: the app's own queen (Home's), its name as app-settings.json has it today, and one line of what it is */
+function shFoot(g,M,K,y,h){const P=SHARE_PAD;let x=P;
+  if(K&&K.logo){g.fillStyle='#0b0f18';shRound(g,x,y,h,h,20);g.fill();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.stroke();const lh=h*0.74,lw=lh*56/66;try{g.drawImage(K.logo,x+(h-lw)/2,y+(h-lh)/2,lw,lh);}catch(e){}x+=h+24;}
+  const room=SHARE_W-P-x,px=shFit(g,M.app,room,44,800);shText(g,shClip(g,M.app,room,px,800),x,y+Math.round(h*0.45),px,800,'#fff');
+  shText(g,SHARE_TAG,x,y+h-4,SHARE_FS,500,SHARE_SOFT);}
+/* ONE MOVE: the grade's mark and word; the move, then the line of why, on as many lines as it takes; the players' bars when he added names; the board; the foot */
+function shMovePic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SHARE_FOOT,fy=H-40-fh,C=M.cls;let y=48;
+  const mh=88,mw=shMark(g,C,P,y,mh,C.i.length>1?46:58),wpx=shFit(g,C.label,room-mw-24,68,800);shText(g,C.label,P+mw+24,y+mh/2+wpx*0.36,wpx,800,'#fff');y+=mh+10;
+  let px=42,L;for(;;){L=shLines(g,M.moveTxt,M.why,room,px);if(L.length<=3||px<=SHARE_FS)break;px-=2;}
+  const lh=Math.round(px*1.3);for(const ln of L){y+=lh;for(const t of ln)shText(g,t.t,P+t.x,y-Math.round(lh*0.22),px,t.b?800:500,t.b?'#fff':SHARE_SOFT);}
+  y+=18;const nb=M.names?54:0,left=fy-20-y-2*nb,size=Math.max(512,Math.min(Math.floor(room/8)*8,Math.floor(left/8)*8)),bx=Math.round((W-size)/2),by=y+nb+Math.max(0,Math.floor((left-size)/2));
+  if(M.names){const top=M.flip?'w':'b',bot=M.flip?'b':'w';for(const [sd,ty] of [[top,by-16],[bot,by+size+42]]){shSide(g,sd,bx,ty-27,30);shText(g,shClip(g,M.names[sd],size-44,38,700),bx+44,ty,38,700,SHARE_SOFT);}}
+  shBoard(g,{x:bx,y:by,size,board:M.board,flip:M.flip,light:M.light,dark:M.dark,last:M.last,check:M.check,cls:C,imgs:K&&K.imgs,glyphs:!K||!!K.glyphs});
+  shFoot(g,M,K,fy,fh);}
+/* THE WHOLE REVIEW: the result, the players' names when he added them, the opening, both accuracies, the graph, the count of each grade for each side, the foot */
+function shReviewPic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SHARE_FOOT,fy=H-40-fh;let y=48;
+  const rs=M.res.short,rw=rs?shWidth(g,rs,56,800):0;if(rs)shText(g,rs,W-P,y+54,56,800,'#fff','right');
+  shText(g,'Game review',P,y+54,shFit(g,'Game review',room-rw-30,64,800),800,'#fff');y+=74;
+  if(M.res.words){shText(g,M.res.words,P,y+40,40,600,SHARE_SOFT);y+=54;}
+  if(M.names){const a=M.names.w,b=M.names.b,wa=shWidth(g,a,38,700),wb=shWidth(g,b,38,700);   /* the players, each beside its side's colour: on one line where both fit, else one under the other */
+    if(44+wa+40+44+wb<=room){shSide(g,'w',P,y+11,30);shText(g,a,P+44,y+38,38,700,SHARE_SOFT);shSide(g,'b',P+44+wa+40,y+11,30);shText(g,b,P+44+wa+40+44,y+38,38,700,SHARE_SOFT);y+=50;}
+    else for(const [sd,t] of [['w',a],['b',b]]){shSide(g,sd,P,y+11,30);shText(g,shClip(g,t,room-44,38,700),P+44,y+38,38,700,SHARE_SOFT);y+=48;}}
+  if(M.opening)for(const ln of shLines(g,null,M.opening,room,38,700)){for(const t of ln)shText(g,t.t,P+t.x,y+38,38,700,M.accent||SHARE_SOFT);y+=48;}
+  y+=14;const cw=(room-24)/2,ch=164;
+  [['w',P],['b',P+cw+24]].forEach(([sd,x])=>{g.fillStyle='rgba(255,255,255,.07)';shRound(g,x,y,cw,ch,22);g.fill();g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;g.stroke();
+    shSide(g,sd,x+24,y+27,30);shText(g,sd==='w'?'White':'Black',x+24+44,y+54,38,700,SHARE_SOFT);
+    const aw=shWidth(g,'accuracy',SHARE_FS,500);let np=84;while(np>56&&shWidth(g,M.acc[sd],np,900)+16+aw>cw-48)np-=2;   /* the figure as large as leaves the word its room beside it */
+    shText(g,M.acc[sd],x+24,y+ch-28,np,900,'#fff');shText(g,'accuracy',x+24+shWidth(g,M.acc[sd],np,900)+16,y+ch-28,SHARE_FS,500,SHARE_DIM);});
+  y+=ch+22;const n=M.counts.length;let rh=50,gh=fy-24-y-22-n*rh;if(gh<110){rh=44;gh=fy-24-y-22-n*rh;}gh=Math.max(60,Math.min(200,gh));
+  shGraph(g,{x:P,y,w:room,h:gh,analysis:M.analysis,bookN:M.bookN});y+=gh+22;y+=Math.max(0,Math.floor((fy-24-y-n*rh)/2));
+  const xl=P+cw/2,xr=W-P-cw/2,xm=W/2-150,mh=Math.min(40,rh-6);
+  M.counts.forEach((c,i)=>{const ry=y+i*rh,by=ry+rh/2+13;if(i%2===0){g.fillStyle='rgba(255,255,255,.045)';shRound(g,P,ry,room,rh,12);g.fill();}
+    shMark(g,c,xm+(72-shMarkW(g,c,mh,SHARE_FS))/2,ry+(rh-mh)/2,mh,SHARE_FS);shText(g,c.label,xm+72+14,by,38,700,GRADE_INK(c.c));
+    shText(g,String(c.w),xl,by+1,40,800,c.w?'#fff':'rgba(255,255,255,.55)','center');shText(g,String(c.b),xr,by+1,40,800,c.b?'#fff':'rgba(255,255,255,.55)','center');});
+  shFoot(g,M,K,fy,fh);}
+function sharePicture(M,K){const cv=document.createElement('canvas');cv.width=SHARE_W;cv.height=SHARE_H;const g=cv.getContext('2d');if(!g)return null;
+  g.fillStyle=SHARE_BG;g.fillRect(0,0,SHARE_W,SHARE_H);if(M.kind==='move')shMovePic(g,M,K);else shReviewPic(g,M,K);return cv;}
+if(typeof window!=='undefined')window.__ctShareDraw=sharePicture;   /* the harness seam: read-only, invisible to a player */
+/* the canvas as a PNG file, made at once (toBlob answers later, and a share list opens only inside the tap that asked for it) */
+function sharePng(cv,name){const u=cv.toDataURL('image/png'),s=atob(u.slice(u.indexOf(',')+1)),n=s.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=s.charCodeAt(i);
+  try{return new File([a],name,{type:'image/png'});}catch(e){const b=new Blob([a],{type:'image/png'});try{b.name=name;}catch(_){}return b;}}
+function shareSaveFile(file,name){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>{try{URL.revokeObjectURL(u);}catch(e){}},30000);}
+/* THE PIECES AS PICTURES A CANVAS CAN DRAW, loaded once for a set and kept: the very data: pictures the board's <img>s show. A browser that gives such a picture no size
+   (an SVG with no width of its own) cannot draw it on a canvas, so the kit then says glyphs and the board is drawn with the symbol set's own signs. */
+const _shareKits={},_shareLogo={im:null,p:null};
+function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_shareKits[key])return _shareKits[key];const src=PIECE_SETS[key],k=_shareKits[key]={imgs:{},glyphs:true,p:null};
+  k.p=Promise.all(Object.keys(src).map(n=>new Promise(res=>{try{const im=new Image();im.onload=()=>{k.imgs[n]=im;res();};im.onerror=()=>res();im.src=src[n];}catch(e){res();}})))
+    .then(()=>{k.glyphs=!Object.keys(src).every(n=>k.imgs[n]&&k.imgs[n].naturalWidth>0);return k;});
+  return k;}
+/* Home's queen (QueenGlyph), drawn once into a picture from the one in the sheet: the foot's mark, with no second copy of its shapes */
+function shareLogo(svg){if(_shareLogo.p||!svg)return _shareLogo.p||Promise.resolve();
+  return _shareLogo.p=new Promise(res=>{try{const c=svg.cloneNode(true);c.removeAttribute('style');c.setAttribute('width','112');c.setAttribute('height','132');
+    const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));}catch(e){res();}});}
+const shareResult=(rv)=>{const R=String((rv&&rv.headers&&rv.headers.Result)||''),last=(rv&&rv.plies&&rv.plies.length&&rv.plies[rv.plies.length-1].san)||'',mate=/#/.test(last);
+  if(rv&&rv.meta&&rv.meta.live&&R==='*')return {short:'',words:'In progress'};
+  return R==='1-0'?{short:'1-0',words:'White won'+(mate?' by checkmate':'')}:R==='0-1'?{short:'0-1',words:'Black won'+(mate?' by checkmate':'')}:R==='1/2-1/2'?{short:'\u00bd-\u00bd',words:'Draw'}:{short:'',words:''};};
 
 /* #550 formatting audit FMT-A-01/A-02/A-03/B-01/B-03 (Kunal's pick 12 Nov, "All in this batch, top first"; titles CENTRED, his
    words "I prefer it being center aligned on the screen titles"): ONE top row. Back top-left, menu top-right, both 44x44 with one
@@ -10574,6 +10709,11 @@ function AppMain(){
      revCompact stays as a constant so the many compact-branch conditions below read as they did. */
   const revCompact=true;
   const [revMore,setRevMore]=useState(false);
+  /* batch 18 RV80 (share a move or a whole review as a picture): the share sheet; its Add names switch, off each time the sheet opens; whether the pieces' pictures are in
+     hand (a picture is made inside the tap, so they are loaded when the sheet opens); and the one line said when a picture was saved instead of shared. */
+  const [shareOpen,setShareOpen]=useState(false);const [shareNames,setShareNames]=useState(false);const [shareReady,setShareReady]=useState(false);const [shareNote,setShareNote]=useState('');
+  const shareLogoRef=useRef(null),shareShutRef=useRef(false);   // shareShutRef: the share list failed once while this sheet was open, so the next tap saves
+  useEffect(()=>{if(!shareOpen)return;let live=true;Promise.all([shareKit(pieceSet).p,shareLogo(shareLogoRef.current&&shareLogoRef.current.querySelector('svg'))]).then(()=>{if(live)setShareReady(true);});return()=>{live=false;};},[shareOpen,pieceSet]);
   const [safeTop,setSafeTop]=useState(0);
   const [safeBot,setSafeBot]=useState(0);
   // #349: {r: rating, n: games played}. Human games only; a rating earned against a bot whose strength you
@@ -17079,6 +17219,38 @@ function AppMain(){
   const curAnno=inReview&&ply>0?review.analysis[ply-1]:null;
   /* #464: what the current ply is PRESENTED as, by the same rule the summary counts with. */
   const curCls=curAnno?effCls(curAnno.cls,ply-1,(review&&review.summary&&review.summary.book)||0):null;
+  /* batch 18 RV80 (jobs/share-a-move-or-a-review-as-a-picture-2026-12-23; his A on question 280): WHAT A SHARED PICTURE SAYS, AND THE TAP THAT MAKES AND SENDS ONE.
+     THE WHY is the review's own line for this move - reviewText, asked as _annoRT below asks it for the box under the board, with the upright box's room - but with his side
+     left out, so a friend reads 'White gives up the queen' and never 'You'. THE BOARD is the one on the screen: the position after the move, the way round he has it, in his
+     colours and his pieces. THE NAMES are in it only when he switched Add names on for this picture; the file's name and the words sent with it never hold one.
+     THE PICTURE IS MADE INSIDE THE TAP (sharePicture and sharePng answer at once): a phone opens its share list only for the tap that asked, and Safari forgets the tap
+     while a page waits for something. Where the browser cannot share a file the picture is saved instead and one line says so; he closed the share list: nothing happens;
+     the share list did not open: one line says so, and his next tap saves the picture. */
+  useEffect(()=>{if(shareOpen&&!inReview)setShareOpen(false);},[shareOpen,inReview]);
+  const shareShow=()=>{setRevMore(false);setShareNames(false);setShareNote('');setShareReady(false);shareShutRef.current=false;setShareOpen(true);};
+  const shareCan={move:!!(inReview&&review&&!anaMode&&ply>0&&curAnno&&curCls&&review.plies[ply-1]&&review.positions&&review.positions[ply]),review:!!(inReview&&review&&review.summary&&review.summary.w&&review.summary.b&&!review.fromDrill&&review.plies.length>0)};
+  const shareWhy=()=>{try{const ai=ply-1,R=sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[ai]:null /* RV83: only a line kept for this game */,refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
+      const r=reviewText(curAnno,{mover:revMover(review,ai)==='w'?'White':'Black',label:(curCls&&curCls.label)||null,moveNo:Math.floor((revBase(review)+ai)/2)+1,opening:openingAt(review.openingName,ai+1),userColor:null,pos:review.positions&&review.positions[ai],ply:review.plies[ai],prev:revPrev(review,ai),next:review.analysis[ai+1],nextPly:review.plies[ai+1],nextPos:review.positions&&review.positions[ai+1],refute,refuteDue:false,maxw:150});
+      return (r&&r.line)||'';}catch(e){return '';}};
+  const shareModel=(kind,names)=>{const H=review.headers||{},base={kind,app:APP_SET.name,names:names?{w:String(H.White||'White'),b:String(H.Black||'Black')}:null,light:TH.light,dark:TH.dark,accent:TH.accent2};
+    if(kind==='move'){const i=ply-1,mv=revNoTxt(review,i)+' '+review.plies[i].san;
+      const G=review.positions[ply],st=getStatus(G),kk=(st==='check'||st==='checkmate')?findKing(G.board,G.turn):null;
+      return {...base,cls:{label:curCls.label,c:curCls.c,i:curCls.i},moveTxt:mv,why:shareWhy(),board:G.board,flip:!!flip,last:review.plies[i].move,check:kk?{r:kk[0],c:kk[1],mate:st==='checkmate'}:null,say:curCls.label+': '+mv,
+        file:APP_FILE+'-'+revNo(review,i)+(revMover(review,i)==='w'?'':'b')+'-'+String(review.plies[i].san).replace(/[^A-Za-z0-9]/g,'')+'.png'};}
+    const S=review.summary,acc=(d)=>(d&&d.moves>0)?(d.accuracy+'%'):'-',res=shareResult(review);
+    return {...base,res,opening:(review.openingName&&review.openingName.name)||'',acc:{w:acc(S.w),b:acc(S.b)},counts:GRADE_LADDER.map(([n,c,i])=>({label:n,c,i,w:(S.w.counts&&S.w.counts[n])||0,b:(S.b.counts&&S.b.counts[n])||0})),analysis:review.analysis,bookN:S.book||0,
+      say:'Game review. Accuracy: White '+acc(S.w)+', Black '+acc(S.b)+'.',file:APP_FILE+'-review.png'};};
+  const shareGo=(kind)=>{if(!shareCan[kind])return;setShareNote('');let M=null,file=null;const k=shareKit(pieceSet),kit={imgs:k.imgs,glyphs:!!fallback||k.glyphs,logo:_shareLogo.im};
+    try{M=shareModel(kind,shareNames);let cv=sharePicture(M,kit);
+      if(cv){try{file=sharePng(cv,M.file);}catch(e){cv=sharePicture(M,{glyphs:true});file=cv?sharePng(cv,M.file):null;}}}catch(e){file=null;}   /* a browser that will not hand back a canvas it drew a picture on gets the board in signs and no queen */
+    if(!file){setShareNote(SHARE_NONE);return;}
+    window.__ctShare={kind,names:!!shareNames,model:M,kit,file:{name:M.file,size:file.size,type:file.type},at:Date.now()};   /* the harness seam, as window.__ctReview: read-only, invisible to a player */
+    let can=false;try{can=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&!!navigator.canShare({files:[file]});}catch(e){can=false;}
+    if(can&&!shareShutRef.current){let pr=null;try{pr=navigator.share({files:[file],title:APP_SET.name,text:M.say,url:APP_SET.address});}catch(e){pr=null;}
+      /* he closed the share list himself (AbortError): nothing. It did not open: nothing is saved behind his back - a save started later than the tap can be refused, and the
+         line would then say what did not happen - the line asks for one more tap, and that tap saves */
+      if(pr&&typeof pr.then==='function'){pr.then(()=>setShareOpen(false),(e)=>{if(e&&e.name==='AbortError')return;shareShutRef.current=true;setShareNote(SHARE_SHUT);});return;}}
+    try{shareSaveFile(file,M.file);setShareNote(shareShutRef.current?SHARE_SAVED_ONLY:SHARE_SAVED);}catch(e){setShareNote(SHARE_NONE);}};
   /* #554, his answer on Desk card 70 (1), 23 Nov: "Build it consistently like we have in review" (jobs/a-brilliant-card-marks-the-move-brilliant-
      when-he-finds-it-with-the-reviews-cyan-double-exclamation-mark-2026-11-22). When he finds the move on a brilliant card, the board shows the
      review's own badge on the square - Brilliant's colour and !! from GRADE_LADDER, its burst ring and its label - drawn by the review's own code.
@@ -17638,6 +17810,7 @@ function AppMain(){
     [coachListOpen&&mode==='play',null,()=>setCoachListOpen(false)],
     [regrade,'regrade-preview',()=>regradeAnswer(false),1],
     [depthMenu||revDepthMenu,'depth-menu-veil',()=>{setDepthMenu(null);setRevDepthMenu(null);}],
+    [shareOpen,'share-veil',()=>setShareOpen(false)],   // RV80
     [srvSheet,'srv-veil',()=>{setSrvSheet(null);setSrvErr('');}],
     [askOpen,'ask-veil',()=>setAskOpen(false)],
     [promo&&!homeScreen&&!(mode==='play'&&_gameOver),null,()=>setPromo(null)],
@@ -17855,12 +18028,17 @@ function AppMain(){
             <button title="Last move" aria-label="Last move" disabled={ply>=review.plies.length} onClick={()=>{setRevAuto(false);setPly(review.plies.length);setRevMore(false);}} style={{..._sb,...(ply>=review.plies.length?_sbOff:null)}}><span style={{display:'inline-flex',alignItems:'center',gap:6}}>Last<StepEnd size={20} dir="right"/></span></button>
             {landRev&&!rev7Side&&keyPlies.length>0&&(<button data-ct="rev-sheet-key" title={'Next key moment ('+keyPlies.length+')'} aria-label={'Next key moment ('+keyPlies.length+')'} onClick={()=>{jumpKey(1);setRevMore(false);}} style={_sb}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><StarIcon size={18}/>Key</span></button>)}{/* batch 17 LY5 part 1 (his Desk 196 B): sideways the key-moment star lives here, beside Auto-play, as it left the row */}
           </div>);})()}
-        <div data-ct="rev-sheet-items" style={_rsTwo?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:8,alignItems:'start'}:(_rsShort?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:7,alignItems:'stretch'}:undefined)}>
+        <div data-ct="rev-sheet-items" style={_rsTwo?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:8,alignItems:'start'}:(_rsShort?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:7,alignItems:'stretch','--shp':'4px' /* RV80: Share a picture is the ninth cell, a fifth row: at 12 the sheet was 610 in 559 at 320x568 and New game went under the edge (gate 159); at 4 every row is 44 or more and it fits */}:undefined)}>
         <_SheetItem icon="hint" label={showBest?'Hide best move':'Show best move'} on={()=>{setShowBest(b=>!b);setRevMore(false);}}/>
         <_SheetItem icon="draw" label={engOn?'Engine line: on':'Analyze with the engine'} on={()=>{setEngOn(o=>!o);setRevMore(false);}}/>
         {(()=>{/* #549 item (12), jobs/the-terminal-ply-refusal-should-happen-at-the-sheet-row-not-behind-a-modal-with-one-exit-2026-10-02 and its folded jobs/play-from-here-captures-the-engines-hypothetical-board-during-a-best-line-preview-2026-10-02. TWO CHANGES, in the order #466's antagonist B required. (1) CAPTURE THE PLY HE IS LOOKING AT, not boardGame: during a best-line preview boardGame is bestLineBoard, the engine's hypothetical board, so this row used to start a real game from a position he never reached. In analysis mode it is the board he is analysing (game), as before. (2) REFUSE AT THE ROW: at a terminal ply the row is MOUNTED and DISABLED, the Takeback pattern, so he stays in his review where stepping back a move is one tap away. Computed from the same captured position, so a preview can no longer grey the row on a playable ply. The setup sheet's committer guard (#466) STAYS: it is the defence for the board-scan route. */const _pfG=anaMode?game:review.positions[ply];const _pfT=!!terminalFEN(toFEN(_pfG));return(<_SheetItem ct="rev-play-from-here" icon="forward" label="Play from here" dis={_pfT} on={()=>{setRevMore(false);setSetupFromFEN(fenWithMove(toFEN(_pfG),Math.floor((revBase(review)+(anaMode?_pfG.history.length:ply))/2)+1)) /* PL8: the position carries its move number, so Play numbers from it; on the analysis board it is the moves behind the analysed position (history) on top of the review's own start */;setOpponent('computer');setPColor(_pfG.turn);setTimeCtrl(null);timeCtrlRef.current=null;setOpenIdx(null);setMode('play');setPlaySetup(true);}}/>);})()}
         <_SheetItem icon="flip" label="Flip board" on={()=>{setFlip(f=>!f);setRevMore(false);}}/>
+        {/* batch 18 RV80: SHARE A PICTURE STANDS BESIDE COPY PGN. The sheet fills his phone to the point (703 of 705 at 375x761, #553), so a row of its own would make it scroll: where the rows stand one under
+            another the two that send the game out share one line, each half of it; where they already stand two to a line (a short phone, a computer) each is a cell of its own. */}
+        <div data-ct="rev-sheet-pair" style={(_rsTwo||_rsShort)?{display:'contents'}:{display:'flex',gap:8}}>
         <_SheetItem icon="moves" label={pgnCopied?'Copied':'Copy PGN'} on={()=>{let _p=(review.pgn&&review.pgn.trim())?pgnPublic(review.pgn).trim():'';if(!_p){const _h=review.headers||{};const _t=['Event','Site','Date','White','Black','Result'].map(k=>'['+k+' "'+(_h[k]||(k==='Result'?'*':'?'))+'"]').join('\n');let _m='';for(let i=0;i<review.plies.length;i++){if(i%2===0)_m+=(i/2+1)+'. ';_m+=review.plies[i].san+' ';}_p=_t+'\n\n'+_m.trim()+' '+(_h.Result||'*');}try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_p);}catch(e){}try{const _ta=document.createElement('textarea');_ta.value=_p;_ta.style.position='fixed';_ta.style.opacity='0';document.body.appendChild(_ta);_ta.focus();_ta.select();document.execCommand('copy');document.body.removeChild(_ta);}catch(e){}setPgnCopied(true);setTimeout(()=>setPgnCopied(false),1800);}}/>
+        <_SheetItem ct="rev-share" icon="share" label="Share a picture" on={shareShow}/>
+        </div>
         <_SheetItem icon="more" label={hideEval?'Eval bar: off':(evalTop?'Eval bar: above the board':(evalUnder?'Eval bar: above on tall screens':(wide?'Eval bar: right of the board':'Eval bar: left of the board')) /* #550 jobs/build-menu-one-screen, folded-in bench-appearance-settings-have-two-homes (2): the menu's Evaluation bar row names this state Left (Right on a wide window), so this sheet says the same */)} on={()=>{if(hideEval){setHideEval(false);if(!revStream)setEvalUnder(true);/* A3-7: the streamlined review's on/off leaves the beside/above setting alone */}else if(evalUnder&&!revStream){setEvalUnder(false);}else{setHideEval(true);}setRevMore(false);}}/>
         {/* #550 lead (checker seat 2 on pages-that-scroll): the dev-only 'brilliant-gate numbers' switch moved from this sheet to the menu's dev rows beside Layout readout - in HIS (dev) view it made the More sheet scroll 83px at 320x568 and 51px at 375x761, pushing New game off screen */}
         <_SheetItem icon="more" label="Menu and settings" on={()=>{setRevMore(false);setMenuOpen(true);}}/>
@@ -17868,6 +18046,23 @@ function AppMain(){
         </div>
       </div></div>)}
       {revDepthMenu&&inReview&&<DepthMenu m={revDepthMenu} cur={revDepthMenu.cur} onClose={()=>setRevDepthMenu(null)} onPick={(l)=>{const R=review;setRevDepthMenu(null);setRevMore(false);if(!R)return;const k=R.meta&&R.meta.key;if(k)setGameDepth(k,l);if(l!==revDepthMenu.cur)importGame(R.pgn,{...(R.meta||{}),depth:l,deeper:true});}}/>}
+      {/* batch 18 RV80 (his A on question 280, the sheet of its picture): THE SHARE SHEET. Share this move and Share the whole review each make their picture inside the tap and hand it to the phone's share
+          list; Add names is a switch that is off every time the sheet opens; the last line is there only after a picture was saved because it could not be shared. A dark sheet at the foot, as Ask why's and
+          the server review's: the board above it does not move. */}
+      {shareOpen&&inReview&&(<div data-ct="share-veil" onClick={()=>setShareOpen(false)} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+        <div data-ct="share-sheet" role="dialog" aria-label="Share a picture" data-ready={shareReady?'1':'0'} onClick={e=>e.stopPropagation()} style={{position:'relative',width:'100%',maxWidth:440,maxHeight:'calc(var(--ct-full-h,100dvh) - 16px)',overflowY:'auto',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:8,padding:'8px 12px calc(12px + env(safe-area-inset-bottom,0px))',background:'#15181f',borderTop:'1px solid rgba(var(--acr),.45)',borderRadius:'16px 16px 0 0',boxShadow:'0 -10px 30px rgba(0,0,0,.6)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          <div style={{display:'flex',alignItems:'center',minHeight:44,paddingRight:40}}><div style={{fontSize:16,fontWeight:800,color:'#fff'}}>Share a picture</div></div>
+          <button data-ct="share-close" aria-label="Close" onClick={()=>setShareOpen(false)} style={{position:'absolute',top:8,right:4,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',fontSize:22,cursor:'pointer',padding:0}}>✕</button>
+          {[['move','Share this move',true],['review','Share the whole review',false]].map(([k,lab,main])=>{const off=!shareCan[k]||!shareReady;return(
+            <button key={k} data-ct={'share-'+k} disabled={off} onClick={()=>shareGo(k)} style={{width:'100%',minHeight:48,boxSizing:'border-box',padding:'6px 12px',borderRadius:12,border:main?'none':'1px solid rgba(255,255,255,.2)',background:main?'var(--acf)':'rgba(255,255,255,.07)',color:main?'var(--acInk,#0b0d10)':'#fff',fontSize:16,fontWeight:800,fontFamily:'inherit',cursor:off?'default':'pointer',opacity:off?.45:1}}>{lab}</button>);})}
+          <button data-ct="share-names" role="switch" aria-checked={shareNames?'true':'false'} onClick={()=>setShareNames(v=>!v)} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,width:'100%',minHeight:44,boxSizing:'border-box',padding:'4px 2px 4px 4px',background:'transparent',border:0,color:'#fff',fontSize:15,fontWeight:700,fontFamily:'inherit',textAlign:'left',cursor:'pointer'}}>
+            <span>Add names</span>
+            <span aria-hidden="true" style={{flex:'0 0 auto',position:'relative',width:48,height:28,borderRadius:14,background:shareNames?'var(--acf)':'rgba(255,255,255,.2)',border:'1px solid '+(shareNames?'transparent':'rgba(255,255,255,.3)'),boxSizing:'border-box',transition:'background .15s'}}><span style={{position:'absolute',top:2,left:shareNames?22:2,width:22,height:22,borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,.5)',transition:'left .15s'}}/></span>
+          </button>
+          <div data-ct="share-how" style={{fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.62)'}}>Made on this device. Nothing is uploaded.</div>
+          {shareNote&&<div data-ct="share-note" role="status" style={{fontSize:14,lineHeight:1.35,color:'#f3c27a'}}>{shareNote}</div>}
+          <span ref={shareLogoRef} aria-hidden="true" style={{position:'absolute',width:0,height:0,overflow:'hidden',pointerEvents:'none'}}><QueenGlyph idp="shq" style={{width:56,height:66}}/></span>
+        </div></div>)}
       {devOn&&preview&&(()=>{const selectOpening=galOpening;/* LS18: every card opens its lesson at the start and leaves his place alone */const _ev=LIB.findIndex(o=>o.name&&o.name.indexOf('Evans')>=0);
         const _lesson=(i)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>setIntroCard(false),60);};
         const _picker=(i,_closeIntro)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setDemoPlaying(false);if(_closeIntro)setTimeout(()=>setIntroCard(false),60);/* QA37 (batch 17, jobs/gallery-card-2-the-lesson-intro-sheet-hides-its-first-checks-2026-12-15): the lesson's intro sheet (Got it, play) was left over the lesson at LSN-1, LSN-2 and LSN-7, hiding the footer and the Copy row they check; closed as _lesson closes it, for the LSN card only (_closeIntro): the k11 and LESSON-DEMO fixtures that gates 11 and others drive keep their sheet */setTimeout(()=>{setDemoPlaying(false);setDemoPly((LIB[j].line||[]).length);},200);};

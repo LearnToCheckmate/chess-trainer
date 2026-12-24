@@ -54,7 +54,7 @@
      "h": true
     },
     {
-     "t": "• 166 lessons on openings, gambits and endgames",
+     "t": "• 167 lessons on openings, gambits and endgames",
      "c": [
       "lessons"
      ]
@@ -241,7 +241,7 @@
      ]
     },
     {
-     "t": "• 166 lessons on openings, gambits and endgames: watch first, then play the moves yourself",
+     "t": "• 167 lessons on openings, gambits and endgames: watch first, then play the moves yourself",
      "c": [
       "lessons",
       "watch"
@@ -322,7 +322,7 @@
  "claims": [
   {
    "id": "lessons",
-   "say": "166 lessons on openings, gambits and endgames",
+   "say": "167 lessons on openings, gambits and endgames",
    "screen": "Discover",
    "see": {
     "at": "discover",
@@ -334,7 +334,7 @@
     ]
    },
    "count": {
-    "n": 166,
+    "n": 167,
     "of": "lessons"
    },
    "proof": [
