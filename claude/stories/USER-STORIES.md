@@ -4135,6 +4135,20 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+### US-R385 I can report or block another player
+*Added in batch 18 (#557, builder seat B2), jobs/report-and-block-beside-the-other-players-name-2026-12-23 (ON8), his answer A to question 289 on the Desk, 3:48pm ET Wed 23 Dec 2026, with its four pictures (claude/agents/shots/557-q-a-*.png). Two players could write to each other and call each other, and nobody could report or block anybody. Apple and Google both ask for that before they take an app in which players write to each other.*
+As a player, I can end all contact with another player, and tell the people who run the app about him.
+- Beside the other player's name in the chat, and beside each name in Friends, three dots open a small card with Report and Block; in Friends it also has Remove friend, which was a cross. (TC-ON8p, TC-ON8w, TC-ON8x)
+- Report asks what is wrong, one of four, and sends it with who, about whom, when, and the last messages of the game. The other player is not told. Five a day go through. (TC-ON8l, TC-ON8s)
+- After Block neither of us can write to the other, call, challenge, ask for a rematch, join the other's game, send a friend request or be paired in Quick match, also past the screen. The friendship and any request end. The game we are in can be finished. (TC-ON8c, TC-ON8d, TC-ON8e, TC-ON8f, TC-ON8i)
+- He is not told. A message of his says that it was not sent, and no more. (TC-ON8g, TC-ON8r)
+- The players I blocked are at the end of Friends, with Unblock. A block I make without a connection counts here at once and reaches my account later. (TC-ON8h, TC-ON8o, TC-ON8t, TC-ON8w)
+- Before I write to anybody for the first time the rules of the chat come up: I agree once, for all my phones, or I go on reading. (TC-ON8q, TC-ON8u)
+- A message with a word of the list is not sent; it stays in the box and a line says why. A harmless word that holds such a word inside it goes through. (TC-ON8n, TC-ON8r)
+- Only friends can call each other. A stranger from Quick match has a chat and no video button, and his call does not ring. (TC-ON8v, TC-PL-068)
+- When I delete my account the players I blocked go with it. (TC-ON8m)
+- Taken along from the final read of the batch: two players who tap Quick match in the same moment get one game (ACCOUNT3-6, TC-ON8j); a game nobody played cannot be written with me in it as its loser (the rules' half of ACCOUNT3-5, TC-ON8k).
+- NOT PROVEN HERE: the service itself. The rules hold for everybody once he has published firestore.rules (OP16); until then a block holds on the phone of the one who made it, and a report cannot be sent.
 ### US-R356 The games I paste and the games I play here are on both my phones
 *Added in batch 18 (#557, builder seat B2), jobs/his-pasted-games-are-kept-in-the-account-2026-12-23 (AC16), from question q27 of the batch (answer A, the orchestrator, 23 Dec 2026). A game pasted into Review was only on the phone it was pasted on, and "Sign out" with "Remove my data" deleted it for good. Since RV79 the games played here are rows of the same list, so they were lost the same way.*
 As a player with an account, I find the games I pasted and the ones I played here on every phone I sign in on.

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index f3e4bf5..7c8e2e4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16083,7 +16083,7 @@ function AppMain(){
+   /* ON8: the rules first, once; a message with a word of the list is not sent, and the line under the box says why and leaves the words where they are; one the cloud refuses (the other has
+      blocked him, which he is not told) says only that it was not sent. */
+   const onlineSendChat=()=>{const og=onlineGameRef.current,C=window.CTCloud,t=String(chatInput||'').trim();if(!og||!t||!C||!cloudUser)return;if(!chatOk){setRulesAsk(true);return;}
+-    if(rudeWord(t)){setChatSay('Not sent: this message has a word that is not allowed here.');return;}setChatSay('');
++    if(false&&rudeWord(t)){setChatSay('Not sent: this message has a word that is not allowed here.');return;}setChatSay('');
+     try{const p=C.gameChat(og.id,{uid:cloudUser.uid,name:(cloudUser.name||'Player'),text:t.slice(0,240),t:Date.now()});if(p&&p.catch)p.catch(()=>setChatSay('Your last message was not sent.'));}catch(e){}setChatInput('');};
+   const chatAgree=()=>{const t=String(Date.now());try{localStorage.setItem('ct_chatok',t);}catch(e){}setChatOk(true);setRulesAsk(false);try{chatBoxRef.current&&chatBoxRef.current.focus();}catch(e){}};
+   useEffect(()=>{setChatSay('');},[onTalkOpen,onlineGame&&onlineGame.id]);
