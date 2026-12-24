@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4d6abf3..50ce812 100644
+index f3e3e1d..05a42ff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -7232,3 +7232,3 @@ function gmapHits(rows,side,pos){const out=[];let P=null;
