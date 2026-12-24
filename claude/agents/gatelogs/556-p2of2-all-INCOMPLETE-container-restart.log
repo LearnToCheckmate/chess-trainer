@@ -1663,9 +1663,9 @@ PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls throug
      text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
      NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
      bundle on the page: #556 - 2026-12-16 16:17 ET
-PASS kunal761: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jsmiller1112 3 mine","kunal2023 5 mine"]]
+PASS kunal761: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jfiddler1112 3 mine","kunal2023 5 mine"]]
 PASS kunal761: TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: none)  [[]]
-PASS kunal761: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jsmiller1112 as not your account"],["Mark kunal2023 as not your account"]]]
+PASS kunal761: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jfiddler1112 as not your account"],["Mark kunal2023 as not your account"]]]
 PASS kunal761: TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before  [[{"h":30,"tog":[44.015625,20]},{"h":30,"tog":[44.015625,20]}]]
 PASS kunal761: TC-R570c one button labelled Manage accounts is on the Review list (1)  [{"gears":1}]
 PASS kunal761: TC-R570c it is icon only: no text, an svg  [{"text":"","svg":true}]
@@ -1674,24 +1674,24 @@ PASS kunal761: TC-R570c no other control's box lies inside its target  [[]]
 PASS kunal761: TC-R570c DENOMINATOR hooked elements follow the gear on the page (137)  [{"below":137}]
 PASS kunal761: TC-R570c it costs the page no height: nothing after it moves when it is hidden (most 0.0)  [{"moved":0,"which":null}]
 PASS kunal761: TC-R570d the gear opens a dialog named Accounts  [{"dlg":true}]
-PASS kunal761: TC-R570d it lists both accounts, one Remove each (2)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
-PASS kunal761: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS kunal761: TC-R570d it lists both accounts, one Remove each (2)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS kunal761: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
 PASS kunal761: TC-R570d each Remove is at least 44 tall and 44 wide  [[[94.90625,44],[94.90625,44]]]
 PASS kunal761: TC-R570d the sheet has a Done at least 44 tall  [[{"x":15,"y":697,"w":345,"h":48}]]
-PASS kunal761: TC-R570e Remove asks first: "Remove jsmiller1112 and its 3 games?"  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
-PASS kunal761: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS kunal761: TC-R570e Remove asks first: "Remove jfiddler1112 and its 3 games?"  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS kunal761: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
 PASS kunal761: TC-R570e it offers Keep and Remove, each at least 44 tall  [[{"t":"Keep","r":{"x":28,"y":632,"w":156.5,"h":44}},{"t":"Remove","r":{"x":192.5,"y":632,"w":154.5,"h":44}}]]
-PASS kunal761: TC-R570e asking has deleted nothing  [{"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS kunal761: TC-R570f Keep deletes nothing: the question closes and jsmiller1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS kunal761: TC-R570g Remove deletes: jsmiller1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
+PASS kunal761: TC-R570e asking has deleted nothing  [{"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS kunal761: TC-R570f Keep deletes nothing: the question closes and jfiddler1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS kunal761: TC-R570g Remove deletes: jfiddler1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
 PASS kunal761: TC-R570g and it is gone from the sheet and from the chips  [{"rows":["Remove kunal2023"],"chips":["kunal2023 5 mine"]}]
 PASS kunal761: TC-R570g and kunal2023 is untouched, with its 5 games  [{"accts":["cc:kunal2023"],"held":5}]
 PASS kunal761: TC-R570h Done closes the sheet, over the one chip left  [{"dlg":false,"chips":["kunal2023 5 mine"]}]
 PASS kunal761: TC-R570h Escape closes it too  [{"esc":true}]
 PASS kunal761: zero app errors  [[]]
-PASS se: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jsmiller1112 3 mine","kunal2023 5 mine"]]
+PASS se: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jfiddler1112 3 mine","kunal2023 5 mine"]]
 PASS se: TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: none)  [[]]
-PASS se: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jsmiller1112 as not your account"],["Mark kunal2023 as not your account"]]]
+PASS se: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jfiddler1112 as not your account"],["Mark kunal2023 as not your account"]]]
 PASS se: TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before  [[{"h":30,"tog":[44.015625,20]},{"h":30,"tog":[44.015625,20]}]]
 PASS se: TC-R570c one button labelled Manage accounts is on the Review list (1)  [{"gears":1}]
 PASS se: TC-R570c it is icon only: no text, an svg  [{"text":"","svg":true}]
@@ -1700,24 +1700,24 @@ PASS se: TC-R570c no other control's box lies inside its target  [[]]
 PASS se: TC-R570c DENOMINATOR hooked elements follow the gear on the page (137)  [{"below":137}]
 PASS se: TC-R570c it costs the page no height: nothing after it moves when it is hidden (most 0.0)  [{"moved":0,"which":null}]
 PASS se: TC-R570d the gear opens a dialog named Accounts  [{"dlg":true}]
-PASS se: TC-R570d it lists both accounts, one Remove each (2)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
-PASS se: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS se: TC-R570d it lists both accounts, one Remove each (2)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS se: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
 PASS se: TC-R570d each Remove is at least 44 tall and 44 wide  [[[94.90625,44],[94.90625,44]]]
 PASS se: TC-R570d the sheet has a Done at least 44 tall  [[{"x":15,"y":504,"w":290,"h":48}]]
-PASS se: TC-R570e Remove asks first: "Remove jsmiller1112 and its 3 games?"  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
-PASS se: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS se: TC-R570e Remove asks first: "Remove jfiddler1112 and its 3 games?"  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS se: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
 PASS se: TC-R570e it offers Keep and Remove, each at least 44 tall  [[{"t":"Keep","r":{"x":28,"y":439,"w":129,"h":44}},{"t":"Remove","r":{"x":165,"y":439,"w":127,"h":44}}]]
-PASS se: TC-R570e asking has deleted nothing  [{"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS se: TC-R570f Keep deletes nothing: the question closes and jsmiller1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS se: TC-R570g Remove deletes: jsmiller1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
+PASS se: TC-R570e asking has deleted nothing  [{"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS se: TC-R570f Keep deletes nothing: the question closes and jfiddler1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS se: TC-R570g Remove deletes: jfiddler1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
 PASS se: TC-R570g and it is gone from the sheet and from the chips  [{"rows":["Remove kunal2023"],"chips":["kunal2023 5 mine"]}]
 PASS se: TC-R570g and kunal2023 is untouched, with its 5 games  [{"accts":["cc:kunal2023"],"held":5}]
 PASS se: TC-R570h Done closes the sheet, over the one chip left  [{"dlg":false,"chips":["kunal2023 5 mine"]}]
 PASS se: TC-R570h Escape closes it too  [{"esc":true}]
 PASS se: zero app errors  [[]]
-PASS 390: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jsmiller1112 3 mine","kunal2023 5 mine"]]
+PASS 390: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jfiddler1112 3 mine","kunal2023 5 mine"]]
 PASS 390: TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: none)  [[]]
-PASS 390: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jsmiller1112 as not your account"],["Mark kunal2023 as not your account"]]]
+PASS 390: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jfiddler1112 as not your account"],["Mark kunal2023 as not your account"]]]
 PASS 390: TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before  [[{"h":30,"tog":[44.015625,20]},{"h":30,"tog":[44.015625,20]}]]
 PASS 390: TC-R570c one button labelled Manage accounts is on the Review list (1)  [{"gears":1}]
 PASS 390: TC-R570c it is icon only: no text, an svg  [{"text":"","svg":true}]
@@ -1726,16 +1726,16 @@ PASS 390: TC-R570c no other control's box lies inside its target  [[]]
 PASS 390: TC-R570c DENOMINATOR hooked elements follow the gear on the page (137)  [{"below":137}]
 PASS 390: TC-R570c it costs the page no height: nothing after it moves when it is hidden (most 0.0)  [{"moved":0,"which":null}]
 PASS 390: TC-R570d the gear opens a dialog named Accounts  [{"dlg":true}]
-PASS 390: TC-R570d it lists both accounts, one Remove each (2)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
-PASS 390: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS 390: TC-R570d it lists both accounts, one Remove each (2)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS 390: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
 PASS 390: TC-R570d each Remove is at least 44 tall and 44 wide  [[[94.90625,44],[94.90625,44]]]
 PASS 390: TC-R570d the sheet has a Done at least 44 tall  [[{"x":15,"y":780,"w":360,"h":48}]]
-PASS 390: TC-R570e Remove asks first: "Remove jsmiller1112 and its 3 games?"  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
-PASS 390: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS 390: TC-R570e Remove asks first: "Remove jfiddler1112 and its 3 games?"  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS 390: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
 PASS 390: TC-R570e it offers Keep and Remove, each at least 44 tall  [[{"t":"Keep","r":{"x":28,"y":715,"w":164,"h":44}},{"t":"Remove","r":{"x":200,"y":715,"w":162,"h":44}}]]
-PASS 390: TC-R570e asking has deleted nothing  [{"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS 390: TC-R570f Keep deletes nothing: the question closes and jsmiller1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS 390: TC-R570g Remove deletes: jsmiller1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
+PASS 390: TC-R570e asking has deleted nothing  [{"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS 390: TC-R570f Keep deletes nothing: the question closes and jfiddler1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS 390: TC-R570g Remove deletes: jfiddler1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
 PASS 390: TC-R570g and it is gone from the sheet and from the chips  [{"rows":["Remove kunal2023"],"chips":["kunal2023 5 mine"]}]
 PASS 390: TC-R570g and kunal2023 is untouched, with its 5 games  [{"accts":["cc:kunal2023"],"held":5}]
 PASS 390: TC-R570h Done closes the sheet, over the one chip left  [{"dlg":false,"chips":["kunal2023 5 mine"]}]
@@ -1840,28 +1840,28 @@ PASS TC-R566a kunal761: the long name is whole in the top bar at every ply (show
 PASS TC-R566c kunal761 top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 329-366; 1487 on the pieces line 329-366 after 89; 1487 on the pieces line 329-366 after 163)
 PASS TC-R566c kunal761 bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 329-366; 1523 on the pieces line 329-366 after 89; 1523 on the pieces line 329-366 after 153)
 PASS TC-R566d kunal761: the bars keep their heights (46/46) and the board its place (375 wide at 225.5) - read 46/46 375@225.5, 46/46 375@225.5, 46/46 375@225.5
-PASS TC-R566e kunal761: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e kunal761: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f kunal761: zero app errors  [[]]
 PASS TC-R566 kunal730: the top bar carries the pasted long name at plies 0, 16 and 31 (3 read)
 PASS TC-R566b kunal730: the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: 253/309@14, 253/309@14, 253/309@14)
 PASS TC-R566c kunal730 top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 277-314; 1487 on the pieces line 277-314 after 95; 1487 on the pieces line 277-314 after 169)
 PASS TC-R566c kunal730 bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 329-366; 1523 on the pieces line 329-366 after 89; 1523 on the pieces line 329-366 after 153)
 PASS TC-R566d kunal730: the bars keep their heights (46/46) and the board its place (375 wide at 72) - read 46/46 375@72, 46/46 375@72, 46/46 375@72
-PASS TC-R566e kunal730: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e kunal730: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f kunal730: zero app errors  [[]]
 PASS TC-R566 se: the top bar carries the pasted long name at plies 0, 16 and 31 (3 read)
 PASS TC-R566b se: the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: 198/309@14, 198/309@14, 198/309@14)
 PASS TC-R566c se top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 222-259; 1487 on the pieces line 222-259 after 95; 1487 on the pieces line 222-259 after 169)
 PASS TC-R566c se bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 274-311; 1523 on the pieces line 274-311 after 89; 1523 on the pieces line 274-311 after 153)
 PASS TC-R566d se: the bars keep their heights (32/32) and the board its place (320 wide at 58) - read 32/32 320@58, 32/32 320@58, 32/32 320@58
-PASS TC-R566e se: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e se: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f se: zero app errors  [[]]
 PASS TC-R566 short375: the top bar carries the pasted long name at plies 0, 16 and 31 (3 read)
 PASS TC-R566b short375: the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: 219/309@14, 219/309@14, 219/309@14)
 PASS TC-R566c short375 top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 260-297; 1487 on the pieces line 260-297 after 112; 1487 on the pieces line 260-297 after 186)
 PASS TC-R566c short375 bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 312-349; 1523 on the pieces line 312-349 after 106; 1523 on the pieces line 312-349 after 170)
 PASS TC-R566d short375: the bars keep their heights (32/32) and the board its place (341 wide at 58) - read 32/32 341@58, 32/32 341@58, 32/32 341@58
-PASS TC-R566e short375: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e short375: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f short375: zero app errors  [[]]
      inputs observed (5 repository files read through fs or require): app.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/315-review-long-name-uses-the-bar.js
 COVERAGE 315-review-long-name-uses-the-bar geos=kunal761,kunal730,se,short375 configs=store=ct_acctgames+ct_accts
