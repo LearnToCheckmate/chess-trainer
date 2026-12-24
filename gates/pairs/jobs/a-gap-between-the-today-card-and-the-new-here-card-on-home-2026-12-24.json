@@ -1,0 +1,36 @@
+{
+ "job": "a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24",
+ "about": "batch 18 #557 B8, HM23 (the build's note of 9:20am ET and the orchestrator's yes, 24 Dec 2026): on a brand-new player's Home the Today card and the blue New here card stood against each other with no space between them. The 16 points that stood under the blue card are 8 above it and 8 under it, so Home is no taller and nothing else on it moves. Graded: gate 236, Home at 375x761, 375x812, 390x844 and 320x568 for a brand-new and a returning player, and the two cards beside each other on his phone held sideways. The tops of the cards at 320x568 and 375x730 are gate 49's.",
+ "gate": "gates/regress/236-home-fits-and-spreads.js",
+ "env": {},
+ "checks": [
+  "TC-HM23",
+  "TC-R41[34]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a-new-player",
+   "match": " fresh .*TC-HM23 the Today card and the New here card do not touch"
+  },
+  {
+   "name": "home-is-no-taller",
+   "match": "TC-R41[34] "
+  },
+  {
+   "name": "sideways",
+   "match": "TC-HM23 held sideways"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-new-here-card-touches-the-today-card",
+   "patch": "breaks/236-the-new-here-card-touches-the-today-card.diff",
+   "why": "the blue card stands against the Today card again, and all of its room is under it",
+   "mustFailIn": [
+    "a-new-player"
+   ]
+  }
+ ],
+ "timeoutSec": 420
+}

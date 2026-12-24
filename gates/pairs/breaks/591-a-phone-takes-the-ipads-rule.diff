@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 927ff93d..5c22cee7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7727,7 +7727,7 @@ const TOP_Y=2;
+    change by a pixel. What a sheet cannot say - what stands above the card, Review's own top row - is padUp in the code. Gate 591, US-R406.
+    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+ const PAD_UP_W=600,PAD_ROW=52,PAD_GUT=4,PAD_CARD_GAP=6;
+-const isPadUp=(w,h)=>w>=PAD_UP_W&&h<w*1.6;   /* by its shape too: an upright iPad is 1.33 to 1.53 as tall as it is wide. A phone whose text is set to half its size gives a page 750 wide and twice as tall; it is a phone and keeps a phone's layout */
++const isPadUp=(w,h)=>h>w;   /* by its shape too: an upright iPad is 1.33 to 1.53 as tall as it is wide. A phone whose text is set to half its size gives a page 750 wide and twice as tall; it is a phone and keeps a phone's layout */
+ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-ct="'+x+'"]').join(','),R='var(--rowh,44px)';return [
+   /* the rows: as tall as padRow says */
+   U+'[data-rowbtn="1"],'+U+'[data-ct="lesson-icon-row"]>button,'+U+'[data-ct="rev-row1"]>button{min-height:'+R+'!important}',

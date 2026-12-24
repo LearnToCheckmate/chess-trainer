@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 927ff93d..9cf4e7c9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8523,7 +8523,7 @@ function HomeIntro({big,compact,force}){
+ /* batch 18 LY37 (the one rule for an upright iPad): what the rows under such a page's board may take of what is left, and one ink for the board's letters - the other colour of the board, as on
+    the main board (these three pages drew them in a green of their own; a phone's stay as they are, his 'phones do not change by a pixel') */
+ const padPage=()=>typeof window!=='undefined'&&isPadUp(window.innerWidth,window.innerHeight),padRowOf=(left)=>Math.max(44,Math.min(PAD_ROW,44+Math.floor(left/2)));
+-const letterInk=(lt,light,dark,pad)=>pad?(lt?dark:light):(lt?'#6b8460':'#d4dccd');
++const letterInk=(lt,light,dark,pad)=>(lt?'#6b8460':'#d4dccd');
+ const pageBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8) /* the column's own 8 under the rows, as TacticsTrainer's fit since LY33's red (no tab bar on a page with a board, so no 6 over one) */,cr=TOP_SZ+6,cap=Math.max(176,Math.min(w,R-TT_BELOW.phone-cr));
+   const most=R-cap-6-8-ACT_H-cr,up=Math.max(TT_BELOW.phone-ACT_H-8-10,Math.min(Math.floor(BOARD_AT-6-top),most));return {cap,up,row:padPage()?padRowOf(most-up):44};};
+ /* THE PAGE IS BUILT AS THE TACTICS PAGE IS: its own top row (Back, the title, the menu), and upright the tabs and the task above the board, the board in the standard place, then one line
