@@ -3519,6 +3519,8 @@ As a player who taps on before the last move has been drawn, I always have the b
 As a player I see no difference; as a builder I read only code that can run.
 - The lesson's note is in the bubble and no second more chip stands under it, with Hints on or off. (TC-LY35a)
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
+- A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
+- A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
 ### US-R327 The app can move to a new address, and what I have saved moves with me
 *Added in batch 18 (#557, builder seat B12), jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23 (WB4), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: a phone keeps what the app has saved under the address it was saved at, so a new address would open empty. Off until a new address is set.*
 As a player with months of lessons, puzzles and games at the old address, I open the new one and find all of it there.
@@ -3527,8 +3529,6 @@ As a player with months of lessons, puzzles and games at the old address, I open
 - When I have used both, a second move brings what is new at the old one and leaves what is newer at the new one. (TC-WB4)
 - The icon on my iPhone's Home Screen keeps opening the old address. It tells me so, and three steps with a file take me to a new icon. (TC-WB4)
 - Signed in, my lessons, ratings and lists also come from my account. (the account's own stories)
-- A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
-- A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
 ### US-R341 What I paste is kept, or the app says what was not
 *Added in batch 18 (#557, builder seat B10), jobs/pasted-games-keep-everything-he-pastes-and-say-what-they-cannot-2026-12-23 (RV71), from the final read of the batch on 23 Dec 2026. On a phone full of kept reviews the app said "This device is out of storage space, so new progress is not being saved" though the oldest reviews made room and all of it was kept. Of several games in one paste only the first was read. A pasted game that my account also holds kept its grey first guess after its review. On a small screen the card had no room for Black's name.*
 As a player who pastes games, I find every one of them in Your games, or I read what could not be kept.
