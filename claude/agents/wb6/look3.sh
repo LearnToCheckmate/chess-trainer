@@ -5,6 +5,7 @@
 #   steps, in the order the job needs them:
 #     home-new    Home for a new player at the sizes that matter, and with the developer's tools at 320x568 and 375x730 (gate 49 opens it so)
 #     home-rest   Home for a returning player and with a game in progress, the same sizes
+#     home-all    the two above and inv in one run (24 s was read for the first)
 #     inv         what gate 26 reads on Home at the four sizes it pins (its ICON_PIN and rows)
 #     329         gate 329 on his phone held sideways with its real edges, before (if a before bundle is given) and after
 #     475         gate 475's list of small controls on its coach, review and lesson blocks at 320x568 and 812x375 (its STAY list)
@@ -19,6 +20,7 @@ SIZES=320x568,360x512,360x568,360x672,375x667,592x280,752x280,568x320,841x505,12
 case "$step" in
   home-new)  OUT="$OUT/home" CT_APP="$N" TAG=after DEVGEOS=se,kunal730 WHO=new SIZES=$SIZES node claude/agents/wb6/home-look.js ;;
   home-rest) OUT="$OUT/home" CT_APP="$N" TAG=after WHO=returning,kept SIZES=$SIZES node claude/agents/wb6/home-look.js ;;
+  home-all)  OUT="$OUT/home" CT_APP="$N" TAG=after DEVGEOS=se,kunal730 WHO=new,returning,kept SIZES=$SIZES node claude/agents/wb6/home-look.js; env NEW="$N" node claude/agents/wb6/inv-home.js ;;
   inv)       env NEW="$N" ${B:+BEFORE="$B"} node claude/agents/wb6/inv-home.js ;;
   329)       if [ -n "$B" ]; then CT_APP="$B" CT_SHOTS="$OUT/s329-before" CT_G329_GEOS=w812h375 node gates/regress/329-home-sideways-one-screen.js; fi
              CT_APP="$N" CT_SHOTS="$OUT/s329-after" CT_G329_GEOS=w812h375,w667h375 node gates/regress/329-home-sideways-one-screen.js ;;
