@@ -58,7 +58,7 @@ async function litArm(grp,n,right,miss,third){const T='TC-LS29-01 '+A+n+': ';con
 // ── the wrong try and its run ──
 async function runArm(T,b,n,steps,want){const o=op(n),mv=his(o),t=T+n+', '+want.say+': ';let end='';
   try{await practice(b,'Openings',n);end=await steps(o,mv)||'';const d=await days(b,n);
-    L.say(/Complete!/.test(end)&&(want.day?/Flawless/.test(end)&&d===1:/A wrong try slipped in/.test(end)&&d===0),t+(want.day?'flawless, and its day is kept':'it says that a wrong try slipped in, and keeps no day'),{note:end.slice(0,110),days:d});
+    L.say(/Complete!/.test(end)&&(want.day?/No mistakes/.test(end)&&d===1:/One wrong move, so this one does not count|Nearly there\. Play it once with no hints and no wrong moves/.test(end)&&d===0),t+(want.day?'flawless, and its day is kept':'it says that a wrong try slipped in, and keeps no day'),{note:end.slice(0,110),days:d});
   }catch(e){L.say(false,t+'the run stopped: '+short(e));}}
 async function clean(){const T='TC-LS29-02 '+A,b=await start('clean');
   await runArm(T,b,"Bird's Opening",async(o,mv)=>{await b.move('a2','a3',800);await restart(b);await reopen(b,'Openings',o.name);await again(b);return play(b,mv);},{day:true,say:'a wrong try, the app closed and opened, Try again and a clean run'});
@@ -74,9 +74,9 @@ async function counts(){const T='TC-LS29-03 '+A,b=await start('counts');
 async function mate(){const n='Fishing Pole Trap',T='TC-LS29-04 '+A+n+': ',b=await start('mate');const mv=his(op(n)).slice(0,7),r={};
   try{await practice(b,'Gambits',n);await play(b,mv);r.before=await note(b);await b.move('h4','h2',1300);r.note=await note(b);r.days=await days(b,n);r.kept=await b.page.evaluate((n)=>JSON.stringify((JSON.parse(localStorage.getItem('ct_lessonplace')||'{}'))[n]||null),n);
     L.say(!/Complete!/.test(r.before)&&mv.length===7,T+'PRECONDITION seven moves played, the line not over',{note:r.before.slice(0,90)});
-    L.say(/Complete!/.test(r.note)&&/Qh2#/.test(r.note)&&/Flawless/.test(r.note),T+'8…Qh2# ends the run: Complete!, by its name, and flawless',{note:r.note.slice(0,140)});L.say(r.days===1&&r.kept==='{}',T+'its day is kept, and the lesson is kept as finished',{days:r.days,kept:r.kept});
+    L.say(/Complete!/.test(r.note)&&/Qh2#/.test(r.note)&&/No mistakes/.test(r.note),T+'8…Qh2# ends the run: Complete!, by its name, and flawless',{note:r.note.slice(0,140)});L.say(r.days===1&&r.kept==='{}',T+'its day is kept, and the lesson is kept as finished',{days:r.days,kept:r.kept});
     const go=b.page.locator('[data-ct="lesson-finish-again"]');if(await go.count()){await go.first().click({timeout:6000});await b.settle(800);}else await again(b);
-    await b.move('a7','a6',800);await play(b,mv);await b.move('h4','h1',1300);r.two=await note(b);r.d2=await days(b,n);L.say(/Complete!/.test(r.two)&&/Qh1#/.test(r.two)&&/A wrong try slipped in/.test(r.two)&&r.d2===1,T+'with a wrong try on the way, 8…Qh1# says so and keeps no second day',{note:r.two.slice(0,140),days:r.d2});
+    await b.move('a7','a6',800);await play(b,mv);await b.move('h4','h1',1300);r.two=await note(b);r.d2=await days(b,n);L.say(/Complete!/.test(r.two)&&/Qh1#/.test(r.two)&&/One wrong move, so this one does not count|Nearly there\. Play it once with no hints and no wrong moves/.test(r.two)&&r.d2===1,T+'with a wrong try on the way, 8…Qh1# says so and keeps no second day',{note:r.two.slice(0,140),days:r.d2});
   }catch(e){L.say(false,T+'the arm stopped: '+short(e),r);}await done(b,T);}
 
 // ── the list behind the count box ──

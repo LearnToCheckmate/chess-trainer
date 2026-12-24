@@ -93,7 +93,7 @@ function run(o){return L.run(async()=>{
     const best=M.mateIn(E.fromFEN(o.start)),lost=late.reduce((q,r)=>q+r.cost,0);
     L.say(late.length>=3&&k.length===R.rows.length&&R.rows.every(r=>r.cost!=null)&&R.rows.length===best+lost,id+'f every one of the '+R.rows.length+' moves is kept: each still wins by the gates\' table, '+late.length+' of them are not the quickest, and the run is as long as the table says ('+best+' and '+lost+' given away)',R.rows.filter(r=>!r.kept||r.cost==null).map(r=>({n:r.n,san:r.san,cost:r.cost,note:r.note})));
     L.say(far.length===1&&far[0].kept===true&&(said(far[0])||{}).was!=null,id+'f one of them, '+(far[0]?far[0].n+'.'+far[0].san+', makes the mate '+(far[0].cost-1)+' moves longer than it was':'none')+': kept all the same, and its note says both numbers ("'+(far[0]&&far[0].note)+'")',far.map(r=>r.n+'.'+r.san+' +'+r.cost));
-    L.say(R.mated&&/Flawless/.test(R.last)&&R.days===1,id+'f the run ends in checkmate at move '+R.rows.length+', is flawless and banks the day ("'+R.last.slice(0,90)+'")',{days:R.days,last:R.last});
+    L.say(R.mated&&/No mistakes/.test(R.last) /* HM21: the finish said Flawless */&&R.days===1,id+'f the run ends in checkmate at move '+R.rows.length+', is flawless and banks the day ("'+R.last.slice(0,90)+'")',{days:R.days,last:R.last});
     words('off the book',R);});
   if(ON.includes('b'))await go('h','g'+o.id+'-refuse',async(b)=>{const P=await practice(b,{demo:false});P.onRow=async(r)=>{if(r.refused)await b.shot('g'+o.id+'-refused-'+(/stalemate/.test(r.note)?'stalemate':(/leaves your (\w+)/.exec(r.note)||[,'gone'])[1]));};
     const R=await P.refusals({kinds:o.kinds,hang:o.hang,max:45});L.note(id+'h the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));let i=0;

@@ -37,7 +37,7 @@ const READ=()=>{const tags=[];for(const e of document.querySelectorAll('#root *'
     closes:[...document.querySelectorAll('button')].filter(e=>(e.textContent||'').trim()==='Close'&&e.getBoundingClientRect().width>1).length,
     dots:[...document.querySelectorAll('button')].filter(e=>e.getAttribute('aria-label')==='More for this lesson'&&e.getBoundingClientRect().width>1).length,
     houses:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();if(!/\u{1F3E0}/u.test(e.textContent||'')||!(r.width>1&&r.height>1))return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));}).map(e=>(e.getAttribute('aria-label')||'?')+'@'+Math.round(e.getBoundingClientRect().left)+','+Math.round(e.getBoundingClientRect().top)),
-    road:/Start training|Free play/.test(txt),pro:/Puzzles is a Pro feature|Unlock 890 tactical puzzles/.test(txt)};};
+    road:/Start training|Free play/.test(txt),pro:/Puzzles is a Pro feature|Unlock 890 puzzles/.test(txt)};};
 // LY35's own states: practice with Hints on, and Home as the app opens
 const OWN={states:{'practice-hints':async b=>{await D.states['practice-m0'](b);await b.settle(500);await D.tapBtn(b,/^Hints$/,500);},'home':async b=>{await b.home();}}};
 // a tap in the middle of the note's bubble, which used to open the sheet

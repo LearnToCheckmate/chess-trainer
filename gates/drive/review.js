@@ -202,7 +202,7 @@ async function gradeSheet(b,open){const q=await b.page.evaluate(()=>{const c=doc
   if(!q.q19||q.up===!!open)return q.up;if(open){if(q.chip){await b.page.click('[data-ct="rev-why-chip"]');await b.settle(400);}}else{await b.page.click('[data-ct="rev-grade-close"]');await b.settle(300);}
   return b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-grade-sheet"]'));}
 async function engineSet(b,on){await closeSheet(b);const st=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"][data-eng]');return c?c.getAttribute('data-eng'):null;});
-  const isOn=st!=null?st==='1':await vis(b,'[data-ct="rev-engline"]');if(!!isOn!==!!on){await b.tapCt('rev-more',400);await b.tapText(on?/^Analyze with the engine$/:/^Engine line: on$/);await b.settle(on?2500:500);}
+  const isOn=st!=null?st==='1':await vis(b,'[data-ct="rev-engline"]');if(!!isOn!==!!on){await b.tapCt('rev-more',400);await b.tapText(on?/^Show the engine\u2019s line$/:/^Hide the engine\u2019s line$/) /* HM21: the row read 'Analyze with the engine' and 'Engine line: on' */;await b.settle(on?2500:500);}
   if(on)await gradeSheet(b,true);}
 
 const states={

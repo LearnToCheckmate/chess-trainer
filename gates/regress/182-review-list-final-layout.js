@@ -73,7 +73,7 @@ function read(){
   const menu=btns.find(e=>/^Menu and settings$/.test(e.getAttribute('aria-label')||''));
   const back=btns.find(e=>(e.getAttribute('aria-label')||'')==='Back to your analysis');
   const prog=document.querySelector('[data-ct="prog-panel"]');
-  const pasteBox=[...document.querySelectorAll('textarea')].find(e=>/^Paste a PGN( here)?$/.test(e.placeholder||''));
+  const pasteBox=[...document.querySelectorAll('textarea')].find(e=>/^Paste a game$/.test(e.placeholder||''));
   const help=btns.find(e=>/How to get a PGN/.test(e.getAttribute('aria-label')||''));
   const ana=btns.find(e=>/Analyze game/.test((e.getAttribute('aria-label')||'')+(e.innerText||'')));
   const card=(name)=>{const leaf=[...root.querySelectorAll('span,div,b')].find(z=>(typeof __ctLeaf==='function'?__ctLeaf(z):z.children.length===0)&&(z.textContent||'').trim()===name&&!sr(z));const e=leaf&&leaf.closest('button');
@@ -121,7 +121,7 @@ async function check(b,tag,narrow){
   const cw=m.vw-24;
   {const m=M;L.say(m.secOutsideImp&&!m.nbIn.imp&&!!m.imp&&!!m.nb[0]&&m.nb[0].t>=m.imp.b-0.5&&m.rows.length>0&&m.rows.every(r=>near(r.w,cw,1)),tag+' TC-R258g Your games is its own section below the Import box and outside it, its cards the content width ('+(m.rows[0]&&m.rows[0].w.toFixed(1))+' of '+cw+')',{imp:m.imp,nb:m.nb[0],w:m.rows.slice(0,3).map(r=>r.w)});}
   const n=m.nb[0];
-  L.say(!!n&&!!m.tog&&!!m.cnt&&near(n.cy,m.tog.cy,4)&&near(m.cnt.cy,m.tog.cy,4)&&n.r<=m.tog.l+0.5&&m.tog.r<=m.cnt.l+0.5&&m.cnt.r>=m.vw-12-1&&n.l<=12+1&&!m.yourGamesTitle&&/^10 loaded$/.test(m.cntTxt||''),tag+' TC-R258h the search box on the Your games line: the box ('+(n&&Math.round(n.l)+'..'+Math.round(n.r)+' at '+n.cy.toFixed(1))+'), the filter button ('+(m.tog&&m.tog.cy.toFixed(1))+') and "'+m.cntTxt+'" ('+(m.cnt&&m.cnt.cy.toFixed(1))+') on one line, in the title\'s place (a "Your games" title painted: '+m.yourGamesTitle+')',{n,tog:m.tog,cnt:m.cnt});
+  L.say(!!n&&!!m.tog&&!!m.cnt&&near(n.cy,m.tog.cy,4)&&near(m.cnt.cy,m.tog.cy,4)&&n.r<=m.tog.l+0.5&&m.tog.r<=m.cnt.l+0.5&&m.cnt.r>=m.vw-12-1&&n.l<=12+1&&!m.yourGamesTitle&&/^10 games$/.test(m.cntTxt||''),tag+' TC-R258h the search box on the Your games line: the box ('+(n&&Math.round(n.l)+'..'+Math.round(n.r)+' at '+n.cy.toFixed(1))+'), the filter button ('+(m.tog&&m.tog.cy.toFixed(1))+') and "'+m.cntTxt+'" ('+(m.cnt&&m.cnt.cy.toFixed(1))+') on one line, in the title\'s place (a "Your games" title painted: '+m.yourGamesTitle+')',{n,tog:m.tog,cnt:m.cnt});
   // #553 B1 RE-PIN of i [jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22,
   // his card-69 pick 'whole-page']: the page scrolls as one, so 'the page does not scroll' and 'the games box runs down to the tab bar' are gone;
   // what stays is what shows on the first screen, and the games box is asserted to be no scroller of its own.
@@ -150,7 +150,7 @@ L.run(async()=>{
     // k: the search filters by name
     {const box=b.page.locator('input[placeholder="Filter by player name"],input[aria-label="Filter by player name"]').first();let r1=null,r2=null;
      try{await box.fill('opp3');await b.settle(700);r1=await b.page.evaluate(read);await box.fill('');await b.settle(700);r2=await b.page.evaluate(read);}catch(e){L.note(tag+' search: '+String(e).slice(0,100));}
-     L.say(!!r1&&!!r2&&r1.rows.length===1&&r1.cntTxt==='1 of 10'&&r2.rows.length===10&&r2.cntTxt==='10 loaded'&&!!r1.nb[0]&&!!r1.tog&&near(r1.nb[0].cy,r1.tog.cy,4),tag+' TC-R258k the search box filters by name: "opp3" leaves '+(r1&&r1.rows.length)+' game ("'+(r1&&r1.cntTxt)+'"), still on its line; cleared, '+(r2&&r2.rows.length)+' ("'+(r2&&r2.cntTxt)+'")',{r1:r1&&{rows:r1.rows.length,cnt:r1.cntTxt},r2:r2&&{rows:r2.rows.length,cnt:r2.cntTxt}});}
+     L.say(!!r1&&!!r2&&r1.rows.length===1&&r1.cntTxt==='1 of 10'&&r2.rows.length===10&&r2.cntTxt==='10 games'&&!!r1.nb[0]&&!!r1.tog&&near(r1.nb[0].cy,r1.tog.cy,4),tag+' TC-R258k the search box filters by name: "opp3" leaves '+(r1&&r1.rows.length)+' game ("'+(r1&&r1.cntTxt)+'"), still on its line; cleared, '+(r2&&r2.rows.length)+' ("'+(r2&&r2.cntTxt)+'")',{r1:r1&&{rows:r1.rows.length,cnt:r1.cntTxt},r2:r2&&{rows:r2.rows.length,cnt:r2.cntTxt}});}
     // l: back, after a review (Classic)
     if(!med){let ok=false,bk=null,again=false;
       try{const i=0;await b.page.locator('[data-ct="game-row"]').nth(i).scrollIntoViewIfNeeded();await b.page.locator('[data-ct="game-opp"]').nth(i).click();

@@ -122,7 +122,7 @@ L.run(async()=>{
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(600);
   await b.tapText(/^Start review/,{wait:900});
   await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});
-  await b.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});
+  await b.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});
   await b.settle(1200);
   /* #554 q19 C: on an upright phone the engine line is in the grade sheet, which the start position (no move to grade) does not show; one step
      forward to 1.e4 puts it on screen (the launch leaves the sheet open, see the shim at the top) */
@@ -372,7 +372,7 @@ L.run(async()=>{
       L.say(trapsBefore.length===0,tag+'R2b PRECONDITION: the engine-off walk trapped the WASM worker ZERO times, so the worker is HEALTHY before the race - a trapped worker answers nothing and would redden this arm on every bundle for a reason that is not the defect',{traps:trapsBefore.length,otherErrs:r.errs.length-trapsBefore.length});
 
       await r.tapText(/^⋯$/,{wait:500}).catch(()=>{});
-      await r.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});
+      await r.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});
       await r.settle(6000);
       const eng=await r.rect('[data-ct="rev-engline"]');
       L.say(!!eng,tag+'R3 COMPANION: the engine line row is actually on screen, so there really are two analysis callers from here on',eng&&eng.text);
@@ -479,7 +479,7 @@ L.run(async()=>{
     let ok=true;
     try{await t.tile('Review');await t.page.locator('textarea').first().fill(G.pgn);await t.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
       await t.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await t.settle(600);
-      await t.tapText(/^Start review/,{wait:900});await t.tapText(/^⋯$/,{wait:500}).catch(()=>{});await t.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await t.settle(1200);
+      await t.tapText(/^Start review/,{wait:900});await t.tapText(/^⋯$/,{wait:500}).catch(()=>{});await t.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});await t.settle(1200);
       for(let i=0;i<G.n+4;i++){await t.page.keyboard.press('ArrowRight');await t.page.waitForTimeout(80);}}catch(e){ok=false;}
     const rd=()=>t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');const pl=(document.body.innerText||'').match(/(?<![-\d])(\d+)\s*\/\s*(\d+)(?![-\d])/);   /* #555 B2: not the '1/2' of a '1/2-1/2' result, which the grade sheet (open again since the c892eb83 re-key) puts ahead of the ply counter */
       return {txt:e?(e.innerText||'').replace(/\s+/g,' ').trim():null,sw:e?e.scrollWidth:0,cw:e?e.clientWidth:0,ply:pl?pl[0]:null};});
@@ -691,7 +691,7 @@ L.run(async()=>{
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(600);
      await b.tapText(/^Start review/,{wait:900});
      await fwd(b,T-2,80);await b.settle(4000);
-     await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});await b.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await b.settle(5000);
+     await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});await b.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});await b.settle(5000);
      await b.page.evaluate(()=>{window.__ctDie.armed=true;});
      await fwd(b,1,150);await fwd(b,1,60);atT=await plyTxt(b);
      for(let i=0;i<60&&!(await b.page.evaluate(()=>window.__ctDie.killed));i++)await b.page.waitForTimeout(100);

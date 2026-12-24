@@ -169,7 +169,7 @@ async function theEnd(){
   const ENDS=[['checkmate',null,async(b)=>{for(const [f,t] of [['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']])await b.move(f,t,250);},/^Checkmate!/,true],
     ['a draw agreed',null,async(b)=>{await b.move('e2','e4',250);await b.move('e7','e5',250);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-draw',600);await b.tapCt('more-draw',700);},/^Draw Draw agreed$/,true],
     ['out of time',{...GOOD,clk:{w:2500,b:100000,run:true}},async(b)=>{await until(b,9000,async()=>!!(await b.rect('[data-ct="result-card"]')));},/^Time! Black wins$/,false],
-    ['a draw by the material left',{...GOOD,tc:null,clk:null,start:K1,mv:[],fen:K1},async(b)=>{await b.move('e3','e4',500);},/^Draw Insufficient material$/,false]];
+    ['a draw by the material left',{...GOOD,tc:null,clk:null,start:K1,mv:[],fen:K1},async(b)=>{await b.move('e3','e4',500);},/^Draw Too few pieces left to checkmate$/,false]];
   for(const [name,seed,end,card,own] of ENDS){
     const T='TC-PL10-05 '+FULL+' '+name+': ';const b=await L.launch({geo:FULL,name:'pl10-end',store:seed?{[KEY]:seed}:{}});await b.open();
     try{

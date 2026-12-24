@@ -71,7 +71,7 @@ async function noteText(b){const t=await b.page.evaluate(()=>{const bb=document.
 /* #557 LS17 and LS24: a mate lesson on the exact table works it out when its practice opens (a second or two here), and says "The king is getting ready" until the board is the player's. A gate that opens one
    of those (the five mates of gate 84's list) waits here before it reads the opening note or taps a piece. Any other lesson passes straight through. */
 async function ready(b){for(let i=0;i<600;i++){if(!/is getting ready/.test((await noteText(b))||''))return true;await b.page.waitForTimeout(100);}return false;}
-async function demoPly(b){const t=(await noteText(b))||'';if(/Press Play/.test(t))return 0;const m=t.match(/^(\d+)(\.|…)\s/);if(!m)return -1;return m[2]==='.'?2*(+m[1])-1:2*(+m[1]);}
+async function demoPly(b){const t=(await noteText(b))||'';if(/Tap the round play button/.test(t))return 0;   /* HM21: the first line read 'Press Play to watch' */const m=t.match(/^(\d+)(\.|…)\s/);if(!m)return -1;return m[2]==='.'?2*(+m[1])-1:2*(+m[1]);}
 // #553 nav symbols (card 70): the button draws an svg now (line-play, line-pause, the curled arrow 'reset'), not a text glyph, so its state is
 // read from the icon it draws and reported in the glyphs every caller already compares against (▶ paused, ⏸ playing, ↻ at the end).
 async function playBtnLabel(b){return b.page.evaluate(()=>{const e=document.querySelector('button[aria-label="Play or pause"]');if(!e)return null;const t=(e.innerText||'').trim();if(t)return t;
@@ -261,7 +261,7 @@ S['practice-complete']=async(b)=>{await S['practice-m0'](b);for(const [f,t] of [
   // top of the screen. Measured at #547: a gate's click at y=20 (closing a sheet) hit the toast instead, the sheet stayed open, and
   // the next tap landed on its backdrop (TC-LS-036 opened nothing). Every consumer of this state wants the screen at rest, so wait
   // the toast out here (it clears itself; 5s cap) - the state the hints-on run used to arrive in.
-  await b.page.waitForFunction(()=>!/Line learned \u00b7 flawless/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(200);};
+  await b.page.waitForFunction(()=>!/Line learned, no mistakes/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(200);};
 // #555 B2, AUD-L12 (his answer 'card'): at Complete! a finish card covers the lesson's lower panel and its footer row; its X gives them back.
 // 'practice-complete' is the screen as the player gets it (the card up); this state is the same screen after the X, for the gates that
 // read the footer's icon row at Complete! (157, 172, 227, 26). Throws if no card was there to close, so a gate cannot read a state it missed.

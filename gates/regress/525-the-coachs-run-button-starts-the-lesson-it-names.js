@@ -101,7 +101,7 @@ async function capital(){const o=op('Scotch Gambit'),v=o.vars.find(x=>/^Two-pawn
     for(let k=0;k<mv.length-1;k++){if(mine[k]==='Bxf7+'){for(const [f,t] of [['a2','a3'],['h2','h3'],['b2','b3']])await b.move(f,t,700);got.book=flat(await D.noteText(b));}await b.move(mv[k][0],mv[k][1],1400);got[mine[k]]=flat(await D.noteText(b));}
     L.say((got['Bc4']||'').includes('✓ Bc4, correct: Scotch Gambit, eyeing f7.'),T+'a name keeps its capital',{note:got['Bc4']});
     L.say((got['Bxf7+']||'').includes('✓ Bxf7+, correct: Bxf7+! Not the slow Nxc3'),T+'a move keeps its capital',{note:(got['Bxf7+']||'').slice(0,90)});
-    L.say(/The book move is Bxf7\+: Bxf7\+! Not the slow/.test(got.book||''),T+'and after "The book move is" too',{note:(got.book||'').slice(0,110)});
+    L.say(/The move here is Bxf7\+: Bxf7\+! Not the slow/.test(got.book||''),T+'and after "The move here is" too',{note:(got.book||'').slice(0,110)});
     L.say((got['d4']||'').includes('✓ d4, correct: d4! strike the center.')&&/✓ Qh5\+, correct: another check first/.test(got['Qh5+']||''),T+'a pawn\'s move and a plain word go on small',{d4:got['d4'],Qh5:got['Qh5+']});
   }catch(e){arm(T,e);}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}

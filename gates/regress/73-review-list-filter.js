@@ -494,8 +494,8 @@ function mkTap(b,READ){
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const base=await READ(b);
     L.say(base.rows===7,'A1 the seven seeded games are listed before any filtering',{rows:base.rows,opps:base.opps.length});
-    L.say(base.countFound&&base.count==='7 loaded',
-      'A1b the unfiltered count reads exactly "7 loaded" - the SHIPPED wording, unchanged by this build, which is what gate 61 locates with /^\\d+ loaded$/',{count:base.count});
+    L.say(base.countFound&&base.count==='7 games',
+      'A1b the unfiltered count reads exactly "7 games" - the SHIPPED wording, unchanged by this build, which is what gate 61 locates with /^\\d+ games?$/',{count:base.count});
 
     // drive the PRE-EXISTING name box to a state that matches nothing
     const box=b.page.locator('input[placeholder="'+NAMEBOX+'"],input[aria-label="'+NAMEBOX+'"]');
@@ -508,10 +508,10 @@ function mkTap(b,READ){
       // THE DEFECT: the shipped screen says nothing about why the list is empty.
       L.say(z.emptyFound,'A2 RED ON SHIPPED: an empty filtered list states that a filter emptied it, rather than leaving a blank list',{empty:z.empty});
       L.say(!!z.empty&&/zzzznosuchplayer/.test(z.empty),'A3 RED ON SHIPPED: the empty state NAMES the narrowing that produced it',{empty:z.empty});
-      L.say(z.count==='0 of 7','A4 RED ON SHIPPED: the count readout attributes the emptiness - "0 of 7", not a bare "7 loaded" over no rows',{count:z.count});
+      L.say(z.count==='0 of 7','A4 RED ON SHIPPED: the count readout attributes the emptiness - "0 of 7", not a bare "7 games" over no rows',{count:z.count});
       await box.fill(''); await b.settle(600);
       const back=await READ(b);
-      L.say(back.rows===7&&back.count==='7 loaded','A5 clearing the name box restores all seven rows and the "N loaded" wording',{rows:back.rows,count:back.count});
+      L.say(back.rows===7&&back.count==='7 games','A5 clearing the name box restores all seven rows and the "N games" wording',{rows:back.rows,count:back.count});
     }
     await b.close();
   }
@@ -638,7 +638,7 @@ function mkTap(b,READ){
     // state S, assert first that X was present just before, and that S was actually reached".
     L.say(pre.rows===0&&pre.count==='0 of 7','B7a the screen really is in the narrowed state before Clear is tapped, so B7b is measuring a restore and not the default screen',{rows:pre.rows,count:pre.count});
     const r8=await tap('gf-clear');
-    L.say(r8.rows===7&&r8.count==='7 loaded','B7b Clear restores all seven rows and the unfiltered wording',{rows:r8.rows,count:r8.count});
+    L.say(r8.rows===7&&r8.count==='7 games','B7b Clear restores all seven rows and the unfiltered wording',{rows:r8.rows,count:r8.count});
     await b.close();
   }
 
@@ -869,7 +869,7 @@ function mkTap(b,READ){
   //    it is a stranding, not a cosmetic: the affordance that cancels the narrowing is deleted by the
   //    narrowing's own side effect.
   {
-    const A=[G[0],G[1]].map(row), Bv=G.slice(2).map(row);   // alpha 2, beta 5 -> 7 loaded, over the threshold
+    const A=[G[0],G[1]].map(row), Bv=G.slice(2).map(row);   // alpha 2, beta 5 -> 7 games, over the threshold
     const T2={};[...A,...Bv].forEach(g=>{T2[g.src+':'+g.date+':'+g.white+':'+g.black]={bril:0,great:1,inacc:0,mist:0,blun:(g.black==='opp5'?2:0),src:'est',gv:GV_NOW};/* #550: stamped current, as block B's */});
     const b=await L.launch({geo:L.geoKey(GEO),name:'D-strand',store:{ct_ccuser:'',ct_liuser:'',
       ct_acctask_swept:'1',ct_accts:['cc:alpha','cc:beta'],ct_acctgames:{'cc:alpha':A,'cc:beta':Bv},ct_gamestats:T2}});
@@ -896,7 +896,7 @@ function mkTap(b,READ){
       L.say(!!d2Clear&&d2Clear.vis!=='hidden'&&!d2Clear.ghost,
         'D2b and Clear is still on screen AND PAINTED, so the narrowing can be undone without reloading the app',{chip:d2Clear,chips:d2.chips.map(c=>c.ct)});
       const d3=await tapD('gf-clear');
-      L.say(d3.rows===5&&d3.count==='5 loaded','D3 Clear restores every remaining game and the unfiltered wording',{rows:d3.rows,count:d3.count});
+      L.say(d3.rows===5&&d3.count==='5 games','D3 Clear restores every remaining game and the unfiltered wording',{rows:d3.rows,count:d3.count});
     }
     await b.close();
   }
@@ -1305,7 +1305,7 @@ function mkTap(b,READ){
          -1). Three separate assertions, not one conjunct, because a conjunct whose halves cannot fail
          independently is the trap this file's own header warns about. */
       const back=await tapF('gf-clear');
-      L.say(back.rows===7&&back.count==='7 loaded','F4a ['+gname+'] Clear emptied the filter, so the chip under test is ghosted again for F4',{rows:back.rows,count:back.count});
+      L.say(back.rows===7&&back.count==='7 games','F4a ['+gname+'] Clear emptied the filter, so the chip under test is ghosted again for F4',{rows:back.rows,count:back.count});
       const ghostNow=back.chips.find(c=>c.ct==='gf-clear');
       L.say(!!ghostNow&&ghostNow.vis==='hidden','F4b ['+gname+'] and it is ghosted again rather than gone, so F4 is reading the reserve and not an absence',{chip:ghostNow});
       /* #507 F4, F4c AND F4d AS FIRST WRITTEN WERE WRONG IN THE OPPOSITE DIRECTION FROM THE VACUITY THEY
@@ -1479,7 +1479,7 @@ function mkTap(b,READ){
          under an opaque fixed sibling and the remaining 2.9px is off-screen - the whole control - and
          `elementFromPoint` at its own centre returns the Home tab. A REAL FINGER TAP THERE DOES NOT CLEAR
          THE FILTER: measured, the count stays "2 of 7" and the player is taken to Home. At one, two and
-         three accounts the same tap returns `gf-clear` and restores "7 loaded".
+         three accounts the same tap returns `gf-clear` and restores "7 games".
          WHY NO ASSERTION, STATED SO IT IS A RECORDED DECISION AND NOT A LAPSE. The defect is PRE-EXISTING
          on origin/main - this bundle is byte-identical to main's but for twelve stamp bytes, and the
          no-reserve control shares it because the chip lands on line 3 in both states - so an assertion here

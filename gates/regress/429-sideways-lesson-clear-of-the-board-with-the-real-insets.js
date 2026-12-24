@@ -271,7 +271,7 @@ L.run(async()=>{
       await step('practice-m0',async()=>{if(!(await tapIn(b,'[data-ct="lesson-footer"]',"Now I'll try it")))throw new Error("Now I'll try it is not in the foot");await b.settle(900);rd['practice-m0']=await both(b);
         sh['practice-m0 more']=await openSheet(b,'more');});
       await step('practice-end',async()=>{for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,t,1100);if(/Complete!/.test((await D.noteText(b))||''))break;}
-        await b.settle(600);await b.page.waitForFunction(()=>!/Line learned \u00b7 flawless/.test(document.body.innerText||''),null,{timeout:6000}).catch(()=>{});await b.settle(300);rd['practice-end']=await both(b);});
+        await b.settle(600);await b.page.waitForFunction(()=>!/Line learned, no mistakes/.test(document.body.innerText||''),null,{timeout:6000}).catch(()=>{});await b.settle(300);rd['practice-end']=await both(b);});
     }
     const chipSeen=[];const boards=[];
     for(const st of STATES){const P=T+st+': ';const o=rd[st];const w=o&&o.w,k=o&&o.bk;

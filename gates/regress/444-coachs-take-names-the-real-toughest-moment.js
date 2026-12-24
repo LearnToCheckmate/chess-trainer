@@ -33,7 +33,7 @@ const RV=require('../drive/review');
 const AG=require('../drive/audit-games');
 const T=require('../explain-truth.js');
 console.log('444-coachs-take-names-the-real-toughest-moment: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (node lines); bundle '+(process.env.CT_APP||'app.js')+' (screen lines)');
-const HABIT=' Several outright blunders: a short daily puzzle habit is the fastest fix.';
+const HABIT=' There were a few big mistakes. A few puzzles a day is the quickest way to cut them.';   /* RE-KEYED batch 18 HM21, row 77 of the word table */
 const TAKES=[
   ['g5-long-endgame',null,'Most trouble came in the endgame. The toughest moment was 56.f5 (a game-deciding swing).'],
   ['g5-long-endgame','w','Most of your trouble came in the endgame. The toughest moment was 56.f5 (a game-deciding swing).'],

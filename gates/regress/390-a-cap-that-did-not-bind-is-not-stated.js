@@ -55,9 +55,9 @@ L.run(async()=>{
         const cnt=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim()));
         const body=(document.body.innerText||'').replace(/\s+/g,' ');
         return {line:el&&vis(el)?(el.textContent||'').trim():null,cnt:cnt?(cnt.innerText||'').trim():null,cap:/This app keeps up to [\d,]+ games per account/.test(body),capTxt:(body.match(/This app keeps up to [\d,]+ games per account\./)||[''])[0]};},LIMIT.source);
-      den.push(opened&&m.cnt===c.n+' loaded'?c.id:'!'+c.id+'('+m.cnt+(opened?'':', not opened')+')');
+      den.push(opened&&m.cnt===c.n+(c.n===1?' game':' games')?c.id:'!'+c.id+'('+m.cnt+(opened?'':', not opened')+')');
       const w=c.want;const ok=(!!m.line===w.line)&&(m.cap===w.cap)&&(!w.back||/games back to/i.test(m.line||''))&&(!w.cap||/2,000/.test(m.capTxt));
-      L.say(opened&&m.cnt===c.n+' loaded'&&ok,gn+' TC-R557'+c.id+' '+c.say+': line '+(m.line?'"'+m.line.slice(0,110)+'"':'(none)')+', cap sentence '+m.cap,{m,want:w});
+      L.say(opened&&m.cnt===c.n+(c.n===1?' game':' games')&&ok,gn+' TC-R557'+c.id+' '+c.say+': line '+(m.line?'"'+m.line.slice(0,110)+'"':'(none)')+', cap sentence '+m.cap,{m,want:w});
       L.say(b.errs.length===0,gn+' '+c.id+' zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
       await b.close();}
     L.say(den.every(x=>x[0]!=='!'),gn+' TC-R557cap1 DENOMINATOR every case\'s list was up with its rows and Add games opened: '+den.join(' '),{den});

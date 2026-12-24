@@ -205,7 +205,7 @@ L.run(async()=>{
       // include 'Stalemate', 'Threefold repetition' and '½–½' with no "Draw" in them; DRAW29 is checked both ways
       // against those and against loss and win cards just below, so a narrower pattern cannot come back silently.
       const DRAW29=/Draw|Stalemate|repetition|fifty|½/i;
-      const drawForms29=['Draw agreed','Stalemate','Stalemate — draw','Stalemate: draw','Threefold repetition','Draw / Fifty-move rule','½–½','½-½'];
+      const drawForms29=['Draw agreed','Stalemate','Stalemate — draw','Stalemate: draw','Same position three times','Draw / 50 moves with no capture or pawn move','½–½','½-½'];
       const notDraw29=['Checkmate · You win','Resigned · You lose','Time · White wins','1–0','0–1'];
       L.say(drawForms29.every(t=>DRAW29.test(t))&&!notDraw29.some(t=>DRAW29.test(t)),'TC-SUITE-265 (B2) the no-draw pattern catches every draw form the app prints and no win or loss card (checked both ways)',{missed:drawForms29.filter(t=>!DRAW29.test(t)),wronglyCaught:notDraw29.filter(t=>DRAW29.test(t))});
       L.say(!DRAW29.test(s2.card||''),'(B2) vs-computer: eight plies of ORDINARY PLAY against the engine do NOT produce a draw. The engine chooses Black, so no position repeats, and this is what fails if the repetition key is too coarse - one that ignored the side to move or castling rights would collide on normal play and end a game that is still going',s2);
@@ -257,7 +257,7 @@ const QUIET106=[
       L.say(marks[ply]&&!marks[ply].over,'(D) the fifty-move clock has NOT ended the game at ply '+ply+' - four checkpoints on the way up, so a threshold set an order of magnitude low fails here rather than passing quietly',{ply,state:marks[ply]});
     }
     L.say(!!fired&&fired.ply===100,'(D) THE GAME IS DRAWN AT PLY 100 EXACTLY - a hundred plies with no capture and no pawn move. Not 99 and not 101, which is what pins the threshold rather than the direction',fired||{fired:null,drivenPlies:QUIET106.length});
-    L.say(!!fired&&/fifty/i.test(fired.st.card||''),'(D) and the card says "Fifty-move rule", NOT "Threefold repetition" - which is the only thing that proves this drove the clock branch and not the repetition branch, since all 107 positions in the sequence are distinct',fired||{});
+    L.say(!!fired&&/50 moves with no capture or pawn move/i.test(fired.st.card||''),'(D) and the card says "Fifty-move rule", NOT "Threefold repetition" - which is the only thing that proves this drove the clock branch and not the repetition branch, since all 107 positions in the sequence are distinct',fired||{});
     L.say(!!fired&&fired.st.over&&!fired.st.live,'(D) the control row switched to the game-over row, so the fifty-move draw really ends the game',fired||{});
     await c.close();
   }
@@ -300,16 +300,16 @@ const QUIET106=[
       L.say(s0.live&&!s0.over,'TC-PL-041 (F) pass-and-play: the game is live after 1.e4 e5, before the sheet is opened',s0);
       await b.tapText(/^More$/,{wait:600}).catch(()=>{});
       const item=await b.rect('[data-ct="more-draw"]');
-      L.say(!!item&&/Agree a draw/.test(item.text||''),'TC-PL-041 (F) pass-and-play: the More sheet offers "Agree a draw"',item);
+      L.say(!!item&&/Agree to a draw/.test(item.text||''),'TC-PL-041 (F) pass-and-play: the More sheet offers "Agree to a draw"',item);
       if(item){
         await b.tapCt('more-draw',500).catch(()=>{});
         const s1=await b.page.evaluate(S);const armed=await b.rect('[data-ct="more-draw"]');
-        L.say(s1.live&&!s1.over&&!!armed&&/Tap again/.test(armed.text||''),'TC-PL-041 (F) the FIRST tap only arms it ("Tap again to agree a draw") - the game is still live',{s1,armed:armed&&armed.text});
+        L.say(s1.live&&!s1.over&&!!armed&&/Tap again/.test(armed.text||''),'TC-PL-041 (F) the FIRST tap only arms it ("Tap again to agree to a draw") - the game is still live',{s1,armed:armed&&armed.text});
         // [#547 antagonist A] closing the sheet must DISARM: close by the backdrop, reopen within the 4s arm, tap once - still live
         await b.page.mouse.click(Math.round(b.geo.w/2),20);await b.settle(300);
         await b.tapText(/^More$/,{wait:500}).catch(()=>{});
         const re=await b.rect('[data-ct="more-draw"]');
-        L.say(!!re&&/^Agree a draw/.test((re.text||'').trim()),'TC-PL-041 (F) closing the sheet by its backdrop DISARMS the draw - reopened at once it reads "Agree a draw" again, not "Tap again"',{text:re&&re.text});
+        L.say(!!re&&/^Agree to a draw/.test((re.text||'').trim()),'TC-PL-041 (F) closing the sheet by its backdrop DISARMS the draw - reopened at once it reads "Agree to a draw" again, not "Tap again"',{text:re&&re.text});
         await b.tapCt('more-draw',500).catch(()=>{});const s1b=await b.page.evaluate(S);
         L.say(s1b.live&&!s1b.over,'TC-PL-041 (F) and one tap after reopening only arms it again - the game is still live',s1b);
         await b.tapCt('more-draw',800).catch(()=>{});await b.settle(500);
@@ -330,7 +330,7 @@ const QUIET106=[
       await b.tapText(/^More$/,{wait:600}).catch(()=>{});
       const sheet=await b.rect('[data-ct="more-sheet"]');const item=await b.rect('[data-ct="more-draw"]');
       L.say(!!sheet,'TC-PL-041 (F) vs-computer PRECONDITION: the More sheet is open',sheet&&{h:sheet.h});
-      L.say(!!sheet&&!item,'TC-PL-041 (F) vs-computer: the sheet carries NO "Agree a draw" - the bot has no rule to accept one',{item});
+      L.say(!!sheet&&!item,'TC-PL-041 (F) vs-computer: the sheet carries NO "Agree to a draw" - the bot has no rule to accept one',{item});
     }
     await b.close();
   }
@@ -365,17 +365,17 @@ const QUIET106=[
   // #554 (jobs/draws-insufficient-material-and-dead-positions, the orchestrator's 15 Nov gap): the case is the twelve inputs, six offline and
   // six online. Offline, (I) drove two (KN v K and the locked chain); it now drives all six - K v K, KB v K, KB v KB with the bishops on one
   // colour, KN v K, and both dead positions - each one move before the draw, the move played on the board.
-  for(const [tag,fen,mv,fr,to,rule] of [['material','4k3/8/8/8/4p3/4K3/8/1N6 w - - 0 1','Kxe4','e3','e4',/Insufficient material/],
-                                     ['dead','4k3/8/2p1p1p1/1pPpPpPp/pP3P1P/P2P4/8/4K3 w - - 0 1','d4','d3','d4',/Dead position/],
-                                     ['K v K','8/8/4k3/8/8/3pK3/8/8 w - - 0 1','Kxd3','e3','d3',/Insufficient material/],
-                                     ['KB v K','4k3/8/8/8/4p3/4K3/8/1B6 w - - 0 1','Kxe4','e3','e4',/Insufficient material/],
-                                     ['KB v KB one colour','2b1k3/8/8/8/4p3/4K3/8/5B2 w - - 0 1','Kxe4','e3','e4',/Insufficient material/],
-                                     ['dead walls','4k3/8/1p1p1p1p/pPpPpPpP/P1P1P3/6P1/8/4K3 w - - 0 1','g4','g3','g4',/Dead position/]]){
+  for(const [tag,fen,mv,fr,to,rule] of [['material','4k3/8/8/8/4p3/4K3/8/1N6 w - - 0 1','Kxe4','e3','e4',/Too few pieces left to checkmate/],
+                                     ['dead','4k3/8/2p1p1p1/1pPpPpPp/pP3P1P/P2P4/8/4K3 w - - 0 1','d4','d3','d4',/Nobody can checkmate any more/],
+                                     ['K v K','8/8/4k3/8/8/3pK3/8/8 w - - 0 1','Kxd3','e3','d3',/Too few pieces left to checkmate/],
+                                     ['KB v K','4k3/8/8/8/4p3/4K3/8/1B6 w - - 0 1','Kxe4','e3','e4',/Too few pieces left to checkmate/],
+                                     ['KB v KB one colour','2b1k3/8/8/8/4p3/4K3/8/5B2 w - - 0 1','Kxe4','e3','e4',/Too few pieces left to checkmate/],
+                                     ['dead walls','4k3/8/1p1p1p1p/pPpPpPpP/P1P1P3/6P1/8/4K3 w - - 0 1','g4','g3','g4',/Nobody can checkmate any more/]]){
     const b=await L.launch({geo:'kunal761',store:{ct_pool:'3'},name:'draws-ui-'+tag});
     await b.open();
     let reached=false;
     try{ await R.importPgn(b,pgnOf(fen,mv),180000); await R.startReview(b); await R.goPly(b,0);
-      await b.tapCt('rev-more',500); await b.tapText(/^Play from here$/,{wait:900});
+      await b.tapCt('rev-more',500); await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
       await b.tapText(/^Pass & Play$/,{wait:600}); await b.tapText(/^Play this position$/,{wait:1600}); reached=true; }
     catch(e){ L.say(false,'TC-PL-066 (I) '+tag+': the set-up position could not be reached through the FEN route - the assertions below are UNRUN, not green',String(e&&e.message||e).slice(0,160)); }
     if(reached){
@@ -420,13 +420,13 @@ const QUIET106=[
    if(reached){
      const ON=()=>b.page.evaluate(()=>{const t=(document.getElementById('root').innerText||'');const st=window.CTCloud;
        const pcs=[...document.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>20&&r.width<80&&/^data:image\/svg/.test(i.src||'');}).length;
-       return {pieces:pcs,pushes:st.pushes.length,last:st.pushes[st.pushes.length-1]||null,drawHead:/(^|\n)Draw\s*(\n|$)/.test(t),agreed:/Draw agreed/.test(t),insuff:/Insufficient material/.test(t),deadTxt:/Dead position/.test(t),moves:(st._g&&st._g.moves||[]).length};});
+       return {pieces:pcs,pushes:st.pushes.length,last:st.pushes[st.pushes.length-1]||null,drawHead:/(^|\n)Draw\s*(\n|$)/.test(t),agreed:/Draw agreed/.test(t),insuff:/Too few pieces left to checkmate/.test(t),deadTxt:/Nobody can checkmate any more/.test(t),moves:(st._g&&st._g.moves||[]).length};});
      const o0=await ON();
      L.say(o0.moves===SEED.length&&o0.pushes===0&&!o0.insuff&&!o0.drawHead,'TC-PL-067 (J) online '+OTAG+' PRESENCE: the seeded '+SEED.length+'-ply game is the live record, nothing has been pushed and no result is shown',o0);
      await b.move(OFR,OTO,1200); await b.settle(800);
      const o1=await ON();
      L.say(o1.pushes===1&&!!o1.last&&o1.last.result==='1/2-1/2'&&o1.last.status==='over'&&o1.last.endBy===OEND&&(o1.last.moves||[]).slice(-1)[0]===OSAN,'TC-PL-067 (J) online '+OTAG+': '+OSAN+', leaving '+OTAG+', is pushed WITH the draw - result 1/2-1/2, status over, endBy '+OEND+' - in the same write as the move, as stalemate already was',o1.last);
-     L.say(o1.drawHead&&(OEND==='dead'?o1.deadTxt:o1.insuff)&&!o1.agreed,'TC-PL-067 (J) online '+OTAG+': the result card heads it "Draw" and names "'+(OEND==='dead'?'Dead position':'Insufficient material')+'" - not "Draw agreed", which nobody did',o1);
+     L.say(o1.drawHead&&(OEND==='dead'?o1.deadTxt:o1.insuff)&&!o1.agreed,'TC-PL-067 (J) online '+OTAG+': the result card heads it "Draw" and names "'+(OEND==='dead'?'Nobody can checkmate any more':'Too few pieces left to checkmate')+'" - not "Draw agreed", which nobody did',o1);
    }
    L.say(b.errs.length===0,'TC-PL-067 (J) online '+OTAG+': zero app errors',b.errs.slice(0,3));
    await b.close();}

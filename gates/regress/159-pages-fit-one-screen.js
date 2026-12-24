@@ -34,7 +34,7 @@ const PAGES=[
   /^▶?\s*Start game/i],
   ['q','Play setup online',b=>P.states['setup-online'](b),/You'll create a game/i,   /* #550 q44: the day limits are in the one Time dropdown; the online note is the online-only text */
   /^▶?\s*(Start game|Continue)/i],
-  ['r','Review More sheet',b=>R.states['more-sheet'](b),/Copy PGN|Copied/,/^New game$/],
+  ['r','Review More sheet',b=>R.states['more-sheet'](b),/Copy this game|Copied/,/^New game$/],
   ['s','Look and feel',b=>M.states['menu-look'](b),/Board colou?rs/i,/^Style · fonts, icons, finish/],
   ['t','Review games list',b=>R.states['list-stored'](b),/Your games/,null],
   ['u','Discover',b=>H.states.discover(b),/What do you want to learn/,/^\W*Read chess notation/],   // batch 18 HM10: the fifth tile is the last thing on the page (it was Tactics)

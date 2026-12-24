@@ -55,7 +55,7 @@ L.run(async()=>{
       if(idx<0)throw new Error('no Morphy vs kunalchess row');
       await rows.nth(idx).click();
       const t0=Date.now();while(Date.now()-t0<20000){if(await b.page.locator('[data-ct="ana-wait"]').count()){started=true;break;}await b.page.waitForTimeout(150);}
-      await b.home();await b.tile('Puzzles');await b.settle(400);await b.tapText(/^(Start training|Train next puzzle)$/);await b.settle(900);
+      await b.home();await b.tile('Puzzles');await b.settle(400);await b.tapText(/^(Start training|Solve the next puzzle)$/);await b.settle(900);
       pz0=await b.page.evaluate(READ,[WK,BK]);
       const tw=Date.now();while(Date.now()-tw<180000){if(await b.page.locator('[data-ct="rev-ready"]').count())break;await b.page.waitForTimeout(300);}
       await b.settle(800);s=await b.page.evaluate(READ,[WK,BK]);

@@ -120,7 +120,7 @@ L.run(async()=>{
     if(ONLY.includes('day')&&!WAIT_ONLY.includes(geo)){const b=await open('day');
       for(const k of (RUN[geo]||['one','all'])){const s=STATES[k];await setDay(b,s.was?{...s,l:s.was.l,p:s.was.p}:s);let d=null;try{d=await three(b,SHOT&&k==='one'?SHOT+'/499-'+geo:'');}catch(e){L.note(P0+s.k+': '+String(e.message||e).slice(0,160));}
         if(!d){L.say(false,P0+s.k+': TC-PZ16a DENOMINATOR the three were read');continue;}judge(P0+s.k+': ',d,s.l,s.p,s.streak,d.a.vw);
-        if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/Rank \d+ \/ \d+/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||''),first:/\bItalian Game\b/.test(document.body.innerText||'')&&/\bGot it\b/.test(document.body.innerText||'')}));}
+        if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/\d+ of \d+ ranks reached/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||''),first:/\bItalian Game\b/.test(document.body.innerText||'')&&/\bGot it\b/.test(document.body.innerText||'')}));}
           L.say(!!there&&!there.coach&&(go==='Solve'?there.pz&&!there.learn&&!there.first:there.first&&!there.learn&&!there.pz),P0+s.k+': TC-PZ16d '+go+' opens '+(there?(there.pz?'Puzzles':there.first?'his first lesson':there.learn?'Discover':'another screen'):'nothing, it is not there'),there);}}
       errs(b,'the states of the day');await b.close();}
     // ── HM18: the coach line's words, the screen it opens and the order of a plan with no games ──
@@ -137,7 +137,7 @@ L.run(async()=>{
         L.say(!!x&&x.rows.length===3&&LESSON.test(x.rows[0])&&DAY.test(x.rows[1])&&GAME.test(x.rows[2]),P0+'at a strength of '+elo+': TC-HM18c with no games the plan is a lesson, the day, a game: '+say3(x),x&&x.rows);}
       if(geo==='kunal761'){let g=null,d=null,n=null,t=null;const DAYMS=864e5,now=Date.now();
         try{await set({ct_elo:'1200'});g=await plan();const f=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^Today's plan$/i.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);const e=c&&c.nextElementSibling.children[0].querySelector('button');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
-          if(f){await b.page.mouse.click(f.x,f.y);await b.settle(1000);t=await at(b,()=>/Your coverage/i.test(document.body.innerText||'')&&!/Today's plan/i.test(document.body.innerText||''));}
+          if(f){await b.page.mouse.click(f.x,f.y);await b.settle(1000);t=await at(b,()=>/What you have learned so far/i.test(document.body.innerText||'')&&!/Today's plan/i.test(document.body.innerText||''));}
           await set({ct_elo:'1200',ct_train:{'Italian Game':{learned:true,reps:2,last:now-9*DAYMS,due:now-DAYMS}}});d=await plan();
           await set({ct_elo:'1200',ct_train:{'Italian Game':{learned:true,reps:2,last:now,due:now+9*DAYMS}}});n=await plan();}catch(e){L.note(P0+'plans: '+String(e.message||e).slice(0,160));}
         L.say(t===true,P0+'TC-HM18c and its first button opens the lessons',{t});
@@ -156,10 +156,10 @@ L.run(async()=>{
       // every screen there is, with that lesson done
       const seen=[],missed=[];const go=async(name,how,mark)=>{try{await how();await b.settle(400);const t=await at(b,()=>document.body.innerText||'');if(!mark.test(t))throw new Error('its words are not there');seen.push([name,await at(b,SAYS)]);}catch(e){missed.push(name+' ('+String(e.message||e).split('\n')[0].slice(0,90)+')');}};
       const esc=async()=>{await b.page.keyboard.press('Escape');await b.settle(400);};
-      if(d)await go('Train',async()=>{if(!(await press(b,'^\\u{1F3AF} ?Train your openings',900)))throw new Error('no row on the coach');},/Your coverage/i);
+      if(d)await go('Train',async()=>{if(!(await press(b,'^\\u{1F3AF} ?Train your openings',900)))throw new Error('no row on the coach');},/What you have learned so far/i);
       await go('Discover',async()=>{await b.home();await b.tile('Discover');},/What do you want to learn\?/);
       await go('the openings list',async()=>{await b.tapText(/^Openings$/,{wait:600});},/King.s Pawn|As White/);
-      await go('Puzzles',async()=>{await b.home();await b.tile('Puzzles');},/Rank \d+ \/ \d+/);
+      await go('Puzzles',async()=>{await b.home();await b.tile('Puzzles');},/\d+ of \d+ ranks reached/);
       await go('Free play',async()=>{await Z.tapBtn(b,/^🧩 Free play/,900);},/Puzzle \d+ of \d+|\d+ ?(of|\/) ?890/);
       await go('the games list',async()=>{await b.home();await b.tile('Review');},/Analyze [Gg]ame|games/i);
       await go('Play\'s setup',async()=>{await b.home();await b.tile('Play');},/Pass & Play/);

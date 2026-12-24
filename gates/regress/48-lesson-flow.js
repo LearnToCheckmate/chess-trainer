@@ -603,7 +603,7 @@ L.run(async()=>{
     // --- TC-LS-009: Back at ply 0 is a no-op. chess.jsx:6312 clamps with Math.max(0,p-1); the boundary is
     // that the note still reads the ply-0 prompt rather than going negative or blanking.
     await D.tapBtn(b,/^Back a move$/,300);
-    L.say((await D.demoPly(b))===0&&/Press Play/.test((await D.noteText(b))||''),
+    L.say((await D.demoPly(b))===0&&/Tap the round play button/.test((await D.noteText(b))||''),
       geo+': Back at ply 0 does nothing - the note still reads the ply-0 prompt',{ply:await D.demoPly(b),note:((await D.noteText(b))||'').slice(0,30)});
 
     // --- TC-LS-010/011: the transport labels, and ten Forwards walking the line EXACTLY. This is a content
@@ -1674,7 +1674,7 @@ L.run(async()=>{
      return {hint:!!h,bg:h?getComputedStyle(h).backgroundColor:null,warn:w?(w.innerText||'').trim():null,prefs:hp};});
    L.say(ok&&st.hint,geo+': TC-LS-037 PRECONDITION practice is at move 0 and the Hints button is on screen',st);
    L.say(st.hint&&st.bg==='rgba(255, 255, 255, 0.08)',geo+': TC-LS-037 with no saved preference the lightbulb starts OFF (its inactive surface, not the lit one)',st);
-   L.say(!!st.warn&&/won.t bank a day/.test(st.warn),geo+': TC-LS-037 before the first move one line says a hinted run will not bank a day ("'+st.warn+'")',st);
+   L.say(!!st.warn&&/this try does not count/.test(st.warn),geo+': TC-LS-037 before the first move one line says a hinted run will not bank a day ("'+st.warn+'")',st);
    await b.close();
  }
  {
@@ -1705,7 +1705,7 @@ L.run(async()=>{
     let n1='';try{await D.states['practice-m0'](b);await hintBtn(b);await play(b);n1=await note(b);}catch(e){n1='THREW '+e.message;}
     const d1=await days(b);
     L.say(/Complete!/.test(n1)&&d1===d0,'kunal730: TC-LS-044a PRECONDITION the hinted second run completed and banked nothing ('+d0+' -> '+d1+' days)',{n1,d0,d1});
-    L.say(/Complete!/.test(n1)&&/[Hh]int/.test(n1)&&/bank/.test(n1),'kunal730: TC-LS-044a on a lesson WITH a banked day, the hinted run\'s closing note says the hint is why it banked nothing - it is not the bare congratulation ("'+n1+'")',{n1});
+    L.say(/Complete!/.test(n1)&&/[Hh]int/.test(n1)&&/does not count/.test(n1),'kunal730: TC-LS-044a on a lesson WITH a banked day, the hinted run\'s closing note says the hint is why it banked nothing - it is not the bare congratulation ("'+n1+'")',{n1});
     await b.close();}
    {const b=await L.launch({geo:'kunal730',name:'lesson-hint-offon',store:{}});await b.open();let n2='';
     try{await D.states['practice-m0'](b);await hintBtn(b);await hintBtn(b);await play(b);n2=await note(b);}catch(e){n2='THREW '+e.message;}
@@ -1841,12 +1841,12 @@ L.run(async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-tryagain-miss-'+geo});await b.open();
    let ok=true;try{await D.states['practice-wrong'](b);await b.settle(500);}catch(e){ok=false;}
    const w0=await D.noteText(b);
-   if(!L.say(ok&&/isn.t the line|Not the book move|The book move is|Try again\./ /* #550 HEX-T-12 */.test(w0||''),geo+': TC-LS-041 PRECONDITION a wrong move was played and the note says so',{note:w0})){await b.close();continue;}
+   if(!L.say(ok&&/is not the move in this lesson|Not the book move|The move here is|Try again\./ /* #550 HEX-T-12 */.test(w0||''),geo+': TC-LS-041 PRECONDITION a wrong move was played and the note says so',{note:w0})){await b.close();continue;}
    let t=true;try{await b.page.locator('button[aria-label="Try again"]').first().click();await b.settle(700);}catch(e){t=false;}
    for(const [f,tt] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,tt,1100);if(/Complete!/.test((await D.noteText(b))||''))break;}
    await b.settle(1200);const n1=await D.noteText(b);const lp=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_learnprog')||'{}');}catch(e){return null;}});
    L.say(t&&/Complete!/.test(n1||''),geo+': TC-LS-041 PRECONDITION after ↻ Try again the line was played to Complete!',{note:n1});
-   L.say(!/Flawless/.test(n1||''),geo+': TC-LS-041 the run with a wrong move is NOT called flawless',{note:n1});
+   L.say(!/No mistakes/.test(n1||''),geo+': TC-LS-041 the run with a wrong move is NOT called flawless',{note:n1});
    L.say(!!lp&&!(lp['Italian Game']&&(lp['Italian Game'].learned||(lp['Italian Game'].days||[]).length)),geo+': TC-LS-041 and it banks no learned day',{learnprog:lp});
    await b.close();
  }
