@@ -1,0 +1,54 @@
+{
+ "job": "ipad-sideways-and-computer-one-right-column-2026-12-23",
+ "about": "LY39 (batch 18, B20), found by the orchestrator in the first whole run of gate 593, 24 Dec 2026: an iPad held sideways and opened from its Home Screen icon (1180x820 with a status bar of 24 and a home bar of 20). The page starts under the status bar and its board was still as tall as the screen: 24 points of its first rank were past the foot and the page scrolled by 24, its column added the bar a second time, and Tactics, Strategy and In your head started under the clock. The board is the height less the bar now and the column stands beside it. Gate 593's TC-LY39 b, d, j and n on a lesson, Puzzles, a game and Tactics. NOT COVERED: a real iPad; a page dragged to half the screen.",
+ "gate": "gates/regress/593-ipad-sideways-and-a-computer-one-right-column.js",
+ "env": {
+  "CT_G593_GEOS": "w1180h820r",
+  "CT_G593_SCREENS": "demo,tactics,train,cpu"
+ },
+ "checks": [
+  "TC-LY39[bdjn] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a lesson",
+   "match": "^w1180h820r demo:"
+  },
+  {
+   "name": "Tactics",
+   "match": "^w1180h820r tactics:"
+  },
+  {
+   "name": "Puzzles",
+   "match": "^w1180h820r train:"
+  },
+  {
+   "name": "a game",
+   "match": "^w1180h820r cpu:"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-forgets-the-status-bar",
+   "patch": "breaks/593-the-board-forgets-the-status-bar.diff",
+   "why": "the board is as tall as the screen again though it starts under the bar: 24 points of it are past the foot",
+   "mustFailIn": [
+    "a lesson",
+    "Tactics",
+    "Puzzles",
+    "a game"
+   ]
+  },
+  {
+   "name": "the-column-adds-the-bar-twice",
+   "patch": "breaks/593-the-column-adds-the-bar-twice.diff",
+   "why": "the column of Puzzles and of a game starts the bar's height lower than the page it stands in, as it did: the title line is at 80, not 56",
+   "mustFailIn": [
+    "Puzzles",
+    "a game"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
