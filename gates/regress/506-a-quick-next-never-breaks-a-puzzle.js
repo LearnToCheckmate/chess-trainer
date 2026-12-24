@@ -50,6 +50,7 @@ const sq=(m)=>[E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc)];
 // a line played out: st[k] the board he sees before his move k+1, af[k] after it, mv[k] that move
 const lineOf=(fen,sol,reply)=>{let g=E.fromFEN(fen);const o={st:[E.toFEN(g)],af:[],mv:[],sol,end:g};for(let k=0;k<sol.length;k++){const m=E.findMoveBySAN(g,sol[k]);o.mv.push(sq(m));g=E.makeMove(g,m);o.af.push(E.toFEN(g));const r=reply&&reply[k]&&E.findMoveBySAN(g,reply[k]);if(r){g=E.makeMove(g,r);o.st.push(E.toFEN(g));}o.end=g;}return o;};
 const pz=(i)=>lineOf(PZ[i].fen,PZ[i].sol,PZ[i].reply);
+const nth=(id)=>PZ.findIndex(p=>p.id===id);   /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23): the puzzles this gate needs are named by their ids, not their places. A training puzzle with a reply is g0, reached by the count box */
 const winOut=(g)=>{const o=[];let f=g;for(let i=0;i<4&&!/mate/.test(E.getStatus(f));i++){const m=E.bestMove(f,2,0);if(!m)break;f=E.makeMove(f,m);o.push(E.toFEN(f));}return o;};
 // ---- the board on the screen, read off its pictures; KEY learns which picture is which piece from boards that are known
 const PICS=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>100).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map(c=>{const i=c.querySelector('img');return i?i.getAttribute('src'):'';});};
@@ -81,7 +82,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
   const free=async(b)=>{await Z.states['free-play'](b);await b.settle(300);};
   const to=async(b,i)=>{await b.tapCt('pz-count',250);await b.page.locator('[data-ct="pz-go-num"]').fill(String(i+1));await b.tapCt('pz-go-btn',350);};
   const newGame=async(b)=>{await tap(b,'Back to Journey');await b.tab('Play');await b.settle(300);await b.tapText(/Pass & Play$/).catch(()=>b.tapText(/^👥/));await P.tapStart(b,500);};
-  const REPLY=async(b,T,list)=>{const A=3,a=pz(A),nx=pz(A+1),pv=pz(A-1),B=7,b8=pz(B),nx8=pz(B+1),tr=pz(0);const go=(x)=>async()=>{await b.move(x.mv[0][0],x.mv[0][1],0);};const at=(i)=>async()=>{await to(b,i);const f=pz(i).st[0];await learn(b,f);const d=await isAt(b,f);if(d)throw new Error('puzzle '+(i+1)+' is not up: '+d);};const back=()=>free(b);
+  const REPLY=async(b,T,list)=>{const A=nth('g3'),a=pz(A),nx=pz(A+1),pv=pz(A-1),B=nth('g7'),b8=pz(B),nx8=pz(B+1),tr=pz(0);const go=(x)=>async()=>{await b.move(x.mv[0][0],x.mv[0][1],0);};const at=(i)=>async()=>{await to(b,i);const f=pz(i).st[0];await learn(b,f);const d=await isAt(b,f);if(d)throw new Error('puzzle '+(i+1)+' is not up: '+d);};const back=()=>free(b);
     const N=(x,k)=>[x.mv[k],x.af[k],x.st[k+1]];const name=(i)=>'puzzle '+(i+1);
     const C={
       none:['no tap at all',{ready:at(A),go:go(a),tap:async()=>{},want:a.st[1],next:N(a,1),says:'the reply is on the board',back}],
@@ -105,7 +106,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(b.errs.length===0,T+'k zero app errors in Puzzles',b.errs.slice(0,3));await b.close();}
   if(on('side')){const T='w812h375: TC-PZ18-';const b=await start('w812h375','g506-side',{},{realInsets:'0,21,47,47'});await b.open();await free(b);await REPLY(b,T+'c the wait before the reply,',['next','reset','flip']);L.say(b.errs.length===0,T+'k zero app errors sideways',b.errs.slice(0,3));await b.close();}
   // -- the win that plays itself out --
-  const W=56,w=pz(W),out=winOut(w.end);
+  const W=nth('g56'),w=pz(W),out=winOut(w.end);
   if(on('win')){const T='kunal761: TC-PZ18-e the win playing itself out,';const b=await start('kunal761','g506-win');await b.open();await free(b);const nx=pz(W+1),pv=pz(W-1),back=()=>free(b);
     L.say(w.sol.length===2&&out.length===2,'node: TC-PZ18-e PRECONDITION puzzle '+(W+1)+' is won by '+w.sol.join(', ')+', and '+out.length+' more moves mate');
     const ready=async()=>{await to(b,W);await learn(b,w.st[0]);await b.move(w.mv[0][0],w.mv[0][1],0);if(!await until(b,async()=>(await isAt(b,w.st[1]))===null,3000))throw new Error('the reply did not come');};
@@ -119,7 +120,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     await one(b,T,'Back to Journey, the Play tab and a new game',{ready,go,tap:()=>newGame(b),want:START,next:[['e2','e4'],'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'],says:'the new game is at its start',...K});
     L.say(b.errs.length===0,'kunal761: TC-PZ18-k zero app errors where a win plays out',b.errs.slice(0,3));await b.close();}
   // -- the mistakes drill --
-  if(on('drill')){const T='kunal761: TC-PZ18-f the mistakes drill, a win playing itself out,';const uci=(m)=>m[0]+m[1];const c0=lineOf(PZ[21].fen,[PZ[21].sol[0]]),c1=lineOf(w.st[1],[w.sol[1]]),c2=lineOf(PZ[2].fen,[PZ[2].sol[0]]);
+  if(on('drill')){const T='kunal761: TC-PZ18-f the mistakes drill, a win playing itself out,';const uci=(m)=>m[0]+m[1];const P21=PZ[nth('g21')],P2=PZ[nth('g2')],c0=lineOf(P21.fen,[P21.sol[0]]),c1=lineOf(w.st[1],[w.sol[1]]),c2=lineOf(P2.fen,[P2.sol[0]]);
     const card=(c,k,p)=>({fen:c.st[0],uci:uci(c.mv[0]),label:'Blunder',played:p,ts:1791000000000-k*1000,last:null,why:'it wins at once',hint:'look at the king',no:20+k,wc:{g:'Blunder',drop:40,v:1}});
     const b=await start('kunal761','g506-drill');await b.open();
     const CARDS3=[card(c0,0,'Kh1'),card(c1,1,'Qd2'),card(c2,2,'Kg7')];const row=async()=>{await b.tapText(/Practice your mistakes/);await b.settle(700);};
@@ -135,7 +136,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     await one(b,T,'Analyze this position',{ready,go,tap:async()=>{await tap(b,'Analyze this position on the review board');await b.settle(300);},want:c1.st[0],says:'the analysis board has the card\'s position',...K});
     await one(b,T,'Back to Review and the drill again',{ready,go,tap:async()=>{await tap(b,'Back to Review');await b.settle(200);await row();},want:c0.st[0],next:[c0.mv[0],c0.af[0]],says:'the first card is up',...K});
     /* the other thing left over from the last puzzle: the step he had gone back (the final read's third fault). No wait in it: every card after it took no move at all */
-    const tr=pz(0);await one(b,'kunal761: TC-PZ18-f the mistakes drill,','opened after a step back in a puzzle',{ready:async()=>{await deal();await b.open();await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await b.move(tr.mv[0][0],tr.mv[0][1],900);await tap(b,'Previous move');const d=await isAt(b,tr.af[0]);if(d)throw new Error('the step back is not on the board: '+d);},
+    const tr=pz(nth('g0'));await one(b,'kunal761: TC-PZ18-f the mistakes drill,','opened after a step back in a puzzle',{ready:async()=>{await deal();await b.open();await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await Z.toPz(b,'g0');await b.move(tr.mv[0][0],tr.mv[0][1],900);await tap(b,'Previous move');const d=await isAt(b,tr.af[0]);if(d)throw new Error('the step back is not on the board: '+d);},
       go:async()=>{},tap:async()=>{await tap(b,'Back to Journey');await b.tab('Review');await b.settle(400);await row();},want:c0.st[0],next:[c0.mv[0],c0.af[0]],says:'the first card is up',wait:false});
     L.say(b.errs.length===0,'kunal761: TC-PZ18-k zero app errors in the mistakes drill',b.errs.slice(0,3));await b.close();}
   // -- the drill's end card, left by the ready card's Open the review --
@@ -208,7 +209,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     await one(b,T,'the Strategy tab and back',{ready,go,tap:async()=>{await b.tapText(/^Strategy$/);await b.settle(200);await b.tapText(/^Tactics$/);await b.settle(200);},want:fenOf(p2),next:[[C.then.from,C.then.to],fenOf(p3)],says:'the Fork is where he left it, with the reply on the board',back});
     L.say(b.errs.length===0,'kunal761: TC-PZ18-k zero app errors in Tactics',b.errs.slice(0,3));await b.close();}
   // -- a game against someone online, while he is on a puzzle --
-  if(on('person')){const T='kunal761: TC-PZ18-j';const tr=pz(0);
+  if(on('person')){const T='kunal761: TC-PZ18-j';const tr=pz(nth('g0'));
     // the online game, by a stand-in: o.live a game with clocks (or one of days), o.color his side, o.wait nobody has joined yet. __vc.push is what the server sends next
     const STUB=(o)=>{const me={uid:'u-me',name:'Me'},them={uid:'u-them',name:'Them'},col=o.color||'w';const doc={id:'g1',code:'ABCDE',status:o.wait?'waiting':'active',moves:[],chat:[],tc:o.live?{init:600,inc:0,label:'10 min'}:{kind:'corr',days:3,label:'3 days'},moveAt:Date.now(),w:col==='w'?me:them,b:col==='w'?them:me};if(o.live)doc.clk={w:600000,b:600000};
       const watch=[];const V=window.__vc={doc,mm:null,push(d){Object.assign(doc,d);const s=JSON.parse(JSON.stringify(doc));for(const cb of watch)cb(s);}};
@@ -218,7 +219,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     const card=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="online-call"]');if(!e)return null;return {t:(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim(),b:[...e.querySelectorAll('button')].map(x=>(x.innerText||x.textContent||'').trim())};});
     const flip=async(b)=>{const d=await b.board();return !!(d&&d.flip);};
     const come=async(b,moves,more)=>{await b.page.evaluate(([m,x])=>window.__vc.push(Object.assign({moves:m,moveAt:Date.now()},x||{})),[moves,more||null]);await b.settle(500);};
-    const train=async(b)=>{await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await learn(b,tr.st[0]);const d=await isAt(b,tr.st[0]);if(d)throw new Error('the training puzzle is not up: '+d);};
+    const train=async(b)=>{await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await Z.toPz(b,'g0');await learn(b,tr.st[0]);const d=await isAt(b,tr.st[0]);if(d)throw new Error('the training puzzle is not up: '+d);};
     const goOn=async(b)=>{await b.move(tr.mv[0][0],tr.mv[0][1],200);return !!(await until(b,async()=>(await isAt(b,tr.st[1]))===null,2500));};
     const begin=async(name,o)=>{const b=await start('kunal761',name);await b.page.addInitScript(STUB,o);await b.open('index.html?g=ABCDE');if(!await until(b,async()=>(await isAt(b,START))===null,8000))throw new Error('the online game is not on the board');return b;};
     const words=(c,re)=>!!c&&re.test(c.t)&&/Your clock is running\./.test(c.t)&&/^Your move in the online game/.test(c.t)&&c.b.join('|')==='Go to the game|Later';

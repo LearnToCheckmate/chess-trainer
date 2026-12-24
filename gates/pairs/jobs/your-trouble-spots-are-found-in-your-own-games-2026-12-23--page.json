@@ -1,0 +1,74 @@
+{
+ "job": "your-trouble-spots-are-found-in-your-own-games-2026-12-23",
+ "about": "DR12 (#557, batch 18 B13), THE PAGE Your trouble spots in a browser, over a made-up player's 74 games: three cards, worst first, each with its name, his colour, the results as a bar and in words, and the line that says where it slips; a friend's games and a game set up from a position not counted; the games behind each figure one tap away and their reviews one more; every game read once, by one engine that stops for a review and never works for a player who has not opened the page. The finder's own lines are in the first file. The page has no door yet: which one it gets on Review's first page is his pick (the question of 24 Dec 2026), so the gate opens it by window.__ctSpots.",
+ "gate": "gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js",
+ "env": {
+  "CT_G566_ONLY": "page",
+  "CT_G566_GEOS": "kunal761,se,w812h375"
+ },
+ "checks": [
+  "^TC-DR12[q-v] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^TC-DR12[qt] kunal761 "
+  },
+  {
+   "name": "a small phone",
+   "match": "^TC-DR12[qt] se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-DR12[qt] w812h375 "
+  },
+  {
+   "name": "the games behind a figure",
+   "match": "^TC-DR12s "
+  },
+  {
+   "name": "what the engine reads",
+   "match": "^TC-DR12t (?!kunal761|se |w812h375)"
+  },
+  {
+   "name": "too few games",
+   "match": "^TC-DR12r "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "every-visit-reads-the-games-again",
+   "patch": "breaks/566-every-visit-reads-the-games-again.diff",
+   "why": "what was read of his games is not taken up again, so every visit starts the engine and reads them all",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "a-friends-games-are-counted-as-his",
+   "patch": "breaks/566-a-friends-games-are-counted-as-his.diff",
+   "why": "the games of an account he marked as not his are counted with his own",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-engine-reads-for-a-page-he-never-opened",
+   "patch": "breaks/566-the-engine-reads-for-a-page-he-never-opened.diff",
+   "why": "the engine reads games on Review's list for a player who has never opened the page",
+   "mustFailIn": [
+    "what the engine reads"
+   ]
+  },
+  {
+   "name": "the-bar-is-drawn-in-equal-parts",
+   "patch": "breaks/566-the-bar-is-drawn-in-equal-parts.diff",
+   "why": "each bar has equal parts whatever the results are",
+   "mustFailIn": [
+    "his phone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

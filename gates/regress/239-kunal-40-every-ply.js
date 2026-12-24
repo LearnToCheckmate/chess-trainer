@@ -88,6 +88,8 @@ const PIECE='(?:king|queen|rook|bishop|knight|pawn)';
 // the opponent to move (a threat the ply stops).
 const PRE=[
   ['reply: best reply is', /best reply is the PIECE move $/,['after']],                       // "Black’s best reply is the pawn move ...bxc6."
+  // RV81 (batch 18, B4): the reply is named without its piece word where what it does needs the room
+  ['reply: best reply is, no piece word', /best reply is $/,['after']],                         // "Black’s best reply is ...Bxf2 with check: it takes White’s pawn and White can take back, and the game is about even."
   ['reply: could play', /could play (?:the PIECE move )?$/,['after']],                          // "White could play the rook move 27.Rad1, and taking it with ..."
   ['reply: plays', /plays (?:the PIECE move )?$/,['after']],                                     // "White plays 11.Bxf6, threatening 12.Bxg7."
   ['reply: taken straight back', /can be taken straight back: $/,['after']],                    // "White’s rook takes a rook but can be taken straight back: ...Qxf2 with check."
@@ -104,6 +106,8 @@ const PRE=[
   ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|material): $'),['after']],   // "White wins Black’s pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1."
   // RV51 (batch 18, B4): the engine's line says by name what it wins, like for like crossed out
   ['reply: wins one piece for another (W7)', /(?:wins?|could win) a PIECE for a PIECE: $/,['after']],   // "Black wins a rook for a knight: ...Qxe4."
+  // RV81 (batch 18, B4): two pieces won for one
+  ['reply: wins two pieces for one (W7)', /(?:wins?|could win) a PIECE and a PIECE for a PIECE: $/,['after']],   // "Black wins a rook and a pawn for a bishop: ...Bxc3 29.Rde2 Bxe1 30.Rxe1."
   ['reply: wins two of a kind (W7)', /(?:wins?|could win) two PIECEs: $/,['after']],   // "Black could win two pawns: ...Nxg4 28.Qd7 Nxf2."
   ['reply: is mate next', /only legal move, and $/,['after']],                                  // "The only legal move, and 33.Rxd8 is mate next."
   ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1 mate."

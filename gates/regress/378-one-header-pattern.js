@@ -49,7 +49,7 @@ const SCREENS=[
   {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
-  {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
+  {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train-first'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
   {k:'drill',left:'back',title:/^Practice your mistakes$/,/* tall:true removed batch 18 B2 (LY24, his Desk 248 B): under 700 tall the drill has the one header and the count row under the buttons too, so it is read whole at se as Puzzles and Tactics are */store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Your mistakes/}},
   {k:'tactics',left:'back',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b),cnt:{prev:'Previous motif',next:'Next motif',txt:/^(Motif )?1 of \d+/ /* at 360 wide or less the count drops its word (#555 B2x, gate 346's cntW) - read at se since LY24's short-phone part */,sub:/^Fork$/}},
   {k:'review',left:'back',title:/^Game review$/,go:b=>RV.states['summary'](b)},
@@ -132,7 +132,7 @@ L.run(async()=>{
   // the menu - with the tier on the line under it (Puzzles), the counter under the buttons (the drill) and the switch off the top row with the motif
   // in the count chip (Tactics); the lesson's footer goes back with the chevron, not an X; the boards as before.
   const SIDE=[
-    {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train'](b)},
+    {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train-first'](b)},
     {k:'drill',title:/^Practice your mistakes$/,store:{ct_mymistakes:rows('Blunder',3)}},
     {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
     {k:'online',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20 */
