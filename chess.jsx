@@ -19024,7 +19024,8 @@ function AppMain(){
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
-      if(!page){if(!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
+      if(!acctLoadedRef.current){await acctReady();await rest(60);}   // right after the app is opened his games are not off the phone's store yet: an empty list would forget the spots kept. When they come this starts anew
+      if(!page){if(dead||!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g,sig=rows.length+':'+(rows[0]?rows[0].at:0),same=K.n===sig;
       if(!page&&same){if(!spotKnown(K))return;await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
       while(!dead&&gamesWarm(rows,8)>0)await rest(page?0:8);if(dead)return;   // the games are played out a few milliseconds at a time
