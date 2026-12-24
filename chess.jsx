@@ -6967,8 +6967,8 @@ const migLearnProg=(o)=>{if(!o||typeof o!=='object')return o;let ch=false;const 
 /* #550 antagonist A round 2 (P1, on ce729f6): the coach's slate (ct_coachtargets, synced) stores lesson NAMES and was never re-keyed, so a
    slate holding a renamed or removed lesson kept a ghost: the plan read 4 of 5, every refill was capped by the raw array and the ghost could not
    be swapped out, so the tier could never clear (true of "Petrov (Russian) Defense" since #549). Names are mapped through LIB_RENAMED, any name
-   the library no longer has is dropped, and duplicates go. LS42: one of the fourteen keeps its old name in the plan, where it asks for the one line it was
-   (planLines): under the whole lesson's name a plan of five learned lessons would have read as five begun. */
+   the library no longer has is dropped, and duplicates go. LS42: one of the fourteen (LIB_FOLDED) keeps its old name in the plan, where it asks
+   for the one line it was: under the whole lesson's name a plan of five learned lessons would have read as five begun. */
 const migSlate=(a)=>{if(!Array.isArray(a))return [];const have=new Set(LIB.map(l=>l.name));const out=[];for(const x of a){if(typeof x!=='string')continue;const n=LIB_RENAMED[x]||x;if((!LIB.length||have.has(libNow(n)))&&out.indexOf(n)<0)out.push(n);}return out;};   /* batch 17 SP1: before the library has loaded nothing is dropped (it cannot be checked yet); the slate is checked again when it arrives */
 const migTrain=(o)=>{if(!o||typeof o!=='object')return o;let ch=false;const out={...o};
   for(const k of Object.keys(o)){const to=libNow(k);if(to===k)continue;ch=true;const a=out[to],b=o[k];
@@ -21029,7 +21029,7 @@ function AppMain(){
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
       const _CO=(()=>{const msg=coachTake(review);if(!msg)return null;   // coach take (#310); the words are coachTake's (RV53, RV69)
               let trainIdx=-1;
-              if(review.openingName&&review.openingName.name){const nm=libNow(String(review.openingName.name).split(' · ')[0]);   /* LS42: a King's Indian Attack is a line of the R\u00e9ti Opening's lesson. PL13: the lesson of that very name, else the trap lesson of that opening ('Stafford Gambit'); a name inside another ('Indian Defense') led to a lesson on something else */
+              if(review.openingName&&review.openingName.name){const nm=libNow(String(review.openingName.name).split(' · ')[0]);   /* LS42: a King's Indian Attack is a line of the Réti Opening's lesson. PL13: the lesson of that very name, else the trap lesson of that opening ('Stafford Gambit'); a name inside another ('Indian Defense') led to a lesson on something else */
                 trainIdx=LIB.findIndex(o=>o&&o.name===nm);if(trainIdx<0)trainIdx=LIB.findIndex(o=>o&&o.name&&o.name.startsWith(nm+':'));}
               return {msg,trainIdx};})();
       return(
