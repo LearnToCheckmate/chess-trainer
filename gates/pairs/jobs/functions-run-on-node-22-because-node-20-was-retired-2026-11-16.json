@@ -1,6 +1,6 @@
 {
  "job": "functions-run-on-node-22-because-node-20-was-retired-2026-11-16",
- "about": "functions/package.json names Node.js 22 in engines.node, the runtime the deployed functions use (Google decommissioned 20 on 2026-10-30). Gate 126's TC-R202h line reads the file in plain Node, no browser, no network; only that line is graded. One situation, because the gate drives no screen. NOT COVERED: that the deploy itself succeeds (his firebase deploy) and the 2027-04-30 deprecation of 22, noted in functions/README.md.",
+ "about": "functions/package.json names a Node.js that Google deploys in engines.node: 22 when this job landed, 24 since batch 18 AC24 (Google decommissioned 20 on 2026-10-30). Gate 126's TC-R202h line reads the file in plain Node, no browser, no network; only that line is graded. One situation, because the gate drives no screen. NOT COVERED: that the deploy itself succeeds (his firebase deploy) and the end of 24 in 2028, noted in functions/README.md.",
  "gate": "gates/regress/126-scanboard-server.js",
  "checks": ["TC-R202h "],
  "build": "never",

@@ -24,7 +24,12 @@ is deleted instead of deployed. The steps below are the new ones.
    itself, after he has made his account and key at Anthropic: `claude/agents/sc7/his-steps.md`. If the Functions page of the console
    lists `askWhy` today, that is the old one, which asks Gemini: SC7's deploy replaces it, or delete it there until then
    (`firebase functions:delete askWhy --region us-central1`).
-   So in the sitting's list, "deploy the functions from main" means the server review copy, neither `scanBoard` nor `askWhy`.
+   So in the sitting's list, "deploy the functions from main" does not mean `scanBoard`.
+   CHANGED by AC24 (24 Dec 2026): in front of the sitting's first deploy, once, `firebase --version` must say 14.26.0 or newer, the first that knows
+   Node 24, on which our functions run (it was Node 22); an older one: `npm install -g firebase-tools`. A deploy with `--only` moves the
+   functions it names and no other, and each one named goes up on Node 24. `scanBoard`, the one of ours that stands on the server by our records,
+   is on Node 22 and is deleted in step 2, so it needs no move. `firebase functions:list` shows what stands there and on which Node. Which
+   function goes up in the sitting and which one waits: the table under "Before any deploy" in `functions/README.md`.
 5. **Try once on his phone, signed in or not:** New game > Scan with camera, then the same with the phone in airplane mode: the board is found, read, and
    Check the board comes up.
 

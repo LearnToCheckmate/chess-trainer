@@ -82,7 +82,18 @@ L.run(async()=>{
     L.say(!!a.r&&a.r.ok===true&&a.r.fen===FEN+' w KQkq - 0 1','TC-R202g the reply reader keeps only the answer text, '+name+' ('+(a.r?(a.r.fen||a.r.reason):(a.e&&a.e.message))+')',a.r||(a.e&&a.e.message));}
   // ── TC-R202h [batch 13, jobs/functions-run-on-node-22-because-node-20-was-retired-2026-11-16]: Google decommissioned Node.js 20 on
   // 2026-10-30 and a deploy on it stops. The repository must name the runtime the deployed functions use. Read from the tree the gate
-  // runs in (not CT_FN_SRC), no browser. Node.js 22 is deprecated 2027-04-30; 24 is the next step (functions/README.md).
+  // runs in (not CT_FN_SRC), no browser.
+  // RE-KEYED [batch 18 AC24, jobs/the-server-part-runs-on-node-24-2026-12-24]: 24, it was 22. Google looks after 24 until 2028-04-30 and takes a deploy with it until 2028-10-31 (22: 2027-04-30 and
+  // 2027-10-31; the table inside firebase-tools 16.0.1). THREE LINES BESIDE IT hold the papers to the file: TC-AC24a functions/README.md names the same Node; TC-AC24b every page of steps that
+  // tells him to deploy a function (functions/README.md and the .md files of claude/agents) says before its first such command that firebase --version must be 14.26.0 or newer, the first that
+  // knows Node 24; TC-AC24c the README's table has every function index.js exports, and none that it does not, so what goes along with a deploy is said for each.
   {let eng=null,err='';try{eng=(JSON.parse(require('fs').readFileSync(path.join(__dirname,'..','..','functions','package.json'),'utf8')).engines||{}).node;}catch(e){err=String(e.message).slice(0,80);}
-   L.say(eng==='22','TC-R202h functions/package.json says engines.node "22", the runtime Google still deploys ('+(eng===undefined?'no engines.node':eng===null?'unreadable '+err:eng)+')',eng);}
+   L.say(eng==='24','TC-R202h functions/package.json says engines.node "24", the runtime Google takes a deploy with until 31 October 2028 ('+(eng===undefined?'no engines.node':eng===null?'unreadable '+err:eng)+')',eng);
+   const fs=require('fs'),ROOT=path.join(__dirname,'..','..'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},readme=rd('functions/README.md');
+   const said=(/^Runtime: Node\.js (\d+) /m.exec(readme)||[])[1];L.say(!!said&&said===eng,'TC-AC24a functions/README.md names the same Node: '+(said||'none')+' there, '+eng+' in package.json',{said,eng});
+   const md=[];const walk=(d)=>{for(const e of fs.readdirSync(path.join(ROOT,d),{withFileTypes:true})){if(e.isDirectory()){if(e.name!=='gatelogs')walk(d+'/'+e.name);}else if(/\.md$/.test(e.name))md.push(d+'/'+e.name);}};walk('claude/agents');
+   const steps=['functions/README.md',...md].map(f=>{const t=rd(f),i=t.search(/firebase deploy --only functions:\w/);return i<0?null:{f,ok:/`firebase --version` must say 14\.26\.0 or newer/.test(t.slice(0,i))};}).filter(Boolean),late=steps.filter(x=>!x.ok).map(x=>x.f);
+   L.say(steps.length>=3&&!late.length,'TC-AC24b each of the '+steps.length+' pages that tell him to deploy a function says first which firebase-tools it takes, 14.26.0 or newer ('+(late.length?'not: '+late.join(', '):steps.map(x=>x.f).join(', '))+')',steps);
+   const part=(readme.split('\n## ').find(x=>/^Before any deploy/.test(x))||''),rows=part.split('\n').filter(l=>/^\| `/.test(l)).map(l=>l.split('|')[1]).join(' '),named=(rows.match(/`(\w+)`/g)||[]).map(x=>x.slice(1,-1)).sort(),have=Object.keys(m).sort();
+   L.say(have.length>=10&&JSON.stringify(named)===JSON.stringify(have),'TC-AC24c the README says of each of the '+have.length+' functions index.js exports whether it stands on the server and whether it goes along ('+(have.filter(x=>!named.includes(x)).concat(named.filter(x=>!have.includes(x))).join(', ')||'all of them')+')',{named,have});}
 },'126-scanboard-server');
