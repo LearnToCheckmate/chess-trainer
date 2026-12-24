@@ -52,7 +52,7 @@ async function measure(b,geo,st){
     const so=by(/^Sound/);if(so)M_(geo,st,'sound.row',so.t+' h'+so.h);
     const lr=by(/^Layout readout/);if(lr)M_(geo,st,'readout.row',lr.t+' h'+lr.h);
     const lo=by(/^Layout overlay/);if(lo)M_(geo,st,'overlay.row',lo.t+' h'+lo.h);
-    const chips=rows.filter(x=>/^(Classic|Merida|Chessnut|Spatial|Symbol)$/.test(x.t));if(chips.length)M_(geo,st,'piecechips.h',chips.map(x=>x.h).join(','));
+    const chips=rows.filter(x=>/^(Classic|Chessnut|Spatial|Symbol)$/.test(x.t));if(chips.length)M_(geo,st,'piecechips.h',chips.map(x=>x.h).join(','));
     const links=rows.filter(x=>x.tag==='A');if(links.length)M_(geo,st,'footerlinks.h',links.map(x=>x.t+' '+x.h).join(','));
     const colours=rows.filter(x=>/^(Forest|Walnut|Ocean|Dusk|Coral|Graphite|Slate|Stone Keep|Parchment|Dragonstone|Royal|Candy)$/.test(x.t));M_(geo,st,'colourchips',colours.length+' x '+(colours[0]?colours[0].w+'x'+colours[0].h:'-'));
     const skins=rows.filter(x=>/^(🔭♟️|📜⚔️)/.test(x.t));if(skins.length)M_(geo,st,'skins.h',skins.map(x=>x.h).join(','));

@@ -568,7 +568,7 @@ if(blk('F'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
   // scrollers went to 0, and the assertion still PASSED while its text read "below the fold at this geometry".
   // The damage moves to the sentence when the geometry changes, which is the shape of every containment trap in
   // CLAUDE.md: the thing being detected is absorbed by the mechanism doing the asserting.
-  const pr=await REACH(b,'@look-pc-merida','[data-ct="look"]');
+  const pr=await REACH(b,'@look-pc-spatial','[data-ct="look"]');
   // #550 helper B (jobs/pages-that-scroll-must-fit-on-one-screen-2026-11-11, AUD-H12): the Look card was made to fit 375x761, and it fits
   // 375x730 too (gate 159 TC-INV-08s), so there the chips are ON screen at rest; on a shorter screen they are still below the fold and
   // reached by scrolling. Which of the two is EXPECTED is fixed per geometry (730 tall and over: on screen), so neither branch can pass
@@ -577,12 +577,12 @@ if(blk('F'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
   const _fits=pr.vh>=730||(pr.vh<620&&pr.vw<360);
   L.say(pr.found&&(_fits?pr.restOn:!pr.restOn)&&pr.onScreen&&pr.hit,
     g.n+': TC-MN-032 the piece-set chips sit below the preview board, '+(_fits?'ON SCREEN at rest at this geometry (the card fits)':'genuinely below the fold at this geometry, and a finger reaches them by scrolling the Look card')+' (at rest '+pr.restTop+' of '+pr.vh+') - and they are hit-testable',pr);
-  await CTTAP(b,'look-pc-merida',500);
+  await CTTAP(b,'look-pc-spatial',500);
   const pset=await LS(b,'ct_pieceSet');
-  const pressed=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="look-pc-merida"]');
+  const pressed=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="look-pc-spatial"]');
     return p?p.getAttribute('aria-pressed'):null;});
-  L.say(pset==='merida'&&pressed==='true',
-    g.n+': TC-MN-032b a piece set chosen in the same way stores ct_pieceSet=merida and marks itself pressed',{pset,pressed});
+  L.say(pset==='spatial'&&pressed==='true',
+    g.n+': TC-MN-032b a piece set chosen in the same way stores ct_pieceSet=spatial and marks itself pressed',{pset,pressed});
   L.say(b.errs.length===0,g.n+': zero app errors on the Look screen',b.errs.slice(0,3));
   await b.close();
 }
