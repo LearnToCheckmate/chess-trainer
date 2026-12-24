@@ -3653,6 +3653,7 @@ As a player I see no difference; as a builder I read only code that can run.
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 - A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
 - A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+- Home has no card headed Your coach or Continue: the coach's line and the Today card say it, as they did. The two were built and never drawn since #550. (TC-LY35e)
 ### US-R327 The app can move to a new address, and what I have saved moves with me
 *Added in batch 18 (#557, builder seat B12), jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23 (WB4), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: a phone keeps what the app has saved under the address it was saved at, so a new address would open empty. Off until a new address is set.*
 As a player with months of lessons, puzzles and games at the old address, I open the new one and find all of it there.
@@ -3679,7 +3680,6 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
-- Home has no card headed Your coach or Continue: the coach's line and the Today card say it, as they did. The two were built and never drawn since #550. (TC-LY35e)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
 As a player who plays here, I find the games I have finished in Your games, with their reviews.
