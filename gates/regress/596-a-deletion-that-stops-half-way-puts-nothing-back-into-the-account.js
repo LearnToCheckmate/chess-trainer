@@ -76,7 +76,7 @@ const STORE={ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_regrade550
 // ── the page's own lines ──
 const lift=(html)=>{const one=(re)=>((re.exec(html)||[])[1]||'');
   const fac=[/\n[ \t]*(deleteAccount:function\(\)\{[^\n]*)/,/\n[ \t]*(onGone:function\(cb\)\{[^\n]*)/,/\n[ \t]*(onDocGone:function\(cb\)\{[^\n]*)/].map(one).filter(Boolean).join('\n');
-  const writer=one(/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/);
+  const writer=one(/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d(?:,was)?\)\{[^\n]*)\n/);
   const i=html.indexOf('C._deleteAccount = async function(){'),j=i<0?-1:html.indexOf('\n      onAuthStateChanged(',i),del=i<0||j<0?'':html.slice(i,j);
   const a=html.indexOf('function _hOk(h)'),z=a<0?-1:html.indexOf('C._handleResolve=',a),claim=a<0||z<0?'':html.slice(a,z);
   const srv=one(/\n[ \t]*(C\._leftovers=async function\(\)\{[^\n]*)\n/);   // AC23: the page's call to our own function
@@ -105,8 +105,8 @@ const FS=function(read,keep){const cp=(o)=>o===undefined?undefined:JSON.parse(JS
     deleteDoc:async(r)=>{ask('delete',r.path);delete D[r.path];sv();},
     writeBatch:()=>{const ops=[];return {update:(r,v)=>ops.push(['u',r.path,v]),set:(r,v,o)=>ops.push(['s',r.path,v,o]),delete:(r)=>ops.push(['d',r.path]),commit:async()=>{ask('batch',ops.length?ops[0][1]:'');const ex=new Set(Object.keys(D));
       for(const [k,p] of ops){if(k==='u'&&!ex.has(p))throw er('not-found');if(k==='d')ex.delete(p);else ex.add(p);}for(const [k,p,v,o] of ops)write(k,p,v,o);sv();}};},
-    runTransaction:async(db,fn)=>{const ops=[];const r=await fn({get:async(x)=>{ask('get',x.path);return snap(x.path);},set:(x,v,o)=>{ops.push(['s',x.path,v,o]);},update:(x,v)=>{ops.push(['u',x.path,v]);},delete:(x)=>{ops.push(['d',x.path]);}});
-      for(const [k,p] of ops)ask(k==='d'?'delete':'set',p);for(const [k,p,v,o] of ops)write(k,p,v,o);sv();return r;},
+    runTransaction:async(db,fn)=>{const ops=[];const r=await fn({get:async(x)=>{ask('get',x.path);return snap(x.path);},set:(x,v,o)=>{ops.push(['s',x.path,v,o]);},update:(x,...a)=>{ops.push(a.length===1?['u',x.path,a[0]]:['f',x.path,a]);},delete:(x)=>{ops.push(['d',x.path]);}});
+      for(const [k,p] of ops)ask(k==='d'?'delete':'set',p);for(const [k,p,v,o] of ops){if(k==='f'){if(!has(p))throw er('not-found');for(let n=0;n<v.length;n+=2)put(D[p],v[n] instanceof FieldPath?v[n].p:String(v[n]).split('.'),v[n+1]);}else write(k,p,v,o);}sv();return r;},   /* f: an update by field path, as the page's own save makes it (batch 18 B44) */
     arrayRemove:(...items)=>({__op:'remove',items}),arrayUnion:(...items)=>({__op:'union',items})};
   return {F,log,how,docs:()=>cp(D),has,get:(p)=>cp(D[p]),set:(p,v)=>{if(v===null)delete D[p];else D[p]=cp(v);sv();}};};
 
@@ -132,7 +132,7 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
    const on=()=>{try{new MutationObserver(look).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(x){}};if(document.documentElement)on();else document.addEventListener('DOMContentLoaded',on);}
   const base={ready:true,
     onAuth(cb){cbs.push(cb);setTimeout(()=>{try{cb(pub(auth.currentUser));}catch(e){}},40);return ()=>{};},onGone(cb){if(C.onGone)C.onGone(cb);},onDocGone(cb){if(C.onDocGone)C.onDocGone(cb);},
-    load(){calls.push(['load',Date.now()]);return C._load();},save(d){calls.push(['save',Date.now(),Object.keys(d||{}).join('+')]);return C._save(d);},
+    load(){calls.push(['load',Date.now()]);return C._load();},save(d,was){calls.push(['save',Date.now(),Object.keys(d||{}).join('+')]);return C._save(d,was);},
     deleteAccount(){calls.push(['delete',Date.now()]);return C.deleteAccount();},
     signOut:async()=>{calls.push(['sign out',Date.now()]);ps('g596out','1');auth.currentUser=null;emit();},
     signIn:async()=>{calls.push(['sign in',Date.now()]);ps('g596out','0');ps('g596in',String(Date.now()));auth.currentUser=mk();emit();return pub(auth.currentUser);},

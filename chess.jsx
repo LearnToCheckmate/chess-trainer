@@ -13017,6 +13017,12 @@ function AppMain(){
      everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
   const syncSeqRef=useRef({n:0,sent:-1,done:null});
   const pasteAcctRef=useRef(null);   /* AC16: his pasted and played games as the account was read to have them: the text, or null */
+  /* batch 18 AC17, AO-5 of the final read (rule 10): A BACKUP IS TAKEN AT ONCE OR REFUSED. One that was on its way when the line went waited in the page and was sent the next morning, over what his other
+     device had put into the account since. Now the page asks the server (index.html, send): it refuses where there is no line, and where the account is not the one this backup was put together with
+     (syncBaseRef: the account as the pull read it), 'ct/stale'. The second is read and put together again at once. The first is tried again by itself, for nothing else brings it up: after 20 seconds,
+     then 40, up to 5 minutes (syncLate; rule 8 counts these too), at once when the connection comes back, and with his next change or his coming back to the app. It is said once, not at every try. */
+  const syncBaseRef=useRef(null),syncLateRef=useRef({n:0,t:0,stale:0});
+  const syncLate=()=>{const late=syncLateRef.current,a=syncAloneRef.current;clearTimeout(late.t);late.t=setTimeout(()=>{if(!syncDirtyRef.current||!syncPulledRef.current||acctHoldRef.current)return;if(a.n>=SYNC_ALONE_MAX){a.owed=true;return;}a.n++;syncDirtyRef.current=false;syncTake();},20000*Math.pow(2,Math.min(4,late.n++)));};
   const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n&&h.sent>=h.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
@@ -13028,10 +13034,15 @@ function AppMain(){
       if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,over&&over.ct_pasted!==undefined?null:evalCacheAll());/* after a pull the reviews are beside the rows already */if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
-        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(pzOwes())Promise.resolve(C.save({pz:pzSend()})).catch(()=>{pzAcctRef.current=null;});/* AO-5: his puzzles are not part of what is too large */if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
       if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
-      const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
-      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+      const hn=hintSeqRef.current.n,late=syncLateRef.current;   /* AC13: the last backup before a sign-out takes his puzzles along, and, AC20, the colours, the style and the hint choices; AO-5: every other takes the puzzles along when the account lacks some */
+      Promise.resolve(C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),...(done?lookForSyncRef.current():null)},syncBaseRef.current))
+        .then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);clearTimeout(late.t);late.n=late.stale=0;if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}})
+        .catch((err)=>{pzAcctRef.current=null;if(acctHoldRef.current){if(done)done(false);return;}
+          if(err&&err.code==='ct/stale'&&late.stale<3){late.stale++;syncTake();return;}   /* AO-5: another device was quicker: the account is read again at once, both are put together, and that goes up. Whoever waits for this backup (syncFlush) goes on waiting */
+          if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */
+          if(!late.n)toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;syncLate();});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
   /* AC15: the puzzles of the account, or of another tab, beside this page's: what either has solved, and the better of each number. Nothing new is no change, or two tabs would answer each other for ever */
@@ -13167,8 +13178,15 @@ function AppMain(){
   const pzForSync=()=>{const o={streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current},m=pzSolvedRef.current,i=pzOSolvedIdsRef.current;
     if(m&&Object.keys(m).length)o.solved=m;if(i&&Object.keys(i).length)o.onlineIds=i;return o;};
   const pzForSyncRef=useRef(pzForSync);pzForSyncRef.current=pzForSync;
-  /* AC20: the colours, the style and the hint choices as they go up: without the colours or the style that the last player left on this phone and nobody has changed since */
-  const lookForSync=()=>{const s=syncRef.current,o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()};if(leftHere('ct_theme',String(s.theme)))delete o.theme;if(leftHere('ct_skin',String(s.skin)))delete o.skin;return o;};
+  /* AO-5: does the account lack any of his puzzles that are here? pzAcctRef: the account's as this page last read or sent them; null: not known, or the last sending was refused */
+  const pzAcctRef=useRef(null);const pzSend=()=>(pzAcctRef.current=pzForSync());
+  const pzOwes=()=>{const a=pzAcctRef.current||{},o=pzForSync(),lacks=(m,c)=>Object.keys(m||{}).some(id=>m[id]&&!(c&&c[id])),more=(k)=>(+o[k]||0)>(+a[k]||0);
+    return lacks(o.solved,a.solved)||lacks(o.onlineIds,a.onlineIds)||['best','xp','online','streakAt'].some(more)||(!o.streakAt&&!a.streakAt&&more('streak'));};
+  /* AC20: the colours, the style and the hint choices as they go up: without the colours or the style that the last player left on this phone and nobody has changed since. AO-5: and only what the account
+     is not known to have (ct_looksent, hintSeqRef), so a colour his other device picked is not put back by a hint chosen here; all: a new account gets everything */
+  const lookForSync=(all)=>{const s=syncRef.current,o={};let sent=[];if(!all)try{sent=(localStorage.getItem('ct_looksent')||'').split(',');}catch(e){}
+    if(sent[0]!==String(s.theme)&&!leftHere('ct_theme',String(s.theme)))o.theme=s.theme;if(sent[1]!==String(s.skin)&&!leftHere('ct_skin',String(s.skin)))o.skin=s.skin;
+    if(all||hintSeqRef.current.n>hintSeqRef.current.sent)o.hintprefs=readHintPrefs();return o;};
   const lookForSyncRef=useRef(lookForSync);lookForSyncRef.current=lookForSync;
   /* what a backup that could not be made says. With the store full the usual words would be false: what it refused is not on this device. */
   const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
@@ -13229,7 +13247,8 @@ function AppMain(){
       try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0]),waits:syncHeldRef.current};}catch(e){}
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
-      syncViaPushRef.current=false;syncSaveRef.current(over);
+      syncBaseRef.current=d;pzAcctRef.current=(d&&d.pz)||null;   /* AO-5 */
+      syncViaPushRef.current=false;syncSaveRef.current(over);if(Object.keys(lookForSyncRef.current()).length)setHintTick(n=>n+1);   /* AO-5: colours, a style or a hint choice whose own save was refused go up now */
     }).catch(()=>{if(dead)return;syncQuietRef.current=false;if(syncSeqRef.current.done)syncSeqRef.current.done(false);
       if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(syncFailMsg(),'err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
       const again=()=>{if(!dead)setSyncTry(n=>n+1);};syncAgainRef.current={at:Date.now(),go:again};retry=setTimeout(again,20000*Math.pow(2,Math.min(4,syncFailRef.current++)));try{window.addEventListener('online',again,{once:true});}catch(e){}});
@@ -16146,7 +16165,7 @@ function AppMain(){
         const data=await C.load();if(acctHoldRef.current)return;if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
         if(data){cloudTopInRef.current(data,false);cloudTopRef.current=u.uid;   /* AC17: the same take-in the pull makes when this read fails (cloudTopIn) */
         }else{cloudTopRef.current=u.uid;
-          const _p0=C.save({...lookForSyncRef.current(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
+          const _p0=C.save({...lookForSyncRef.current(true),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
         }
       }catch(e){}
     });
@@ -16156,7 +16175,7 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,p=C.save(lookForSyncRef.current());Promise.resolve(p).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,o=lookForSyncRef.current();if(!Object.keys(o).length)return;Promise.resolve(C.save(o)).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
     return ()=>clearTimeout(t);
   },[theme,skin,cloudUser,hintTick]);   /* AC19: a hint choice goes up by this door too (setHintFor), behind the pull and the hold */
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
@@ -16166,7 +16185,7 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #550 cg5 SYN-11: the puzzle backup waits for the account's copy to come down (syncPulledRef, as the progress push does), so a fresh
        device's streak 0 is never written over the account's streak before the pull has merged it */
-    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
+    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}if(syncTimer.current||!pzOwes())return;   /* AO-5: a backup that is about to go takes them along; and what the account has is not sent */try{Promise.resolve(C.save({pz:pzSend()})).catch(()=>{pzAcctRef.current=null;});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
     return ()=>{clearTimeout(t1);if(t2)clearTimeout(t2);};
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
