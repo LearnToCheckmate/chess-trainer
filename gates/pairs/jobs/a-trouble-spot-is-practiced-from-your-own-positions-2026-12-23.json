@@ -1,18 +1,22 @@
 {
  "job": "a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23",
- "about": "DR13 (#557, batch 18 B13; the second screen of the picture on question 293, his answer A at 4:42pm ET on 23 Dec 2026): a trouble spot is practiced from the positions of his own games where it slipped. Gate 567's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js): which positions, in which order, and never the same move over and over (spotDeal); the deeper look that keeps a position or lets it go (spotProve); the run that is played on, with what his opponents played there first and the engine's best after that (spotReply, spotRun); the sentence off the board, 27 positions with the words written by hand, and over the 171 misses of his 40 games of gates/fixtures/kunal every piece, pin and attack it names checked on the board without the app's rule (spotIdea); what a tap on Practice opens, today and on the day a missed position comes back (spotQueue, spotMark); and the two stores. The practice on the screen is in the second file, --page.json.",
+ "about": "DR13 (#557, batch 18 B13; the second screen of the picture on question 293, his answer A at 4:42pm ET on 23 Dec 2026): a trouble spot is practiced from the positions of his own games where it slipped. Gate 567's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js): which positions, in which order, and never the same move over and over (spotDeal); the deeper look that keeps a position or lets it go (spotProve); the run that is played on, with what his opponents played there first and the engine's best after that (spotReply, spotRun); the sentence off the board, 31 positions with the words written by hand, and over the 172 misses of his 40 games of gates/fixtures/kunal every piece, pin and attack it names checked on the board without the app's rule (spotIdea); which eight of a deal make the practice, a lost game and a move without a reason left for last (spotEight, after the second reader of 24 Dec); what a tap on Practice opens, today and on the day a missed position comes back (spotQueue, spotMark); and the two stores. The practice on the screen is in the second file, --page.json.",
  "gate": "gates/regress/567-a-trouble-spot-is-practiced-from-your-own-positions.js",
  "env": {
   "CT_G567_ONLY": "node"
  },
  "checks": [
-  "^TC-DR13[a-j] "
+  "^TC-DR13[a-k] "
  ],
  "build": "never",
  "situations": [
   {
    "name": "node (which positions, and the run)",
    "match": "^TC-DR13[a-dj] "
+  },
+  {
+   "name": "node (which eight)",
+   "match": "^TC-DR13k "
   },
   {
    "name": "node (the sentences)",
@@ -98,6 +102,30 @@
    "why": "when two phones' practice is put together the older answer to a position wins",
    "mustFailIn": [
     "node (the stores)"
+   ]
+  },
+  {
+   "name": "a-guard-is-help-against-a-pawn",
+   "patch": "breaks/567-a-guard-is-help-against-a-pawn.diff",
+   "why": "a move that pins the pawn that attacks his knight is said to look after the knight, though a guard does not keep a pawn from taking it",
+   "mustFailIn": [
+    "node (the sentences)"
+   ]
+  },
+  {
+   "name": "a-lost-game-is-practiced",
+   "patch": "breaks/567-a-lost-game-is-practiced.diff",
+   "why": "he is asked for the best move of a game that was lost anyway, while there are other positions",
+   "mustFailIn": [
+    "node (which eight)"
+   ]
+  },
+  {
+   "name": "a-move-without-a-reason-comes-in-its-turn",
+   "patch": "breaks/567-a-move-without-a-reason-comes-in-its-turn.diff",
+   "why": "a position whose move no rule finds a reason for takes the place of one that teaches something, and ends with \"The move here is h4\"",
+   "mustFailIn": [
+    "node (which eight)"
    ]
   }
  ],
