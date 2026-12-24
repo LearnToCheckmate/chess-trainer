@@ -1,0 +1,26 @@
+# This repository is public. Nothing of an Apple account may ever be in it.
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+AuthKey_*
+
+# what the build machine fetches and makes
+node_modules/
+www/
+App/App/public/
+App/App/capacitor.config.json
+App/App/config.xml
+App/Version.xcconfig
+App/CapApp-SPM/symlinks/
+App/CapApp-SPM/Package.resolved
+App/CapApp-SPM/.build/
+capacitor-cordova-ios-plugins/
+App/build/
+DerivedData/
+xcuserdata/
+*.ipa
+*.xcarchive
+.DS_Store

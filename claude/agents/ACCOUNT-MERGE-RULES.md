@@ -1,7 +1,7 @@
-# The account: how two phones agree (AC12 and AC13, batch 18, #557)
+# The account: how two phones agree (AC12, AC13 and AC17, batch 18, #557)
 
-Read this before you change anything that is stored in the account. The same nine rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
-app to them, gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
+Read this before you change anything that is stored in the account. The same eleven rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
+app to them (gate 573 to rules 10 and 11), gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
 
 ## How it runs
 
@@ -23,6 +23,8 @@ minutes; and at once when the connection comes back, when he comes back to the a
 | 7 | **What is on the screen in front of him waits** (`syncFrontRef`): the board settings while he is at a board, a list while its sheet is open. The account has the merged copy at once. The phone takes it when he leaves that screen by any way, comes back to the app, or opens it again. | The evaluation bar came or went and the board jumped; a row moved under his finger. |
 | 8 | **At most four backups start with nobody touching the app**, whatever asks for them. The next one waits for a touch, and goes up at the next opening in any case. | This one is for the loop nobody has found yet. |
 | 9 | **What he has earned is never lost by a merge.** Ticks, finished lessons and achievements are unions. Signing out with "Remove my data" sends what is still waiting first, and asks him if it cannot. | A tick or a lesson from the last seconds, or from a day offline, was gone for good. |
+| 10 | **Nothing of his goes up before the account has been read from the server.** An answer out of the phone's own cache is no answer (`_load` in index.html: `getDocFromServer`, and a refusal of anything marked `fromCache`): the read has failed and is made again. His progress, his puzzles and the board colours wait for it. What the account holds beside his progress (colours, style, hint choices, free Coach looks) is taken in by the same read when the one at sign-in failed (`cloudTopIn`), and his puzzles at every read (`pzIn`: solved puzzles joined id by id, XP and counts the larger), before this phone's go up. An empty list of solved puzzles is never sent (`pzForSync`). | On a line that carries nothing, with one small save waiting, Firestore answered the read from its cache with that save's fields only. The app took it for the whole account and sent the phone's old copy over it: what the other phone had done since was gone. And a phone that was open while the other one solved puzzles sent its own older XP over the account's, and an empty list wiped the account's solved puzzles. |
+| 11 | **What a full store refuses is still a change.** The text is kept beside the store (`syncUnkept`), with its time, counted, and sent like any other; every pull offers it to the store again. The phone says so in words that are true for a signed-in player, and Sign out with "Remove my data" asks first while any of it has not arrived. | On a full phone a signed-in player's new lesson, streak day or cleared card was neither on the phone nor in the account, the message told him to sign in, and Sign out cleared the phone as if all of it had been sent. |
 
 ## What was tried (23 Dec 2026)
 
