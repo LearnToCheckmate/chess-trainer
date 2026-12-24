@@ -4614,14 +4614,14 @@ function reviewText0(a,ctx){
       better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+(lossP>=1.5?' was better.':' was the steadier move.'));
       if(why){betterS=theirs?('Better for them was '+bmN+'.'):(bmN+' was better.');betterW=rtCap(why)+'.';}}
     const take3m=!!(r.usedBest&&r.w==='W3'&&r.take);
-    let chance='';if(L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&(!r.usedBest||take3m)){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
+    let chance='',chance0='';if(L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&(!r.usedBest||take3m)){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
         if(f.length>=2&&bn>=1&&pcb)cl='a '+RT_PW[pcb.t]+' fork of '+((f[0].t===f[1].t&&f[0].t!=='k')?(V.P(Ot)+' two '+RT_PW[f[0].t]+'s'):(V.P(Ot)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq));
         else if(bWon)cl='which wins '+bWon;
         else if(whyB)cl=':'+whyB;
         else if(take3m&&ctx.pos.board[bm.tr][bm.tc])cl=':it takes '+V.P(Ot)+' '+RT_PW[ctx.pos.board[bm.tr][bm.tc].t];
         else if(eB>=1.5)cl='which kept '+(mine?'you':theirs?'them':(M==='w'?'White':'Black'))+' '+(eB>=3?'winning':'clearly better');
         const gone=!mine&&eB>=1.5&&eM<0.5?(', and let the '+(eB>=3?'win':'lead')+' go'):'';
-        chance=(mine?'You':theirs?'Your opponent':(M==='w'?'White':'Black'))+' missed '+bmN+(!cl?'':cl[0]===':'?(': '+cl.slice(1)):(', '+cl))+((cl&&cl[0]===':')?'':gone)+'.';if(chance.length>maxw)chance='';}catch(x){chance='';}}
+        chance=(mine?'You':theirs?'Your opponent':(M==='w'?'White':'Black'))+' missed '+bmN+(!cl?'':cl[0]===':'?(': '+cl.slice(1)):(', '+cl))+((cl&&cl[0]===':')?'':gone)+'.';chance0=gone?chance.replace(gone+'.','.'):'';if(chance.length>maxw)chance='';}catch(x){chance='';}}
     if(L==='Miss'&&!chance&&!mine&&eB>=1.5&&eM<0.5)head=(theirs?'Your opponent':(M==='w'?'White':'Black'))+' let the '+(eB>=3?'win':'lead')+' go.';
     if(L==='Miss'&&!chance&&r.w==='W3'&&/ missed /.test(r.t||''))head='';   /* 'You missed a mate in three that starts 18...Rxd4 with check.' is the chance itself */
     if(r.w==='W8'){   // 4e: say so plainly and point to the best button (Q6)
@@ -4666,7 +4666,8 @@ function reviewText0(a,ctx){
         if(b1)return {line:b1,more:fitM([b1.indexOf(better)>=0?'':betterW,'Tap best to see it on the board.',stillTxt?'':st,num0]),rung:'W8'};}
       return {line,more:fitM([better,'Tap best to see it on the board.',(stillTxt||(W&&W.said))?'':st,num0]),rung:'W8'};}
     if(chance){   /* RV81: a Miss - the chance leads; what the move itself lost follows it when the box holds both, and waits behind the tap when it does not */
-      const both=(take3m?[r.cmp]:[r.t,r.mid,r.short]).filter(Boolean).map(x=>chance+' '+x).find(x=>x.length<=maxw),cutM=!!both&&!take3m&&/^W[17]$/.test(r.w)&&both.indexOf(r.t)<0;   /* cutM: a line's short form stands in the box, so the whole of it waits behind the tap here too */
+      /* the gate of RV51 (443) at 17...Nxh2+: 'Black missed 17...Bh3 with check, which kept Black winning, and let the win go.' left the knight it lost behind the tap; ', and let the win go' gives way to what was lost, which 'kept Black winning' already implies */
+      const lost0=(take3m?[r.cmp]:[r.t,r.mid,r.short]).filter(Boolean),both=[chance,chance0].filter(Boolean).map(h=>lost0.map(x=>h+' '+x).find(x=>x.length<=maxw)).find(Boolean),cutM=!!both&&!take3m&&/^W[17]$/.test(r.w)&&both.indexOf(r.t)<0;   /* cutM: a line's short form stands in the box, so the whole of it waits behind the tap here too */
       return {line:both||fit([chance]),more:fitM([both&&!cutM?'':take3m?(r.cmp||''):r.t,stillTxt?'':st,num0]),rung:r.w};}
     const c3s=r.w==='W3'?[r.cmp,r.cmpS].filter(Boolean).find(x=>(head+' '+x+' '+r.t).length<=maxw):null,h3=c3s?(head+' '+c3s):head;   /* RV81 (B1-13): the capture played is set beside the capture missed, when the box holds both */
     let line=fit([h3,r.t]);if(r.t&&line.indexOf(r.t)<0)line=[r.mid,r.short].filter(Boolean).map(x=>fit([head,x])).find(l=>l.length>head.length)||line;   // 4g: a reason that does not fit is replaced by a shorter form of it, never dropped (RV74: the one that still names both pieces first)
