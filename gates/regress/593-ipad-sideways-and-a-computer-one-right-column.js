@@ -40,7 +40,7 @@ const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home');
 const PADS=['w1180h820','w1024h768','w1440h900','w1366h1024','w1920h1080','w1180h820r'],PHONES=['w761h375','w812h375r','kunal761'],INS={w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const GEOS=(process.env.CT_G593_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G593_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G593_KEEP||'',FROM=process.env.CT_G593_FROM||'',TAG=process.env.CT_G593_TAG||'';
 // every screen at the first three sizes, one of each kind at the others, four on a phone
-const FEW=['demo','tactics','train','mistakes','cpu','clock','long','review','newgame','home'],PHONE=['demo','train','cpu','review'];
+const FEW=['demo','tactics','train','mistakes','cpu','clock','long','review','head','newgame','home'],PHONE=['demo','train','cpu','review'];
 const TOP=8,TITLE=48,GAP=8,ROW=50,BETWEEN=6,FOOT=12,GRAPH=130;const r1=(v)=>Math.round(v*10)/10;
 /* the board on a wide window: the window's height, or what its width leaves beside the column's least (SQ's rule before this job: 320 in a game, 270 in a lesson, 272 in Review, a fifth of the
    width and 196 at the least in Puzzles and the drills; the trainers' own: the width less 256) */
