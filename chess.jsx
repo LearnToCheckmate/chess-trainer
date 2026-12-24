@@ -3604,7 +3604,8 @@ function rtLadder0(a,ctx,V,L,w8only){
     const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
     if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};
     const run=(n<=FX_MATE_SAY_MAX&&L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';   /* q3: over five, no count and no run */
-    if(R0)return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):('It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.'),engine:true};}
+    if(R0){const st1='It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.';   /* RV81 (the audit's B1-09): the run of a mate in five is 144 letters with its verdict and was dropped whole, so the worst blunders read 'A blunder.'; the short form stands in its place and the run waits behind the tap */
+      return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):st1,...(run?{short:st1}:null),engine:true};}}
   // W1
   if(rep&&!F){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
     if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
@@ -3619,7 +3620,16 @@ function rtLadder0(a,ctx,V,L,w8only){
     if(!F&&cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
     if(!F&&cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
     if(cb&&cb.k==='take'){const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];if(pc&&tk&&!(small&&(SEEVAL[tk.t]||0)>=3))
-      take3={w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+(bm.promo?(' and make a new '+(PNAME[bm.promo]||'queen')):'')+': '+BN+'.',usedBest:true};}}   /* RV50: a capture that promotes says both */
+      take3={w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+(bm.promo?(' and make a new '+(PNAME[bm.promo]||'queen')):'')+': '+BN+'.',usedBest:true};
+      /* RV81 (the audit's B1-13): THE MOVE PLAYED TOOK SOMETHING TOO, SO THE TWO CAPTURES ARE COMPARED. 15.Bxd6 took a queen and read 'White's bishop could take Black's rook: 15.Bxd1', with no word on
+         the queen or on 15...Rxd6; 31.Rxf3 took the very rook the sentence said the knight could take. cmp is a sentence of its own, said before the capture missed: what the move took (and with
+         which piece, when the better move takes the same one), what the reply takes, and the count of the board where the engine's line shows nothing more taken. */
+      try{const c3=mv.epCap?{t:'p'}:pre.board[mv.tr][mv.tc],mp=pre.board[mv.fr][mv.fc];if(take3&&c3&&mp&&!mv.promo){const same=bm.tr===mv.tr&&bm.tc===mv.tc&&!bm.epCap;
+          const y=rep?post.board[rep.tr][rep.tc]:null;let c=rtCap(V.S(M))+' took '+V.P(Ot)+' '+RT_PW[c3.t]+(same?(' with the '+RT_PW[mp.t]):'');
+          if(y&&y.c===M){c+=', but '+RN+' takes '+V.P(M)+' '+RT_PW[y.t];
+            const Lq=F&&F.after.line;if(Lq&&Lq.ucis[0]===fxU(rep)&&!Lq.caps.some(x=>x.k===1)){const T2=matStand(makeMove(post,rep).board,M),be=V.k?(V.S(M)==='you'?'you are':'they are'):((M==='w'?'White':'Black')+' is');
+              c+=T2.k==='even'?' and material is even':T2.k==='down'?(', and '+be+' '+T2.txt+' down'):T2.k==='up'?(', and '+be+' '+T2.txt+' up'):'';}}
+          if((y&&y.c===M)||same)take3.cmp=c+'.';}}catch(e){}}}   /* RV50: a capture that promotes says both */
   if(w8only==='take')return take3||{w:'W8',t:null,RF,so,can,repPlayed};
   /* RV51 (batch 18, B4; jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23; the audit's finding A8-05): WHAT THE MOVE LOST IS SAID BEFORE WHAT IT MISSED.
      The capture the better move had (take3) stood above every rung about the move played, so 18.Qd5, a queen put where a knight takes it, read only 'White's
@@ -3659,11 +3669,22 @@ function rtLadder0(a,ctx,V,L,w8only){
     // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
     // engine's threat.
     if(F&&!take3){const T=F.threat;if(fxThreatReal(T)&&T.rep===fxU(rep)){   /* RV51: with a capture missed, a threat the reply makes is not what this move lost - the rungs and the engine line that name a loss are asked, then the missed capture */const g4={...g3,turn:Ot,ep:null};const tm=uciToMove(g4,T.u);
-      if(tm){const ts=rtSay(T.line.sans[0]);const T1=(rNum+1)+(Ot==='b'?'...':'.')+ts;
+      /* RV81 (the audit's B1-02): A THREAT IS SAID ONLY WHEN THE BEST ANSWER DOES NOT SIMPLY TAKE THE THREATENING PIECE. After 6...Qxd6 the line read 'White plays 7.Qxd6, threatening 8.Qxc7, which wins
+         Black's pawn', and 7...cxd6 takes that queen. The engine's own line after the move holds the answer (its second move, when its first is this reply): when it takes the piece that would carry
+         the threat out and the line then loses the mover less than a pawn, there is no threat to name. When the line still loses material (a queen that takes a rook and is taken: 22.Rh4 of his
+         games really traps her) the sentence stands. */
+      const ans5=(F.after.line.ucis[0]===fxU(rep)&&F.after.line.ucis[1])?uciToMove(g3,F.after.line.ucis[1]):null;
+      const gone5=!!(tm&&ans5&&ans5.tr===rep.tr&&ans5.tc===rep.tc&&tm.fr===rep.tr&&tm.fc===rep.tc&&rtLostQ(F,post)<1);
+      if(tm&&!gone5){const ts=rtSay(T.line.sans[0]);const T1=(rNum+1)+(Ot==='b'?'...':'.')+ts;
         if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
           return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+(run&&n<=FX_MATE_SAY_MAX?('mate: '+run):(fxMateIn(n)+', starting '+T1))+'.',engine:true};}   /* #555 B2 q3: past five, 'a forced mate' with no count and no run */
         let wc='';const cs=T.line.caps.filter(x=>x.side===Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0));
-        if(T.line.net>=1)wc=(cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
+        /* RV81 (B1-02): THE PIECE NAMED IS THE ONE THE THREAT ITSELF TAKES. It was the largest piece taken anywhere in the threat's line ('threatening 23...bxc3, which wins White's rook', with a knight on
+           c3), or 'material' where one queen fell for a bishop. What the threatening move takes is named; 'and more' when its line wins two points or more beyond it, 'for a bishop' when one piece is
+           given for it. A threat that takes nothing itself keeps the largest piece its line wins, or 'material'. */
+        const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,gv5=T.line.caps.filter(x=>x.side===M).map(x=>x.t);
+        if(T.line.net>=1)wc=(x5&&T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(x5&&gv5.length===1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+' for a '+RT_PW[gv5[0]]):
+          (cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
         return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening '+T1+'.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+T1+wc+'.',engine:true};}}}
     // W6, short of defenders: the reply adds an attacker to a piece of theirs that is now attacked more times than it is guarded
     {try{const nb=g3.board;let best=null;
@@ -3742,7 +3763,7 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
       else if((m=/missed (?:a mate in (\w+)|a forced mate) that starts (\S+(?: with check)?)\.$/.exec(t))){const x=legalAt(pre,m[2]);if(!x)return no('W3 quotes '+m[2]+', not a legal move');const gb=makeMove(pre,x);
         if(m[1]==='two'&&(mate1(gb)||!forced2(gb)))return no('W3 says '+m[2]+' starts a forced mate in two and it does not');}
       else return no('W3 sentence not read: '+t);}
-    else if(r.w==='W7'){const q=/: (.+)\.$/.exec(t);if(!q)return no('W7 quotes no line');if(!replay(post,runOf(q[1])))return no('W7 line does not replay from the position after the move');}
+    else if(r.w==='W7'){const q=/(?:: |, starting )(.+)\.$/.exec(t);if(!q)return no('W7 quotes no line');if(!replay(post,runOf(q[1])))return no('W7 line does not replay from the position after the move');}
     else if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
       if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
       else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
@@ -3917,8 +3938,9 @@ function fxPlain(ctx,V,F,base){try{if(!F||!ctx||!ctx.nextPos)return null;const L
   const n=end>=0?end+1:Math.min(L.n||L.sans.length,6);
   const np=ctx.nextPly,played=!!(np&&np.move&&fxU(np.move)===L.ucis[0]);const so=V.S(Ot);const you=so==='you';
   const run=rtRun(L.sans.slice(0,n),Ot,rNum,true);const what=fxWon(ctx,V,F,n)||'material';
-  const t=rtCap(so)+' '+(played?(you?'win':'wins'):'could win')+' '+what+': '+run+'.';
-  return {...(base||{}),w:'W7',t,engine:true};}catch(e){return null;}}
+  const vb=played?(you?'win':'wins'):'could win';const t=rtCap(so)+' '+vb+' '+what+': '+run+'.';
+  const short=n>1?(rtCap(so)+' '+vb+' '+what+', starting '+rtRun(L.sans.slice(0,1),Ot,rNum,true)+'.'):'';   /* RV81 (B1-09): a line too long for the box is not dropped: what is won and the move it starts with */
+  return {...(base||{}),w:'W7',t,...(short?{short}:null),engine:true};}catch(e){return null;}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */
 // the line leaves room for its 'more' chip (about 14 characters) when there is more to show
@@ -4039,30 +4061,80 @@ function reviewText0(a,ctx){
     if(L!=='Miss'){if(mine&&e>=1)head+=', though you are still '+(e>=3?'winning':'better');else if(theirs&&e<=-1)head+=', though they are still '+(e<=-3?'winning':'better');head+='.';stillTxt=head.indexOf('though')>=0?'x':'';}
     const r=rtLadder(a,ctx,V,L)||{w:'W8',t:null};
     const bmN=(a.bestMove&&ctx.pos)?rtN(ctx.pos,a.bestMove,num,false):rtSay(a.bestSan||'');
-    let better='',betterS='',betterW='';   // the better move with its reason, without it, and the reason on its own (RV51)
+    let better='',betterS='',betterW='',whyB='';   // the better move with its reason, without it, and the reason on its own (RV51); whyB: the reason the board gives for it (RV81)
+    /* RV81: what the better move wins, counted along the engine's own line with one quiet move allowed first (a fork takes on its second move), and named when one piece makes the count */
+    const Fx=a.fx||null,bl=(()=>{try{return (Fx&&Fx.best&&Fx.best.line&&a.bestMove&&Fx.best.u===fxU(a.bestMove)&&!Fx.best.mate&&ctx.pos)?fxLine(ctx.pos,Fx.best.line.ucis,16,1):null;}catch(x){return null;}})();
+    const bn=bl?bl.net:0,bWon=(()=>{if(!(bn>=1))return '';const cs=bl.caps.filter(x=>x.side===M).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0)),v0=cs.length?(SEEVAL[cs[0].t]||0):0;
+      return (cs.length&&bn>=v0-1&&bn<=v0+1)?(V.P(Ot)+' '+RT_PW[cs[0].t]):bn===1?'a pawn':'material';})();
+    /* RV81 (B1-05): A MISS OPENS WITH THE CHANCE ITSELF. It read 'You let a good chance go.' and then spoke of the opponent's best reply; the move he missed stood on the button and nothing said what
+       it wins (48 of 61 Misses in the audit's games). The better move is named first with what the board and the engine's line show of it: a fork that wins something, or what it wins; a rung that
+       names the better move itself (a mate missed, a capture missed) keeps its own words. An opponent's Miss that gave the whole lead away says so. */
+    const eM=typeof a.evalAfter==='number'?(M==='w'?a.evalAfter:-a.evalAfter):0,eB=typeof a.evalBefore==='number'?(M==='w'?a.evalBefore:-a.evalBefore):0;
     if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]+(a.bestMove.promo?(' and makes a new '+(PNAME[a.bestMove.promo]||'queen')):'')):'';}}catch(e){}   /* RV50 */
       if(!why&&ctx.pos&&a.bestMove){try{const gb=gistInContext((moveGist(ctx.pos,a.bestMove)||{}).did,ctx.pos,a.bestMove,ctx.prev,null);const g0=gb[0];
         const playedHas=(G.did||[]).some(x=>String(x).split(' ')[0]===String(g0||'').split(' ')[0]);   // H2 in its plain form: a reason the played move has too explains nothing
         const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|pushes a passed|makes a new|gets the|defends the|saves the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
         if(quiet&&!playedHas)why='it '+rtGist(g0,makeMove(ctx.pos,a.bestMove),M,V);
         }catch(e){}}
-      better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+' was the steadier move.');
+      /* RV81 (the audit's B1-05): NEVER 'STEADIER' FOR A MOVE THAT WINS SOMETHING. 37.Qh6 with check won the queen and was 'the steadier move'. What the better move wins along the engine's own
+         line is its reason; with nothing to name, a move worth a pawn and a half or more is 'better', and 'steadier' is kept for the small ones. */
+      whyB=why;if(!why&&bWon)why='it wins '+bWon;
+      better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+(lossP>=1.5?' was better.':' was the steadier move.'));
       if(why){betterS=theirs?('Better for them was '+bmN+'.'):(bmN+' was better.');betterW=rtCap(why)+'.';}}
+    let chance='';if(L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&!r.usedBest){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
+        if(f.length>=2&&bn>=1&&pcb)cl='a '+RT_PW[pcb.t]+' fork of '+((f[0].t===f[1].t&&f[0].t!=='k')?(V.P(Ot)+' two '+RT_PW[f[0].t]+'s'):(V.P(Ot)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq));
+        else if(bWon)cl='which wins '+bWon;
+        else if(whyB)cl=':'+whyB;
+        else if(eB>=1.5)cl='which kept '+(mine?'you':theirs?'them':(M==='w'?'White':'Black'))+' '+(eB>=3?'winning':'clearly better');
+        const gone=!mine&&eB>=1.5&&eM<0.5?(', and let the '+(eB>=3?'win':'lead')+' go'):'';
+        chance=(mine?'You':theirs?'Your opponent':(M==='w'?'White':'Black'))+' missed '+bmN+(!cl?'':cl[0]===':'?(': '+cl.slice(1)):(', '+cl))+((cl&&cl[0]===':')?'':gone)+'.';if(chance.length>maxw)chance='';}catch(x){chance='';}}
+    if(L==='Miss'&&!chance&&!mine&&eB>=1.5&&eM<0.5)head=(theirs?'Your opponent':(M==='w'?'White':'Black'))+' let the '+(eB>=3?'win':'lead')+' go.';
     if(r.w==='W8'){   // 4e: say so plainly and point to the best button (Q6)
       /* batch 13, the design pair's residual A6: 'Nothing is lost at once' is the ladder's verdict on the REPLY (no rung passed for it). On
          the game's last ply, or wherever no reply is in hand, no rung was asked anything, so the line claims nothing and keeps its verdict. */
-      const rest=!r.RF?'':mine?('Nothing is lost at once, but '+V.O(Ot)+' best reply is '+r.RF+'.'):theirs?'Nothing to win at once. Keep going.':((Ot==='w'?'White':'Black')+'’s best reply is '+r.RF+'.');
-      const shortRest=!r.RF?'':mine?'Nothing is lost at once.':theirs?'Nothing to win at once.':'';
+      /* RV81 (the audit's B1-01): NEVER 'NOTHING IS LOST AT ONCE', OR 'NOTHING TO WIN AT ONCE', ON A MISTAKE, A MISS OR A BLUNDER. It stood on 74 of them in 31 of his games, 38 of which cost two pawns or
+         more: 'A blunder. Nothing is lost at once, but your opponent's best reply is the rook move ...Rb1', where the rook pins the queen to the king. The best reply is named on both sides with
+         what it goes for - what it takes, a piece it pins, a piece it attacks that can then be won - and then what the slip came to: the count of the board where the engine's line ends with the
+         mover behind, or the standing in words. A small slip keeps the old words. Each form is tried whole and the first that fits the box is said. */
+      const big=L!=='Inaccuracy',rep8=(ctx.next&&ctx.next.bestMove)||(ctx.nextPly&&ctx.nextPly.move)||null;
+      const w8=()=>{try{if(!big||!r.RF||!rep8||!ctx.nextPos||!ctx.pos||!ctx.ply||!ctx.ply.move)return null;const post=ctx.nextPos,mv=ctx.ply.move,g3=makeMove(post,rep8),RN=rtN(post,rep8,M==='w'?num:num+1,true);
+          const y=rep8.epCap?{t:'p',c:M}:post.board[rep8.tr][rep8.tc],took=!!(ctx.pos.board[mv.tr][mv.tc]||mv.epCap);let idea='';
+          if(y&&y.c===M)idea=(took&&rep8.tr===mv.tr&&rep8.tc===mv.tc)?('it takes back on '+rtSq(rep8.tr,rep8.tc)):('it takes '+V.P(M)+' '+RT_PW[y.t]);
+          else for(const g of ((moveGist(post,rep8)||{}).did||[])){let m;if(/^pins the \w+ to the \w+$/.test(g)){idea='it '+rtGist(g,g3,Ot,V);break;}
+            if((m=/^hits the (\w+) on ([a-h][1-8])$/.exec(g))&&seeSq(g3,8-(+m[2][1]),'abcdefgh'.indexOf(m[2][0]),Ot)>=1){idea='it '+rtGist(g,g3,Ot,V);break;}}
+          const nm=(s)=>s==='w'?'White':'Black',be=(s)=>V.k?(V.S(s)==='you'?'you are':'they are'):(nm(s)+' is'),end=(s)=>V.k?(V.S(s)==='you'?'you end up':'they end up'):(nm(s)+' ends up');
+          let tail='',said=false;
+          if(Fx&&Fx.after&&Fx.after.line&&Fx.after.line.ucis[0]===fxU(rep8)){let cur=post;const Lq=Fx.after.line;for(let k=0;k<(Lq.n||0);k++){const m=uciToMove(cur,Lq.ucis[k]);if(!m)break;cur=makeMove(cur,m);}
+            const A1=matStand(cur.board,M),B1=matStand(ctx.pos.board,M);if(A1.k==='down'&&!(B1.k==='down'&&B1.txt===A1.txt))tail=', and '+end(M)+' '+A1.txt+' down';}
+          if(!tail){said=true;const a1=Math.abs(eM),w=a1>=3?'winning':a1>=1.5?'clearly better':a1>=0.5?'a little better':'';
+            if(mine)tail=eM>=1?'':eM>=0.5?(eB>=1.5?', and you are only a little better now':''):!w?(eB>=1.5?', and your lead is gone':', and the game is about even'):w==='winning'?', and you are losing':(', and your opponent is '+w);
+            else if(theirs)tail=eM>=1?'':eM>=0.5?(eB>=1.5?', and they are only a little better now':''):!w?', and the game is about even':(', and you are '+w);
+            else tail=!w?', and the game is about even':(', and '+nm(eM>0?M:Ot)+' is '+(eM>0?'still ':'')+w);}
+          const pre8=rtCap(V.O(Ot))+' best reply is ',RF8=/O-O/.test(RN)?RN:r.RF;   /* castling is not 'the king move ...O-O' */
+          const forms=[pre8+RF8+(idea?(': '+idea):'')+tail+'.',pre8+RN+(idea?(': '+idea):'')+tail+'.',pre8+RF8+tail+'.',pre8+RN+tail+'.',pre8+RN+'.'];
+          const pick=forms.find(x=>(head+' '+x).length<=maxw);return pick?{t:pick,said:said&&pick.indexOf(tail)>=0&&!!tail}:null;}catch(x){return null;}};
+      const W=w8();
+      const rest=W?W.t:!r.RF?'':big?(rtCap(V.O(Ot))+' best reply is '+r.RF+'.'):mine?('Nothing is lost at once, but '+V.O(Ot)+' best reply is '+r.RF+'.'):theirs?'Nothing to win at once. Keep going.':((Ot==='w'?'White':'Black')+'’s best reply is '+r.RF+'.');
+      const shortRest=(W||!r.RF||big)?'':mine?'Nothing is lost at once.':theirs?'Nothing to win at once.':'';
+      if(chance){   /* a Miss: the chance leads, and the opponent's reply waits behind the tap */
+        return {line:fit([chance]),more:fitM([rest,'Tap best to see it on the board.',(stillTxt||(W&&W.said))?'':st,num0]),rung:'W8'};}
       let line=fit([head,rest]);if(rest&&line.indexOf(rest)<0)line=fit([head,shortRest]);   // antagonist A, A5: fit the parts, so the verdict survives a narrow box
-      return {line,more:fitM([better,'Tap best to see it on the board.',stillTxt?'':st,num0]),rung:'W8'};}
-    let line=fit([head,r.t]);if(r.t&&line.indexOf(r.t)<0)line=[r.mid,r.short].filter(Boolean).map(x=>fit([head,x])).find(l=>l.length>head.length)||line;   // 4g: a reason that does not fit is replaced by a shorter form of it, never dropped (RV74: the one that still names both pieces first)
+      if(line===head&&big&&better){const b1=[better,betterS,bmN?(theirs?('Better for them was '+bmN+'.'):(bmN+' was better.')):''].filter(Boolean).map(x=>fit([head,x])).find(l=>l.length>head.length);   /* RV81: no slip with a bare verdict where a better move is known (the game's last move has no reply to name) */
+        if(b1)return {line:b1,more:fitM([b1.indexOf(better)>=0?'':betterW,'Tap best to see it on the board.',stillTxt?'':st,num0]),rung:'W8'};}
+      return {line,more:fitM([better,'Tap best to see it on the board.',(stillTxt||(W&&W.said))?'':st,num0]),rung:'W8'};}
+    if(chance){   /* RV81: a Miss - the chance leads; what the move itself lost follows it when the box holds both, and waits behind the tap when it does not */
+      const both=[r.t,r.mid,r.short].filter(Boolean).map(x=>chance+' '+x).find(x=>x.length<=maxw);
+      return {line:both||fit([chance]),more:fitM([both?'':r.t,stillTxt?'':st,num0]),rung:r.w};}
+    const h3=(r.w==='W3'&&r.cmp&&(head+' '+r.cmp+' '+r.t).length<=maxw)?(head+' '+r.cmp):head;   /* RV81 (B1-13): the capture played is set beside the capture missed, when the box holds both */
+    let line=fit([h3,r.t]);if(r.t&&line.indexOf(r.t)<0)line=[r.mid,r.short].filter(Boolean).map(x=>fit([head,x])).find(l=>l.length>head.length)||line;   // 4g: a reason that does not fit is replaced by a shorter form of it, never dropped (RV74: the one that still names both pieces first)
     const lost=!!(r.t&&![r.t,r.mid,r.short].some(x=>x&&line.indexOf(x)>=0));   // antagonist A, A7: and if none fits, it goes behind the tap
+    const cut17=!lost&&/^W[17]$/.test(r.w)&&!!r.short&&line.indexOf(r.t)<0;   /* RV81 (B1-09): a mate's run or an engine line said in its short form keeps the whole of it behind the tap */
     /* RV51: after what was lost, the better move as a second sentence - with its reason when the box has room for both, else the move alone with its reason behind the tap.
        A shorter form of the loss makes the room only when it still names the piece (W2 without 'A queen for a pawn.', W4 without 'the pawn move'). */
     let rest=better;if(better&&!lost&&/^W[2467]$/.test(r.w)){const forms=[r.t,r.w==='W2'?r.short:r.mid].filter(Boolean);
       const pick=(b)=>b?forms.map(x=>[head,x,b].join(' ')).find(x=>x.length<=maxw):null;const full=pick(better),bare=full?null:pick(betterS);
       if(full){line=full;rest='';}else if(bare){line=bare;rest=betterW;}}
-    return {line,more:fitM([lost?r.t:'',rest,stillTxt?'':st,num0]),rung:r.w};}
+    return {line,more:fitM([(lost||cut17)?r.t:'',rest,stillTxt?'':st,num0]),rung:r.w};}
   return null;
 }
 /* batch 13, docs/hint-audit-2026-11-12 HEX-R-07 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): the summary's Coach's take named
