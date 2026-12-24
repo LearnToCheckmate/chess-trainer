@@ -19261,7 +19261,8 @@ function AppMain(){
   const greatRunOf=()=>{const R=greatRef.current,w=R&&greatWork()[R.G.id];return (w&&w.m===R.G.find.length)?w.f:'';};
   const greatMark=(k,ok)=>{const {G}=greatRef.current,K=greatWork(),n=G.find.length,now=Date.now(),was=K[G.id],w=(was&&was.m===n)?{...was}:{m:n,f:'',...(was&&was.d?{d:was.d}:null)};
     if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;greatWorkSave(K);};
-  const greatKeep=(k,said,shown)=>{drillSolvedRef.current[k]={uci:mistakeQueueRef.current[k].uci,msg:said,shown};};
+  const greatKeep=(k,said,shown)=>{if(!drillSolvedRef.current[k])drillSolvedRef.current[k]={uci:mistakeQueueRef.current[k].uci,msg:said,shown};};   /* and is looked back at with it */
+  const greatPut=(k)=>{drillPosRef.current=mistakeIdxRef.current=k;loadExternal(puzzleFromGreat(mistakeQueueRef.current[k]));};   /* a move as a question, also one he has answered before: he went back and plays on from there */
   const openGreat=(G)=>{const W=greatWalk(G);if(!W||!Array.isArray(G.find)||!G.find.length)return;greatRef.current={G,W,asked:-1};const f=greatRunOf();
     drillKindRef.current='great';drillSolvedRef.current={};drillPlayRef.current=G.find.map((_,i)=>i);mistakeQueueRef.current=G.find.map((x,k)=>({great:k,fen:toFEN(W.at[x]),uci:_mvUci(W.mv[x])}));
     f.split('').forEach((c,k)=>greatKeep(k,greatSaid(G,W,G.find[k],c==='1'?'it':'next'),c!=='1'));
@@ -19280,7 +19281,7 @@ function AppMain(){
     setTimeout(step,a<b?GREAT_PACE:(rest||GREAT_PACE));};
   const greatStart=()=>{const {G,W}=greatRef.current,a=G.from,b=G.find[0];drillGo(0);if(a<b){setGame(W.at[a]);setLastMv(a?W.mv[a-1]:null);setPuzMsg(greatWho(G));greatRun(a,b,W.at[a],()=>drillGo(0));}};
   const greatOn=(k,said,a,g0)=>{const {G,W}=greatRef.current,x=G.find[k],n=G.find.length,b=k+1<n?G.find[k+1]:W.mv.length;
-    if(k+1<n)greatRun(a,b,g0,()=>{drillGo(k+1);if(b===x+2){setPuzMsg(said+'\n'+greatThen(W,x)+' Your move again.');greatRef.current.asked=-1;}});
+    if(k+1<n)greatRun(a,b,g0,()=>{greatPut(k+1);if(b===x+2){setPuzMsg(said+'\n'+greatThen(W,x)+' Your move again.');greatRef.current.asked=-1;}});
     else greatRun(a,b,g0,greatFinish,Math.max(GREAT_PACE,Math.min(8000,said.length*45)-(b-a)*GREAT_PACE));};   /* the last move: its words are read before the end is said */
   const greatRight=(ng,mv,played,line,isMate)=>{const p=curPuzRef.current,{G,W}=greatRef.current,{k,x}=p.great,shown=!!pzShownRef.current,o=line?null:greatOk(G,x).find(s=>s.san===cleanSAN(played));
     const said=greatSaid(G,W,x,line?(shown?'shown':'it'):o?(o.best?'best':'also'):'mate',played),g=line?W.at[x+1]:ng;greatKeep(k,said,shown);greatMark(k,!shown);
