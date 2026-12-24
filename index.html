@@ -188,7 +188,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
       mmFind:function(tc,cb){ return this._mmFind ? this._mmFind(tc,cb) : this._late('_mmFind',[tc,cb]); },
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
-      proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false), this._lateWatch('_proWatch',[cb])); },
+      proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false,null), this._lateWatch('_proWatch',[cb])); },
       proCheckout:function(p){ return this._proCheckout ? this._proCheckout(p) : this._late('_proCheckout',[p]); },
       proPortal:function(){ return this._proPortal ? this._proPortal() : this._late('_proPortal',[]); },
       friendId:function(){ return this._friendId ? this._friendId() : null; },
@@ -216,6 +216,18 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       reviewStop:function(id){ return this._reviewStop ? this._reviewStop(id) : this._late('_reviewStop',[id]); },
       reviewWatch:function(id,cb){ return this._reviewWatch ? this._reviewWatch(id,cb) : this._lateWatch('_reviewWatch',[id,cb]); },
       pushEnable:function(){ return this._pushEnable ? this._pushEnable() : Promise.resolve(false); },
+      /* ON6 (#557 batch 18, NOT LIVE - chess.jsx shows the Alerts page only with ALERTS on; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23,
+         his answer A to question 279): THIS PHONE'S ALERTS. alertsState: {move, ask} - which kinds this phone is sent, by the account's own document.
+         alertsSet(kind, on): turns one kind on or off FOR THIS PHONE and answers the new state; on, it needs the permission already given (the app asks,
+         in the tap itself) and rejects 'perm', 'nokey' (no Web Push key in this file yet), 'signin' or what the cloud said. alertsFresh: once a day, for
+         a phone that has a kind on, checks its address with the push service is still the one the account holds. gameHere(id, n) and gameAway(id): this
+         player's own word that a game's screen is open in front of him and shows n moves, so no alert is sent for a move he is looking at. */
+      alertsReady:function(){ return this._alertsReady ? this._alertsReady() : null; },   /* true once this file carries the Web Push key; false: no switch can be turned on yet, and the app does not ask the phone for nothing; null: not known yet */
+      alertsState:function(){ return this._alertsState ? this._alertsState() : this._late('_alertsState',[]); },
+      alertsSet:function(k,on){ return this._alertsSet ? this._alertsSet(k,on) : this._late('_alertsSet',[k,on]); },
+      alertsFresh:function(){ return this._alertsFresh ? this._alertsFresh() : this._late('_alertsFresh',[]); },
+      gameHere:function(id,n){ return this._gameHere ? this._gameHere(id,n) : Promise.resolve(); },
+      gameAway:function(id){ return this._gameAway ? this._gameAway(id) : Promise.resolve(); },
       nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : this._late('_nearbyJoin',[geo,name]); },
       nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : Promise.resolve(); },
       nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : this._lateWatch('_nearbyList',[geo,cb]); },
@@ -224,7 +236,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
-      deleteAccount:function(){ return this._deleteAccount ? this._deleteAccount() : this._late('_deleteAccount',[]); },
+      /* batch 18 AC15: while this device deletes the account nothing of it is read or written here (_holding): a backup on its way would have made the document again.
+         AC19 (jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23): THE HOLD LASTS AS LONG AS THE DOCUMENT IS GONE AND THIS PAGE LIVES, whatever stopped the
+         rest (Google wanting a fresh sign-in, a line that dropped before the last step, a second try he closed): _docGone is set by the step that removes the document and never taken
+         back. Where the document is still there (nothing was deleted, or not all: no sign-in, the files not in, the confirmation closed or impossible, a step refused) the hold ends
+         and the backup goes on. The error tells the app which it is (docGone), so its words say what was really removed. */
+      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(C._docGone){ try{ e.docGone=true; }catch(x){} } else C._holding=false; throw e; }); },
+      onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
+      onDocGone:function(cb){ this._docGoneCb=cb; },   /* AC19: called the moment this device's own deletion has removed the account's document, with the account's id, so the app can mark it before anything else can happen */
       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
       /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
          Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
@@ -247,7 +266,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
     function cloudRun(appMod, authMod, storeMod, fnMod){
     const { initializeApp } = appMod;
     const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } = authMod;
-    const { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } = storeMod;
+    const { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, writeBatch, FieldPath, query, where } = storeMod;
     const { getFunctions, httpsCallable } = fnMod;
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
@@ -313,17 +332,28 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           try{ const st=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");   /* loaded only when a note is sent, so the app's load and sign-in never wait on it */
             await st.uploadBytes(st.ref(st.getStorage(app),p),file,{contentType:file.type}); path=p; }catch(e){ path=null; } }
         await setDoc(doc(db,'feedback',id),C.fbDoc(u.uid,d,path)); return id; };
+      /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): A DELETED ACCOUNT STAYS DELETED. A write with merge makes the document when it is not there, so a second device,
+         still open and signed in after Delete account, wrote all his progress back. Once this page has seen the account's document a write may only change it: an update, which the server refuses for a
+         document that is not there ('not-found'). ctProgress and hintprefs go name by name, so the other names stay, as they do with merge. The solved puzzles are too many for that: they go
+         with merge as before, in one batch behind a small update, and are refused with it. */
+      let seenDoc='';
+      const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);
+        if(seenDoc!==u.uid||typeof FieldPath!=='function'){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
+        try{ if(v.pz){ const b=writeBatch(db); b.update(ref, {updatedAt:v.updatedAt}); b.set(ref, v, {merge:true}); await b.commit(); return; }
+          const a=[]; Object.keys(v).forEach(function(k){ const x=v[k]; if(k==='ctProgress'||k==='hintprefs') Object.keys(x||{}).forEach(function(j){ a.push(new FieldPath(k,j), x[j]); }); else a.push(new FieldPath(k), x); });
+          await updateDoc.apply(null, [ref].concat(a));
+        }catch(e){ if(e&&e.code==='not-found'&&C._goneCb){ try{ C._goneCb(); }catch(e2){} } throw e; } };
       /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): THE ACCOUNT IS READ FROM
          THE SERVER, NEVER FROM THIS DEVICE'S OWN CACHE. getDoc on a line that carries nothing refuses only while nothing waits to go up. With one small save
          waiting (the board colours, a solved puzzle) it ANSWERS, from the cache, with that save's fields and no others. The app took that for the whole account:
          no progress in it, so nothing to merge, and it sent this device's whole older copy, which replaced the account's when the line came back. Now an answer
          that did not come from the server is a failed read, as a dead line with nothing waiting always was: the app holds every save and asks again (chess.jsx,
          the pull). getDocFromServer refuses by itself; the second test is for a build of the files that has no such call. Gate 573. */
-      C._load    = async function(){ const u=auth.currentUser; if(!u) return null; const ref=doc(db,'users',u.uid);
+      C._load    = async function(){ if(C._holding) throw new Error('deleting'); const u=auth.currentUser; if(!u) return null; const ref=doc(db,'users',u.uid);
         const snap=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref));
         if(snap.metadata && snap.metadata.fromCache){ const e=new Error('The account was not read: the answer came from this device, not from the server.'); e.code='unavailable'; throw e; }
-        return snap.exists()?snap.data():null; };
-      C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };
+        if(!snap.exists()) return null; seenDoc=u.uid; return snap.data(); };   /* AC15: seen, and by the server's own word (AC17), so a write may only change it from here on */
+      C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await mine(u, Object.assign({}, d, {updatedAt:Date.now()})); };
       let _gu=null;
       /* #550 SEC-04: game codes come from crypto.getRandomValues, not Math.random, and creating a game can never overwrite one -
          firestore.rules treats a write to an existing code as an UPDATE, which only that game's players may make - so a clash is
@@ -337,8 +367,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const now=Date.now();
         const _live = tc && tc.kind!=='corr' && tc.init;
         code=await _createFresh(function(cd){ const data={code:cd,status:'waiting',moves:[],result:null,chat:[],tc:tc||null,clk:_live?{w:tc.init*1000,b:tc.init*1000}:null,createdAt:now,updatedAt:now,moveAt:now};
-          data[color==='b'?'b':'w']=me; return data; });
-        try{ await setDoc(doc(db,'users',u.uid), {games:arrayUnion(code), updatedAt:now}, {merge:true}); }catch(e){}
+          data[color==='b'?'b':'w']=me;
+          if(meta&&typeof meta.invite==='string'&&meta.invite&&meta.invite!==u.uid) data.invite=meta.invite;   /* ON6: the friend this game was made for (the Friends list's Challenge, only with the alerts on); functions/alerts.js tells that friend */
+          return data; });
+        try{ await mine(u, {games:arrayUnion(code), updatedAt:now}); }catch(e){}
         return {id:code,code:code}; };
       C._gameJoin = async function(code, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');
         code=String(code||'').trim().toUpperCase(); const ref=doc(db,'games',code); let snap;
@@ -348,7 +380,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(!snap.exists()) throw new Error('notfound'); const g=snap.data();
         const me={uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''};
         if(meta&&typeof meta.rating==='number'){me.rating=Math.round(meta.rating);me.rgames=Math.max(0,Math.round(meta.rgames||0));}
-        const remember=async function(){ try{ await setDoc(doc(db,'users',u.uid), {games:arrayUnion(code), updatedAt:Date.now()}, {merge:true}); }catch(e){} };
+        const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };
         if(g.w&&g.w.uid===u.uid){ await remember(); return {id:code,color:'w'}; }
         if(g.b&&g.b.uid===u.uid){ await remember(); return {id:code,color:'b'}; }
         const free=g.w?(g.b?null:'b'):'w'; if(!free) throw new Error('full');
@@ -416,7 +448,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const iAmWhite=Math.random()<0.5; const w=iAmWhite?meU:otherU; const b=iAmWhite?otherU:meU;
         const live=tc&&tc.kind!=='corr'&&tc.init;
         const code=await _createFresh(function(cd){ return {code:cd,status:'active',moves:[],result:null,chat:[],tc:tc||null,clk:live?{w:tc.init*1000,b:tc.init*1000}:null,createdAt:now,updatedAt:now,moveAt:now,w:w,b:b}; });
-        try{ await setDoc(doc(db,'users',meU.uid), {games:arrayUnion(code), updatedAt:now}, {merge:true}); }catch(e){}
+        try{ await mine(meU, {games:arrayUnion(code), updatedAt:now}); }catch(e){}
         return {code:code, color:iAmWhite?'w':'b'};
       }
       C._mmCancel = function(){ const u=auth.currentUser; if(_mmu){ try{_mmu();}catch(e){} _mmu=null; } if(u){ deleteDoc(doc(db,'mm',u.uid)).catch(function(){}); } };
@@ -438,7 +470,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(e&&e.status==='matched'&&e.gameId){ const gid=e.gameId; if(_mmu){ try{_mmu();}catch(e2){} _mmu=null; } deleteDoc(doc(db,'mm',u.uid)).catch(function(){});
             getDoc(doc(db,'games',gid)).then(function(gs){ const gd=gs.exists()?gs.data():null; let color='b'; if(gd){ if(gd.w&&gd.w.uid===u.uid)color='w'; else if(gd.b&&gd.b.uid===u.uid)color='b'; }
               /* #550 SEC-06: a gameId handed over in the queue is followed only when that game seats this player (rules also check it) */
-              if(!gd||!((gd.w&&gd.w.uid===u.uid)||(gd.b&&gd.b.uid===u.uid))) return; try{ setDoc(doc(db,'users',u.uid), {games:arrayUnion(gid), updatedAt:Date.now()}, {merge:true}); }catch(e3){} if(typeof cb==='function') cb({id:gid,color:color}); }).catch(function(){ if(typeof cb==='function') cb({id:gid,color:'b'}); });
+              if(!gd||!((gd.w&&gd.w.uid===u.uid)||(gd.b&&gd.b.uid===u.uid))) return; mine(u, {games:arrayUnion(gid), updatedAt:Date.now()}).catch(function(){}); if(typeof cb==='function') cb({id:gid,color:color}); }).catch(function(){ if(typeof cb==='function') cb({id:gid,color:'b'}); });
           }
         }, function(){});
         return {waiting:true};
@@ -454,12 +486,15 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._proWatch = function(cb){
         const u=auth.currentUser; if(!u){ if(typeof cb==='function') cb(false); return function(){}; }
         if(_psub){ try{_psub();}catch(e){} _psub=null; }
-        let subActive=false, granted=false;
-        const emit=function(){ if(typeof cb==='function') cb(subActive===true||granted===true); };
+        let subActive=false, granted=false, sub=null;
+        const emit=function(){ if(typeof cb==='function') cb(subActive===true||granted===true, sub); };
+        /* batch 18 AC14: sub says whether he will be charged again, for Delete account. A subscription he has cancelled stays 'active' until the time he paid for is over, with
+           cancel_at_period_end or a cancel_at date (Stripe's own fields); one whose last payment failed ('past_due', 'unpaid') is no Pro any more, but Stripe goes on trying. */
         const s1=onSnapshot(collection(db,'customers',u.uid,'subscriptions'), function(snap){
-          let active=false; snap.forEach(function(d){ const s=d.data()||{}; if(s.status==='active'||s.status==='trialing') active=true; });
-          subActive=active; emit();
-        }, function(){ subActive=false; emit(); });
+          let active=false, runs=false, ends=false; snap.forEach(function(d){ const s=d.data()||{}; const on=s.status==='active'||s.status==='trialing'; if(on) active=true;
+            if(on||s.status==='past_due'||s.status==='unpaid'){ if(s.cancel_at_period_end===true||s.cancel_at) ends=true; else runs=true; } });
+          subActive=active; sub={runs:runs, ends:ends&&!runs}; emit();
+        }, function(){ subActive=false; sub={runs:false, ends:false}; emit(); });
         const s2=onSnapshot(doc(db,'ownerGrants',u.uid), function(g){
           const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=(d.pro===true); emit();
         }, function(){ granted=false; emit(); });
@@ -560,7 +595,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         return best; };
       /* ON9: A CLAIM THE APP MAKES BY ITSELF (how.auto: the first time Friends opens, chess.jsx's username effect) NEVER RENAMES HIM. When the account still holds the username its
          document names, that one is the answer and nothing is written - whatever made the app think he had none. Only his own Change (no how.auto) frees a username. */
-      C._handleClaim=async function(want,how){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid; const auto=!!(how&&how.auto);
+      C._handleClaim=async function(want,how){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(C._holding) throw new Error('deleting');   /* AC19: the one other writer of the account's document (handle, set with merge) is held with the rest */
+        const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid; const auto=!!(how&&how.auto);
         return runTransaction(db, async function(tx){
           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
@@ -596,8 +632,65 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js"); const reg=await navigator.serviceWorker.ready;
           const tok=await M.getToken(M.getMessaging(app),{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) return true;
           const ref=doc(db,'pushTokens',u.uid); const cur=await getDoc(ref); const t=(cur.exists()&&Array.isArray(cur.data().tokens))?cur.data().tokens:[];
-          if(!t.includes(tok)) await setDoc(ref,{tokens:[tok].concat(t).slice(0,10),at:Date.now()});
+          if(!t.includes(tok)) await setDoc(ref,{tokens:[tok].concat(t).slice(0,10),at:Date.now()},{merge:true});   /* ON6: merged, so the alert kinds this account's phones turned on (move, ask) stay */
           return true; }catch(e){ return false; } };
+      // ---- Alerts (ON6, #557 batch 18, NOT LIVE; functions/alerts.js sends them, sw.js shows them) ----
+      /* pushTokens/{uid} = {tokens, move, ask, at}: `tokens` every phone of the account that asked for any notification, `move` and `ask` the phones that
+         turned that alert ON - so two phones of one account each have their own switches, and a phone is sent a kind only by its own. A phone's address
+         is its FCM token, kept here in ct_alerts with the account it belongs to and the last state the account's document gave ({uid, tok, on}): the
+         page shows that at once and the document's answer when it comes. EVERY CHANGE IS ONE TRANSACTION on the account's document (two phones may
+         change it at the same moment), and the whole document is written in the shape firestore.rules allows.
+         WHO IS SIGNED IN HERE is also told to the service worker, through the cache 'ct-alerts' (sw.js reads it at each push): the account's ID while
+         its alerts are on at this phone, '' once it has signed out. A SIGN-OUT ENDS THIS PHONE'S ALERTS three ways, so that one that cannot be done
+         (no connection) does not leave them coming: the phone's address comes off the account, the push service is told to forget the address, and
+         the worker shows nothing addressed to an account that is not signed in here. DELETING THE ACCOUNT deletes the document (_deleteAccount below). */
+      const A_KINDS=['move','ask'], A_ALL=['tokens','move','ask'], A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false}; };
+      const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };
+      function _aLocal(){ try{ const o=JSON.parse(localStorage.getItem(A_KEY)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
+      function _aKeep(o){ try{ if(o) localStorage.setItem(A_KEY,JSON.stringify(o)); else localStorage.removeItem(A_KEY); }catch(e){} }
+      function _aOwner(uid){ try{ return caches.open('ct-alerts').then(function(c){ return c.put('./__alerts-owner',new Response(String(uid||''))); }).catch(function(){}); }catch(e){ return Promise.resolve(); } }
+      function _aOwnerNow(){ try{ return caches.open('ct-alerts').then(function(c){ return c.match('./__alerts-owner'); }).then(function(r){ return r?r.text():null; }).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
+      let _aM=null;
+      async function _aMsg(){ if(!_aM){ const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js"); _aM={M:M,m:M.getMessaging(app)}; } return _aM; }   /* loaded only by a phone that turns an alert on (or has one on) */
+      async function _aToken(fresh){ const x=await _aMsg();
+        const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){ setTimeout(function(){ no(new Error('nosw')); },8000); })]);
+        if(fresh){ try{ await x.M.deleteToken(x.m); }catch(e){} }
+        const tok=await x.M.getToken(x.m,{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) throw new Error('notoken'); return tok; }
+      const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
+      function _aWrite(uid,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const L=_aLists(sn.exists()?sn.data():null); fn(L);
+        L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
+        tx.set(ref,{tokens:L.tokens,move:L.move,ask:L.ask,at:Date.now()}); return L; }); }
+      const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };
+      const _aPerm=function(){ try{ return typeof Notification!=='undefined'&&Notification.permission==='granted'; }catch(e){ return false; } };
+      C._alertsReady=function(){ return !!CT_VAPID_KEY; };
+      C._alertsState=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok) return A_OFF();
+        if(!_aPerm()) return A_OFF();   /* the permission was taken back in the phone's settings: nothing reaches it, so nothing reads as on */
+        try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)); const on=_aOn(_aLists(sn.exists()?sn.data():null),me.tok); _aKeep(Object.assign({},me,{on:on})); return on; }
+        catch(e){ return Object.assign(A_OFF(),me.on||{}); } };
+      C._alertsSet=async function(kind,on){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(A_KINDS.indexOf(kind)<0) throw new Error('kind');
+        let me=_aLocal(); if(me&&me.uid!==u.uid) me=null;
+        if(!on){ if(!me||!me.tok) return A_OFF();
+          const L0=await _aWrite(u.uid,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
+        if(!CT_VAPID_KEY) throw new Error('nokey');
+        if(!_aPerm()) throw new Error('perm');
+        const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
+        const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
+        const L1=await _aWrite(u.uid,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
+          L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
+        const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now()}); await _aOwner(u.uid); return s1; };
+      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
+        if(!(me.on&&(me.on.move||me.on.ask))||Date.now()-(me.chk||0)<86400000) return false;
+        const tok=await _aToken(false); await _aOwner(u.uid);
+        if(tok===me.tok){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
+        const L=await _aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now()}); return true; };
+      function _alertsForget(){ _aKeep(null); return _aOwnerNow().then(function(own){ return own===null?null:_aOwner(''); }); }
+      function _alertsEnd(){ const u=auth.currentUser; const me=_aLocal(); const jobs=[_alertsForget()];
+        if(u&&me&&me.uid===u.uid&&me.tok){ jobs.push(_aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));
+          jobs.push(_aMsg().then(function(x){ return x.M.deleteToken(x.m); }).catch(function(){})); }
+        return Promise.race([Promise.all(jobs),new Promise(function(r){ setTimeout(r,3000); })]).catch(function(){}); }   /* it never holds a sign-out up for more than 3 s */
+      { const _so=C._signOut; C._signOut=function(){ return _alertsEnd().then(_so,_so); }; }
+      C._gameHere=function(id,n){ const u=auth.currentUser; if(!u||!id) return Promise.resolve(); try{ return setDoc(doc(db,'games',id,'call','here_'+u.uid),{n:n,at:Date.now()}).catch(function(){}); }catch(e){ return Promise.resolve(); } };
+      C._gameAway=function(id){ const u=auth.currentUser; if(!u||!id) return Promise.resolve(); try{ return deleteDoc(doc(db,'games',id,'call','here_'+u.uid)).catch(function(){}); }catch(e){ return Promise.resolve(); } };
       // ---- Play nearby (opt-in, coarse location) ----
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
@@ -608,17 +701,26 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          browser and left to the Stripe payments extension: customers/{uid}, its subscriptions and payments, and the Stripe customer. */
       C._deleteAccount = async function(){
         const u=auth.currentUser; if(!u) throw new Error('signin'); const uid=u.uid;
+        /* batch 18 AC19: A DELETION NEVER STARTS THAT CANNOT FINISH. When Google's window could not be asked at all (a blocked pop-up, a browser inside another app, the iPhone app's
+           sheet with no line or a failed sign-in) the deletion went on all the same: every document was removed, and then the sign-in account could not be, because the sign-in was
+           older than the five minutes the service allows. Now it goes on without the window only when the sign-in is under four minutes old (the token's own auth time), which the
+           last step accepts; otherwise nothing is deleted and the app says how to get there (sign out, sign in again, delete within a few minutes). */
         try{ await reauthenticateWithPopup(u, provider); }
-        catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e; /* popup blocked or unsupported: deleteUser below says if a fresh sign-in is needed */ }
+        catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
+          let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
+          if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
         const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
         let codes=[]; await step('users read', async function(){ const s=await getDoc(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
         for(let i=0;i<codes.length;i++){ const code=String(codes[i]); await step('game '+code, async function(){
           const ref=doc(db,'games',code); let s; try{ s=await getDoc(ref); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
           const g=s.data()||{}; const seat=(g.w&&g.w.uid===uid)?'w':((g.b&&g.b.uid===uid)?'b':null); if(!seat) return;
           try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}
+          try{ await deleteDoc(doc(db,'games',code,'call','here_'+uid)); }catch(e){}   /* ON6: his own word that this game's screen was open */
           if(g.status==='waiting'){ await deleteDoc(ref); return; }
-          const upd={updatedAt:Date.now()}; upd[seat]={uid:uid,name:'Deleted player',photo:''};
-          upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); }); await updateDoc(ref, upd); }); }
+          const upd={updatedAt:Date.now()}; upd[seat]={uid:'',name:'Deleted player',photo:''};
+          upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });
+          /* batch 18 AC14: the seat loses his user ID too. The rules let a player do that once he has published the new ones (firestore.rules, keepsSeat); until then the ID stays beside "Deleted player", as before */
+          try{ await updateDoc(ref, upd); }catch(e){ if(!(e&&e.code==='permission-denied')) throw e; upd[seat].uid=uid; await updateDoc(ref, upd); } }); }
         await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });
         await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });
         const delAll=async function(qy){ const sn=await getDocs(qy); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };
@@ -628,13 +730,17 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         /* ON4: the account's username is freed. Before firestore.rules is published the usernames collection is refused to everyone - and
            then no account has a username to free - so that refusal is not a failure (it must never stop an account being deleted). */
         await step('usernames', async function(){ try{ await delAll(query(collection(db,'usernames'),where('uid','==',uid))); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
+        /* ON6: where his alerts went (the phones' addresses and the kinds each turned on). As with the usernames, a refusal before firestore.rules is
+           published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
+        await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
+        try{ if(typeof _alertsForget==='function') _alertsForget(); }catch(e){}
         await step('tournaments', async function(){ const sn=await getDocs(collection(db,'tournaments')); const ps=[];
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; });
             mine.forEach(function(p){ ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})); }); });
           await Promise.all(ps); });
         await step('checkout_sessions', function(){ return delAll(collection(db,'customers',uid,'checkout_sessions')); });
-        if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)); });
+        if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
         if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; throw e; }
         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }
         return {ok:true};

@@ -32,7 +32,9 @@ has them) and re-run its job. `node gates/pairs/recut.js --write` does it for a 
 change still has its own words on both sides in one place (#557, QA18: 124 of 156 stale breaks on batch 18's merged tree); it names the rest for a
 person, and the ones it cut on an edited line, which want reading (every change of one line is made in the SAME line of the file, or the break is left for a
 person: until 24 Dec 2026 two changes of one line could be written into two sister lines that carry the same call - a patch that applies and is no program, found by
-reading `413-show-says-only-squares`; `node gates/pairs/recut.js --selftest`, 8 lines, two of them for this). The check's controls: `bash gates/pairs/selftest/apply-check-selftest.sh` (5 arms; `--jobs-dir <dir>` points
+reading `413-show-says-only-squares`; and the line the change is found in must be the old line's own successor, the line that holds more of its words than any
+other - a line that a later merge SPLIT in two left the break's words in a new statement, and `453-forgets-the-lesson-to-go-on-with` was cut into the wrong one (B9's
+finding, 24 Dec); `node gates/pairs/recut.js --selftest`, 9 lines, three of them for these two). The check's controls: `bash gates/pairs/selftest/apply-check-selftest.sh` (5 arms; `--jobs-dir <dir>` points
 it at another jobs dir).
 
 Options: `--base <ref>` grades that commit (default `HEAD`); `--keep` leaves the worktrees under `gates/pairs/.work/`;
