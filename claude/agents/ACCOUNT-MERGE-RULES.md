@@ -1,7 +1,7 @@
-# The account: how two phones agree (AC12, AC13, AC15, AC17 and AC19, batch 18, #557)
+# The account: how two phones agree (AC12, AC13, AC15, AC17, AC19, AC20 and AC21, batch 18, #557)
 
-Read this before you change anything that is stored in the account. The same fourteen rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
-app to them (gate 573 to rules 10 and 11, gate 530 to rules 12 and 13 and to what AC15 added to rule 9, gate 596 to rule 14), gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
+Read this before you change anything that is stored in the account. The same fifteen rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
+app to them (gate 573 to rules 10 and 11, gate 530 to rules 12 and 13 and to what AC15 added to rule 9, gate 596 to rule 14, gate 599 to rule 15, gate 600 to what AC21 added to rule 9), gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
 
 ## How it runs
 
@@ -28,6 +28,7 @@ minutes; and at once when the connection comes back, when he comes back to the a
 | 12 | **Two tabs have one store.** What one stores the other takes at once. When one clears the phone, the other starts again. | A mistake saved in one tab was dropped by the other. After Sign out in one, a tap in the other put his cards back on the phone, for the next player. |
 | 13 | **A deleted account stays deleted.** The page that has seen the account's document may change it and never make it again. The app signs him out there and offers to remove what is left. | A second device, still open, wrote all of it back. |
 | 14 | **From the tap on Delete my account nothing of this phone's goes to the account, and a deletion starts only when it can finish.** Google confirms it is him first; where its window cannot be asked, the deletion goes on only when the sign-in is under four minutes old, otherwise nothing is deleted and the app says so. From the tap the app holds every sender (`acctHoldRef`: the backup and its read, his puzzles, the colours and hint choices, the free looks, the first save of a sign-in, the username it would claim) and the page's own lines hold every writer of the account's document (`_holding`, and `_docGone` once the document is removed). The hold ends only where his progress is still in the account (nothing was deleted, or not all); otherwise it lasts until the page is loaded again, and then rule 13 holds (the phone is marked the moment the document goes). A sign-in on a phone that holds what a deleted account left clears it and starts empty, also under the same sign-in account. The words after a stop say what is removed and what is not. Gate 596 | A deletion that stopped before Google's last step (a pop-up that could not open and an older sign-in, or a line that dropped) left him signed in with the backup running: 22 seconds later, or 5 seconds after one lesson, all his progress and his chess.com name were back in the account he had been told was removed. |
+| 15 | **What the last player left on this phone is not the next one's.** A phone cleared at sign-out keeps its look and its sound, so it is the same phone while nobody is signed in. What it keeps is one list of two kinds (`KEEP_PHONE`, `KEEP_HIS`): the phone's own, which no account has, and a player's, which his account has too: colours, style, sound, pieces, evaluation bar and graph, board depth, Coach look, and the count of free looks at the Coach. The clearing notes what those were (`ct_left`). A value that is still as noted is nobody's choice: it is not sent, and what the next player's account holds takes its place. As soon as he sets one himself it is his. Of the free looks his account is charged with the ones taken since the clearing; signed out, the phone's whole count holds, so a cleared phone hands nobody three more. The hint choices belong to his lessons and are cleared with his data. | The last player's sound, pieces, bar, graph, depth and Coach look went into the next player's account, and from there to his own phone. His three free looks were charged to the next player for good, on every phone he has. |
 
 ## What was tried (23 Dec 2026)
 
@@ -53,6 +54,8 @@ nothing the new app did is undone. What he can see on the phone with the old app
 - After its first opening #556 gives a change no time (AC11), so where both phones changed the same setting, this one's stands.
 - What rule 9 merges part by part the old app still takes whole, so a mark or a day of the streak can be missing there. This phone has it, and the account has it back at its next opening.
 - An account deleted on this phone is written back by an old app that is still open and signed in, until its sign-in runs out.
+- A game reviewed here that the old app has only guessed: its next backup takes the review's counts out of the account, and this phone's next one puts them back (AC21).
+- On a shared phone with the old app the last player's settings and free looks still go into the next account. A phone that the old app cleared carries no note of what it left, so the same happens once more there at the first sign-in after it has the new app (AC20).
 
 Not tried: #556 with a change of its own on the way at the same moment. In the tool its first-opening wrap does not take hold; in a browser it does.
 

@@ -4,7 +4,7 @@ index 57ac25f..3351436 100644
 +++ b/chess.jsx
 @@ -7495,6 +7495,6 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
    try{m=getLegal(pos).find(x=>x.fr===fr&&x.fc===fc&&x.tr===tr&&x.tc===tc)||null;}catch(e){m=null;}
--  if(!m)return miss?('Not legal. '+miss):'';
+-  if(!m)return miss?('That piece cannot move there. '+miss):'';
 +  if(!m)return '';
    try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=wrongWhy(pos,m);
      if(w)return s+' '+w.text+'. Try again.';
