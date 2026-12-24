@@ -6,10 +6,10 @@
 //   on the bundle, three kept cards opened in the drill and solved: the longest sentence with its line, a "mate in seven" with its line, and a card kept before this build.
 //   NEVER VISITS: a review run by the engine in the browser (the cards a real review writes are gate 82's E15 to E19; here the sentence is built from the review's stored line in
 //   node, by the same function), the famous games (their words are written by hand and are not this job's; no stored line exists for them, so the reader is not run over them
-//   here), a card his account brings from another phone, the Grading changed sheet's Update (regradeGame's change is read in node only), a phone held sideways.
+//   here), the Grading changed sheet's Update (regradeGame's change is read in node only), two phones and an account on a screen (the merge is read in node), a phone held sideways.
 // THE ENGINE BRANCH: ct_pool 3 on the bundle. No review runs here; the only engine asked is the analysis worker after a card with no stored line is solved, which is the control
 //   for "a card with a stored line asks nothing".
-// gates/regress/541-a-brilliant-card-says-what-the-sacrifice-wins.js - BR15. TC-BR15a..TC-BR15w, story US-R355.
+// gates/regress/541-a-brilliant-card-says-what-the-sacrifice-wins.js - BR15. TC-BR15a..TC-BR15y, story US-R355.
 //
 // WHY [batch 18, jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23; run question q27, the orchestrator's answer A of 23 Dec 2026, item 9: "say what the
 // sacrifice wins in that position, from the reason the review already has; keep the present words only where nothing better is true"; the lead's "build it" on
@@ -35,7 +35,7 @@
 // CONTROLS: the three breaks of gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json and THE TREE BEFORE (b18-int d1e3a020: brilCardWhy takes no
 // line, so every card closes on the number and "Hard to see, and it holds."). No CONTROL-RECORD line is written here yet: no proof run has been made (phase 2 of batch 18 builds
 // first; the proof runs come with the checks at the end).
-const L=require('../lib');const E=require('../engine-extract.js');
+const L=require('../lib');const E=require('../engine-extract.js');const fs=require('fs'),path=require('path');
 const FX=require('../fixtures/541-brilliants-of-42-games.json').rows;
 const GEOS=(process.env.CT_G541_GEOS||'node,kunal761,se').split(',');
 const id=(x)=>x.gid+' '+x.no+(x.side==='w'?'.':'...')+x.san.replace(/[+#]/g,'');
@@ -134,6 +134,7 @@ function read(c,foe){let m;const F=foe.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // ── the cards for the bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const cardOf=(x,extra)=>{const r=rowOf(x);return Object.assign({fen:x.fen,uci:x.uci,label:'Brilliant',ts:1791000000000,last:null,no:x.no,why:r.why,...E.brilKeep(x.line)},x.kind==='missed'?{missed:true,played:x.played||''}:{},extra||{});};
 const X_LONG=FX.find(x=>x.gid==='1030379640'&&x.no===8),X_MATE=FX.find(x=>x.gid==='1034559274'&&x.no===30&&x.kind==='missed'),X_OLD=FX.find(x=>x.gid==='173897575624'&&x.no===34);
+const MISSED=__MISSED__;   // one Brilliant he missed in his 40 recorded games, with the line recorded for it
 const OLD_WHY='You gave up the rook for a knight and the position still read +5.1 for you. Hard to see, and it holds.';
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__g541)return;window.__g541=[];const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);
   w.postMessage=function(m){try{const t=String(m);if(/^go\b/.test(t))window.__g541.push({t:Date.now(),go:t});}catch(e){}return pm.apply(null,arguments);};return w;};W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
@@ -260,6 +261,25 @@ L.run(async()=>{
       const m1=E.followBrilMerge([old,other],[fresh]),m2=E.followBrilMerge(m1,[fresh]),m3=E.followBrilMerge([old,other],[bareF]),m4=E.followBrilMerge([old],[{fen:'f9',uci:'a1a2',why:'n',ts:3}]);
       L.say(m1.length===2&&m1[0].why===fresh.why&&m1[0].bl.join()==='d6e5,c5d6'&&m1[0].ts===1&&m1[1]===other&&m2.length===2&&m2[0]===m1[0]&&m3.length===2&&m3[0].why===old.why&&!m3[0].bl&&m4.length===2&&m4[0].fen==='f9',
         'TC-BR15p a review opened again: the card already kept takes the fresh words and the line and keeps its place and its date; a second look with the same line changes nothing; a fresh card with no line leaves the kept words alone; a new position is a new card');}
+    // v. a stored review gives the cards kept from it their words and their line
+    {const R0=require('../drive/review'),oc=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')).ct_evalcache,oe=oc[Object.keys(oc)[0]];
+      const res=E.loadSANs(E.parsePGN(R0.PGN_OPERA)),fen=(i)=>E.toFEN(res.positions[i]);
+      const c1={fen:fen(30),uci:'b3b8',label:'Brilliant',why:'You gave up the queen on b8, and it leads to mate.',ts:5,no:16,practisedAt:7},c2={fen:fen(18),uci:'c3b5',label:'Brilliant',who:'peterpatzer',acct:'cc:peterpatzer',why:'peterpatzer gave up the knight for a pawn.',ts:6,no:10},
+        c3={fen:fen(20),uci:E._moveU(res.plies[20].move),label:'Brilliant',why:'You gave up the bishop for a pawn.',ts:7},c4={fen:fen(30),uci:'b3b8',label:'Brilliant',why:'kept',bl:['d7b8'],ts:8},c5={fen:fen(30),uci:'b3b7',label:'Brilliant',missed:true,why:'You left the queen.',ts:9};
+      const want=E.brilWant([c1,c3,c4,c5,{fen:'x'},null],[c2]),rg=E.regradeGame(res,oe,'w',undefined,17,null,want),W=(rg&&rg.words)||[],mine=E.brilWordsTake([c1,c3,c4,c5],W),theirs=E.brilWordsTake([c2],W);
+      const nw=E.regradeGame(res,oe,'w',undefined,17);
+      L.say(!!want&&want.size===3&&W.length===2&&mine[0].why==='You gave up the queen on b8. If Nxb8, Rd8 is mate.'&&(mine[0].bl||[]).join()==='d7b8,d1d8'&&mine[0].ts===5&&mine[0].no===16&&mine[0].practisedAt===7&&/^peterpatzer gave up the knight for a pawn\. \S/.test(theirs[0].why)&&!/\byou\b/i.test(theirs[0].why)&&(theirs[0].bl||[]).length===15&&theirs[0].ts===6,
+        'TC-BR15v a stored review gives the cards kept from it before their words and their line, nothing else of a card changed: 16.Qb8+ of the Opera game "'+(mine[0]&&mine[0].why)+'", a followed player\'s 10.Nxb5 "'+(theirs[0]&&theirs[0].why)+'"',W.map(w=>w.uci+': '+w.why));
+      L.say(mine[1]===c3&&mine[2]===c4&&mine[3]===c5&&!!nw&&!('words' in nw)&&JSON.stringify(nw.changes)===JSON.stringify(rg.changes)&&E.brilWant([c4])===null&&E.brilWordsTake([c1],[])[0]===c1,
+        'TC-BR15v a move the review does not call Brilliant, a card of a move that was not the one there, and a card that has its line already are left as they are, and the grades that change are the same with and without the cards');
+      const K=require('../fixtures/kunal/kunal-40-evals.json').games[MISSED.gi],FQ=require('../fixtures/kunal/kunal-40-facts.json').facts,pg=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/\n(?=\[Event )/).filter(x=>/\d\. ?\S/.test(x))[MISSED.gi];
+      const r2=E.loadSANs(E.parsePGN(pg)),line=(q)=>{const f=FQ[E.toFEN(q).split(' ').slice(0,4).join(' ')];return f&&Array.isArray(f.pv)?f.pv:null;},e2={...K.entry,pvU:r2.positions.map(line)},m0={fen:E.toFEN(r2.positions[MISSED.i]),uci:MISSED.uci,label:'Brilliant',missed:true,played:r2.plies[MISSED.i].san,why:MISSED.old,ts:3};
+      const rg2=E.regradeGame(r2,e2,null,undefined,17,null,E.brilWant([m0],null)),w2=E.brilWordsTake([m0],(rg2&&rg2.words)||[])[0];
+      L.say(E._moveU(r2.plies[MISSED.i].move)!==MISSED.uci&&w2.why===MISSED.why&&w2.missed===true&&w2.played===m0.played&&(w2.bl||[]).join().indexOf(MISSED.bl)===0,'TC-BR15v and one he missed: his game '+(MISSED.gi+1)+' at '+MISSED.no+', where he played '+m0.played+', "'+w2.why+'"',{why:w2.why,bl:w2.bl,words:(rg2&&rg2.words||[]).length});}
+    // x. one card on two phones: the copy with the line keeps its words
+    {const K='ct_mybrilliancies',A=[{fen:X_OLD.fen,uci:X_OLD.uci,label:'Brilliant',why:LIST[5][1],bl:X_OLD.line.slice(1),ts:1}],B=[{fen:X_OLD.fen,uci:X_OLD.uci,label:'Brilliant',why:'You gave up the rook for a knight.',ts:1,practisedAt:9}],J1=JSON.stringify,got=[];
+      for(const key of [K,'ct_followbril'])for(const [lt,ct] of [[5,9],[9,5]])for(const [l,c] of [[A,B],[B,A]]){const v=E.syncMerge(key,J1(l),J1(c),{t:{[key]:lt},s:{}},{t:{[key]:ct},s:{}},{t:{},s:{}});got.push((v==null?l:JSON.parse(v))[0]);}
+      L.say(got.length===8&&got.every(c=>c.why===LIST[5][1]&&(c.bl||[]).length===X_OLD.line.length-1&&c.practisedAt===9),'TC-BR15x one card on two phones, one of them with the words and the line, the other tidied and practised: put together either way round, whichever list is the newer one, it has the words, the line and the practice ('+got.length+' ways)',got.map(c=>c.why));}
     // q. the two searches' builders are gone
     L.say(typeof E.brilTaker==='undefined'&&typeof E.brilRefuteTxt==='undefined'&&typeof E.brilWinTxt==='function','TC-BR15q the builders of the search each card got after a review (brilTaker, brilRefuteTxt) are not in the app any more: the words come from the review\'s own line');
   }
@@ -303,6 +323,18 @@ L.run(async()=>{
       'TC-BR15u '+T+'the card kept before this build has lost the engine\'s number and "Hard to see, and it holds.": the list on the phone reads "'+(keptO&&keptO.why)+'" and the solved card shows no number');
     L.say([A,M,O].every(s=>s.errs.length===0),'TC-BR15w '+T+'zero app errors on the three cards',[A,M,O].map(s=>s.errs.slice(0,2)));
   };
-  if(GEOS.includes('kunal761'))await story('kunal761','his phone');
+  // ── on the bundle: a review stored by an older build and the cards kept from it; Review's list opens and no game is opened ─────────────────────
+  const pass=async(geo,tag)=>{const T=tag+': ',R0=require('../drive/review'),oc=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')).ct_evalcache,key=Object.keys(oc)[0];
+    const res=E.loadSANs(E.parsePGN(R0.PGN_OPERA)),date=1789754176000,row={src:'cc',acct:'jsmiller1112',pgn:R0.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date},gk='cc:'+date+':'+row.white+':'+row.black;
+    const mine={fen:E.toFEN(res.positions[30]),uci:'b3b8',label:'Brilliant',why:'You gave up the queen on b8, and it leads to mate. Hard to see, and it holds.',ts:1791000000000,no:16},his={fen:E.toFEN(res.positions[18]),uci:'c3b5',label:'Brilliant',who:'peterpatzer',acct:'cc:peterpatzer',why:'peterpatzer gave up the knight for a pawn and the position still read +2.1 for peterpatzer. Hard to see, and it holds.',ts:1791000000000,no:10};
+    const b=await L.launch(L.geoOpts({geo,name:'g541-pass-'+geo,store:{ct_ccuser:'jsmiller1112',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[row]},ct_pool:'3',ct_bril_reset_v1:'1',ct_gamestats:{[gk]:{bril:2,great:1,inacc:0,mist:0,blun:0,obril:0,src:'review',engine:'sf',gv:17}},ct_evalcache:{[key]:{...oc[key],at:1766400000000}},ct_mybrilliancies:[mine],ct_followbril:[his]}}));
+    const read=()=>b.page.evaluate(()=>{const J=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return [];}};return {m:J('ct_mybrilliancies'),f:J('ct_followbril'),rev:!!document.querySelector('[data-ct="rev-summary-top"]')};});
+    let q0=null,q1=null;try{await b.open();await b.settle(400);q0=await read();await b.tile('Review');
+      await b.page.waitForFunction(()=>{try{return !!(JSON.parse(localStorage.getItem('ct_mybrilliancies')||'[]')[0]||{}).bl;}catch(e){return false;}},null,{timeout:15000}).catch(()=>{});await b.settle(400);q1=await read();}catch(e){L.note(T+'the list of games: '+String(e).slice(0,160));}
+    L.say(!!q0&&q0.m.length===1&&q0.m[0].why==='You gave up the queen on b8, and it leads to mate.'&&!q0.m[0].bl&&q0.f.length===1&&!q0.f[0].bl,'TC-BR15y '+T+'PRECONDITION at the start the kept card says only what was given ("'+(q0&&q0.m[0]&&q0.m[0].why)+'"), with no line');
+    L.say(!!q1&&!q1.rev&&q1.m.length===1&&q1.m[0].why==='You gave up the queen on b8. If Nxb8, Rd8 is mate.'&&(q1.m[0].bl||[]).join()==='d7b8,d1d8'&&q1.f.length===1&&/^peterpatzer gave up the knight for a pawn\. \S/.test(q1.f[0].why)&&!/\byou\b|still read|Hard to see/i.test(q1.f[0].why)&&(q1.f[0].bl||[]).length===15,
+      'TC-BR15y '+T+'Review\'s list opened, no game opened: the review stored by an older build has given the card its words and its line ("'+(q1&&q1.m[0]&&q1.m[0].why)+'"), and the followed player\'s card his ("'+(q1&&q1.f[0]&&q1.f[0].why)+'")',q1&&{m:q1.m,f:q1.f});
+    L.say(b.errs.length===0,'TC-BR15y '+T+'zero app errors',b.errs.slice(0,2));await b.close();};
+  if(GEOS.includes('kunal761')){await story('kunal761','his phone');await pass('kunal761','his phone');}
   if(GEOS.includes('se'))await story('se','320x568');
 },'541-a-brilliant-card-says-what-the-sacrifice-wins');

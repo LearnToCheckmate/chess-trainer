@@ -1179,6 +1179,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
       if(l===undefined){byId.set(id,x);return;}
       if(k==='ct_coachgames'){if(x&&typeof x==='object'&&(+x.at||0)>(+(l&&l.at)||0))byId.set(id,x);return;}   /* batch 13 q14: one game is saved whole on every move, so the copy saved later is the whole game */
       if(l&&typeof l==='object'&&x&&typeof x==='object'){const pa=Math.max(+l.practisedAt||0,+x.practisedAt||0);const mg=ct>lt?{...l,...x}:{...x,...l};if(pa)mg.practisedAt=pa;
+        if(k==='ct_mybrilliancies'||k==='ct_followbril')brilMergeWords(mg,l,x);   /* BR15: a card's words go with the line they were read from */
         if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
@@ -5788,14 +5789,32 @@ function evCacheWhole(c,N,positions){
   for(let i=0;i<=N;i++){const v=c.evW[i];if(typeof v==='number'&&isFinite(v))continue;let mate=false;try{mate=!!(positions&&positions[i]&&getStatus(positions[i])==='checkmate');}catch(e){}if(!mate)return false;}
   return true;
 }
-function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = the game's Quick review ({evW,bU}, revQuickOf) when `cache` is a deeper review's; with it or with the numbers the deeper review kept (cache.q16) the new side grades by rule E, with neither on the review's own numbers (the fallback)
+/* BR15 (batch 18): A CARD KEPT BEFORE THE REVIEW'S LINE WAS READ GETS ITS WORDS FROM THE STORED REVIEW, so he need not open each of his games again. The pass that goes once through the
+   reviews an older build graded (the regrade preview's, on Review's list) also looks, position by position, for the kept cards that have no line (brilWant), and writes for each what a
+   fresh review writes: the words and the line (brilCardOf; importGame's _cards and followBrilCards do the same from the review in hand). Nothing else about a card changes, a card whose
+   move the review does not call Brilliant there is left as it is, and a card that has its line already is not looked for (brilWordsTake).
+   brilCardOf: g the review's grade of ply i (revGradePly, asked for the missed one too), missed: the one he passed up (g.mbril), else the move that was played; X: revPairs; L: the
+   stored lines, one a position (pvU). The lines are the fact sheet's: a slip looked at again reads its second look's. */
+function brilCardOf(res,X,L,i,g,missed){try{const pos=res.positions[i],x=X.P[i],m=missed?(g&&g.mbril&&g.mbril.move):(g&&g.cls&&g.cls.label==='Brilliant'?res.plies[i].move:null);if(!m||!x||!Array.isArray(L))return null;const u=_moveU(m);
+  const post=x.pv1!==undefined?x.pv1:revLineAt(res,X,L,i+1),pre=x.pv!==undefined?x.pv:x.held?[x.b].concat(post||[]):revLineAt(res,X,L,i),has=(l)=>Array.isArray(l)&&l.length>0;
+  const line=missed?(has(pre)&&String(pre[0]).toLowerCase()===u?pre.slice(0,16):null):has(post)?[u].concat(post.slice(0,15)):null;
+  const o=missed?{gate:g.mbril.gate,motifs:moveMotifs(pos,m),evalAfter:g.evalBefore,forkT:forkTargets(pos,m)}:g;
+  return {uci:u,why:brilCardWhy(o,pos.turn,line,{pos,move:m}),...brilKeep(line)};}catch(e){return null;}}
+const brilHasLine=(c)=>Array.isArray(c.bl)&&c.bl.length>0;
+/* one card on two phones (syncMerge puts it together field by field, the newer list's fields last): the phone that has not read the line yet has only 'You gave up the bishop for a pawn.',
+   and its list is often the newer one (its start takes the old ending out). The words and the line come together from the copy that has the line, whichever list is newer. */
+function brilMergeWords(mg,a,b){const h=brilHasLine(a),g=brilHasLine(b);if(h===g)return;const w=h?a:b;if(w.why){mg.why=w.why;mg.bl=w.bl;}}
+function brilWant(...lists){const m=new Map();for(const l of lists)for(const c of (Array.isArray(l)?l:[]))if(c&&c.fen&&c.uci&&!brilHasLine(c))m.set(c.fen,(m.get(c.fen)||[]).concat({uci:String(c.uci).toLowerCase(),missed:!!c.missed}));return m.size?m:null;}
+function brilWordsTake(list,words){if(!Array.isArray(list)||!Array.isArray(words)||!words.length)return list;const W=new Map(words.map(w=>[w.fen+'|'+w.uci,w]));let up=false;
+  const out=list.map(c=>{const w=(c&&c.fen&&c.uci&&!brilHasLine(c))?W.get(c.fen+'|'+String(c.uci).toLowerCase()):null;if(!w||!w.why||!brilHasLine(w))return c;up=true;return {...c,why:c.who?brilWhyOf(w.why,c.who):w.why,bl:w.bl};});return up?out:list;}
+function regradeGame(res,cache,userColor,rule,oldVer,quick,want){   // want (BR15): brilWant's map; with it the answer carries `words`, [{fen,uci,why,bl}]   // BR10: quick = the game's Quick review ({evW,bU}, revQuickOf) when `cache` is a deeper review's; with it or with the numbers the deeper review kept (cache.q16) the new side grades by rule E, with neither on the review's own numbers (the fallback)
   const q=(quick||(cache&&cache.q16))?{quick:quick||null,kept:(cache&&cache.q16)||null}:null;
    // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
   if(!res||!res.plies||!res.plies.length||!cache||!cache.evW)return null;
   const N=res.plies.length;if(cache.evW.length!==N+1)return null;if(!evCacheWhole(cache,N,res.positions))return null;   /* #554: a hole is not read as 0 */
   const evW=cache.evW.slice();
   for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}   // the #371 read patch importGame applies
-  const changes=[],delta={bril:0,great:0,inacc:0,mist:0,blun:0,obril:0,best:0,grt:0},rows=[];
+  const changes=[],delta={bril:0,great:0,inacc:0,mist:0,blun:0,obril:0,best:0,grt:0},rows=[],words=[];
   /* #550 antagonist A round 2 (P2): the Best/Great split is the summary's (effLabel over the game's own book plies), so a book-range ply that a regrade moves
      between Brilliant and Best/Great moves the split only where the summary would have counted it */
   let _bk=0;try{_bk=(res.positions&&res.positions[0]&&toFEN(res.positions[0]).split(' ')[0]===START_PLACEMENT)?(openingBookPlies(res.plies.map(p=>p.san),res.positions)||0):0;}catch(e){_bk=0;}
@@ -5807,6 +5826,7 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
     const nw=revGradePly(res,_prs,i,false,q,null,rule);   // rule: the app's own (BRIL_RULE) unless a caller names one; RV52: on the move's own two scores
     const ol=_oV>=8?revGradePly(res,_prs,i,false,q,null,_oR,_hO):_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);
+    if(want)for(const c of want.get(toFEN(pos))||[]){const w=brilCardOf(res,_prs,cache.pvU,i,c.missed?revGradePly(res,_prs,i,true,q,null,rule):nw,c.missed);if(w&&w.uci===c.uci&&brilHasLine(w))words.push({fen:toFEN(pos),...w});}   /* BR15 */
     const NL=nw.cls.label,OL=ol.cls.label;if(i<_bkO&&bookBreaks(OL))_bkO=i;if(i<_bkN&&bookBreaks(NL))_bkN=i;if(NL===OL)continue;
     const mc=pos.turn,mine=!userColor||mc===userColor;   // #549 item (66): the position's side to move, so a set-up game starting with Black is attributed right
     if(mine){const a=_tallyBucket(OL),b=_tallyBucket(NL);if(a)delta[a]--;if(b)delta[b]++;const a2=_tallySplit(effLabel(ol.cls,i,_bkO)),b2=_tallySplit(effLabel(nw.cls,i,_bkN));if(a2)delta[a2]--;if(b2)delta[b2]++;}
@@ -5814,12 +5834,12 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
     if(OL==='Brilliant'||NL==='Brilliant'){
       const m=pl,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');
       const lm=i>0&&res.plies[i-1]?res.plies[i-1].move:null;
-      let _bl=null;if(NL==='Brilliant'&&Array.isArray(cache.pvU)){try{const _pl=revLineAt(res,_prs,cache.pvU,i+1);if(Array.isArray(_pl)&&_pl.length)_bl=[u.toLowerCase()].concat(_pl.slice(0,15));}catch(e){_bl=null;}}   /* BR15: the stored review's line after the move */
+      const _bc=NL==='Brilliant'?brilCardOf(res,_prs,Array.isArray(cache.pvU)?cache.pvU:[],i,nw,false):null;   /* BR15: the words and the line of the stored review */
       changes.push({i,no:Math.floor(((res.plyBase||0)+i)/2)+1,side:mc,mine,san:res.plies[i].san,from:OL,to:NL,fen:toFEN(pos),uci:u,
-        last:lm?{fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc}:null,why:NL==='Brilliant'?brilCardWhy(nw,mc,_bl,{pos,move:m}):null,...brilKeep(_bl)});
+        last:lm?{fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc}:null,why:NL==='Brilliant'?((_bc&&_bc.why)||brilCardWhy(nw,mc,null,{pos,move:m})):null,...(_bc&&_bc.bl?{bl:_bc.bl}:{})});
     }
   }
-  return {changes,delta,plies:N};
+  return {changes,delta,plies:N,...(want?{words}:{})};
 }
 // Background tally of a game's move quality for the USER (or all moves if color unknown). Yields periodically so it can run without freezing the UI.
 async function analyzeGameCounts(pgn,userColor){
@@ -14590,6 +14610,7 @@ function AppMain(){
     if(!_libReady){await libLoad();if(dead)return;}   /* batch 17 SP1: the regrade's book plies read the lesson library's lines */
     const GS=gameStatsRef.current||{};const all=evalCacheAll();const games=[];let noCache=0;
     const _cacheEmpty=!all||Object.keys(all).length===0;let _t0=performance.now();
+    const _want=_cacheEmpty?null:brilWant(myBrilliant,followBril),_bw=[];try{   /* BR15: the kept Brilliant cards with no line yet; the words this pass finds for them are put in at its end, however it ends */
     for(const g of ccGames){
       if(dead)return;
       const k=gkey(g),st=GS[k];if(!st||st.src!=='review'||gradeVerOf(st)>=GRADE_VER||sideOff(k,gameInfo(g).userColor)/* RV65: counted again whole, above */)continue;
@@ -14602,12 +14623,14 @@ function AppMain(){
          review is running or open, as the estimate pass above already waits for analyzingRef; its sheet only shows on the list anyway. */
       while(!dead&&(analyzingRef.current||regradeHoldRef.current))await new Promise(r=>setTimeout(r,200));
       if(dead){regradeSeenRef.current.delete(k);return;}_t0=performance.now();
-      let r=null;try{const _st=pgnStart(g.pgn);/* #549 item (66): a set-up game is regraded from its [FEN] header, under its own cache key */const sans=_st.err?null:parsePGN(g.pgn);const res=sans&&sans.length?loadSANs(sans,_st.game):null;if(res){res.plyBase=_st.game?_st.plyBase:0;}if(res&&res.plies.length){const _kb=evalCacheKey(res.plies,_st.fen);r=regradeGame(res,all[revCacheKey(_kb,st.dp)]||null,/* #553: the pass this tally was graded from (st.dp, its level), not always the Quick one */gameInfo(g).userColor,undefined,gradeVerOf(st),/* BR10: a deeper review reads the game's Quick numbers */revLevel(st.dp)>0?revQuickOf(all[_kb],res.plies.length,res.positions):null);}}catch(e){r=null;}
+      let r=null;try{const _st=pgnStart(g.pgn);/* #549 item (66): a set-up game is regraded from its [FEN] header, under its own cache key */const sans=_st.err?null:parsePGN(g.pgn);const res=sans&&sans.length?loadSANs(sans,_st.game):null;if(res){res.plyBase=_st.game?_st.plyBase:0;}if(res&&res.plies.length){const _kb=evalCacheKey(res.plies,_st.fen);r=regradeGame(res,all[revCacheKey(_kb,st.dp)]||null,/* #553: the pass this tally was graded from (st.dp, its level), not always the Quick one */gameInfo(g).userColor,undefined,gradeVerOf(st),/* BR10: a deeper review reads the game's Quick numbers */revLevel(st.dp)>0?revQuickOf(all[_kb],res.plies.length,res.positions):null,_want);}}catch(e){r=null;}
       if(!r){noCache++;continue;}
+      if(r.words){_bw.push(...r.words);delete r.words;}
       if(!r.changes.length){recordGameStats(k,{...st});continue;}   // restamp: the same tally under the new version
       const info=gameInfo(g);
       games.push({key:k,opp:info.opp||(g.white+' v '+g.black),date:g.date||0,acct:g.acct?acctId(g.src,g.acct):null,...r});
     }
+    }finally{if(_bw.length){setMyBrilliant(p=>brilWordsTake(p,_bw));setFollowBril(p=>brilWordsTake(p,_bw));}}
     if(!dead&&games.length)setRegrade(prev=>prev?{games:[...prev.games,...games],noCache:prev.noCache+noCache}:{games,noCache});
     })();
     return()=>{dead=true;};

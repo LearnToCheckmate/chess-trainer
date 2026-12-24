@@ -114,7 +114,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
   'acctBack','acctsKeepOwn','acctOutNames',
   // batch 18 BR15 (gate 541): what a Brilliant card says the sacrifice wins, read off the review line - the reader of the line and the closing words (no apostrophe here, gate 79 X1)
-  'BRIL_NUM','brilMen','_brilPts','_brilMat','_brilShield','_brilWinCap','brilLineRead','brilWinTxt','brilStand','BRIL_BARE','brilLineOf','brilKeep','brilSameLine','brilWhyTidy','followBrilTidy','brilMateLine',
+  'BRIL_NUM','brilMen','_brilPts','_brilMat','_brilShield','_brilWinCap','brilLineRead','brilWinTxt','brilStand','BRIL_BARE','brilLineOf','brilKeep','brilCardOf','brilHasLine','brilMergeWords','brilWant','brilWordsTake','brilSameLine','brilWhyTidy','followBrilTidy','brilMateLine',
   // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
   '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
   // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
