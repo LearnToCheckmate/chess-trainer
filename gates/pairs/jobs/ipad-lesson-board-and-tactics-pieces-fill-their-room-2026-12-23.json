@@ -1,6 +1,6 @@
 {
  "job": "ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23",
- "about": "LY33 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A5-08 and A6-10): on an iPad held upright the lesson's board is the screen's width, as Tactics' is, with both its rows whole under it; and on Tactics and Strategy a piece fills nine tenths of its square or more on every board larger than a phone's. Phones are unchanged in that. Going from a lesson to Tactics the board does not jump: the two start at one height at every tablet size, and on a phone Tactics' board stands where Puzzles' does (Tactics gave up the 6 points it kept over a tab bar that is no longer drawn: 224 against the lesson's 226.13 on an iPad from its icon, 132 against Puzzles' 138 at 320x568). Gate 493, every line. NOT COVERED: an iPad at larger text, an upright computer window wider than 900 (the lesson's board loses its 820 limit there, as Tactics' has none), and his look on his iPad.",
+ "about": "LY33 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A5-08 and A6-10): on an iPad held upright the lesson's board is the screen's width, as Tactics' is, with both its rows whole under it; and on Tactics and Strategy a piece is its square drawn 1.06, as on every other board, on every device (batch 18 B14, 24 Dec 2026: on phones it was 37 in a square of 46.9; the break that said it must stay so is gone with it). Going from a lesson to Tactics the board does not jump: the two start at one height at every tablet size, and on a phone Tactics' board stands where Puzzles' does (Tactics gave up the 6 points it kept over a tab bar that is no longer drawn: 224 against the lesson's 226.13 on an iPad from its icon, 132 against Puzzles' 138 at 320x568). Gate 493, every line. NOT COVERED: an iPad at larger text, an upright computer window wider than 900 (the lesson's board loses its 820 limit there, as Tactics' has none), and his look on his iPad.",
  "gate": "gates/regress/493-ipad-lesson-board-and-tactics-pieces-fill-their-room.js",
  "checks": [
   "TC-LY33[a-i] "
@@ -54,19 +54,13 @@
   {
    "name": "the-pieces-stop-at-37",
    "patch": "breaks/493-the-pieces-stop-at-37.diff",
-   "why": "the tree before: a piece on Tactics and Strategy is 37 points however large its square, a third of it on an iPad",
+   "why": "the tree before: a piece on Tactics and Strategy is 37 points however large its square - 0.79 of it on his phone, where every other board draws it 1.06, and a third of it on an iPad",
    "mustFailIn": [
     "ipad-820x1180",
     "ipad-1180x820",
-    "computer-1360x900"
-   ]
-  },
-  {
-   "name": "the-pieces-change-on-phones-too",
-   "patch": "breaks/493-the-pieces-change-on-phones-too.diff",
-   "why": "the 37 limit is dropped everywhere, so the pieces on his phone grow from 37 to 44, which he did not ask for",
-   "mustFailIn": [
+    "computer-1360x900",
     "kunal761",
+    "320x568",
     "812x375-sideways"
    ]
   },

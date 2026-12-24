@@ -1,13 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 43b234a4..d64c392a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5962,7 +5962,7 @@ function NavRow3({ct,prev,next,mid,midCt,midLabel,midClick,midRef,midAttrs,style
-   const ref=useRef(null);const [bare,setBare]=useState(false);const keyRef=useRef('');const [,setTick]=useState(0);
+@@ -8977,5 +8977,5 @@
    useLayoutEffect(()=>{try{const row=ref.current;if(!row)return;const key=String(row.clientWidth);
      if(key!==keyRef.current){keyRef.current=key;if(bare){setBare(false);return;}}
--    if(bare)return;const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut)setBare(true);}catch(e){}});
-+    if(!bare){setBare(true);return;}const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut)setBare(true);}catch(e){}});
-   useEffect(()=>{if(typeof ResizeObserver==='undefined'||!ref.current)return;let w0=null;const ro=new ResizeObserver(()=>{const row=ref.current;if(!row)return;const w=row.querySelector('[data-navword="1"]');const k=row.clientWidth+'|'+(w?getComputedStyle(w).fontSize:'');if(w0!==null&&k!==w0){keyRef.current='';setTick(t=>t+1);}w0=k;});
-     ro.observe(ref.current);ref.current.querySelectorAll('[data-navword="1"]').forEach(e=>ro.observe(e));return()=>ro.disconnect();},[]);   /* a text size changed after layout (a larger-text setting) re-sizes the words without a render: measure again from the words */
-   const _wd={fontSize:13.5,fontWeight:800,letterSpacing:0,lineHeight:1,whiteSpace:'nowrap'};
+-    if(bare)return;const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut){setBare(true);return;}
++    if(!bare){setBare(true);return;}const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut){setBare(true);return;}
+     let n=0;if(midRoom&&row.clientWidth<480)for(const w of row.querySelectorAll('[data-navword="1"]')){const b=w.parentElement,cs=getComputedStyle(b);let t=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0)+(b.children.length-1)*(parseFloat(cs.columnGap)||0);for(const c of b.children)t+=c.getBoundingClientRect().width;n=Math.max(n,Math.ceil(t*2)/2+0.5);}
+     const e=(n>0&&n<(row.clientWidth-12)/3.7-0.5)?n:0;if(e!==ends)setEnds(e);}catch(e){}});

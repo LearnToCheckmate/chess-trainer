@@ -8527,7 +8527,6 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tactics-idea"]>*,'+U+'[data-ct="tactics-strat-text"]>*{flex:0 0 auto}',
   ct('tactics-head')+'{order:2;margin:7px 0 0!important;font-size:14px}',
   U+'[data-ct="tactics-head"]>span:empty{display:none}',
-  U+':is([data-ct="tactics-board"],[data-ct="fs-board"]) img{transform:scale(1.06)}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it on the same line, so a capture never moves the name */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:12px}',
   U+'[data-pcol="1"]>div:first-child{flex:0 1 auto}',
@@ -8650,8 +8649,6 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   ct('moves-head')+'{font-size:13px!important}',
   /* New game's two halves (his 268): the owner's two scan buttons stand under the six opponents, so both halves start at the top */
   U+'[data-ct="setup-scan"],'+U+'[data-ct="setup-start"],'+U+'[data-ct="setup-start"]~*{order:1}',
-  /* the trainers' pieces: as on every board, a square drawn 1.06 (a transform, so the squares do not grow) */
-  U+':is([data-ct="tactics-board"],[data-ct="fs-board"]) img{transform:scale(1.06)}',
   /* what he reads */
   U+'[data-pzgoal="1"]{font-size:18px!important;line-height:1.3!important}',
   U+'[data-ct="pz-chips"]>span{font-size:14px!important}',
@@ -9269,17 +9266,22 @@ function RowBtn({label,onClick,dis,hot,on,primary,ct,flex,minW,children,hidden,p
    is measured again when the row's width or a word's size changes (a larger text). The row is 44 tall whatever it holds, so the board does not
    move between pages. ct: the row's hook; prev/next: {ct, label, dis, onClick}; midCt, midLabel, midClick: the count box (a button when it
    opens a chooser); mid: what the count box shows; midRef: the count box's ref, for a page that measures its own count. */
-function NavRow3({ct,prev,next,mid,midCt,midLabel,midClick,midRef,midAttrs,style}){
-  const ref=useRef(null);const [bare,setBare]=useState(false);const keyRef=useRef('');const [,setTick]=useState(0);
+/* midRoom (batch 18 B14, the orchestrator's look of 24 Dec 2026: a Strategy idea's title took two lines, so the box held three): on a phone the two outer boxes are as wide as their words need and
+   no wider, both the same, and the count has the rest: 166 of his 375 where the words are this computer's, about 181 with the phone's own, against 163. The same on every idea, so nothing moves from
+   one to the next; a word is never given up for it, and where the words have gone (320 wide) the row is as it was. */
+function NavRow3({ct,prev,next,mid,midCt,midLabel,midClick,midRef,midAttrs,style,midRoom}){
+  const ref=useRef(null);const [bare,setBare]=useState(false);const [ends,setEnds]=useState(0);const keyRef=useRef('');const [,setTick]=useState(0);
   useLayoutEffect(()=>{try{const row=ref.current;if(!row)return;const key=String(row.clientWidth);
     if(key!==keyRef.current){keyRef.current=key;if(bare){setBare(false);return;}}
-    if(bare)return;const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut)setBare(true);}catch(e){}});
+    if(bare)return;const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut){setBare(true);return;}
+    let n=0;if(midRoom&&row.clientWidth<480)for(const w of row.querySelectorAll('[data-navword="1"]')){const b=w.parentElement,cs=getComputedStyle(b);let t=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0)+(b.children.length-1)*(parseFloat(cs.columnGap)||0);for(const c of b.children)t+=c.getBoundingClientRect().width;n=Math.max(n,Math.ceil(t*2)/2+0.5);}
+    const e=(n>0&&n<(row.clientWidth-12)/3.7-0.5)?n:0;if(e!==ends)setEnds(e);}catch(e){}});
   useEffect(()=>{if(typeof ResizeObserver==='undefined'||!ref.current)return;let w0=null;const ro=new ResizeObserver(()=>{const row=ref.current;if(!row)return;const w=row.querySelector('[data-navword="1"]');const k=row.clientWidth+'|'+(w?getComputedStyle(w).fontSize:'');if(w0!==null&&k!==w0){keyRef.current='';setTick(t=>t+1);}w0=k;});
     ro.observe(ref.current);ref.current.querySelectorAll('[data-navword="1"]').forEach(e=>ro.observe(e));return()=>ro.disconnect();},[]);   /* a text size changed after layout (a larger-text setting) re-sizes the words without a render: measure again from the words */
   const _wd={fontSize:13.5,fontWeight:800,letterSpacing:0,lineHeight:1,whiteSpace:'nowrap'};
-  const _box={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.15,overflow:'hidden',padding:'0 4px',margin:0,border:'none',fontFamily:'inherit',color:'#fff',boxSizing:'border-box'};   /* no whiteSpace here: each line sets its own (the count nowrap), so a name that needs two lines takes them under its clamp (gate 346 TC-R555j3f: 'Develop and castle early' was held to one line and clipped at 163 wide) */
+  const _box={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.15,overflow:'hidden',padding:midRoom?'0 1px':'0 4px',margin:0,border:'none',fontFamily:'inherit',color:'#fff',boxSizing:'border-box'};   /* no whiteSpace here: each line sets its own (the count nowrap), so a name that needs two lines takes them under its clamp (gate 346 TC-R555j3f: 'Develop and castle early' was held to one line and clipped at 163 wide) */
   const tri=(d,dis)=>(<span style={{display:'flex',opacity:dis?.45:1}}><NavTri dir={d} size={bare?26.6:19}/></span>);
-  return(<div ref={ref} data-ct={ct} data-nav3="1" data-bare={bare?'1':undefined} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)',gap:6,width:'100%',height:44,alignItems:'stretch',flexShrink:0,boxSizing:'border-box',...style}}>
+  return(<div ref={ref} data-ct={ct} data-nav3="1" data-bare={bare?'1':undefined} style={{display:'grid',gridTemplateColumns:(ends>0&&!bare)?(ends+'px minmax(0,1fr) '+ends+'px'):'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)',gap:6,width:'100%',height:44,alignItems:'stretch',flexShrink:0,boxSizing:'border-box',...style}}>
     <RowBtn ct={prev.ct} label={prev.label} dis={prev.dis} onClick={prev.onClick} pzw>{tri('left',prev.dis)}{!bare&&<span data-navword="1" data-ct={prev.ct+'-word'} style={_wd}>Previous</span>}</RowBtn>
     {midClick?(<button type="button" ref={midRef} data-ct={midCt} {...(midAttrs||{})} onClick={midClick} aria-label={midLabel} style={{..._box,cursor:'pointer'}}>{mid}</button>)
       :(<div ref={midRef} data-ct={midCt} {...(midAttrs||{})} aria-label={midLabel} style={_box}>{mid}</div>)}
@@ -10236,9 +10238,6 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     const k=st?si:mi;ideaCheck();setTaskFold(p=>(p&&p.k===k&&p.all===all&&Math.abs(p.top-top)<0.05&&Math.abs(p.mid-mid)<0.05)?p:{top,mid,all,k});
   },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick,tfs]);
   useLayoutEffect(()=>{setFoldTick(t=>t+1);},[play,!!(tu&&tu.done)]);   /* TS12: the card's first line is the goal while he plays, so the more tap is placed again before paint */
-  /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
-     iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
-  const psz=(padU||(land&&padSidePage()))?Math.floor(cap/8) /* LY37 (and LY39, sideways): on an iPad the pieces are the size they have on every other board: a square, drawn 1.06 (PAD_UP_CSS, PAD_SIDE_CSS), so the square itself does not grow */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
   const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
   useEffect(()=>{
     if(!demo)return;
@@ -10314,7 +10313,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     return(<div key={r+'-'+c} onClick={()=>tap(r,c)} style={{aspectRatio:'1',background:isLast?('linear-gradient('+HL_LAST+','+HL_LAST+'),'+bg):bg,position:'relative',cursor:doneM?'default':'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}>
       {c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage())),pointerEvents:'none'}}>{8-r}</span>}
       {r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage())),pointerEvents:'none'}}>{FILES[c]}</span>}
-      {p&&<span style={pops?{animation:'iconpop .45s cubic-bezier(.34,1.56,.64,1) both'}:undefined}><Piece t={p.t} color={p.c} sz={psz}/></span>}
+      {p&&<SqPiece p={p} pop={pops}/>}
     </div>);
   };
   const tabBtn=(k,lbl)=>(<button key={k} onClick={()=>setTab(k)} style={{flex:1,padding:'10px 4px',...((_bar&&!land)?{height:TOP_SZ,padding:'0 4px',boxSizing:'border-box',minWidth:0}:null),borderRadius:12,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>{lbl}</button>);
@@ -10328,10 +10327,10 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     return(<div key={r+'-'+c} onClick={()=>tuTap(r,c)} style={{aspectRatio:'1',background:last?('linear-gradient('+HL_LAST+','+HL_LAST+'),'+bg):bg,position:'relative',cursor:(tu.done||tu.wait)?'default':'pointer',display:'flex',alignItems:'center',justifyContent:'center',...(selOn?{boxShadow:'inset 0 0 0 3px #d8b24a'}:null)}}>
       {c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage())),pointerEvents:'none'}}>{8-r}</span>}
       {r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage())),pointerEvents:'none'}}>{FILES[c]}</span>}
-      {p&&<span style={(!!uLast&&at(uLast[1])&&tu.mv.length%2===0)?{animation:'iconpop .45s cubic-bezier(.34,1.56,.64,1) both'}:undefined}><Piece t={p.t} color={p.c} sz={psz}/></span>}
+      {p&&<SqPiece p={p} pop={!!uLast&&at(uLast[1])&&tu.mv.length%2===0}/>}
       {dot&&<span data-ct="strat-dot" aria-hidden="true" style={{position:'absolute',left:'50%',top:'50%',width:p?'82%':'28%',height:p?'82%':'28%',transform:'translate(-50%,-50%)',borderRadius:'50%',boxSizing:'border-box',pointerEvents:'none',...(p?{border:'3px solid '+(lt?'rgba(20,24,32,.38)':'rgba(255,255,255,.5)')}:{background:lt?'rgba(20,24,32,.38)':'rgba(255,255,255,.5)'})}}/>}
     </div>);};
-  const scell=(r,c)=>{if(ug)return ucell(r,c);const lt=(r+c)%2===0;const p=spos.board[r][c];return(<div key={r+'-'+c} style={{aspectRatio:'1',background:lt?light:dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>{c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage()))}}>{8-r}</span>}{r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage()))}}>{FILES[c]}</span>}{p&&<Piece t={p.t} color={p.c} sz={psz}/>}</div>);};   /* batch 18 TS4 (Desk 238 follow-up): Strategy's board turns with Tactics' Flip (tflip), its letters and numbers with it */
+  const scell=(r,c)=>{if(ug)return ucell(r,c);const lt=(r+c)%2===0;const p=spos.board[r][c];return(<div key={r+'-'+c} style={{aspectRatio:'1',background:lt?light:dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>{c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage()))}}>{8-r}</span>}{r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:letterInk(lt,light,dark,padU||(land&&padSidePage()))}}>{FILES[c]}</span>}{p&&<SqPiece p={p}/>}</div>);};   /* batch 18 TS4 (Desk 238 follow-up): Strategy's board turns with Tactics' Flip (tflip), its letters and numbers with it */
   /* #550 formatting audit FMT-A-03/A-06 and run-answers a42 (Kunal's pick 12 Nov): ON A PHONE UPRIGHT THE BOARD SITS DIRECTLY UNDER THE TOP
      ROW ON BOTH TABS - same top, same size - and everything else is below it: one card box (the motif or idea, its line, the hint or the
      reason for a miss) that scrolls inside itself, then one row of 44pt action buttons. The answer opens OVER the board, at its foot, and
@@ -10358,7 +10357,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
     const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
     const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}><span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>{' \u25be'}{/* batch 18 LY21's gap: Strategy's count opens its list too, so it is drawn as Tactics' - underlined, with the small arrow (was: plain on Strategy) */}</span>
-      <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',marginTop:2 /* batch 18 TS12 (the lead's look at TS11's pictures, 24 Dec 2026): the count's dotted underline stood 0.7 over the tops of this word; with these 2 it is 2.7. 15, 2 and two lines of 13 are 43 of the box's 44, so nothing else moves */,fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
+      <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',marginTop:2 /* batch 18 TS12 (the lead's look at TS11's pictures, 24 Dec 2026): the count's dotted underline stood 0.7 over the tops of this word; with these 2 it is 2.7. 15, 2 and two lines of 13 are 43 of the box's 44, so nothing else moves */,fontWeight:600,letterSpacing:'-.01em',color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* one line where it fits: the box has all the room Previous and Next leave (midRoom), and 12 points is the smallest type there is; two for the longest ('Trade pieces when you are ahead') */}}>{_tn.name}</span></>);
     /* batch 18 LY26: the card's own line under its chips - the prompt once a piece is picked up, the state of a finished card. A wrong try's line is
        not one of them any more: it opens in the white bubble (see _mvB), and Show answer clears it (the audit's item b, 23 Dec). Nor is the hint
        since TS5: it opens in the same bubble, so the task stays whole in its card. */
@@ -10518,8 +10517,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
           {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={tapHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
           {tab==='strategy'&&<>{_tuBtns}<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
         </div>
-        {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',dis:mEnd.a,onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',dis:mEnd.z,onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
-          :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',dis:sEnd.a,onClick:prevS}} next={{ct:'strat-next',label:'Next idea',dis:sEnd.z,onClick:nextS}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose an idea'} midClick={()=>setSPick(true)} mid={_mid}/>))}{tab==='motifs'&&pracRow&&pracEl&&<div style={{marginTop:6}}>{pracEl}</div>/* TS11 */}{/* batch 18 LY21's gap: Strategy's count box opens the idea list (strat-pick) */}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
+        {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" midRoom style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',dis:mEnd.a,onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',dis:mEnd.z,onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
+          :(<NavRow3 ct="tactics-count-row" midRoom style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',dis:sEnd.a,onClick:prevS}} next={{ct:'strat-next',label:'Next idea',dis:sEnd.z,onClick:nextS}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose an idea'} midClick={()=>setSPick(true)} mid={_mid}/>))}{tab==='motifs'&&pracRow&&pracEl&&<div style={{marginTop:6}}>{pracEl}</div>/* TS11 */}{/* batch 18 LY21's gap: Strategy's count box opens the idea list (strat-pick) */}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
       </div>
     </div>);
   }
@@ -10757,7 +10756,7 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
       const n=pageBoard(u.getBoundingClientRect().top+(root?root.scrollTop:0),window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(p=>(p.cap===n.cap&&p.up===n.up)?p:n);};
     fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
     return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
-  const cap=land?LB:pb.cap,sz=cap/8,psz=(land?padSidePage():padPage())?Math.floor(sz) /* LY37, LY39 */:cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
+  const cap=land?LB:pb.cap,sz=cap/8,lab=useBoardLab(bRef,sz);
   const N=FSTEPS.length,g=S.g||fsGame('8/8/8/8/8/8/8/8');
   const cell=(r,c)=>{const s=rc2sq(r,c),lt=(r+c)%2===0,p=g.board[r][c],hit=S.found.includes(s),wrong=msg&&msg.s===s,ls=S.last&&S.last.includes(s),star=st&&st.k==='go'&&st.to===s&&!p;
     const bg=wrong?'#e05a52':hit?'#52b788':sel===s?'#d8b24a':lt?light:dark;
@@ -10766,7 +10765,7 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
       {c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:lab,fontWeight:700,color:(hit||wrong)?'#fff':letterInk(lt,light,dark,land?padSidePage():padPage()),pointerEvents:'none'}}>{8-r}</span>}
       {r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:lab,fontWeight:700,color:(hit||wrong)?'#fff':letterInk(lt,light,dark,land?padSidePage():padPage()),pointerEvents:'none'}}>{FILES[c]}</span>}
       {star&&<svg data-ct="fs-star" aria-hidden="true" width={Math.round(sz*.66)} height={Math.round(sz*.66)} viewBox="0 0 24 24" style={{display:'block',pointerEvents:'none'}}><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9 5.7 21.4 7 14.3l-5.2-5 7.1-.9z" fill="#f0c24d" stroke="#5b430c" strokeWidth="1.3" strokeLinejoin="round"/></svg>}
-      {p?<Piece t={p.t} color={p.c} sz={psz}/>:hit?<svg aria-hidden="true" width={Math.round(sz*.5)} height={Math.round(sz*.5)} viewBox="0 0 24 24" style={{display:'block',pointerEvents:'none'}}><path d="M4.5 12.8l5 5L19.8 6.8" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:null}
+      {p?<SqPiece p={p}/>:hit?<svg aria-hidden="true" width={Math.round(sz*.5)} height={Math.round(sz*.5)} viewBox="0 0 24 24" style={{display:'block',pointerEvents:'none'}}><path d="M4.5 12.8l5 5L19.8 6.8" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:null}
     </div>);};
   const sqAt=(s)=>()=>{const e=bRef.current&&bRef.current.querySelector('[data-sq="'+s+'"]');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};};
   /* where the room over the board is short (320x568 shows three lines of the words) the count stands under them, out of sight: once he has found something, the words move up to their end */
@@ -10843,6 +10842,11 @@ const GlistFreeze=memo(function GlistFreeze(p){return p.render();},(a,b)=>!!b.fr
    the live board). The epoch is bumped when the set changes and rides along as a prop, so memo sees it. */
 let _PIECE_EPOCH=0;
 function Piece(props){return <_PieceM {...props} epoch={_PIECE_EPOCH}/>;}
+/* batch 18 B14 (LY33, again: the orchestrator laid the finished screens beside the pictures Kunal approved, 24 Dec 2026): A TRAINER'S PIECE IS THE SIZE IT HAS ON EVERY OTHER BOARD - its square,
+   drawn 1.06 - on every device. Tactics, Strategy, the turns and First steps drew it 37 at most on a phone (a square there is 46.9) and 0.94 of the square on a computer; only the iPad
+   had the full size, from its own sheets. It lies on its square edge to edge, so there is no number of its own to go stale, and it never gives the square a size: the board stays where it
+   is. pop: the piece that has just landed, with the small bounce it had. */
+function SqPiece({p,pop}){return(<span style={{position:'absolute',inset:0,pointerEvents:'none',...(pop?{animation:'iconpop .45s cubic-bezier(.34,1.56,.64,1) both'}:null)}}><span style={{display:'block',width:'100%',height:'100%',transform:'scale(1.06)'}}><Piece t={p.t} color={p.c} sz="100%"/></span></span>);}
 /* #550 answer a5 (jobs/invariant-2-measures-the-box-not-the-ink, the orchestrator's ruling a5): the five tab icons PAINT one height. Each
    drawing is scaled about the centre of its own PAINTED shapes, stroke included (antagonist A round 2: the first cut sized Discover
    and Review by their stroke-less outline, so they painted ~2px taller), to 18 viewBox units (16.5px at 22px), so the painted ink no longer
