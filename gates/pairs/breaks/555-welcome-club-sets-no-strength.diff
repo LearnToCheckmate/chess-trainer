@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c3f0000a..3a647ba0 100644
+index 88271d8e..ff0b0448 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17005,3 +17005,3 @@ function AppMain(){
-         const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
+@@ -18047,3 +18047,3 @@ function AppMain(){
+         const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and you start with First steps: how the pieces move' /* LS31: a brand new player's first lesson is the course now; this line promised the Italian Game, which follows it (the lead's yes to the words, 24 Dec 2026) */,elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
 -          {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:+WELCOME_ELO.club,ls:_li(/^Queen's Gambit$/)},
 +          {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:800,ls:_li(/^Queen's Gambit$/)},
            {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:+WELCOME_ELO.strong,ls:_li(/^Sicilian Defense$/)}];

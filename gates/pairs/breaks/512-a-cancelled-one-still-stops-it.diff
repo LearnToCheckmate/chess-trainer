@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index deabf015..52f09309 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11289,3 +11289,3 @@ function AppMain(){
+      the time he paid for is over, and does not hold him back (proSub.ends). A Pro that is a gift has no subscription. While it has not been told the button waits: a slow line must not let it by. */
+-  const subRuns=proSub?!!proSub.runs:isPro,subWait=!isPro&&(proSub===null||(proSub===undefined&&!noPro));
++  const subRuns=isPro,subWait=!isPro&&(proSub===null||(proSub===undefined&&!noPro));
+   const openPortal=async()=>{setUpgradeMsg('Opening your subscription…');try{await window.CTCloud.proPortal();}catch(e){setUpgradeMsg('Could not open the subscription portal. Please try again.');}};

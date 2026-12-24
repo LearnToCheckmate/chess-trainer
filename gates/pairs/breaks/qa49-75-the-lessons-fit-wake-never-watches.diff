@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 182648c..6dc67e7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11558,3 +11558,3 @@ function AppMain(){
+       fitWakeNRef.current++;setFitWake(w=>w+1);});
+-    ro.observe(movesPanelRef.current);return()=>{ro.disconnect();fitPanelHRef.current=-1;fitWakeNRef.current=0;};},[mode,openIdx,wide]); /* #547 item (73): a new screen starts its epoch with no inherited height and a full wake budget */
++    return()=>{ro.disconnect();fitPanelHRef.current=-1;fitWakeNRef.current=0;};},[mode,openIdx,wide]); /* #547 item (73): a new screen starts its epoch with no inherited height and a full wake budget */
+   /* #522 PART A: THE PRE-PAINT REFIT. See the block beside `fitPass` above for why from-scratch is the only sound
