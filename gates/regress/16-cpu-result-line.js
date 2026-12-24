@@ -752,7 +752,7 @@ L.run(async()=>{
   );
   // TC-PL-049b [#548 item (40); jobs/every-black-piece-loses-its-two-white-drop-shadows-because-pcfilter-resolves-to-the-keyword-none-
   // 2026-10-09]: THE SAME RULE OVER THE REST OF ITS INPUT SPACE. TC-PL-049 reads the 16 board pieces at the Pass and Play start, at one
-  // geometry, in the default skin. Here: the four IMAGE skins (classic, merida, chessnut, spatial - symbol draws glyphs, not images, and
+  // geometry, in the default skin. Here: the IMAGE skins (classic, chessnut, spatial; LY41 of batch 18 took Merida away - symbol draws glyphs, not images, and
   // is excluded) at 375x730 and 320x568, the WHITE pieces as the control the rule must not touch (no white separation shadow), and the
   // CAPTURED black pieces in the player bar after a capture (pp-captures). Read from the COMPUTED style, never the inline one.
   {const P=require('../drive/play');
@@ -761,7 +761,7 @@ L.run(async()=>{
      const wsh=(f)=>(f.match(/drop-shadow\([^)]*rgba\(255, 255, 255/g)||[]).length;
      return {nb:blk.length,nw:wht.length,blackOk:blk.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length>=2).length,
        whiteWithWhiteShadow:wht.filter(i=>wsh(getComputedStyle(i).filter)>0).length,sample:blk[0]?getComputedStyle(blk[0]).filter:null};});
-   for(const geo of ['kunal730','se'])for(const skin of ['classic','merida','chessnut','spatial'])ST.play('TC-PL-049b '+geo+' '+skin,async()=>{
+   for(const geo of ['kunal730','se'])for(const skin of ['classic','chessnut','spatial'])ST.play('TC-PL-049b '+geo+' '+skin,async()=>{
      const b=await L.launch({geo:L.geoKey(geo),name:'piece-shadow-'+skin+'-'+geo,store:{ct_pieceSet:skin}});await b.open();
      let ok=true;try{await P.states['pp-m0'](b);await b.settle(600);}catch(e){ok=false;}
      const r=await read(b);const tag=geo+' '+skin+': TC-PL-049b ';
@@ -780,8 +780,8 @@ L.run(async()=>{
     await b.close();}
    );
    }
-  // TC-PL-049c [#549 item (2); same job, the remainder its #548 review left]: (1) the CAPTURED surface in the three image skins 049b's
-  // captured launch never set (merida, chessnut, spatial; classic re-read too), at kunal761; (2) the MEDIEVAL board skin, the one skin
+  // TC-PL-049c [#549 item (2); same job, the remainder its #548 review left]: (1) the CAPTURED surface in the image skins 049b's
+  // captured launch never set (chessnut, spatial; classic re-read too), at kunal761; (2) the MEDIEVAL board skin, the one skin
   // whose pcf is a real filter function, so its black pieces must compute THREE drop-shadows (its dark one plus the two white ones) and
   // its white pieces exactly ONE, the dark one, and no white one. The skin is entered by ct_skin plus Pro (since #550 SEC-01 the lib's pro:true subscription stand-in; ct_pro is gone) and PROVEN entered by reading
   // the root's --head font (Cinzel is Medieval's alone), because a Pro skin without Pro silently falls back to classic. The proof is
@@ -789,7 +789,7 @@ L.run(async()=>{
   {const P=require('../drive/play');
    const cap=(b)=>b.page.evaluate(()=>{const imgs=[...document.querySelectorAll('[data-ct^="pbar-taken"] img')].filter(i=>/drop-shadow/.test(i.getAttribute('style')||''));
      return {n:imgs.length,ok:imgs.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length>=2).length,sample:imgs[0]?getComputedStyle(imgs[0]).filter:null};});
-   for(const skin of ['classic','merida','chessnut','spatial'])ST.play('TC-PL-049c '+skin+' captured',async()=>{
+   for(const skin of ['classic','chessnut','spatial'])ST.play('TC-PL-049c '+skin+' captured',async()=>{
      const b=await L.launch({geo:'kunal761',name:'piece-shadow-captured-'+skin,store:{ct_pieceSet:skin}});await b.open();let ok=true;
      try{await P.states['pp-captures'](b);await b.settle(700);}catch(e){ok=false;}
      const r=await cap(b);const tag='kunal761 '+skin+' captured: TC-PL-049c ';

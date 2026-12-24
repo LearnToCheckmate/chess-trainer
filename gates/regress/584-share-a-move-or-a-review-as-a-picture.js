@@ -6,7 +6,7 @@
 //   one of the audit's games pasted, so with no side (g4-club-b: 11.Qb3, the longest sentence of all, and 18...dxc1=Q, a promotion); the switch off and on;
 //   a phone's share list as a stand-in that takes files, one he closes, one that does not open, and no share at all; the classic pieces and the symbol set; the app's own name and
 //   a bundle built from six other values; in Node, made-up models: the longest move, 150 of the widest letters of why, names of 40 letters, an app name of 46.
-//   NEVER VISITS: a real phone's share list and what each app there does with a picture and an address together; iOS Safari's own canvas and fonts; the Merida, Chessnut
+//   NEVER VISITS: a real phone's share list and what each app there does with a picture and an address together; iOS Safari's own canvas and fonts; the Chessnut
 //   and Spatial pieces; the analysis board and a drill's one position (Share this move is switched off there); a game in progress; a review made by the built-in engine;
 //   larger system text; a move with more than one mark on a square.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. Every review is recorded (gates/fixtures/opera-review-cache.json, gates/fixtures/audit-2026-12-22), so no engine is

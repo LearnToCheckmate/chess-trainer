@@ -1,15 +1,15 @@
 # gates/board-reader/SETS.tsv - SC5 (batch 18, B18). EVERY SET OF PIECES THE BOARD READER IS TRAINED OR MEASURED ON, with its license, its maker and where it came from.
 # role: train = trained on; dev = kept apart while the training was tuned (trained on in the final run); test = NEVER trained on, measured only; off = not used.
-# The rule (the lead, 23 Dec 2026): training takes only sets with no copyleft (CC0, MIT, CC BY, BSD, Apache, OFL) and the four styles the app ships; AGPL and GPL sets and
+# The rule (the lead, 23 Dec 2026; the app's own Merida taken out on 24 Dec): training takes only sets whose license can be named and has no copyleft (CC0, MIT, CC BY, BSD, Apache, OFL); AGPL and GPL sets and
 # FreeSerif are measured on only, since nothing made from them ships. Not used at all: the lichess sets under non-commercial or unstated licenses, and any site's own pieces.
 # NO FILE OF A SET IS IN THE REPOSITORY: gates/board-reader/fetch-sets.sh fetches them at the commit named here into a work folder, gates/board-reader/sprites.py draws them.
 # kind: full = twelve drawn pieces; shape = six shapes in one ink (make.py makes White and Black from the shape); line = six line drawings for White, with the set in `with`
 # for Black (where `with` is empty Black is all the lines enclose); drawn = pieces made by draw.py; font = the chess letters of a font file (`file`, a path on this machine or under the work folder); sheet = one file of twelve pieces (not drawn: not used).
 id	kind	role	with	file	license	maker	source	commit	note
-app-classic	full	train			the app ships it (cburnett: GPLv2+, also BSD and GFDL)	Colin M.L. Burnett	chess.jsx PIECE_IMG	-	the app's Classic
-app-merida	full	train			the app ships it (GPLv2+)	Armando Hernandez Marroquin	chess.jsx PIECE_MERIDA	-	the app's Merida
-app-chessnut	full	train			the app ships it (Apache 2.0)	Alexis Luengas	chess.jsx PIECE_CHESSNUT	-	the app's Chessnut
-app-spatial	full	train			the app ships it (MIT)	Maurizio Monge	chess.jsx PIECE_SPATIAL	-	the app's Spatial
+app-classic	full	train			BSD	Colin M.L. Burnett	chess.jsx PIECE_IMG	-	the app's Classic; the artist offers it on Wikimedia Commons under BSD, GPLv2+, GFDL or CC BY-SA 3.0, to choose from: BSD is the one taken (question 310)
+app-merida	full	off			none that can be named (GPLv2+ by hearsay)	Armando Hernandez Marroquin	chess.jsx PIECE_MERIDA	-	NOT USED since 24 Dec 2026: no license text of these pieces' own can be found, so they leave the app (question 310, his answer A) and nothing that ships may come from them. The networks before r5 had learned from them and none of those ships
+app-chessnut	full	train			Apache 2.0	Alexis Luengas	chess.jsx PIECE_CHESSNUT	-	the app's Chessnut
+app-spatial	full	train			MIT	Maurizio Monge	chess.jsx PIECE_SPATIAL	-	the app's Spatial
 lila-rhosgfx	full	train			CC0 1.0	RhosGFX	https://github.com/lichess-org/lila public/piece/rhosgfx	ab2dba6d0846475e49b0a401fee1cc9136a070ed	
 lila-fantasy	full	train			MIT	Maurizio Monge	https://github.com/lichess-org/lila public/piece/fantasy	ab2dba6d0846475e49b0a401fee1cc9136a070ed	cited as the MIT license asks
 lila-celtic	full	train			MIT	Maurizio Monge	https://github.com/lichess-org/lila public/piece/celtic	ab2dba6d0846475e49b0a401fee1cc9136a070ed	cited as the MIT license asks
@@ -25,7 +25,7 @@ icon-mdi	shape	dev			Apache 2.0 (Pictogrammers Free License)	Pictogrammers (Mate
 font-dejavu	font	train		/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf	DejaVu Fonts License (Bitstream Vera, free to use and change)	the DejaVu fonts team	Debian package fonts-dejavu-core 2.37-8	md5 18756952572508cb0948b3a884128a0f	the chess letters U+2654 to U+265F
 font-dejavu-bold	font	train		/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf	DejaVu Fonts License (Bitstream Vera, free to use and change)	the DejaVu fonts team	Debian package fonts-dejavu-core 2.37-8	md5 8fa78d2221201107e6494d67d83123c2	the chess letters U+2654 to U+265F
 font-noto-symbols2	font	train		dl/fonts/NotoSansSymbols2-Regular.ttf	SIL Open Font License 1.1	The Noto Project Authors	https://github.com/google/fonts ofl/notosanssymbols2/NotoSansSymbols2-Regular.ttf	ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9	the chess letters U+2654 to U+265F
-font-unifont	font	train		/usr/share/fonts/opentype/unifont/unifont.otf	SIL Open Font License 1.1 (also GPLv2+ with the font exception)	Roman Czyborra, Paul Hardy and the GNU Unifont team	Debian package fonts-unifont 1:15.1.01-1build1	md5 19d3b07e980c2a2884edede1777bce46	the chess letters U+2654 to U+265F, drawn in points
+font-unifont	font	train		/usr/share/fonts/opentype/unifont/unifont.otf	SIL Open Font License 1.1	Roman Czyborra, Paul Hardy and the GNU Unifont team	Debian package fonts-unifont 1:15.1.01-1build1	md5 19d3b07e980c2a2884edede1777bce46	the chess letters U+2654 to U+265F, drawn in points; also offered under GPLv2+ with the font exception: the Open Font License is the one taken
 font-juliamono	font	train		dl/fonts/JuliaMono-Regular.ttf	SIL Open Font License 1.1	cormullion (JuliaMono)	https://github.com/cormullion/juliamono JuliaMono-Regular.ttf	5c85612615eb521dde5976b032ac259dd976387c	the chess letters U+2654 to U+265F
 font-stix-two-math	font	train		dl/fonts/STIXTwoMath-Regular.ttf	SIL Open Font License 1.1	The STIX Fonts Project Authors	https://github.com/google/fonts ofl/stixtwomath/STIXTwoMath-Regular.ttf	ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9	the chess letters U+2654 to U+265F
 drawn-here	drawn	train			this repository's own (no other maker's file is read)	gates/board-reader/draw.py	gates/board-reader/draw.py	-	a new set from a seed for every picture: the parts chess pieces are built from, their sizes and curves drawn by lot
