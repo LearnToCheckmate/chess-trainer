@@ -131,9 +131,11 @@ L.run(async()=>{
     ['TXT-29 the hint prompt names the button',['for a hint.)'],['Hint.)']],
     ['TXT-32 Discover names tactics, the card names its screen',['Openings, gambits & endgames'],['Openings, tactics, endgames','Tactics & strategy']],
     ['TXT-35 sentence case',['Analyze Game','New Game','Menu & settings'],['Analyze game','New game','Menu and settings']],
-    ['TXT-37 no engine internals on the analysing screen',['checking every move','engines side by side','This takes a few seconds.'],['Analyzing move ','Keep the app open']]];   /* #553 (jobs/long-reviews-keep-running-in-the-app-...-2026-11-22): the waiting screen's words; 'a few seconds' was untrue at Deepest */
+    ['TXT-37 no engine internals on the analysing screen',['checking every move','engines side by side','"This takes a few seconds.'],['Analyzing move ','Keep the app open']]];   /* #553 (jobs/long-reviews-keep-running-in-the-app-...-2026-11-22): the waiting screen's words; 'a few seconds' was untrue at Deepest. RE-KEYED batch 18 B31, 24 Dec 2026: the sentence at the head of a text of its own, as that screen had it (WB4's page that brings his progress to a new address says 'From <the old one>. This takes a few seconds.', which is true there); and it stands in the bundle once, there */
   for(const [tag,old,neu] of TXT){const o=old.filter(s=>src.indexOf(s)>=0),n=neu.filter(s=>src.indexOf(s)<0);
     L.say(o.length===0&&n.length===0,'TC-R224l '+tag+' (old left: '+(o.join(' / ')||'none')+'; new missing: '+(n.join(' / ')||'none')+')',{o,n});}
+  {const at=[];for(let i=src.indexOf('This takes a few seconds.');i>=0;i=src.indexOf('This takes a few seconds.',i+1))at.push(src.slice(Math.max(0,i-60),i));
+    L.say(at.length===1&&/Bringing your progress/.test(at[0]),'TC-R224l TXT-37 "This takes a few seconds." is said once in the app, on the page that brings his progress to a new address, and on no screen that waits for an engine ('+at.length+' found)',at);}
   /* #550 wording check TXT-36 and TXT-40, Kunal's answers run-answers q46 and q47: US spelling everywhere (the lesson names included) and no
      em or en dash in any player-facing text, the page title included. Read over the three places a player's words come from: the bundle's
      strings, lessons.js (every lesson's name, idea, notes and plans) and index.html outside its comments, styles and scripts. The only
