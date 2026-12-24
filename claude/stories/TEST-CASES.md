@@ -3506,8 +3506,8 @@ here: the looks out of his own games, which node gates/look-twice.js <games.pgn>
 
 ## Registered at batch 18 from the gate's own source - THREE MINUTES (TC-PZ25)
 
-PZ25, jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24 (question 312, his yes as drawn). (a) to (l) run in node, (p) to (z) in a browser at 375x761, 375x667, 320x568, 761x375 and 820x1180, by taps, with
-the page's clock moved by the gate and the draw the same every time. The controls are the six breaks of gates/pairs/jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24.json and the three of its second
+PZ25, jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24 (question 312, his yes as drawn). (a) to (m) run in node, (p) to (z) in a browser at 375x761, 375x667, 320x568, 761x375 and 820x1180, by taps, with
+the page's clock moved by the gate and the draw the same every time. The controls are the seven breaks of gates/pairs/jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24.json and the three of its second
 file, --page.json.
 
 | id | story | what it asserts |
@@ -3519,6 +3519,7 @@ file, --page.json.
 | TC-PZ25p-q | US-R429 | Gate 612, in a browser at five sizes: (p) the three tiles in one row, 44 or more tall, no word cut, on two lines or under 12 points, the third with his best; (q) the board stands where it stands on Puzzles, as large, as the run opens, after a solve, after a miss and at the end, its box between the top row and the board (sideways over the buttons), and nothing runs off the page. |
 | TC-PZ25r-t | US-R429 | Gate 612, in a browser, by taps: (r) four solves and a wrong move, the count, the red mark, another puzzle each time and at once, no hint, answer, label or rating, and no word out of its box, with the longest task there is too; (s) 0:00 with a piece in his hand: the pop-up, his number, his best and its day, and the tap that would have ended the move changes nothing; (t) Stop, Again at 3:00, and two skips and a wrong move that end a run. |
 | TC-PZ25u-x | US-R429 | Gate 612, in a browser: (u) two minutes in the background cost nothing, Go on is offered over the board, which takes no move until then, and the second time ends the run; (v) the one he missed on the drill's screen, with a hint and no clock, solved, and back to Puzzles; (w) a solve in a run is in his progress, in the day's goal and in his solves in a row; (x) left by the arrow the run is over, his best is kept and the tile says so, and Free play is Puzzles again. |
+| TC-PZ25m, y | US-R429 | Gate 612, THE HEAD OF THE PUZZLES CARD (the second part: at 375 its title broke inside "1 of 10", at 320 a dot stood on a line of its own, and on a small phone sideways its words ran under his best and out of the card): (m) no browser, by the widths of its words, for every rank and none to 890 solved, 190 to 640 wide inside: the count is never broken, a dot stands only between two words of one line, every line stays in its place, and the head is never taller than it was; (y) in a browser at 320, 360, 375, 390 and 430 wide, three sizes sideways and an upright iPad, as an Apprentice, with the longest rank name and with 890 of 890, the same as it is painted. |
 | TC-PZ25z | US-R429 | Gate 612: zero app errors in each of these. |
 
 ## Registered at batch 18 from the gate's own source - eight small faults of puzzles and the drill

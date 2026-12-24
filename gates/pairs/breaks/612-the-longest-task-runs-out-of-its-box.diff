@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8004,7 +8004,7 @@
+@@ -8277,7 +8277,7 @@
  function runForm(w,h,big){
    const low={k:'low',y:6,x:12,f:15,c:30,n:26,d:15,l:12,g:6,s:14,lines:1};
    for(const s of [{k:'big',y:12,x:18,f:20,c:48,n:42,d:21,l:15,g:9,s:28,lines:1},{k:'tall',y:10,x:14,f:16,c:39,n:34,d:17,l:12.5,g:7,s:28,lines:1},low,{...low,lines:2}].slice(big&&w>=360?0:1)){
