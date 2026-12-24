@@ -33,6 +33,9 @@
 // looked for at that part's own foot (it was the sheet's).
 // THE INSTRUMENT finds what it reads by hooks older than this build (rev-grade-sheet, rev-playwhy, rev-engline, rev-ask-open, the buttons by their names), the scroller by its computed style
 // and the fades by what is painted, never by a hook the change added (#432).
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=77 red=2 scope=trial:a6f7952b2fc2 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23.json, break the-sheet-grows-over-the-board: the box (the white bubble since RV64) stands on the buttons and is as tall as its text up to 55% of the screen again, not the room under the board: a slip's text stands over the board's bottom ranks - red: TC-RV61a; the real code (bundle 523db7a4b561) 77 of 77 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=77 red=4 scope=trial:9509ff1ea7be how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23.json, break the-play-out-sentence-is-one-line: the play-out's words stay on one line and are cut at the bubble's edge ('wins the pawn, w') - red: TC-RV61f; the real code (bundle 523db7a4b561) 77 of 77 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=77 red=6 scope=trial:6b13cb042be0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23.json, break buttons-that-do-nothing-look-live: First and Previous at the start and Next and Last at the last move are drawn and announced as live buttons again - red: TC-RV61h, TC-RV61i; the real code (bundle 523db7a4b561) 77 of 77 in the same run
 const L=require('../lib');
 const RV=require('../drive/review');
 const AG=require('../drive/audit-games');

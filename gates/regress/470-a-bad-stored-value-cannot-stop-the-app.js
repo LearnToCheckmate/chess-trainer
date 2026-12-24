@@ -37,6 +37,9 @@
 //  and zero app errors where none was planted.
 // CT_G470_ONLY=A,B,C,D,E,F,G runs some blocks (A: a, b, c; B: d, e; C: f, g, h; D: i, j; E: k, l; F: n to r; G: m), CT_G470_PART=1/3 a third of A's sweep.
 // A part is never the whole gate.
+// CONTROL-RECORD: c3d44714 2026-12-24 total=45 red=8 scope=trial:19500ad7adcf how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23.json, break the-store-is-not-checked: the app reads what is stored without looking at its kind, so the finding's five values stop the start again - red: TC-HM12-b, TC-HM12-c, TC-HM12-d, TC-HM12-e, TC-HM12-j; the real code (bundle 02503f198a68) 45 of 45 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=45 red=5 scope=trial:22510b9402c0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23.json, break nothing-is-kept-of-a-bad-value: a bad value is thrown away instead of being kept under another name - red: TC-HM12-d, TC-HM12-e, TC-HM12-i, TC-HM12-j; the real code (bundle 02503f198a68) 45 of 45 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=45 red=6 scope=trial:d1aeae9b4885 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23.json, break the-reset-shows-on-a-first-error: the button that clears this device is there the first time anything goes wrong - red: TC-HM12-n, TC-HM12-p; the real code (bundle 02503f198a68) 45 of 45 in the same run
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G470_ONLY||'A,B,C,D,E,F,G').split(','),PART=(process.env.CT_G470_PART||'1/1').split('/').map(Number);
 const BASE={ct_welcome:'harness',ct_engdet:'1',ct_pool:'3'};
