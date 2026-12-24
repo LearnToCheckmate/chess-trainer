@@ -6900,7 +6900,7 @@ function spotFind(rows,reads,openings,held){reads=reads||{};const {G,most}=spotG
   kept.forEach(c=>want(c,true));G.forEach(c=>want(c,false));
   const mended=[];for(const c of [...well.filter(c=>held&&held.indexOf(c.id)>=0),...well])if(!mended.some(k=>one(k,c)))mended.push(c);   // the same games once, under the name he practiced them by
   const names={};return {n:(rows||[]).length,usual,most,groups:G,need,mended:mended.map(c=>({id:c.id,side:c.side,name:spotName(c),n:c.n})),spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
-    return {id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
+    return {id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply,takes:c.takes,at:c.at,whole:c.whole/* what spotName and spotSay ask of a spot: without the two captures the sentence for Home threw, and the reading stopped there (found by the look at the three boxes) */,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
 /* WHERE IT SLIPS. spotRead(r,whole,ask,old) reads ONE game: ask(fen,i) answers {cp, best} for the position after its i-th half-move - hundredths of a pawn from White's side (a mate as a
    very large number) and the best move as the engine writes it - out of the game's stored review where it has one, else from a light search. It answers what is kept of the game, all of
    it from HIS side:
@@ -13019,7 +13019,7 @@ function AppMain(){
   /* DR12: one of the three boxes now (PracBox). Its count: the ones he found, or with none of those the ones he missed; with no card of his own the famous ones he can start on. The sentence
      for a screen reader is the one the tile always had: #550 items (18) and (21), the missed ones counted apart; batch 13 q2, the famous games and the players he follows */
   const brilTileEl=()=>{const nm=myBrilliant.filter(x=>x&&x.missed).length,nf=myBrilliant.length-nm,fol=followShown().length,nc=BRIL_LIB?BRIL_CLASSIC_CARDS.length:0;
-    return(<PracBox ct="bril-tile" cct="bril-count" data-compact="1" hue="brilliant" pic={rowPic} art="\u2728" shadow={SHADOW_BOX} onClick={brilTileOpen} name="Brilliant moves" n={nf>0?nf+' found':nm>0?nm+' missed':(nc||fol)+' famous'}
+    return(<PracBox ct="bril-tile" cct="bril-count" data-compact="1" hue="brilliant" pic={rowPic} art="✨" shadow={SHADOW_BOX} onClick={brilTileOpen} name="Brilliant moves" n={nf>0?nf+' found':nm>0?nm+' missed':(nc||fol)+' famous'}
       say={!myBrilliant.length?[nc>0?(nc+' from famous games'):'',fol>0?(fol+' from players you follow'):'','can you find them?'].filter(Boolean).join(' \u00b7 '):(nf>0?(nf+' brilliant move'+(nf>1?'s':'')+' you found'):'')+(nf>0&&nm>0?' \u00b7 ':'')+(nm>0?(nm+' you missed'):'')+' \u00b7 can you spot them again?'}/>);};
   // One-time reset (per Kunal): drop pre-#59 saved brilliancies so they rebuild with the stricter detector as games are reviewed.
   useEffect(()=>{try{if(!localStorage.getItem('ct_bril_reset_v1')){localStorage.setItem('ct_bril_reset_v1','1');setMyBrilliant([]);}}catch(e){}},[]);
@@ -22769,7 +22769,7 @@ function AppMain(){
           {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */
             const _idle=mistakesIdle(myMistakes,mkDue.length,mkPlayN,!myMistakes.length&&mistakesHad(),dayNo(Date.now()));
             /* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */
-            return(<PracBox ct="mistakes-tile" cct={_idle?'mistakes-idle':'mistakes-due'} data-idle={_idle?'1':undefined} hue="mistakes" pic={rowPic} art="\ud83c\udfaf" shadow={SHADOW_BOX} faint={!!_idle} name="Practice mistakes" n={_idle?_idle[0]:(mkPlayN+' due')}
+            return(<PracBox ct="mistakes-tile" cct={_idle?'mistakes-idle':'mistakes-due'} data-idle={_idle?'1':undefined} hue="mistakes" pic={rowPic} art="🎯" shadow={SHADOW_BOX} faint={!!_idle} name="Practice mistakes" n={_idle?_idle[0]:(mkPlayN+' due')}
               onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} say={mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games \u00b7 find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet')}/>);})()}
           {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review; with none of his own it opens the library
               on the famous-games shelf (and the players he follows). With the library switched off (ct_bril_lib '0') it shows only for a store, as before. */}

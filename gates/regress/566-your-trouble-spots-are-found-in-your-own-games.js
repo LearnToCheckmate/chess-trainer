@@ -26,7 +26,8 @@
 //            asked for, and 15 in 100 under his usual with that colour; the ones that fall just short of either are not spots, nor is a group of more than a quarter of his games.
 //   TC-DR12j how far behind he is after move 10 makes a spot too, with its results near his usual; two groups that are mostly the same games are one spot.
 //   TC-DR12k what the engine is asked to read, each game once: the games of the spots whole and first (the newest 24 of each), the others for their tenth move alone.
-//   TC-DR12l his opening as the lessons name it whatever the order of moves, and the names of the spots by rule.
+//   TC-DR12l his opening as the lessons name it whatever the order of moves, the names of the spots by rule, and the sentence Home has for each (it threw for a spot of two captures, and the
+//            reading stopped there: found on 24 Dec 2026 by the look at the three boxes).
 //   TC-DR12m with fewer than six games of anything there is no spot, nothing to read, and the number for the page to say.
 //   THE READING, spotRead and spotSlip, with an engine made up in this file:
 //   TC-DR12n where he stood after move 10 and after move 20, and each move from his second to his twentieth that cost more than 0.3 with the game not yet lost or won; every
@@ -198,6 +199,8 @@ L.run(async()=>{
   {const rd=(n,v)=>{const o={};of(['F']).forEach((r,i)=>{o[r.k]={a:i<n?v:20};});return o;},find=(r)=>E.spotFind(fam,r,OPEN),en=(f)=>f.spots.find(s=>/^Englund/.test(s.name));
    const five=find(rd(5,-150)),four=find(rd(4,-150)),soft=find(rd(5,-99)),part=rd(5,-150);delete part['F-9'];const less=find(part);
    L.say(!!en(five)&&en(five).name==='Englund Gambit: takes e5'&&is(en(five),9,3,1,5)&&five.spots.length===3&&five.spots[2]===en(five),'TC-DR12j 1.d4 e5 2.dxe5, near his usual by its results, is a spot when he is a pawn or more behind after move 10 in five of its nine games: "'+(en(five)?en(five).name:'none')+'", '+wdl(en(five))+', and it comes last of the three',{got:five.spots.map(s=>s.name)});
+   {const say=five.spots.map(s=>{try{return E.spotSay(s)+(E.spotName(s)===s.name?'':' (it names itself '+E.spotName(s)+')');}catch(e){return 'THROWS '+e.message;}}),want=['You lose most against g6 in the Colle.','You lose most when they take on c6, then e5, in the Spanish.','You fall behind most when they take on e5 in the Englund Gambit.'];
+    L.say(say.join('|')===want.join('|'),'TC-DR12l each spot as the finder answers it holds what its name and its sentence for Home are made of, the two captures of the Spanish among it: '+say.map(x=>'"'+x+'"').join(', '),{want});}
    L.say(!en(four)&&!en(soft)&&!en(less)&&!en(F0),'TC-DR12j not in four of the nine, not at 0.99 behind, not while one of the nine is still unread, and not before any is ('+[four,soft,less,F0].map(f=>f.spots.length).join(', ')+' spots)',{});
    // his two other games of the opening, where White does not take: read level they are left out of the spot; read as far behind as the nine, the spot is the opening, all eleven
    const all=(v)=>{const o={};of(['F']).forEach(r=>{o[r.k]={a:-150};});of(['F2']).forEach(r=>{o[r.k]={a:v};});return E.spotFind(fam,o,OPEN);},near=en(all(0)),whole=en(all(-150));
