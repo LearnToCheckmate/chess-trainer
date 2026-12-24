@@ -2558,6 +2558,8 @@ As a player holding the phone sideways, I see how the game has gone at a glance:
 As a player, whatever I am doing and however I hold the phone, the board is the biggest thing the screen can hold; everything else moves beside it, gets shorter or narrower, or goes behind a button first, and nothing I asked to keep is taken away.
 - Sideways, the board takes the screen's height on every screen with a board - Review, Review analysis, Puzzles, Tactics & Strategy, lessons, a game against the computer, Pass and Play and the online game - down to the smallest phone, 568 by 320. (TC-R204a; *widened in batch 18, WB6, builder seat B5, from the orchestrator's reading of 24 Dec 2026 beside Kunal's approved pictures: at 667 by 375 a game's board was 327 and at 568 by 320 the boards were 228, 276, 278 and 312*)
 - *Batch 18 WB6:* the column beside the board gives way instead, and nothing in it is cut, under 12 points or under 44 to a finger. At 568 by 320 a game's row of buttons is five: against the computer without Moves, for the list always stands there, and against a person without the dimmed Hint. Review's title stands over its move count. The online game's five actions are one row, Chat among them. (TC-R204a, TC-R204c, TC-RV42a, TC-PL9)
+- In a game against the computer with the graph on, Moves puts the list of moves in the graph's place and brings the graph back, and my phone remembers which I left; at 568 by 320 a switch in that place does it. (TC-WB6q)
+- In Review the three best moves and their scores are never under 12 points: where a card is too narrow for both on one line the score stands under its move. (TC-RV42r)
 - Upright on my phone the online game's board is the screen's width. (TC-R204b)
 - No page scrolls and no button sits off the screen outside a scroller. (TC-R204c)
 - The online game's four actions are one row and chat and video call open from one button. (TC-R204d)
@@ -2669,6 +2671,8 @@ As a player with an iPad held upright, I see Home, Discover, New game, every lis
 - Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
 - New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
 - Puzzles' map fills the width. (TC-LY38k)
+- Openings, Gambits and Endgames are drawn at one size, with their sections shut and open, and opening a section does not change the size of a word. (TC-LY38l)
+- A list that gets its games late is drawn as large as one that had them at once, and once I have touched it its size stays. Back from a list, Discover is as it was. (TC-LY38m, TC-LY38n)
 - On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*

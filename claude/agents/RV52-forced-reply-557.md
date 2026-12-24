@@ -73,19 +73,21 @@ Over his 42 games at Quick (2,864 moves):
 - Step 1 moves 4: 24.Rf5+ Mistake to Excellent, 30.Qe7+ and 41...Qh3+ Good to Excellent, 36.Qd8+ Excellent to Miss.
 - Step 2 moves 11 in 7 games (34 of the 42 searched so far), 6 of them his own. 8 now have chess.com's own grade; 1 did before.
 
+The games go by number, 1 to 42 (claude/agents/brilliant/br11/ids.js).
+
 | game | move | before | now | chess.com |
 |---|---|---|---|---|
-| 174087094684 | 22.Ra1 (his) | Inaccuracy | Good | Inaccuracy |
-| 184024052818 | 42...Qg3+ (his) | Mistake | Excellent | Best |
-| 184024052818 | 43.Qg2 | Blunder | Mistake | Mistake |
-| 184222697658 | 37.Ke6 | Mistake | Inaccuracy | Inaccuracy |
-| 184422899706 | 47.h8=Q+ | Mistake | Good | Good |
-| 184677084648 | 12...Qb6 | Mistake | Inaccuracy | Inaccuracy |
-| 184677084648 | 13.Qxb6 (his) | Mistake | Inaccuracy | Inaccuracy |
-| 184766858946 | 33...Kb7 | Blunder | Mistake | Mistake |
-| 184766858946 | 35.Qxe7+ (his) | Mistake | Inaccuracy | Miss |
-| 184924183572 | 19.Rg4 (his) | Mistake | Inaccuracy | Inaccuracy |
-| 184924183572 | 23.Re2 (his) | Inaccuracy | Good | Good |
+| 9 | 22.Ra1 (his) | Inaccuracy | Good | Inaccuracy |
+| 18 | 42...Qg3+ (his) | Mistake | Excellent | Best |
+| 18 | 43.Qg2 | Blunder | Mistake | Mistake |
+| 21 | 37.Ke6 | Mistake | Inaccuracy | Inaccuracy |
+| 23 | 47.h8=Q+ | Mistake | Good | Good |
+| 25 | 12...Qb6 | Mistake | Inaccuracy | Inaccuracy |
+| 25 | 13.Qxb6 (his) | Mistake | Inaccuracy | Inaccuracy |
+| 26 | 33...Kb7 | Blunder | Mistake | Mistake |
+| 26 | 35.Qxe7+ (his) | Mistake | Inaccuracy | Miss |
+| 28 | 19.Rg4 (his) | Mistake | Inaccuracy | Inaccuracy |
+| 28 | 23.Re2 (his) | Inaccuracy | Good | Good |
 
 No grade moves in the fixtures of gates 417 and 452 or in the Opera Game; in the famous games three moves do, none of them a Brilliant. No
 Brilliant comes or goes in his 42 games at Quick, so BR10's kept and extra counts there stand.
@@ -93,7 +95,7 @@ Brilliant comes or goes in his 42 games at Quick, so BR10's kept and extra count
 ## A review he already has
 
 Step 1 needs no engine, so a stored review shows it the next time it is opened (grade version 18). Step 2 does: a stored review keeps the grades it had, and nothing starts the second look at the
-same depth. Whether it should is Kunal's question (RV73, claude/agents/shots/557-q-looked-again-375x761.png).
+same depth. Whether it should is Kunal's question (RV73, claude/agents/shots/557-q-looked-again-375x761.png; his account's name in it is covered by a bar).
 
 ## The server, and a second review
 

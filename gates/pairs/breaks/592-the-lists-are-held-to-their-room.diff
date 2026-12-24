@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 74d4c718..72ab8360 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8658,7 +8658,7 @@ function PadGrow({vw,vh,safeT,safeB}){
+     const keep=(e,z)=>{const o=S.seen.get(e);S.seen.set(e,{z,h:e.offsetHeight,t:o?o.t:performance.now(),k:e.getAttribute('data-pgk')||''});};
+     const fit1=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}const cap=(q)=>r.cap?(r.cap/q)+'px':(/%$/.test(r.mh)?r.mh:'none');if(had){put(e,had,cap(had));keep(e,had);return;}
+       let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);
+-      const list=/^(openings|gambits|endgames)$/.test(e.getAttribute('data-pgk')||'');
++      const list=false;
+       if(!r.over&&!list)z=Math.min(z,r.room/r.h*0.99);
+       else{const fo=e.querySelector('[data-pgfold]');if(fo){const need=fo.getBoundingClientRect().bottom-e.getBoundingClientRect().top;if(need>0&&need<=r.room)z=Math.min(z,r.room/need*0.99);}}   /* a page that scrolls keeps in its first view the part that names itself (a review's table of grades) */
+       z=Math.floor(z*1000)/1000;

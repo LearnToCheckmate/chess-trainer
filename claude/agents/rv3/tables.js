@@ -3,6 +3,11 @@
 //
 //   node tables.js        reads readings.json and moves42.tsv beside this script, writes out/*.txt and out/pairs.tsv
 //
+// NO NAME AND NO chess.com NUMBER IS PRINTED: a game reads "game 7" (1 to 42 the saved reviews in the order of their chess.com
+// numbers, as claude/agents/brilliant/br11/ids.js; 43 and up the others) and a player reads White or Black. The public repository
+// keeps out/totals-*.txt only, the tables without their lines game by game; readings.json, moves42.tsv and the rest of out/ are
+// lists of his games, so they are not in it (.gitignore) and are made again by the three scripts.
+//
 // readings.json is written by extract.js (every chess.com reading held of each game), moves42.tsv by moves42.js (the 42
 // saved-review games move by move, chess.com's 10 Nov grade beside the app's Quick numbers). Runs in under a second;
 // no engine, no browser, no tracker.
@@ -11,14 +16,20 @@ const fs = require('fs'), path = require('path');
 const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'readings.json'), 'utf8')), GR = R.grades;
 const AB = { brilliant: 'Bri', great: 'Grt', best: 'Bst', excellent: 'Exc', good: 'God', book: 'Bok', inaccuracy: 'Inc', mistake: 'Mst', miss: 'Mis', blunder: 'Bln' };
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const write = (f, lines) => { fs.writeFileSync(path.join(OUT, f), lines.join('\n') + '\n'); console.log('wrote out/' + f + ' (' + lines.length + ' lines)'); };
+const G42 = Object.keys(R.games).filter(k => R.games[k].readings.some(r => /10 Nov/.test(r.label))).sort(), ORDER = G42.concat(Object.keys(R.games).filter(k => !G42.includes(k)).sort());
+if (G42.length !== 42) throw new Error(G42.length + ' saved reviews in readings.json, not the 42 the numbers were given to');
+const ID = n => ORDER[n - 1], anon = l => l.replace(/(?<![\d.])\d{9,12}(?!\d|\.\d)/g, m => ORDER.includes(m) ? 'game ' + (ORDER.indexOf(m) + 1) : m);
+// \u0001 in a line: what follows is a list of games. The full file has it (without the mark), the kept totals- file does not
+const put = (f, lines) => { fs.writeFileSync(path.join(OUT, f), lines.join('\n') + '\n'); console.log('wrote out/' + f + ' (' + lines.length + ' lines)'); };
+const write = (f, lines) => { put(f, lines.map(l => anon(l.replace('\u0001', ''))));
+  if (f === 'summary.txt' || f === 'moves.txt') put('totals-' + f, lines.filter(l => l[0] !== '\u0001').map(l => anon(l.split('\u0001')[0])).concat(['(totals only: the lines game by game are not kept in the public repository)'])); };
 const pad = (s, n) => String(s).padEnd(n), lpad = (s, n) => String(s).padStart(n);
 const day = w => w ? w.slice(0, 10) + ' ' + w.slice(11, 16) + 'Z' : 'no time';
 const days = (a, b) => (new Date(b) - new Date(a)) / 864e5;
 const vec = (r, s) => GR.map(g => r[s][g]);
 const sum = a => a.reduce((n, x) => n + (x || 0), 0);
 const games = Object.keys(R.games).sort().map(k => R.games[k]);
-const who = (g, s) => (s === 'w' ? g.white : g.black) || (s === 'w' ? 'White' : 'Black');
+const who = (g, s) => s === 'w' ? 'White' : 'Black';
 
 // ---------- A. every game with two or more readings: dates and the ten counts per side
 {
@@ -30,7 +41,7 @@ const who = (g, s) => (s === 'w' ? g.white : g.black) || (s === 'w' ? 'White' : 
   for (const g of games) {
     if (g.readings.length < 2) continue; n++;
     const comp = g.readings.filter(r => r.complete); if (comp.length >= 2) nc++;
-    L.push(g.gid + '  ' + g.white + ' v ' + g.black + '  (he is ' + (g.kunalColour || '?') + ')' + (g.plies ? '  ' + g.plies + ' plies' : ''));
+    L.push(g.gid + '  (he is ' + (g.kunalColour || '?') + ')' + (g.plies ? '  ' + g.plies + ' plies' : ''));
     let prev = null;
     for (const r of g.readings) {
       const cell = (s) => GR.map(x => { const v = r[s][x]; if (v == null) return '  .'; const ch = prev && r.complete && prev[s][x] !== v ? '*' : ' '; return lpad(v, 2) + ch; }).join('');
@@ -55,8 +66,8 @@ for (const g of games) {
   }
 }
 {
-  const L = [['gid', 'white', 'black', 'from', 'to', 'days', 'countsMoved(of 20)', 'accFrom', 'accTo', 'ratingFrom', 'ratingTo', 'blunderW', 'blunderB'].concat(GR.map(g => 'd' + AB[g] + 'W'), GR.map(g => 'd' + AB[g] + 'B')).join('\t')];
-  for (const p of pairs) L.push([p.g.gid, p.g.white, p.g.black, day(p.a.when), day(p.b.when), p.days.toFixed(2), p.moved, p.a.acc.join('/'), p.b.acc.join('/'), p.a.rating.join('/'), p.b.rating.join('/'), p.a.w.blunder + '>' + p.b.w.blunder, p.a.b.blunder + '>' + p.b.b.blunder].concat(p.dW, p.dB).join('\t'));
+  const L = [['gid', 'from', 'to', 'days', 'countsMoved(of 20)', 'accFrom', 'accTo', 'ratingFrom', 'ratingTo', 'blunderW', 'blunderB'].concat(GR.map(g => 'd' + AB[g] + 'W'), GR.map(g => 'd' + AB[g] + 'B')).join('\t')];
+  for (const p of pairs) L.push([p.g.gid, day(p.a.when), day(p.b.when), p.days.toFixed(2), p.moved, p.a.acc.join('/'), p.b.acc.join('/'), p.a.rating.join('/'), p.b.rating.join('/'), p.a.w.blunder + '>' + p.b.w.blunder, p.a.b.blunder + '>' + p.b.b.blunder].concat(p.dW, p.dB).join('\t'));
   write('pairs.tsv', L);
 }
 const S = [];   // summary.txt
@@ -109,14 +120,14 @@ S.push('4. THE BLUNDER COUNT: HOW FAR IT MOVES BETWEEN TWO chess.com READINGS OF
   // spread over all readings of one game
   const sp = []; for (const g of games) { const c = g.readings.filter(r => r.complete); if (c.length < 2) continue; for (const s of ['w', 'b']) { const v = c.map(r => r[s].blunder); sp.push({ g, s, lo: Math.min(...v), hi: Math.max(...v), v }); } }
   S.push('   over ALL readings of a game (lowest to highest Blunder count seen for one side, ' + sp.length + ' sides of ' + sp.length / 2 + ' games): same every time ' + sp.filter(x => x.hi === x.lo).length + ', spread of 1 ' + sp.filter(x => x.hi - x.lo === 1).length + ', of 2 ' + sp.filter(x => x.hi - x.lo === 2).length + ', of 3 or more ' + sp.filter(x => x.hi - x.lo >= 3).length + '.');
-  S.push('   the widest: ' + sp.filter(x => x.hi - x.lo >= 2).map(x => x.g.gid + ' ' + who(x.g, x.s) + ' ' + x.v.join('>')).join('; '));
+  S.push('\u0001   the widest: ' + sp.filter(x => x.hi - x.lo >= 2).map(x => x.g.gid + ' ' + who(x.g, x.s) + ' ' + x.v.join('>')).join('; '));
 }
 S.push('');
 S.push('5. EVERY CHANGE OF A BLUNDER COUNT, WITH WHAT ELSE CHANGED ON THAT SIDE IN THE SAME RE-GRADE (' + bl.length + ' side-readings)');
 S.push('   game          side (player)            from              to                days  Blunder   the other nine rows that moved');
 for (const x of bl) {
   const others = GR.map((g, k) => k < 9 && x.d[k] ? AB[g] + (x.d[k] > 0 ? '+' : '') + x.d[k] : null).filter(Boolean).join(' ');
-  S.push('   ' + pad(x.p.g.gid, 13) + pad((x.s === 'w' ? 'W ' : 'B ') + who(x.p.g, x.s), 24) + ' ' + pad(day(x.p.a.when), 18) + pad(day(x.p.b.when), 18) + lpad(x.p.days.toFixed(1), 5) + '  ' + pad(x.p.a[x.s].blunder + ' > ' + x.p.b[x.s].blunder, 9) + ' ' + others);
+  S.push('\u0001   ' + pad(x.p.g.gid, 13) + pad((x.s === 'w' ? 'W ' : 'B ') + who(x.p.g, x.s), 24) + ' ' + pad(day(x.p.a.when), 18) + pad(day(x.p.b.when), 18) + lpad(x.p.days.toFixed(1), 5) + '  ' + pad(x.p.a[x.s].blunder + ' > ' + x.p.b[x.s].blunder, 9) + ' ' + others);
 }
 {
   const avg = (sel) => GR.map((g, k) => (sel.reduce((n, x) => n + x.d[k], 0) / (sel.length || 1)));
@@ -139,8 +150,8 @@ S.push('');
   S.push('   from        to          pairs  identical  moved   games');
   const by = {};
   for (const p of pairs) { const k = day(p.a.when).slice(0, 10) + '  ' + day(p.b.when).slice(0, 10); (by[k] = by[k] || []).push(p); }
-  for (const k of Object.keys(by).sort()) { const s = by[k]; S.push('   ' + k + lpad(s.length, 6) + lpad(s.filter(p => !p.moved && !p.accMoved).length, 10) + lpad(s.filter(p => p.moved || p.accMoved).length, 8) + '   ' + (s.length <= 4 ? s.map(p => p.g.gid).join(' ') : '')); }
-  S.push('   (the two same-day pairs are 184024052818 on 18 Sep: 22:24Z to 23:00Z identical, 23:00Z to 01:05Z moved.)');
+  for (const k of Object.keys(by).sort()) { const s = by[k]; S.push('   ' + k + lpad(s.length, 6) + lpad(s.filter(p => !p.moved && !p.accMoved).length, 10) + lpad(s.filter(p => p.moved || p.accMoved).length, 8) + '\u0001   ' + (s.length <= 4 ? s.map(p => p.g.gid).join(' ') : '')); }
+  S.push('   (the two same-day pairs are one game, ' + ID(18) + ', on 18 Sep: 22:24Z to 23:00Z identical, 23:00Z to 01:05Z moved.)');
   S.push('');
   const acc = []; for (const p of mp) for (const k of [0, 1]) acc.push(Math.abs(p.b.acc[k] - p.a.acc[k]));
   acc.sort((a, b) => a - b);
@@ -151,7 +162,7 @@ S.push('');
   }
   S.push('');
   S.push('8. THE BRILLIANT ROW (the flags call it stable): changed on these sides');
-  for (const p of pairs) for (const s of ['w', 'b']) { const d = (s === 'w' ? p.dW : p.dB)[0]; if (d) S.push('   ' + p.g.gid + ' ' + (s === 'w' ? 'W ' : 'B ') + pad(who(p.g, s), 18) + day(p.a.when).slice(0, 10) + ' > ' + day(p.b.when).slice(0, 10) + '  ' + p.a[s].brilliant + ' > ' + p.b[s].brilliant); }
+  for (const p of pairs) for (const s of ['w', 'b']) { const d = (s === 'w' ? p.dW : p.dB)[0]; if (d) S.push('\u0001   ' + p.g.gid + ' ' + (s === 'w' ? 'W ' : 'B ') + pad(who(p.g, s), 18) + day(p.a.when).slice(0, 10) + ' > ' + day(p.b.when).slice(0, 10) + '  ' + p.a[s].brilliant + ' > ' + p.b[s].brilliant); }
   S.push('');
 }
 // ---------- E. the move-by-move evidence
@@ -170,34 +181,34 @@ E.push('RV3 move-by-move evidence. Command: node tables.js. chess.com grades: re
   E.push('    Forced moves (' + forced + ' in the 42 games on 10 Nov) carry their own grade and are in none of the ten rows, which is why a panel can add up to fewer moves than the game has.', '');
 }
 { // E1 the one game with two move-by-move readings
-  const g = R.games['185163502752'], a = g.readings.find(r => /4 Nov/.test(r.label)), b = g.readings.find(r => /10 Nov/.test(r.label));
-  E.push('E1. THE ONE GAME READ MOVE BY MOVE TWICE: 185163502752 ' + g.white + ' v ' + g.black + ', 4 Nov (' + day(a.when) + ') against 10 Nov (' + day(b.when) + '), six days apart.');
+  const g = R.games[ID(30)], a = g.readings.find(r => /4 Nov/.test(r.label)), b = g.readings.find(r => /10 Nov/.test(r.label));
+  E.push('E1. THE ONE GAME READ MOVE BY MOVE TWICE: ' + g.gid + ', 4 Nov (' + day(a.when) + ') against 10 Nov (' + day(b.when) + '), six days apart.');
   E.push('    panel 4 Nov:  ' + GR.map(x => AB[x] + ' ' + a.w[x] + '/' + a.b[x]).join('  ') + '  acc ' + a.acc.join('/'));
   E.push('    panel 10 Nov: ' + GR.map(x => AB[x] + ' ' + b.w[x] + '/' + b.b[x]).join('  ') + '  acc ' + b.acc.join('/'));
   let diff = 0; const n = Math.min(a.perMove.length, b.perMove.length);
   E.push('    plies ' + a.perMove.length + ' and ' + b.perMove.length + '. Moves whose grade differs:');
-  for (let i = 0; i < n; i++) if (a.perMove[i] !== b.perMove[i]) { diff++; const r = byG[g.gid][i]; E.push('      ' + pad(mv(r), 12) + pad(NAME[a.perMove[i]], 11) + '> ' + pad(NAME[b.perMove[i]], 11) + ' chess.com eval after it on 4 Nov ' + pad(a.perMoveEval[i], 6) + ' | app: drop ' + r.drop + ' (win ' + r.winBefore + ' > ' + r.winAfter + ')'); }
+  for (let i = 0; i < n; i++) if (a.perMove[i] !== b.perMove[i]) { diff++; const r = byG[g.gid][i]; E.push('\u0001      ' + pad(mv(r), 12) + pad(NAME[a.perMove[i]], 11) + '> ' + pad(NAME[b.perMove[i]], 11) + ' chess.com eval after it on 4 Nov ' + pad(a.perMoveEval[i], 6) + ' | app: drop ' + r.drop + ' (win ' + r.winBefore + ' > ' + r.winAfter + ')'); }
   E.push('    ' + diff + ' of ' + n + ' moves changed grade. The Blunders (' + [...a.perMove].map((ch, i) => ch === 'b' ? mv(byG[g.gid][i]) : null).filter(Boolean).join(', ') + ' on 4 Nov; ' + [...b.perMove].map((ch, i) => ch === 'b' ? mv(byG[g.gid][i]) : null).filter(Boolean).join(', ') + ' on 10 Nov) ' + ([...a.perMove].map((ch, i) => ch === 'b' ? i : '').join() === [...b.perMove].map((ch, i) => ch === 'b' ? i : '').join() ? 'are the same moves.' : 'are NOT the same moves.'));
   const t = g.readings.filter(r => r.complete).map(r => day(r.when).slice(0, 10) + ' ' + r.w.blunder + '/' + r.b.blunder).join(', ');
   E.push('    Blunder count over this game\'s complete readings: ' + t + '.', '');
 }
-{ // E2 the Sept recording of 184179360928
-  const gid = '184179360928', calls = [['d4', 'book', '+0.28'], ['Bf5', 'excellent', '+0.73'], ['Nb3', 'good', '+1.49'], ['g3', 'miss', '-0.81'], ['e4', 'miss', '-1.04'], ['Bc7', 'good', '-0.85'], ['f4', 'inaccuracy', '-0.12'], ['Qd1', 'inaccuracy', '0.00'], ['Rxf2+', 'blunder', '0.00'], ['Kxg4', 'best', '+5.57'], ['c3', 'good', '+0.56'], ['c4', 'best', '+1.06']];
-  E.push('E2. 184179360928 (he v Kevitsch): the twelve move cards seen in his screen recording of 22 Sep (answerkey field perMoveGradesSeenInTheRecording; side and ply were not recorded) against the 10 Nov grade of the same move.');
+{ // E2 the Sept recording of game 20
+  const gid = ID(20), calls = [['d4', 'book', '+0.28'], ['Bf5', 'excellent', '+0.73'], ['Nb3', 'good', '+1.49'], ['g3', 'miss', '-0.81'], ['e4', 'miss', '-1.04'], ['Bc7', 'good', '-0.85'], ['f4', 'inaccuracy', '-0.12'], ['Qd1', 'inaccuracy', '0.00'], ['Rxf2+', 'blunder', '0.00'], ['Kxg4', 'best', '+5.57'], ['c3', 'good', '+0.56'], ['c4', 'best', '+1.06']];
+  E.push('E2. ' + gid + ': the twelve move cards seen in his screen recording of 22 Sep (answerkey field perMoveGradesSeenInTheRecording; side and ply were not recorded) against the 10 Nov grade of the same move.');
   let same = 0, diff = 0, amb = 0;
   for (const [san, grade, ev] of calls) {
     const hits = byG[gid].filter(r => r.san === san);
-    if (hits.length !== 1) { amb++; E.push('      ' + pad(san, 12) + pad(grade, 11) + ' 22 Sep (eval ' + pad(ev, 6) + ') | ' + (hits.length ? hits.length + ' moves of that name in the game: ' + hits.map(r => mv(r) + ' ' + NAME[r.chesscom]).join(', ') : 'not a move played in this game (a card for a suggested move, or misread from the recording)')); continue; }
+    if (hits.length !== 1) { amb++; E.push('\u0001      ' + pad(san, 12) + pad(grade, 11) + ' 22 Sep (eval ' + pad(ev, 6) + ') | ' + (hits.length ? hits.length + ' moves of that name in the game: ' + hits.map(r => mv(r) + ' ' + NAME[r.chesscom]).join(', ') : 'not a move played in this game (a card for a suggested move, or misread from the recording)')); continue; }
     const r = hits[0], now = NAME[r.chesscom].toLowerCase(); if (now === grade) same++; else diff++;
-    E.push('      ' + pad(mv(r), 12) + pad(grade, 11) + ' 22 Sep (eval ' + pad(ev, 6) + ') | 10 Nov ' + pad(now, 11) + (now === grade ? '' : ' CHANGED') + ' | app: drop ' + r.drop + ' (win ' + r.winBefore + ' > ' + r.winAfter + ')');
+    E.push('\u0001      ' + pad(mv(r), 12) + pad(grade, 11) + ' 22 Sep (eval ' + pad(ev, 6) + ') | 10 Nov ' + pad(now, 11) + (now === grade ? '' : ' CHANGED') + ' | app: drop ' + r.drop + ' (win ' + r.winBefore + ' > ' + r.winAfter + ')');
   }
   E.push('    matched to one move: ' + (same + diff) + ' (same grade ' + same + ', changed ' + diff + '); not matched to one move: ' + amb + '.', '');
 }
 { // E3 Brilliants on record
   E.push('E3. BRILLIANTS ON RECORD BEFORE 10 NOV, against the 10 Nov grade of the same move:');
-  const named = [['184222697658', 43, '22...Qxc3', 'his screenshot 22 Sep (answerkey field theBrilliant)'], ['184267782076', 48, '25.Bxg6', 'his recording 23 Sep (answerkey field theBrilliant)'], ['174386847848', 32, '17.Bxh7+', 'on record as a chess.com Brilliant (saved-reviews doc, field caveats; panel Brilliant 1/0 on 18 and 27 Sep)'], ['185163502752', 34, '18.Rxe4', 'move by move 4 Nov'], ['185163502752', 59, '30...Qf1+', 'move by move 4 Nov'], ['185721181566', 13, '7...Nf6', 'his word, about 21 Oct (answerkey field namedPly; not verified on the page)']];
-  for (const [gid, ply, label, src] of named) { const r = byG[gid] && byG[gid][ply]; E.push('      ' + pad(gid, 13) + pad(label, 11) + (r ? pad(mv(r) === label ? '' : '(row is ' + mv(r) + ') ', 0) + '10 Nov: ' + pad(NAME[r.chesscom], 10) : 'not in the 42      ') + ' | ' + src); }
-  const g = R.games['174386847848']; E.push('    174386847848 Brilliant row over its readings: ' + g.readings.filter(r => r.complete).map(r => day(r.when).slice(0, 10) + ' ' + r.w.brilliant + '/' + r.b.brilliant).join(', ') + '.');
+  const named = [[ID(21), 43, '22...Qxc3', 'his screenshot 22 Sep (answerkey field theBrilliant)'], [ID(22), 48, '25.Bxg6', 'his recording 23 Sep (answerkey field theBrilliant)'], [ID(13), 32, '17.Bxh7+', 'on record as a chess.com Brilliant (saved-reviews doc, field caveats; panel Brilliant 1/0 on 18 and 27 Sep)'], [ID(30), 34, '18.Rxe4', 'move by move 4 Nov'], [ID(30), 59, '30...Qf1+', 'move by move 4 Nov'], [ID(34), 13, '7...Nf6', 'his word, about 21 Oct (answerkey field namedPly; not verified on the page)']];
+  for (const [gid, ply, label, src] of named) { const r = byG[gid] && byG[gid][ply]; E.push('\u0001      ' + pad(gid, 13) + pad(label, 11) + (r ? pad(mv(r) === label ? '' : '(row is ' + mv(r) + ') ', 0) + '10 Nov: ' + pad(NAME[r.chesscom], 10) : 'not in the 42      ') + ' | ' + src); }
+  const g = R.games[ID(13)]; E.push('    ' + g.gid + ' Brilliant row over its readings: ' + g.readings.filter(r => r.complete).map(r => day(r.when).slice(0, 10) + ' ' + r.w.brilliant + '/' + r.b.brilliant).join(', ') + '.');
   let bm = 0, bt = 0; for (const p of mp) for (const s of ['w', 'b']) { bt++; if ((s === 'w' ? p.dW : p.dB)[0]) bm++; }
   E.push('    Brilliant row over all re-graded pairs: changed on ' + bm + ' of ' + bt + ' sides.', '');
 }
@@ -209,7 +220,7 @@ E.push('RV3 move-by-move evidence. Command: node tables.js. chess.com grades: re
   const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
   for (const c of ['b', 'm', 'x', 'i', 'g', 'e', 'B']) { const s = M.filter(r => r.chesscom === c); E.push('    ' + pad(NAME[c], 12) + lpad(s.length, 5) + '  ' + hist(s).map(n => lpad(n, 7)).join('') + lpad(med(s.map(r => r.drop)), 12) + lpad(med(s.map(r => r.winAfter)), 18)); }
   const b = M.filter(r => r.chesscom === 'b'), m = M.filter(r => r.chesscom === 'm'), x = M.filter(r => r.chesscom === 'x');
-  E.push('    Blunders with a drop under 20: ' + b.filter(r => r.drop < 20).length + ' of ' + b.length + ' (' + b.filter(r => r.drop < 20).map(r => r.gid + ' ' + mv(r) + ' ' + r.drop + (r.playedCp <= -90000 ? ' walks into mate' : '')).join('; ') + ').');
+  E.push('    Blunders with a drop under 20: ' + b.filter(r => r.drop < 20).length + ' of ' + b.length + '\u0001 (' + b.filter(r => r.drop < 20).map(r => r.gid + ' ' + mv(r) + ' ' + r.drop + (r.playedCp <= -90000 ? ' walks into mate' : '')).join('; ') + ').');
   E.push('    Mistakes with a drop of 20 or more: ' + m.filter(r => r.drop >= 20).length + ' of ' + m.length + '; Misses with a drop of 20 or more: ' + x.filter(r => r.drop >= 20).length + ' of ' + x.length + '.');
   const near = (lo, hi) => M.filter(r => 'bmx'.includes(r.chesscom) && r.drop >= lo && r.drop < hi);
   E.push('    moves graded Blunder, Mistake or Miss whose drop sits between 15 and 25: ' + near(15, 25).length + ' (' + ['b', 'm', 'x'].map(c => NAME[c] + ' ' + near(15, 25).filter(r => r.chesscom === c).length).join(', ') + ') over 84 sides = ' + (near(15, 25).length / 84).toFixed(1) + ' a side.');
@@ -234,18 +245,18 @@ E.push('RV3 move-by-move evidence. Command: node tables.js. chess.com grades: re
     for (const s of ['w', 'b']) {
       const others = g.readings.filter(r => r.complete && r !== t && r[s].blunder !== t[s].blunder); if (!others.length) continue;
       const mine = byG[g.gid].filter(r => r.side === s && 'bmx'.includes(r.chesscom)).sort((p, q) => q.drop - p.drop);
-      E.push('    ' + g.gid + ' ' + (s === 'w' ? 'W ' : 'B ') + who(g, s) + ': Blunder ' + g.readings.filter(r => r.complete).map(r => (r === t ? '[' : '') + day(r.when).slice(5, 10) + ' ' + r[s].blunder + (r === t ? ']' : '')).join(', '));
-      E.push('       ' + mine.map(r => mv(r) + ' ' + NAME[r.chesscom] + ' ' + r.drop + (r.playedCp <= -90000 ? ' (mate)' : '')).join('; '));
+      E.push('\u0001    ' + g.gid + ' ' + (s === 'w' ? 'W ' : 'B ') + who(g, s) + ': Blunder ' + g.readings.filter(r => r.complete).map(r => (r === t ? '[' : '') + day(r.when).slice(5, 10) + ' ' + r[s].blunder + (r === t ? ']' : '')).join(', '));
+      E.push('\u0001       ' + mine.map(r => mv(r) + ' ' + NAME[r.chesscom] + ' ' + r.drop + (r.playedCp <= -90000 ? ' (mate)' : '')).join('; '));
     }
   }
   E.push('');
 }
 
 { // E6 chess.com's own evaluation against the app's, same positions, one reading
-  const g = R.games['185163502752'], a = g.readings.find(r => /4 Nov/.test(r.label)), d = [];
+  const g = R.games[ID(30)], a = g.readings.find(r => /4 Nov/.test(r.label)), d = [];
   for (let i = 0; i < a.perMove.length; i++) { const r = byG[g.gid][i], t = a.perMoveEval[i]; if (!/^[+-]?\d+\.\d+$/.test(t)) continue; const cc = +t, ours = (r.side === 'w' ? r.playedCp : -r.playedCp) / 100; if (Math.abs(ours) > 50) continue; d.push({ r, cc, ours, diff: Math.abs(cc - ours) }); }
   const sm = d.filter(x => Math.abs(x.cc) <= 2), s = d.map(x => x.diff).sort((p, q) => p - q), s2 = sm.map(x => x.diff).sort((p, q) => p - q);
-  E.push('E6. chess.com\'S EVALUATION AFTER EACH MOVE (4 Nov, 185163502752) AGAINST THE APP\'S FOR THE SAME POSITION: ' + d.length + ' positions with a pawn score on both;');
+  E.push('E6. chess.com\'S EVALUATION AFTER EACH MOVE (4 Nov, ' + g.gid + ') AGAINST THE APP\'S FOR THE SAME POSITION: ' + d.length + ' positions with a pawn score on both;');
   E.push('    median difference ' + s[s.length >> 1].toFixed(2) + ' pawns over all, ' + s2[s2.length >> 1].toFixed(2) + ' over the ' + sm.length + ' where chess.com reads within 2 pawns of level; largest ' + s[s.length - 1].toFixed(2) + ' (' + mv(d.sort((p, q) => q.diff - p.diff)[0].r) + ').');
   E.push('    So chess.com\'s review engine and the app\'s Quick search read these positions about a tenth of a pawn apart: the differences in grade below are about where the lines sit, not about a different engine picture.', '');
 }
@@ -268,7 +279,7 @@ E.push('RV3 move-by-move evidence. Command: node tables.js. chess.com grades: re
   E.push('E8. MOVES THAT WALK INTO A FORCED MATE (the best move did not): ' + walk.length + ' in the 42 games. After such a move the mover has nothing, so the loss is simply what the mover had before;');
   E.push('    chess.com\'s 10 Nov grade against the mover\'s winning chance before the move (the app\'s numbers) and the same in pawns:');
   for (const c of ['i', 'm', 'b']) { const s = walk.filter(r => r.chesscom === c).sort((p, q) => p.winBefore - q.winBefore); E.push('      ' + pad(NAME[c], 11) + lpad(s.length, 3) + '  win chance before: ' + s.map(r => r.winBefore).join(' ') ); }
-  const others = walk.filter(r => !'imb'.includes(r.chesscom)); E.push('      other grades ' + others.length + ': ' + others.map(r => NAME[r.chesscom] + ' ' + r.winBefore + ' (' + r.gid + ' ' + mv(r) + ')').join('; '));
+  const others = walk.filter(r => !'imb'.includes(r.chesscom)); E.push('      other grades ' + others.length + '\u0001: ' + others.map(r => NAME[r.chesscom] + ' ' + r.winBefore + ' (' + r.gid + ' ' + mv(r) + ')').join('; '));
   const bMin = walk.filter(r => r.chesscom === 'b').sort((p, q) => p.winBefore - q.winBefore)[0], mS = walk.filter(r => r.chesscom === 'm').sort((p, q) => q.winBefore - p.winBefore), iMax = walk.filter(r => r.chesscom === 'i').sort((p, q) => q.winBefore - p.winBefore)[0];
   const mLow = mS.filter(r => r.winBefore > iMax.winBefore).slice(-1)[0];
   E.push('    Blunder starts between ' + mS[0].winBefore + ' and ' + bMin.winBefore + ' (pawns: ' + (mS[0].bestCp / 100).toFixed(2) + ' and ' + (bMin.bestCp / 100).toFixed(2) + '); Mistake starts between ' + iMax.winBefore + ' and ' + mLow.winBefore + ' (pawns: ' + (iMax.bestCp / 100).toFixed(2) + ' and ' + (mLow.bestCp / 100).toFixed(2) + '). Mistakes below that second line: ' + mS.filter(r => r.winBefore <= iMax.winBefore).length + '.');
@@ -292,7 +303,7 @@ E.push('RV3 move-by-move evidence. Command: node tables.js. chess.com grades: re
   E.push('E9. THE SIDES WHOSE BLUNDER COUNT MOVED AGAINST THOSE WHERE IT NEVER DID (' + rows.length + ' sides of the ' + rows.length / 2 + ' games that have both two complete readings and the 10 Nov moves):');
   E.push('    Blunder count over its readings   sides  readings  moves  made from 3.5 to 6 pawns down  errors with a drop of 15 to 25  moves with a forced mate in the score');
   for (const [name, f] of [['same every time', r => r.spread === 0], ['moved by 1', r => r.spread === 1], ['moved by 2 or more', r => r.spread >= 2]]) { const sel = rows.filter(f); E.push('    ' + pad(name, 34) + lpad(sel.length, 5) + lpad(mean(sel, 'readings'), 9) + lpad(mean(sel, 'n'), 8) + lpad(mean(sel, 'lost'), 18) + lpad(mean(sel, 'near'), 30) + lpad(mean(sel, 'mate'), 32)); }
-  E.push('    the sides that moved by 2 or more: ' + rows.filter(r => r.spread >= 2).map(r => r.g.gid + ' ' + who(r.g, r.sd) + ' ' + r.v.join('>') + ' (' + r.lost + ' moves from 3.5 to 6 down, ' + r.near + ' near the line, ' + r.mate + ' with mate in the score)').join('; ') + '.');
+  E.push('\u0001    the sides that moved by 2 or more: ' + rows.filter(r => r.spread >= 2).map(r => r.g.gid + ' ' + who(r.g, r.sd) + ' ' + r.v.join('>') + ' (' + r.lost + ' moves from 3.5 to 6 down, ' + r.near + ' near the line, ' + r.mate + ' with mate in the score)').join('; ') + '.');
   E.push('    (averages per side; games read more often have more chances to show a change, so read this as a lean, not a proof.)', '');
 }
 write('moves.txt', E);
@@ -316,19 +327,19 @@ write('moves.txt', E);
 }
 
 { // the short table for the note: every game with two or more complete readings, Blunder White/Black at each
-  const L = ['| game | White v Black | readings |', '|---|---|---|'];
+  const L = ['| game | readings |', '|---|---|'];
   const mon = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const et = w => { const d = new Date(new Date(w) - 5 * 36e5); return d.getUTCDate() + ' ' + mon[d.getUTCMonth() + 1]; };   // the calendar day in New York (UTC-5; the September and October readings were UTC-4, which moves none of these days)
   for (const g of games) { const c = g.readings.filter(r => r.complete); if (c.length < 2) continue; const moved = new Set(c.map(r => r.w.blunder + '/' + r.b.blunder)).size > 1;
     const clock = w => { const d = new Date(new Date(w) - 4 * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes(); return ' ' + ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? 'am' : 'pm'); };   // September is UTC-4 in New York; only the founding game has two readings on one day
     const dup = c.map(r => et(r.when)).filter((d, i, a) => a.indexOf(d) !== i);
-    L.push('| ' + g.gid + ' | ' + g.white + ' v ' + g.black + ' | ' + c.map(r => et(r.when) + (dup.includes(et(r.when)) ? clock(r.when) : '') + ' ' + r.w.blunder + '/' + r.b.blunder).join(', ') + (moved ? ' **moved**' : '') + ' |'); }
+    L.push('| ' + g.gid + ' | ' + c.map(r => et(r.when) + (dup.includes(et(r.when)) ? clock(r.when) : '') + ' ' + r.w.blunder + '/' + r.b.blunder).join(', ') + (moved ? ' **moved**' : '') + ' |'); }
   write('appendix-games.txt', L);
 }
 
 { // which games the settling reading should take: latest complete reading against the 10 Nov one
   const L = []; let sides = 0, later = 0;
   for (const g of games) { const c = g.readings.filter(r => r.complete), t = c.find(r => /10 Nov/.test(r.label)); if (!t || c[c.length - 1] === t) continue; later++; const last = c[c.length - 1], n = ['w', 'b'].filter(sd => last[sd].blunder !== t[sd].blunder).length; if (n) { sides += n; L.push(g.gid + ' (' + t.w.blunder + '/' + t.b.blunder + ' on 10 Nov, ' + last.w.blunder + '/' + last.b.blunder + ' at ' + day(last.when).slice(0, 10) + ')'); } }
-  S.push('10. GAMES WHOSE LATEST PANEL SHOWS A BLUNDER COUNT DIFFERENT FROM THE 10 NOV MOVE-BY-MOVE READING: ' + L.length + ' of the ' + later + ' read again since, ' + sides + ' sides: ' + L.join('; ') + '.');
+  S.push('10. GAMES WHOSE LATEST PANEL SHOWS A BLUNDER COUNT DIFFERENT FROM THE 10 NOV MOVE-BY-MOVE READING: ' + L.length + ' of the ' + later + ' read again since, ' + sides + ' sides\u0001: ' + L.join('; ') + '.');
 }
 write('summary.txt', S);

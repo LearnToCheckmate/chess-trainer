@@ -2,6 +2,8 @@
 
 **Nothing here is built into the app.** His answer on Desk 246 (A, Tue 22 Dec 2026): the type scale is its own job across every screen, with pictures of each screen for his OK before anything is built. These are the pictures. Job `one-type-scale-on-every-screen-pictures-first-2026-12-22` (LY29), batch 18 (#557).
 
+A grey bar covers the account names in the Review pictures (24 Dec 2026); nothing else in them was touched.
+
 ## What it is
 
 One set of text sizes, from the formatting audit (FMT-A-10): **card titles 15, body text 14, captions and small labels 12.5**, and nothing under his 12-point floor (LY27, already in). Today the same kind of text is 12, 12.5, 13, 13.5, 14, 14.5 or 15 depending on the screen. Most changes are half a point.

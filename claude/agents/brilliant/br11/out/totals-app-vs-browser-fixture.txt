@@ -1,0 +1,3 @@
+# BR11 check-app.js | the browser fixture: {"bundleMd5":"79c91bc14ef5","stamp":"#554 - 2026-12-01 05:01 ET","pool":"3","at":"2026-12-01T10:27:11.480Z"}
+game 18 (85 moves): evaluations equal 86, differ 0 | best move equal 85, differ 0 | second line equal 85, differ 0
+1 of the fixture's 40 games are among the 42 saved reviews
