@@ -68,7 +68,7 @@ const STUB=(a)=>{const SS=window.sessionStorage,g=k=>{try{return JSON.parse(SS.g
     gameList:async()=>[],friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
   /* the arm step: the reload after Sign out is heard by beforeunload (location.reload itself cannot be put in another's place), and the step is taken so many ms later, from a step the app made */
-  if(a.step!=null){const n=k=>SS.setItem(k,String(1+(+SS.getItem(k)||0)));if(SS.getItem('g599step')==='gone')SS.setItem('g599step','new');
+  if(a.step!=null){try{ServiceWorkerContainer.prototype.register=()=>new Promise(()=>{});}catch(e){}const n=k=>SS.setItem(k,String(1+(+SS.getItem(k)||0)));if(SS.getItem('g599step')==='gone')SS.setItem('g599step','new');
     window.addEventListener('beforeunload',()=>{if(SS.getItem('g599step')!=='armed')return;SS.setItem('g599step','gone');if(a.step<0)return;setTimeout(()=>{if(((history.state||{}).ct||0)>0){n('g599back');history.go(-1);}},a.step);});
     window.addEventListener('popstate',()=>{if(SS.getItem('g599step')==='gone')n('g599pop');});}};
 const launch=async(name,o)=>{const b=await L.launch({geo:'kunal761',name:'g599-'+name,store:o.store});await b.ctx.addInitScript(STUB,{docs:o.docs||{},who:o.who||''});await b.open();return b;};
@@ -137,8 +137,8 @@ L.run(async()=>{
   // ════════ a step of the browser that meets the reload ════════
   if(on('step')){const T='step ',ALL=[0,20,40,60,80,-1],WHICH=process.env.CT_G599_STEPS?process.env.CT_G599_STEPS.split(',').map(x=>x==='own'?-1:+x):ALL,rest=(ms)=>new Promise(ok=>setTimeout(ok,ms));
     const one=async(ms)=>{const b=await L.launch({geo:'kunal761',name:'g599-step-'+(ms<0?'own':ms),store:A_STORE}),W={armed:false,docs:0};await b.ctx.addInitScript(STUB,{docs:{'u-a':A_DOC},who:'u-a',step:ms});
-      /* no worker of ours between the page and the address, so the document is the one that is made late: only the first after Sign out */
-      await b.ctx.route(u=>/\/sw\.js$/.test(u.pathname),r=>r.abort().catch(()=>{}));await b.ctx.route(u=>/\/(index\.html)?$/.test(u.pathname)&&/^(127\.0\.0\.1|localhost)$/.test(u.hostname),async r=>{if(W.armed&&++W.docs===1)await rest(ms<0?400:150);await r.continue().catch(()=>{});});
+      /* only the first document after Sign out is made late (the page registers no worker here, STUB: its kept copy would come at once) */
+      await b.ctx.route(u=>/\/(index\.html)?$/.test(u.pathname)&&/^(127\.0\.0\.1|localhost)$/.test(u.hostname),async r=>{if(W.armed&&++W.docs===1)await rest(ms<0?400:150);await r.continue().catch(()=>{});});
       await b.open();const l=await landed(b);await b.settle(600);const n0=await OPENS(b);await ev(b,()=>sessionStorage.setItem('g599step','armed'));W.armed=true;const out=await signOut(b),n1=await OPENS(b),docs=W.docs,at=await ev(b,()=>(history.state||{}).ct||0),c=await ev(b,()=>['g599back','g599pop'].map(k=>+sessionStorage.getItem(k)||0));W.armed=false;
       const ok=await signIn(b,'u-b'),d=await DOC(b,'u-b');await b.home();await click(b,'[data-ct="home-menu"]');await b.settle(500);const r1=await click(b,'[data-ct="menu-sheet"] button','^Sound');await b.settle(400);const here=(await LS(b)||{}).ct_sound,up=!!(await till(b,async()=>(((await DOC(b,'u-b'))||{}).ctProgress||{}).ct_sound==='1',9000));
       const res={ms,l:!!l,out,opens:n1-n0,at,docs,back:c&&c[0],pop:c&&c[1],ok,a:ofA(d),doc:!!d,r1:!!r1,here,up,errs:b.errs.slice(0,3)};await b.close();return res;};
