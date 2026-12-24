@@ -39,10 +39,10 @@ const san=(g,m)=>E.toSAN(g,m,E.applyMove(g.board,m));
 
 // ── every line, replayed once ──
 const ALL=[];let unplayable=[];
-for(const o of LIB)for(const x of [o].concat(o.vars||[])){if(!Array.isArray(x.line))continue;const r=replay(o,x);if(r.bad)unplayable.push(o.name+(x===o?'':' > '+x.name)+': '+r.bad);ALL.push({o,x,r,name:o.name+(x===o?'':' > '+x.name)});}
+for(const o of LIB)for(const x of [o].concat(o.vars||[],o.fails||[])){if(!Array.isArray(x.line))continue;const r=replay(o,x);if(r.bad)unplayable.push(o.name+(x===o?'':' > '+x.name)+': '+r.bad);ALL.push({o,x,r,wrong:(o.fails||[]).includes(x),name:o.name+(x===o?'':' > '+x.name)});}   // wrong: a line that shows what goes wrong - replayed, but its moves are not taught
 // ── TC-LS36-02: a mate in one that the lesson's side has and the lesson does not play ──
 const PASSED=[];let taught=0,withMate=0;
-for(const a of ALL)a.r.P.forEach((g,i)=>{if(g.turn!==a.o.side)return;taught++;const m=mates(g);if(!m.length)return;withMate++;if(!isMate(E.makeMove(g,a.r.M[i])))PASSED.push(a.name+', move '+(i+1)+' '+a.x.line[i]+' (mate was '+m.map(v=>san(g,v)).join(' or ')+')');});
+for(const a of ALL)if(!a.wrong)a.r.P.forEach((g,i)=>{if(g.turn!==a.o.side)return;taught++;const m=mates(g);if(!m.length)return;withMate++;if(!isMate(E.makeMove(g,a.r.M[i])))PASSED.push(a.name+', move '+(i+1)+' '+a.x.line[i]+' (mate was '+m.map(v=>san(g,v)).join(' or ')+')');});
 // ── TC-LS36-03: the Fishing Pole after ...g3 ──
 const FP=(()=>{const o=lesson('Fishing Pole Trap');if(!o)return null;const r=replay(o,o),k=o.line.indexOf('g3');if(k<0||r.bad)return {line:o.line.join(' '),k};const g=E.makeMove(r.P[k],r.M[k]);   // White to move
   const replies=E.getLegal(g).map(m=>({m:san(g,m),mate:mates(E.makeMove(g,m)).length}));return {k,before:o.line.slice(k-1,k+1).join(' '),n:replies.length,holes:replies.filter(x=>!x.mate).map(x=>x.m),end:isMate(r.end),last:o.line[o.line.length-1],line:o.line.join(' ')};})();
