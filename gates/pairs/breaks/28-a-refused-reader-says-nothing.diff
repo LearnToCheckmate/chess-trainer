@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 654468ea..2aecf1c0 100644
+index b69eafb0..d270ec94 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16548,3 +16548,3 @@ function AppMain(){
+@@ -17380,3 +17380,3 @@ function AppMain(){
          const lost=e&&(e.message==='reader-load'||e.message==='reader-empty');
--        setScanMsg(lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
-+        setScanMsg(lost?(ctOffline()?'':''):'Could not open that picture. Try another one.');
+-        setScanMsg(!playSetupRef.current?'':lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
++        setScanMsg(!playSetupRef.current?'':lost?(ctOffline()?'':''):'Could not open that picture. Try another one.');
        });
