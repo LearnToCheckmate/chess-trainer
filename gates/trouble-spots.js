@@ -5,10 +5,14 @@
 // his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
-// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--top <n>] [--games]
+// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>]] [--top <n>] [--games]
 //   --me      his names in the file; left out, the name that stands in most games
 //   --engine  reads the games as the app does (spotRead: the app's own engine, stockfish-18-lite-single, depth SPOT_DEPTH, at most SPOT_NODES), about 1 to 2 seconds a game that is
 //             read whole; without it only the figures that need no engine are printed
+//   --practice  (batch 18 DR13, jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23) with --engine: the positions each spot is practiced from, made as the app makes them
+//             (spotDeal, spotProve, spotRun: the app's own engine to depth SPOT_DEEP, two lines). For each: the games it is from and what he played there with what it cost, the right move and
+//             what is as good, the moves the other side answers with the games they were played in (or that the engine chose them), the question, and the sentence at the end - what the second
+//             reader reads. About 4 seconds a position; --only <n> takes the n-th spot alone
 //   --top     how many of the groups to print beside the spots (default 15), so that a near miss can be seen
 //   --games   prints the games behind each spot, with what was read of them
 'use strict';
@@ -39,13 +43,19 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
       return new Promise(r=>{let v=null;on=(l)=>{const m=l.startsWith('info ')?/ score (cp|mate) (-?\d+)/.exec(l):null;if(m)v=w*(m[1]==='mate'?(+m[2]>0?99900:-99900):+m[2]);
           else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={cp:v,best:b==='(none)'?null:b};seen.set(k,o);r(o);}};
         send('position fen '+fen);send('go depth '+DEPTH+' nodes '+NODES);});},
+    // DR13: as the app looks at a position he is asked about (sfEval1 to depth SPOT_DEEP, two lines, an empty table): {cp, best, cp2, alt}
+    deep(fen){const k=fen.split(' ').slice(0,4).join(' ')+'|deep';if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;send('setoption name MultiPV value 2');send('ucinewgame');
+      return new Promise(r=>{const v={cp:null,cp2:null,alt:null};on=(l)=>{const m=l.startsWith('info ')?/ multipv (\d) .*?score (cp|mate) (-?\d+).* pv (\S+)/.exec(l):null;if(m){const x=w*(m[2]==='mate'?(+m[3]>0?99900:-99900):+m[3]);if(m[1]==='1')v.cp=x;else{v.cp2=x;v.alt=m[4];}}
+          else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={...v,best:b==='(none)'?null:b};send('setoption name MultiPV value 1');seen.set(k,o);r(o);}};
+        send('position fen '+fen);send('go depth '+E.SPOT_DEEP);});},
     stop(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},200);}};}
 
+const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');
 const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
-  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--top <n>] [--games]');process.exit(2);}
+  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only'].includes(a[i-1]));
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>]] [--top <n>] [--games]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
 
@@ -71,5 +81,15 @@ const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
   let F=E.spotFind(rows,reads,OPENINGS);print(F,'THE FINDER, before any game is read by the engine');
   if(a.includes('--engine')){const en=engine();await en.start();const t=Date.now();let n=0;
     while(F.need.length){for(const [k,whole] of F.need){en.fresh();reads[k]=await E.spotRead(row.get(k),whole,(fen)=>en.ask(fen),reads[k]);n++;}F=E.spotFind(rows,reads,OPENINGS);}
-    en.stop();print(F,'THE FINDER, with '+n+' readings of '+Object.keys(reads).length+' games ('+en.n+' searches to depth '+DEPTH+', '+((Date.now()-t)/1000).toFixed(0)+' s)');}
+    print(F,'THE FINDER, with '+n+' readings of '+Object.keys(reads).length+' games ('+en.n+' searches to depth '+DEPTH+', '+((Date.now()-t)/1000).toFixed(0)+' s)');
+    if(a.includes('--practice'))for(const [i,s] of F.spots.entries()){if(val('--only')&&+val('--only')!==i+1)continue;const D=E.spotDeal(s.rows,reads,OPENINGS),day=(k)=>new Date(row.get(k).at).toISOString().slice(0,10),no=(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.');let n=0;
+      console.log('\nTHE PRACTICE OF SPOT '+(i+1)+', '+s.name+': '+D.length+' positions where his games slipped by 0.7 or more, the first '+E.SPOT_DEAL+' that hold at depth '+E.SPOT_DEEP);
+      for(const p of D){if(n>=E.SPOT_DEAL)break;const c=await E.spotProve(p,s.rows,(f)=>en.deep(f));if(!c){console.log('   left out: '+p.at.map(x=>x[0]+' '+no(x[1])+cleanMove(row.get(x[0]),x[1])).join(', ')+' ('+p.san+' at the light search), no slip at depth '+E.SPOT_DEEP);continue;}
+        const r=await E.spotRun(c,rows,(f)=>en.deep(f)),g0=E.fromFEN(E.spotFen(c.fen)),I=E.spotIdea(g0,E.uciToMove(g0,c.uci),c.last);n++;
+        console.log(n+'. '+c.fen);for(const [k,i] of c.at){const m=E.findMoveBySAN(g0,E.cleanSAN(row.get(k).sans[i]));const z=m&&E.getStatus(E.makeMove(g0,m))!=='checkmate'?await en.deep(E.toFEN(E.makeMove(g0,m))):null;console.log('   game '+k+' of '+day(k)+': he played '+no(i)+cleanMove(row.get(k),i)+(z?', '+(Math.abs(E.spotHis(c.v.cp,s.side)-E.spotHis(z.cp,s.side))/100).toFixed(1)+' under the best':''));}
+        console.log('   asked: '+E.spotAskTxt(c,I.fact)+' ['+E.spotFrom(c)+']');
+        r.sol.forEach((m,k)=>console.log('   his move '+(k+1)+': '+m+' '+f2(r.cps[k])+(r.also[k].length?', '+r.also[k].join(', ')+' is as good':r.only[k]?', nothing else is as good':'')+(r.reply[k]?'; then '+r.reply[k]+(r.from[k]?', played in '+r.from[k]+' of his games: '+(()=>{let g=g0;for(let j=0;j<=k;j++){g=E.makeMove(g,E.findMoveBySAN(g,r.sol[j]));if(j<k)g=E.makeMove(g,E.findMoveBySAN(g,r.reply[j]));}return E.spotReply(rows.filter(x=>x.side===s.side),g).keys.join(', ');})():', the engine\'s'):'')));
+        console.log('   the sentence ('+I.k+'): '+I.say);}
+      if(!n)console.log('   none');}
+    en.stop();}
 })();
