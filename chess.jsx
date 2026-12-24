@@ -8756,7 +8756,7 @@ function wordMarks(s){let a=wordSeen.get(s);if(a)return a;a=[];let m;WORD_RE.las
 function wordTx(x,o){const {san,whole,dark}=o||{},tx=(t)=>san?sanTx(t,whole):t;if(typeof x!=='string'||!x)return x;const ms=wordMarks(x);if(!ms.length)return tx(x);const out=[];let at=0;
   for(const m of ms){if(m.at>at)out.push(<span key={at}>{tx(x.slice(at,m.at))}</span>);
     out.push(<span key={'w'+m.at} data-word={m.i} role="link" tabIndex={0} aria-haspopup="dialog" style={{color:dark?'var(--ac2)':MVB_INK.info,textDecorationLine:'underline',textDecorationStyle:'dotted',textDecorationThickness:'1.5px',textUnderlineOffset:3,cursor:'help'}}>{x.slice(m.at,m.end)}</span>);at=m.end;}
-  if(at<x.length)out.push(<span key={at}>{tx(x.slice(at))}</span>);return <>{out}</>;}
+  if(at<x.length)out.push(<span key={at}>{tx(x.slice(at))}</span>);return <span data-words="1">{out}</span>;}   /* one inline box, as sanTx gives */
 /* THE WORD A TAP IS FOR. To a finger a word is 44 tall and at least 44 wide, though its letters are 14: that box is centred on the word and kept inside the thing tapped (box), so a word on the first
    line has its 44 too. Of two whose boxes meet the nearer one takes the tap, and a tap in no word's box stays what it was. One reader for the whole box, so the words lie in the text as they did.
    A word scrolled or cut out of the part that shows (data-wordbox) is not there. sel: other things to find the same way. */

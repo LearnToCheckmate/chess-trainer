@@ -511,7 +511,7 @@ async function launch(opts={}){
      sentence in one span[data-san] holding span[data-san-piece] icons), so a message is no longer a LEAF element. __ctLeaf(e) is what every gate
      means by 'a leaf with this text': no children, or children that are only that wrapper and its icons. On a page with no icons it is exactly
      e.children.length===0, so it reads every older bundle as before. */
-  await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.closest('[data-san-piece]'))return false;for(const c of e.children){if(!(c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')))return false;}return true;};}catch(e){}});
+  await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.hasAttribute('data-words')||e.closest('[data-san-piece]'))return false;for(const c of e.children){if(!(c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')||c.hasAttribute('data-words')/* batch 18 LS43: a text with dots under its chess words is one span[data-words] */))return false;}return true;};}catch(e){}});
   await ctx.addInitScript((st)=>{try{if(!sessionStorage.getItem('ct_seeded')){for(const k in st)localStorage.setItem(k,typeof st[k]==='string'?st[k]:JSON.stringify(st[k]));sessionStorage.setItem('ct_seeded','1');}}catch(e){}},store);
   // ── ENGINE FAILURE [#549, item (108); jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-
   // route-reaches-the-single-worker-fallback-2026-10-21]. Every gate that reviews a game forces ct_pool, and ct_pool=1

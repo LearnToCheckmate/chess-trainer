@@ -40,7 +40,9 @@
 // SITUATIONS (the first words of every line): '375x761+51,31' his phone in the Home Screen app (L.HOME_SCREEN_APP), '320x568', '812x375 sideways' (his phone, real insets), '820x1180' an iPad upright.
 // CT_G560_GEOS=<app,se,side,pad> and CT_G560_BLOCKS=<note,card,list,strategy,take> narrow a run (a scoped run is never the whole gate). CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: whether a line is plain, and true of chess, is read by people; the file reads its length, its form and what it says of squares. TC-LS43k sets the moves of a note as letters, where the
-// app draws their pieces: the same letters stand on both sides of the comparison. NO CONTROL HAS RUN YET (24 Dec 2026): its breaks are in gates/pairs/jobs/tap-a-chess-word-to-see-what-it-means-2026-12-23.json.
+// app draws their pieces: the same letters stand on both sides of the comparison.
+// CONTROLS: gates/pairs/jobs/tap-a-chess-word-to-see-what-it-means-2026-12-23.json.
+// CONTROL-RECORD: c5058945 2026-12-24 total=5 red=1 scope=env:CT_G560_ONLY=files how=the break 560-a-name-is-marked-too (names get dots as well): TC-LS43c red with 84 marks on names, the other four green. The lines that need a browser, and the other three breaks, are the pairs run's.
 const path=require('path');const L=require('../lib');const D=require('../drive/lesson');const W=require('../drive/words');const E=require('../engine-extract.js');
 const TC='TC-LS43',FILES=process.env.CT_G560_ONLY==='files',SHOTS=process.env.CT_SHOTS||'';
 const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
