@@ -79,9 +79,12 @@ const tapName=async(b,name)=>{const p=await b.page.evaluate((n)=>{const sh=e=>{c
   if(!p)return false;await b.page.mouse.click(p[0],p[1]);await b.page.waitForTimeout(500);return true;};
 const tapClose=async(b,m)=>{if(!m||!m.bub||!m.bub.close)return false;const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await b.page.waitForTimeout(500);return true;};
 /* foldLesson(b) [batch 18 TS9, his pick A on question 273]: on a phone a Strategy lesson opens by itself in the bubble over its card, and the two tabs in the card are under it, as on his picture.
-   This taps the bubble's own x, so the card and its tabs can be read and tapped; a screen with no lesson open is left as it is. It says whether one was folded. */
-const foldLesson=async(b,ms)=>{const q=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&e.getAttribute('aria-label')==='The lesson');const c=d&&[...d.querySelectorAll('button')].find(e=>/^Close/.test(e.getAttribute('aria-label')||''));if(!c)return null;const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
-  if(!q)return false;await b.page.mouse.click(q[0],q[1]);await b.page.waitForTimeout(ms==null?200:ms);return true;};
+   This taps the bubble's own x, so the card and its tabs can be read and tapped; a screen with no lesson open is left as it is. It says whether one was folded.
+   TS12 (his answer A on question 278: 'all 18 ideas end with your turn'): on an idea that has a turn that x starts it, and the turn's own bubble ('Your turn: ...') stands over the same card. That one is
+   closed by its x too; the pause before it is for the app's rule that a second tap at one spot within 350 ms is not a new tap (HM14). The card then shows the turn's goal line where the eyes line stood. */
+const foldLesson=async(b,ms)=>{const xOf=(a)=>b.page.evaluate((a)=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&(a.name?e.getAttribute('aria-label')===a.name:(e.textContent||'').replace(/\s+/g,' ').trim().startsWith(a.words)));const c=d&&[...d.querySelectorAll('button')].find(e=>/^Close/.test(e.getAttribute('aria-label')||''));if(!c)return null;const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];},a);
+  const q=await xOf({name:'The lesson'});if(!q)return false;await b.page.mouse.click(q[0],q[1]);await b.page.waitForTimeout(ms==null?200:ms);
+  const t=await xOf({words:'Your turn: '});if(t){await b.page.waitForTimeout(400);await b.page.mouse.click(t[0],t[1]);await b.page.waitForTimeout(ms==null?200:ms);}return true;};
 /* shots(dir) gives shot(b,tag): a numbered picture of the screen in dir, or nothing where no dir was asked for */
 const shots=(dir)=>{let n=0;if(dir)fs.mkdirSync(dir,{recursive:true});return async(b,tag)=>{if(!dir)return;try{await b.page.screenshot({path:path.join(dir,String(++n).padStart(2,'0')+'-'+tag.replace(/[^a-z0-9+]+/gi,'-')+'.png')});}catch(e){}};};
 const launch=(G,name,store)=>L.launch(Object.assign({geo:G.geo,name,store:Object.assign({ct_pool:'3'},store||{})},G.ins?{realInsets:G.ins}:{}));

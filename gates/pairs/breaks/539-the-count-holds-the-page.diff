@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b2ffba5d..5545ec48 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1832,3 +1832,3 @@ function rankMoves(game,depth){const it=rankSteps(game,depth);let r=it.next();wh
+    that cannot be cut. stop() true ends the work. */
+-const SLICE_MS=8;
++const SLICE_MS=800;
+ const slices=(stop)=>{let t=performance.now();return async(now)=>{if(!now&&performance.now()-t<SLICE_MS)return;await new Promise(r=>setTimeout(r,0));if(stop&&stop())throw new Error('stopped');t=performance.now();};};

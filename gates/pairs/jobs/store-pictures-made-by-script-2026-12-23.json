@@ -1,0 +1,34 @@
+{
+ "job": "store-pictures-made-by-script-2026-12-23",
+ "about": "batch 18 #557 B3, WB10 (his question 217 of 19 Dec: the website, then Google Play, then the App Store; his answer 298 A: the pictures take the front page's dark look and its headline): gate 523. Graded: store/sizes.json agrees with itself and with the limits it states; the lines of WB11 are there; the share picture's page says the front page's headline and the command types neither the name nor the headline; no gate takes the drawing commands' letters; and the command itself, run for an Android phone, an iPad, the icons and the banner: its end, the size and kind of every file, the list beside them, no real person on a screen. NOT covered: how a picture looks, which is his to say (claude/agents/shots/557-wb10-*); the sets not made in the gate (the large iPhone, the two tablets, the folding phones), which the same lines make with other numbers; what a store decides. The lines are job WB11's file (store/words.json).",
+ "gate": "gates/regress/523-the-store-pictures.js",
+ "checks": [
+  "^TC-WB10"
+ ],
+ "build": "always",
+ "situations": [
+  { "name": "the-files", "match": "^TC-WB10[abcdk] " },
+  { "name": "the-command", "match": "^TC-WB10[e-j] " }
+ ],
+ "breaks": [
+  {
+   "name": "a-set-says-the-wrong-size",
+   "patch": "breaks/523-a-set-says-the-wrong-size.diff",
+   "why": "the Android phone's picture is listed 20 points short of its screen times three: the list no longer agrees with itself, and the command refuses a screen that comes out another size than its set",
+   "mustFailIn": ["the-files", "the-command"]
+  },
+  {
+   "name": "the-banner-has-a-headline-of-its-own",
+   "patch": "breaks/523-the-banner-has-a-headline-of-its-own.diff",
+   "why": "the command no longer reads the headline from the front page and carries the first drawing's instead, so the banner and the front page say two things",
+   "mustFailIn": ["the-files", "the-command"]
+  },
+  {
+   "name": "apples-icon-keeps-its-see-through",
+   "patch": "breaks/523-apples-icon-keeps-its-see-through.diff",
+   "why": "the 1024 icon is written the way the 512 one is, with a fourth number a point, which Apple does not take",
+   "mustFailIn": ["the-command"]
+  }
+ ],
+ "timeoutSec": 1200
+}

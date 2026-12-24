@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b2ffba5d..c888a10a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15018,3 +15018,3 @@ function AppMain(){
+         }
+-      }catch(e){setOlderErr({u,off:ctOffline(),n:0});}   /* #550 ERR-04; RV75: on the button */
++      }catch(e){setCcErr('Could not load older games for '+u+'. The games already listed are kept.');}   /* #550 ERR-04; RV75: on the button */
+     }
