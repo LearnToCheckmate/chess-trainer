@@ -105,7 +105,7 @@ const rows=(label)=>FENS.map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:17
 // #550 item (21): every brilliant store here seeds ct_bril_lib '0', so the tile starts the drill on all its cards as these arms
 // expect; with the library on, a store of two kinds opens the chooser instead (gate 118 covers that).
 const DRILLS=[
-  {k:'mistakes',   enter:/find the move you missed/,        store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'},                                 counter:/Your mistakes|Practice your mistakes/},
+  {k:'mistakes',   enter:/find the move you missed/,        store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'},                                 counter:/Your mistakes|Practice mistakes/},
   {k:'brilliant',  enter:/can you spot them again\?/,       store:{ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'},      counter:/Your brilliant moves/},
 ];
 const GS=[{n:'kunal761',g:L.GEOS.kunal761},{n:'320x568',g:L.GEOS.se}];
@@ -688,7 +688,7 @@ L.run(async()=>{
   // delete nothing, and say why when none can. A row is unplayable when puzzleFromMistake refuses it (no king, an illegal move).
   ST.play('TC-R177',async()=>
   {const BADROW=(i)=>({fen:'8/8/8/8/8/8/8/'+(i?'7K':'K7')+' w - - 0 1',uci:'a1a2',label:'Blunder',played:'Kd1',ts:1790000000000-i,last:null,why:'x',hint:'x'});
-   const cardSub=async(b)=>b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/Practice your mistakes/.test(e.innerText||''));return x?(x.innerText||'').replace(/\s+/g,' ').trim():null;});
+   const cardSub=async(b)=>b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/Practice mistakes/.test(e.innerText||''));return x?(x.innerText||'').replace(/\s+/g,' ').trim():null;});
    {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-playable-count',store:{ct_mymistakes:[...rows('Blunder'),BADROW(0),BADROW(1)],ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(800);const t=await cardSub(b);
     L.say(!!t,'TC-R177 A1 PRECONDITION the Practice your mistakes card is on the Review screen for a store of '+(N+2)+' rows, 2 of them unplayable',{t});
@@ -697,10 +697,10 @@ L.run(async()=>{
    {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-none-playable',store:{ct_mymistakes:[BADROW(0),BADROW(1)],ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(800);const t=await cardSub(b);
     L.say(!!t&&/None of your 2 saved positions can be played yet/.test(t),'TC-R177 A2 with nothing playable the card says so, with the count it holds, instead of offering a drill it cannot serve',{t});
-    let tapped=true;try{await b.tapText(/^Practice your mistakes/,{wait:600});}catch(e){tapped=false;}
+    let tapped=true;try{await b.tapText(/^Practice mistakes/,{wait:600});}catch(e){tapped=false;}
     const toast=await b.page.evaluate(()=>[...document.querySelectorAll('div')].map(d=>(d.innerText||'').trim()).find(x=>/^None of your 2 saved positions can be played:/.test(x))||null);
     const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'null');}catch(e){return null;}});
-    const inDrill=await b.page.evaluate(()=>/Your mistakes|Practice your mistakes/.test(document.body.innerText||''));
+    const inDrill=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-top"]');return !!e&&e.getBoundingClientRect().height>1;}/* RE-KEYED batch 18 DR12: the box on Review and the page it opens have one name (HM21), so the page is told by its own top row */);
     L.say(tapped&&!!toast&&/kept, not deleted/.test(toast),'TC-R177 A3 a tap says why nothing can be played (a legal position and a legal better move) and that the rows are kept',{tapped,toast});
     L.say(Array.isArray(st)&&st.length===2&&!inDrill,'TC-R177 A4 and nothing is deleted or served: the store still holds both rows and no drill opened',{stored:st&&st.length,inDrill});
     await b.close();}

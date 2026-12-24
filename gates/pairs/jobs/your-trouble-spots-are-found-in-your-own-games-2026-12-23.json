@@ -159,6 +159,14 @@
    "mustFailIn": [
     "node (the reading and the line)"
    ]
+  },
+  {
+   "name": "the-finder-forgets-the-two-captures",
+   "patch": "breaks/566-the-finder-forgets-the-two-captures.diff",
+   "why": "a spot as the finder answers it has no captures in it, so the sentence for Home throws for the Spanish and the reading stops there (b18-int 6776d78b did so)",
+   "mustFailIn": [
+    "node (the finder)"
+   ]
   }
  ],
  "timeoutSec": 300

@@ -1,13 +1,13 @@
 {
  "job": "your-trouble-spots-are-found-in-your-own-games-2026-12-23",
- "about": "DR12 (#557, batch 18 B13), THE PAGE Your trouble spots in a browser, over a made-up player's 74 games: three cards, worst first, each with its name, his colour, the results as a bar and in words, and the line that says where it slips; a friend's games and a game set up from a position not counted; the games behind each figure one tap away and their reviews one more; every game read once, by one engine that stops for a review and never works for a player who has not opened the page. The finder's own lines are in the first file. The page has no door yet: which one it gets on Review's first page is his pick (the question of 24 Dec 2026), so the gate opens it by window.__ctSpots.",
+ "about": "DR12 (#557, batch 18 B13), THE PAGE Trouble spots in a browser, and the three boxes over Review's games that lead to it,, over a made-up player's 74 games: three cards, worst first, each with its name, his colour, the results as a bar and in words, and the line that says where it slips; a friend's games and a game set up from a position not counted; the games behind each figure one tap away and their reviews one more; every game read once, by one engine that stops for a review and never works for a player who has not opened the page. The finder's own lines are in the first file. Its door is the third box, his answer to question 309 (24 Dec 2026); only the line about the list's own place opens the page without it, by window.__ctSpots, because the list is scrolled there and the boxes are out of sight.",
  "gate": "gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js",
  "env": {
   "CT_G566_ONLY": "page",
   "CT_G566_GEOS": "kunal761,se,w812h375"
  },
  "checks": [
-  "^TC-DR12[q-v] "
+  "^TC-DR12[q-y] "
  ],
  "build": "auto",
  "situations": [
@@ -34,6 +34,10 @@
   {
    "name": "too few games",
    "match": "^TC-DR12r "
+  },
+  {
+   "name": "the three boxes",
+   "match": "^TC-DR12[wxy] "
   }
  ],
  "breaks": [
@@ -68,7 +72,31 @@
    "mustFailIn": [
     "his phone"
    ]
+  },
+  {
+   "name": "a-box-opens-by-its-words-alone",
+   "patch": "breaks/566-a-box-opens-by-its-words-alone.diff",
+   "why": "the button's tap sits on the name and the count, so a finger on the picture or in a corner of the box does nothing",
+   "mustFailIn": [
+    "the three boxes"
+   ]
+  },
+  {
+   "name": "the-word-your-is-back-in-a-box",
+   "patch": "breaks/566-the-word-your-is-back-in-a-box.diff",
+   "why": "the third box says 'Your trouble spots' again, the word he took out of all three",
+   "mustFailIn": [
+    "the three boxes"
+   ]
+  },
+  {
+   "name": "the-games-stand-lower-than-before",
+   "patch": "breaks/566-the-games-stand-lower-than-before.diff",
+   "why": "the boxes are 70 tall, so the games under them start lower than with the two boxes of 62",
+   "mustFailIn": [
+    "the three boxes"
+   ]
   }
  ],
- "timeoutSec": 900
+ "timeoutSec": 1200
 }

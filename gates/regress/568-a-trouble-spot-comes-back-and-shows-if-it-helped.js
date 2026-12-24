@@ -19,7 +19,7 @@
 //   TC-DR14w zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to f use none. p, q and r need none: the readings and the positions are in the store.
 // HOW TO RUN A PART: CT_G568_ONLY=node or page; CT_G568_GEOS=kunal761,se,w812h375; CT_G568_PARTS=p,q,r.
-// KNOW ITS LIMIT: the count on Review's own first page is not read: which door the page gets there is his pick (question 38 of the run, 24 Dec 2026), and until then the page itself says how many are due.
+// The third box over Review's games (question 309, his answer of 24 Dec 2026) says how many are due: the first line of TC-DR14p. The box itself is gate 566's (TC-DR12w to y).
 // CONTROLS: gates/pairs/jobs/a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23.json and its second file, --page.json. The seven node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC);
 // neither file has run as a whole, and no line of the page has run.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
@@ -101,7 +101,10 @@ L.run(async()=>{
   const close=async(tag)=>{L.say(b.errs.length===0,'TC-DR14w '+tag+': zero app errors',b.errs.slice(0,3));await b.close();b=null;};
   const GREEN='rgb(134, 217, 154)',PLAN="Your coach: today's plan";
   try{
-  if(PART('p'))for(const g of GEOS){await launch({},'page',g);await b.tile('Review');await b.settle(500);const m=await openPage();await b.shot('557-dr14-page-'+g);const by=(n)=>m.cards.find(c=>c.name===n)||{},X=by('Colle against g6'),Y=by(E.spotName(B1));
+  if(PART('p'))for(const g of GEOS){await launch({},'page',g);await b.tile('Review');
+   // the third box over the games (question 309): what it says once his games are looked through
+   const box=()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getBoundingClientRect().width>1&&/Trouble spots/.test(x.textContent||''));return e?(e.innerText||'').replace(/\s+/g,' ').replace(/^.*Trouble spots ?/,'').replace(/ ?\u00b7.*$/,'').trim():null;});let said='';for(let i=0;i<60&&!said;i++){said=await box()||'';if(!said)await b.settle(250);}
+   L.say(said==='2 due','TC-DR14p '+g+' Review\'s third box counts the two positions that are back today, in the first box\'s words: "'+said+'"',{said});await b.settle(200);const m=await openPage();await b.shot('557-dr14-page-'+g);const by=(n)=>m.cards.find(c=>c.name===n)||{},X=by('Colle against g6'),Y=by(E.spotName(B1));
    L.say(m.cards.length===3&&X.since==='Since you practiced: 3 won and 1 drawn of 5'&&X.ink===GREEN&&Y.since==='Since you practiced: 0 won of 3'&&Y.ink!==GREEN&&m.cards.filter(c=>c.since).length===2,'TC-DR14p '+g+' the games since his practice stand on their own line: "'+X.since+'" in green (0 of 6 before), "'+Y.since+'" plain, and none on the spot he has not practiced',m.cards);
    L.say(m.of==='From your '+rows.length+' games, worst first \u00b7 2 due today'&&Y.door==='Practice this / 2 are back today','TC-DR14p '+g+' the first line says how many positions are due, "'+m.of+'", and the door of their spot "'+Y.door+'"',{of:m.of});
    L.say(m.mended.length===1&&m.mended[0]==='\u2713 Mended: '+E.spotName(Mg)+'. Your last 10 games there are back at your usual score.'&&!m.cards.some(c=>c.name===E.spotName(Mg)),'TC-DR14p '+g+' the spot that is back at his usual is under the cards: "'+m.mended[0]+'"',{mended:m.mended});

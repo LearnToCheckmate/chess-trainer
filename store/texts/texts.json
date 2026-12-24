@@ -81,7 +81,7 @@
      ]
     },
     {
-     "t": "• Practice your mistakes: the positions you got wrong come back as exercises",
+     "t": "• Practice mistakes: the positions you got wrong come back as exercises",
      "c": [
       "drill"
      ]
@@ -228,7 +228,7 @@
      "h": true
     },
     {
-     "t": "• Practice your mistakes: the positions you got wrong come back as exercises",
+     "t": "• Practice mistakes: the positions you got wrong come back as exercises",
      "c": [
       "drill"
      ]
@@ -604,19 +604,19 @@
   {
    "id": "drill",
    "say": "The positions a player got wrong come back as exercises",
-   "screen": "Review, Practice your mistakes",
+   "screen": "Review, Practice mistakes",
    "see": {
     "at": "drill",
     "words": [
-     "Practice your mistakes",
-     "1 due today"
+     "Practice mistakes",
+     "1 due"
     ]
    },
    "proof": [
     [
      "code",
      "chess.jsx",
-     "text:'Practice your mistakes: '",
+     "text:'Practice mistakes: '",
      "the Coach leads there too"
     ]
    ]
