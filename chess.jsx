@@ -999,13 +999,16 @@ async function acctIdbWrite(puts,dels,why){
 // ── #550 SEC-16: A POSTCODE IS STORED AS ITS AREA ONLY. nearby/{uid} is readable by every signed-in player, and a full postcode
 // (a UK one names a few dozen houses) under a display name says where a person lives. A US ZIP keeps its first three digits (the
 // sectional centre), a code written with a space keeps the part before it (a UK or Canadian outward code), a code of five or more
-// characters without one loses its last three (the UK inward code), and anything shorter keeps at most four characters.
+// characters without one loses its last three (the UK inward code), and anything shorter keeps at most four characters. A code of
+// up to four digits (Switzerland, Norway, Australia; the Dutch one has two letters behind) is often one village, so of it only the
+// first two are kept (batch 18, the final read; it was stored whole).
 // ── #550 SEC-07: AN AVATAR URL WRITTEN BY ANOTHER PLAYER'S CLIENT IS ONLY LOADED WHEN IT IS A GOOGLE PROFILE PHOTO. Seats in online
 // games and tournament entries carry a client-written photo URL, and every viewer's phone fetched whatever it said - which shows the
 // viewer's IP address to any server a stranger names. Anything that is not https on googleusercontent.com renders the fallback.
 const safePhoto=(u)=>(typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(u)&&u.length<1000)?u:'';
-function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '';if(/^\d{5}(-?\d{4})?$/.test(t))return t.slice(0,3);
+function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '';if(/^\d{5}(-?\d{4})?$/.test(t))return t.slice(0,3);if(/^\d{3,4}(\s*[a-z]{2})?$/.test(t))return t.slice(0,2);
   const sp=t.split(/\s+/);if(sp.length>1)return sp[0].slice(0,4);const c=t.replace(/[^a-z0-9]/g,'');return c.length>=5?c.slice(0,c.length-3).slice(0,4):c.slice(0,4);}
+const NEARBY_MS=14*24*3600*1000;   // SS6: how long somebody stands in Play nearby after he turned it on. Older entries are shown to nobody; his own phone removes his, and of a player who never comes back the server does (functions/index.js NEARBY_DAYS)
 // ── #550 SEC-15 and SEC-13: WHAT A DEVICE FORGETS WHEN ITS PLAYER LEAVES. Signing out used to clear nothing, and the next account to
 // sign in on the same phone inherited the last player's ratings, streaks, mistakes, brilliancies, linked chess.com and Lichess
 // usernames and imported games - and the sync pull then pushed them up into the NEW account. ctDeviceWipe removes every ct_ key except
@@ -13701,6 +13704,7 @@ function AppMain(){
   const [nearbyMsg,setNearbyMsg]=useState('');
   const [nearbyBusy,setNearbyBusy]=useState(false);
   const [nearbyZip,setNearbyZip]=useState('');
+  const [nearbyChk,setNearbyChk]=useState('');const nearbyRef=useRef({n:0,busy:false});   // SS6: the question whether others can see him: '' nothing to say, 'late' nobody answered, 'again' asked once more. nearbyRef: n counts his taps and the questions, so an answer that comes after the next one is not used; busy while he is being put on the list or taken off it
   const [fbOpen,setFbOpen]=useState(false); const [fbText,setFbText]=useState(''); const [fbSent,setFbSent]=useState(false); const [fbCopied,setFbCopied]=useState(false);
   /* #554: the picture taken as the sheet opens (ctCaptureScreen); fbShot is {w,h,svg,png} or null while it is made */
   const fbShotRef=useRef(null);const [fbShot,setFbShot]=useState(null);const [fbShared,setFbShared]=useState(false);
@@ -16002,7 +16006,17 @@ function AppMain(){
     if(blocksRef.current[to]){setFriendMsg('You blocked this player. You can unblock them at the end of this page.');return;}   /* ON8 */
     try{const r=await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(r&&r.accepted?((r.name||'This player')+" had already asked you. You are now friends."):h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
     catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(e&&e.code==='permission-denied')?'This request could not be sent.' /* ON8: the other has blocked him, or the rules refuse it for another reason; he is not told which */:(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
+  /* SS6 (batch 18, the final read; US-R331, gate 518 TC-WB3t to y): WHAT HE SHARES IN PLAY NEARBY ENDS WHEN HE STOPS IT, ALSO AFTER A RESTART. That he is on the list was known in memory only:
+     closed and opened again the page had no Stop, and others went on seeing his name and area. Now the page asks the server each time it opens, and when the line is back. An entry past its
+     14 days counts as none and is taken away, here and, a while after the start, by an app he opens for something else. */
+  const nearbyLook=async(again)=>{const C=(typeof window!=='undefined')?window.CTCloud:null,r=nearbyRef.current;if(!C||!C.nearbyMine||!cloudUserRef.current||r.busy)return;if(ctOffline()){setNearbyChk('');return;}
+    const n=++r.n;setNearbyChk(again===true?'again':'');
+    try{const m=await netWait(C.nearbyMine());if(n!==r.n)return;const on=!!(m&&m.geo),old=on&&m.at<=Date.now()-NEARBY_MS;setNearbyChk('');if(old)C.nearbyLeave().catch(()=>{});setNearbyGeo(on&&!old?m.geo:null);}
+    catch(e){if(n===r.n)setNearbyChk('late');}};
+  useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
+  useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
+    try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
   useEffect(()=>{syncRef.current={theme,elo:myElo,skin};},[theme,myElo,skin]);
@@ -19005,18 +19019,21 @@ function AppMain(){
       const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
       setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
+  /* SS7 (batch 18, the final read; gate 518 TC-WB3w, x): WHAT THE PAGE SAYS IS WHAT IS SO, on a line that hangs too. The account's files keep a write and send it when the line is back. So after
+     'Could not turn on' the entry that is still on its way is taken back behind itself, or he would stand on the list with that sentence before him. And a Stop that nobody answers says that it is
+     not done yet, and that it is done when it is. */
+  const nearbyOn=async(cell)=>{const C=window.CTCloud,r=nearbyRef.current,n=++r.n;r.busy=true;
+    try{await netWait(C.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));if(n===r.n){setNearbyGeo(cell);setNearbyMsg('');}}
+    catch(e){if(e&&e.message==='no answer')try{C.nearbyLeave().catch(()=>{});}catch(x){}setNearbyMsg('Could not turn on nearby right now. Please try again.');}
+    r.busy=false;setNearbyBusy(false);};
   const nearbyJoin=()=>{
     if(needNet('nearby',nearbyJoin))return;
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(typeof navigator==='undefined'||!navigator.geolocation){ setNearbyMsg('Location is not available here. Enter your ZIP or postcode below instead.'); return; }
     setNearbyBusy(true); setNearbyMsg('Finding players near you…');
-    navigator.geolocation.getCurrentPosition(async(pos)=>{
-      try{
-        const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
-        const cell='geo:'+lat+','+lng;
-        await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
-        setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
-      }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
+    navigator.geolocation.getCurrentPosition((pos)=>{
+      const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
+      nearbyOn('geo:'+lat+','+lng);
     },()=>{ setNearbyBusy(false); setNearbyMsg('Location was blocked. You can enter your ZIP or postcode below instead.'); },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   };
   const nearbyJoinZip=async()=>{
@@ -19025,16 +19042,15 @@ function AppMain(){
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(!z){ setNearbyMsg('Enter your ZIP or postcode first.'); return; }
     setNearbyBusy(true); setNearbyMsg('Turning on nearby…');
-    try{
-      const cell='zip:'+nearbyArea(z);   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
-      await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
-      setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
-    }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
+    await nearbyOn('zip:'+nearbyArea(z));   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
   };
   const nearbyLeave=async()=>{
     if(needNet('nearby',nearbyLeave))return;   /* WB12: without a connection he stays listed, so it must not say he is not */
-    try{ await window.CTCloud.nearbyLeave(); }catch(e){}
-    setNearbyGeo(null); setNearbyData([]); setNearbyMsg('You are no longer visible to nearby players.');
+    const C=window.CTCloud,r=nearbyRef.current,n=++r.n,gone=()=>{if(n!==r.n)return;setNearbyGeo(null);setNearbyData([]);setNearbyMsg('You are no longer visible to nearby players.');};
+    r.busy=true;setNearbyBusy(true);setNearbyMsg('Stopping…');let p=null;
+    try{p=C.nearbyLeave();await netWait(p);gone();}
+    catch(e){if(n===r.n)setNearbyMsg('Not stopped yet. Check your connection and tap Stop again.');if(p&&p.then)p.then(gone,()=>{});}   /* SS7: it had no limit, and nothing was said for as long as he looked */
+    r.busy=false;setNearbyBusy(false);
   };
   const nearbyChallenge=(p)=>{
     setNearbyOpen(false); setHomeScreen(false); setMode('play'); setOpponent('online'); setOnlineGame(null); setMyColor(null); setOnlineErr(''); setPlaySetup(false);
@@ -22730,6 +22746,7 @@ function AppMain(){
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
             {!netOn&&<NetOff k="nearby"/>}
             {nearbyMsg&&<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyMsg}</div>}
+            {nearbyChk&&!nearbyGeo&&!nearbyMsg&&netOn&&<div data-ct="nearby-unknown" role="status" style={{fontSize:14,lineHeight:1.45,color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyChk==='again'?'Checking…':<>Could not check whether others can see you. <TryAgain ct="nearby-again" on={()=>nearbyLook(true)}/></>}</div>}
             {!nearbyGeo?(<>
               <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'14px 13px',lineHeight:1.5,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.8)'}}>Find other players in your area and challenge them. You choose to be visible, and only an approximate area is shared (never your exact location). You can turn this off any time.</div>
               <button onClick={nearbyJoin} disabled={nearbyBusy} style={{width:'100%',padding:'14px',borderRadius:13,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(15px,3.6vw,17px)',cursor:nearbyBusy?'default':'pointer',opacity:nearbyBusy?.6:1}}>{nearbyBusy?'Finding players…':'📍 Find players near me'}</button>
@@ -22741,7 +22758,7 @@ function AppMain(){
             </>):(<>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,background:'rgba(16,185,129,.12)',border:'1px solid rgba(16,185,129,.3)',borderRadius:12,padding:'10px 12px'}}>
                 <span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'#6ee7b7',fontWeight:700}}>You are visible to nearby players</span>
-                <button className="ct-hit44" onClick={nearbyLeave} style={{flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.75)',fontWeight:700,fontSize:'clamp(13px,2.2vw,13px)',cursor:'pointer'}}>Stop</button>
+                <button className="ct-hit44" onClick={nearbyLeave} disabled={nearbyBusy} style={{opacity:nearbyBusy?.6:1,flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.75)',fontWeight:700,fontSize:'clamp(13px,2.2vw,13px)',cursor:'pointer'}}>Stop</button>
               </div>
               <div>
                 <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Players near you</div>

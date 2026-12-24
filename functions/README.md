@@ -23,7 +23,7 @@ the deploy itself: that is his.
 |---|---|---|
 | `scanBoard` | yes, on Node 22: he deployed it in November 2026 | is deleted, so it needs no move (the next part) |
 | `askWhy` | no. If the list shows one, it is the old one that asks Gemini | goes up on Node 24, in place of an old one: `claude/agents/sc7/his-steps.md` |
-| `accountLeftovers` | no | goes up on Node 24: `claude/agents/wb-b15/console-steps.md` |
+| `accountLeftovers`, `nearbyEnds` | no | go up on Node 24, both in one command: `claude/agents/wb-b15/console-steps.md` |
 | `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
 | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
 | `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |
@@ -64,8 +64,17 @@ such tools are installed and changed with on 31 March 2027, and the paths writte
 - It answers only once `users/{his ID}` is gone. Otherwise anybody could set his own daily limits back to nothing by calling it.
 - Stripe's own customer is not touched. `delete-account.html` and `privacy.html` say what stays and for how long; their lines are true before and after the deploy.
 
-To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers`, or its name behind the others of the sitting's command,
-after a comma: `,functions:accountLeftovers`. How to try it, and what to remove by hand when somebody asks by email: `claude/agents/wb-b15/console-steps.md`.
+To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers,functions:nearbyEnds` (the next part says what the second one is), or
+the two names behind the others of the sitting's command, after a comma. How to try it, and what to remove by hand when somebody asks by email:
+`claude/agents/wb-b15/console-steps.md`.
+
+## Play nearby ends by itself (nearbyEnds) - NOT LIVE - batch 18, the final read
+
+Who turns Play nearby on stands there for 14 days. After that the app shows him to nobody, and his own phone removes his name and his area the next time he opens
+the app. Of a player who never comes back only our server may remove them (`firestore.rules`): `nearbyEnds` does it once a day, at half past eight UTC, for every
+entry older than 14 days (`NEARBY_DAYS`, the same number as `NEARBY_MS` in chess.jsx; gate 518 holds the two together). It goes up in the same command as
+`accountLeftovers`, above. It is run by Google's Cloud Scheduler: if the tool asks whether it may switch that on, the answer is yes. Such a timer is free (three
+a month are, as last read; `alertStreak` is the other). Once it is up, `privacy.html` can say so too: today it promises only what the app itself does.
 
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 

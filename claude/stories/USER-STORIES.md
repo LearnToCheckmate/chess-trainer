@@ -4491,6 +4491,8 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - The privacy page says who made the chess engine and the three drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
 - The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
+- Play nearby (the final read's SS6 and SS7, 24 Dec 2026: closed and opened again it had no Stop, and others went on seeing my name and area): Stop is there whenever I am on the list, also after the app was closed, and ends it for everybody; the app never says that I am off the list, or that I could not get on it, when it is not so; and an entry I forget goes by itself after 14 days. (TC-WB3t, TC-WB3u, TC-WB3v, TC-WB3w, TC-WB3x, TC-WB3z)
+- Of my postcode only the first part is kept, whatever the country. (TC-WB3y)
 
 ### US-R335 The stores get true answers, and texts that say only what the app does
 *Added in batch 18 (#557, builder seat B15), jobs/the-answers-for-both-stores-forms-2026-12-23 (WB9) and jobs/the-store-texts-2026-12-23 (WB11): his question 217 of 19 Dec 2026, and his word of 23 Dec to add now what can be built now. Both stores ask what an app keeps, sends and shows, and both take a false answer as a reason to remove it. The answers and the texts existed nowhere.*
@@ -4760,6 +4762,7 @@ As a signed-in player, I can send a friend request, accept one, and start an onl
 STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out the small sign-in pop-up asks 'Sign in to play nearby' (batch 18 AC8; gates 425 and 439). It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
 As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
 - Declining location offers the ZIP entry instead of an error.
+- I can end it whenever I like, also after I closed the app: the page says that others can see me, with Stop (US-R331, TC-WB3u).
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament

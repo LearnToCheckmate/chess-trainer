@@ -253,7 +253,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameHere:function(id,n){ return this._gameHere ? this._gameHere(id,n) : Promise.resolve(); },
       gameAway:function(id){ return this._gameAway ? this._gameAway(id) : Promise.resolve(); },
       nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : this._late('_nearbyJoin',[geo,name]); },
-      nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : Promise.resolve(); },
+      /* SS6 (batch 18, the final read; gate 518 TC-WB3t to y): his own entry as the SERVER has it, {geo, at}, or null when he is not on the list; it rejects where nobody answers */
+      nearbyMine:function(){ return this._nearbyMine ? this._nearbyMine() : this._late('_nearbyMine',[]); },
+      nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : this._late('_nearbyLeave',[]); },   /* it waits for the files as nearbyJoin does, so that a late join is still followed by it */
       nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : this._lateWatch('_nearbyList',[geo,cb]); },
       tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : this._late('_tourCreate',[d]); },
       tourList:function(cb){ return this._tourList ? this._tourList(cb) : this._lateWatch('_tourList',[cb]); },
@@ -856,7 +858,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._gameAway=function(id){ const u=auth.currentUser; if(!u||!id) return Promise.resolve(); try{ return deleteDoc(doc(db,'games',id,'call','here_'+u.uid)).catch(function(){}); }catch(e){ return Promise.resolve(); } };
       // ---- Play nearby (opt-in, coarse location) ----
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
-      C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
+      /* SS6 (batch 18, the final read): WHAT HE SHARED ENDS WHEN HE STOPS IT, ALSO AFTER A RESTART. The app knew only in memory that he is on the list: closed and opened again it had no Stop, and
+         others went on seeing his name and his area. So his own entry is asked of the server (never of this device's memory). And _nearbyLeave says so when the entry could not be removed; it kept
+         that to itself, and the app told him that he was gone. Of a player who never comes back our server removes it (functions/index.js, nearbyEnds). */
+      C._nearbyMine=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); const s=await (typeof getDocFromServer==='function' ? getDocFromServer : getDoc)(doc(db,'nearby',u.uid)); const d=s.exists()?s.data():null; return d?{geo:d.geo, at:d.at}:null; };
+      C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'nearby',u.uid)); };
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
       /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
          keyed to the uid is removed or scrubbed, and only when all of that succeeded is the Firebase Auth account deleted (a partial

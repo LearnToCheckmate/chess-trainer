@@ -267,6 +267,17 @@ test('nearby: your own entry only', async () => {
   await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
   await assertFails(deleteDoc(doc(as('u-x'), 'nearby/u-a')));
 });
+// SS6 (batch 18, the final read): opened again the app reads its player's own entry, so that Stop is there, and Stop removes it; an entry always has its time, or it would never end
+test('nearby: his own entry can be read and removed, there or not, and always carries its time', async () => {
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1'}));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 'never'}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(getDoc(doc(as(null), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));   // two taps on Stop, or two phones
+});
 
 // ── customers (SEC-09)
 test('customers: no client ever writes a subscription; checkout sessions are the owner\'s', async () => {

@@ -570,3 +570,20 @@ const leftStore = {
 exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
   try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
 });
+
+// ---- Play nearby ends by itself (SS6 of the final read, #557 batch 18; jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23) ----
+// Who turns Play nearby on stands there for 14 days (chess.jsx NEARBY_MS): after that the app shows him to nobody, and his own phone removes his name and his area the next time he opens the app. Of a
+// player who never comes back nobody but our server may remove them (firestore.rules), and once a day this does. It reads the entries past their time and no others, and an entry he has made anew in
+// that moment stays (lastUpdateTime). NOT DEPLOYED BY ANY BUILD RUN: it goes up beside accountLeftovers, in the same command (README.md). Gate 518 TC-WB3v.
+const NEARBY_DAYS = 14;
+exports.nearbyEnds = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 300, retryCount: 1},
+  async () => {
+    const old = Date.now() - NEARBY_DAYS * 86400000; let n = 0;
+    for (let round = 0; round < 50; round++) {
+      const q = await _fs().collection("nearby").where("at", "<=", old).limit(200).get();
+      const done = await Promise.allSettled(q.docs.map((d) => d.ref.delete({lastUpdateTime: d.updateTime})));
+      n += done.filter((x) => x.status === "fulfilled").length;
+      if (q.docs.length < 200) break;
+    }
+    if (n) logger.info("nearbyEnds", {removed: n});
+  });

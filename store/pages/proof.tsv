@@ -203,17 +203,21 @@ to-long	none	chess.jsx index.html	tourLeave|tourDelete	the app has no other way 
 to-remove	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	the ones he hosts
 to-remove	code	index.html	ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}));	his place in others
 near-what	code	chess.jsx	const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;	a tenth of a degree is about 11 km; rounded before it is sent
-near-what	code	chess.jsx	const cell='zip:'+nearbyArea(z);	only the area of a postcode
+near-what	code	chess.jsx	await nearbyOn('zip:'+nearbyArea(z));	only the area of a postcode
 near-what	code	chess.jsx	if(/^\\d{5}(-?\\d{4})?$/.test(t))return t.slice(0,3);	three digits of a US ZIP code
 near-what	code	chess.jsx	<button onClick={nearbyJoin}	only after a tap
 near-why	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the others in the same area
 near-where	code	firestore.rules	match /nearby/{uid} {\n      allow read: if signedIn();	every signed-in player may read it
 near-where	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the app asks for its own area only
 near-long	code	index.html	C._nearbyLeave=async function(){	Stop
+near-long	code	chess.jsx	if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();	Stop is there after the app was closed too: each time the page opens the server is asked whether he is on the list
 near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
 near-long	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	deleting the account
-near-long	code	chess.jsx	const cutoff=Date.now()-14*24*3600*1000;	14 days
+near-long	code	chess.jsx	const NEARBY_MS=14*24*3600*1000;	14 days
+near-long	code	chess.jsx	const cutoff=Date.now()-NEARBY_MS;	an older entry is shown to nobody
+near-long	code	chess.jsx	if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();	his own app removes an older entry a while after its start. Our server does it for a player who never comes back (functions/index.js, nearbyEnds), but only once that is deployed, so the page does not say so yet
 near-remove	code	chess.jsx	onClick={nearbyLeave}	the Stop button
+near-remove	gate	gates/regress/518-the-pages-say-what-the-code-does.js	TC-WB3u	on, the app closed and opened again: Stop is there, and after it nobody sees him
 call-what	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'user'	camera and microphone
 call-what	code	chess.jsx	const vcStart=async()=>{	asked for when a call is started
 call-what	code	chess.jsx	const vcAccept=async()=>{	or answered
@@ -343,7 +347,7 @@ out-all	code	chess.jsx	if(own&&(own!==u.uid||docSeen('gone'))){	another account 
 del-how	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home
 del-how	code	chess.jsx	data-ct="acct-delete"	Delete account
 del-ask	his	-	the address	from app-settings.json
-cho-perm	code	chess.jsx	navigator.geolocation.getCurrentPosition(async(pos)=>{	the position: after a tap on Find players near me
+cho-perm	code	chess.jsx	navigator.geolocation.getCurrentPosition((pos)=>{	the position: after a tap on Find players near me
 cho-perm	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'user'	camera and microphone: in a call
 cho-rights	his	-	he answers such letters	the law gives these rights; the page only says how to use them
 kids	his	-	the minimum age, and that he removes a child's account	his answer 302 A of 23 Dec 2026: the youngest age is 13
@@ -453,6 +457,7 @@ p-pasted	code	chess.jsx	['game-remove-yes','Remove'	the card then asks: Keep or 
 p-friend	code	chess.jsx	{k:'remove',t:'Remove friend',go:async()=>{	the first line under the three dots (ON8)
 p-block	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends (ON8)
 p-nearby	code	chess.jsx	onClick={nearbyLeave}	Stop
+p-nearby	gate	gates/regress/518-the-pages-say-what-the-code-does.js	TC-WB3u	also after the app was closed
 d-ask	his	-	the address, the number of days, and that he does it	the address from app-settings.json; the days are his answer 302 A of 23 Dec 2026: within 30 days
 d-more	text	-	-	two links
 s-updated	text	-	-	the day the words were last changed

@@ -8,8 +8,9 @@ own: `accountLeftovers`. Do not install that tool. If it is installed already, t
 
 0. First, once in the sitting: `firebase --version` must say 14.26.0 or newer, the first that knows Node 24, on which our functions run (it was Node 22). An older one:
    `npm install -g firebase-tools`.
-1. In the folder of the code: `firebase deploy --only functions:accountLeftovers`. If you deploy other functions in the same sitting, put its name behind theirs, after a comma:
-   `,functions:accountLeftovers`. If it asks for the value of a secret that is not in use, type none, Enter.
+1. In the folder of the code: `firebase deploy --only functions:accountLeftovers,functions:nearbyEnds`. If you deploy other functions in the same sitting, put the two names behind
+   theirs, after a comma. If it asks for the value of a secret that is not in use, type none, Enter. The second one, `nearbyEnds`, takes the name and the area of a player out of Play
+   nearby after 14 days when he never comes back. It works by itself once a day; if the tool asks whether it may switch on Cloud Scheduler for it, the answer is yes.
 2. Try it with a test account. In the app sign in with it. In the Firebase console: Authentication, copy its User UID; Firestore Database, `_limits`, add a document whose ID is that UID with
    `_ask` behind it, with any one field. In the app: Account, Delete account. "Your account and its data are deleted." is right, and the document in `_limits` is gone. If the app says "Your
    account and your progress are deleted.", the function did not answer: Firebase console, Functions, accountLeftovers, Logs.
