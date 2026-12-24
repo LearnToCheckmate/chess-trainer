@@ -1,12 +1,16 @@
 import AuthenticationServices
 import Capacitor
 import CryptoKit
+#if canImport(DeclaredAgeRange)
+import DeclaredAgeRange
+#endif
 import SafariServices
 import UIKit
 
 /// What the web app asks of the phone (ios/shell/shell.js calls it as Capacitor.Plugins.Shell):
 ///   open({url})          a web page in the phone's browser sheet, over the app; Done closes it
 ///   google({clientId})   Google's sign in page in the phone's own sign in sheet; answers {idToken, accessToken}
+///   age({})              the age group Apple shares, where a law makes an app read it; answers {lower, upper}, {say} or {}
 /// A refusal carries a short code: cancelled, offline, or what went wrong.
 @objc(ShellPlugin)
 public class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -14,7 +18,8 @@ public class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "Shell"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "google", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "google", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "age", returnType: CAPPluginReturnPromise)
     ]
 
     private var session: ASWebAuthenticationSession?
@@ -42,6 +47,47 @@ public class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve()
             }
         }
+    }
+
+    // MARK: - Age
+
+    /// Apple is asked first if a law makes this app read the age group of this person. Where none does nothing more is asked and the answer is empty.
+    /// Nothing is kept here: the group goes to the page and nowhere else. No network, or an iPhone under iOS 26.4: an empty answer, and the app is as always.
+    @objc func age(_ call: CAPPluginCall) {
+        #if canImport(DeclaredAgeRange)
+        guard #available(iOS 26.4, *) else {
+            call.resolve()
+            return
+        }
+        Task { @MainActor in
+            let service = AgeRangeService.shared
+            guard let rules = try? await service.requiredRegulatoryFeatures, rules.contains(.declaredAgeRangeRequired), let front = self.front else {
+                call.resolve()
+                return
+            }
+            do {
+                switch try await service.requestAgeRange(ageGates: 13, 16, 18, in: front) {
+                case .sharing(let range):
+                    var group: [String: Any] = [:]
+                    if let lower = range.lowerBound { group["lower"] = lower }
+                    if let upper = range.upperBound { group["upper"] = upper }
+                    call.resolve(group.isEmpty ? ["say": "unknown"] : group)
+                case .declinedSharing:
+                    call.resolve(["say": "hidden"])
+                @unknown default:
+                    call.resolve()
+                }
+            } catch AgeRangeService.Error.declinedOnboarding {
+                call.resolve(["say": "hidden"])
+            } catch AgeRangeService.Error.invalidAccount {
+                call.resolve(["say": "unknown"])
+            } catch {
+                call.resolve()
+            }
+        }
+        #else
+        call.resolve()
+        #endif
     }
 
     // MARK: - Google

@@ -1,4 +1,5 @@
 {
   "googleClientId": "",
-  "appleSignIn": false
+  "appleSignIn": false,
+  "ageRange": false
 }
