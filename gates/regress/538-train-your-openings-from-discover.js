@@ -11,6 +11,9 @@
 //              every section stand lower by its height and its gap and by nothing else, each as large as it was; words typed in the filter move nothing.
 //  TC-LS32-04  Zero app errors.
 // Not covered: the trainer's own page (its counts, what is due), the coach page's row. CT_G538_ONLY = none,learned,size picks arms.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=27 red=12 scope=trial:e1dedd7a9cad how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23.json, break no-way-in-from-the-openings: the tree before: the trainer can only be reached from the coach page - red: TC-LS32-02, TC-LS32-03; the real code (bundle 181081466c1e) 41 of 41 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=41 red=10 scope=trial:e2a266b912c6 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23.json, break the-row-is-there-with-nothing-learned: a new player finds a row to a trainer that has nothing of his in it - red: TC-LS32-01, TC-LS32-03; the real code (bundle 181081466c1e) 41 of 41 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=41 red=2 scope=trial:30baeb2db17e how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23.json, break the-row-stands-in-every-list: the Gambits and the Endgames have the row too - red: TC-LS32-02; the real code (bundle 181081466c1e) 41 of 41 in the same run
 const L=require('../lib'),D=require('../drive/lesson');
 const ONLY=(process.env.CT_G538_ONLY||'').split(',').filter(Boolean),runs=(x)=>!ONLY.length||ONLY.includes(x);const short=(e)=>String(e&&e.message||e).slice(0,220);
 // what a clean run leaves on the phone: the line's day, and the trainer's own count of the lesson (due again the day after)

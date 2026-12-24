@@ -36,8 +36,13 @@
 // NOT COVERED: which wrong moves get a reason of their own (gate 124 and gate 11 TC-LS-064); the engine's refusals in a free run (gate 84), whose last
 // sentence is the same three; the bulb's rules at the start of a run (gate 48).
 // CELLS: CT_G457_CELLS=phone,small,side,laptop,free picks cells (all by default).
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=44 red=10 scope=trial:90749cb47c54 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/more-help-on-the-second-and-third-miss-in-a-lesson-2026-12-23.json, break no-light-after-misses: only the bulb lights the board, as before this job: the second and third miss say the piece or the move is lit and nothing is - red: TC-LS15c, TC-LS15d, TC-LS15h, TC-LS15j; the real code (bundle ef6ffb6b62db) 44 of 44 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=44 red=13 scope=trial:9f7e1444f203 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/more-help-on-the-second-and-third-miss-in-a-lesson-2026-12-23.json, break count-carried-to-the-next-move: the misses are counted over the whole run, not for the move in hand: the first miss on the next move gives the move away - red: TC-LS15f, TC-LS15i, TC-LS15g; the real code (bundle ef6ffb6b62db) 44 of 44 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=44 red=4 scope=trial:23d5efe37214 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/more-help-on-the-second-and-third-miss-in-a-lesson-2026-12-23.json, break offer-stays-with-the-bulb-on: the line still says to tap the Hint with the bulb on and the move lit on the board, the half of the finding everyone agreed on - red: TC-LS15g; the real code (bundle ef6ffb6b62db) 44 of 44 in the same run
 const L=require('../lib');const D=require('../drive/lesson');
 const CELLS=(process.env.CT_G457_CELLS||'phone,small,side,laptop,free').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).slice(0,200);
 const ITALIAN={grp:'Openings',name:'Italian Game',re:/^Italian Game$/,miss:[['d2','d4','d4'],['a2','a3','a3'],['h2','h3','h3'],['h2','h4','h4']],book:['e2','e4'],
   next:{miss:['a2','a3','a3'],book:['g1','f3']},rest:[['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]};
