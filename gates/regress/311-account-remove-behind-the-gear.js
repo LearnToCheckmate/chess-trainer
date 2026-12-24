@@ -121,6 +121,9 @@ L.run(async()=>{
     const r5=await RD();
     L.say(closed&&!r5.dlg&&r5.chips.length===1,T+'TC-R570h Done closes the sheet, over the one chip left',{dlg:r5.dlg,chips:r5.chips.map(c=>c.text)});
     let esc=false;if(r5.gears===1){await b.page.locator('button[aria-label="Manage accounts"]').first().click();await b.settle(400);const o=await RD();if(o.dlg){await b.page.keyboard.press('Escape');await b.settle(400);esc=!(await RD()).dlg;}}
+    /* batch 18 QA47 (B7): from gate 393, which went with the gallery card it read (TC-R557qa48d): a tap on the dark area outside the sheet closes it and removes nothing. The tap is above the sheet, where nothing but its backdrop is */
+    let out=null;if(r5.gears===1){await b.page.locator('button[aria-label="Manage accounts"]').first().click();await b.settle(400);const o=await RD();const top=await b.page.evaluate(()=>{const d=document.querySelector('[role="dialog"][aria-label="Accounts"]');return d?d.getBoundingClientRect().top:null;});if(o.dlg&&top>30){await b.page.mouse.click(Math.round(top/2),Math.round(top/2));await b.settle(400);const z=await RD();out={top:Math.round(top),dlg:z.dlg,ask:z.ask,accts:z.accts,was:r5.accts};}}
+    L.say(!!out&&!out.dlg&&!out.ask&&JSON.stringify(out.accts)===JSON.stringify(out.was),T+'TC-R570h a tap outside the sheet closes it too, and removes nothing',out);
     L.say(esc,T+'TC-R570h Escape closes it too',{esc});
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
     await b.close();

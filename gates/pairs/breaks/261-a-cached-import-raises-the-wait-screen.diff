@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..1c0485a 100644
+index 74c6c1e..d87ba45 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11839,3 +11839,3 @@ function AppMain(){
+@@ -12632,3 +12632,3 @@ function AppMain(){
         if it fails, the failure panel still shows (catch, below). */
--    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll(_gb);
-+    const _cachedNow=(()=>{if(true)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll(_gb);
+-    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
++    const _cachedNow=(()=>{if(true)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
        for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index c836bd1d..f1bb5657 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7831,3 +7831,3 @@ const DISC_TILE_CLASSIC={borderRadius:16,overflow:'hidden',boxShadow:'0 6px 14px
+    cream letters with one amber pawn on the green - ids b4_ and a14_, static like the rest. Playful keeps emoji (the coach page's own for the same page). */
+-const DISC_SETS={medieval:{svg:DISC_SVG_MEDIEVAL,tile:DISC_TILE_MEDIEVAL,set:'medieval-b'},classic:{svg:DISC_SVG_CLASSIC,tile:DISC_TILE_CLASSIC,set:'classic-a1-3d'}};
++const DISC_SETS={medieval:{svg:{},tile:DISC_TILE_MEDIEVAL,set:'medieval-b'},classic:{svg:DISC_SVG_CLASSIC,tile:DISC_TILE_CLASSIC,set:'classic-a1-3d'}};
+ const SKINS=[

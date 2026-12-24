@@ -23,6 +23,7 @@
 // CT_G603_ONLY=node,two,out takes some of the parts.
 // CONTROLS: gates/pairs/jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24.json. NO CONTROL HAS RUN YET in a browser (24 Dec 2026).
 // KNOW ITS LIMIT: Firestore is a stand-in. A phone on an older build neither sends nor takes them until it has the new app.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=5 red=4 scope=env:CT_G603_ONLY=node how=THE PAIRS BREAK 603-the-later-phone-takes-it-whole applied to the tree, the lines that need no browser: TC-LS44b, c, d and e red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const fs=require('fs'),path=require('path');const L=require('../lib'),F=require('../drive/first-steps'),E=F.E;
 const TC='TC-LS44',ONLY=(process.env.CT_G603_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),K='ct_firststeps',J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}};
 const T0=1791000000000,ALLK=[0,1,2,3,4,5,6,7,8,9];

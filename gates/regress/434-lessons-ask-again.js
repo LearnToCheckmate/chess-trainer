@@ -27,6 +27,8 @@
 //            the lessons come later, that lesson does not open by itself.
 //  TC-SP4B-11 zero app errors in every launch.
 // CT_G434_ONLY=<letters> runs some blocks (probes and pairs only; never the graded run).
+// CONTROL-RECORD: c3d44714 2026-12-24 total=55 red=4 scope=trial:0f722299cf2d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/spd-04-code-split-the-app-bundle-2026-12-15--lessons-ask-again.json, break once-down-it-stays-down: the defect itself: after the four tries nothing is ever asked again in the session, not by a tap, a new visit to Discover, the phone back online or the screen left open - red: TC-SP4B-4, TC-SP4B-7, TC-SP4B-6, TC-SP4B-10; the real code (bundle bad019db37b9) 55 of 55 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=55 red=33 scope=trial:29899f77d269 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/spd-04-code-split-the-app-bundle-2026-12-15--lessons-ask-again.json, break the-words-stay-on-loading: the screen never hears that the tries are spent, so 'Loading the lessons…' stays with no way out - red: TC-SP4B-1, TC-SP4B-2, TC-SP4B-4, TC-SP4B-7, TC-SP4B-9, TC-SP4B-10, TC-SP4B-6; the real code (bundle bad019db37b9) 55 of 55 in the same run
 const L=require('../lib');const LY=require('../drive/layout');
 const ONLY=process.env.CT_G434_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
 // lessons.js under this gate's hand: net.mode 'fail' (refused), 'ok' (served), 'hold' (no answer until release()); net.n counts the app's own requests

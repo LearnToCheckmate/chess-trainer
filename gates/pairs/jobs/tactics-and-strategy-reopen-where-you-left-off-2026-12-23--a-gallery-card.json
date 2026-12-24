@@ -1,6 +1,6 @@
 {
  "job": "tactics-and-strategy-reopen-where-you-left-off-2026-12-23--a-gallery-card",
- "about": "Batch 18 TS7, gate 462's gallery block (the lead: 'only his own leaving counts: a gallery card or a link that opens a motif does not move his place'): the dev gallery's board card opens Tactics 33 seconds in and taps Strategy 8 later; the page opens for it on motif 1 and idea 1, as its captions say, nothing is written over the kept place, and his motif 12 and idea 3 are there after it. Graded at 375x761. NOT COVERED: the other cards that open the page (LSN, ROW, SBD, SRW: the same prop, set wherever a card is running).",
+ "about": "Batch 18 TS7, gate 462's gallery block (the lead: 'only his own leaving counts: a gallery card or a link that opens a motif does not move his place'). RE-KEYED with QA47: the gallery's cards play on an example copy of the store now, so the Tactics card opens on motif 1, steps to 2, leaves and comes back to it, then shows idea 1, and his own motif 12 and idea 3 are there after it, his stored place read the same all the while. Graded at 375x761. NOT COVERED: the sideways card (STA: the same copy).",
  "gate": "gates/regress/462-tactics-and-strategy-reopen-where-you-left-off.js",
  "build": "always",
  "timeoutSec": 900,
@@ -20,7 +20,7 @@
   {
    "name": "a-gallery-card-moves-his-place",
    "patch": "breaks/462-a-gallery-card-moves-his-place.diff",
-   "why": "the page does not know a card opened it: it opens where he left off, the card's captions are wrong, and the card's own steps write over his place",
+   "why": "RE-CUT with QA47: the copy lets the place through to his own store as the card moves, so the card's own steps write over his place (before the copy, the page did not know a card had opened it)",
    "mustFailIn": [
     "his phone (375x761)"
    ]

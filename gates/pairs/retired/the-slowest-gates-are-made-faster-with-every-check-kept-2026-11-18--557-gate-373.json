@@ -1,0 +1,37 @@
+{
+ "retired": "2026-12-23, #557, with gate 373 itself (QA47: every #556 gallery card is flushed, and the gate that read them went with them). What this job proved, that the gate's checks still go red after it was made faster, has no gate to be about any more; the cards' checks are gate 468's, with breaks of its own.",
+ "job": "the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18",
+ "about": "Batch 18 (#557, QA3), gate 373: its two geometries are walked at once, each in its own browser, the second 25 s behind the first (gates/drive/stage.js, width 2). No card is shortened, no step dropped, no L.say line changed. Graded: every line of the whole gate, run alone in a fresh worktree. The breaks put the instruction bar back at the top of the screen for one step each - DRL-3 (over the drill's hint) and PLY-3 (over the move strip) - the defect the gate exists for, on two cards that play at different moments of the two overlapped walks. NOT COVERED: the stage's own count of its blocks is graded by the gate 65 file; what he sees on his own phone.",
+ "gate": "gates/regress/373-gallery-instruction-bar-clear-of-what-a-step-checks.js",
+ "checks": [
+  "."
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "375x761 (kunal761)",
+   "match": "^375x761"
+  },
+  {
+   "name": "320x568 (se)",
+   "match": "^320x568"
+  },
+  {
+   "name": "the line that names no geometry (the font pin)",
+   "match": "^(?!375x761|320x568)"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "drl-3-bar-back-at-the-top",
+   "patch": "breaks/qa3-373-drl-3-bar-back-at-the-top.diff",
+   "why": "DRL-3's bar sits at the top again, over the drill hint the step asks him to read (TC-R556gb2 DRL-3)"
+  },
+  {
+   "name": "ply-3-bar-back-at-the-top",
+   "patch": "breaks/qa3-373-ply-3-bar-back-at-the-top.diff",
+   "why": "PLY-3's bar sits at the top again, over the move strip the step asks him to read (TC-R556gb2 PLY-3)"
+  }
+ ],
+ "timeoutSec": 1500
+}
