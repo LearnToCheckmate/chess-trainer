@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7329,3 +7329,3 @@
+   if(mate&&n===1)return S[0]+' is mate.';
+-  const then=(PZ_THEN[p.id]||'').split(' ').filter(Boolean);
++  const then=''.split(' ').filter(Boolean);
+   if(!mate&&!then.length){const h=seeSq({...g,turn:them},last.d.m.tr,last.d.m.tc,them),t=last.promo||last.t;if(h>0&&h===V(t)){gave.push({k:n,cap:fresh[last.to]?'p':t,to:last.to});delete fresh[last.to];}else if(h>0&&!end)return null;}   // his last piece can be taken, so it counts as taken; where that costs him a part of it only, the line does not say

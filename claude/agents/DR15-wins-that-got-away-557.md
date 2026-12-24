@@ -30,15 +30,29 @@ nothing. What it prints:
 - **The clock**: his time ran out and the last position was still worth 2.0 or more to him. With less than that the win had gone before, by a move, and that move is the slip.
 - **The end** (a third word the job does not name): the game stopped with the win still there and no clock did it - given up or left, a draw agreed, the same position three times. No move is blamed for it.
 - **A game's text says that the clock ended it** in Chess.com's words (`won on time`, `timeout vs`), in Lichess's (`Time forfeit`) or in the app's own (`ran out of time`).
+- **No slip is named on a light number**: the position before it and the two after it are looked at deeper first, with the best move there; where that says it was no slip after all, the next one is taken.
 - **Level** is under 2.0 for either side in the first position of the ending; his slips there are the two of his own moves that cost most, 0.7 or more, made while he was not three pawns behind yet.
 
 ## What it reads, and what that costs
 
-A game's stored review answers where there is one (depth 16). Otherwise it is the light search of the trouble spots (`SPOT_DEPTH` 12, at most `SPOT_NODES`), and within a pawn of a line that decides something the position is
+A game's stored review answers where there is one (depth 16 or more). Otherwise it is the light search of the trouble spots (`SPOT_DEPTH` 12, at most `SPOT_NODES`), and within a pawn of a line that decides something the position is
 asked for once more, at depth 16 (`AWAY_NEAR`): a light search says 2.8 where a review says 3.1.
 
-COSTS_HERE
+Measured in Node in this container on 24 Dec 2026 (four cores, the one-minute load between 3 and 7), over 18 whole games of the repository by the line above:
 
-What is kept of a game is 26 letters where nothing happened and under 200 where a win got away, beside the readings of the trouble spots on the phone (`ct_spots`, field `w`); it does not go to the account. A game is read once.
+| what | how much |
+|---|---|
+| positions of a game that the engine is asked for | 28 of 54: 24 at the light depth and 4 a second time at depth 16 |
+| one position | about 27 ms at the light depth, about 0.4 s at depth 16 |
+| one game | 2.1 s in the middle of things, the longest 7.9 s; so 200 games are about 7 minutes of ONE engine, once |
+| beside the engine | playing a game's moves out: 17 ms, the longest 33 ms, done in steps of 8 ms so that the page stays smooth |
+
+Not measured on his phone. The engine is one worker of its own, not the page's thread, and the same build of it as here. A second visit asks it for nothing: over a store with everything read the page made no search (seen in the
+no-browser tool; gate 606 holds it as TC-DR15w).
+
+Over the 40 games of the repository the light search alone missed three of the games that their stored reviews count; with the second look near a line it counts the same games.
+
+What is kept of a game is 26 letters where nothing happened and under 200 where a win got away, 58 in the middle, beside the readings of the trouble spots on the phone (`ct_spots`, field `w`): about 20,000 letters for 200
+games. It does not go to the account. A game is read once.
 Nothing is read for a player who has never opened the page. It runs only while Review's list or the page itself is on the screen, stops the moment he goes elsewhere (`spotHush`, which also frees the engine for a
-review), and on the list it reads four games and then rests twenty seconds.
+review), and on the list it reads four games and then rests twenty seconds. So a review or a game never shares the phone with it: while either is up it does not run.

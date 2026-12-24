@@ -1,6 +1,6 @@
 {
  "job": "every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18--the-menus-share",
- "about": "batch 18 #557 B8: the menu's Share says Share the app beside its icon, as every other row of the menu has words (the orchestrator's look at the finished screens, 24 Dec 2026). Gate 172's row menu-share at both phones, in both skins.",
+ "about": "batch 18 #557 B8: the menu's Share says Share the app beside its icon, as every other row of the menu has words, and the developer's Feedback beside it says Feedback (the orchestrator's look at the finished screens, 24 Dec 2026). Gate 172's row menu-share at both phones, in both skins.",
  "gate": "gates/regress/172-icon-rows-one-style.js",
  "checks": [
   "TC-R237[a-e] "
@@ -24,6 +24,15 @@
    "name": "the-menus-share-is-an-icon-alone",
    "patch": "breaks/172-the-menus-share-is-an-icon-alone.diff",
    "why": "the row is a bar as wide as the sheet with an icon and no word again",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-menus-feedback-is-an-icon-alone",
+   "patch": "breaks/172-the-menus-feedback-is-an-icon-alone.diff",
+   "why": "the developer's button beside Share is a speech bubble with no word again, and reads as messages",
    "mustFailIn": [
     "kunal761",
     "320x568"
