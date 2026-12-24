@@ -6519,16 +6519,16 @@ function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups
   const need=[],seen=new Set(),want=(c,whole)=>{for(const r of c.rows.slice(0,SPOT_READ)){const x=reads[r.k];if(seen.has(r.k)||(whole?x&&x.m:x))continue;seen.add(r.k);need.push([r.k,whole]);}};
   kept.forEach(c=>want(c,true));G.forEach(c=>want(c,false));
   const names={};return {n:(rows||[]).length,usual,most,groups:G,need,spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
-    return {id:c.id,kind:c.kind,side:c.side,op:c.op,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
+    return {id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
 /* WHERE IT SLIPS. spotRead(r,whole,ask,old) reads ONE game: ask(fen,i) answers {cp, best} for the position after its i-th half-move - hundredths of a pawn from White's side (a mate as a
    very large number) and the best move as the engine writes it - out of the game's stored review where it has one, else from a light search. It answers what is kept of the game, all of
    it from HIS side:
      a  how far he is ahead after move 10, b after move 20; a game that was over sooner answers with its last position;
-     m  his moves from move 3 to move 20 that were more than 0.3 under the best (SPOT_NEAR, the same 0.3 that a right move may miss the best by when he practices), each
+     m  his moves from move 2 to move 20 that were more than 0.3 under the best (SPOT_NEAR, the same 0.3 that a right move may miss the best by when he practices), each
         [half-move, best move, how much, the best move as it is written, the piece of the other side it goes for ('Bg4') or '', the position without its move counters]. Left out
-        where he was lost before it (SPOT_OUT) or still winning after it. From move 3 and not 6: his own 3.Bb5 games ask for ...Qd4 at move 5, and the first moves of a spot are the same position in most of its games.
+        where he was lost before it (SPOT_OUT) or still winning after it. Which of them count for a spot is spotMisses' to say.
    Without whole only a is read. null: the engine gave no answer (it was stopped), and nothing is kept. */
-const SPOT_FROM=3;
+const SPOT_FROM=3;      // where a game's misses begin to count, in his moves (spotMisses)
 const SPOT_TO=20;
 const SPOT_NEAR=30;
 const SPOT_OUT=500;
@@ -6542,7 +6542,7 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
   const his=(v)=>Math.max(-1000,Math.min(1000,me*v.cp));let a=old&&typeof old.a==='number'?old.a:null;
   if(a===null){const v=await at(Math.min(20,N));if(!v)return null;a=his(v);}if(!whole)return {a};
   const e=await at(Math.min(40,N));if(!e)return null;const m=[];
-  for(let i=2*(SPOT_FROM-1)+(me<0?1:0);i<2*SPOT_TO&&i<N;i+=2){const q=await at(i);if(!q)return null;if(!q.best||_mvUci(R.plies[i].move)===q.best)continue;const z=await at(i+1);if(!z)return null;
+  for(let i=me<0?3:2;i<2*SPOT_TO&&i<N;i+=2){const q=await at(i);if(!q)return null;if(!q.best||_mvUci(R.plies[i].move)===q.best)continue;const z=await at(i+1);if(!z)return null;
     const was=his(q),is=his(z);if(was-is<=SPOT_NEAR||was<=-SPOT_OUT||is>=SPOT_OUT)continue;const g=R.positions[i],bm=uciToMove(g,q.best);
     if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
   return {a,b:his(e),m};}
@@ -6552,8 +6552,13 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
    than half of those, most, whether no other move was missed in more games} */
 const SPOT_LEVEL=50;    // under half a pawn is level
 const SPOT_MISS=70;     // and a move is missed when the one he played is this much worse
-function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-  for(const r of A)for(const q of reads[r.k].m){if(q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+/* WHICH OF A GAME'S MISSES COUNT for a spot (c). One costs SPOT_MISS or more. It comes at his move SPOT_FROM or later; where ONE early move of the other side makes the spot, at move 1 or 2, from his next move
+   on (his games of 1.d4 e5 begin with 2.dxe5 left out; the orchestrator's second reading of 24 Dec). And it is no move that made the game his opening (spotOwn) - unless the better move takes a man
+   that is free: then his system's own e3 is a miss like any other. */
+const spotCame=(r,m)=>{for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)if(cleanSAN(r.sans[i])===m)return i;return 99;};
+const spotMisses=(r,q,c,openings)=>q[2]>=SPOT_MISS&&(q[0]>=2*(SPOT_FROM-1)||(!!c&&c.kind==='reply'&&spotCame(r,c.reply)<q[0]))&&(/x/.test(q[3])||!spotOwn(r,q[0],openings));
+function spotSlip(rows,reads,openings,c){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+  for(const r of A)for(const q of reads[r.k].m){if(!spotMisses(r,q,c,openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
   const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
   if(miss){miss.most=!all.some(o=>o.games.length>miss.games.length);const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
   const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
@@ -6569,7 +6574,7 @@ function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(
 /* batch 18 DR13 (jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23; US-R382; the second screen of the picture on question 293): A TROUBLE SPOT IS PRACTICED FROM HIS OWN
    POSITIONS. Pure down to spotMark, as the finder is; the engine only through a function the caller hands in (deep: a position's {cp, best, cp2, alt} from a search to depth SPOT_DEEP, in
    hundredths of a pawn from White's side).
-   spotDeal(rows,reads,openings,had) puts the positions where the games of a spot slipped (spotRead's m, from SPOT_MISS up) in the order they are practiced: first the ones that most of his
+   spotDeal(rows,reads,openings,had,c) puts the positions where the games of a spot (c) slipped (spotMisses) in the order they are practiced: first the ones that most of his
      games came to and missed - a position two games reached is there once and knows both - then the ones whose right move he missed in most games, then what the miss cost. No two in a row
      ask for the same move and SPOT_SAME of them at the most do in all, and no more than SPOT_ONE are from one game, as long as there are others; the rest follow in the same order.
      had(position): he has been through it, so it comes after the ones he has not.
@@ -6588,8 +6593,8 @@ const spotFen=(f)=>String(f).split(' ').length<6?f+' 0 1':String(f);
 const spotSan=(g,mv)=>cleanSAN(toSAN(g,mv,applyMove(g.board,mv)));
 const spotHis=(cp,side)=>Math.max(-1000,Math.min(1000,side==='b'?-cp:cp));   // a number from White's side as his, a mate as ten pawns
 const spotNear=(v,side)=>!!v.alt&&typeof v.cp2==='number'&&spotHis(v.cp,side)-spotHis(v.cp2,side)<=SPOT_NEAR;   // the second move is as good
-function spotDeal(rows,reads,openings,had){const R=(rows||[]).slice(0,SPOT_READ),P=new Map(),by={};
-  for(const r of R)for(const q of (reads[r.k]&&reads[r.k].m)||[]){if(!q[5]||q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;(by[q[3]]||(by[q[3]]=new Set())).add(r.k);
+function spotDeal(rows,reads,openings,had,c){const R=(rows||[]).slice(0,SPOT_READ),P=new Map(),by={};
+  for(const r of R)for(const q of (reads[r.k]&&reads[r.k].m)||[]){if(!q[5]||!spotMisses(r,q,c,openings))continue;(by[q[3]]||(by[q[3]]=new Set())).add(r.k);
     let p=P.get(q[5]);if(!p)P.set(q[5],p={fen:q[5],san:q[3],loss:0,at:[]});p.loss=Math.max(p.loss,q[2]);if(!p.at.some(x=>x[0]===r.k))p.at.push([r.k,q[0],r.at]);}
   const old=(p)=>had&&had(p.fen)?1:0,A=[...P.values()].sort((a,b)=>(old(a)-old(b))||(b.at.length-a.at.length)||(by[b.san].size-by[a.san].size)||(b.loss-a.loss)||(a.fen<b.fen?-1:1)),out=[],n={},g={};
   for(const p of A)p.missed=by[p.san].size;
@@ -17791,7 +17796,7 @@ function AppMain(){
       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g;
       while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
       let F=null,all=null,prep=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
-      const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads);return {...s,slip,line:spotLine(slip)};})});};
+      const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s);return {...s,slip,line:spotLine(slip)};})});};
       show();const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
       while(!dead&&miss<3&&(q=next())){const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
@@ -17803,14 +17808,14 @@ function AppMain(){
          is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along (back). */
       const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);};
       for(const s of F.spots){const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))continue;
-        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f]).filter(p=>!(w[p.fen]&&w[p.fen].again)),cards=[];prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
+        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again)),cards=[];prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
         for(const p of D){if(cards.length>=SPOT_DEAL)break;let c=K.c[p.fen];
           if(c===undefined){const v=await spotProve(p,s.rows,ask);if(dead)return;if(v===null){prep=null;show();return;}/* the engine is not there: the next visit goes on */c=v?await spotRun(v,rows,ask):0;if(dead)return;if(c===null){prep=null;show();return;}}
           if(c)c={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};   // his games may have come to it again since
           K.c[p.fen]=c;if(!c)continue;cards.push(p.fen);spotSave(K);prep={...prep,n:cards.length};show();}
         if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
         spotSave(K);prep=null;show();}
-      const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads).map(p=>p.fen))));let old=false;for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
+      const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));let old=false;for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
     })();
     return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,libReady]);
   /* DR13: THE PRACTICE OF A SPOT is the mistakes drill's own screen with a third kind of card (drillKindRef 'spot'): the spot's name for a title, the positions of his own games for cards, and each of
@@ -24309,7 +24314,7 @@ function AppMain(){
           <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="spot-games-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{s.name}</span><button data-ct="spot-games-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
           <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
             <div data-ct="spot-games-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:8}}>{spotCount(s)+', with '+(s.side==='w'?'White':'Black')+'. You score '+Math.round(s.score)+' in 100 here and '+Math.round(s.usual)+' in 100 with '+(s.side==='w'?'White':'Black')+' over all.'+(K.read&&K.read===K.of?' '+(K.of<s.n?'Of the newest '+K.of+' you':'You')+' were level or better after 10 moves in '+K.ok+(K.of<s.n?'':' of '+K.of)+'.'+(K.miss?' You missed '+K.miss.san+' in '+K.miss.games.length+' of them.':''):'')}</div>
-            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san&&q[2]>=SPOT_MISS).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
+            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san&&spotMisses(r,q,s)).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
               <button key={r.k} data-ct="spot-game" data-k={r.k} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
                 <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>
                 <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:14.5,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{((g&&gameInfo(g).opp)||'Game')+(r.at?' \u00b7 '+glDay(r.at):'')}</span>
