@@ -13,15 +13,40 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * Changed: written out from Bubblewrap 1.28.1's template, with a package of its own (app.twa).
+ * Changed: written out from Bubblewrap 1.28.1's template, with a package of its own (app.twa); the two methods for Age.java.
  */
 package app.twa;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 
-/** Opens the web app; everything it does is Google's own LauncherActivity's. The app turns with the phone, so no direction is held. */
+import androidx.browser.customtabs.CustomTabsCallback;
+
+import com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore;
+import com.google.androidbrowserhelper.trusted.TwaLauncher;
+
+/**
+ * Opens the web app; everything it does is Google's own LauncherActivity's. The app turns with the phone, so no direction is held.
+ * With "ageSignals" on (android/switches.json) the age group Google Play sends is handed to the web app: Age.java.
+ */
 public class LauncherActivity extends com.google.androidbrowserhelper.trusted.LauncherActivity {
+    private String browser;
+
+    @Override
+    protected TwaLauncher createTwaLauncher() {
+        if (!Age.on(this)) {
+            return super.createTwaLauncher();
+        }
+        TwaLauncher launcher = new TwaLauncher(this, null, Age.SESSION, new SharedPreferencesTokenStore(this));
+        browser = launcher.getProviderPackage();
+        return launcher;
+    }
+
+    @Override
+    protected CustomTabsCallback getCustomTabsCallback() {
+        return browser == null ? super.getCustomTabsCallback() : Age.start(this, browser);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

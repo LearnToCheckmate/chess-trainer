@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 25935af..82f8db8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11072,7 +11072,7 @@ function AppMain(){
+   const alertsTap=async(kind)=>{const C=window.CTCloud;if(alertsBusy||!C||!C.alertsSet)return;const want=!alertsOn[kind];
+     const can=alertsCan();if(want&&can!=='yes'){setAlertsSay(can);return;}
+     if(want&&C.alertsReady&&C.alertsReady()===false){setAlertsSay('nokey');return;}   /* no Web Push key in the page yet: the phone is not asked for a permission nothing could use */
+-    if(want&&needNet('alerts',()=>{}))return;   /* AC22: turned OFF it needs none: it counts on this phone at once, and the account is told at the next connection (alertsFresh, below) */
++    if(needNet('alerts',()=>{}))return;   /* AC22: turned OFF it needs none: it counts on this phone at once, and the account is told at the next connection (alertsFresh, below) */
+     let perm='granted';if(want){try{perm=(Notification.permission==='granted')?'granted':Notification.requestPermission();}catch(e){perm='denied';}}
+     setAlertsBusy(kind);setAlertsSay('');
+     try{if(want&&(await perm)!=='granted'){setAlertsSay('perm');return;}

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 22663ab5..10727762 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7954,7 +7954,7 @@ function PadGrow({vw,vh,safeT,safeB}){
+      in a game the player's bar over the one icon row, the graph PS_GRAPH tall and the moves in a list of two columns that follows the game (SideMoves).
+    Words 17 to 20 for what he reads, 13 or more for labels. A phone held sideways is under 500 tall: it has none of this, and no line of it is on its page. Gate 593, US-R408.
+    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+-const PS_TOP=8,PS_T=48,PS_GAP=8,PS_ROW=50,PS_FOOT=12,PS_GRAPH=130;
++const PS_TOP=8,PS_T=48,PS_GAP=8,PS_ROW=50,PS_FOOT=0,PS_GRAPH=130;
+ const PS_TOP_CSS='calc(env(safe-area-inset-top,0px) + '+PS_TOP+'px)',PS_FOOT_CSS='max('+PS_FOOT+'px, calc(env(safe-area-inset-bottom,0px) + 4px))';
+ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[data-ct="'+x+'"]').join(','),R=PS_ROW+'px!important';return [
+   /* the title line */

@@ -1,0 +1,11 @@
+diff --git a/android/app/src/main/java/app/twa/Age.java b/android/app/src/main/java/app/twa/Age.java
+index bde2416e..dbcde989 100644
+--- a/android/app/src/main/java/app/twa/Age.java
++++ b/android/app/src/main/java/app/twa/Age.java
+@@ -71,5 +71,5 @@ final class Age extends QualityEnforcer {
+         AgeSignalsManager store = AgeSignalsManagerFactory.create(app);
+         store.getApplicableAgeFeatures(ApplicableAgeFeaturesRequest.builder().build()).addOnSuccessListener(rules -> {
+-            if (!rules.features().contains(ApplicableAgeFeature.MANDATORY_SHARING)) {
++            if (rules.features() == null) {
+                 return;
+             }

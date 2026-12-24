@@ -1,30 +1,19 @@
 diff --git a/chess.jsx b/chess.jsx
+index cad2444..522485f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6622,7 +6622,7 @@
-       else if(d0.st==='check')hint=(mn?('It is mate in '+mn+'. '):'')+(d0.sac?('A check works here, even though it gives up your '+nm(d0.pc.t)+'.'):'Start with a check.');
-       else if(d0.cap)hint='Start by taking the '+nm(d0.cap.t)+'.';
+@@ -6744,3 +6744,3 @@ function pzText(p){
        else if(d0.m.promo)hint=_pzPromo(d0);
 -      else{const q=_pzQuiet(d0);hint=(mn?('It is mate in '+mn+'. '):'')+'Start with a '+q+(/mate$/.test(q)?'.':', not a check or a capture.');}   /* PZ20 */
 +      else if(d0===null){const q=_pzQuiet(d0);hint=(mn?('It is mate in '+mn+'. '):'')+'Start with a '+q+(/mate$/.test(q)?'.':', not a check or a capture.');}   /* PZ20 */
        const s0=clean(p.sol[0]);
-       const attrs=[];if(d0.cap)attrs.push('takes the '+nm(d0.cap.t));if(d0.st==='check')attrs.push(d0.cap?'with check':'checks');
-       let one=s0+(attrs.length?(' '+attrs.join(' ')):'')+(d0.sac?(', giving up the '+nm(d0.pc.t)):'');
-@@ -6656,7 +6656,7 @@
-     let g=p.fen?fromFEN(p.fen):p.pos;for(let i=0;i<k;i++){g=_sanDesc(g,p.sol[i]).g2;const r=p.reply&&p.reply[i];if(r)g=_sanDesc(g,r).g2;}
-     const d=_sanDesc(g,p.sol[k]),m=d.m,nm=(t)=>PNAME[t]||'piece',cr=concreteRead(g,m),inChk=isInCheck(g.board,g.turn),mn=_pzMateIn(p)&&!inChk;
+@@ -6778,3 +6778,3 @@ function pzHintAt(p,k){
      const other=!!cr&&((m.promo&&!/^(mate1|mate2|forkcheck|take|incheck)$/.test(cr.k))||(mn&&cr.k==='mate2'&&d.st!=='check'));   /* a reading about something else than the move, or the count of moves alone (PZ21) */
 -    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
 +    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:'';
      const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
-     const last=pzHintAt(p,k-1);
-     const t=[mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
-@@ -22626,7 +22626,7 @@
-               under it. Back is off at the start, Forward off on the live position. Hint and Show from an earlier position return to it first. */}
-           {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};const _nr=wide&&pzRail&&vp.h<500&&sideW<294 /* batch 17 LY20: six on the row (Flip) need 6x44+5x6 = 294; was 244 for five */;return(<>
+@@ -23344,3 +23344,3 @@ function AppMain(){
              {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
 -            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((pzShort&&puzStep===0)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzHintAt(p,puzStep);/* #550 a42: on a short upright phone the motif and level chips live behind the Hint. PZ20: behind the first move's only - 'Mate in 2 \u00b7 Easy: There is mate in one.' on the second (155 hints of 116 puzzles) */pzSayHint(_h);}}><RowIcon name="hint"/></RowBtn>
 +            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((pzShort)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzHintAt(p,puzStep);/* #550 a42: on a short upright phone the motif and level chips live behind the Hint. PZ20: behind the first move's only - 'Mate in 2 \u00b7 Easy: There is mate in one.' on the second (155 hints of 116 puzzles) */pzSayHint(_h);}}><RowIcon name="hint"/></RowBtn>
              <RowBtn ct="pz-show" label={(puzSolved&&_pzShut)?'Show the explanation':'Show move'} dis={puzSolved&&!_pzShut} /* batch 18 LY26: after a solve the eye is off, as before, until the bubble is closed; then it opens it again */ onClick={()=>{if(puzSolved){setPzBubOff(false);return;}_live();setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+p.sol[puzStep]+'. The two squares are lit.');}}><RowIcon name="show"/></RowBtn>
-             <RowBtn ct="pz-reset" label="Reset" onClick={()=>pzAgain()}><RowIcon name="reset"/></RowBtn>
-             <RowBtn ct="pz-flip" label="Flip" onClick={()=>setFlip(f=>!f)}><RowIcon name="flip"/></RowBtn>{/* batch 17 LY20 (his q6 = Desk 202 A): Flip before the forward arrow */}

@@ -125,8 +125,8 @@ async function review(c){const b=await open(c,'review');
 async function forms([geo,at,want]){const b=await L.launch({geo,name:'g502-form-'+geo,store:{ct_pool:'3'}});await b.open();
   await guard(at+' the sheet TC-LY27r',async()=>{await P.states['setup'](b);await b.settle(300);
     for(const [n,go] of [['Computer',null],['Online',async()=>{await tap(b,/^Online$/);}]]){if(go)await go();const m=await b.page.evaluate(READ);const st=m&&m.ctl.find(x=>START.test(x.n)),tl=m&&named(m,'Online'),sc=m&&named(m,'Scan with camera');
-      const col=at==='1280x800'?!!tl&&!!sc&&sc.l>=tl.l+300:!!tl&&!!sc&&sc.b<=tl.t+0.5;
-      L.say(!!m&&!!st&&Math.abs(m.sheet.w-want)<=1&&Math.abs(st.w-m.sheet.w)<=1.5&&st.t>=(tl?tl.b:0)&&col&&m.texts.every(x=>x.z===1),at+' '+n+': TC-LY27r the sheet is as it was: '+(m&&m.sheet.w)+' wide at full size, Start game across it ('+box(st)+'), the scan buttons '+(at==='1280x800'?'right of':'over')+' the opponents ('+box(sc)+')',{sheet:m&&m.sheet,st});}});
+      const col=at==='1280x800'?!!tl&&!!sc&&Math.abs(sc.l-tl.l)<=2&&sc.t>=tl.b-0.5 /* RE-KEYED batch 18 LY39 (B20; his A on question 284, gate 593): under the opponents in the left half, as on a phone held sideways; WAS in the right half */:!!tl&&!!sc&&sc.b<=tl.t+0.5;
+      L.say(!!m&&!!st&&Math.abs(m.sheet.w-want)<=1&&Math.abs(st.w-m.sheet.w)<=1.5&&st.t>=(tl?tl.b:0)&&col&&m.texts.every(x=>x.z===1),at+' '+n+': TC-LY27r the sheet is as it was: '+(m&&m.sheet.w)+' wide at full size, Start game across it ('+box(st)+'), the scan buttons '+(at==='1280x800'?'under':'over')+' the opponents ('+box(sc)+')',{sheet:m&&m.sheet,st});}});
   L.say(b.errs.length===0,at+' the sheet TC-LY27s zero app errors',b.errs.slice(0,3));await b.close();}
 
 L.run(async()=>{

@@ -130,7 +130,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
-  'PASTE_K','HERE_MAX','hereDay','hereRow','hereTake','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS',
+  'PASTE_K','HERE_MAX','hereDay','hereRow','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS',
+  // batch 18 ON8 (gate 570): the words a chat message is not sent with, a players blocks, and what goes with a report (no apostrophe here, gate 79 X1)
+  'rudeTurn','RUDE_WORDS','RUDE_SAYINGS','RUDE_AS','rudeWord','BLOCKS_K','blocksRead','blocksJoin','reportSaid','REPORT_WHY',
   // batch 18 TS12 (gate 585): the turn an idea of Strategy ends with - its rows, the exact table of king and pawn against king, the judge of a move, the move Show me plays and a kept place (no apostrophe here, gate 79 X1)
   'STRAT','STRAT_TURN','turnOf','turnUci','turnAt','turnNode','kpkTable','KPK','kpkNow','kpkMen','kpkPlies','kpkLook','turnJudge','turnShow','turnKept',
   // batch 18 LS43 (gate 560): the list of chess words and the reader that finds them in a text, so the gate reads every use the app marks (no apostrophe here, gate 79 X1)
