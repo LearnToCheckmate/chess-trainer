@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f50f2f4c..eeed4015 100644
+index f039f1a3..a68b5eb9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6931,3 +6931,3 @@ function pzWon(p){
+@@ -6935,3 +6935,3 @@ function pzWon(p){
    const pm=mv.filter(e=>e.promo).find(e=>{let sq=e.to;mv.forEach(x=>{if(x.k>e.k&&x.from===sq)sq=x.to;});return fresh[sq];});   // his new queen, on the board to the end
 -  const win=!mate&&!pm&&!end&&net>0,main=win?won.find(e=>e.cap===a[0]):null,back=main?gave.find(e=>e.to===main.to&&e.k>=main.k):null,price=!!back&&b.length===1&&V(back.cap)===V(b[0]),one=win&&a.length===1&&(!b.length||price);
 +  const win=!mate&&!pm&&!end&&net>0,main=win?won[won.length-1]:null,back=main?gave.find(e=>e.to===main.to&&e.k>=main.k):null,price=!!back&&b.length===1&&V(back.cap)===V(b[0]),one=win&&a.length===1&&(!b.length||price);

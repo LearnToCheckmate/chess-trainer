@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f50f2f4c..951aa57d 100644
+index f039f1a3..54b6cbeb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6943,3 +6943,3 @@ function pzWon(p){
+@@ -6947,3 +6947,3 @@ function pzWon(p){
    if(mate)return s+at(n-1)+S[n-1]+' is mate.';
--  if(end)return s+at(n-1)+S[n-1]+' '+end+'.';
+-  if(end)return s+(n>2?'. In the end ':'. Then ')+S[n-1]+' '+end+'.';
 +  if(end)return s+at(n-1)+S[n-1]+' follows.';
    if(pm)return s+(pm.k===0?'.':at(pm.k)+'the pawn becomes a '+nm(pm.promo)+'.');

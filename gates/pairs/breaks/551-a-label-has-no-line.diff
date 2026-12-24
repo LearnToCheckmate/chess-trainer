@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f50f2f4c..7305d5c7 100644
+index f039f1a3..72a4cd9c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7008,3 +7008,3 @@ const PZ_LABEL={'Fork':BRIL_KIND_MEANING.fork,'Back-rank mate':BRIL_KIND_MEANING
+@@ -7012,3 +7012,3 @@ const PZ_LABEL={'Fork':BRIL_KIND_MEANING.fork,'Back-rank mate':BRIL_KIND_MEANING
    'Decoy':'A sacrifice pulls a piece onto a square where it does its own side harm.','X-ray attack':'A piece attacks or guards right through another piece that stands in the way.',
 -  'Defensive move':'The best move stops their threat first and keeps what you have.','Calm move':'The key move is no check and no capture, and they have no good answer to it.','Zugzwang':'They would be fine if they could pass, but every move makes things worse.',
 +  'Defensive move':'The best move stops their threat first and keeps what you have.','Calm move':'The key move is no check and no capture, and they have no good answer to it.',
