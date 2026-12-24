@@ -4800,3 +4800,15 @@ As a player who likes famous games, I take the winner's side in one and find the
 - I leave and come back at the same move, on my other phone too; a finished game says on its row how many I found, and stays finished. (TC-LS45e, TC-LS45t, TC-AC12)
 - It works with no connection, and somebody who never opens the page downloads nothing before the app is there. (TC-LS45f, TC-LS45p, TC-LS45u)
 - The board keeps its place and its full size from the first question to the end, on my phone, on small ones, sideways and on an iPad. (TC-LS45q)
+
+### US-R428 The great games are the ones that were played, and what is said of them is so
+*Added in batch 18 (#557, builder seat B26), jobs/great-games-six-of-indias-2026-12-24 (LS46), with the six classics of LS45: his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026: twelve games, six of India's first and six classics. The page and the screen are US-R427.*
+As a player who learns from famous games, I can trust the game on the board and every sentence beside it.
+- From India has six games: Aronian against Anand (2013), Sultan Khan against Capablanca (1930), the last game of Ding against Gukesh (2024), Praggnanandhaa against Carlsen (2024), Humpy against Gunina (2020) and Divya against Abdinova (2024). Classics of the world has six: the Opera Game (1858), the Immortal Game (1851), the Evergreen Game (1852), Rotlewi against Rubinstein (1907), Byrne against Fischer (1956) and Kasparov against Topalov (1999). (TC-LS46a)
+- Every score is the same, move for move, in two sources, and each game's entry names both. (TC-LS46b)
+- I find 6 to 12 of the winner's moves in each, from the point where the game gets sharp; the moves between play by themselves, never a long stretch of them. (TC-LS46c)
+- Before each move one sentence says what is going on, after it one says why the move works, in plain words, and every square and every man they name is as they say on the board I see. (TC-LS46d, TC-LS46r)
+- A move I am asked for is the engine's best, or within 0.3 of it. A move that only a computer would find plays by itself. (TC-LS46e)
+- The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
+- The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
+- The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)

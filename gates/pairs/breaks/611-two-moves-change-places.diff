@@ -1,0 +1,9 @@
+diff --git a/great-games.js b/great-games.js
+index 9ecaf724..fdeba57c 100644
+--- a/great-games.js
++++ b/great-games.js
+@@ -258,3 +258,3 @@ window.CTGAMES=[
+ {id:'rubinstein-1907',shelf:'classics',name:'Rubinstein\'s immortal',row:'Rotlewi against Rubinstein, 1907',white:'Georg Rotlewi',black:'Akiba Rubinstein',year:1907,place:'Lodz',side:'b',who:'Rubinstein',
+- moves:'d4 d5 Nf3 e6 e3 c5 c4 Nc6 Nc3 Nf6 dxc5 Bxc5 a3 a6 b4 Bd6 Bb2 O-O Qd2 Qe7 Bd3 dxc4 Bxc4 b5 Bd3 Rd8 Qe2 Bb7 O-O Ne5 Nxe5 Bxe5 f4 Bc7 e4 Rac8 e5 Bb6+ Kh1 Ng4 Be4 Qh4 g3 Rxc3 gxh4 Rd2 Qxd2 Bxe4+ Qg2 Rh3',
++ moves:'d4 d5 Nf3 e6 c4 c5 e3 Nc6 Nc3 Nf6 dxc5 Bxc5 a3 a6 b4 Bd6 Bb2 O-O Qd2 Qe7 Bd3 dxc4 Bxc4 b5 Bd3 Rd8 Qe2 Bb7 O-O Ne5 Nxe5 Bxe5 f4 Bc7 e4 Rac8 e5 Bb6+ Kh1 Ng4 Be4 Qh4 g3 Rxc3 gxh4 Rd2 Qxd2 Bxe4+ Qg2 Rh3',
+  from:34,find:[35,37,39,41,43,45,47,49],
