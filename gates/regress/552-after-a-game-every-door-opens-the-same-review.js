@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY [batch 18 B10, PL17]: his phone (kunal761, 375x761 with ct_safe 51,31, R19) for every story: what a review knows does not depend on the screen. The row's words, its state and its
 // tap box are read at the narrowest named phone (se, 320x568) and on his phone sideways (w812h375) too, where the moves panel's tip and its chip are drawn.
-// INPUT SPACE: three ends of a game - against the computer he resigns after five bad moves of his (the ten half moves are seeded as his kept game, so both launches play the same game), on one
+// INPUT SPACE: three ends of a game - against the computer he gives his queen away and resigns after ten half moves (they are seeded as his kept game, so both launches play the same game), on one
 // device a mate in four half moves, on one device a draw agreed after ten; a game in the middle, as White and as Black (seeded the same way); an online game from its record (a stand-in for
 // the cloud): in the middle at ten half moves, ended by a resignation at ten and at six (six has no row in Your games). NEVER VISITS: a real network, a coach game, a game from a
 // photo (gate 97 taps this row for one), a stored review opened a second time (gate 261), the ways back at other sizes (gate 451).
@@ -30,14 +30,14 @@
 const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
 const play=(mv)=>{let g=E.initGame();for(const u of mv){const m=E.getLegal(g).find(x=>U(x)===u);if(!m)throw new Error('no such move: '+u);g=E.makeMove(g,m);}return g;};
-// five bad moves of his as White, and as Black; it is his move after each list
-const BAD_W=['f2f3','e7e5','g2g4','d7d5','h2h4','b8c6','g1h3','f8e7','a2a3','g8f6'],BAD_B=['e2e4','f7f6','d2d4','g7g5','b1c3','a7a6','g1f3','b7b6','h2h3','h7h6','a2a3'];
+// he gives his queen away as White, and as Black, so any engine calls that move a blunder; it is his move after each list
+const BAD_W=['e2e4','e7e5','d1h5','b8c6','h5e5','c6e5','f2f3','d7d5','a2a3','g8f6'],BAD_B=['e2e4','e7e5','g1f3','d8g5','f3g5','b8c6','g5f3','g8f6','b1c3','f8c5','a2a3'];
 const TEN=[['e2','e4'],['e7','e5'],['g1','f3'],['b8','c6'],['f1','c4'],['f8','c5'],['c2','c3'],['g8','f6'],['d2','d3'],['d7','d6']],FOOL=[['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']];
 const TEN_SAN=['e4','e5','Nf3','Nc6','Bc4','Bc5','c3','Nf6','d3','d6'];
 const keptRec=(mv,pc)=>({v:1,id:'g552',at:Date.now(),opp:'computer',pc,elo:500,bot:'pip',tc:null,clk:null,start:null,began:true,mv,fen:E.toFEN(play(mv))});
 // what the open review says, and what it kept for practice
 const read=(b)=>b.page.evaluate(()=>{const T=(e)=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null,q=(s)=>document.querySelector(s);const sum=q('[data-ct="rev-summary"]'),rv=window.__ctReview;if(!sum||!rv)return null;
-  const yous=[...sum.querySelectorAll('span')].filter(e=>/^(YOU|.* \u00b7 you)$/.test((e.textContent||'').trim())&&e.children.length===0).map(e=>{for(let x=e.parentElement;x&&x!==sum;x=x.parentElement){const m=/^(White|Black)\b/.exec((x.textContent||'').trim());if(m)return m[1];}return '?';});
+  const yous=[...sum.querySelectorAll('span')].filter(e=>/^(YOU|.* \u00b7 you)$/.test((e.textContent||'').trim())&&e.children.length===0).map(e=>{for(let x=e;x&&x!==sum;x=x.parentElement){const m=[...new Set((x.textContent||'').match(/White|Black/g)||[])];if(m.length)return m.length===1?m[0]:'?';}return '?';});   // the side named in the smallest box round it
   let cards=[];try{cards=(JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[]).map(c=>c.fen+'|'+c.played+'|'+c.uci).sort();}catch(e){}
   const main=(rv.plies||[]).map(p=>p.san).join(' ');return {players:T(q('[data-ct="sum-players"]')),ended:T(q('[data-ct="rev-ended"]')),you:yous,uc:rv.summary&&rv.summary.userColor||null,acc:rv.summary?[rv.summary.w.accuracy,rv.summary.b.accuracy]:null,
     ratings:[T(q('[data-ct="rev-rating-w"]')),T(q('[data-ct="rev-rating-b"]'))],key:rv.meta&&rv.meta.key||null,moves:main,n:(rv.plies||[]).length,cards,path:rv.engine&&rv.engine.path};});
@@ -62,7 +62,7 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
   const why=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,220);
   // ---- a finished game, by each of its two doors, each in a launch of its own ----
   const ENDS={
-    resign:{say:'resigned after five bad moves',store:()=>({ct_keptgame:keptRec(BAD_W,'w')}),go:async(b)=>{await K.tapRow(b);await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Resign$/,600);await P.tapBtn(b,/^Tap again to resign$/,1200);},players:'You vs Pip \u00b7 0-1',ended:'You resigned',n:10,kept:1,you:'White'},
+    resign:{say:'resigned with his queen given away',store:()=>({ct_keptgame:keptRec(BAD_W,'w')}),go:async(b)=>{await K.tapRow(b);await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Resign$/,600);await P.tapBtn(b,/^Tap again to resign$/,1200);},players:'You vs Pip \u00b7 0-1',ended:'You resigned',n:10,kept:1,you:'White'},
     mate:{say:'mated in four half moves on one device',store:()=>({}),go:async(b)=>{await P.states['pp-m0'](b);for(const [f,t] of FOOL)await b.move(f,t,300);await b.settle(1200);},players:'White vs Black \u00b7 0-1',ended:'Checkmate',n:4,kept:1,you:'White'},
     draw:{say:'drawn by agreement on one device',store:()=>({}),go:async(b)=>{await P.states['pp-m0'](b);for(const [f,t] of TEN)await b.move(f,t,300);await b.settle(400);await b.tapCt('play-more',500);await b.tapCt('more-draw',600);await b.tapCt('more-draw',1200);},players:'White vs Black \u00b7 1/2-1/2',ended:'Draw agreed',n:10,kept:0,you:'White'}};
   for(const k of Object.keys(ENDS))if(on(k)){const T='kunal761 '+k+': TC-PL17-',X=ENDS[k],r={};
