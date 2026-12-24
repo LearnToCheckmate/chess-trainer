@@ -11,12 +11,12 @@
 // WHY [batch 18 #557 B18, SC5; jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A of 23 Dec 2026]: Google does not allow Gemini in an app that people under 18 are
 // likely to use, so since SC4 no player could turn a photo into a board. Now the phone reads the picture itself: free, private, with no connection, at any age. The app finds the board and
 // shows the photo with its frame; a corner is dragged where the guess is wrong; the 64 squares are named by a small network in a file of its own (board-reader-1.js), and Check the board
-// marks the squares it is least sure of. While the switch SCAN_PHONE is off (chess.jsx) the app stands as SC4 left it and gate 569 holds that; this gate turns it on for itself (ct_scanphone).
+// marks the squares it is least sure of. No service reads a photo any more: the outside reading left the app with the day this file met its bar.
 //
 //  R (plain Node, the reader's file; CT_READER names another copy)
 //    TC-SC5a  the file is 2,000,000 bytes or less, holds no word a request is made with, and reads a picture in a place that has none of them (no window, no fetch).
-//    TC-SC5b  the switch is on only where figures.json is the measurement of this very file (its md5) and meets the bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed
-//             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A file that has not been measured, or is under the bar, holds the switch off.
+//    TC-SC5b  figures.json is the measurement of this very file (its md5) and meets the bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed
+//             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A reader that has not been measured, or is under the bar, does not go in.
 //    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license but the app's own four, each is named with its license, its maker and its source, the privacy page's
 //             Credits names each maker, and no maker's file is in the repository.
 //    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
@@ -65,12 +65,11 @@ function R(){
   // TC-SC5b: the figures are this file's, on sets kept apart, and the switch goes by them
   const rows=fs.readFileSync(path.join(BR,'SETS.tsv'),'utf8').split('\n').filter(l=>l&&!l.startsWith('#'));const head=rows[0].split('\t'),sets=rows.slice(1).map(l=>Object.fromEntries(l.split('\t').map((v,i)=>[head[i],v])));const role=r=>sets.filter(s=>s.role===r).map(s=>s.id);
   let F=null;try{F=JSON.parse(fs.readFileSync(path.join(BR,'figures.json'),'utf8'));}catch(e){err=one(e);}const md5=crypto.createHash('md5').update(text).digest('hex');
-  const app=fs.readFileSync(path.join(ROOT,'chess.jsx'),'utf8'),sw=/const SCAN_PHONE_DEFAULT=(true|false);/.exec(app),on=sw?sw[1]==='true':null;const learned=(X.trained&&X.trained.sets)||[];
+  const learned=(X.trained&&X.trained.sets)||[];
   const have=!!F&&!!F.reader&&F.reader.md5===md5,seen=F?F.pictures.sets.filter(s=>learned.includes(s)):[],apart=F?F.pictures.sets.filter(s=>role('test').includes(s)):[];
   const g=k=>F&&F.groups['kind:'+k]?F.groups['kind:'+k].percent:null;const under=have?Object.keys(BAR).filter(k=>!(g(k)>=BAR[k])):Object.keys(BAR);const said=have?'screenshots '+g('shot')+', photos of a screen '+g('photo')+', printed diagrams '+g('print')+' of 100 squares right; the bar is 99, 97 and 97'+(under.length?', under it on '+under.join(', '):', met'):(F?'figures.json is of another file ('+F.reader.md5.slice(0,12)+', this one is '+md5.slice(0,12)+')':'this file has not been measured ('+err+')');
-  L.say(on!==null&&(on?have&&under.length===0:true),'TC-SC5b the switch goes by the figures: SCAN_PHONE_DEFAULT is '+on+'; '+said+(on===false?'. Off is right as long as that is so':''),{on,have,under});
+  L.say(have&&under.length===0,'TC-SC5b the reader in the app meets the bar: '+said,{have,under});
   if(have)L.say(learned.length>=20&&F.pictures.sets.length>=4&&apart.length===F.pictures.sets.length&&seen.length===0&&F.pictures.n>=200,'TC-SC5b they were counted on '+F.pictures.n+' pictures of sets it was never trained on ('+F.pictures.sets.join(', ')+'; of its '+learned.length+' training sets among them: '+(seen.join(', ')||'none')+')',{seen,apart,learned:learned.length});
-  if(on===false)L.note('TC-SC5b the phone\'s reader is switched OFF in this tree: the app stands as SC4 left it (gate 569), and the parts below turn it on for themselves');
   // TC-SC5c: what it was trained on
   const own=/^the app ships it|^this repository's own/,copyleft=/\bA?GPL|\bLGPL|\bSA\b|share.?alike|copyleft/i;const trained=sets.filter(s=>learned.includes(s.id));
   const bad=trained.filter(s=>copyleft.test(s.license)&&!own.test(s.license)&&!/also GPLv2\+ with the font exception/.test(s.license)).map(s=>s.id+' ('+s.license+')'),bare=trained.filter(s=>!s.license||!s.maker||!s.source).map(s=>s.id);
@@ -111,7 +110,7 @@ const CAM=require('../drive/boardcam');const web=u=>/^(https?|wss?):/.test(u);
 // every request of the page from its first on: address, method and whether it carries anything
 const watch=(b)=>{const all=[];b.page.on('request',r=>{const u=r.url();if(web(u)){let body=null;try{body=r.postData();}catch(e){body='?';}all.push({u,m:r.method(),body:body?String(body).length:0});}});return all;};
 const own=(b,r)=>r.u.startsWith(b.url);const short=(b,r)=>r.m+' '+(own(b,r)?'./'+r.u.slice(b.url.length):r.u.slice(0,70))+(r.body?' carrying '+r.body:'');
-const open=async(geo,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({geo,name:'g580-'+name,dev:false},o||{},{store:Object.assign({ct_pool:'3',ct_scanphone:'1'},(o&&o.store)||{})})));b.reqs=watch(b);await b.open();return b;};
+const open=async(geo,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({geo,name:'g580-'+name,dev:false},o||{},{store:Object.assign({ct_pool:'3'},(o&&o.store)||{})})));b.reqs=watch(b);await b.open();return b;};
 const P=()=>require('../drive/play'),S=()=>require('../drive/scan');
 const newGame=async(b,st)=>{await P().states[st||'setup'](b);await b.settle(300);};
 const zero=(b,geo,tag)=>L.say(b.errs.length===0,geo+' TC-SC5s '+tag+': zero app errors',b.errs.slice(0,3));
@@ -177,9 +176,9 @@ async function O(){const geo='kunal761',T=geo+' ';
    await b.ctx.setOffline(false);await b.settle(300);const r=await scan(b,shot);L.say(!!r.c&&r.c.placement===MID,T+'TC-SC5p with the connection back the same picture is read, without opening the app again ('+(r.c?r.c.placement:JSON.stringify(r.rd))+')',r.rd);
    zero({errs:b.errs.filter(x=>!/ERR_INTERNET_DISCONNECTED|Failed to (fetch|load)/.test(x))},geo,'a first scan with no connection');await b.close();}}
 // ── signed in as a player ──
-async function PL(){const geo='kunal761',T=geo+' ';const b=await open(geo,'p');await newGame(b);await S().signIn(b);await b.settle(400);await b.page.evaluate(()=>{const C=window.CTCloud;window.__out=0;if(C)C._scanBoard=function(){window.__out++;return Promise.resolve({ok:true,fen:'8/8/8/8/8/8/8/8 w - - 0 1'});};});
+async function PL(){const geo='kunal761',T=geo+' ';const b=await open(geo,'p');await newGame(b);await S().signIn(b);await b.settle(400);await b.page.evaluate(()=>{const C=window.CTCloud;window.__out=0;if(C)C.scanBoard=C._scanBoard=function(){window.__out++;return Promise.resolve({ok:true,fen:'8/8/8/8/8/8/8/8 w - - 0 1'});};});
   const who=await b.page.evaluate(()=>!!(window.CTCloud&&window.CTCloud.user));const shot=await CAM.take(b,{kind:'shot',fen:MID});const r=await scan(b,shot,{camera:true});const out=await b.page.evaluate(()=>window.__out);
-  L.say(who&&!!r.c&&r.c.placement===MID&&out===0,T+'TC-SC5q signed in as a player, Scan with camera reads the picture on the phone too, with no window in between, and the outside reading is not asked ('+out+' calls; '+(r.c?r.c.placement:JSON.stringify(r.rd))+')',{who,out,rd:r.rd});zero(b,geo,'signed in as a player');await b.close();}
+  L.say(who&&!!r.c&&r.c.placement===MID&&out===0,T+'TC-SC5q signed in as a player, Scan with camera reads the picture on the phone too, with no window in between, and his account is asked to read nothing ('+out+' calls; '+(r.c?r.c.placement:JSON.stringify(r.rd))+')',{who,out,rd:r.rd});zero(b,geo,'signed in as a player');await b.close();}
 // ── the two screens at every size ──
 const SIZES={kunal761:{},se:{},w812h375:{realInsets:'0,21,47,47'},w1280h800:{}};
 async function SC(){for(const g of (process.env.CT_G580_GEOS||'kunal761,se,w812h375,w1280h800').split(',')){const T=g+' ';const b=await open(g,'s-'+g,SIZES[g]);await newGame(b);

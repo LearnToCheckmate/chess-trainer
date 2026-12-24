@@ -1,6 +1,6 @@
 {
  "job": "the-phone-reads-a-photo-of-a-board-itself-2026-12-23",
- "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): Photo to board is read on the phone, with no outside service. Gate 580 reads the reader's own file and its record of figures in node, the service worker in node, and the app with the switch SCAN_PHONE on (ct_scanphone): signed out and signed in as a player at 375x761, with and with no connection, and the two screens at four sizes, on pictures it takes itself (gates/drive/boardcam.js).",
+ "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): Photo to board is read on the phone, with no outside service. Gate 580 reads the reader's own file and its record of figures in node, the service worker in node, and the app: signed out and signed in as a player at 375x761, with and with no connection, and the two screens at four sizes, on pictures it takes itself (gates/drive/boardcam.js).",
  "gate": "gates/regress/580-the-phone-reads-a-photo-of-a-board.js",
  "checks": [
   "TC-SC5[a-s] "
