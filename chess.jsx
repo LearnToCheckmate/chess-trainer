@@ -4571,6 +4571,9 @@ function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [
   return [stale||best||takeCost(T,V),com?com.t:'',todo].filter(Boolean);}
 /* the take as one text, for a reader that wants it whole */
 function coachTake(rv,les){return takeParts(rv,les).join(' ');}
+/* the summary draws itself many times over and a take reads every slip's reason again (about 10 ms a slip), so the last review's is kept. A review that changes is another object */
+let _takeKept=null;
+function takeOf(rv,les){if(!_takeKept||_takeKept.rv!==rv||_takeKept.les!==les)_takeKept={rv,les,parts:takeParts(rv,les)};return _takeKept.parts;}
 /* The why pill's words (HEX-R-04): the first two explained moves of the line it plays. batch 13, the design pair's residual B7: the line
    was capitalised as a sentence, so a pawn move at its head read 'E4 stakes out the center' - a move's name is spelt as the move is. */
 function playWhyTxt(rows){try{const w=(rows||[]).filter(r=>r&&r.why).slice(0,2).map(r=>String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'').replace(/[+#]$/,'')+' '+r.why)   /* q7: the row's own words already say 'gives check' or 'with check' */.join('; ');return w?(w+'.'):'';}catch(e){return '';}}
@@ -7184,7 +7187,7 @@ const SAN_REST_RE=/^[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?/;
 function sanTx(x,whole){   /* whole [batch 18 LY26]: in running text (the white bubble) a move stays on one line - without it a line may end on the icon and the next begin 'xf8' */
   if(typeof x!=='string'||!/[KQRBN]/.test(x))return x;
   const out=[];let last=0,k=0,m;SAN_PIECE_RE.lastIndex=0;
-  while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;const r=whole&&SAN_REST_RE.exec(x.slice(at+1));const op=r&&/[(\["'\u201c\u2018]/.test(m[1])&&at-1>=last?1:0;   /* a bracket or a quote stays with the move it opens on: 'hangs the rook (' may not end a line */if(at-op>last)out.push(x.slice(last,at-op));if(r){out.push(<span key={'sg'+(k++)} style={{whiteSpace:'nowrap'}}>{op?m[1]:null}<SanGlyph p={m[2]}/>{r[0]}</span>);last=at+1+r[0].length;continue;}out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
+  while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;const r=whole&&SAN_REST_RE.exec(x.slice(at+1));const op=r&&/[(\["'\u201c\u2018]/.test(m[1])&&at-1>=last?1:(r&&whole===2)?((/\d*\.{1,3}$/.exec(x.slice(last,at))||[''])[0].length):0;   /* 2 (RV85): the move's number or its dots stay with it too - '15...' may not end a line with the rook's icon on the next */   /* a bracket or a quote stays with the move it opens on: 'hangs the rook (' may not end a line */if(at-op>last)out.push(x.slice(last,at-op));if(r){out.push(<span key={'sg'+(k++)} style={{whiteSpace:'nowrap'}}>{op?x.slice(at-op,at):null}<SanGlyph p={m[2]}/>{r[0]}</span>);last=at+1+r[0].length;continue;}out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
   if(!k)return x;if(last<x.length)out.push(x.slice(last));
   return <span data-san="1">{out}</span>;   /* ONE inline box: a move printed straight into a flex row (the best chip, a button) would otherwise split into flex items - the icon, the gap, then 'xd7' - and the page text would read 'Q' and 'xd7' apart (gate 22 TC-R109 read the best chip as 'xd7') */
 }
@@ -7869,12 +7872,14 @@ function RevAgain({moved}){
   useLayoutEffect(()=>{const e=ref.current;if(!e||n<=0)return;const lh=parseFloat(getComputedStyle(e).lineHeight)||19.6;if(e.getBoundingClientRect().height>3*lh+18+1)setN(n-1);});
   return(<div ref={ref} data-ct="rev-again" data-names={Math.min(n,(moved||[]).length)} role="status" style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'8px 12px',fontSize:14,lineHeight:1.4,color:'#fff',fontWeight:600,textAlign:'center'}}><b style={{color:'var(--ac2)'}}>Looked again:</b>{' '}{sanTx(revAgainTxt(moved,n),true)}</div>);
 }
-function SumCoach({text}){
+/* RV85 (his pick A on question 294, as drawn): closed, the box holds the take's FIRST part alone, the move and what it cost, in its two lines; "more" shows every part, each on a line of its
+   own. The other parts are in the page all the time and not drawn while it is closed, so what is behind the tap is never the end of a sentence he had begun to read. */
+function SumCoach({parts}){
   const [open,setOpen]=useState(false);const [over,setOver]=useState(false);const ref=useRef(null);
   useLayoutEffect(()=>{const e=ref.current;if(!e||open)return;const o=e.scrollHeight>e.clientHeight+1;if(o!==over)setOver(o);});
   return(<div data-ct="sum-coach" style={{display:'flex',alignItems:'center',gap:6,background:'rgba(212,175,55,.08)',border:'1px solid rgba(212,175,55,.35)',borderRadius:12,padding:'4px 4px 4px 12px',minHeight:46,boxSizing:'border-box'}}>
-    <div ref={ref} data-ct="sum-coach-txt" style={{flex:'1 1 0',minWidth:0,fontSize:13,lineHeight:'19px',color:'rgba(255,255,255,.85)',...(open?{}:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',maxHeight:38,boxSizing:'content-box'})}}><b style={{color:'var(--ac2)',fontWeight:700,marginRight:6}}>Coach&apos;s take</b>{text}</div>
-    {(over||open)&&<button data-ct="sum-coach-more" onClick={()=>setOpen(v=>!v)} aria-expanded={open?'true':'false'} aria-label={open?'Show less of the coach\u2019s take':'Show all of the coach\u2019s take'} style={{flexShrink:0,alignSelf:open?'flex-end':'center',height:44,margin:'-3px 0' /* drawn 44, inside the 46 box's 4px padding */,padding:'0 10px',borderRadius:10,border:'1px solid rgba(var(--acr),.35)',background:'rgba(var(--acr),.12)',color:'var(--ac2)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>{open?'less \u25b4':'more \u25be'}</button>}
+    <div ref={ref} data-ct="sum-coach-txt" style={{flex:'1 1 0',minWidth:0,fontSize:13,lineHeight:'19px',color:'rgba(255,255,255,.85)',...(open?{}:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',maxHeight:38,boxSizing:'content-box'})}}><b style={{color:'var(--ac2)',fontWeight:700,marginRight:6}}>Coach&apos;s take</b>{sanTx(parts[0],2)}{' '}{parts.slice(1).map((p,i)=><div key={i} data-ct="sum-coach-part" style={{marginTop:6,...(open?null:{display:'none'})}}>{sanTx(p,2)}{' '}</div>)}</div>
+    {(over||open||parts.length>1)&&<button data-ct="sum-coach-more" onClick={()=>setOpen(v=>!v)} aria-expanded={open?'true':'false'} aria-label={open?'Show less of the coach\u2019s take':'Show all of the coach\u2019s take'} style={{flexShrink:0,alignSelf:open?'flex-end':'center',height:44,margin:'-3px 0' /* drawn 44, inside the 46 box's 4px padding */,padding:'0 10px',borderRadius:10,border:'1px solid rgba(var(--acr),.35)',background:'rgba(var(--acr),.12)',color:'var(--ac2)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>{open?'less \u25b4':'more \u25be'}</button>}
   </div>);
 }
 /* RV43's gap (#557, batch 18 B13; the app audit of Wed 23 Dec 2026, the job's auditGap_2026_12_23): THE SIDEWAYS GRADE TABLE SIZES ITS COLUMNS
@@ -20780,11 +20785,10 @@ function AppMain(){
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
       {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
-      const _CO=(()=>{const msg=coachTake(review);if(!msg)return null;   // coach take (#310); the words are coachTake's (RV53, RV69)
-              let trainIdx=-1;
+      const _CO=(()=>{let trainIdx=-1;   // coach take (#310); the words are takeParts' (RV85)
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).split(' · ')[0];   /* PL13: the lesson of that very name, else the trap lesson of that opening ('Stafford Gambit'); a name inside another ('Indian Defense') led to a lesson on something else */
                 trainIdx=LIB.findIndex(o=>o&&o.name===nm);if(trainIdx<0)trainIdx=LIB.findIndex(o=>o&&o.name&&o.name.startsWith(nm+':'));}
-              return {msg,trainIdx};})();
+              const parts=takeOf(review,trainIdx>=0?LIB[trainIdx].name:'');return parts.length?{parts,trainIdx}:null;})();
       return(
         <div data-ct="rev-summary" style={{position:'fixed',inset:0,zIndex:500,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'stretch',boxSizing:'border-box',paddingTop:'max('+safeTop+'px, env(safe-area-inset-top,0px))'/* #547 item (107): the SCROLLER starts below the status bar - the inset used to be padding INSIDE it, which scrolled away and let the Coach's take run under the bar */,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           {/* #393 (uat390-review-summary-menu-covered): THE SUMMARY HAD NO WAY INTO THE MENU. This panel is
@@ -20819,7 +20823,7 @@ function AppMain(){
                 buttons beside it; the Skills row opens the full panel. Start review moves into the top row (no footer), so the whole summary fits one
                 sideways screen (812x375). */}
             {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
-            {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
+            {_CO&&<SumCoach parts={_CO.parts}/>}
             {review.again&&review.again.moved&&review.again.moved.length>0&&<RevAgain key={review.again.moved.map(m=>m.i+m.to).join()} moved={review.again.moved}/>}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
             <div style={{textAlign:_sideways?'left':'center'}}>
