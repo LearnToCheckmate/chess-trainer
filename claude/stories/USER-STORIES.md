@@ -164,7 +164,7 @@ As a player, I see one card with the categories down the side and one value colu
   painted over summary text at any scroll position: it sits in a row of its own that does not scroll. (TC-R79,
   TC-R111; #549, jobs/review-summary-runs-under-the-status-bar-2026-09-22)
 - The Coach's take never calls a game of mine clean when moves of mine from it went into Practice your mistakes: where no move is
-  labelled a mistake or a blunder but some cost enough to be saved, it says both and gives that number, which is the number the drill
+  called a mistake or a blunder but some cost enough to be saved, it says both and gives that number, which is the number the drill
   holds from that review; a game with nothing saved still reads 'A clean game'. The tiles below stay on the labels. (TC-R180; #550
   item (57), Kunal's reword-coach of 11 Oct 2026; SHOW FIRST)
 
@@ -588,7 +588,7 @@ gate 78.
   player steps from card to card (a longer motif idea scrolls inside its two-line box). (TC-INV-08d, TC-INV-08e,
   TC-INV-08k; #549, jobs/tactics-landing-overflows-104px-and-sits-under-the-tab-bar-2026-09-28)
 - And (#550 answer a26, AUD-L01 Option A, docs/mockup-l01-tactics-2026-11-11) nothing on that page scrolls: one bar at the top holds
-  back, the two tabs and the menu, the page's own buttons (Hint, Show answer, Next motif; Prev and Next) end above the tab bar on every
+  back, the two tabs and the menu, the page's own buttons (Hint, Show move, Next motif; Prev and Next) end above the tab bar on every
   card, with the answer showing too, and the answer text scrolls inside its own box under the board. (TC-INV-08l, TC-INV-08m)
 - On Puzzles (the roadmap, fresh store) "▶ Start training", and on Review's import box "⚡ Analyze Game", are above the
   fold on arrival - the fold being the fixed tab bar's top - at 375x761 (Kunal's phone) and every geometry of THE DRILL SEVEN (TC-INV-08f to 08h).
@@ -1758,11 +1758,11 @@ shrink before dropping words (questions/R2-NARROW-LEVERS, icon-font-ls).
   full only where the slot is wide enough, and never cut; with no next lesson it stays Try again. (TC-LS-036; #547 item
   (82), jobs/build-lesson-next-button)
 
-### US-PL-15 Two players sharing the phone can agree a draw
+### US-PL-15 Two players sharing the phone can agree to a draw
 *Added #547, from jobs/no-draw-offer-control-exists-anywhere-in-local-play-2026-09-30.*
-As two players sharing one phone in Pass & Play, when the position is dead we can agree a draw, so neither of us has
+As two players sharing one phone in Pass & Play, when the position is dead we can agree to a draw, so neither of us has
 to resign a game we did not lose.
-- The live game's More sheet offers "Agree a draw". The first tap arms it ("Tap again to agree a draw") and leaves the
+- The live game's More sheet offers "Agree to a draw". The first tap arms it ("Tap again to agree to a draw") and leaves the
   game live; the second ends it as a draw, and the result card says Draw and names the agreement. (TC-PL-041)
 - Against the computer there is no such item: an offer to the bot needs a rule for when it accepts, and that rule is
   Kunal's to choose. (TC-PL-041)
@@ -1786,11 +1786,10 @@ As a player working through my drill, I see an evaluation bar once I have solved
 - Before my first move on a card there is no bar at all. (TC-R81, TC-R267)
 - Once the card is solved, or Show move is tapped, a bar appears in the drill's header row, beside "‹ Review"; the header, and the board's size and position, do not change. (TC-R81)
 - The number and the light part count from White's side: a position where I am a queen up as Black reads negative. *Changed in batch 18 (PZ20): it counted from the player's side until his answer that every score is written from White's (RV47, Desk 243 B).* (TC-R81)
-- *Added #553, from jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19 (Kunal's pick "Before and after", 19 Nov 2026; amber flags/amber-553-drill-bar-before-after).* After any move I play on the card, right or wrong, the bar shows where it was and where it is now ("+0.4 → +3.3"), from White's side: the value before my move, an arrow, and the value after it, both whole on the screen at every phone width and text size; after a wrong move it stays up while I try again and my next move updates the after value. A new card hides it again. (TC-R267)
+- *Added #553, from jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19 (Kunal's pick "Before and after", 19 Nov 2026; amber flags/amber-553-drill-bar-before-after).* After any move I play on the card, right or wrong, the bar shows where it was and where it is now ("+0.4 → +3.3"; from White's side since RV47, from my side until then): the value before my move, an arrow, and the value after it, both whole on the screen at every phone width and text size; after a wrong move it stays up while I try again and my next move updates the after value. A new card hides it again. (TC-R267)
 - *Changed in batch 18 by RV47 (jobs/scores-always-written-from-whites-side-whichever-way-the-board-faces-2026-12-21; his pick B on Desk 243, 21 Dec 2026, "always write scores from White's side"; the orchestrator's red of 23 Dec on his game k050, where the mistakes drill's bar read -6.4 to -9.9 with White winning). It read: the number and the fill are from my side, a position where I am a queen up reads positive whether I am White or Black.* The numbers are written from White's side, as every score in the app is: a position where White is a queen up reads plus and one where Black is reads minus, whichever of them I am and whichever way the board faces. The bar's light part is White's share and stands on White's end of the bar: on the left with White at the bottom of the board, on the right with Black there. Its name for a screen reader says whose side the numbers are counted from. (TC-R81, TC-R267, TC-RV47g to TC-RV47m)
 - *Added in batch 18 by RV47.* When I play on after a brilliant move and my move loses, the line that names the reply writes the engine's number from White's side too (it read "+2.3 for Black"). (TC-RV47g, TC-RV47n)
 - *Added in batch 18 by RV47.* Every other place that writes a score was read once more, and the test holds each of them to White's side whichever way the board faces: the engine line's own number in Review, the move list's column and the comparison strip on a computer, and the best three moves and the engine's view of a kept coach game from a photo. None of them was wrong. (TC-RV47o-q)
-- *Added #553, from jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19 (Kunal's pick "Before and after", 19 Nov 2026; amber flags/amber-553-drill-bar-before-after).* After any move I play on the card, right or wrong, the bar shows where it was and where it is now ("+0.4 → +3.3"; from White's side since RV47, from my side until then): the value before my move, an arrow, and the value after it, both whole on the screen at every phone width and text size; after a wrong move it stays up while I try again and my next move updates the after value. A new card hides it again. (TC-R267)
 
 ### US-R77 A box that explains something stays until I have read it
 *Added #547, from jobs/explanation-boxes-must-not-time-out-2026-09-24 (Kunal, 24 Sep 2026: "realistically it's not on long enough for me to fully read it"). The spec reserved US-R35 for this, but #475 had already used that id.*
@@ -1872,8 +1871,8 @@ As a player who has just moved on Tactics, on a puzzle or on a drill card, I rea
 - The task stays in its card; the bubble stands over the card and never over a square of the board, a button or the Previous, count, Next row; the board neither moves nor shrinks. (TC-LY26b, TC-LY26c, TC-LY26d, TC-LY26g, TC-LY26j, TC-LY26l)
 - Its tail points at the move: upright down at the move's file, sideways left at the move's rank. (TC-LY26e)
 - Its x is 44 by 44, closes it and brings the card back; after a solve the eye opens the words again. (TC-LY26f, TC-LY26m)
-- On a finished Tactics card the row under the board is still there: Hint switched off, Show answer opening the answer again, and Flip. (TC-LY26h)
-- Show answer clears a wrong try's line, and it does not come back when the answer is closed. (TC-LY26i)
+- On a finished Tactics card the row under the board is still there: Hint switched off, Show move opening the answer again, and Flip. (TC-LY26h)
+- Show move clears a wrong try's line, and it does not come back when the answer is closed. (TC-LY26i)
 - In the mistakes drill the row of mistake types hides behind the open bubble and comes back with its close, the same type chosen; the end card has no bubble over it. (TC-LY26n, TC-LY26o)
 
 ### US-R268 A puzzle's hint opens in the white bubble and leaves the top row alone
@@ -1986,6 +1985,7 @@ As a player in the middle of a game against the computer or in Pass and Play, I 
 - A lesson, a puzzle, a takeback, the promotion picker, a photo's game, Coach mode's notes and a second tab do not lose it or change it. (TC-PL10-08, TC-PL10-09, TC-PL10-10)
 - It stays on this phone: it does not go to my other devices. (TC-PL10-11)
 - Home opens, does not scroll and does not move with the row on it, from 320x568 to a computer window. (TC-PL10-07)
+- My coach stays one tap away: where the row has taken the coach line's place on a full Home, a Coach button stands in Home's foot row and opens the same page. (TC-PL10-07, TC-LS27-04; #557, B11, 23 Dec 2026: until then that Home had no way to the coach's page while the game was kept)
 ### US-R342 A fallen flag ends the game, a rematch counts, and three small faults of playing are gone
 *Added in batch 18 (#557, builder seat B4), jobs/five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23. PL15: findings PA7, PA13, PA18, PA19 and PA20 of the batch's last read, 23 Dec 2026.*
 As a player, the clock means the same on both phones, every game I finish counts, and the app loses nothing of mine.
@@ -2005,7 +2005,7 @@ As a player in the middle of a game against the computer, I can open the review 
 *Added in batch 18 (#557, builder seat B11), jobs/first-open-and-home-fit-sideways-2026-12-23. HM13: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A1-07, A1-17) - "Held sideways, the welcome shows its title and all four buttons whole, clear of the home bar strip ... Home's tile captions are whole and its icons sit inside their squares; make room, do not reword."*
 As a player who holds a small phone sideways, I see the whole welcome and the whole Home.
 - Skip for now stands beside the title, the three levels are a little shorter, and all four clear the strip at the foot; upright nothing changes. (TC-HM13-01, TC-HM13-02)
-- At 568x320 every tile's caption is whole in the words it had, every icon is inside its square, and Home does not scroll, with or without a game in progress; the coach line gives its place there. (TC-HM13-03)
+- At 568x320 every tile's caption is whole in the words it had, every icon is inside its square, and Home does not scroll, with or without a game in progress; the coach line gives its place there, and a Coach button in the foot row opens my coach. (TC-HM13-03)
 - The captions and icons are the same on larger phones held sideways. (TC-HM13-04)
 ### US-R299 A game with no moves is called off, a castle that checks says so, and a third repetition is called in time
 *Added in batch 18 (#557, builder seat B11), jobs/called-off-games-castling-checks-and-threefold-2026-12-23. PL14: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A2-05, A2-09, A2-10) - "Game called off, no result and no change to the computer's strength; the button reads Leave game until the first move"; castling that gives check or mate is written with + or #; a repetition counts the en passant square only when a pawn could really make that capture.*
@@ -2039,10 +2039,10 @@ As a player at the end of a lesson, or in one of its side lines, I can see what 
 - Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R338 The coach's Run button starts the lesson it names
 *Added in batch 18 (#557, builder seat B11), jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23. LS27: found by the lessons reader of the final read, 23 Dec 2026; the fault was live.*
-As a player with a Mastery plan, I tap Run beside a lesson and practise it at once.
+As a player with a Mastery plan, I tap Practice beside a lesson and practise it at once. *(HM21: the button read Run. HM22, US-R394: a line I have never had open shows its moves first, and its button reads Learn.)*
 - A Black opening opens with White's first move played and my move asked for, and runs to its end. (TC-LS27-01)
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
-- From a game in progress the lesson opens too, and the game is still there afterwards. (TC-LS27-04)
+- From a game in progress the lesson opens too, and the game is still there afterwards: by the coach line where Home has room for it beside the game's row, by the bottom row's Coach button where it has not (Kunal's pick A on question 306, 24 Dec 2026: only there, 44 tall, Home no taller, nothing else moved, and held sideways in the same row). (TC-LS27-04)
 - The words after my right moves are those of the line I am playing, whatever line of the lesson I looked at before. (TC-LS27-05, TC-LS27-06)
 ### US-R339 Every word of a lesson note is true on the board beside it
 *Added in batch 18 (#557, builder seat B11), jobs/older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23. LS28: found by the lessons reader of the final read, 23 Dec 2026, and by reading all the notes with their lines after it.*
@@ -2090,7 +2090,7 @@ As a player who has learned a line, I open the openings trainer from the Opening
 *Added in batch 18 (#557, builder seat B11), jobs/a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23. LS33: from B9's reading of the merged lessons, 23 Dec 2026; both older than the batch.*
 As a player at the end of a lesson, or after a right move in practice, I can follow what the app shows and says.
 - "Watch how it finishes": the moves to the mate start when the message of my run has gone, never under it. (TC-LS33-01)
-- After "correct:" and "The book move is", a move and a name keep their capital: Bxf7+, Scotch Gambit, Black. (TC-LS33-02, TC-LS33-03)
+- After "correct:" and "The move here is", a move and a name keep their capital: Bxf7+, Scotch Gambit, Black. (TC-LS33-02, TC-LS33-03)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -2130,7 +2130,7 @@ As a player who has just worked through my mistakes, Next on the last one tells 
 ### US-PL-20 A double tap cannot resign my game
 *Added #547, from jobs/resign-double-tap-defeats-its-own-two-tap-guard-2026-09-29.*
 As a player, resigning takes two separate taps; an accidental double tap on Resign only arms it.
-- Two clicks 100ms apart on Resign do not resign; a second tap 700ms after the first does. Agree a draw has the same guard. (TC-PL-048)
+- Two clicks 100ms apart on Resign do not resign; a second tap 700ms after the first does. Agree to a draw has the same guard. (TC-PL-048)
 
 ### US-PL-21 Black pieces stand out from dark squares as designed
 *Added #547, from the job on --pcfilter resolving to 'none' (item (160)).*
@@ -2652,7 +2652,7 @@ As a player stepping through a reviewed game, the board stays the size it is whe
 As a player moving between screens, the back and menu buttons are always in the same corners at the same size, the title always reads the same way in the middle of the top row, and the board never jumps or shrinks for a button or a box.
 - Back is top-left and the menu top-right, both at least 44x44, 8 from the screen edge, one fill and one corner radius (12); Home's menu is the same square button beside the account button; sideways the fixed menu is 44x44 at 8 from the right. (TC-R215a)
 - The screen title is centred on the screen (within 2pt), 18pt weight 800, in one typeface on every screen. (TC-R215b)
-- Tactics and Strategy action buttons (Hint, Show answer, Next motif, Prev, Next) are 44 high. (TC-R215c)
+- Tactics and Strategy action buttons (Hint, Show move, Next motif, Prev, Next) are 44 high. (TC-R215c)
 - The Tactics and Strategy boards sit at one top and one size, the screen width at 375x761, 375x667 and 320x568, with no page scroll. (TC-R215d)
 - The Tactics answer opens in the white bubble over the card, over no square of the board (batch 18 LY26; it was over the board's foot); showing it moves and shrinks nothing. (TC-R215e)
 - In a lesson the close X is the bar's first button and ⋯ its last, in the demo and in practice, with one ⋯ on screen. (TC-R215f)
@@ -2840,7 +2840,7 @@ As a player reading why a move got its grade on my upright phone, I see one bubb
 As a player learning with a teacher beside me, I can play the app's computer at the level I choose in a coach game, so that we can stop on any move, write down what to remember, ask for help, try a move again, and read it all back in the review afterwards.
 - On the New Game sheet, with Computer chosen, a Coach mode button sits beside White and Black; it is off until I tap it and it starts the game as a coach game at the level I picked. The sheet is no taller for it. (TC-R235a, TC-R235b) [Since his q10, 19 Nov: a full-width row of its own under White and Black - US-R178.]
 - In a coach game, More has Note on a move: a sheet with every move played and a text box, hanging from the top of the screen so the keyboard does not cover it. A move with a note is underlined in the move list, and a tap on a move opens its note. (TC-R235c)
-- Hint is the game's own hint, and Takeback is the game's own takeback; a coach game remembers that each was asked for. A note on a move that is taken back goes with the move. (TC-R235d, TC-R235f)
+- Hint is the game's own hint, and Take back a move is the game's own; a coach game remembers that each was asked for. A note on a move that is taken back goes with the move. (TC-R235d, TC-R235f)
 - More has Engine's view: the engine's evaluation and best move for the position in front of me, in the status line above the board, only when I ask, and gone when the position changes. (TC-R235e) [Since his q12, 19 Nov: on a card floating over the board, not the status line - US-R178.]
 - None of these moves the board or changes its size. (TC-R235c, TC-R235d, TC-R235e, TC-R235f)
 - The game is saved on my phone as I play it, with its notes and what was asked for. (TC-R235g)
@@ -2906,7 +2906,7 @@ As a player reading a review, I can ask for a deeper review of the same game fro
 - The More sheet says "Review depth: Quick" (the level this review was graded at) with a down arrow, on the opening's line at its top; its tap box is 44 tall; the opening's name beside it is not cut; and the sheet still fits my phone and a 320x568 one without scrolling. (TC-R280)
 - Tapping it opens the same depth menu as the game card, my level ticked. Picking a deeper level closes the sheet and leaves me where I was, on the same move and view with the board turned as I had it; a line "Going deeper: Deep, 7 of 17" shows, in moves, under the Game review title (on a short phone, where the moves view has no title row, in the bottom player bar's second line), and the board and the explanation do not move. (TC-R281)
 - Every position of that pass is searched at the picked level's depth (Deep 18, Deeper 20, Deepest 22); when it ends the grades, counts and summary switch to it in one step, I am still on the same move, and the pick is kept for that game and follows my account. (TC-R282)
-- The engine line ("Analyze with the engine") of a deeper review searches at that review's depth. (TC-R283)
+- The engine line ("Show the engine's line") of a deeper review searches at that review's depth. (TC-R283)
 - Leaving the review, or opening another game, stops the pass, and nothing it had not finished is kept. (TC-R284)
 - Not yet: the per-level times on his phone (his to measure).
 
@@ -2933,7 +2933,7 @@ As a player who has photographed a board, I see what the app read before anythin
 ### US-R172 What Tactics and Strategy tell me is true of the board in front of me, and a wrong try gets a reason
 *Added in batch 13, jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12 (Kunal, 12 Nov 2026: "we have a few places we are giving hints explanations. We should check all of those."). The independent checker's gap of 15 Nov 2026: a wrong move on Tactics read one fixed line on 213 of 238 moves; the open-file card promised an invasion that lost; the bishop pair stood on one colour; the 7th-rank card pinned a king that could leave.*
 As a player learning a pattern, every sentence on a Tactics or Strategy card is true of the position it sits under, and when I try the wrong move the card tells me something about the position instead of only "no".
-- On Tactics, any wrong move gets a line of its own: the mate it allows, the piece it hangs, or "Not <my move>." and one sentence about the position that only the right move satisfies, which never names the move. A tap that is no legal move says "Not legal." and the same sentence. The bare "Not the key move. Try again." is gone. (TC-R246a)
+- On Tactics, any wrong move gets a line of its own: the mate it allows, the piece it hangs, or "Not <my move>." and one sentence about the position that only the right move satisfies, which never names the move. A tap that is no legal move says "That piece cannot move there." and the same sentence. The bare "Not the key move. Try again." is gone. (TC-R246a)
 - That line is whole inside its box on my phone and on a short one, and after any number of wrong tries the right move is still accepted and explained. (TC-R246a)
 - Each chess claim in a Tactics card's idea, hint, explanation and wrong-try sentence holds on its board: "the king must move", "Kh7 is forced", "then it is mate", "nothing defends it", and where a sentence says one move does something, exactly one legal move does. (TC-R246b)
 - Each Strategy card's look line and text holds on its board: the bishops stand on both colours, the 7th-rank rook attacks a pawn only the king defends, the passed pawn really outruns the king on h8 and not a king on g8, the rook can invade down its open file without losing. (TC-R246c)
@@ -3068,7 +3068,7 @@ As a player practising a lesson line with hints on, the words saying what my nex
 As a player looking through my imported games, I can open Filter and pick Won, Draw or Lost, and Bullet, Blitz, Rapid or Daily, and see only those games.
 - Each Result chip (Won, Draw, Lost: the outcome for my account) and each Time control chip (Bullet, Blitz, Rapid, Daily: the game's time class; Lichess's ultraBullet is Bullet and correspondence is Daily; a game with none of them matches none) alone shows exactly its games; each chip is 44px tall or more. (TC-R348)
 - Picks inside one group widen the list; the groups narrow each other, the brilliant/blunder/mistake chips, the account chip and the player-name box. (TC-R349)
-- While anything is on, the Your games line reads "N of M"; Clear clears the new chips too and the line goes back to "M loaded". (TC-R348, TC-R350)
+- While anything is on, the Your games line reads "N of M"; Clear clears the new chips too and the line goes back to "M games". (TC-R348, TC-R350)
 
 ### US-R227 The puzzle Prev and Next are named, in reach at rest and do what they say, sideways and upright
 *Added in batch 14 (#553, builder seat B2), jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: #548 named the sideways pair and #550 (Kunal's Option A, answer a8) moved the tabs to a rail, so the pair is clear of them. Measured at #553 by a real tap: sideways, Next on an unsolved training puzzle re-loaded the same puzzle (the #373 A-10 defect, fixed upright then and never sideways); fixed here.*
@@ -3085,9 +3085,9 @@ As a player who opens the menu at the end of a game, with my phone upright or si
 
 ### US-R229 A puzzle I finish after Show tells me exactly what it paid, and pays exactly that
 *Added in batch 14 (#553, builder seat B2), jobs/puzzle-finished-with-answer-shown-pays-streak-and-xp-2026-11-03: Kunal's show-no-rank (#547 item (66)) as the orchestrator applied it in a10 (11 Nov 2026) - a revealed finish keeps the streak and the XP and earns no rank, and the line says so. If he answers q10 'neither', this story changes with it.*
-As a player who taps Show and then plays the answer, the closing line tells me in full that the answer was shown, that it earns no rank and that it still counts for XP and my streak, without praising me, and my progress moves exactly that way.
-- The whole line says the answer was shown, earns no rank, and counts for XP and the streak; it never says Solved!, "not counted" or "nicely done", at my phone and 320x568. (TC-R358, TC-R359)
-- My solved count does not move, my streak rises by one, and I get the same XP an unaided solve of that puzzle pays. (TC-R360)
+As a player who taps Show and then plays the answer, the closing line tells me in full that the answer was shown, that it earns no rank and that it still counts for points and my streak, without praising me, and my progress moves exactly that way.
+- The whole line says the answer was shown, does not count toward my rank, and keeps my streak; it never says Solved!, "not counted" or "nicely done", at my phone and 320x568. (TC-R358, TC-R359)
+- My solved count does not move, my streak rises by one, and I get the same points an unaided solve of that puzzle pays. (TC-R360)
 
 ### US-R230 A case row that publishes a counted result is right about the count
 *Added in batch 14 (#553, builder seat B2), jobs/tc-inv-case-rows-cite-a-result-that-is-not-in-the-log-2026-09-27: the TC-INV rows were re-cited in a counted form at #548 and #550; the 14 Nov checker found nothing checked the counts themselves, only that the id occurs in the log.*
@@ -3108,7 +3108,7 @@ As a player, the same triangle never means "next puzzle" on one screen and "next
 - Stepping through the moves of a game, a review, a card's line or a lesson is a solid triangle; the first and last move are that triangle with a bar. (TC-R377)
 - Playing a line is a solid triangle inside a circle, and it is the only blue symbol; reset and retry are the curled arrow, not blue. (TC-R379)
 - No button anywhere uses one of these symbols for another meaning, and no navigation button draws an old text triangle. (TC-R380, TC-R376)
-- The worded start buttons say their words without a play sign - Start game, Continue, Got it, play, Play this position (and its vs Computer form), Start training and Train next puzzle, the review's why chip and the gallery's Play - so the play sign means only playing a line. (Kunal's pick A on card 87, run-answers orchestrator-B14-Q14-2026-11-24; added at #553 by seat B2.) (TC-R411, TC-R380)
+- The worded start buttons say their words without a play sign - Start game, Continue, Watch the moves, Play this position (and its vs Computer form), Start training and Solve the next puzzle, the review's why chip and the gallery's Play - so the play sign means only playing a line. (Kunal's pick A on card 87, run-answers orchestrator-B14-Q14-2026-11-24; added at #553 by seat B2.) (TC-R411, TC-R380)
 ### US-R238 While a long review runs, the screen says what is happening, how long is left, and lets me do something else or stop it
 *Added in batch 14 (#553, builder seat B2), jobs/long-reviews-keep-running-in-the-app-and-say-plainly-that-the-app-must-stay-open-with-the-real-time-a-puzzle-while-waiting-and-a-ready-banner-2026-11-22. Kunal, 22 Nov 2026: a Deeper review sat at 38% while he was in another app, and the screen said "This takes a few seconds." His picks: card 71 "build-as-shown" (docs/run-answers orchestrator-B14-PREP3-2026-11-23), card 75 option 3 "board" for its progress (orchestrator-B14-PREP6-2026-11-24), and his "cross out of it" (orchestrator-B14-CANCEL-REVIEW-2026-11-23). Amber: flags/amber-553-review-waiting-screen. The server review (Pro) is a separate job and not part of this clause.*
 As a player waiting for my game's review, I watch the board step through my game as each move is checked, I am told the real time left and that the app must stay open, I am offered today's puzzle, I can stop the review without losing what it has checked, and I am told when it is ready wherever I am in the app.
@@ -3201,6 +3201,7 @@ As a player on a short phone who just tried the wrong move, I read the card's li
 - When the line is longer than the room over the board at its full size (320x568), the bubble takes that room and its words scroll inside it to the last one; it is over no square of the board. (TC-R298)
 - Its close shows the card again; the board, the card and the buttons do not move. (TC-R262, TC-LY26f)
 - While a wrong-try line shows, the card does not fade and nothing in it shows as a part-line. (TC-R299)
+- [Batch 18, B14, 24 Dec 2026] A card as it opens shows whole lines only as well, on Tactics and on Strategy: where a short window leaves its box 56 points (320x520), one line stands whole under the switch with the more tap at its end, and the board gives nothing up for it. (TC-R299)
 - The card's own task shows whole lines only at 320x568, with a more tap that opens all of it in the bubble; the tap's room is kept only on the line it ends (Kunal's pick B on card 80, which TC-R412 read on the wrong-try line until that line left the card). (TC-LY21g3a to d, gate 433)
 
 ### US-R269 On Tactics, Hint shows the hint after a wrong move
@@ -3246,6 +3247,11 @@ As a player whose game is still going, or has just ended, the grade of its last 
 - A review made on the server says the same. (TC-RV73f)
 - It takes no time to speak of: of my 42 reviewed games two ask for one search each; of the moves of a game in progress 1 in 60 leaves one reply and 1 in 20 is such a slip, one search of about three seconds on my phone. (measured, claude/agents/RV52-forced-reply-557.md)
 
+### US-R324 The same game gets the same grades every time it is reviewed
+*Added in batch 18 (#557, builder seat B6), jobs/a-second-review-of-the-same-game-gives-the-same-grades-2026-12-23 (RV68); the app audit's A8-15.*
+As a player with a second phone, or a friend who opens my game, the review says the same of every move.
+- Reviewed on four engines, on one, or on a phone that cannot start the pool, a game gets the same score at every position, the same grade on every move and the same accuracy. (TC-RV68b, TC-RV68c)
+- They are the numbers the server's reviewer gets, on another machine and another day. (TC-RV68d)
 *Its second half, batch 18 (#557, seat B6), his answer A to question 290 on Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what changed. The final read of the batch, RW4: 42...Qg3+ of one of his own games was still a Mistake in the review his phone kept, Excellent in a new review of the same game, and its drill card stayed.*
 As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
 - The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
@@ -3274,7 +3280,7 @@ As a player who has found the right first move, I see Black's reply on the board
 - A wrong follow-up is handled as a wrong first move is, and Hint gives the follow-up's own hint. (TC-TS6e, TC-TS6f)
 - The other six motifs finish on their one move, as before. (TC-TS6i)
 - Leaving a card before Black's reply plays nothing on the next one. (TC-TS6j)
-- Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
+- Show move shows the move I am on: the first, or the follow-up. (TC-TS6k)
 - Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
 
 ### US-R321 The Fork and Pawn fork examples end in a win
@@ -3295,11 +3301,11 @@ As a player with a few minutes a day, I have one goal for the day - a lesson and
 ### US-R310 A puzzle counts once a day, and playing it again is practice
 *Added in batch 18 (#557, builder seat B13), jobs/a-solved-puzzle-counts-once-a-day-2026-12-23 (PZ17): Kunal's answer A to question 271, 23 Dec 2026, once a day, from the app audit's finding A4-04 - "Each puzzle counts once a day toward the in a row streak, Daily 3 and the badges. Playing it again the same day (Reset, or opening a solved puzzle) still plays to the end, adds nothing, XP included, and says 'Practice run: already counted today.' in the place the result is shown. The first finish of the day keeps his 10 Oct rule for a puzzle finished with the answer shown: no rank, but its XP and streak stay." Until then one puzzle solved ten times was a streak of ten, a badge and ten solves' XP.*
 As a player who likes to play a puzzle again, I can do it as often as I want, and my numbers stay honest.
-- The first time I finish a puzzle on a day it counts, for my streak, my day and my XP. (TC-PZ17a)
+- The first time I finish a puzzle on a day it counts, for my streak, my day and my points. (TC-PZ17a)
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
-- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second XP or streak. (TC-PZ17g)
+- A puzzle I finished with the answer shown earns no rank and keeps its points and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second points or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows, and knows whether I solved it or only saw the answer. A puzzle I solved on one phone is practice on the other; one I only finished with the answer shown still counts as solved when I solve it by myself on the other. (TC-PZ17i)
 
 ### US-R306 A puzzle's hint is about the move I have to find now
@@ -3327,6 +3333,16 @@ As a player reading a Strategy idea on my phone, I see the whole lesson beside i
 - Its x folds it: the card shows the blue eyes line whole and one line of the lesson that ends in more, and more opens it again. (TC-TS9f, TC-TS9g)
 - The next idea opens by itself, and the folded one opens again when I come back to it. (TC-TS9h)
 - On an iPad and a computer the card holds the whole lesson, as it did. (TC-TS9j)
+### US-R357 Each tactic has ten more of its kind to practise
+*Added in batch 18 (#557, builder seat B14), jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23 (TS11): Kunal chose A on question 276 ("Each of the 13 tactics has one example, and once you solve it there is nothing more to practice. Should each get its own set of ten?") at 3:05pm ET, Wed 23 Dec 2026; the option reads "Yes: after the example, a button opens ten more of the same kind", and its picture shows an example solved with the button under it and the third puzzle of a set.*
+As a player who has just solved the example of a tactic, I can go on with ten more puzzles of that same tactic, and each of them really shows it.
+- When the example is solved, a button 44 points tall offers its set by name ("Practice 10 forks"). It stands under the count row where the screen has the room and is the last line of the white bubble where it has not; the board and every other control stay where they were. (TC-TS11l, TC-TS11m, TC-TS11n, TC-TS11o)
+- The set opens on the Puzzles screen, whose board is in the same place and of the same size: the title names the tactic, the count reads "Fork 3 of 10" and the line under it "2 solved". (TC-TS11p, TC-TS11q)
+- Every one of the ten shows its tactic on the board at its key move, the easiest first. A set is not filled by a label: where the library has fewer than ten, positions of our own stand in it, each with one clearly best move by the engine. (TC-TS11a, TC-TS11b, TC-TS11c, TC-TS11d, TC-TS11e, TC-TS11f, TC-TS11g, TC-TS11h, TC-TS11i, TC-TS11j, TC-TS11k)
+- A puzzle solved in a set is solved in Puzzles too, and solving it again the same day adds nothing. (TC-TS11r, TC-TS11t, TC-TS11u)
+- Back returns me to the tactic's example as I left it, and the button takes me to the first puzzle of its set that I have not solved. (TC-TS11s)
+- When a set is finished the app says so and offers the next tactic whose set is not done; a finished set opened again says so too. (TC-TS11v, TC-TS11w, TC-TS11x)
+- All 13 tactics have their set. (TC-TS11y)
 ### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
 *Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
 As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
@@ -3341,6 +3357,14 @@ As a player reading the summary of a reviewed game, the toughest moment Coach's 
 - "A game-deciding swing" is said only of a move that decided the game: that side was not clearly behind before it, the other side was winning after it, it never got back into the game, and it lost. In a game I won it is never said of my move. (TC-RV53)
 - A game that ended in stalemate says so first: which move left whom without a legal move, and the mate or the win it let go. (TC-RV53)
 - The words are the same upright and sideways. (TC-RV53)
+### US-R379 Coach's take reads the part of the game off the board
+*Added in batch 18 (#557, builder seat B12), jobs/coachs-take-reads-the-part-of-the-game-off-the-board-2026-12-23 (RV84), from the second app audit of 23 Dec 2026 (finding B1-11, his "Go" on its clear findings): the take counted moves, so it said "Most trouble came in the endgame" of an attack with queens, rooks and bishops on, and "the middlegame" of a rook and bishop ending that began at move 14.*
+As a player reading the first line of a review, the part of the game it names is the part my mistakes were really made in, so I know what to study.
+- The endgame is a board with six pieces or fewer besides kings and pawns, whatever the move number. Queens off alone is not an endgame. (TC-RV84)
+- The opening lasts while both sides are still bringing their pieces out; the middlegame is what lies between. A part that is over does not come back. (TC-RV84)
+- When my mistakes are spread over the game no part is named. (TC-RV84)
+- The toughest moment that follows is of the part named, or the take says where it was: "came earlier, in the opening". (TC-RV84)
+- A game set up from a position is read the same way, from its own board. (TC-RV84)
 ### US-R277 After a rank up I start the next rank's puzzles with one tap, or stay
 *Added in batch 18 (#557, builder seat B13), jobs/the-rank-up-card-offers-the-next-tier-2026-12-23 (PZ12): Kunal's pick A on question 254, 23 Dec 2026, from the app audit's finding A4-01 - "The Rank up card's main button becomes Start Apprentice puzzles (the next tier's name each time) and opens that tier at its first unsolved puzzle; a quieter Stay in Novice under it goes on as today. On the last tier the card keeps Continue." Until then the card said the next rank was ten solves away, its one button was Continue, and Next then served puzzle 11 of the rank I had just finished, which counted for nothing it had promised.*
 As a player who has just reached a new rank, I go on to the next rank's puzzles with one tap, or stay where I am.
@@ -3385,12 +3409,24 @@ As a player opening the review of a game I played, I see the same summary as for
 - Upright six whole grade rows stand on my first screen, as for any other game. (TC-RV69f, TC-RV69g, TC-R557su4)
 - Coach's take opens with what matters most: the move to look at where there is one, else what I found ("You found 3 brilliant moves and made no mistakes or blunders."). The rest is behind "more", and nothing is said twice. (TC-RV69c, TC-R251b)
 - The way to that move is one tap: the take names the count to tap, and the count goes there. (TC-RV69d, TC-R251c)
+### US-R399 I can send a move, or a whole review, to a friend as a picture
+*Added in batch 18 (#557, builder seat B20), jobs/share-a-move-or-a-review-as-a-picture-2026-12-23 (RV80), his answer A on question 280 of Wed 23 Dec 2026 ("both: one move, or the whole review with both accuracies"), on the picture the Desk holds for that question. Share sent the app's address and nothing else. The picture is drawn on the phone, 1080 by 1350; nothing is uploaded and nothing is fetched to make it.*
+As a player looking at a review, I can send the move I am on, or the whole review, to a friend as one picture, and my name is not in it unless I put it there.
+- In Review's More sheet, Share a picture stands beside Copy this game, and More still fits my phone with nothing to scroll. It opens a sheet with Share this move, Share the whole review and a switch Add names. Every button is 44 or more tall, every word 12 or more, and the board does not move. (TC-RV80b, TC-RV80c)
+- A tap makes the picture at once and opens my phone's share list with it, as a file, with the app's name, its address and the move in words. Nothing is sent or fetched while it is made. (TC-RV80e, TC-RV80f)
+- A move's picture says the grade and the move, then the review's own line about it, with "White" or "Black" for the side and never "You". Under it is the board as it is on my screen: my way round, my colours and my pieces, the move's two squares marked, the square it went to framed with the grade's sign, a king in check on red. (TC-RV80g, TC-RV80h, TC-RV80i)
+- It reads whole whatever the move: a mate, Black's move, a promotion, the longest line the review can say, the longest move there can be. Nothing in a picture is smaller than 12 points when the picture is as wide as my phone. (TC-RV80a, TC-RV80k, TC-RV80p)
+- The whole review's picture has the result in figures and words, the opening, both accuracies, the graph from White's side whoever I was, and each grade's count for both sides. (TC-RV80l)
+- Add names is off every time the sheet opens. Off, no player's name is in the picture, in the file's name or in the words that go with it; on, both names are in the picture, whole. (TC-RV80d, TC-RV80j)
+- At the foot is the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
+- Where a browser cannot share a file the picture is saved instead, and one line says so. If the share list does not open, one line says so and my next tap saves the picture; if I close the list myself, nothing happens. (TC-RV80m)
+- With the symbol pieces the picture's board is drawn in those signs, and the picture is the same one at every screen size, upright or sideways. (TC-RV80o, TC-RV80q)
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
 As a player reading a review, what it says is true also in the rare positions.
 - Coach's take sends me to Practice your mistakes only for moves that are kept there. (TC-RV74a)
 - In a game still being played, a swap at its last move is called a swap, not a piece won. (TC-RV74b)
-- A Brilliant card of mine as Black shows the score the bar shows, cards I already have too. (TC-RV74c)
+- A Brilliant card of mine as Black says how I stand from my own side, and carries no number that could differ from the bar's (no number at all since US-R355), cards I already have too. (TC-RV74c)
 - "The only good move" is said where there was no other; where a second move still wins it is "The best move by far". (TC-RV74d, TC-RV58k)
 - In a game from a set-up position or a photo the trouble is laid to the right part of the game, and the graph's marks carry the game's own move numbers. (TC-RV74e, TC-RV74j)
 - The mistakes drill lays a pawn won en passant to that capture, and a knight lost for a pawn is called that. (TC-RV74f)
@@ -3404,13 +3440,39 @@ As a player working through the puzzles, I can trust each thing the screen tells
 - A hint tells me to look after a piece only when the answer does. When the answer is a check, takes something or gets me out of check, the hint says that. (TC-PZ19b, TC-PZ19c, TC-PZ15e)
 - When my wrong capture is taken back by the same kind of piece, the line says which one: "Bxd4 hangs the bishop: the bishop on a7 takes back." (TC-PZ19e, TC-PZ19f)
 - A puzzle I finished after Show does not look like one I solved: it is blue, its count stays white, and no confetti falls. A card of the mistakes drill too. (TC-PZ19h, TC-PZ19j)
-- When I have solved all 890, the Journey offers "Practice again" and opens Free play. With one left anywhere, "Train next puzzle" opens that one. (TC-PZ19l, TC-PZ19m, TC-PZ19n)
+- When I have solved all 890, the Journey offers "Practice again" and opens Free play. With one left anywhere, "Solve the next puzzle" opens that one. (TC-PZ19l, TC-PZ19m, TC-PZ19n)
 ### US-R354 Show me plays the brilliant move I missed where I can see it, at once, and leaves the board as it was
 *Added in batch 18 (#557, builder seat B4), jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23 (RV76): run question q27, item 8, the orchestrator's answer A of 23 Dec 2026. Show me played the line behind the sheet of words, waited a second for a search of its own although the review holds the line, and left the best move's green arrow on the board, there and on every later move.*
 As a player looking at a move where I missed a brilliant one, a tap on Show me shows me how it goes.
 - The line plays on the open board; the words stand in the bubble under it, or beside it when I hold the phone sideways. (TC-RV76a)
 - It is the line the review already has, and it starts at once. A review from before the lines were kept asks the engine first. (TC-RV76b, TC-RV76e)
 - When it has played, or when I go on to another move in the middle, my game's position is back and no arrow is left; the row under the move still names the line. (TC-RV76c, TC-RV76d)
+### US-R369 My first visit to Game review tells me what it does
+*Added in batch 18 (#557, builder seat B8), jobs/the-first-visit-to-review-says-what-it-does-2026-12-23 (RV78), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words, finding B4-06, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. A new player saw boxes and icons over an empty half of the screen, 395 points on his phone, and not one sentence.*
+As a player who opens Review for the first time, I read what a review shows me and how I get my first one.
+- Until my first game is there, three lines stand in the room under the boxes: "See where your games turned, move by move.", "Play the computer, then tap the magnifier when the game ends." and "Or type your Chess.com or Lichess name above." (TC-RV78a)
+- On his phone they fill that room down to the tab bar: nothing scrolls, and no empty band is over 60 points (US-INV-06). (TC-RV78b)
+- They go with the first game and do not come back; a player with games never sees them. (TC-RV78e, TC-RV78f)
+- The boxes say Username and Paste a game, whole. (TC-RV78c)
+- The ? names Chess.com and Lichess and says that a PGN is a game's moves written as text. (TC-RV78d)
+### US-R370 The reason for a slip is true and says what it cost
+*Added in batch 18 (#557, builder seat B4), jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23 (RV81): the second app audit's B1-01, B1-02, B1-05, B1-09 and B1-13 of 23 Dec 2026, read over 31 of his games (1,966 sentences) and each repeated by a second reader. A blunder that lost the queen read "Nothing is lost at once"; one threat sentence in three named the wrong piece or a threat that is simply taken; a Miss never said what was missed; the worst blunders read "A blunder." and nothing more; a capture was set against a better capture with no word on why.*
+As a player reading the review of a game, the sentence on a mistake tells me what the mistake cost, and what it says is on the board.
+- A Mistake, a Miss or a Blunder never says that nothing is lost, or that there is nothing to win. Where the app can name no reason it names the best reply, on my slips and on my opponent's, with what that reply takes, trades, pins or attacks, and what the slip came to: "A mistake. Your opponent's best reply is 8.Bxf6: it takes your knight and you take back, and they are clearly better." A loss that comes behind a quiet reply is named with its moves: "Your opponent could win a queen for a rook: ...Ba6 15.Qd2 Rxd2 16.Kxd2." A small slip may still say that nothing is lost at once. (TC-RV81b, TC-RV81c, TC-RV81j)
+- A threat is named only when the best answer does not simply take the piece that threatens, and the piece it is said to win is the piece the threatening move takes: "...Qe2, threatening 31...Qxf3, which wins your knight", "which wins their queen for a rook"; where the line gives as much back it only says what the move takes. (TC-RV81d)
+- A Miss opens with the move I missed and what it wins or does: "You missed 10.Nxf5, which wins their bishop.", "You missed 13.Nd4: it attacks their queen on c6.", "You missed a mate in three that starts 18...Rxd4 with check." My opponent's reply is behind the more tap. An opponent's Miss that gave the whole lead away says "and let the win go". What a move is said to win is what the engine's line leaves at its end, like for like taken away: a bishop that takes a knight, is taken, and wins two pawns after it wins two pawns. A better move that wins something, or is worth a pawn and a half, is never called the steadier move. (TC-RV81e)
+- No Mistake, Miss or Blunder is a verdict and nothing more: a forced mate or an engine line too long for the card says "It allows a forced mate in five, starting ...hxg3 with check." and the whole line is behind the more tap. (TC-RV81f)
+- When the move I played took something and a better capture was there, the two are set side by side: what I took, what the reply takes, and the count of the pieces. (TC-RV81g)
+- No grade changes, every sentence fits its place, and no sentence says a thing the test cannot check. (TC-RV81h, TC-RV81i, TC-RV81k)
+### US-R355 A brilliant card says what the sacrifice wins
+*Added in batch 18 (#557, builder seat B6), jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23 (BR15): run question q27, item 9, the orchestrator's answer A of 23 Dec 2026. 32 of his 33 missed cards ended on the same words, "and the position still read +1.2 for you. Hard to see, and it holds." The review already holds the engine's line for each of them; the approved sentences are in claude/agents/br15/list.md.*
+As a player practising my brilliant moves, the ones I missed and the ones I played, I read what the sacrifice wins in that position.
+- The card names it from the line the review found: a mate with its moves, the piece back and what comes with it, what I win for what, the pawns I get, a king left open. Every man it names is one the line takes. (TC-BR15a, TC-BR15d, TC-BR15e, TC-BR15g, TC-BR15h, TC-BR15i)
+- Where the line shows none of these, it says how I stand, in words: I am winning, I keep a clear edge, I hold, I stay in the game. No card carries the engine's number, and none says "Hard to see". (TC-BR15b, TC-BR15i, TC-BR15k)
+- When the other side does best to leave the piece alone, it says so. (TC-BR15f)
+- Solved, the card plays that line on the board at once, a long mate too, with no wait for the engine. (TC-BR15h, TC-BR15s, TC-BR15t)
+- A card I had before loses the old number and ending. It gets its new words and its line when Review goes through my stored reviews, once, or when I open that game again; on two phones the copy that has them stands. (TC-BR15n, TC-BR15p, TC-BR15v, TC-BR15x)
+- A followed player's card says the same of him, by name. (TC-BR15m, TC-BR15o)
 ### US-R372 A sentence in a review never carries a line from the game I looked at before
 *Added in batch 18 (#557, builder seat B4), jobs/a-review-line-never-comes-from-the-game-before-2026-12-23 (RV83): the second app audit's B1-04 of 23 Dec 2026, confirmed by its second reader with two of his games (k127 at 22.Rh4, then k183 at 22.Ne5: "If ...Qxh4, 23.gxh4", with nothing on h4). The second sentence of a Great or Brilliant move was kept by the place of the move in the list and read for whatever game was open.*
 As a player who opens one review after another, every sentence is about the game on the board.
@@ -3425,9 +3487,14 @@ As a player whose phone holds mistakes from before November 2026, I meet a misse
 - Cards that carry a number are read as they were. (TC-DR11f, TC-DR11g)
 - A full list of old cards does not hold up the app's start. (TC-DR11h)
 ### US-R381 My trouble spots are found in my own games
-*Added in batch 18 (#557, builder seat B13), jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23 (DR12), his idea of 4:20pm ET on 23 Dec 2026 on question 293: "This is the kind of thing we should bring up and ask people to kind of practice these lines since we can actually see where they are struggling." FIRST PART, 24 Dec 2026: the one question the page asks of my games, which the first card of an opening lesson asks too (LS40). The page comes with the parts that follow.*
-As a player with games in the app, I am shown the openings and positions where I score worst, counted over my own games.
-- As the developer, every page that counts my games asks one question: how many I won, drew and lost with a colour, in an opening by its name, with a set-up whatever the order of moves, from an exact position, or against one early move of the other side. Every figure names the games behind it, newest first. (TC-DR12a, TC-DR12b, TC-DR12c, TC-DR12d, TC-DR12e, TC-DR12f, TC-DR12g)
+*Added in batch 18 (#557, builder seat B13), jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23 (DR12), his idea of 4:20pm ET on 23 Dec 2026 on question 293, answered A at 4:42pm: "This is the kind of thing we should bring up and ask people to kind of practice these lines since we can actually see where they are struggling." Which door the page gets on Review's first page is his pick, asked on 24 Dec 2026 (claude/agents/shots/557-DR12-door-question.png on the branch f13-door); until then the gate opens it. What to do about a spot is US-R382, and what came of it US-R383.*
+As a player with games in the app, I am shown where I lose most in my own games, and where each of those games slips.
+- The page Your trouble spots names at most three, the worst first: a set-up, an opening or a position that came in six games of mine or more, with a result at least 15 in 100 under what I usually score with that color, or where I am a pawn or more behind after 10 moves. Whatever the order of moves, a Colle is a Colle, and the same games never fill two spots. (TC-DR12i, TC-DR12j, TC-DR12l, TC-DR12q)
+- Each spot says its name, my color, how many I won, drew and lost, and one line: behind after 10 moves; fine after 10 and behind after 20; and the move I miss most, when I missed the same best move in three games or more. A move that makes the game my opening is never called a miss. (TC-DR12o, TC-DR12q)
+- No figure is a guess: a tap shows the games behind it, what was read of each, and one more tap opens a game's review. (TC-DR12s)
+- With fewer than six games of anything the page says so and shows no spot. (TC-DR12m, TC-DR12r)
+- Each game is read once. The reading never runs while I play, practice or review, and never before I have opened the page. (TC-DR12k, TC-DR12n, TC-DR12t)
+- As the developer, every page that counts my games asks one question: how many I won, drew and lost with a color, in an opening by its name, with a set-up whatever the order of moves, from an exact position, or against one early move of the other side. Every figure names the games behind it, newest first. (TC-DR12a, TC-DR12b, TC-DR12c, TC-DR12d, TC-DR12e, TC-DR12f, TC-DR12g)
 - As the developer, a game is played out once, a few at a time, so no page waits for it. (TC-DR12h)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
@@ -3441,6 +3508,26 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
+### US-R393 The first puzzles I get are the simplest boards
+*Added in batch 18 (#557, builder seat B8), jobs/novice-opens-with-the-simplest-boards-2026-12-23 (PZ24), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, finding B3-11, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Ten solves open the next rank, and the 14 puzzles written by hand stood at 96 to 723 of 890, so a player on the road never met one.*
+As a player new to puzzles, I start with the basic pictures every other puzzle builds on, each with a hint and an explanation somebody wrote for it.
+- Novice opens with eight boards: the two-rook ladder, king and queen mate, two back-rank mates, queen and bishop mate, Scholar's Mate, the knight fork and the skewer. (TC-PZ24b, TC-PZ24i)
+- The famous opening traps and the smothered mate are the first puzzles of the rank they belong to. (TC-PZ24c)
+- After them the puzzles get harder by their number, and of two with the same number the shorter comes first. No rank's puzzles are shorter on average than those of the rank before. (TC-PZ24d, TC-PZ24e)
+- Whatever I had solved is still solved, and the rank I had is still mine. (TC-PZ24g, TC-PZ24k, TC-PZ24l)
+- For a new player each puzzle counts in the rank it stands in, and in no other. (TC-PZ24f, TC-PZ24h)
+- The tenth solve opens the next rank, as before. (TC-PZ24j)
+### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
+*Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
+As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.
+- The coach's pick is the first lesson I have not learned of a short list for my level: checkmates first for a beginner, sound openings from 1000, gambits from 1500. It stays until I have learned it. With my list done the next level's comes, then the ones before. (TC-HM22b, TC-HM22c, TC-HM22e)
+- The plan counts lines, because every line of a lesson counts: "0/5 learned at this level, 3 of 15 lines", and on each lesson "3 of 4 lines learned". (TC-HM22f)
+- A lesson keeps its button while a line of it is left, also after one of them today. (TC-HM22f, TC-HM22h)
+- A line I have never had open shows its moves first (the button reads Learn); one I have seen asks me for them (Practice). (TC-HM22f, TC-HM22h, TC-HM22i)
+- With every line of all five lessons played clean the level is complete, and not before. (TC-HM22f, TC-HM22i)
+- When I let the app choose my lessons I get five sound openings, not gambits. (TC-HM22d, TC-HM22j)
+- When my three free looks are used, the app says what is locked, and that Coach mode in New game and my reviews stay free. (TC-HM22k)
+- New game says in one line what Coach mode does, where the phone has the room for it; everything stays on the screen. (TC-HM22l, TC-HM22m)
 ### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
 *Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
@@ -3457,7 +3544,7 @@ As a player, I hit the button I aim at the first time, with a thumb, however I h
 - In a Coach mode game a tap anywhere on the moves row opens Note on a move, and a tap on a move opens it on that move. (TC-LY31d)
 - Review held sideways and on an iPad: the move's name, which brings its sentence back, and the pill beside it. (TC-LY31e)
 - The strip of moves in Review, on an iPad both ways round, sideways and on my phone: a tap a little over or under a move still goes to that move. (TC-LY34a, TC-LY34b, TC-LY34c; nothing in the app had to change, the strip took 47 to 53 points already)
-- Lessons: the lines under "How does White reply?", the Tactics and Strategy tabs, and Keep going on the Learned card. (TC-LY31f, TC-LY31g, TC-LY31h)
+- Lessons: the lines under "Other ways this can go", the Tactics and Strategy tabs, and Keep going on the Learned card. (TC-LY31f, TC-LY31g, TC-LY31h)
 - The privacy, terms, refund and delete account pages: Back to app and the links at the foot. (TC-LY31i)
 - Friends, Play nearby and Tournaments: every button, and every box I type in. (TC-LY31j)
 - None of it moves the board or makes it smaller, and no words are cut. (TC-LY31k)
@@ -3547,7 +3634,7 @@ As a player signing out, deleting my account or letting someone else sign in on 
 - My lessons, rating, mistakes, linked names, followed accounts and puzzles are cleared from the phone all the same. (TC-AC10d)
 - The style picker's tick is on the style I am looking at: Classic when a Pro style is stored and I have no Pro, the Pro style when I have. (TC-AC10f, TC-AC10g)
 *Extended in the same batch, jobs/signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23 (AC13), from the run's final read: "Remove my data" also removed what no account holds, and what had not been sent yet, without a word.*
-- Before I tap Sign out, the sheet names what nothing brings back - my pasted games, my game in progress - and only what there is; the privacy page lists both. (TC-AC13a, TC-AC13b, TC-AC13c, TC-AC13d)
+- Before I tap Sign out, the sheet names what nothing brings back - my pasted games that are older than the newest 20 (those are in my account since AC16, US-R356), my game in progress - and only what there is; the privacy page lists both. (TC-AC13a, TC-AC13b, TC-AC13c, TC-AC13d)
 - My ticks in Tactics & Strategy are in my account, from every phone, and are back when I sign in. (TC-AC13e)
 - What I did last is sent before the phone is cleared; if my account cannot be reached I am asked, and nothing is cleared until I answer. (TC-AC13g, TC-AC13h, TC-AC13i, TC-AC13j)
 - The opponent I chose goes with my level, and comes back with it. (TC-AC13f)
@@ -3624,7 +3711,7 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 As a player with two phones, what one of them did is never undone by the other because it was offline for a while, or full.
 - When my account cannot be reached, nothing of this phone's goes up: not my progress, not the board colours, not my puzzles. I keep using what is on the phone. (TC-AC17a, TC-AC17c, TC-AC17d, TC-AC17k)
 - When the line is back the two copies are put together by the usual rules, both ways: what my other phone did stays, and what I changed last on this one goes up. (TC-AC17e, TC-AC17f, TC-AC17g, TC-AC17h, TC-AC17l, TC-AC17m)
-- The board colours and my puzzles' XP and solved puzzles follow the same rule: the account's are taken in before this phone's go up. (TC-AC17i)
+- The board colours and my puzzles' points and solved puzzles follow the same rule: the account's are taken in before this phone's go up. (TC-AC17i)
 - With no connection at all I am not signed in, I still have my phone's progress, and when I am back online, with nothing opened again, I am signed in and both copies are put together. (TC-AC17n, TC-AC17o)
 - On a full phone, signed in, my new progress goes to my account within seconds, with its time, and the phone tells me so in words that are true for a signed-in player. (TC-AC17p, TC-AC17q, TC-AC17r)
 - If that progress has not reached my account yet, Sign out with "Remove my data" asks me first, and clears nothing. Opened again with room, the phone has it back from my account. (TC-AC17s, TC-AC17t)
@@ -3645,8 +3732,20 @@ As a player who taps Delete my account, either all of it goes, or I am told plai
 As a player, signed in or not, I am shown no button that would send a photo or a question of mine to Gemini, and I am never refused.
 - New game has no Scan with camera and no Upload a photo, against the computer, in Pass & Play and online, and Review's why bubble has no Ask why. No empty place is left where they stood, upright, sideways or on a computer. (TC-SC4d, TC-SC4f)
 - On the owner's account both are there and work as before. (TC-SC4e)
-- The two functions that ask Gemini refuse every other account in one plain sentence, before they read the request, count it or send anything, so a call sent past the screen gets nothing. (TC-SC4a, TC-SC4b)
+- The function that asks Gemini refuses every other account in one plain sentence, before it reads the request, counts it or sends anything, so a call sent past the screen gets nothing. Ask why does not ask Gemini at all since SC7 (US-R386). (TC-SC4a, TC-SC4b)
 - The privacy page says the same: both are on the developer's own account only, and no photo and no question of mine goes to Gemini. (TC-SC4c)
+### US-R386 I can ask why a move was good or bad and get an answer, if I say that I am 18 or older
+*Added in batch 18 (#557, builder seat B15), jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (SC7), his own idea of 3:50pm ET and his answer A to question 292 of Wed 23 Dec 2026, with its picture: Claude in place of Gemini, for players who say they are 18 or older. Built and not open: no player sees Ask why until the function is deployed and has answered (his steps: claude/agents/sc7/his-steps.md). Not done on the day it was built, because no build run may ask Claude: the twenty questions about his stored games, each read against the engine, and what a real question costs. The tool for both is claude/agents/sc7/twenty.js.*
+As a player I ask a question of my own about a move in my review, and I know who answers it and what goes there.
+- Before my first question one window says that Claude, an AI made by Anthropic, answers, that my question and this game go there, and that it is for players of 18 and over. I say "I am 18 or older" or "Not now". Nothing is sent before I have said it, by the app or past it. (TC-SC7a, TC-SC7h)
+- I am asked once. My yes is in my account and holds on my other phones. (TC-SC7h, TC-SC7i)
+- Under More settings a switch shows my yes and takes it back. The next question is then refused, on every phone, and nothing goes to Claude. (TC-SC7f, TC-SC7j)
+- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note. (TC-SC7b, TC-SC7h)
+- I may ask 20 questions a day, and the whole app 200. When a limit is reached, also the one for the month, I am told in one plain sentence and my question stays in the box. (TC-SC7d, TC-SC7k)
+- When no answer comes I am told in one plain sentence, and with no connection I still read this game's earlier answers. (TC-SC7c, TC-SC7e, TC-SC7l)
+- Signed out I am asked to sign in first, by the same small window the other parts use. (TC-SC7n)
+- The window and the switch are whole on a small phone, on a phone held sideways and on a computer. (TC-SC7o)
+- The privacy page says all of this, and that Ask why is not open to players yet. Today no player sees it. (TC-SC7g, TC-SC7m)
 ### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
 *Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
 As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
@@ -3835,6 +3934,7 @@ As a player on Home, the line about my coach tells me where it goes, and if I ha
 *Added #553 B3, jobs/the-mastery-plan-sheet-cannot-be-opened-since-the-home-coach-card-stopped-rendering-2026-11-25; his q28 pick A, 25 Nov 2026. Amber: flags/amber-553-coach-line-opens-the-plan. Related: US-HM-09 (the coach line's one row and its at-risk wording, unchanged).*
 As a player on Home, tapping the coach line opens my coach's plan - Today's plan, the training rows and the Mastery plan with its Run rows - over Home, and the suggested lesson is one tap further, as the plan's Coach's pick.
 - From Home at his phone, the small phone and the shorter column, a tap on the coach line opens the plan sheet, and its Run rows can be scrolled to and tapped. (TC-R451)
+- Where Home has no room for the coach line - a game in progress on a full Home, a phone held sideways with a game, the smallest phone held sideways - a Coach button in the foot row opens the same plan by the same rule. (TC-PL10-07, TC-HM13-03, TC-LS27-04; batch 18, #557, B11)
 
 
 ### US-R259 The lesson note's "more" chip is easy to hit
@@ -3938,6 +4038,28 @@ As a player who follows others, I see my own games as mine, and nothing a review
 - While the app still asks whether an account is mine, its reviews put nothing in my drill, but what they found waits, also when I close the app. Yes brings it in at once; No drops it. (TC-RV65g, TC-RV65h, TC-RV65i, TC-RV65j)
 - That holds for a review made on the server, for Brilliants a new grading finds, and for an answer I give on my other phone. (TC-RV65k, TC-RV65l, TC-RV65m)
 
+### US-R331 The privacy, delete and support pages say what the app really does
+*Added in batch 18 (#557, builder seat B15), jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23 (WB3): his question 217 of 19 Dec 2026, the website, then Google Play, then the App Store. Both stores read these pages before they take an app. The privacy page said that our copy of a subscription goes with the account (it does not), that Chess.com and Lichess are asked only when games are fetched (Review asks them each time it opens), and it named neither the photos that come from Google nor how long Google keeps what Gemini is sent. There was no support page.*
+As a player, or as somebody at a store, I can read what the app keeps, why, where, for how long and how I remove it, and it is true.
+- Every sentence of the three pages names what makes it true: a line of the code, a service's own page, or a word that is the owner's to give. When the sentence or the line changes, a check is red until somebody has read both again. (TC-WB3a, TC-WB3b, TC-WB3c, TC-WB3d, TC-WB3e, TC-WB3f, TC-WB3g)
+- Every address the app talks to is named on the privacy page, and each kind of data gets the same five answers. (TC-WB3h, TC-WB3i)
+- A button is named as the app names it. (TC-WB3j)
+- What Apple and Google ask of these pages is one list, each point with its page, its day and the sentence that answers it. (TC-WB3k, TC-WB3l)
+- The pages read well on my phone, on a small one, sideways and on a laptop, and after one visit they open with no connection. (TC-WB3m, TC-WB3n, TC-WB3o, TC-WB3p, TC-WB3q, TC-WB3r)
+- What only the owner can give, his address first of all, is a marked gap; nobody makes one up. (TC-WB3k)
+- The privacy page says who made the chess engine and the four drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
+- It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
+
+### US-R335 The stores get true answers, and texts that say only what the app does
+*Added in batch 18 (#557, builder seat B15), jobs/the-answers-for-both-stores-forms-2026-12-23 (WB9) and jobs/the-store-texts-2026-12-23 (WB11): his question 217 of 19 Dec 2026, and his word of 23 Dec to add now what can be built now. Both stores ask what an app keeps, sends and shows, and both take a false answer as a reason to remove it. The answers and the texts existed nowhere.*
+As the owner, I fill in both stores' forms by copying, and I can stand behind every answer.
+- Every answer names the line of code, or the sentence of our own pages, that makes it true, and it turns red when that line changes. (TC-WB9a, TC-WB9b, TC-WB9c, TC-WB9i)
+- The answers and the privacy page say the same, both ways, and both stores get the same answer about the same data. (TC-WB9d, TC-WB9e, TC-WB9f)
+- What still needs my word is one line each, in a short list at the top; what I have said stands beside it with its day, and each answer that rests on it says so. (TC-WB9g)
+- I open one page on my phone or my laptop and copy: the addresses lead to our pages and the notes for the reviewers name the app's own buttons. (TC-WB9h, TC-WB9j, TC-WB9m, TC-WB9n, TC-WB9o, TC-WB9p, TC-WB9r)
+- A reviewer can see every part: most of the app signed out, and the parts that need an account in pictures from the app itself. What only the developer's own account has is offered to no reviewer. (TC-WB9k, TC-WB9l, TC-WB9q, TC-WB9s)
+- The name line, subtitle, short and full description, keywords, the first what is new and the line over each picture exist in two versions that fit both stores, in plain words, whatever name of up to 16 letters the app gets; the one I picked comes first. (TC-WB11a, TC-WB11e, TC-WB11f, TC-WB11g, TC-WB11i)
+- Every claim in them can be seen on a screen of the app, every number is counted from the app, and Chess.com and Lichess are named only where the app reads a player's games from them. (TC-WB11b, TC-WB11c, TC-WB11d, TC-WB11h)
 ### US-R340 My own account stays on the list, and new games are there when I look
 *Added in batch 18 (#557, builder seat B1), jobs/his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23 (RV70), from the final read of the batch. With eight accounts listed a ninth took the first one off, his own, with all its games and without a word. New games were asked for only when Review was opened, not when he came back to the app with the list open, and a check that failed counted as done. The download button on the folded Add games row opened the whole panel, the accounts changed places while they were refreshed, and a game opened far down the list and closed left the list higher than it was.*
 As a player who plays on Chess.com and looks at my games here, I find my games, my accounts and my place as I left them, and what I have just played on top.
@@ -3970,6 +4092,45 @@ As a player reading a lesson on my phone, I read the whole note, or I am told th
 - Nothing in the bubble is under 12 points. (TC-LS34h)
 - In practice the prompt, the line after a right move and the line after a wrong one are whole, or whole lines and more. (TC-LS34j)
 - This holds for every note of every lesson, at my phone's size, at 375 by 667 and at 320 by 568. (TC-LS34a, TC-LS34k)
+### US-R392 The endgames go from easy to hard, and every gambit has a plan
+*Added in batch 18 (#557, builder seat B5), jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23 (LS38), from the second app audit of 23 Dec 2026 (B2-15). The 21 endgames stood in the order they were added, in one list: Two Bishops Mate, twelve moves and very rare, came fourth, Back-Rank Mate sixth, the two rook endings every player needs tenth and eleventh, Fool's Mate twentieth, and Queen Mate: the Box Method, which teaches the first lesson's method, last. A beginner goes down the page or taps Next. And seven gambits opened with a card that had no plan.*
+As a player who learns the endgames one after the other, I go from the easy mates to the hard ones, and every gambit tells me what to do once its moves are played.
+- The Endgames page has three sections, First mates, Pawns and rooks, Mating pictures, closed with their counts like the other lists. (TC-LS38b)
+- Inside them the lessons go from easy to hard; Lesson N of M, Previous, Next and the list under the count go the same way. (TC-LS38b, TC-LS38c, TC-LS38d)
+- What I have saved stays with its lesson: my place in it, my days and stars, and the last lesson I opened. (TC-LS38e)
+- The filter still finds an endgame by its name. (TC-LS38f)
+- The seven gambits' first cards and More sheets have a plan of one or two sentences. (TC-LS38a, TC-LS38g)
+- A plan says only what its board shows. (TC-LS38h)
+
+### US-R417 No screen of mine stops because the app uses a name that is not there
+*Added in batch 18 (#557, builder seat B5), the lead's order of 24 Dec 2026. The box "We have a new home" (WB4) used the name of a shadow that was defined inside another part of the app. The bundler built it without a word, no test had opened the box in a browser, and showing it would have stopped the whole app on the day of the move to the new address.*
+As a player I open any box or screen, also one that is shown for the first time, and the app does not stop.
+- Every name the app uses is defined in it, or is one of the language's or the browser's own, named one by one. (TC-UN1a, TC-UN1b, TC-UN1c)
+- The same holds for the page's own scripts, the lessons and the part that works with no network. (TC-UN1d, TC-UN1e)
+
+### US-R374 One name for one thing, and words a newcomer knows
+*Added in batch 18 (#557, builder seat B8), jobs/one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23 (HM21), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words: findings B4-03, B4-04, B4-07, B4-08, B4-11 and B4-13, and its table of 120 exact word changes, each checked by a second agent), his "Go" on that audit in chat about 2:30pm ET, and his answer A to question 291 at 4:44pm ET that day: the app says clean run in place of bank a day and flawless, and tier becomes level on the coach's plan. One thing went by two to five names, a number of the puzzle's or the computer's read as the player's own, lessons spoke a private language, and two messages were not true. The lead's word of 24 Dec: a game's More sheet says Review this game during the game too, because Analyze is the name of the free board only. The orchestrator's word: a card of the mistakes drill finished after Show move has no party popper.*
+As somebody new to chess, I understand every word I meet, and a thing I have learned the name of has that name everywhere.
+- Whose number it is stands beside it: under a puzzle's count "level 600", and after a game against the computer "Pip is now 450, a little easier", "a little harder" after my win, "Draw: Pip stays at 500". (TC-HM21a, TC-HM21f, TC-HM21l)
+- A screen is titled with the words on the button that opened it: Practice your mistakes, Pass & Play, Train your openings; my online games are Your online games, and games are added, by whatever way. (TC-HM21a, TC-HM21c)
+- A lesson speaks of clean runs: played with no hints and no wrong moves. Ten of them make it Mastered. It says before I start that a try with a hint does not count, and at the end why one did not and what to do. The rule is the one of 11 November 2026: another lesson in between lets the same lesson count again the same day. (TC-HM21a, TC-HM21c, TC-R191a-e)
+- The coach's plan has levels, and its button says Practice. (TC-HM21a, TC-HM21c, TC-HM21i)
+- A drawn game says what happened: too few pieces left to checkmate, nobody can checkmate any more, the same position three times, 50 moves with no capture or pawn move. (TC-HM21a, TC-PL-066, TC-PL-067)
+- A message is true and says what to do next. (TC-HM21a, TC-R222a-l)
+- None of the old words is painted on a screen I meet, nothing is cut, and a wording that stands on one line is on one line, at my phone's size, at 320 by 568 and sideways. (TC-HM21d, TC-HM21e, TC-HM21g)
+- The trainer's rows add up to the count at its top: the gambits have their row. (TC-HM21h)
+- After Show move in the mistakes drill the line begins with the eye, and nothing about it looks like a win. (TC-HM21j)
+- *Left as they are:* Motif, which came with a layout he picked, and the names only a screen reader speaks. Older lines of this file and of TEST-CASES.md that quote a changed wording mean the new one.
+### US-R391 A side line tells me what it is before it plays
+*Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
+As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.
+- The first time I open a side line the lesson's first card comes up for it: the lesson's name and the line's, its introduction, its plan and Watch the moves. (TC-LS37b)
+- The card never covers the top row, which says both names; the button is under my finger as the card comes up, and what does not fit scrolls. (TC-LS37c)
+- The line waits behind the card and plays when I press the button. (TC-LS37d)
+- It comes once. After that the More sheet has the introduction, under the line's button. (TC-LS37e, TC-LS37g)
+- The heading over the lines is "Other ways this can go". (TC-LS37f)
+- The lesson's own first card is as it was, and a line that shows what goes wrong opens no card. (TC-LS37h)
+- A side line I had left half way before the app had this card shows it once, over the place I left. (TC-LS37i)
 ### US-R412 My username never changes by itself
 *Added in batch 18 (#557, builder seat B1), jobs/his-username-never-changes-by-itself-2026-12-23 (ON9), from the final read of the batch (finding ACCOUNT3-4, tried by the reader with the real service code on a dead line and with the app's own bridge on a store in memory). Each time Friends opened, the app asked my account which username is mine and, when the answer was none, claimed its suggestion for me. On a connection that had just dropped the service's own code did not fail that question: it answered it from its empty memory. The claim then went through when the line was back and deleted the username I had chosen, without a word; a friend who typed my old username read that no player has it, and anyone could take it. The same kind of answer made the sheet say "No friends yet" to a player who has friends and requests.*
 As a signed-in player who chose a username, I keep it until I change it myself, whatever my connection does, and Friends never tells me I have no friends when it has not been able to ask.
@@ -4005,6 +4166,35 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+### US-R356 The games I paste and the games I play here are on both my phones
+*Added in batch 18 (#557, builder seat B2), jobs/his-pasted-games-are-kept-in-the-account-2026-12-23 (AC16), from question q27 of the batch (answer A, the orchestrator, 23 Dec 2026). A game pasted into Review was only on the phone it was pasted on, and "Sign out" with "Remove my data" deleted it for good. Since RV79 the games played here are rows of the same list, so they were lost the same way.*
+As a player with an account, I find the games I pasted and the ones I played here on every phone I sign in on.
+- A game I paste on one phone, or finish there, is on the other after both have been opened, once and with the counts of its review. (TC-AC16a, TC-AC16e, TC-AC16f)
+- A game I remove is removed on both, and stays removed until I paste it again; an online game's own record does not bring it back. (TC-AC16b, TC-AC16g, TC-AC16h, TC-AC16p)
+- After "Sign out" with "Remove my data" and signing in again they are back, with their reviews. (TC-AC16i)
+- My account keeps the newest 20 games I pasted and the last 30 I played here, with their reviews while there is room. Your games tells me how many older ones are on this device only, and the Sign out sheet names them before I tap. (TC-AC16c, TC-AC16j, TC-AC16l; TC-AC13c, TC-AC13d)
+- These games never push my lessons, ratings, mistakes or coach games out of my account: near its limit the reviews stay on the phone first, then the oldest of these games. (TC-AC16d, TC-AC16m, TC-AC16n, TC-AC16o)
+- A change of something else does not send all these games again. (TC-AC16k)
+- The privacy page says what is kept where, and the page on deleting an account that these games go with it. (TC-AC6b, TC-AC6d, TC-AC13b; gate 518)
+- NOT PROVEN HERE: the real service with two phones. To see it: paste a game on one phone, open Review on the other a few seconds later, and find it in Your games.
+### US-R416 A review I made on one phone is a review on my other phone
+*Added in batch 18 (#557, builder seat B2), jobs/a-real-review-is-never-replaced-by-the-other-phones-guess-2026-12-24 (AC21), from the batch's final read (finding ACCOUNT3-8, claude/agents/handover-557/account3.md). The app guesses the grade counts of every listed game on each phone. When I had reviewed a game on one phone, the other kept its guess over the review's counts, and its next backup took the review's counts out of my account.*
+As a player with two phones, I review a game on one of them and find its real counts on the other.
+- When the account brings the review of a game this phone has only guessed, the guess gives way at once, also on the list I have open. (TC-AC21a, TC-AC21f, TC-AC21g, TC-AC21i)
+- My account never loses a review because the other phone has only guessed the game: its backup sends every review the account has, also when this phone cannot store it. (TC-AC21c, TC-AC21h, TC-AC21k)
+- A game I reviewed on both phones keeps, on each, the review made there, as before. (TC-AC21a, TC-AC21j)
+- Counts made for the other player's moves are not taken for mine. (TC-AC21b)
+- When I move to the app's new address the same holds, and a game I pasted or played here brings its review's counts along. (TC-AC21d, TC-AC21e)
+### US-R415 On a shared phone I start with my own settings and my own free looks
+*Added in batch 18 (#557, builder seat B2), jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23 (AC20), from the batch's final read (findings ACCOUNT3-2 and ACCOUNT3-7, claude/agents/handover-557/account3.md). The last player's sound, pieces, evaluation bar, graph, board depth and Coach look went into my account when I signed in on his phone, and from there to my own phone; and my account was charged with his three free looks at the Coach.*
+As a player who signs in on a phone somebody else has signed out of, I get what is mine and nothing of his.
+- Nothing he had set goes into my account, and nothing of it comes to my own phone. (TC-AC20d, TC-AC20f, TC-AC20g, TC-AC20h, TC-AC20j)
+- On his phone I see my own settings as my account has them. In a new account of mine there are none yet, and the phone keeps the look it had until I change it. (TC-AC20e, TC-AC20g, TC-AC20h)
+- What I then set myself goes into my account, also when it is the same as he had. (TC-AC20i)
+- I have my own three free looks at the Coach. Signed out again, the phone hands nobody three more. (TC-AC20k, TC-AC20l)
+- While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back, his hint choices too. (TC-AC20c, TC-AC20m, TC-AC20o)
+- What I chose and used before I made my account goes into it, as before. (TC-AC20n)
+- What a cleared phone keeps is one list, and each thing in it is either the phone's own or a player's. (TC-AC20a)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
@@ -4050,7 +4240,7 @@ STATE: PARTIAL. The button `⚡ Quick match` is on the Online screen of the New 
 As a signed-in player on the Online screen, one tap searches for an opponent, and I can stop the search.
 - Signed out, the Online screen offers 'Sign in with Google' and shows no Quick match button, so nothing can be searched. (WITHDRAWN, batch 18 B3: this line read "Signed out, the tap says 'Sign in first: open menu, Account.' and searches nothing." - that sentence is in `onlineQuickMatch`, but signed out the button that calls it is not rendered, so no player sees it; measured by gate 425 block C.)
 - Searching shows that it is searching, with a way to cancel; cancelling ends it at once.
-- A match starts the game with my colour set and the board reset; a failed search says 'Matchmaking is unavailable right now: you can still play by invite code.'
+- A match starts the game with my colour set and the board reset; a failed search says 'Quick match is not available right now. You can still play a friend with an invite code.'
 
 ### US-FT-06 - friends: add a friend and play them
 STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap opens the small sign-in pop-up under 'Sign in to add friends' (batch 18 AC8; gates 425 and 439). Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.

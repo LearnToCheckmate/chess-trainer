@@ -1,0 +1,73 @@
+{
+ "job": "side-lines-show-their-introduction-2026-12-23",
+ "about": "LS37 (batch 18, B5; the second app audit's B2-18): the first time a side line is opened its first card comes up - its name, its introduction, its plan and Watch the moves (Got it, play until HM21) - and the demo waits behind it; it comes once, then the More sheet has the introduction; the card never covers the top row; the heading over the lines is 'Other ways this can go'. Gate 576 picks the lines from the More sheet and finds the card by its button and its words. HERE THE GATE READS THE THREE LINES WITH THE MOST TO SAY (CT_G576_N=3) at his phone in the Home Screen app (375x761, real insets), on its side (812x375, real insets) and at 320x568: the count of all 49 is the whole gate's. NOT covered: a tablet and a computer window (the whole gate reads them), the coach's Run onto a side line (gate 525), his look.",
+ "gate": "gates/regress/576-a-side-line-says-what-it-is-before-it-plays.js",
+ "cmd": [
+  "node",
+  "gates/regress/576-a-side-line-says-what-it-is-before-it-plays.js"
+ ],
+ "env": {
+  "CT_G576_GEOS": "app,side,se",
+  "CT_G576_N": "3"
+ },
+ "checks": [
+  "TC-LS37[b-k] ",
+  "TC-LS37m "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his-phone-home-screen-app",
+   "match": "^375x761\\+51,31 "
+  },
+  {
+   "name": "his-phone-sideways",
+   "match": "^812x375 sideways "
+  },
+  {
+   "name": "small",
+   "match": "^320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-side-line-plays-at-once",
+   "patch": "breaks/576-a-side-line-plays-at-once.diff",
+   "why": "the tree before: a side line starts to play the moment it is picked, and nothing says what it is",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "his-phone-sideways",
+    "small"
+   ]
+  },
+  {
+   "name": "the-card-comes-every-time",
+   "patch": "breaks/576-the-card-comes-every-time.diff",
+   "why": "the card comes up again each time the line is opened, after a reload too",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "his-phone-sideways",
+    "small"
+   ]
+  },
+  {
+   "name": "the-card-covers-the-top-row",
+   "patch": "breaks/576-the-card-covers-the-top-row.diff",
+   "why": "the card stands in the middle whatever is under it: on a phone held sideways it lies over the row that says the lesson's name and the line's",
+   "mustFailIn": [
+    "his-phone-sideways"
+   ]
+  },
+  {
+   "name": "the-sheet-says-only-the-plan",
+   "patch": "breaks/576-the-sheet-says-only-the-plan.diff",
+   "why": "the More sheet has the line's plan and not its introduction, so after the first time nothing says what the line is",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "his-phone-sideways",
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

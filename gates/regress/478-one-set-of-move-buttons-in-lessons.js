@@ -99,8 +99,8 @@ async function black(){const at='320x568',T=at+' Sicilian Defense: ';const b=awa
   const warn=()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="lesson-bubble"] [data-ct="lesson-hint-warn"]')][0];return e?(e.innerText||'').trim():'';});
   try{await openAt(b,/^Sicilian Defense$/);await toPractice(b);w0=await warn();await D.tapBtn(b,/^Hints$/,400);won=await warn();await D.tapBtn(b,/^Hints$/,400);await play(b,R,'b',1,2);w1=await warn();await play(b,R,'b',3,R.length-1);await b.settle(900);fin=await note(b);
     days=await b.page.evaluate(()=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}')['Sicilian Defense'];return p&&p.days?p.days.length:0;}catch(e){return -1;}});}catch(e){err=short(e);}
-  say(!err&&/^Using \S+ means this run won\u2019t bank a day\.$/.test(w0)&&/^Hints are on, so this run won\u2019t bank a day\.$/.test(won)&&w1==='',T+'TC-LS22i playing Black the bulb\'s line is there before the first move ("'+w0+'"; with the bulb on "'+won+'") and gone after it',{err,w1});
-  say(!err&&/Complete!/.test(fin)&&/Flawless/.test(fin)&&days===1,T+'TC-LS22i the bulb switched on and off before the first move leaves the run clean: "'+fin.slice(0,90)+'", days kept '+days,{err});
+  say(!err&&/^You can use a hint, but then this try does not count\.$/.test(w0)&&/^Hints are on, so this try does not count\.$/.test(won)&&w1==='',T+'TC-LS22i playing Black the bulb\'s line is there before the first move ("'+w0+'"; with the bulb on "'+won+'") and gone after it',{err,w1});
+  say(!err&&/Complete!/.test(fin)&&/No mistakes/.test(fin)&&days===1,T+'TC-LS22i the bulb switched on and off before the first move leaves the run clean: "'+fin.slice(0,90)+'", days kept '+days,{err});
   say(b.errs.length===0,at+' TC-LS22 zero app errors',b.errs.slice(0,3));await b.close();}
 
 // ── runs that did not end the book's way ──

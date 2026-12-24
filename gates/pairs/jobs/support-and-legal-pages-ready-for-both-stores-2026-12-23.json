@@ -1,0 +1,82 @@
+{
+ "job": "support-and-legal-pages-ready-for-both-stores-2026-12-23",
+ "about": "batch 18 #557 B15, WB3: every sentence of the support, privacy and delete pages has its proof (a line of code that stands where the table says, a word that stands nowhere, a service's own page, or a word that is Kunal's), no sentence has changed since its proof was read, every address the app and its server talk to is named, each kind of data gets the same five answers, and each point Apple and Google ask of these pages has the sentence that answers it (TC-WB3a..l, store/pages/check.js, run by gate 518). As drawn at kunal761, se, 812x375 and 1280x800: the pages are whole, their texts have their contrast, their links take a tap of 44, their lines are short enough on a laptop, and with the network off each opens and is itself (TC-WB3m..r). NOT covered: whether a proof really proves its sentence and whether a sentence reads well (a person reads that); the values Kunal has not given yet; Safari.",
+ "gate": "gates/regress/518-the-pages-say-what-the-code-does.js",
+ "checks": [
+  "^TC-WB3[a-r] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-table",
+   "match": "^TC-WB3[a-l] "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-WB3[m-r] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-WB3[m-r] se "
+  },
+  {
+   "name": "w812h375",
+   "match": "^TC-WB3[m-r] w812h375 "
+  },
+  {
+   "name": "w1280h800",
+   "match": "^TC-WB3[m-r] w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-sentence-changed-and-nobody-read-its-proof",
+   "patch": "breaks/518-a-sentence-changed-and-nobody-read-its-proof.diff",
+   "why": "somebody writes that a photo is kept for a day; the proof beside the sentence still says it is not kept",
+   "mustFailIn": [
+    "the-table"
+   ]
+  },
+  {
+   "name": "deleting-an-account-leaves-the-chat",
+   "patch": "breaks/518-deleting-an-account-leaves-the-chat.diff",
+   "why": "a later build stops removing a player's messages when the account goes, and the pages still say they go",
+   "mustFailIn": [
+    "the-table"
+   ]
+  },
+  {
+   "name": "the-app-asks-an-address-the-page-does-not-name",
+   "patch": "breaks/518-the-app-asks-an-address-the-page-does-not-name.diff",
+   "why": "a later build sends something to a new service and nobody tells the privacy page",
+   "mustFailIn": [
+    "the-table"
+   ]
+  },
+  {
+   "name": "the-alerts-are-switched-on-and-the-page-says-they-are-not",
+   "patch": "breaks/518-the-alerts-are-switched-on-and-the-page-says-they-are-not.diff",
+   "why": "the day the alerts are switched on (ON6), the privacy page still says that they are not and that the app sends no notifications",
+   "mustFailIn": [
+    "the-table"
+   ]
+  },
+  {
+   "name": "a-line-that-does-not-wrap",
+   "patch": "breaks/518-a-line-that-does-not-wrap.diff",
+   "why": "the delete page scrolls sideways on a phone",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  },
+  {
+   "name": "the-pages-are-not-kept-for-offline",
+   "patch": "breaks/518-the-pages-are-not-kept-for-offline.diff",
+   "why": "the worker no longer stores the pages, so with no network they do not open",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ]
+}

@@ -268,7 +268,7 @@ L.run(async()=>{
     const qm=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="paste-help"]');if(!e)return null;const r=e.getBoundingClientRect();const bar=document.querySelector('[data-ct="tabbar"]');const fold=bar?bar.getBoundingClientRect().top:innerHeight;return {top:Math.round(r.top),bottom:Math.round(r.bottom),h:Math.round(r.height),fold:Math.round(fold)};});
     L.say(!!qm&&qm.top>=0&&qm.bottom<=qm.fold&&qm.h>=44,geo+': TC-R40-HELP-REST the paste row\'s "?" (the how-to) is ON SCREEN AT REST, at least 44px ('+JSON.stringify(qm)+')',qm);
     try{await b.page.locator('[data-ct="paste-help"]').click();await b.settle(400);}catch(e){L.note(geo+' ? tap: '+String(e).slice(0,100));}
-    const help=await reach(b,/Getting your game from Chess\.com/i);
+    const help=await reach(b,/Copying a game from Chess\.com or Lichess/i);
     HELP_REST[geo]=help.found?!!help.onScreenAtRest:null;
     L.say(help.found,geo+': the help text the report named is on this screen at all',help);
     // TC-R40-HELP-REST [#548, item (79); the orchestrator's ruling on jobs/gate-40s-named-help-text-assertion-is-on-screen-at-

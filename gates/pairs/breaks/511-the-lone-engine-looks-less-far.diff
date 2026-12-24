@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3454434..e08234b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12247,7 +12247,7 @@ function AppMain(){
+            Blunder 1 -> 0 (15...Nxd7, the move that allows mate). Now the groups and the fresh start of each are the pool's, and so are the
+            numbers. */
+         _eng.path='one';
+-        await _block((i,f)=>_ev1(_fen(i),MT,16,f),0,N);   /* #377: the SAME depth the pool uses (DCAP in sfEvalOn). If one of these moves, the other must move with it - gate 33 asserts both. */
++        await _block((i,f)=>_ev1(_fen(i),MT,14,f),0,N);   /* #377: the SAME depth the pool uses (DCAP in sfEvalOn). If one of these moves, the other must move with it - gate 33 asserts both. */
+       }
+       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: a pass stopped from outside (stopDeep) returns from its blocks without throwing; it must not reach the store */
+       /* #375: reusing a worker's table between neighbouring positions is what keeps a review fast, but a table

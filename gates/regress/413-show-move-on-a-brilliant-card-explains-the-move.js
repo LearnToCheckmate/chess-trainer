@@ -30,8 +30,11 @@ const san=(p,m)=>E.toSAN(p,m,E.applyMove(p.board,m));
 const mk=(id,whyOf,ts)=>{const t=T.find(x=>x.id===id);const pos=E.fromFEN(t.fen);const m=E.getLegal(pos).find(x=>E.cleanSAN(san(pos,x))===E.cleanSAN(t.san));
   const S=san(pos,m);const why=whyOf?whyOf(pos,m):undefined;
   const c={fen:t.fen,uci:E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo||''),label:'Brilliant',ts,last:null,no:20};if(why!=null)c.why=why;return {c,pos,m,S,why};};
-// FT01's sentence, written by the review's own builder from the engine facts it stores (the give and the refutation line)
-const A=mk('FT01',(pos,m)=>E.brilCardWhy({gate:{gT:'b',gSq:'h7',capT:'p'},motifs:[],evalAfter:2.4},'w','If Kxh7, Qxh5+ Kg8 and you are winning.',{pos,move:m}),1791000000000);
+// FT01's sentence, written by the review's own builder from the engine facts it stores (the give and the line)
+// RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): the builder takes the review's line (engine moves, the Brilliant first) where it
+// took the finished sentence of a search of its own. The line here is 17.Bxh7+ Kh8: the sentence this gate used to hand in, "If Kxh7, Qxh5+ Kg8 and you are winning.", is not a
+// line of this position (the queen on c2 holds the bishop, so the king cannot take it).
+const A=mk('FT01',(pos,m)=>E.brilCardWhy({gate:{gT:'b',gSq:'h7',capT:'p'},motifs:[],evalAfter:2.4},'w',['e4h7','g8h8'],{pos,move:m}),1791000000000);
 const B=mk('FT12',null,1791000000100);
 const WANT_A='👁 Play '+E.brilShowTxt({explain:A.why},A.pos,A.S);
 const WANT_B='👁 Play '+E.brilShowTxt({},B.pos,B.S);
@@ -40,7 +43,7 @@ const showBtn=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[
 L.run(async()=>{
   // sm0: the shipped function's own fixtures (pure)
   const s0=E.brilShowTxt({explain:A.why},A.pos,A.S),s1=E.brilShowTxt({explain:'Tal. Tal gave up a piece and the position still read +2.0 for Tal. Hard to see, and it holds.',who:'Tal'},A.pos,A.S);
-  L.say(/^You gave up the bishop for a pawn\. If Kxh7, /.test(A.why||'')&&s0==='Bxh7+. You give up the bishop for a pawn. If Kxh7, Qxh5+ Kg8 and you are winning.'&&s1==='Bxh7+. Tal gives up a piece and the position still reads +2.0 for Tal. Hard to see, and it holds.',
+  L.say(A.why==='You gave up the bishop for a pawn. Black does best to leave it, and you win a pawn.'&&s0==='Bxh7+. You give up the bishop for a pawn. Black does best to leave it, and you win a pawn.'&&s1==='Bxh7+. Tal gives up a piece and the position still reads +2.0 for Tal. Hard to see, and it holds.',
     'TC-R557sm0 PRECONDITION the shipped brilShowTxt: the review\'s sentence "'+A.why+'" -> "'+s0+'"; a famous card -> "'+s1+'" (source '+E.SOURCE_MD5+')');
   for(const geo of GEOS){const G=geo+': ';
     const b=await L.launch({geo,name:'g413-'+geo,store:{ct_mybrilliancies:[A.c,B.c],ct_bril_reset_v1:'1',ct_pool:'3'}});let ok=true;
@@ -58,10 +61,10 @@ L.run(async()=>{
       if(k===0){try{const nx=b.page.locator('[data-ct="drill-next"]');await nx.first().click({timeout:3000});await b.settle(1000);}catch(e){L.note(G+'next: '+String(e).slice(0,120));}}
     }
     const a=seen.A&&seen.A.m1,bb=seen.B&&seen.B.m1;
-    L.say(!!a&&a.txt===WANT_A&&!/squares highlighted/.test(a.txt)&&/You give up the bishop for a pawn/.test(a.txt)&&!/You gave up/.test(a.txt),
+    L.say(!!a&&a.txt===WANT_A&&!/The two squares are lit/.test(a.txt)&&/You give up the bishop for a pawn/.test(a.txt)&&!/You gave up/.test(a.txt),
       G+'TC-R557sm2 Show move on the card with a sentence says what the move does: "'+(a&&a.txt)+'"',{want:WANT_A,got:a&&a.txt});
     L.say(!!a&&a.txt.indexOf('👁 Play '+A.S+'.')===0&&A.c.uci==='e4h7',G+'TC-R557sm4 the line names the card\'s stored answer, '+A.S+' ('+A.c.uci+'), the move the reveal shows on the board');
-    L.say(!!bb&&bb.txt===WANT_B&&!/squares highlighted/.test(bb.txt)&&/You give up the rook on e4 for a knight/.test(bb.txt),
+    L.say(!!bb&&bb.txt===WANT_B&&!/The two squares are lit/.test(bb.txt)&&/You give up the rook on e4 for a knight/.test(bb.txt),
       G+'TC-R557sm5 Show move on a card with no stored sentence reads the board: "'+(bb&&bb.txt)+'"',{want:WANT_B,got:bb&&bb.txt});
     L.say(b.errs.length===0,G+'TC-R557sm6 zero app errors',b.errs.slice(0,3));await b.close();
   }

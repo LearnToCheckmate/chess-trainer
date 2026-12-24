@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d06dff4..365c885 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5723,3 +5723,3 @@ const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorag
+    challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
+-const ALERTS_DEFAULT=false;
++const ALERTS_DEFAULT=true;
+ const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_alertson'):null;return v==='1'?true:v==='0'?false:ALERTS_DEFAULT;}catch(e){return ALERTS_DEFAULT;}})();

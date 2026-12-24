@@ -8,10 +8,13 @@
 // question box and this game's earlier questions and answers, kept on the device per game (ct_askwhy). A question goes through
 // window.CTCloud.askWhy to the Cloud Function 'askWhy' (functions/index.js; its checks and prompt in functions/askwhy.js), which holds the
 // model's key and a per-account daily limit. Kunal deploys the function; nothing here reaches a network.
+// RE-KEYED batch 18 SC7 (jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23): Claude answers in place of Gemini, for an account that said it is 18 or older. So every account
+// here carries that yes, the reply comes in the shape of Anthropic's Messages API and the question is read out of its one message; and the app opens the sheet for somebody signed in (signed out
+// the tap is the small sign-in pop-up). What is asked of the function and of the sheet is what it was. The yes, the window and the caps are gate 571's.
 // WHAT IT READS:
 //  SERVER, in plain Node: functions/index.js with firebase-functions and firebase-admin replaced by stand-ins (gate 126's route: onCall
 //   returns its handler, the _limits counter is an in-memory map) and fetch replaced by a stand-in that records the request and answers in
-//   Gemini's shape. TC-R555aw1 signed out refused; aw2 an empty question and a bad position refused with a sentence; aw3 the 21st question of
+//   Claude's shape. TC-R555aw1 signed out refused; aw2 an empty question and a bad position refused with a sentence; aw3 the 21st question of
 //   a day refused with the limit's sentence and the 20 before it answered (a second account is not limited by the first); aw4 the request
 //   carries the key, the question inside its tags, the position, the move, its better move and at most four earlier questions and answers;
 //   aw5 the answer is the reply's text with thought parts skipped.
@@ -43,17 +46,16 @@ L.run(async()=>{
   Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f}) /* #555 B2 job 51: index.js defines reviewRun on a Firestore write */,
     HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:()=>({value:()=>''}),info(){},warn(){},error(){}};
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),
-      // batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23): askWhy answers for the owner's account only and reads users/{uid} for it,
-      // so every account this half calls with is an owner here (its document carries dev true) and the lines below read the function as the owner
-      // meets it, the count for each account apart as before. Who is refused, and that nothing is counted or sent for them, is gate 569's.
-      firestore:()=>({collection:(c)=>({doc:(id)=>({id,get:async()=>({exists:c==='users',data:()=>(c==='users'?{dev:true}:{})})})}),runTransaction:async f=>f({get:async(ref)=>({exists:lim.has(ref.id),data:()=>lim.get(ref.id)||{}}),set(ref,v){lim.set(ref.id,Object.assign({},lim.get(ref.id)||{},v));}})})};
+      // batch 18 SC7: askWhy answers for an account that has said yes and reads users/{uid} for it, so every account this half calls with has (ask18 true), the count
+      // for each account apart as before. Who is refused, and that nothing is counted or sent for them, is gate 571's.
+      firestore:()=>({collection:(c)=>({doc:(id)=>({id,get:async()=>({exists:c==='users',data:()=>(c==='users'?{ask18:true}:{})})})}),runTransaction:async f=>f({get:async(ref)=>({exists:lim.has(ref.id),data:()=>lim.get(ref.id)||{}}),set(ref,v){lim.set(ref.id,Object.assign({},lim.get(ref.id)||{},v));}})})};
     return orig.call(this,r,...a);};
   try{delete require.cache[require.resolve(FN)];ex=require(FN);}catch(e){L.note('functions/index.js did not load: '+e.message);}finally{Module._load=orig;}
   H=ex&&ex.askWhy&&ex.askWhy.fn;
   L.say(typeof H==='function','TC-R555aw1 PRECONDITION functions/index.js exports the askWhy callable',{exports:ex?Object.keys(ex):null});
   if(H){
    const reqs=[];const realFetch=global.fetch;
-   global.fetch=async(url,o)=>{reqs.push({url,o,body:JSON.parse(o.body)});return {ok:true,json:async()=>({candidates:[{content:{parts:[{thought:true,text:'(thinking about the knight)'},{text:'Because 10.Nxb5 '},{text:'opens the b-file.'}]}}]}),text:async()=>''};};
+   global.fetch=async(url,o)=>{reqs.push({url,o,body:JSON.parse(o.body)});return {ok:true,json:async()=>({type:'message',role:'assistant',stop_reason:'end_turn',content:[{type:'thinking',thinking:'(thinking about the knight)',signature:'x'},{type:'text',text:'Because 10.Nxb5 '},{type:'text',text:'opens the b-file.'}],usage:{input_tokens:900,output_tokens:300}}),text:async()=>''};};
    const call=async(data,uid)=>{try{return {r:await H({auth:uid===null?null:{uid:uid||'gate-uid'},data})};}catch(e){return {e:{code:e.code,msg:e.message}};}};
    const FEN='r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R b kq - 1 11';
    const base={question:'Why was this good?',fen:FEN,move:'11.Bxb5',grade:'Best',best:'Nxb5',pgn:'1. e4 e5 2. Nf3 d6',history:[]};
@@ -65,8 +67,8 @@ L.run(async()=>{
       'TC-R555aw2 an empty question and an unreadable position are refused with a sentence the app shows, before anything is sent',{a2,a2b});
     const hist=[1,2,3,4,5,6].map(i=>({q:'q'+i,a:'a'+i}));
     const first=await call({...base,history:hist,question:'x'.repeat(400)});
-    const B=reqs[0]&&reqs[0].body,T=B&&B.contents&&B.contents[0].parts[0].text||'';
-    L.say(!!first.r&&reqs.length===1&&reqs[0].o.headers['x-goog-api-key']==='test-key'&&/generativelanguage\.googleapis\.com/.test(reqs[0].url),'TC-R555aw4 the first good question goes to the model once, with the key in its header',{url:reqs[0]&&reqs[0].url});
+    const B=reqs[0]&&reqs[0].body,T=B&&B.messages&&B.messages[0].content||'';
+    L.say(!!first.r&&reqs.length===1&&reqs[0].o.headers['x-api-key']==='test-key'&&/^https:\/\/api\.anthropic\.com\//.test(reqs[0].url),'TC-R555aw4 the first good question goes to the model once, with the key in its header',{url:reqs[0]&&reqs[0].url});
     const qm=T.match(/<question>([\s\S]*)<\/question>/);
     L.say(!!qm&&qm[1]==='x'.repeat(300)&&T.includes(FEN)&&/11\.Bxb5/.test(T)&&/better move there was: Nxb5/.test(T)&&/graded it Best/.test(T)&&T.includes('1. e4 e5'),
       'TC-R555aw4 the prompt carries the question in its tags (cut to 300), the position, the move and its grade, the better move and the game',{len:qm&&qm[1].length,head:T.slice(0,120)});
@@ -91,15 +93,22 @@ L.run(async()=>{
        if(mode==='unauth'){const e=new Error('unauthenticated');e.code='functions/unauthenticated';return Promise.reject(e);}
        if(mode==='limit'){const e=new Error('That is enough questions for today. Ask again tomorrow.');e.code='functions/resource-exhausted';return Promise.reject(e);}
        return new Promise(r=>setTimeout(()=>r({answer:'Answer '+window.__askCalls.length+': '+d.question.split('').reverse().join('')}),300));};},mode);
+   // batch 18 SC7: the sheet opens for somebody who is signed in. The page's own bridge says so (its _emit, as gates/drive/scan.js signs in); its account cannot be read here, which counts as
+   // "the function decides" (gate 571 reads the window an account without the yes gets)
+   const signIn=async()=>{await b.page.evaluate(()=>{const C=window.CTCloud;if(C&&C._emit)C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});});await b.settle(250);};
    const rd=()=>b.page.evaluate(()=>{const q=s=>document.querySelector(s);const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,h:Math.round(r.height*10)/10,w:Math.round(r.width*10)/10};};
      return {sheet:R(q('[data-ct="ask-sheet"]')),input:R(q('[data-ct="ask-input"]')),send:R(q('[data-ct="ask-send"]')),open:R(q('[data-ct="rev-ask-open"]')),
        qs:[...document.querySelectorAll('[data-ct="ask-q"]')].map(e=>e.innerText),as:[...document.querySelectorAll('[data-ct="ask-a"]')].map(e=>e.innerText),
        empty:!!q('[data-ct="ask-empty"]'),msg:(q('[data-ct="ask-msg"]')||{}).innerText||'',vh:innerHeight,calls:(window.__askCalls||[]).slice()};});
-   let ok=true;try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);}catch(e){ok=false;L.note(geo+': reaching ply 10 threw '+e.message);}
+   // RE-KEYED batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23) for RV64 (jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23): it was b.tapCt, the middle
+   // of the button's box wherever that is. In the white bubble at 375x761 the button follows the text in the part that scrolls and that middle lies on Previous move, under the bubble's
+   // foot. gradeTap scrolls the bubble as a finger does and throws when what is under the press is not the button, so a press on something else is a red, never a pass.
+   const openAsk=async(wait)=>{try{await RV.gradeTap(b,'rev-ask-open',wait);}catch(e){L.note(geo+': '+e.message);}};
+   let ok=true;try{await RV.states['moves-ply10'](b);await signIn();await RV.gradeSheet(b,true);}catch(e){ok=false;L.note(geo+': reaching ply 10 threw '+e.message);}
    const bd0=await b.board();const r0=await rd();
    L.say(ok&&!!r0.open&&r0.open.h>=44,geo+': TC-R555aw6 the grade sheet at ply 10 carries the Ask why button, '+(r0.open&&r0.open.h)+' tall',r0.open);
    if(!r0.open){L.note(geo+': no Ask why button - the rest of this geometry is NOT RUN');await b.close();continue;}
-   await stub('ok');await b.tapCt('rev-ask-open',500);const r1=await rd();const bd1=await b.board();
+   await stub('ok');await openAsk(500);const r1=await rd();const bd1=await b.board();
    L.say(!!r1.sheet&&!!r1.input&&r1.empty&&r1.qs.length===0,geo+': TC-R555aw6 it opens the Ask why sheet with its question box and no questions yet',{sheet:r1.sheet,empty:r1.empty});
    L.say(!!r1.sheet&&r1.sheet.top>=0&&r1.sheet.bottom<=r1.vh+0.5&&!!r1.send&&r1.send.h>=44&&r1.input.h>=44,geo+': TC-R555aw6 the sheet is on screen ('+(r1.sheet&&r1.sheet.top)+'..'+(r1.sheet&&r1.sheet.bottom)+' of '+r1.vh+'), the box and the Ask button 44 tall or more',{input:r1.input,send:r1.send});
    L.say(!!bd0&&!!bd1&&bd0.w===bd1.w&&bd0.y===bd1.y,geo+': TC-R555aw6 the board does not move or shrink under the sheet ('+(bd0&&bd0.w)+' at '+(bd0&&bd0.y)+')',{bd0,bd1});
@@ -114,9 +123,9 @@ L.run(async()=>{
    L.say(x2.qs.length===2&&/Why is Nxb5 good here\?/.test(x2.qs[0])&&/what if Black takes back/.test(x2.qs[1])&&/^Answer 1/.test(x2.as[0])&&/^Answer 2/.test(x2.as[1])&&!x2.empty,geo+': TC-R555aw7 both questions and answers are listed in order',{qs:x2.qs,as:x2.as});
    const inp=await b.page.evaluate(()=>(document.querySelector('[data-ct="ask-input"]')||{}).value);
    L.say(inp==='',geo+': TC-R555aw7 the box is empty again after an answer',inp);
-   await b.tapCt('ask-close',300);const x3=await rd();await b.tapCt('rev-ask-open',400);const x4=await rd();
+   await b.tapCt('ask-close',300);const x3=await rd();await openAsk(400);const x4=await rd();
    L.say(!x3.sheet&&x4.qs.length===2&&x4.as.length===2,geo+': TC-R555aw8 closed and opened again, the sheet lists this game\'s two questions and answers',{closed:!x3.sheet,qs:x4.qs.length});
-   await b.page.reload();await b.settle(1200);let ok2=true;try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await b.tapCt('rev-ask-open',400);}catch(e){ok2=false;}
+   await b.page.reload();await b.settle(1200);let ok2=true;try{await RV.states['moves-ply10'](b);await signIn();await RV.gradeSheet(b,true);await openAsk(400);}catch(e){ok2=false;}
    const x5=await rd();
    L.say(ok2&&x5.qs.length===2&&/Why is Nxb5/.test(x5.qs[0]),geo+': TC-R555aw8 after a reload the same game\'s questions are still there ('+x5.qs.length+')',x5.qs);
    // the failures: each shows its words and adds nothing

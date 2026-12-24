@@ -66,7 +66,7 @@ async function end(b,shotName){
   if(a){o.live=!(await look(b)).card;await b.page.mouse.click(a.x,a.y);o.taps=2;await b.settle(250);}
   return o;}
 const again=async(b)=>{await P.tapBtn(b,/^Rematch$/,800);await P.ensureMovesShown(b).catch(()=>{});};
-const nobody=(t)=>!/win|won|los|lost|resign|strength/i.test(t||'');
+const nobody=(t)=>!/win|won|los|lost|resign|strength| is now \d| stays at \d|a little (easier|harder)/i.test(t||'');
 
 // ── 01 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function asWhite(geo){
@@ -184,7 +184,7 @@ async function threefold(){
     try{
       await P.states['pp-m0'](b);let was=null;for(let i=0;i<moves.length;i++){await b.move(moves[i][0],moves[i][1],220);if(i===moves.length-2)was=await look(b);}await b.settle(300);const n=await P.plies(b),r=await cardUp(b);
       L.say(n===at&&!!was&&!was.card&&was.rematch===null&&was.hint!==null,T+before,{plies:n,card:was&&was.card&&was.card.t,rematch:was&&was.rematch,hint:was&&was.hint});   // Hint is there and dimmed in Pass and Play; a finished game has Rematch in its place
-      L.say(!!r.card&&r.card.t==='Draw Threefold repetition',T+'the draw is called on move '+Math.ceil(at/2)+(at%2?'':'...')+', when it happens',{card:r.card&&r.card.t,line:r.line&&r.line.t});
+      L.say(!!r.card&&r.card.t==='Draw Same position three times',T+'the draw is called on move '+Math.ceil(at/2)+(at%2?'':'...')+', when it happens',{card:r.card&&r.card.t,line:r.line&&r.line.t});
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
   }

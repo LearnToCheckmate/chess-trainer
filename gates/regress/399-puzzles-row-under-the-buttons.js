@@ -32,11 +32,12 @@
 const L=require('../lib');const Z=require('../drive/puzzles');const {COMP}=require('../contrast');
 const GEOS=(process.env.CT_G399_GEOS||'kunal761,390,w414').split(',');
 const STATES=(process.env.CT_G399_STATES||'train,train-solved,free-play-next').split(',');
+const GO={train:'train-first','train-solved':'first-solved','train-hint':'first-hint','train-fail':'first-fail'}; /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */ /* these states on the rank's first puzzle: the count reads number 1 */
 const BOARD={kunal761:[226,375],'390':[226,390],w414:[226,414]};
 L.run(async()=>{
  for(const geo of GEOS)for(const st of STATES){const tag=geo+' '+st;
   const b=await L.launch({geo,name:'g399-'+geo+'-'+st,store:{ct_pool:'3'}});await b.open();let ok=true;
-  try{await Z.states[st](b);await b.settle(1000);await b.page.evaluate(COMP);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
+  try{await Z.states[GO[st]||st](b);await b.settle(1000);await b.page.evaluate(COMP);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
   const m=ok?await b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:+r.left.toFixed(1),t:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),r:+r.right.toFixed(1),b:+r.bottom.toFixed(1)};};
     const vis=e=>{const r=e.getBoundingClientRect();const cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none';};
     const byName=n=>[...document.querySelectorAll('button[aria-label="'+n+'"]')].filter(vis).sort((p,q)=>q.getBoundingClientRect().top-p.getBoundingClientRect().top)[0]||null;
