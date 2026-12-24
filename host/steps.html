@@ -30,8 +30,11 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 .where,.back,.look{border-left:3px solid var(--ok);padding:2px 0 2px 10px;margin:10px 0 0;font-size:16px}
 .back{border-color:var(--gold)}.look{border-color:var(--ac)}
 .where b{color:var(--ok)}.back b{color:var(--gold)}.look b{color:var(--ac2)}
-.fields{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.03)}
-.fields b{font:600 16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.fields{display:grid;margin:8px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.03)}
+.fields span{font-size:15px;color:var(--mut)}
+.fields b{font:600 17px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#fff;overflow-wrap:normal;margin:0 0 8px}
+.fields b:last-child{margin:0}
+@media(min-width:560px){.fields{grid-template-columns:max-content 1fr;gap:4px 18px}.fields b{margin:0}}
 .read{font-size:15px;color:var(--mut);margin:8px 0 0}
 .read a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
 .small{font-size:15px;color:var(--mut)}
