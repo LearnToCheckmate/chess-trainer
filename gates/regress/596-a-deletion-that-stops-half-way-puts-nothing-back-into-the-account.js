@@ -21,6 +21,8 @@
 //         last step (a fresh sign-in wanted; the line dropped): the app is told at once and on the error, and no kind of write makes the document again, no read answers, no username is
 //         claimed; (g) a second try he closes keeps the hold, a third finishes; (h) a refused step: his progress stays, the hold ends; (i) no sign-in, or the files not in: the hold ends;
 //         (j) the whole deletion, in its order.
+//  drops  [batch 18 B44, the final read's AO-6] index.html's own bridge on firestore.rules itself (gates/drive/bridge.js), in node: (aa) the line goes at each question of the deletion in turn and is back a
+//         moment later: it stops and says so, or nothing of his is left; the second tap finishes.
 //  again  the reader's case (the last step wants a fresh sign-in): the words; (m) a lesson marked and (n) coming back after 22 seconds leave the account absent, and the app asks the
 //         bridge for nothing; (o) a second try he closes: the words, and still nothing; (p) the app opened again: signed out and told, nothing written, his progress still on the phone,
 //         and the Account sheet says what a sign-in does; (q) signing in again clears the phone and starts an empty account.
@@ -42,7 +44,7 @@
 //
 // GEOMETRY: kunal761 (his phone, R19). Nothing here is a matter of size: it is what is written to the account, and what the app says.
 // THE ENGINE BRANCH: no line reads an engine's answer (Home, the Account sheet, a lesson's hint switch); ct_pool '3' keeps the review pool off.
-// CT_G596_ONLY=node,server,again,stop,out,none,whole takes some of the blocks (server: its lines in node and with the app; server-node, server-app the one half). CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
+// CT_G596_ONLY=node,drops,server,again,stop,out,none,whole takes some of the blocks (node takes drops with it; server: its lines in node and with the app; server-node, server-app the one half). CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
 // It runs in the no-browser tool as it stands (no module is imported, no request is routed), and in a browser.
 // KNOW ITS LIMIT. Firestore and Google's sign-in are stand-ins: that the service refuses the last step for a sign-in older than five minutes, and accepts it under four, is its
 // documentation, not seen here. NOT PROVEN, and it needs the real service and two phones: his other phone, open and signed in, holds a token the service accepts for up to an hour after
@@ -181,7 +183,25 @@ const quiet=async(b,T,id,what,since,wait)=>{await b.settle(wait);const a=await a
   L.say(a.gone&&a.names.length===0&&q.length===0,T+id+' '+what+': the account stays absent ('+(a.gone?'no document':'IT IS BACK with '+a.has)+'), and the app asked the bridge for nothing ('+(q.join(', ')||'no call')+')',{a,q});
   if(!a.gone||a.names.length)await ev(b,(ps)=>{ps.forEach(p=>window.__g596.store.set(p,null));},(a.gone?[]:['users/'+UID]).concat(a.names));return ev(b,()=>Date.now());};
 
+// everything of his that a deletion takes, for index.html's own bridge on firestore.rules itself (gates/drive/bridge.js, rules.js): the reader's d1, d2 and d3
+const HIS=()=>({'users/u1':{ctProgress:{ct_elo:'1250'},games:['GAME1','WAIT1'],handle:'testplayer'},'usernames/testplayer':{uid:'u1',at:1},'friends/u1_u2':{users:['u2','u1'],names:{u1:NAME,u2:'Sam'},at:1,req:'x'},
+  'friendReqs/u1_u3':{from:'u1',fromName:NAME,to:'u3',status:'pending',at:1},'friendReqs/u4_u1':{from:'u4',fromName:'Robin',to:'u1',status:'pending',at:1},'blocks/u1_u9':{by:'u1',who:'u9',name:'Rude',at:1},
+  'games/GAME1':{code:'GAME1',status:'active',moves:['e4'],result:null,chat:[{uid:'u1',name:NAME,text:'hello',t:1},{uid:'u2',name:'Sam',text:'hi',t:2}],createdAt:1,updatedAt:1,w:{uid:'u1',name:NAME,photo:''},b:{uid:'u2',name:'Sam',photo:''}},
+  'games/WAIT1':{code:'WAIT1',status:'waiting',moves:[],result:null,chat:[],createdAt:1,updatedAt:1,w:{uid:'u1',name:NAME,photo:''}},
+  'tournaments/T1':{host:'u1',name:'Friday',players:[{uid:'u1',name:NAME,photo:''}],status:'upcoming',createdAt:1},'tournaments/T2':{host:'u2',name:'Sunday',players:[{uid:'u2',name:'Sam',photo:''},{uid:'u1',name:NAME,photo:''}],status:'upcoming',createdAt:1},
+  'customers/u1/checkout_sessions/c1':{price:'p'},'mm/u1':{uid:'u1',name:NAME,photo:'',tc:null,status:'waiting',t:1},'nearby/u1':{uid:'u1',name:NAME,geo:'dr5r',at:1},'pushTokens/u1':{tokens:['TOK'],move:['TOK'],ask:[],streak:[],at:1}});
+const ONRULES=async(seed,o)=>{const B=require('../drive/bridge'),R=require('../drive/rules'),X=R.load(fs.readFileSync(process.env.CT_RULES||path.join(__dirname,'..','..','firestore.rules'),'utf8'));const S=B.store(seed,{rules:X.forBridge(),lists:(q,who,docs)=>X.list({path:q.path,wh:q.wh,uid:who,docs})});const w={B,S,X,last:0};
+  w.P=await B.phone(S,{uid:'u1',name:NAME},Object.assign({index:IDX,reauth:async()=>({}),deleteUser:async()=>{w.last++;}},o||{}));w.del=async()=>{try{const r=await Promise.race([w.P.C.deleteAccount(),B.sleep(3000).then(()=>null)]);return r?{ok:true,said:r}:{code:'no answer'};}catch(e){return {code:e.code||String(e),message:e.message,docGone:!!e.docGone};}};
+  w.his=()=>[...S.docs.entries()].filter(([k,v])=>k.split('/').some(x=>x.split('_').includes('u1'))||J(v).includes('"u1"')||J(v).includes(NAME)).map(([k])=>k);return w;};
+
 L.run(async()=>{
+  // ════════ a line that drops for a moment, in node ════════
+  if(on('node')||on('drops')){const bad=[],n0=await ONRULES(HIS()),whole=await n0.del(),READ=/^(getDocFromServer|getDoc|getDocs) (users|games|friendReqs|friends|usernames|blocks|tournaments|customers)/,reads=n0.P.asked.filter(x=>READ.test(x)).length;let done=0,stopped=0;
+    for(let i=0;i<reads;i++){const w=await ONRULES(HIS());let k=0,at='';const push=w.P.asked.push.bind(w.P.asked);w.P.asked.push=(t)=>{const r=push(t);if(READ.test(t)&&k++===i){at=t;w.P.line('mem');setTimeout(()=>w.P.line('up'),12);}return r;};   // the i-th question is answered with the line gone; it is back 12 ms later
+      const r=await w.del();await w.B.settle(10);const left=w.his();
+      if(r.ok){done++;if(left.length||!w.last)bad.push(at+': "all is deleted", and left are '+left.join(' '));}
+      else{stopped++;if(w.last||!w.S.docs.has('users/u1')||r.docGone)bad.push(at+': stopped ('+r.code+'), but '+(w.last?'the sign-in account is gone':'his progress is'));await w.B.sleep(20);const r2=await w.del();   /* the line is back, and he taps again */if(!r2.ok||w.his().length||!w.last)bad.push(at+', tapped again: '+(r2.code||'ok')+', left '+w.his().join(' '));}}
+    L.say(whole.ok&&n0.his().length===0&&reads>=10&&stopped>=10&&bad.length===0,'node TC-AC19aa (must not) a deletion on a line that drops for a moment never says that all is deleted while something of his stays: the line went at each of its '+reads+' questions in turn and was back a moment later; '+stopped+' times the deletion stops with his progress and his sign-in still there and finishes at the second tap'+(done?', '+done+' times it finishes at once':'')+' ('+(bad.slice(0,3).join('; ')||'nothing left in any')+')',bad);}
   // ════════ the page's lines alone, in node ════════
   if(on('node')||on('server')||on('server-node')){if(on('node'))L.say(!!(SRC.fac&&SRC.writer&&SRC.del),'node TC-AC19a DENOMINATOR the page under test ('+path.basename(IDX)+') has the lines: the Delete account door ('+SRC.fac.length+' letters), the writer of the account\'s document ('+SRC.writer.length+'), C._deleteAccount ('+SRC.del.length+'), the username claim ('+SRC.claim.length+')',{fac:SRC.fac.length,writer:SRC.writer.length,del:SRC.del.length,claim:SRC.claim.length});
     if(SRC.fac&&SRC.writer&&SRC.del){const er=(c)=>{const e=new Error(c);e.code=c;return e;};

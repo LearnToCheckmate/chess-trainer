@@ -946,10 +946,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
           let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
           if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
+        /* AO-6 of the final read: WHAT THE DELETION READS IS THE SERVER'S. On a line that drops for a moment a query is answered from the SDK's own memory, which is empty: his requests, his friendships, his
+           username and his blocks looked like none, the last steps went through when the line was back a second later, and he read that all is deleted while those stayed for good. An answer from memory fails
+           its step now (_fromMem), so nothing of the last steps is done and the app says that it could not finish. */
+        const one=async function(ref){ return _fromMem(await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref))); }, all=async function(qy){ return _fromMem(await getDocs(qy)); };
         const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
-        let codes=[]; await step('users read', async function(){ const s=await getDoc(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
+        let codes=[]; await step('users read', async function(){ const s=await one(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
         for(let i=0;i<codes.length;i++){ const code=String(codes[i]); await step('game '+code, async function(){
-          const ref=doc(db,'games',code); let s; try{ s=await getDoc(ref); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
+          const ref=doc(db,'games',code); let s; try{ s=await one(ref); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
           const g=s.data()||{}; const seat=(g.w&&g.w.uid===uid)?'w':((g.b&&g.b.uid===uid)?'b':null); if(!seat) return;
           try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}
           try{ await deleteDoc(doc(db,'games',code,'call','here_'+uid)); }catch(e){}   /* ON6: his own word that this game's screen was open */
@@ -960,7 +964,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           try{ await updateDoc(ref, upd); }catch(e){ if(!(e&&e.code==='permission-denied')) throw e; upd[seat].uid=uid; await updateDoc(ref, upd); } }); }
         await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });
         await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });
-        const delAll=async function(qy){ const sn=await getDocs(qy); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };
+        const delAll=async function(qy){ const sn=await all(qy); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };
         await step('friendReqs from', function(){ return delAll(query(collection(db,'friendReqs'),where('from','==',uid))); });
         await step('friendReqs to', function(){ return delAll(query(collection(db,'friendReqs'),where('to','==',uid))); });
         await step('friends', function(){ return delAll(query(collection(db,'friends'),where('users','array-contains',uid))); });
@@ -973,7 +977,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
         await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
         try{ if(typeof _alertsForget==='function') _alertsForget(); }catch(e){}
-        await step('tournaments', async function(){ const sn=await getDocs(collection(db,'tournaments')); const ps=[];
+        await step('tournaments', async function(){ const sn=await all(collection(db,'tournaments')); const ps=[];
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; });
             mine.forEach(function(p){ ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})); }); });
