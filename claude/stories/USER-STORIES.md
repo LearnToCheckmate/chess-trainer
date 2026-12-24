@@ -3449,6 +3449,20 @@ As a player on Review, I always see where the moves I missed go, also before I h
 - While the ones I fixed wait for their day it says "None due today", and a tap says when the next one comes back. (TC-DR10f)
 - With cards to practise it is as it was: the count, and a tap opens the drill. (TC-DR10d)
 - It never comes and goes, so nothing under it moves. (TC-DR10c)
+### US-R409 On an iPad held sideways and a computer, a review fills the screen and covers nothing
+*Added in batch 18 (#557, builder seats B20 and B7), jobs/review-on-ipad-sideways-and-computer-2026-12-23 (LY40), his answer A on question 285 of Wed 23 Dec 2026 ("yes, the graph and the key moments fill the summary, and the bubble gets its own place"), on the picture the Desk holds for that question. More than half of the summary was empty; on the moves the white bubble covered the other player's name and the three best moves, and the moves stood on the page twice.*
+As a player reading a review on an iPad held sideways or at a computer, I see the whole game at once and nothing hides anything.
+- Under the summary's table stand the game's graph and its key moments: a move, its grade and one short sentence, as many as fit, with the count of all of them. (TC-LY40a, TC-LY40b, TC-LY40c, TC-LY40d)
+- A tap on a key moment, or on the graph, opens that move; a tap on the count opens the list of all of them. (TC-LY40d, TC-LY40e, TC-LY40f)
+- On an iPad held upright the same stands below today's summary. (TC-LY40b, TC-LY40e)
+- On the moves the white bubble has a place of its own under the other player's bar, on every move of the game. It covers neither the bar nor the three best moves, and as I step nothing moves. (TC-LY40g, TC-LY40k)
+- A sentence too long for its place scrolls in it, and shows that it goes on. (TC-LY40h)
+- Its tail is one short point toward the move's square; no line runs beside the board. (TC-LY40i)
+- The moves are written once, in the list. (TC-LY40j)
+- The last row ends 12 over the edge. (TC-LY40l)
+- When I close the bubble it folds to one line with the move, which opens it again. (TC-LY40m)
+- On my phone, held either way, nothing changes: sideways the bubble opens over the three best moves, as I picked. (TC-LY40n)
+
 ### US-R337 The summary of my own game fits my screen, and says what it has to say once
 *Added in batch 18 (#557, builder seat B8), jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23 (RV69): the final read of batch 18, 23 Dec 2026. When the app knew which side I played, which is every game of my own, the summary drew one box more between the names and the grades: on my phone held sideways the Skills row and its two buttons fell under the screen's foot, and upright I saw four whole grade rows and not the six I had picked. Every test and every picture had read a pasted game, which has no side.*
 As a player opening the review of a game I played, I see the same summary as for any other game, with nothing pushed off the screen, and the coach says in one place what it saw.
