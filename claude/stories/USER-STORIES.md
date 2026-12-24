@@ -4285,10 +4285,11 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
-### US-R418 With both alerts off my account does not keep where to reach my phone
-*Added in batch 18 (#557, builder seat B2), jobs/turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24 (AC22), from the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, both 24 Dec 2026. The address alerts reach a phone by goes into the account when a player turns an alert on. With both alerts turned off again it stayed there until he signed out or deleted his account. The alerts themselves are not live yet (US-R397).*
+### US-R418 With my alerts off my account does not keep where to reach my phone
+*Added in batch 18 (#557, builder seat B2), jobs/turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24 (AC22), from the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, both 24 Dec 2026. The address alerts reach a phone by goes into the account when a player turns an alert on. With the alerts turned off again it stayed there until he signed out or deleted his account. The job says both alerts; ON7 made them three on the same day, and the rule is the last one off. The alerts themselves are not live yet (US-R397).*
 As a player who turns my alerts off, I know that the app keeps nothing it does not need.
-- With the second alert turned off my account holds no address of this phone, at once; my other phone keeps its own. (TC-AC22c)
+- With the last alert turned off my account holds no address of this phone, at once; my other phone keeps its own. (TC-AC22c)
+- With the evening alert on it also keeps how far my phone's clock is from UTC and when I last had the app open around half past seven in the evening; turned off, neither. (TC-AC22m)
 - With one alert left on the address stays. (TC-AC22b)
 - With no connection I can turn them off all the same: the switches read off, a line says that my account is told as soon as there is a connection, and the app does it by itself. (TC-AC22e, TC-AC22f, TC-AC22g, TC-AC22h, TC-AC22j)
 - With no connection a switch that is on reads on. (TC-AC22j)

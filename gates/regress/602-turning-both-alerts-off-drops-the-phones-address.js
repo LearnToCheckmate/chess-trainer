@@ -22,9 +22,9 @@
 //  (z) zero app errors.
 // CT_G602_ONLY=bridge,worker,page,words takes some of the parts; CT_INDEX=<file> another index.html, CT_SW=<file> another worker (controls).
 // KNOW ITS LIMIT: the push service and the real Firestore do not run here, and the alerts are not live.
-// CONTROL-RECORD: fca9f332 2026-12-24 total=10 red=8 scope=env:CT_G602_ONLY=bridge,worker,CT_INDEX=c3286ea69988,CT_SW=1d5f496b76d2 how=AC22 (batch 18, B2), in Node: THE TREE BEFORE (c88ffbe5's index.html and sw.js): red but TC-AC22a and TC-AC22b; the tree itself 11/0 in the same run
-// CONTROL-RECORD: fca9f332 2026-12-24 total=11 red=4 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=9e972cf34c90 how=AC22 (batch 18, B2), in Node: break the-address-stays: TC-AC22c, d, f and h red; the tree itself 11/0 in the same run
-// CONTROL-RECORD: fca9f332 2026-12-24 total=11 red=3 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=d248f3556b35 how=AC22 (batch 18, B2), in Node: break a-tap-without-a-connection-is-forgotten: TC-AC22f, g and h red; the tree itself 11/0 in the same run
+// CONTROL-RECORD: 1adf03a3 2026-12-24 total=11 red=9 scope=env:CT_G602_ONLY=bridge,worker,CT_INDEX=a149cfb2c496,CT_SW=a6f607ef5ded how=AC22 (batch 18, B2), in Node: THE TREE BEFORE (eb9a2260's index.html and sw.js): red but TC-AC22a and TC-AC22b; the tree itself 12/0 in the same run
+// CONTROL-RECORD: 1adf03a3 2026-12-24 total=12 red=5 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=a291e020d8e4 how=AC22 (batch 18, B2), in Node: break the-address-stays: TC-AC22c, d, f, h and m red; the tree itself 12/0 in the same run
+// CONTROL-RECORD: 1adf03a3 2026-12-24 total=12 red=3 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=e881c4db660e how=AC22 (batch 18, B2), in Node: break a-tap-without-a-connection-is-forgotten: TC-AC22f, g and h red; the tree itself 12/0 in the same run
 const L=require('../lib'),fs=require('fs'),path=require('path'),vm=require('vm'),B=require('../drive/bridge'),R=require('../drive/rules');
 const ROOT=path.join(__dirname,'..','..'),IDX=process.env.CT_INDEX||path.join(ROOT,'index.html'),WK=process.env.CT_SW||path.join(ROOT,'sw.js'),J=JSON.stringify;
 const ONLY=(process.env.CT_G602_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);

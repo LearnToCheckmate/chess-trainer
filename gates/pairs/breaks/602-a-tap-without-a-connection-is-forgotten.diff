@@ -1,22 +1,14 @@
 diff --git a/index.html b/index.html
-index 73932d5..955f319 100644
+index cf4794b..e7d3c20 100644
 --- a/index.html
 +++ b/index.html
-@@ -813,7 +813,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-       const _aPerm=function(){ try{ return typeof Notification!=='undefined'&&Notification.permission==='granted'; }catch(e){ return false; } };
-       C._alertsReady=function(){ return !!CT_VAPID_KEY; };
+@@ -821,3 +821,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        C._alertsState=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok) return A_OFF();
 -        if(me.due) return _aTell(u.uid,me);   /* AC22: the phone's own word is newer than the account's */
 +        if(me.due) return Object.assign({},me.on,{later:true});
          if(!_aPerm()) return A_OFF();   /* the permission was taken back in the phone's settings: nothing reaches it, so nothing reads as on */
-         if(navigator.onLine===false) return Object.assign(A_OFF(),me.on||{});
-         try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)); const on=_aOn(_aLists(sn.exists()?sn.data():null),me.tok); _aKeep(Object.assign({},me,{on:on})); return on; }
-@@ -830,7 +830,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-         const L1=await _aWrite(u.uid,function(L){ gone.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
-           L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
-         const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now()}); await _aOwner(u.uid); return s1; };
+@@ -838,3 +838,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now(),off:_aOff()}); await _aOwner(u.uid); return s1; };
 -      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(u&&me&&me.uid===u.uid&&me.tok&&me.due) return !(await _aTell(u.uid,me)).later;   /* AC22 */
 +      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(false) return !(await _aTell(u.uid,me)).later;   /* AC22 */
          if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
-         if(!(me.on&&(me.on.move||me.on.ask))||Date.now()-(me.chk||0)<86400000) return false;
-         const tok=await _aToken(false); await _aOwner(u.uid);
