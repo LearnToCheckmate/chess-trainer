@@ -7623,6 +7623,84 @@ const STRAT=[
  {title:"Connected passed pawns",fen:"4k3/8/8/1PP5/8/8/8/4K3 w - - 0 1",text:"Two passed pawns on neighboring files protect each other as they advance, so the enemy king or rook cannot blockade both. A pair of connected passers, especially far from the enemy king, often wins the game on its own.",look:"The b- and c-pawns guard each other and roll forward together."},
  {title:"Activate your king in the endgame",fen:"6k1/5ppp/8/8/4K3/8/5PPP/8 w - - 0 1",text:"In the middlegame the king hides from attack, but once the queens are gone it becomes a strong piece. March it toward the center and into the action. An active, centralized king is often worth an extra pawn in the endgame.",look:"White's king strides to the center while Black's stays at home."},
 ];
+/* batch 18 TS12 (jobs/strategy-your-turn-the-first-five-ideas-2026-12-23; his answer A on question 278, 3:49pm ET Wed 23 Dec 2026, with its picture 'Strategy you play, not only read':
+   'yes, all 18 ideas end with your turn'): AFTER AN IDEA IS READ IT IS HIS TURN. A row here gives an idea its turn: a start where the idea wins (it need not be the idea's own picture), the
+   bubble's words, one line that says the goal, a hint, and what is said at the goal. Any move that keeps the goal is accepted, the other side's moves come from the app, and a move that
+   lets the goal slip gets one sentence that says what the other side does now, and is not played. Nothing here asks an engine while he plays, so nothing needs the internet and the answer
+   is the same on every phone:
+   - kpk: a king and a pawn against a king, judged on the EXACT TABLE below (kpkTable): a move is kept while a queen can still be forced, the king defends by the longest road, and the move
+     Show me plays is a quickest one. sq: a slip is told by the pawn's square where the king is inside it, else by the opposition where it has it.
+   - book: the turn's own table, made with the repository's Stockfish at a fixed depth and checked move by move on the job's record (claude/agents/ts12/): m holds every move that keeps the
+     goal (its value: 1 the goal is reached; a move, the reply after which it is reached; or {r: the reply, and the table of the position after it}). Every other legal move is a slip: the
+     board's own reason first (wrongWhy: a mate allowed, a piece left to be taken), else the reply that punishes it - o[the move], else x, with xs its words.
+   Moves are written from-square to-square ('d5d6', a queen made 'd7d8q'). Gate 585 plays every turn in node and on the screen. */
+const STRAT_TURN={
+};
+const turnOf=(n)=>STRAT_TURN[n]||null;
+const turnUci=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
+/* the position after the moves played (his move, the reply, his move, ...), or null when one of them is no legal move there */
+function turnAt(T,mv){let g=fromFEN(T.fen);for(const u of (mv||[])){const m=uciToMove(g,u);if(!m)return null;g=makeMove(g,m);}return g;}
+function turnNode(T,mv){let n=T.book||null;for(let i=0;n&&i<mv.length;i+=2){const e=n.m&&n.m[mv[i]];n=(e&&typeof e==='object')?e:null;}return n;}
+/* KING AND PAWN AGAINST KING, EVERY POSITION (TS12): worked out backwards from the positions where the pawn queens and the queen stands - the king cannot take it and it is not stalemate.
+   A square is row*8+column (row 0 is the eighth rank), the pawn is White's and stands on rows 1 to 6. V[(white king*64+black king)*48+pawn-8] is the number of plies to such a queen with
+   White to move, V[HALF+...] with Black to move; 255 = none can be forced. left counts the black king's moves not yet known to lose (255: it can take the pawn; 0: it has none, a
+   stalemate). A generator, so that kpkReady can work in slices and the screen is never held; kpkNow finishes it at once where a move is waiting. About 390,000 bytes, made once. */
+const kpkTable=function*(){
+  const S=Array.from({length:64},(_,i)=>i),KM=S.map(s=>{const o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const r=(s>>3)+a,c=(s&7)+b;if((a||b)&&r>=0&&r<8&&c>=0&&c<8)o.push(r*8+c);}return o;});
+  const near=(a,b)=>Math.abs((a>>3)-(b>>3))<=1&&Math.abs((a&7)-(b&7))<=1,hit=(p,x)=>(x>>3)===(p>>3)-1&&Math.abs((x&7)-(p&7))===1;   // near: the same square or the next one; hit: the pawn on p attacks x
+  const HALF=64*64*48,V=new Uint8Array(2*HALF).fill(255),left=new Uint8Array(HALF),ix=(w,b,p)=>(w*64+b)*48+p-8;let n=0,lastW=[];
+  /* the queen made on q looks at x: along a line, the white king in the way stops it, the black king is lifted off the board */
+  const sees=(q,x,w)=>{const rr=(x>>3)-(q>>3),cc=(x&7)-(q&7);if((!rr&&!cc)||!(rr===0||cc===0||Math.abs(rr)===Math.abs(cc)))return false;const dr=Math.sign(rr),dc=Math.sign(cc);for(let r=(q>>3)+dr,c=(q&7)+dc;r*8+c!==x;r+=dr,c+=dc)if(r*8+c===w)return false;return true;};
+  const stands=(w,b,q)=>{if(near(b,q)&&!near(w,q))return false;if(sees(q,b,w))return true;for(const y of KM[b])if(!near(w,y)&&y!==q&&!sees(q,y,w))return true;return false;};   // not taken, and the king is in check or has a move
+  for(const w of S)for(const b of S){if(near(w,b))continue;for(let p=8;p<56;p++){if(!(++n&4095))yield;if(w===p||b===p)continue;
+    let c=0,take=false;for(const y of KM[b]){if(near(w,y))continue;if(y===p){if(!near(w,p))take=true;}else if(!hit(p,y))c++;}
+    left[ix(w,b,p)]=take?255:c;
+    if(!hit(p,b)&&p<16&&p-8!==w&&p-8!==b&&stands(w,b,p-8)){V[ix(w,b,p)]=1;lastW.push(ix(w,b,p));}}}
+  for(let d=1;lastW.length;d+=2){const lost=[],next=[];const put=(z)=>{if(V[z]===255){V[z]=d+2;next.push(z);}};
+    for(const z of lastW){if(!(++n&1023))yield;const p=z%48+8,wb=(z-p+8)/48,b=wb&63,w=wb>>6;
+      for(const y of KM[b]){if(y===p||near(w,y))continue;const u=ix(w,y,p),c=left[u];if(c&&c<255&&!(left[u]=c-1)){V[HALF+u]=d+1;lost.push(u);}}}   // the black king came from y: one more of its moves there loses
+    for(const u of lost){if(!(++n&1023))yield;const p=u%48+8,wb=(u-p+8)/48,b=wb&63,w=wb>>6,p1=p+8,p2=p+16;
+      if(!hit(p,b))for(const x of KM[w])if(x!==p&&!near(x,b))put(ix(x,b,p));   // the white king came from x
+      if(p1<56&&p1!==w&&p1!==b){if(!hit(p1,b))put(ix(w,b,p1));if((p>>3)===4&&p2!==w&&p2!==b&&!hit(p2,b))put(ix(w,b,p2));}}   // the pawn came one step, or two off its first square
+    lastW=next;}
+  return {V,HALF};};
+const KPK={t:null,p:null,it:null};
+function kpkNow(){if(!KPK.t){const it=KPK.it||(KPK.it=kpkTable());let r;do{r=it.next();}while(!r.done);KPK.t=r.value;}return KPK.t;}
+function kpkReady(){if(KPK.t)return Promise.resolve(KPK.t);
+  if(!KPK.p)KPK.p=new Promise((ok)=>{const it=KPK.it||(KPK.it=kpkTable());const slice=()=>{if(KPK.t){ok(KPK.t);return;}try{const t=Date.now();let r;do{r=it.next();}while(!r.done&&Date.now()-t<MATE_SLICE_MS);if(r.done)ok(KPK.t=r.value);else setTimeout(slice,0);}catch(e){ok(null);}};setTimeout(slice,0);});
+  return KPK.p;}
+/* the three men of a board as [white king, black king, pawn], or null when it holds anything else */
+function kpkMen(b){let w=-1,k=-1,p=-1,n=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=b[r][c];if(!x)continue;n++;if(x.t==='k'){if(x.c==='w')w=r*8+c;else k=r*8+c;}else if(x.t==='p'&&x.c==='w')p=r*8+c;}return (n===3&&w>=0&&k>=0&&p>=8&&p<56)?[w,k,p]:null;}
+function kpkPlies(tb,g){const s=kpkMen(g.board);return (s&&tb)?tb.V[(g.turn==='b'?tb.HALF:0)+(s[0]*64+s[1])*48+s[2]-8]:255;}
+/* what the board shows after the king's answer to a slip: it took the pawn; it is inside the pawn's square (its distance to the queening square is no more than the pawn's moves to it,
+   White to move); the kings stand in opposition (one square between them on a file or a rank) */
+function kpkLook(g){const s=kpkMen(g.board);if(!s)return {take:true};const [w,b,p]=s,n=(p>>3)===6?5:(p>>3);
+  return {take:false,inSq:Math.max(b>>3,Math.abs((b&7)-(p&7)))<=n,opp:((w&7)===(b&7)&&Math.abs((w>>3)-(b>>3))===2)||((w>>3)===(b>>3)&&Math.abs((w&7)-(b&7))===2)};}
+/* HIS MOVE m IN A TURN, after the moves mv: {ok:true, u: the move, reply: the other side's answer or null, done: the goal is reached (after the answer, where there is one)}, or
+   {ok:false, head, body, to}: the sentence for a move that lets the goal slip - what the other side does now - and the square it went to. Pure; tb is the kpk table for a kpk turn. */
+function turnJudge(T,tb,mv,m){const g=turnAt(T,mv),u=turnUci(m),ng=makeMove(g,m),sn=(x)=>x.history[x.history.length-1].san,san=sn(ng),them=g.turn==='w'?'Black':'White';
+  const no=(head,body)=>({ok:false,head,body,to:[m.tr,m.tc]}),slip=(rs,how)=>no(san+' lets it slip.',them+' plays '+rs+how+'. Try again.');
+  if(T.kpk){
+    if(getStatus(ng)==='stalemate')return no(san+' is stalemate.',them+' has no move, and that is a draw. Try again.');
+    if(m.promo&&m.promo!=='q')return no(san+' is not a queen.','The goal is a queen. Try again.');
+    if(m.promo){const cap=getLegal(ng).find(x=>ng.board[x.tr][x.tc]);if(cap)return slip(sn(makeMove(ng,cap)),' and takes the queen');return {ok:true,u,reply:null,done:true};}
+    const rs=getLegal(ng).map(x=>{const a=makeMove(ng,x),s=kpkMen(a.board),p=kpkMen(ng.board)[2];return {x,a,v:s?kpkPlies(tb,a):255,d:Math.max(Math.abs((x.tr)-(p>>3)),Math.abs(x.tc-(p&7)))};});
+    if(kpkPlies(tb,ng)===255){const hold=rs.filter(r=>r.v===255).map(r=>({...r,k:kpkLook(r.a)}));const rank=(r)=>(r.k.take?0:(T.sq?(r.k.inSq?1:r.k.opp?2:3):(r.k.opp?1:3)))*10+r.d;hold.sort((p,q)=>rank(p)-rank(q));const r=hold[0],k=r.k;
+      return slip(sn(r.a),k.take?' and takes the pawn':(T.sq&&k.inSq)?': its king is inside the pawn\u2019s square now, and with best play it is a draw':k.opp?' and takes the opposition: with best play it is a draw':', and with best play it is a draw');}
+    rs.sort((p,q)=>q.v-p.v||p.d-q.d);return {ok:true,u,reply:turnUci(rs[0].x),done:false};}
+  const n=turnNode(T,mv),e=n&&n.m?n.m[u]:null;
+  if(e)return e===1?{ok:true,u,reply:null,done:true}:(typeof e==='string')?{ok:true,u,reply:e,done:true}:{ok:true,u,reply:e.r||null,done:!e.m};
+  const w=wrongWhy(g,m);if(w)return no(san+' '+w.text+'.','Try again.');
+  const o=n&&n.o?n.o[u]:null,ru=(Array.isArray(o)?o[0]:o)||(n&&n.x)||null,rm=ru?uciToMove(ng,ru):null;
+  if(rm)return slip(sn(makeMove(ng,rm)),Array.isArray(o)?o[1]:((n.xs&&ru===n.x)?n.xs:''));
+  return no(san+' lets it slip.','Try again.');}
+/* the move Show me plays after the moves mv: the book's first, or on the exact table a quickest one (the pawn before the king where they are equal); null at the goal */
+function turnShow(T,tb,mv){const g=turnAt(T,mv);if(!g)return null;if(!T.kpk){const n=turnNode(T,mv);return (n&&n.m&&Object.keys(n.m)[0])||null;}
+  let best=null,bv=1e9;for(const m of getLegal(g)){if(m.promo&&m.promo!=='q')continue;const j=turnJudge(T,tb,mv,m);if(!j.ok)continue;const v=(j.done?0:kpkPlies(tb,makeMove(g,m)))*2+(g.board[m.fr][m.fc].t==='p'?0:1);if(v<bv){bv=v;best=j.u;}}return best;}
+/* a kept place (ct_tacplace's u) read back for the idea s: its moves, when every one of them is still a legal move of that idea's turn; else null */
+function turnKept(p,s){try{const u=p&&p.u,T=turnOf(s+1);if(!T||!u||u.s!==s||!Array.isArray(u.mv)||!u.mv.length||u.mv.length>400||u.mv.some(x=>typeof x!=='string'))return null;if(u.mv.length%2||!turnAt(T,u.mv))return null;
+  if(!T.kpk){let n=T.book;for(let i=0;i<u.mv.length;i+=2){const e=n&&n.m?n.m[u.mv[i]]:null;if(!e||typeof e!=='object'||!e.m||e.r!==u.mv[i+1])return null;n=e;}}
+  return {s,mv:u.mv.slice(),shown:!!u.shown};}catch(e){return null;}}
 /* #550 answer a26 / AUD-L01 (Option A, docs/mockup-l01-tactics-2026-11-11, the orchestrator's pick after Kunal said no preference; his words on
    the card: "The back button on top with the whole row I think that needs to be fixed ... there should be no scrolling"). On a phone (onBack given)
    the page has ONE bar: back, the Tactics and Strategy tabs, and the menu; the title and its blurb go, and the app header is not drawn over it.
