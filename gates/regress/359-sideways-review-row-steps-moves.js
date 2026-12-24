@@ -15,7 +15,7 @@
 //  TC-R555sw5 the ... sheet's top row holds First move, Auto-play and Last move, and Auto-play is on screen as the sheet opens, a 44 tap that
 //             hit-tests to itself. The sheet's own scroll is PRINTED, not asserted (see the note at the line).
 //  TC-R555sw6 (batch 17 LY5 part 1, his Desk 196 B) the row is the four steps and the move count with no key-moment star: each step 44 or more
-//             wide, the count whole, nothing past the column - at 568x320 too (added to the geometries; since batch 18 LY41, B5, the count stands under
+//             wide, the count whole, nothing past the column - at 568x320 too (added to the geometries; since batch 18 WB6, B5, the count stands under
 //             the title in the top row there, as the column is 206 wide beside the full board).
 //  TC-R555sw7 (same) the star is in the ... sheet, 44 or more, and a tap on it jumps to the next key moment and closes the sheet.
 // CONTROL-RECORD: c54ab4ee 2026-12-10 total=19 red=9 scope=trial:3b847e668ab5 how=(run at b8774e6c) #555 B2, the tree before (0cc97027's chess.jsx): the sideways row is First, Auto-play, Last and the star - TC-R555sw2, sw4 and sw5 red at 844x390, 667x375 and 932x430. The tree at b8774e6c (trial 9862c64800d8) reads 19 pass, 0 fail

@@ -1,6 +1,6 @@
 {
- "job": "a-game-held-sideways-takes-the-whole-height-2026-12-24",
- "about": "#557 LY41 (batch 18 B5; the orchestrator's reading of Thu 24 Dec 2026 beside Kunal's approved pictures). Gate 128's TC-R204a: on every screen with a board, held sideways at 761x375, 667x375 and 568x320, the board is as tall as the window, one line for each screen and size: Review at move 10, with the engine line, in analysis and from a drill, a game against the computer, Pass and Play, the online game, a puzzle, Tactics and a lesson. Until this job a game's column kept 340 of the width (327 of board at 667x375, 228 at 568x320), Review's 292 (276), a lesson's 290 (278) and Tactics' 256 (312). Each break gives the column back what it kept. NOT COVERED: phones with a notch (gate 466 and 429 read the strips), what stands in the narrower column (gates 379, 402, 429, 431, 455 and 529 read it), an iPad and a computer, whose column is their own (gate 593).",
+ "job": "every-screen-fits-common-android-phones-and-back-works-2026-12-23",
+ "about": "#557 WB6 (batch 18 B5; the orchestrator's reading of Thu 24 Dec 2026 beside Kunal's approved pictures). Gate 128's TC-R204a: on every screen with a board, held sideways at 761x375, 667x375 and 568x320, the board is as tall as the window, one line for each screen and size: Review at move 10, with the engine line, in analysis and from a drill, a game against the computer, Pass and Play, the online game, a puzzle, Tactics and a lesson. Until this job a game's column kept 340 of the width (327 of board at 667x375, 228 at 568x320), Review's 292 (276), a lesson's 290 (278) and Tactics' 256 (312). Each break gives the column back what it kept. NOT COVERED: phones with a notch (gate 466 and 429 read the strips), what stands in the narrower column (gates 379, 402, 429, 431, 455 and 529 read it), an iPad and a computer, whose column is their own (gate 593).",
  "gate": "gates/regress/128-board-as-big-as-the-screen.js",
  "env": {},
  "checks": [
@@ -36,7 +36,7 @@
  "breaks": [
   {
    "name": "a-sideways-column-keeps-320-again",
-   "patch": "breaks/557-ly41-a-sideways-column-keeps-320-again.diff",
+   "patch": "breaks/557-wb6-a-sideways-column-keeps-320-again.diff",
    "why": "the column beside a game, Review or a lesson asks for 320 of the width again, as a game's did: the board is 327 of 375 at 667x375 and 228 of 320 at 568x320",
    "mustFailIn": [
     "a-game-667x375",
@@ -47,7 +47,7 @@
   },
   {
    "name": "tactics-keeps-its-eight-again",
-   "patch": "breaks/557-ly41-tactics-keeps-its-eight-again.diff",
+   "patch": "breaks/557-wb6-tactics-keeps-its-eight-again.diff",
    "why": "Tactics' column keeps 8 more than it needs, as before the job: its board is 312 of 320 on the smallest phone",
    "mustFailIn": [
     "tactics-568x320"

@@ -105,7 +105,7 @@ async function movesShown(b){return b.page.evaluate(()=>{const p=document.queryS
 // movesSheet() says whether the panel is the sheet. cpu-moves-hidden / cpu-moves-shown still tap Moves once / twice, which in the sheet
 // layout opens and then closes the sheet.
 async function movesSheet(b){return b.page.evaluate(()=>{const p=document.querySelector('[data-ct="moves-panel"]');return !!p&&p.getAttribute('data-sheet')==='1';});}
-// batch 18 LY41: on the narrowest phone held sideways (568x320, a game against the computer) the button row has no Moves button and the list
+// batch 18 WB6: on the narrowest phone held sideways (568x320, a game against the computer) the button row has no Moves button and the list
 // always stands (chess.jsx ctlNoMoves), so there is nothing to tap - and with the graph on, the graph has the list's place, as before.
 async function ensureMovesShown(b){if(await movesSheet(b))return false;if(!(await movesShown(b))){if(!(await b.page.evaluate(()=>!!document.querySelector('[data-ct="play-moves"]'))))return false;await tapBtn(b,/^Moves$/,400);return true;}return false;}
 // every scrolling box on screen (the setup sheet is one): scrollHeight vs clientHeight

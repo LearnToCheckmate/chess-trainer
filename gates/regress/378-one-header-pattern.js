@@ -140,7 +140,7 @@ L.run(async()=>{
     {k:'play',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
     {k:'home',go:b=>H.states['home'](b)}];
   const drillGo=async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});};
-  const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375] /* LY41 (batch 18, B5): was 327 */}};
+  const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375] /* WB6 (batch 18, B5): was 327 */}};
   for(const geo of (process.env.CT_G378_SIDE||'w812h375,w667h375').split(',').filter(Boolean))for(const sc of SIDE){if(ONLY.length&&!ONLY.includes('side-'+sc.k))continue;
     const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378s-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
     try{await (sc.k==='drill'?drillGo(b):sc.go(b));await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}

@@ -27,7 +27,7 @@
 //     (run-answers-2 v67, Mon 21 Dec 2026, mock-up /_blob/5cafae0c7d819f41b1e62d81221891a4): the button row and his bar exactly where
 //     they were in the live game (0.6); the row is the seven, in order, Back, Moves, Review, Rematch, More, Flip, Forward, each 44 wide and
 //     44 tall (no Hint), wholly on screen and clear of the board and its bar - where seven 44s do not fit (the column 12 or more short:
-//     667x375 against the computer since LY41, where the board is the whole 375) Flip goes as upright, and at 568x320 Moves goes too; the four big buttons (land-over-btns) and the right-hand result card (land-result) are gone
+//     667x375 against the computer since WB6, where the board is the whole 375) Flip goes as upright, and at 568x320 Moves goes too; the four big buttons (land-over-btns) and the right-hand result card (land-result) are gone
 //  k  the result is the upright card (result-card) over the middle of the board (its centre within 2 of the board's), whole on the board,
 //     saying Checkmate or Resigned; about 3 seconds on it has faded (not painted, or opacity 0)
 //  l  the right column as during the game: the graph (against the computer) or the move list (Pass and Play) and the moves line at the
@@ -110,7 +110,7 @@ L.run(async()=>{
         else{const L0=live[who];const names=m.ctlNames.map(x=>x.n).join('|');const not44=m.ctlNames.filter(x=>x.w<43.5||x.h<43.5);
           L.say(!!L0&&near(m.ctl.t,L0.ctl.t)&&near(m.ctl.h,L0.ctl.h)&&near(m.pb.t,L0.pb.t),T+'TC-PL9g the button row ('+m.ctl.t+' h '+m.ctl.h+') and his bar ('+m.pb.t+') where they were live ('+(L0&&(L0.ctl.t+' h '+L0.ctl.h+', '+L0.pb.t))+')');
           /* the seven where seven 44s fit the column with up to 12 of the gap beside the board (sideW+12 >= 308); else six, Flip gone as upright */
-          const fits=m.ctlNames.length===7;const want7='Back|Moves|Review|Rematch|More|Flip|Forward',want6='Back|Moves|Review|Rematch|More|Forward',want5='Back|Review|Rematch|More|Forward';   /* LY41 (batch 18, B5): at 568x320 the board takes the whole 320 and the column is 210: five of 44, Moves gone too, and the list stands */const few=S.w<600;
+          const fits=m.ctlNames.length===7;const want7='Back|Moves|Review|Rematch|More|Flip|Forward',want6='Back|Moves|Review|Rematch|More|Forward',want5='Back|Review|Rematch|More|Forward';   /* WB6 (batch 18, B5): at 568x320 the board takes the whole 320 and the column is 210: five of 44, Moves gone too, and the list stands */const few=S.w<600;
           L.say((few?names===want5:(names===want7||names===want6))&&not44.length===0,T+'TC-PL9g the row is '+(fits?'the seven ':few?'five (Moves gone too where six do not fit) ':'six (Flip gone where seven do not fit) ')+names+', each 44 by 44 (under: '+(not44.map(x=>x.n+' '+x.w+'x'+x.h).join(', ')||'none')+')',m.ctlNames);
           const lo=Math.min(...m.ctlNames.map(x=>x.l)),hi=Math.max(...m.ctlNames.map(x=>x.r));
           L.say(m.ctlNames.length>0&&hi<=m.vw+0.5&&lo>=m.evR+4,T+'TC-PL9g nothing of the row is cut: its buttons run '+lo+'..'+hi+' inside the screen ('+m.vw+') and clear of the board and its bar (right edge '+m.evR+')',{lo,hi,vw:m.vw,evR:m.evR});

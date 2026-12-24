@@ -54,7 +54,7 @@ const SIDE=(process.env.CT_G431_GEOS||'w812h375i,w812h375,w761h375,w667h375,w568
 // the tree before (b6eb08c4's chess.jsx, trial 32bdcdfefcff), measured: the board [left, top, width], the top of the icon row and of the count row
 // RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): the board's left 47 -> 50 with his insets and 0 -> 3 without: 3 inside the left edge, where every other board stands sideways. The rest as it was.
 const BEFORE={w812h375i:{board:[50,0,375],row:260,crow:310},w812h375:{board:[3,0,375],row:281,crow:331},w761h375:{board:[3,0,375],row:281,crow:331},w667h375:{board:[3,0,375],row:281,crow:331},w568h320:{board:[3,0,320],row:226,crow:276}};
-// RE-KEYED batch 18 LY41 (B5, 24 Dec 2026): 568x320 was [3,0,312] with the rows at 218 and 268; the column gives the board its last 8, and both rows stand on the window's edge.
+// RE-KEYED batch 18 WB6 (B5, 24 Dec 2026): 568x320 was [3,0,312] with the rows at 218 and 268; the column gives the board its last 8, and both rows stand on the window's edge.
 // ---- in the page ----
 // what: {lead:<the words it starts with>, say:1 in a dialog, else outside every dialog} or {ct:<data-ct>} ; bring: a line number to scroll to its scroller's top first (or null)
 const LINE_FNS=`

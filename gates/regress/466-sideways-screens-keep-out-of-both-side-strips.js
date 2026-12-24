@@ -22,7 +22,7 @@
 //  TC-LY30b no button's box is in a strip     TC-LY30c no line of text is in a strip   (Lessons: the demo's first move, its end, and practice; Tactics:
 //           all 13 motifs; Strategy: all 18 ideas; the Review summary at rest and scrolled to its end)
 //  TC-LY30d the board is where it was and as big: its left edge 3 inside the left inset, its top 0 and as wide as the window is tall
-//           (568x320 too since batch 18 LY41, B5: a lesson's was 278 at 3, 21 and Tactics' 312 at 3, 0) - the numbers of gates 429 and 431 before the change. RE-KEYED batch 18 TS11 (B14, 24 Dec 2026;
+//           (568x320 too since batch 18 WB6, B5: a lesson's was 278 at 3, 21 and Tactics' 312 at 3, 0) - the numbers of gates 429 and 431 before the change. RE-KEYED batch 18 TS11 (B14, 24 Dec 2026;
 //           gate 543 TC-TS11q): Tactics' and Strategy's stood at the inset itself, 3 to the left of every other board sideways; they stand with the others now
 //  TC-LY30e the lesson's row by its foot's measured width: seven buttons from 360, six from 310 (Back a move, Now I'll try it, Play or pause, More for
 //           this lesson, Flip board, Forward a move), else five; each 44 tall and at least 44 wide; Analyze this line is in the More sheet exactly when

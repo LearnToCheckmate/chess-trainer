@@ -120,7 +120,7 @@ const LINE=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
   const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,z)=>z.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   return {t:t==='\u00a0'?'':t,need:r1(c.measureText(t).width),fs:parseFloat(cs.fontSize),op:+cs.opacity,rows:rows.map(z=>({l:r1(z.l),t:r1(z.t),r:r1(z.r),b:r1(z.b)})),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,box:R(e),around:{bar:R(q('pbar-top')),slot:R(q('play-context')),graph:R(q('play-graph')),moves:R(q('play-moverow')),his:R(q('pbar-bottom')),row:R(q('play-ctlrow')),board:R(bd)}};};
 // TWO WINDOWS, EACH REACHED AS A PLAYER REACHES IT, BY TURNING THE PHONE IN THE MIDDLE OF A GAME [mended batch 18, B4, with the red of this arm's first run in a browser]:
-// THE WINDOWS WERE 568x320 (this 302) AND 480x320 (250) UNTIL batch 18 LY41 (B5): the column of a small phone gives way to the board now, so at 568x320 the board is 320 of 320 and the column
+// THE WINDOWS WERE 568x320 (this 302) AND 480x320 (250) UNTIL batch 18 WB6 (B5): the column of a small phone gives way to the board now, so at 568x320 the board is 320 of 320 and the column
 // is drawn 210. The column of 302 that asks for 320, where the fault stood, is 660x320's, and the narrow one is the smallest phone's own.
 //   660x320  the column this arm read from the start, and where the fault stood: it asks for 320 (sideW) and is drawn 302 wide, for the eval bar beside the board
 //            takes its 18 out of it. 'The knight on f6 attacks your pawn on e4.' needs 310.6 - wider than the column, narrower than what the column asks for. The app tested the width it

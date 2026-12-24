@@ -156,7 +156,7 @@ L.run(async()=>{
     {const key='White Brilliant';await tapCount(key);await b.settle(900);const a=await look();await b.page.keyboard.press('ArrowRight');await b.settle(400);await R.goPly(b,ow[key][0]);await b.settle(1200);const z=await look();
       const same=ROWS.filter(k=>a.rows[k]&&z.rows[k]),moved=ROWS.filter(k=>!eq(a.rows[k],z.rows[k])).map(k=>k+' '+JSON.stringify(z.rows[k])+' to '+JSON.stringify(a.rows[k]));
       // where the graph shares the slot (568x320) it gives up the width, as the list does in its own row: its top and height hold
-      // RE-KEYED batch 18 LY41 (B5, 24 Dec 2026): the column there is 206 beside the full board and the walk would leave the graph 17 to 39 wide, so it steps aside for the walk and is back after it
+      // RE-KEYED batch 18 WB6 (B5, 24 Dec 2026): the column there is 206 beside the full board and the walk would leave the graph 17 to 39 wide, so it steps aside for the walk and is back after it
       const fine=moved.filter(t=>!(/^eval-graph /.test(t)&&geo==='w568h320'&&!a.rows['eval-graph']&&!!z.rows['eval-graph'])&&!(/^eval-graph /.test(t)&&geo==='w568h320'&&a.rows['eval-graph']&&z.rows['eval-graph']&&a.rows['eval-graph'][0]===z.rows['eval-graph'][0]&&a.rows['eval-graph'][1]===z.rows['eval-graph'][1]&&a.rows['eval-graph'][3]===z.rows['eval-graph'][3]));
       L.say(!!a.walk&&!z.walk&&a.ply===z.ply&&same.length>=5&&!!a.rows.board&&fine.length===0,P+'TC-RV56e nothing moves for it: the board ('+(a.rows.board||[]).join(', ')+') and '+(same.length-1)+' rows stand where they do on the same move without it'+(fine.length?' - MOVED: '+fine.join('; '):''),{same,moved,ply:[a.ply,z.ply],walk:[!!a.walk,!!z.walk]});}
     L.say(b.errs.length===0,P+'TC-RV56i zero app errors ('+b.errs.length+')',b.errs.slice(0,3));

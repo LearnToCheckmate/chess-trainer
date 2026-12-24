@@ -50,7 +50,7 @@
 //     back. Elsewhere the graph and the moves are both drawn and there is no switch
 //  q  568x320: at 16.Qb8+ the move line is one line, so the foot stays on the screen (it wrapped to 57 and pushed the foot 19 off)
 //  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole; in a column under 300 (667x375)
-//     their text is shrunk below 12.5 to fit, and at 568x320 the score stands under its move at 12 or more (LY41); elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
+//     their text is shrunk below 12.5 to fit, and at 568x320 the score stands under its move at 12 or more (WB6); elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
 //     at 761x375 and 9.9 at 730x375 with the insets, where the rank circles stay)
 //  s  (#557, the lead; found by LY29's pictures, where the cards stayed '...' in three of three sideways captures) at the start position, straight
 //     from the summary's Start review and before any step, the three best moves fill (every read above steps to a move first, which asks again)
@@ -67,7 +67,7 @@
 // painted at 812x375 at 6...Nf6, 12.O-O-O, 16.Qb8+ and 17.Rd8# (tail 18 tall, 10 inside the bubble's top or 10 inside its foot, nothing past it).
 const L=require('../lib');const R=require('../drive/review');R.shareAnalysis&&R.shareAnalysis();
 const GEOS=(process.env.CT_G379_GEOS||'w761h375,w667h375,w568h320,w730h375i,kunal761').split(',');
-const BOARD0={w761h375:{x:3,y:0,w:374.95},w667h375:{x:3,y:0,w:374.95},w730h375i:{x:3,y:0,w:374.95},w568h320:{x:3,y:0,w:320 /* LY41 (batch 18, B5): was 276 */},kunal761:{x:-0.02,y:225.5,w:375.03}};
+const BOARD0={w761h375:{x:3,y:0,w:374.95},w667h375:{x:3,y:0,w:374.95},w730h375i:{x:3,y:0,w:374.95},w568h320:{x:3,y:0,w:320 /* WB6 (batch 18, B5): was 276 */},kunal761:{x:-0.02,y:225.5,w:375.03}};
 const UP0={pbarBottom:{t:603,h:46},cards:655,row1:703};   // kunal761 on the tree before (4f83af987f8b)
 const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();if(q.width<1&&q.height<1)return null;return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -78,7 +78,7 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
   const hit=e=>{if(!e)return false;const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
   const q=k=>document.querySelector('[data-ct="'+k+'"]');
   const back=top1('Back'),more=top1('More'),menu=top1('Menu and settings');
-  const title=[...document.querySelectorAll('div')].find(e=>(innerHeight<340&&innerWidth>innerHeight?/^Review$/:/^Game review$/).test((e.innerText||'').trim())&&vis(e)&&e.children.length===0)||null;   /* RE-KEYED batch 18 LY41 (B5): at 568x320 the board takes the whole height, the column is 206 and its title is 'Review' with the move count under it */
+  const title=[...document.querySelectorAll('div')].find(e=>(innerHeight<340&&innerWidth>innerHeight?/^Review$/:/^Game review$/).test((e.innerText||'').trim())&&vis(e)&&e.children.length===0)||null;   /* RE-KEYED batch 18 WB6 (B5): at 568x320 the board takes the whole height, the column is 206 and its title is 'Review' with the move count under it */
   const count=[...document.querySelectorAll('[data-ct="rev-count"]')].filter(vis)[0]||null,lines=[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(vis)[0]||null;
   const pt=q('pbar-top'),pb=q('pbar-bottom');
   const steps=['First move','Previous move','Next move','Last move'].map(n=>{const e=byName(n).sort((x,y)=>y.getBoundingClientRect().top-x.getBoundingClientRect().top)[0]||null;return {n,box:R(e),hit:hit(e)};});
@@ -160,7 +160,7 @@ L.run(async()=>{
     /* #557 B4 (his Desk 232 B): at 568x320 too the top row is its own (the short form in the top bar is gone) */
     L.say(!!m&&t44(m.back)&&t44(m.more)&&t44(m.menu)&&Math.abs(m.back.t-m.more.t)<=0.5&&Math.abs(m.back.t-m.menu.t)<=0.5&&m.back.b<=52.5&&m.back.l>col&&m.back.l<m.more.l&&m.more.l<m.menu.l
       &&!!m.title&&!m.title.cut&&m.title.box.l>=m.back.r-0.5&&m.title.box.r<=m.more.l+0.5&&!m.backInBar&&!m.moreInBar
-      &&(!short||(!!m.count&&m.count.t==='12/33'&&!m.count.cut&&m.count.box.t>=m.title.box.b-0.5&&m.count.box.b<=m.back.b+0.5)) /* LY41: the count stands under the title there, as the row of steps has no room for it */,
+      &&(!short||(!!m.count&&m.count.t==='12/33'&&!m.count.cut&&m.count.box.t>=m.title.box.b-0.5&&m.count.box.b<=m.back.b+0.5)) /* WB6: the count stands under the title there, as the row of steps has no room for it */,
       P+'TC-RV42a the top row: Back '+JSON.stringify(m&&m.back)+', title '+JSON.stringify(m&&m.title)+(short?', the count under it '+JSON.stringify(m&&m.count):'')+', More '+JSON.stringify(m&&m.more)+', menu '+JSON.stringify(m&&m.menu)+'; Back in the bar '+(m&&m.backInBar)+', More in the bar '+(m&&m.moreInBar));
     L.say(!!m&&!!m.pt&&!!m.pb&&Math.abs(m.pt.h-44)<=0.5&&Math.abs(m.pb.h-44)<=0.5,P+'TC-RV42b both player bars 44 tall: top '+(m&&m.pt&&m.pt.h)+', bottom '+(m&&m.pb&&m.pb.h));
     const st=m?m.steps:[];const stOk=st.length===4&&st.every(s=>!!s.box);const footT=stOk?Math.min(...st.map(s=>s.box.t)):null;
@@ -170,7 +170,7 @@ L.run(async()=>{
     L.say(stOk&&!!m.pb&&footT>=m.pb.b-0.5&&st.every(s=>s.hit&&s.box.b<=m.vh+0.5&&Math.abs(s.box.t-footT)<=0.5)&&m.colBelow===0,
       P+'TC-RV42d the button row at the foot, under the bottom bar (ends '+(m&&m.pb&&m.pb.b)+'), on screen and taking its taps: '+st.map(s=>s.n+' '+(s.box?s.box.t+'..'+s.box.b:'none')+(s.hit?'':' covered')).join('; ')+'; drawn under it: '+(m&&m.colBelow));
     const cs=m?m.cards:[];const firsts=cs.map(c=>c.first);
-    L.say(cs.length===3&&cs.every(c=>Math.abs(c.box.t-cs[0].box.t)<=0.5&&c.box.l>col)&&new Set(firsts).size===3&&firsts.every(f=>/[a-h][1-8]|O-O/.test(f))&&cs.every(c=>!c.cut&&/\d/.test(c.score))&&/^(White|Black)'s best 3$/.test(short?m.linesName:m.label)&&(!short||m.label==='') /* LY41: at 568x320 the words are the group's own name, for a screen reader; on the screen they would cost the board 16 */,
+    L.say(cs.length===3&&cs.every(c=>Math.abs(c.box.t-cs[0].box.t)<=0.5&&c.box.l>col)&&new Set(firsts).size===3&&firsts.every(f=>/[a-h][1-8]|O-O/.test(f))&&cs.every(c=>!c.cut&&/\d/.test(c.score))&&/^(White|Black)'s best 3$/.test(short?m.linesName:m.label)&&(!short||m.label==='') /* WB6: at 568x320 the words are the group's own name, for a screen reader; on the screen they would cost the board 16 */,
       P+'TC-RV42e the three best moves in one row, three different, none cut: '+cs.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')+' @'+(c.box&&c.box.l)+','+(c.box&&c.box.t)).join(' | ')+'; label "'+(m&&m.label)+'"'+(short?', the group is named "'+(m&&m.linesName)+'"':''));
     L.say(!!m&&!!m.bub&&m.bub.l>col&&/Nf6/.test(m.bubTxt)&&m.bubTxt.length>30&&tailOk(m,'f6'),P+'TC-RV42f the bubble at 6...Nf6: '+JSON.stringify(m&&m.bub)+' "'+(m&&m.bubTxt.slice(0,60))+'"; '+TS(m)+' in '+SQS(m,'f6'));
     L.say(!!m23&&!!m23.bub&&/O-O-O/.test(m23.bubTxt)&&tailOk(m23,'c1'),P+'TC-RV42g at 12.O-O-O, c1 lower than the bubble, the tail is one short point at the bubble\'s foot: '+TS(m23)+', '+SQS(m23,'c1')+' "'+(m23&&m23.bubTxt.slice(0,30))+'"');
@@ -201,7 +201,7 @@ L.run(async()=>{
     L.say(sd==='ready'&&cs0.length===3&&new Set(cs0.map(c=>c.first)).size===3&&cs0.every(c=>/[a-h][1-8]|O-O/.test(c.first)&&/\d/.test(c.score)&&!c.cut),
       P+'TC-RV42s at the start position, straight from the summary, the three best moves fill before any step: '+(sd||'no line cards')+', '+(cs0.map(c=>(c.first||'...')+' '+c.score).join(' | ')||'none drawn'));
     const narrow=!!n28&&n28.linesW!=null&&n28.linesW<300;const cs28=n28?n28.cards:[];
-    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(short?n28.cardFs.every(f=>f>=12) /* RE-KEYED LY41: at 568x320 the score stands under its move, so nothing shrinks */:(!narrow||n28.cardFs.every(f=>f<12.5))),
+    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(short?n28.cardFs.every(f=>f>=12) /* RE-KEYED WB6: at 568x320 the score stands under its move, so nothing shrinks */:(!narrow||n28.cardFs.every(f=>f<12.5))),
       P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(short?' (the score under its move, both 12 points or more)':narrow?' (a 250 column: shrunk to fit, his call 4)':' (at most 12.5, shrunk where the move and its score need it)'));
     L.say(b.errs.length===0,P+'TC-RV42l zero app errors',b.errs.slice(0,3));
     await b.close();
