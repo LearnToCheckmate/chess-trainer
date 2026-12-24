@@ -749,7 +749,18 @@ const acctWho=()=>{let mine={},asked={},pend=[];const nm=(k)=>{try{return localS
   return {box:[acctId('cc',nm('ct_ccuser')),acctId('li',nm('ct_liuser'))],mine,asked,pend};};
 const ACCT_AGAIN_MS=10*60*1000;   // an account the pull named and this phone could not fetch is asked for again after this long, not on every pull (a pull follows every change)
 function acctFreshLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_F)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
-function acctFreshMark(id,ok){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
+function acctFreshMark(id,ok,whole){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{},ok&&whole?{full:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}   /* RV75: full - when a Lichess account was last asked for all it may bring */
+/* batch 18 RV75 (jobs/five-small-faults-of-the-review-list-2026-12-23): A LICHESS REFRESH ASKS ONLY FOR WHAT IS NEW. Every check, and that is every opening of Review and every return
+   to the app (RV48, RV70), downloaded the account's newest 200 games again to find the one he had just played. With games held and no hole recorded among them it asks from a time on
+   (since). Lichess files a game under its START and this list under its last move, so the time is LI_SLACK_MS before the newest game held. A daily game can start weeks before it ends
+   and would be passed over for good, so all 200 are asked for again once a week, and once a day for an account that holds such a game. 0: ask for all. */
+const LI_SLACK_MS=36*3600*1000,LI_WHOLE_MS=7*86400000,LI_WHOLE_DAILY_MS=86400000;
+function liSince(rows,bound,fresh,now){
+  if(!rows||!rows.length||String(bound||'').indexOf('+gap')>=0)return 0;
+  const full=(fresh&&+fresh.full)||0,daily=rows.some(g=>!!g&&/^correspondence$/i.test(String(g.tc||'')));
+  if(!(full>0)||full>now||now-full>=(daily?LI_WHOLE_DAILY_MS:LI_WHOLE_MS))return 0;
+  const top=rows.reduce((m,g)=>Math.max(m,(g&&+g.date)||0),0);
+  return top>LI_SLACK_MS?Math.min(top,now)-LI_SLACK_MS:0;}
 function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;delete o[id];localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
 // batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21, his words 21 Dec: "whenever we go onto that
 // page, for all the IDs that are listed, all the games should be pulled in"): the one-account-a-launch, once-a-day rule above is
@@ -1764,22 +1775,26 @@ function matchSanLenient(game,raw){
   return null;
 }
 // Build positions + plies from SAN list
-function loadSANs(sans,start){   // start: a set-up position (pgnStart's game), or nothing for the opening position
+/* batch 18 RV75: the reading goes one move at a time (loadSteps), so the count behind the list can give the page back between two moves (slowly); loadSANs is the
+   same reading in one go. */
+const loadSteps=function*(sans,start){   // start: a set-up position (pgnStart's game), or nothing for the opening position
   let game=start||initGame();
   const positions=[game];const plies=[];
   /* batch 18 RV54: cut says why the reading ended there (pgnScan's stop or doubt, or the move that did not fit) - the summary's words (cutWhy) */
   const short=(i,x)=>({ok:false,positions:positions.slice(0,i+1),plies:plies.slice(0,i),error:`Move ${i+1} ("${x.txt||sans[i]}") didn't fit the position${(start&&i===0)?' its [FEN] header sets up':''}.`,parsed:i,cut:{why:x.why,txt:x.txt||'',lost:x.lost||0}});
   for(let i=0;i<sans.length;i++){
     const want=cleanSAN(sans[i]);let found=null;
-    for(const mv of getLegal(game)){const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want){found=mv;break;}}
+    const _to=want[0]==='O'?'O':(/([a-h][1-8])(?:=[A-Z])?$/.exec(want)||[])[1];   /* RV75: a move's name ends on the square it goes to, so only the moves to that square are named here: naming one lists every legal move again, and a whole game took a tenth of a second to read */
+    for(const mv of getLegal(game)){if(_to&&(mv.castle?'O':rc2sq(mv.tr,mv.tc))!==_to)continue;const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want){found=mv;break;}}
     if(!found)found=matchSanLenient(game,sans[i]); // tolerant fallback before giving up
     const typed=sans.raw&&sans.raw[i];
     if(!found){const d=sans.doubt;return (d&&d.i<=i&&i-d.i<=(d.near||PGN_DOUBT))?short(d.i,d):short(i,{why:'move',txt:typed||sans[i]});}
     const san=typed==null?sans[i]:toSAN(game,found,applyMove(game.board,found));   // a move typed another way is kept as the app writes it
-    game=makeMove(game,found);positions.push(game);plies.push({san,move:found});
+    game=makeMove(game,found);positions.push(game);plies.push({san,move:found});yield;
   }
   return sans.stop?short(sans.length,sans.stop):{ok:true,positions,plies};
-}
+};
+function loadSANs(sans,start){const it=loadSteps(sans,start);let r=it.next();while(!r.done)r=it.next();return r.value;}
 
 /* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23; his pick in chat, Wed 23 Dec 2026): WHERE THE READING OF A GAME STOPPED - the move number
    and side it stopped at, and that move as it was typed. null for a whole game. A game that ended on the board (mate, stalemate) is whole
@@ -1806,12 +1821,18 @@ const cutWhy=(c)=>{const side=c.side==='b'?'Black':'White',mv=c.san?(side+'\u201
 const cutNote=(c)=>'Not read past move '+c.no;
 
 // Rank legal moves by eval (white POV centipawns), best first for side to move
-function rankMoves(game,depth){
-  const moves=getLegal(game);const maxing=game.turn==='w';
-  const scored=moves.map(m=>({m,v:minimax(makeFast(game,m),depth-1,-Infinity,Infinity,!maxing)}));
+const rankSteps=function*(game,depth){   // RV75: one legal move a step
+  const moves=getLegal(game);const maxing=game.turn==='w';const scored=[];
+  for(const m of moves){scored.push({m,v:minimax(makeFast(game,m),depth-1,-Infinity,Infinity,!maxing)});yield;}
   scored.sort((a,b)=>maxing?b.v-a.v:a.v-b.v);
   return scored;
-}
+};
+function rankMoves(game,depth){const it=rankSteps(game,depth);let r=it.next();while(!r.done)r=it.next();return r.value;}
+/* batch 18 RV75: work done in steps with the page free in between. rest() gives the page back once SLICE_MS have been used since it was last free, rest(true) at once: before a piece
+   that cannot be cut. stop() true ends the work. */
+const SLICE_MS=8;
+const slices=(stop)=>{let t=performance.now();return async(now)=>{if(!now&&performance.now()-t<SLICE_MS)return;await new Promise(r=>setTimeout(r,0));if(stop&&stop())throw new Error('stopped');t=performance.now();};};
+async function slowly(it,rest){for(;;){const r=it.next();if(r.done)return r.value;await rest();}}
 
 // ═══════════════════════════════════════════════════════════════
 // #440: A MOVE IS GRADED BY WHAT IT COST YOUR CHANCES, NOT BY A CENTIPAWN NUMBER.  (US-R30)
@@ -6088,18 +6109,22 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick,want){   // want (BR1
   }
   return {changes,delta,plies:N,...(want?{words}:{})};
 }
-// Background tally of a game's move quality for the USER (or all moves if color unknown). Yields periodically so it can run without freezing the UI.
-async function analyzeGameCounts(pgn,userColor){
+// Background tally of a game's move quality for the USER (or all moves if color unknown).
+/* batch 18 RV75 (jobs/five-small-faults-of-the-review-list-2026-12-23, found while building RV48): IT NEVER HOLDS THE PAGE. The games a check brings in are counted as soon as they
+   are drawn, and each was read whole in one go and then searched two moves at a time, so the list he had just opened stood still under his finger. The same work goes in pieces of
+   SLICE_MS now, down to one legal move at a time. stop: the list has changed, so this count is not wanted any more. */
+async function analyzeGameCounts(pgn,userColor,stop){
+  const rest=slices(stop);
   try{if(!_libReady)await libLoad();   /* batch 17 SP1: the book plies read the lesson library's lines */
     const _st=pgnStart(pgn);if(_st.err)return null;   // #547 item (78) / #549 item (66): a refused [FEN] header is never estimated; a set-up game is estimated from its header
     const sans=parsePGN(pgn);if(!sans||!sans.length)return null;
-    const res=loadSANs(sans,_st.game);if(!res||!res.plies.length)return null;
-    let bril=0,great=0,inacc=0,mist=0,blun=0,proc=0,obril=0,best=0,grt=0;
+    const res=await slowly(loadSteps(sans,_st.game),rest);if(!res||!res.plies.length)return null;
+    let bril=0,great=0,inacc=0,mist=0,blun=0,obril=0,best=0,grt=0;
     /* #550 answer a9 (item 73): Best and Great are counted apart, with the summary's book plies (effCls) kept out of Best, so the row's numbers are the summary's */
     let _bk=_st.game?0:(()=>{try{return openingBookPlies(sans,res.positions)||0;}catch(e){return 0;}})();
     for(let i=0;i<res.plies.length;i++){
       const mc=res.positions[i].turn;const _opp=!!userColor&&mc!==userColor;   /* #549 item (66): the mover is the position's side to move, not ply parity - a set-up game may start with Black */ // #548 item (128): the opponent's moves are graded too, for ONE thing - whether any was Brilliant
-      const pos=res.positions[i],scored=rankMoves(pos,2);if(!scored||!scored.length)continue;
+      const pos=res.positions[i],scored=await slowly(rankSteps(pos,2),rest);if(!scored||!scored.length)continue;
       const bestVal=scored[0].v,pl=res.plies[i].move;
       const actual=scored.find(s=>s.m.fr===pl.fr&&s.m.fc===pl.fc&&s.m.tr===pl.tr&&s.m.tc===pl.tc);
       const actualVal=actual?actual.v:(pos.turn==='w'?-9999:9999);
@@ -6115,13 +6140,14 @@ async function analyzeGameCounts(pgn,userColor){
       // #549 item (28): the NEEDED test's next best. rankMoves returns every legal move ranked, so the next best is scored[1]
       // when the move played was scored[0], and scored[0] otherwise (white-POV centipawns, to pawns as evalPawns gives them).
       const _nb3=nextBestW(bestVal,scored[1]?scored[1].v:null,!!actual&&actual===scored[0]);
+      await rest(true);   /* RV75: the brilliant test is one piece, and its longest (22 ms at full speed on his games) stands alone */
       let _c3=isBrilliant(pos,pl,Math.round(loss),evalPawns(res.positions[i+1]),evalPawns(pos),_nb3==null?null:Math.max(-99,Math.min(99,_nb3/100)),undefined,{lossWin:winDrop(bestVal,actualVal,mc),playedIsBest:!!actual&&actual===scored[0],positions:res.positions,i})?{label:'Brilliant'}:classifyMove(winDrop(bestVal,actualVal,mc),!!actual&&actual===scored[0],scored.length);
+      await rest();
       if(_c3.label!=='Brilliant'&&matesMover(actualVal,mc,bestVal))_c3=mateLadder(evalPawns(pos)*100,mc);
       const L=_c3.label;if(i<_bk&&bookBreaks(L))_bk=i;   // #553: the book ends at the first Mistake, Blunder or Miss (bookSound), for either side, as the review's does
-      if(_opp){if(L==='Brilliant')obril++;if((++proc)%2===0)await new Promise(r=>setTimeout(r,0));continue;}
+      if(_opp){if(L==='Brilliant')obril++;continue;}
       if(L==='Brilliant')bril++;else if(L==='Best'||L==='Great')great++;else if(L==='Inaccuracy')inacc++;else if(L==='Mistake'||L==='Miss')mist++;else if(L==='Blunder')blun++;
       {const E=effLabel(_c3,i,_bk);if(E==='Best')best++;else if(E==='Great')grt++;}
-      if((++proc)%2===0)await new Promise(r=>setTimeout(r,0));
     }
     return {bril,great,inacc,mist,blun,obril,best,grt};
   }catch(e){return null;}
@@ -6358,8 +6384,10 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
      pos    an exact position from move 3 to move 8 (gamesLook's pos).
    A SPOT needs six games or more (SPOT_MIN) and a score at least 15 in 100 under what he usually scores with that colour (SPOT_UNDER), or to be a pawn or more behind after move 10
    (SPOT_BEHIND, from his side) in half of its games, read by the engine (reads, by a game's key; the newest SPOT_READ of a larger group stand for it).
+   MORE THAN A QUARTER OF HIS GAMES WITH THAT COLOR IS NO SPOT but his repertoire, and it would hide the line inside it that goes wrong (all his 1.e4 e5 games as Black stood where one
+   line of the Spanish belonged; the orchestrator's reading of 24 Dec). Up to SPOT_BIG games a group counts all the same: a player with thirty games has no smaller ones.
    TWO GROUPS THAT SHARE MORE THAN HALF OF THE GAMES OF THE SMALLER ONE ARE ONE, and the stronger is kept: strength is what the group costs him against the usual, in 100, times the
-   square root of its games, so twenty games at 18 in 100 stand over eight at 6. For a group found by its positions the cost is the winning chance it has given away after move 10. Of a
+   square root of its games, so twenty games at 20 in 100 stand over eight at 5. For a group found by its positions the cost is the winning chance it has given away after move 10. Of a
    pawn move and the piece move that goes with it (...g6 and ...Bg7) the pawn move names the spot. The strongest three are shown (SPOT_MAX), the one furthest under his usual first.
    HIS OPENING AS THE APP NAMES IT: the names are the lessons' (the Openings page). With White a d4 system without c4 - the Colle, the London, the Torre, the Stonewall, the
    Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. Every other game is called by
@@ -6368,6 +6396,7 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
 const SPOT_MIN=6;       // a spot needs six games or more
 const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
 const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
+const SPOT_BIG=12;      // a group of more games than this and more than a quarter of those with that color is his whole repertoire, and no spot
 const SPOT_MAX=3;       // at most three are shown
 const SPOT_READ=24;     // of a group with more games than this, the newest so many are read
 const SPOT_MEN={'Stonewall Attack':['Pd4','Pe3','Pf4']};   // the lesson's name starts at 3.Bd3, where a Colle can stand too: f4 is what makes it a Stonewall
@@ -6418,7 +6447,7 @@ function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups
   for(const s of ['w','b'])usual[s]=spotTally((rows||[]).filter(r=>r&&r.side===s));
   for(const c of G){c.rows.sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));Object.assign(c,spotTally(c.rows));c.usual=usual[c.side].score;c.under=c.usual-c.score;
     const R=c.rows.slice(0,SPOT_READ).map(r=>reads[r.k]),v=R.filter(num).map(x=>x.a);c.read=R.filter(Boolean).length;c.mid=spotMid(v);c.behind=v.filter(x=>x<=-SPOT_BEHIND).length;
-    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.under>=SPOT_UNDER||c.back;c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
+    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.n<=Math.max(SPOT_BIG,usual[c.side].n/4)&&(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
   G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));
   const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
   /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
@@ -6461,22 +6490,25 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
     if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
   return {a,b:his(e),m};}
 /* what the readings of a spot's games say together: a and b, the middle of the games after move 10 and after move 20; ok, how many were level or better after move 10; miss, the best move
-   he missed in most games when that is three or more (a move that made it his opening is no miss, spotOwn): {san, times, games (their keys), at [[key, half-move]], on, the man it goes for in more than half of those} */
+   whose misses cost him most pawns together, of those he missed in three games or more; a miss counts from SPOT_MISS up, 0.7 of a pawn (one of 0.3 to 0.5 teaches him nothing; the
+   orchestrator's reading of 24 Dec), and a move that made it his opening is none (spotOwn): {san, times, loss, games (their keys), at [[key, half-move]], on, the man it goes for in more
+   than half of those, most, whether no other move was missed in more games} */
 const SPOT_LEVEL=50;    // under half a pawn is level
+const SPOT_MISS=70;     // and a move is missed when the one he played is this much worse
 function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-  for(const r of A)for(const q of reads[r.k].m){if(spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
-  const miss=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.games.length-x.games.length)||(y.times-x.times)||(y.loss-x.loss)||(x.san<y.san?-1:1))[0]||null;
-  if(miss){const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
+  for(const r of A)for(const q of reads[r.k].m){if(q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+  const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
+  if(miss){miss.most=!all.some(o=>o.games.length>miss.games.length);const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
   const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
 const spotCount=(s)=>s.n+(s.n===1?' game: ':' games: ')+[[s.w,'won'],[s.d,'drawn'],[s.l,'lost']].filter(x=>x[0]>0).map(x=>x.join(' ')).join(', ');   // '7 games: 1 won, 6 lost'
 const SPOT_MAN={N:'knight',B:'bishop',R:'rook',Q:'queen'};
 const spotPawns=(v)=>v<75?'half a pawn':v<125?'a pawn':v<175?'a pawn and a half':v<225?'two pawns':v<275?'two and a half pawns':'three pawns or more';
 const spotWhen=(on)=>on?', when the '+SPOT_MAN[on[0]]+' sits on '+on.slice(1):'';
-/* the one line that says where a spot slips, out of spotSlip's figures: behind after 10 moves; fine after 10 and behind after 20; and the move most often missed. '' until every game it
+/* the one line that says where a spot slips, out of spotSlip's figures: behind after 10 moves; fine after 10 and behind after 20; and the move whose misses cost most. '' until every game it
    speaks for has been read */
 function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(v)=>v<=-SPOT_LEVEL?-1:v>=SPOT_LEVEL?1:0,x=w(s.a),y=w(s.b===null?s.a:s.b),W=['level','ahead'];
   const t=x<0?'After 10 moves you are '+spotPawns(-s.a)+' behind.':(x?'Ahead':'Level')+' after 10 moves'+(y<0?', behind after 20.':(y===x?' and after 20.':', '+W[y]+' after 20.'));
-  return t+(s.miss?' The move you miss most is '+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
+  return t+(s.miss?(s.miss.most===false?' The miss that costs you most is ':' The move you miss most is ')+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
 /* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
    again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
    when what is kept of a game changes. */
@@ -8642,6 +8674,89 @@ const STRAT=[
  {title:"Connected passed pawns",fen:"4k3/8/8/1PP5/8/8/8/4K3 w - - 0 1",text:"Two passed pawns on neighboring files protect each other as they advance, so the enemy king or rook cannot blockade both. A pair of connected passers, especially far from the enemy king, often wins the game on its own.",look:"The b- and c-pawns guard each other and roll forward together."},
  {title:"Activate your king in the endgame",fen:"6k1/5ppp/8/8/4K3/8/5PPP/8 w - - 0 1",text:"In the middlegame the king hides from attack, but once the queens are gone it becomes a strong piece. March it toward the center and into the action. An active, centralized king is often worth an extra pawn in the endgame.",look:"White's king strides to the center while Black's stays at home."},
 ];
+/* batch 18 TS12 (jobs/strategy-your-turn-the-first-five-ideas-2026-12-23; his answer A on question 278, 3:49pm ET Wed 23 Dec 2026, with its picture 'Strategy you play, not only read':
+   'yes, all 18 ideas end with your turn'): AFTER AN IDEA IS READ IT IS HIS TURN. A row here gives an idea its turn: a start where the idea wins (it need not be the idea's own picture), the
+   bubble's words, one line that says the goal, a hint, and what is said at the goal. Any move that keeps the goal is accepted, the other side's moves come from the app, and a move that
+   lets the goal slip gets one sentence that says what the other side does now, and is not played. Nothing here asks an engine while he plays, so nothing needs the internet and the answer
+   is the same on every phone:
+   - kpk: a king and a pawn against a king, judged on the EXACT TABLE below (kpkTable): a move is kept while a queen can still be forced, the king defends by the longest road, and the move
+     Show me plays is a quickest one. sq: a slip is told by the pawn's square where the king is inside it, else by the opposition where it has it.
+   - book: the turn's own table, made with the repository's Stockfish at a fixed depth and checked move by move on the job's record (claude/agents/ts12/): m holds every move that keeps the
+     goal (its value: 1 the goal is reached; a move, the reply after which it is reached; or {r: the reply, and the table of the position after it}). Every other legal move is a slip: the
+     board's own reason first (wrongWhy: a mate allowed, a piece left to be taken), else the reply that punishes it - o[the move], else x - and w[the reply], what that reply does.
+   Moves are written from-square to-square ('d5d6', a queen made 'd7d8q'). Gate 585 plays every turn in node and on the screen. */
+const STRAT_TURN={
+ 8:{fen:'7k/8/8/2P5/8/8/8/6K1 w - - 0 1',head:'push it home',say:'White to play. The black king is outside the pawn\u2019s square, so it cannot catch the pawn. Run before it gets near, and make a queen.',goal:'Make a queen',hint:'Push the pawn. A king outside its square cannot catch it, but each move you spend elsewhere lets that king come a step nearer.',won:'The pawn is a queen: the black king was too far away to stop it. A passed pawn that the king cannot catch wins by itself.',kpk:1,sq:1},
+ 3:{fen:'rn3k1r/pp3ppp/4p3/1P1p4/P2P4/4PN2/5PPP/R4RK1 w - - 0 1',head:'take the open file',say:'White to play. No pawn stands on the c-file, so it is a road into Black\u2019s camp. Put a rook on it before Black has brought his pieces out, then go in.',goal:'Get your rook to the seventh',hint:'Either rook can go to c1. The next stop is c7.',won:'Your rook stands on the seventh rank. It attacks the pawn on b7 from the side, and that is what an open file is for: a way in.',book:{m:{f1c1:{r:'f8e7',m:{c1c7:1},x:'b8d7',o:{f3e5:'f7f6',f3g5:'f7f6',a4a5:'e7d6',e3e4:'d5e4'},w:{f7f6:': your knight is hit and has to move',e7d6:': his king guards c7 now',b8d7:': next his rook comes to c8 and guards the file',d5e4:' and hits your knight'}},a1c1:{r:'f8e7',m:{c1c7:1},x:'b8d7',o:{f3e5:'f7f6',f3g5:'f7f6',e3e4:'d5e4'},w:{f7f6:': your knight is hit and has to move',b8d7:': next his rook comes to c8 and guards the file',d5e4:' and hits your knight'}}},x:'f8e7',o:{f1e1:'b8d7',f1b1:'b8d7',g2g4:'b8d7',h2h3:'b8d7',a1b1:'b8d7',a1a3:'b8d7',a1d1:'b8d7',a1e1:'b8d7',f3g5:'b8d7',f3d2:'b8d7',e3e4:'d5e4'},w:{f8e7:': next his rook comes to c8 and guards the file',b8d7:': next his rook comes to c8 and guards the file',d5e4:' and hits your knight'}}},
+ 4:{fen:'4b3/8/p1k1p3/1p1pPp2/1P3P2/8/P5PP/N6K w - - 0 1',head:'take the outpost',say:'White to play. Black wants to push a pawn to d4 and walk his king in behind it. Put your knight on d4 first: no black pawn can chase it away there.',goal:'Get your knight to d4',hint:'The knight needs two jumps to reach d4. After the first it must already guard that square, so that the pawn cannot go by.',won:'Your knight stands on d4, and no black pawn can chase it away. It attacks the pawns on b5, e6 and f5 at once.',book:{m:{a1c2:{r:'d5d4',m:{c2d4:1},x:'c6d5',o:{c2a1:'d4d3',a2a4:'d4d3'},w:{c6d5:': his king guards the pawn on d4 now',d4d3:': the pawn has gone past d4'}},a1b3:{r:'d5d4',m:{b3d4:1},x:'c6d5',o:{g2g4:'f5g4',b3d2:'d4d3',a2a4:'b5a4'},w:{d4d3:': the pawn has gone past d4',c6d5:': his king guards the pawn on d4 now'}}},x:'d5d4',o:{g2g4:'f5g4',a2a4:'b5a4'},w:{d5d4:': the pawn stands on your knight\u2019s square now'}}},
+ 9:{fen:'r3r1k1/pb3ppp/1p6/8/8/N1PQ1q2/PP1B1P1P/R3R1K1 w - - 0 1',head:'make the trade',say:'White to play. You are a knight ahead, but Black is about to give mate on g2 or h1. Trade the queens, and the mates are gone.',goal:'Trade the queens',hint:'The queens look at each other along the third rank. Nothing stands between them.',won:'The queens are off, and so are the mates. You are still a knight ahead, and with fewer pieces on the board it counts for more.',book:{m:{d3f3:'b7f3',e1e8:{r:'a8e8',m:{d3f3:'b7f3'},x:'e8e4',o:{d3h7:'g8h7',d3d5:'b7d5'},w:{e8e4:' and takes the queen',g8h7:' and takes the queen',b7d5:' and takes the queen'}}},x:'e8e4',o:{d3h7:'g8h7',d3d5:'f3d5'},w:{e8e4:' and takes the queen',g8h7:' and takes the queen',f3d5:' and takes the queen'}}},
+ 16:{fen:'8/3k4/8/2K5/3P4/8/8/8 w - - 0 1',head:'take the opposition',say:'White to play. Your king must lead the pawn. Step in front of the black king with one square between you, so that it has to give way, then bring the pawn home.',goal:'Make a queen',hint:'Keep your king in front of the pawn. When the kings face each other with one square between them, the one that has to move gives way: make that the black king.',won:'The pawn is a queen. The king led the way and the pawn followed: that is how the opposition wins a king and pawn ending.',kpk:1},
+};
+const turnOf=(n)=>STRAT_TURN[n]||null;
+const turnUci=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
+/* the position after the moves played (his move, the reply, his move, ...), or null when one of them is no legal move there */
+function turnAt(T,mv){let g=fromFEN(T.fen);for(const u of (mv||[])){const m=uciToMove(g,u);if(!m)return null;g=makeMove(g,m);}return g;}
+function turnNode(T,mv){let n=T.book||null;for(let i=0;n&&i<mv.length;i+=2){const e=n.m&&n.m[mv[i]];n=(e&&typeof e==='object')?e:null;}return n;}
+/* KING AND PAWN AGAINST KING, EVERY POSITION (TS12): worked out backwards from the positions where the pawn queens and the queen stands - the king cannot take it and it is not stalemate.
+   A square is row*8+column (row 0 is the eighth rank), the pawn is White's and stands on rows 1 to 6. V[(white king*64+black king)*48+pawn-8] is the number of plies to such a queen with
+   White to move, V[HALF+...] with Black to move; 255 = none can be forced. left counts the black king's moves not yet known to lose (255: it can take the pawn; 0: it has none, a
+   stalemate). A generator, so that kpkReady can work in slices and the screen is never held; kpkNow finishes it at once where a move is waiting. About 390,000 bytes, made once. */
+const kpkTable=function*(){
+  const S=Array.from({length:64},(_,i)=>i),KM=S.map(s=>{const o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const r=(s>>3)+a,c=(s&7)+b;if((a||b)&&r>=0&&r<8&&c>=0&&c<8)o.push(r*8+c);}return o;});
+  const near=(a,b)=>Math.abs((a>>3)-(b>>3))<=1&&Math.abs((a&7)-(b&7))<=1,hit=(p,x)=>(x>>3)===(p>>3)-1&&Math.abs((x&7)-(p&7))===1;   // near: the same square or the next one; hit: the pawn on p attacks x
+  const HALF=64*64*48,V=new Uint8Array(2*HALF).fill(255),left=new Uint8Array(HALF),ix=(w,b,p)=>(w*64+b)*48+p-8;let n=0,lastW=[];
+  /* the queen made on q looks at x: along a line, the white king in the way stops it, the black king is lifted off the board */
+  const sees=(q,x,w)=>{const rr=(x>>3)-(q>>3),cc=(x&7)-(q&7);if((!rr&&!cc)||!(rr===0||cc===0||Math.abs(rr)===Math.abs(cc)))return false;const dr=Math.sign(rr),dc=Math.sign(cc);for(let r=(q>>3)+dr,c=(q&7)+dc;r*8+c!==x;r+=dr,c+=dc)if(r*8+c===w)return false;return true;};
+  const stands=(w,b,q)=>{if(near(b,q)&&!near(w,q))return false;if(sees(q,b,w))return true;for(const y of KM[b])if(!near(w,y)&&y!==q&&!sees(q,y,w))return true;return false;};   // not taken, and the king is in check or has a move
+  for(const w of S)for(const b of S){if(near(w,b))continue;for(let p=8;p<56;p++){if(!(++n&4095))yield;if(w===p||b===p)continue;
+    let c=0,take=false;for(const y of KM[b]){if(near(w,y))continue;if(y===p){if(!near(w,p))take=true;}else if(!hit(p,y))c++;}
+    left[ix(w,b,p)]=take?255:c;
+    if(!hit(p,b)&&p<16&&p-8!==w&&p-8!==b&&stands(w,b,p-8)){V[ix(w,b,p)]=1;lastW.push(ix(w,b,p));}}}
+  for(let d=1;lastW.length;d+=2){const lost=[],next=[];const put=(z)=>{if(V[z]===255){V[z]=d+2;next.push(z);}};
+    for(const z of lastW){if(!(++n&1023))yield;const p=z%48+8,wb=(z-p+8)/48,b=wb&63,w=wb>>6;
+      for(const y of KM[b]){if(y===p||near(w,y))continue;const u=ix(w,y,p),c=left[u];if(c&&c<255&&!(left[u]=c-1)){V[HALF+u]=d+1;lost.push(u);}}}   // the black king came from y: one more of its moves there loses
+    for(const u of lost){if(!(++n&1023))yield;const p=u%48+8,wb=(u-p+8)/48,b=wb&63,w=wb>>6,p1=p+8,p2=p+16;
+      if(!hit(p,b))for(const x of KM[w])if(x!==p&&!near(x,b))put(ix(x,b,p));   // the white king came from x
+      if(p1<56&&p1!==w&&p1!==b){if(!hit(p1,b))put(ix(w,b,p1));if((p>>3)===4&&p2!==w&&p2!==b&&!hit(p2,b))put(ix(w,b,p2));}}   // the pawn came one step, or two off its first square
+    lastW=next;}
+  return {V,HALF};};
+const KPK={t:null,p:null,it:null};
+function kpkNow(){if(!KPK.t){const it=KPK.it||(KPK.it=kpkTable());let r;do{r=it.next();}while(!r.done);KPK.t=r.value;}return KPK.t;}
+function kpkReady(){if(KPK.t)return Promise.resolve(KPK.t);
+  if(!KPK.p)KPK.p=new Promise((ok)=>{const it=KPK.it||(KPK.it=kpkTable());const slice=()=>{if(KPK.t){ok(KPK.t);return;}try{const t=Date.now();let r;do{r=it.next();}while(!r.done&&Date.now()-t<MATE_SLICE_MS);if(r.done)ok(KPK.t=r.value);else setTimeout(slice,0);}catch(e){ok(null);}};setTimeout(slice,0);});
+  return KPK.p;}
+/* the three men of a board as [white king, black king, pawn], or null when it holds anything else */
+function kpkMen(b){let w=-1,k=-1,p=-1,n=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=b[r][c];if(!x)continue;n++;if(x.t==='k'){if(x.c==='w')w=r*8+c;else k=r*8+c;}else if(x.t==='p'&&x.c==='w')p=r*8+c;}return (n===3&&w>=0&&k>=0&&p>=8&&p<56)?[w,k,p]:null;}
+function kpkPlies(tb,g){const s=kpkMen(g.board);return (s&&tb)?tb.V[(g.turn==='b'?tb.HALF:0)+(s[0]*64+s[1])*48+s[2]-8]:255;}
+/* what the board shows after the king's answer to a slip: it took the pawn; it is inside the pawn's square (its distance to the queening square is no more than the pawn's moves to it,
+   White to move); the kings stand in opposition (one square between them on a file or a rank) */
+function kpkLook(g){const s=kpkMen(g.board);if(!s)return {take:true};const [w,b,p]=s,n=(p>>3)===6?5:(p>>3);
+  return {take:false,inSq:Math.max(b>>3,Math.abs((b&7)-(p&7)))<=n,opp:((w&7)===(b&7)&&Math.abs((w>>3)-(b>>3))===2)||((w>>3)===(b>>3)&&Math.abs((w&7)-(b&7))===2)};}
+/* HIS MOVE m IN A TURN, after the moves mv: {ok:true, u: the move, reply: the other side's answer or null, done: the goal is reached (after the answer, where there is one)}, or
+   {ok:false, head, body, to}: the sentence for a move that lets the goal slip - what the other side does now - and the square it went to. Pure; tb is the kpk table for a kpk turn. */
+function turnJudge(T,tb,mv,m){const g=turnAt(T,mv),u=turnUci(m),ng=makeMove(g,m),sn=(x)=>x.history[x.history.length-1].san,san=sn(ng),them=g.turn==='w'?'Black':'White';
+  const no=(head,body)=>({ok:false,head,body,to:[m.tr,m.tc]}),slip=(rs,how)=>no(san+' lets it slip.',them+' plays '+rs+how+'. Try again.');
+  if(T.kpk){
+    if(getStatus(ng)==='stalemate')return no(san+' is stalemate.',them+' has no move, and that is a draw. Try again.');
+    if(m.promo&&m.promo!=='q')return no(san+' is not a queen.','The goal is a queen. Try again.');
+    if(m.promo){const cap=getLegal(ng).find(x=>ng.board[x.tr][x.tc]);if(cap)return slip(sn(makeMove(ng,cap)),' and takes the queen');return {ok:true,u,reply:null,done:true};}
+    const rs=getLegal(ng).map(x=>{const a=makeMove(ng,x),s=kpkMen(a.board),p=kpkMen(ng.board)[2];return {x,a,v:s?kpkPlies(tb,a):255,d:Math.max(Math.abs((x.tr)-(p>>3)),Math.abs(x.tc-(p&7)))};});
+    if(kpkPlies(tb,ng)===255){const hold=rs.filter(r=>r.v===255).map(r=>({...r,k:kpkLook(r.a)}));const rank=(r)=>(r.k.take?0:(T.sq?(r.k.inSq?1:r.k.opp?2:3):(r.k.opp?1:3)))*10+r.d;hold.sort((p,q)=>rank(p)-rank(q));const r=hold[0],k=r.k;
+      return slip(sn(r.a),k.take?' and takes the pawn':(T.sq&&k.inSq)?': its king is inside the pawn\u2019s square now, and with best play it is a draw':k.opp?' and takes the opposition: with best play it is a draw':', and with best play it is a draw');}
+    rs.sort((p,q)=>q.v-p.v||p.d-q.d);return {ok:true,u,reply:turnUci(rs[0].x),done:false};}
+  const n=turnNode(T,mv),e=n&&n.m?n.m[u]:null;
+  if(e)return e===1?{ok:true,u,reply:null,done:true}:(typeof e==='string')?{ok:true,u,reply:e,done:true}:{ok:true,u,reply:e.r||null,done:!e.m};
+  const w=wrongWhy(g,m);if(w)return no(san+' '+w.text+'.','Try again.');
+  const ru=(n&&n.o&&n.o[u])||(n&&n.x)||null,rm=ru?uciToMove(ng,ru):null;
+  if(rm)return slip(sn(makeMove(ng,rm)),(n.w&&n.w[ru])||'');
+  return no(san+' lets it slip.','Try again.');}
+/* the move Show me plays after the moves mv: the book's first, or on the exact table a quickest one (the pawn before the king where they are equal); null at the goal */
+function turnShow(T,tb,mv){const g=turnAt(T,mv);if(!g)return null;if(!T.kpk){const n=turnNode(T,mv);return (n&&n.m&&Object.keys(n.m)[0])||null;}
+  let best=null,bv=1e9;for(const m of getLegal(g)){if(m.promo&&m.promo!=='q')continue;const j=turnJudge(T,tb,mv,m);if(!j.ok)continue;const v=(j.done?0:kpkPlies(tb,makeMove(g,m)))*2+(g.board[m.fr][m.fc].t==='p'?0:1);if(v<bv){bv=v;best=j.u;}}return best;}
+/* a kept place (ct_tacplace's u) read back for the idea s: its moves, when every one of them is still a legal move of that idea's turn; else null */
+function turnKept(p,s){try{const u=p&&p.u,T=turnOf(s+1);if(!T||!u||u.s!==s||!Array.isArray(u.mv)||!u.mv.length||u.mv.length>400||u.mv.some(x=>typeof x!=='string'))return null;if(u.mv.length%2||!turnAt(T,u.mv))return null;
+  if(!T.kpk){let n=T.book;for(let i=0;i<u.mv.length;i+=2){const e=n&&n.m?n.m[u.mv[i]]:null;if(!e||typeof e!=='object'||!e.m||e.r!==u.mv[i+1])return null;n=e;}}
+  return {s,mv:u.mv.slice(),shown:!!u.shown};}catch(e){return null;}}
 /* #550 answer a26 / AUD-L01 (Option A, docs/mockup-l01-tactics-2026-11-11, the orchestrator's pick after Kunal said no preference; his words on
    the card: "The back button on top with the whole row I think that needs to be fixed ... there should be no scrolling"). On a phone (onBack given)
    the page has ONE bar: back, the Tactics and Strategy tabs, and the menu; the title and its blurb go, and the app header is not drawn over it.
@@ -8763,7 +8878,7 @@ function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||
 function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
 /* TS11: the button that opens a tactic's ten more, as his picture draws it - 44 tall, blue, 'Practice 10 forks \u203a' */
 const TacPractice=({t,ct,onClick})=>(<button type="button" data-ct={ct} aria-label={'Practice '+TAC_SETS[t].length+' '+TAC_MANY[t]} onClick={onClick} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,width:'100%',height:ACT_H,flexShrink:0,boxSizing:'border-box',margin:0,padding:'0 10px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:800,fontSize:15,lineHeight:1.2,cursor:'pointer',whiteSpace:'nowrap'}}>{'Practice '+TAC_SETS[t].length+' '+TAC_MANY[t]}<span aria-hidden="true">{'\u203a'}</span></button>);
-function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,onPractice,takeBack}){
+function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,onPractice,takeBack,onTurn}){
   /* TS7: guest - a gallery card opened the page: it opens on the first motif, as every card's steps expect, and does not move his place */
   const [_ret]=useState(()=>(!guest&&!demo&&takeBack)?takeBack():null);   /* TS11: back from a practice set - the page opens at that tactic, as he left it */
   const [_own]=useState(()=>!guest&&!demo);const [_at0]=useState(()=>_ret?{...tacOpenAt(tacPlaceRead(),[],TACTICS.length,STRAT.length),tab:'motifs',m:_ret.m}:_own?tacOpenAt(tacPlaceRead(),tacDoneRead(),TACTICS.length,STRAT.length):{tab:'motifs',m:0,s:0});
@@ -8834,8 +8949,44 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
      one opens again when he comes back to it - from another idea, the other tab, the list, or the page opened again. The card under it keeps the eyes line and
      ONE line of the lesson that ends in a more tap (the fold effect below places it). stPh: a phone's board (LY33's 480): on an iPad and a computer the
      card holds the whole lesson and stays as it was. */
-  const [sOff,setSOff]=useState(-1);useEffect(()=>{setSOff(-1);},[si,tab]);
+  /* batch 18 TS12 (jobs/strategy-your-turn-the-first-five-ideas-2026-12-23; his answer A on question 278, 3:49pm ET Wed 23 Dec 2026, and its picture 'Strategy you play, not only
+     read'): AN IDEA THAT HAS A TURN ENDS WITH IT. T is this idea's row of STRAT_TURN. The lesson's x, or the Your turn tap at its end, starts the turn (tuStart): the board shows the
+     turn's own position and takes his moves, Hint and Show me stand in the two empty places of the icon row, the card's first line is the goal, and what the app says - the task as
+     his picture has it, a slip, the hint, the move shown, the goal reached - is in the white bubble. tu: the idea (s), the moves so far (mv: his, the reply, his, ...), the square
+     picked up (sel), what the bubble says (msg), the reply on its way (wait), the goal reached (done), a move was shown in this run (shown) and the move Show me lights (show). A
+     slip is never played, so there is nothing to take back on the board. play: the turn is what the screen shows - on a phone whenever the lesson's bubble is closed, elsewhere
+     (the card holds the whole lesson there) when tOn says so. keepRef: the one turn he has moves in. It is written into ct_tacplace as u, so leaving the page and coming back keeps
+     the place, and an idea whose turn he is in opens on the turn (the lesson a tap away). A first finish with no move shown ticks the idea (ct_tacsolved, 100 + the idea: no new
+     store) and counts as a puzzle for the day (onTurn), once. */
+  const T=turnOf((si%STRAT.length)+1);
+  const [tu0]=useState(()=>_own?turnKept(tacPlaceRead(),_at0.s):null);const keepRef=useRef(tu0);
+  const tuOf=(k)=>({s:k.s,mv:k.mv,shown:!!k.shown,sel:null,msg:null,wait:null,done:false,show:null});
+  const [tu,setTu]=useState(()=>tu0?tuOf(tu0):null);const [tOn,setTOn]=useState(!!tu0);
+  const [sOff,setSOff]=useState(tu0?tu0.s:-1);useEffect(()=>{const k=keepRef.current,s=si%STRAT.length,on=!!k&&k.s===s&&k.mv.length>0;setSOff(on?s:-1);setTOn(on);setTu(p=>on?((p&&p.s===s)?p:tuOf(k)):((p&&p.s===s)?p:null));},[si,tab]);   /* TS12: the idea whose turn he has moves in opens on the turn; every other one with its lesson, as TS9 */
   const stPh=_bar&&cap<=480,sOpen=stPh&&tab==='strategy'&&sOff!==si%STRAT.length;
+  const play=!!T&&!!tu&&tu.s===si%STRAT.length&&tab==='strategy'&&(stPh?!sOpen:tOn);
+  const tuStart=()=>{const s=si%STRAT.length;setSOff(s);setTOn(true);setTu(p=>(p&&p.s===s&&!p.done)?{...p,sel:null,show:null,msg:(p.mv.length||!stPh)?null:{k:'intro'}}:{s,mv:[],shown:false,sel:null,msg:stPh?{k:'intro'}:null,wait:null,done:false,show:null});};
+  const tuRead=()=>{setSOff(-1);setTOn(false);};   /* back to the lesson; the turn keeps its moves */
+  const tuSay=(msg)=>setTu(p=>p?{...p,msg}:p);
+  const tuTap=(r,c)=>{if(!tu||tu.done||tu.wait)return;const g=turnAt(T,tu.mv);if(!g)return;const p=g.board[r][c],mine=!!p&&p.c===g.turn;
+    if(!tu.sel){if(mine)setTu({...tu,sel:[r,c],msg:(tu.msg&&tu.msg.k==='slip')?null:tu.msg});return;}
+    if(mine){setTu({...tu,sel:(tu.sel[0]===r&&tu.sel[1]===c)?null:[r,c]});return;}
+    const ms=getLegal(g).filter(m=>m.fr===tu.sel[0]&&m.fc===tu.sel[1]&&m.tr===r&&m.tc===c),m=ms.find(x=>x.promo==='q')||ms[0];   /* a pawn on its last step is a queen: the goal says so */
+    if(!m){setTu({...tu,sel:null});return;}
+    const j=turnJudge(T,T.kpk?kpkNow():null,tu.mv,m);
+    if(!j.ok){setTu({...tu,sel:null,show:null,msg:{k:'slip',head:j.head,body:j.body,to:j.to}});return;}
+    setTu({...tu,mv:[...tu.mv,j.u],sel:null,show:null,msg:(j.done&&!j.reply)?{k:'done'}:null,done:j.done&&!j.reply,wait:j.reply?{u:j.reply,done:j.done}:null});};
+  const tuHint=()=>setTu(p=>p?{...p,msg:(p.msg&&p.msg.k==='hint')?null:{k:'hint'}}:p);
+  const _tuTxt=(m)=>{if(!m||!T)return '';if(m.k==='slip')return m.head+' '+m.body;if(m.k==='hint')return '\u{1F4A1} '+T.hint;if(m.k==='done')return '\u2713 Goal reached! '+T.won+(tu&&tu.shown?' A move was shown, so the idea is not ticked yet: play it again without Show me.':'');
+    if(m.k==='show'){const g=turnAt(T,tu.mv),mm=g&&uciToMove(g,m.u);return mm?('The move is '+makeMove(g,mm).history.slice(-1)[0].san+'.'):'';}return '';};
+  const tuShow=()=>{if(!tu||tu.done||tu.wait)return;const u=turnShow(T,T.kpk?kpkNow():null,tu.mv);if(u)setTu({...tu,sel:null,shown:true,show:u,msg:{k:'show',u}});};
+  useEffect(()=>{if(T&&T.kpk&&tab==='strategy')kpkReady();},[si,tab]);   /* the exact table is worked out in slices while he reads */
+  useEffect(()=>{if(!tu||!tu.wait)return;const w=tu.wait,t=setTimeout(()=>setTu(p=>(p&&p.wait===w)?{...p,mv:[...p.mv,w.u],wait:null,done:w.done,msg:w.done?{k:'done'}:null}:p),450);return()=>clearTimeout(t);},[tu&&tu.wait]);   /* the reply comes when Tactics' and Puzzles' do */
+  useEffect(()=>{if(tu&&!tu.wait){const k=keepRef.current;
+      if(tu.done){if(k&&k.s===tu.s)keepRef.current=null;if(!tu.shown&&_own&&mDone.indexOf(100+tu.s)<0){markDone(100+tu.s);if(onTurn)onTurn(tu.s+1);}}
+      else if(tu.mv.length)keepRef.current={s:tu.s,mv:tu.mv,shown:tu.shown};}
+    if(!_own)return;try{const p=tacPlaceRead()||{t:tab,m:mi,s:si},q=keepRef.current;if(q&&q.mv.length)p.u={s:q.s,mv:q.mv,...(q.shown?{shown:1}:null)};else delete p.u;localStorage.setItem(TAC_PLACE,JSON.stringify(p));}catch(e){}
+  },[tab,mi,si,tu&&tu.mv,tu&&tu.done,tu&&tu.wait]);   /* after TS7's write above, which holds the tab, the motif and the idea only */
   const ideaCheck=()=>{const el=ideaRef.current;setIdeaMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};
   useLayoutEffect(()=>{
     const fit=()=>{const row=rowRef.current;
@@ -8920,15 +9071,17 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
       if(fit>=n){prev={e,n};continue;}   /* whole */
       cut=true;
       if(fit>=1){keep(e,fit);clamp(e,fit);at={e,line:fit};}   /* its whole lines that fit, the tap at the end of the last of them */
+      else if(prev&&st&&!land&&prev.e.getAttribute('data-ct')==='strat-goal'){clamp(e,0);at={e:tk.querySelector('[data-ct="tactics-head"]')||prev.e,line:0};}   /* TS12: the goal is said on one whole line, and with the tap at its end 'Get your rook to the seventh' lost its last word at 320 wide: where the goal stands alone the tap ends the chips' line, whose right half Strategy leaves free */
       else if(prev){clamp(e,0);keep(prev.e,prev.n);clamp(prev.e,prev.n);at={e:prev.e,line:prev.n};}   /* not one whole line of it fits: it is not drawn, and the tap ends the line above it */
       else{keep(e,1);clamp(e,1);at={e,line:1};}   /* nothing above it and not one line's room (a much larger text): its first line all the same, and the tap */
     }
     const all=st&&!cut;if(all&&prev)at={e:prev.e,line:prev.n};   /* TS9: both are drawn: the tap ends the lesson's one line */
     if(!at){off();return;}
-    const host=land?belowRef.current:upRef.current,ur=host?host.getBoundingClientRect():br;const cy=at.e.getBoundingClientRect().top+(at.line-0.5)*pitch-ur.top;   /* the centre of the line the tap ends, from the top of the box's own row */
+    const host=land?belowRef.current:upRef.current,ur=host?host.getBoundingClientRect():br;const ar=at.e.getBoundingClientRect(),cy=(at.line?ar.top+(at.line-0.5)*pitch:(ar.top+ar.bottom)/2)-ur.top;   /* the centre of the line the tap ends, from the top of the box's own row */
     const top=Math.round(Math.max(0,Math.min(ur.height-44,cy-22))*10)/10,mid=Math.round((cy-top)*10)/10;   /* a 44 tap kept inside that row; the pill inside it sits on the line */
     const k=st?si:mi;ideaCheck();setTaskFold(p=>(p&&p.k===k&&p.all===all&&Math.abs(p.top-top)<0.05&&Math.abs(p.mid-mid)<0.05)?p:{top,mid,all,k});
   },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick]);
+  useLayoutEffect(()=>{setFoldTick(t=>t+1);},[play,!!(tu&&tu.done)]);   /* TS12: the card's first line is the goal while he plays, so the more tap is placed again before paint */
   /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
      iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
   const psz=cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
@@ -8961,7 +9114,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const prevM=()=>{if(mEnd.a)return;setMi(i=>stepIn(i,TACTICS.length,-1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);setLeg(0);setGoOpen(false);};   /* #555 B2 job 3 (b), his q4 (152 A): Tactics gains a Previous motif */
   const goM=(k)=>{setMPick(false);setMi(k);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);setLeg(0);setGoOpen(false);};
   const mPickEl=mPick?(<div data-ct="tactics-pick" onClick={()=>setMPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a motif" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-    <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to a motif \u00b7 '+mDone.length+' of '+TACTICS.length+' solved'}</span><button data-ct="tactics-pick-close" onClick={()=>setMPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
+    <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to a motif \u00b7 '+mDone.filter(k=>k<TACTICS.length).length+' of '+TACTICS.length+' solved'}{/* batch 18 TS12: motifs only - Strategy's ticks are kept in the same store as 100 + the idea */}</span><button data-ct="tactics-pick-close" onClick={()=>setMPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
     {TACTICS.map((m,k)=>{const on=k===mi%TACTICS.length,ok=mDone.indexOf(k)>=0;return(<button key={k} data-ct="tactics-pick-row" data-done={ok?'1':undefined} onClick={()=>goM(k)} aria-label={(k+1)+'. '+m.motif+', '+m.level+(ok?', solved':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
       <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.motif}</span><span style={{fontSize:13,color:'rgba(255,255,255,.62)',fontWeight:600}}>{m.level}</span><span aria-hidden="true" style={{width:18,flexShrink:0,textAlign:'right',color:'#6fce97',fontWeight:800}}>{ok?'\u2713':''}</span></button>);})}
   </div></div>):null;
@@ -8971,8 +9124,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const goS=(k)=>{setSPick(false);setSi(k);setSOff(-1);};   /* TS9: the idea on the board, chosen again, opens its lesson too */
   const sPickEl=sPick?(<div data-ct="strat-pick" onClick={()=>setSPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose an idea" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
     <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to an idea \u00b7 '+STRAT.length+' ideas'}</span><button data-ct="strat-pick-close" onClick={()=>setSPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
-    {STRAT.map((s,k)=>{const on=k===si%STRAT.length;return(<button key={k} data-ct="strat-pick-row" data-on={on?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>goS(k)} aria-label={(k+1)+'. '+s.title+(on?', this idea':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:'pointer',textAlign:'left'}}>
-      <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}>{s.title}</span></button>);})}
+    {STRAT.map((s,k)=>{const on=k===si%STRAT.length,ok=mDone.indexOf(100+k)>=0;/* TS12: his turn on this idea is finished */return(<button key={k} data-ct="strat-pick-row" data-on={on?'1':undefined} data-done={ok?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>goS(k)} aria-label={(k+1)+'. '+s.title+(ok?', done':'')+(on?', this idea':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:'pointer',textAlign:'left'}}>
+      <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}>{s.title}</span><span aria-hidden="true" style={{width:18,flexShrink:0,textAlign:'right',color:'#6fce97',fontWeight:800}}>{ok?'\u2713':''}</span></button>);})}
   </div></div>):null;
   const mCount=(st,txt)=>(<button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+((mi%TACTICS.length)+1)+' of '+TACTICS.length+': choose a motif'} style={{...st,margin:0,fontFamily:'inherit',lineHeight:'inherit',cursor:'pointer',textDecoration:'underline dotted',textUnderlineOffset:3}}>{txt}</button>);
   /* TS11 (his picture on question 276): once the example of a tactic is solved - now, or on an earlier visit (its tick) - a button opens ten more of its kind. It stands under the count row where the
@@ -9011,7 +9164,19 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   };
   const tabBtn=(k,lbl)=>(<button key={k} onClick={()=>setTab(k)} style={{flex:1,padding:'10px 4px',...((_bar&&!land)?{height:TOP_SZ,padding:'0 4px',boxSizing:'border-box',minWidth:0}:null),borderRadius:12,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>{lbl}</button>);
   const cstr=STRAT[si%STRAT.length];const spos=fromFEN(cstr.fen);
-  const scell=(r,c)=>{const lt=(r+c)%2===0;const p=spos.board[r][c];return(<div key={r+'-'+c} style={{aspectRatio:'1',background:lt?light:dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>{c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{8-r}</span>}{r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{FILES[c]}</span>}{p&&<Piece t={p.t} color={p.c} sz={psz}/>}</div>);};   /* batch 18 TS4 (Desk 238 follow-up): Strategy's board turns with Tactics' Flip (tflip), its letters and numbers with it */
+  /* TS12: the turn's board - the position after the moves so far, the square picked up in a gold frame (as his picture), a dot on each square that piece may go to, the last move lit
+     as it is everywhere else, and the move Show me gives in Tactics' gold and green */
+  const ug=play?turnAt(T,tu.mv):null,uSq=(u,i)=>[8-(+u[i+1]),FILES.indexOf(u[i])],uLast=(ug&&tu.mv.length)?[uSq(tu.mv[tu.mv.length-1],0),uSq(tu.mv[tu.mv.length-1],2)]:null,uShow=(ug&&tu.show)?[uSq(tu.show,0),uSq(tu.show,2)]:null;
+  const uDots=(ug&&tu.sel)?getLegal(ug).filter(m=>m.fr===tu.sel[0]&&m.fc===tu.sel[1]).map(m=>m.tr*8+m.tc):null;
+  const ucell=(r,c)=>{const lt=(r+c)%2===0,p=ug.board[r][c],at=(a)=>!!a&&a[0]===r&&a[1]===c,selOn=at(tu.sel),sf=!!uShow&&at(uShow[0]),st=!!uShow&&at(uShow[1]),last=!!uLast&&(at(uLast[0])||at(uLast[1]))&&!sf&&!st,dot=!!uDots&&uDots.indexOf(r*8+c)>=0;
+    const bg=sf?'#d8b24a':st?'#52b788':(lt?light:dark);
+    return(<div key={r+'-'+c} onClick={()=>tuTap(r,c)} style={{aspectRatio:'1',background:last?('linear-gradient('+HL_LAST+','+HL_LAST+'),'+bg):bg,position:'relative',cursor:(tu.done||tu.wait)?'default':'pointer',display:'flex',alignItems:'center',justifyContent:'center',...(selOn?{boxShadow:'inset 0 0 0 3px #d8b24a'}:null)}}>
+      {c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd',pointerEvents:'none'}}>{8-r}</span>}
+      {r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd',pointerEvents:'none'}}>{FILES[c]}</span>}
+      {p&&<span style={(!!uLast&&at(uLast[1])&&tu.mv.length%2===0)?{animation:'iconpop .45s cubic-bezier(.34,1.56,.64,1) both'}:undefined}><Piece t={p.t} color={p.c} sz={psz}/></span>}
+      {dot&&<span data-ct="strat-dot" aria-hidden="true" style={{position:'absolute',left:'50%',top:'50%',width:p?'82%':'28%',height:p?'82%':'28%',transform:'translate(-50%,-50%)',borderRadius:'50%',boxSizing:'border-box',pointerEvents:'none',...(p?{border:'3px solid '+(lt?'rgba(20,24,32,.38)':'rgba(255,255,255,.5)')}:{background:lt?'rgba(20,24,32,.38)':'rgba(255,255,255,.5)'})}}/>}
+    </div>);};
+  const scell=(r,c)=>{if(ug)return ucell(r,c);const lt=(r+c)%2===0;const p=spos.board[r][c];return(<div key={r+'-'+c} style={{aspectRatio:'1',background:lt?light:dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>{c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:tLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{8-r}</span>}{r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:tLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{FILES[c]}</span>}{p&&<Piece t={p.t} color={p.c} sz={psz}/>}</div>);};   /* batch 18 TS4 (Desk 238 follow-up): Strategy's board turns with Tactics' Flip (tflip), its letters and numbers with it */
   /* #550 formatting audit FMT-A-03/A-06 and run-answers a42 (Kunal's pick 12 Nov): ON A PHONE UPRIGHT THE BOARD SITS DIRECTLY UNDER THE TOP
      ROW ON BOTH TABS - same top, same size - and everything else is below it: one card box (the motif or idea, its line, the hint or the
      reason for a miss) that scrolls inside itself, then one row of 44pt action buttons. The answer opens OVER the board, at its foot, and
@@ -9038,7 +9203,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
     const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
     const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}><span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>{' \u25be'}{/* batch 18 LY21's gap: Strategy's count opens its list too, so it is drawn as Tactics' - underlined, with the small arrow (was: plain on Strategy) */}</span>
-      <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
+      <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',marginTop:2 /* batch 18 TS12 (the lead's look at TS11's pictures, 24 Dec 2026): the count's dotted underline stood 0.7 over the tops of this word; with these 2 it is 2.7. 15, 2 and two lines of 13 are 43 of the box's 44, so nothing else moves */,fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
     /* batch 18 LY26: the card's own line under its chips - the prompt once a piece is picked up, the state of a finished card. A wrong try's line is
        not one of them any more: it opens in the white bubble (see _mvB), and Show answer clears it (the audit's item b, 23 Dec). Nor is the hint
        since TS5: it opens in the same bubble, so the task stays whole in its card. */
@@ -9066,10 +9231,28 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
        upright on the board's edge over the fourth file, as drawn; sideways, on its left edge at the third row down. It starts with the eyes line only where the card under it cannot show both (a short phone). */
     const _lesAt=()=>{const g=bRef.current,c=g&&g.children[land?16:3];if(!c)return null;const q=c.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};};
     const _sfold=tab==='strategy'&&stPh?taskFold:null;
-    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>setSOff(si%STRAT.length)} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} cover={()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;}}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div>{cstr.text}</div></MvBubble>):null;
+    /* batch 18 TS12 (his picture on question 278): a tap at the end of the words - Your turn at the lesson's end; on a tablet and a computer, where the card holds the lesson, there and
+       The idea at the task's end. It stands at the right of the last line when that line has the room, else on a line of its own, and takes a tap 44 tall (ln: the line's height). */
+    const _goPill=(lbl,ct,fn,dark,ln)=>(<button type="button" data-ct={ct} aria-label={lbl} onClick={(e)=>{e.stopPropagation();fn();}} style={{float:'right',position:'relative',zIndex:1 /* over the ends of the lines above it, which paint after a float: its whole 44 takes the tap */,height:44,minWidth:44,marginTop:ln-44,marginLeft:8,marginRight:2 /* clear of the x's column */,padding:0,boxSizing:'border-box',background:'none',border:'none',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{fontSize:12.5,fontWeight:800,lineHeight:'16px',padding:'1px 9px',borderRadius:9,whiteSpace:'nowrap',...(dark?{color:'var(--acInk,#0b0d10)',background:'var(--acf)'}:{color:'#fff',background:MVB_INK.info})}}>{lbl}</span></button>);
+    /* in the lesson's bubble the tap stands in the corner under the x, in the column the words keep clear for the x, so it never costs the lesson a line (his phone has the room for six, and six
+       some lessons are). There its 44 is clear of the x's own 44 when the bubble is 94 tall or more: the words keep 86 for it, and _goCorner says the room over the board is there (upH + 2 is the
+       bubble's room upright; sideways it runs down the column). On a shorter phone the lesson scrolls in its bubble anyway, and the tap ends its words (_goPill). */
+    const _goCorner=land||upH+2>=96;
+    const _goChip=(<button type="button" data-ct="strat-turn-go" aria-label="Your turn" onClick={(e)=>{e.stopPropagation();tuStart();}} style={{position:'absolute',right:1,bottom:2,zIndex:1,width:44,height:44,padding:0,margin:0,boxSizing:'border-box',background:'none',border:'none',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{width:'min-content',fontSize:12,fontWeight:800,lineHeight:'13px',padding:'2px 2px',borderRadius:8,textAlign:'center',color:'#fff',background:MVB_INK.info}}>Your turn</span></button>);
+    const _goalLn=T?(<div data-ct="strat-goal" style={{color:(tu&&tu.done)?'#6fce97':'var(--ac2)',fontWeight:700,marginBottom:4}}>{((tu&&tu.done)?'\u2713 ':'\u{1F3AF} ')+T.goal}</div>):null;   /* the one line that says the goal, where the eyes line stands while he reads */
+    const _tuBtns=play?(<><RowBtn ct="strat-hintbtn" label="Hint" dis={tu.done} hot={!!tu.msg&&tu.msg.k==='hint'} onClick={tuHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="strat-show" label="Show me" dis={tu.done} onClick={tuShow}><RowIcon name="show"/></RowBtn></>)
+      :(<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/></>);   /* TS12: Hint and Show me fill the two empty places while it is his turn */
+    const _tuB=(side)=>{const m=tu&&tu.msg;if(!m)return null;const P={side,z:6,topAt:_topAt,botAt:_botAt,cover:()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;},onClose:()=>tuSay(null)};
+      if(m.k==='intro')return(<MvBubble key="tu-intro" ct="strat-turn" label="Your turn" closeLabel="Close" head={'Your turn: '+T.head} sqAt={_lesAt} {...P}>{sanTx(T.say,true)}</MvBubble>);
+      if(m.k==='slip')return(<MvBubble key="tu-slip" ct="strat-slip" label="About your move" closeLabel="Close" head={sanTx(m.head,true)} ink="bad" sq={alg(m.to[0],m.to[1])} sqAt={_sqAt(m.to)} {...P}>{sanTx(m.body,true)}</MvBubble>);
+      if(m.k==='hint')return(<MvBubble key="tu-hint" ct="strat-hint" label="Hint" {...P} closeLabel="Close the hint"><MvHint words={T.hint}/></MvBubble>);
+      if(m.k==='show'){const g=turnAt(T,tu.mv),mm=g&&uciToMove(g,m.u),sn=mm?makeMove(g,mm).history.slice(-1)[0].san:'';return(<MvBubble key="tu-show" ct="strat-showb" label="The move" closeLabel="Close" solo head={sanTx('The move is '+sn+'.',true)} ink="info" sq={m.u.slice(2,4)} sqAt={_sqAt(uSq(m.u,2))} {...P}/>);}
+      if(m.k==='done')return(<MvBubble key="tu-done" ct="strat-done" label="Your turn" closeLabel="Close" head={'\u2713 Goal reached!'} ink="ok" sqAt={_lesAt} {...P}>{sanTx(T.won,true)}{tu.shown?' A move was shown, so the idea is not ticked yet: play it again without Show me.':''}</MvBubble>);
+      return null;};
+    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>{if(T)tuStart();else setSOff(si%STRAT.length);}/* TS12: on an idea with a turn, closing the lesson starts it */} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} cover={()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;}}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div style={(T&&_goCorner)?{minHeight:86}:undefined}>{cstr.text}{T&&(_goCorner?_goChip:_goPill('Your turn','strat-turn-go',tuStart,false,MVB_LN2))}</div></MvBubble>):null;
     const _les1={color:'rgba(255,255,255,.88)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginRight:TT_MORE_W};   /* the card's one line of the lesson: its dots, then the more tap */
-    const _lesMore=(right)=>(_sfold&&!sOpen)?(<button type="button" data-ct="tactics-lesson-more" aria-label="Show the whole lesson" onClick={()=>setSOff(-1)} style={{position:'absolute',right,top:_sfold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:_sfold.mid-22,fontSize:12,fontWeight:800,lineHeight:'15px',color:'var(--ac2)',padding:'2px 7px',borderRadius:7,border:'1px solid rgba(255,255,255,.18)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'more \u25be'}</span></button>):null;   /* drawn as his picture has it, which is the pill of a lesson's folded note (LS13) */
-    const _mvB=(side)=>{if(tab!=='motifs')return _lesB(side);
+    const _lesMore=(right)=>(_sfold&&!sOpen)?(<button type="button" data-ct="tactics-lesson-more" aria-label="Show the whole lesson" onClick={tuRead} style={{position:'absolute',right,top:_sfold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:_sfold.mid-22,fontSize:12,fontWeight:800,lineHeight:'15px',color:'var(--ac2)',padding:'2px 7px',borderRadius:7,border:'1px solid rgba(255,255,255,.18)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'more \u25be'}</span></button>):null;   /* drawn as his picture has it, which is the pill of a lesson's folded note (LS13) */
+    const _mvB=(side)=>{if(tab!=='motifs')return play?_tuB(side):_lesB(side);   /* TS12: while it is his turn, the turn's bubble */
       if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+K.san+', correct!'):('Answer: '+K.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={K.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover} foot={(side||!pracRow)?pracEl:null}>{sanTx(cur.explain,true)}</MvBubble>);
       if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body&&!showHint} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>{setAnsHide(true);setShowHint(false);}} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}{showHint&&<>{' '}<MvHint words={K.hint} under/></>}</MvBubble>);}
       if(showHint&&!doneM)return(<MvBubble key="hint" ct="tactics-hint" label="Hint" closeLabel="Close the hint" onClose={()=>setShowHint(false)} side={side} z={6} topAt={_topAt} botAt={_botAt} cover={_cover}><MvHint words={K.hint}/></MvBubble>);
@@ -9138,14 +9321,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
                 box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
             <div data-ct="tactics-card" style={{..._cardS,flexShrink:0}}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5}}>{cstr.title}</div></div>
             {/* batch 18 TS9 (his pick A on question 273, sideways as his picture H2): on a phone the lesson opens whole in the white bubble over this card and this box, from the card's top down to the icon row at most; folded, the box is as tall as the eyes line and its one line of the lesson */}
-            <div data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} ref={stratRef} onScroll={stratCheck} style={{flex:stPh?'0 1 auto':'1 1 auto',minHeight:0,overflowY:stPh?'hidden':'auto',WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45,...(sOpen?{visibility:'hidden'}:null) /* under the open lesson, which is as tall as its words and covers the card over this box */}}><div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div>{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div>{cstr.text}</div>}</div>
+            <div data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} ref={stratRef} onScroll={stratCheck} style={{flex:stPh?'0 1 auto':'1 1 auto',minHeight:0,overflowY:stPh?'hidden':'auto',WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45,...(sOpen?{visibility:'hidden'}:null) /* under the open lesson, which is as tall as its words and covers the card over this box */}}>{play?_goalLn:<div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div>}{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div>{play?sanTx(T.say,true):cstr.text}{T&&(play?_goPill('The idea','strat-turn-back',tuRead,true,20.3):_goPill('Your turn','strat-turn-go',tuStart,true,20.3))}</div>}</div>
             {_lesMore(7)}{_mvB(true)}
           </>)}
         </div>
         <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
           <div data-ct="tactics-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>
             {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={tapHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 LY26 (the audit's item a): the same three on a finished card - Hint switched off, Show answer opening the answer again, Flip live (the row was empty then) */}
-            {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
+            {tab==='strategy'&&<>{_tuBtns}<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
           </div>
           <div data-ct="tactics-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',justifyContent:'space-between',gap:6,height:TOP_SZ,flexShrink:0}}>{_sNav}</div>
         </div>
@@ -9164,7 +9347,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fold={_tf?'1':undefined} onScroll={ideaCheck} style={{..._box,...(_tf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined}}>
             {_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{_st}<div>{cur.idea}</div></div></div>)
           :(<div ref={stratRef} data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} onScroll={stratCheck} style={{..._box,...(stPh?{overflowY:'hidden'}:null),WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cstr.title,null)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div>{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div>}</div>)}
+            {_hd(cstr.title,null)}{play?_goalLn:<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div>}{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div style={{color:'rgba(255,255,255,.88)'}}>{play?sanTx(T.say,true):cstr.text}{T&&(play?_goPill('The idea','strat-turn-back',tuRead,true,21.75):_goPill('Your turn','strat-turn-go',tuStart,true,21.75))}</div>}</div>)}
         {_lesMore(11)}
       </div>
       {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_mvB(false))
@@ -9178,7 +9361,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
               again and the board could not be flipped. Every button keeps its place: Hint is drawn switched off (as Puzzles' Hint after a solve),
               Show answer stays live and opens the answer again, Flip stays live. */}
           {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={tapHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
-          {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
+          {tab==='strategy'&&<>{_tuBtns}<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
         </div>
         {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',dis:mEnd.a,onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',dis:mEnd.z,onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
           :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',dis:sEnd.a,onClick:prevS}} next={{ct:'strat-next',label:'Next idea',dis:sEnd.z,onClick:nextS}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose an idea'} midClick={()=>setSPick(true)} mid={_mid}/>))}{tab==='motifs'&&pracRow&&pracEl&&<div style={{marginTop:6}}>{pracEl}</div>/* TS11 */}{/* batch 18 LY21's gap: Strategy's count box opens the idea list (strat-pick) */}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
@@ -9235,10 +9418,12 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
       </div>
       <div ref={belowRef} data-ct={_bar?'tactics-below':undefined} style={land?{gridColumn:2,gridRow:'3 / -1',alignSelf:'stretch',display:'flex',flexDirection:'column',minHeight:0}:(_bar?{height:belowH||undefined,display:'flex',flexDirection:'column',minHeight:0}:undefined)}>
-      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'9px 12px',fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:700,textAlign:'center',marginBottom:9,flexShrink:0}}>{_bar&&<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,marginBottom:3}}>{cstr.title}</div>/* batch 18 LY24: the idea's title, which the switch's line no longer has room for, heads its own box */}👀 {cstr.look}</div>
-      <div data-ct={_bar?'tactics-strat-text':undefined} ref={stratRef} onScroll={stratCheck} style={{WebkitMaskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.88)',lineHeight:1.5,marginBottom:11,...(_bar?{flex:'1 1 auto',minHeight:0,overflowY:'auto'}:null)}}>{cstr.text}</div>
+      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'9px 12px',fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:700,textAlign:'center',marginBottom:9,flexShrink:0}}>{_bar&&<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,marginBottom:3}}>{cstr.title}</div>/* batch 18 LY24: the idea's title, which the switch's line no longer has room for, heads its own box */}{play?<span data-ct="strat-goal" style={tu.done?{color:'#6fce97'}:undefined}>{(tu.done?'\u2713 ':'\u{1F3AF} ')+T.goal}</span>:<>👀 {cstr.look}</>}</div>{/* batch 18 TS12: while it is his turn this box says the goal */}
+      <div data-ct={_bar?'tactics-strat-text':undefined} ref={stratRef} onScroll={stratCheck} style={{WebkitMaskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.88)',lineHeight:1.5,marginBottom:11,...(_bar?{flex:'1 1 auto',minHeight:0,overflowY:'auto'}:null)}}>{play?<>{sanTx(T.say)}{tu.msg&&<div data-ct="strat-msg" role="status" style={{marginTop:8,fontWeight:700,color:tu.msg.k==='slip'?'#f0a24e':tu.msg.k==='done'?'#6fce97':'var(--ac2)'}}>{sanTx(_tuTxt(tu.msg))}</div>}</>:cstr.text}</div>{/* TS12: on a computer the task and what the app says of a move stand in this box (no bubble here) */}
       <div style={{display:'flex',gap:8,...(_bar?{marginTop:'auto',flexShrink:0}:null)}}>
         <button onClick={prevS} disabled={sEnd.a} aria-disabled={sEnd.a?true:undefined} style={{flex:1,padding:'10px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.85)',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',cursor:sEnd.a?'default':'pointer',opacity:sEnd.a?.42:1}}>‹ Prev</button>
+        {T&&(play?<>{[['strat-hintbtn','Hint',tuHint,tu.done],['strat-show','Show me',tuShow,tu.done],['strat-turn-back','The idea',tuRead,false]].map(b=>(<button key={b[0]} data-ct={b[0]} onClick={b[2]} disabled={b[3]} style={{flex:1,minHeight:44,padding:'10px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.85)',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',cursor:b[3]?'default':'pointer',opacity:b[3]?.42:1}}>{b[1]}</button>))}</>
+          :<button data-ct="strat-turn-go" onClick={tuStart} style={{flex:1,minHeight:44,padding:'10px',borderRadius:10,background:'rgba(var(--acr),.22)',border:'1px solid var(--ac)',color:'var(--ac2)',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>Your turn</button>)}{/* TS12: the turn's own buttons on a computer */}
         <button onClick={nextS} disabled={sEnd.z} aria-disabled={sEnd.z?true:undefined} style={{flex:1,padding:'10px',borderRadius:10,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:sEnd.z?'default':'pointer',opacity:sEnd.z?.42:1}}>Next ›</button>
       </div>
       </div>
@@ -10965,6 +11150,7 @@ function AppMain(){
   const [ccErr,setCcErr]=useState('');const [ccAgain,setCcAgain]=useState(null);   // WB12: {m, k, u} - the line that offers Try again, and what it asks for again
   const [ccLoading,setCcLoading]=useState(false);
   const [olderBusy,setOlderBusy]=useState(false);   // #549 item (78): the Load older games walk is running
+  const [olderErr,setOlderErr]=useState(null);   // batch 18 RV75: {u, off} - what that walk could not do, said on the button he tapped
   /* #549 item (78) work[3]: the list renders ONE PAGE and pages on in the oldest direction by an explicit tap. MEASURED on the
      job's own trial bundle (684860251855, headless Chromium in this container, 375x761): with 2000 held games entering Review
      took 1170-1363ms against 722-798ms at 200, and every later re-render of the list - the background grader re-renders it
@@ -13914,12 +14100,16 @@ function AppMain(){
     /* #549 item (66): a set-up game starts from its [FEN] header (pgnStart); only a header that cannot be read is refused, with a
        sentence that names it. #547 refused every set-up game here, because the review could only start from the opening position. */
     const _st=pgnStart(text);
-    if(_st.err){_swGo();setPgnErr(_st.err);if(meta&&meta.key)setCcErr(_st.err);/* #547 antagonist A on (78): from the games list the paste-box error sits below the list, so the tap looked like it did nothing */;return;}
+    /* batch 18 RV75: A GAME OF THE LIST THAT CANNOT BE OPENED SAYS SO OVER THE LIST, IN PLAIN WORDS. Its error went into the Add games box at the top of the page (#547 antagonist A had moved
+       it there from the paste box), out of sight from any card but the first few, so the tap looked like it did nothing; and it told him to mend a header he had never seen. A text he
+       pasted himself still gets the full sentence in its own place. */
+    const _row=!!(meta&&meta.key&&!meta.paste),_no=(plain,full)=>{_swGo();if(_quiet)return;if(_row)toast(plain,'err',6000);else setPgnErr(full);};
+    if(_st.err){_no('This game can\u2019t be reviewed: the app can\u2019t read the position it starts from.',_st.err);return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){_swGo();setPgnErr((sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
+    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
     const res=loadSANs(sans,_st.game);
-    if(res.plies.length===0){_swGo();setPgnErr(res.error||'Could not read any moves there. Copy the whole game and paste it again.');return;}
+    if(res.plies.length===0){_no('This game can\u2019t be reviewed: the app can\u2019t read its moves.',res.error||'Could not read any moves there. Copy the whole game and paste it again.');return;}
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
     const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
@@ -14924,20 +15114,23 @@ function AppMain(){
     if(acctNoRoom(acctId('li',u),opt))return false;if(!quiet)setAcctFull(null);   // RV70
     if(ctOffline()){_E(quiet?'':fetchLost('Lichess',null,'li',u));return false;}
     const _gen=acctGen(acctId('li',u));   // A1-F
-    _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Downloading up to '+ACCT_GMAX+' games from Lichess…');
+    _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}
     acctFreshMark(acctId('li',u),false);let ok=false;
     try{
-      const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
+      await acctReady();const _id=acctId('li',u),_since=liSince((acctGamesRef.current||{})[_id],(acctCapRef.current||{})[_id],acctFreshLoad()[_id],Date.now());   /* RV75 */
+      _P(_since?'Asking Lichess for the new games of '+u+'…':'Downloading up to '+ACCT_GMAX+' games from Lichess…');
+      const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}${_since?'&since='+_since:''}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
       if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
       const txt=await r.text();const lines=txt.trim().split('\n').filter(Boolean);
-      if(!lines.length)throw new Error('no games on that account');
+      if(!lines.length&&!_since)throw new Error('no games on that account');
       const games=lines.map(l=>{try{return JSON.parse(l);}catch{return null;}}).filter(g=>g&&g.pgn);
-      if(!games.length)throw new Error('no recent games found');
+      if(!games.length&&!_since)throw new Error('no recent games found');   /* RV75: asked from a time on, an empty answer is a good one: nothing new */
       const _rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u.toLowerCase(),pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});
       // #432 Lichess is ONE request with max=ACCT_GMAX, so the month window cannot bind here and
       // 'months' is not reachable on this path. Fewer rows back than we asked for means the account
       // had no more to give, so nothing was cut. Swept with chess.com rather than left [R06].
-      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
+      // RV75: 'held' - asked from the newest game held on, so the answer says nothing about older ones and the account keeps the bound it has (acctStore)
+      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':(_since?'held':'all'),_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(_id,true,!_since); mergeGames();ok=true;
     }catch(e){const _m=String((e&&e.message)||'');   /* #550 ERR-04: told apart as chess.com's are */
       if(/username not found/.test(_m))_E('Lichess has no account called “'+u+'”. Check the spelling, or paste a game below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Lichess answered, but “'+u+'” has no games to fetch. Paste a game below to review one now.');
@@ -14959,7 +15152,10 @@ function AppMain(){
   const loadOlderGames=async()=>{
     await acctReady();
     const ids=(ccAccts||[]).filter(acctCanGrow);if(!ids.length)return;
-    setCcErr('');setCcAuto(false);setCcLoading(true);setOlderBusy(true);
+    /* batch 18 RV75: WHAT HE TAPPED SAYS IT. The error went into the Add games box at the top of the page, 40 cards or more above his finger, so the tap looked like it did nothing.
+       The button says it now, and another tap on it tries again. */
+    if(ctOffline()){setOlderErr({u:'',off:true,n:offTry('older')});return;}
+    setOlderErr(null);setCcErr('');setCcAuto(false);setCcLoading(true);setOlderBusy(true);
     const _heldN=()=>{const M=acctGamesRef.current||{};return Object.keys(M).reduce((n,k)=>n+((M[k]||[]).length),0);};
     const n0=_heldN();
     for(const id of ids){
@@ -15001,14 +15197,14 @@ function AppMain(){
           const rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u,pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});
           await acctStore('li',u,rows,(rows.length>=ACCT_GMAX?'games':'all')+(_pgap?'+gap':''),_gen,true);
         }
-      }catch(e){const m=(ctOffline()?'You are offline, so older games for '+u+' cannot load now.':'Could not load older games for '+u+(/^server \d+/.test(String((e&&e.message)||''))?' (the site answered '+String(e.message)+')':'')+'.')+' The games already listed are kept.';setCcErr(m);setCcAgain({m,k:'older',u});}   /* #550 ERR-04 */
+      }catch(e){setOlderErr({u,off:ctOffline(),n:0});}   /* #550 ERR-04; RV75: on the button */
     }
     // the games this tap brought in are SHOWN: the page grows by what was added, so the tap is never answered by a list that
     // looks unchanged. The next visit starts again at one page (the per-visit reset beside item (133)).
     const n1=_heldN();if(n1>n0)setGPage(p=>Math.max(p,n0)+(n1-n0));
     setCcLoading(false);setCcProg('');setOlderBusy(false);setGsVer(v=>v+1);
   };
-  fetchersRef.current={cc:fetchChessCom,li:fetchLichess,older:loadOlderGames};   // WB12: what Try again asks
+  fetchersRef.current={cc:fetchChessCom,li:fetchLichess};   // WB12: what Try again asks (RV75: the older games' button is its own Try again)
   /* batch 13 (games in progress, developer only). liveAsk is the ONLY request to chess.com's in-progress list, and it refuses to ask
      about one account twice within LIVE_POLL_MS. */
   const liveAsk=async(u)=>{const now=Date.now();if(now-(liveAtRef.current[u]||0)<LIVE_POLL_MS)return null;liveAtRef.current[u]=now;
@@ -15173,7 +15369,7 @@ function AppMain(){
   /* #547 item (133), jobs/the-review-list-filter-survives-leaving-the-review-screen-2026-10-06: the #476 filter (gFil) and the
      search box (gameSearch) are PER VISIT. Leaving the Review screen used to keep them, so the next visit showed a silently
      narrowed list - the complaint the filter was built to cure. Both are reset together when the app leaves the screen. */
-  useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);},[mode,homeScreen]);
+  useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);setOlderErr(null);},[mode,homeScreen]);
   // batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21), replacing #549 item (103)'s one stale account a
   // launch: EACH TIME Review is opened (mode analyze with Home not over it), the box account(s) are fetched as before on the first opening of a
   // launch, then every listed account not fetched or tried in the last ACCT_COOL_MS is refreshed, one at a time, quietly (no progress line,
@@ -15225,8 +15421,8 @@ function AppMain(){
   },[listNow]);
   const wasOffRef=useRef(false);   /* WB12: BACK ONLINE NEEDS NO RESTART: the lines that say he is offline go, and on Review the name he had asked for is fetched */
   useEffect(()=>{if(!netOn){wasOffRef.current=true;return;}if(!wasOffRef.current)return;wasOffRef.current=false;offTryRef.current={};
-    const off=(m)=>/^(You are offline|Still no connection)/.test(m||''),gone=(m)=>off(m)?'':m,f=ccAgain&&ccAgain.m===ccErr&&off(ccErr)&&fetchersRef.current[ccAgain.k];setCcErr(gone);setCloudErr(gone);setCcNote(n=>n&&n.off?null:n);
-    if(onReviewNow&&f)f(ccAgain.k==='older'?undefined:ccAgain.u);},[netOn]);   /* his listed accounts are asked by the list itself (RV70) */
+    const off=(m)=>/^(You are offline|Still no connection)/.test(m||''),gone=(m)=>off(m)?'':m,f=ccAgain&&ccAgain.m===ccErr&&off(ccErr)&&fetchersRef.current[ccAgain.k];setCcErr(gone);setCloudErr(gone);setCcNote(n=>n&&n.off?null:n);setOlderErr(x=>x&&x.off?null:x);
+    if(onReviewNow&&f)f(ccAgain.u);},[netOn]);   /* his listed accounts are asked by the list itself (RV70) */
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
@@ -15268,7 +15464,7 @@ function AppMain(){
         const uc=gameInfo(g).userColor;if(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))continue;   /* RV65: and counted for him */
         while(analyzingRef.current&&!cancelled)await new Promise(r=>setTimeout(r,150));
         if(cancelled)return;
-        const c=await analyzeGameCounts(g.pgn,uc);
+        const c=await analyzeGameCounts(g.pgn,uc,()=>cancelled);
         if(cancelled)return;
         if(c&&!(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))/* RV65: his review of it may have come in while this was worked out: a guess never takes its place */)recordGameStats(k,{...c,...(uc?{sd:uc}:{}),src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
         await new Promise(r=>setTimeout(r,60));
@@ -21049,7 +21245,7 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             <span role="status" aria-live="polite" style={SR_ONLY}>{_say?_say[0]:''}</span>{/* SP3: the row's second line for a screen reader, which the progress line was */}
             {_progLine&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
-            {ccErr&&<div data-ct="cc-err" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}{ccAgain&&ccAgain.m===ccErr&&!ccLoading&&<>{' '}<TryAgain ct="cc-again" on={()=>{const f=fetchersRef.current[ccAgain.k];if(f)f(ccAgain.k==='older'?undefined:ccAgain.u);}}/></>}</div>}
+            {ccErr&&<div data-ct="cc-err" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}{ccAgain&&ccAgain.m===ccErr&&!ccLoading&&<>{' '}<TryAgain ct="cc-again" on={()=>{const f=fetchersRef.current[ccAgain.k];if(f)f(ccAgain.u);}}/></>}</div>}
 
             {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens; the fields inside run to that same right edge, so the inner Fetch and Analyze line up under the row's fetch icon */}}>
               {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
@@ -21699,7 +21895,7 @@ function AppMain(){
                   before its store write is awaited, and loadOlderGames grows gPage only when it returns, so for 100-475ms the list
                   offered "Show N more" over an unchanged list and a tap there added 200 more on top (antagonist A round 6, A1-R6). */}
               {_shown.length>gPage&&!olderBusy&&(<button data-ct="glist-more" onClick={()=>setGPage(p=>p+GLIST_PAGE)} style={{flexShrink:0,minHeight:44,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.22)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{'Show '+Math.min(GLIST_PAGE,_shown.length-gPage)+' more games · '+(_shown.length-gPage).toLocaleString('en-US')+' not shown'}</button>)}
-              {(olderBusy||(_shown.length<=gPage&&ccAccts.some(acctCanGrow)))&&(<button data-ct="glist-older" disabled={ccLoading} aria-busy={olderBusy?'true':'false'} onClick={loadOlderGames} style={{flexShrink:0,minHeight:44,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px dashed rgba(255,255,255,.28)',color:ccLoading?'rgba(255,255,255,.6)':'#fff',fontWeight:700,cursor:ccLoading?'default':'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{olderBusy?(ccProg||'Loading older games…'):'Load older games'}</button>)}
+              {(olderBusy||(_shown.length<=gPage&&ccAccts.some(acctCanGrow)))&&(<button data-ct="glist-older" disabled={ccLoading} aria-busy={olderBusy?'true':'false'} onClick={loadOlderGames} style={{flexShrink:0,minHeight:(olderBusy||olderErr)?60:44/* RV75: room for two lines from his tap on, so the button does not change its height with each word it says */,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px dashed rgba(255,255,255,.28)',color:ccLoading?'rgba(255,255,255,.6)':olderErr?'#ffb86b':'#fff',overflowWrap:'anywhere',fontWeight:700,cursor:ccLoading?'default':'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{olderBusy?(ccProg||'Loading older games…'):olderErr?(olderErr.off?((olderErr.n?'Still no connection':'You are offline')+'. Tap to try again.'):'Couldn\u2019t load older games for '+olderErr.u+'. Tap to try again.'):'Load older games'}</button>)}
               </div>
               {/* #476 AN EMPTY RESULT NAMES THE FILTER. Without this the screen is a blank list under a
                   header that still reads a count, which is how a filter gets read as an empty archive - the
@@ -23176,7 +23372,7 @@ function AppMain(){
         ):(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(
           <div style={tacRail?{position:'fixed',left:_safeX('left',Math.max(3,_tacPad)) /* batch 18 TS11: the board stands 3 inside the left strip, where the boards of Puzzles, the drill, a lesson, Review and a game stand sideways. It stood at the strip (47 on his phone, theirs 50), so it jumped 3 to the right when a practice set opened from its example. The column gives the 3. Gate 543 TC-TS11q */,top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
-            {learnGroup==='first'?<FirstSteps light={TH.light} dark={TH.dark} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={fsBack} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onDone={firstDone} onItalian={()=>fsLeave(true)} onSkip={(fsNew()&&!recCap)?()=>fsLeave(false):null}/>:learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid} onPractice={tacSetOpen} takeBack={tacSetFrom}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+            {learnGroup==='first'?<FirstSteps light={TH.light} dark={TH.dark} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={fsBack} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onDone={firstDone} onItalian={()=>fsLeave(true)} onSkip={(fsNew()&&!recCap)?()=>fsLeave(false):null}/>:learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid} onPractice={tacSetOpen} takeBack={tacSetFrom} onTurn={(n)=>bumpDaily('puz','strat'+n)/* batch 18 TS12: a Strategy turn finished for the first time is one of the day's puzzles */}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
         ):learnGroup==='train'?((()=>{
           const trainable=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
@@ -23832,7 +24028,7 @@ function AppMain(){
           <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="spot-games-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{s.name}</span><button data-ct="spot-games-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
           <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
             <div data-ct="spot-games-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:8}}>{spotCount(s)+', with '+(s.side==='w'?'White':'Black')+'. You score '+Math.round(s.score)+' in 100 here and '+Math.round(s.usual)+' in 100 with '+(s.side==='w'?'White':'Black')+' over all.'+(K.read&&K.read===K.of?' '+(K.of<s.n?'Of the newest '+K.of+' you':'You')+' were level or better after 10 moves in '+K.ok+(K.of<s.n?'':' of '+K.of)+'.'+(K.miss?' You missed '+K.miss.san+' in '+K.miss.games.length+' of them.':''):'')}</div>
-            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
+            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san&&q[2]>=SPOT_MISS).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
               <button key={r.k} data-ct="spot-game" data-k={r.k} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
                 <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>
                 <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:14.5,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{((g&&gameInfo(g).opp)||'Game')+(r.at?' \u00b7 '+glDay(r.at):'')}</span>

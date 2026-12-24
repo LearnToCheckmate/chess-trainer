@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b2ffba5d..eeb48e83 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13924,3 +13924,3 @@ function AppMain(){
+        pasted himself still gets the full sentence in its own place. */
+-    const _row=!!(meta&&meta.key&&!meta.paste),_no=(plain,full)=>{_swGo();if(_quiet)return;if(_row)toast(plain,'err',6000);else setPgnErr(full);};
++    const _row=false,_no=(plain,full)=>{_swGo();if(_quiet)return;if(_row)toast(plain,'err',6000);else setPgnErr(full);};
+     if(_st.err){_no('This game can\u2019t be reviewed: the app can\u2019t read the position it starts from.',_st.err);return;}

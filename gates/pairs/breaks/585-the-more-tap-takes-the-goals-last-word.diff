@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9019,5 +9019,5 @@
+       cut=true;
+       if(fit>=1){keep(e,fit);clamp(e,fit);at={e,line:fit};}   /* its whole lines that fit, the tap at the end of the last of them */
+-      else if(prev&&st&&!land&&prev.e.getAttribute('data-ct')==='strat-goal'){clamp(e,0);at={e:tk.querySelector('[data-ct="tactics-head"]')||prev.e,line:0};}   /* TS12: the goal is said on one whole line, and with the tap at its end 'Get your rook to the seventh' lost its last word at 320 wide: where the goal stands alone the tap ends the chips' line, whose right half Strategy leaves free */
++      else if(false){clamp(e,0);at={e:tk.querySelector('[data-ct="tactics-head"]')||prev.e,line:0};}   /* TS12: the goal is said on one whole line, and with the tap at its end 'Get your rook to the seventh' lost its last word at 320 wide: where the goal stands alone the tap ends the chips' line, whose right half Strategy leaves free */
+       else if(prev){clamp(e,0);keep(prev.e,prev.n);clamp(prev.e,prev.n);at={e:prev.e,line:prev.n};}   /* not one whole line of it fits: it is not drawn, and the tap ends the line above it */
+       else{keep(e,1);clamp(e,1);at={e,line:1};}   /* nothing above it and not one line's room (a much larger text): its first line all the same, and the tap */
