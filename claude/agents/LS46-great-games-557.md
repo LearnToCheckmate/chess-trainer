@@ -78,7 +78,7 @@ Gukesh lost the title on 10 December 2026, so his line speaks of the day he won 
 ## The sentences
 
 - Written for this app, two for each move to find; none is taken from a book or a page. Before the move: what has just happened, and nothing that names the piece or the square to look for, unless the other side attacks it. After it: why it works.
-- What each says of the board stands beside it as facts (`gates/fixtures/611-great-games-claims.json`), and gate 611 asks the board. Judgements ("needs help now") are a reader's matter: seat B8 read all of them on their boards on 24 December 2026; SECOND
+- What each says of the board stands beside it as facts (`gates/fixtures/611-great-games-claims.json`), and gate 611 asks the board. Judgements ("needs help now") are a reader's matter: seat B8 read all of them on their boards on 24 December 2026; his notes on 25 of them are taken in, nearly all in his words, and "attacks" stands where some said "hits".
 - The winners are named as they write their names. British India stands beside Sultan Khan, who came from Punjab, in Pakistan today; FIDE made him an honorary grandmaster in 2024. No photographs, no flags, no tie to the app.
 
 ## Limits
