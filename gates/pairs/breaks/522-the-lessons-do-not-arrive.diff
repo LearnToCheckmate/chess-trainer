@@ -1,10 +1,11 @@
 diff --git a/lessons.js b/lessons.js
+index 1951af2c..a8bb054e 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -1484,5 +1484,5 @@
-       "Stage 2, mate on the edge. The queen lands beside the king, guarded by your king: checkmate."
-     ] },
+@@ -1491,5 +1491,5 @@ const MORE=[
+     plans:"The signature is a queen diagonally next to the king, with the king's own men on the two squares she cannot reach. Do not mix it up with the Swallow's Tail, where the queen stands straight in front and the blockers are on the two diagonal squares behind." },
  ];
 -window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
 +window.CTLESSON={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
  })();
+ /* FIRST STEPS (#557 batch 18, LS30 and LS31): ten lessons for somebody who has never played. HERE ARE THEIR WORDS AND THEIR POSITIONS, and nothing else: the page and its
