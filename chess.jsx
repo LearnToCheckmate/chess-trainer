@@ -7637,6 +7637,7 @@ const SHEET_X={...TOP_BTN,fontSize:16,margin:'-7px -6px -7px 0'};
    (SHEET_R) and padding 14 (SHEET_PAD) - the Menu's own figures. Look and feel keeps its tight top and bottom (one screen) and takes 14 at
    the sides; the Account sheet too (Desk 245 A, his pick: its corners 16 like every other sheet, where #550 cg6's FMT-A-09 had made it 12). */
 const SHEET_EDGE=12,SHEET_R=16,SHEET_PAD=14;
+const SHADOW_CARD='0 4px 0 rgba(0,0,0,.32),0 14px 30px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.14)';   /* the box's shadow: it stood inside AppMain, and the box 'We have a new home' (MoveOut, WB4) stands outside it, so that box could not be drawn at all */
 /* batch 18 LY31 (jobs/every-control-reaches-44-points-2026-12-23): hitScaled - a screen the app draws scaled to fit (Home, New game on a wide window; z is its zoom, under 1)
    asks for tap areas of 44 ON THE GLASS, not 44 before the scale. ct-hit44 everywhere else is the shared rule in the app's style block. */
 const hitScaled=(sel,z)=>sel+' .ct-hit44::after{'+['left','right','top','bottom'].map(k=>k+':min(0px,calc((100% - '+(44/z).toFixed(2)+'px) / 2))').join(';')+'}';
@@ -16483,7 +16484,6 @@ function AppMain(){
 
   const SHADOW_BTN=boardDepth?'0 4px 0 rgba(0,0,0,.45),0 7px 14px rgba(0,0,0,.36),inset 0 1.5px 0 rgba(255,255,255,.30),inset 0 -3px 6px rgba(0,0,0,.22)':'0 3px 0 rgba(0,0,0,.40),0 5px 11px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.22)';
   const SHADOW_BOX=boardDepth?'0 3px 0 rgba(0,0,0,.28),0 9px 22px rgba(0,0,0,.34),inset 0 1.5px 0 rgba(255,255,255,.16),inset 0 -4px 10px rgba(0,0,0,.24)':'0 2px 0 rgba(0,0,0,.20),0 6px 15px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.08)';
-  const SHADOW_CARD='0 4px 0 rgba(0,0,0,.32),0 14px 30px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.14)';
   // #404: THE NARROW-PHONE THRESHOLD, MEASURED RATHER THAN INHERITED. Kunal's answer to
   // `lesson-lines-320-label` said "only below 340px wide. Above 340 nothing changes, by construction, because
   // the branch is not reachable there" - and that last clause was a wrong measurement, not a preference. The
