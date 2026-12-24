@@ -8,7 +8,7 @@
 // seen in a real browser that day:
 //  1. A game reviewed while "Is X your account?" stood unanswered gave no drill card and no Brilliant (RV33 asks for that), and his Yes brought none: 0 before, 0 after, 1 only once the same game
 //     was opened again. It reaches his own phone, whose own name was not in the import box on 21 Dec.
-//  2. A game between two listed accounts was taken from whichever account comes first by name. He beat a player he follows: at the first open the card read "vs jsmiller1112 WON", and after the
+//  2. A game between two listed accounts was taken from whichever account comes first by name. He beat a player he follows: at the first open the card read "vs jfiddler1112 WON", and after the
 //     app was closed and opened, nothing else done, "vs dukekarlcountisouard99 (not mine) LOST": the store (IndexedDB) reads back in the order of the names. Its review said YOU of the other
 //     player and "That blunder cost you", it was missing under his own chip and under Won, and it fed no drill.
 // WHAT IT ASSERTS:

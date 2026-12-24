@@ -22,8 +22,8 @@
 // SELECTOR-OPENED: glist-box reading=fallback B6 batch 17: the games box is this hook or, without it, the scroller that holds the game rows
 const L=require('../lib');const R=require('../drive/review');
 const DAY=86400000;
-const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
-const STORE={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
+const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
+const STORE={ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
 L.run(async()=>{
   for(const [gn,geo] of [['375x761','kunal761'],['320x568','se']]){const tag='TC-INV-08w Review games list '+gn;
     const b=await L.launch(L.geoOpts({geo,dev:false,name:'glist164',store:STORE}));await b.open();let ok=true;

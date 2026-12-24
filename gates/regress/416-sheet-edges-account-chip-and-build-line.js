@@ -49,8 +49,8 @@ const SHEET=()=>{const xs=[...document.querySelectorAll('button[aria-label="Clos
   }
   if(on('3')){
     for(const geo of GEOS){const tag='Review list '+geo;
-      const store={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctasked:{'cc:jsmiller1112':1},
-        ct_acctgames:{'cc:jsmiller1112':[{src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarl',wr:'win',tc:'blitz',date:Date.now()-86400000}]},ct_bril_reset_v1:'1'};
+      const store={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctasked:{'cc:jfiddler1112':1},
+        ct_acctgames:{'cc:jfiddler1112':[{src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'DukeKarl',wr:'win',tc:'blitz',date:Date.now()-86400000}]},ct_bril_reset_v1:'1'};
       const b=await L.launch({geo,name:'mine416-'+geo,store});await b.open();let ok=true;try{await R.toList(b);await b.settle(800);
         await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');if(!e){const a=[...document.querySelectorAll('button')].find(x=>/^(＋|\+)?\s*Add|Import/i.test((x.getAttribute('aria-label')||x.innerText||'').trim()));if(a)a.click();}});await b.settle(600);}catch(e){ok=false;L.note(tag+': not reached: '+String(e.message||e).slice(0,140));}
       const m=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();const cx=r.left+r.width/2;

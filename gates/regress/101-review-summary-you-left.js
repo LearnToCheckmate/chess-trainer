@@ -10,7 +10,7 @@
 //
 // WHAT IT ASSERTS, at kunal761, the Opera game (drive/review's PGN) stored under ONE account and reviewed from the games list, so the
 // app itself decides which side is his (gameInfo, the account against the PGN's names):
-//  (a) TC-R185a as WHITE (account jsmiller1112): the left accuracy card is White's (rev-acc-w left of rev-acc-b), the grade header and
+//  (a) TC-R185a as WHITE (account jfiddler1112): the left accuracy card is White's (rev-acc-w left of rev-acc-b), the grade header and
 //      the Skills header read White then Black.
 //  (b) TC-R185b as BLACK (account dukekarlcountisouard99): the left accuracy card is Black's, the grade header and the Skills header
 //      read Black then White.
@@ -19,9 +19,9 @@
 // so they move together, but this gate reads the headers and the cards only).
 // CONTROL-RECORD: ced9bcb 2026-11-11 total=9 red=3 scope=trial:3ab724514641 how=#550 item (94): origin/main's bundle - for the game reviewed as Black the White card is left and both headers read White, Black, so all three TC-R185b lines are red; the White arm, both DENOMINATORS and the font pin green
 const L=require('../lib');const R=require('../drive/review');
-const ACCT=(u)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:u==='jsmiller1112'?'win':'loss',tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
+const ACCT=(u)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:u==='jfiddler1112'?'win':'loss',tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
 L.run(async()=>{
-  for(const [id,u,mine] of [['TC-R185a','jsmiller1112','w'],['TC-R185b','dukekarlcountisouard99','b']]){
+  for(const [id,u,mine] of [['TC-R185a','jfiddler1112','w'],['TC-R185b','dukekarlcountisouard99','b']]){
     const b=await L.launch({geo:'kunal761',name:'you-left-'+mine,store:ACCT(u)});await b.open();
     let ok=true;try{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(1200);}catch(e){ok=false;L.note(id+' '+String(e).slice(0,120));}
     const m=ok?await b.page.evaluate(()=>{const x=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0?r.left+r.width/2:null;};

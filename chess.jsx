@@ -2979,7 +2979,7 @@ const forkTxt=(names)=>(names&&names.length>=2)?('It forks the '+names.slice(0,-
    opponent's capture, so the MOVER is to play and out[i] belongs to the mover exactly when i is EVEN. The
    first version of this loop tested only /[x+#]/, which is a property of the STRING and is as true of the
    opponent's check as of the player's recapture - so every EVEN-length line ended on the opponent's move.
-   Measured on claude/agents/bench/pgn/184024052818.pgn ply 74 (37...Rf7, Kunal2023 is Black): the line came
+   Measured on claude/agents/bench/pgn/842181539640.pgn ply 74 (37...Rf7, Kunal2023 is Black): the line came
    out "If Qxf7+, Kxf7 Rf1+ and Black is winning", where Rf1+ is WHITE checking Kunal's king - the exact
    inverse of the feedback this build exists to answer, on a ply the shipped bundle already got right.
    AND KNOW WHAT THE TRIM RULE DOES *NOT* DO [#504 antagonist A, measured]: trimming happens INSIDE the
@@ -3151,8 +3151,8 @@ function sacLine(gAfterCap,pvUci){
       /* #512, ANTAGONIST B's F2, VETO UPHELD: EVERY PLY PAST THE FIRST MUST ITSELF BE FORCING, not just
          the last surviving one. The first version of this loop pushed whatever the pv held and then
          trimmed from the RIGHT, so an intermediate QUIET ply could sit inside the line as long as the
-         ply after it was a capture. B measured two on real games: on 174540842570 ply 74 the line read
-         "If exf6+, Kxf6 f5 gxf5" where f5 is WHITE's quiet pawn push, and on 174386847848 ply 31
+         ply after it was a capture. B measured two on real games: on 837883427478 ply 74 the line read
+         "If exf6+, Kxf6 f5 gxf5" where f5 is WHITE's quiet pawn push, and on 834144112187 ply 31
          "If Bxe5, h3 Bc6 Bxc6" where neither h3 nor Bc6 is forcing - a three-move sequence the opponent
          has no reason to follow, ending in a trade that recovers nothing. Both printed ONE ply on main,
          so both were regressions this build introduced.
@@ -3471,7 +3471,7 @@ function drillFx(F){try{if(!F||!F.best||!F.after)return null;const cut=(L)=>L?(L
 // with the line after it loses a pawn or more)}; null without lines
 /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026: "only claim a material win when two depths agree"): a card names a material win only when
    a second, deeper search agrees on it (D.w2 1, see drillFx). Where the review's line wins material and the second search does not (w2 0,
-   as 14.Nd4 in game 183973696270: the review's 14...Rxd4 15.Qxd4 wins the exchange, depths 18 and 22 win nothing), or no second search
+   as 14.Nd4 in game 841217380733: the review's 14...Rxd4 15.Qxd4 wins the exchange, depths 18 and 22 win nothing), or no second search
    ran (no w2: a card stored before this build, or a search that did not finish), `wins` is false and `thr` is true: the card names the
    threat (the attack, the fork, the capture) without the win. A mate is not a material win and is said as before. */
 function drillFxRead(pos,bestMv,playedMv,D){try{if(!D||!D.v||!pos||!bestMv)return null;const bu=fxU(bestMv);const best=!!D.bu&&D.bu===bu;
@@ -5268,7 +5268,7 @@ function brilSqNet(g,r,c,d){
   return best;
 }
 /* #554 B3, item 69 (jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03; docs/run-answers
-   orchestrator-B15-Q11-RULING-2026-12-01, its named case 184628225358 16.exf4, which Chess.com grades Great, not Brilliant): A PIECE LEFT
+   orchestrator-B15-Q11-RULING-2026-12-01, its named case 856766735316 16.exf4, which Chess.com grades Great, not Brilliant): A PIECE LEFT
    EN PRISE IS NOT GIVEN WHEN THE MOVE ATTACKS SOMETHING AS VALUABLE IN RETURN. 16.exf4 takes the rook and leaves the queen on d1 to the f3
    bishop, but the pawn now on f4 attacks Black's queen on g5: Bxd1 fxg5 is a queen for a queen, so the queen was never offered.
    brilTakeFree cannot see it, rightly by its own rule (fxg5 was a threat before the take, so the take did not cause it). This asks the
@@ -5334,7 +5334,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
         // AN EMPTY LANDING SQUARE has nothing to subtract, and the one expression this replaces
         // therefore charged the FULL value of whatever now stands there as material given up. So a
         // pawn that queened onto a contested square was called a nine-pawn queen sacrifice
-        // (b8=Q: sac 9, ok TRUE on FEN 2r4k/1P6/8/8/8/8/8/K7 w), and 174540842570 37.Qf6+ - a queen
+        // (b8=Q: sac 9, ok TRUE on FEN 2r4k/1P6/8/8/8/8/8/K7 w), and 837883427478 37.Qf6+ - a queen
         // trade offered with check, NOT a promotion - scored nine the same way. Both are the one
         // mechanism, which is why this is keyed on the empty square and not on promotions.
         // What is actually at risk on an empty square is the NET of the exchange, which seeSq
@@ -5416,14 +5416,14 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
     if(r3.inChk)land=0;                                   // D
     // E, #554 B3 (q25 pick B): a piece that could be won where it stood counts as already lost only when it had no safe square
     if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}
-    /* #554 B3, item 69 (the Q11 ruling's named case 174331795882 35...Qxc7, which Chess.com grades Good): a piece that could be won where it
+    /* #554 B3, item 69 (the Q11 ruling's named case 832583963961 35...Qxc7, which Chess.com grades Good): a piece that could be won where it
        stood AND had a safe square, and that TAKES THE PIECE THAT ATTACKED IT, is an exchange - the attacker for the attacked - and counts as a
        sacrifice only when it is at least as good as the next best move. 35...Qxc7 takes the rook that attacked the queen and is taken back by
        the bishop while a better move kept the queen (gapWin -2.04). Nezhmetdinov's 12.Qxf6 takes its attacker too and is the best move (gapWin
        0.92), so it stays; 20.Nxg6 (his game, item 112) and Aronian's 23...Be3 do not take an attacker and are not asked. */
     if(escape===true&&gapWin<0&&r3.capV>0){let _byIt=false;try{_byIt=!!(pos.board[pl.tr][pl.tc]&&moveHits(pos.board,pl.tr,pl.tc,pl.fr,pl.fc));}catch(e){_byIt=false;}if(_byIt)land=0;}
     // T, #554 B3 (item 83): the piece on the landing square is given only if the opponent can take it without losing more than it wins
-    /* #554 B3, item 69 (the Q11 ruling's named case 185887758904 6...Bxf2+, his own, which Chess.com grades Brilliant; the lead's pick B on
+    /* #554 B3, item 69 (the Q11 ruling's named case 883527621189 6...Bxf2+, his own, which Chess.com grades Brilliant; the lead's pick B on
        q15): A CHECK IS NOT ASKED THE TAKE TEST. The bishop gives check, so taking it is the king's forced reply, not a free choice, and what
        the take then costs (Qxd1, the queen the king no longer guards) is the point of the sacrifice, not a reason it was not one. */
     const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();
@@ -6659,7 +6659,7 @@ function openingAt(nm,n){if(!nm||!nm.by)return nm||null;const s=nm.by[Math.min(n
    WHY TWO LISTS: OPENINGS is a 65-opening TEACHING list (first moves e4, d4, c4, Nf3 and f4 only, so 1.b3 could never be book) and it
    still drives the lessons; a book reference needs breadth, which is a different job. Measured over the seven
    answer-key games: Book plies 19 against chess.com's 37 before, 29 after; within one ply of chess.com's count on 3 of 7 before and
-   5 of 7 with it on. The two still short (174386847848, 1.d4 c5 2.Nf3 e6 3.c3 Nf6 4.e3 Nc6: 2 against 8; 180000436342, the Berlin with
+   5 of 7 with it on. The two still short (834144112187, 1.d4 c5 2.Nf3 e6 3.c3 Nf6 4.e3 Nc6: 2 against 8; 839246648186, the Berlin with
    4.Bxc6 dxc6: 6 against 8) are lines no named-opening list carries; chess.com's book reads a games database, which is not vendorable.
    WHAT IT DOES NOT TOUCH: the stored tallies (ct_gamestats count cls.label, never Book) and the mistakes captured for the drill; Book is
    a presentation of the review (effCls), recomputed every time a review opens, so GRADE_VER is NOT raised for it (nothing stored is
@@ -16853,7 +16853,7 @@ function AppMain(){
        the guard fires only on 20 s with no word from the worker at all - a stuck worker, which is what it was always meant to catch. */
     /* #553 B2 (jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24): SILENCE IS NOT DEATH, SO ASK.
        Stockfish prints one info line per finished depth, and in a long endgame one iteration can run silent for longer than the ceiling:
-       measured on his game 174055211202 (ply 96, 4Q3/kp6/p1p5/2b5/7P/1B3q2/P6K/8 b), depth 15 -> 16 said nothing for 10.7 s on an idle
+       measured on his game 815423510804 (ply 96, 4Q3/kp6/p1p5/2b5/7P/1B3q2/P6K/8 b), depth 15 -> 16 said nothing for 10.7 s on an idle
        worker here and far longer with the pool's three searches sharing four cores - so the guard abandoned live searches, every retry of
        the group did the same, and the review sat at 'move 68 of 103' for minutes. After PING quiet ms the slot is asked 'isready', which
        Stockfish answers at once mid-search (13-35 ms measured); the answer counts as progress (poolSlotMsg). A worker that cannot answer
@@ -17352,7 +17352,7 @@ function AppMain(){
          fresh table, and that line (the best move first) is kept as d2U[i]; the fact sheet's best.line2 and the card's w2 say whether it
          wins the material too. A review cached before this build is searched on its next open and the lines are cached with it. A search
          that does not finish leaves that card with no w2, and the card names the threat without the win. About one search of the review's
-         depth plus 4 per such card (14.Nd4 of game 183973696270: the review's 14...Rxd4 15.Qxd4 wins the exchange; depth 18's 14...Qxg2
+         depth plus 4 per such card (14.Nd4 of game 841217380733: the review's 14...Rxd4 15.Qxd4 wins the exchange; depth 18's 14...Qxg2
          and depth 22's 14...Qa6 win nothing). */
       try{const FX_D2=4;const _c2=evalCacheGet(_ck);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
         const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=_gr(i);}catch(e){}
@@ -21274,7 +21274,7 @@ function AppMain(){
        aborting the incumbent (#356, so a query the user has stepped away from can be cancelled). sacRun and
        the engine line therefore fought over every Brilliant and Great ply: engLine fires on landing with a
        900ms sfBestLine, sacRun fires 450ms later with a 700ms sfEval1, and whichever starts second killed the
-       other. MEASURED on main's own bundle, Kunal's own game (claude/agents/bench/pgn/184024052818.pgn,
+       other. MEASURED on main's own bundle, Kunal's own game (claude/agents/bench/pgn/842181539640.pgn,
        19...Bxh3!! at ply 38), three visits each at 375x730:
          engine line OFF -> "You give up a piece. If gxh3, Rxf3 and Black keeps a clear edge." + 0 page errors
          engine line ON  -> "You give up a piece."                                            + WASM traps

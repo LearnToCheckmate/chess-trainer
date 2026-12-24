@@ -210,7 +210,7 @@ work, and I can watch that line on the board.
   Bxb5+ ...") and the next-best comparison (#357, #365). (TC-R10)
 - The "why" / play-out button (rev-playout) exists on Brilliant, Great, Best and Excellent moves and animates
   the line on the board without a console error (#354, #356). (TC-R10)
-- The next-best comparison never names the move I actually played as its own alternative. Kunal found the review telling him "Bxh3 was as good on paper, but nothing like as forcing" about the Bxh3 he had just played (#420): whenever the played move is the engine's second choice, the runner-up IS the played move. This holds on every ply of the Opera Game (TC-R10), and on every ply of Kunal's own game 184024052818, where the played move is the runner-up at 19...Bxh3, 24.c4 and 41...Qh3+, at both worker-pool sizes (TC-R10b, added at #545).
+- The next-best comparison never names the move I actually played as its own alternative. Kunal found the review telling him "Bxh3 was as good on paper, but nothing like as forcing" about the Bxh3 he had just played (#420): whenever the played move is the engine's second choice, the runner-up IS the played move. This holds on every ply of the Opera Game (TC-R10), and on every ply of Kunal's own game 842181539640, where the played move is the runner-up at 19...Bxh3, 24.c4 and 41...Qh3+, at both worker-pool sizes (TC-R10b, added at #545).
 
 - THE LINE RUNS TO MY OWN RECOVERY (#547, item (63), landing #512's work from claude/cool-noether-9p0hf1). Where the
   engine's line has a forcing continuation of the player who moved, the reason shows up to three of its plies and
@@ -1275,15 +1275,15 @@ worked, so that the one grade the app gives out most sparingly still means somet
    `2r4k/1P6/8/8/8/8/8/K7 w` - so a beginner who queened a pawn and lost it was congratulated for a brilliant
    nine-pawn queen sacrifice. Queening a pawn and losing it gives up A PAWN; the app now reads `sac=1`.
 2. **And it is not a rule about promotions.** The same expression, with no promotion anywhere, scored
-   `174540842570 37.Qf6+` at `sac=9 ok=true` - a queen trade offered with check, in a game chess.com records
+   `837883427478 37.Qf6+` at `sac=9 ok=true` - a queen trade offered with check, in a game chess.com records
    zero Brilliants in. Promotions and that queen check are ONE defect, so the app decides this by asking
    whether the landing square was empty, not by asking whether a pawn was promoted. A fix that special-cased
    promotions would have left the queen check exactly as it was.
 3. **And en passant is a capture.** Its landing square is empty, so a rule written only around "was the square
    empty" routes it to the wrong arm. A pawn taking a pawn en passant gives up nothing and must read `sac=0`.
 4. **And a real sacrifice is still a real sacrifice.** The two moves this project agrees with chess.com about
-   must be untouched: `184024052818 19...Bxh3` (the one Kunal found by hand at #420) still reads `sac=2` and
-   `184222697658 22...Qxc3` still reads `sac=8`, both still Brilliant. Clause 1 could be satisfied by a measure
+   must be untouched: `842181539640 19...Bxh3` (the one Kunal found by hand at #420) still reads `sac=2` and
+   `848639339156 22...Qxc3` still reads `sac=8`, both still Brilliant. Clause 1 could be satisfied by a measure
    that returned 0 for everything, and clause 4 is what stops that: over all 697 plies of the nine-game answer
    key corpus the gate fires on EXACTLY those two, where #439 fired on three.
 
@@ -4297,7 +4297,7 @@ As a player reviewing one of my long games, the review reaches its summary even 
 - The check holds one engine search silent for longer than the app's limit, and the review still reaches its summary. (TC-R448)
 - A search that is silent but still answering is waited for, not searched again. (TC-R449)
 - An engine that answers nothing is still given up on at the limit. (TC-R450)
-- His long endgame game (chess.com 174055211202, 103 plies) is reviewed with a bounded amount of engine work: every review worker has the 64 MB table his q10 answer B chose, the whole game costs at most 240 M nodes and its costliest position at most 81 M. Added #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); the time is reported, the work is what is checked. (TC-R535)
+- His long endgame game (chess.com 815423510804, 103 plies) is reviewed with a bounded amount of engine work: every review worker has the 64 MB table his q10 answer B chose, the whole game costs at most 240 M nodes and its costliest position at most 81 M. Added #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); the time is reported, the work is what is checked. (TC-R535)
 ### US-R254 Starting a new review while another is open never shrinks the board on the way
 *Added #553 B1, jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25 (re-titled: Review's analysis-wait flash at the board floor). Amber: flags/amber-553-review-fit-loop-off-while-analysing.*
 As a player who reviews a game and then starts another analysis, the waiting screen shows its board at its own size and the review's board comes in at its own size; no frame in between paints a board smaller than the waiting screen's, however the new analysis was started.

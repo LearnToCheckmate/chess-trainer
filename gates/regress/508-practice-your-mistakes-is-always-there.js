@@ -35,8 +35,8 @@ const LINE0='Review a game and the moves you missed land here.',LINE1='All fixed
 const DAY=86400000;const today=(()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);})();
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'],UCIS=['b2b7','c2c7','d2d7'];
 const card=(i,x)=>Object.assign({fen:FENS[i],uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:'quiet',typeV:2},x||{});
-const GAMES=(()=>{const g=[];for(let i=0;i<10;i++)g.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});return g;})();
-const WITH={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':GAMES},ct_pool:'3',ct_bril_reset_v1:'1'};
+const GAMES=(()=>{const g=[];for(let i=0;i<10;i++)g.push({src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});return g;})();
+const WITH={ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':GAMES},ct_pool:'3',ct_bril_reset_v1:'1'};
 const READ=()=>{const q0=q=>({l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height,cx:q.left+q.width/2,cy:q.top+q.height/2});
   const sr=(n)=>{for(let e=n.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);if(/inset\(50%\)/.test(c.clipPath||'')||c.display==='none'||c.visibility==='hidden')return true;}return false;};
   const painted=(root)=>{const out=[];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=(n.nodeValue||'').replace(/\s+/g,' ').trim();if(!t||sr(n))continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width<1||q.height<1)continue;

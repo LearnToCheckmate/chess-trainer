@@ -33,11 +33,11 @@
 // CONTROL-RECORD: d76455f2 2026-12-03 total=32 red=8 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R281 PRECONDITION, :87 (the explanation box) and TC-R282 red at kunal761 and 320x568 (ply null); the re-key 32/0 on 47c224e35e5c
 const L=require('../lib');const R=require('../drive/review');
 const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
-const D0=1763000000000,DAY=86400000;const ME=['cc','jsmiller1112','Jsmiller1112'];
+const D0=1763000000000,DAY=86400000;const ME=['cc','jfiddler1112','Jfiddler1112'];
 const G=[{src:'cc',acct:ME[1],white:ME[2],black:'DukeKarl',wr:'win',tc:'blitz',date:D0-DAY,pgn:R.PGN_OPERA},
-  {src:'cc',acct:ME[1],white:ME[2],black:'magnus',wr:'win',tc:'blitz',date:D0-2*DAY,pgn:'[White "Jsmiller1112"]\n[Black "magnus"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *'}];
+  {src:'cc',acct:ME[1],white:ME[2],black:'magnus',wr:'win',tc:'blitz',date:D0-2*DAY,pgn:'[White "Jfiddler1112"]\n[Black "magnus"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *'}];
 const KEY=G[0].src+':'+G[0].date+':'+G[0].white+':'+G[0].black;
-const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':G},ct_pool:'3',ct_bril_reset_v1:'1'};
 const PLY=10,N=R.OPERA_PLIES;
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__ctGo)return;window.__ctGo=[];
   const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)$/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};

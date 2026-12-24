@@ -5,7 +5,7 @@
 // WORK. US-R257 / TC-R535a..d.
 //
 // WHY [#554 B3, jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25, its close condition's 'a gate on the
-// review's time for this game']: game 29 of gates/fixtures/kunal/kunal-40.pgn (chess.com 174055211202, 103 plies) spent most of its review on
+// review's time for this game']: game 29 of gates/fixtures/kunal/kunal-40.pgn (chess.com 815423510804, 103 plies) spent most of its review on
 // three queen-and-bishop endgame positions (seldepth up to 114) whose 16 MB table was full (hashfull 999). His q10 answer B (#554 item 107,
 // e6aeb3ac) gave the review engines a 64 MB table (REVIEW_HASH_MB), trading some grades for speed. Measured at 9e2fb486 here, kunal761,
 // pool 3, load 2-3: 64 MB 167.6 s and 181.9 s, 214,479,660 nodes both times; 16 MB (the same tree, REVIEW_HASH_MB=16) 338.7 s, 341,710,933.
@@ -60,7 +60,7 @@ const DEEPER=1;
 // nothing may be: one search of this game takes 72 M nodes at depth 16.
 const AGAIN=0;
 const E=require('../engine-extract');
-const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/174055211202/.test(g));
+const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/815423510804/.test(g));
 const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]};window.__g294=S;
   function W(u,o){const w=new RW(u,o);let cur=null,pos='';const pm=w.postMessage.bind(w);
     // A GRADER is a worker made while no review exists yet: the import's pool (or single-worker) engines. One made once a review is in state
@@ -74,7 +74,7 @@ const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]}
     return w;}
   W.prototype=RW.prototype;window.Worker=W;};
 L.run(async()=>{
-  L.say(!!PGN,'TC-R535a PRECONDITION game 174055211202 is in gates/fixtures/kunal/kunal-40.pgn');if(!PGN)return;
+  L.say(!!PGN,'TC-R535a PRECONDITION game 815423510804 is in gates/fixtures/kunal/kunal-40.pgn');if(!PGN)return;
   const _g=E.loadSANs(E.parsePGN(PGN));const GAMEPOS=new Set(_g.positions.map(p=>E.toFEN(p).split(' ').slice(0,2).join(' ')));const pkey=x=>String(x.pos).split(' ').slice(0,2).join(' ');
   const b=await L.launch({geo:'kunal761',name:'g294',store:{ct_pool:'3'}});await b.ctx.addInitScript(wrap);await b.open();
   const t0=Date.now(),load0=fs.readFileSync('/proc/loadavg','utf8').split(' ').slice(0,3).join(' ');let err=null;
