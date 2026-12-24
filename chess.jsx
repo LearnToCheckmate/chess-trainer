@@ -22492,9 +22492,10 @@ function AppMain(){
         /* LY36: held sideways the board is the left column and each part of the words a row of the right one: Stop beside the menu button, the strip, the count, the two cards. Its question takes
            the place of the two cards, so nothing over it moves and it needs no scroll. */
         const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=revSide&&anaStopAsk;
-        /* LY36, the shortest phone (568x320): the parts stand 4 apart, the count is 14 points so that it keeps to one line, and the sentence while the engine starts is as short as the time line
-           that follows it - seen on the screen, the page was 18 taller than the window and stood scrolled, the board's top row cut */
-        const _low=revSide&&vp.h<360;
+        /* LY36, the small phones held sideways (568x320, 667x375, 736x414), where the words' column is about 240 wide: the count is 14 points, so it keeps to one line, and the sentence while the
+           engine starts is as short as the time line that follows it; the shortest has its parts 4 apart. Seen on the screen: the page was 18 and 20 taller than the window, and at 568x320 it
+           stood scrolled, the board's top row cut */
+        const _low=revSide&&vp.h<360,_slim=revSide&&(_low||vp.w<740);
         return(
         <div ref={anaWaitRef} data-ct="ana-wait" data-side={revSide?'1':undefined} style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginTop:2,marginLeft:RS_L,marginRight:RS_R,display:'grid',gridTemplateColumns:_bs+'px minmax(0,1fr)',gridTemplateRows:'44px auto auto auto auto 1fr',gap:(_low?4:8)+'px '+RS_GAP+'px',alignItems:'start'}:null)}}>
           <div data-ct="ana-board" data-ply={String(_ci)} aria-hidden="true" style={{...(revSide?{gridColumn:1,gridRow:'1 / 7'}:null),width:_bs,height:_bs,flexShrink:0,display:'grid',gridTemplateColumns:'repeat(8,'+_sq+'px)',gridTemplateRows:'repeat(8,'+_sq+'px)',borderRadius:3,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
@@ -22506,10 +22507,10 @@ function AppMain(){
           </div>
           <div data-ct="ana-strip" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{width:_bs,height:4,flexShrink:0,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden',marginTop:-5,..._c2(2,{width:'100%',marginTop:0})}}><div data-ct="ana-strip-fill" style={{width:Math.max(0,Math.min(100,progress*100))+'%',height:'100%',background:'var(--ac)',transition:'width .3s ease'}}/></div>
           <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,textAlign:'center',width:'100%',..._c2(3,{alignItems:'flex-start',textAlign:'left'})}}>
-            <div data-ct="ana-progress" style={{fontSize:_low?14:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Starting the chess engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+Math.min(_M,waitMoves(_k,_bf))+' of '+_M+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
+            <div data-ct="ana-progress" style={{fontSize:_slim?14:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Starting the chess engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+Math.min(_M,waitMoves(_k,_bf))+' of '+_M+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
             {/* #553: the loading sentence and the time line share one cell as tall as the taller of the two, so the screen keeps its height
                 when the engine answers (the row that can change reserves its space; the board is fitted once and never moves) */}
-            {(()=>{const _lt=_low?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
+            {(()=>{const _lt=_slim?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
             <div style={{display:'grid',justifyItems:revSide?'start':'center',width:'100%'}}>
               <div data-ct="ana-engines" style={_st}>{anaLoadAt?_lt:_tt /* #550 TXT-37: engine internals out; #553: the real time, never "a few seconds" */}</div>
               <div aria-hidden="true" style={{..._st,visibility:'hidden'}}>{anaLoadAt?_tt:_lt}</div>
