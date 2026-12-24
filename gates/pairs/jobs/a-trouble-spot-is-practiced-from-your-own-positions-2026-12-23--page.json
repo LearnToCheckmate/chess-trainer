@@ -1,0 +1,79 @@
+{
+ "job": "a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23",
+ "about": "DR13 (#557, batch 18 B13), THE PRACTICE ON THE SCREEN: the player of his 40 games of gates/fixtures/kunal, the positions of their two trouble spots kept in the store as the app's own engine made them at depth 16 (gates/fixtures/567-spot-cards.json). A door on each card of the page; the question in the white bubble with the day of its game; the right move, what the other side answers and how often he has met it, and the sentence at the end; the drill's reason, Hint, Show, Reset and Flip; a move nobody thought of, looked at by the engine while it stands on the board; going on at the first position not solved, after a reload too; the end; and a position the app makes ready itself. The rules themselves are in the first file.",
+ "gate": "gates/regress/567-a-trouble-spot-is-practiced-from-your-own-positions.js",
+ "env": {
+  "CT_G567_ONLY": "page",
+  "CT_G567_GEOS": "kunal761,se,w812h375"
+ },
+ "checks": [
+  "^TC-DR13[p-w] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^TC-DR13[pqr] kunal761 "
+  },
+  {
+   "name": "a small phone",
+   "match": "^TC-DR13[pqr] se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-DR13[pqr] w812h375 "
+  },
+  {
+   "name": "the drill's own buttons",
+   "match": "^TC-DR13s "
+  },
+  {
+   "name": "a move the card does not know",
+   "match": "^TC-DR13t "
+  },
+  {
+   "name": "leaving and coming back",
+   "match": "^TC-DR13u "
+  },
+  {
+   "name": "the app makes a position ready",
+   "match": "^TC-DR13v "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-question-is-not-asked",
+   "patch": "breaks/567-the-question-is-not-asked.diff",
+   "why": "a position opens with an empty bubble: neither what the board says nor that he missed the move here",
+   "mustFailIn": [
+    "his phone",
+    "leaving and coming back"
+   ]
+  },
+  {
+   "name": "the-answer-comes-without-a-word",
+   "patch": "breaks/567-the-answer-comes-without-a-word.diff",
+   "why": "the other side answers and nothing says that his opponents played it, nor that it is his move again",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "a-move-the-card-does-not-know-is-wrong",
+   "patch": "breaks/567-a-move-the-card-does-not-know-is-wrong.diff",
+   "why": "a move that is not on the card is called wrong without a look, though the engine has it within 0.3 of the best",
+   "mustFailIn": [
+    "a move the card does not know"
+   ]
+  },
+  {
+   "name": "leaving-forgets-what-he-did",
+   "patch": "breaks/567-leaving-forgets-what-he-did.diff",
+   "why": "what he solved is not written down, so the practice starts again from its first position",
+   "mustFailIn": [
+    "leaving and coming back"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

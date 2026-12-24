@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16066,7 +16066,7 @@
+           // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
+           if(!isMate){const _fl=finishLine(ng,4);
+             if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl,ng);}
+-        }else{setPuzMsg('✓ '+played+(p.spot?' is right.':': good! Now finish it.'));if(p.spot)pzWrongRef.current=0;setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);if(p.spot){/* DR13: what they answered, and how often he has met it */setPuzMsg(spotOnTxt(played,g.turn,rep,p.from[step]));setPzSaySq([omv.tr,omv.tc]);setPzBubOff(false);}}},p.spot?700:450);}}
++        }else{setPuzMsg('✓ '+played+(p.spot?' is right.':': good! Now finish it.'));if(p.spot)pzWrongRef.current=0;setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);if(p.spot){/* DR13: what they answered, and how often he has met it */setPzSaySq([omv.tr,omv.tc]);setPzBubOff(false);}}},p.spot?700:450);}}
+         repaint();
+       /* #460, THE SECOND HALF OF THE SAME CLASS, and it was my own class sweep that was wrong rather than
+          this site that was hidden. I first counted the class as "call sites of onlineSolved" and got 1 of 1.
