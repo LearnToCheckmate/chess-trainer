@@ -106,7 +106,9 @@ const go=async(G)=>{const P=G.k+': ';const b=G.app?await L.launch(L.geoOpts(Obje
       if(k<18)await tap('^Next idea$');}
     if(!G.card){const r=STR[17],q=STR[16];back.at=await count();back.closed=!(await isOpen(r));await tap('^Flip$');back.flip=!(await isOpen(r));await tap('^Flip$');
       await tap('^Previous idea$');back.prev=await isOpen(q);await tap('^Next idea$');back.again=await isOpen(r);
-      const x=async()=>{const m=await rd(r);const c=m.bub&&m.bub.close;if(c){await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(400);}return !(await isOpen(r));};
+      const x=async()=>{const m=await rd(r);const c=m.bub&&m.bub.close;if(c){await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(400);}const shut=!(await isOpen(r));
+        /* TS13: idea 18 has a turn too, and its bubble stands over the card, on a short phone and sideways over the two tabs as well: it is closed by its own x before a tab is tapped, as a finger does */
+        const t=await b.page.evaluate(READ,{says:'^Your turn: ',dialog:true});if(t.bub&&t.bub.close){const z=t.bub.close;await b.page.mouse.click(z.l+z.w/2,z.t+z.h/2);await wait(400);}return shut;};
       back.x1=await x();await tap('^Idea 18 of 18, ',500);await tap('^18\\. .+, this idea$',400);back.list=await isOpen(r);
       back.x2=await x();await tap('^Tactics$',400);back.tac=!(await lk(r)).bub;await tap('^Strategy$',400);back.tab=await isOpen(r);
       back.x3=await x();await tap('^Back$',700);await b.tapText(/^Tactics( & strategy)?$/,{wait:700});await b.settle(600);back.n=await count();back.page=await isOpen(r);}

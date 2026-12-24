@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 193b9f8..0cf3d32 100644
+index fd5016b..95090c2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23250,3 +23250,3 @@ function AppMain(){
+@@ -24991,3 +24991,3 @@ function AppMain(){
            :(ply>0&&curAnno&&review.plies[ply-1])?{key:'P'+ply,txt:(showBest&&bestSay)?bestSay:_annoWhy,mv:review.plies[ply-1].move,head:(<><b data-ct="rev-side-bubble-move">{sanTx(revNoTxt(review,ply-1)+' '+review.plies[ply-1].san)}</b>{curCls&&<span style={{display:'inline-flex',alignItems:'center',fontSize:15,fontWeight:800,color:GRADE_INK(curCls.c),background:curCls.c+'33',border:'1px solid '+curCls.c+'99',borderRadius:8,padding:'1px 7px'}} aria-label={curCls.label}>{curCls.i}</span>}</>)}:null;
 -        const _psBub=padSide&&landRev&&!anaMode;   /* LY40 */const _sbOn=!!(_sb&&_sb.txt&&_sb.mv&&sideBubOff!==_sb.key);   /* batch 18 RV42 (Desk 231 A): open on every move until its x is tapped */
 +        const _psBub=padSide&&landRev&&!anaMode;   /* LY40 */const _sbOn=!!(_sb&&_sb.txt&&_sb.mv&&sideBubOff===_sb.key);   /* batch 18 RV42 (Desk 231 A): open on every move until its x is tapped */
-         const _sideBubEl=()=>{if(!_sbOn)return null;const f=sideBubFit;const BG=MVB_BG,TAIL=SB_TAIL;const row=flip?7-_sb.mv.tr:_sb.mv.tr;return(
+         const _sideBubEl=()=>{if(!_sbOn)return null;const f=sideBubFit;const BG=MVB_BG,TAIL=SB_TAIL;const row=flip?7-_sb.mv.tr:_sb.mv.tr,_quick=!!_fastSay&&!_sbSel;const fade=(st)=>(<div data-ct="rev-side-bubble-fade" aria-hidden="true" style={{position:'absolute',left:14,right:14,bottom:10,height:26,background:'linear-gradient(rgba(245,243,238,0),'+BG+')',pointerEvents:'none',...st}}/>);return(

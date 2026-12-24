@@ -471,10 +471,13 @@ const M={
   // RE-PINNED WITH A FIX [batch 18 WB6, #557 B5; jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23 and the final read's T1]: Home is not scaled on a phone any
   // more. The pawns, the icons and the gaps give way (chess.jsx _hf), no word is drawn smaller than it says, and se does not scroll: sh 568, travel 0 (it was 661 and 93, drawn at
   // 0.85). Measured on trial 8e854ef48419 at both sizes, a fresh store, the developer tools on.
-  se      :{colW:296,sh:568,travel:0, intro:{y:12,h:46.1},today:{y:58.1,h:70},newhere:{y:128.1,h:84},
-            tiles:{y:220.1,h:217.1},coach:{y:437.3,h:44},look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
-  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:86.2},today:{y:98.2,h:81.7},newhere:{y:187.9,h:97.4} /* HM23 (seat B8): 8 of the 16 under the card stand above it */,
-            tiles:{y:291.9,h:302.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},
+  // RE-PINNED [batch 18, 24 Dec 2026, seat B9; measured on b18-int ef879290, bundle src 8aa51fda3071, both sizes]: WB6's last step (812bd6a6) lets the four tiles keep their pictures' size - 69.3 at se and 78 at
+  // kunal730 where it was 54 and 75.8 - and takes the room from the pawns and the gaps; at se the New here card is a line taller, for it offers First steps (LS31), and the coach line has given it its place
+  // (LS27: the Coach is a button in the look row there). No fold moved: both screens still hold all of Home (travel 0), and the look row and the stamp stand where they stood.
+  se      :{colW:296,sh:568,travel:0, intro:{y:12,h:33.5},today:{y:45.5,h:71.5},newhere:{y:121.4,h:101.8},
+            tiles:{y:227.6,h:253.1},coach:{h:44} /* the line: once the New here card is gone */,look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
+  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:82.4},today:{y:94.4,h:81.6},newhere:{y:183.3,h:97.3} /* HM23 (seat B8): 8 of the 16 under the card stand above it */,
+            tiles:{y:287.9,h:306.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},
   '390'   :{colW:366,sh:844,travel:0,  intro:{y:12,h:94},today:{y:124.5,h:84},newhere:{y:227,h:100},
             tiles:{y:345.5,h:321},coach:{y:685,h:44},look:{y:747.5,h:44},devrow:{y:747.5},build:{y:810}},
   '430'   :{colW:406,sh:932,travel:0,  intro:{y:12,h:94},today:{y:137.9,h:84},newhere:{y:253.8,h:102},
@@ -487,19 +490,19 @@ const M={
 // RE-KEYED by formatting audit FMT-A-08 (Kunal's pick 12 Nov): the 12 gutter on a page with no board (was the overlay's 18), so each tile is 6
 // wider and the left column starts at 12; the right column's x and every y and height are unchanged (measured on trial d2b943f841ec).
 const T={   // RE-PINNED [#553, see M above]: scaled at se and kunal730, moved down by the spread at 390 and 430
-  se      :{learn:{x:12,y:220.1,w:140,h:106.5},  puzzle:{x:168,y:220.1,w:140,h:106.5},   // RE-PINNED [batch 18 WB6, see M]: was y 262.8 and 401.5, w 141.2, h 128.6 at 0.85
-            analyze:{x:12,y:330.7,w:140,h:106.5},play:{x:168,y:330.7,w:140,h:106.5}},
-  kunal730:{learn:{x:12,y:291.9,w:167.5,h:145.8},puzzle:{x:195.5,y:291.9,w:167.5,h:145.8},   // RE-PINNED [batch 18 WB6, see M]: was y 289.5 and 446.8, x 195, w 168, h 146. Before it: RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
-            analyze:{x:12,y:448.4,w:167.5,h:145.8},play:{x:195.5,y:448.4,w:167.5,h:145.8}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
+  se      :{learn:{x:12,y:227.6,w:140,h:124.1},  puzzle:{x:168,y:227.6,w:140,h:124.1},   // RE-PINNED [batch 18 WB6's last step, see M]: was y 220.1 and 330.7, h 106.5; before it y 262.8 and 401.5, w 141.2, h 128.6 at 0.85
+            analyze:{x:12,y:356.6,w:140,h:124.1},play:{x:168,y:356.6,w:140,h:124.1}},
+  kunal730:{learn:{x:12,y:287.9,w:167.5,h:147.8},puzzle:{x:195.5,y:287.9,w:167.5,h:147.8},   // RE-PINNED [batch 18 WB6's last step, see M]: was y 291.9 and 448.4, h 145.8. Before it [batch 18 WB6]: was y 289.5 and 446.8, x 195, w 168, h 146. Before it: RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
+            analyze:{x:12,y:446.4,w:167.5,h:147.8},play:{x:195.5,y:446.4,w:167.5,h:147.8}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
   '390'   :{learn:{x:12,y:345.5,w:175,h:154.5},  puzzle:{x:203,y:345.5,w:175,h:154.5},   // RE-PINNED [#553 B3, q23, see M]: was y 346.1 and 512.6
             analyze:{x:12,y:512,w:175,h:154.5},play:{x:203,y:512,w:175,h:154.5}},
   '430'   :{learn:{x:12,y:387.7,w:195,h:157.3},puzzle:{x:223,y:387.7,w:195,h:157.3},   // RE-PINNED [#553 B3, q23, see M]: was y 388.3 and 557.5
             analyze:{x:12,y:556.9,w:195,h:157.3},play:{x:223,y:556.9,w:195,h:157.3}}};   // re-pinned with M (the 44pt coach line), trial 70fefd700e62
 // #553: the icon box is 80 at full size and scales with the column where Home is fitted (se 0.85, kunal730 about 0.957 with the dev row)
-const ICONBOX={se:54,kunal730:75.8,'390':80,'430':80};   // batch 18 WB6: se 54, the least an icon goes to (it was 68, 80 at 0.85); kunal730 as it was
+const ICONBOX={se:69.3,kunal730:78,'390':80,'430':80};   // RE-PINNED [batch 18 WB6's last step, see M]: the tiles keep their pictures' size as far as they can. Was se 54 and kunal730 75.8 (WB6's first step), 68 at 0.85 before it
 //   // kunal730 75.8 since the 44pt coach line (scale about 0.948)
 // #553: the Today card in the earned state (block E, se and kunal730 only): scaled at se, moved down by the spread at kunal730
-const TODAY_E={se:{y:84.1,h:77.6},kunal730:{y:125.8,h:84}};   // batch 18 WB6 (trial 8e854ef48419): se was y 91.9, h 71.9 at 0.85.   // re-measured with the 44pt coach line, trial 70fefd700e62
+const TODAY_E={se:{y:73.4,h:77.3},kunal730:{y:125.8,h:84}};   // RE-PINNED [24 Dec 2026, seat B9, WB6's last step, see M]: se was y 84.1, h 77.6; before it (batch 18 WB6, trial 8e854ef48419) y 91.9, h 71.9 at 0.85.   // re-measured with the 44pt coach line, trial 70fefd700e62
 const LABELS=['Discover','Puzzles','Review','Play'];
 // #550 AUD-H01 (answer a18, 'Compact footer and tiles'): ONE-LINE captions on a phone (chess.jsx SUB_SHORT) - the long Discover and Review
 // captions wrapped to two lines and pushed the column down. Every geometry this gate runs is a phone.
@@ -530,7 +533,12 @@ const CLIP={se:{clipped:false},kunal730:{clipped:false}};   // #553: at se Home 
 // column is therefore one card SHORTER than the fresh one - the strip no longer takes a slot when anything is earned.
 const FRESH_SIG=['intro','today','newhere','tiles','coachline','lookrow','home-build'];
 const EARNED_SIG=['intro','today','tiles','coachline','lookrow','home-build'];
-const GEOS=['se','kunal730','390','430'];
+// batch 18 LS27 (his pick A on question 306, WB6's fit): at 320x568 a new player's Home has no room for the coach line beside the New here card, and the Coach is a button in the look row there
+// ([data-ct="home-coach-door"], its cap alone while the developer's two buttons share the row). Once the New here card is gone the line is back.
+const NOLINE=(geo,isNew)=>geo==='se'&&isNew;
+const FRESH_AT=(geo)=>NOLINE(geo,true)?FRESH_SIG.filter(x=>x!=='coachline'):FRESH_SIG;
+const SIZES=(process.env.CT_HM_GEOS||'').split(',').map(x=>x.trim()).filter(Boolean);   // CT_HM_GEOS=se,kunal730 runs only those sizes of the blocks that walk several (A to C, E to G); a subset is never the whole gate
+const GEOS=['se','kunal730','390','430'].filter(g=>!SIZES.length||SIZES.includes(g));
 
 // CT_HM_BLOCKS=A,B runs only the named blocks. It exists for the NEGATIVE CONTROLS - proving six one-line
 // breakages red means six gate runs, and this file launches thirty browsers. Unset (the suite's own case, and
@@ -575,8 +583,8 @@ const blkA=async(geo)=>{
 
   // --- TC-HM-007: the card set AND its order. This is the assertion that notices a card appearing.
   const cards=await CARDS(b);
-  L.say(!!cards&&cards.map(c=>c.id).join(',')===FRESH_SIG.join(','),
-    geo+': TC-HM-007 on a fresh store the column is exactly '+FRESH_SIG.join(' · ')+', in that order. Asserted as a signature rather than as "the cards I expected are present", so a NEW card - or one of the three dead blocks below being wired back in - is a red line rather than a silent change of screen',cards&&cards.map(c=>c.id+'@'+c.y));
+  L.say(!!cards&&cards.map(c=>c.id).join(',')===FRESH_AT(geo).join(','),
+    geo+': TC-HM-007 on a fresh store the column is exactly '+FRESH_AT(geo).join(' · ')+', in that order. Asserted as a signature rather than as "the cards I expected are present", so a NEW card - or one of the three dead blocks below being wired back in - is a red line rather than a silent change of screen',cards&&cards.map(c=>c.id+'@'+c.y));
   const byId=Object.fromEntries((cards||[]).map(c=>[c.id,c]));
   L.say(!!byId.intro&&near(byId.intro.y,W.intro.y)&&near(byId.intro.h,W.intro.h)
       &&!!byId.today&&near(byId.today.y,W.today.y)&&near(byId.today.h,W.today.h)
@@ -686,7 +694,7 @@ if(blk('C'))for(const geo of GEOS)ST.play('C '+geo,()=>blkC(geo));
 const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
-    ['puzzle', /0 of 8 ranks reached · 0 solved/,                    'the puzzle roadmap'],
+    ['puzzle', /0 of 8 ranks reached(?: ·)? 0 solved/,                'the puzzle roadmap'],   // batch 18 PZ25: a dot stands only between two words of one line
     ['analyze',/Review any game, from anywhere|Analyze game/,'Game review'],   // batch 13 (Q25 B): the list's heading line is cut; its Analyze game button (an icon, its name in its text) is on both trees
     ['play',   null,                                        'the New Game setup sheet'],
   ];
@@ -766,7 +774,14 @@ const blkE=async(geo)=>{
       geo+': TC-HM-032 and the Today card reads "🔥 Start a streak", "Today 0 of 3", three empty dots labelled Lesson, Puzzle, Puzzle, and "Next ›" (the mockup 77Z8gWxqwyobzVQ6iyGFPG; a streak of 0 is not printed as "0-day")',d);
     L.say(!!d&&d.sub==='Any one of these counts for your streak',
       geo+': TC-HM-033 and its third line is "Any one of these counts for your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
-    const c=await COACHLINE(b);
+    // RE-KEYED [batch 18 LS27]: at 320 a new player's Home has the Coach button instead of the line. These three lines read the button there, and the line itself in the earned state below, where 320 has it.
+    if(NOLINE(geo,true)){const k=await b.page.evaluate(()=>{const col=document.querySelector('[data-ct="home-col"]')||document,tx=(x)=>(x.innerText||'').replace(/\s+/g,' ').trim(),r1=(n)=>Math.round(n*10)/10,bs=[...col.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0);
+        const e=bs.find(x=>/^Your coach\b/.test(x.getAttribute('aria-label')||'')),r=e&&e.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);   // by its name: with the developer's buttons beside it the cap stands alone
+        return {line:bs.some(x=>/^\u{1F393} .* (open|PRO)$/u.test(tx(x))),button:!!e,name:e?e.getAttribute('aria-label'):null,t:e?tx(e):'',x:r?r1(r.left):null,w:r?r1(r.width):null,h:r?r1(r.height):null,hit:!!h&&(h===e||e.contains(h)),cut:!!e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1),vw:innerWidth};}),nm=k.name;
+      L.say(k.button&&!k.line&&near(k.h,44)&&k.hit&&/^🎓/.test(k.t),geo+': TC-HM-034 with no room for the coach line beside the New here card, the Coach is a button in the look row: 44 tall, under a finger, and there is no line beside it',k);
+      L.say(nm==='Your coach: today\'s plan',geo+': TC-HM-035 and its name says what it opens, "Your coach: today\'s plan", as the line does - measured "'+nm+'"',nm);
+      L.say(!!k.button&&!k.cut&&k.x>=-0.5&&k.x+k.w<=k.vw+0.5,geo+': TC-HM-036 and nothing of it is cut or off the screen ('+k.x+' to '+(k.x+k.w)+' of '+k.vw+')',k);}
+    else{const c=await COACHLINE(b);
     L.say(!!c&&near(c.h,W.coach.h)&&c.spans.length===3&&c.spans[0]==='🎓'&&c.spans[2]==='open',
       geo+': TC-HM-034 the coach line is one '+W.coach.h+'px row of exactly three spans - the glyph, the message, and the word that says it is tappable. Asserted as a shape with a pinned affordance; its words are the next line\'s',c);
     L.say(!!c&&c.spans[1]==='Your coach: today\'s plan',
@@ -778,7 +793,7 @@ const blkE=async(geo)=>{
       geo+': TC-HM-036 '+(CLIP[geo].clipped
         ?('DEFECT, RECORDED NOT ENDORSED - the coach\'s recommendation IS CLIPPED at this width: '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, so '+((c&&c.sw)-(c&&c.cw))+'px of it is behind an ellipsis. The middle span is nowrap + textOverflow:ellipsis (chess.jsx:4339) and the row is fixed at 39 tall, so it cannot wrap out of trouble. The only coaching a new user is offered on this screen arrives cut in half on a 320-wide phone. HM-K5')
         :('its words fit at this width - '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, which is exactly '+((c&&c.cw)-(c&&c.sw))+'px of slack. Pinned BOTH ways round on purpose: at 320x568 the same sentence overflows by 47px, so this assertion is the tripwire on both the defect and on any message long enough to push this width over too')),
-      {sw:c&&c.sw,cw:c&&c.cw,clipped,want:CLIP[geo],msg:c&&c.spans[1]});
+      {sw:c&&c.sw,cw:c&&c.cw,clipped,want:CLIP[geo],msg:c&&c.spans[1]});}
     await b.close();
   }
 
@@ -798,6 +813,10 @@ const blkE=async(geo)=>{
       geo+': TC-HM-039 the card reads the streak from ct_daily ("🔥 4-day streak") and its count from ct_daily3 ("Today 0 of 3") - NOT from ct_daily.count, which is 2 in this store and is the five-a-day goal\'s number',d&&{head:d.head,count:d.count});
     L.say(!!s&&s.present===false&&!s.words.fiveGoal&&!s.words.xp&&s.words.ofThree===1,
       geo+': TC-HM-040 THE 1/5 STRIP IS OFF HOME on the store it used to appear on: no "Today\'s progress" strip, no "2/5", no XP figure, and exactly one "Today n of 3" - one daily goal, not two',s);
+    if(NOLINE(geo,true)){const c=await COACHLINE(b);   // LS27: 320 has the line once the New here card is gone; the three claims of 034 to 036 about the line are read here at this width
+      L.say(!!c&&near(c.h,44)&&c.spans.length===3&&c.spans[0]==='🎓'&&c.spans[2]==='open',geo+': TC-HM-034 with the New here card gone the coach line is back: one 44px row of exactly three spans - the glyph, the message, and the word that says it is tappable',c);
+      L.say(!!c&&c.spans[1]==='Your coach: today\'s plan',geo+': TC-HM-035 and it says what it opens, "Your coach: today\'s plan" - measured "'+(c&&c.spans[1])+'"',c&&c.spans[1]);
+      L.say(!!c&&c.sw<=c.cw+1&&!CLIP[geo].clipped,geo+': TC-HM-036 and its words fit at this width - '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box',c&&{sw:c.sw,cw:c.cw});}
     L.say(b.errs.length===0,geo+': zero app errors in the earned state',b.errs.slice(0,3));
     await b.close();
   }
@@ -820,11 +839,13 @@ const blkE=async(geo)=>{
       geo+': TC-HM-055 ['+nm+'] a player whose only trace is an OPENED lesson (ct_lastlesson, written by the tap itself) has used nothing yet - the column renders and the NEW HERE card is STILL on it',cards&&cards.map(c=>c.id));
     await b.close();
   }
-  {
-    const b=await launch({geo,name:'home-e-promise-'+geo,store:{}});await b.open();await SEEDED(b);
+  // RE-KEYED [batch 18 LS31, his pick A on question 277]: a brand new player's card offers First steps, the ten short lessons on how the pieces move. For one who knows the moves (he said so, or he
+  // finished the course) it is the first opening again with the promise it had; both are read.
+  for(const [who,st,re] of [['a brand new player',{},/First steps: how the pieces move → Ten short lessons, two minutes each\. You move the pieces yourself from the first tap\.$/],['a new player who knows the moves',H.KNOWS,/Learn your first opening → Two minutes, move by move\. Then play it yourself from memory\.$/]]){
+    const b=await launch({geo,name:'home-e-promise-'+(st===H.KNOWS?'knows-':'')+geo,store:st});await b.open();await SEEDED(b);
     const t=await b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');const el=ov?[...ov.querySelectorAll('button')].find(x=>/^NEW HERE/i.test((x.innerText||'').trim())):null;return el?(el.innerText||'').replace(/\s+/g,' ').trim():null;});
-    L.say(!!t&&/play it yourself from memory\.$/.test(t)&&!/\bwin\b/i.test(t),
-      geo+': TC-HM-055 [promise; finding C, Amber: flags/amber-549-new-here-promise] on a fresh store the NEW HERE card promises what a clean practice run banks - a DAY - and no longer a "win" the walkthrough never delivers',t);
+    L.say(!!t&&re.test(t)&&!/\bwin\b/i.test(t),
+      geo+': TC-HM-055 [promise; finding C, Amber: flags/amber-549-new-here-promise] for '+who+' the NEW HERE card promises what it opens - '+(st===H.KNOWS?'the first opening, move by move, then from memory':'ten short lessons in which he moves the pieces himself')+' - and no "win" that it never delivers',t);
     await b.close();
   }
   {
@@ -883,7 +904,7 @@ const blkE=async(geo)=>{
     await b.close();
   }
 }
-if(blk('E'))for(const geo of ['se','kunal730'])ST.play('E '+geo,()=>blkE(geo));
+if(blk('E'))for(const geo of ['se','kunal730'].filter(g=>GEOS.includes(g)))ST.play('E '+geo,()=>blkE(geo));
 
 // =========================================================================================================
 // HM-F  Taps on the cards, including the one that does not work.  TC-HM-047 … TC-HM-050.
@@ -903,14 +924,17 @@ const blkF047=async()=>{
 }
 if(blk('F'))ST.play('F TC-HM-047',blkF047);
 const blkF048=async()=>{
-  const b=await launch({geo:'kunal730',name:'home-f-d3tap'});await b.open();await H.states['home'](b);
+  // AND AGAIN [batch 18 LS31, his pick A on question 277]: a brand new player's first lesson is First steps, the course, as on the New here card; for a new player who knows the moves it is the first opening, as it was.
+  {const b0=await launch({geo:'kunal730',name:'home-f-d3tap-course'});await b0.open();await H.states['home'](b0);const t0=await TAP(b0,/^🔥 .*\bToday 0 of 3\b/,2200);const w0=await WHERE(b0);
+    L.say(t0&&!w0.home&&w0.course,'375x730: TC-HM-048 on a fresh store the Today card\'s Next opens First steps, as the NEW HERE card does, and Home comes down',w0);await b0.close();}
+  const b=await launch({geo:'kunal730',name:'home-f-d3tap',store:H.KNOWS});await b.open();await H.fresh(b,H.KNOWS);
   const tapped=await TAP(b,/^🔥 .*\bToday 0 of 3\b/,2200);
   // RE-KEYED to the new value [#557 HM11, batch 18 B13; jobs/the-streak-card-opens-the-first-lesson-2026-12-23, his idea 2 of 7]: for a new player the
   // Today card's Next is his first lesson, the one the NEW HERE card opens; it was Discover. Discover is still where it goes once the app has been used and
   // there is no lesson to go on with - the second launch below, which is what this case read before. Gate 453 owns the route.
   const nw=await b.page.evaluate(()=>({lesson:!!document.querySelector('[data-ct="lesson-note"]'),ll:localStorage.getItem('ct_lastlesson')}));
   L.say(tapped&&!await homeUp(b)&&nw.lesson&&nw.ll==='0',
-    '375x730: TC-HM-048 on a fresh store the Today card\'s Next opens the first lesson (ct_lastlesson "0", as the NEW HERE card does), and Home comes down',nw);
+    '375x730: TC-HM-048 for a new player who knows the moves the Today card\'s Next opens the first lesson (ct_lastlesson "0", as the NEW HERE card does), and Home comes down',nw);
   await b.close();
   const b2=await launch({geo:'kunal730',name:'home-f-d3tap-used',store:{ct_demodone:'1'}});await b2.open();
   const t2=await TAP(b2,/^🔥 .*\bToday 0 of 3\b/,1400);
@@ -940,15 +964,20 @@ if(blk('F'))ST.play('F TC-HM-049',blkF049);
 // #399 / gate-47 class - a control recipe naming line numbers that have moved - and a comment is the one place
 // nothing re-derives the number, so it is the place it rots.
 const blkF050=async(geo)=>{
-  const b=await launch({geo,name:'home-f-newhere-'+geo});await b.open();
-  await H.states['home'](b);
+  // RE-KEYED [batch 18 LS31, his pick A on question 277]: on a fresh store the card opens First steps; everything below this line is about the lesson it opens for a new player who knows the moves, so it is read
+  // from that store. The two claims about the card itself - what it names comes up, and Home comes down with it - are read for the course here first.
+  {const b0=await launch({geo,name:'home-f-newhere-course-'+geo});await b0.open();await H.states['home'](b0);const t0=await TAP(b0,/^NEW HERE/,2200);const w0=await WHERE(b0);
+    L.say(t0&&w0.course,geo+': TC-HM-050a on a fresh store the NEW HERE card LOADS what it names, First steps: the course\'s own board is up',w0);
+    L.say(t0&&w0.home===false&&w0.homeCoversMiddle===false,geo+': TC-HM-050b and Home COMES DOWN with it',{home:w0.home,homeCoversMiddle:w0.homeCoversMiddle});await b0.close();}
+  const b=await launch({geo,name:'home-f-newhere-'+geo,store:H.KNOWS});await b.open();
+  await H.fresh(b,H.KNOWS);
   const before={ll:await LS(b,'ct_lastlesson'),home:await homeUp(b),
     lesson:await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-note"]'))};
   const box=await b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
     const el=ov?[...ov.querySelectorAll('button')].find(x=>/^NEW HERE/.test((x.innerText||'').trim())):null;
     if(!el)return null;const r=el.getBoundingClientRect();
     return {x:r.left+r.width/2,y:r.top+r.height/2,h:Math.round(r.height),top:Math.round(r.top)};});
-  L.say(!!box,geo+': the NEW HERE card is on the fresh-store Home screen and has a rect to tap (precondition; without it everything below passes by measuring an absent card)',box);
+  L.say(!!box,geo+': the NEW HERE card is on the Home of a new player who knows the moves and has a rect to tap (precondition; without it everything below passes by measuring an absent card)',box);
   if(box)await b.page.mouse.click(box.x,box.y);
   await b.settle(3000);
   const after=await b.page.evaluate(()=>{
@@ -994,7 +1023,7 @@ const blkF050=async(geo)=>{
   // HERE, back to Home about a second later (Got it, then Close lesson, long before the walkthrough ends), then a reload. On 4471c98's
   // bundle the card was gone both times, because selectOpening writes ct_lastlesson on the tap and that alone retired it.
   {
-    const b2=await launch({geo,name:'home-f-056-'+geo});await b2.open();await H.states['home'](b2);
+    const b2=await launch({geo,name:'home-f-056-'+geo,store:H.KNOWS});await b2.open();await H.fresh(b2,H.KNOWS);   // LS31: the player whose card opens a lesson
     const bx=await b2.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
       const el=ov?[...ov.querySelectorAll('button')].find(x=>/^NEW HERE/.test((x.innerText||'').trim())):null;if(!el)return null;const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
     if(bx)await b2.page.mouse.click(bx.x,bx.y);
@@ -1012,7 +1041,7 @@ const blkF050=async(geo)=>{
     await b2.close();
   }
 }
-if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F TC-HM-050..056 '+geo,()=>blkF050(geo));
+if(blk('F'))for(const geo of ['se','kunal730'].filter(g=>GEOS.includes(g)))ST.play('F TC-HM-050..056 '+geo,()=>blkF050(geo));
 // TC-HM-053b, THE OVER-APPLICATION CONTROL: a lesson opened from DISCOVER still closes to Discover - the NEW HERE route is the only one changed.
 const blk053b=async(geo)=>{
   const D=require('../drive/lesson');const b=await launch({geo,name:'home-053b-'+geo,store:{}});await b.open();let ok=true;
@@ -1046,7 +1075,8 @@ const blkFmode=async(geo)=>{
   // {label, seed, match, why} - the seed is what makes each card RENDER, stated per card so a card that stops
   // rendering fails its own precondition instead of silently dropping out of the loop.
   const CARDS=[
-    {id:'NEW HERE',      seed:{},                  re:/^NEW HERE/,   src:'chess.jsx:4552'},
+    {id:'NEW HERE',      seed:H.KNOWS,             re:/^NEW HERE/,   src:'chess.jsx _newhere, openFirstLesson'},   // RE-KEYED [batch 18 LS31]: the card opens a lesson for a new player who knows the moves
+    {id:'NEW HERE, brand new', seed:{},            re:/^NEW HERE/,   src:'chess.jsx _newhere, openFirstSteps',lands:'course'},   // and for a brand new one First steps, the course, which is a page of Discover and needs the mode as well
     // the coach line left this class at #554 job 28 (q28 pick A): it opens the plan sheet and no longer lands on a lesson; TC-HM-049 and gate 248 pin its new value
     {id:'Today',         seed:{ct_lastlesson:'0'}, re:/^\u{1F525} .*Today [0-3] of 3/u, src:'chess.jsx _today goNext'},   // #550: the Daily 3 card is the one Today card
   ];
@@ -1084,20 +1114,20 @@ const blkFmode=async(geo)=>{
     await b.settle(3000);
     const land=await b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
       const t=((document.querySelector('#root')||document.body).innerText||'').replace(/\s+/g,' ');
-      return {home:!!ov,lesson:!!document.querySelector('[data-ct="lesson-note"]'),
+      return {home:!!ov,lesson:!!document.querySelector('[data-ct="lesson-note"]'),course:!!document.querySelector('[data-ct="fs-board"]'),
         inGame:!!document.querySelector('[data-ct="play-home"]')||/\u{1F916}\s*Computer\s*\d+/u.test(t),
         txt:t.slice(0,110)};});
     // THREE clauses, and inGame is the one the veto added. "lesson===true" alone would have caught the two
     // broken cards here, but it would not have SAID what went wrong; inGame names the screen the player is
     // actually dropped onto, which is the difference between "this did not work" and a defect report.
-    L.say(land.home===false&&land.lesson===true&&land.inGame===false,
-      geo+' ['+card.id+']: TC-HM-050c this card lands on the LESSON, not on whatever screen mode already named, when mode was "play" when Home opened ('+card.src+'). This is the assertion that pins setMode(\'learn\') specifically: a fix that added only setHomeScreen(false) passes TC-HM-050a and 050b and FAILS HERE, because selectOpening (chess.jsx:2971) sets openIdx, lastLesson and the whole lesson state but never touches mode. Proved non-vacuous at #425 against a bundle built by removing exactly the setMode token (md5 adb1bb5eceb7): 14 PASS / 1 FAIL, the one FAIL being this line',
+    L.say(land.home===false&&(card.lands==='course'?land.course:land.lesson)===true&&land.inGame===false,
+      geo+' ['+card.id+']: TC-HM-050c this card lands on '+(card.lands==='course'?'FIRST STEPS':'the LESSON')+', not on whatever screen mode already named, when mode was "play" when Home opened ('+card.src+'). This is the assertion that pins setMode(\'learn\') specifically: a fix that added only setHomeScreen(false) passes TC-HM-050a and 050b and FAILS HERE, because selectOpening (chess.jsx:2971) sets openIdx, lastLesson and the whole lesson state but never touches mode. Proved non-vacuous at #425 against a bundle built by removing exactly the setMode token (md5 adb1bb5eceb7): 14 PASS / 1 FAIL, the one FAIL being this line',
       land);
     L.say(b.errs.length===0,geo+' ['+card.id+']: zero app errors across the mode-play tap',b.errs.slice(0,3));
     await b.close();
   }
 }
-if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F mode cards '+geo,()=>blkFmode(geo));
+if(blk('F'))for(const geo of ['se','kunal730'].filter(g=>GEOS.includes(g)))ST.play('F mode cards '+geo,()=>blkFmode(geo));
 
 // =========================================================================================================
 // HM-G  US-HM-11 OVER ITS WHOLE CLASS, ENUMERATED AT RUNTIME, ON BOTH STORE SHAPES.  TC-HM-051a … TC-HM-051d.
@@ -1155,6 +1185,8 @@ if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F mode cards '+geo,()=>b
 // SINCE #557 HM11 (batch 18 B13) BOTH STORES LAND ON A LESSON: the fresh one on the first lesson (it was Discover), the earned one on the
 // lesson in ct_lastlesson. The earned pass still reds for a handler that ignores ct_lastlesson: that store has used the app (120 XP), so
 // such a handler goes to Discover there.
+// SINCE LS31 (batch 18, seat B9; his pick A on question 277) A BRAND NEW PLAYER'S FIRST LESSON IS FIRST STEPS, THE COURSE: on the fresh store Today and New here land on it. What they did on that
+// store until then - land on the first opening - is what they do for a new player who KNOWS the moves, the fourth shape below, where those two are driven (the other controls are the fresh store's).
 //
 // The seven that leave Home up on a fresh store are not a gap: ☰, 👋,
 // Colours & pieces, Style, 🎬, 💬 and the intro block all open a sheet OVER Home or do nothing, and
@@ -1171,8 +1203,8 @@ const HOME_ROSTER=[
   // id              kind      lands            what it is, and the measurement behind the declaration
   {id:'home-menu',     kind:'sheet'                }, // chess.jsx: onClick={()=>setMenuOpen(true)}, no setHomeScreen
   {id:'wave',          kind:'sheet'                }, // the sign-in / account sheet, fixed in the overlay's top-right
-  {id:'today',         kind:'screen', lands:'lesson'}, // #557 HM11 (batch 18 B13): on a FRESH store it opens the first lesson, as NEW HERE does; it was 'learn' (Discover), which is now only for a used app with no lesson to go on with (TC-HM-048, gate 453)
-  {id:'newhere',       kind:'screen', lands:'lesson'},
+  {id:'today',         kind:'screen', lands:'course'}, // #557 HM11 (batch 18 B13): on a FRESH store it opens the first lesson, as NEW HERE does; it was 'learn' (Discover), which is now only for a used app with no lesson to go on with (TC-HM-048, gate 453). LS31: a brand new player's first lesson is First steps
+  {id:'newhere',       kind:'screen', lands:'course'},
   {id:'tile-discover', kind:'screen', lands:'learn'},
   {id:'tile-puzzles',  kind:'screen', lands:'puzzle'},
   {id:'tile-review',   kind:'screen', lands:'review'},
@@ -1213,8 +1245,12 @@ const HOME_ROSTER_EARNED=[
 // #550 THE THIRD SHAPE, 'lessondone': the earned store with today's lesson done (ct_daily3 lesson 1), so the Today card's Next goes to the
 // PUZZLE ROADMAP - the destination the removed strip used to carry, now reached from the one card. Same 13 controls as earned.
 const HOME_ROSTER_LESSONDONE=HOME_ROSTER_EARNED.map(r=>r.id==='today'?{id:'today',kind:'screen',lands:'puzzle'}:r);
+const HOME_ROSTER_KNOWS=HOME_ROSTER.map(r=>r.lands==='course'?{id:r.id,kind:'screen',lands:'lesson'}:r);
+// LS27: where 320 has no room for the coach line (a new player's Home there) the Coach is a button in the look row, and it opens the same page over Home
+const rosterAt=(geo,S)=>NOLINE(geo,!!S.isNew)?S.roster.map(r=>r.id==='coachline'?{id:'home-coach-door',kind:'sheet'}:r):S.roster;
 const HOME_STORES=[
-  {store:'fresh',  roster:HOME_ROSTER,        seed:{}},
+  {store:'fresh',  roster:HOME_ROSTER,        seed:{}, isNew:true},
+  {store:'knows',  roster:HOME_ROSTER_KNOWS,  seed:H.KNOWS, isNew:true, only:['today','newhere']},
   {store:'earned', roster:HOME_ROSTER_EARNED, seed:{ct_daily:{date:TODAY,streak:4,count:2},
     'chesstrainer.progress.v1':{solved:{g0:1,g1:1},streak:2,best:3,xp:120,online:0,onlineIds:{}},
     ct_lastlesson:'0'}},
@@ -1263,12 +1299,13 @@ const WHERE=(b)=>b.page.evaluate(()=>{
   return {home:!!ov,homeCoversMiddle:!!(ov&&mid&&ov.contains(mid)),
     lesson:q('[data-ct="lesson-note"]'),
     learn:/What do you want to learn\?/.test(t),
-    puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/Rank/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today' */
+    puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/\d+ of \d+ ranks reached/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today'; batch 18 HM21: '0 of 8 ranks reached' (it read 'Rank 0 of 8', and this line asked for 'Rank') */
+    course:q('[data-ct="fs-board"]'),   // batch 18 LS31: First steps, found by its board
     review:/Review any game, from anywhere|Analyze game/.test(t)||q('[data-ct="rev-row1"]'),   /* batch 13 (Q25 B): the heading line is cut */
     play:q('[data-ct="setup-sheet"]')||q('[data-ct="play-home"]'),
     look:q('[data-ct="look"]'),
     txt:t.slice(0,90)};});
-const LANDED={lesson:(w)=>w.lesson,learn:(w)=>w.learn,puzzle:(w)=>w.puzzle,review:(w)=>w.review,play:(w)=>w.play};
+const LANDED={course:(w)=>w.course,lesson:(w)=>w.lesson,learn:(w)=>w.learn,puzzle:(w)=>w.puzzle,review:(w)=>w.review,play:(w)=>w.play};
 
 // ONE BROWSER PER GEOMETRY, deliberately: fourteen controls times a launch each is fourteen bundles' worth of
 // boot time and would put this block outside R36's "fast enough to run on every build" on its own. H.fresh()
@@ -1285,12 +1322,13 @@ const LANDED={lesson:(w)=>w.lesson,learn:(w)=>w.learn,puzzle:(w)=>w.puzzle,revie
 // a default. CT_HM_STORES is the same shape and ITS default is both shapes, for the same reason.
 const blkG=async(geo)=>{
   const b=await launch({geo,name:'home-g-class-'+geo});await b.open();
-  const stores=HOME_STORES.filter(s=>(process.env.CT_HM_STORES||'fresh,earned,lessondone').split(',').map(x=>x.trim()).indexOf(s.store)>=0);
+  const stores=HOME_STORES.filter(s=>(process.env.CT_HM_STORES||'fresh,knows,earned,lessondone').split(',').map(x=>x.trim()).indexOf(s.store)>=0);
   for(const S of stores){
   const tag=geo+'/'+S.store;
   await H.fresh(b,S.seed);
   const seen=await HOME_CTRLS(b);
-  const ids=(seen||[]).map(c=>c.id), want=S.roster.map(r=>r.id);
+  const roster=rosterAt(geo,S),drive=roster.filter(r=>!S.only||S.only.includes(r.id));
+  const ids=(seen||[]).map(c=>c.id), want=roster.map(r=>r.id);
   const missing=want.filter(x=>ids.indexOf(x)<0), extra=ids.filter(x=>want.indexOf(x)<0);
   // G1 IS THE ASSERTION THE HAND-WRITTEN ARRAY COULD NOT MAKE, and it is the whole reason this block is not
   // three more inputs in block F: it reds when a control is ADDED to Home and reds when one stops rendering,
@@ -1301,7 +1339,7 @@ const blkG=async(geo)=>{
     tag+': TC-HM-051a US-HM-11 POPULATION - the Home overlay on a '+S.store+' store holds exactly the '+want.length+' clickable controls that store shape\'s roster declares, enumerated off the screen. Measured '+ids.length+'. A control added to Home, one that stopped rendering, or one that renders on the wrong store shape reds HERE, which is what gives "every card on Home" a denominator rather than a sentence',
     {store:S.store,n:ids.length,want:want.length,missing,extra,ids});
   let nav=0, sheet=0;
-  for(const r of S.roster){
+  for(const r of drive){
     await H.fresh(b,S.seed);
     await b.tile('Play');await b.settle(900);
     const inPlay=await WHERE(b);
@@ -1376,20 +1414,20 @@ const blkG=async(geo)=>{
         {store:S.store,home:w.home,look:w.look,txt:w.txt});
     }
   }
-  L.say(nav===S.roster.filter(r=>r.kind==='screen').length&&sheet===S.roster.filter(r=>r.kind==='sheet').length,
-    tag+': TC-HM-051a the loop actually ran over every roster member of the '+S.store+' store - '+nav+' screen-kind and '+sheet+' sheet-kind reached, against '+S.roster.filter(r=>r.kind==='screen').length+' and '+S.roster.filter(r=>r.kind==='sheet').length+' declared. A precondition failure skips a control, so without this line the block could report green having driven two of fourteen',
+  L.say(nav===drive.filter(r=>r.kind==='screen').length&&sheet===drive.filter(r=>r.kind==='sheet').length,
+    tag+': TC-HM-051a the loop actually ran over every '+(S.only?'one of the '+S.only.length+' controls that differ on':'roster member of')+' the '+S.store+' store - '+nav+' screen-kind and '+sheet+' sheet-kind reached, against '+drive.filter(r=>r.kind==='screen').length+' and '+drive.filter(r=>r.kind==='sheet').length+' declared. A precondition failure skips a control, so without this line the block could report green having driven two of fourteen',
     {store:S.store,nav,sheet});
-  L.say(b.errs.length===0,tag+': zero app errors across all '+S.roster.length+' Home control taps on the '+S.store+' store',b.errs.slice(0,3));
+  L.say(b.errs.length===0,tag+': zero app errors across all '+drive.length+' Home control taps on the '+S.store+' store',b.errs.slice(0,3));
   }
   // THE STORE SHAPES RAN, AND THIS IS THE LINE THAT SAYS SO. Without it, CT_HM_STORES or a filter typo narrows
   // the block to one shape and every assertion above still passes - which is exactly how the GEOMETRY default
   // went unnoticed for three days on this same block. A scope variable needs an assertion that reads it back.
   L.say(stores.length===HOME_STORES.length,
-    geo+': TC-HM-051a US-HM-11 was driven over BOTH store shapes - '+stores.map(s=>s.store).join(' and ')+' - against the '+HOME_STORES.length+' declared. The streak card and the Daily 3 "Continue" variant, 2 of US-HM-11\'s own nine navigating controls, exist ONLY on the earned store, so a run that silently drops that shape leaves the clause covered at 7 of 9 while reading green',
+    geo+': TC-HM-051a US-HM-11 was driven over every store shape - '+stores.map(s=>s.store).join(' and ')+' - against the '+HOME_STORES.length+' declared. The streak card and the Daily 3 "Continue" variant, 2 of US-HM-11\'s own nine navigating controls, exist ONLY on the earned store, so a run that silently drops that shape leaves the clause covered at 7 of 9 while reading green',
     {ran:stores.map(s=>s.store),declared:HOME_STORES.map(s=>s.store)});
   await b.close();
 }
-if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').map(x=>x.trim()).filter(Boolean))ST.play('G '+geo,()=>blkG(geo));
+if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').map(x=>x.trim()).filter(Boolean))ST.play('G '+geo,()=>blkG(geo));   // the default is both
 
 // TC-HM-DISC [#548, item (135); jobs/bench-discover-is-57-per-cent-empty-2026-09-30, Kunal's answer questions/B8-DISCOVER ('tiles'):
 // the four tiles grow to fill the screen, and extra phone height goes into them, not into the band under them]. RE-KEYED at batch 18 HM10 (his pick

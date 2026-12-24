@@ -83,7 +83,7 @@ const BUNDLE=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
 // The game Kunal's own complaint family comes from: White hangs the queen on move 3 and is lost from
 // there, so every later White move is played in a decided position - which is exactly the state that
 // softens under #440 and the state both defects need.
-const PGN_LOST='[Event "Live Chess"]\n[White "Jsmiller1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n\n'+
+const PGN_LOST='[Event "Live Chess"]\n[White "Jfiddler1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n\n'+
   '1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7 4. Nc3 d5 5. exd5 Qxd5 6. Be2 Qxg2 7. Nf3 Qxh1+ 8. Bf1 Nf6 '+
   '9. d3 Bd6 10. Bg5 Qg2 11. Bxf6 gxf6 12. Ne4 Bb4+ 13. c3 Bxc3+ 14. bxc3 Qxf1+ 15. Kd2 Qxa1 0-1';
 
@@ -744,7 +744,7 @@ L.run(async()=>{
      and Scholar's Mate as White, whose player made no move the capture keeps, which must still be told so. [RE-KEYED RV85, batch 18: a clean win leads
      with its best moment now, "4.Qxf7 was mate.", and says 'No mistakes or blunders on your side.' next; and the take's later parts stand behind "more", so the words are read whole, off the box's text.] The number the
      sentence prints is checked against the drill store the SAME review wrote, not against a constant. */
-  {const REF='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.01"]\n[White "Jsmiller1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n[TimeControl "600"]\n\n1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7 4. Nc3 d5 5. exd5 Qxd5 6. Be2 Qxg2 7. Nf3 Qxh1+ 8. Bf1 Nf6 9. d3 Bd6 10. Bg5 Qg2 11. Bxf6 gxf6 12. Ne4 Bb4+ 13. c3 Bxc3+ 14. bxc3 Qxf1+ 15. Kd2 Qxa1 0-1\n';
+  {const REF='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.01"]\n[White "Jfiddler1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n[TimeControl "600"]\n\n1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7 4. Nc3 d5 5. exd5 Qxd5 6. Be2 Qxg2 7. Nf3 Qxh1+ 8. Bf1 Nf6 9. d3 Bd6 10. Bg5 Qg2 11. Bxf6 gxf6 12. Ne4 Bb4+ 13. c3 Bxc3+ 14. bxc3 Qxf1+ 15. Kd2 Qxa1 0-1\n';
    const SCH='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Scholar"]\n[Black "Victim"]\n[Result "1-0"]\n[TimeControl "600"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0\n';
    const coach=async(geo,acct,me,white,black,pgn)=>{const id='cc:'+acct.toLowerCase();
      const b=await L.launch({geo:L.geoKey(geo),name:'r180-'+acct+'-'+geo,store:{ct_pool:'3',ct_grades2:'0'/* #550 item (20): the fixture is a game whose LABELS show no mistake; the item (20) bands label its 5...Qxd5 a Mistake, so the case runs on the grades it was written against - the coach behaviour it checks does not depend on the bands */,ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[id],ct_acctgames:{[id]:[{src:'cc',acct,white,black,wr:'win',tc:'rapid',date:1757000001000,pgn}]}}});
@@ -758,7 +758,7 @@ L.run(async()=>{
          return {coach:lb?(lb.parentElement.textContent||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim()||null:null,   /* RV44 (#557): the label heads the take's own box; RV85: read whole, the parts behind "more" too */you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
      await b.close();return r;};
    for(const geo of ['kunal761','se']){
-     const r=await coach(geo,'Crusher9000','b','Jsmiller1112','Crusher9000',REF);
+     const r=await coach(geo,'Crusher9000','b','Jfiddler1112','Crusher9000',REF);
      L.say(!!r&&!!r.coach&&r.saved>0,geo+': TC-R180 PRECONDITION the reference game reviewed as Black through a stored account: the coach line rendered and the review saved '+(r&&r.saved)+' position(s) to Practice your mistakes',r);
      const m=r&&r.coach&&r.coach.match(/^No move of yours is called a mistake or a blunder, but (one|\d+) cost enough to go into Practice mistakes\. Try (it|them) there\.$/); /* RE-KEYED batch 18 DR12 (question 309 and his rule HM21: a page has the words of its button): the drill is 'Practice mistakes' everywhere */
      const n=m?(m[1]==='one'?1:+m[1]):null;

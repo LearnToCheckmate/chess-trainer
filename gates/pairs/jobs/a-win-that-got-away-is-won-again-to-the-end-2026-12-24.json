@@ -1,6 +1,6 @@
 {
  "job": "a-win-that-got-away-is-won-again-to-the-end-2026-12-24",
- "about": "DR16 (#557, batch 18 B23; the second and the third screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026): a win that got away is played on from one step before the slip, to the end. Gate 607's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over positions made up in the gate and worked out by hand: when a try is won, lost or drawn (tryEnd), which move did it and where Try again starts (tryFault, tryBack), what is dealt, where it goes on and what comes back (tryDeal, tryMark), and every sentence of the bubble, the button and the card after the last one. The practice on the screen is in the second file, --page.json.",
+ "about": "DR16 (#557, batch 18 B23; the second and the third screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026): a win that got away is played on from one step before the slip, to the end. Gate 607's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over positions made up in the gate and worked out by hand: when a try is won, lost or drawn (tryEnd), which move did it and where Try again starts (tryFault, tryBack), what is dealt, where it goes on and what comes back (tryDeal, tryMark), and every sentence of the bubble, the button and the card after the last one, each of them whole over the recorded lines of the test store's forty games too. The practice on the screen is in the second file, --page.json.",
  "gate": "gates/regress/607-a-win-that-got-away-is-won-again-to-the-end.js",
  "env": {
   "CT_G607_ONLY": "node"
@@ -78,6 +78,22 @@
    "why": "Try again throws away every right move he had made before the slip",
    "mustFailIn": [
     "node (won, lost, not won, and the move that did it)"
+   ]
+  },
+  {
+   "name": "a-sentence-ends-at-its-first-dot",
+   "patch": "breaks/607-a-sentence-ends-at-its-first-dot.diff",
+   "why": "a sentence that names a move of Black's (\"stops ...Qxg2 mate\") is cut at the first of its three dots, and the bubble says \"Won. f3 stops .\"",
+   "mustFailIn": [
+    "node (the words)"
+   ]
+  },
+  {
+   "name": "what-falls-is-not-named",
+   "patch": "breaks/607-what-falls-is-not-named.diff",
+   "why": "the bubble says that a square is left with a pawn to guard it and not that the rook falls after that, though the engine's line takes it",
+   "mustFailIn": [
+    "node (the words)"
    ]
   }
  ]

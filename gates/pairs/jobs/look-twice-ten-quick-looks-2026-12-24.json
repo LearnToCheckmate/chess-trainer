@@ -75,6 +75,14 @@
    "mustFailIn": [
     "node (the rounds)"
    ]
+  },
+  {
+   "name": "a-ready-look-comes-before-his-own",
+   "patch": "breaks/608-a-ready-look-comes-before-his-own.diff",
+   "why": "which kind of look comes next is asked before whose game it is from, as until 24 Dec 2026, so a ready look takes a place that one of his own has room in",
+   "mustFailIn": [
+    "node (the rounds)"
+   ]
   }
  ]
 }

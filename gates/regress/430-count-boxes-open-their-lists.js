@@ -38,8 +38,11 @@
 //  TC-LY21p STRATEGY: the board is the same rectangle on Tactics, on Strategy, with the list open and after each choice; the count's words
 //           and the arrow are whole in the box at ideas 1, 8 and 18.
 //  TC-LY21q zero app errors.
-// KNOW ITS LIMIT. The lesson list's own rows are LS12's (gate 398 holds them sideways); a long lesson name there is cut by its ellipsis and
-// that is not read here. The drill's and Puzzles' count boxes are not read here (gates 194 and 337 hold them). Headless DejaVu, not his fonts:
+//  TC-LY21r BOTH, and Tactics' own list [24 Dec 2026, the lead: 'title and x always in sight']: a list opens with the row he is on in its middle, so from about the eighth idea its title and its x were
+//           scrolled off its top. Opened at the last idea and at the last lesson, and Tactics' list scrolled to its foot: the title is whole on the glass, the x is 44 by 44 under its own centre, no row shows
+//           over them, the last row is whole under them, no name of the list is cut with dots (a long one takes a second line), and a tap on the x closes the list. (On an upright iPad the idea list opened at its top, idea 18 out of sight: the sheet is drawn larger there after
+//           its rows stand. The line was red there on 5389a452, 24 Dec 2026, and the row is brought to the middle after that now.)
+// KNOW ITS LIMIT. The lesson list's own rows are LS12's (gate 398 holds them sideways). The drill's and Puzzles' count boxes are not read here (gates 194 and 337 hold them). Headless DejaVu, not his fonts:
 // the count's fit is measured in a face wider than his phone's. The Home Screen app's own insets (51 above, 31 below) are not run here.
 // CT_G430_GEOS=<a,b> and CT_G430_PAGES=lesson,strategy narrow the run (a scoped run is never the whole gate).
 // CONTROL-RECORD: 8cd23e92 2026-12-23 total=65 red=44 scope=trial:32bdcdfefcff how=batch 18 B8, THE TREE BEFORE (b6eb08c4's chess.jsx, the run head the audit read): TC-LY21h, i, j, k and l red on lessons at kunal761, w320h600, w820h1180 and se (20 lines: the count box is a DIV with the arrow pointer off and no small arrow, a tap on it opens no list) and TC-LY21m, n, o and p red on Strategy at kunal761, se, w820h1180, w812h375 with the real insets, w812h375 bare and w568h320 (24 lines: a DIV where Tactics has a button, a tap opens nothing); the precondition, the board's own lines on Tactics, zero errors and the font pin stay green; 21/44. The fixed tree (trial c171533aba7e) 65/0.
@@ -81,7 +84,7 @@ const LIST=()=>{const r1=v=>Math.round(v*10)/10;const numbered=b=>/^(\d+)\s+(\S.
   const d=[...document.querySelectorAll('[role=dialog]')].filter(x=>!x.__g430&&x.getBoundingClientRect().height>1).map(x=>({x,k:[...x.querySelectorAll('button')].filter(numbered).length})).filter(o=>o.k>0).sort((p,q)=>q.k-p.k).map(o=>o.x)[0];if(!d)return null;
   const dr=d.getBoundingClientRect();const top=Math.max(dr.top,0),bot=Math.min(dr.bottom,innerHeight);
   const rows=[...d.querySelectorAll('button')].map(b=>{const m=numbered(b);if(!m)return null;const q=b.getBoundingClientRect();const cs=getComputedStyle(b);
-    const cut=b.scrollWidth>b.clientWidth+1||[...b.querySelectorAll('*')].some(s=>{const c=getComputedStyle(s);return (s.scrollWidth>s.clientWidth+1&&c.overflowX!=='visible')||(s.scrollHeight>s.clientHeight+1&&c.overflowY!=='visible');});
+    const cut=b.scrollWidth>b.clientWidth+1||[...b.querySelectorAll('*')].some(s=>{const c=getComputedStyle(s);return (s.scrollWidth>s.clientWidth+1&&c.overflowX!=='visible')||(s.scrollHeight>s.clientHeight+1&&c.overflowY!=='visible')||(c.textOverflow==='ellipsis'&&c.overflowX!=='visible'&&(()=>{const g=document.createRange();g.selectNodeContents(s);return g.getBoundingClientRect().right>s.getBoundingClientRect().right+0.05;})())/* dots stand at the end of a name that is cut by less than a point, too ('Smothered mate' at 320) */;});
     return {n:+m[1],name:m[2],h:r1(q.height),bg:cs.backgroundColor+'|'+cs.borderTopColor,cut,inView:q.top>=top-0.5&&q.bottom<=bot+0.5};}).filter(Boolean);
   const tally={};rows.forEach(r=>{tally[r.bg]=(tally[r.bg]||0)+1;});const common=Object.keys(tally).sort((a,c)=>tally[c]-tally[a])[0];
   return {name:d.getAttribute('aria-label'),head:(d.innerText||'').split('\n')[0].trim(),rows:rows.map(r=>({n:r.n,name:r.name,h:r.h,cut:r.cut,inView:r.inView,marked:r.bg!==common})),box:[r1(dr.top),r1(dr.bottom)],scroll:[d.scrollHeight,d.clientHeight]};};
@@ -89,6 +92,16 @@ const LIST=()=>{const r1=v=>Math.round(v*10)/10;const numbered=b=>/^(\d+)\s+(\S.
 const ROWAT=(n)=>{const tx=b=>(b.innerText||'').replace(/\s+/g,' ').trim();const d=[...document.querySelectorAll('[role=dialog]')].filter(x=>!x.__g430&&x.getBoundingClientRect().height>1).find(x=>[...x.querySelectorAll('button')].some(b=>/^\d+\s+\S/.test(tx(b))));if(!d)return null;
   const b=[...d.querySelectorAll('button')].find(x=>new RegExp('^'+n+'\\s+\\S').test(tx(x)));if(!b)return null;
   try{b.scrollIntoView({block:'center'});}catch(e){}const q=b.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2,name:tx(b).replace(/^\d+\s+/,'')};};
+// the head of the open list - its title and its x - where it stands on the glass; end: with the list scrolled to its foot, as a finger does; n: the row that must be whole and clear of the head
+const HEAD=(a)=>{const r1=v=>Math.round(v*10)/10;const tx=e=>(e.innerText||'').replace(/\s+/g,' ').trim();const d=[...document.querySelectorAll('[role=dialog]')].filter(x=>!x.__g430&&x.getBoundingClientRect().height>1).find(x=>[...x.querySelectorAll('button')].some(b=>/^\d+\s+\S/.test(tx(b))));if(!d)return null;
+  if(a.end)d.scrollTop=d.scrollHeight;const dr=d.getBoundingClientRect();const own=(e,x,y)=>{const h=(x>=0&&y>=0&&x<innerWidth&&y<innerHeight)?document.elementFromPoint(x,y):null;return !!h&&(h===e||e.contains(h));};
+  const x=[...d.querySelectorAll('button')].find(b=>/^Close$/.test(b.getAttribute('aria-label')||''))||null,q=x&&x.getBoundingClientRect();
+  // the title: the first words of the list, by the box of the words themselves
+  const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let t=null,n;while((n=w.nextNode())){if(/\S/.test(n.data)&&!(x&&x.contains(n))){t=n.parentElement;break;}}
+  let title=null;if(t){const g=document.createRange();g.selectNodeContents(t);const z=g.getBoundingClientRect(),y=z.top+z.height/2;title={says:tx(t),t:r1(z.top),b:r1(z.bottom),on:own(t,z.left+2,y)&&own(t,z.right-2,y)};}
+  const o=document.elementFromPoint(dr.left+dr.width/2,Math.max(0,dr.top)+6),ob=o&&o.closest('button');const row=[...d.querySelectorAll('button')].find(b=>new RegExp('^'+a.n+'\\s+\\S').test(tx(b)))||null,rq=row&&row.getBoundingClientRect();
+  return {x:q?{l:r1(q.left),t:r1(q.top),w:r1(q.width),h:r1(q.height),on:own(x,q.left+q.width/2,q.top+q.height/2)&&own(x,q.left+q.width*0.1,q.top+q.height*0.1)&&own(x,q.right-q.width*0.1,q.bottom-q.height*0.1)}:null,title,over:ob&&ob!==x&&d.contains(ob)?tx(ob).slice(0,24):'',
+    row:rq?{t:r1(rq.top),b:r1(rq.bottom),whole:rq.top>=(q?q.bottom:dr.top)-0.5&&rq.bottom<=Math.min(dr.bottom,innerHeight)+0.5&&own(row,rq.left+rq.width/2,rq.top+3)&&own(row,rq.left+rq.width/2,rq.bottom-3)}:null,box:[r1(dr.top),r1(dr.bottom)],mid:innerWidth/2,scroll:[Math.round(d.scrollTop),d.scrollHeight-d.clientHeight]};};
 // every line of words above the board (the top row's name is among them)
 const ABOVE=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];const bt=g?g.getBoundingClientRect().top:0;
   return [...document.querySelectorAll('div,span')].filter(e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&q.bottom<=bt+0.5&&getComputedStyle(e).visibility!=='hidden'&&[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim());}).map(e=>(e.textContent||'').trim());};
@@ -98,6 +111,13 @@ const fit=(c)=>c&&c.found&&c.ink&&c.room?('"'+c.txt+'" '+c.ink.w+' wide in '+Mat
 const tapAt=async(b,x,y,w)=>{await b.page.mouse.click(x,y);await b.settle(w==null?600:w);};
 // a lesson chosen from the list opens with its intro card up: 'Got it' puts it away, as he would
 const gotIt=async(b)=>{for(let i=0;i<3;i++){const at=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);if(!g)return null;const q=g.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});if(!at)return;await b.page.mouse.click(at.x,at.y);await b.settle(700);}};
+// TC-LY21r: the list opened from the count c, read at row n, and closed by a tap on its own x
+async function headSay(b,tag,what,c,n,end){let h=null,gone=false,why='',names=null;
+  try{await b.page.evaluate(MARK);await tapAt(b,c.cx,c.cy,700);const l=await b.page.evaluate(LIST);names=l&&l.rows;h=await b.page.evaluate(HEAD,{n,end});if(h&&h.x&&h.x.on){await tapAt(b,h.x.l+h.x.w/2,h.x.t+h.x.h/2,500);gone=!(await b.page.evaluate(LIST));}
+    if(h&&!gone)await tapAt(b,h.mid,Math.max(3,h.box[0]/2),400);/* its x is out of reach or does nothing: a tap beside the list closes it, so the lines after this one are still read */}catch(e){why=first(e);}
+  const cut=(names||[]).filter(r=>r.cut);const x=h&&h.x,at=x?(x.w+'x'+x.h+' at '+x.l+','+x.t):'';
+  L.say(!!x&&x.on&&x.w>=43.5&&x.h>=43.5&&!!h.title&&h.title.on&&h.over===''&&!!h.row&&h.row.whole&&!!names&&names.length===n&&cut.length===0&&gone,
+    'TC-LY21r '+tag+' '+what+(h?', '+h.scroll[0]+' of '+h.scroll[1]+' down, keeps its head: "'+(h.title&&h.title.says)+'" '+(h.title&&h.title.on?'whole on the glass':'NOT ON THE GLASS ('+(h.title&&h.title.t)+')')+', its x '+(x?at+(x.on?' under its own centre':', NOT UNDER ITS OWN CENTRE'):'MISSING')+(h.over?', A ROW SHOWS OVER THEM ("'+h.over+'")':', no row over them')+'; row '+n+' '+(h.row?(h.row.whole?'whole under it':'NOT WHOLE UNDER IT ('+h.row.t+' to '+h.row.b+')'):'MISSING')+'; of its '+(names?names.length:0)+' names '+(cut.length?cut.length+' ARE CUT WITH DOTS ('+cut.map(r=>r.name).join(', ')+')':'none is cut')+'; a tap on the x '+(gone?'closes the list':x&&x.on?'DOES NOT CLOSE IT':'WAS NOT TRIED'):' DID NOT OPEN'+(why?' - '+why:'')),h);}
 async function launch(geo,name){const g=INS[geo]?geo.replace(/i$/,''):geo;return L.launch(Object.assign({geo:g,name:'g430-'+name+'-'+geo,store:{ct_pool:'3'}},INS[geo]?{realInsets:INS[geo]}:{}));}
 const first=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);
 
@@ -134,12 +154,13 @@ async function lesson(geo){
     'TC-LY21k '+tag+' the count and its arrow are whole in the box at lesson 1 ('+fit(c)+'), lesson 2 ('+fit(c2)+') and the last lesson, reached through the list ('+fit(cL)+')',{c:{ink:c.ink,room:c.room,arrow:c.arrow},c2:c2&&{txt:c2.txt,ink:c2.ink,room:c2.room},cL:cL&&{txt:cL.txt,ink:cL.ink,room:cL.room}});
   L.say(same(board0,bOpen)&&!!c2&&same(board0,c2.board)&&!!cL&&same(board0,cL.board),
     'TC-LY21l '+tag+' the board is the same rectangle before the tap ('+JSON.stringify(board0)+'), with the list open ('+same(board0,bOpen)+'), at lesson 2 ('+(!!c2&&same(board0,c2.board))+') and at the last lesson ('+(!!cL&&same(board0,cL.board))+')',{board0,bOpen,b2:c2&&c2.board,bLast:cL&&cL.board});
+  if(cL&&cL.found&&cL.n===M)await headSay(b,tag,'the lesson list, opened at the last lesson',cL,M,false);else L.say(false,'TC-LY21r '+tag+' the last lesson was not reached, so its list was not read'+(why?' - '+why:''),null);
   L.say(b.errs.length===0,'TC-LY21q '+tag+' zero app errors',b.errs.slice(0,3));
   await b.close();}
 
 async function strategy(geo){
   const tag=geo+' strategy';const b=await launch(geo,'strategy');let ok=true,why='';let t=null;
-  try{await b.open();await D.states['tactics'](b);await b.settle(900);t=await b.page.evaluate(COUNT,'Motif');await b.tapText(/^Strategy$/,{wait:700});await b.settle(500);}catch(e){ok=false;why=first(e);}
+  try{await b.open();await D.states['tactics'](b);await b.settle(900);t=await b.page.evaluate(COUNT,'Motif');if(t&&t.found)await headSay(b,tag,'the tactics\' own list, scrolled to its foot',t,t.m,true);await b.tapText(/^Strategy$/,{wait:700});await b.settle(500);}catch(e){ok=false;why=first(e);}
   const c=ok?await b.page.evaluate(COUNT,'Idea'):null;
   const up=ok&&!!c&&c.found&&c.n===1&&c.m===18&&!!c.board&&!!t&&t.found;
   L.say(up,'TC-LY21 '+tag+' PRECONDITION Strategy is up with its board ('+(c&&c.board&&(c.board.l+','+c.board.t+' '+c.board.w))+') and its count, found by its words: "'+(c&&c.txt)+'"; Tactics\' count was read first: "'+(t&&t.txt)+'" ('+(c&&c.vw)+'x'+(c&&c.vh)+')'+(why?' - '+why:''),c&&{txt:c.txt,board:c.board,tactics:t&&t.txt});
@@ -163,6 +184,7 @@ async function strategy(geo){
       'TC-LY21o '+tag+(s?' choosing row 8 ("'+(row8&&row8.name)+'") closes the list ('+gone8+') and shows "'+(c8&&c8.all)+'"; the list opened again marks '+(m8.map(r=>r.n+(r.inView?' in the window':' OUT of the window')).join(',')||'nothing')+'; choosing row 18 ("'+(row18&&row18.name)+'") closes it ('+gone18+') and shows "'+(c18&&c18.all)+'"':' NO LIST TO CHOOSE FROM, so ideas 8 and 18 were not reached through it'),{row8,c8:c8&&c8.all,m8,row18,c18:c18&&c18.all});}
   L.say(same(board0,t.board)&&same(board0,bOpen)&&!!c8&&same(board0,c8.board)&&!!c18&&same(board0,c18.board)&&whole(c)&&whole(c8)&&c8.n===8&&whole(c18)&&c18.n===18,
     'TC-LY21p '+tag+' the board is the same rectangle on Tactics, on Strategy ('+JSON.stringify(board0)+'), with the list open ('+same(board0,bOpen)+') and at ideas 8 and 18 ('+(!!c8&&same(board0,c8.board))+', '+(!!c18&&same(board0,c18.board))+'); the count and its arrow are whole in the box at idea 1 ('+fit(c)+'), 8 ('+fit(c8)+') and 18 ('+fit(c18)+')',{board0,tb:t.board,bOpen,b8:c8&&c8.board,b18:c18&&c18.board});
+  if(c18&&c18.found&&c18.n===18)await headSay(b,tag,'the idea list, opened at idea 18',c18,18,false);else L.say(false,'TC-LY21r '+tag+' idea 18 was not reached, so its list was not read'+(why?' - '+why:''),null);
   L.say(b.errs.length===0,'TC-LY21q '+tag+' zero app errors',b.errs.slice(0,3));
   await b.close();}
 

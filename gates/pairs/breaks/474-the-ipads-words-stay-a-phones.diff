@@ -1,16 +1,16 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..2bf9eade 100644
+index 4d829852..a5b4c3f2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8677,7 +8677,6 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
-   ct('pz-type-none','pz-type-wait')+'{font-size:13px!important}',
+@@ -9376,7 +9376,6 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
+   ct('pz-type-none','pz-type-wait','pz-from')+'{font-size:13px!important}',
    ct('tactics-idea','tactics-strat-text','tactics-strat-title')+'{font-size:17px!important;line-height:1.4!important}',
    ct('tactics-status')+' span{font-size:16px!important}',
 -  ct('notation-rule')+'{font-size:17px!important;line-height:24px!important}',
    ct('notation-intro','notation-score')+'{font-size:16px!important;line-height:22px!important}',
    U+'[data-ct="notation-tabs"]>button{height:'+R+';font-size:16px!important}',
    U+'[data-ntx]{font-size:17px!important}',
-@@ -9663,7 +9662,7 @@ function NotationTrainer({light,dark,land,safeB,guest,layer,onBack,onMenu,onStra
+@@ -10426,7 +10425,7 @@ function NotationTrainer({light,dark,land,safeB,guest,layer,onBack,onMenu,onStra
    /* the words, said once: upright they stand round the board, sideways beside it. The box of words shows whole lines only, and scrolls under a fade where they do not all fit. */
    const wRef=useRef(null);const [more,setMore]=useState(false);const wCheck=()=>{const e=wRef.current;setMore(!!e&&e.scrollTop+e.clientHeight<e.scrollHeight-1);};
    useLayoutEffect(()=>{wCheck();},[tab,pb,vw,land]);

@@ -1,8 +1,7 @@
 diff --git a/sw.js b/sw.js
-index e3a4b7ce..39b67fdb 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -36,7 +36,7 @@ const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.stat
+@@ -36,7 +36,7 @@
  const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
  const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
  let resting = null;   // one round at a time
