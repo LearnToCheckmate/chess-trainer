@@ -16495,8 +16495,10 @@ function AppMain(){
   useEffect(()=>{if(!_hereId)return;try{const C=window.CTCloud;if(C&&C.gameHere)C.gameHere(_hereId,_hereN);}catch(e){}},[_hereId,_hereN]);
   useEffect(()=>{if(!_hereId)return;const id=_hereId;return()=>{try{const C=window.CTCloud;if(C&&C.gameAway)C.gameAway(id);}catch(e){}};},[_hereId]);
   /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
-     phone that has none on). AC22: at every start, and each time the connection comes back, the account is told of a switch that was turned off without one. */
-  useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.then)p.then(ok=>{if(ok)setAlertsSay(s=>s==='later'?'':s);},()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser,netOn]);
+     phone that has none on). AC22: at every start, and each time the connection comes back, the account is told of a switch that was turned off without one, and every half minute while the page's line says that it has not heard. */
+  const _alertsLate=alertsSay==='later';
+  useEffect(()=>{if(!ALERTS||!cloudUser)return;const go=()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.then)p.then(ok=>{if(ok)setAlertsSay(s=>s==='later'?'':s);},()=>{});}}catch(e){}};
+    const t=setTimeout(go,4000),iv=_alertsLate?setInterval(go,30000):0;return()=>{clearTimeout(t);clearInterval(iv);};},[cloudUser,netOn,_alertsLate]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh

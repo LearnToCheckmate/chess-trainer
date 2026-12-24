@@ -5,7 +5,7 @@
 // his account (pushTokens/{uid}.tokens). With both switches off again it stayed there until he signed out or deleted the account, though nothing needed it any more.
 // GEOMETRY: the app's block is at kunal761 (375x761, his phone, R19): one page with one line more on it, which gate 582 measures at both sizes.
 // THE ENGINE BRANCH: nothing here asks an engine for anything; ct_pool '3' keeps the review pool off. ct_alertson '1' turns the page on: the alerts are not live yet.
-//  bridge  IN NODE, index.html's own bridge (gates/drive/bridge.js) on a store in memory, two phones of one account and one more account; no push service is asked:
+//  bridge  IN NODE, index.html's own bridge (gates/drive/bridge.js) on a store in memory that asks firestore.rules before every write (gates/drive/rules.js), two phones of one account; no push service is asked:
 //          (a) DENOMINATOR both phones turn both alerts on: the account has both addresses, under both kinds;
 //          (b) one alert off on the first phone: that kind loses it, the address stays, the other phone keeps everything;
 //          (c) the second one off: the account holds the first phone's address nowhere, at once, and still the other phone's; the push service is told to forget it, the worker that alerts are off
@@ -23,13 +23,14 @@
 // CONTROL-RECORD: fca9f332 2026-12-24 total=10 red=8 scope=env:CT_G602_ONLY=bridge,worker,CT_INDEX=c3286ea69988,CT_SW=1d5f496b76d2 how=AC22 (batch 18, B2), in Node: THE TREE BEFORE (c88ffbe5's index.html and sw.js): red but TC-AC22a and TC-AC22b; the tree itself 11/0 in the same run
 // CONTROL-RECORD: fca9f332 2026-12-24 total=11 red=4 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=9e972cf34c90 how=AC22 (batch 18, B2), in Node: break the-address-stays: TC-AC22c, d, f and h red; the tree itself 11/0 in the same run
 // CONTROL-RECORD: fca9f332 2026-12-24 total=11 red=3 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=d248f3556b35 how=AC22 (batch 18, B2), in Node: break a-tap-without-a-connection-is-forgotten: TC-AC22f, g and h red; the tree itself 11/0 in the same run
-const L=require('../lib'),fs=require('fs'),path=require('path'),vm=require('vm'),B=require('../drive/bridge');
+const L=require('../lib'),fs=require('fs'),path=require('path'),vm=require('vm'),B=require('../drive/bridge'),R=require('../drive/rules');
 const ROOT=path.join(__dirname,'..','..'),IDX=process.env.CT_INDEX||path.join(ROOT,'index.html'),WK=process.env.CT_SW||path.join(ROOT,'sw.js'),J=JSON.stringify;
 const ONLY=(process.env.CT_G602_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const HIM={uid:'u-him',name:'Kunal'},DOC='pushTokens/u-him',WORKER=P=>P.cache('ct-alerts','./__alerts-owner');
 const say=async(p)=>{const t=Date.now();try{const v=await p;return {v,ms:Date.now()-t};}catch(e){return {no:String((e&&(e.code||e.message))||e),ms:Date.now()-t};}};
 // [first phone, second phone] of one account, both with both alerts on; o.kinds: what the first one turns on
-const two=async(o)=>{const S=B.store({}),P=await B.phone(S,HIM,{index:IDX,push:{tok:'TOK-ONE'}}),Q=await B.phone(S,HIM,{index:IDX,push:{tok:'TOK-TWO'}});for(const k of ['move','ask'])await Q.C.alertsSet(k,true);for(const k of ((o&&o.kinds)||['move','ask']))await P.C.alertsSet(k,true);await B.settle(20);return {S,P,Q};};
+const RULES=()=>R.load(fs.readFileSync(path.join(ROOT,'firestore.rules'),'utf8')).forBridge();
+const two=async(o)=>{const S=B.store({},{rules:RULES()}),P=await B.phone(S,HIM,{index:IDX,push:{tok:'TOK-ONE'}}),Q=await B.phone(S,HIM,{index:IDX,push:{tok:'TOK-TWO'}});for(const k of ['move','ask'])await Q.C.alertsSet(k,true);for(const k of ((o&&o.kinds)||['move','ask']))await P.C.alertsSet(k,true);await B.settle(20);return {S,P,Q};};
 const doc=(S)=>{const d=S.docs.get(DOC)||{};return {tokens:d.tokens||[],move:d.move||[],ask:d.ask||[]};},holds=(S,t)=>J(doc(S)).includes(t),words=(S)=>'addresses '+(doc(S).tokens.join(', ')||'none')+'; a move '+(doc(S).move.join(', ')||'none')+'; a challenge '+(doc(S).ask.join(', ')||'none');
 const again=(S,P)=>B.phone(S,HIM,{index:IDX,ls:P.ls,push:P.push});   // the same phone, the app opened anew
 const mine=(P)=>{try{return JSON.parse(P.ls.get('ct_alerts')||'null');}catch(e){return null;}},off=(r)=>!!r.v&&r.v.move===false&&r.v.ask===false;
