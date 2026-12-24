@@ -229,10 +229,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind" data-kind="counts" data-store="_limits">
 <h3>Daily counts</h3>
-<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Photos are read on your own device now, and Ask why is on the developer's own account only, so nothing new is counted for you; a count from photos you sent before stays.</p>
+<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Photos are read on your own device now, and Ask why is on the developer's own account only, so nothing new is counted for you; a count from photos you sent before stays. Once alerts are switched on, also how many alerts we sent you, how many we sent others because of you, and the day of your last evening alert.</p>
 <p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
 <p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
-<p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>
+<p data-s="cnt-long"><b>How long:</b> As long as you have your account. When you delete it, the app asks our server to remove these numbers. If the server does not answer, they stay until you write to us.</p>
 <p data-s="cnt-remove"><b>To remove it:</b> Write to us, and we remove them.</p>
 </div>
 
@@ -243,7 +243,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="pay-what"><b>What:</b> If you have or had Pro: Stripe, the payment service, has your payment details and your email. We never see your card number. Our database keeps your Stripe customer number and whether your subscription is active. If we gave you Pro ourselves, it keeps a note that says so.</p>
 <p data-s="pay-why"><b>Why:</b> To switch Pro on for you, and to let you manage or cancel it.</p>
 <p data-s="pay-where"><b>Where:</b> At Stripe, and in Google Cloud Firestore. No other player can see it.</p>
-<p data-s="pay-long"><b>How long:</b> Stripe keeps the billing records it must keep by law. What our own database holds about your subscription has no end date yet, also when you delete your account.</p>
+<p data-s="pay-long"><b>How long:</b> Stripe keeps the billing records it must keep by law. What our own database holds about your subscription stays as long as you have your account. When you delete it, the app asks our server to remove that too. If the server does not answer, it stays until you write to us.</p>
 <p data-s="pay-remove"><b>To remove it:</b> Write to us, and we remove our copy.</p>
 </div>
 

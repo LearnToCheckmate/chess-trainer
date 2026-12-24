@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7966,7 +7966,7 @@
+@@ -8080,7 +8080,7 @@
     In words and with the squares, as his picture has them. Where no such sentence is true the position is not used. */
  const LOOK_N=10;         // looks in a round,
  const LOOK_FEW=4;        // and never fewer than so many of either answer

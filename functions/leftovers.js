@@ -1,0 +1,50 @@
+// functions/leftovers.js - WHAT ONLY OUR SERVER KEEPS UNDER A PLAYER'S ID, AND ITS REMOVAL WHEN HE DELETES HIS ACCOUNT.
+// AC23 (#557, batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24, behind his answer 302 A of 23 Dec 2026: a deleted account leaves nothing behind).
+//
+// The app's own deletion (index.html, C._deleteAccount) removes every document a player may write himself. These he may not: his daily counts, what the payments wrote about his
+// subscription, and a note that gave him Pro. His answer named Firebase's tool "Delete User Data" for them. Google shuts the service such tools are installed and changed with on 31 March
+// 2027 (firebase.google.com/docs/extensions/faq-and-troubleshooting, read 24 Dec 2026), and the paths written down for it missed five of the counts. So index.js has one small function of
+// our own, accountLeftovers, and this file is what it does. No Firebase in here: gates 596 and 617 run it in plain Node.
+"use strict";
+
+// THE ONE LIST OF COUNTS. A count is the document _limits/{his ID}{ending}. Every counter takes its document's name from countOf, so a count that is not on this list cannot be made, and
+// what is on it goes with the account. Gate 617 is red for a counter that writes its ending by hand. An ending STAYS here when its counter leaves the code: its documents are still there.
+const COUNTS = {
+  relay: "",                    // feedbackRelay: notes and errors he sent (telemetry/logReport.js would count in the same document)
+  scan: "_scan",                // scanBoard: photos he sent, while players could
+  ask: "_ask",                  // askWhy: questions
+  alerts: "_alerts",            // alerts.js: alerts sent to him
+  asks: "_asks",                // alerts.js: challenges and friend requests of his that somebody was alerted to
+  streak: "_streak",            // alerts.js: the day of his last evening alert
+  review: "_review",            // reviewjob.js: server reviews he started
+  deepest: "_review_deepest",   // reviewjob.js: those of them at Deepest
+};
+const countOf = (kind, uid) => {
+  if (!Object.prototype.hasOwnProperty.call(COUNTS, kind)) throw new Error("no count named \"" + kind + "\" on the list in functions/leftovers.js");
+  return uid + COUNTS[kind];
+};
+
+// accountLeftovers. auth: who is signed in ({uid}), as Firebase has checked it. The store is index.js's:
+//   store.inUse(uid)          true while his progress is still in the account (users/{uid})
+//   store.remove(col, id)     removes one document; one that is not there is no error
+//   store.removeAll(col, id)  removes one document with everything under it
+// FOR HIMSELF ONLY: the ID is the caller's own. Nothing is read from what he sends, so no other account can be named.
+// ONLY ONCE HIS PROGRESS HAS LEFT THE ACCOUNT, which is the last step the app makes before it asks. Without that, anybody could set his own counts back to nothing as often as he liked, and
+// they are what limits the questions and reviews that cost money.
+// Called twice it does no harm. When one removal fails the others are made all the same, and the answer is an error, so the app does not say that all is gone.
+// Stripe's own customer is not touched: delete-account.html says what Stripe keeps.
+async function clear(store, auth) {
+  if (!auth || !auth.uid) throw {code: "unauthenticated", message: "unauthenticated"};
+  const uid = auth.uid;
+  if (await store.inUse(uid)) throw {code: "failed-precondition", message: "This account is still in use."};
+  const done = await Promise.allSettled([
+    store.removeAll("customers", uid),
+    store.remove("ownerGrants", uid),
+    ...Object.keys(COUNTS).map((kind) => store.remove("_limits", countOf(kind, uid))),
+  ]);
+  const bad = done.filter((x) => x.status === "rejected");
+  if (bad.length) throw {code: "internal", message: bad.length + " of " + done.length + " could not be removed.", why: bad.map((x) => String((x.reason && x.reason.code) || "no code"))};   // for our log: the codes alone, so that no ID stands in it
+  return {ok: true};
+}
+
+module.exports = {COUNTS, countOf, clear};

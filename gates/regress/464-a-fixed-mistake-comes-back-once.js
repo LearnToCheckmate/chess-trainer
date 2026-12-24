@@ -64,8 +64,8 @@ const CARDS=[
 const K='Kf1',W='cxb5',S='Nd4';   // on day 7: answered right, answered wrong first, finished with the answer shown
 const SOL={Kf1:['d1','d5'],cxb5:['e7','b4'],Nd4:['g8','f6']},BAD={Kf1:['g2','g3'],cxb5:['a7','a6'],Nd4:['a7','a6']};
 const DAY=86400000,D0=1763000000000;
-const G=[];for(let i=0;i<10;i++)G.push({src:'cc',acct:'jsmiller1112',white:'Jsmiller1112',black:'Opp'+i,wr:i%2?'win':'resigned',tc:'blitz',date:D0-i*DAY,pgn:R.PGN_OPERA});
-const STORE={ct_acctask_swept:'1',ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_mymistakes:CARDS,ct_pool:'3',ct_bril_reset_v1:'1'};
+const G=[];for(let i=0;i<10;i++)G.push({src:'cc',acct:'jfiddler1112',white:'Jfiddler1112',black:'Opp'+i,wr:i%2?'win':'resigned',tc:'blitz',date:D0-i*DAY,pgn:R.PGN_OPERA});
+const STORE={ct_acctask_swept:'1',ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':G},ct_mymistakes:CARDS,ct_pool:'3',ct_bril_reset_v1:'1'};
 // 128 cards the drill can play; typeV 1 with no type, as the app keeps a card whose type cannot be read, so no type's own number counts them (gate 72, block J)
 const MANY=Array.from({length:128},(_,i)=>({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 '+(i+1),uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w'+i,hint:'h'+i,typeV:1,type:null,wc:{g:'Blunder',drop:25,v:1}}));
 

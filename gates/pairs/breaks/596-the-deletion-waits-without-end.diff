@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index 5baec03..0fbec43 100644
+--- a/index.html
++++ b/index.html
+@@ -912,7 +912,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         /* batch 18 AC23: WHAT ONLY OUR SERVER MAY REMOVE GOES NOW: his daily counts, what the payments wrote about his subscription, a note that gave him Pro (functions/leftovers.js). It is asked
+            after every step of ours, because the function removes nothing while his progress is still in the account, and before the sign-in account goes, because it answers only the player
+            himself. Ten seconds at the most. Where it is not deployed, refuses or does not answer, the deletion goes on as it did without it, and serverLeft keeps the app's words true. */
+-        let swept=false, tick=0; try{ swept=(await Promise.race([C._leftovers(),new Promise(function(r){ tick=setTimeout(function(){ r(false); },10000); })]))===true; }catch(e){} clearTimeout(tick);
++        let swept=false, tick=0; try{ swept=(await C._leftovers())===true; }catch(e){} clearTimeout(tick);
+         /* WB8: Apple's token is taken back before the account goes. Where that fails nothing is held up: the account is deleted and the app says where he removes it himself. */
+         let appleLeft=false; if(byApple){ try{ await A.takeBack(confirmed); }catch(e){ appleLeft=true; } }
+         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }

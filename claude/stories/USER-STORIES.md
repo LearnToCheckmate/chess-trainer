@@ -210,7 +210,7 @@ work, and I can watch that line on the board.
   Bxb5+ ...") and the next-best comparison (#357, #365). (TC-R10)
 - The "why" / play-out button (rev-playout) exists on Brilliant, Great, Best and Excellent moves and animates
   the line on the board without a console error (#354, #356). (TC-R10)
-- The next-best comparison never names the move I actually played as its own alternative. Kunal found the review telling him "Bxh3 was as good on paper, but nothing like as forcing" about the Bxh3 he had just played (#420): whenever the played move is the engine's second choice, the runner-up IS the played move. This holds on every ply of the Opera Game (TC-R10), and on every ply of Kunal's own game 184024052818, where the played move is the runner-up at 19...Bxh3, 24.c4 and 41...Qh3+, at both worker-pool sizes (TC-R10b, added at #545).
+- The next-best comparison never names the move I actually played as its own alternative. Kunal found the review telling him "Bxh3 was as good on paper, but nothing like as forcing" about the Bxh3 he had just played (#420): whenever the played move is the engine's second choice, the runner-up IS the played move. This holds on every ply of the Opera Game (TC-R10), and on every ply of Kunal's own game 842181539640, where the played move is the runner-up at 19...Bxh3, 24.c4 and 41...Qh3+, at both worker-pool sizes (TC-R10b, added at #545).
 
 - THE LINE RUNS TO MY OWN RECOVERY (#547, item (63), landing #512's work from claude/cool-noether-9p0hf1). Where the
   engine's line has a forcing continuation of the player who moved, the reason shows up to three of its plies and
@@ -1275,15 +1275,15 @@ worked, so that the one grade the app gives out most sparingly still means somet
    `2r4k/1P6/8/8/8/8/8/K7 w` - so a beginner who queened a pawn and lost it was congratulated for a brilliant
    nine-pawn queen sacrifice. Queening a pawn and losing it gives up A PAWN; the app now reads `sac=1`.
 2. **And it is not a rule about promotions.** The same expression, with no promotion anywhere, scored
-   `174540842570 37.Qf6+` at `sac=9 ok=true` - a queen trade offered with check, in a game chess.com records
+   `837883427478 37.Qf6+` at `sac=9 ok=true` - a queen trade offered with check, in a game chess.com records
    zero Brilliants in. Promotions and that queen check are ONE defect, so the app decides this by asking
    whether the landing square was empty, not by asking whether a pawn was promoted. A fix that special-cased
    promotions would have left the queen check exactly as it was.
 3. **And en passant is a capture.** Its landing square is empty, so a rule written only around "was the square
    empty" routes it to the wrong arm. A pawn taking a pawn en passant gives up nothing and must read `sac=0`.
 4. **And a real sacrifice is still a real sacrifice.** The two moves this project agrees with chess.com about
-   must be untouched: `184024052818 19...Bxh3` (the one Kunal found by hand at #420) still reads `sac=2` and
-   `184222697658 22...Qxc3` still reads `sac=8`, both still Brilliant. Clause 1 could be satisfied by a measure
+   must be untouched: `842181539640 19...Bxh3` (the one Kunal found by hand at #420) still reads `sac=2` and
+   `848639339156 22...Qxc3` still reads `sac=8`, both still Brilliant. Clause 1 could be satisfied by a measure
    that returned 0 for everything, and clause 4 is what stops that: over all 697 plies of the nine-game answer
    key corpus the gate fires on EXACTLY those two, where #439 fired on three.
 
@@ -2664,6 +2664,7 @@ As a player who keeps a day streak, I do not lose it on an evening when I forgot
 - With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
 - The number is the one Home shows. (TC-ON7-17)
 - None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- A day is done by Home's own rule, and the alert knows it at once, even when I close the app right after the puzzle. (TC-ON7-21, TC-ON7-22)
 - Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
 - None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
 - A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)
@@ -3578,12 +3579,13 @@ As a player with an iPad held upright, I find the board, the card and the button
 - On every iPad, the 13-inch one too, and each time I turn it, the page comes to rest at once and the board lies on nothing. (TC-LY37m, TC-LY37n)
 - While the app says something in the white bubble - a hint, what my move was, the solved line - the task stands over it, under the top row, and I can read both; the board does not move. On the shortest iPads the board has most of that room: a hint leaves the task to be read there, a long line may lie on it until I close it. (TC-LY37o)
 - With the engine on, its best line on the analysis board and the three best moves in Review can be read on every iPad. On the two shortest they stand over the other player's bar while the engine is on, and the board does not move. (TC-LY37p)
+- Look twice, 3 minutes, In your head, the great games and the wins that got away, which came on 24 December, keep the same rule. (TC-LY37q)
 ### US-R408 On an iPad held sideways and on a computer every board has the same right column
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
 As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
 - The title line is 8 from the top: the way back at the left, the title in the middle, the menu at the right, on one line on every screen. (TC-LY39a, TC-LY39b)
 - Under it stands the task card, the white bubble or the other player's bar, as wide as the column. (TC-LY39c)
-- At the foot are the two rows my phone has, the icons and then Previous, the count and Next, 50 tall, and the last one ends 12 over the edge. A game and Review have one row. (TC-LY39d)
+- At the foot are the two rows my phone has, the icons and then Previous, the count and Next, 50 tall, and the last one ends 12 over the edge. A game, Review, 3 minutes and In your head have one row; Look twice has its count there, under its two answers. (TC-LY39d)
 - Puzzles and the drills have the icons, no buttons with words. (TC-LY39e)
 - What I read is 17 to 20 points; every other word is 13 or more. (TC-LY39f)
 - In a game the graph is smaller and the moves are a list in two columns. It scrolls by itself so the move on the board is always in sight, also in a game of 60 moves; a tap on a move shows the board after it, and Live brings me back. (TC-LY39g, TC-LY39h, TC-LY39i)
@@ -3698,7 +3700,7 @@ As a player whose games are in the app, I read one number for an opening, wherev
 - That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
 - A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h)
 - The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
-- The weak spot it names is the row where I score lowest, over three games or more. (TC-DR17i)
+- The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, and where there is none either, the line is not there. (TC-DR17l, TC-DR17i)
 - With 500 games the page opens as fast as before. (TC-DR17g)
 
 ### US-R382 I practice a trouble spot from my own positions
@@ -3728,7 +3730,7 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 - I cannot answer without looking. The two buttons look the same, four to six moves of every ten are fine and look like slips, and no two rounds have the same order of answers. (TC-DR18g, TC-DR18q)
 - Then the board shows why with one arrow and one sentence, and the sentence is true on the board: "The knight on g5 takes the pawn on f7 and hits the queen on d8 and the rook on h8 at once." "If the bishop takes the pawn on a6, your pawn on b7 takes the bishop." Where no such sentence is true I am not asked. (TC-DR18b, TC-DR18c, TC-DR18d, TC-DR18r)
 - After a right "Yes, a slip" I play the move that makes use of it. A wrong move goes back with its reason, and Show me plays it for me; either way the look comes back. (TC-DR18s)
-- The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. With no reviewed game sixty-four ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
+- The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. A round holds as many of my own as the other rules allow, from the first round on; a ready one takes only a place that is left, and the row says "Reading your games" where that takes longer than a moment. With no reviewed game sixty-four ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
 - The ones I missed come back in the very next round, and a round counts as one of the day's puzzles. (TC-DR18g, TC-DR18u)
 - The board keeps its place and its full size from the first look to the last. (TC-DR18q, TC-DR18t)
 ### US-R423 Wins that got away are counted from my own games
@@ -3736,22 +3738,23 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 As a player who often had the game in hand, I see how many of those games I won, and which ones got away.
 - On top of Trouble spots stands a card, Wins that got away: the games in which I was three pawns ahead, how many of them I won, drew and lost, and how many of the lost ones went on the clock; and one line that compares: "You win 56 in 100 of them, the players you meet 77." (TC-DR15b, TC-DR15i, TC-DR15p, TC-DR15s)
 - A tap on it opens the games behind every number, mine and theirs, each with the move that let the win go or the moment my time ran out, and a tap on a game opens its review on that move. (TC-DR15q, TC-DR15r, TC-DR15t, TC-DR15u)
+- A first loss of less than a pawn is not blamed where a later move that cost me more took my lead under a pawn. (TC-DR15c, TC-DR15r)
 - A game I won in the end never counts as got away, and a win on the clock is a win. (TC-DR15h)
 - The card needs ten such games and three that got away. While my games are still being read its place is kept, so nothing under it moves when it comes. (TC-DR15o, TC-DR15v, TC-DR15x)
 - My phone reads each game to its end once, a few at a time, only while I am on Review's list or on this page, and stops for a review or a game. (TC-DR15l, TC-DR15w, TC-DR15x)
 ### US-R424 A win that got away is won again, to the end
 *Added in batch 18 (#557, builder seat B23), jobs/a-win-that-got-away-is-won-again-to-the-end-2026-12-24 (DR16), the second and the third screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The card and the list are US-R423's; the same screen plays the level endings of US-R426.*
 As a player who had the game in hand and did not win it, I play it on from one step before the slip, and win it.
-- Win them now opens ten of my own games, the newest first, none twice: "Win 3 of 10", on the screen of my mistakes, with its Hint, Show, Reset, Flip, Previous and Next. The bubble says what became of it then: "You are winning here. In your game you took the pawn on f4 and the win was gone. Win it now: play it to the end." Where no move is to blame it says my time ran out, or that the game ended there. (TC-DR16f, TC-DR16h, TC-DR16p, TC-DR16u, TC-DR16x)
+- Win them now opens ten of my own games, the newest first, none twice: "Win 3 of 10", on the screen of my mistakes, with its Hint, Show, Reset, Flip, Previous and Next. The bubble says what became of it then: "You are winning here. In your game you took the pawn on f4 and the win was gone. Win it now: play it to the end." Where the move left a pawn or more it says that most or part of my lead was gone. Where no move is to blame it says my time ran out, or that the game ended there. (TC-DR16f, TC-DR16h, TC-DR16p, TC-DR16u, TC-DR16x)
 - I play it to the end, and the app answers every move as well as it can, the same way each time, about a second a move. After each answer it says in words how I stand, and warns me when a move cost me something. No clock, no rating. (TC-DR16a, TC-DR16i, TC-DR16q)
-- It is won by mate, by a queen more than I began with, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did. (TC-DR16b, TC-DR16j, TC-DR16q)
+- It is won by mate, by a queen more than I began with, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did, in whole sentences: "It unguards f6: only gxf6 meets Nxf6+, and then the rook on e8 falls." (TC-DR16b, TC-DR16j, TC-DR16q)
 - When less than a pawn of the lead is left, the try stops: the bubble names the move that did it and why, and Try again starts one move before it. The reason comes from the rules that explain my wrong moves everywhere else; where none fits the move is named and nothing is claimed. (TC-DR16c, TC-DR16e, TC-DR16j, TC-DR16r)
 - Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
 - A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
 - I can leave and come back, on my other phone too: it goes on at the first one I have not won. A set I began while my games were still being read fills up to ten. (TC-DR16f, TC-DR16t)
 - A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
 - The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
-- With no engine to answer, my move goes back and the bubble says so. (TC-DR16v)
+- Hint and Show answer from the first second on, also while the engine is still busy with the board. With no engine to answer, my move goes back and the bubble says so. (TC-DR16v, TC-DR16y)
 ### US-R426 My level endings are played again
 *Added in batch 18 (#557, builder seats B22, the count and the card, and B23, the practice), jobs/level-endings-are-played-again-2026-12-24 (DR19), the picture on question 317, his yes at 12:53pm ET on 24 Dec 2026: as drawn. The screen it is played on is US-R424's.*
 As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
@@ -3766,7 +3769,7 @@ As a player whose games come to an ending about level, I see what became of them
 *Added in batch 18 (#557, builder seats B30, the clock, Review and the practice, and B22, the card), jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24 (DR20), the picture on question 318, his yes at 1:18pm ET on 24 Dec 2026: as drawn. The drill's screen is US-R382's, the page US-R381's, Coach's take US-R380's.*
 As a player who loses games with minutes left on the clock, I see which of my slips took seconds, and look at those positions again without a clock.
 - The app reads the clock that Chess.com and Lichess write after every move. A move made too fast is my own Mistake, Miss or Blunder that took under ten seconds, cost me fifteen of a hundred chances to win or more, and left me a third of my time or more. (TC-DR20b, TC-DR20c, TC-DR20d, TC-DR20g)
-- In Review, when the move that Coach's take names is one, a line under it says so: "You took 3 seconds, with 4:13 left." The bubble of such a move ends with the same words. The take keeps its two lines, and the grades stay where they were on the first screen. (TC-DR20h, TC-DR20i, TC-DR20w, TC-DR20x)
+- In Review, when the move that Coach's take names is one, a line under it says so: "You took 3 seconds, with 4:13 left." The bubble of such a move ends with the same words, whole and never in the shade at its foot, however long the sentence over them is. The take keeps its two lines, and the grades stay where they were on the first screen. (TC-DR20h, TC-DR20i, TC-DR20w, TC-DR20x)
 - A game over days, a pasted game without times and a game with a gap in its times say nothing of the kind. (TC-DR20e, TC-DR20f, TC-DR20y)
 - On Trouble spots a card, Moves made too fast, counts my lost games that have times and says how long the move that cost the game took in the middle of them, and how much time I had. It needs five such games, and opens the games behind its number, each at that move. (TC-DR20j, TC-DR20l, TC-DR20m, TC-DR20r, TC-DR20s)
 - Practice them slowly gives me those positions, the newest first and each once, for both colors: "In your game you took 3 seconds here and lost. Take your time. What is best? Look at every check and capture first." No clock, no lock, and no connection is needed. (TC-DR20n, TC-DR20t, TC-DR20v)
@@ -3829,8 +3832,8 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 ### US-R430 In your head: I follow moves I do not see and play the next one
 *Added in batch 18 (#557, builder seat B28), jobs/see-the-board-in-your-head-2026-12-24 (PZ26), from question 313 with its picture and Kunal's answer of 12:07pm ET, 24 Dec 2026: "yes, as drawn". Seeing two moves ahead is what most games turn on, and nothing in the app trained it.*
 As a player who can solve puzzles on a board, I learn to see the board when the pieces have moved in my head only.
-- A row "In your head" stands on the Puzzles page, under the tiles, once I have solved twenty puzzles. Until then I do not see it. (TC-PZ26l)
-- The board stands still. The white bubble says the moves in words, one a line - "White: rook e1 to e8, check", "Black: rook f7 to f8" - and asks: "Now play the mate." The board keeps its full size and the bubble never covers it. (TC-PZ26b, TC-PZ26m, TC-PZ26n, TC-PZ26o)
+- A row "In your head", with "Follow moves you do not see" under it, stands on the Puzzles page, under the tiles, once I have solved twenty puzzles. Until then I do not see it. (TC-PZ26l)
+- The board stands still. The white bubble says the moves in words, one a line - "White: rook e1 to e8, check", "Black: rook f7 to f8" - and asks: "Now play the mate." The board keeps its full size, the bubble never covers it, and nothing of a board I had open before stands on the page. (TC-PZ26b, TC-PZ26m, TC-PZ26n, TC-PZ26o, TC-PZ26x)
 - I tap the square the piece stands on now, also where the board shows nothing, and then the square it goes to. Both are framed, and nothing on the board changes until I have answered. (TC-PZ26p)
 - When I am right the moves run on the board and one line says why it works: "The rook on f8 cannot be taken and the king has no square." (TC-PZ26d, TC-PZ26q)
 - When I am wrong the bubble names the square I have wrong and what stands there now - "Nothing stands on e1 now: your rook went to e8." - and the moves stay where I can read them. Every such sentence is true of the board I should have in my head. (TC-PZ26e, TC-PZ26f, TC-PZ26g, TC-PZ26h, TC-PZ26r)
@@ -4058,7 +4061,7 @@ As somebody who has never played chess, I open First steps and learn each piece 
 - It reopens where I left it, and a lesson I finished stays ticked in the list that the count opens. A title there uses its whole row, and no word of it stands alone on a second line. (TC-LS30)
 - A finished lesson is the day's lesson in Daily 3, once a day. (TC-LS30)
 ### US-R359 The other five first lessons, and the way in for a brand new player
-*Added in batch 18 (#557, builder seat B9), jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23 (LS31), the second half of his pick A on question 277: lessons 6 to 10 (taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen), and how a brand new player is led to the course. "Brand new" is the blue New here card's own rule. A player who told the welcome that he plays ("I play sometimes", "I'm a strong player") was promised an opening there and keeps today's card: that is this seat's reading, for him to confirm.*
+*Added in batch 18 (#557, builder seat B9), jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23 (LS31), the second half of his pick A on question 277: lessons 6 to 10 (taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen), and how a brand new player is led to the course. "Brand new" is the blue New here card's own rule, and nothing that says he knows how the pieces move. A player who told the welcome that he plays ("I play sometimes", "I'm a strong player") was promised an opening there and keeps today's card: that is this seat's reading, for him to confirm. Since 24 Dec 2026 a linked Chess.com or Lichess account with games and a finished game here say so as well (the orchestrator's finding).*
 As a brand new player, I am led from Home to First steps and, when I have finished it or said that I know the moves, on to my first opening.
 - Lessons 6 to 10 are walked as lessons 1 to 5 are: the same page, the same rules for what is right, the approved words, a line for every wrong tap. (TC-LS31)
 - In lesson 10 I win a king and queen ending against the app's own king, which holds out as long as it can. Any move that still wins is kept; a move that leaves the king no move, or lets it take my queen, says what happened and is taken back, so I try again. (TC-LS31)
@@ -4066,6 +4069,7 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - On a brand new phone Home's blue card says "First steps: how the pieces move" and opens the course; the Today card's Next opens the lesson the course is on. The course's Back then comes back to Home. (TC-LS31)
 - Lesson 1 has one small line, "I know how the pieces move": it opens my first opening, and Home offers that opening from then on. (TC-LS31)
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
+- When my own Chess.com or Lichess account is linked and has games, or I have finished a game here, the app takes it that I know how the pieces move: Home's blue card and Next offer my first opening, also before my first lesson or puzzle. An account that I said is somebody else's says nothing of me. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the tiles are one row, seven since Great games stands there too (US-R427). (TC-LS30, gates 108, 158, 440)
 ### US-R419 My place in First steps is the same on every phone
@@ -4297,7 +4301,7 @@ As a player reviewing one of my long games, the review reaches its summary even 
 - The check holds one engine search silent for longer than the app's limit, and the review still reaches its summary. (TC-R448)
 - A search that is silent but still answering is waited for, not searched again. (TC-R449)
 - An engine that answers nothing is still given up on at the limit. (TC-R450)
-- His long endgame game (chess.com 174055211202, 103 plies) is reviewed with a bounded amount of engine work: every review worker has the 64 MB table his q10 answer B chose, the whole game costs at most 240 M nodes and its costliest position at most 81 M. Added #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); the time is reported, the work is what is checked. (TC-R535)
+- His long endgame game (chess.com 815423510804, 103 plies) is reviewed with a bounded amount of engine work: every review worker has the 64 MB table his q10 answer B chose, the whole game costs at most 240 M nodes and its costliest position at most 81 M. Added #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); the time is reported, the work is what is checked. (TC-R535)
 ### US-R254 Starting a new review while another is open never shrinks the board on the way
 *Added #553 B1, jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25 (re-titled: Review's analysis-wait flash at the board floor). Amber: flags/amber-553-review-fit-loop-off-while-analysing.*
 As a player who reviews a game and then starts another analysis, the waiting screen shows its board at its own size and the review's board comes in at its own size; no frame in between paints a board smaller than the waiting screen's, however the new analysis was started.
@@ -4662,6 +4666,16 @@ As a player with two phones, I review a game on one of them and find its real co
 - A game I reviewed on both phones keeps, on each, the review made there, as before. (TC-AC21a, TC-AC21j)
 - Counts made for the other player's moves are not taken for mine. (TC-AC21b)
 - When I move to the app's new address the same holds, and a game I pasted or played here brings its review's counts along. (TC-AC21d, TC-AC21e)
+### US-R434 When I delete my account, what only the server keeps under my ID goes too
+*Added in batch 18 (#557, builder seat B2), jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24 (AC23), behind Kunal's answer 302 A of 23 Dec 2026: a deleted account leaves nothing behind. My daily counts, what the payments wrote about my subscription and a note that gave me Pro stayed, because only the server may remove them. Firebase's tool "Delete User Data" was to do it; Google shuts the service it is installed with on 31 March 2027, and its list missed five of the eight counts.*
+As a player who deletes his account, I leave nothing behind that nobody told me of.
+- One tap on "Delete my account" removes it all: the app asks our server for the rest, for my own account and no other. (TC-AC23a, TC-AC23c, TC-AC23d, TC-AC23k, TC-AC23o)
+- It never holds me up. Where the server does not answer within ten seconds, the deletion goes on. (TC-AC23p, TC-AC23q)
+- I am told that it is done, and nothing more than is so: "Your account and its data are deleted.", or, where the server did not answer, "Your account and your progress are deleted." It stands in the sheet, and once more when the app has started again. (TC-AC23s)
+- Nobody can have another player's things removed, signed out nobody can ask at all, and nobody can set his own daily limits back that way. (TC-AC23b, TC-AC23c, TC-AC23f)
+- A daily count that is added later goes with the account too: there is one list, and the counters take their names from it. (TC-AC23h, TC-AC23i, TC-AC23j, TC-AC23l)
+- The privacy page and the page on deleting an account say what is asked of the server and what happens when it does not answer. When I write because I cannot sign in, my account is deleted by hand from a list that names every place. (TC-AC23m, TC-AC23n; gates 518 and 522)
+- NOT PROVEN HERE: the real service. To see it: claude/agents/wb-b15/console-steps.md, step 2.
 ### US-R415 On a shared phone I start with my own settings and my own free looks
 *Added in batch 18 (#557, builder seat B2), jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23 (AC20), from the batch's final read (findings ACCOUNT3-2 and ACCOUNT3-7, claude/agents/handover-557/account3.md). The last player's sound, pieces, evaluation bar, graph, board depth and Coach look went into my account when I signed in on his phone, and from there to my own phone; and my account was charged with his three free looks at the Coach.*
 As a player who signs in on a phone somebody else has signed out of, I get what is mine and nothing of his.
@@ -4885,7 +4899,7 @@ As the one whose app it is, I give it an address of its own and close the projec
 - What goes to the host is one folder with what a phone loads and nothing else: every file stands on a list with its size, and no note, no game of mine and no test is in it. (TC-WB15a, TC-WB15b, TC-WB15c, TC-WB15d)
 - The app from there opens, opens with no connection, finds a new version and lets me sign in, as today. (TC-WB15e, TC-WB15f, TC-WB15g, TC-WB15h, TC-WB15i, TC-WB15n, TC-WB15o, TC-WB15p)
 - Today's address goes on working when the project is closed: a small project holds the finished app, says that we have a new home, and is filled by one command. Everything saved comes along by one tap. (TC-WB15k, TC-WB15q)
-- A page gives me the steps in order, one button each, about 15 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
+- A page gives me the steps in order, one button each, 15 to 20 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
 - Until the address is mine nothing of it shows, not in the app and not on its pages, and nothing of ours says that the code is open to all. (TC-WB15j, TC-WB15m)
 
 ### US-R427 I find the moves of a famous game

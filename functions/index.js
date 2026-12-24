@@ -55,17 +55,19 @@ const ORIGINS = [APP_SET.address, APP_SET.formerAddress].filter((a) => /^https:/
 function flat(v, n) {
   return String(v == null ? "" : v).replace(/[\r\n\u2028\u2029\t]+/g, " ").replace(/[#`<>|*_\[\]]/g, "").replace(/\s{2,}/g, " ").trim().slice(0, n);
 }
-// a per-uid daily counter; true when this report is within the day's allowance
-async function underLimit(uid, max) {
+// a daily counter; true while the day's count under `key` is below max. AC23 (batch 18): a player's count is named by countOf and by nothing else, from the one list of them in
+// ./leftovers.js, so that every count goes when he deletes his account; "all_..." is the whole app's and has nobody's ID in it (gate 617)
+const {countOf, clear: clearLeftovers} = require("./leftovers.js");
+async function underLimit(key, max) {
   const day = new Date().toISOString().slice(0, 10);
-  const ref = admin.firestore().collection("_limits").doc(uid);
+  const ref = admin.firestore().collection("_limits").doc(key);
   return admin.firestore().runTransaction(async (tx) => {
     const cur = await tx.get(ref);
     const d = cur.exists ? cur.data() : {};
-    const key = "relay_" + day;
-    const n = (d && typeof d[key] === "number") ? d[key] : 0;
+    const at = "relay_" + day;
+    const n = (d && typeof d[at] === "number") ? d[at] : 0;
     if (n >= max) return false;
-    tx.set(ref, {[key]: n + 1}, {merge: true});
+    tx.set(ref, {[at]: n + 1}, {merge: true});
     return true;
   });
 }
@@ -92,7 +94,7 @@ exports.feedbackRelay = onRequest(
 
     const kind = String(body.kind || "feedback");
     if (kind !== "feedback" && kind !== "error") { res.status(200).json({ok: true, skipped: kind}); return; }
-    if (!(await underLimit(uid, RELAY_PER_DAY))) { res.status(429).json({ok: false, err: "daily limit"}); return; }
+    if (!(await underLimit(countOf("relay", uid), RELAY_PER_DAY))) { res.status(429).json({ok: false, err: "daily limit"}); return; }
 
     const ts = new Date().toISOString();
     const build = flat(body.build, 80);
@@ -258,7 +260,7 @@ exports.scanBoard = onCall(
     // photo twice (as shot and turned 180 degrees), so one photo is two calls. App Check is NOT enforced here yet: the client does not
     // initialise App Check, so enforcing it would refuse every call - turning it on is the client change plus the console step in
     // the deploy notes (enforceAppCheck: true below once both exist). Set a budget alert on the key in Google Cloud as well.
-    if (!(await underLimit(req.auth.uid + "_scan", SCAN_PER_DAY))) {
+    if (!(await underLimit(countOf("scan", req.auth.uid), SCAN_PER_DAY))) {
       throw new HttpsError("resource-exhausted", "That is enough photos for today. Try again tomorrow.");
     }
 
@@ -401,7 +403,7 @@ exports.askWhy = onCall(
     if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);   // the app opens its window on this code
     const a = ASK.cleanAsk(req.data);
     if (a.err) throw new HttpsError("invalid-argument", a.err);
-    if (!(await underLimit(uid + "_ask", ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
+    if (!(await underLimit(countOf("ask", uid), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
     if (!(await underLimit("all_ask", ASK_PER_DAY_ALL))) {
       logger.warn("askWhy: the whole app has asked its " + ASK_PER_DAY_ALL + " questions of today");
       throw new HttpsError("resource-exhausted", ASK_SAY.all);
@@ -554,3 +556,17 @@ exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC",
     const now = Date.now(), at = Date.parse(ev && ev.scheduleTime) || now;
     try { const r = await AL.onEvening(alertStore, at, now, ALERTS.value()); if (r.read) logger.info("alertStreak", {read: r.read, sent: r.sent, why: r.why}); } catch (e) { logger.warn("alertStreak", e && e.message); }
   });
+
+// ---- What a deleted account leaves behind (AC23, #557 batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24; behind his answer 302 A) ----
+// The app calls this in the middle of Delete account, after every step of its own and before the sign-in account goes (index.html, C._deleteAccount), and waits ten seconds at the most.
+// It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts. Who may call it, when, and the one list of the
+// counts are in ./leftovers.js; this is only the wiring to Firestore. NOT DEPLOYED BY ANY BUILD RUN: firebase deploy --only functions:accountLeftovers (README.md, "What a deleted account
+// leaves behind"). Until then the call finds nothing there, and the deletion goes on as it did before.
+const leftStore = {
+  inUse: async (uid) => (await _fs().collection("users").doc(uid).get()).exists === true,
+  remove: (col, id) => _fs().collection(col).doc(id).delete(),
+  removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
+};
+exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
+  try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
+});

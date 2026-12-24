@@ -23,8 +23,8 @@ harmonic floor 40, minus 8                   MAE  5.66 signed +4.05 | with<10 MA
 --- split-half: choose on even games, report on odd
 chosen floor 25 minus 10 (train MAE 4.53); held-out n=194 MAE 4.72 signed +0.47, with<10 n=42 MAE 5.33 signed +2.21; shipped on the same held-out MAE 9.84 signed +5.71
 ALL 388 at the chosen floor 25 minus 10      MAE  4.63 signed +0.44 | with<10 MAE  5.08 signed  +1.59 | without MAE  4.50 signed +0.12 | within5 246 within10 355 over15   7
-185163502752 w shipped 41.8 chosen 71.2 chess.com 79.29
-185163502752 b shipped 63.9 chosen 72.5 chess.com 79.69
+866310656647 w shipped 41.8 chosen 71.2 chess.com 79.29
+866310656647 b shipped 63.9 chosen 72.5 chess.com 79.69
 ordering agreement chosen 182 of 193
 ```
 

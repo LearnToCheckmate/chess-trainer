@@ -40,15 +40,15 @@ const FX=path.join(__dirname,'..','fixtures','kunal');
 const P=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
 const D=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-evals.json'),'utf8'));
 // THE TEN, measured on the working tree's raw ladder (rtLadder0) over his games: game id, ply as named, the refused rung
-const TEN=[['1028125854','21.Bf5','W6'],['174422119718','11...Bg4','W6'],['174422119718','13...f5','W6'],
-  ['174150686016','31...Ke7','W6'],['996009534','29...Qxg4+','W4'],['174038790024','7.Nxe5','W6'],
-  ['174038790024','20.Rg1','W6'],['173963390000','15...h5','W6'],
+const TEN=[['2497268203','21.Bf5','W6'],['834807994237','11...Bg4','W6'],['834807994237','13...f5','W6'],
+  ['819666643243','31...Ke7','W6'],['980556878','29...Qxg4+','W4'],['810071011600','7.Nxe5','W6'],
+  ['810071011600','20.Rg1','W6'],['807292780538','15...h5','W6'],
   // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): with no engine fact sheet the ladder
   // names no threat (W5 is the engine's now), so these two plies fall through to a W6 sentence - which the checker refuses (measured 8 Dec)
-  ['174254978218','16.Qd3','W6']];
+  ['826890289337','16.Qd3','W6']];
 // RE-KEYED [batch 18 RV81, the reason for a slip is true and says what it cost]: three of the twelve ('Bishop and knight both aim at Black’s pawn on e5, and only Black’s pawn guards it' of 8...Bg6 and
 // 9...Qd7, the pawn on g4 of 26.g4) are not made at all now: the ladder asks what the captures there win before it says it. Nothing is left to refuse, and the sentence must not be back
-const GONE=[['174242764328','26.g4',/both aim at White’s pawn on g4/],['174143105562','9...Qd7',/both aim at Black’s pawn on e5/],['174143105562','8...Bg6',/both aim at Black’s pawn on e5/]];
+const GONE=[['824049132333','26.g4',/both aim at White’s pawn on g4/],['819148287793','9...Qd7',/both aim at Black’s pawn on e5/],['819148287793','8...Bg6',/both aim at Black’s pawn on e5/]];
 const TC=typeof E.takeCost==='function';   // RV85
 const NG=process.env.CT_G307_GAMES?parseInt(process.env.CT_G307_GAMES,10):Infinity;
 

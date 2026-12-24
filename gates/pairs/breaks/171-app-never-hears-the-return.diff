@@ -1,9 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index e215b172..9404cb1b 100644
+index 417ed89a..3144abec 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9585,3 +9585,3 @@ function AppMain(){
+@@ -14478,7 +14478,6 @@ function AppMain(){
      if(!C){setProSaid(true);return;} setCloudAvail(true);
+     if(typeof C.onGone==='function')C.onGone(()=>acctGoneRef.current());   /* AC15: a write found the account's document gone */
+     if(typeof C.onDocGone==='function')C.onDocGone((id)=>{delGoneRef.current=true;if(id)docSeenPut(String(id));});   /* AC19: this device's own deletion has just removed the document: marked at once, so an app closed before the last step does not make it again at the next opening */
 -    if(typeof C.onSignInIssue==='function')C.onSignInIssue((e)=>{setCloudErr(signInReturnMsg(e));});   /* batch 13: a redirect sign-in that came back without an account says so */
-+
-     C.onAuth(async(u)=>{
+     /* WB8: a name that arrived after the sign in (Apple gives it once, with the first one) or a way to sign in that was added. THE SAME OBJECT IS KEPT ON PURPOSE: the account's
+        pull, its saves and its watches all start again when cloudUser is a new object, and nothing about the account has changed. */
+     if(typeof C.onProfile==='function')C.onProfile((u)=>{if(!u||!u.uid)return;setCloudUser(cu=>{if(cu&&cu.uid===u.uid){cu.name=u.name;cu.email=u.email;cu.photo=u.photo;cu.ways=u.ways;}return cu;});setProfTick(n=>n+1);});

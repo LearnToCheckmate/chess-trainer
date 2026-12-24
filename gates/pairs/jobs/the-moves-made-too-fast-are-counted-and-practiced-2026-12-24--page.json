@@ -1,11 +1,12 @@
 {
  "job": "the-moves-made-too-fast-are-counted-and-practiced-2026-12-24",
- "about": "DR20 (#557, batch 18 B30), WHAT REVIEW SHOWS, in a browser, over the made-up player of gates/drive/fast-games.js: the line under Coach's take, the two lines of the take and the rows of the grades it must leave alone, and the last line of the move's bubble. The rule and the words are in the first file. Not graded in a browser yet: no test ran in one before the last job of the batch was built. The second break was seen red without one on 24 Dec 2026 (jsdom, the same change made in the built app: the bubble of 4...h6, a good move that took 3 seconds, then says so); the first measures, and needs a browser.",
+ "about": "DR20 (#557, batch 18 B30), WHAT REVIEW SHOWS, in a browser, over the made-up player of gates/drive/fast-games.js: the line under Coach's take, the two lines of the take and the rows of the grades it must leave alone, and the last line of the move's bubble. The rule and the words are in the first file. Not graded in a browser yet: no test ran in one before the last job of the batch was built. The second break was seen red without one on 24 Dec 2026 (jsdom, the same change made in the built app: the bubble of 4...h6, a good move that took 3 seconds, then says so); the first measures, and needs a browser. The third (the fade over the line of the time) was read in a look on 24 Dec 2026, with the gate's own reading and its own condition: three of the four readings at 375x761 fail with it, none of the eighteen at five sizes without it.",
  "gate": "gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js",
  "env": {
   "CT_G616_ONLY": "page",
-  "CT_G616_PARTS": "w,x",
-  "CT_G616_GEOS": "kunal761,se"
+  "CT_G616_PARTS": "w,x,x2",
+  "CT_G616_GEOS": "kunal761,se",
+  "CT_G616_X2": "kunal761,390"
  },
  "checks": [
   "^TC-DR20[wx] "
@@ -34,6 +35,14 @@
    "name": "the-bubble-says-it-of-every-slip",
    "patch": "breaks/616-the-bubble-says-it-of-every-slip.diff",
    "why": "every quick move of his says how long it took, a good one too",
+   "mustFailIn": [
+    "the bubble of a move"
+   ]
+  },
+  {
+   "name": "the-fade-lies-on-the-line",
+   "patch": "breaks/616-the-fade-lies-on-the-line.diff",
+   "why": "the fade at the bubble's foot lies over the line that says how long the move took, so it reads as cut (seen on the walk at 375x761, 24 Dec 2026)",
    "mustFailIn": [
     "the bubble of a move"
    ]

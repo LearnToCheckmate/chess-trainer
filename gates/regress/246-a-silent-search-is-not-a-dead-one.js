@@ -4,7 +4,7 @@
 // gates/regress/246-a-silent-search-is-not-a-dead-one.js - A REVIEW SEARCH THAT IS SILENT BUT ALIVE IS WAITED FOR, A DEAD ONE IS STILL
 // ABANDONED. US-R257 / TC-R448..R450.
 //
-// WHY [#553 B2, jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24 (P1)]: his game chess.com 174055211202
+// WHY [#553 B2, jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24 (P1)]: his game chess.com 815423510804
 // (game 29 of gates/fixtures/kunal/kunal-40.pgn) never finished its review: 'Analyzing move 68 of 103' for minutes, then no summary. Measured
 // on the tree before (trial d889a3c7d0f6, run-branch 9f95c414) with a Worker wrapper logging every go, stop and bestmove: the late endgame
 // positions (queen and bishop each, checks, seldepth 71) run one depth iteration with NO output for longer than sfEvalOn's 20 s silence

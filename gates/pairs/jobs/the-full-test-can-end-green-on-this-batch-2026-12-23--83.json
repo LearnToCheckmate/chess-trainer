@@ -1,0 +1,31 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--83",
+ "about": "QA49 (batch 18, B17), the control record of gate 83: QA52 gave his games other numbers and one of its lines names a game by its number, so its records no longer stood. The break is that of its first records: the mark of a missed brilliant move is off when the app ships.",
+ "gate": "gates/regress/83-missed-brilliant.js",
+ "checks": [
+  "^TC-R137 D1",
+  "TC-R136 W[0-9]",
+  "TC-R195 W18"
+ ],
+ "situations": [
+  {
+   "name": "the rules, in node",
+   "match": "^TC-R137 "
+  },
+  {
+   "name": "his phone",
+   "match": "^kunal761: TC-R(136|195) "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-missed-brilliant-is-not-marked",
+   "patch": "breaks/83-a-missed-brilliant-is-not-marked.diff",
+   "why": "the app ships with the mark off, so a brilliant move he passed up is named nowhere",
+   "mustFailIn": [
+    "the rules, in node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

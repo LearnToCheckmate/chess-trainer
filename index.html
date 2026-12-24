@@ -752,6 +752,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       // ---- Server reviews (#555 B2 job 51, NOT LIVE; functions/reviewjob.js) ----
       C._reviewQueue=async function(d){ const r=await httpsCallable(getFunctions(app),'reviewQueue',{timeout:40000})(d); return (r&&r.data)||null; };
       C._reviewStop=async function(id){ const r=await httpsCallable(getFunctions(app),'reviewStop',{timeout:40000})({jobId:id}); return (r&&r.data)||null; };
+      /* batch 18 AC23 (functions/leftovers.js): our server removes what only it may, his own and nobody else's. Asked by C._deleteAccount alone; true: all of it is gone */
+      C._leftovers=async function(){ const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})({}); return !!(r&&r.data&&r.data.ok===true); };
       C._reviewWatch=function(id,cb){ try{ return onSnapshot(doc(db,'reviewJobs',String(id)), function(d){ try{cb(d.exists()?d.data():null);}catch(e){} }, function(){ try{cb(null);}catch(e){} }); }catch(e){ return function(){}; } };
       /* the notification: permission first (asked only when he picks the server review), then this device's FCM token, kept in pushTokens/{uid}.
          CT_VAPID_KEY is the Web Push certificate from the Firebase console (Cloud Messaging); empty, no token is made and false comes back. */
@@ -858,8 +860,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
       /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
          keyed to the uid is removed or scrubbed, and only when all of that succeeded is the Firebase Auth account deleted (a partial
-         failure throws, the account stays, and tapping again finishes the job - every step is safe to repeat). Not removable from the
-         browser and left to the Stripe payments extension: customers/{uid}, its subscriptions and payments, and the Stripe customer. */
+         failure throws, the account stays, and tapping again finishes the job - every step is safe to repeat). What the browser may not
+         remove - customers/{uid} with its subscriptions and payments, ownerGrants/{uid}, his daily counts - our own function does (AC23,
+         below). The customer at Stripe is not touched: delete-account.html says what Stripe keeps. */
       C._deleteAccount = async function(){
         const u=auth.currentUser; if(!u) throw new Error('signin'); const uid=u.uid;
         /* batch 18 AC19: A DELETION NEVER STARTS THAT CANNOT FINISH. When Google's window could not be asked at all (a blocked pop-up, a browser inside another app, the iPhone app's
@@ -906,10 +909,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         await step('checkout_sessions', function(){ return delAll(collection(db,'customers',uid,'checkout_sessions')); });
         if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
         if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; throw e; }
+        /* batch 18 AC23: WHAT ONLY OUR SERVER MAY REMOVE GOES NOW: his daily counts, what the payments wrote about his subscription, a note that gave him Pro (functions/leftovers.js). It is asked
+           after every step of ours, because the function removes nothing while his progress is still in the account, and before the sign-in account goes, because it answers only the player
+           himself. Ten seconds at the most. Where it is not deployed, refuses or does not answer, the deletion goes on as it did without it, and serverLeft keeps the app's words true. */
+        let swept=false, tick=0; try{ swept=(await Promise.race([C._leftovers(),new Promise(function(r){ tick=setTimeout(function(){ r(false); },10000); })]))===true; }catch(e){} clearTimeout(tick);
         /* WB8: Apple's token is taken back before the account goes. Where that fails nothing is held up: the account is deleted and the app says where he removes it himself. */
         let appleLeft=false; if(byApple){ try{ await A.takeBack(confirmed); }catch(e){ appleLeft=true; } }
         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }
-        return {ok:true, appleLeft:appleLeft};
+        return {ok:true, appleLeft:appleLeft, serverLeft:!swept};
       };
       onAuthStateChanged(auth, function(u){ C._emit(who(u)); });
     } catch(e) {

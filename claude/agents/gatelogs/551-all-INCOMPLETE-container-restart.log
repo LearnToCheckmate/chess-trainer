@@ -981,19 +981,19 @@ PASS TC-R194g K1 rule 3: the rook on c1 is left to the CHECKING knight (chk 5), 
 PASS TC-R194g K2 not clearly best (next best +0.4, gap 0.91): not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194g K3 not the engine's first line: not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":2.72,"gapWin":-2.72,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194g K4 taking a piece that is not the checker but leaving nothing the checker can win: chk 0, not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":29.7,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT01 17.Bxh7+ (174386847848) is Brilliant under rule 3: land sac 2, lossWin 4.86  [{"ok":true,"arm":"land","gT":"b","gSq":"h7","sac":2,"lossWin":4.86,"gapWin":-4.86,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT02 19...Bxh3 (184024052818) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"h3","sac":2,"lossWin":0,"gapWin":0.17,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT03 22...Qxc3 (184222697658) is Brilliant under rule 3: land sac 8, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"c3","sac":8,"lossWin":0,"gapWin":3.46,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT04 25.Bxg6 (184267782076) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g6","sac":2,"lossWin":0,"gapWin":14.87,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT05 18...Bxg2 (185958880758) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g2","sac":2,"lossWin":0,"gapWin":16.01,"originPre":2,"hangAge":null,"chk":0}]
-PASS TC-R194h FT06 19.Nf1 (184766858946) is Brilliant under rule 3: hang sac 4, lossWin 3.4  [{"ok":true,"arm":"hang","gT":"r","gSq":"h5","sac":4,"lossWin":3.4,"gapWin":-3.4,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT07 7...Nf6 (185721181566) is Brilliant under rule 3: hang sac 5, lossWin 0  [{"ok":true,"arm":"hang","gT":"r","gSq":"h8","sac":5,"lossWin":0,"gapWin":7.19,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT08 22...Qh3 (184628225358) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"c5","sac":3,"lossWin":0,"gapWin":75.18,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT09 20.Bxa6 (186474370120) is Brilliant under rule 3: land sac 2, lossWin 2.28  [{"ok":true,"arm":"land","gT":"b","gSq":"a6","sac":2,"lossWin":2.28,"gapWin":-2.28,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT10 21.g3 (186474370120) is Brilliant under rule 3: hang sac 2, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a6","sac":2,"lossWin":0,"gapWin":6.47,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT11 29.c6 (186474370120) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a3","sac":3,"lossWin":0,"gapWin":-0.91,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT12 18.Rxe4 (185163502752) is Brilliant under rule 3: land sac 2, lossWin 2.27  [{"ok":true,"arm":"land","gT":"r","gSq":"e4","sac":2,"lossWin":2.27,"gapWin":-2.27,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT13 30...Qf1+ (185163502752) is Brilliant under rule 3: land sac 4, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"f1","sac":4,"lossWin":0,"gapWin":60.52,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT01 17.Bxh7+ (834144112187) is Brilliant under rule 3: land sac 2, lossWin 4.86  [{"ok":true,"arm":"land","gT":"b","gSq":"h7","sac":2,"lossWin":4.86,"gapWin":-4.86,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT02 19...Bxh3 (842181539640) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"h3","sac":2,"lossWin":0,"gapWin":0.17,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT03 22...Qxc3 (848639339156) is Brilliant under rule 3: land sac 8, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"c3","sac":8,"lossWin":0,"gapWin":3.46,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT04 25.Bxg6 (850114747015) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g6","sac":2,"lossWin":0,"gapWin":14.87,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT05 18...Bxg2 (885960125775) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g2","sac":2,"lossWin":0,"gapWin":16.01,"originPre":2,"hangAge":null,"chk":0}]
+PASS TC-R194h FT06 19.Nf1 (859415310523) is Brilliant under rule 3: hang sac 4, lossWin 3.4  [{"ok":true,"arm":"hang","gT":"r","gSq":"h5","sac":4,"lossWin":3.4,"gapWin":-3.4,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT07 7...Nf6 (878854692085) is Brilliant under rule 3: hang sac 5, lossWin 0  [{"ok":true,"arm":"hang","gT":"r","gSq":"h8","sac":5,"lossWin":0,"gapWin":7.19,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT08 22...Qh3 (856766735316) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"c5","sac":3,"lossWin":0,"gapWin":75.18,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT09 20.Bxa6 (898557615294) is Brilliant under rule 3: land sac 2, lossWin 2.28  [{"ok":true,"arm":"land","gT":"b","gSq":"a6","sac":2,"lossWin":2.28,"gapWin":-2.28,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT10 21.g3 (898557615294) is Brilliant under rule 3: hang sac 2, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a6","sac":2,"lossWin":0,"gapWin":6.47,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT11 29.c6 (898557615294) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a3","sac":3,"lossWin":0,"gapWin":-0.91,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT12 18.Rxe4 (866310656647) is Brilliant under rule 3: land sac 2, lossWin 2.27  [{"ok":true,"arm":"land","gT":"r","gSq":"e4","sac":2,"lossWin":2.27,"gapWin":-2.27,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT13 30...Qf1+ (866310656647) is Brilliant under rule 3: land sac 4, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"f1","sac":4,"lossWin":0,"gapWin":60.52,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194h F-ALL 13 of 13 named chess.com Brilliants are Brilliant under rule 3 (13 of 13)
 PASS TC-R194i G1 the review grader, second leave: Brilliant (Brilliant)  [{"ok":true,"arm":"hang","gT":"b","gSq":"c4","sac":3,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":2,"chk":0}]
 PASS TC-R194i G2 the review grader, third leave: stale, not Brilliant (Best, age 3)  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":3,"chk":0}]
@@ -1205,7 +1205,7 @@ PASS TC-R118 375x761: DENOMINATOR the coach sentence was measured at 85 of 85 pl
 PASS TC-R118 375x761: at every ply the sentence's unclamped height fits its box (tightest: ply 23, 50.67 in 51)  [{"over":[],"tightest":{"ply":23,"ch":51,"sh":50.67,"clamp":3,"lh":16.9,"txt":"Fine. It brings a knight out, and backs up White’s pawn on c"}}]
 PASS TC-R118 375x730: DENOMINATOR the coach sentence was measured at 85 of 85 plies of Kunal's game (at least 80)  [{"n":85}]
 PASS TC-R118 375x730: at every ply the sentence's unclamped height fits its box (tightest: ply 23, 50.67 in 51)  [{"over":[],"tightest":{"ply":23,"ch":51,"sh":50.67,"clamp":3,"lh":16.9,"txt":"Fine. It brings a knight out, and backs up White’s pawn on c"}}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/120-coach-sentence-fits-portrait.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/120-coach-sentence-fits-portrait.js
 COVERAGE 120-coach-sentence-fits-portrait geos=kunal761,kunal730 configs=store=ct_pool
 120-coach-sentence-fits-portrait: 5 pass, 0 fail
     120-coach-sentence-fits-portrait: green (5 PASS)
@@ -1220,7 +1220,7 @@ PASS TC-R118 320x568: DENOMINATOR the coach sentence was measured at 85 of 85 pl
 PASS TC-R118 320x568: the sentence is cut at 1 of 85 plies, and at every one the line clamp does the cutting: a clamp is set and the box is no taller than the clamped lines  [{"bad":[],"cutPlies":[42]}]
 PASS TC-R118 761x375 landscape: DENOMINATOR the coach sentence was measured at 85 of 85 plies of Kunal's game (at least 80)  [{"n":85}]
 PASS TC-R118 761x375 landscape: the sentence is cut at 79 of 85 plies, and at every one the line clamp does the cutting: a clamp is set and the box is no taller than the clamped lines  [{"bad":[],"cutPlies":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/121-coach-sentence-clamps-small.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/121-coach-sentence-clamps-small.js
 COVERAGE 121-coach-sentence-clamps-small geos=se,inline:761x375 configs=store=ct_pool
 121-coach-sentence-clamps-small: 5 pass, 0 fail
     121-coach-sentence-clamps-small: green (5 PASS)
@@ -5117,7 +5117,7 @@ PASS TC-R10/S14 #504 refuteTxt renders the multi-ply form with its verdict, byte
 PASS TC-R10/S15 #504 an EMPTY replyLine falls back to replySan rather than printing "If Nxd7, ."  [If Nxd7, Bxe7.]
 PASS TC-R10/S16a #504 the deep-recovery input class EXISTS and is legal - a four-ply pv whose FORCING recovery is the fourth ply - so S16b below is a real reading and not a vacuous one  [{"pv":["Bxe7","Rc8","Bd8","Rxc2+"]}]
 PASS TC-R10/S16b #504 THE RULE LOSES A RECOVERY THAT SITS AT PLY 4: the cap drops it, the trim then pops the two quiet plies, and the line falls back to the single pre-#504 ply. Asserted as the KNOWN LIMIT of the trim rule, not as a success - the comment that claimed the rule "ends on the recovery" was withdrawn on this measurement  [{"got":["Bxe7"],"fullPv":["Bxe7","Rc8","Bd8","Rxc2+"]}]
-PASS TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 184024052818 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list  [{"san":"Rf7","cap":"Qxf7+","pv":["g7f7","a1f1"]}]
+PASS TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 842181539640 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list  [{"san":"Rf7","cap":"Qxf7+","pv":["g7f7","a1f1"]}]
 PASS TC-R10/S23 #504 THE VETO CASE: an EVEN-length forcing pv is trimmed back to the MOVER OWN last forcing ply, so Kunal ply 74 reads ["Kxf7"] and not ["Kxf7","Rf1+"]. Before the parity term this returned two plies and the sentence ended on WHITE checking his king while concluding "and Black is winning"  [{"got":["Kxf7"],"fullPv":["g7f7","a1f1"]}]
 PASS TC-R10/S23b #504 and the rendered sentence for that ply is byte-identical to what the PREVIOUS bundle printed, so the parity fix removes the degradation rather than papering over it  [If Qxf7+, Kxf7 and Black is winning.]
 PASS TC-R10/S24 #504 EVERY non-empty line this gate constructs is ODD in length, which is the mechanical statement of "it ends on the mover own move" - out[0] is always the mover reply, so an odd length is necessary and sufficient. Asserted over the whole constructed population rather than one case, with the population size in the payload so it cannot pass over an empty set  [{"inputs":6,"nonEmpty":6,"odd":6,"lengths":[3,3,1,1,1,1]}]
@@ -5235,10 +5235,10 @@ PASS TC-R10 geo 375x761: nothing the gate reads is cut off at 375 - no element r
 PASS TC-R10 geo 375x761: the independent eval bar agrees in SIGN AND SCALE with the 375x679 column (both >= +2.0 and < 20 on a position White is winning) - two heights, one verdict  [{"at679":"+2.8","at761":"+2.8"}]
 PASS TC-R10 geo 375x761: the play-out still moves a piece within ~4 s at the taller viewport
 PASS TC-R10 geo 375x761: no app error beyond the one allowed engine trap - asserted with the same strength as the 375x679 column  [{"allowed":0,"other":[]}]
-PASS TC-R10b pool 3: the sweep walked Kunal’s whole game (184024052818, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
+PASS TC-R10b pool 3: the sweep walked Kunal’s whole game (842181539640, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
 PASS TC-R10b pool 3: the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress  [{"missing":[],"clauses":0}]
 PASS TC-R10b pool 3: NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on  [{"selfNamed":0,"ofClauses":0,"plies":[]}]
-PASS TC-R10b pool 1: the sweep walked Kunal’s whole game (184024052818, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
+PASS TC-R10b pool 1: the sweep walked Kunal’s whole game (842181539640, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
 PASS TC-R10b pool 1: the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress  [{"missing":[],"clauses":0}]
 PASS TC-R10b pool 1: NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on  [{"selfNamed":0,"ofClauses":0,"plies":[]}]
 PASS TC-R10s se ply 12 PRECONDITION the more sheet opened from the line under the board and carries text lines  [{"open":true,"span":[327,504],"lines":[{"y":349,"ok":true},{"y":369,"ok":true},{"y":396,"ok":true},{"y":416,"ok":true},{"y":436,"ok":true},{"y":456,"ok":true},{"y":483,"ok":true}]}]
@@ -5249,7 +5249,7 @@ PASS TC-R10s kunal761 ply 12 PRECONDITION the more sheet opened from the line un
 PASS TC-R10s kunal761 ply 12 every text line of the open sheet hit-tests to the sheet - nothing sits over it (covered at y none, sheet 540,697)  [{"open":true,"span":[540,697],"lines":[{"y":562,"ok":true},{"y":583,"ok":true},{"y":609,"ok":true},{"y":629,"ok":true},{"y":649,"ok":true},{"y":676,"ok":true}]}]
 PASS TC-R10s kunal761 ply 19 PRECONDITION the more sheet opened from the line under the board and carries text lines  [{"open":true,"span":[561,697],"lines":[{"y":583,"ok":true},{"y":603,"ok":true},{"y":629,"ok":true},{"y":649,"ok":true},{"y":676,"ok":true}]}]
 PASS TC-R10s kunal761 ply 19 every text line of the open sheet hit-tests to the sheet - nothing sits over it (covered at y none, sheet 561,697)  [{"open":true,"span":[561,697],"lines":[{"y":583,"ok":true},{"y":603,"ok":true},{"y":629,"ok":true},{"y":649,"ok":true},{"y":676,"ok":true}]}]
-     inputs observed (8 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/engine-extract.js gates/fonts.conf gates/lib.js gates/regress/21-review-brilliant.js
+     inputs observed (8 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/engine-extract.js gates/fonts.conf gates/lib.js gates/regress/21-review-brilliant.js
 COVERAGE REVIEW-BRILLIANT geos=kunal,kunal730,se,kunal761 configs=store=ct_pool
 REVIEW-BRILLIANT: 129 pass, 0 fail
     21-review-brilliant: green (129 PASS)
@@ -5387,7 +5387,7 @@ PASS TC-R117 at ply 38 NOTHING SHOWN IS REMOVED: every one of 60 samples (100 ms
 PASS TC-R117 PRECONDITION ply 74 of Kunal’s game reached, a Brilliant or Great move (the classes that take a refutation)  [{"atT":"37… Rf7 ! Great ▶ why 74/85"}]
 PASS TC-R117 DENOMINATOR at ply 74 the refutation clause really arrived inside the 6 s watched ("The only good move. If 38.Qxf7, Kxf7.")  [{"last":"The only good move. If 38.Qxf7, Kxf7.","distinct":2}]
 PASS TC-R117 at ply 74 NOTHING SHOWN IS REMOVED: every one of 60 samples (100 ms apart from the landing tap) is a prefix of the next - 2 distinct sentence(s), 0 rewrite(s)  [{"bad":[],"distinct":["The only good move.","The only good move. If 38.Qxf7, Kxf7."]}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/22-engline-recovery.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/22-engline-recovery.js
 COVERAGE ENGLINE-RECOVERY geos=kunal730,se,kunal761,short375,w375h667 configs=store=ct_pool,store=ct_acctgames+ct_accts,store=ct_acctgames+ct_accts+ct_pool,store=ct_mymistakes+ct_pool,store=ct_pool+ct_safe
 ENGLINE-RECOVERY: 111 pass, 2 fail
     22-engline-recovery: RED (exit 1, 2 FAIL lines, 0 <<<)

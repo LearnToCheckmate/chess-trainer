@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 747ccdf0..2320ac1d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8306,7 +8306,7 @@ function runEndTxt(r){const b=runBestTidy(r.was),m=r.miss.length,best=r.n>(b?b.n
+    narrow (a small phone sideways). row: there is room for one line only (360x512), and all stands beside each other. The heights: each edge y and 1, the task's lines at 1.25, the clock, the names at 1.25.
+    On an iPad and a computer (big) the iPads' own rule holds here too (LY37 and LY39): the task is 17 or more, on two lines where one has no room for that, and its small words 13 or more; where none of that fits, the phone's own */
+ function runForm(w,h,big){
+-  const tall={k:'tall',y:10,x:14,f:16,c:39,n:34,d:17,l:12.5,g:7,s:28,lines:1},low={k:'low',y:6,x:12,f:15,c:30,n:26,d:15,l:12,g:6,s:14,lines:1},two=(q)=>({...q,lines:2}),pad=(q)=>({...q,f:17,l:13}),own=[tall,low,two(low)];
++  const tall={k:'tall',y:10,x:14,f:16,c:39,n:34,d:17,l:12.5,g:7,s:28,lines:1},low={k:'low',y:6,x:12,f:15,c:30,n:26,d:15,l:12,g:6,s:14,lines:1},two=(q)=>({...q,lines:2}),pad=(q)=>q,own=[tall,low,two(low)];
+   for(const s of big?[...(w>=360?[{k:'big',y:12,x:18,f:20,c:48,n:42,d:21,l:15,g:9,s:28,lines:1}]:[]),...[tall,...(w>=300?[two(tall)]:[]),low,two(low)].map(pad),...own]:own){
+     const f=s.lines===1?Math.min(s.f,Math.floor((w-2*s.x-2)/19.8*2)/2):s.f;if(f>=(s.f>=17?17:13.5)&&2*s.y+2+s.lines*f*1.25+s.c+s.l*1.25<=h)return {...s,f};}
+   return {k:'row',y:0,x:10,f:13,c:21,n:21,d:13,l:12,g:3,s:8,lines:2};}
