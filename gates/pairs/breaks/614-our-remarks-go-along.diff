@@ -1,0 +1,13 @@
+diff --git a/host/strip.js b/host/strip.js
+index 3fdee6c9..1c0cc83c 100644
+--- a/host/strip.js
++++ b/host/strip.js
+@@ -35,7 +35,7 @@ const css=(src)=>src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*
+ // a page: its remarks go, and those in its own programs and styles; a line that held nothing but a remark goes with it. The words of the page are not touched.
+ function html(src){const parts=[];
+   const t=src.replace(/<!--[\s\S]*?-->|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>)|(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi,(m,a,b,c,d,e,f)=>{
+-    if(a!==undefined)m=a+(/\ssrc\s*=/.test(a)||/\stype\s*=\s*["']?(?!module|text\/javascript|application\/javascript)/i.test(a)?b:js(b))+c;else if(d!==undefined)m=d+css(e)+f;else m='';
++    if(a!==undefined)m=a+(/\ssrc\s*=/.test(a)||/\stype\s*=\s*["']?(?!module|text\/javascript|application\/javascript)/i.test(a)?b:js(b))+c;else if(d!==undefined)m=d+css(e)+f;
+     parts.push(m);return '\u0001'+(parts.length-1)+'\u0002';});
+   return t.replace(/\n[ \t]*(\u0001(\d+)\u0002[ \t]*)+(?=\n)/g,(m)=>[...m.matchAll(/\u0001(\d+)\u0002/g)].every(x=>parts[+x[1]]==='')?'':m).replace(/\u0001(\d+)\u0002/g,(m,k)=>parts[+k]);}
+ module.exports={js,css,html};
