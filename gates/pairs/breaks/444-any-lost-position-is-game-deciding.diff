@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4573,5 +4573,5 @@
-   if(s.w!=='W3'&&big<3){const t=missed();if(t&&t.length>1)return t;}
-   // where it left that side
--  const a=s.e0,b=s.e1;
-+  const a=s.e0,b=s.e1;if(b<=-3)return say('turned an even game into a losing one');
-   if(a>=3)return b>=1.5?say('gave back much of '+my+' lead'):b>-3?say('let a winning game go'):say('turned a winning game into a losing one','threw a winning game away');
-   if(a>=1.5)return b>=0.5?say('gave back much of '+my+' lead'):b>-1.5?say('gave '+my+' lead away'):say('turned a good game into a losing one','threw '+my+' lead away');
+@@ -4574,4 +4574,5 @@
+   // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three)
+   const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side);
++  if(b<=-3)return say('turned an even game into a losing one');
+   if(a<=-1.5)return say('made a hard game harder');
+   if(b<=-3)return a>=3?say('turned a winning game into a losing one','threw a winning game away'):a>=0.5?say('turned a good game into a losing one','left '+me+' losing'):a>-0.5?say('turned an even game into a losing one','left '+me+' losing'):say('left '+me+' losing');

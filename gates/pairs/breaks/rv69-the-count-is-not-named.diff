@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4626,5 +4626,5 @@
+@@ -4629,5 +4629,5 @@
    hitmate:'Open \u201cKing safety first\u201d in Strategy: it shows how to keep mate away.',lead:'Open \u201cTrade pieces when you are ahead\u201d in Strategy: that is how a lead is kept.',castle:'Open \u201cDevelop and castle early\u201d in Strategy: it shows why.',
    part2:'Do one lesson from Endgames, in Discover.'};
 -function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):o.best?('see your one '+o.grade.toLowerCase()):'see the better move on the board')+'.'):'Start the review to step through the game.';
