@@ -9047,6 +9047,64 @@ function _SheetItem({icon,label,on,dis,warn,ct}){
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   batch 18 RV86 (jobs/a-shared-game-opens-with-one-tap-2026-12-24; his A on question 319, Thu 24 Dec 2026: "yes, as drawn"): THE MOVES TRAVEL IN THE LINK.
+   The link that goes with a shared picture is the app's address, '#g=' and the game in letters. No browser sends what stands after # to a server, so nobody keeps
+   the game and nothing is uploaded. linkWrite makes the letters and linkRead reads them; both are pure, so a test runs them in node. Gate 618, US-R435.
+
+   THE FORMAT, VERSION A. IT MAY NEVER CHANGE: a link that is sent today has to open in five years. A new way of writing takes another first letter, and this
+   reader stays beside it. The letters are LINK_ABC, where A is 0 and _ is 63: 64 signs that every chat app keeps in a link.
+     A       the version
+     3       the check, 18 bits over all the other letters (linkSum), so a link that was cut or changed is refused and never misread
+     1       the result, 0 none, 1 White won, 2 Black won, 3 a draw; and 4 when Black stands at the foot of the board, 8 when a start position follows, 16 when names do
+     2       the half move it opens at, the high six bits first; 0 is the board before the first move
+     (8)     the start position: the board of its FEN without the slashes (it ends at its 64th square); one letter, 16 when Black is to move and 8, 4, 2, 1 for the
+             castling K, Q, k, q; one letter, the file (1 to 8) where a pawn can be taken in passing, or 0; two letters, the number of its first move
+     (16)    White's name, then Black's: one letter for the count of its bytes (UTF-8, LINK_NAME at most), then the bytes, six bits a letter
+     n       the moves. A move is its place among ALL the legal moves of the position IN THIS ORDER: by the square it leaves, then by the square it goes to, then by
+             what a pawn becomes (queen, rook, bishop, knight). a1 is 0, b1 is 1, h1 is 7, a2 is 8, h8 is 63; castling is the king's step of two squares. So a place
+             follows from the rules of chess alone, not from the order in which this app happens to list moves: linkMoves sorts them. One letter where the position
+             has 64 legal moves or fewer, else two, the high six bits first
+     1       the grade of the move it opens at, its place in LINK_GRADES, 0 for none. It stands last so that a link never ends in - or _, which an app may leave out
+   A game in progress, a game read only part of the way and a game from a set-up position travel the same way. */
+const LINK_ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',LINK_V='A',LINK_MAX=4000,LINK_NAME=60;
+const LINK_RES=['*','1-0','0-1','1/2-1/2'],LINK_GRADES=['','Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Miss','Mistake','Blunder','Forced'];
+const linkTwo=(n)=>LINK_ABC[n>>6]+LINK_ABC[n&63];
+/* the check: a remainder of 18 bits (the generator x^18 + 0x3EB41), so any change inside three letters that stand together is always found, any other one in 262143 of 262144 */
+function linkSum(t){let r=0x3FFFF;for(const c of t){r^=LINK_ABC.indexOf(c)<<12;for(let k=0;k<6;k++)r=((r<<1)&0x3FFFF)^((r&0x20000)?0x3EB41:0);}return LINK_ABC[r>>12]+linkTwo(r&4095);}
+const linkSq=(r,c)=>(7-r)*8+c;
+const linkKey=(m)=>(linkSq(m.fr,m.fc)*64+linkSq(m.tr,m.tc))*5+'qrbn'.indexOf(m.promo||'-')+1;
+const linkMoves=(g)=>{const by=new Map();for(const m of getLegal(g))by.set(linkKey(m),m);return [...by.keys()].sort((a,b)=>a-b).map(k=>by.get(k));};
+/* bytes as letters, six bits each; a name cut at a whole sign, without what would break the game's own text ([White "..."]) */
+const linkBytes=(b)=>{let o='',v=0,n=0;for(const x of b){v=(v<<8)|x;n+=8;while(n>=6){n-=6;o+=LINK_ABC[(v>>n)&63];v&=(1<<n)-1;}}return n?o+LINK_ABC[(v<<(6-n))&63]:o;};
+const linkClean=(s)=>String(s||'').replace(/[\u0000-\u001f\u007f"\\\[\]]/g,' ').replace(/\s+/g,' ').trim();
+const linkName=(s)=>{const b=[];for(const ch of linkClean(s)){const u=new TextEncoder().encode(ch);if(b.length+u.length>LINK_NAME)break;b.push(...u);}return LINK_ABC[b.length]+linkBytes(b);};
+/* G: {positions, plies, set (a game from a set-up position), no (the number of its first move), result, ply, grade, turned (Black at the foot), names {w,b} or null}. '' where it cannot be written */
+function linkWrite(G){try{const P=G.positions,N=G.plies.length,q=Math.max(0,Math.min(N,G.ply||0));if(!N)return '';
+  let t=LINK_ABC[Math.max(0,LINK_RES.indexOf(G.result))+(G.turned?4:0)+(G.set?8:0)+(G.names?16:0)]+linkTwo(q);
+  if(G.set){const f=toFEN(P[0]).split(' '),ca=['K','Q','k','q'].reduce((a,c,i)=>a+(f[2].includes(c)?8>>i:0),0);
+    t+=f[0].replace(/\//g,'')+LINK_ABC[(f[1]==='b'?16:0)+ca]+LINK_ABC[f[3]==='-'?0:FILES.indexOf(f[3][0])+1]+linkTwo(Math.max(1,Math.min(4095,G.no||1)));}
+  if(G.names)t+=linkName(G.names.w)+linkName(G.names.b);
+  for(let i=0;i<N;i++){const L=linkMoves(P[i]),k=linkKey(G.plies[i].move),n=L.findIndex(m=>linkKey(m)===k);if(n<0)return '';t+=L.length>64?linkTwo(n):LINK_ABC[n];}
+  t+=LINK_ABC[q?Math.max(0,LINK_GRADES.indexOf(G.grade||'')):0];return t.length+4>LINK_MAX?'':LINK_V+linkSum(LINK_V+t)+t;}catch(e){return '';}}
+/* the letters -> {positions, plies ({san,move}), result, ply, grade, turned, names {w,b} or null, fen ('' for the usual start), plyBase}; null for a link that is empty, cut, changed, of another
+   version or no game. The check is asked first, so a link of any length is refused before a move of it is played. */
+function linkRead(s){try{s=String(s||'');if(s.length<9||s.length>LINK_MAX||s[0]!==LINK_V||!/^[\w-]+$/.test(s))return null;
+  const t=s.slice(4),B=t.slice(0,-1);if(linkSum(LINK_V+t)!==s.slice(1,4))return null;
+  let i=0;const bad=()=>{throw new Error('link');},one=()=>i<B.length?LINK_ABC.indexOf(B[i++]):bad(),two=()=>one()*64+one();
+  const h=one(),ply=two();if(h>31)return null;let start=null,fen='',plyBase=0,names=null;
+  if(h&8){const rows=[];let row='',c=0;while(rows.length<8){const ch=B[i++]||bad();c+=/[1-8]/.test(ch)?+ch:/[pnbrqkPNBRQK]/.test(ch)?1:9;if(c>8)bad();row+=ch;if(c===8){rows.push(row);row='';c=0;}}
+    const k=one(),ep=one(),no=two();if(k>31||ep>8)bad();fen=rows.join('/')+' '+(k&16?'b':'w')+' '+(['K','Q','k','q'].filter((x,j)=>k&(8>>j)).join('')||'-')+' '+(ep?FILES[ep-1]+(k&16?3:6):'-')+' 0 '+no;
+    const r=readSetupFen(fen);if(!r.ok)bad();start=r.game;plyBase=r.plyBase;}
+  if(h&16){const nm=()=>{const n=one(),b=[];let v=0,m=0;if(n>LINK_NAME)bad();while(b.length<n){v=(v<<6)|one();m+=6;if(m>=8){m-=8;b.push((v>>m)&255);v&=(1<<m)-1;}}return linkClean(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(b)));};names={w:nm(),b:nm()};}
+  let g=start||initGame();const positions=[g],plies=[];
+  while(i<B.length){const L=linkMoves(g),n=L.length>64?two():one();if(n>=L.length)bad();g=makeMove(g,L[n]);positions.push(g);plies.push({san:g.history[g.history.length-1].san,move:L[n]});}
+  const grade=LINK_GRADES[LINK_ABC.indexOf(t[t.length-1])];if(!plies.length||ply>plies.length||grade===undefined)return null;
+  return {positions,plies,result:LINK_RES[h&3],ply,grade:ply?grade:'',turned:!!(h&4),names,fen,plyBase};}catch(e){return null;}}
+/* the game of a link as text, for the review he asks for and for Copy this game */
+const linkPgn=(G)=>{const nm=(s,d)=>'"'+(linkClean(s)||d)+'"',m=pgnMovesFrom(G.plies.map(p=>p.san),G.fen||null);
+  return '[White '+nm(G.names&&G.names.w,'White')+']\n[Black '+nm(G.names&&G.names.b,'Black')+']\n[Result "'+G.result+'"]\n'+m.tags+'\n'+m.text+' '+G.result;};
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
    batch 18 RV80 (jobs/share-a-move-or-a-review-as-a-picture-2026-12-23; his answer A on question 280, Wed 23 Dec 2026: 'both: one move, or the whole review with both
    accuracies'; the picture he saw is the Desk's for that question): A MOVE OR A WHOLE REVIEW GOES OUT AS A PICTURE. Gate 584, US-R399.
    IT IS DRAWN HERE, ON THE PHONE: a canvas of 1080 by 1350, text and shapes and the pieces the board itself uses (data: pictures that are part of the app), so nothing is
