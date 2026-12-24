@@ -13,7 +13,7 @@
 //   c  B1-01  where no rung names a reason the best reply is named on both sides; what it is said to take, attack, pin or trade is on the board, and the standing said after it is the recorded score's
 //   d  B1-02  a threat is not said when the engine's best answer takes the piece that would carry it out and the line loses the mover under a pawn; the piece a threat is said to win or take is the piece
 //             its own move takes, and what is said to be given for it is what the line gives
-//   e  B1-05  a Miss names the move that was missed, and opens with it unless a rung names it (a mate missed, a capture missed); what it is said to win, attack or fork it does; 'steadier' is never
+//   e  B1-05  a Miss names the move that was missed, and opens with it, or with the mate it was; what it is said to win, attack or fork it does; 'steadier' is never
 //             said of a move that wins a pawn or more, or that is worth a pawn and a half; 'let the win go' only when the whole of it went
 //   f  B1-09  no Mistake, Miss or Blunder is a bare verdict but where the record says why (the game's last move with no better move known); a mate's run or an engine line that does not fit a
 //             narrow box leaves its short form there and the whole of it behind the tap
@@ -78,9 +78,9 @@ L.run(async()=>{
     for(const r of miss){const BN=say(E.toSAN(r.pre,r.best,E.applyMove(r.pre.board,r.best)));
       for(const [v,t] of [['mine',r.mine],['theirs',r.theirs]]){if(t.line.indexOf(BN)<0){un.push(r.nm+' ['+v+'] '+t.line);continue;}
         const o=new RegExp('^(You|Your opponent) missed (\\d+\\.+)?'+BN.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t.line);if(o){opens++;if(/ missed .*?(, (an?|which) |: it )/.test(t.line))why++;}
-        else if(!/missed (checkmate|a mate|a forced mate)|could take/.test(t.line))notFirst.push(r.nm+' ['+v+'] '+t.line);}}
+        else if(!/^(You|Your opponent) missed (checkmate|a mate|a forced mate)/.test(t.line))notFirst.push(r.nm+' ['+v+'] '+t.line);}}
     L.say(miss.length>0&&un.length===0,'TC-RV81e every Miss names the move that was missed, as his own and as his opponent\'s ('+miss.length+' Misses; '+un.length+' sentences do not)',un.slice(0,5));
-    L.say(notFirst.length===0,'TC-RV81e and opens with it, unless a rung names it itself - a mate missed, a capture missed ('+opens+' open with it, '+why+' of them with what it wins or does; '+notFirst.length+' do neither)',notFirst.slice(0,5));}
+    L.say(notFirst.length===0,'TC-RV81e and opens with it, or with the mate it was ('+opens+' open with it, '+why+' of them with what it wins or does; '+notFirst.length+' do neither)',notFirst.slice(0,5));}
   claim('TC-RV81e','the move that was missed wins, attacks or forks what it is said to, and the win or the lead is gone where that is said',['missed','missed-wins','missed-it','missed-fork','let-go'],'missed','missed-wins','missed-it','missed-fork','missed-kept','let-go');
   claim('TC-RV81e','the better move of any slip does what it is said to',['better'],'better');
   claim('TC-RV81e','"steadier" is never said of a move whose engine line wins a pawn or more, or that is worth a pawn and a half',['steadier'],'steadier');
