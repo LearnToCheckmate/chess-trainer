@@ -28,12 +28,20 @@
 //   TC-PZ25s 0:00 with a piece in his hand: the pop-up is up, the piece is put down, a tap on the square it was going to changes nothing, and the number and the best are right.
 //   TC-PZ25t Again starts a new run at 3:00 with none of the last one's puzzles; two skips and a wrong move end it with "Three misses"; Stop ends one with "You stopped".
 //   TC-PZ25u the app in the background: the clock stands while two minutes pass, Go on is offered over the board, the board takes no move until then; the second time the run is over when he is back.
-//   TC-PZ25v the ones he missed: the mistakes drill's screen, "The ones you missed", Puzzle 1 of 3, no clock; solved there it says so, and its Back and its end lead to Puzzles.
+//   TC-PZ25v the one he missed: the mistakes drill's screen, "The ones you missed", Puzzle 1 of 1, no clock; solved there it says so, and its last button leads to Puzzles.
 //   TC-PZ25w a solve in a run is an ordinary one: solved in his progress, a step of the day, the solves in a row; and his best is stored with its day.
 //   TC-PZ25x left by the arrow with the clock running the run is over, what he had solved counts for his best, and the tile says so.
 //   TC-PZ25z zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a run asks no engine, so there is none to choose. HOW TO RUN A PART: CT_G612_BLOCKS=n or p; CT_G612_GEOS=kunal761,se,...; CT_G612_PARTS=p,q,...
 // KNOW ITS LIMIT: which first moves are clear is a reading at depth 14 with two lines, not a proof; how fast a puzzle changes is this machine's.
+// CONTROLS: the five breaks of gates/pairs/jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24.json were each seen red in block n, and the same block over the real code is 12 of 12:
+// CONTROL-RECORD: 8975eaa8 2026-12-24 total=12 red=2 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-a-run-draws-from-all-of-them.diff over a copy of chess.jsx (CT_SRC), the 33 puzzles without one clear first move are drawn too - red: TC-PZ25a and k
+// CONTROL-RECORD: 8975eaa8 2026-12-24 total=12 red=1 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-a-puzzle-comes-back-the-next-day.diff over a copy of chess.jsx (CT_SRC), what a run showed is forgotten after a day - red: TC-PZ25c
+// CONTROL-RECORD: 8975eaa8 2026-12-24 total=12 red=2 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-a-run-does-not-climb.diff over a copy of chess.jsx (CT_SRC), the next puzzle is drawn from anywhere - red: TC-PZ25b and d
+// CONTROL-RECORD: 8975eaa8 2026-12-24 total=12 red=1 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-a-move-after-zero-counts.diff over a copy of chess.jsx (CT_SRC), a move that lands after 0:00 still counts - red: TC-PZ25f
+// CONTROL-RECORD: 8975eaa8 2026-12-24 total=12 red=1 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-the-later-best-wins.diff over a copy of chess.jsx (CT_SRC), the best written later stands, also a lower one - red: TC-PZ25i
+// (not control records) THE PAGE HALF (TC-PZ25p..z) HAS NOT RUN YET, over the real code or over a break: batch 18 runs no gate in a browser before its last job is built. Its three breaks stand in the second
+// proof file of the job (...--page.json) and apply.
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');
 const SRC_PATH=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),SRC=(()=>{try{return fs.readFileSync(SRC_PATH,'utf8').split('\n');}catch(e){return [];}})();
 const BLOCKS=(process.env.CT_G612_BLOCKS||'n,p').split(','),GEOS=(process.env.CT_G612_GEOS||'kunal761,w375h667,se,w761h375,w820h1180').split(','),PARTS=(process.env.CT_G612_PARTS||'p,q,r,s,t,u,v,w,x').split(',');
