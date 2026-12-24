@@ -63,6 +63,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
   'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
+  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','spotLesson','spotOpening','spotOwn','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
+  '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
@@ -91,7 +93,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // RV49 and RV50 (batch 18, B4): the captures on one square counted as one exchange, what the review callers hand reviewText about the move before, and the material standing of a board, so gate 442 runs the shipped functions
   'revRun','revPrev','exchRead','_matWords','matStand','rtExch',
   // RV51 (batch 18, B4): whether the engine line takes a piece where it stands, and the cheapest piece that can take it, read by the mistake ladder
-  'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon',
+  'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon','fxSure','fxNames','fxQuiet','_crKept','rtConcrete',
   // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
   'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
   // RV84 (batch 18, B12): the part of a game read off one board, and off every board of a review, which Coach s take names its part by (gate 564; no apostrophe here, gate 79 X1)

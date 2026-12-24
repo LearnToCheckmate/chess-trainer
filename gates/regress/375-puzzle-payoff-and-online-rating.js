@@ -25,15 +25,15 @@ const occ=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')
 const fenOcc=(fen)=>{const rows=fen.split(' ')[0].split('/');const out=[];rows.forEach((r,ri)=>{let c=0;for(const ch of r){if(/\d/.test(ch))c+=+ch;else{out.push(ri*8+c);c++;}}});return out.sort((a,b)=>a-b).join(',');};
 L.run(async()=>{
   // ════════ B: the payoff after a solved puzzle ════════
-  if(on('b')){const FEN='6k1/rb3p2/pq2r1pp/1p1n4/2pN4/2P4P/1PQ3P1/1B1RR1K1 w - - 0 1';
+  if(on('b')){const G56=require('../drive/puzzles').place('g56').n; /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */const FEN='6k1/rb3p2/pq2r1pp/1p1n4/2pN4/2P4P/1PQ3P1/1B1RR1K1 w - - 0 1';
     let g=E.fromFEN(FEN);const sq=m=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr);const W=[];for(const s of ['Rxe6','fxe6','Qxg6+']){const m=E.findMoveBySAN(g,s);W.push(m);g=E.makeMove(g,m);}
     const solved=fenOcc(E.toFEN(g));const notMate=E.getStatus(g)!=='checkmate';let f=g;const fl=[];for(let i=0;i<4;i++){if(/mate/.test(E.getStatus(f)))break;const mv=E.bestMove(f,2,0);if(!mv)break;f=E.makeMove(f,mv);fl.push(mv);}
     const mated=E.getStatus(f)==='checkmate';const end=fenOcc(E.toFEN(f));
     L.say(notMate&&mated&&fl.length===2,'TC-FC-375a PRECONDITION (node) g56 solved by Rxe6 fxe6 Qxg6+ is not mate, and the app\'s own payoff search finds mate '+fl.length+' plies on',{fl:fl.length});
     const b=await L.launch({geo:'kunal761',name:'g375b',store:{ct_pool:'3'}});await b.open();let ok=true;
-    try{await require('../drive/puzzles').states['train'](b);await b.page.click('[data-ct="pz-count"]');await b.settle(400);await b.page.fill('[data-ct="pz-go-num"]','57');await b.page.click('[data-ct="pz-go-btn"]');await b.settle(900);}catch(e){ok=false;L.note('B route: '+String(e.message||e).slice(0,140));}
+    try{await require('../drive/puzzles').states['train-first'](b);await b.page.click('[data-ct="pz-count"]');await b.settle(400);await b.page.fill('[data-ct="pz-go-num"]',String(G56));await b.page.click('[data-ct="pz-go-btn"]');await b.settle(900);}catch(e){ok=false;L.note('B route: '+String(e.message||e).slice(0,140));}
     const o0=await occ(b);
-    L.say(ok&&o0===fenOcc(FEN),'TC-FC-375a PRECONDITION puzzle 57 of the first rank is g56, read off the board ('+(o0===fenOcc(FEN))+')',{o0});
+    L.say(ok&&o0===fenOcc(FEN),'TC-FC-375a PRECONDITION puzzle '+G56+' of the first rank is g56, read off the board ('+(o0===fenOcc(FEN))+')',{o0});
     if(o0===fenOcc(FEN)){const mv=async(m)=>{const s=sq(m);await b.move(s.slice(0,2),s.slice(2,4),0);};
       await mv(W[0]);await b.settle(1500);await mv(W[2]);await b.settle(400);const o1=await occ(b);await b.settle(4500);const o2=await occ(b);
       L.say(o1===solved,'TC-FC-375a the solving moves are on the board (Rxe6, the reply fxe6, Qxg6+)',{o1,solved});
