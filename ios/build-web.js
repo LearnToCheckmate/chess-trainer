@@ -4,16 +4,20 @@
 //   node ios/build-web.js                  makes ios/www and ios/App/Version.xcconfig (then: npx cap sync ios)
 //   node ios/build-web.js --out <dir>      the same into another folder (the tests); --app <bundle> takes another app.js; --no-firebase leaves Google's files out
 //
-// WHAT GOES IN. The list is the service worker's own: every file the installed web app keeps for a day without a network is in the app, and nothing else.
-// app.js, lessons.js, the engine, the legal pages and the icons are copied as they are, byte for byte. index.html is the website's with six changes, and
-// each of them must find its place or this stops:
+// WHAT GOES IN. The list is the service worker's own: every file the installed web app keeps to open and to work without a network is in the app, and
+// nothing else. That is what its install stores (the app, the lessons, the icons) and what it stores behind that (the engine, the pages of text). A file
+// of the second kind that the tree does not have yet is left out and named, as the worker itself goes on without it; one of the first kind stops this.
+// app.js, lessons.js, the engine, the pages of text and the icons are copied as they are, byte for byte. index.html is the website's with six changes,
+// and each of them must find its place or this stops:
 //   1. ios/shell/shell.js is the first script: links, pages and sign in take the phone's own ways from there on.
-//   2. Google's sign in and database files are inside the app (Apple's rule 2.5.2: an app is complete in itself). Their addresses at gstatic.com become
-//      files here; they come from the npm package "firebase" of the version index.html names, which package-lock.json holds to its fingerprint.
+//   2. Google's sign in and database files are inside the app (Apple's rule 2.5.2: an app is complete in itself). Their addresses at gstatic.com, the
+//      list of four the page starts with and the ones it asks for later, become files here; they come from the npm package "firebase" of the version
+//      index.html names, which package-lock.json holds to its fingerprint.
 //   3. the file for signing in is ios/shell/auth.js, which hands the web's pop up over to the phone's own sheet.
 //   4. the page may load no program from anywhere but the app itself.
 //   5. no service worker: the files are in the app already.
-//   6. just before the app starts, the shell takes the account away while signing in is switched off (ios/switches.json).
+//   6. where the page gets ready to fetch Google's files, the shell is asked first: while signing in is switched off (ios/switches.json) it takes the
+//      account away there, and the page asks for none of them.
 // The website's address, for links the app gives out, is the one in app-settings.json.
 // version.json beside them says which build of the website it is and the fingerprint of each file.
 'use strict';
@@ -22,42 +26,58 @@ const ROOT=path.resolve(__dirname,'..'),opt=(k)=>{const i=process.argv.indexOf(k
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 const stop=(m)=>{throw new Error('build-web: '+m);};
 
-// the service worker's own list, read by running its install with stand-ins
-function kept(swFile){let list=null;const on={};const cache={addAll:async(l)=>{list=l;},put:async()=>{}};
-  vm.runInNewContext(fs.readFileSync(swFile,'utf8'),{self:{location:new URL('https://app.invalid/x/sw.js'),addEventListener:(t,f)=>{on[t]=f;},skipWaiting(){},clients:{claim(){}}},caches:{open:()=>({then:(f)=>{f(cache);return {then:()=>({})};}}),match:async()=>undefined,keys:async()=>[],delete:async()=>true},URL,Promise,Response:typeof Response==='undefined'?function(){}:Response,fetch:async()=>{throw new Error('no network');},setTimeout,clearTimeout,console});
-  if(on.install)on.install({waitUntil(){}});if(!list||list.length<8)stop('the service worker\'s list of files could not be read');
-  return [...new Set(list.map(u=>u.replace(/^\.\//,'')).map(u=>u===''?'index.html':u))];}
+// the service worker's own lists, read by running it with stand-ins: what its install stores in one step (first), and what it fetches and stores
+// behind that when the page says "keep" (later). The stand-ins answer at once, so both lists are whole when the two calls come back.
+function lists(swFile){const first=[],later=[],on={};
+  const T=(v)=>({then(f){try{const r=f?f(v):v;return r&&typeof r.then==='function'?r:T(r);}catch(e){return F(e);}},catch(){return T(v);}}),F=(e)=>({then(f,g){return g?T(g(e)):F(e);},catch(g){try{return T(g(e));}catch(x){return F(x);}}});
+  const cache={addAll:(l)=>{first.push(...l);return T();},add:(u)=>{first.push(u);return T();},put:()=>T(),match:()=>T(undefined)};
+  vm.runInNewContext(fs.readFileSync(swFile,'utf8'),{self:{location:new URL('https://app.invalid/x/sw.js'),addEventListener:(t,f)=>{on[t]=f;},skipWaiting(){return T();},clients:{claim(){return T();}}},
+    caches:{open:()=>T(cache),match:()=>T(undefined),keys:()=>T([]),delete:()=>T(true)},URL,Promise:{all:(l)=>T(l),resolve:T,reject:F},Response:function(){},
+    fetch:(u)=>{later.push(String(u&&u.url||u));return T({ok:true,clone(){return this;}});},setTimeout,clearTimeout,console});
+  if(on.install)on.install({waitUntil(){}});if(on.message)on.message({data:{kind:'keep'},waitUntil(){}});
+  const name=(l)=>[...new Set(l.map(u=>u.replace(/^\.\//,'')).map(u=>u===''?'index.html':u))];const f=name(first),l=name(later).filter(u=>!f.includes(u));
+  if(f.length<6||!f.includes('app.js')||!f.includes('index.html'))stop('the service worker\'s list of files could not be read');
+  return {first:f,later:l};}
+// every file of the two lists that this tree has; the ones of the second list it does not have are in kept.absent
+function kept(swFile){const l=lists(swFile),root=path.dirname(swFile),has=(f)=>fs.existsSync(path.join(root,f)),gone=l.first.filter(f=>!has(f));
+  if(gone.length)stop('the web app cannot open without '+gone.join(', ')+', and the tree does not have '+(gone.length>1?'them':'it'));
+  const all=l.first.concat(l.later.filter(has));all.absent=l.later.filter(f=>!has(f));return all;}
 const BUILD=/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET[^"'\\]{0,24}/;
 const GSTATIC=/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-([a-z-]+)\.js/g;
 
-function page(html,shell){let t=html;const once=(from,to,what)=>{const n=t.split(from).length-1;if(n!==1)stop('index.html: '+what+' stands there '+n+' times, not once');t=t.replace(from,()=>to);};
+const LIST=/const FILES = \[([^\]\n]*)\]\.map\(function\(n\)\{ return 'https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-' \+ n \+ '\.js'; \}\);/g;
+function page(html){let t=html;const once=(from,to,what)=>{const n=t.split(from).length-1;if(n!==1)stop('index.html: '+what+' stands there '+n+' times, not once');t=t.replace(from,()=>to);};
   once('<meta name="viewport"','<script src="./shell/shell.js"></script>\n  <meta name="viewport"','the viewport line');
   const csp=/(content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval')([^;"]*)(;)/;if(!csp.test(t))stop('index.html: the line that says where programs may come from is not as expected');t=t.replace(csp,'$1$3');
-  const versions=new Set(),parts=new Set();t=t.replace(GSTATIC,(m,v,p)=>{versions.add(v);parts.add(p);return p==='auth'?'./shell/auth.js':'./shell/firebase/firebase-'+p+'.js';});
-  if(versions.size!==1||!['app','auth','firestore','functions'].every(p=>parts.has(p)))stop('index.html: Google\'s files are not the four of one version that were expected ('+[...versions].join(', ')+': '+[...parts].join(', ')+')');
-  once('<script src="./app.js"></script>','<script>window.CTShell&&CTShell.beforeApp()</script>\n  <script src="./app.js"></script>','the line that loads the app');
+  const versions=new Set(),parts=new Set(),four=[...t.matchAll(LIST)];if(four.length!==1)stop('index.html: the list of Google\'s files the page starts with stands there '+four.length+' times, not once');
+  const first=four[0][1].split(',').map(x=>x.trim().replace(/^'|'$/g,''));versions.add(four[0][2]);first.forEach(p=>parts.add(p));
+  if(!['app','auth','firestore','functions'].every(p=>first.includes(p))||!first.every(p=>/^[a-z-]+$/.test(p)))stop('index.html: Google\'s files the page starts with are not the four that were expected ('+first.join(', ')+')');
+  t=t.replace(LIST,()=>"if (window.CTShell && !window.CTShell.cloudOn()) return;   /* the iPhone app: signing in is switched off, so there is no account and none of these is asked for */\n    const FILES = ["+four[0][1]+"].map(function(n){ return n === 'auth' ? './shell/auth.js' : './shell/firebase/firebase-' + n + '.js'; });");
+  t=t.replace(GSTATIC,(m,v,p)=>{versions.add(v);parts.add(p);return p==='auth'?'./shell/auth.js':'./shell/firebase/firebase-'+p+'.js';});
+  if(versions.size!==1)stop('index.html: Google\'s files are not of one version ('+[...versions].join(', ')+')');
   const sw=/\n  <script>\s*if \('serviceWorker' in navigator\) \{[\s\S]*?<\/script>/;if(!sw.test(t))stop('index.html: the script that starts the service worker is not as expected');t=t.replace(sw,'');
-  const from=[...t.matchAll(/(?:src|from|import)\s*(?:=|\()?\s*["'](https?:)?\/\/[^"']+["']/g)].map(m=>m[0]);if(from.length)stop('index.html still loads a program from outside: '+from.join(', '));
+  if(/serviceWorker\.register/.test(t))stop('index.html still starts a service worker');
+  const from=[...t.matchAll(/(?:src|from|import)\s*(?:=|\()?\s*["'](https?:)?\/\/[^"']+["']/g)].map(m=>m[0]).concat(t.match(/gstatic\.com\/firebasejs/g)||[]);if(from.length)stop('index.html still loads a program from outside: '+from.join(', '));
   return {html:t,version:[...versions][0],parts:[...parts]};}
 // one of Google's files, its one address outside turned into the file beside it
 function firebaseFile(text,name){const t=text.replace(/(["'])https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z-]+\.js)\1/g,'$1./$2$1');if(/(from|import)\s*\(?\s*["']https?:/.test(t))stop(name+' still loads a program from outside');return t.replace(/\n\/\/# sourceMappingURL=.*\s*$/,'\n');}
 
 function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};fs.rmSync(out,{recursive:true,force:true});
   const put=(f,b)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b);files[f]=md5(b);};
-  for(const f of kept(path.join(ROOT,'sw.js')))if(f!=='index.html')put(f,fs.readFileSync(f==='app.js'?app:path.join(ROOT,f)));
+  const k=kept(path.join(ROOT,'sw.js'));for(const f of k)if(f!=='index.html')put(f,fs.readFileSync(f==='app.js'?app:path.join(ROOT,f)));
   const p=page(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));put('index.html',Buffer.from(p.html));
   const sw=Object.assign(JSON.parse(fs.readFileSync(path.join(__dirname,'switches.json'),'utf8')),{site:JSON.parse(fs.readFileSync(path.join(ROOT,'app-settings.json'),'utf8')).address},o.switches||{});
   put('shell/shell.js','window.CTShellSwitch='+JSON.stringify(sw)+';\n'+fs.readFileSync(path.join(__dirname,'shell/shell.js'),'utf8'));put('shell/auth.js',fs.readFileSync(path.join(__dirname,'shell/auth.js')));
   if(o.firebase){const dir=o.firebase,v=JSON.parse(fs.readFileSync(path.join(dir,'package.json'),'utf8')).version;if(v!==p.version)stop('index.html names version '+p.version+' of Google\'s files and '+v+' is installed: change ios/package.json');
     for(const q of new Set([...p.parts,'app']))put('shell/firebase/firebase-'+q+'.js',Buffer.from(firebaseFile(fs.readFileSync(path.join(dir,'firebase-'+q+'.js'),'utf8'),'firebase-'+q+'.js')));}
   const bundle=fs.readFileSync(app,'utf8'),b=BUILD.exec(bundle);if(!b)stop('app.js carries no build number');
-  const info={build:b[0],number:+/#(\d+)/.exec(b[0])[1],firebase:o.firebase?p.version:null,files};fs.writeFileSync(path.join(out,'version.json'),JSON.stringify(info,null,1)+'\n');return Object.assign(info,{wants:p.version,parts:p.parts});}
+  const info={build:b[0],number:+/#(\d+)/.exec(b[0])[1],firebase:o.firebase?p.version:null,absent:k.absent,files};fs.writeFileSync(path.join(out,'version.json'),JSON.stringify(info,null,1)+'\n');return Object.assign(info,{wants:p.version,parts:p.parts});}
 
-module.exports={build,kept,page,firebaseFile,ROOT};
+module.exports={build,kept,lists,page,firebaseFile,ROOT};
 if(require.main===module){try{
   const own=!opt('--out'),out=path.resolve(opt('--out')||path.join(__dirname,'www')),fb=path.join(__dirname,'node_modules','firebase');
   if(!process.argv.includes('--no-firebase')&&!fs.existsSync(path.join(fb,'package.json')))stop('Google\'s files are not here yet: run "npm ci --ignore-scripts" in the folder ios first (or --no-firebase for a look without sign in)');
   const r=build({out,app:opt('--app')&&path.resolve(opt('--app')),firebase:process.argv.includes('--no-firebase')?null:fb});
   if(own)fs.writeFileSync(path.join(__dirname,'App','Version.xcconfig'),'// written by ios/build-web.js: the number of the website\'s build that is inside\nCURRENT_PROJECT_VERSION = '+r.number+'\n');
-  console.log('build-web: '+Object.keys(r.files).length+' files of the website\'s build '+r.build+' in '+path.relative(process.cwd(),out)+(r.firebase?', with Google\'s files '+r.firebase:', WITHOUT Google\'s files: no sign in, no online games'));
+  console.log('build-web: '+Object.keys(r.files).length+' files of the website\'s build '+r.build+' in '+path.relative(process.cwd(),out)+(r.firebase?', with Google\'s files '+r.firebase:', WITHOUT Google\'s files: no sign in, no online games')+(r.absent.length?'; the website names '+r.absent.join(', ')+', which the tree does not have yet':''));
 }catch(e){console.error(e.message);process.exitCode=1;}}

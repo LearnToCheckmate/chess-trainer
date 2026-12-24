@@ -72,7 +72,8 @@
     if(!f||!on(kind))return Promise.reject({code:'ct/sign-in-off'});
     return Promise.resolve(f.call(p,o)).catch(function(e){throw {code:CODES[e&&e.code]||'ct/sign-in-failed',message:String((e&&e.message)||'')};});}
   function on(kind){return kind==='google'?!!SW.googleClientId:kind==='apple'?SW.appleSignIn===true:false;}
-  /* called by the page just before the app starts: with no way to sign in there is no account, no sync and no online game, and the app says so itself */
-  function beforeApp(){if(!on('google')&&!on('apple')){try{delete window.CTCloud;}catch(e){}window.CTCloud=undefined;}}
-  window.CTShell={app:'ios',open:go,page:page,closePage:closePage,signIn:signIn,signInOn:on,beforeApp:beforeApp};
+  /* asked by the page where it gets ready to fetch Google's files, before the app starts: with no way to sign in there is no account, no sync and no
+     online game. The account is taken away here, the page asks for none of Google's files, and the app says itself that sign in is not available. */
+  function cloudOn(){if(on('google')||on('apple'))return true;try{delete window.CTCloud;}catch(e){}window.CTCloud=undefined;return false;}
+  window.CTShell={app:'ios',open:go,page:page,closePage:closePage,signIn:signIn,signInOn:on,cloudOn:cloudOn};
 })();

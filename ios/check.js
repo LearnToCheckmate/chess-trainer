@@ -113,7 +113,9 @@ say(!K.server,'the app is inside: no address of a website stands where the app w
 
 // 7. the web part
 {const B=require(path.join(__dirname,'build-web.js'));let r=null,e='';try{r=B.page(page);}catch(x){e=x.message;}say(!!r,'the website\'s index.html still has the six places ios/build-web.js changes',e);
-  let k=[];try{k=B.kept(at('sw.js'));}catch(x){e=x.message;}const gone=k.filter(f=>!has(f));say(k.length>=12&&['index.html','app.js','lessons.js','stockfish-18-lite-single.wasm','privacy.html'].every(f=>k.includes(f))&&!gone.length,'everything the web app keeps for a day without a network is in the app ('+k.length+' files)',e||none(gone));}
+  let k=[];try{k=B.kept(at('sw.js'));}catch(x){e=x.message;}const must=['index.html','app.js','lessons.js','stockfish-18-lite-single.js','stockfish-18-lite-single.wasm','privacy.html','terms.html','delete-account.html'].filter(f=>!k.includes(f));
+  say(k.length>=12&&!must.length,'everything the web app keeps to open and to work without a network is in the app ('+k.length+' files)',e||'not in it: '+none(must));
+  if((k.absent||[]).length)console.log('     the website\'s worker also names '+k.absent.join(', ')+', which this tree does not have yet: it comes in with the page itself');}
 const W=json('ios/switches.json')||{};
 say(Object.keys(W).sort().join()==='appleSignIn,googleClientId'&&typeof W.appleSignIn==='boolean'&&(W.googleClientId===''||/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(W.googleClientId)),'the switches: signing in with Google is '+(W.googleClientId?'on':'off')+', with Apple '+(W.appleSignIn?'on':'off'),JSON.stringify(W));
 say(!W.googleClientId||W.appleSignIn,'Google\'s sign in is never on without Apple\'s beside it (Apple\'s rule 4.8)');
