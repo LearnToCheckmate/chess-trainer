@@ -22,7 +22,7 @@
 //  TC-WB4g a second visit, both addresses used since: what is newer at the new address stays (his level, a card he has solved, an account he took off, his theme, his streak), what is newer
 //          at the old one comes (a lesson, a solved puzzle, a new account with its games), and nothing is there twice.
 //  TC-WB4h closed before it arrived: the old address has everything, the new one nothing, and the next tap brings it all.
-//  TC-WB4i arrived damaged: the new address says so in words and writes nothing; Try again brings it all.
+//  TC-WB4i arrived damaged: the new address says so in words and writes nothing; Try again brings it all - every value, the list of followed accounts by name, and every game.
 //  TC-WB4j (must not) a page at a third address that opens the new one and sends a store of its own changes nothing there.
 //  TC-WB4k the progress of another account is refused in words, and nothing is written.
 //  TC-WB4l no room: the small values are all in, only the oldest stored reviews are missing, it says so, and the old address has everything.
@@ -233,8 +233,13 @@ L.run(async()=>{
     neu.head='<script>addEventListener("message",e=>{if(e.data&&e.data.ct==="move"&&!e.data.cut&&!sessionStorage.cut){e.stopImmediatePropagation();sessionStorage.cut=1;window.__sent=e.data.text;dispatchEvent(new MessageEvent("message",{data:{ct:"move",cut:1,text:e.data.text.slice(0,-1)},origin:e.origin,source:e.source}));}},true)</script>';
     await fromMenu(b);const p=await tap(b);const bad=await until(12000,async()=>{const x=await see(p,'move-in');return x&&x.st==='bad'?x:null;});const text=await p.evaluate(()=>window.__sent||''),n1=await dump(p);await p.screenshot({path:path.join(process.env.CT_SHOTDIR||os.tmpdir(),'557-wb4-damaged-kunal761.png')}).catch(()=>{});
     L.say(!!bad&&/Not all of it arrived, so nothing was changed here/.test(bad.t)&&/still at/.test(bad.t)&&!bare(n1).length&&!Object.keys(n1.games).length&&await oldSame(),T+'TC-WB4i arrived damaged: it says so, the new address has written nothing and the old one has everything ("'+(bad?bad.t.slice(0,110):'')+'")',{bad,keys:bare(n1)});
-    neu.docs=1;neu.hold=false;const again=p.locator('[data-ct="move-in-again"]');neu.head='';await again.click({timeout:4000}).catch(()=>{});const fine=await until(15000,async()=>{const d=await dump(p);return d.keys.ct_movedin?d:null;});
-    L.say(!!fine&&!diff(strip(was.keys),strip(fine.keys)).filter(k=>!/^ct_(acct|sync)/.test(k)).length,T+'TC-WB4i Try again brings it all',fine&&show(diff(strip(was.keys),strip(fine.keys)),strip(was.keys),strip(fine.keys)));await p.close();
+    /* THE SECOND TRY IS READ AS THE FIRST TAP IS (block T): the app that would start on what arrived is held back, and EVERY value and game is compared. This line used to read the
+       store as soon as the address had its mark and then left out every value beginning ct_acct or ct_sync, thirteen of them, the list of followed accounts among them: a list lost on
+       the second try would have passed, and no later line of this block reads it [B17's finding, 24 Dec 2026]. The address was empty, so nothing may differ; the list is read by name. */
+    neu.docs=0;neu.hold=true;const again=p.locator('[data-ct="move-in-again"]');neu.head='';await again.click({timeout:4000}).catch(()=>{});const came=await arrived(p),fine=came?await dump(p):null;neu.hold=false;
+    const accts=(d)=>{try{const a=JSON.parse(d.keys.ct_accts);return Array.isArray(a)?a:null;}catch(e){return null;}},a1=accts(was),a2=fine?accts(fine):null;
+    const dk2=fine?diff(strip(was.keys),strip(fine.keys)):['nothing arrived'],dg2=fine?diff(was.games,fine.games):['nothing arrived'];
+    L.say(!!fine&&!dk2.length&&!dg2.length&&!!a1&&a1.length>=4&&J(a2)===J(a1)&&Object.keys(fine.games).length>=4,T+'TC-WB4i Try again brings it all: every value, the list of followed accounts among them ('+(a2?a2.length+' accounts':'no list')+'), and every game, each the same ('+(dk2.length+dg2.length)+' differ)',fine?{dk:show(dk2,strip(was.keys),strip(fine.keys)),dg:dg2,a2}:await words(p).catch(()=>'no page'));await p.close();
     // a stranger's page opens the new address and sends a store of its own
     await clear();const forged=text||'';const q=watch(b,await b.ctx.newPage());await q.goto(far.url+'empty.html');neu.docs=0;const w=b.ctx.waitForEvent('page',{timeout:9000});await q.evaluate(([u,t])=>{const w=window.open(u+'#move');window.__asked=0;addEventListener('message',e=>{if(e.source===w)window.__asked++;});setInterval(()=>{try{w.postMessage({ct:'move',text:t},'*');}catch(e){}},150);},[neu.url,forged]);
     const v=await w;await until(9000,()=>see(v,'move-in'));await b.settle(2500);const sv=await see(v,'move-in'),nv=await dump(v),asked=await q.evaluate(()=>window.__asked);
