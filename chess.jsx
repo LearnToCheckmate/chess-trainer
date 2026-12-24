@@ -17688,9 +17688,9 @@ function AppMain(){
   useEffect(()=>{setChatSay('');},[onTalkOpen,onlineGame&&onlineGame.id]);
   /* ON8: THE OTHER PLAYER'S THREE DOTS. Block: a running call ends first (after the block its signal could not be written), then the block counts here at once and goes to the account, where it
      holds for both (blockAdd; it takes the friendship and the requests with it). Without a connection, or before the rules are published, it holds on this device and is sent later. */
-  const blockHim=async(p)=>{setDots(null);const C=window.CTCloud;if(!p||!p.uid||!C||!cloudUser)return;const og=onlineGameRef.current;
+  const blockHim=async(p,inChat)=>{setDots(null);const C=window.CTCloud;if(!p||!p.uid||!C||!cloudUser)return;const og=onlineGameRef.current;
     if(vcStateRef.current!=='off'&&og&&[og.w,og.b].some(x=>x&&x.uid===p.uid))vcHangup(false);
-    blocksPut({...blocksRef.current,[p.uid]:{n:p.name,at:Date.now()}});toast(p.name+' is blocked. You can undo it at the end of Friends.','ok');
+    blocksPut({...blocksRef.current,[p.uid]:{n:p.name,at:Date.now()}});if(!inChat)toast(p.name+' is blocked. You can undo it at the end of Friends.','ok');/* the chat's own sheet says it, and the toast lay over its words */
     try{await netWait(C.blockAdd(p.uid,p.name));const o=blocksRef.current;if(o[p.uid])blocksPut({...o,[p.uid]:{...o[p.uid],up:1}});}catch(e){}};
   const unblockHim=async(uid)=>{const C=window.CTCloud,b=blocksRef.current[uid];if(!b||!C)return;if(needNet('friends',()=>unblockHim(uid)))return;setFriendMsg('');
     const say=(t,k)=>friendsOpen?setFriendMsg(t):toast(t,k);try{if(b.up)await netWait(C.blockEnd(uid));const o={...blocksRef.current};delete o[uid];blocksPut(o);say(b.n+' is not blocked any more.','ok');}catch(e){say('Could not unblock '+b.n+' just now. Check your connection and try again.','err');}};
@@ -21858,7 +21858,7 @@ function AppMain(){
       {dots&&cloudUser&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
         dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){}}},
         {k:'report',t:'Report '+p.name,s:'We read it. '+p.name+' is not told.',go:()=>reportOpen(p,dots.from==='chat'&&onlineGame?onlineGame.chat:[],dots.from==='chat'&&onlineGame?(onlineGame.code||onlineGame.id):'')},
-        b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p)}]}/>);})()}
+        b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p,dots.from==='chat')}]}/>);})()}
       {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}
       {rulesAsk&&cloudUser&&<ChatRules onYes={chatAgree} onNo={()=>setRulesAsk(false)}/>}
       {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
