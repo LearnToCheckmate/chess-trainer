@@ -28,6 +28,7 @@
 //   l  Home's small pieces are drawn whole for as long as they can be seen
 //   m  on a phone nothing of it is on the page: no mark, no sheet, rows of 44
 //   n  nothing scrolls and zero app errors
+//   o  each player's name is whole in its bar, 14 points or more, also in a game with a clock and the evaluation on (seen on the gallery's iPad recording, 24 Dec 2026: 'Computer' read 'C')
 // THE INSTRUMENT. The board is the widest grid of eight columns; the column is everything right of it. Buttons are found by their names and by where they stand, never by a hook this job added; the
 // list of moves by its buttons' names ('Move 12, White: Nf3').
 // CT_G593_GEOS, CT_G593_SCREENS narrow a run (a part, never the suite); CT_G593_KEEP=<folder> keeps a picture and the readings of every screen, CT_G593_FROM=<folder> runs the checks alone over
@@ -37,11 +38,11 @@ const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home');
 const PADS=['w1180h820','w1024h768','w1440h900','w1366h1024','w1920h1080','w1180h820r'],PHONES=['w761h375','w812h375r','kunal761'],INS={w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const GEOS=(process.env.CT_G593_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G593_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G593_KEEP||'',FROM=process.env.CT_G593_FROM||'',TAG=process.env.CT_G593_TAG||'';
 // every screen at the first three sizes, one of each kind at the others, four on a phone
-const FEW=['demo','tactics','train','mistakes','cpu','long','review','newgame','home'],PHONE=['demo','train','cpu','review'];
+const FEW=['demo','tactics','train','mistakes','cpu','clock','long','review','newgame','home'],PHONE=['demo','train','cpu','review'];
 const TOP=8,TITLE=48,GAP=8,ROW=50,BETWEEN=6,FOOT=12,GRAPH=130;const r1=(v)=>Math.round(v*10)/10;
 /* the board on a wide window: the window's height, or what its width leaves beside the column's least (SQ's rule before this job: 320 in a game, 270 in a lesson, 272 in Review, a fifth of the
    width and 196 at the least in Puzzles and the drills; the trainers' own: the width less 256) */
-const WIDE=(n,vw,vh,ins)=>/^(tactics|strategy)$/.test(n)?Math.min(vh,vw-256):Math.min(n==='review'?vh-ins.t-ins.b:vh,vw-20-(/^(cpu|pp|online|long)$/.test(n)?320:/^(demo|practice)$/.test(n)?270:n==='review'?272:Math.max(196,Math.round(vw*0.2))));
+const WIDE=(n,vw,vh,ins)=>/^(tactics|strategy)$/.test(n)?Math.min(vh,vw-256):Math.min(n==='review'?vh-ins.t-ins.b:vh,vw-20-(/^(cpu|clock|pp|online|long)$/.test(n)?320:/^(demo|practice)$/.test(n)?270:n==='review'?272:Math.max(196,Math.round(vw*0.2))));
 // the first 60 moves of a game of the bench, for the stand-in's long game
 const LONG=(()=>{const t=fs.readFileSync(path.join(__dirname,'..','..','claude','agents','bench','pgn','174540842570.pgn'),'utf8').replace(/\[[^\]]*\]/g,'').replace(/\{[^}]*\}/g,'');
   return t.split(/\s+/).map(x=>x.replace(/^\d+\.+/,'')).filter(x=>x&&!/^\d+\.*$/.test(x)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x)).slice(0,120);})();
@@ -68,6 +69,7 @@ const READ=()=>{const f=(v)=>Math.round(v*10)/10,cs=(e)=>getComputedStyle(e);con
     o.list=s?Object.assign(box(s),{sh:s.scrollHeight,ch:s.clientHeight,n:mv.length,cur:c?Object.assign(box(c),{n:nm(c)}):null,last:nm(mv[mv.length-1]),wx:[...new Set(mv.filter(e=>/White/.test(nm(e))).map(e=>f(e.getBoundingClientRect().left)))],bx:[...new Set(mv.filter(e=>/Black/.test(nm(e))).map(e=>f(e.getBoundingClientRect().left)))],h:[...new Set(mv.map(e=>f(e.getBoundingClientRect().height)))]}):null;}
   {const e=[...document.querySelectorAll('[role="img"],[data-ct="eval-graph"]')].find(x=>(x.getAttribute('data-ct')==='eval-graph'||/^Evaluation/.test(x.getAttribute('aria-label')||''))&&vis(x)&&x.getBoundingClientRect().left>=X-2);if(e)o.graph=box(e);}
   {const e=[...document.querySelectorAll('[data-ct="top-title"],[data-ct="lesson-name"]')/* a lesson's own name is its title line */].filter(x=>vis(x)&&x.getBoundingClientRect().right>X).sort((a,c)=>a.getBoundingClientRect().top-c.getBoundingClientRect().top)[0];if(e){const rg=document.createRange();rg.selectNodeContents(e);const r=rg.getBoundingClientRect();o.title={t:(e.innerText||'').trim(),y:f((r.top+r.bottom)/2),x:f((r.left+r.right)/2)};}}
+  o.names=[...document.querySelectorAll('[data-ct="pbar-top"],[data-ct="pbar-bottom"]')].filter(vis).map(e=>{const n=[...e.querySelectorAll('span')].find(x=>x.children.length===0&&/\p{L}{2}/u.test(x.textContent||'')&&parseInt(cs(x).fontWeight)>=700);return n?{t:n.textContent,w:n.clientWidth,sw:n.scrollWidth,fs:parseFloat(cs(n).fontSize)}:null;});
   o.pieces=g?[...g.querySelectorAll('img')].filter(e=>e.getBoundingClientRect().width>G.width/16).map(e=>{const r=e.getBoundingClientRect();return Math.floor((r.left+r.width/2-G.left)/(G.width/8))+8*Math.floor((r.top+r.height/2-G.top)/(G.width/8));}).sort((a,b)=>a-b).join('.'):'';return o;};
 // New game's two halves, by the words of its controls
 const NEWGAME=()=>{const f=(v)=>Math.round(v*10)/10,B=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>1?{l:f(r.left),t:f(r.top),r:f(r.right),b:f(r.bottom),h:f(r.height)}:null;};
@@ -78,10 +80,10 @@ const NEWGAME=()=>{const f=(v)=>Math.round(v*10)/10,B=(e)=>{if(!e)return null;co
 const PAWNS=()=>{const f=(v)=>Math.round(v*10)/10;const all=[...document.querySelectorAll('div')].filter(e=>/^ct-top[lr]w?$/.test(e.className||'')&&e.getBoundingClientRect().width>1);if(!all.length)return null;let bx=all[0].parentElement;while(bx&&getComputedStyle(bx).overflow!=='hidden')bx=bx.parentElement;const q=bx.getBoundingClientRect();
   const out=[];for(const e of all){const a=e.getAnimations()[0];if(!a){out.push({none:true});continue;}const d=a.effect.getComputedTiming();a.pause();for(let k=0;k<=20;k++){a.currentTime=(d.delay||0)+d.activeDuration*k/20;const r=e.getBoundingClientRect(),op=parseFloat(getComputedStyle(e).opacity);if(op>0.05)out.push({k,op:f(op),cut:f(Math.max(0,r.bottom-q.bottom,q.top-r.top,q.left-r.left,r.right-q.right))});}}
   return {n:all.length,box:f(q.height),worst:Math.max(0,...out.map(x=>x.cut||0)),read:out.length,none:out.filter(x=>x.none).length};};
-const S1=G591.SCREENS,SCREENS={demo:S1.demo,practice:S1.practice,tactics:S1.tactics,strategy:S1.strategy,train:S1.train,hint:S1.hint,solved:S1.solved,free:S1.free,mistakes:S1.mistakes,cpu:S1.cpu,pp:S1.pp,online:S1.online,
+const S1=G591.SCREENS,SCREENS={demo:S1.demo,practice:S1.practice,tactics:S1.tactics,strategy:S1.strategy,train:S1.train,hint:S1.hint,solved:S1.solved,free:S1.free,mistakes:S1.mistakes,cpu:S1.cpu,clock:{...S1.cpu,open:async b=>{await P.states['cpu-clock-m0'](b);await b.move('e2','e4',900);await b.settle(900);}},pp:S1.pp,online:S1.online,
   long:{store:{ct_bril_reset_v1:'1'},url:'index.html?g=ABCDE',stub:LONGSTUB,arg:LONG,open:async b=>{await b.settle(1300);}},review:S1.review,
   newgame:{open:async b=>{await P.states['setup'](b);}},home:{open:async b=>{await H.states['home'](b);}}};
-const GAMES=/^(cpu|pp|online|long)$/,ONEROW=/^(cpu|pp|online|long|review)$/,PUZ=/^(train|hint|solved|free|mistakes)$/;
+const GAMES=/^(cpu|clock|pp|online|long)$/,ONEROW=/^(cpu|clock|pp|online|long|review)$/,PUZ=/^(train|hint|solved|free|mistakes)$/;
 // the checks on one screen's readings
 function one(geo,n,o,err,errs,out){const T=geo+' '+n+': TC-LY39',phone=PHONES.includes(geo);out[n]=o;const bd=o&&o.board,ins=o?o.ins:{t:0,b:0};
   const col=o&&bd?o.btn.filter(x=>x.top):[],back=col.find(x=>/^(Back|Home|Close lesson)/.test(x.n)&&x.t<ins.t+70),menu=col.find(x=>/^Menu/.test(x.n)&&x.t<ins.t+70),low=col.length?Math.max(...col.map(x=>x.b)):0,last=col.filter(x=>x.b>=low-2);
@@ -106,6 +108,7 @@ function one(geo,n,o,err,errs,out){const T=geo+' '+n+': TC-LY39',phone=PHONES.in
   const say=K&&!ONEROW.test(n)?o.txt.filter(x=>x.on&&!x.btn&&x.t0>=K.t-1&&x.b<=K.b+1&&x.t.length>=16&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)):[],small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
   if(!ONEROW.test(n))L.say(say.length>0&&say.every(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=3&&!small.length,T+'f no word of the column is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
+  if(ONEROW.test(n))L.say(o.names.length===2&&o.names.every(x=>!!x&&x.w>0&&x.sw<=x.w+1&&x.fs>=14),T+'o each player\'s name is whole in its bar: '+o.names.map(x=>x?'"'+x.t+'" '+x.sw+' in '+x.w+' at '+x.fs:'none').join(', '),o.names);
   if(n==='cpu'||n==='review')L.say(!!o.graph&&o.graph.b-o.graph.t>=110&&o.graph.b-o.graph.t<=150&&Math.abs(o.graph.r-cr)<=2,T+'g the graph is about 130 tall: '+(o.graph?r1(o.graph.b-o.graph.t):'none'),o.graph);
   if(GAMES.test(n)){const q=o.list,sight=!!q&&!!q.cur&&q.cur.t>=q.t-1&&q.cur.b<=q.b+1;L.say(!!q&&q.wx.length===1&&q.bx.length===1&&q.bx[0]>q.wx[0]+60&&q.h.every(h=>Math.abs(h-44)<=0.6)&&q.b-q.t>=88&&!!q.cur&&q.cur.n===q.last&&sight,T+'h its moves stand in two columns, 44 tall each: '+(q?q.n+' moves, White\'s at '+q.wx.join('/')+' and Black\'s at '+q.bx.join('/')+', the list '+r1(q.b-q.t)+' tall, the last one ("'+(q.cur&&q.cur.n)+'") marked and in sight':'no list'),q);}
   const w=WIDE(n,o.vw,o.vh,ins);L.say(Math.abs(bd.r-bd.l-w)<=1&&bd.t>=-0.5&&bd.b<=o.vh+0.5&&bd.l>=2.5,T+'j the board is as large as it was: '+r1(bd.r-bd.l)+' wide ('+w+' by the rule before) at '+bd.l+','+bd.t,{board:bd,w});
