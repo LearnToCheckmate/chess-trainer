@@ -116,6 +116,14 @@
    "mustFailIn": [
     "no-filler"
    ]
+  },
+  {
+   "name": "a-piece-still-lost-is-called-saved",
+   "patch": "breaks/g556-a-piece-still-lost-is-called-saved.diff",
+   "why": "a piece counts as saved, or out of danger, while taking it still wins a minor piece for a pawn or the exchange: '9...d6 backs up your knight on g4', which a pawn takes for a pawn, and '32...Rg7 moves your rook out of danger', where a bishop can take it",
+   "mustFailIn": [
+    "no-filler"
+   ]
   }
  ],
  "timeoutSec": 1800
