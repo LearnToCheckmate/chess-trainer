@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7270,7 +7270,7 @@
+@@ -7284,7 +7284,7 @@
    if(n>TRY_RUN&&S.slice(-TRY_RUN).every(x=>typeof x==='number'&&x>=TRY_SAFE))return {k:'won',by:'safe'};
    if(!win&&g.turn===side&&Math.abs(s)<=TRY_LEVEL&&P.filter((x,i)=>i>0&&x.turn!==side).length>=TRY_HOLD)return {k:'held',by:'moves'};
    return null;}

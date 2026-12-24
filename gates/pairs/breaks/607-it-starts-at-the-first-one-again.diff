@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7283,7 +7283,7 @@
-   for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryKey(e.fen);if(!by.has(k))by.set(k,e);}
+@@ -7297,7 +7297,7 @@
+   for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryId(e);if(!by.has(k))by.set(k,e);}
    const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
    const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
 -  if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};

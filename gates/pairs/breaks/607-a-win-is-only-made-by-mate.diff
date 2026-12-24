@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7266,7 +7266,6 @@
+@@ -7280,7 +7280,6 @@
  function tryEnd(P,S,side,kind){const n=P.length,g=P[n-1],s=S[n-1],win=kind!=='endings';if(n<2)return null;if(getStatus(g)==='checkmate')return g.turn===side?{k:'lost',by:'mated'}:{k:'won',by:'mate'};
    const d=tryDraw(P);if(d)return {k:win?'drawn':'held',by:d};if(typeof s!=='number')return null;
    if(win?s<TRY_GONE:s<=-TRY_LOST)return {k:'lost',by:'lead'};

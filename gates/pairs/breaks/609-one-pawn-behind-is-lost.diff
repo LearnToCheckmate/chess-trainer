@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7266,7 +7266,7 @@
+ const TRY_GONE=100;     // under a pawn ahead the win is gone
+ const TRY_SAFE=600;     // six pawns ahead is safe,
+ const TRY_RUN=6;        // when it stays so for six half-moves
+-const TRY_LOST=300;     // three pawns behind, an ending is lost again,
++const TRY_LOST=100;     // a pawn behind, an ending is lost again,
+ const TRY_LEVEL=100;    // and within a pawn it is still held
+ const TRY_HOLD=30;      // after thirty more moves of his
+ const TRY_DEPTH=22;     // the app answers from a search this deep,

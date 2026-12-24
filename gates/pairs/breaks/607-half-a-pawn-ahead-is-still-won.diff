@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7250,7 +7250,7 @@
+@@ -7263,7 +7263,7 @@
     tryFault is the move that did it, as its place in P: the one of his moves in this try that cost him most of his winning chances, of two alike the later; of a draw it is his last. Try again starts
     one move before it (tryBack). */
  const TRY_SET=10;       // wins in one practice; the endings are practiced all of them
