@@ -39,6 +39,7 @@
 //  O (the app at his phone, the real service worker, the connection cut)
 //    TC-SC5o  after one scan with a connection the app is opened again with none, and a scan works, the reader's file coming out of the worker's keeping.
 //    TC-SC5p  a first scan with no connection says in one line that the first one needs it; with the connection back the same picture is read.
+//    TC-SC5t  a picture that is ready only after New game was left (the reader's file held back) opens nothing over the page he went to; New game opened again carries nothing of it.
 //  P (signed in as a player)
 //    TC-SC5q  the same two buttons, no window in between, and the outside reading (a double of the one cloud call) is not asked.
 //  S (the two screens at every size)
@@ -181,7 +182,14 @@ async function O(){const geo='kunal761',T=geo+' ';
   {const b=await open(geo,'o2');await settled(b);await newGame(b);const shot=await CAM.take(b,{kind:'shot',fen:MID});await b.ctx.setOffline(true);await b.settle(200);await CAM.feed(b,shot);const f=await CAM.found(b,12000);
    L.say(!!f&&f.said==='You are offline. The first scan needs a connection, later ones do not.',T+'TC-SC5p a first scan with no connection says so in one line ("'+(f?f.said||'the find screen came up':'nothing in 12 s')+'")',f);
    await b.ctx.setOffline(false);await b.settle(300);const r=await scan(b,shot);L.say(!!r.c&&r.c.placement===MID,T+'TC-SC5p with the connection back the same picture is read, without opening the app again ('+(r.c?r.c.placement:JSON.stringify(r.rd))+')',r.rd);
-   zero({errs:b.errs.filter(x=>!/ERR_INTERNET_DISCONNECTED|Failed to (fetch|load)/.test(x))},geo,'a first scan with no connection');await b.close();}}
+   zero({errs:b.errs.filter(x=>!/ERR_INTERNET_DISCONNECTED|Failed to (fetch|load)/.test(x))},geo,'a first scan with no connection');await b.close();}
+  // the reader's file is held as a slow line would, New game is left, and only then does it come
+  {const b=await open(geo,'o3');await newGame(b);const shot=await CAM.take(b,{kind:'shot',fen:MID});await b.page.evaluate(()=>{const h=document.head,put=h.appendChild.bind(h);h.appendChild=(n)=>{if(n&&n.tagName==='SCRIPT'&&/board-reader/.test(n.src)){window.__let=()=>{h.appendChild=put;put(n);};return n;}return put(n);};});
+   await CAM.feed(b,shot);await b.settle(400);const look=()=>b.page.evaluate(()=>{const on=(q)=>{const e=document.querySelector(q);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};const say=document.querySelector('[data-ct="scan-msg"]');return {held:typeof window.__let==='function',busy:on('[data-ct="scan-busy"]'),setup:on('[data-ct="setup-home"]'),find:on('[data-ct="scan-find"]'),check:on('[data-ct="scan-check"]'),read:!!window.CTBoardReader,said:say?say.innerText.trim():''};});
+   const s0=await look();await b.page.locator('[data-ct="setup-home"]').click();await b.settle(300);const s1=await look();await b.page.evaluate(()=>window.__let());const s2=await CAM.until(b,8000,()=>b.page.evaluate(()=>!!window.CTBoardReader));await b.settle(700);const s3=await look();
+   L.say(s0.held&&s0.busy&&s0.setup&&!s1.setup&&!!s2&&s3.read&&!s3.find&&!s3.check&&!s3.setup,T+'TC-SC5t a picture that is ready only after New game was left opens nothing over the page he went to ('+JSON.stringify(s3)+')',{s0,s1,s3});
+   await newGame(b);const s4=await look();const r=await scan(b,shot);L.say(s4.setup&&!s4.busy&&s4.said===''&&!!r.c&&r.c.placement===MID,T+'TC-SC5t New game opened again carries nothing of it, and the same picture chosen there is read ('+(r.c?r.c.placement:JSON.stringify(r.rd))+')',{s4,rd:r.rd});
+   zero(b,geo,'a late picture');await b.close();}}
 // ── signed in as a player ──
 async function PL(){const geo='kunal761',T=geo+' ';const b=await open(geo,'p');await newGame(b);await S().signIn(b);await b.settle(400);await b.page.evaluate(()=>{const C=window.CTCloud;window.__out=0;if(C)C.scanBoard=C._scanBoard=function(){window.__out++;return Promise.resolve({ok:true,fen:'8/8/8/8/8/8/8/8 w - - 0 1'});};});
   const who=await b.page.evaluate(()=>!!(window.CTCloud&&window.CTCloud.user));const shot=await CAM.take(b,{kind:'shot',fen:MID});const r=await scan(b,shot,{camera:true});const out=await b.page.evaluate(()=>window.__out);

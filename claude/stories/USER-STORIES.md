@@ -4012,7 +4012,7 @@ As a player, signed in or not, I give the app a screenshot, a printed diagram or
 - Find the board shows my picture with a frame on the board. Where the frame is wrong I drag a corner; near its place it goes there by itself. (TC-SC5e, TC-SC5h, TC-SC5l, TC-SC5r)
 - Read the board takes 2 seconds or less on my phone and opens Check the board, with the squares the reader is least sure of marked. (TC-SC5d, TC-SC5i, TC-SC5k, TC-SC5r)
 - The board stands the way my picture shows it. Which side is at the bottom comes from the pieces; where they do not tell, I am asked. (TC-SC5d, TC-SC5i, TC-SC5n)
-- My picture goes nowhere. The app fetches the reader once, at my first scan and not before; after that a scan makes no request and works with no connection. A first scan with no connection tells me so in one line. (TC-SC5a, TC-SC5f, TC-SC5j, TC-SC5o, TC-SC5p)
+- My picture goes nowhere. The app fetches the reader once, at my first scan and not before; after that a scan makes no request and works with no connection. A first scan with no connection tells me so in one line, and one that comes in after I left New game opens nothing over what I am doing. (TC-SC5a, TC-SC5f, TC-SC5j, TC-SC5o, TC-SC5p, TC-SC5t)
 - On pieces it has never seen the reader gets at least 99 of 100 squares right on screenshots and 97 on photos of a screen and on printed diagrams. A reader that has not been measured so is not let in. (TC-SC5b, TC-SC5c)
 - What it cannot read it says plainly: wooden boards cannot be read yet. Then I can set the board up by hand. (TC-SC5m)
 ### US-R386 I can ask why a move was good or bad and get an answer, if I say that I am 18 or older

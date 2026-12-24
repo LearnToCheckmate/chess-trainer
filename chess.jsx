@@ -11721,6 +11721,7 @@ function AppMain(){
   const playEndRef=useRef(null);
   const [timeCtrl,setTimeCtrl]=useState(null);      // null | {label,init,inc}
   const [playSetup,setPlaySetup]=useState(false);   // pre-game setup screen shown when entering Play
+  const playSetupRef=useRef(false);playSetupRef.current=playSetup;   // SC5: a picture that is ready after New game was left opens nothing (scanFile)
   const [soonMsg,setSoonMsg]=useState('');   // 'coming soon' note for Play-with-friends / Tournaments tiles
   /* batch 14 (jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18, its remainder: the dead sheet
      code). #466 kept a setupSrc ('review' | 'scan') here so the sheet's terminal note could tell a SCANNED finished board to scan another.
@@ -17364,6 +17365,7 @@ function AppMain(){
     img.onload=()=>{
       readerLoad().then((R)=>{
         try{ URL.revokeObjectURL(url); }catch(_){}
+        if(!playSetupRef.current){ setScanBusy(false); setScanMsg(''); return; }   /* the first scan waits for the reader's file, on a slow line up to half a minute: New game was left meanwhile, and nothing opens over the game or the page he went to */
         const max=1280; let w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
         if(!w||!h){ setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); return; }
         const k=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
@@ -17376,7 +17378,7 @@ function AppMain(){
         try{ URL.revokeObjectURL(url); }catch(_){}
         setScanBusy(false);
         const lost=e&&(e.message==='reader-load'||e.message==='reader-empty');
-        setScanMsg(lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
+        setScanMsg(!playSetupRef.current?'':lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
       });
     };
     img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); };

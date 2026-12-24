@@ -3156,6 +3156,7 @@ once: claude/agents/shots/557-wb1-same-before-and-after.txt.
 | TC-SC5q | US-R395 | Gate 580, signed in as a player: Scan with camera reads the picture on the phone too, no window in between, and the account is asked for nothing. |
 | TC-SC5r | US-R395 | Gate 580 at 375x761, 320x568, 812x375 with his real side insets and 1280x800: Find the board in its three states has its picture, four handles and buttons whole on the screen, every target 44 or more, no words under 12 points, none cut, nothing scrolls, the picture in one place; a held corner goes with the finger; Check the board marks a square under a thumb and says to check it. One picture of each (557-sc5-*). |
 | TC-SC5s | US-R395 | Gate 580: zero app errors in every launch. |
+| TC-SC5t | US-R395 | Gate 580: the reader's file is held back as a slow line would, New game is left for Home, and then the file comes: nothing opens over Home; New game opened again carries no message and no spinner of it, and the same picture chosen there is read. |
 
 ## Registered at batch 18 from the gate's own source - Ask why runs on Claude for players who say they are 18 or older (gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js)
 
