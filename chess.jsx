@@ -7044,7 +7044,7 @@ function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(
      ask for the same move and SPOT_SAME of them at the most do in all, and no more than SPOT_ONE are from one game, as long as there are others; the rest follow in the same order.
      had(position): he has been through it, so it comes after the ones he has not.
    spotProve(p,rows,deep) looks at one of them deeper. The right move is the engine's there. A position where nothing he played was SPOT_MISS or more under it is no slip after all and leaves
-     the practice (false); null: the engine gave no answer.
+     the practice (false); null: the engine gave no answer. known: he has practiced it before and it waits for its day (wake, in the app), so what his games did there is not asked again.
    spotRun(c,rows,deep) plays it on and answers the card he practices, a puzzle of one move or more: sol, his moves; reply, what the other side plays after each - what the players he met
      played in that position (rows), the most common first, and from says in how many of his games; else the engine's best, from 0 - and with each move of his also, the second move where it is
      within SPOT_NEAR of the best (0.3: right too), only, that no other move is, and cps, what the best is worth. SPOT_REPLIES replies at the most. After a reply of the engine's he is asked
@@ -7067,12 +7067,12 @@ function spotDeal(rows,reads,openings,had,c){const R=(rows||[]).slice(0,SPOT_REA
   for(;;){const last=out.length?out[out.length-1].san:'',ok=(p)=>!out.includes(p)&&(n[p.san]||0)<SPOT_SAME&&(g[p.at[0][0]]||0)<SPOT_ONE,f=A.find(ok),p=f&&(A.find(x=>ok(x)&&x.san!==last&&old(x)===old(f))||f);if(!p)break;
     out.push(p);n[p.san]=(n[p.san]||0)+1;g[p.at[0][0]]=(g[p.at[0][0]]||0)+1;}
   return out.concat(A.filter(p=>!out.includes(p)));}
-async function spotProve(p,rows,deep){const g=fromFEN(spotFen(p.fen)),side=g.turn,v=await deep(toFEN(g));if(!v)return null;const bm=v.best&&uciToMove(g,v.best);if(!bm)return false;let slip=false,last=null;const did=[];
+async function spotProve(p,rows,deep,known){const g=fromFEN(spotFen(p.fen)),side=g.turn,v=await deep(toFEN(g));if(!v)return null;const bm=v.best&&uciToMove(g,v.best);if(!bm)return false;let slip=false,last=null;const did=[];
   for(const [k,i] of p.at){const r=(rows||[]).find(x=>x.k===k),s=r&&r.sans[i]?cleanSAN(r.sans[i]):'';if(!s)continue;
     if(!last&&i>0){const L=loadSANs(r.sans.slice(0,i)),y=L.plies[i-1];if(y)last=[_mvUci(y.move),L.positions[i-1].board[y.move.tr][y.move.tc]?1:0];}   // the move that led here, and whether it took something
-    if(did.includes(s))continue;did.push(s);const m=findMoveBySAN(g,s);if(!m||_mvUci(m)===v.best)continue;const g2=makeMove(g,m),st=getStatus(g2);let is=st==='checkmate'?1000:st==='stalemate'?0:null;
+    if(known||did.includes(s))continue;did.push(s);const m=findMoveBySAN(g,s);if(!m||_mvUci(m)===v.best)continue;const g2=makeMove(g,m),st=getStatus(g2);let is=st==='checkmate'?1000:st==='stalemate'?0:null;
     if(is===null){const z=await deep(toFEN(g2));if(!z)return null;is=spotHis(z.cp,side);}if(spotHis(v.cp,side)-is>=SPOT_MISS)slip=true;}
-  if(!slip)return false;const san=spotSan(g,bm);return {fen:p.fen,uci:v.best,san,at:p.at,missed:san===p.san?p.missed:p.at.length,last,v};}
+  if(!slip&&!known)return false;const san=spotSan(g,bm);return {fen:p.fen,uci:v.best,san,at:p.at,missed:san===p.san?p.missed:p.at.length,last,v};}
 // what the players he met played in this position (rows: his games with this colour), the most common first, with the games it was played in; null where none of them came here
 function spotReply(rows,g){const p=gamesPos(g),by={};for(const r of rows||[]){const i=gamesLook(r).all.indexOf(p);if(i<0||i+1>=r.sans.length)continue;const s=cleanSAN(r.sans[i+1]);(by[s]||(by[s]=[])).push(r.k);}
   const s=Object.keys(by).filter(x=>findMoveBySAN(g,x)).sort((a,b)=>(by[b].length-by[a].length)||(a<b?-1:1))[0];return s?{san:s,keys:by[s]}:null;}
@@ -20557,8 +20557,17 @@ function AppMain(){
          read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
          stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
          (back). A search that fails (the phone slept over it, another one cut it off) is no reason to stop: it is asked for again, three times in a row, and what is ready by then is kept. ready answers false
-         where he has left, or where that did not help either: the spot waits for the next visit, the reading goes on, and it stops where nothing answers it any more (miss). */
-      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set();
+         where he has left, or where that did not help either: the spot waits for the next visit, the reading goes on, and it stops where nothing answers it any more (miss).
+         DR14, THE ONES THAT WAIT FOR THEIR DAY ARE HIS AND NOT THIS PHONE'S (wake): what he did comes with his account (ct_spotwork), this set does not. After a sign-out, on a new phone and on his other
+         phone the deal left them out, because they wait, and no set had them, so they never came back. Every one that waits goes into back, its card made here where there is none: out of the
+         games of the spot that slipped there (the deal), or else out of the ones that stood there (came). One that none of his games here came to stays where it is, in ct_spotwork alone. */
+      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set(),thrice=async(f)=>{let x=null;for(let k=0;k<3&&!x&&!dead;k++){if(k)await rest(400);x=await f();}return x;};
+      const came=async(s,f)=>{const at=[];for(const r of s.rows.slice(0,SPOT_READ)){await rest(0);if(dead)return null;const i=loadSANs(r.sans).positions.findIndex(g=>toFEN(g).split(' ').slice(0,4).join(' ')===f);if(i>=0&&i<r.sans.length)at.push([r.k,i,r.at]);}return at.length?{fen:f,san:'',at,missed:at.length}:null;};
+      const wake=async(s)=>!!(await thrice(async()=>{const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,D=spotDeal(s.rows,reads,undefined,null,s);
+        for(const f of Object.keys(w)){let c=K.c[f];if(!w[f].again||P.cards.includes(f)||P.back.includes(f))continue;
+          if(!c||typeof c==='number'){const p=D.find(x=>x.fen===f)||await came(s,f);if(dead)return false;if(!p)continue;const v=await spotProve(p,s.rows,ask,true);if(v===null)return false;if(!v)continue;c=await spotRun(v,rows,ask);if(c===null)return false;K.c[f]={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};}
+          P.back.push(f);spotSave(K);show();}
+        return true;}));
       /* DR15 and DR19: EVERY GAME IS READ TO ITS END, once, for the two cards of the whole games (wholeRead, kept in w). A game that is read for its spot is read to its end right after it, with the
          same asker, so what the engine has said of a position is not asked for again. The rest come after everything the spots need: on the page one after another, on the list SPOT_FEW games every
          SPOT_REST, as there. A few new numbers are shown without finding the spots again (tell). */
@@ -20566,11 +20575,11 @@ function AppMain(){
       const whole=async(r,g,asker)=>{const it=loadSteps(parsePGN(g.pgn));let x,u=Date.now();while(!(x=it.next()).done){if(Date.now()-u<8)continue;await rest(0);if(dead)return false;u=Date.now();}
         const v=await wholeRead(x.value,r.side,r.res,awayTimed(g.pgn),asker);if(dead||!v)return false;K.w[r.k]=v;await quick(r,g,x.value,asker);return !dead;};
       const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
-      const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
+      const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return wake(s);
         const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again));prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
-        let C=null;for(let k=0;k<3&&!C&&!dead;k++){if(k)await rest(400);C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});}if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
+        const C=await thrice(()=>spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();}));if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
         if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
-        spotSave(K);prep=null;show();return true;};
+        spotSave(K);prep=null;show();return wake(s);};
       while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s)))miss++;continue;}
         if(!(q=next()))break;const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;

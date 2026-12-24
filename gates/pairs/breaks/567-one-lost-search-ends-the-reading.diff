@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20568,7 +20568,7 @@
+@@ -20578,7 +20578,7 @@
        const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
-       const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
+       const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return wake(s);
          const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again));prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
--        let C=null;for(let k=0;k<3&&!C&&!dead;k++){if(k)await rest(400);C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});}if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
-+        let C=null;for(let k=0;k<1&&!C&&!dead;k++){if(k)await rest(400);C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});}if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
+-        const C=await thrice(()=>spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();}));if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
++        const C=await (async(f)=>f())(()=>spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();}));if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
          if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
-         spotSave(K);prep=null;show();return true;};
+         spotSave(K);prep=null;show();return wake(s);};
        while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s)))miss++;continue;}
