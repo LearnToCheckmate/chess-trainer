@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6449,7 +6449,7 @@
+ function spotAims(g,mv){if(g.board[mv.tr][mv.tc]||mv.epCap)return '';const nb=applyMove(g.board,mv);let x='';
+   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c===g.turn||q.t==='k'||q.t==='p'||!moveHits(nb,mv.tr,mv.tc,r,c))continue;const s=q.t.toUpperCase()+rc2sq(r,c);if(!x||SPOT_WORTH[s[0]]>SPOT_WORTH[x[0]])x=s;}
+   return x;}
+-async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.length,me=r.side==='b'?-1:1,got={};if(!N)return {a:null,b:null,m:[]};
++async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.length,me=1,got={};if(!N)return {a:null,b:null,m:[]};
+   const at=async(i)=>{if(got[i])return got[i];const g=R.positions[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);return v&&typeof v.cp==='number'&&isFinite(v.cp)?(got[i]=v):null;};
+   const his=(v)=>Math.max(-1000,Math.min(1000,me*v.cp));let a=old&&typeof old.a==='number'?old.a:null;
+   if(a===null){const v=await at(Math.min(20,N));if(!v)return null;a=his(v);}if(!whole)return {a};

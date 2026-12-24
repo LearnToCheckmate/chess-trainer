@@ -1,0 +1,60 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--175",
+ "about": "Batch 18, B14, gate 175's red at 320x520 (Thu 24 Dec 2026; WB6 asks it at 320x548 since, where the box is still short: 60): where the screen's height decides the board, the card box over it is 56 tall, and inside 8 of padding its switch left 6 points for the task, so its first line was drawn with its foot cut - on every Tactics card as it opens and on Strategy's eyes line alike (his pick of 23 Nov on Q68: whole lines only, then the more tap). The box keeps one whole line now by giving up its own padding. Graded on the cards as they open (CT_G175_LOOK_ONLY): at 320x548 every card draws one line whole under its switch and none part in, part out; at every size the board and the card box stand where they stood and as big, and on his phone in a browser tab (375x761), at 320x568 and at 375x667, whose box always held a line, the switch and the first line are where they were. NOT covered here: the lines after a wrong move (the job file tactics-strategy-wrong-chess-and-messages-2026-11-12); his look on a phone.",
+ "gate": "gates/regress/175-tactics-strategy-claims-hold.js",
+ "checks": [
+  "TC-R299 "
+ ],
+ "env": {
+  "CT_G175_LOOK_ONLY": "1",
+  "CT_G175_NO_SIDEWAYS": "1"
+ },
+ "build": "always",
+ "situations": [
+  {
+   "name": "320x548, where the box is short",
+   "match": "^w320h548 "
+  },
+  {
+   "name": "his phone",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "375x667",
+   "match": "^w375h667 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-short-card-keeps-its-padding",
+   "patch": "breaks/175-the-short-card-keeps-its-padding.diff",
+   "why": "the tree before: the short box keeps 8 of padding over and under, so its one line is drawn with its foot cut",
+   "mustFailIn": [
+    "320x548, where the box is short"
+   ]
+  },
+  {
+   "name": "the-board-gives-the-room-for-the-line",
+   "patch": "breaks/175-the-board-gives-the-room-for-the-line.diff",
+   "why": "the other way to get the line whole: the box grows by 8 and the board gives them, narrower than the screen at 320x548",
+   "mustFailIn": [
+    "320x548, where the box is short"
+   ]
+  },
+  {
+   "name": "every-card-gives-up-its-padding",
+   "patch": "breaks/175-every-card-gives-up-its-padding.diff",
+   "why": "the mend is not kept to the short box: every phone's card loses its padding and its words stand at its edge",
+   "mustFailIn": [
+    "his phone",
+    "320x568",
+    "375x667"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

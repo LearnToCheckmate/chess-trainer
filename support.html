@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title data-app="Support · {name}">Support · Chess Trainer</title>
+<style>
+:root{--bg:#0f1217;--ac:#6ea8fe;--ac2:#9cc1ff;--tx:#e7ecf3;--mut:#9aa6b6;--bd:rgba(255,255,255,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--bd);margin-bottom:22px}
+header.top a{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0}/* batch 18 LY31: 44 to a finger, the header as tall as it was */
+.logo{font-weight:800;font-size:18px;color:#fff;letter-spacing:.2px}.logo span{color:var(--ac)}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.wrap p a,.wrap li a{text-decoration:underline;text-underline-offset:2px}
+h1{font-size:26px;margin:.2em 0 .1em;color:#fff}.upd{color:var(--mut);font-size:13px;margin-bottom:18px}
+h2{font-size:19px;line-height:1.35;margin:1.9em 0 .5em;color:var(--ac2)}
+ul{padding-left:1.2em;margin:.5em 0}li{margin:.4em 0}
+.ph{color:#ffd27a;font-weight:600}
+.reach{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:4px 14px;margin:16px 0}
+.qa h3{font-size:17px;line-height:1.35;margin:1.3em 0 .2em;color:#fff}
+.qa p{margin:.2em 0 .6em}
+nav.legal{display:flex;gap:0 14px;flex-wrap:wrap;margin-top:36px;padding-top:8px;border-top:1px solid var(--bd);font-size:14px}
+nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}/* LY31: 44 to a finger, the rows touching */
+footer{color:var(--mut);font-size:13px;margin-top:26px}
+</style>
+</head>
+<body>
+<!-- batch 18 WB3: the page both stores send people to for help (Apple: "Support URL", Google: the listing's website). How to reach us comes first, because
+     both stores ask for it. The address and the operator come from app-settings.json (gates/app-settings.js writes them) and are Kunal's to give: until
+     then the page marks the place. data-s names each sentence; store/pages/proof.tsv holds its proof. Every button is named here as the app names it. -->
+<div class="wrap">
+<header class="top"><div class="logo" data-app="logo">Chess<span>Trainer</span></div><a href="./">‹ Back to app</a></header>
+
+<h1>Support</h1>
+<div class="upd" data-s="s-updated">Last updated: 24 December 2026</div>
+
+<h2>Write to us</h2>
+<div class="reach">
+<p data-s="s-reach">Our email address: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span><br><span data-app="name">Chess Trainer</span> is run by <span class="ph" data-app="seller" data-gap="[to be added: operator name or company]">[to be added: operator name or company]</span>.</p>
+<p data-s="s-reach-for">Write to us about anything: a problem, a question, an idea, or another player who behaves badly.</p>
+</div>
+
+<h2>What to send with a problem</h2>
+<ul>
+<li data-s="s-send-what">What you did, what you expected, and what happened instead.</li>
+<li data-s="s-send-version">The version. It is at the foot of the menu, for example "Version 557".</li>
+<li data-s="s-send-device">Your phone, tablet or computer, and the browser if you use one.</li>
+<li data-s="s-send-picture">A picture of the screen, if you can.</li>
+<li data-s="s-send-game">For an online game, its code. For a review, the game itself: tap the three dots at the top of the review, then <strong>Copy this game</strong>.</li>
+<li data-s="s-send-nopass">Never a password. The app has none of its own, and we will not ask you for one.</li>
+</ul>
+
+<h2>Common questions</h2>
+<div class="qa">
+<h3>Do I need an account?</h3>
+<p data-s="q-account">No. Lessons, puzzles, reviews and games against the computer work without one. Sign in to have your progress on all your devices, to play online and to add friends.</p>
+
+<h3>My progress is not on my other device.</h3>
+<p data-s="q-progress">Sign in with the same Google account on both: tap the round button at the top of Home, beside the menu. Progress you made signed out is only on the device where you made it. Sign in there once and it goes into your account.</p>
+
+<h3>How do I get my Chess.com or Lichess games in?</h3>
+<p data-s="q-import">Open Review, tap <strong>Add games</strong>, choose the site, type your username and tap the download button. You can also paste one game there as a PGN.</p>
+
+<h3>Some of my older games are missing.</h3>
+<p data-s="q-older">The app fetches your newest games first. Go to the end of the list and tap <strong>Load older games</strong>.</p>
+
+<h3>Why does a review take a while?</h3>
+<p data-s="q-review">The chess engine works on your own device. A quick review takes about 20 seconds, the deepest one about 8 minutes, and an older phone takes longer. Keep the app open while it works.</p>
+
+<h3>Can I ask why a move was bad?</h3>
+<p data-s="q-askwhy">Every review says it in words, move by move. Asking a question of your own, with Ask why, is not open to players yet. Once it is, Claude answers it, an AI made by Anthropic, for players who say they are 18 or older.</p>
+
+<h3>What works without a connection?</h3>
+<p data-s="q-offline">Lessons, puzzles and games against the computer, and your saved games. Fetching games, online games, friends, online puzzles and videos need a connection.</p>
+
+<h3>Another player was rude or made me feel unsafe.</h3>
+<p data-s="q-rude">Tap the three dots beside their name, in the chat of your game or in Friends. <strong>Block</strong> ends messages, calls and new games between you at once, and they are not told. <strong>Report</strong> sends us what is wrong and the last messages: we read every report, and we can remove messages and close accounts.</p>
+<p data-s="q-rude-more">Only friends can video call each other. To get no calls at all, open <strong>Chat &amp; video call</strong> and switch off "Let friends video call me". The <a href="./terms.html#players">rules for playing with others</a> are in the Terms.</p>
+
+<h3>Is there something to buy?</h3>
+<p data-s="q-buy">No. Pro is coming, and there is nothing to buy yet.</p>
+
+<h3>The app does not open, or says "Something went wrong".</h3>
+<p data-s="q-broken">Tap <strong>Reload</strong>, or close the app and open it again. Your progress is saved on your device. If it happens again, write to us.</p>
+
+<h3>How do I delete my account?</h3>
+<p data-s="q-delete">In the app, at any time. <a href="./delete-account.html">Delete your account</a> shows every step.</p>
+
+<h3>What do you keep about me?</h3>
+<p data-s="q-data">The <a href="./privacy.html">Privacy Policy</a> lists it, thing by thing, with how long it stays and how to remove it.</p>
+</div>
+
+<nav class="legal"><a href="./support.html">Support</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
+<footer>© 2026 <span data-app="name">Chess Trainer</span>. All rights reserved.</footer>
+</div>
+</body>
+</html>

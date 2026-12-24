@@ -8,17 +8,22 @@
 <style>
 :root{--bg:#0f1217;--ac:#6ea8fe;--ac2:#9cc1ff;--tx:#e7ecf3;--mut:#9aa6b6;--bd:rgba(255,255,255,.10)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--bd);margin-bottom:22px}
 header.top a{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0}/* batch 18 LY31: 44 to a finger, the header as tall as it was */
 .logo{font-weight:800;font-size:18px;color:#fff;letter-spacing:.2px}.logo span{color:var(--ac)}
 a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.wrap p a,.wrap li a{text-decoration:underline;text-underline-offset:2px}
 h1{font-size:26px;margin:.2em 0 .1em;color:#fff}.upd{color:var(--mut);font-size:13px;margin-bottom:18px}
-h2{font-size:18px;margin:1.8em 0 .5em;color:var(--ac2)}
-ul{padding-left:1.2em}li{margin:.3em 0}
+h2{font-size:19px;line-height:1.35;margin:1.9em 0 .5em;color:var(--ac2)}
+ul{padding-left:1.2em;margin:.5em 0}li{margin:.35em 0}
 .note{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:14px;margin:18px 0}
 .ph{color:#ffd27a;font-weight:600}
+.short{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:10px 14px 10px 32px;margin:14px 0}
+.kind{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:14px 0;background:rgba(255,255,255,.025)}
+.kind h3{font-size:17px;line-height:1.35;margin:0 0 .4em;color:#fff}
+.kind p{margin:.5em 0}.kind b{color:var(--ac2)}
 nav.legal{display:flex;gap:0 14px;flex-wrap:wrap;margin-top:36px;padding-top:8px;border-top:1px solid var(--bd);font-size:14px}
 nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}/* LY31: 44 to a finger, the rows touching */
 footer{color:var(--mut);font-size:13px;margin-top:26px}
@@ -26,108 +31,282 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 </head>
 <body>
 <!-- #550 wording check TXT-01..04 (Kunal "Batch 10", 12 Nov 2026): the facts below are NOT YET GIVEN and must not be invented.
-     Fill in every <span class="ph">[to be added: ...]</span> / [to be confirmed], then remove the draft sentence in the .note box and the
-     "(draft)" mark beside the legal links in the app's Menu (chess.jsx, search LEGAL_DRAFT). -->
+     Fill in every [to be added: ...], then remove the draft sentence in the .note box and the "(draft)" mark beside the legal links in the app's
+     Menu (chess.jsx, search LEGAL_DRAFT). The operator and the contact come from app-settings.json (gates/app-settings.js writes them).
+     batch 18 WB3: EVERY SENTENCE HERE HAS ITS PROOF. data-s names the sentence; store/pages/proof.tsv says which line of the code makes it true, or
+     which service's own page says so, or that it is Kunal's to say. Change a sentence and gate 518 goes red until its proof has been read again.
+     data-kind names a kind of data (the answers for the stores' forms use the same names), data-host the addresses the app talks to.
+     batch 18 AC6: the two lists data-list are compared with the app. Each data-sync names what the app sends to the account (SYNC_KEYS and the other
+     saves in chess.jsx, and the fields index.html writes to users/{uid}), each data-device something kept on the device only, each data-store a
+     collection the cloud keeps. Gate 441 goes red when the page and the app differ, so a new synced thing is added here in the same change. -->
 <div class="wrap">
 <header class="top"><div class="logo" data-app="logo">Chess<span>Trainer</span></div><a href="./">‹ Back to app</a></header>
 
 <h1>Privacy Policy</h1>
-<div class="upd">Last updated: <span class="ph">[to be added: publication date]</span></div>
+<div class="upd" data-s="updated">Last updated: 24 December 2026</div>
 
-<p data-app-in="name=Chess Trainer">This policy says what Chess Trainer ("we", "us", the "app") keeps on your device, what it stores in the cloud, who else sees it, and which outside services your device talks to. It describes what the app actually does.</p>
+<p data-s="intro">This is the privacy policy of <span data-app="name">Chess Trainer</span> ("the app"). For each kind of data it says what is kept, why, where, for how long and how to remove it, and it names every service the app uses.</p>
 
-<div class="note">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.<br>Operator: <span class="ph" data-app="seller" data-gap="[to be added: operator name or company]">[to be added: operator name or company]</span> · Contact: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span></div>
+<div class="note" data-s="who-we-are">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.<br>"We" are the people who run the app. Operator: <span class="ph" data-app="seller" data-gap="[to be added: operator name or company]">[to be added: operator name or company]</span> · Contact: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span></div>
 
-<h2>If you never sign in</h2>
-<p>Everything stays on your device, in your browser's storage: your lesson and puzzle progress, ratings and streaks, saved mistakes and brilliant moves, saved coach games, settings, any Chess.com or Lichess usernames you link, the games imported from them (kept in your browser's database), your game reviews, notes you type into the feedback box, and a cache of opponents' countries looked up for the review screen. Nothing of this is sent to us. Clearing the site's data in your browser removes it.</p>
+<h2>In short</h2>
+<ul class="short">
+<li data-s="short-free">You can use the app without an account. What it keeps then stays on your device.</li>
+<li data-s="short-account">If you sign in with Google, your progress is kept in your account too, so it is there on your other devices.</li>
+<li data-s="short-ads">There are no ads and no trackers, and we do not sell your data.</li>
+<li data-s="short-ai">Photo to board and Ask why are switched on for the developer's own account only, so no photo and no question of yours goes to an AI service such as Google's Gemini or Anthropic's Claude.</li>
+<li data-s="short-delete">You can delete your account, and what is in it, in the app at any time.</li>
+</ul>
 
-<h2>If you sign in with Google</h2>
-<ul>
-<li><strong>From Google.</strong> Google Firebase Authentication gives the app a user ID, your display name, your profile photo and your email address. The email is shown only to you, in the Account sheet. The app's own records do not store it; our payments setup (Stripe's Firebase extension) keeps it with your Stripe customer record.</li>
-<!-- batch 18 AC6: this list is compared with the app. Each data-sync names what the app sends to the account (SYNC_KEYS and the other saves in chess.jsx, and the
-     fields index.html writes to users/{uid}), each data-device something kept on the device only, each data-store a collection the cloud keeps. Gate 441 goes red
-     when the page and the app differ, so a new synced thing is added here in the same change. -->
-<li><strong>What is synced to your account</strong> (Google Cloud Firestore, under your user ID), so it is there on your other devices:
+<h2>Kept on your device</h2>
+<div class="kind" data-kind="device">
+<h3>What you do in the app</h3>
+<p data-s="dev-what"><b>What:</b> Your lesson and puzzle progress, ratings and streaks. Your saved mistakes and brilliant moves. Your coach games, the games you paste into Review, the last games you finished here and the game you are in the middle of. Your ticks in Tactics &amp; strategy. The Chess.com and Lichess usernames you type, the games fetched for them, and your game reviews. The countries of the players in games you reviewed. Your settings.</p>
+<p data-s="dev-why"><b>Why:</b> So that the app opens where you left off.</p>
+<p data-s="dev-where"><b>Where:</b> In your browser's own storage for this site. If you never sign in, none of it is sent to us.</p>
+<p data-s="dev-long"><b>How long:</b> Until you remove it, or your browser clears this site's data.</p>
+<p data-s="dev-remove"><b>To remove it:</b> Clear this site's data in your browser's settings. If you are signed in, you can also sign out and leave "Remove my data from this device" ticked.</p>
+</div>
+
+<h2>Kept in your account, when you sign in</h2>
+<p data-s="acct-choice">Signing in is your choice, and it is done with your Google account. The first time you sign in, what is already on this device goes into your account.</p>
+
+<div class="kind" data-kind="identity">
+<h3>Who you are</h3>
+<p data-s="id-what"><b>What:</b> A user ID, your name, your email address and your profile photo, as Google gives them to the app.</p>
+<p data-s="id-why"><b>Why:</b> To know it is you on each device, and to show the people you play who you are.</p>
+<p data-s="id-where"><b>Where:</b> In Google Firebase Authentication, Google's sign-in service.</p>
+<p data-s="id-seen"><b>Who sees it:</b> The people you play see your name and photo. Friends and players nearby see your name. Your email is shown only to you, in the menu and the Account sheet.</p>
+<p data-s="id-long"><b>How long:</b> Until you delete your account. Google says it then clears it from its systems within 180 days, and that it keeps the internet (IP) address of a sign-in for a few weeks, against misuse.</p>
+<p data-s="id-remove"><b>To remove it:</b> Delete your account.</p>
+</div>
+
+<div class="kind" data-kind="progress">
+<h3>Your progress and settings</h3>
+<p data-s="prog-what"><b>What:</b> This is what goes into your account:</p>
 <ul data-list="synced">
-<li data-sync="ct_learnprog ct_train ct_lessonfin ct_lastlesson">Lesson progress: the lines you have learned, your opening training, the lessons you finished and the last one you opened.</li>
-<li data-sync="ct_daily ct_daily3 ct_achv">Your daily goals, streaks and achievements.</li>
-<li data-sync="pz ct_pzshown">Puzzle progress: the puzzles you solved or were shown, your points and your puzzle streak.</li>
-<li data-sync="ct_tacsolved">Your ticks in Tactics &amp; strategy.</li>
-<li data-sync="ct_rating ct_rated">Your rating, and which online games are already counted in it.</li>
-<li data-sync="ct_elo ct_bot">The computer's level and the opponent you chose.</li>
-<li data-sync="ct_gamestats ct_gdepth">Game statistics: for each game you reviewed, its date, the two players' names and how many moves of each grade you played; and the review depth you picked for a game.</li>
-<li data-sync="ct_mymistakes ct_mybrilliancies">Your saved mistakes and brilliant moves: the position, the move and a sentence about it.</li>
-<li data-sync="ct_followbril">The brilliant moves of players you follow, with their usernames.</li>
-<li data-sync="ct_coachgames">Your coach games, with their notes.</li>
-<li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree">Your Coach: its look, the lessons you are aiming for, your tier, and how many free looks you have used.</li>
-<li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
-<li data-sync="handle" data-app-in="name=Chess Trainer">Your Chess Trainer username, the @name friends add you by.</li>
-<li data-sync="theme skin ct_pieceSet ct_depth ct_hideEval ct_evalgraph ct_sound hintprefs">Settings: board colors, style, piece set, board depth, the evaluation bar and graph, sound, and hint preferences.</li>
-<li data-sync="games">The codes of your online games.</li>
-</ul></li>
-<li><strong>Not synced.</strong> These stay on this device:
+<li data-sync="ct_learnprog ct_train ct_lessonfin ct_firststeps ct_lastlesson" data-s="sync-lessons">Lesson progress: the lines you have learned, your opening training, the lessons you finished, your place in First steps and which of its lessons are done, and the last lesson you opened.</li>
+<li data-sync="ct_daily ct_daily3 ct_achv" data-s="sync-daily">Your daily goals, streaks and achievements.</li>
+<li data-sync="pz ct_pzshown" data-s="sync-puzzles">Puzzle progress: the puzzles you solved or were shown, your points and your puzzle streak.</li>
+<li data-sync="ct_tacsolved" data-s="sync-tactics">Your ticks in Tactics &amp; strategy.</li>
+<li data-sync="ct_rating ct_rated" data-s="sync-rating">Your rating, and which online games are already counted in it.</li>
+<li data-sync="ct_elo ct_bot" data-s="sync-level">The computer's level and the opponent you chose.</li>
+<li data-sync="ct_gamestats ct_gdepth" data-s="sync-stats">Game statistics: for each game you reviewed, its date, the two players' names and how many moves of each grade you played; and the review depth you picked for a game.</li>
+<li data-sync="ct_mymistakes ct_mybrilliancies" data-s="sync-cards">Your saved mistakes and brilliant moves: the position, the move and a sentence about it.</li>
+<li data-sync="ct_followbril" data-s="sync-followed">The brilliant moves of players you follow, with their usernames.</li>
+<li data-sync="ct_coachgames" data-s="sync-coachgames">Your coach games, with their notes.</li>
+<li data-sync="ct_pasted" data-s="sync-pasted">The newest 20 games you pasted into Review and the last 30 games you finished here (against the computer, in Pass &amp; Play or online), with their game reviews while there is room.</li>
+<li data-sync="ct_chatok" data-s="sync-chatok">That you agreed to the rules for chat.</li>
+<li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
+<li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
+<li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
+<li data-sync="ask18" data-s="sync-ask18">Whether you said that you are 18 or older, for Ask why.</li>
+<li data-sync="theme skin ct_pieceSet ct_depth ct_hideEval ct_evalgraph ct_sound hintprefs" data-s="sync-settings">Settings: board colors, style, piece set, board depth, the evaluation bar and graph, sound, and hint preferences.</li>
+<li data-sync="games" data-s="sync-codes">The codes of your online games.</li>
+</ul>
+<p data-s="prog-why"><b>Why:</b> So that it is there on your other devices.</p>
+<p data-s="prog-where"><b>Where:</b> In Google Cloud Firestore, our database, under your user ID.</p>
+<p data-s="prog-seen"><b>Who sees it:</b> No other player. We can open the database, for example to look into a problem you tell us about.</p>
+<p data-s="prog-long"><b>How long:</b> Until you delete your account. Signing out does not remove it from your account.</p>
+<p data-s="prog-remove"><b>To remove it:</b> Delete your account. A Chess.com or Lichess account, or a game you pasted or played here, that you remove in Review leaves your account too.</p>
+</div>
+
+<div class="kind">
+<h3>What stays on the device</h3>
+<p data-s="nosync">These are not in your account. They stay on this device, also when you are signed in:</p>
 <ul data-list="device">
-<li data-device="acctgames">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
-<li data-device="ct_pasted">The games you paste into Review, and the last 30 games you finish here: against the computer, in Pass &amp; Play or online. The app cannot fetch these again.</li>
-<li data-device="ct_keptgame">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
-<li data-device="ct_evalcache ct_anapart ct_acctwait">Your game reviews (the engine's work, move by move).</li>
-<li data-device="ct_askwhy">The questions you ask with Ask why in a review, and the answers.</li>
-<li data-device="ct_feedback_notes ct_feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
-</ul></li>
-<li data-store="_limits"><strong>Daily counts.</strong> Our server counts, under the user ID, the board photos and Ask why questions an account sends each day, for the daily limits, and keeps no photo and no question. Now that both are for the developer's own account only (see below), nothing new is counted for you. Counts from photos you sent before that are not removed when you delete your account.</li>
-<li data-store="customers"><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>
+<li data-device="acctgames" data-s="only-imported">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
+<li data-s="only-pasted">Games you pasted that are older than your newest 20. The app cannot fetch these again.</li>
+<li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
+<li data-device="ct_evalcache ct_anapart ct_acctwait ct_spots" data-s="only-reviews">Your other game reviews (the engine's work, move by move).</li>
+<li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
+<li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul>
+</div>
 
-<h2>What other players can see</h2>
+<div class="kind">
+<h3>Alerts</h3>
+<p data-store="pushTokens" data-s="alerts-later">Alerts on your phone (a friend has moved, a friend challenges you, your streak would end tonight) are not switched on yet. Once they are and you turn one on, the address that alerts reach your phone by is kept in your account until you turn them all off, sign out on that phone or delete your account. With the evening alert on, your account also keeps how far your phone's clock is from UTC, and when you last had the app open around half past seven in the evening, until you turn that alert off, sign out on that phone or delete your account.</p>
+</div>
+
+<h2>When you play or meet other people</h2>
+<p data-s="meet-signedin">You need to be signed in for all of this.</p>
+
+<div class="kind" data-kind="games" data-store="games">
+<h3>Online games</h3>
+<p data-s="game-what"><b>What:</b> The two players' names, photos, ratings and number of rated games, the moves, the clocks, the result, and the messages you write in the game.</p>
+<p data-s="game-why"><b>Why:</b> To play the game, and to keep it for both of you.</p>
+<p data-s="game-where"><b>Where:</b> In the game's record in Google Cloud Firestore.</p>
+<p data-s="game-seen"><b>Who sees it:</b> Only the two players. While an invite is waiting for its second player, anyone signed in who has the game code can see your name, photo, rating and the chosen clock.</p>
+<p data-s="game-long"><b>How long:</b> With no end date, because it is your opponent's game too.</p>
+<p data-s="game-remove"><b>To remove it:</b> Delete your account. Your name and photo in your games are then replaced with "Deleted player" and your messages are removed. The moves and the result stay for your opponent. Invites nobody accepted are deleted.</p>
+</div>
+
+<div class="kind" data-kind="quickmatch" data-store="mm">
+<h3>Quick match</h3>
+<p data-s="mm-what"><b>What:</b> Your name, your photo and the clock you chose, in a waiting list.</p>
+<p data-s="mm-why"><b>Why:</b> To find you an opponent.</p>
+<p data-s="mm-where"><b>Where:</b> In Google Cloud Firestore. Other signed-in players can see the list.</p>
+<p data-s="mm-long"><b>How long:</b> Until a game is found or you stop looking. If you close the app while it is looking, you stay in the list until your next search ends, you sign out or you delete your account.</p>
+<p data-s="mm-remove"><b>To remove it:</b> Tap Cancel.</p>
+</div>
+
+<div class="kind" data-kind="friends" data-store="usernames friendReqs friends">
+<h3>Friends</h3>
+<p data-s="fr-what"><b>What:</b> Your username, the friend requests you send and get, and who your friends are.</p>
+<p data-s="fr-why"><b>Why:</b> So that friends can find and add you.</p>
+<p data-s="fr-given">The app gives you a username the first time you open Friends: your Chess.com or Lichess username if you linked one, or else your first name. You can change it there.</p>
+<p data-s="fr-where"><b>Where:</b> In Google Cloud Firestore.</p>
+<p data-s="fr-seen"><b>Who sees it:</b> Any signed-in player can look up a username. A request shows your name to the person you send it to. Your friends see your name and your username. No other player sees who your friends are.</p>
+<p data-s="fr-long"><b>How long:</b> A request, until it is answered. A friendship, until one of you removes it. A username, until you change it.</p>
+<p data-s="fr-remove"><b>To remove it:</b> In Friends, tap the three dots beside a friend, then <strong>Remove friend</strong>, to end a friendship. Delete your account and all of it goes.</p>
+</div>
+
+<div class="kind" data-kind="reports" data-store="blocks reports">
+<h3>Blocked players and reports</h3>
+<p data-s="rep-what"><b>What:</b> The players you block. And when you report a player: your name and theirs, what is wrong, the code of the game and its last messages.</p>
+<p data-s="rep-why"><b>Why:</b> So that a blocked player cannot reach you, and so that we can act on a report.</p>
+<p data-s="rep-where"><b>Where:</b> In Google Cloud Firestore. The players you block are kept on this device too, so a block counts at once.</p>
+<p data-s="rep-seen"><b>Who sees it:</b> The players you blocked, only you: they are not told. A report, only us.</p>
+<p data-s="rep-long"><b>How long:</b> A block, until you take it back or delete your account. A report has no end date yet.</p>
+<p data-s="rep-remove"><b>To remove it:</b> Tap <strong>Unblock</strong> at the end of Friends. For a report, write to us.</p>
+</div>
+
+<div class="kind" data-kind="tournaments" data-store="tournaments">
+<h3>Tournaments</h3>
+<p data-s="to-what"><b>What:</b> The tournament's name, its host, and the name and photo of each player who joins.</p>
+<p data-s="to-why"><b>Why:</b> To show who plays and to pair the players.</p>
+<p data-s="to-where"><b>Where:</b> In Google Cloud Firestore. Every signed-in player can see it.</p>
+<p data-s="to-long"><b>How long:</b> Until you delete your account.</p>
+<p data-s="to-remove"><b>To remove it:</b> Delete your account. The tournaments you host are then deleted, and so is your place in others.</p>
+</div>
+
+<div class="kind" data-kind="nearby" data-store="nearby">
+<h3>Play nearby</h3>
+<p data-s="near-what"><b>What:</b> Your name and a rough area, only if you turn it on. The area is your position rounded to about 11 km, or only the first part of the postcode you type (for example the first three digits of a US ZIP code). Your exact position does not leave your device.</p>
+<p data-s="near-why"><b>Why:</b> So that players near you can find you.</p>
+<p data-s="near-where"><b>Where:</b> In Google Cloud Firestore. Other signed-in players can see it. The app shows you only to those in the same area.</p>
+<p data-s="near-long"><b>How long:</b> Until you tap Stop, delete your account, or sign out with a connection. The app stops showing you to others after 14 days.</p>
+<p data-s="near-remove"><b>To remove it:</b> Tap Stop.</p>
+</div>
+
+<div class="kind" data-kind="calls">
+<h3>Video calls</h3>
+<p data-s="call-what"><b>What:</b> Your camera and microphone, only after you start or answer a call. Only friends can call each other. Picture and sound go straight from your device to your opponent's. They do not pass through us and we do not record them.</p>
+<p data-s="call-why"><b>Why:</b> So that the two of you can see and hear each other.</p>
+<p data-s="call-ip">To connect, the two devices tell each other their internet (IP) address, so each of you can see the other's. Google's STUN servers help them find each other.</p>
+<p data-s="call-where"><b>Where:</b> These connection details are written in the game's record. Only the two players can read them.</p>
+<p data-s="call-long"><b>How long:</b> Until the next call in that game, or until you delete your account.</p>
+<p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let friends video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
+</div>
+
+<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answer 281 A): the app draws the two scan buttons for the developer's own account alone,
+     and the server function refuses every other account. Gate 569 TC-SC4c reads these sentences: each one that names Gemini says whose account. -->
+<h2>Photo to board</h2>
+<p data-s="ai-owner">Photo to board (reading a position from a photo) is switched on for the developer's own account only. On every other account, and when nobody is signed in, the app does not show it.</p>
+<p data-s="ai-yours">No photo and no question of yours goes to Google's Gemini service: our server sends it photos from the developer's own account alone, and refuses every other account before it reads, counts or sends anything.</p>
+<p data-s="ai-before">Until this was switched off, a signed-in player could send a photo of a board. We kept none of these photos. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse; nothing but the developer's own account sends anything there now.</p>
+
+<!-- batch 18 SC7 (jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23; his answer 292 A): Claude answers Ask why. It is built and not open: chess.jsx ASK_LIVE_DEFAULT is
+     false. The day it opens, "ask-shut" goes, and the short list, the device list and the daily counts say the new state: claude/agents/sc7/the-day-it-opens.md. Gates 518 and 571
+     are red until the page and the app's switch agree. -->
+<h2>Ask why</h2>
+<p data-s="ask-shut">Ask why, which answers a question about a move in a review, is not open to players yet. Today only the developer's own account has it, and the app shows it to nobody else. This is what happens once it is open.</p>
+<div class="kind" data-kind="ask">
+<h3>Your questions to Claude</h3>
+<p data-s="ask-who">Ask why is answered by Claude, an AI made by Anthropic. Our server asks it; your device does not.</p>
+<p data-s="ask-what"><b>What:</b> Your question, the position on the board, the moves of the game, and your last questions about that game with their answers. The names of the players, the clock times and the notes in the game are left out.</p>
+<p data-s="ask-why"><b>Why:</b> So that you get an answer.</p>
+<p data-s="ask-age">It is for players who say they are 18 or older. The app asks you once, before your first question, and keeps your yes in your account. It does not ask for your date of birth.</p>
+<p data-s="ask-where"><b>Where:</b> Our server passes your question on and keeps neither the question nor the answer. Its log keeps how long the two were and what they cost, without a name. Your questions and answers stay on your own device.</p>
+<p data-s="ask-long"><b>How long:</b> Anthropic says it deletes what it was sent within 30 days, unless it has to look into misuse or the law asks for more, and that it does not train its AI with it.</p>
+<p data-s="ask-remove"><b>To remove it:</b> To take your yes back, open the menu, then More settings, and switch off "Ask why: I am 18 or older". No question is sent after that.</p>
+</div>
+
+<div class="kind" data-kind="counts" data-store="_limits">
+<h3>Daily counts</h3>
+<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Now that both are on the developer's own account only, nothing new is counted for you; a count from photos you sent before stays.</p>
+<p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
+<p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
+<p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>
+<p data-s="cnt-remove"><b>To remove it:</b> Write to us, and we remove them.</p>
+</div>
+
+<h2>Payments</h2>
+<div class="kind" data-kind="payments" data-store="customers">
+<h3>Pro</h3>
+<p data-s="pay-now">Pro is not on sale yet, so there is nothing to buy in the app.</p>
+<p data-s="pay-what"><b>What:</b> If you have or had Pro: Stripe, the payment service, has your payment details and your email. We never see your card number. Our database keeps your Stripe customer number and whether your subscription is active. If we gave you Pro ourselves, it keeps a note that says so.</p>
+<p data-s="pay-why"><b>Why:</b> To switch Pro on for you, and to let you manage or cancel it.</p>
+<p data-s="pay-where"><b>Where:</b> At Stripe, and in Google Cloud Firestore. No other player can see it.</p>
+<p data-s="pay-long"><b>How long:</b> Stripe keeps the billing records it must keep by law. What our own database holds about your subscription has no end date yet, also when you delete your account.</p>
+<p data-s="pay-remove"><b>To remove it:</b> Write to us, and we remove our copy.</p>
+</div>
+
+<h2>Services your device talks to</h2>
+<p data-s="svc-ip">Each of these sees your internet (IP) address, as every website does.</p>
 <ul>
-<li data-store="games"><strong>Online games.</strong> Your display name, photo and rating are shown to your opponent. The moves, clocks, result and the in-game chat are stored in the game's record, which only the two players can read. While an invite is waiting for its second player, anyone signed in who has the game code can see the host's name, photo, rating and the chosen clock.</li>
-<li data-store="mm"><strong>Quick match.</strong> While you are searching, signed-in players who are also searching can see your name, photo and time control.</li>
-<li data-store="tournaments"><strong>Tournaments.</strong> A tournament's name, host and players (name and photo) are visible to every signed-in player.</li>
-<li data-store="usernames friendReqs friends"><strong>Friends.</strong> Friends add you by your username (for example @kunal). The app suggests one the first time you open Friends - your chess.com or Lichess username if you linked one, or else your first name - and you can change it. Any signed-in player can look up a username to find the account it belongs to, which is how a request reaches you, and your friends see your username under your name. A friend request shows the recipient your name. Your friends list is visible only to you and each friend.</li>
-<li data-store="nearby"><strong>Play nearby (optional).</strong> If you turn it on, your name and a coarse area are stored so nearby players can find you: your position rounded to about 11 km, or only the area part of the postcode you type (for example the first three digits of a US ZIP code). It is removed when you turn nearby off, sign out, or delete your account.</li>
+<li data-s="svc-github" data-host="self"><strong>GitHub Pages</strong> serves the app. It logs each visitor's internet address, for security.</li>
+<li data-s="svc-firebase" data-host="www.gstatic.com apis.google.com *.firebaseapp.com *.firebasestorage.app"><strong>Google Firebase</strong>: the code for signing in, each time you open the app; and sign-in, the database and our server when you use them.</li>
+<li data-s="svc-fonts" data-host="fonts.googleapis.com"><strong>Google Fonts</strong>: the lettering, each time you open the app.</li>
+<li data-s="svc-photos" data-host="*.googleusercontent.com"><strong>Google</strong>: your profile photo, and the photos of the players you meet.</li>
+<li data-s="svc-stun" data-host="stun.l.google.com stun1.l.google.com"><strong>Google's STUN servers</strong>: only for a video call.</li>
+<li data-s="svc-chess" data-host="api.chess.com lichess.org"><strong>Chess.com and Lichess</strong>: the usernames you link or follow, each time your list of games comes up in Review and when you fetch games; and the two players' names of a game from there that you review, to show their countries. Lichess also when you open the online puzzles.</li>
+<li data-s="svc-youtube" data-host="www.youtube-nocookie.com www.youtube.com youtu.be"><strong>YouTube</strong>: only when you open a lesson's video.</li>
+<li data-s="svc-stripe"><strong>Stripe</strong>: only when you open Manage subscription.</li>
 </ul>
+<p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> is asked by our server, not by your device, and for the developer's own account only.</p>
+<p data-s="svc-claude" data-host="api.anthropic.com"><strong>Anthropic</strong>, whose Claude answers Ask why, is asked by our server too, not by your device.</p>
+<p data-s="svc-protect">Firebase and Stripe work for us, and their terms bind them to protect your data at least as well as this page says. The other services get only what stands beside their names, and they follow their own privacy policies.</p>
+<p data-s="svc-none">There are no ads and no analytics in the app. It sets no cookies of its own and sends no notifications. We do not sell your data. The chess engine runs on your own device.</p>
 
-<h2>Video calls (optional)</h2>
-<p>A call uses your camera and microphone only after you start or accept it. The call connects your device <strong>directly</strong> to your opponent's, which means each of you can see the other's internet (IP) address. Google's public STUN servers help the two devices find each other. The connection details are stored in a call record that only the two players can read. Calls are not recorded.</p>
-
-<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the app draws the scan buttons and Ask why for the developer's
-     own account alone, and the two server functions refuse every other account (functions/index.js isOwner). Gate 569 TC-SC4c reads the sentences below. -->
-<h2>Photo to board and Ask why</h2>
-<p>Photo to board (reading a position from a photo) and Ask why (a question about a move in a review) are switched on for the developer's own account only. No photo and no question of yours goes to Google's Gemini service, which reads them for the developer's own account alone.</p>
-
-<h2>Outside services your device contacts</h2>
-<ul>
-<li><strong>Google Fonts</strong> (fonts.googleapis.com, fonts.gstatic.com) and <strong>www.gstatic.com</strong> (the Firebase code), on every load. Like any web request these see your IP address.</li>
-<li><strong>Google Firebase</strong> (sign-in, database, server functions), when you sign in or use online features.</li>
-<li><strong>Stripe</strong>, when you open checkout or manage your subscription.</li>
-<li><strong>Chess.com and Lichess</strong> (api.chess.com, lichess.org), only when you import games, look up opponents' countries in a review, or load Lichess puzzles. The usernames you enter are sent to them.</li>
-<li><strong>YouTube</strong> (youtube-nocookie.com), only when you open a lesson video.</li>
-<li><strong>Google STUN servers</strong> and your opponent's device, during a video call.</li>
-<li><strong>Google Gemini</strong>, asked by our server for Photo to board and Ask why, on the developer's own account only.</li>
-<li>Our <strong>website host</strong> (GitHub Pages), which serves the app.</li>
-</ul>
-<p>The chess engine (Stockfish) runs entirely on your device. There is no analytics and no advertising, and we do not sell personal information. Diagnostics are sent only if you choose to copy and share them yourself.</p>
-
-<h2>Storage and security</h2>
-<p>Cloud data is protected by database access rules: your synced progress is readable only by you, a game only by its two players, and a call only by the two players in it. No method of storage or transmission is perfectly secure.</p>
+<h2>How it is protected</h2>
+<p data-s="sec-https">Everything the app sends to these services travels encrypted (HTTPS), and Google encrypts what it stores.</p>
+<p data-s="sec-rules">Rules in our database decide who may read what: your progress, only you; a game and its calls, only its two players. No way of storing or sending data is perfectly safe.</p>
 
 <h2>Signing out on a shared device</h2>
-<p>When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and game reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The games you pasted and the game you are in the middle of are only on the device too, and so are the games you finished here; once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
+<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and their reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The game you are in the middle of is only on the device too, and so are pasted games older than your newest 20. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
 
 <h2>Deleting your account</h2>
-<p>In the app, open <strong>Account</strong> and tap <strong>Delete account</strong>. After Google confirms it is you, the app deletes your synced data, your Quick match and Play nearby entries, your friend requests and friendships, your username, the tournaments you host and your entries in others, the call records of your games and any game invites nobody has accepted; it replaces your name and photo with "Deleted player" and removes your chat lines in your other games (the moves and results stay for your opponents); then it deletes your sign-in account, and clears the device. If you have Pro, cancel it first in Manage subscription. Stripe keeps billing records it must keep by law. See <a href="./delete-account.html">Delete account</a>. You can also ask us at <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>
-<p>Depending on where you live you may have further rights (for example under the GDPR or the CCPA). Contact us to use them.</p>
+<p data-s="del-how">Open the app, tap the round Account button at the top of Home, beside the menu, and tap <strong>Delete account</strong>. The page <a href="./delete-account.html">Delete your account</a> has every step, what is deleted, and what is kept and for how long.</p>
+<p data-s="del-ask">You can also ask us to do it: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>
 
-<h2>Children's privacy</h2>
-<p>The app is not directed to children under <span class="ph">[to be added: minimum age]</span>, and we do not knowingly collect personal information from them. If you believe a child has signed in, contact us and we will remove the account.</p>
+<h2>Your choices and rights</h2>
+<p data-s="cho-perm">The app asks for your camera, microphone or position only when you use something that needs it. You can say no, and you can take a permission back in the settings of your browser or phone.</p>
+<p data-s="cho-rights">The law where you live may give you more rights: to see your data, correct it, take it with you or have it deleted. In Europe this law is called the GDPR, in California the CCPA. Write to us to use them.</p>
+
+<h2>Children</h2>
+<p data-s="kids">The app is not meant for children under 13, and we do not knowingly collect their data. If you believe a child under 13 has signed in, write to us and we will remove the account.</p>
+<p data-s="kids-store">Once the app is in Google Play and the App Store: some US states make the store tell an app the age group of the person who uses it, such as 13 to 15. The app asks the store for it only where such a law holds.</p>
+<p data-s="kids-use">The app uses the age group for two things only. Under 13 there is no account, and so no online games, no chat, no calls and no tournaments. Under 18 there is no Ask why. There is also no account while a parent's yes is missing, or while the store does not know an age it has to know.</p>
+<p data-s="kids-kept">The age group is in the open app on your phone and nowhere else. It is not saved, it is not sent to us, and nobody else gets it.</p>
 
 <h2>Changes to this policy</h2>
-<p>We will update the date at the top of this page when the policy changes.</p>
+<p data-s="changes">When this policy changes, the date at the top of the page changes with it.</p>
+
+<h2>Credits</h2>
+<p data-s="cred-engine">The chess engine in the app is <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, by the Stockfish developers, in its form for browsers, <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>. Both are free software under the <a href="./licenses.html#gpl-3">GNU General Public License, version 3</a>. The two names lead to their source code.</p>
+<p data-s="cred-pieces">Four styles of pieces in the app were drawn by other people, who let everybody use them:</p>
+<ul>
+<li data-s="cred-classic"><b>Classic:</b> Colin M.L. Burnett. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
+<li data-s="cred-merida"><b>Merida:</b> Armando Hernandez Marroquin. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
+<li data-s="cred-chessnut"><b>Chessnut:</b> Alexis Luengas. License: <a href="./licenses.html#apache-2">Apache License 2.0</a>.</li>
+<li data-s="cred-spatial"><b>Spatial:</b> Maurizio Monge. License: <a href="./licenses.html#mit">MIT License</a>.</li>
+</ul>
+<!-- batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23): the makers of what the board reader (board-reader-1.js) was trained on. gates/board-reader/SETS.tsv is
+     the whole list, with each license, source and commit; none of their files is in the app or in the repository. Gate 580 TC-SC5c holds that each maker is named here. -->
+<p data-s="cred-reader">The app's board reader learned what a chess piece looks like from pictures we made ourselves. In them are pieces we drew, the app's own styles, and pieces, icons and letters that other people share with everybody. None of their drawings is in the app. Our thanks go to:</p>
+<ul>
+<li data-s="cred-by"><b>Under the Creative Commons Attribution license:</b> Nikolay Anzarov (Papercut), neverRare (Kiwen Suwi) and Fonticons (Font Awesome Free), <a href="https://creativecommons.org/licenses/by/4.0/">version 4.0</a>; Skoll of game-icons.net, <a href="https://creativecommons.org/licenses/by/3.0/">version 3.0</a>.</li>
+<li data-s="cred-open"><b>Under the MIT, ISC and Apache 2.0 licenses:</b> Maurizio Monge (Fantasy, Celtic and Eyes), Paweł Kuna (Tabler Icons), Icons8 (Line Awesome), the makers of Lucide, and Google (Material Symbols).</li>
+<li data-s="cred-letters"><b>Under licenses of their own for letters, or under none:</b> the makers of DejaVu, Noto Sans Symbols 2, GNU Unifont, JuliaMono and STIX Two Math, and RhosGFX, whose pieces are free for any use.</li>
+</ul>
+<p data-s="cred-licenses">The <a href="./licenses.html">Licenses</a> page has each license word for word, also with no connection.</p>
 
 <h2>Contact</h2>
-<p>Questions about this policy? Email <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>
+<p data-s="contact">Questions about your data or this policy? Write to us: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>. The <a href="./support.html">Support</a> page has answers to common questions.</p>
 
-<nav class="legal"><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
+<nav class="legal"><a href="./support.html">Support</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
 <footer data-app-in="name=Chess Trainer">© 2026 Chess Trainer. All rights reserved.</footer>
 </div>
 </body>

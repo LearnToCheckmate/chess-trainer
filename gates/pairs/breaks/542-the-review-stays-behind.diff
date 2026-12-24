@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a28ae5c..4a01cab 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1479,3 +1479,3 @@ function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return
+   return JSON.stringify(pasteTold(a.filter(r=>r&&r.id&&typeof r.pgn==='string')).map(({rv,...r})=>{if(left<=0)return r;const h=pasteReview(r,all)||(rv&&rv.k&&rv.e?[rv.k,rv.e]:null);if(!h)return r;
+-    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
++    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return r;}));}
+ /* an online game's own text, from its record: both names, the ratings it holds, its result, and how it ended in the words a game's last screen gives its review (playedPgn) */

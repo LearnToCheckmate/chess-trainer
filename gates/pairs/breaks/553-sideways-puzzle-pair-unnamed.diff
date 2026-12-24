@@ -1,23 +1,24 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..15c7fe2 100644
+index f2b79e04..d2fb063b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20099,6 +20099,6 @@ function AppMain(){
-             return(<div data-ct="pz-count-row" style={{display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
+@@ -23386,15 +23386,15 @@ function AppMain(){
+             </div>);   /* own (LY39): in a right column too narrow for it between the arrows (236 on a 1024x768 iPad) it has a row of its own, over the icons */
+           if(wide&&pzRail&&sideW<294 /* batch 17 LY20: six on the row (Flip) need 6x44+5x6 = 294; was 244 for five */){const _at=pzAt,_cur=_at==null?pzHistN-1:_at;
+             return(<>{padSide&&pzGoEl()}{padSide&&_pzCnt(true)}<div data-ct="pz-count-row" style={{display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
 -              <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
 +              <RowBtn ct="pz-prev" label={(wide&&pzRail)?'':'Previous puzzle'} dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
                <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
                <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
 -              <RowBtn ct="pz-next" label="Next puzzle" dis={_atLast} onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
 +              <RowBtn ct="pz-next" label={(wide&&pzRail)?'':'Next puzzle'} dis={_atLast} onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
-             </div>);}
-@@ -20112,3 +20112,3 @@ function AppMain(){
+             </div></>);}
            return(<div data-ct="pz-count-row" data-pzw={_pzW?'1':undefined} style={{display:'grid',gridTemplateColumns:_pzW?((wide&&pzRowBare)?'44px minmax(0,1fr) 44px' /* batch 18 LY25: sideways, once the words have gone the two ends are the 44 icons of the row above and the count takes the rest */:'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)') /* batch 18 PZ10 (his Desk 215 pick A, and A2 'Headers, take 2'): upright, three boxes - Previous, the count, Next - the outer two the same width, the count the widest; was the six columns below */:'repeat(6,minmax(0,1fr))' /* batch 17 LY20: six, as the row above now holds Flip. Was: the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
 -            <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
 +            <RowBtn ct="pz-prev" label={(wide&&pzRail)?'':'Previous puzzle'} dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
-             {pzGoEl()}<div data-ct="pz-count" aria-live="polite" role="button" tabIndex={0} aria-haspopup="dialog" title="Tap to go to a puzzle number" onClick={()=>setPzGo({v:'',err:''})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPzGo({v:'',err:''});}}} style={{cursor:'pointer',gridColumn:_pzW?'2 / 3':'2 / 6' /* batch 17 LY20: over the middle four */,..._pzBox,minWidth:0,position:'relative',minHeight:pzCntMin||undefined /* #555 B1: the height the count and its 'solved' line take together, before and after the solve, so the row does not grow on a solve */,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
-@@ -20118,3 +20118,3 @@ function AppMain(){
-             </div>
+             {pzGoEl()}{_pzCnt()}
 -            <RowBtn ct="pz-next" label="Next puzzle" dis={_atLast} onClick={pzGoNext} pzw={_pzW}>{_pzWords&&<span data-ct="pz-next-word" style={_pzWord}>Next</span>}<span style={{display:'flex',opacity:(_pzW&&_atLast)?.45:1}}><NavTri dir="right" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span></RowBtn>
 +            <RowBtn ct="pz-next" label={(wide&&pzRail)?'':'Next puzzle'} dis={_atLast} onClick={pzGoNext} pzw={_pzW}>{_pzWords&&<span data-ct="pz-next-word" style={_pzWord}>Next</span>}<span style={{display:'flex',opacity:(_pzW&&_atLast)?.45:1}}><NavTri dir="right" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span></RowBtn>
            </div>);})()}
+         {/* batch 18 LY39: the word buttons (Hint, Show, Reset over Prev and Next) that a computer's window and an iPad held sideways still had are gone: the two rows above are every screen's */}
+       </div>);})()}

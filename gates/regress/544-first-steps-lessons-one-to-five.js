@@ -7,13 +7,14 @@
 // the pieces"]: nothing in the app taught how a piece moves - New to chess opened the Italian Game. The course is ten lessons of about two minutes on the Tactics page's layout: one line
 // at the top, the words in the white bubble, the board full size in the same place, then the bulb, the eye and Flip, then Previous, "Lesson 4 of 10" and Next. This gate holds the
 // page and lessons 1 to 5 (the board and the squares; rook, bishop and queen; the king; the knight; the pawn, and becoming a queen); gate 545 holds lessons 6 to 10 and the way in.
-// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); and the words as they were approved
+// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); the course's words and positions out of lessons.js (window.CTFIRST;
+// CT_LESSONS names another copy), where they live since 24 Dec 2026 so that the bundle Home waits for does not carry them; and the words as they were approved
 // (claude/agents/first-steps/first-steps.md). gates/drive/first-steps.js holds the three to one another and says how a step is walked.
 // GEOMETRY: the sizes the job names - his phone (kunal761, R19), 375x667, 320x568 (se), an iPad upright (820x1180), and sideways his phone with its real insets (812x375,
 // 0,21,47,47) and 568x320. THE ENGINE BRANCH: see the first line.
 //  node, no browser:
 //  (a) DENOMINATOR ten lessons in the app and in the document, 25 steps in lessons 1 to 5; every title, sentence, bulb line and last line is the approved one, and every board is the
-//      one the document names;
+//      one the document names; the words and positions are read from the lessons file, none of their sentences stands in the app's own source, and the app's count (FS_N) is the file's;
 //  (b) what is right comes from the app's move rules: the squares to tap, the fewest moves - counted here from the rules, counted by the page, and written in the document;
 //  (c) no wrong tap is met with silence: every square that is not right gets a line of its own; the document's own wrong taps get the document's own lines;
 //  at each size, in a browser:
@@ -24,7 +25,7 @@
 //  (h) a wrong tap gets the document's line in the red ink, counts nothing and marks its square (every wrong tap of the document on his phone, the first of each step elsewhere);
 //  (i) done right the count runs up ("3 of 8 found"), each step ends with its own line, a line to read waits for Go on, the others go on by themselves; each lesson ends with its
 //      last line and Next lesson;
-//  (j) the words are 14 points on 18 and whole: all of them shown at every step on his phone, at 375x667, on the iPad and on his phone held sideways; in whole lines with the rest
+//  (j) the words are 14 points on 18 (on the iPad 18 on 25, LY37) and whole: all of them shown at every step on his phone, at 375x667, on the iPad and on his phone held sideways; in whole lines with the rest
 //      reached by scrolling the bubble at 320x568 and 568x320; the bubble stays off the board, under the top row and on the screen;
 //  (k) no words under 12 points; Back, the menu, the bulb, the eye, Flip, Previous, the count, Next and the bubble's close are 44 and under a finger at every step;
 //  (l) the place is kept: after two steps of lesson 2, Back and the tile again open that step, and so does a fresh load of the page; a lesson left finished opens the next one;
@@ -38,7 +39,7 @@
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const TC='TC-LS30',FROM=1,TO=5,STEPS=25;
-const CELLS=[{tag:'kunal761',all:true,roomy:true},{tag:'w375h667',roomy:true},{tag:'se'},{tag:'w820h1180',roomy:true},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true},{tag:'w568h320'}];
+const CELLS=[{tag:'kunal761',all:true,roomy:true},{tag:'w375h667',roomy:true},{tag:'se'},{tag:'w820h1180',roomy:true,type:[18,25] /* batch 18 LY37 (B20; his A on question 282, gate 591): what he reads on an upright iPad is 17 to 20 points */},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true},{tag:'w568h320'}];
 const ONLY=(process.env.CT_G544_CELLS||'').split(',').filter(Boolean),NODE=process.env.CT_G544_ONLY==='node',SHOT=process.env.CT_G544_SHOT||'';
 L.run(async()=>{
   const N=F.node({tc:TC,from:FROM,to:TO});
@@ -55,8 +56,8 @@ L.run(async()=>{
     if(!r.board){L.say(false,TC+'f '+T+'the page did not open, so nothing was walked');await b.close();continue;}
     // ════════ the walk of lessons 1 to 5, and what a finished lesson does to the day ════════
     const days=[];
-    const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,ins,D:N.D,pic,atEnd:async(l,e)=>{days.push({l,count:e.count,d3:e.d3,place:e.place});}});
-    F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 1 to 5',roomy:!!cell.roomy});
+    const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,type:cell.type,ins,D:N.D,pic,atEnd:async(l,e)=>{days.push({l,count:e.count,d3:e.d3,place:e.place});}});
+    F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 1 to 5',roomy:!!cell.roomy,type:cell.type});
     const d3=(x)=>{try{return JSON.parse(x.d3||'null');}catch(e){return null;}},pl=(x)=>{try{return JSON.parse(x.place||'null');}catch(e){return null;}};
     L.say(days.length===TO-FROM+1&&days[0].count==='That is today\'s lesson done.'&&days.slice(1).every(x=>!x.count)&&days.every(x=>d3(x)&&d3(x).lesson===1),TC+'n '+T+'a finished lesson is the day\'s lesson once: "'+(days[0]?days[0].count:'')+'" after lesson 1, nothing after the next '+Math.max(0,days.length-1)+', and Daily 3 counts one lesson',days.map(x=>[x.l,x.count,x.d3]));
     L.say(days.length===TO-FROM+1&&days.every((x,i)=>{const p=pl(x);return p&&p.l===x.l-1&&JSON.stringify(p.d)===JSON.stringify(Array.from({length:i+1},(_,k)=>k));}),TC+'l '+T+'each finished lesson is written down as done ('+days.map(x=>(pl(x)||{d:[]}).d.length).join(', ')+' of ten after lessons 1 to 5)',days.map(x=>x.place));

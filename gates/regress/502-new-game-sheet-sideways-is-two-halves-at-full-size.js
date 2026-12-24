@@ -8,7 +8,7 @@
 // 12 point words were 9 to 10.4 on the glass and its 44 point buttons 33 to 38, while 150 to 300 points of the width stood empty. Gate 422 reads font sizes
 // before any scaling and could not see it.
 //
-// HOW IT READS. DRAWN SIZE is the font size times every zoom and every transform's scale above it. A second instrument uses neither: the width a line of
+// HOW IT READS. DRAWN SIZE is gates/drive/drawn.js: the font size times every zoom and every transform's scale round it. A second instrument uses neither: the width a line of
 // words takes on the page over the width the same words take on a canvas at the font size; the two must agree. Buttons are found by what they say. The
 // strips and the home bar are what env() says on the page. Overlaps, cut words and words past their box are gates/drive/layout.js's reading (gate 177).
 //  TC-LY27k PRECONDITION the sheet is up in that state, held sideways, with its words, its buttons and the strips the launch asked for
@@ -46,15 +46,14 @@ const READ=()=>{
   const pc=getComputedStyle(pr),ins={r:parseFloat(pc.paddingRight)||0,b:parseFloat(pc.paddingBottom)||0,l:parseFloat(pc.paddingLeft)||0};pr.remove();
   const sheet=document.querySelector('[data-ct="setup-sheet"]');if(!sheet)return null;let fx=sheet;while(fx&&getComputedStyle(fx).position!=='fixed')fx=fx.parentElement;if(!fx)return null;
   const cs=getComputedStyle,gone=e=>{for(let p=e;p&&p.nodeType===1;p=p.parentElement){const c=cs(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.05)return true;}return false;};
-  const scale=e=>{let z=1;for(let p=e;p&&p.nodeType===1;p=p.parentElement){const c=cs(p),v=parseFloat(c.zoom);if(v>0)z*=v;if(c.transform&&c.transform!=='none'){const m=new DOMMatrixReadOnly(c.transform);z*=Math.hypot(m.a,m.b)||1;}if(c.scale&&c.scale!=='none')z*=parseFloat(c.scale)||1;}return z;};
   const cv=document.createElement('canvas').getContext('2d');const say=e=>(e.innerText||'').replace(/\s+/g,' ').trim();
   const texts=[];const w=document.createTreeWalker(fx,NodeFilter.SHOW_TEXT);
   for(let n;(n=w.nextNode());){const p=n.parentElement;if(!n.nodeValue.trim()||!p||p.closest('script,style,option,optgroup')||gone(p))continue;
     const g=document.createRange();g.selectNodeContents(n);const rs=[...g.getClientRects()].filter(q=>q.width>0.5&&q.height>0.5);if(!rs.length)continue;
-    const c=cs(p),f=parseFloat(c.fontSize),z=scale(p);let ratio=null;
+    const c=cs(p),f=parseFloat(c.fontSize),z=__ctDrawn.scale(p);let ratio=null;
     if(rs.length===1&&cv){let s=n.nodeValue.replace(/\s+/g,' ');if(c.textTransform==='uppercase')s=s.toUpperCase();cv.font=(c.fontStyle!=='normal'?c.fontStyle+' ':'')+c.fontWeight+' '+f+'px '+c.fontFamily;try{cv.letterSpacing=(parseFloat(c.letterSpacing)||0)+'px';}catch(e){}const m=cv.measureText(s).width;if(m>8)ratio=r2(rs[0].width/m);}
     const q={left:Math.min(...rs.map(x=>x.left)),top:Math.min(...rs.map(x=>x.top)),right:Math.max(...rs.map(x=>x.right)),bottom:Math.max(...rs.map(x=>x.bottom))};q.width=q.right-q.left;q.height=q.bottom-q.top;
-    texts.push({s:n.nodeValue.replace(/\s+/g,' ').trim().slice(0,60),f:r2(f),z:Math.round(z*1000)/1000,drawn:r2(f*z),ratio,lines:new Set(rs.map(x=>Math.round(x.top/3))).size,...R(q)});}
+    texts.push({s:n.nodeValue.replace(/\s+/g,' ').trim().slice(0,60),f:r2(f),z:Math.round(z*1000)/1000,drawn:r2(__ctDrawn.px(p)),ratio,lines:new Set(rs.map(x=>Math.round(x.top/3))).size,...R(q)});}
   const ctl=[];for(const e of fx.querySelectorAll('button,label,input[type=range]')){if(gone(e))continue;const q=e.getBoundingClientRect();if(q.width<2||q.height<2)continue;const x=q.left+q.width/2,y=q.top+q.height/2;const h=x>=0&&y>=0&&x<innerWidth&&y<innerHeight?document.elementFromPoint(x,y):null;
     ctl.push({n:(say(e)||e.getAttribute('aria-label')||(e.type==='range'?'the strength slider':'?')).slice(0,80),...R(q),tap:!!h&&(h===e||e.contains(h))});}
   const scr=[];for(const e of [fx,...fx.querySelectorAll('*')]){const c=cs(e);if(!/auto|scroll/.test(c.overflowY+' '+c.overflowX))continue;const dy=e.scrollHeight-e.clientHeight,dx=e.scrollWidth-e.clientWidth;if(dy>1||dx>1)scr.push({id:e===fx||e===sheet?'the sheet':(say(e).slice(0,18)+'..'),dy,dx,own:e===fx||e===sheet});}
@@ -117,7 +116,7 @@ async function kept(c){const b=await open(c,'kept');
 
 const PGN='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Anna"]\n[Black "Ben"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0';
 async function review(c){const b=await open(c,'review');
-  await guard(c.at+' from Review TC-LY27k',async()=>{await R.importPgn(b,PGN,120000);await R.startReview(b);await R.goPly(b,3);await b.tapCt('rev-more',500);await b.tapText(/^Play from here$/,{wait:900});
+  await guard(c.at+' from Review TC-LY27k',async()=>{await R.importPgn(b,PGN,120000);await R.startReview(b);await R.goPly(b,3);await b.tapCt('rev-more',500);await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
     await look(b,c,'from Review, Computer:',{right:CPU,scroll:true});await b.shot('557-ly27-new-game-sideways-'+c.geo+'-from-a-review');
     await tap(b,/^Pass & Play$/);await look(b,c,'from Review, Pass and Play:',{right:['Time:'],scroll:true});});
   L.say(b.errs.length===0,c.at+' from Review TC-LY27s zero app errors',b.errs.slice(0,3));await b.close();}
@@ -125,8 +124,8 @@ async function review(c){const b=await open(c,'review');
 async function forms([geo,at,want]){const b=await L.launch({geo,name:'g502-form-'+geo,store:{ct_pool:'3'}});await b.open();
   await guard(at+' the sheet TC-LY27r',async()=>{await P.states['setup'](b);await b.settle(300);
     for(const [n,go] of [['Computer',null],['Online',async()=>{await tap(b,/^Online$/);}]]){if(go)await go();const m=await b.page.evaluate(READ);const st=m&&m.ctl.find(x=>START.test(x.n)),tl=m&&named(m,'Online'),sc=m&&named(m,'Scan with camera');
-      const col=at==='1280x800'?!!tl&&!!sc&&sc.l>=tl.l+300:!!tl&&!!sc&&sc.b<=tl.t+0.5;
-      L.say(!!m&&!!st&&Math.abs(m.sheet.w-want)<=1&&Math.abs(st.w-m.sheet.w)<=1.5&&st.t>=(tl?tl.b:0)&&col&&m.texts.every(x=>x.z===1),at+' '+n+': TC-LY27r the sheet is as it was: '+(m&&m.sheet.w)+' wide at full size, Start game across it ('+box(st)+'), the scan buttons '+(at==='1280x800'?'right of':'over')+' the opponents ('+box(sc)+')',{sheet:m&&m.sheet,st});}});
+      const col=at==='1280x800'?!!tl&&!!sc&&Math.abs(sc.l-tl.l)<=2&&sc.t>=tl.b-0.5 /* RE-KEYED batch 18 LY39 (B20; his A on question 284, gate 593): under the opponents in the left half, as on a phone held sideways; WAS in the right half */:!!tl&&!!sc&&sc.b<=tl.t+0.5;
+      L.say(!!m&&!!st&&Math.abs(m.sheet.w-want)<=1&&Math.abs(st.w-m.sheet.w)<=1.5&&st.t>=(tl?tl.b:0)&&col&&m.texts.every(x=>x.z===1),at+' '+n+': TC-LY27r the sheet is as it was: '+(m&&m.sheet.w)+' wide at full size, Start game across it ('+box(st)+'), the scan buttons '+(at==='1280x800'?'under':'over')+' the opponents ('+box(sc)+')',{sheet:m&&m.sheet,st});}});
   L.say(b.errs.length===0,at+' the sheet TC-LY27s zero app errors',b.errs.slice(0,3));await b.close();}
 
 L.run(async()=>{

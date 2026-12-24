@@ -29,6 +29,9 @@
 //  TC-PZ16i Review's wait screen says the same count on one line: 'Today 1 of 3: 2 to go'; two puzzles and no lesson, 'lesson left'; all three, 'all done'. All three wordings
 //           are read at 320x568 and on his phone held sideways. [Thu 24 Dec 2026, this line's red sideways: THE APP. The card's column was the sideways board's limit, 280 at
 //           812x375 with his side strips and without, and its type follows the window, 15 points: the line needed 172.7 beside Try it and had 172, so it took two lines.]
+//           [RE-KEYED batch 18 LY36 (jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23, his pick A on question 307): SIDEWAYS THE BOARD STANDS BESIDE THE WORDS
+//           now, not over them, so what the one line guarded there, the board's height, is read itself: the same board in every wording, 320 tall or more on his phone and 224 on the
+//           smallest, and the line whole beside Try it on two lines at the most. Upright it is one line, as before.]
 //  TC-PZ16j zero app errors.
 // AND HM18 (jobs/homes-coach-line-says-what-it-opens-2026-12-23, US-R320), on the same two screens: Home's coach line named a lesson ('New to chess? Lock in the endgame basics')
 // and opened the coach, where that lesson was the sixth row, and the plan of a player with no games opened on 'Import one of your games'.
@@ -120,7 +123,7 @@ L.run(async()=>{
     if(ONLY.includes('day')&&!WAIT_ONLY.includes(geo)){const b=await open('day');
       for(const k of (RUN[geo]||['one','all'])){const s=STATES[k];await setDay(b,s.was?{...s,l:s.was.l,p:s.was.p}:s);let d=null;try{d=await three(b,SHOT&&k==='one'?SHOT+'/499-'+geo:'');}catch(e){L.note(P0+s.k+': '+String(e.message||e).slice(0,160));}
         if(!d){L.say(false,P0+s.k+': TC-PZ16a DENOMINATOR the three were read');continue;}judge(P0+s.k+': ',d,s.l,s.p,s.streak,d.a.vw);
-        if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/Rank \d+ \/ \d+/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||''),first:/\bItalian Game\b/.test(document.body.innerText||'')&&/\bGot it\b/.test(document.body.innerText||'')}));}
+        if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/\d+ of \d+ ranks reached/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||''),first:/\bItalian Game\b/.test(document.body.innerText||'')&&/\bWatch the moves\b/.test(document.body.innerText||'')}));}
           L.say(!!there&&!there.coach&&(go==='Solve'?there.pz&&!there.learn&&!there.first:there.first&&!there.learn&&!there.pz),P0+s.k+': TC-PZ16d '+go+' opens '+(there?(there.pz?'Puzzles':there.first?'his first lesson':there.learn?'Discover':'another screen'):'nothing, it is not there'),there);}}
       errs(b,'the states of the day');await b.close();}
     // ── HM18: the coach line's words, the screen it opens and the order of a plan with no games ──
@@ -130,18 +133,18 @@ L.run(async()=>{
       const set=async(o)=>{await b.page.evaluate((o)=>{for(const k of ['ct_daily','ct_daily3','ct_train','ct_gamestats'])localStorage.removeItem(k);localStorage.setItem('ct_coachfree','0');for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));},o);await b.open();await b.home();};
       const plan=async()=>{const l=await at(b,COLINE);const o=await press(b,COACH,900);const c=await at(b,CARDS);const t=await at(b,()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const hit=e=>{const q=e.getBoundingClientRect();if(q.width<1)return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h)||h.contains(e));};
           const leaf=re=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&re.test(norm(e.textContent))&&hit(e)).map(e=>norm(e.textContent))[0]||'';return {title:leaf(/^Your coach$/),card:leaf(/^Today's plan$/i)};});return {l,o,rows:c.coach?c.coach.rows:[],row:c.coach,...t};};
-      const LESSON=/^Learn your first opening, move by move\. \[Learn\]$/,DAY=/^Today \d of 3: .* \[Solve\]$/,GAME=/^Import one of your games so I can show you where it turned\. \[Review\]$/;const say3=(r)=>r?r.rows.map((x,i)=>(i+1)+' '+x).join('; '):'not read';
+      const LESSON=/^Learn your first opening, move by move\. \[Learn\]$/,DAY=/^Today \d of 3: .* \[Solve\]$/,GAME=/^Add one of your games so I can show you where it turned\. \[Review\]$/;const say3=(r)=>r?r.rows.map((x,i)=>(i+1)+' '+x).join('; '):'not read';
       for(const elo of (geo==='kunal761'?[800,1200,1700]:[1200])){let x=null;try{await set({ct_elo:String(elo)});x=await plan();}catch(e){L.note(P0+'strength '+elo+': '+String(e.message||e).slice(0,160));}
         const w=x&&x.l;L.say(!!w&&w.words==="Your coach: today's plan"&&w.whole&&w.fs>=12&&/open$/.test(w.all),P0+'at a strength of '+elo+': TC-HM18a the coach line says "'+(w?w.words:'nothing')+'", whole, '+(w?w.fs+' points':''),w);
         L.say(!!x&&!!w&&x.o&&(x.title+': '+x.card).toLowerCase()===w.words.toLowerCase(),P0+'at a strength of '+elo+': TC-HM18b and the screen it opens is titled "'+(x?x.title:'')+'", its first card "'+(x?x.card:'')+'"',x&&{o:x.o});
         L.say(!!x&&x.rows.length===3&&LESSON.test(x.rows[0])&&DAY.test(x.rows[1])&&GAME.test(x.rows[2]),P0+'at a strength of '+elo+': TC-HM18c with no games the plan is a lesson, the day, a game: '+say3(x),x&&x.rows);}
       if(geo==='kunal761'){let g=null,d=null,n=null,t=null;const DAYMS=864e5,now=Date.now();
         try{await set({ct_elo:'1200'});g=await plan();const f=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^Today's plan$/i.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);const e=c&&c.nextElementSibling.children[0].querySelector('button');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
-          if(f){await b.page.mouse.click(f.x,f.y);await b.settle(1000);t=await at(b,()=>/Your coverage/i.test(document.body.innerText||'')&&!/Today's plan/i.test(document.body.innerText||''));}
+          if(f){await b.page.mouse.click(f.x,f.y);await b.settle(1000);t=await at(b,()=>/What you have learned so far/i.test(document.body.innerText||'')&&!/Today's plan/i.test(document.body.innerText||''));}
           await set({ct_elo:'1200',ct_train:{'Italian Game':{learned:true,reps:2,last:now-9*DAYMS,due:now-DAYMS}}});d=await plan();
           await set({ct_elo:'1200',ct_train:{'Italian Game':{learned:true,reps:2,last:now,due:now+9*DAYMS}}});n=await plan();}catch(e){L.note(P0+'plans: '+String(e.message||e).slice(0,160));}
         L.say(t===true,P0+'TC-HM18c and its first button opens the lessons',{t});
-        L.say(!!d&&/^Review 1 opening that is due today\. \[Train\]$/.test(d.rows[0]||'')&&DAY.test(d.rows[1]||'')&&GAME.test(d.rows[2]||''),P0+'TC-HM18c no games and an opening due: '+say3(d),d&&d.rows);
+        L.say(!!d&&/^Practice 1 opening you learned before\. \[Train\]$/.test(d.rows[0]||'')&&DAY.test(d.rows[1]||'')&&GAME.test(d.rows[2]||''),P0+'TC-HM18c no games and an opening due: '+say3(d),d&&d.rows);
         L.say(!!n&&/^Explore a new opening over in Discover\. \[Discover\]$/.test(n.rows[0]||'')&&DAY.test(n.rows[1]||'')&&GAME.test(n.rows[2]||''),P0+'TC-HM18c no games and nothing due: '+say3(n),n&&n.rows);
         let h=null;try{await set({ct_elo:'1200',ct_gamestats:{'cc:1791000000:me:you':{bril:0,great:0,inacc:1,mist:1,blun:1,src:'est'}}});h=await plan();}catch(e){L.note(P0+'games: '+String(e.message||e).slice(0,160));}
         L.say(!!h&&/^Review one of your games in full so I can show you where it turned\. \[Review\]$/.test(h.rows[0]||'')&&DAY.test(h.rows[1]||'')&&LESSON.test(h.rows[2]||''),P0+'TC-HM18d with games, none reviewed yet, the plan is as it was: '+say3(h),h&&h.rows);}
@@ -156,10 +159,10 @@ L.run(async()=>{
       // every screen there is, with that lesson done
       const seen=[],missed=[];const go=async(name,how,mark)=>{try{await how();await b.settle(400);const t=await at(b,()=>document.body.innerText||'');if(!mark.test(t))throw new Error('its words are not there');seen.push([name,await at(b,SAYS)]);}catch(e){missed.push(name+' ('+String(e.message||e).split('\n')[0].slice(0,90)+')');}};
       const esc=async()=>{await b.page.keyboard.press('Escape');await b.settle(400);};
-      if(d)await go('Train',async()=>{if(!(await press(b,'^\\u{1F3AF} ?Train your openings',900)))throw new Error('no row on the coach');},/Your coverage/i);
+      if(d)await go('Train',async()=>{if(!(await press(b,'^\\u{1F3AF} ?Train your openings',900)))throw new Error('no row on the coach');},/What you have learned so far/i);
       await go('Discover',async()=>{await b.home();await b.tile('Discover');},/What do you want to learn\?/);
       await go('the openings list',async()=>{await b.tapText(/^Openings$/,{wait:600});},/King.s Pawn|As White/);
-      await go('Puzzles',async()=>{await b.home();await b.tile('Puzzles');},/Rank \d+ \/ \d+/);
+      await go('Puzzles',async()=>{await b.home();await b.tile('Puzzles');},/\d+ of \d+ ranks reached/);
       await go('Free play',async()=>{await Z.tapBtn(b,/^🧩 Free play/,900);},/Puzzle \d+ of \d+|\d+ ?(of|\/) ?890/);
       await go('the games list',async()=>{await b.home();await b.tile('Review');},/Analyze [Gg]ame|games/i);
       await go('Play\'s setup',async()=>{await b.home();await b.tile('Play');},/Pass & Play/);
@@ -168,7 +171,7 @@ L.run(async()=>{
       await go('the account sheet',async()=>{await b.home();const q=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(Account|Sign in)$/.test(x.getAttribute('title')||''));if(!e)return null;const z=e.getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2};});if(!q)throw new Error('no account button');await b.page.mouse.click(q.x,q.y);await b.settle(500);},/Sign in with Google|Continue with Google/);
       await esc();
       // two puzzles, solved on the board
-      let solved=0;try{await b.open();await Z.startTraining(b);await go('a puzzle',async()=>{},/Puzzle \d+ of \d+|\d+ of 111/);
+      let solved=0;try{await b.open();await Z.startTraining(b);await Z.toPz(b,'g0'); /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */await go('a puzzle',async()=>{},/Puzzle \d+ of \d+|\d+ of 115/);
         await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;
         await Z.tapAria(b,'Next puzzle',900);await b.move('c8','c1',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('c1','d1',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;}catch(e){L.note(P0+'the puzzles: '+String(e.message||e).slice(0,160));}
       const s2=await st();
@@ -184,12 +187,14 @@ L.run(async()=>{
       if(e3)judge(P0+'by hand, after two puzzles: ',e3,1,2,1,e3.a.vw);else L.say(false,P0+'by hand, after two puzzles: TC-PZ16a DENOMINATOR the three were read');
       errs(b,'the day by hand');await b.close();}
     // ── Review's wait screen ──
+    const turned=/^w(812h375|568h320)/.test(geo);let brd=null;
     if(ONLY.includes('wait')&&geo!=='w1280h800')for(const k of (geo==='kunal761'?['one']:WAIT_ONLY.includes(geo)?['pz']:['one','pz','all'])){   /* the longest wording, 'lesson left', sideways too: the room beside Try it is smallest there */const s=STATES[k];const b=await open('wait-'+k);let w=null,says=null;
       try{await setDay(b,s);await b.tile('Review');await b.settle(500);await b.page.locator('textarea').first().fill(R.PGN_OPERA);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:100});const t0=Date.now();while(Date.now()-t0<15000&&!(w=await at(b,WAIT)))await b.page.waitForTimeout(120);says=await at(b,SAYS);
         if(SHOT&&k==='one'&&w)await b.page.screenshot({path:SHOT+'/499-'+geo+'-wait.png'}).catch(()=>{});}catch(e){L.note(P0+s.k+', the wait screen: '+String(e.message||e).slice(0,160));}
       const n=s.l+Math.min(2,s.p),want='Today '+n+' of 3: '+(n===3?'all done':s.p>=2?'lesson left':(3-n)+' to go'),T=w&&w.title;const bad=says?quiet([['the wait screen',says]],n):['it was not read'];
       L.say(!!T&&T.t===want&&!!says&&says.counts.length>=1&&bad.length===0,P0+s.k+': TC-PZ16i the wait screen says "'+(T?T.t:'nothing')+'"'+(bad.length?' - '+bad.join('; '):''),{want,bad,counts:says&&says.counts});
-      L.say(!!T&&T.lines===1&&T.fs>=12&&T.over<=0.5&&T.r<=T.btn+0.5&&w.tryH>=44-0.5,P0+s.k+': TC-PZ16i on one line, whole, beside Try it: '+(T?T.lines+' line of '+T.fs+' points, '+T.h+' tall; the board above it is '+w.board:'none'),w);
+      const held=!turned||(!!w&&w.board>=(geo==='w568h320'?224:320)&&(brd===null||Math.abs(w.board-brd)<=0.5));if(w)brd=w.board;
+      L.say(!!T&&(turned?T.lines<=2:T.lines===1)&&held&&T.fs>=12&&T.over<=0.5&&T.r<=T.btn+0.5&&w.tryH>=44-0.5,P0+s.k+': TC-PZ16i '+(turned?'whole, beside Try it, the board beside them one size: ':'on one line, whole, beside Try it: ')+(T?T.lines+' line(s) of '+T.fs+' points, '+T.h+' tall; the board '+(turned?'':'above it ')+'is '+w.board:'none'),w);
       errs(b,'the wait screen');await b.close();}
   }
 },'499-one-daily-goal-on-every-screen');

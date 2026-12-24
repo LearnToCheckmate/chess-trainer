@@ -97,6 +97,9 @@ L.run(async()=>{
       L.say(marks.length>=8&&pairs.length>=4&&g0.step>0&&(which!=='opera'||(!!blun&&!!aft)),g+'TC-RV59b DENOMINATOR the graph is on the screen with '+marks.length+' marks, '+pairs.length+' pairs of them closer than 24 points, '+(g0?g0.step.toFixed(1):'-')+' points a half-move'+(which==='opera'?', among them the blunder 15...Nxd7 and 16.Qb8+ beside it':''),{marks:marks.map(k=>k.ply+' '+k.name),box:g0&&[g0.m.l,g0.m.t,g0.m.r,g0.m.b]});
       // a tap at the place `where` gives for the graph as it stands; never asked of the move that is already up. where returns [x, y, the half-move it must open] or null
       const tapTo=async(where)=>{let n=await G1();let w=n&&where(n);if(!w)return null;if(now===w[2]){try{await b.page.locator('button[aria-label="Previous move"]:visible').last().click({timeout:3000});}catch(z){}await b.settle(250);n=await G1();w=n&&where(n);if(!w)return null;}
+        // A TAP IS NOT THE SECOND HALF OF A DOUBLE TAP [batch 18 #557, 24 Dec]: HM14 drops a tap that comes within 350 ms of the last one and within 24 points of it, which is
+        // where the next mark of a crowd lies; without this pause every dropped tap read as "opened the move of the tap before it" (48 of 58 on 2f2179ff, 58 of 58 with it on ccbe0df9).
+        await b.page.waitForTimeout(450);
         await hit(w[0],w[1]);let p=null;for(let i=0;i<14;i++){await b.page.waitForTimeout(60);p=await at();if(p===w[2])break;}now=p;return {want:w[2],got:p};};
       if(marks.length){
         const onMark=(k)=>(n)=>{const q=n.of(k.ply);return q?[Math.round(q.x),Math.round(q.y),k.ply]:null;};

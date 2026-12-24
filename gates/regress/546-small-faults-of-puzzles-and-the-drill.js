@@ -22,7 +22,8 @@
 //  TC-PZ20d "threatens mate" is said exactly where passing the turn would allow a mate in one.
 //  TC-PZ20e every other first and second hint names what its answer is: the check, the piece taken, the pawn that becomes a queen, the way out of check, the mate; and every piece it names stands
 //           on the square it says.
-//  TC-PZ20f 320x568: the first hint of a "Mate in 2" puzzle begins with its name; the second, after the right first move, is "There is mate in one." and nothing before it.
+//  TC-PZ20f 320x568: the first hint of a "Mate in 2" puzzle begins with its name; the second, after the right first move, is "Their king on g1 can still go to f1 or h1. Look for a check that takes
+//           those squares away." and nothing before it (RE-KEYED batch 18 PZ21; it was "There is mate in one.").
 //  TC-PZ20g HIS PHONE: Show move, Next, Previous, then the shown moves: "Finished with the answer shown", no step of the rank.
 //  TC-PZ20h after that finish, Back to Journey and Train next puzzle open the same puzzle, and solved by himself it counts (gate 500 comes back to it by Next and Previous).
 //  TC-PZ20i the drill, one card, Show move and then the move, Next: "That was the only card: not this time.", no popper, no green.
@@ -57,8 +58,8 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
         if(/^(It is mate in \d+\. )?Start with a check\.|starts with a check|safe check|has a check|A check works here/.test(h)&&!check)bad='the answer is no check';
         if((x=/taking the (\w+)|Now take the (\w+)|Their (\w+) on [a-h][1-8] can be taken/.exec(h))&&(!cap||took!==(x[1]||x[2]||x[3])))bad='the answer takes '+(took||'nothing');
         if((x=/Your pawn on ([a-h][1-8]) can become a (\w+)/.exec(h))&&!(promo&&ix(x[1])===F))bad='the answer is no new '+x[2];
-        if(/You are in check/.test(h)&&(!inChk||cap||/king/.test(h)!==(mover==='king')))bad=inChk?'the way out is '+S:'he is not in check';
-        if(/mate in one/.test(h)!==mate&&(mate||/mate in one/.test(h))&&!(mate&&!/mate/.test(h)))bad='the mate it names is not the answer\'s';
+        if(/You are in check/.test(h)&&(!inChk||(/can be taken/.test(h)?!cap:/right way out/.test(h)?false:cap||/king/.test(h)!==(mover==='king'))))bad=inChk?'the way out is '+S:'he is not in check';
+        if(!mate&&/mate in one|gives the mate|way out is mate|^Their king on /.test(h))bad='the mate it names is not the answer\'s';   /* RE-KEYED batch 18 PZ21: a mate in one that the task names has other words now, and gate 549 holds them to the board */
         if(bad)kind.push(at+' - '+bad);}
       g=g2;const r=p.reply&&p.reply[k];if(r){const rm=E.findMoveBySAN(g,r);if(!rm){broken.push(p.id+' '+r);break;}g=E.makeMove(g,rm);}}}
   L.say(ALL.length===890&&first===PZ.length&&later>1100/n*0.8&&(PART||later>1100)&&broken.length===0,'every puzzle: TC-PZ20a DENOMINATOR '+ALL.length+' puzzles'+(PART?' (part '+PART[0]+' read)':'')+', '+first+' first hints and '+later+' later ones read, every line replayed ('+broken.length+' do not'+few(broken)+')',{first,later});
@@ -84,15 +85,15 @@ async function short(){const PZ=pack();
   const i=PZ.findIndex(p=>/^Mate in 2$/.test(p.motif||'')&&p.sol.length===2&&p.reply&&p.reply.length>=1),p=PZ[i];
   await run('se','the second hint',null,async(b)=>{await Z.states['train'](b);await b.settle(400);await goto(b,i+1);await Z.tapBtn(b,/^(💡 Hint|Hint)$/,500);const h1=await said(b);
     const g=E.fromFEN(p.fen),m=E.findMoveBySAN(g,p.sol[0]);await b.move(E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc),0);await Z.waitMsg(b,/^✓/,3500);await b.settle(1100);await Z.tapBtn(b,/^(💡 Hint|Hint)$/,500);const h2=await said(b);await b.shot('557-pz20-second-hint-se');
-    L.say(new RegExp('^💡 '+p.motif+' · \\w+: ').test(h1)&&h2==='💡 There is mate in one.','320x568: TC-PZ20f puzzle '+(i+1)+', '+p.sol.join(' ')+': the first hint begins with its name, "'+h1.slice(0,90)+'"; the second is "'+h2+'"',{h1,h2});});}
+    L.say(new RegExp('^💡 '+p.motif+' · \\w+: ').test(h1)&&h2==='💡 '+E.pzHintAt(p,1)&&/^Their king on g1 can still go to f1 or h1\./.test(E.pzHintAt(p,1)),'320x568: TC-PZ20f puzzle '+(i+1)+', '+p.sol.join(' ')+': the first hint begins with its name, "'+h1.slice(0,90)+'"; the second is "'+h2+'"',{h1,h2});});}
 
-const MOVES=[['e1','e8'],['e8','f8']];   // the first puzzle: Re8+ Rf8, Rxf8 mate
-const playIt=async(b)=>{await b.move(MOVES[0][0],MOVES[0][1],0);await Z.waitMsg(b,/^✓/,3500);await b.settle(900);await b.move(MOVES[1][0],MOVES[1][1],0);const w=await Z.waitMsg(b,/^(🎉|👁 (Finished|Practice))/,4000);await b.settle(500);return w?w.text:'';};
-async function show(){await run('kunal761','show and leave',null,async(b)=>{await Z.states['train'](b);await b.settle(400);
+const playIt=async(b)=>{await b.move('b6','b8',0);   /* the first puzzle: Rb8 mate, the ladder. RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23); it was Re8+ Rf8 Rxf8 mate */
+  const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,4000);await b.settle(500);return w?w.text:'';};
+async function show(){await run('kunal761','show and leave',null,async(b)=>{await Z.states['train-first'](b);await b.settle(400);
     await Z.tapBtn(b,/^(👁 Show|👁 Show move|Show move)$/,500);const s0=await said(b);await Z.tapAria(b,'Next puzzle',600);await Z.tapAria(b,'Previous puzzle',700);const t=await playIt(b),n=await solvedMap(b);await b.shot('557-pz20-shown-and-left-kunal761');
-    L.say(/^👁 Play /.test(s0)&&/^👁 Finished with the answer shown/.test(t)&&n===0,'his phone: TC-PZ20g Show move, Next, Previous and the shown moves: "'+t.slice(0,70)+'", '+n+' solved',{show:s0.slice(0,40),said:t.slice(0,160),solved:n});
-    await Z.tapAria(b,'Back to Journey',800);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);const t2=await playIt(b),n2=await solvedMap(b);
-    L.say(/^🎉 Solved!/.test(t2)&&n2===1,'his phone: TC-PZ20h back to the Journey, Train next puzzle opens it again, and solved by himself it counts: "'+t2.slice(0,70)+'", '+n2+' solved',{said:t2.slice(0,160),solved:n2});});}
+    L.say(/^👁 Play /.test(s0)&&/^👁 You saw the answer, so this one does not count toward your rank/.test(t)&&n===0,'his phone: TC-PZ20g Show move, Next, Previous and the shown moves: "'+t.slice(0,70)+'", '+n+' solved',{show:s0.slice(0,40),said:t.slice(0,160),solved:n});
+    await Z.tapAria(b,'Back to Journey',800);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,900);const t2=await playIt(b),n2=await solvedMap(b);
+    L.say(/^🎉 Solved!/.test(t2)&&n2===1,'his phone: TC-PZ20h back to the Journey, Solve the next puzzle opens it again, and solved by himself it counts: "'+t2.slice(0,70)+'", '+n2+' solved',{said:t2.slice(0,160),solved:n2});});}
 
 // the drill's cards: a rook takes a queen nothing guards; a queen reaches the seventh
 const TAKE={fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Mistake',played:'Kf1',ts:1791000000003,last:null,why:'It wins the queen.',hint:'Look at what stands undefended.',wc:{g:'Mistake',drop:15,v:1},type:'material',typeV:2};
@@ -108,8 +109,8 @@ async function end(){
   await run('kunal761','under the end card',{ct_mymistakes:[TAKE]},async(b)=>{await drill(b);const s0=await Z.sig(b);await Z.tapAria(b,'Next card',700);const e=await b.page.evaluate(END);await b.move('d1','d5',500);await b.settle(400);const s1=await Z.sig(b),m1=await mist(b),o=await off(b),e1=await b.page.evaluate(END);await b.shot('557-pz20-under-the-end-card-kunal761');
     await Z.tapAria(b,'Reset',600);const e2=await b.page.evaluate(END);await b.move('d1','d5',900);await b.settle(700);const m2=await mist(b);
     L.say(!!e&&/not this time/.test(e.t)&&s1===s0&&m1.length===1&&!m1[0][1]&&!!e1&&o.every(x=>x===true)&&!e2&&m2.length===1&&m2[0][1]===true,'his phone: TC-PZ20j under the end card a move on the board '+(s1===s0?'does nothing':'IS PLAYED')+(m1[0]&&m1[0][1]?' AND SAVED AS ANSWERED':'')+', Hint and Show move are '+(o.every(x=>x===true)?'switched off':'on')+'; Reset brings the card back and the move counts there ('+(m2[0]&&m2[0][1])+')',{moved:s1!==s0,saved:m1,off:o,after:m2});});
-  await run('kunal761','another kind',{ct_mymistakes:[TAKE,Q('b')]},async(b)=>{await drill(b);await b.move('d1','d5',900);await b.settle(700);await Z.tapBtn(b,/^Quiet\s*1$/,900);await Z.tapAria(b,'Next card',700);const e=await b.page.evaluate(END);
-    L.say(!!e&&e.t==='That was the only card: not this time.'&&!e.green,'his phone: TC-PZ20k a card solved under All, then the kind Quiet, passed: "'+(e&&e.t)+'"',e);});}
+  await run('kunal761','another kind',{ct_mymistakes:[TAKE,Q('b')]},async(b)=>{await drill(b);await b.move('d1','d5',900);await b.settle(700);await Z.tapBtn(b,/^Calm move\s*1$/,900);await Z.tapAria(b,'Next card',700);const e=await b.page.evaluate(END);
+    L.say(!!e&&e.t==='That was the only card: not this time.'&&!e.green,'his phone: TC-PZ20k a card solved under All, then the kind Calm move, passed: "'+(e&&e.t)+'"',e);});}
 
 const CHIPS=()=>[...document.querySelectorAll('span,div,button')].filter(e=>e.children.length===0&&/^\d+ more: /.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1).map(e=>({t:e.textContent.trim(),ctl:!!e.closest('button,[role=button]'),fs:parseFloat(getComputedStyle(e).fontSize)}));
 async function kinds(){const w=(k)=>({type:'fork',again:{at:1,day:DAY-1,due:DAY+3+k}});

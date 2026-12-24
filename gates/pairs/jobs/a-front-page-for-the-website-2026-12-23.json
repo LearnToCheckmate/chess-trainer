@@ -1,0 +1,37 @@
+{
+ "job": "a-front-page-for-the-website-2026-12-23",
+ "about": "batch 18 #557 B3, WB2 (his question 217 of 19 Dec: the website first; his answer 298 A: look A, dark, the app in front; 297 A: the words the stores show): gate 517. Graded: site/index.html is there, unlisted and unlinked, with the looks he did not pick gone; it asks nobody else for anything; its weight with its pictures; the pictures are the script's own, with the example players and no real person in the words the script saw; its numbers are the app's; his headline and first sentence, and the review of your own games right after; and at 375x812, 812x375, 820x1180 and 1440x900 nothing past the side, every picture filling its frame, the name of app-settings.json, contrast, taps, the two store buttons out of sight until they have an address, no page errors; once on the phone every link answers, the page asks its own address only, the first screen inside a second on a slow line, and Open the app opens the app. NOT covered: how the page looks, which is his to say (the pictures of each run, 557-wb2-<size>.png); his Safari; the pictures themselves, which a test cannot read.",
+ "gate": "gates/regress/517-the-front-page.js",
+ "checks": [
+  "^TC-WB2"
+ ],
+ "build": "always",
+ "situations": [
+  { "name": "the-files", "match": "^TC-WB2[abcdep] " },
+  { "name": "phone", "match": "^TC-WB2([f-kq] 375x812 |[lmno] )" },
+  { "name": "sideways", "match": "^TC-WB2[f-kq] 812x375 " },
+  { "name": "ipad", "match": "^TC-WB2[f-kq] 820x1180 " },
+  { "name": "computer", "match": "^TC-WB2[f-kq] 1440x900 " }
+ ],
+ "breaks": [
+  {
+   "name": "a-counter-from-another-site-comes-in",
+   "patch": "breaks/517-a-counter-from-another-site-comes-in.diff",
+   "why": "a script of another site in the page's head, the way a visitor counter is put in: the page is no longer quiet, and every visit tells somebody else",
+   "mustFailIn": ["the-files", "phone"]
+  },
+  {
+   "name": "the-headline-is-the-old-one-again",
+   "patch": "breaks/517-the-headline-is-the-old-one-again.diff",
+   "why": "the headline of the first drawing (Learn from your own chess games) in place of the words he picked in question 297",
+   "mustFailIn": ["the-files"]
+  },
+  {
+   "name": "the-store-buttons-show-with-no-address",
+   "patch": "breaks/517-the-store-buttons-show-with-no-address.diff",
+   "why": "the rule that keeps a store button out of sight while it has no address is gone, so two buttons that lead nowhere stand under Open the app",
+   "mustFailIn": ["phone", "sideways", "ipad", "computer"]
+  }
+ ],
+ "timeoutSec": 900
+}

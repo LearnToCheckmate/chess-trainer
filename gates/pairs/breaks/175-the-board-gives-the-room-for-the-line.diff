@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7ec00c58..936a220b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8753,5 +8753,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+         const nf=R-TT_BELOW.phone-(TOP_SZ+6)<wmax-0.5;setTFold(nf);const ln=nf?12:0;
+         const _cr=nf?0:TOP_SZ+6;   /* batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A answers): the count row under the buttons (44 and its 6) is under the board on every upright phone now, short ones too, so the room counts it - the card box above the board gives it (its text scrolls, as on lessons), never the board */
+-        const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-ln-_cr));setCap(c3);   /* so the board is the size it was */
++        const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-ln-_cr-8));setCap(c3);   /* so the board is the size it was */
+         const want=Math.floor(BOARD_AT-6-(upTop-sc));   /* the box, then 6, then the board at the target - batch 17 LY19: 226 from the top of the page (the screen's top in the Home Screen app), not from the top bar, which sits under the status bar there */
+         const minUp=TT_BELOW.phone-ACT_H-8-10+ln,maxUp=R-c3-6-8-ACT_H-_cr;

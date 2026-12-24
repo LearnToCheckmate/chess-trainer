@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 96734d4..ff27530 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5863,3 +5863,3 @@ const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.ge
+    Gate 571. */
+-const ASK_LIVE_DEFAULT=false;
++const ASK_LIVE_DEFAULT=true;
+ const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();

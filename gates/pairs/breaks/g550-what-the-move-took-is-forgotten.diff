@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 56a98c8e..b809983d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2416,5 +2416,5 @@ function wrongWhy(pos,mv,A){
+        just taken the queen. Nothing lost in the end is a trade and says so; a move that has won something is not told it lost it, and the caller asks the engine what is really wrong with it. Each
+        piece left to be taken is asked, the dearest first, and each piece that can take it, the cheapest first. */
+-    const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
++    const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
+     for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
+       const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));

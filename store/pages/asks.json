@@ -1,0 +1,516 @@
+{
+ "about": "What Google Play and Apple ask of the support, privacy and delete pages, each with the sentence that answers it (its data-s on the page). WB3, batch 18 #557, B15. support.google.com was closed to the session that read it, so Google's words were read through the search tool; Apple's pages were opened.",
+ "asks": [
+  {
+   "id": "g-link",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "A link to the privacy policy in the Play Console, and a link or the text in the app itself.",
+   "answer": [
+    "intro"
+   ],
+   "app": {
+    "file": "chess.jsx",
+    "has": "[['Privacy','./privacy.html'],",
+    "say": "the menu has Privacy, Terms, Refunds and Delete account at its foot."
+   }
+  },
+  {
+   "id": "g-label",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "The page is clearly labelled as a privacy policy, and the app or the developer is named in it as in the listing.",
+   "answer": [
+    "intro",
+    "who-we-are"
+   ]
+  },
+  {
+   "id": "g-public",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It stands at a public address, open in every country and without a login, not as a PDF, and readers cannot change it.",
+   "answer": [
+    "intro"
+   ],
+   "fact": "It is a plain page of the website."
+  },
+  {
+   "id": "g-what",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It says what personal data the app accesses, collects, uses and shares.",
+   "answer": [
+    "dev-what",
+    "id-what",
+    "prog-what",
+    "game-what",
+    "mm-what",
+    "fr-what",
+    "to-what",
+    "near-what",
+    "call-what",
+    "ai-owner",
+    "ai-yours",
+    "cnt-what",
+    "pay-what"
+   ]
+  },
+  {
+   "id": "g-with",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It names every party the data is shared with.",
+   "answer": [
+    "svc-github",
+    "svc-firebase",
+    "svc-fonts",
+    "svc-photos",
+    "svc-stun",
+    "svc-chess",
+    "svc-youtube",
+    "svc-stripe",
+    "svc-gemini"
+   ]
+  },
+  {
+   "id": "g-safe",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It says how the data is handled safely.",
+   "answer": [
+    "sec-https",
+    "sec-rules"
+   ]
+  },
+  {
+   "id": "g-keep",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It says how long data is kept and how it is deleted.",
+   "answer": [
+    "dev-long",
+    "id-long",
+    "prog-long",
+    "game-long",
+    "ai-before",
+    "cnt-long",
+    "pay-long",
+    "del-how"
+   ]
+  },
+  {
+   "id": "g-contact",
+   "store": "Google",
+   "where": "User Data policy, help page 10144311",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It gives the developer's details and a person or a way to ask about privacy.",
+   "answer": [
+    "who-we-are",
+    "contact"
+   ],
+   "waits": "the operator and the email address are still empty"
+  },
+  {
+   "id": "g-del-app",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "An account made in the app can be deleted in the app, and the way there is easy to find.",
+   "answer": [
+    "d-account",
+    "d-tap"
+   ],
+   "app": {
+    "file": "chess.jsx",
+    "has": "data-ct=\"acct-delete-go\"",
+    "say": "Account, Delete account, Delete my account."
+   }
+  },
+  {
+   "id": "g-del-web",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "It can also be asked for outside the app, on a page of the web that works.",
+   "answer": [
+    "d-open",
+    "d-ask"
+   ]
+  },
+  {
+   "id": "g-del-name",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "That page names the app or the developer as the listing does.",
+   "answer": [
+    "d-intro"
+   ]
+  },
+  {
+   "id": "g-del-steps",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "The steps stand out on that page and are easy to find.",
+   "answer": [
+    "d-open",
+    "d-account",
+    "d-tap",
+    "d-google"
+   ]
+  },
+  {
+   "id": "g-del-extra",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "A step before it, such as cancelling a subscription, is explained.",
+   "answer": [
+    "d-pro"
+   ]
+  },
+  {
+   "id": "g-del-all",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "The data that belongs to the account is deleted with it. Freezing or switching off an account is not enough. What is kept for safety or because a law asks for it is said on the page.",
+   "answer": [
+    "d-progress",
+    "d-queue",
+    "d-friends",
+    "d-tournaments",
+    "d-invites",
+    "d-games",
+    "d-signin",
+    "k-pro"
+   ],
+   "missing": "two small things stay behind today: the daily counts of photos and questions from the time players could send them, and the state of a Pro subscription. No law asks us to keep either; Stripe keeps the bills.",
+   "waits": "Firebase's own helper \"Delete User Data\" clears both. You switch it on in the sitting after the landing, before the first store opens (your answer 302 A); the ten clicks are in claude/agents/wb-b15/console-steps.md"
+  },
+  {
+   "id": "g-del-kept",
+   "store": "Google",
+   "where": "Account deletion requirements, help page 13327111",
+   "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "What is kept, for which reason and for how long, is said clearly.",
+   "answer": [
+    "k-games",
+    "k-counts",
+    "k-pro",
+    "k-log",
+    "k-google"
+   ]
+  },
+  {
+   "id": "g-listing",
+   "store": "Google",
+   "where": "Set up your app, help page 9859152",
+   "url": "https://support.google.com/googleplay/android-developer/answer/9859152",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "asks": "The listing shows an email address people can write to.",
+   "answer": [
+    "s-reach"
+   ],
+   "waits": "the email address is still empty"
+  },
+  {
+   "id": "a-link",
+   "store": "Apple",
+   "where": "App Review Guidelines, 5.1.1",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "\"All apps must include a link to their privacy policy in the App Store Connect metadata field and within the app in an easily accessible manner.\"",
+   "answer": [
+    "intro"
+   ],
+   "app": {
+    "file": "chess.jsx",
+    "has": "[['Privacy','./privacy.html'],",
+    "say": "the menu has Privacy, Terms, Refunds and Delete account at its foot."
+   }
+  },
+  {
+   "id": "a-what",
+   "store": "Apple",
+   "where": "App Review Guidelines, 5.1.1",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "The policy must \"identify what data, if any, the app/service collects, how it collects that data, and all uses of that data\".",
+   "answer": [
+    "id-what",
+    "id-why",
+    "prog-what",
+    "prog-why",
+    "game-what",
+    "game-why",
+    "mm-why",
+    "fr-why",
+    "to-why",
+    "near-what",
+    "near-why",
+    "call-what",
+    "call-why",
+    "ai-owner",
+    "cnt-why",
+    "pay-why"
+   ]
+  },
+  {
+   "id": "a-third",
+   "store": "Apple",
+   "where": "App Review Guidelines, 5.1.1",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "It must \"confirm that any third party with whom an app shares user data\" will \"provide the same or equal protection of user data\".",
+   "answer": [
+    "svc-protect"
+   ],
+   "waits": "this is a promise in your name: read the sentence and say yes"
+  },
+  {
+   "id": "a-keep",
+   "store": "Apple",
+   "where": "App Review Guidelines, 5.1.1",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "It must \"explain its data retention/deletion policies and describe how a user can revoke consent and/or request deletion of the user's data\".",
+   "answer": [
+    "id-long",
+    "prog-long",
+    "game-long",
+    "cnt-long",
+    "cho-perm",
+    "del-how",
+    "del-ask"
+   ]
+  },
+  {
+   "id": "a-withdraw",
+   "store": "Apple",
+   "where": "App Review Guidelines, 5.1.1",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "People need \"an easily accessible and understandable way to withdraw consent\".",
+   "answer": [
+    "cho-perm",
+    "near-remove",
+    "call-remove",
+    "out-all"
+   ]
+  },
+  {
+   "id": "a-ai",
+   "store": "Apple",
+   "where": "App Review Guidelines, 5.1.2(i)",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "\"You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so.\"",
+   "answer": [
+    "short-ai",
+    "ask-shut",
+    "ask-who",
+    "ask-what",
+    "ask-age",
+    "ask-remove"
+   ],
+   "fact": "No personal data of a player goes to a third-party AI today: Photo to board and Ask why are on the developer's own account only (your answers 281 A and 292 A). For the day Ask why opens, its window is built (batch 18 SC7): before the first question it names Claude and Anthropic and says what goes there, and nothing is sent without the player's yes, which our server reads itself."
+  },
+  {
+   "id": "a-support",
+   "store": "Apple",
+   "where": "App Review Guidelines, 1.5",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#developer-information",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "\"Make sure your app and its Support URL include an easy way to contact you.\"",
+   "answer": [
+    "s-reach"
+   ],
+   "waits": "the email address is still empty",
+   "missing": "a link to the Support page in the app's menu, for the day the store opens."
+  },
+  {
+   "id": "a-support-url",
+   "store": "Apple",
+   "where": "App Store Connect Help, platform version information",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "The Support URL \"must lead to actual contact information (legal address, email address, telephone number), as may be required by local law\".",
+   "answer": [
+    "s-reach"
+   ],
+   "waits": "the operator and the email address are still empty"
+  },
+  {
+   "id": "a-ugc",
+   "store": "Apple",
+   "where": "App Review Guidelines, 1.2",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#user-generated-content",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "An app where players write to each other needs a filter, a way to report, a way to block, and \"published contact information so users can easily reach you\".",
+   "answer": [
+    "s-reach",
+    "q-rude"
+   ],
+   "missing": "the filter, Report and Block are not in the app yet. You chose them on 23 Dec (your answer 289 A); job ON8 builds them, and this line goes with it."
+  },
+  {
+   "id": "a-final",
+   "store": "Apple",
+   "where": "App Review Guidelines, 2.1(a)",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#app-completeness",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "\"Placeholder text, empty websites, and other temporary content should be scrubbed before submission.\"",
+   "answer": [
+    "who-we-are",
+    "d-draft"
+   ],
+   "waits": "the marked gaps go when you fill them in"
+  },
+  {
+   "id": "a-del-app",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "An app that lets people make an account \"must also let people initiate deletion of their account within the app\", in a place that is easy to find.",
+   "answer": [
+    "d-account",
+    "d-tap"
+   ]
+  },
+  {
+   "id": "a-del-all",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "\"Deleting an account removes the account from the developer's records, along with any data associated with the account that the developer isn't legally required to maintain.\" Switching an account off is not enough.",
+   "answer": [
+    "d-progress",
+    "d-signin",
+    "d-friends",
+    "k-games"
+   ],
+   "missing": "the same two small things as under Google stay behind today.",
+   "waits": "the same helper, in the same sitting"
+  },
+  {
+   "id": "a-del-shared",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "That includes what was shared with others, such as messages.",
+   "answer": [
+    "d-games",
+    "k-games"
+   ]
+  },
+  {
+   "id": "a-del-self",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "Nobody should have to \"make a phone call, send an email\" or go through support.",
+   "answer": [
+    "d-intro"
+   ]
+  },
+  {
+   "id": "a-del-time",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "If it takes time, people are told how long.",
+   "answer": [
+    "d-atonce"
+   ]
+  },
+  {
+   "id": "a-del-kept",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "\"Let people know what information will and won't be retained.\"",
+   "answer": [
+    "k-games",
+    "k-counts",
+    "k-pro",
+    "k-log",
+    "k-google"
+   ]
+  },
+  {
+   "id": "a-del-sub",
+   "store": "Apple",
+   "where": "Offering account deletion in your app",
+   "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+   "read": "2026-12-23",
+   "how": "read on the page itself",
+   "asks": "Somebody with a subscription is told to cancel it first.",
+   "answer": [
+    "d-pro"
+   ]
+  }
+ ]
+}

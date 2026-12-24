@@ -1,0 +1,11 @@
+diff --git a/ios/shell/shell.js b/ios/shell/shell.js
+index 44552045..ab04023b 100644
+--- a/ios/shell/shell.js
++++ b/ios/shell/shell.js
+@@ -80,5 +80,5 @@
+   function cloudOn(){if(on('google')||on('apple')){try{window.CTCloud.appleSignIn=on('apple');}catch(e){}return true;}try{delete window.CTCloud;}catch(e){}window.CTCloud=undefined;return false;}
+   // 6. the age group Apple shares, where a law makes an app read it: handed to the page as it comes, kept nowhere here
+-  function age(){var p=phone();return SW.ageRange===true&&p&&p.age?Promise.resolve(p.age()):Promise.resolve(null);}
++  function age(){var p=phone();return p&&p.age?Promise.resolve(p.age()):Promise.resolve(null);}
+   window.CTShell={app:'ios',open:go,page:page,closePage:closePage,signIn:signIn,signInOn:on,cloudOn:cloudOn,age:age};
+ })();

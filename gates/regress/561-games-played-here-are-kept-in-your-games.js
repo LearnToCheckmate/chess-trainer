@@ -17,8 +17,7 @@
 //  TC-RV79-b (node) the list keeps the newest 30 played here and 200 pasted, each kind to its own number: the 31st played pushes out the oldest played and no pasted one;
 //  TC-RV79-c (node) an online game's text from its record: both names, the ratings, the result and how it ended (a draw on time says whose clock ran out); seen again it is the row it has; its text pasted is that row still;
 //  TC-RV79-d (node) THE STORE'S SIZE, read on the record: 30 games of 200 half moves in ct_pasted;
-//  TC-RV79-q (node) ONE GAME IS ONE ROW beside RV72: the row a stopped review made of a game still going on gives way to the finished game's; one of another line or against another
-//            player stays; stopped at the last move it is the same row; and such a row takes no place of the 30;
+//  TC-RV79-q (node) the row a stopped review made of a game too short for a row of its own (RV72) takes no place of the 30, and is kept beside them;
 //  TC-RV79-e a game against the computer, resigned after five moves a side: it is one row at once, played here, with Pip's name, his side and the result;
 //  TC-RV79-f Review from the game's last screen is that row's review (its key, You on his side), and after Back to games the card says Played here, names Pip, says LOST, the day,
 //            and carries the review's own counts;
@@ -27,7 +26,8 @@
 //  TC-RV79-h the bin asks on the card, which keeps its height; Remove takes the card away, and it stays away after a restart;
 //  TC-RV79-i a game on one device ended by mate: one row, both names and the bare result, and its review is opened from White's side as from its own last screen;
 //  TC-RV79-j an online game that ends: one row from its record, the other side's name, WON; the same record again (a word of chat) is no second row;
-//  TC-RV79-k its row removed, the next word of chat does not bring it back;
+//  TC-RV79-k its row removed, the next word of chat does not bring it back; TC-AC16p (batch 18, B2, jobs/his-pasted-games-are-kept-in-the-account-2026-12-23) nor does the record read again after
+//            the app was closed: the mark of what he took off is the account's, so it holds on his other phone too;
 //  TC-RV79-l (kunal761, se, w812h375) the card's words are whole, 12 points or more; the bin and the depth button 44 by 44 or more, clear of each other, a tap on each lands on it;
 //  TC-RV79-m (a list with an account's games) each game stands once: one played against a player an account's game also names is its own card, and one that the account's list holds
 //            itself (the same names and moves) is the account's card and no second one;
@@ -72,7 +72,9 @@ const until=async(b,f,ms)=>{const t0=Date.now();let r=await f();while(!r&&Date.n
 // the online game, by a stand-in for the cloud (gate 547's): __vc.push is what the server sends next
 const STUB=(o)=>{const me={uid:'u-me',name:'Me'},them={uid:'u-them',name:'Them'},col=o.color||'w';const doc={id:'g1',code:'ABCDE',status:'active',moves:[],chat:[],tc:{init:600,inc:0,label:'10 min'},moveAt:Date.now(),clk:{w:600000,b:600000},w:Object.assign({rating:1200},col==='w'?me:them),b:Object.assign({rating:1250},col==='w'?them:me)};
   const watch=[];const V=window.__vc={doc,sent:[],push(d){Object.assign(doc,d);const s=JSON.parse(JSON.stringify(doc));for(const cb of watch)cb(s);}};
-  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:col}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.push({}),30);return ()=>{};},gamePush:async(id,d)=>{V.sent.push(JSON.parse(JSON.stringify(d)));setTimeout(()=>V.push(d),20);return true;},mmFind:async()=>true,mmCancel(){},gameLeave(){watch.length=0;}};
+  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:col}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.push({}),30);return ()=>{};},gamePush:async(id,d)=>{V.sent.push(JSON.parse(JSON.stringify(d)));setTimeout(()=>V.push(d),20);return true;},mmFind:async()=>true,mmCancel(){},gameLeave(){watch.length=0;},
+    /* AC16 (batch 18, B2): the account keeps what it is sent, over an opening too: an account whose document was there and is not any more is a deleted one, and the app then clears the phone at the next sign-in */
+    load:async()=>{try{return JSON.parse(sessionStorage.getItem('g561doc'));}catch(e){return null;}},save:async(d)=>{try{const o=JSON.parse(sessionStorage.getItem('g561doc'))||{};for(const k of Object.keys(d||{}))o[k]=k==='ctProgress'?Object.assign({},o.ctProgress||{},d.ctProgress):d[k];sessionStorage.setItem('g561doc',JSON.stringify(o));}catch(e){}}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 const come=async(b,d)=>{await b.page.evaluate((x)=>window.__vc.push(Object.assign({moveAt:Date.now()},x)),d);await b.settle(500);};
 // one account's games (chess.com, never fetched: the site is refused)
@@ -96,19 +98,15 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(/\[White "Me"\]\n\[Black "Them"\]\n\[WhiteElo "1200"\]\n\[BlackElo "1250"\]\n\[Result "1-0"\]\n\[CTEnded "Them resigned"\]\n\n1\. e4 e5 .* 5\. d3 d6 1-0$/.test(ot)&&!!orow&&orow.here==='o'&&orow.white==='Me'&&orow.black==='Them'&&again.length===1&&again[0].id===orow.id&&both.length===1&&both[0].here==='o'&&both[0].day===orow.day&&both[0].id===orow.id
         &&/^Draw: Them ran out of time, but Me had /.test(flag({w:9000,b:0})||'')&&/^Draw: Me ran out of time, but Them had /.test(flag({w:0,b:9000})||''),
       T+'c an online record gives its own text (both names, both ratings, 1-0, "Them resigned"); seen again it is the row it has ('+again.length+'), and its text pasted is that row still, played here, with its day ('+both.length+', '+(both[0]&&both[0].here)+', '+(both[0]&&both[0].day)+'); a draw on time says whose ("'+flag({w:9000,b:0})+'")',{text:ot.split('\n').slice(0,6)});
+    // three rows a stopped review made (RV72: via) beside 31 finished games
+    const via=E.pasteCap([...['e4 e5','d4 d5','c4 e5'].map((mv,i)=>({src:'pg',id:'v'+i,via:'play',here:'c',uc:'w',res:'0-1',white:'You',black:'Pip',pgn:'x',at:T0+9,mv})),...Array.from({length:31},(_,i)=>mk(i,true))]).keep;
+    L.say(via.filter(x=>x.via).length===3&&via.filter(x=>!x.via).length===30&&!via.some(x=>x.id==='h30'),T+'q three short games whose review was stopped keep their rows beside 31 finished ones, of which '+via.filter(x=>!x.via).length+' are kept',{keep:via.length});
     // 30 long games: 200 half moves each, played out by the app's own move code
     const long=[];let rnd=12345;const nx=()=>{rnd=(rnd*1103515245+12345)&0x7fffffff;return rnd;};
     for(let g=0;g<30;g++){let pos=E.initGame();const sans=[];while(sans.length<200){const lg=E.getLegal(pos);if(!lg.length)break;const m=lg[nx()%lg.length];sans.push(E.toSAN(pos,m,E.applyMove(pos.board,m)));pos=E.makeMove(pos,m);}
       const r=E.hereRow(text('You','Pip','1/2-1/2',E.pgnMovesFrom(sans,null,null).text),'c',g%2?'b':'w',T0+g);if(r)long.push(r);}
     const size=JSON.stringify(E.pasteCap(long).keep).length,plies=long.reduce((a,r)=>a+r.mv.split(' ').length,0);
     L.say(long.length===30&&plies>=30*150&&size<200000,T+'d THE STORE: '+long.length+' games played here of '+Math.round(plies/Math.max(1,long.length))+' half moves on average are '+size+' characters in ct_pasted ('+Math.round(size/Math.max(1,long.length))+' a game), under 200000',{games:long.length,plies,size});
-  }
-  if(on('node')){const T='node: TC-RV79-',T0=1798000000000;   // beside RV72's row of a review that was stopped (via) while the game was still going on
-    const fin=E.hereRow(text('You','Pip','0-1',TEN),'c','w',T0+9),part=(id,mv,b)=>{const tx=text('You',b||'Pip','*',mv),st=E.pgnStart(tx),res=E.loadSANs(E.parsePGN(tx),st.game);return {...E.pasteRow(tx,E.parsePGNHeaders(tx),res,'',null,T0),via:'play',here:'c',uc:'w',tag:id};};
-    const P=[part('its own first moves','1. e4 e5 2. Nf3 Nc6 3. Bc4'),part('another line','1. e4 e5 2. Nf3 Nc6 3. Bb5'),part('another player','1. e4 e5 2. Nf3 Nc6 3. Bc4','Rook')],left=E.pasteAdd(E.hereTake(P,fin),fin);
-    const same=E.pasteAdd(E.hereTake([part('stopped at the last move',TEN)],fin),fin);const many=E.pasteCap([...P,...Array.from({length:31},(_,i)=>({...fin,id:'h'+i}))]).keep;
-    L.say(!!fin&&P.every(x=>x.mv.split(' ').length===5&&!x.res)&&left.length===3&&left[0].res==='0-1'&&!left[0].via&&left.slice(1).map(x=>x.tag).join()==='another line,another player'&&same.length===1&&same[0].res==='0-1'&&!same[0].via&&same[0].here==='c'&&many.filter(x=>x.via).length===3&&many.filter(x=>!x.via).length===30,
-      T+'q a review stopped after five half moves left a row; the game ends and has one row, the finished one ('+left.length+' rows: '+left.map(x=>x.tag||'the finished game').join(', ')+'); stopped at the last move it is the same row ('+same.length+', '+(same[0]&&same[0].res)+'); and beside 31 finished games all '+many.filter(x=>x.via).length+' such rows are kept with '+many.filter(x=>!x.via).length+' finished ones',{left:left.map(x=>x.id)});
   }
   // ---- a game against the computer ----
   if(on('cpu')){const T='kunal761: TC-RV79-';const b=await start('kunal761','cpu');const r={};
@@ -146,11 +144,13 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     try{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});r.before=await rows(b);
       await come(b,{result:'1-0',status:'over',endBy:'resign',resignedBy:'b'});await b.settle(500);r.rows=await rows(b);await come(b,{chat:[{by:'b',t:'gg',at:1}]});r.again=await rows(b);
       await list(b);r.cards=await cards(b);await b.shot('561-online-card');await tapOn(b,'game-remove',0);await tapOn(b,'game-remove-yes',0);r.gone=await rows(b);await come(b,{chat:[{by:'b',t:'gg',at:1},{by:'b',t:'again?',at:2}]});r.later=await rows(b);r.cards2=await cards(b);
+      /* AC16 (batch 18, B2) */await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN,result:'1-0',status:'over',endBy:'resign',resignedBy:'b'});await b.settle(700);r.next=await rows(b);
     }catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,220);}
     const row=r.rows&&r.rows[0],c=r.cards&&r.cards[0],why=r.err?' ('+r.err+')':'';
     L.say(!!r.before&&r.before.length===0&&!!r.rows&&r.rows.length===1&&row.here==='o'&&row.uc==='w'&&row.white==='Me'&&row.black==='Them'&&row.res==='1-0'&&row.n===10&&!!r.again&&r.again.length===1&&r.again[0].id===row.id&&!!c&&r.cards.length===1&&c.names==='Them'&&c.src==='Played here'&&c.res==='WON'&&c.side==='w',
       T+'j an online game ends (they resign): no row before ('+(r.before&&r.before.length)+'), then one from its record ('+(row?row.white+' vs '+row.black+', '+row.res:'NONE')+'), still one after a word of chat ('+(r.again&&r.again.length)+'); its card "'+(c&&c.text)+'"'+why,{rows:r.rows,card:c});
     L.say(!r.err&&!!r.gone&&r.gone.length===0&&!!r.later&&r.later.length===0&&!!r.cards2&&r.cards2.length===0,T+'k its row removed ('+(r.gone&&r.gone.length)+' left), the next word of chat does not bring it back ('+(r.later&&r.later.length)+' rows, '+(r.cards2&&r.cards2.length)+' cards)'+why,{gone:r.gone,later:r.later});
+    L.say(!r.err&&!!r.gone&&r.gone.length===0&&!!r.next&&r.next.length===0,'kunal761: TC-AC16p nor does its record, read again after the app was closed and opened ('+(r.next&&r.next.length)+' rows): on his other phone it would come back the same way'+why,{next:r.next});
     await errs(b,T,'an online game');}
   // ---- the card at three sizes ----
   const HERE=()=>{const t=Date.now();return [E.hereRow(text('You','Pip','1-0',TEN),'c','w',t-1000),E.hereRow(text('White','Black','1/2-1/2',TEN.replace('5. d3 d6','5. d4 d6')),'p','w',t-2000),E.hereRow(text('Bartholomew Featherstonehaugh','Me','1-0',TEN.replace('4. c3','4. Nc3'),'[WhiteElo "1900"]\n'),'o','b',t-3000)];};
@@ -177,7 +177,7 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
       await b.tapCt('gf-clear');await b.settle(300);const box=b.page.locator('input[data-ct="glist-search"]').first();await box.fill('played');await b.settle(500);r.found=await names();await box.fill('');await b.settle(300);
     }catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,220);}
     const why=r.err?' ('+r.err+')':'',n=(a,re)=>(a||[]).filter(x=>re.test(x)).length;
-    L.say(!!r.all&&r.all.length===12&&r.count==='12 loaded'&&n(r.all,/^Pip \[Played here\]$/)===1&&n(r.all,/^Pip \[anna\]$/)===1&&n(r.all,/^Boris \[anna\]$/)===1&&n(r.all,/Boris|Anna/)===1&&n(r.all,/\[Played here\]$/)===3&&n(r.all,/\[Pasted\]$/)===1,
+    L.say(!!r.all&&r.all.length===12&&r.count==='12 games'&&n(r.all,/^Pip \[Played here\]$/)===1&&n(r.all,/^Pip \[anna\]$/)===1&&n(r.all,/^Boris \[anna\]$/)===1&&n(r.all,/Boris|Anna/)===1&&n(r.all,/\[Played here\]$/)===3&&n(r.all,/\[Pasted\]$/)===1,
       T+'m eight of his account\'s games, three played here, one pasted, and one played here that the account holds too: '+(r.all&&r.all.length)+' cards ('+r.count+'), each game once - Pip played here and the account\'s game against a Pip are two, the game the account holds is its card alone'+why,r.all);
     L.say(!!r.chips&&r.chips.includes('Played here')&&r.chips.includes('Pasted')&&r.chips.includes('anna')&&!!r.here&&r.here.length===3&&r.here.every(x=>/\[Played here\]$/.test(x))&&!!r.found&&r.found.length===3&&r.found.every(x=>/\[Played here\]$/.test(x)),T+'n Filter has Played here beside Pasted and the account ('+(r.chips||[]).filter(x=>/Played here|Pasted|anna/.test(x)).join(', ')+'): it leaves '+(r.here&&r.here.length)+' cards, and the name box finds the same '+(r.found&&r.found.length)+' by "played"'+why,{chips:r.chips,here:r.here,found:r.found});
     L.say(!!r.won&&r.won.join()==='Pip [Played here]'&&!!r.draw&&r.draw.join()==='White vs Black [Played here]'&&!!r.lost&&r.lost.join()==='Bartholomew Featherstonehaugh [Played here]',T+'o under Played here, Won leaves "'+(r.won||[]).join('; ')+'", Draw "'+(r.draw||[]).join('; ')+'", Lost "'+(r.lost||[]).join('; ')+'"'+why,{won:r.won,draw:r.draw,lost:r.lost});

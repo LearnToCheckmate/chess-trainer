@@ -71,7 +71,7 @@ const geoOf=(g)=>({geo:g,...(g==='w812h375'?{realInsets:'0,21,47,47'}:{})});
 // the walk of the record; at each stop: what is in front, and how long the history is. The lesson's first card is put away by its own button
 const walk=async(b,stop)=>{const o=[[await front(b),await len(b)]];const on=async()=>{o.push([await front(b),await len(b)]);};
   await b.tile('Discover');await b.settle(350);await on();await b.tapText(/^Openings$/,{wait:450});await on();if(stop===2)return o;
-  await H.openSections(b);const c=await H.openRow(b,0);if(c&&c.held)await H.tapBtn(b,/^Got it/,350);await on();if(stop===3)return o;
+  await H.openSections(b);const c=await H.openRow(b,0);if(c&&c.held)await H.tapBtn(b,/^Watch the moves/,350);await on();if(stop===3)return o;
   await H.tapBtn(b,/^More for this lesson$/,400);await on();return o;};
 const WALK=['Home','Discover','Openings','the lesson','its More sheet'];
 // every step the page adds, and when: beside the last tap and the last Back or Forward (rule 1 of the browsers)
@@ -139,10 +139,10 @@ L.run(async()=>{
     try{
       await sheet('the menu',()=>b.tapCt('home-menu',400));await sheet('Look and feel',()=>b.tapCt('home-look',400));await sheet('Look and feel, opened from the menu,',async()=>{await b.tapCt('home-menu',400);await b.tapCt('menu-look',400);});
       await sheet('the account',async()=>{const e=b.page.locator('button[title="Sign in"]').last();const r=await e.boundingBox();await b.page.mouse.click(r.x+r.width/2,r.y+r.height/2);await b.settle(400);});
-      if(gone<3){await b.home();await walk(b,2);await H.openSections(b);const c=await H.openRow(b,1);const card=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/^Got it/.test((x.innerText||'').trim())));
-        const f1=await back(b,600),gone1=f1===OUT?false:await b.page.evaluate(()=>![...document.querySelectorAll('button')].some(x=>/^Got it/.test((x.innerText||'').trim())));const f2=f1===OUT?OUT:await back(b);
+      if(gone<3){await b.home();await walk(b,2);await H.openSections(b);const c=await H.openRow(b,1);const card=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/^Watch the moves/.test((x.innerText||'').trim())));
+        const f1=await back(b,600),gone1=f1===OUT?false:await b.page.evaluate(()=>![...document.querySelectorAll('button')].some(x=>/^Watch the moves/.test((x.innerText||'').trim())));const f2=f1===OUT?OUT:await back(b);
         L.say(!!(c&&c.held)&&card&&f1==='the lesson'&&gone1&&f2==='Openings',q+'f the card a lesson opens with: the first Back puts it away ('+f1+'), the second goes to '+f2,{c,card,f1,gone1,f2});if(f1===OUT)gone++;
-        if(f1!==OUT){const c2=await H.openRow(b,1);if(c2&&c2.held)await H.tapBtn(b,/^Got it/,350);await sheet('the list of lessons',()=>b.tapCt('lesson-count',400));}}
+        if(f1!==OUT){const c2=await H.openRow(b,1);if(c2&&c2.held)await H.tapBtn(b,/^Watch the moves/,350);await sheet('the list of lessons',()=>b.tapCt('lesson-count',400));}}
       if(gone<3){await b.open();await b.tile('Discover');await b.settle(300);await b.tapText(/^Tactics( & strategy)?$/,{wait:500});await sheet('the list of motifs',()=>b.tapCt('tactics-count',400));}
       if(gone<3){await b.open();await b.tile('Puzzles');await b.settle(400);await b.tapCt('pz-freeplay',700);await sheet('the number of a puzzle',()=>b.tapCt('pz-count',400));}
       if(gone<3){await b.open();await b.tile('Play');await b.settle(500);await sheet('the opponents',()=>P.tapBtn(b,/^Computer$/,450));

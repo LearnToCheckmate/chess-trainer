@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17352,7 +17352,7 @@
+       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
+   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+     (async()=>{
+-      if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
++      if(!page)await rest(SPOT_WAIT);if(dead)return;
+       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current=spotLoad());
+       while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
+       let F=null,all=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));

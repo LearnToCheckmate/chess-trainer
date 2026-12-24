@@ -56,7 +56,7 @@ L.run(async()=>{
   for(const S of SCALES){let base=null;
     for(const st of ['train','train-solved']){const tag='kunal761 text x'+S+' '+st;
       const b=await L.launch({geo:'kunal761',name:'g415-'+S+'-'+st,store:{ct_pool:'3'}});await TS.install(b,S);await b.open();let ok=true;
-      try{await Z.states[st](b);await b.settle(2000);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
+      try{await Z.states[st==='train'?'train-first':'first-solved'](b);await b.settle(2000);} /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
       const m=await read(b);const sts=await TS.stats(b);
       L.say(ok&&!!m.board&&sts.scale===S&&sts.scaled>=10,'TC-PZ9a '+tag+' PRECONDITION the puzzle is up (board '+(m.board&&(m.board.t+' / '+m.board.w))+') and the text scaler reached '+sts.scaled+' elements at x'+sts.scale,{board:m.board,sts});
       const pv=m.prev.find(x=>m.board&&x.t>=m.board.b-0.5),nx=m.next.find(x=>m.board&&x.t>=m.board.b-0.5),h=m.hint;

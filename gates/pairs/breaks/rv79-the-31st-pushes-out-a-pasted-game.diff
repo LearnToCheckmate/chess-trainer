@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3b5e653c..e6e67380 100644
+index a28ae5c..03f84c6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1403,5 +1403,5 @@ function hereRow(pgn,how,uc,at){try{const st=pgnStart(pgn);if(st.err)return null
- /* the list as it is kept, newest first as it is given: PASTE_MAX pasted games and HERE_MAX played here. out: the pasted ones that found no room (they are named, RV71). A row that only a
-    stopped review made (RV72, via: a game still going on, or a short one) takes no place of the HERE_MAX finished games: it counts with the pasted ones */
+@@ -1447,3 +1447,3 @@ function hereRow(pgn,how,uc,at){try{const st=pgnStart(pgn);if(st.err)return null
+    stopped review made (RV72, via: a game too short for a row of its own) takes no place of the HERE_MAX: it counts with the pasted ones */
 -function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(r&&r.here&&!r.via){if(h<HERE_MAX){h++;keep.push(r);}}else if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
 +function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
- /* ONE GAME IS ONE ROW: the row a stopped review made of this game while it was still going on (RV72: via, no result, the same names, this game's first moves) gives way to the finished one;
-    stopped at the last move, it is the same row, and a finished game's from now on */
+ /* batch 18 AC16 (jobs/his-pasted-games-are-kept-in-the-account-2026-12-23; question q27, answer A; US-R356): THE GAMES HE PASTED AND PLAYED HERE ARE IN HIS ACCOUNT. They were on the one phone, and Sign out

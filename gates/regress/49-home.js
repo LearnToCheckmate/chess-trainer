@@ -266,8 +266,8 @@ const CARDS=(b)=>b.page.evaluate(()=>{
     if(/^Daily 3/.test(t))return 'daily3';
     if(/^NEW HERE/.test(t))return 'newhere';
     if(/Discover/.test(t)&&/Puzzles/.test(t)&&/Review/.test(t)&&/Play/.test(t))return 'tiles';
+    if(/^Colou?rs & pieces/.test(t)||k.querySelector('[data-ct="home-look"]'))return 'lookrow';   // #550 AUD-H01: the look button reads its theme name now; found by its hook. Before the coach line [batch 18 WB6]: where that line has no room this row begins with the Coach button
     if(/^(🎓|⚠️)/.test(t))return 'coachline';
-    if(/^Colou?rs & pieces/.test(t)||k.querySelector('[data-ct="home-look"]'))return 'lookrow';   // #550 AUD-H01: the look button reads its theme name now; found by its hook
     return 'UNKNOWN:'+t.slice(0,28);};
   return [...col.children].map(k=>{const r=k.getBoundingClientRect();
     return {id:id(k),tag:k.tagName.toLowerCase(),y:r1(r.top),h:r1(r.height),w:r1(r.width)};});});
@@ -364,7 +364,7 @@ const STREAK=(b)=>b.page.evaluate(()=>{
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
   if(!ov)return null;
   const otext=(ov.innerText||'').replace(/\s+/g,' ');
-  const words={fiveGoal:/\b\d+ ?\/ ?5\b/.test(otext),xp:/\bXP\b/.test(otext),ofThree:(otext.match(/\bToday [0-3] of 3\b/g)||[]).length};
+  const words={fiveGoal:/\b\d+ ?\/ ?5\b/.test(otext),xp:/\bXP\b|⭐ ?\d+ points/.test(otext),ofThree:(otext.match(/\bToday [0-3] of 3\b/g)||[]).length};
   const card=[...ov.querySelectorAll('div')].find(x=>x.getAttribute('title')==="Today's progress");
   if(!card)return {present:false,words};
   const r=card.getBoundingClientRect();
@@ -468,10 +468,13 @@ const M={
   // RE-PINNED [#553 B2, gate 141 TC-R217d: the build stamp's phone margin 7 -> 2 so his phone's Home is at scale 1 again]: se's column is
   // 4px shorter (sh 661, travel 93; was 665/97) and its build stamp 4.9 higher (630.2; was 635.1); kunal730 scales a little less (about
   // 0.951; was 0.944), so its cards sit 0.7-3.9px lower and up to 1.9 taller; measured on trial c3f8bb7f3750 (src 8198df6ae6ab).
-  se      :{colW:296,sh:661,travel:93,intro:{y:12,h:79.9},today:{y:91.9,h:71.9},newhere:{y:163.7,h:85.4},
-            tiles:{y:262.8,h:267.4},coach:{y:530.2,h:44},look:{y:584.3,h:37.4},devrow:{y:584.3},build:{y:630.2}},
-  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:89.4},today:{y:101.4,h:79.7},newhere:{y:181.1,h:93.1},
-            tiles:{y:289.5,h:303.3},coach:{y:592.8,h:44},look:{y:648.2,h:44},devrow:{y:648.2},build:{y:694.1}},
+  // RE-PINNED WITH A FIX [batch 18 WB6, #557 B5; jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23 and the final read's T1]: Home is not scaled on a phone any
+  // more. The pawns, the icons and the gaps give way (chess.jsx _hf), no word is drawn smaller than it says, and se does not scroll: sh 568, travel 0 (it was 661 and 93, drawn at
+  // 0.85). Measured on trial 8e854ef48419 at both sizes, a fresh store, the developer tools on.
+  se      :{colW:296,sh:568,travel:0, intro:{y:12,h:46.1},today:{y:58.1,h:70},newhere:{y:128.1,h:84},
+            tiles:{y:220.1,h:217.1},coach:{y:437.3,h:44},look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
+  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:86.2},today:{y:98.2,h:81.7},newhere:{y:187.9,h:97.4} /* HM23 (seat B8): 8 of the 16 under the card stand above it */,
+            tiles:{y:291.9,h:302.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},
   '390'   :{colW:366,sh:844,travel:0,  intro:{y:12,h:94},today:{y:124.5,h:84},newhere:{y:227,h:100},
             tiles:{y:345.5,h:321},coach:{y:685,h:44},look:{y:747.5,h:44},devrow:{y:747.5},build:{y:810}},
   '430'   :{colW:406,sh:932,travel:0,  intro:{y:12,h:94},today:{y:137.9,h:84},newhere:{y:253.8,h:102},
@@ -484,22 +487,23 @@ const M={
 // RE-KEYED by formatting audit FMT-A-08 (Kunal's pick 12 Nov): the 12 gutter on a page with no board (was the overlay's 18), so each tile is 6
 // wider and the left column starts at 12; the right column's x and every y and height are unchanged (measured on trial d2b943f841ec).
 const T={   // RE-PINNED [#553, see M above]: scaled at se and kunal730, moved down by the spread at 390 and 430
-  se      :{learn:{x:12,y:262.8,w:141.2,h:128.6},  puzzle:{x:166.8,y:262.8,w:141.2,h:128.6},
-            analyze:{x:12,y:401.5,w:141.2,h:128.6},play:{x:166.8,y:401.5,w:141.2,h:128.6}},
-  kunal730:{learn:{x:12,y:289.5,w:168,h:146},puzzle:{x:195,y:289.5,w:168,h:146},   // RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
-            analyze:{x:12,y:446.8,w:168,h:146},play:{x:195,y:446.8,w:168,h:146}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
+  se      :{learn:{x:12,y:220.1,w:140,h:106.5},  puzzle:{x:168,y:220.1,w:140,h:106.5},   // RE-PINNED [batch 18 WB6, see M]: was y 262.8 and 401.5, w 141.2, h 128.6 at 0.85
+            analyze:{x:12,y:330.7,w:140,h:106.5},play:{x:168,y:330.7,w:140,h:106.5}},
+  kunal730:{learn:{x:12,y:291.9,w:167.5,h:145.8},puzzle:{x:195.5,y:291.9,w:167.5,h:145.8},   // RE-PINNED [batch 18 WB6, see M]: was y 289.5 and 446.8, x 195, w 168, h 146. Before it: RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
+            analyze:{x:12,y:448.4,w:167.5,h:145.8},play:{x:195.5,y:448.4,w:167.5,h:145.8}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
   '390'   :{learn:{x:12,y:345.5,w:175,h:154.5},  puzzle:{x:203,y:345.5,w:175,h:154.5},   // RE-PINNED [#553 B3, q23, see M]: was y 346.1 and 512.6
             analyze:{x:12,y:512,w:175,h:154.5},play:{x:203,y:512,w:175,h:154.5}},
   '430'   :{learn:{x:12,y:387.7,w:195,h:157.3},puzzle:{x:223,y:387.7,w:195,h:157.3},   // RE-PINNED [#553 B3, q23, see M]: was y 388.3 and 557.5
             analyze:{x:12,y:556.9,w:195,h:157.3},play:{x:223,y:556.9,w:195,h:157.3}}};   // re-pinned with M (the 44pt coach line), trial 70fefd700e62
 // #553: the icon box is 80 at full size and scales with the column where Home is fitted (se 0.85, kunal730 about 0.957 with the dev row)
-const ICONBOX={se:68,kunal730:75.8,'390':80,'430':80};   // kunal730 75.8 since the 44pt coach line (scale about 0.948)
+const ICONBOX={se:54,kunal730:75.8,'390':80,'430':80};   // batch 18 WB6: se 54, the least an icon goes to (it was 68, 80 at 0.85); kunal730 as it was
+//   // kunal730 75.8 since the 44pt coach line (scale about 0.948)
 // #553: the Today card in the earned state (block E, se and kunal730 only): scaled at se, moved down by the spread at kunal730
-const TODAY_E={se:{y:91.9,h:71.9},kunal730:{y:126,h:84}};   // re-measured with the 44pt coach line, trial 70fefd700e62
+const TODAY_E={se:{y:84.1,h:77.6},kunal730:{y:125.8,h:84}};   // batch 18 WB6 (trial 8e854ef48419): se was y 91.9, h 71.9 at 0.85.   // re-measured with the 44pt coach line, trial 70fefd700e62
 const LABELS=['Discover','Puzzles','Review','Play'];
 // #550 AUD-H01 (answer a18, 'Compact footer and tiles'): ONE-LINE captions on a phone (chess.jsx SUB_SHORT) - the long Discover and Review
 // captions wrapped to two lines and pushed the column down. Every geometry this gate runs is a phone.
-const SUBS=['Openings & endgames','890 tactical puzzles','Free game reviews','Computer or a friend'];   // #550 wording check TXT-17/25: was '890+ tactical puzzles' and 'vs Computer or Human'
+const SUBS=['Openings & endgames','890 puzzles, easy to hard','Learn from your own games','Computer or a friend'];   /* RE-KEYED batch 18 HM21 (rows 4 and 5 of the word table): Puzzles and Review take FitLine too; at every geometry this gate walks the long words fit (142.4 and 155.6 of text in 162 at se's 0.85, 164 at 375, 171 at 390), as Discover's do. It read '890 tactical puzzles' and 'Free game reviews'. */   // #550 wording check TXT-17/25: was '890+ tactical puzzles' and 'vs Computer or Human'
 // PIN MOVED WITH A FIX [batch 13, jobs/wording-check-2026-11-12 TXT-32]: Discover's caption names tactics wherever the long words fit on the one
 // line (chess.jsx FitLine). Measured on trial bbd39ed5bdf9: 'Openings, tactics, endgames' is 161.2px at 12.5px (170.7 at 414, 177.3 at 430) against a
 // tile inner width of 136 at 320, 164 at 375, 171 at 390 and 191 at 430, so se keeps the short caption and the other three geometries read the long one.
@@ -507,7 +511,9 @@ const SUBS=['Openings & endgames','890 tactical puzzles','Free game reviews','Co
 // 320x568, so the tile's inner width there is 162 CSS px against the 161.2 of long words, and once the caption measures after that scale lands
 // (FitLine, 30c2950b/95a1c0c6) se reads the long caption too - every geometry this gate walks does. The short caption's branch is held by gate 148
 // TC-R224o at se with text x1.25 (201.3 px of long words against 162). Was: se kept the short caption (SUBS).
-const SUBS_AT=(geo)=>['Openings, tactics, endgames',...SUBS.slice(1)];
+// AND AGAIN WITH A FIX [batch 18 WB6]: Home is not scaled at 320x568 any more, so the tile's inner width there is its own 136 again and se reads the short caption (as before Q13).
+// Since HM21 Puzzles and Review have a long and a short caption too: 142.4 and 155.6 of text against those 136, so se reads the short ones of all three.
+const SUBS_AT=(geo)=>geo==='se'?[SUBS[0],'890 puzzles','Review your games',SUBS[3]]:['Openings, tactics, endgames',...SUBS.slice(1)];
 // #366 y3b, per glyph, identical at every width. RE-PINNED at #550 item (68): Classic (the default skin) has its own four emoji again
 // (📖 🧩 📈 👑, its pre-#366 set) instead of Playful's (🔭 🧩 🔍 ♟️, which read 1, 1, 0.99, 1.11); measured on trial t12 (f0477c0d12aa)
 // at all four widths: 📖 1.06, 🧩 1, 📈 0.99, 👑 0.99.
@@ -680,7 +686,7 @@ if(blk('C'))for(const geo of GEOS)ST.play('C '+geo,()=>blkC(geo));
 const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
-    ['puzzle', /Rank 0 \/ 8 · 0 solved/,                    'the puzzle roadmap'],
+    ['puzzle', /0 of 8 ranks reached · 0 solved/,                    'the puzzle roadmap'],
     ['analyze',/Review any game, from anywhere|Analyze game/,'Game review'],   // batch 13 (Q25 B): the list's heading line is cut; its Analyze game button (an icon, its name in its text) is on both trees
     ['play',   null,                                        'the New Game setup sheet'],
   ];
@@ -758,8 +764,8 @@ const blkE=async(geo)=>{
       geo+': TC-HM-031 on a fresh store Home carries ONE daily goal - one "Today n of 3" and no strip, no "/5", no XP',s);
     L.say(!!d&&!d.many&&d.n===3&&d.marks.join('|')==='||'&&d.labels.join('|')==='Lesson|Puzzle|Puzzle'&&d.head==='🔥 Start a streak'&&d.count==='Today 0 of 3'&&d.next==='Next ›',
       geo+': TC-HM-032 and the Today card reads "🔥 Start a streak", "Today 0 of 3", three empty dots labelled Lesson, Puzzle, Puzzle, and "Next ›" (the mockup 77Z8gWxqwyobzVQ6iyGFPG; a streak of 0 is not printed as "0-day")',d);
-    L.say(!!d&&d.sub==='bonus · any one keeps your streak',
-      geo+': TC-HM-033 and its third line is "bonus · any one keeps your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
+    L.say(!!d&&d.sub==='Any one of these counts for your streak',
+      geo+': TC-HM-033 and its third line is "Any one of these counts for your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
     const c=await COACHLINE(b);
     L.say(!!c&&near(c.h,W.coach.h)&&c.spans.length===3&&c.spans[0]==='🎓'&&c.spans[2]==='open',
       geo+': TC-HM-034 the coach line is one '+W.coach.h+'px row of exactly three spans - the glyph, the message, and the word that says it is tappable. Asserted as a shape with a pinned affordance; its words are the next line\'s',c);
@@ -817,7 +823,7 @@ const blkE=async(geo)=>{
   {
     const b=await launch({geo,name:'home-e-promise-'+geo,store:{}});await b.open();await SEEDED(b);
     const t=await b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');const el=ov?[...ov.querySelectorAll('button')].find(x=>/^NEW HERE/i.test((x.innerText||'').trim())):null;return el?(el.innerText||'').replace(/\s+/g,' ').trim():null;});
-    L.say(!!t&&/bank your first day\.$/.test(t)&&!/\bwin\b/i.test(t),
+    L.say(!!t&&/play it yourself from memory\.$/.test(t)&&!/\bwin\b/i.test(t),
       geo+': TC-HM-055 [promise; finding C, Amber: flags/amber-549-new-here-promise] on a fresh store the NEW HERE card promises what a clean practice run banks - a DAY - and no longer a "win" the walkthrough never delivers',t);
     await b.close();
   }
@@ -841,8 +847,8 @@ const blkE=async(geo)=>{
     const pageDay=await b.page.evaluate(()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');});
     L.say(pageDay===TODAY,geo+': TC-HM-042 PRECONDITION the page\'s own date is the day the seeded stores carry ('+pageDay+' vs '+TODAY+'), so a run crossing midnight still seeds "today"',{pageDay,TODAY,NOW0:NOW0.toISOString(),pinned:await b.page.evaluate(()=>window.__ctHmDay||null)});
     const d=await DAILY3(b);
-    L.say(!!d&&d.marks.join('|')==='✓|✓|'&&d.count==='Today 2 of 3'&&d.next==='Next ›'&&d.sub==='bonus · any one keeps your streak',
-      geo+': TC-HM-042 one lesson and one puzzle done ticks the first two dots and leaves the third, counts "Today 2 of 3", still offers "Next ›" and still says "bonus · any one keeps your streak"',d);
+    L.say(!!d&&d.marks.join('|')==='✓|✓|'&&d.count==='Today 2 of 3'&&d.next==='Next ›'&&d.sub==='Any one of these counts for your streak',
+      geo+': TC-HM-042 one lesson and one puzzle done ticks the first two dots and leaves the third, counts "Today 2 of 3", still offers "Next ›" and still says "Any one of these counts for your streak"',d);
     await b.close();
   }
   {
@@ -869,8 +875,8 @@ const blkE=async(geo)=>{
              'chesstrainer.progress.v1':{solved:{g0:1},streak:1,best:1,xp:60,online:0,onlineIds:{}}}});
     await b.open();await SEEDED(b);
     const c=await COACHLINE(b),dead=await DEAD(b);
-    L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Streak at risk - do a lesson or puzzle today'&&c.spans[2]==='dismiss',
-      geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Streak at risk - do a lesson or puzzle today" (#550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
+    L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Keep your streak: do a lesson or puzzle today'&&c.spans[2]==='dismiss',
+      geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Keep your streak: do a lesson or puzzle today" (#550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
     L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss,
       geo+': TC-HM-046 the coach line is the only warning: the full at-risk banner, out of the code since batch 18 HM20 (nothing ever drew it), is absent in the state it was written for - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button',dead);
     await b.close();
@@ -890,8 +896,8 @@ const blkF047=async()=>{
   await b.open();await SEEDED(b);
   const tapped=await TAP(b,/^🔥 .*\bToday 1 of 3\b/,1400);
   const txt=await rootText(b);
-  L.say(tapped&&!await homeUp(b)&&/📅 Today · 4-day streak 1 of 3/.test(txt)&&/⭐ 120 XP/.test(txt),
-    '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries "⭐ 120 XP" and the same day as the card, "Today · 4-day streak 1 of 3"',{tapped,txt:txt.slice(0,140)});
+  L.say(tapped&&!await homeUp(b)&&/📅 Today · 4-day streak 1 of 3/.test(txt)&&/⭐ 120 points/.test(txt),
+    '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries "⭐ 120 points" and the same day as the card, "Today · 4-day streak 1 of 3"',{tapped,txt:txt.slice(0,140)});
   await b.close();
 }
 if(blk('F'))ST.play('F TC-HM-047',blkF047);
@@ -965,7 +971,7 @@ const blkF050=async(geo)=>{
   // BACK HOME. The lesson's only close control (aria-label "Close lesson") used to land a brand-new player on Discover, a screen they had
   // never seen. The intro card is dismissed first by its own button, found by text.
   if(box&&after.lesson){
-    await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(600);
+    await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(600);
     // A2-R1: the walkthrough is played to its END before the close, because reaching the end is what retires the card (TC-HM-054).
     let ended=false;try{await LD.toEnd(b);ended=(await LD.playBtnLabel(b))==='↻';}catch(e){}
     L.say(ended,geo+': TC-HM-054 PRECONDITION the walkthrough was played to its end (the play control reads the replay arrow) before the close',{ended});
@@ -992,7 +998,7 @@ const blkF050=async(geo)=>{
       const el=ov?[...ov.querySelectorAll('button')].find(x=>/^NEW HERE/.test((x.innerText||'').trim())):null;if(!el)return null;const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
     if(bx)await b2.page.mouse.click(bx.x,bx.y);
     await b2.settle(1000);
-    await b2.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b2.settle(300);
+    await b2.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b2.settle(300);
     const ll=await LS(b2,'ct_lastlesson');
     const cl=await b2.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});
     await b2.settle(900);
@@ -1009,7 +1015,7 @@ if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F TC-HM-050..056 '+geo,(
 // TC-HM-053b, THE OVER-APPLICATION CONTROL: a lesson opened from DISCOVER still closes to Discover - the NEW HERE route is the only one changed.
 const blk053b=async(geo)=>{
   const D=require('../drive/lesson');const b=await launch({geo,name:'home-053b-'+geo,store:{}});await b.open();let ok=true;
-  try{await D.openLesson(b,'Openings',0);await b.settle(600);await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);}catch(e){ok=false;}
+  try{await D.openLesson(b,'Openings',0);await b.settle(600);await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);}catch(e){ok=false;}
   const cl=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});
   await b.settle(900);
   // ON DISCOVER means the group list the lesson came from (its lesson rows, the ♔/♚-badged buttons drive/lesson.js's rows() reads) or
@@ -1235,7 +1241,7 @@ const HOME_CTRLS=(b)=>b.page.evaluate(()=>{
     if(/^NEW HERE/.test(t))return 'newhere';
     if(/^\S+\s*Discover\s+Openings/u.test(t))return 'tile-discover';   // #550 item (68): by LABEL, not glyph - a skin's icons are its own now
     if(/^\u{1F9E9}\s*Puzzles/u.test(t))return 'tile-puzzles';
-    if(/^\S+\s*Review\s+Free (unlimited|game)/u.test(t))return 'tile-review';   // #550 AUD-H01: 'Free game reviews' on a phone
+    if(/^\S+\s*Review\s+(Learn from your own games|Review your games)/u.test(t))return 'tile-review';   // #550 AUD-H01: 'Free game reviews' on a phone
     if(/^\S+\s*Play\s+(vs Computer|Computer or a friend)/u.test(t))return 'tile-play';
     if(/^(\u{1F393}|⚠️)/u.test(t))return 'coachline';
     if(/^Colou?rs & pieces/.test(t))return 'lookrow';
@@ -1330,7 +1336,7 @@ const blkG=async(geo)=>{
         return (id==='today'&&e.tagName==='BUTTON'&&/^\u{1F525} .*\bToday [0-3] of 3\b/u.test(t))||(id==='daily3'&&/^Daily 3/.test(t))||(id==='newhere'&&/^NEW HERE/.test(t))
           ||(id==='streak'&&e.tagName==='DIV'&&/^\u{1F525}/u.test(t))
           ||(id==='tile-discover'&&/^\S+\s*Discover\s+Openings/u.test(t))||(id==='tile-puzzles'&&/^\u{1F9E9}\s*Puzzles/u.test(t))
-          ||(id==='tile-review'&&/^\S+\s*Review\s+Free (unlimited|game)/u.test(t))||(id==='tile-play'&&/^\S+\s*Play\s+(vs Computer|Computer or a friend)/u.test(t))
+          ||(id==='tile-review'&&/^\S+\s*Review\s+(Learn from your own games|Review your games)/u.test(t))||(id==='tile-play'&&/^\S+\s*Play\s+(vs Computer|Computer or a friend)/u.test(t))
           ||(id==='coachline'&&/^(\u{1F393}|⚠️)/u.test(t))||(id==='stylerow'&&(/Style:/.test(t)||/^Style:/.test(e.getAttribute('aria-label')||'')))   /* #550 AUD-H01: the same two re-keys as idOf above */
           ||(id==='wave'&&/^\u{1F44B}$/u.test(t))||(id==='intro'&&e.tagName==='DIV'&&!t);});
       if(!el)return {ok:false,why:'gone after scroll'};

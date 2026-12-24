@@ -46,8 +46,8 @@ const ways=(b)=>b.page.evaluate(()=>{const nm=(e)=>((e.innerText||'').trim()||e.
     return {n:/Back to/.test(nm(e))?nm(e):lab(e),foot:/Back to/.test((e.innerText||'')),x:Math.round(r.left*10)/10,y:Math.round(r.top*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,in:r.left>=-0.5&&r.top>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,hit:!!h&&(h===e||e.contains(h))};});});
 const yours=(w)=>w.length>0&&w.every(x=>/Back to your game$/.test(x.n));
 const tapWay=async(b,foot)=>{const w=(await ways(b)).find(x=>x.foot===foot);if(!w)throw new Error('no way back '+(foot?'at the foot':'at the top left'));await b.page.mouse.click(w.x+w.w/2,w.y+w.h/2);await b.settle(500);await P.ensureMovesShown(b).catch(()=>{});await b.settle(250);};
-// More, then Analyze, as he does it; then the review's summary
-const analyze=async(b)=>{await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Analyze$/,150);};
+// More, then Review this game (batch 18 PL17: the row's name, it was Analyze), as he does it; then the review's summary
+const analyze=async(b)=>{await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Review this game$/,150);};
 const summary=async(b,ms)=>{const ok=await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:ms||150000}).then(()=>true,()=>false);await b.settle(500);return ok;};
 // four moves into a game against Pip (two of his, two of the computer's), his move
 const fourIn=async(b,o)=>{await clockGame(b,o);await b.move('e2','e4',0);await until(b,9000,async()=>(await P.plies(b))>=2);await b.move('g1','f3',0);await until(b,9000,async()=>(await P.plies(b))>=4);await b.settle(500);return P.plies(b);};
@@ -59,7 +59,7 @@ async function theCase(){
     const n0=await fourIn(b,{bot:'Pip',time:'3 min'});const s0=await seen(b);
     L.say(n0===4&&!!s0&&secs(s0.ct)>0&&secs(s0.cb)>0,T+'DENOMINATOR four moves in, both clocks showing, his move',{n0,ct:s0&&s0.ct,cb:s0&&s0.cb});
     const t0=Date.now();await analyze(b);const ok=await summary(b);const w=await ways(b);const k0=await rec(b);
-    L.say(ok,T+'Analyze opens the review of the moves so far');
+    L.say(ok,T+'Review this game opens the review of the moves so far');
     L.say(yours(w)&&w.some(x=>x.foot)&&w.some(x=>!x.foot),T+'its ways back, the arrow at the top left and the button at the foot, both say Back to your game; none says Back to games',w.map(x=>x.n));
     await b.settle(5000);const k1=await rec(b);const away=Math.round((Date.now()-t0)/1000);
     L.say(!!k0&&!!k1&&JSON.stringify(k0.clk)===JSON.stringify(k1.clk)&&k1.mv.length===4,T+'while he reads it the game waits, its clocks held',{k0:k0&&k0.clk,k1:k1&&k1.clk});

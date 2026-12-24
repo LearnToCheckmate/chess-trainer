@@ -38,6 +38,10 @@
 // itself, whole, in the white bubble over the card and this box, and its x folds it to one line under the eyes line with a more tap. So each idea is read twice: the
 // bubble's words first (TC-TS3l read the box scrolled to its end), then, folded, the card, the title and the eyes line. On the short phone (568x320) the box shows the whole
 // lines that fit and the more tap; there the eyes line is read, whole, in the bubble that the tap opens (its own words say so, never a hook). Gate 504 holds the rest.
+// RE-KEYED batch 18 TS12 (jobs/strategy-your-turn-the-first-five-ideas-2026-12-23; his answer A on question 278, Wed 23 Dec 2026: 'all 18 ideas end with your turn'), ON THE IDEAS THAT HAVE A TURN
+// AND ON NO OTHER, told by what the folded card shows (its first line is the turn's goal, with the goal mark): the lesson's x starts the turn there, so the goal line stands where the eyes line stood.
+// The goal line is held to the same rule (every line of it whole), and the eyes line is read with the lesson open again by the more tap: in the card under it, or in the bubble where the card
+// cannot show it whole. An idea whose card shows neither line is red as before (TC-TS3i counts the eyes lines found). The turn itself is gate 585's.
 // KNOW ITS LIMIT. Ink is the line box of the text (its font's rise and fall), not the painted pixels: a line reads cut when its box loses more
 // than half a point, which is stricter than the eye. Headless DejaVu, not his fonts: lines wrap earlier here than on his phone. Sideways only:
 // upright, the eyes line has always been inside the one scrolling box (gate 175 reads its words there).
@@ -48,7 +52,8 @@ const L=require('../lib');const D=require('../drive/lesson');const {foldLesson,t
 const INS={w812h375i:'0,21,47,47'};
 const SIDE=(process.env.CT_G431_GEOS||'w812h375i,w812h375,w761h375,w667h375,w568h320').split(',').filter(Boolean);
 // the tree before (b6eb08c4's chess.jsx, trial 32bdcdfefcff), measured: the board [left, top, width], the top of the icon row and of the count row
-const BEFORE={w812h375i:{board:[47,0,375],row:260,crow:310},w812h375:{board:[0,0,375],row:281,crow:331},w761h375:{board:[0,0,375],row:281,crow:331},w667h375:{board:[0,0,375],row:281,crow:331},w568h320:{board:[0,0,312],row:218,crow:268}};
+// RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): the board's left 47 -> 50 with his insets and 0 -> 3 without: 3 inside the left edge, where every other board stands sideways. The rest as it was.
+const BEFORE={w812h375i:{board:[50,0,375],row:260,crow:310},w812h375:{board:[3,0,375],row:281,crow:331},w761h375:{board:[3,0,375],row:281,crow:331},w667h375:{board:[3,0,375],row:281,crow:331},w568h320:{board:[3,0,312],row:218,crow:268}};
 // ---- in the page ----
 // what: {lead:<the words it starts with>, say:1 in a dialog, else outside every dialog} or {ct:<data-ct>} ; bring: a line number to scroll to its scroller's top first (or null)
 const LINE_FNS=`
@@ -123,15 +128,18 @@ L.run(async()=>{
         // the lesson's last line in the bubble that opened by itself, after the scroll a finger could make to its end
         const last=await b.page.evaluate(new Function(LINE_FNS+`const dl=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getAttribute('aria-label')==='The lesson');const tb=dl&&[...dl.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));if(!tb)return null;if(fingerScrolls(tb))tb.scrollTop=tb.scrollHeight;const ls=linesOf(tb);const ln=ls[ls.length-1];const c=clipOf(tb);const r={n:ls.length,over:ln?r1(Math.max(ln.b-c.b,c.t-ln.t)):null};tb.scrollTop=0;return r;`));
         const folded=await foldLesson(b);const a=await b.page.evaluate(AROUND);let eyes=await shown(b,{lead:'\uD83D\uDC40'});const title=await shown(b,{ct:'tactics-strat-title'});
+        /* TS12: an idea on its turn, told by the goal line in the eyes line's place; its eyes line is read with the lesson open again */
+        let goal=null;if(!eyes.found&&folded){const z=await shown(b,{lead:'\uD83C\uDFAF'});if(z.found)goal=z;}
+        if(goal){if(await tapName(b,'Show the whole lesson')){eyes=await shown(b,{lead:'\uD83D\uDC40'});if(eyes.bad.length){const z=await shown(b,{lead:'\uD83D\uDC40',say:1});if(z.found)eyes=Object.assign(z,{inBubble:true});}}}
         // a card too short for the whole eyes line ends in the more tap: the line is read in the bubble it opens
-        if(eyes.bad.length&&folded&&await tapName(b,'Show the whole lesson')){const z=await shown(b,{lead:'\uD83D\uDC40',say:1});if(z.found)eyes=Object.assign(z,{inBubble:true});}
-        ideas.push({k:k+1,a,eyes,title,last});
+        else if(eyes.bad.length&&folded&&await tapName(b,'Show the whole lesson')){const z=await shown(b,{lead:'\uD83D\uDC40',say:1});if(z.found)eyes=Object.assign(z,{inBubble:true});}
+        ideas.push({k:k+1,a,eyes,title,last,goal});
         await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Next idea$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>1);e&&e.click();});await b.settle(300);}}
     const inOrder=ideas.filter((o,i)=>o.a.cnt==='Idea '+(i+1)+' of 18').length;const withEyes=ideas.filter(o=>o.eyes.found&&o.eyes.n>=1).length;
     L.say(ok&&up&&ideas.length===18&&inOrder===18&&withEyes===18,P+'strategy: TC-TS3i PRECONDITION sideways Strategy is up (the board '+(s0&&s0.board&&s0.board.w)+' wide beside the column, "'+(s0&&s0.cnt)+'") and DENOMINATOR '+ideas.length+' ideas were read, '+inOrder+' in order, '+withEyes+' with the eyes line found by its words and its ink'+(why?' - '+why:''),s0&&{board:s0.board,cnt:s0.cnt});
     if(ideas.length){
-      {const bad=ideas.filter(o=>o.eyes.bad.length);const sc=ideas.filter(o=>o.eyes.scrolled&&!o.eyes.bad.length).map(o=>o.k),ib=ideas.filter(o=>o.eyes.inBubble).map(o=>o.k);
-        L.say(ideas.length===18&&withEyes===18&&bad.length===0,P+'strategy: TC-TS3j on all 18 ideas every line of the eyes line is whole in a box that shows it'+(ib.length?' (on '+ib.join(',')+' in the bubble behind the card\'s more tap)':'')+' - '+(bad.length?'CUT on '+bad.length+': '+bad.map(o=>o.k+' (line '+o.eyes.bad.map(x=>x.i+' of '+o.eyes.n+' by '+x.over+' at '+x.by).join(', ')+')').join(' | '):'none cut')+'; brought in by a scroll a finger can make on '+(sc.join(',')||'none')+'; the boxes round it on idea 1: '+((ideas[0].eyes.chain||[]).slice(0,2).join(' ; ')),bad.slice(0,4).map(o=>({k:o.k,bad:o.eyes.bad,chain:o.eyes.chain&&o.eyes.chain.slice(0,3)})));}
+      {const bad=ideas.filter(o=>o.eyes.bad.length||(o.goal&&o.goal.bad.length)).map(o=>o.eyes.bad.length?o:({...o,eyes:o.goal}));const onTurn=ideas.filter(o=>o.goal).map(o=>o.k);const sc=ideas.filter(o=>o.eyes.scrolled&&!o.eyes.bad.length).map(o=>o.k),ib=ideas.filter(o=>o.eyes.inBubble).map(o=>o.k);
+        L.say(ideas.length===18&&withEyes===18&&bad.length===0,P+'strategy: TC-TS3j on all 18 ideas every line of the eyes line is whole in a box that shows it'+(ib.length?' (on '+ib.join(',')+' in the bubble behind the card\'s more tap)':'')+(onTurn.length?', and so is the goal line that stands in its place on the '+onTurn.length+' ideas on their turn ('+onTurn.join(',')+')':'')+' - '+(bad.length?'CUT on '+bad.length+': '+bad.map(o=>o.k+' (line '+o.eyes.bad.map(x=>x.i+' of '+o.eyes.n+' by '+x.over+' at '+x.by).join(', ')+')').join(' | '):'none cut')+'; brought in by a scroll a finger can make on '+(sc.join(',')||'none')+'; the boxes round it on idea 1: '+((ideas[0].eyes.chain||[]).slice(0,2).join(' ; ')),bad.slice(0,4).map(o=>({k:o.k,bad:o.eyes.bad,chain:o.eyes.chain&&o.eyes.chain.slice(0,3)})));}
       {const bad=ideas.filter(o=>!o.title.found||o.title.bad.length);
         L.say(ideas.length===18&&bad.length===0,P+'strategy: TC-TS3k on all 18 ideas the idea\'s title is whole inside its card - '+(bad.length?'CUT on '+bad.map(o=>o.k+' ('+(o.title.bad.map(x=>'line '+x.i+' by '+x.over+' at '+x.by).join(', '))+')').join(' | '):'none cut'),bad.slice(0,3).map(o=>({k:o.k,bad:o.title.bad})));}
       {const thin=ideas.filter(o=>!o.a.box||!(o.a.box.room>=o.a.box.lh-0.5));const lost=ideas.filter(o=>!o.last||o.last.over==null||o.last.over>0.5);const rooms=ideas.map(o=>o.a.box?o.a.box.room:0);

@@ -33,7 +33,9 @@
 //  TC-PL10-06  every door that would put another game in its place asks first ("Tap again to discard your game") and does it on the second tap: Start game after
 //              the app was opened again, the menu's Game setup, a game from a photo, a lesson's Play this position.
 //  TC-PL10-07  HOME: it opens; the row is the first thing in the column, says the whole sentence, is 44 tall (on a phone) and 12 points or more; it does not scroll; and from the
-//              first frame that shows it nothing on Home moves - opened cold, and arriving from the board.
+//              first frame that shows it nothing on Home moves - opened cold, and arriving from the board. AND THE COACH IS STILL ONE TAP AWAY [#557, B11, 23 Dec 2026]:
+//              where the row has taken the coach line's place, the Coach button stands in the foot row, on the screen, under the finger, 44 tall on a phone, its word
+//              12 points or more. Until then that Home had no way to the coach's page at all (gate 525 TC-LS27-04, red on the merged tree).
 //  TC-PL10-08  a lesson or a puzzle over the board: the game is still offered, and opens as it was.
 //  TC-PL10-09  a takeback, a takeback to the first move, the promotion picker, a promotion, a set-up position, a game from a photo and Coach mode's note are
 //              all as they were after closing.
@@ -169,7 +171,7 @@ async function theEnd(){
   const ENDS=[['checkmate',null,async(b)=>{for(const [f,t] of [['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']])await b.move(f,t,250);},/^Checkmate!/,true],
     ['a draw agreed',null,async(b)=>{await b.move('e2','e4',250);await b.move('e7','e5',250);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-draw',600);await b.tapCt('more-draw',700);},/^Draw Draw agreed$/,true],
     ['out of time',{...GOOD,clk:{w:2500,b:100000,run:true}},async(b)=>{await until(b,9000,async()=>!!(await b.rect('[data-ct="result-card"]')));},/^Time! Black wins$/,false],
-    ['a draw by the material left',{...GOOD,tc:null,clk:null,start:K1,mv:[],fen:K1},async(b)=>{await b.move('e3','e4',500);},/^Draw Insufficient material$/,false]];
+    ['a draw by the material left',{...GOOD,tc:null,clk:null,start:K1,mv:[],fen:K1},async(b)=>{await b.move('e3','e4',500);},/^Draw Too few pieces left to checkmate$/,false]];
   for(const [name,seed,end,card,own] of ENDS){
     const T='TC-PL10-05 '+FULL+' '+name+': ';const b=await L.launch({geo:FULL,name:'pl10-end',store:seed?{[KEY]:seed}:{}});await b.open();
     try{
@@ -229,6 +231,8 @@ async function onHome(){
       L.say(top,T+'it is the first thing to tap on Home');
       L.say(m.tiles.length===4&&m.today,T+'DENOMINATOR the four tiles and the streak card are all there',{tiles:m.tiles,today:m.today});
       if(who==='a new player'&&L.geoIs(geo,375,761))L.say(m.fresh,T+'and the New here card: it gives its place only where even the smallest scale would scroll (320x568), and there the streak card opens the same first lesson (HM11)',{fresh:m.fresh});
+      const cd=await require('../drive/home').coachDoor(b);   // the coach line, or the Coach button where the line gave the row its place
+      L.say(!!cd&&cd.line!==cd.button&&cd.hit&&cd.x>=-0.5&&cd.y>=-0.5&&cd.x+cd.w<=m.vw+0.5&&cd.y+cd.h<=m.vh+0.5&&!cd.cut&&(cd.line||((desk||cd.h>=43.5)&&cd.pt>=12)),T+'the coach is still one tap away: '+(cd&&cd.button?'the coach line gave the row its place, and the Coach button stands in the foot row'+(desk?'':', 44 tall')+', its word 12 points or more':'the coach line is there with the row')+', on the screen and under the finger',cd);
       const fits=m.sh<=m.ch+1&&m.low<=m.vh+0.5;const f=moved(await b.page.evaluate(()=>window.__fr));let bare=null;
       if(!fits&&L.geoIs(geo,568,320)&&who==='a new player'){await b.page.evaluate((k)=>localStorage.removeItem(k),KEY);await b.open();await b.settle(900);bare=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');return {sh:sc.scrollHeight,ch:sc.clientHeight,row:!!document.querySelector('[data-ct="home-kept"]')};});}
       if(bare)L.say(m.sx<=0&&m.right<=m.vw+0.5&&!bare.row&&bare.sh>bare.ch+1&&m.sh<=bare.sh+1,T+'this Home does not fit the smallest sideways screen without a game either ('+bare.sh+' in '+bare.ch+'), and the row makes it no taller ('+m.sh+')',{with:m.sh,without:bare});

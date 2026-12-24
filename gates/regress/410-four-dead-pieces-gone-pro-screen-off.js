@@ -40,7 +40,7 @@ const READ=()=>{const tags=[];for(const e of document.querySelectorAll('#root *'
     closes:[...document.querySelectorAll('button')].filter(e=>(e.textContent||'').trim()==='Close'&&e.getBoundingClientRect().width>1).length,
     dots:[...document.querySelectorAll('button')].filter(e=>e.getAttribute('aria-label')==='More for this lesson'&&e.getBoundingClientRect().width>1).length,
     houses:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();if(!/\u{1F3E0}/u.test(e.textContent||'')||!(r.width>1&&r.height>1))return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));}).map(e=>(e.getAttribute('aria-label')||'?')+'@'+Math.round(e.getBoundingClientRect().left)+','+Math.round(e.getBoundingClientRect().top)),
-    road:/Start training|Free play/.test(txt),pro:/Puzzles is a Pro feature|Unlock 890 tactical puzzles/.test(txt)};};
+    road:/Start training|Free play/.test(txt),pro:/Puzzles is a Pro feature|Unlock 890 puzzles/.test(txt)};};
 // Home with a lesson opened and left: its Today card, its coach's line, and the lines of its own layer that read just what a card's heading read
 const HOMECARDS=()=>{const tx=e=>(e.textContent||'').replace(/\s+/g,' ').trim();const on=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const c=[...document.querySelectorAll('button')].find(e=>/Today [0-3] of 3/.test(tx(e))&&on(e));let y=c;while(y&&getComputedStyle(y).position!=='fixed')y=y.parentElement;const all=y?[...y.querySelectorAll('*')].filter(e=>!e.children.length&&on(e)).map(tx):[];

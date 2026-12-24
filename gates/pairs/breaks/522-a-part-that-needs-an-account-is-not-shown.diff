@@ -1,0 +1,8 @@
+diff --git a/store/forms/reviewers.html b/store/forms/reviewers.html
+index 6dc3c7e..136bf12 100644
+--- a/store/forms/reviewers.html
++++ b/store/forms/reviewers.html
+@@ -33,3 +33,2 @@ nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-he
+ <section class="part" data-need="friends"><h2>Friends</h2><p>A player adds a friend by username, and the friend has to accept. The three dots beside a friend open Remove friend, Report and Block.</p><img src="pics/friends.jpg" width="750" height="1522" loading="lazy" alt="The screen Friends, with the player's own username and three friends"></section>
+-<section class="part" data-need="nearby"><h2>Play nearby</h2><p>Only when a player turns it on. Others see the name and a rough area, not the exact place. Stop turns it off.</p><img src="pics/nearby.jpg" width="750" height="1522" loading="lazy" alt="The screen Play nearby, with two players in the same area and the Stop button"></section>
+ <section class="part" data-need="tournaments"><h2>Tournaments</h2><p>A player makes one, or joins one that somebody else made.</p><img src="pics/tournaments.jpg" width="750" height="1522" loading="lazy" alt="The screen Tournaments, with two tournaments that have not started"></section>

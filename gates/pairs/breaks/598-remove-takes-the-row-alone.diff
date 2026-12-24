@@ -1,13 +1,9 @@
 diff --git a/index.html b/index.html
-index 4a14e481..06b02f7e 100644
+index dccc7e8..aa0b2f0 100644
 --- a/index.html
 +++ b/index.html
-@@ -606,7 +606,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-         if(r) _rqSeen.forEach(function(x){ if(x.from===r.from&&x.id!==reqId) _frDrop('friendReqs',x.id); });
-         await deleteDoc(doc(db,'friendReqs',reqId)); };
+@@ -684,3 +684,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        C._friendRemove=async function(fid){ const u=auth.currentUser; if(!u) throw new Error('signin'); const f=_frSeen.filter(function(x){ return x.id===fid; })[0], him=f&&f.uid;
 -        if(him){ _frSeen.forEach(function(x){ if(x.uid===him&&x.id!==fid) _frDrop('friends',x.id); });
 +        if(false){ _frSeen.forEach(function(x){ if(x.uid===him&&x.id!==fid) _frDrop('friends',x.id); });
            _rqAll(u.uid).then(function(rq){ rq.forEach(function(x){ if(x.from===him||x.to===him) _frDrop('friendReqs',x.id); }); }).catch(function(){}); }
-         await deleteDoc(doc(db,'friends',fid)); };
-       // ---- Usernames (ON4, batch 18): usernames/{handle} = {uid, at}, the name a friend is added by ----

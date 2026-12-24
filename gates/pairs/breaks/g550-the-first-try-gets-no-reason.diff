@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4251c1b..0c38837 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6647,3 +6647,3 @@ function pzMissNote(p,g,mv){
+ const PZ_BAND=/^allows [^,:]+ and (?:leaves you|then you are) /;
+-function pzLetsGo(p,g,mv,sc,base,t,rs){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
++function pzLetsGo(p,g,mv,sc,base,t,rs){return t||null;try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
+   if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go: '+(rs?('after '+rs+' '):'')+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));

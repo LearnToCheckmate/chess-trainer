@@ -64,11 +64,10 @@
    ]
   },
   {
-   "name": "sideways-the-wait-cards-column-is-the-boards",
-   "patch": "breaks/499-sideways-the-wait-cards-column-is-the-boards.diff",
-   "why": "the red of 23 Dec on TC-PZ16i: on a phone held sideways the wait card's column is as wide as the sideways board may be, 280 at 812x375, so the day's line beside Try it takes two lines",
+   "name": "sideways-the-board-leaves-the-words-no-room",
+   "patch": "breaks/499-sideways-the-board-leaves-the-words-no-room.diff",
+   "why": "[batch 18 LY36, in the place of sideways-the-wait-cards-column-is-the-boards: on a phone held sideways the board stands beside the words now, so the column that was as wide as the board is no more] the board takes the room of the words on the smallest phone held sideways, which keep 150 beside it instead of 240, and the day's line beside Try it takes more than two lines",
    "mustFailIn": [
-    "812x375-insets",
     "568x320-sideways"
    ]
   }

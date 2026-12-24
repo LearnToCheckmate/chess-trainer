@@ -61,7 +61,7 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
   const mv=q('play-moverow');const mvBox=(mv&&getComputedStyle(mv).position!=='absolute')?R(mv):null;
   // LIVE by its words, in the column, not by the new hook
   const live=[...document.querySelectorAll('button')].filter(e=>vis(e)&&inRail(e)&&/LIVE/.test(e.innerText||'')).map(e=>{const r=e.getBoundingClientRect();const at=y=>{const h=document.elementFromPoint(r.left+r.width/2,y);return !!h&&(h===e||e.contains(h));};return {box:R(e),txt:(e.innerText||'').trim(),dis:e.disabled,tapUp:at(r.top-7),tapDn:at(r.bottom+5)};})[0]||null;
-  const panel=q('moves-panel');const tip=panel?[...panel.querySelectorAll('div')].filter(d=>vis(d)&&/^Tap .*Analyze.* to review this line/.test((d.innerText||'').trim())&&d.children.length<=2).pop():null;
+  const panel=q('moves-panel');const tip=panel?[...panel.querySelectorAll('div')].filter(d=>vis(d)&&/^Tap More, then Review this game, /.test((d.innerText||'').replace(/\s+/g,' ').trim())/* batch 18 PL17: the tip names the row a game has; it said Analyze */&&d.children.length<=2).pop():null;
   const ob=q('land-over-btns');const obNames=ob?[...ob.querySelectorAll('button')].filter(vis).map(b=>b.getAttribute('aria-label')):[];
   const card=q('land-result');
   const rc=q('result-card');let rcOp=1;for(let e=rc;e&&e!==document.body;e=e.parentElement)rcOp*=Number(getComputedStyle(e).opacity);
@@ -121,9 +121,9 @@ L.run(async()=>{
           const mid0=L0&&L0.mid;
           L.say(!!L0&&!!mid&&!!mid0&&near(mid[0].t,mid0.t)&&near(mid[0].h,mid0.h)&&!!m.mv&&!!L0.mv&&near(m.mv.t,L0.mv.t)&&near(m.mv.h,L0.mv.h)&&!m.live&&m.railResult.length===0,T+'TC-PL9l the column as live: '+(who==='computer'?'graph':'move list')+' '+(mid&&(mid[0].t+' h '+mid[0].h))+' (live '+(mid0&&(mid0.t+' h '+mid0.h))+'), moves line '+(m.mv&&(m.mv.t+' h '+m.mv.h))+' (live '+(L0&&L0.mv&&(L0.mv.t+' h '+L0.mv.h))+'), LIVE '+!!m.live+', result words in the column: '+(m.railResult.join(',')||'none'));
           if(who==='computer'){
-            L.say(!!m.ctx&&/Strength now ~?\d+ Elo/.test(m.ctxTxt||'')&&m.ctx.t>=m.pt.b-0.5&&!!m.graph&&m.ctx.b<=m.graph.t+0.5,T+'TC-PL9m the strength line "'+(m.ctxTxt)+'" in the coach line\'s place '+(m.ctx&&(m.ctx.t+'..'+m.ctx.b))+' between the opponent\'s bar ('+m.pt.b+') and the graph ('+(m.graph&&m.graph.t)+')');
+            L.say(!!m.ctx&&/ is now \d{3,4}, a little (?:easier|harder)/.test(m.ctxTxt||'')&&m.ctx.t>=m.pt.b-0.5&&!!m.graph&&m.ctx.b<=m.graph.t+0.5,T+'TC-PL9m the strength line "'+(m.ctxTxt)+'" in the coach line\'s place '+(m.ctx&&(m.ctx.t+'..'+m.ctx.b))+' between the opponent\'s bar ('+m.pt.b+') and the graph ('+(m.graph&&m.graph.t)+')');
             let m3=null;try{await P.tapBtn(b,/^Back$/,600);m3=await b.page.evaluate(READ);}catch(e){L.note(T+'Back: '+String(e).slice(0,120));}
-            L.say(!!m3&&!/Strength now/.test(m3.ctxTxt||''),T+'TC-PL9m one Back and the strength line is not shown (the last move only): "'+(m3&&m3.ctxTxt)+'"');}
+            L.say(!!m3&&!/ is now \d{3,4}, a little/.test(m3.ctxTxt||''),T+'TC-PL9m one Back and the strength line is not shown (the last move only): "'+(m3&&m3.ctxTxt)+'"');}
           L.say(!!L0&&near(m.board.w,L0.board.w)&&near(m.board.t,L0.board.t)&&m.board.b<=m.vh+0.5,T+'TC-PL9j the board the live size ('+m.board.w+' against '+(L0&&L0.board.w)+') and on screen');}
         if(who==='Pass and Play'&&!over){
           if(S.h>=340)L.say(!!m.tip&&!!m.panel&&m.tip.b<=m.panel.b+0.5&&m.tip.t>=m.panel.t-0.5&&m.tip.b<=m.pb.t+0.5,T+'TC-PL9h the tip whole inside the move list\'s box ('+(m.tip&&(m.tip.t+'..'+m.tip.b))+' in '+(m.panel&&(m.panel.t+'..'+m.panel.b))+') and above his bar ('+m.pb.t+')');

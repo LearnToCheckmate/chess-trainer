@@ -1,11 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index ac649b4..7bc529a 100644
+index 820cdce..f10d381 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7638,4 +7638,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
-      card holds the whole lesson and stays as it was. */
--  const [sOff,setSOff]=useState(-1);useEffect(()=>{setSOff(-1);},[si,tab]);
+@@ -9176,5 +9176,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+   const [tu,setTu]=useState(()=>tu0?tuOf(tu0):null);const [tOn,setTOn]=useState(!!tu0);
+-  const [sOff,setSOff]=useState(tu0?tu0.s:-1);useEffect(()=>{const k=keepRef.current,s=si%STRAT.length,on=!!k&&k.s===s&&k.mv.length>0;setSOff(on?s:-1);setTOn(on);setTu(p=>on?((p&&p.s===s)?p:tuOf(k)):((p&&p.s===s)?p:null));},[si,tab]);   /* TS12: the idea whose turn he has moves in opens on the turn; every other one with its lesson, as TS9 */
++  const [sOff,setSOff]=useState(tu0?tu0.s:-1);useEffect(()=>{const k=keepRef.current,s=si%STRAT.length,on=!!k&&k.s===s&&k.mv.length>0;setTOn(on);setTu(p=>on?((p&&p.s===s)?p:tuOf(k)):((p&&p.s===s)?p:null));},[si,tab]);   /* TS12: the idea whose turn he has moves in opens on the turn; every other one with its lesson, as TS9 */
+   const [tFold,setTFold]=useState(false);   /* batch 18 WB6 (jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23): the count row in the top row, as Puzzles folds it (see fit) */
 -  const stPh=_bar&&cap<=480,sOpen=stPh&&tab==='strategy'&&sOff!==si%STRAT.length;
-+  const [sOff,setSOff]=useState(-1);
 +  const stPh=_bar&&cap<=480,sOpen=stPh&&tab==='strategy'&&sOff<0;
-   const ideaCheck=()=>{const el=ideaRef.current;setIdeaMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};
+   const play=!!T&&!!tu&&tu.s===si%STRAT.length&&tab==='strategy'&&(stPh?!sOpen:tOn);

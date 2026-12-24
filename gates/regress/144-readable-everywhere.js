@@ -110,11 +110,9 @@ window.__ctCR=(el)=>{const cs=getComputedStyle(el);const fg=pc(cs.color);let op=
     if(!worst||r<worst.ratio)worst={ratio:Math.round(r*100)/100,ink:cs.color+(op<1?' x opacity '+Math.round(op*1000)/1000:''),inkEff:hex(f),bg:hex(bg),y:Math.round(y)};}
   return Object.assign(worst,{base:hex(S.base),baseFrom:S.baseFrom,layers:S.L.length,gradients:S.L.reduce((a,l)=>a+l.gs.length,0),text:(el.innerText||el.getAttribute('alt')||'').trim().slice(0,24)});};
 // the TAP area: elementFromPoint walked outward from the centre in half-pixel steps; a hit on the element or a descendant counts
-window.__ctHit=(el)=>{const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
-  const own=(x,y)=>{if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const h=document.elementFromPoint(x,y);return !!h&&(h===el||el.contains(h));};
-  if(!own(cx,cy))return {w:0,h:0,drawn:[Math.round(r.width*10)/10,Math.round(r.height*10)/10],centre:false};
-  const walk=(dx,dy)=>{let k=0;while(k<40&&own(cx+dx*(k+0.5),cy+dy*(k+0.5)))k+=0.5;return k;};
-  return {w:walk(-1,0)+walk(1,0),h:walk(0,-1)+walk(0,1),drawn:[Math.round(r.width*10)/10,Math.round(r.height*10)/10],top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,centre:true};};
+// (the one reading of gates/drive/drawn.js since WB6, 23 Dec 2026)
+window.__ctHit=(el)=>{const m=window.__ctDrawn.reach(el,40);if(!m.met)return {w:0,h:0,drawn:[m.w,m.h],centre:false};
+  return {w:m.rw,h:m.rh,drawn:[m.w,m.h],top:m.top,bottom:Math.round((m.top+m.h)*10)/10,centre:true};};
 })()`;
 const fmt=(m)=>m?(m.ratio+':1 "'+m.text+'" ink '+m.ink+' -> '+m.inkEff+' on '+m.bg+' (base '+m.base+' from '+m.baseFrom+', '+m.layers+' layers, '+m.gradients+' gradients, row y'+m.y+')'):'(not measured)';
 const ACCENT_BTNS=`(()=>{const pc=(s)=>{const m=String(s||'').match(/rgba?\\(([^)]+)\\)/);return m?m[1].split(/[ ,]+/).filter(Boolean).slice(0,3).map(Number).join(','):null;};
@@ -150,7 +148,7 @@ async function blockH(){
 // (i) TC-R440 [#553 B3, jobs/readability-check-2026-11-12 A11Y-19; Kunal's q23 pick A (Desk card 95, 24 Nov 2026): "a 12px text minimum everywhere
 // except the board letters"]: on the eight screens of the A11Y-19 survey - Home, Discover, Review moves (ply 10), Play vs the computer (4 plies),
 // a puzzle, a lesson's practice, the Review summary and Play setup - in Classic and in Playful (the Pro stand-in), at kunal761 and 320x568, no
-// visible element with its own text has a computed font-size under 12px (11.95 allows rounding), svg text excluded; the board's file and rank
+// visible element with its own text is drawn under 12px (11.95 allows rounding; drawn, not stated, since WB6: gates/drive/drawn.js), svg text excluded; the board's file and rank
 // letters (a single a-h or 1-8 inside the board) are excluded by his pick and counted apart. Amber flags/amber-553-text-12px-minimum. Counted
 // before the change (job field a11y19Count_553): 55 texts on 9 sources at each geometry, the same in both skins.
 // KNOW ITS LIMIT: these eight screens and their states only; chess.jsx holds 68 sub-12 font literals at 0316f16c, most on screens not read here.
@@ -161,7 +159,7 @@ const BLOCK_I_STATES={home:async()=>{},discover:async b=>{await b.tile('Discover
 const SMALL_TEXT=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\\(8,/.test(d.style.gridTemplateColumns||''));let seen=0,coords=0;const out=[];
   for(const el of document.querySelectorAll('body *')){if(el.closest('svg'))continue;const txt=[...el.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join('').trim();if(!txt)continue;
     const r=el.getBoundingClientRect();if(r.width<=0||r.height<=0||r.bottom<0||r.right<0||r.left>innerWidth)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0||cs.display==='none')continue;
-    seen++;const f=parseFloat(cs.fontSize);if(f>=11.95)continue;if(bd.some(g=>g.contains(el))&&/^[a-h1-8]$/.test(txt)){coords++;continue;}
+    seen++;const f=window.__ctDrawn.px(el) /* the size it is drawn at, not the size it states: gates/drive/drawn.js (WB6) */;if(f>=11.95)continue;if(bd.some(g=>g.contains(el))&&/^[a-h1-8]$/.test(txt)){coords++;continue;}
     out.push(txt.slice(0,24)+' '+(Math.round(f*10)/10)+'px'+((el.closest('[data-ct]')||{getAttribute:()=>null}).getAttribute('data-ct')?' ['+el.closest('[data-ct]').getAttribute('data-ct')+']':''));}
   return {seen,coords,small:out};})()`;
 // TC-R440 EXTENDED [#553 B3, q23 part 2a; the lead: his pick A covers the screens outside the survey]: the drive states where the census
@@ -223,7 +221,7 @@ function blockI(){
 async function blockJ(){
   for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'imp144-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;try{await R.toList(b);await b.settle(800);}catch(e){ok=false;}
     const m=ok?await b.page.evaluate(()=>{const q=(s)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0?{t:Math.round(r.top*10)/10,h:Math.round(r.height*10)/10,w:Math.round(r.width)}:null;};
-      return {sel:q('select[aria-label="Choose site"]'),inp:q('input[placeholder$="username"]'),fx:q('[data-ct="import-fetch"]')};}):null;
+      return {sel:q('select[aria-label="Choose site"]'),inp:q('input[placeholder="Username"]'),fx:q('[data-ct="import-fetch"]')};}):null;
     const all=m&&m.sel&&m.inp&&m.fx;
     L.say(!!all,'TC-R220j '+geo+' DENOMINATOR the Review list shows its import row: the site picker, the username box and Fetch',m);
     L.say(!!all&&m.sel.h>=43.5&&m.inp.h>=43.5&&m.fx.h>=43.5,'TC-R220j '+geo+' each is at least 44 tall (picker '+(m&&m.sel&&m.sel.h)+', username box '+(m&&m.inp&&m.inp.h)+', Fetch '+(m&&m.fx&&m.fx.h)+')',m);

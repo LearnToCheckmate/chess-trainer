@@ -1,0 +1,85 @@
+{
+ "job": "a-second-review-of-the-same-game-gives-the-same-grades-2026-12-23",
+ "about": "RV68 (#557, batch 18 B6; the app audit's A8-15): a second review of the same game gives the same grades, however many engines the phone starts and however slow it is. Gate 511, every line: in node, the app's own two searches on a phone six times slower, on an engine that has died and on a phone locked for a minute (gates/drive/slowphone.js), and his recorded game with an answer of its second look missing (f to j); Hamppe v Meitner reviewed three times from an empty store on his phone, on four engines, on one, and with the pool made to fail, every stored number, every grade and both accuracies equal (b, c) and equal to the numbers recorded in node (d); his recorded game reviewed while one search of its second look goes silent and another comes back without a score, then opened again (k, l). NOT covered here: the deeper levels and 20 of his own games reviewed twice (claude/agents/rv68/, not run to its end), a phone with no Stockfish.",
+ "gate": "gates/regress/511-a-second-review-gives-the-same-grades.js",
+ "checks": [
+  "TC-RV68[a-m] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "one-engine",
+   "match": "^TC-RV68[bc] one engine"
+  },
+  {
+   "name": "no-pool",
+   "match": "^TC-RV68[bc] no pool"
+  },
+  {
+   "name": "a-slow-phone",
+   "match": "^TC-RV68[fgh] node the analysis engine"
+  },
+  {
+   "name": "a-slow-phones-review-engines",
+   "match": "^TC-RV68[fgh] node a review engine"
+  },
+  {
+   "name": "a-lost-search",
+   "match": "^TC-RV68[ij] node "
+  },
+  {
+   "name": "his-game-with-a-search-lost",
+   "match": "^TC-RV68k "
+  },
+  {
+   "name": "his-game-opened-again",
+   "match": "^TC-RV68l "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-table-is-not-cleared-between-groups",
+   "patch": "breaks/511-the-table-is-not-cleared-between-groups.diff",
+   "why": "an engine keeps what it saw in the part of the game it searched before, so a position's score depends on which engine took it: four engines and one give other numbers",
+   "mustFailIn": [
+    "one-engine",
+    "no-pool"
+   ]
+  },
+  {
+   "name": "the-lone-engine-looks-less-far",
+   "patch": "breaks/511-the-lone-engine-looks-less-far.diff",
+   "why": "the phone that cannot start the pool searches two plies less deep: the review it shows is another one",
+   "mustFailIn": [
+    "no-pool"
+   ]
+  },
+  {
+   "name": "the-analysis-engine-is-not-asked-whether-it-lives",
+   "patch": "breaks/511-the-analysis-engine-is-not-asked-whether-it-lives.diff",
+   "why": "on a phone whose review engines do not start, a search that says nothing for 20 seconds is given up although the engine is working: six times slower, one silent depth of an endgame loses it",
+   "mustFailIn": [
+    "a-slow-phone"
+   ]
+  },
+  {
+   "name": "a-lost-search-is-asked-once",
+   "patch": "breaks/511-a-lost-search-is-asked-once.diff",
+   "why": "the second look asks for each position once, as it did: a search lost to a locked phone or a dead engine leaves the first numbers' grade",
+   "mustFailIn": [
+    "a-lost-search",
+    "his-game-with-a-search-lost"
+   ]
+  },
+  {
+   "name": "what-no-engine-finished-is-forgotten",
+   "patch": "breaks/511-what-no-engine-finished-is-forgotten.diff",
+   "why": "a look with an answer missing is kept as if it were whole, so the next opening asks for nothing and the first numbers' grade stands for good",
+   "mustFailIn": [
+    "his-game-with-a-search-lost",
+    "his-game-opened-again"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

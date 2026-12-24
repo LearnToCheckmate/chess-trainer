@@ -1,4 +1,4 @@
-// gates/drive/first-steps.js - THE CHECKS GATES 544 AND 545 SHARE: First steps, the ten lessons for somebody who has never played (chess.jsx FSTEPS and FirstSteps).
+// gates/drive/first-steps.js - THE CHECKS GATES 544 AND 545 SHARE: First steps, the ten lessons for somebody who has never played (lessons.js window.CTFIRST, and chess.jsx FirstSteps).
 // #557 batch 18, LS30 (jobs/first-steps-lessons-one-to-five-2026-12-23) and LS31 (jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23); his pick A on question 277,
 // Wed 23 Dec 2026: "Yes, ten short lessons where you learn by moving the pieces".
 //
@@ -19,6 +19,11 @@
 const fs=require('fs'),path=require('path');
 const L=require('../lib');
 const E=require('../engine-extract');
+// THE WORDS AND THE POSITIONS ARE IN lessons.js (window.CTFIRST), not in chess.jsx: the app copies them into FSTEPS when that file has run (libFill), and so does this, into the SAME
+// list the lifted rules read (fsPlaceRead, fsOpenAt and fsOn count it). CT_LESSONS names another copy of the file, for a control.
+const LESSONS=process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js');
+const FROM_FILE={n:0,inSource:E.FSTEPS.length};   // inSource: lessons the app's own source still holds (none since 24 Dec 2026); n: lessons copied in from the file
+if(!E.FSTEPS.length){const w={};try{new Function('window',fs.readFileSync(LESSONS,'utf8'))(w);}catch(e){}E.FSTEPS.push(...(w.CTFIRST||[]));FROM_FILE.n=E.FSTEPS.length;}
 const ROOT=path.resolve(__dirname,'..','..'),DOC=path.join(ROOT,'claude','agents','first-steps','first-steps.md');
 const FILES='abcdefgh',SQ=(r,c)=>FILES[c]+(8-r),RC=(s)=>[8-(+s[1]),s.charCodeAt(0)-97];
 const ALL=(()=>{const a=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)a.push(SQ(r,c));return a;})();
@@ -107,6 +112,10 @@ function node(o){const D=words(),F=E.FSTEPS,T=o.tc,span='lessons '+o.from+' to '
   const lesOk=Array.isArray(F)&&F.length===10&&D.length===10;const steps=ids.map(([l,j])=>({l,j,id:l+'.'+(j+1),st:F[l-1].steps[j],d:(D[l-1]&&D[l-1].steps[j])||null}));
   L.say(lesOk&&steps.length>=20&&steps.every(x=>x.d&&x.d.id===x.id),T+'a (node) DENOMINATOR the app holds ten lessons and so does the document; '+span+' are '+steps.length+' steps, each found in the document by its number',{app:F.map(x=>x.steps.length),doc:D.map(x=>x.steps.length)});
   if(!lesOk||!steps.every(x=>x.d))return null;
+  // where the words live: in the lessons file, which the app asks for after Home's first paint, and not in the bundle Home waits for (the lead's word, 24 Dec 2026)
+  {const src=fs.readFileSync(E.SRC_PATH,'utf8').replace(/\\'/g,'\'');const sent=[];for(const x of F){for(const s of x.steps){for(const t of [s.txt,s.then,s.hint])if(t)sent.push(t);if(s.k==='men')s.ask.forEach(a=>sent.push(a[1]));}if(x.end)sent.push(x.end);}
+    const long=uniq(sent).filter(t=>t.length>=30),inApp=long.filter(t=>src.includes(t));
+    L.say(FROM_FILE.n===10&&FROM_FILE.inSource===0&&long.length>=60&&inApp.length===0&&E.FS_N===F.length,T+'a (node) the words and the positions are read from the lessons file ('+path.relative(ROOT,LESSONS)+', window.CTFIRST: '+FROM_FILE.n+' lessons), none of their '+long.length+' sentences stands in the app\'s own source, and the number of lessons the app counts with before that file is there (FS_N, '+E.FS_N+') is the file\'s',{inSource:FROM_FILE.inSource,inApp:inApp.slice(0,3)});}
   // the words
   const bad=[];for(let l=o.from;l<=o.to;l++){if(F[l-1].n!==D[l-1].title)bad.push(l+' title "'+F[l-1].n+'"');if(F[l-1].end!==D[l-1].end)bad.push(l+' end "'+F[l-1].end+'"');}
   for(const {id,st,d} of steps){const fill=(t,q)=>t.replace('{sq}',q).replace('{f}',q[0]).replace('{r}',q[1]);const asks=st.k==='men'?st.ask.map(a=>a[1]):st.k==='sq'?[fill(st.txt,st.ask[0])]:[st.txt];
@@ -186,14 +195,14 @@ async function tacticsBoard(b){await discover(b);const ok=await b.page.evaluate(
   const g=ok?await b.board():null;return g?{l:Math.round(g.x*10)/10,t:Math.round(g.y*10)/10,w:Math.round(g.w*10)/10,h:Math.round(g.h*10)/10}:null;}
 
 /* THE WALK of lessons o.from to o.to, the page standing on the first step of lesson o.from. o: {T (the prefix of a line), all (every wrong tap of the document, or the first of each step),
-   roomy (true where every step's words must show without scrolling), ins [top, bottom, left, right], tac (the Tactics board), D (words()), pic (async(name) => a picture), play (async
+   roomy (true where every step's words must show without scrolling), type (the words' size and line, 14 on 18 where it is not said; an upright iPad's are 18 on 25, LY37, gate 591), ins [top, bottom, left, right], tac (the Tactics board), D (words()), pic (async(name) => a picture), play (async
    (b,st,d,id,W) => the steps where he plays on: gate 545's)}. It answers W, the findings of each kind with how many readings each had, for the gate to say. */
 async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wrong:[],wrongN:0,right:[],rightN:0,done:[],ends:[],endN:0,moved:[],reads:0,words:[],wordsN:0,scrolled:0,small:[],off:[],bub:[],btn:[],btnN:0,taps:0,go:[],goN:0,stopped:null,play:[],playN:0};
   const ins=o.ins||[0,0,0,0];let b0=null;
   const see=async(id,what)=>{const r=await READ(b);W.reads++;if(!b0)b0=r.board;if(!boxEq(r.board,b0))W.moved.push(id+' '+what+': '+xy(r.board));
     if(r.small.length)W.small.push(id+' '+r.small[0]);if(r.off.length)W.off.push(id+' '+what+': '+r.off[0]);
     if(r.bubble&&r.board&&r.bar){const up=r.bubble.b<=r.board.t+0.5,side=r.bubble.l>=r.board.r-0.5;if(!(up||side)||r.bubble.t<r.bar.b-0.5||r.bubble.l<ins[2]-0.5||r.bubble.r>r.vw-ins[3]+0.5||r.bubble.b>r.vh-ins[1]+0.5)W.bub.push(id+' '+what+': the bubble '+xy(r.bubble)+', the board '+xy(r.board)+', the top row ends '+r.bar.b);}
-    if(r.box){W.wordsN++;if(Math.abs(r.box.fs-14)>0.05||Math.abs(r.box.lh-18)>0.05)W.words.push(id+' '+what+': '+r.box.fs+' on '+r.box.lh);const cut=r.box.sh>r.box.ch+1;if(cut)W.scrolled++;
+    if(r.box){W.wordsN++;const w=o.type||[14,18];if(Math.abs(r.box.fs-w[0])>0.05||Math.abs(r.box.lh-w[1])>0.05)W.words.push(id+' '+what+': '+r.box.fs+' on '+r.box.lh);const cut=r.box.sh>r.box.ch+1;if(cut)W.scrolled++;
       if(cut&&o.roomy)W.words.push(id+' '+what+': '+r.box.ch+' of '+r.box.sh+' shown');else if(cut&&(!r.box.last||!r.box.last.in||Math.abs(r.box.ch/r.box.lh-Math.round(r.box.ch/r.box.lh))>0.12))W.words.push(id+' '+what+': cut inside a line or not reached by scrolling ('+r.box.ch+' of '+r.box.sh+')');}
     return r;};
   const press=async(ct,wait)=>{W.taps++;return tapCt(b,ct,wait);},tap=async(s,wait)=>{W.taps++;return tapSq(b,s,wait);};
@@ -308,7 +317,7 @@ function sayWalk(W,o){const T=o.tc,P=o.T,n=(a)=>a.length?' - '+a.length+' wrong'
   L.say(W.wrongN>=o.steps-3&&W.wrong.length===0,T+'h '+P+'a wrong tap gets the document\'s line in the red ink, counts nothing and marks its square; a wrong move is shown and taken back ('+W.wrongN+' wrong taps made)'+n(W.wrong),W.wrong.slice(0,6));
   L.say(W.rightN>=o.steps&&W.right.length===0&&W.done.length===0&&W.go.length===0&&W.goN>=o.steps-3,T+'i '+P+'done right the count runs up with the rules, each step ends with its own line, a line to read waits for Go on and the others go on by themselves ('+W.rightN+' right taps, '+W.goN+' steps ended)'+n(W.right.concat(W.done,W.go)),W.right.concat(W.done,W.go).slice(0,8));
   L.say(W.endN===o.lessons&&W.ends.length===0,T+'i '+P+'each lesson ends with its last line and the way on ('+W.endN+' of '+o.lessons+' ends read)'+n(W.ends),W.ends.slice(0,5));
-  L.say(W.wordsN>=o.steps*4&&W.words.length===0&&W.bub.length===0&&W.off.length===0,T+'j '+P+'the words are 14 points on 18, '+(o.roomy?'all of them shown at every step':'in whole lines'+(W.scrolled?', the rest of '+W.scrolled+' readings reached by scrolling the bubble':', all shown'))+'; the bubble stays off the board, under the top row and on the screen ('+W.wordsN+' readings)'+n(W.words.concat(W.bub,W.off)),W.words.concat(W.bub,W.off).slice(0,8));
+  L.say(W.wordsN>=o.steps*4&&W.words.length===0&&W.bub.length===0&&W.off.length===0,T+'j '+P+'the words are '+(o.type||[14,18]).join(' points on ')+', '+(o.roomy?'all of them shown at every step':'in whole lines'+(W.scrolled?', the rest of '+W.scrolled+' readings reached by scrolling the bubble':', all shown'))+'; the bubble stays off the board, under the top row and on the screen ('+W.wordsN+' readings)'+n(W.words.concat(W.bub,W.off)),W.words.concat(W.bub,W.off).slice(0,8));
   L.say(W.btnN>=o.steps*8&&W.btn.length===0&&W.small.length===0,T+'k '+P+'no words of the page under 12 points, and Back, the menu, the bulb, the eye, Flip, Previous, the count and Next and the bubble\'s close are 44 and under a finger at every step ('+W.btnN+' read)'+n(W.btn.concat(W.small)),W.btn.concat(W.small).slice(0,8));}
 
-module.exports={E,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,READ,TILE,tapSq,tapCt,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};
+module.exports={E,FROM_FILE,LESSONS,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,READ,TILE,tapSq,tapCt,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};

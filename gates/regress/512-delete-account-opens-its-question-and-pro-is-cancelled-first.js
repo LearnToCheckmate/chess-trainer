@@ -20,6 +20,7 @@
 // CT_G512_ONLY=menu,sub,bridge,page,words takes some of the parts; CT_G512_SHOT=<path prefix> takes the pictures: the question without Pro, with a running and with a cancelled
 // subscription, upright and sideways.
 // KNOW ITS LIMIT: Stripe and Firestore are stand-ins: that a cancelled subscription carries cancel_at_period_end or cancel_at is Stripe's own documentation, not seen here.
+// CONTROL-RECORD: b9aed5f5 2026-12-24 total=1 red=1 scope=env:CT_G512_ONLY=bridge,CT_INDEX=index.html@e9751780 how=#557 AC14 (batch 18, B2), THE PAGE BEFORE (index.html md5 09972c0865c6), in node: the bridge says Pro or not and never whether he will be charged again (h); this tree's page 1 of 1
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G512_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SHOT=process.env.CT_G512_SHOT||'';
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html');
@@ -31,7 +32,7 @@ const STUB=(cfg)=>{const bump=k=>{try{sessionStorage.setItem(k,String((+sessionS
     tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   window.__tell=(p,s)=>tell&&tell(p,s);const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
   const own=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__full&&this===window.localStorage&&/^ct_/.test(String(k)))throw new DOMException('The quota has been exceeded.','QuotaExceededError');return own.call(this,k,v);};
-  document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;window.addEventListener('click',x=>{window.__link={href:a.getAttribute('href'),let:!x.defaultPrevented};x.preventDefault();},{once:true});},true);};   // where a link was let go to; the page itself is read in (i)
+  let cur=null;document.addEventListener('click',e=>{cur=(e.target&&e.target.closest&&e.target.closest('a[href]'))||null;},true);window.addEventListener('click',x=>{if(!cur)return;window.__link={href:cur.getAttribute('href'),let:!x.defaultPrevented};x.preventDefault();cur=null;});};   // where a link was let go to; the page itself is read in (i). Both listeners stand from the start: one added while the tap is on its way (as this did) is not called for that tap in the no-browser tool, and the first link was then read at the second tap
 const RUNS={pro:true,sub:{runs:true,ends:false}},ENDS={pro:true,sub:{runs:false,ends:true}},NONE={pro:false,sub:{runs:false,ends:false}};
 const until=async(b,f,ms)=>{const end=Date.now()+ms;for(;;){const r=await f();if(r||Date.now()>end)return r;await b.settle(150);}};
 const count=(b,k)=>b.page.evaluate(k=>+(sessionStorage.getItem(k)||0),k);

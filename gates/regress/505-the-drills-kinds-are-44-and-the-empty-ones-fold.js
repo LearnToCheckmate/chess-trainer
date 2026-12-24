@@ -36,9 +36,9 @@ const Q=['a2a7','b2b7','c2c7','d2d7','a3a7','f2f7','g2g7','h2h7','b3b7'];
 const fen=(u)=>{const f='abcdefgh'.indexOf(u[0]),r=+u[1];const row=(f?String(f):'')+'Q'+(f<7?String(7-f):'');return '4k3/8/8/8/8/'+(r===3?row:'8')+'/'+(r===2?row:'8')+'/4K3 w - - 0 1';};
 const cards=(kinds)=>kinds.map((t,i)=>({fen:fen(Q[i]),uci:Q[i],label:'Blunder',played:'Kd1',ts:1791000000000+(9-i)*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:t,typeV:2}));
 const NINE=['mate','fork','pin','material','defense','check','discovered','promotion','quiet'];
-const NAME=/^(All|Mate|Fork|Pin|Material|Defense|Check|Discovered|Promotion|Quiet): (\d+) cards?$/;
+const NAME=/^(All|Mate|Fork|Pin|Material|Defense|Check|Discovered|Promotion|Calm move): (\d+) cards?$/;
 const READ=()=>{const R=q=>({l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height});const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
-  const kinds=[...document.querySelectorAll('button')].filter(e=>/^\w+: \d+ cards?$/.test(e.getAttribute('aria-label')||'')&&vis(e)).map(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,q.left+q.width/2)),q.top+q.height/2);
+  const kinds=[...document.querySelectorAll('button')].filter(e=>/^[\w ]+: \d+ cards?$/.test(e.getAttribute('aria-label')||'')&&vis(e)).map(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,q.left+q.width/2)),q.top+q.height/2);
     return {n:e.getAttribute('aria-label'),on:e.getAttribute('aria-pressed')==='true',off:e.disabled,own:!!h&&(h===e||e.contains(h)),...R(q)};});
   const none=[...document.querySelectorAll('span,div,button')].filter(e=>e.children.length===0&&/^\d+ more: none yet$/.test((e.textContent||'').trim())&&vis(e)).map(e=>{const c=getComputedStyle(e);const m=/rgba?\(([^)]+)\)/.exec(c.color);const a=m?m[1].split(',').map(Number):[];let op=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement)op*=+getComputedStyle(x).opacity;
     return {txt:e.textContent.trim(),ctl:!!e.closest('button,[role=button],a'),fs:parseFloat(c.fontSize),ink:(a.length>3?a[3]:1)*op,...R(e.getBoundingClientRect())};});
@@ -78,7 +78,7 @@ L.run(async()=>{
   if(GEOS.includes('app'))for(const [n,ks,want] of [['one',['quiet','quiet'],'8 more: none yet'],['nine',NINE,null]]){let b;try{b=await drill('app',cards(ks),n);}catch(e){L.say(false,'TC-DR9h DENOMINATOR the drill is open with '+n+' kind(s) filled');continue;}
     const m=await b.page.evaluate(READ);const names=m.kinds.map(k=>k.n.split(':')[0]);const all=(m.kinds.find(k=>/^All: /.test(k.n))||{}).n;
     L.say(all==='All: '+ks.length+' cards'&&m.of===ks.length,'TC-DR9h DENOMINATOR '+n+' filled: the drill deals every one of the '+ks.length+' cards stored ("'+all+'", card 1 of '+m.of+')',{all,of:m.of});
-    if(want)L.say(names.join()==='All,Quiet'&&m.none.length===1&&m.none[0].txt===want,'TC-DR9h with one kind filled the row is All, Quiet and "'+(m.none[0]&&m.none[0].txt)+'"',{names,none:m.none});
+    if(want)L.say(names.join()==='All,Calm move'&&m.none.length===1&&m.none[0].txt===want,'TC-DR9h with one kind filled the row is All, Calm move and "'+(m.none[0]&&m.none[0].txt)+'"',{names,none:m.none});
     else L.say(names.length===10&&NINE.every(k=>names.some(x=>x.toLowerCase()===k))&&m.none.length===0&&m.kinds.every(k=>k.h>=43.5)&&m.sc.sw>m.sc.cw&&m.sc.l>=-0.5&&m.sc.r<=m.vw+0.5,'TC-DR9h with all nine filled every kind has its button, 44 tall, in a row that scrolls inside the screen, and there is no faded chip ('+names.join(', ')+')',{names,none:m.none});
     L.say(b.errs.length===0,'TC-DR9i '+n+' filled: zero app errors',b.errs.slice(0,3));await b.close();}
 },'505-the-drills-kinds-are-44-and-the-empty-ones-fold');

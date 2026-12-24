@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0dd110b5..7b509b5d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14041,3 +14041,3 @@ function AppMain(){
+         const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
+-        const _lf=r.left.concat(_end&&!z?[N]:[]);if(_lf.length){_ag.left=_lf;_eng.again.left=_lf.length;}   /* RV68: no engine finished these: kept with the review as still owed, so its next opening asks for them and the first numbers' grade does not stand for good */
++        const _lf=r.left.concat(_end&&!z?[N]:[]);if(false&&_lf.length){_ag.left=_lf;_eng.again.left=_lf.length;}   /* RV68: no engine finished these: kept with the review as still owed, so its next opening asks for them and the first numbers' grade does not stand for good */
+         const F=_prs().F;for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;return r.searched;};   /* the slip, a forced reply after it and the next move (it reads what the slip cost) are graded again; the rest keep theirs */

@@ -1,11 +1,11 @@
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: the Opera Game and one bench game (claude/agents/bench/pgn/184024052818.pgn), at kunal761, kunal730, 320x568, short375,
-//   375x667 and (block 'band') 820x1180, pool 3, with the
+//   375x667 and (block 'band') 750x1522, pool 3, with the
 //   engine's failure modes this gate forces itself.
 //   NEVER VISITS: a failure on the single-worker path (pool 1), a game longer than the bench game, a failure while the board is flipped or
 //   on the analysis board, the 38 other games of his corpus. THE THREE ROWS (best line, sentence, engine line) are read twice since
-//   RV64 (batch 18): on a phone (375x730) in the white bubble, which is as tall as what it holds, and at 820x1180 in the band with the
-//   RESERVED height (_whyH), which a tablet and a computer still draw (block 'band'); a computer's wide window is not visited.
+//   RV64 (batch 18): on a phone (375x730) in the white bubble, which is as tall as what it holds, and at 750x1522 in the band with the
+//   RESERVED height (_whyH), which such a page still draws (block 'band'; an upright iPad has the bubble since LY37); a computer's wide window is not visited.
 // regress/22-engline-recovery.js  #389, flag uat387-engine-wasm-trap-ply25 (headless UAT lane, P2).
 //
 // THE DEFECT, measured on #387 before a line was changed. Stepping the Opera Game review with the engine
@@ -124,7 +124,7 @@ L.run(async()=>{
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(600);
   await b.tapText(/^Start review/,{wait:900});
   await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});
-  await b.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});
+  await b.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});
   await b.settle(1200);
   /* #554 q19 C: on an upright phone the engine line is in the grade sheet, which the start position (no move to grade) does not show; one step
      forward to 1.e4 puts it on screen (the launch leaves the sheet open, see the shim at the top) */
@@ -336,10 +336,12 @@ L.run(async()=>{
   /* THE BAND WITH THE RESERVED HEIGHT, READ WHERE IT STILL IS [batch 18, B4, with the RV64 re-key in the trap block]. The trap block's first paragraphs are about a fixed height (_whyH),
      the sum of its rows' declared heights. A phone has drawn those rows in a sheet since #554's q19 C and draws them in the white bubble since RV64, which is as tall as what it holds:
      there the THREE-ROW lines cannot go red for the reservation any more. The band itself is still drawn on a tablet and a computer, and until now nothing read its three rows there.
-     So they are read once more at 820x1180, by the route the trap block had before RV64 (the chip's own word, 'best'; the hook if that presses nothing). Measured on the tree with RV64
+     [RE-KEYED batch 18 LY37 (B20; his A on question 282, gate 591): an upright iPad has the phone's bubble now, so 820x1180, where this block read them, draws no band. It is still drawn
+     on a page that wide which is no iPad by its shape - a phone whose page is shown at half its size, 750x1522 - and is read there; the five lines are as they were.]
+     So they are read once more, by the route the trap block had before RV64 (the chip's own word, 'best'; the hook if that presses nothing). Measured on the tree with RV64
      (trial 4d40ebb7b586): the band is 91, its style height, and holds rev-bestline 16.5, rev-why-txt 51 and rev-engline 20 with no gap between them, no row shorter than its content. */
-  const blockBand=async()=>{const T='BAND 820x1180: ';
-    const tb=await L.launch({geo:'w820h1180',name:'engline-band',store:{ct_pool:'3'}});await tb.open();
+  const blockBand=async()=>{const T='BAND 750x1522: ';
+    const tb=await L.launch({geo:'w750h1522',name:'engline-band',store:{ct_pool:'3'}});await tb.open();
     const fitOf=()=>tb.page.evaluate(()=>{const p=document.querySelector('[data-ct="rev-why"]');if(!p)return null;const pr=p.getBoundingClientRect(),cs=getComputedStyle(p);const gap=parseFloat(cs.rowGap||cs.gap||'0')||0;
       const kids=[...p.children].map(c=>{const r=c.getBoundingClientRect();return {ct:c.getAttribute('data-ct'),h:+r.height.toFixed(1),over:+(r.bottom-pr.bottom).toFixed(1),squeeze:+(c.scrollHeight-c.clientHeight).toFixed(1)};});
       const need=kids.reduce((a,k)=>a+k.h,0)+gap*Math.max(0,kids.length-1);
@@ -347,7 +349,7 @@ L.run(async()=>{
     try{
       await tb.tile('Review');await tb.page.locator('textarea').first().fill(PGN);await tb.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
       await tb.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await tb.settle(600);
-      await tb.tapText(/^Start review/,{wait:900});await tb.tapText(/^⋯$/,{wait:500}).catch(()=>{});await tb.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await tb.settle(1200);
+      await tb.tapText(/^Start review/,{wait:900});await tb.tapText(/^⋯$/,{wait:500}).catch(()=>{});await tb.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});await tb.settle(1200);
       await fwd(tb,18);await tb.settle(1500);
       let neg=null;for(let k=0;k<20&&!neg;k++){const ml=await tb.rect('[data-ct="rev-move-line"]'),chip=await tb.rect('[data-ct="rev-best"]');
         if(ml&&/Blunder|Mistake|Inaccuracy|Miss|\?/.test(ml.text)&&chip)neg={text:ml.text.replace(/\s+/g,' ').slice(0,60)};
@@ -412,7 +414,7 @@ L.run(async()=>{
       L.say(trapsBefore.length===0,tag+'R2b PRECONDITION: the engine-off walk trapped the WASM worker ZERO times, so the worker is HEALTHY before the race - a trapped worker answers nothing and would redden this arm on every bundle for a reason that is not the defect',{traps:trapsBefore.length,otherErrs:r.errs.length-trapsBefore.length});
 
       await r.tapText(/^⋯$/,{wait:500}).catch(()=>{});
-      await r.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});
+      await r.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});
       await r.settle(6000);
       const eng=await r.rect('[data-ct="rev-engline"]');
       L.say(!!eng,tag+'R3 COMPANION: the engine line row is actually on screen, so there really are two analysis callers from here on',eng&&eng.text);
@@ -519,7 +521,7 @@ L.run(async()=>{
     let ok=true;
     try{await t.tile('Review');await t.page.locator('textarea').first().fill(G.pgn);await t.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
       await t.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await t.settle(600);
-      await t.tapText(/^Start review/,{wait:900});await t.tapText(/^⋯$/,{wait:500}).catch(()=>{});await t.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await t.settle(1200);
+      await t.tapText(/^Start review/,{wait:900});await t.tapText(/^⋯$/,{wait:500}).catch(()=>{});await t.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});await t.settle(1200);
       for(let i=0;i<G.n+4;i++){await t.page.keyboard.press('ArrowRight');await t.page.waitForTimeout(80);}}catch(e){ok=false;}
     const rd=()=>t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');const pl=(document.body.innerText||'').match(/(?<![-\d])(\d+)\s*\/\s*(\d+)(?![-\d])/);   /* #555 B2: not the '1/2' of a '1/2-1/2' result, which the grade sheet (open again since the c892eb83 re-key) puts ahead of the ply counter */
       return {txt:e?(e.innerText||'').replace(/\s+/g,' ').trim():null,sw:e?e.scrollWidth:0,cw:e?e.clientWidth:0,ply:pl?pl[0]:null};});
@@ -731,7 +733,7 @@ L.run(async()=>{
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(600);
      await b.tapText(/^Start review/,{wait:900});
      await fwd(b,T-2,80);await b.settle(4000);
-     await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});await b.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await b.settle(5000);
+     await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});await b.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});await b.settle(5000);
      await b.page.evaluate(()=>{window.__ctDie.armed=true;});
      await fwd(b,1,150);await fwd(b,1,60);atT=await plyTxt(b);
      for(let i=0;i<60&&!(await b.page.evaluate(()=>window.__ctDie.killed));i++)await b.page.waitForTimeout(100);
@@ -805,7 +807,7 @@ L.run(async()=>{
   if(blk22('R1'))ST.play('R pool 1',()=>blockR('1','R [ct_pool=1] '));
   if(blk22('R3'))ST.play('R pool 3',()=>blockR('3','R '));
   if(blk22('trap'))ST.play('the trap plies',async()=>{await blockTrap();trapErrs();trapNote();});
-  if(blk22('band'))ST.play('the band at 820x1180',blockBand);
+  if(blk22('band'))ST.play('the band at 750x1522',blockBand);
   if(blk22('S'))ST.play('S TC-R115',blockS);
   if(blk22('T'))ST.play('T TC-R117',blockT);
   if(blk22('116'))ST.play('TC-R116',block116);

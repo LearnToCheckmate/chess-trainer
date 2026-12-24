@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index efb5b18d..2da6b002 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9900,3 +9900,3 @@ function AppMain(){
+   const libLeave=()=>{libWantRef.current=null;setLibWait(false);};
+-  const libNeed=!libReady&&((!homeScreen&&mode==='learn')||libWait);
++  const libNeed=!libReady&&((!homeScreen&&mode==='learn'&&learnGroup!=='first')||libWait);
+   useEffect(()=>{if(!libNeed)return;libLoad();const t=setInterval(()=>{if(!document.hidden)libLoad('quiet');},LIB_AGAIN_MS);return()=>clearInterval(t);},[libNeed]);

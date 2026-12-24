@@ -1,15 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16057,5 +16057,5 @@
-                   phone opened them inside the games box only so the fixed page fitted, and the page scrolls now */}
+@@ -21523,4 +21523,3 @@
                <div ref={gamesListRef} data-ct="glist-line" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,minHeight:_gfIn?36:44}}>
--                {_gfInput||<span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>Your games <span style={{color:'rgba(255,255,255,.62)',fontWeight:600,fontSize:'.86em'}}>· latest first</span></span>}
-+                <span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>Your games <span style={{color:'rgba(255,255,255,.62)',fontWeight:600,fontSize:'.86em'}}>· latest first</span></span>
+-                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>}
+-                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2px'})}
++                <span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>
                  {/* #548 item (123), jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's pick
-                     (2) on questions/B8-LAYOUT: THE FILTER CHIPS FOLD INTO ONE FILTER BUTTON, so the first game is above the fold on his phone.
-@@ -16071,4 +16071,5 @@
-                 </span>
-               </div>
+@@ -21541,2 +21540,3 @@
+               {ownerHere()&&pasteOlder()>0&&(<div data-ct="paste-acct" role="note" style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.75)'}}>{'Your account keeps the newest '+PASTE_ACCT+' games you pasted. '+(pasteOlder()===1?'1 older one is':pasteOlder()+' older ones are')+' on this device only.'}</div>)}
 +              {_gfInput}
                {/* #476 `||_anyF` IS LOAD-BEARING, NOT DEFENSIVE. The row renders above six games, but gFil
-                   is component state that nothing resets when the list SHRINKS - remove an account with the

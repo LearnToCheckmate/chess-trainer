@@ -33,14 +33,14 @@ const RV=require('../drive/review');
 const AG=require('../drive/audit-games');
 const T=require('../explain-truth.js');
 console.log('444-coachs-take-names-the-real-toughest-moment: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (node lines); bundle '+(process.env.CT_APP||'app.js')+' (screen lines)');
-const HABIT=' Several outright blunders: a short daily puzzle habit is the fastest fix.';
+const HABIT=' There were a few big mistakes. A few puzzles a day is the quickest way to cut them.';   /* RE-KEYED batch 18 HM21, row 77 of the word table */
 const TAKES=[
   ['g5-long-endgame',null,'Most trouble came in the endgame. The toughest moment was 56.f5 (a game-deciding swing).'],
   ['g5-long-endgame','w','Most of your trouble came in the endgame. The toughest moment was 56.f5 (a game-deciding swing).'],
   ['g5-long-endgame','b','Most of your trouble came in the middlegame. The toughest moment was 14...Bxd4 (about 1.6 pawns).'],
   ['g4-club-b',null,'Most trouble came in the middlegame. The toughest moment was 11.Qb3 (about 4.4 pawns). Black plays the pawn move ...c4, attacking White’s queen on b3 and knight on d3 at once.'+HABIT],
   ['g4-club-b','b','Most of your trouble came in the opening. The toughest moment was 7...Ne5 (about 4.2 pawns). Your knight on e5 can be taken for nothing: 8.Nxe5.'],
-  ['g3-club-a',null,'Most trouble came in the middlegame. The toughest moment was 15...g5. Black’s rook could take White’s queen: 15...Rxa4.'+HABIT],
+  ['g3-club-a',null,'The toughest moment was 15...g5. Black’s rook could take White’s queen: 15...Rxa4.'+HABIT],   /* RE-KEYED RV84 (batch 18, B12): it opened 'Most trouble came in the middlegame.'; read off the board the twelve slips of the two sides are two in the opening, five in the middlegame and five in the ending, and slips spread like that name no part (gate 564) */
   ['g3-club-a','w','Most of your trouble came in the middlegame. The toughest moment was 18.Qd5. Your queen on d5 can be taken by the knight: ...Nxd5.'+HABIT],
 ];
 const STALE={'':'Drawn by stalemate: 10.Qe6 left Black no legal move, and 10.Bc4 was mate in four. ',w:'Drawn by stalemate: 10.Qe6 left your opponent no legal move, and 10.Bc4 was mate in four. ',b:'Drawn by stalemate: 10.Qe6 left you no legal move, and 10.Bc4 was mate in four. '};
@@ -52,7 +52,7 @@ const HIS=[   // his own games: what the take says up to the reason
 const SLIP=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
 const chance=(cp)=>100/(1+Math.exp(-0.00368208*cp));   // this file's own: Lichess's published curve, the share of the point a score is worth
 const take=(rv,uc)=>{rv.summary.userColor=uc;return typeof E.coachTakeMsg==='function'?E.coachTakeMsg(rv):'NO coachTakeMsg in this source';};
-const named=(t)=>{const m=/The toughest moment was (\d+\.(?:\.\.)?[^\s.]+)/.exec(t);return m?m[1]:'';};
+const named=(t)=>{const m=/The toughest moment (?:was|came (?:earlier|later), in the (?:opening|middlegame|endgame):) (\d+\.(?:\.\.)?[^\s.]+)/.exec(t);return m?m[1]:'';};   /* RV84: a toughest moment from another part than the one the take names says so ('came earlier, in the opening: 4...Nf6'); read without it, those takes dropped out of b, c and d unseen */
 const res=(pgn)=>(/\[Result "([^"]*)"\]/.exec(pgn)||[])[1]||'*';
 // one game as a review: the audit's from its recorded review, his from the recorded numbers (a ply that lost under 4 points of winning chances and allowed no mate cannot be a slip, so it
 // is not graded here, which is most of this gate's time)
