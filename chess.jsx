@@ -6200,29 +6200,30 @@ const ASK_LIVE_DEFAULT=false;
 const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();
 /* WB13 (#557, batch 18, B5; jobs/the-store-apps-read-the-age-the-store-sends-2026-12-23; question 301, his answer of Wed 23 Dec 2026: the United States first): THE AGE GROUP THE STORE SENDS.
    Some US states make the app stores send an app the age group of its user, and make the app read it (claude/agents/wb13/NOTES.md: each rule with its source and its date). Only the two store
-   apps send one, and only where such a rule holds: the Android app (android/.../Age.java) over the browser's own message channel, the iPhone app through its shell (ios/shell/shell.js). On the
-   website none ever comes, and nothing changes. Both parts are switched off until the apps are made for the stores.
+   apps send one, and only where such a rule holds, both through one door, a message of this page's own that brings the end of a channel: the Android app (android/.../Age.java) by the browser, the
+   iPhone app by its shell (ios/shell/shell.js). On the website none ever comes, and nothing changes. Both parts are switched off until the apps are made for the stores.
    It becomes ONE WORD, held in this variable while the page lives: it is in no storage, in no request and in no log (gate 572). Two things read it and nothing else: under 13, a parent's yes that is
    missing, and an age that has to be known and is not (AGE_SHUT) close the account and all that needs one - online games, chat, calls, friends, tournaments; anything under 18 closes Ask why. */
 const AGE_SHUT=['under13','wait','no','hidden','unknown'];
-const AGE=(()=>{let w='',hear=null;const num=v=>typeof v==='number'&&v>=0;
+const AGE=(()=>{let w='',at='',hear=null;const num=v=>typeof v==='number'&&v>=0;
   /* {lower, upper} is the age group, an end that is not there is null; change is a parent's answer to a change of the app ('pending', 'declined'); say is 'hidden' (not shared) or 'unknown'
      (the store has not checked). Nothing, or an empty answer: no rule holds, or the store could not be asked - the app is as it always was. */
   const word=(m)=>{if(!m||typeof m!=='object')return '';if(m.say==='hidden'||m.say==='unknown')return m.say;if(!('lower' in m)&&!('upper' in m))return '';
     const lo=num(m.lower)?m.lower:-1,hi=num(m.upper)?m.upper:999;if(hi<13)return 'under13';if(lo<13)return 'unknown';   // no group at all, or one that runs across 13
     return m.change==='pending'?'wait':m.change==='declined'?'no':lo>=18?'adult':'teen';};
-  const say=(m)=>{const n=word(m);if(n!==w){w=n;if(hear)hear(w);}};
+  const say=(m)=>{const n=word(m);if(n)at=typeof m.store==='string'&&/^[A-Za-z][A-Za-z ]{0,23}$/.test(m.store)?m.store:'';if(n!==w){w=n;if(hear)hear(w);}};   // at: the name the store's app gives its store, for the words below
   try{window.addEventListener('message',e=>{const p=e.origin===window.location.origin&&e.ports&&e.ports[0];if(p)p.onmessage=q=>{try{say(JSON.parse(q.data));}catch(x){}};});}catch(e){}   // the browser opens the channel in this page's own name once it has checked that the app and the website belong together; any other page's is not taken
-  try{const S=window.CTShell;if(S&&S.age)S.age().then(say,()=>{});}catch(e){}
-  return {now:()=>w,on:f=>{hear=f;}};})();
-/* what each word that closes the account says where a sign-in would be: a heading, then what to do - in Google Play, or on an iPhone where that is another place */
+  return {now:()=>w,store:()=>at,on:f=>{hear=f;}};})();
+/* what each word that closes the account says where a sign-in would be: a heading, then what to do - in the store, by the name its own app sent with the word ({store}), or, where it sent none, on the
+   iPhone, where that is done in Settings. No store's name stands in this file: it is the same file in the iPhone app, and Apple takes none there that names another store (rule 2.3.10; gate 520) */
 const AGE_SAYS={under13:['No account under 13','Accounts are for players of 13 and over.'],
-  wait:['A parent has to say yes first','Ask a parent to say yes to this app in Google Play, then open it again.','Ask a parent to say yes to this app on their iPhone, then open it again.'],
-  no:['A parent said no','An account opens when a parent says yes to this app in Google Play.','An account opens when a parent says yes to this app on their iPhone.'],
-  hidden:['Your age group is not shared','Open the Google Play app and share your age group with this app, then open this app again.','Open Settings, tap your name, Personal Information, then Age Range for Apps, and share it with this app.'],
-  unknown:['Your age is not known yet','Open the Google Play app and do what it asks about your age, then open this app again.','Open Settings, tap your name, then Personal Information, and check your age there. Then open this app again.']};
-function AgeSays({w,head}){const t=AGE_SAYS[w];if(!t)return null;const ios=typeof window!=='undefined'&&!!window.CTShell&&window.CTShell.app==='ios';
-  return(<div data-ct="age-says" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)'}}>{head===false?null:<div style={{fontWeight:800,color:'#fff',marginBottom:4}}>{t[0]}</div>}{(ios&&t[2])||t[1]} Lessons, puzzles and games against the computer work without an account.</div>);}
+  wait:['A parent has to say yes first','Ask a parent to say yes to this app in {store}, then open it again.','Ask a parent to say yes to this app on their iPhone, then open it again.'],
+  no:['A parent said no','An account opens when a parent says yes to this app in {store}.','An account opens when a parent says yes to this app on their iPhone.'],
+  hidden:['Your age group is not shared','Open the {store} app and share your age group with this app, then open this app again.','Open Settings, tap your name, Personal Information, then Age Range for Apps, and share it with this app.'],
+  unknown:['Your age is not known yet','Open the {store} app and do what it asks about your age, then open this app again.','Open Settings, tap your name, then Personal Information, and check your age there. Then open this app again.']};
+const ageHow=(t,at)=>at||!t[2]?t[1].replace('{store}',at):t[2];
+function AgeSays({w,head}){const t=AGE_SAYS[w];if(!t)return null;
+  return(<div data-ct="age-says" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)'}}>{head===false?null:<div style={{fontWeight:800,color:'#fff',marginBottom:4}}>{t[0]}</div>}{ageHow(t,AGE.store())} Lessons, puzzles and games against the computer work without an account.</div>);}
 /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
 const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
