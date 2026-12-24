@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84855485..a5dbf2c9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16434,5 +16434,5 @@ function AppMain(){
+       const r=reviewText(curAnno,{mover:revMover(review,ai)==='w'?'White':'Black',label:(curCls&&curCls.label)||null,moveNo:Math.floor((revBase(review)+ai)/2)+1,opening:openingAt(review.openingName,ai+1),userColor:null,pos:review.positions&&review.positions[ai],ply:review.plies[ai],prev:revPrev(review,ai),next:review.analysis[ai+1],nextPly:review.plies[ai+1],nextPos:review.positions&&review.positions[ai+1],refute,refuteDue:false,maxw:150});
+       return (r&&r.line)||'';}catch(e){return '';}};
+-  const shareModel=(kind,names)=>{const H=review.headers||{},base={kind,app:APP_SET.name,names:names?{w:String(H.White||'White'),b:String(H.Black||'Black')}:null,light:TH.light,dark:TH.dark,accent:TH.accent2};
++  const shareModel=(kind,names)=>{const H=review.headers||{},base={kind,app:APP_SET.name,names:{w:String(H.White||'White'),b:String(H.Black||'Black')},light:TH.light,dark:TH.dark,accent:TH.accent2};
+     if(kind==='move'){const i=ply-1,mv=revNoTxt(review,i)+' '+review.plies[i].san;
+       const G=review.positions[ply],st=getStatus(G),kk=(st==='check'||st==='checkmate')?findKing(G.board,G.turn):null;
