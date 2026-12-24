@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--247",
+ "about": "QA49 (batch 18, B17): gate 247 (the states gate 26's walk does not stand on: the unswept sheets, every ply's pill and chips, and the eval graph never over the move's explanation) had no proof job of its own. Its two breaks were written for the job gates-26-and-48-are-looked-at-for-flakiness-2026-11-15, which still names gate 26 and switches that left gate 26 when the band block moved here (#553), so nothing has graded this gate since QA17's control of 15 Dec (279bbe90: whole gate 128 lines, one red) - and RV64 (e69b7615, this batch) keyed its band lines again for the white bubble. The whole gate is graded at its own sizes; the checked lines are the band's (TC-R239). The break is that control's: the slot's eval graph drawn fixed at top 640 over everything, which on his phone puts it on the reason. NOT COVERED: the other break of the pair (g247-graph-lifted-over-the-grade-sheet, the band's graph lifted over the sheet) is not named here, because since #555's one board height the band is drawn on short phones only and no record says which line it turns there; the unswept-sheet and every-ply blocks have no break of their own; a phone's speed; his look.",
+ "gate": "gates/regress/247-invariants-unswept-states-every-ply-and-the-band.js",
+ "checks": [
+  "TC-R239"
+ ],
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^kunal761 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "slot-graph-over-the-reason",
+   "patch": "breaks/g247-slot-graph-drawn-over-the-reason.diff",
+   "why": "the eval graph that stands in the room over the board is drawn fixed at top 640, over everything: on his phone it lies on the move's explanation",
+   "mustFailIn": [
+    "his phone"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

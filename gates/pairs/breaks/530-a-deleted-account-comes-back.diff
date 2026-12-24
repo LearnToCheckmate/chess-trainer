@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index f07c5ba..1ea7a6a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9262,3 +9262,3 @@ function AppMain(){
+      document again that it has seen), he is signed out here and told. What is on this device stays until he removes it, in the Account sheet, or somebody signs in. Signing in again is a new start. */
+-  const docSeen=(id)=>{try{return localStorage.getItem('ct_docseen')===id;}catch(e){return false;}},docSeenPut=(t)=>{try{if(!docSeen(t))localStorage.setItem('ct_docseen',t);}catch(e){}};
++  const docSeen=(id)=>{try{return id==='gone'&&localStorage.getItem('ct_docseen')===id;}catch(e){return false;}},docSeenPut=(t)=>{try{if(!docSeen(t))localStorage.setItem('ct_docseen',t);}catch(e){}};
+   const [acctLeft,setAcctLeft]=useState(()=>docSeen('gone'));const acctGoneRef=useRef(null);useEffect(()=>{if(cloudUser&&acctLeft)setAcctLeft(false);},[cloudUser,acctLeft]);
+@@ -12207,3 +12207,3 @@ function AppMain(){
+     if(!C){setProSaid(true);return;} setCloudAvail(true);
+-    if(typeof C.onGone==='function')C.onGone(()=>acctGoneRef.current());   /* AC15: a write found the account's document gone */
++    if(syncToldRef===null)C.onGone(()=>acctGoneRef.current());   /* AC15: a write found the account's document gone */
+     if(typeof C.onDocGone==='function')C.onDocGone((id)=>{delGoneRef.current=true;if(id)docSeenPut(String(id));});   /* AC19: this device's own deletion has just removed the document: marked at once, so an app closed before the last step does not make it again at the next opening */
