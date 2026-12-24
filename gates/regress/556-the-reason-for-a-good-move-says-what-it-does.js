@@ -100,4 +100,5 @@ L.run(async()=>{
     L.say(A.rows.length>0&&b.length===0,'TC-RV82l every clause of those sentences is true, and no fork, check or capture is left out ('+b.length+' wrong)',b.slice(0,6));
     for(const [k,mv,want] of NAMED){const r=A.rows.find(x=>x.id===k&&x.mv===mv&&x.voice===null);L.say(!!r&&r.line===want,'TC-RV82l '+k+' '+mv+': "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'));}
     for(const r of A.rows)if(r.voice===null&&!NAMED.some(z=>z[0]===r.id&&z[1]===r.mv))L.note('  '+r.f+' '+r.id+' '+r.mv+' ['+r.label+']: '+r.line);}
+  if(process.env.CT_G556_DUMP)fs.writeFileSync(process.env.CT_G556_DUMP,JSON.stringify({src:E.SOURCE_MD5,met,rows:good.map(r=>({g:r.gi,i:r.i,mv:r.mv,label:r.label,voice:r.voice,fen:E.toFEN(r.pos),eb:r.a.evalBefore,ea:r.a.evalAfter,pv:(r.eng&&r.eng.raw&&r.eng.raw.post&&r.eng.raw.post.pv||[]).slice(0,6),line:r.line,more:r.more}))}));   // a second reader's list is made from this
 },'556-the-reason-for-a-good-move-says-what-it-does');
