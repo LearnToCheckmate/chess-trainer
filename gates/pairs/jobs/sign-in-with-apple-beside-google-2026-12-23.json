@@ -65,6 +65,16 @@
     "320x568",
     "a computer 1280x800"
    ]
+  },
+  {
+   "name": "the-logo-is-two-points-short",
+   "patch": "breaks/521-the-logo-is-two-points-short.diff",
+   "why": "an edge of one point stands round Apple's button and takes two from the logo inside it, which Apple wants as tall as the button: the app as it was before the gate first ran in a browser (24 Dec 2026)",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568",
+    "a computer 1280x800"
+   ]
   }
  ],
  "timeoutSec": 1200

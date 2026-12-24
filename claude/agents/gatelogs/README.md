@@ -46,6 +46,10 @@ with the checksum they had before:
 
 The log packed in `gates/fixtures/441-all.log.gz` had the same edit, in eight lines: `f642ea094641` before, `44ba26e96929` since. `gates/unit-held-guard.sh` checks it.
 
+`gates/names-out.tsv` lists every log of this edit with its version before and after: 203, of which 202 held a name and one only the number of a game. (The other two of the 204 above are `.out` reports,
+which are not logs.) The four records that changed with them are listed there too. `gates/records-gate.sh` lets in exactly those pairs, and only after it has seen for itself that no number, sha, md5,
+verdict or count changed with the names. Every other edit of a log is still refused.
+
 ## A green log in here is not a permission, and since #450 there is a place that says so
 
 Every log in this directory ends `GATES GREEN`. That is a statement about the SUITE: those assertions ran over

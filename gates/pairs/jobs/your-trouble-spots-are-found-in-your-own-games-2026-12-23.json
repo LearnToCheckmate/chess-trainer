@@ -6,7 +6,7 @@
   "CT_G566_ONLY": "node"
  },
  "checks": [
-  "^TC-DR12[a-p] "
+  "^TC-DR12[a-pz] "
  ],
  "build": "never",
  "situations": [
@@ -21,6 +21,10 @@
   {
    "name": "node (the reading and the line)",
    "match": "^TC-DR12[n-p] "
+  },
+  {
+   "name": "node (which games are chess)",
+   "match": "^TC-DR12z "
   }
  ],
  "breaks": [
@@ -166,6 +170,14 @@
    "why": "a spot as the finder answers it has no captures in it, so the sentence for Home throws for the Spanish and the reading stops there (b18-int 6776d78b did so)",
    "mustFailIn": [
     "node (the finder)"
+   ]
+  },
+  {
+   "name": "an-events-name-makes-it-another-game",
+   "patch": "breaks/566-an-events-name-makes-it-another-game.diff",
+   "why": "a game that the site calls chess is left out of every count because its event is named after another kind, a club's match for one",
+   "mustFailIn": [
+    "node (which games are chess)"
    ]
   }
  ],

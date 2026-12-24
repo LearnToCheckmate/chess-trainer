@@ -7,13 +7,14 @@
 //   await s.asked()       every call to the phone so far: [name, options]
 //   s.outside             every address outside the app that the page asked for (all of them are refused)
 //   phone                 what the sheets answer: {google:{...tokens} or {code:'cancelled'}, apple:{...}}; s.answer(kind, value) changes it
+//                         (a code alone is a refusal; Apple's own answer carries a code beside its token, the one its token is taken back with)
 // THE APP'S WINDOW on his phone is the whole 375 by 812 with the phone's own insets: launch with L.geoOpts(S.WINDOW).
 const fs=require('fs'),path=require('path'),os=require('os'),http=require('http');
 const C=require('./cloud');
 const WINDOW={geo:{w:375,h:812,safe:''},screen:{w:375,h:812},realInsets:'51,31'};
-const KIND={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm','.css':'text/css'};
+const KIND={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.wasm':'application/wasm','.css':'text/css'};
 const PHONE=(plan)=>{if(window.top!==window)return;const calls=window.__asked=[];window.__phone=plan||{};const answer=(name)=>(o)=>{calls.push([name,o||null]);const a=window.__phone[name];
-    return new Promise((yes,no)=>setTimeout(()=>{if(!a)return yes(undefined);if(a.code)return no(Object.assign(new Error(a.message||a.code),{code:a.code}));yes(a);},a&&a.wait||30));};
+    return new Promise((yes,no)=>setTimeout(()=>{if(!a)return yes(undefined);if(a.code&&!a.idToken)return no(Object.assign(new Error(a.message||a.code),{code:a.code}));yes(a);},a&&a.wait||30));};
   window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',Plugins:{Shell:{open:answer('open'),google:answer('google'),apple:answer('apple')}}};};
 async function start(b,o){o=o||{};const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'iphone-')),dir=path.join(tmp,'www');
   const info=require(path.join(__dirname,'..','..','ios','build-web.js')).build({out:dir,app:o.app||process.env.CT_APP||undefined,firebase:C.folder(path.join(tmp,'firebase')),switches:o.switches});

@@ -1,15 +1,15 @@
 diff --git a/chess.jsx b/chess.jsx
-index ce41437..a339b20 100644
+index cdd26b8..88c4e46 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16562,5 +16562,5 @@ function AppMain(){
+@@ -16605,5 +16605,5 @@ function AppMain(){
      const pre=onPreRef.current,mine=pre&&pre.k===onlineRatedKey(onlineGame)?pre.pm:null,over=!!onlineGame.result||onlineGame.status!=='active';
-     const legal=(pm)=>getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+     const legal=(pm)=>pm.on&&hist.length&&pm.on!==boardOf(hist[hist.length-1])?null/* made on another board: never sent (onlineMove's own rule) */:getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
 -    if(!front){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
 +    if(opponent!=='online'){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
        if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);if(pmv){setOnLater(onlineRatedKey(onlineGame)+':'+moves.length);onlineMove(pmv);}else repaint();}   /* answered: no card for this move; else the card comes */
        return;}
-@@ -16577,5 +16577,5 @@ function AppMain(){
+@@ -16620,5 +16620,5 @@ function AppMain(){
      }
    },[mode,opponent,myColor,onlineGame?onlineRatedKey(onlineGame):''/* AO-17: another game with as many moves is another board */,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
 -  useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */

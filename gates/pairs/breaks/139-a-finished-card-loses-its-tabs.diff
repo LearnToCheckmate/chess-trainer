@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 652c6587..621fee20 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11336,3 +11336,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+@@ -11346,5 +11346,5 @@
+         {_tf&&(<button type="button" data-ct="tactics-task-more" aria-label="Show the whole task" onClick={()=>setTaskOpen(true)} style={{position:'absolute',right:6,top:taskFold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:taskFold.mid-22 /* the pill sits on the line it ends; its 44 tap stays inside the box's row */,fontSize:12.5,fontWeight:700,lineHeight:'15px',color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
          {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fold={_tf?'1':undefined} onScroll={ideaCheck} style={{..._box,...(_tf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined}}>
--            {_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{_st}<div>{cur.idea}</div></div></div>)
-+            {_hd(cur.motif,cur.level,doneM)}<div ref={taskRef} data-ct="tactics-task">{_st}<div>{cur.idea}</div></div></div>)
+-            {!pairTop&&_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{pairTop&&<span data-ct="tactics-level" style={{..._chip,float:'right',margin:'0 0 0 10px'}}>{cur.level}</span>/* with no row of tabs under them the words run round it */}{_st}<div>{cur.idea}</div></div></div>)
++            {!pairTop&&_hd(cur.motif,cur.level,doneM)}<div ref={taskRef} data-ct="tactics-task">{pairTop&&<span data-ct="tactics-level" style={{..._chip,float:'right',margin:'0 0 0 10px'}}>{cur.level}</span>/* with no row of tabs under them the words run round it */}{_st}<div>{cur.idea}</div></div></div>)
            :(<div ref={stratRef} data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} data-wordbox="1" {...sWord} onScroll={stratCheck} style={{..._box,...(stPh?{overflowY:'hidden'}:null),WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined}}>
+             {!pairTop&&_hd(cstr.title,null)}{play?_goalLn:<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {wordTx(cstr.look,{dark:1})}</div>}{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div style={{color:'rgba(255,255,255,.88)'}}>{T?<EndRound btn={_cardEnd}>{play?wordTx(T.say,{san:1,whole:1,dark:1}):wordTx(cstr.text,{dark:1})}</EndRound>:wordTx(cstr.text,{dark:1})}</div>}</div>)}

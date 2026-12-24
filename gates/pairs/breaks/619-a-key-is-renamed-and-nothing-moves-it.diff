@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index dd49b246..14aff513 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8052,3 +8052,3 @@ const PZSTORE={
+ };
+-const PZKEY='chesstrainer.progress.v1';
++const PZKEY='chesstrainer.progress.v2';
+ const PZUKEY='chesstrainer.unlock.v1';

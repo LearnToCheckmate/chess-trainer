@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index bce9d68..78326ac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7277,7 +7277,7 @@
- const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
- const tryId=(e)=>{const k=tryKey(e.fen);return e.side&&e.side!==k.split(' ')[1]?k+' '+e.side:k;};   // what a card is known by: its position, and his color where the other side begins in it
+@@ -7334,3 +7334,3 @@ const tryId=(e)=>{const k=tryKey(e.fen);return e.side&&e.side!==k.split(' ')[1]?
  function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
 -  const k=repKey(g);if(P.filter(x=>repKey(x)===k).length>=3)return 'repetition';let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
 +  const k=repKey(g);let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
  const tryQueens=(g,c)=>g.board.reduce((n,row)=>n+row.filter(p=>p&&p.t==='q'&&p.c===c).length,0);
- function tryEnd(P,S,side,kind){const n=P.length,g=P[n-1],s=S[n-1],win=kind!=='endings';if(n<2)return null;if(getStatus(g)==='checkmate')return g.turn===side?{k:'lost',by:'mated'}:{k:'won',by:'mate'};
-   const d=tryDraw(P);if(d)return {k:win?'drawn':'held',by:d};if(typeof s!=='number')return null;

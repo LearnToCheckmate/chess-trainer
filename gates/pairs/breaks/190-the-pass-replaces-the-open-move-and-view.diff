@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..9606ad4 100644
+index 3dfc1c8..3a2cb46 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12401,3 +12401,3 @@ function AppMain(){
+@@ -17663,3 +17663,3 @@ function AppMain(){
        const _cur=_bd?_bd.review:revNowRef.current;if(!_cur||!_cur.plies||_cur.plies.length!==_rv.plies.length||_cur.pgn!==_rv.pgn)return;
 -      if(_bd)_bd.review=_rv;else setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;return;}
 +      if(_bd)_bd.review=_rv;else setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setReviewView('summary');setPly(0);return;}
-     if(anaStopRef.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
+     const _held=_beside?revKeptRef:anaStopRef;if(_held.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
