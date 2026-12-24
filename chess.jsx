@@ -8571,6 +8571,67 @@ const hasCodes=(t)=>/\bO-O\b|(?:\u2026|\.\.\.)[KQRBNa-hO]|\b[KQRBN]?[a-h]?[1-8]?
 function FadeBox({ct,style,children}){const ref=useRef(null);const [more,setMore]=useState(false);const check=()=>{const e=ref.current;setMore(!!e&&e.scrollTop+e.clientHeight<e.scrollHeight-1);};
   useLayoutEffect(check);const m=more?'linear-gradient(#000 calc(100% - 36px),transparent)':undefined;
   return(<div ref={ref} data-ct={ct} data-more={more?'1':undefined} className="scroll" onScroll={check} style={{overflowY:'auto',WebkitMaskImage:m,maskImage:m,...style}}>{children}</div>);}
+/* batch 18 LS43 (jobs/tap-a-chess-word-to-see-what-it-means-2026-12-23; his answer A on question 288, 4:43pm ET Wed 23 Dec 2026, 'yes, in the lessons and in a Words tab', and its picture;
+   the second app audit's B4-12; US-R375): A CHESS WORD SAYS WHAT IT MEANS. The lessons said fianchetto in 85 places and tempo in 47, and no page said what either is.
+   THE ONE LIST: w the word as its line is headed, t the line (under 90 letters, true of every use), re every form of it, card the Strategy idea that explains it, counted from 1: its line says
+   what the card says, and ends with the way there. The notation page's Words tab shows the list; lesson notes, first cards, Strategy and Coach's take show the words with dots under them
+   (wordTx), and a tap on one opens its line in the white bubble. The words were chosen and their forms read over all 3,120 lesson and Strategy texts (B8 and B3, 24 Dec 2026). Left
+   out on purpose: develop, a verb in every second note; and the acts, as in 'open the f-file' or 'doubling White's pawns'. Gate 560 reads every use. */
+const CHESS_WORDS=[
+ {w:'Back rank',t:"The row where a side's pieces start. A king shut in there can be mated.",re:"back[- ]rank"},
+ {w:'Bishop pair',t:'Both bishops, when the other side has one or none: a small but lasting edge.',re:"bishop pair",card:5},
+ {w:'Blockade',t:'A piece stands right in front of an enemy pawn, so the pawn cannot move.',re:"blockad(?:e|es|ed|ing)"},
+ {w:'Compensation',t:'What you have for the material you gave up: time, open lines or an attack.',re:"compensation"},
+ {w:'Development',t:'Bringing your pieces out from their first squares.',re:"development"},
+ {w:'Doubled pawns',t:'Two pawns of one side on the same file. They cannot guard each other.',re:"doubled (?:[a-h]-)?pawns?",card:11},
+ {w:'Fianchetto',t:"A bishop on the long diagonal, next to the knight's pawn: on g2, b2, g7 or b7.",re:"fianchetto(?:es|ed|ing|s)?"},
+ {w:'Fork',t:'One piece attacks two things at once.',re:"fork(?:s|ed|ing)?"},
+ {w:'Gambit',t:'A pawn or more given early, for speed or an attack.',re:"gambit(?:s|ed|ing)?"},
+ {w:'Good or bad bishop',t:'A bad bishop is shut in by its own pawns. A good one has open diagonals.',re:"(?:good|bad) bishops?",card:14},
+ {w:'Half-open file',t:"A file with pawns of only one side on it. The other side's rooks press on them.",re:"(?:half|semi)-open (?:[a-h](?:-?(?: and |\\/|, )[a-h])*-)?(?:files?|lines?)"},
+ {w:'Hypermodern',t:'Let the other side fill the center with pawns, then attack it from a distance.',re:"hyper-?modern"},
+ {w:'Initiative',t:'Your threats decide what happens next.',re:"initiative"},
+ {w:'Isolated pawn',t:'A pawn with no pawn of its own side on the files beside it to guard it.',re:"isolated[- ](?:(?:queen's|[a-h])[- ])?pawns?|isolani|IQP"},
+ {w:'Long diagonal',t:"One of a bishop's two longest lines: a1 to h8, or h1 to a8.",re:"long[- ]diagonals?"},
+ {w:'Majority',t:'More pawns than the other side on one part of the board: they can make a passed pawn.',re:"(?:pawn )?majorit(?:y|ies)"},
+ {w:'Open file',t:'A file with no pawns on it: a road for rooks.',re:"open (?:(?:king|queen)side |central |[a-h](?:-?(?: and |\\/|, )[a-h])*-)?files?",card:3},
+ {w:'Opposition',t:'The kings face each other, one square apart: the one that has to move gives way.',re:"opposition",card:16},
+ {w:'Outpost',t:'A square no enemy pawn can chase you from.',re:"outposts?",card:4},
+ {w:'Passed pawn',t:'No enemy pawn can stop it on its way.',re:"passed (?:[a-h]-)?pawns?|passers?",card:8},
+ {w:'Pawn break',t:'A pawn push that attacks the enemy pawns, to open the position.',re:"(?:pawn )?breaks?(?! (?:the|down|up|free|open|through|out|away)\\b)"},
+ {w:'Pawn chain',t:'Pawns in a slanting row, each guarding the next. Its base is the weak point.',re:"(?:pawn[- ])?chains?"},
+ {w:'Pawn structure',t:'How the pawns stand. Pawns never go back, so a weak spot there stays.',re:"(?:pawn[- ])?structur(?:es?|al)"},
+ {w:'Pin',t:'A piece that should not move: a better one, or the king, stands behind it.',re:"(?:un)?pin(?:s|ned|ning)?"},
+ {w:'Tempo',t:'One move of time. You win a tempo when the other side has to react.',re:"tempos?|tempi"},
+ {w:'Theory',t:'Opening moves that players have studied and written down.',re:"theory"},
+ {w:'Transpose',t:'To reach the same position by another order of moves.',re:"transpos(?:es?|ed|ing|itions?|itional)"},
+];
+const WORD_RE=new RegExp("(^|[^A-Za-z\u00c0-\u024f])(?:"+CHESS_WORDS.map(x=>'('+x.re+')').join('|')+")(?![A-Za-z\u00c0-\u024f])",'gi');   // no look-behind: an iPhone before iOS 16.4 cannot read one
+/* the words in a text, in order: [{at,end,i}], i the word's place in the list. A form counts with a small first letter, or with a capital one where a sentence starts; a capital inside a sentence
+   is a name (the Evans Gambit, the Fianchetto Variation), and names are not marked. Pure. */
+const wordSeen=new Map();
+function wordMarks(s){let a=wordSeen.get(s);if(a)return a;a=[];let m;WORD_RE.lastIndex=0;
+  while((m=WORD_RE.exec(s))){const at=m.index+m[1].length,x=m[0].slice(m[1].length),i=m.slice(2).findIndex(q=>q!==undefined);WORD_RE.lastIndex=at+x.length;
+    if(x[0]===x[0].toLowerCase()||x==='IQP'||/(?:^|[.!?:;]\s+["'\u2018\u201c(]?|^["'\u2018\u201c(])$/.test(s.slice(0,at)))a.push({at,end:at+x.length,i});}
+  if(wordSeen.size>400)wordSeen.clear();wordSeen.set(s,a);return a;}
+/* a text with dots under its chess words. san: the moves in it are drawn with their icons, as sanTx does (whole: a move stays on one line). dark: it stands on a dark ground. The marks take no room, so no
+   line of the text breaks anywhere else than it did. */
+function wordTx(x,o){const {san,whole,dark}=o||{},tx=(t)=>san?sanTx(t,whole):t;if(typeof x!=='string'||!x)return x;const ms=wordMarks(x);if(!ms.length)return tx(x);const out=[];let at=0;
+  for(const m of ms){if(m.at>at)out.push(<span key={at}>{tx(x.slice(at,m.at))}</span>);
+    out.push(<span key={'w'+m.at} data-word={m.i} role="link" tabIndex={0} aria-haspopup="dialog" style={{color:dark?'var(--ac2)':MVB_INK.info,textDecorationLine:'underline',textDecorationStyle:'dotted',textDecorationThickness:'1.5px',textUnderlineOffset:3,cursor:'help'}}>{x.slice(m.at,m.end)}</span>);at=m.end;}
+  if(at<x.length)out.push(<span key={at}>{tx(x.slice(at))}</span>);return <>{out}</>;}
+/* THE WORD A TAP IS FOR. To a finger a word is 44 tall and at least 44 wide, though its letters are 14: of two whose 44s meet the nearer one takes the tap, and a tap that is on no word's 44 stays the
+   text's own. One reader for the whole box, so the words lie in the text as they did. A word scrolled or cut out of its box (data-wordbox) is not there. sel: another thing to find the same way. */
+function wordAt(box,x,y,sel){let best=null,bd=Infinity;if(!box)return null;for(const e of box.querySelectorAll(sel||'[data-word]')){const v=(e.closest('[data-wordbox]')||box).getBoundingClientRect();
+    for(const r of e.getClientRects()){const cy=(r.top+r.bottom)/2;if(r.width<1||cy<v.top||cy>v.bottom)continue;const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);
+      if(dx>Math.max(2,(44-r.width)/2)||Math.abs(y-cy)>22)continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;best=e;}}}return best;}
+/* what a box with chess words in it does with a tap, or with Enter on a word: open(i, the word's element); rest(e): what a tap beside the words did before */
+const wordOn=(open,rest)=>({onClick:(e)=>{const w=wordAt(e.currentTarget,e.clientX,e.clientY);if(w){e.stopPropagation();open(+w.getAttribute('data-word'),w);}else if(rest)rest(e);},
+  onKeyDown:(e)=>{const w=(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-word]');if(w){e.preventDefault();e.stopPropagation();open(+w.getAttribute('data-word'),w);}}});
+/* the line itself, and for a word one of Strategy's ideas explains, the way there (go; here: the idea already on the screen, which needs none) */
+function WordLine({i,go,here}){const x=CHESS_WORDS[i],n=go&&x.card&&x.card!==here;return(<span data-ct="word-line">{x.t}{n?<>{' '}<span data-ct="word-card" role="link" tabIndex={0} onKeyDown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go(x.card);}}} style={{color:MVB_INK.info,fontWeight:700,whiteSpace:'nowrap',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer'}}>See it in Strategy {'\u203a'}</span></>:null}</span>);}
+/* a tap in the bubble while a word's line stands in it: on the way to Strategy, there; anywhere else the note comes back, as the x brings it */
+const wordBack=(i,go,back)=>(e)=>{e.stopPropagation();if(wordAt(e.currentTarget,e.clientX,e.clientY,'[data-ct="word-card"]'))go(CHESS_WORDS[i].card);else back();};
 /* layer: the page stands over a lesson and its first card (codesOver), not in the page itself, so the app's scroller has no say in where it starts */
 function NotationTrainer({light,dark,land,safeB,guest,layer,onBack,onMenu}){
   const [tab,setTab]=useState('squares');
@@ -8882,7 +8943,10 @@ function mvLines(card,skip){const out=[];try{const w=document.createTreeWalker(c
     const chip=p.closest('button')||((parseFloat(cs.borderTopWidth)>0&&p!==card)?p:null);
     if(chip&&chip!==card&&card.contains(chip)){const q=chip.getBoundingClientRect();out.push([q.top,q.bottom]);continue;}
     const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.width>0.5&&q.height>0.5)out.push([q.top,q.bottom]);}}catch(e){}return out;}
-function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,foot,children}){
+/* words (LS43): {go, here} - the bubble's words may hold chess words with dots under them (wordTx): a tap on one puts its line in this same bubble, as tall as it was, so the x stays under the finger, and the x
+   or a second tap brings the words back. */
+function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,foot,words,children}){
+  const [wd,setWd]=useState(null);const W=words&&wd?CHESS_WORDS[wd.i]:null,keep=W?wd.h:0,wBack=()=>setWd(null);if(W){head=W.w;ink='info';solo=false;foot=null;closeLabel='Back to the words';children=<WordLine i={wd.i} go={words.go} here={words.here}/>;}
   const ref=useRef(null),txtRef=useRef(null),inRef=useRef(null);const [fit,setFit]=useState({room:0,min:44,top:0,th:null,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);
   useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);let ro=null;if(typeof ResizeObserver!=='undefined'&&inRef.current){ro=new ResizeObserver(f);ro.observe(inRef.current);}/* a text size changed after layout re-sizes the words without a render: measure again from them */return()=>{window.removeEventListener('resize',f);if(ro)ro.disconnect();};},[]);
   useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,min=44,top=0,tx=null,ty=null;
@@ -8890,10 +8954,10 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
     else{const t0=topAt?topAt():null;room=Math.max(44,Math.floor((ar.top-MVB_TAIL-(t0==null?0:t0))*2)/2);}
     const c=cover?cover():null;
     if(c&&side){min=Math.ceil(Math.min(room,Math.max(44,c.getBoundingClientRect().bottom-ar.top-top)));
-      el.style.minHeight=min+'px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.min(Math.max(44,fit.room),fit.min)+'px';let t=q0.bottom;const ls=mvLines(el.parentElement,el);
+      el.style.minHeight=min+'px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.min(Math.max(44,fit.room),Math.max(fit.min,keep))+'px';let t=q0.bottom;const ls=mvLines(el.parentElement,el);
       for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.max(...hit.map(x=>x[1]))+1;}
       if(t>q0.bottom)min=Math.ceil(Math.min(room,t-q0.top));}   /* TS5: nor does its foot run through the line under the card ('Tap the piece to move.' beside a wrong try's line with the hint under it) */
-    else if(c){el.style.minHeight='44px';const q0=el.getBoundingClientRect();el.style.minHeight=fit.min+'px';let t=q0.top;const ls=mvLines(c);
+    else if(c){el.style.minHeight='44px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.max(fit.min,Math.min(keep,Math.max(44,fit.room)))+'px';let t=q0.top;const ls=mvLines(c);
       for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.min(...hit.map(x=>x[0]))-1;}
       if(t<q0.top)min=Math.ceil(Math.min(room,q0.bottom-t));}
     const s=sqAt?sqAt():null;const q=el.getBoundingClientRect();
@@ -8903,13 +8967,13 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
     if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
     const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
   const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */
-  return(<div ref={ref} data-ct={ct} data-mvb={side?'side':'up'} data-sq={sq||undefined} role="dialog" aria-label={label} style={{position:'absolute',...(side?{left:0,right:0,top:fit.top}:{left:MVB_INS,right:MVB_INS,bottom:T}),maxHeight:room,minHeight:Math.min(room,fit.min),zIndex:z,display:'flex',flexDirection:'column',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:small?'2px 4px 4px 12px':'3px 4px 6px 12px',boxSizing:'border-box',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:400,cursor:'default'}}>
+  return(<div ref={ref} data-ct={ct} data-mvb={side?'side':'up'} data-sq={sq||undefined} data-word-open={W?W.w:undefined} role="dialog" aria-label={W?('What '+W.w+' means'):label} {...(W?{onClick:wordBack(wd.i,words.go,wBack)}:words?wordOn((i)=>setWd({i,h:ref.current?ref.current.offsetHeight:0})):null)} style={{position:'absolute',...(side?{left:0,right:0,top:fit.top}:{left:MVB_INS,right:MVB_INS,bottom:T}),maxHeight:room,minHeight:Math.min(room,Math.max(fit.min,keep)),zIndex:z,display:'flex',flexDirection:'column',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:small?'2px 4px 4px 12px':'3px 4px 6px 12px',boxSizing:'border-box',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:400,cursor:'default'}}>
     <div style={{flex:'0 0 auto',display:'flex',alignItems:'flex-start',gap:8,...(row?{minHeight:28}:{height:0})}}>
       {row&&(<b data-ct={ct+'-head'} style={{flex:'1 1 auto',minWidth:0,padding:'5px 0 2px',fontSize:16,lineHeight:'21px',fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>)}
-      <button type="button" data-ct={ct+'-close'} aria-label={closeLabel||'Close'} onClick={(e)=>{e.stopPropagation();if(onClose)onClose();}} style={{flex:'0 0 auto',width:44,height:44,position:'relative',zIndex:2,...(row?{margin:'-3px -4px -13px auto'}:{position:'absolute',top:0,right:0,margin:0}),display:'inline-flex',alignItems:row?'flex-start':'center',justifyContent:'center',background:'transparent',border:0,padding:row?'8px 0 0':0 /* the x's centre on the header row's centre */,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the bubble's text stays the message */}</button>
+      <button type="button" data-ct={W?'word-close':(ct+'-close')} aria-label={closeLabel||'Close'} onClick={(e)=>{e.stopPropagation();if(W)wBack();else if(onClose)onClose();}} style={{flex:'0 0 auto',width:44,height:44,position:'relative',zIndex:2,...(row?{margin:'-3px -4px -13px auto'}:{position:'absolute',top:0,right:0,margin:0}),display:'inline-flex',alignItems:row?'flex-start':'center',justifyContent:'center',background:'transparent',border:0,padding:row?'8px 0 0':0 /* the x's centre on the header row's centre */,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the bubble's text stays the message */}</button>
     </div>
     <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
-      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':small?'4px 38px 0 0':'5px 40px 0 0',fontSize:small?14:14.5,lineHeight:(small?MVB_LN2:MVB_LN)+'px'}}><div ref={inRef}>{row&&!solo&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}{foot&&room<MVB_FOOT&&<div style={{padding:'6px 0 2px'}}>{foot}</div>}</div></div>
+      <div ref={txtRef} key={W?'word':'txt'} data-wordbox={words?'1':undefined} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':small?'4px 38px 0 0':'5px 40px 0 0',fontSize:small?14:14.5,lineHeight:(small?MVB_LN2:MVB_LN)+'px'}}><div ref={inRef}>{row&&!solo&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}{foot&&room<MVB_FOOT&&<div style={{padding:'6px 0 2px'}}>{foot}</div>}</div></div>
       {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:20,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
     </div>
     {foot&&room>=MVB_FOOT&&<div style={{flex:'0 0 auto',padding:'6px 8px 2px 0'}}>{foot}</div>}
@@ -8921,16 +8985,23 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
    take, top the highest it may start. It stands above the tapped name, or under it where there is no room above. The close, a tap beside it, Escape, Back and a scroll put it away. */
 function gradeSayAt(el,ks,col,top){const r=el.getBoundingClientRect(),d=el.querySelector('[data-ct="sum-dot"]'),q=d&&d.getBoundingClientRect(),c=(col||document.body).getBoundingClientRect(),sc=el.closest('[data-ct="rev-summary"] .scroll');
   return {ks,r:{t:r.top,b:r.bottom},x:q?q.left+q.width/2:r.left+r.width/2,l:Math.max(8,c.left),w:Math.min(380,Math.min(window.innerWidth-8,c.right)-Math.max(8,c.left)),R:Math.min(window.innerWidth-8,c.right),top:sc?sc.getBoundingClientRect().top+2:(top||8)};}
-function GradeSay({m,onClose}){const ref=useRef(null);const [at,setAt]=useState(null);const T=MVB_TAIL,left=Math.max(m.l,Math.min(m.R-m.w,m.x-m.w/2));
-  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);window.addEventListener('resize',onClose);return()=>{window.removeEventListener('keydown',k);window.removeEventListener('resize',onClose);};},[]);
-  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const h=e.offsetHeight,up=m.r.t-T-h>=m.top,top=Math.round(up?m.r.t-T-h:m.r.b+T);if(!at||at.top!==top||at.up!==up)setAt({top,up});});
-  return(<div data-ct="grade-say-veil" onClick={onClose} onWheel={onClose} onTouchMove={onClose} style={{position:'fixed',inset:0,zIndex:9990,touchAction:'none'}}>
-    <div ref={ref} data-ct="grade-say" role="dialog" aria-label={m.ks.length>2?'What the marks mean':'What '+m.ks[0]+' means'} onClick={e=>e.stopPropagation()} style={{position:'fixed',left,width:m.w,top:at?at.top:0,visibility:at?'visible':'hidden',boxSizing:'border-box',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'11px 44px 12px 12px',display:'flex',flexDirection:'column',gap:9,fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,lineHeight:'20px',textAlign:'left',cursor:'default'}}>
-      <button type="button" data-ct="grade-say-close" aria-label="Close" onClick={onClose} style={{position:'absolute',top:0,right:0,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg></button>
+function GradeSay({m,onClose}){return(<SayBubble m={m} ct="grade-say" label={m.ks.length>2?'What the marks mean':'What '+m.ks[0]+' means'} onClose={onClose}>
       {m.ks.map(k=>{const g=GRADE_LADDER.find(x=>x[0]===k)||[k,FORCED_CLS.c,FORCED_CLS.i];return(<div key={k} data-ct="grade-say-line" data-grade={k} style={{display:'flex',alignItems:'flex-start',gap:9}}>
         <span aria-hidden="true" style={{flexShrink:0,width:20,height:20,borderRadius:'50%',background:g[1],display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{g[2]}</span>
-        <span style={{minWidth:0}}><b style={{fontWeight:800}}>{k}.</b>{' '+GRADE_SAY[k]}</span></div>);})}
-      {at&&<div data-ct="grade-say-tail" aria-hidden="true" style={{position:'absolute',left:Math.max(18,Math.min(m.w-18,m.x-left))-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',...(at.up?{bottom:-T,borderTop:T+'px solid '+MVB_BG}:{top:-T,borderBottom:T+'px solid '+MVB_BG})}}/>}
+        <span style={{minWidth:0}}><b style={{fontWeight:800}}>{k}.</b>{' '+GRADE_SAY[k]}</span></div>);})}</SayBubble>);}
+/* LS43: a chess word's line, over the text it stands in - a first card, Coach's take, Strategy's card on an iPad or a computer, which are no white bubbles themselves. m: i the word, go the way to its Strategy
+   idea, here the idea already on the screen; the rest as gradeSayAt gives it. A tap in it closes it too, as a second tap does everywhere, but for the way to Strategy. */
+const wordSayAt=(i,el,x,o)=>{let r=null;const rs=[...el.getClientRects()].filter(q=>q.width>1);r=rs.find(q=>x>=q.left-22&&x<=q.right+22)||rs[0]||el.getBoundingClientRect();const w=Math.min(380,window.innerWidth-16);
+  return {i,...(o||{}),r:{t:r.top,b:r.bottom},x:r.left+r.width/2,l:8,w,R:window.innerWidth-8,top:8};};
+function WordSay({m,onClose}){const x=CHESS_WORDS[m.i],go=m.go?(n)=>{onClose();m.go(n);}:null;return(<SayBubble m={m} ct="word-say" label={'What '+x.w+' means'} onClose={onClose} onTap={wordBack(m.i,go,onClose)}><div><div data-ct="word-head" style={{fontSize:16,lineHeight:'21px',fontWeight:800,color:MVB_INK.info}}>{x.w}</div><WordLine i={m.i} go={go} here={m.here}/></div></SayBubble>);}
+function SayBubble({m,ct,label,onClose,onTap,children}){const ref=useRef(null);const [at,setAt]=useState(null);const T=MVB_TAIL,left=Math.max(m.l,Math.min(m.R-m.w,m.x-m.w/2));
+  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);window.addEventListener('resize',onClose);return()=>{window.removeEventListener('keydown',k);window.removeEventListener('resize',onClose);};},[]);
+  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const h=e.offsetHeight,up=m.r.t-T-h>=m.top,top=Math.round(up?m.r.t-T-h:m.r.b+T);if(!at||at.top!==top||at.up!==up)setAt({top,up});});
+  return(<div data-ct={ct+'-veil'} onClick={(e)=>{e.stopPropagation();onClose();}} onWheel={onClose} onTouchMove={onClose} style={{position:'fixed',inset:0,zIndex:9990,touchAction:'none'}}>
+    <div ref={ref} data-ct={ct} role="dialog" aria-label={label} onClick={onTap||(e=>e.stopPropagation())} style={{position:'fixed',left,width:m.w,top:at?at.top:0,visibility:at?'visible':'hidden',boxSizing:'border-box',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'11px 44px 12px 12px',display:'flex',flexDirection:'column',gap:9,fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,lineHeight:'20px',textAlign:'left',cursor:'default'}}>
+      <button type="button" data-ct={ct+'-close'} aria-label="Close" onClick={(e)=>{e.stopPropagation();onClose();}} style={{position:'absolute',top:0,right:0,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg></button>
+      {children}
+      {at&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',left:Math.max(18,Math.min(m.w-18,m.x-left))-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',...(at.up?{bottom:-T,borderTop:T+'px solid '+MVB_BG}:{top:-T,borderBottom:T+'px solid '+MVB_BG})}}/>}
     </div>
   </div>);}
 /* batch 18 PZ13 and TS5 (jobs/a-puzzle-hint-opens-in-the-white-bubble-2026-12-23, his pick A on question 258: 'the hint opens in the white bubble just
