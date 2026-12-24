@@ -21,7 +21,7 @@ const Q='\\\\{0,3}"',V='[^"\\\\]{1,60}';
 const KINDS=[{kind:'header',re:'\\[(White|Black) '+Q+'[^"\\\\]*'+Q+'\\]',in:['.']},{kind:'field',re:Q+'(white|black|White|Black|opp|opponent)'+Q+' ?: ?'+Q+V+Q,in:['*.json','*.jsonl']},
   {kind:'row',re:"white: ?['\"`][^'\"`]{1,60}['\"`], ?black: ?['\"`][^'\"`]{1,60}['\"`]",in:['*.js','*.jsx']}];
 const taken=(kind,m)=>kind==='header'?[/"([^"\\]*)/.exec(m)[1]]:kind==='field'?[/: ?\\*"([^"\\]*)/.exec(m)[1]]:[...m.matchAll(/(?:white|black): ?['"`]([^'"`]*)/g)].map(x=>x[1]);
-const plain=(n)=>n.replace(/^https?:\/\/[^\s]*\/(?:player|member)\/([^\s\/]+)$/,'$1'),literal=(n)=>/^[\p{L}\p{N}][\p{L}\p{N} ._()\/-]*$/u.test(n),key=(n)=>n.trim().toLowerCase();
+const plain=(n)=>n.replace(/\\+u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/^https?:\/\/[^\s]*\/(?:player|member)\/([^\s\/]+)$/,'$1'),literal=(n)=>/^[\p{L}\p{N}][\p{L}\p{N} ._()\/-]*$/u.test(n),key=(n)=>n.trim().toLowerCase();
 function readList(text){const parts=[];for(const l of text.split('\n')){const t=l.trim();if(/^##/.test(t))parts.push({head:t.replace(/^#+\s*/,''),names:[]});else if(t&&t[0]!=='#'&&parts.length)parts[parts.length-1].names.push(key(t));}
   const of=(re)=>new Set((parts.find(p=>re.test(p.head))||{names:[]}).names),all=parts.flatMap(p=>p.names);return {all,set:new Set(all),mine:of(/^made up for the games he played/),his:of(/^his own accounts/)};}
 // every place in the repository (or in a folder made here) where a player is named: {kind,name,at}
