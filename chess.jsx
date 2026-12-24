@@ -7939,7 +7939,7 @@ function corrDeadline(g){if(!g||!g.tc||g.tc.kind!=='corr')return 0;return (g.mov
 const CORRESPONDENCE=[{label:'1 day',days:1},{label:'3 day',days:3},{label:'5 day',days:5},{label:'30 day',days:30}];
 /* #471: the placement field of the standard opening array, derived from the app's own initGame() rather than
    typed out, so it cannot drift from initBoard(). Used by the one predicate in guardReset. */
-const START_PLACEMENT=toFEN(initGame()).split(' ')[0];
+const START_PLACEMENT=toFEN(initGame()).split(' ')[0];const boardOf=(g)=>toFEN(g).split(' ')[0];   /* the 64 squares, as he sees them */
 function gameAfterLine(line){let g=initGame();for(const s of line){const mv=findMoveBySAN(g,s);if(!mv)break;g=makeMove(g,mv);}return g;}
 // Position + last move after the first `ply` moves of a line (drives the auto-demo)
 function demoState(line,ply,startFEN){let g=startFEN?fromFEN(startFEN):initGame(),last=null;for(let i=0;i<ply&&i<line.length;i++){const mv=findMoveBySAN(g,line[i]);if(!mv)break;last=mv;g=makeMove(g,mv);}return{game:g,last};}
@@ -15882,7 +15882,9 @@ function AppMain(){
     try{const v=localStorage.getItem(KEPT_KEY);if(v){let r=null;try{r=JSON.parse(v);}catch(e){}if(id==null||!r||r.id===id)localStorage.removeItem(KEPT_KEY);}}catch(e){}
     setKept(k=>(k&&(id==null||k.rec.id===id))?null:k);};
   const _keptBoard=()=>{const h=game.history||[],n=playHist.length;if(h.length!==n)return false;
-    try{if(!n){const f=playStartFenRef.current;return (!!f||!!keptIdRef.current /* taken back to its first move: still the game */)&&toFEN(f?fromFEN(f):initGame())===toFEN(game);}
+    try{const f=playStartFenRef.current,at0=toFEN(f?fromFEN(f):initGame());
+      if(!n)return (!!f||!!keptIdRef.current /* taken back to its first move: still the game */)&&at0===toFEN(game);
+      if(toFEN(playHist[0])!==at0)return false;   /* its moves start from another board than his game did (batch 18, B42: a game from a set-up position with no move played, a lesson's board over it, and the computer's first move there was written as his game) */
       const p=playHist[n-1],l=h[n-1];return (p.history||[]).length===n-1&&!!(l&&l.move)&&toFEN(makeMove(p,l.move))===toFEN(game);}catch(e){return false;}};
   const keptSave=(clockOnly)=>{if(keptOffRef.current||playEndRef.current)return;
     const old=keptRef.current,mine=!!old&&old.rec.id===keptIdRef.current;
@@ -16574,7 +16576,7 @@ function AppMain(){
     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
     {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
     const pre=onPreRef.current,mine=pre&&pre.k===onlineRatedKey(onlineGame)?pre.pm:null,over=!!onlineGame.result||onlineGame.status!=='active';
-    const legal=(pm)=>getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+    const legal=(pm)=>pm.on&&hist.length&&pm.on!==boardOf(hist[hist.length-1])?null/* made on another board: never sent (onlineMove's own rule) */:getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
     if(!front){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
       if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);if(pmv){setOnLater(onlineRatedKey(onlineGame)+':'+moves.length);onlineMove(pmv);}else repaint();}   /* answered: no card for this move; else the card comes */
       return;}
@@ -16628,7 +16630,10 @@ function AppMain(){
   // ── Learn: load opening ──
   /* the book's answer in practice, move `s` of the line, on the board it answers; the last one ends the run */
   const bookReply=(g0,line,s)=>{const omv=findMoveBySAN(g0,line[s]);if(!omv)return null;const g=makeMove(g0,omv);setGame(g);setLastMv(omv);setOpenStep(s+1);if(s+1>=line.length)setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());return {g,mv:omv};};
-  const selectOpening=(idx,o)=>{if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
+  /* LS27's twin (batch 18, B42; the final read's lessons-1): OPENING A LESSON GOES TO IT, WHOEVER OPENS IT. Two rows of the coach's page, 'Continue where you left off' and "Coach's pick", opened
+     the lesson and stayed where he was: he saw Puzzles or Review again, and with a game in progress the lesson's pieces stood on the board of his game. LS27 had mended the same in coachRun alone,
+     so it stands here now, once, for every caller there is and will be. Gate 525. */
+  const selectOpening=(idx,o)=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
     setBankOffer(false);
     const op=LIB[idx];
     if(!op)return;
@@ -18753,10 +18758,13 @@ function AppMain(){
       if(!og||og.result||og.status!=='active'||(front&&myColorRef.current!==from.turn)){still();return;}
       // Rebuild the authoritative position from the synced move list and apply THIS move on top of it.
       // A briefly-stale local board can then never push an out-of-sync or illegal move.
-      const moves=og.moves||[];
-      let auth=initGame(),ok=true;
-      for(const s of moves){const m=findMoveBySAN(auth,s);if(!m){ok=false;break;}auth=makeMove(auth,m);}
+      const moves=og.moves||[],hist=[];
+      let auth=initGame(),ok=true,last=null;
+      for(const s of moves){const m=findMoveBySAN(auth,s);if(!m){ok=false;break;}hist.push(auth);last=m;auth=makeMove(auth,m);}
       if(!ok||auth.turn!==myColorRef.current){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+      /* A MOVE MADE ON ANOTHER BOARD IS NEVER SENT (batch 18, B42; the final read's lessons-1): when the board in front of him is not this game's, whatever put it there, the game's own is put
+         back and he plays his move on that. e2 to e4 tried on a lesson's board was a legal move of his game too, and went to his opponent. */
+      if(front&&boardOf(from)!==boardOf(auth)){setGame(auth);setLastMv(last);setPlayHist(hist);setFlip(myColorRef.current==='b');setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
       const authMv=getLegal(auth).find(x=>x.fr===mv.fr&&x.fc===mv.fc&&x.tr===mv.tr&&x.tc===mv.tc&&(x.promo||null)===(mv.promo||null));
       if(!authMv){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
       onHand.hear(og,myColorRef.current);if(onHand.busy(og)){still();return;}
@@ -19382,9 +19390,9 @@ function AppMain(){
   };
   const getSquare=(cx,cy)=>{const rect=boardRef.current?.getBoundingClientRect();if(!rect)return null;const x=cx-rect.left,y=cy-rect.top;const dC=Math.floor(x/SQ),dR=Math.floor(y/SQ);if(dR<0||dR>=8||dC<0||dC>=8)return null;const f=flipRef.current;return[f?7-dR:dR,f?7-dC:dC];};
   const canMoveNow=humanCanMove();
-  const onPtrDown=(e)=>{swRef.current=null;if(e.pointerType==='touch'&&(e.clientX<=10||e.clientX>=((window.innerWidth||9999)-10)))return;if(liveSwipeRef.current&&e.isPrimary!==false&&boardRef.current&&boardRef.current.contains(e.target))swRef.current={id:e.pointerId,x:e.clientX,y:e.clientY};/* RV46 part 2: a swipe between games in progress can start here (see _swList) */if(modeRef.current==='play'&&pvIdxRef.current!=null){setPvIdx(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&lpvRef.current!=null){setLpv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(!humanCanMove()){const pmc=canPreMoveNow();if(pmc){e.preventDefault();const sq=getSquare(e.clientX,e.clientY);const g=gameRef.current;const ui=UI.current;if(preMvRef.current)setPreMv(null);if(sq){const[r,c]=sq;const piece=g.board[r][c];if(piece&&piece.c===pmc){if(ui.sel&&ui.sel[0]===r&&ui.sel[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else UI.current={sel:[r,c],tgts:[],drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}else if(ui.sel){const[fr,fc]=ui.sel;const p2=g.board[fr][fc];if(p2&&p2.c===pmc)setPreMv({fr,fc,tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};}else UI.current={sel:null,tgts:[],drag:null,dragging:false};}repaint();return;}return;}e.preventDefault();const sq=getSquare(e.clientX,e.clientY);if(!sq)return;const[r,c]=sq;const g=gameRef.current;const ui=UI.current;if(ui.sel){if(commitOrPromote(g,ui.tgts,r,c))return;}const piece=g.board[r][c];if(piece&&piece.c===g.turn){if(ui.sel?.[0]===r&&ui.sel?.[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else{const moves=getMovesFrom(g,r,c);UI.current={sel:[r,c],tgts:moves,drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}}else UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const onPtrDown=(e)=>{swRef.current=null;if(e.pointerType==='touch'&&(e.clientX<=10||e.clientX>=((window.innerWidth||9999)-10)))return;if(liveSwipeRef.current&&e.isPrimary!==false&&boardRef.current&&boardRef.current.contains(e.target))swRef.current={id:e.pointerId,x:e.clientX,y:e.clientY};/* RV46 part 2: a swipe between games in progress can start here (see _swList) */if(modeRef.current==='play'&&pvIdxRef.current!=null){setPvIdx(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&lpvRef.current!=null){setLpv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(!humanCanMove()){const pmc=canPreMoveNow();if(pmc){e.preventDefault();const sq=getSquare(e.clientX,e.clientY);const g=gameRef.current;const ui=UI.current;if(preMvRef.current)setPreMv(null);if(sq){const[r,c]=sq;const piece=g.board[r][c];if(piece&&piece.c===pmc){if(ui.sel&&ui.sel[0]===r&&ui.sel[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else UI.current={sel:[r,c],tgts:[],drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}else if(ui.sel){const[fr,fc]=ui.sel;const p2=g.board[fr][fc];if(p2&&p2.c===pmc)setPreMv({fr,fc,tr:r,tc:c,on:boardOf(g)});UI.current={sel:null,tgts:[],drag:null,dragging:false};}else UI.current={sel:null,tgts:[],drag:null,dragging:false};}repaint();return;}return;}e.preventDefault();const sq=getSquare(e.clientX,e.clientY);if(!sq)return;const[r,c]=sq;const g=gameRef.current;const ui=UI.current;if(ui.sel){if(commitOrPromote(g,ui.tgts,r,c))return;}const piece=g.board[r][c];if(piece&&piece.c===g.turn){if(ui.sel?.[0]===r&&ui.sel?.[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else{const moves=getMovesFrom(g,r,c);UI.current={sel:[r,c],tgts:moves,drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}}else UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
   const onPtrMove=(e)=>{const _sw=swRef.current;if(_sw&&!_sw.cap&&_sw.id===e.pointerId&&Math.abs(e.clientX-_sw.x)>10){_sw.cap=1;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}}/* RV46 part 2: once it is plainly not a tap, the lift is heard wherever it happens */const ui=UI.current;if(!ui.drag)return;e.preventDefault();const dx=e.clientX-ui.drag.sx,dy=e.clientY-ui.drag.sy;const dragging=ui.dragging||(dx*dx+dy*dy>30);UI.current={...ui,drag:{...ui.drag,x:e.clientX,y:e.clientY},dragging};repaint();};
-  const onPtrUp=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}{const _sw=swRef.current;swRef.current=null;if(_sw&&_sw.id===e.pointerId&&liveSwipeRef.current){const dx=e.clientX-_sw.x,dy=e.clientY-_sw.y;if(Math.abs(dx)>=LIVE_SWIPE_PX&&Math.abs(dx)>=2*Math.abs(dy))liveSwipeRef.current(dx<0?1:-1);}}/* RV46 part 2 */const ui=UI.current;if(!ui.drag)return;e.preventDefault();if(ui.dragging){const sq=getSquare(e.clientX,e.clientY);if(sq){const[r,c]=sq;if(commitOrPromote(gameRef.current,ui.tgts,r,c))return;const pmc=canPreMoveNow();const g=gameRef.current;const fp=g.board[ui.drag.from[0]][ui.drag.from[1]];if(pmc&&fp&&fp.c===pmc&&!(ui.drag.from[0]===r&&ui.drag.from[1]===c)){setPreMv({fr:ui.drag.from[0],fc:ui.drag.from[1],tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}}}UI.current={...ui,drag:null,dragging:false};repaint();};
+  const onPtrUp=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}{const _sw=swRef.current;swRef.current=null;if(_sw&&_sw.id===e.pointerId&&liveSwipeRef.current){const dx=e.clientX-_sw.x,dy=e.clientY-_sw.y;if(Math.abs(dx)>=LIVE_SWIPE_PX&&Math.abs(dx)>=2*Math.abs(dy))liveSwipeRef.current(dx<0?1:-1);}}/* RV46 part 2 */const ui=UI.current;if(!ui.drag)return;e.preventDefault();if(ui.dragging){const sq=getSquare(e.clientX,e.clientY);if(sq){const[r,c]=sq;if(commitOrPromote(gameRef.current,ui.tgts,r,c))return;const pmc=canPreMoveNow();const g=gameRef.current;const fp=g.board[ui.drag.from[0]][ui.drag.from[1]];if(pmc&&fp&&fp.c===pmc&&!(ui.drag.from[0]===r&&ui.drag.from[1]===c)){setPreMv({fr:ui.drag.from[0],fc:ui.drag.from[1],tr:r,tc:c,on:boardOf(g)});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}}}UI.current={...ui,drag:null,dragging:false};repaint();};
   const onPtrCancel=(e)=>{swRef.current=null;try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}const ui=UI.current;if(ui.drag||ui.dragging){UI.current={...ui,drag:null,dragging:false};repaint();}};
 
   const hintMove=useMemo(()=>{if(mode==='play')return (opponent==='online'||pvIdx!=null)?null:playHintMv; /* #548 item (160): a hint is computed for the LIVE position, so stepping back (pvIdx) hides it - it stayed on d2/d4 at ply 2 for a ply-4 hint; returning to the live ply shows it again */if(mode==='puzzle'){if(!puzReveal||puzSolved)return null;const p=curPuz;if(!p||puzStep>=p.sol.length)return null;return findMoveBySAN(game,p.sol[puzStep]);}if(mode!=='learn'||learnPhase!=='practice'||openIdx===null||(!showHint&&!revealHint&&missN<2) /* LS15: a second miss lights too */||_lpLive /* LS15: a light is for the position to move in; stepping back hides it, as Play's hint is hidden (#548 item 160) */)return null;const op=LIB[openIdx];if(openStep>=learnLine.length||game.turn!==op.side)return null;
@@ -20585,13 +20593,13 @@ function AppMain(){
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
      jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23): it read no lesson at all while it started one (openIdxRef, see selectOpening), so a
      Black opening never got White's first move and a second line threw; and it did not go to the lessons, so from a game, a puzzle or a review the
-     lesson was not on the screen and its board took the place of the game's. */
+     lesson was not on the screen and its board took the place of the game's (selectOpening goes there itself now). */
   /* HM22 (B2-11): WHAT THE PLAN'S BUTTON DOES NEXT FOR A LESSON: the first of its lines not learned yet, its own line first. A line he has never had open shows its moves before they are asked for
      (Learn: it tested him at once, and on move 4 of the Evans Gambit a normal 4.d3 was not the lesson's move); one he has seen is practised at once, and so is a lesson that is learned, on its
      way to Mastered (Practice). Opened: the lesson's place on this phone (LS18), a side line's first card (LS37). */
   /* LS42: only - the one line that the plan asks for, by its name ('' the lesson's own), where the plan holds the old name of a lesson that is a line now (LIB_FOLDED) */
   const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
-  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);selectOpening(idx);
     if(st.learn){if(st.v)pickVariation(st.v);return;}
     let line=op.line,label=op.name;
     if(st.v){pickVariation(st.v);line=st.v.line;label=op.name+' → '+st.v.name;}
@@ -22722,8 +22730,8 @@ function AppMain(){
 
       {coachOpen&&(()=>{const plan=coachPlan();const rows=[];
         rows.push({ic:'🎯',lab:'Train your openings',sub:'Practice the openings you know, move by move',tint:['#14b8a6','#0f766e'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('train');}});
-        if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(lastLesson);}});
-        if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(_coachRec.idx);}});
+        if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>selectOpening(lastLesson)});
+        if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>selectOpening(_coachRec.idx)});
         rows.push({ic:'🔤',lab:'Read chess notation',sub:'Squares, pieces & move symbols',tint:['#0ea5e9','#0369a1'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('notation');}});
         /* batch 18 LY24's second part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2; found by the overnight app audit): this
            screen kept a top row of its own - a grey '‹ Home' pill 70x32 at 56, no menu, the title a row lower. It takes the one header: the colourful

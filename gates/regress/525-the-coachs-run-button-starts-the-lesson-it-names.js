@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY [LS27, batch 18 B11]: what is read is which lesson is on, whose move it is and whether a move is taken, which the screen size does not change, so his phone (kunal761, 375x761 with
 // insets, R19) is the one size; the plan's own reach at three sizes is gate 248's. THE ENGINE BRANCH, STATED: no launch names ct_pool; no line here reads an engine number.
-// gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js - RUN IN THE COACH'S MASTERY PLAN STARTS THE LESSON IT NAMES. TC-LS27-01..06, TC-LS33-02, TC-LS33-03.
+// gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js - RUN IN THE COACH'S MASTERY PLAN STARTS THE LESSON IT NAMES. TC-LS27-01..08, TC-LS33-02, TC-LS33-03.
 //
 // WHY [LS27, batch 18; jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23; found by the lessons reader of the final read, 23 Dec 2026, live until then]: Home, the coach line,
 // Mastery plan, Run. On a Black opening (the Caro-Kann Defense; 79 of the 145 lessons the plan can hold) practice opened on the start position, White's first move never came and no move was
@@ -23,6 +23,13 @@
 //  TC-LS27-05  KING & ROOK MATE, from its "What goes wrong" to Now I'll try it: the lesson's own line is practised, and its right moves read its own notes ("Rd6+?? checks, but ..." was read at 2.Rf6).
 //  TC-LS27-06  THE ITALIAN GAME, left in its Two Knights line, then Run: the main line is practised, and each right move reads the main line's own note ("White lunges at f7" was read at 4.c3).
 //              Both [#557, B11, from B9's reading of the merges, 23 Dec 2026]: startPractice took the line and its name, and the notes stayed those of the line shown last.
+//  TC-LS27-07  THE TWO ROWS UNDER THE PLAN [#557, B42, 24 Dec 2026; the last read's lessons-1, live too]: "Continue where you left off" and "Coach's pick" open the lesson they name from wherever he was:
+//              Puzzles, Review, a game against the computer, one from a set-up position that has not begun, an online game. They opened it and stayed where he was: he saw Puzzles or Review again,
+//              and with a game in progress the lesson's pieces stood on the game's board. There his clock ran on, the computer moved on the lesson's board (and its move was kept as his set-up
+//              game, whose own position was gone), and d2 to d4 tried on it went to his online opponent as his move. Each row by its words, the lesson's title read against the row's; and each
+//              game afterwards as it was: its squares, moves, way round and clock, and what is kept of it.
+//  TC-LS27-08  A MOVE MADE ON ANOTHER BOARD NEVER GOES TO HIS ONLINE OPPONENT, whatever brought that board up (a stand-in for the server: its record is changed under the same number of moves, so the
+//              board in front of him is not the game's): the move is not sent, the game's own board comes back, and his move on that is sent; a move he set ahead on the other board is dropped too.
 //  TC-LS33-02  A NOTE AFTER A COLON KEEPS THE CAPITAL OF A MOVE AND OF A NAME [LS33, #557, B11, from B9's reading]: the Scotch Gambit's Two-pawn punch in practice reads "Bc4, correct: Scotch Gambit, eyeing f7."
 //              and "Bxf7+, correct: Bxf7+! Not the slow Nxc3" ("bxf7+" was a pawn's move), a plain word goes on small ("Bc5, correct: ..." is Black's; "Qxc5+"), and after three misses "The book move is Bxf7+: Bxf7+! ...".
 //  TC-LS33-03  THE SAME OVER THE WHOLE LIBRARY, in Node, with the words practice itself builds (taken out of chess.jsx): every note of a learner's move. A move is one that a note's first word spells; a name is a word
@@ -31,8 +38,10 @@
 // EVERY OTHER CALLER THAT OPENS A LESSON, read on 23 Dec 2026: the list's rows, Continue, Next and Previous, the lesson picker, the related chips, the review summary's chip and the finish
 // card's Next lesson open it and start nothing; the kept place starts it inside selectOpening, from the lesson itself; the gallery's steps start practice 300 ms later. Only coachRun did both
 // in one step. The ref is set where the lesson is opened, so a later caller cannot meet it again.
+// THAT READING ASKED WHO STARTS A LESSON, NOT WHO GOES TO IT [R18, B42, 24 Dec 2026]: the coach's own Continue and Coach's pick did not. All callers read again for that: these two were the only ones,
+// and going there stands in selectOpening itself now, so no caller can leave it out.
 // CONTROL-RECORD: c33d8904 2026-12-24 total=4 red=1 scope=env:CT_G525_ONLY=library how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23--words.json, break a-note-loses-its-capital: the tree before: every first letter goes small, a move's and a name's too - red: TC-LS33-03; the code as it stands 4 of 4 in the same scope
-const L=require('../lib');const D=require('../drive/lesson');const H=require('../drive/home');const K=require('../drive/kept');
+const L=require('../lib');const D=require('../drive/lesson');const H=require('../drive/home');const K=require('../drive/kept');const {standIn}=require('../drive/stand-in-account');
 const fs=require('fs'),path=require('path');const E=require('../engine-extract');
 const ONLY=(process.env.CT_G525_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const LIB=(()=>{const w={};new Function('window',fs.readFileSync(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'),'utf8'))(w);const C=w.CTLESSONS;return [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);})();
@@ -98,6 +107,53 @@ async function words(what){const kr=what==='mate',o=op(kr?'King & Rook Mate':'It
   }catch(e){arm(T,e);}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
 
+// ── the two rows under the plan, from wherever he is; and a move made on another board (TC-LS27-07, TC-LS27-08) ──
+// his online game, by a stand-in: __vc.push is what the server sends next, __vc.sent what the app sent (gate 547's)
+const STUB=(o)=>{const me={uid:'u-me',name:'Me'},them={uid:'u-them',name:'Sam Rivers'};const doc={id:'g1',code:'ABCDE',status:'active',moves:[],chat:[],tc:{kind:'corr',days:3,label:'3 days'},moveAt:Date.now(),w:me,b:them};
+  const watch=[];const V=window.__vc={doc,sent:[],push(d){Object.assign(doc,d);const s=JSON.parse(JSON.stringify(doc));for(const cb of watch)cb(s);}};
+  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.push({}),30);return ()=>{};},gamePush:async(id,d)=>{V.sent.push(JSON.parse(JSON.stringify(d)));setTimeout(()=>V.push(d),20);return true;},gameLeave(){watch.length=0;}};
+  const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
+const online=async(name)=>{const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store:{ct_demodone:'1',ct_lastlesson:'0'}}));await standIn(b.page,STUB,{});await b.open('index.html?g=ABCDE');await b.settle(1500);return b;};
+const come=async(b,moves)=>{await b.page.evaluate((m)=>window.__vc.push({moves:m,moveAt:Date.now()}),moves);await b.settle(500);},sent=(b)=>b.page.evaluate(()=>window.__vc.sent.filter(x=>x.moves).map(x=>x.moves.join(' ')));
+const squares=(a,z)=>!!a&&!!z&&a.n>2&&a.sq===z.sq&&a.files===z.files&&a.moves===z.moves;
+const rowsOf=(b)=>b.page.evaluate(()=>{const all=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0).map(e=>(e.innerText||'').replace(/\s+/g,' ').trim());const f=(re)=>{const m=all.map(x=>re.exec(x)).find(Boolean);return m?m[1].replace(/ ?›$/,''):null;};return {cont:f(/Continue where you left off (.+)$/),pick:f(/Coach.s pick Try (.+)$/)};});
+const shut=async(b)=>{const x=b.page.locator('button[aria-label="Close lesson"]');if(await x.count())await x.first().click({timeout:6000}).catch(()=>{});await b.settle(300);};
+// his games against the computer, as the app keeps them: one with clocks, his move after 3...cxd4; one from a set-up position where he has Black, the computer is not asked and nobody has moved
+const SET='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1',HIS={game:K.from('rnbqkbnr/pp2pppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1',{start:null,mv:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4'],tc:{label:'3+0',init:180,inc:0},clk:{w:170000,b:170000,run:true},began:true}),setup:K.from(SET,{pc:'b'})};
+async function rows(from){const T='TC-LS27-07 '+N+'the coach\'s page, opened from '+{puzzles:'Puzzles',review:'Review',game:'a game against the computer',setup:'a game from a set-up position, not begun',online:'an online game'}[from]+': ',local=!!HIS[from];
+  const b=from==='online'?await online('rows-online'):await start('rows-'+from,Object.assign({ct_demodone:'1'},local?{[K.KEY]:HIS[from]}:{}));let g0=null,r0=null;const mvs=async()=>{const r=await K.rec(b);return r?[r.start,(r.mv||[]).join(' '),r.fen].join('|'):'none';};
+  try{
+    if(from!=='online')await H.fresh(b,{ct_lastlesson:'0'});
+    if(from==='puzzles'||from==='review'){await b.tile(from==='puzzles'?'Puzzles':'Review');await b.settle(700);}
+    if(local){await K.tapRow(b,900);g0=await K.seen(b);r0=await mvs();}
+    if(from==='online'){await b.move('e2','e4',500);await come(b,['e4','e5','Nf3','Nc6']);g0=await K.seen(b);}
+    if(g0)L.say(g0.n>=31&&(from==='setup'||g0.moves.length>12),T+'DENOMINATOR the game is on the board'+(local?', and kept':''),{moves:g0.moves,n:g0.n,kept:r0});
+    for(const [k,re,what] of [['cont','Continue where you left off','Continue where you left off'],['pick','Coach.s pick','Coach\'s pick']]){
+      await b.home();await b.settle(400);const c0=local?await K.row(b):null;await tapWord(b,LINE,1300);const R=await rowsOf(b);L.say(!!R[k]&&!!op(R[k]),T+'DENOMINATOR the row "'+what+'" names a lesson',R);if(!R[k])continue;
+      await tapWord(b,re,900);if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,500);await b.settle(local?2500:300);const s=await see(b);
+      L.say(s.name===R[k],T+'"'+what+'" opens the lesson it names, '+R[k]+(s.name===R[k]?'':' - NOT: '+(s.name?'the title reads '+s.name:'no lesson is on the screen')),{title:s.name,demo:s.demo});
+      if(from==='online'){const n0=(await sent(b)).length;await b.move('d2','d4',500);const n1=await sent(b);L.say(n0===1&&n1.length===1,T+'d2 to d4 on the board he has in front of him after "'+what+'" does not go to his opponent',n1);}
+      if(!g0)continue;
+      await shut(b);if(from==='online'){await b.tab('Play');await b.settle(500);await D.tapBtn(b,/^Continue \u2192$/,900);}else{await b.home();await b.settle(400);const c1=await K.row(b);
+        L.say(!!c0&&!!c1&&c0.clock===c1.clock,T+'his clock did not run while he was in the lesson'+(from==='setup'?' (this game has none)':''),{before:c0&&c0.clock,after:c1&&c1.clock});if(c1)await K.tapRow(b,900);}
+      const g1=await K.seen(b),r1=local?await mvs():null;L.say(squares(g0,g1)&&r1===r0,T+'after "'+what+'" the game is as it was, its squares, moves and way round'+(local?', and so is what is kept of it':''),{diff:K.diff(g0,g1),kept:r1});
+    }
+  }catch(e){arm(T,e);}
+  L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
+async function wrongBoard(){const T='TC-LS27-08 '+N+'his online game with another board in front of him: ',b=await online('wrong-board'),r={};
+  try{
+    await b.move('e2','e4',500);await come(b,['e4','e5']);const old=await K.seen(b);await come(b,['d4','d5']);const s1=await K.seen(b);   // the record says 1.d4 d5, the board in front of him 1.e4 e5
+    L.say(!!old&&old.n===32&&squares(old,s1)&&(await sent(b)).join('|')==='e4',T+'DENOMINATOR the board shows 1.e4 e5 while the game stands after 1.d4 d5',{sent:await sent(b)});
+    await b.move('g1','f3',500);const a=await sent(b),s2=await K.seen(b);
+    L.say(a.join('|')==='e4'&&!!s2&&s2.sq!==s1.sq,T+'his knight move there is not sent, and the game\'s own board comes back',{sent:a});
+    await b.move('g1','f3',500);const c=await sent(b);L.say(c.length===2&&c[1]==='d4 d5 Nf3',T+'played again on the game\'s own board, it is sent',{sent:c});
+    await come(b,['c4','c5','Nf3']);await b.move('b1','c3',300);await come(b,['c4','c5','Nf3','Nc6']);const d=await sent(b);   // now their move: a move set ahead on 1.d4 d5 2.Nf3, in a game of 1.c4 c5 2.Nf3
+    L.say(d.length===2,T+'a move he set ahead on another board is not sent when the reply comes',{sent:d});
+    await b.move('b1','c3',500);await b.move('e2','e3',300);await come(b,['c4','c5','Nf3','Nc6','Nc3','Nf6']);const e=await sent(b);
+    L.say(e.length===4&&e[2]==='c4 c5 Nf3 Nc6 Nc3'&&e[3]==='c4 c5 Nf3 Nc6 Nc3 Nf6 e3',T+'on the game\'s own board his move is sent, and so is the one he set ahead there',{sent:e});
+  }catch(e){arm(T,e);}
+  L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
+
 // ── LS33 ──
 async function capital(){const o=op('Scotch Gambit'),v=o.vars.find(x=>/^Two-pawn/.test(x.name)),T='TC-LS33-02 '+N+'the Scotch Gambit, Two-pawn punch: ',b=await start('capital',{}),got={};
   try{
@@ -124,4 +180,4 @@ function library(){const T='TC-LS33-03 node ',src=fs.readFileSync(process.env.CT
   L.say(!bad.length,T+'each keeps the capital of a move or a name and goes on small with any other word'+(bad.length?' - NOT '+bad.length+': '+bad.slice(0,6).join('; '):''),bad.slice(0,30));
   L.say(!twice.length,T+'and none ends in two closing marks'+(twice.length?' - '+twice.length+': '+twice.slice(0,4).join('; '):''),twice);}
 
-L.run(async()=>{if(runs('library'))library();if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame(true);if(runs('game')||runs('game-new'))await fromAGame(false);if(runs('mate'))await words('mate');if(runs('words'))await words('run');if(runs('capital'))await capital();},'525-the-coachs-run-button-starts-the-lesson-it-names');
+L.run(async()=>{if(runs('library'))library();if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame(true);if(runs('game')||runs('game-new'))await fromAGame(false);if(runs('mate'))await words('mate');if(runs('words'))await words('run');if(runs('capital'))await capital();for(const f of ['puzzles','review','game','setup','online'])if(runs('rows-'+f))await rows(f);if(runs('wrong-board'))await wrongBoard();},'525-the-coachs-run-button-starts-the-lesson-it-names');
