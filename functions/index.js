@@ -473,7 +473,7 @@ const reviewStore = {
     if (dead.length) await ref.set({tokens: tokens.filter((t) => !dead.includes(t))}, {merge: true});
   },
 };
-const _herr = (e) => (e && e.code && e.message && !(e instanceof Error)) ? new HttpsError(e.code, e.message) : e;
+const _herr = (e) => (e && e.code && e.message && !(e instanceof Error)) ? new HttpsError(e.code, e.message, e.details) : e;
 exports.reviewQueue = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
   try { return await RJ.queue(reviewStore, req.auth, req.data, SERVER_REVIEW.value(), () => Date.now()); } catch (e) { throw _herr(e); }
 });
@@ -533,6 +533,7 @@ const alertStore = {
   once: async (key, day) => { const ref = _fs().collection("_limits").doc(key);
     return _fs().runTransaction(async (tx) => { const d = await tx.get(ref); if (d.exists && (d.data() || {}).day === day) return false; tx.set(ref, {day: day}); return true; }); },
   friends: async (a, b) => { const q = await _fs().collection("friends").where("users", "array-contains", a).get(); return q.docs.some((d) => ((d.data() || {}).users || []).includes(b)); },
+  owner: async () => { const q = await _fs().collection("users").where("dev", "==", true).limit(1).get(); return q.docs.length ? q.docs[0].id : ""; },   // HM27: the account isOwner says yes to
 };
 const _wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const _data = (ch, k) => (ch && ch[k] && ch[k].exists) ? ch[k].data() : null;
@@ -557,6 +558,59 @@ exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC",
     try { const r = await AL.onEvening(alertStore, at, now, ALERTS.value()); if (r.read) logger.info("alertStreak", {read: r.read, sent: r.sent, why: r.why}); } catch (e) { logger.warn("alertStreak", e && e.message); }
   });
 
+// HM27: "A player sent a note", to the phones of the owner's account that turned it on, one an hour at most
+exports.alertNote = onDocumentWritten({document: "feedback/{name}", region: "us-central1", maxInstances: 2, memory: "256MiB", timeoutSeconds: 30},
+  async (ev) => {
+    if (!AL.isOn(ALERTS.value()) || _data(ev.data, "before")) return;   // a new note only: what he sets to done was there before
+    try { await AL.onNote(alertStore, null, _data(ev.data, "after"), ALERTS.value(), Date.now()); } catch (e) { logger.warn("alertNote", (e && e.code) || "no code"); }
+  });
+
+// ---- The notes players send (HM27, #557 batch 18; jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327) ----
+// "Report a problem" sends a note and a picture of the screen. A player who is signed in writes his own into feedback/ (firestore.rules, storage.rules). For one who is signed out sendNote does it;
+// notePicture hands his list a picture; notesOld removes what is twelve months old, every night. What a note is, how many may come in and when they go: ./notes.js and ./note-shape.json; this is only
+// the wiring to Firestore and Storage. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: README.md, "The notes players send". Nothing a player wrote, and nobody's address, stands in the log.
+const NT = require("./notes.js");
+const _note = (name) => _fs().collection("feedback").doc(name), _book = () => _fs().collection("_limits").doc("all_notes"), _pics = () => admin.storage().bucket();
+const _named = (q) => q.docs.map((d) => ({name: d.id, picture: (d.data() || {}).picture || null}));
+const noteStore = {
+  has: async (name) => (await _note(name).get()).exists === true,
+  book: async () => { const d = await _book().get(); return d.exists ? d.data() : null; },
+  write: (name, doc, decide) => _fs().runTransaction(async (tx) => {
+    if ((await tx.get(_note(name))).exists) return {there: true};
+    const b = await tx.get(_book()), r = decide(b.exists ? b.data() : null);
+    if (!r.wait) { tx.set(_book(), r.next); tx.set(_note(name), doc); }
+    return r;
+  }),
+  keep: (path, bytes, type) => _pics().file(path).save(bytes, {resumable: false, contentType: type}),
+  drop: (path) => _pics().file(path).delete({ignoreNotFound: true}),
+  dropAll: (prefix) => _pics().deleteFiles({prefix, force: true}),
+  read: async (path) => ({bytes: (await _pics().file(path).download())[0]}),
+  notesOf: async (uid) => _named(await _fs().collection("feedback").where("uid", "==", uid).get()),
+  older: async (ms, n) => _named(await _fs().collection("feedback").where("ts", "<", ms).limit(n).get()),
+  gone: (name) => _note(name).delete(),
+  oldPictures: async (ms) => { const out = []; for await (const f of _pics().getFilesStream({prefix: "feedback/"})) if (Date.parse(f.metadata.timeCreated) < ms) out.push(f.name); return out; },
+  endDay: (day) => _fs().runTransaction(async (tx) => { const b = await tx.get(_book()); if (b.exists && b.data().day !== day) tx.delete(_book()); }),
+};
+const _noteErr = (what, e) => { if (e && e.code && e.message && !(e instanceof Error)) return _herr(e); logger.error(what, (e && e.code) || "no code"); return new HttpsError("internal", "That did not work. Try again in a moment."); };
+// No sign-in is asked for and none is read. One request at a time in an instance and two instances at most: what a stranger can make it cost is in README.md.
+exports.sendNote = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, concurrency: 1, cpu: "gcf_gen1", timeoutSeconds: 30, memory: "512MiB"}, async (req) => {
+  const who = NT.caller(req.rawRequest);
+  try {
+    const r = await NT.send(noteStore, req.data, who, Date.now());
+    logger.info("sendNote: ok" + (r.n ? ", number " + r.n + " of this hour" + (r.picture ? ", with a picture" : "") : ", it was there already") + "; " + who.hops + (who.hops === 1 ? " address" : " addresses") + " in the line");   // his first try reads the last word: README.md
+    return {ok: true};
+  } catch (e) { throw _noteErr("sendNote", e); }
+});
+exports.notePicture = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
+  if (!req.auth || !req.auth.uid) throw new HttpsError("unauthenticated", "unauthenticated");
+  if (!(await isOwner(req.auth.uid))) throw new HttpsError("permission-denied", "This account does not read the notes.");
+  try { return await NT.picture(noteStore, req.data); } catch (e) { throw _noteErr("notePicture", e); }
+});
+exports.notesOld = onSchedule({schedule: "5 0 * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 540, retryCount: 1},
+  async () => {
+    try { const r = await NT.old(noteStore, Date.now()); if (r.notes || r.pictures) logger.info("notesOld", r); } catch (e) { logger.error("notesOld", (e && e.code) || "no code"); throw new Error("notesOld did not finish"); }
+  });
+
 // ---- What a deleted account leaves behind (AC23, #557 batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24; behind his answer 302 A) ----
 // The app calls this in the middle of Delete account, after every step of its own and before the sign-in account goes (index.html, C._deleteAccount), and waits ten seconds at the most.
 // It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts. Who may call it, when, and the one list of the
@@ -566,7 +620,8 @@ const leftStore = {
   inUse: async (uid) => (await _fs().collection("users").doc(uid).get()).exists === true,
   remove: (col, id) => _fs().collection(col).doc(id).delete(),
   removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
+  notes: noteStore,
 };
 exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
-  try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
+  try { return await clearLeftovers(leftStore, req.auth, req.data); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
 });
