@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 16c36897..eb84a262 100644
+index 7260a933..0ce1f9ed 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4349,5 +4349,5 @@ function reviewText0(a,ctx){
+@@ -4548,5 +4548,5 @@ function reviewText0(a,ctx){
      const rl=R&&R.capSan?((R.replyLine&&R.replyLine.length)?R.replyLine:(R.replySan?[R.replySan]:[])):[],refOk=!!ref&&rl.length>0&&(/[x+#]/.test(String(rl[rl.length-1])));
-     if(!R&&ctx.refuteDue)return {line:fit([head,itDid]),more:'',rung:'G',pending:true};
--    return {line:fit([head,itDid,refOk?ref:'']),more:fitM([evenSt?'':st]),rung:'G'};}
+     if(!R&&ctx.refuteDue)return {line:fitD(head,[]),more:'',rung:'G',pending:true};
+-    return {line:fitD(head,[refOk?ref:'']),more:fitM([evenSt?'':st]),rung:'G'};}
 +    return {line:fit([head,ref||itDid]),more:fitM([evenSt?'':st]),rung:'G'};}
    if(L==='Best'||L==='Excellent'){const head=L==='Best'?own('The best move.'):own('An excellent move.');   // RV58 (A8-17): the opening words follow the grade; Excellent read 'A good move.' beside a grade called Good
      if(quick)return {line:fit(quickS(head).concat([evenSt?'':st])),more:'',rung:''};if(mateS)return {line:fit([head,mateS]),more:'',rung:''};

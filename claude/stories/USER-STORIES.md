@@ -3618,7 +3618,8 @@ As a player reading the review of a move I played well, I am told the main thing
 - A check is called a check, with what it does: "It gives check, and their king has to go to e7." (TC-RV82d)
 - What the move takes comes first, also in a Great move, and "If they take, ..." follows only when that line ends in a capture, a check or mate. (TC-RV82e)
 - When the sentence on the slip before named what this move threatens or attacks, the move itself says it too: "It threatens 23.Rxh3, which wins their queen.", "It attacks your queen on d3 and knight on f3 at once". A swap on two squares is called one: "It takes their queen in return." (TC-RV82f, TC-RV82l)
-- No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. With nothing to say, the sentence stops after the verdict. (TC-RV82g)
+- No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. The one that guards is the one named: "backs up" is the piece that moved, and where it opened a line for another it reads "lets your queen guard your pawn on g2". (TC-RV82g)
+- With nothing better to say, a move that answers a check says so ("It takes your king out of check.") and a knight that comes to the middle says that ("It puts a knight in the center."). With nothing to say at all, the sentence stops after the verdict. (TC-RV82g)
 - "The only good move" is said when it is the only one; else "The best move by far" or "A great move". (TC-RV82h)
 - My grades stay as they were. (TC-RV82i)
 ### US-R355 A brilliant card says what the sacrifice wins

@@ -96,7 +96,7 @@ L.run(async()=>{
    L.say(!/stops/.test(n0.line)&&n0.line.indexOf('NOMOVE')<0,'node TC-R234c (must not) a move that leaves ...Re1 mate on the board (30.Ra6) stops nothing: "'+n0.line+'"',n0.line);}
   // ── TC-R234d, residual A3 and the backs-up test: a move out of check lets nothing out; nothing unattacked is "backed up" ─────────────
   {const F='rnbqk1nr/pppp1ppp/8/4p3/1b1PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3';const k=line(F,'Ke2','Good',{n:3}),c=line(F,'c3','Best',{n:3});
-   L.say(k.line==='A good move.'&&E.isInCheck(E.fromFEN(F).board,'w'),'node TC-R234d 3.Ke2, a king move out of the bishop\'s check, lets no bishop out and backs up nothing (it read "It backs up your bishop on f1, and lets your c1 bishop out."): "'+k.line+'"',k.line);
+   L.say(k.line==='A good move. It takes your king out of check.'&&E.isInCheck(E.fromFEN(F).board,'w'),'node TC-R234d 3.Ke2, a king move out of the bishop\'s check, lets no bishop out and backs up nothing; RE-KEYED [batch 18 RV82]: with nothing else to say it says that it answers the check (it read "It backs up your bishop on f1, and lets your c1 bishop out."): "'+k.line+'"',k.line);
    const m=/backs up your (\w+) on ([a-h][1-8])/.exec(c.line);let att=false;if(m&&c.post){const [r,cc]=sqRC(m[2]);att=E.isAttacked(c.post.board,r,cc,'b');}
    L.say(!!m&&att&&!/lets your/.test(c.line),'node TC-R234d (must still) 3.c3 in the same check backs up the d4 pawn, which Black does attack: "'+c.line+'"',c.line);
    let g=E.fromFEN(START);for(const s of 'e4 Nf6 e5 Nd5 c4'.split(' '))g=E.makeMove(g,mv(g,s));const nb=line(E.toFEN(g),'Nb6','Best',{n:3});
