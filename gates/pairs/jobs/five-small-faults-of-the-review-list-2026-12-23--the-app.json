@@ -1,0 +1,50 @@
+{
+ "job": "five-small-faults-of-the-review-list-2026-12-23--the-app",
+ "about": "Batch 18 B1, RV75, THE APP'S HALF: gate 539's blocks A to E in a browser, with stand-ins for Chess.com and Lichess and a clock the gate drives. Forty new games counted while the list is up, with the main thread's own time read from the browser's trace; what Lichess is asked, visit by visit; Load older games failing at the end of two hundred cards, at 375x761 and 320x568; a game of the list that cannot be opened; the second line of the Add games row with three accounts. NOT COVERED: how long a real phone's page is held (the trace is this machine's, at full speed), and the accounts' order (gate 527, TC-RV70j).",
+ "gate": "gates/regress/539-five-small-faults-of-the-review-list.js",
+ "env": {
+  "CT_G539_ONLY": "A,B,C,D,E"
+ },
+ "checks": [
+  "TC-RV75-[e-n] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-older-games-error-stands-at-the-top",
+   "patch": "breaks/539-the-older-games-error-stands-at-the-top.diff",
+   "why": "what Load older games could not do is written into the box at the top of the page again, and the button he tapped goes back to its own words",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-list-game-that-cannot-be-opened-says-it-at-the-top",
+   "patch": "breaks/539-a-list-game-that-cannot-be-opened-says-it-at-the-top.diff",
+   "why": "a tap on a game of the list whose start position cannot be read, or that has no moves, writes the paste box's sentence at the top of the page and says nothing over the list",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "lichess-is-asked-for-all-of-them",
+   "patch": "breaks/539-lichess-is-asked-for-all-of-them.diff",
+   "why": "every check of a Lichess account downloads its newest 200 games again: read from what the site is asked",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

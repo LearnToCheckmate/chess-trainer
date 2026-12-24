@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d06dff4d..2f283b5c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7327,5 +7327,5 @@ function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
+    date is asked. msg stands between the words and the buttons only when the yes did not reach the account. */
+ function AskAgeWin({busy,msg,onYes,onNo}){
+-  const btn={width:'100%',minHeight:44,boxSizing:'border-box',padding:'12px',borderRadius:12,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',fontFamily:'inherit',cursor:'pointer'};
++  const btn={width:'100%',height:36,boxSizing:'border-box',padding:'6px',borderRadius:12,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',fontFamily:'inherit',cursor:'pointer'};
+   return(<div data-ct="ask-age-veil" onClick={onNo} style={{position:'fixed',inset:0,zIndex:9997 /* over the why bubble (9990) and the Ask why sheet (9996) */,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+     <div data-ct="ask-age" role="dialog" aria-label="Claude answers this" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:'0 14px 30px rgba(0,0,0,.48)',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>

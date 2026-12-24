@@ -5,7 +5,7 @@
 //   empty, so the marked gaps are what is drawn). NEVER VISITS: Safari; the pages with the values filled in (gate 516 fills them in a trial); whether a proof really proves its sentence and
 //   whether a sentence reads well - a person reads that, and store/pages/check.js only makes sure that it is read again when either side changes.
 // THE ENGINE BRANCH: nothing here asks an engine for anything; ct_pool '3' keeps the review pool off.
-// gates/regress/518-the-pages-say-what-the-code-does.js - WB3. TC-WB3a..r.
+// gates/regress/518-the-pages-say-what-the-code-does.js - WB3. TC-WB3a..s.
 //
 // WHY [batch 18, jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23]: both stores read these pages. The privacy page said that our copy of a subscription goes with the account (the
 // payment extension's own notes say it deletes nothing), that Chess.com and Lichess are asked only when games are imported (they are asked each time Review opens), and named neither the photos
@@ -16,7 +16,8 @@
 //  TC-WB3f no sentence has changed since its proof was read;  TC-WB3g the day at the top of a page is not older than its words;
 //  TC-WB3h every address the app and its server talk to is named on the privacy page and no other, all by https;
 //  TC-WB3i each kind of data says what, why, where, for how long and how to remove it;  TC-WB3j a button is named by the app's own words;
-//  TC-WB3k what the stores ask, each point with its page, its day and the sentence that answers it;  TC-WB3l the readable copy says the same as the table.
+//  TC-WB3k what the stores ask, each point with its page, its day and the sentence that answers it;  TC-WB3l the readable copy says the same as the table;
+//  TC-WB3s licenses.html has each license word for word, names each work of other people that we pass on beside its own, and no package comes in that nobody has looked at.
 // AND THE PAGES AS DRAWN, at the four sizes:
 //  TC-WB3m the page is whole: no sideways scrolling, every sentence inside the screen, no letters under 13 and no sentence under 14;
 //  TC-WB3n every text has its contrast (gate 144's measure, over the whole page);  TC-WB3o each link at the top and the foot, and the button, takes a tap of 44;
@@ -25,6 +26,7 @@
 // CONTROL-RECORD: e44c07a8 2026-12-24 total=16 red=2 scope=blocks:table how=the break 518-a-sentence-changed-and-nobody-read-its-proof on e44c07a8's tree, CT_G518_ONLY=table (privacy.html: 'We kept none of these photos' made 'We kept these photos for a day'): TC-WB3f (a sentence changed since its proof was read) and TC-WB3l (the readable copy) red; the real tree 16 of 16
 // CONTROL-RECORD: e44c07a8 2026-12-24 total=16 red=1 scope=blocks:table how=the break 518-deleting-an-account-leaves-the-chat on e44c07a8's tree, CT_G518_ONLY=table (index.html's delete step no longer removes a player's messages): TC-WB3e red alone, a proof that no longer stands in the code
 // CONTROL-RECORD: e44c07a8 2026-12-24 total=16 red=1 scope=blocks:table how=the break 518-the-app-asks-an-address-the-page-does-not-name on e44c07a8's tree, CT_G518_ONLY=table (index.html names a new https address): TC-WB3h red alone. The pages as drawn (TC-WB3m to r) have no record yet: no browser has run them; their controls are the two other breaks of gates/pairs/jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23.json
+// CONTROL-RECORD: 0962133e 2026-12-24 total=17 red=1 scope=blocks:table how=the break 518-the-license-is-cut-short on 0962133e's tree, CT_G518_ONLY=table (section 12 of the GPL taken off licenses.html): TC-WB3s red alone; the real tree 17 of 17
 const path=require('path');const L=require('../lib');const {COMP,LOW}=require('../contrast');
 const ROOT=path.join(__dirname,'..','..');const T=require('../../store/pages/check.js');const ONLY=process.env.CT_G518_ONLY||'';
 const SIZES=[{tag:'kunal761',geo:'kunal761'},{tag:'se',geo:'se'},{tag:'w812h375',geo:'w812h375'},{tag:'w1280h800',geo:'w1280h800'}].filter(s=>!process.env.CT_G518_GEOS||process.env.CT_G518_GEOS.split(',').includes(s.tag));
