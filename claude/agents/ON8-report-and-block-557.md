@@ -42,6 +42,11 @@ story US-R385, gate 570.
 - ACCOUNT3-5, the rules' half: nobody can write a game that begins finished, or with moves in it, or hand an old finished game to a player who waits. The app's half is
   left open: a game that both really joined still counts by what the two phones say.
 
+## Left as it is
+
+- A tournament does not look at blocks: it draws up who plays whom, and two players, one of whom blocked the other, cannot open their game there.
+- Play nearby: the one who blocked does not see the other in the list. The other still sees him there, and a request to him is refused.
+
 ## What was not seen
 
 The service itself: the emulator may not be fetched here. `gates/drive/rules.js` reads `firestore.rules` and runs the 29 cases of `rules-test/firestore.rules.test.js`,
