@@ -14,7 +14,7 @@ module.exports=async function through(T,rows,reviews,engine){
   const D=reviews?JSON.parse(require('fs').readFileSync(reviews,'utf8')).games:{},by=new Map(Object.values(D).map(x=>['k'+String(x.gi).padStart(3,'0'),x.entry])),X={};let en=null,after=0;const t0=Date.now();
   const eng=async()=>{if(!en){en=engine();await en.start();}return en;};if(!reviews)await eng();
   for(const r of rows){const e=by.get(r.k);if(reviews&&!e)continue;const R=E.loadSANs(T.whole[r.k].sans);if(!R.ok)continue;if(en)en.fresh();
-    const x=await E.letRead(R,r.side,e?async(f,i,deep)=>{if(i===null){after++;return (await eng()).ask(f,deep);}return {cp:e.evW[i],best:e.bU[i]||null,line:(e.pvU&&e.pvU[i])||null};}:(f,i,deep)=>en.ask(f,deep));
+    const x=await E.letRead(R,r.side,e?async(f,i,deep)=>{if(i===null){after++;return (await eng()).ask(f,deep);}const u=e.bU[i]||null,l=e.pvU&&e.pvU[i];return {cp:e.evW[i],best:u,line:l&&l[0]===u?l:null};}:(f,i,deep)=>en.ask(f,deep));
     if(x===null){console.log('   '+r.k+': the engine gave no answer');continue;}X[r.k]=x;}
   const c=E.letTally(rows,X),L=E.letList(rows,X),got=L.map(e=>E.lookRead(E.letLook(e))),in_=(k)=>new Set(L.filter(e=>e.k===k).map(e=>e.gid)).size,one=(f)=>new Set(L.filter(f).map(e=>e.gid)).size;
   console.log('\nWHAT HE LET THROUGH: a move of his that cost '+E.LET_COST+' of 100 winning chances or more, and the best answer wins at once');

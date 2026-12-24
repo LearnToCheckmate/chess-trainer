@@ -125,6 +125,7 @@ L.run(async()=>{
    L.say(keep(f1.x).length===1&&f2===0,'TC-DR21d a light search that says 5.Ng5 costs 30 of 100 names nothing where the deeper look says it costs 7',{f2});
    L.say(E.winDrop(20,-60,'w')>=E.LET_NEAR&&keep(f3.x).length===1&&E.winDrop(20,-60,'w')<E.LET_COST&&keep(f4.x).length===1,'TC-DR21d and one that says '+E.winDrop(20,-60,'w').toFixed(1)+', a little under the line, is looked at deeper and counts where that says 30',{f3:f3.x});
    const f5=await run('piece',{lines:{9:'c8g4 h2h3 g4f3'}});L.say(keep(f5.x).length===1&&f5.x[0][4][0]==='d8g5','TC-DR21d a light search that plays 5...Bg4 while the knight on g5 stands there for nothing is not believed: looked at deeper it is 5...Qxg5, and the move counts',{x:f5.x});
+   const f6=await run('piece',{lines:{9:'c8g4 h2h3 g4f3'}}),G6=D.asker(E,'piece',{}),f7=await E.letRead(D.play(E,'piece'),'w',async(f,i,d)=>{const v=await G6(f,i,d);return !d&&i===9?{...v,line:['a6a5','a2a3']}:v;});L.say(keep(f6.x).length===1&&keep(f7).length===1&&G6.log.filter(z=>z[1]).length===2,'TC-DR21d nor does a light search whose line does not begin with its own best move name one: it is looked at deeper like any other',{f7});
    const stop=[];const full=(await run('two',{})).log.length;for(let s=0;s<full;s++)stop.push((await run('two',{stop:s})).x);L.say(full>8&&stop.every(x=>x===null)&&(await run('two',{stop:full})).x!==null&&q.x===0,'TC-DR21d the engine stopping at any of its '+full+' answers leaves nothing kept of the game, so it is read again and never half',{});}
 
   // ── e: the count and the words of the card

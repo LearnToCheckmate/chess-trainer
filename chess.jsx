@@ -7628,7 +7628,7 @@ const fastAsk=(took,low)=>{const t=fastSecs(took)+' here',lines=low?['You took '
    letRead(R,side,ask) READS ONE GAME, played out (loadSANs), and answers what is kept of it: 0, or a row for each such move of his, the first one first:
      [half-move, which of them, what it cost, his move, the best answer and up to two moves after it, mate in so many or 0, the position before his move without its move counters].
      null: the engine gave no answer, and nothing is kept.
-   ask(fen,i,deep) answers {cp, best, mate, line} for the position after the i-th half-move, or for one that is not in the game (i null). WITH A STORED REVIEW NOTHING IS SEARCHED; only where that review is from before
+   ask(fen,i,deep) answers {cp, best, mate, line} for the position after the i-th half-move, or for one that is not in the game (i null); line null: whoever answers has none. WITH A STORED REVIEW NOTHING IS SEARCHED; only where that review is from before
      its lines were kept, the position after the best answer is. WITHOUT ONE every position after a move of his is asked for, and the one before it only where the answer wins something: the page asks right after it
      has read the game's end (wholeRead) and its dearest move (fastRead), with the same asker, so what those have asked is not asked again. NO MOVE IS NAMED ON A LIGHT NUMBER: from LET_NEAR on both positions are
      looked at deeper, and that must say the same. A light search that plays something else while a piece stands there for nothing is not believed either: it is looked at so too.
@@ -7671,8 +7671,8 @@ async function letRead(R,side,ask){const P=R.positions,me=side==='b'?'b':'w',got
   const line=async(i,deep)=>{const z=await at(i+1,deep);if(known(z))return z.line.slice(0,3);const g2=makeMove(P[i+1],uciToMove(P[i+1],z.best)),s=getStatus(g2);if(s==='checkmate'||s==='stalemate')return [z.best];
     const n=ok(await ask(toFEN(g2),null,!!deep));return [z.best].concat(known(n)?n.line.slice(0,2):n.best?[n.best]:[]);};
   try{for(let i=0;i<R.plies.length;i++){const g=P[i],mv=R.plies[i].move,s=g.turn===me?getStatus(P[i+1]):'';if((s!=='playing'&&s!=='check')||getLegal(g).length<2)continue;
-      let z=await at(i+1);if(!z.best)continue;const old=!known(z);   // old: a review from before its lines were kept. What the answer itself shows is read, and its line asked for only where the move cost enough
-      let L=old?[z.best]:z.line.slice(0,3),k=letKind(g,mv,L,mates(z)),c=k||old||getLegal(P[i+1]).some(m=>letFree(P[i+1],m,lookGot(g,mv)))?await cost(i):0;if(c<LET_NEAR)continue;
+      let z=await at(i+1);if(!z.best)continue;const old=!z.line;   // old: a review from before its lines were kept. What the answer itself shows is read, and its line asked for only where the move cost enough
+      let L=known(z)?z.line.slice(0,3):[z.best],k=letKind(g,mv,L,mates(z)),c=k||old||getLegal(P[i+1]).some(m=>letFree(P[i+1],m,lookGot(g,mv)))?await cost(i):0;if(c<LET_NEAR)continue;
       if(!old){c=await cost(i,true);z=await at(i+1,true);if(c<LET_COST||!z.best)continue;L=await line(i,true);k=letKind(g,mv,L,mates(z));}
       else if(!k&&c>=LET_COST){L=await line(i);k=letKind(g,mv,L,mates(z));}
       if(k&&c>=LET_COST)out.push([i,k,Math.round(c*10)/10,_mvUci(mv),L,mates(z),toFEN(g).split(' ').slice(0,4).join(' ')]);}
@@ -20826,7 +20826,7 @@ function AppMain(){
       spotGoRef.current=true;const v=await sfEval1(f,0,deep?SPOT_DEEP:SPOT_DEPTH,first,deep?SPOT_NODES*10:SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove,mate:v.mate,line:(v.pv||[]).slice(0,3)};if(S.size>4000)S.clear();S.set(q,o);return o;};
     if(st&&st.src!=='est')try{const R=loadSANs(parsePGN(g.pgn)),N=R.plies.length,b=N?evalCacheKey(R.plies,''):'';
-      for(let l=REV_DEPTHS.length-1;N&&l>=0;l--){const c=kept()[revCacheKey(b,l)];if(c&&evCacheWhole(c,N,R.positions))return async(f,i,deep)=>i==null?look(f,i,deep):({cp:c.evW[i],best:(c.bU&&c.bU[i])||null,line:(Array.isArray(c.pvU)&&c.pvU[i])||null});}}catch(e){}
+      for(let l=REV_DEPTHS.length-1;N&&l>=0;l--){const c=kept()[revCacheKey(b,l)];if(c&&evCacheWhole(c,N,R.positions))return async(f,i,deep)=>{if(i==null)return look(f,i,deep);const u=(c.bU&&c.bU[i])||null,l=Array.isArray(c.pvU)?c.pvU[i]:null;return {cp:c.evW[i],best:u,line:l&&l[0]===u?l:null};};}}catch(e){}
     return look;};
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
