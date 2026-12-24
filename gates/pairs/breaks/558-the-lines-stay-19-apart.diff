@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index b518e9d6..5e4a2d05 100644
+index 927ff93..2d10f86 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4108,5 +4108,5 @@ const NOTE_ROOM_MIN=62,LESSON_C2_H0=194;
- /* batch 18 LS34 (jobs/a-lessons-note-shows-whole-on-his-phone-2026-12-23; the orchestrator's read of LS13 and LS14 at his phone's size): the lines of an upright lesson's
+@@ -4566,3 +4566,3 @@ const NOTE_ROOM_MIN=62,LESSON_C2_H0=194;
     note bubble are 19 apart and close up, half a point at a time, to 16 at the least (14.5 text) where that lets a line more show whole. */
 -const LN_BUB_LH=19,LN_BUB_LH_MIN=16;
 +const LN_BUB_LH=19,LN_BUB_LH_MIN=19;
- /* batch 18 LS14 (B4): WHERE AN UPRIGHT LESSON TAKES C2 (the moves line above the board, the icon row and the Lesson row under it). His Desk 244 B:
-    568-tall phones keep today's layout, the change applies from about 600 tall; and his standing rule (Desk 244) that no layout may shrink the board.
+ const LN_BUB={fs:14.5,lh:LN_BUB_LH,min:LN_BUB_LH_MIN},LN_BUB_PAD={fs:17,lh:23,min:20};   /* batch 18 LY37: the same fit with larger words on an upright iPad */

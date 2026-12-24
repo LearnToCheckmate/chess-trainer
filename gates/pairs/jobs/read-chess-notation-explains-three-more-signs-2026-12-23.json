@@ -1,0 +1,76 @@
+{
+ "job": "read-chess-notation-explains-three-more-signs-2026-12-23",
+ "about": "batch 18 #557 B9, LS39 (the second app audit's B2-13 and B4-10): the Symbols tab of Read chess notation explains the three dots of a Black move, the marks ! and ? on a move and the letter that says which piece goes, an example in each, and scrolls under a fade where it does not fit; the first paragraphs of the 21 best known lessons hold no move code and keep the codes in What we're trying to do; until the notation page has been opened once, a first card with codes on it ends in one line that opens the page over the lesson, and Back returns to the card (TC-LS39a..m, gate 575). Graded in node and, in a browser, on his phone (375x761 with his insets), at 320x568 and on his phone held sideways with its real insets; the gate itself also runs 820x1180 and 568x320. NOT covered: whether a sentence is plain and true (read by people); his look in the gallery set.",
+ "gate": "gates/regress/575-read-chess-notation-explains-three-more-signs.js",
+ "checks": [
+  "^TC-LS39[a-m] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "env": {
+    "CT_G575_ONLY": "node"
+   }
+  },
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G575_CELLS": "kunal761"
+   }
+  },
+  {
+   "name": "se",
+   "env": {
+    "CT_G575_CELLS": "se"
+   }
+  },
+  {
+   "name": "w812h375-insets",
+   "env": {
+    "CT_G575_CELLS": "w812h375-insets"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-dots-are-not-explained",
+   "patch": "breaks/575-the-dots-are-not-explained.diff",
+   "why": "the Symbols tab leaves the three dots of a Black move out again: the sign 123 lessons use most is nowhere explained",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375-insets"
+   ]
+  },
+  {
+   "name": "the-italian-games-card-is-in-codes-again",
+   "patch": "breaks/575-the-italian-games-card-is-in-codes-again.diff",
+   "why": "the first paragraph a new player reads first says f7, c3 and d3 again",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-line-stays-after-the-page-was-opened",
+   "patch": "breaks/575-the-line-stays-after-the-page-was-opened.diff",
+   "why": "nothing remembers that the notation page was opened, so every first card goes on asking",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375-insets"
+   ]
+  },
+  {
+   "name": "the-list-has-no-fade",
+   "patch": "breaks/575-the-list-has-no-fade.diff",
+   "why": "the list of signs is cut at the foot of the screen with nothing that says there is more",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375-insets"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

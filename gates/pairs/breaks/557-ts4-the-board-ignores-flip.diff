@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..34c56a5 100644
+index 927ff93..770422d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7873,3 +7873,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -9166,3 +9166,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
          <div ref={bRef} data-ct="tactics-board" style={{gridColumn:1,gridRow:'1 / -1',width:LB,maxWidth:LB,margin:0,alignSelf:'start',display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
 -          {tab==='motifs'?Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))):Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
 +          {tab==='motifs'?Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))):Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c)))}
          </div>
-@@ -7925,3 +7925,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -9218,3 +9218,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
        {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_mvB(false))
 -        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c))),_mvB(false))}
 +        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c))),_mvB(false))}
-       <div ref={belowRef} data-ct="tactics-below" style={{display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
-@@ -7989,3 +7989,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+       <div ref={belowRef} data-ct="tactics-below" style={{...(padU?{'--rowh':rowPx+'px'}:null) /* LY37 */,display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
+@@ -9282,3 +9282,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
        <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:_bar?'0 auto 10px':'0 auto 11px',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
 -        {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
 +        {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c)))}

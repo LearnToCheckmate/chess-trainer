@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20718,3 +20718,3 @@
+       const _sayOn=(e,lbl)=>{const sc=e.currentTarget.closest('.scroll');setGradeSay(gradeSayAt(e.currentTarget,lbl==='Best'?['Best','Forced']:[lbl],sc&&sc.firstElementChild));};
+-      const _say=(lbl)=>({role:'button',tabIndex:0,'aria-haspopup':'dialog','aria-label':lbl+': what it means',onClick:e=>_sayOn(e,lbl),onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();_sayOn(e,lbl);}}});
++      const _say=(lbl)=>({role:'button',tabIndex:0,'aria-haspopup':'dialog','aria-label':lbl+': what it means',onClick:undefined,onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();_sayOn(e,lbl);}}});
+       const _saySt={textDecoration:'underline dotted rgba(255,255,255,.4)',textUnderlineOffset:3};   /* the dots say the word explains itself; they take no room */const sides=[['w','White'],['b','Black']];

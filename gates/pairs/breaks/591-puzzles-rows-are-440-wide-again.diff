@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 27efc812..ad0205b7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7853,7 +7853,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
+   ct('pz-count-txt','drill-count-txt','lesson-count-txt','tactics-count-txt','fs-count-txt')+'{font-size:17px!important;line-height:20px!important}',
+   ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child,'+U+'[data-ct="fs-count-txt"]+span{font-size:13px!important;line-height:16px!important}',
+   /* Puzzles and the drills: the card and the rows as wide as the board, the card's words larger */
+-  ct('pz-top','pz-bottom')+'{width:var(--bdw)!important;padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important;box-sizing:border-box}',
++  ct('pz-top','pz-bottom')+'{padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important;box-sizing:border-box}',
+   U+'[data-pzgoal="1"]{font-size:20px!important;line-height:1.25!important;min-height:0!important}',
+   U+'[data-ct="pz-chips"]>span{font-size:14px!important;padding:3px 11px!important}',
+   /* Tactics and Strategy: the card holds no empty room, it rests on the board; the task first, the switch and the level under it (his picture), as Puzzles' card has them */
