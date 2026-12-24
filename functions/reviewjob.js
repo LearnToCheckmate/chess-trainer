@@ -20,6 +20,7 @@
 //   result: {entry, grades, counts, plies, lv, key} - entry is the app's own review-cache entry for this game (review-run.js).
 "use strict";
 const RUN = require("./review-run.js");
+const {countOf} = require("./leftovers.js");   // AC23: the names of his counts, from the one list that goes with a deleted account
 
 const REVIEW_PER_DAY = 10;            // server reviews one account may START a day (his q33 A, 12:55pm EST Thu 10 Dec 2026)
 const REVIEW_DEEPEST_PER_DAY = 3;     // of those, at most three at Deepest (lv 3) - his q33 A; its own counter key beside the daily one
@@ -69,8 +70,8 @@ async function isPro(store, uid) {
 // findJob(uid, key) -> {id, data} | null, addJob(data) -> id, setJob(id, patch). now() -> ms.
 // the day's counters: a Deepest review also counts against its own three a day (his q33 A), asked first so a refused Deepest costs none of the ten
 async function charge(store, auth, a) {
-  if (a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
-  if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
+  if (a.lv === 3 && !(await store.underLimit(countOf("deepest", auth.uid), REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
+  if (!(await store.underLimit(countOf("review", auth.uid), REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
 }
 
 async function queue(store, auth, data, on, now) {

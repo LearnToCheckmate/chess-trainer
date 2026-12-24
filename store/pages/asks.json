@@ -222,8 +222,8 @@
     "d-signin",
     "k-pro"
    ],
-   "missing": "two small things stay behind today: the daily counts of photos and questions from the time players could send them, and the state of a Pro subscription. No law asks us to keep either; Stripe keeps the bills.",
-   "waits": "Firebase's own helper \"Delete User Data\" clears both. You switch it on in the sitting after the landing, before the first store opens (your answer 302 A); the ten clicks are in claude/agents/wb-b15/console-steps.md"
+   "missing": "until your sitting two small things stay behind: the daily counts of photos and questions from the time players could send them, and the state of a Pro subscription. No law asks us to keep either; Stripe keeps the bills.",
+   "waits": "Built (AC23): the app asks a small function of our own, accountLeftovers, to remove both. You deploy it in the sitting after the landing, before the first store opens (your answer 302 A): one name in the deploy command, claude/agents/wb-b15/console-steps.md"
   },
   {
    "id": "g-del-kept",

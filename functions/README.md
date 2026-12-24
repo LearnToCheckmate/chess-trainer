@@ -26,6 +26,25 @@ that called Gemini. It asks Claude now: the next part.)
 
 - It need not be deployed for this: delete the live one instead (above).
 
+## What a deleted account leaves behind (accountLeftovers) - NOT LIVE - batch 18 AC23
+
+jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24, behind his answer 302 A of 23 Dec 2026. The app's own Delete account removes every document
+a player may write himself. This small function removes the rest, for the player who is signed in and nobody else: `customers/{his ID}` with everything
+under it, `ownerGrants/{his ID}` and each of his daily counts in `_limits`. It takes the place of Firebase's tool "Delete User Data": Google shuts the service
+such tools are installed and changed with on 31 March 2027, and the paths written for it missed five of the counts. Files:
+
+- `leftovers.js` - who may call it and when, and **the one list of the counts** (`COUNTS`). A new counter gets its document's name from `countOf("<its name>", uid)`
+  and its ending on that list, nowhere else: gate 617 is red until it has. An ending stays on the list when its counter leaves the code.
+- `index.js` `accountLeftovers` - the wiring to Firestore.
+- In the app: `C._leftovers` and `C._deleteAccount` (index.html). It is asked after every step of the app's own and before the sign-in account goes, and is
+  waited for ten seconds at the most. Where it is not deployed or does not answer, the deletion goes on as before, and the app says "Your account and your progress
+  are deleted." instead of "Your account and its data are deleted.".
+- It answers only once `users/{his ID}` is gone. Otherwise anybody could set his own daily limits back to nothing by calling it.
+- Stripe's own customer is not touched. `delete-account.html` and `privacy.html` say what stays and for how long; their lines are true before and after the deploy.
+
+To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers`, or its name behind the others of the sitting's command,
+after a comma: `,functions:accountLeftovers`. How to try it, and what to remove by hand when somebody asks by email: `claude/agents/wb-b15/console-steps.md`.
+
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 
 jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (his answer A to question 292, 23 Dec 2026). Review's Ask why sends one question
@@ -67,7 +86,8 @@ To deploy (Kunal, after his OK on cost and cap):
    console offers on the first call.
 5. Notifications: a Web Push certificate (VAPID key) from the Firebase console's Cloud Messaging page goes into index.html's
    `CT_VAPID_KEY`; the app asks for permission only when the player picks the server review.
-6. In the app, the server choice shows only with the switch on (chess.jsx `SRV_REVIEW_DEFAULT`, false) and for Pro.
+6. In the app, the server choice shows only with the switch on (chess.jsx `SRV_REVIEW_DEFAULT`, false) and for Pro. Before that switch goes on,
+   `leftovers.js` has to remove his `reviewJobs` too (they hold his games and his ID); gate 617 is red until it does.
 7. **Before switching it on, in the Google Cloud console (his q35 A, 12:55pm EST Thu 10 Dec 2026 - Kunal does these himself after the landing):**
    - **A budget alert of $10 a month:** Billing > Budgets & alerts > Create budget, scoped to this project, amount $10 per month, with the
      default alerts at 50%, 90% and 100% emailed to him. A budget alert warns; it does not stop spending (the caps below and `maxInstances`

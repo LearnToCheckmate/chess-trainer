@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index b9e7e0a..cd22532 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5114,5 +5114,5 @@ const THEMES=[
-    with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
-    already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
+@@ -8483,3 +8483,3 @@ const THEMES=[
+    no longer be changed or taken out. For a sale on the web the payments must be moved to functions of our own, or that extension taken over, before that day. */
 -const PRO_ON_SALE=false;
 +const PRO_ON_SALE=true;
  const PRO_PLANS=[
-   {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
