@@ -1,0 +1,19 @@
+// The Google Play app: a shell that opens the web app full screen in the phone's own browser (a trusted web activity).
+// Laid out the way Bubblewrap 1.28.1 (github.com/GoogleChromeLabs/bubblewrap, Apache License 2.0) makes it; android/check.js holds it to
+// Bubblewrap's own rules. The values stand in twa-manifest.json, which is written from app-settings.json at the root of the repository.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.9.1'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

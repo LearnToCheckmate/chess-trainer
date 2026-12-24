@@ -1,0 +1,22 @@
+diff --git a/android/steps.html b/android/steps.html
+index e2149c2b..d28ec6ef 100644
+--- a/android/steps.html
++++ b/android/steps.html
+@@ -23,5 +23,5 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
+ .step h3{display:flex;gap:10px;align-items:flex-start;font-size:19px;line-height:1.3;margin:0 0 8px;color:#fff}
+ .step h3 i{flex:none;font-style:normal;min-width:28px;height:28px;border-radius:14px;background:var(--ac);color:#0c1a33;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
++.chips{display:flex;gap:6px;margin:0 0 8px;white-space:nowrap}
+ .chips span{font-size:14px;line-height:1.3;border:1px solid var(--bd);border-radius:20px;padding:4px 10px;color:var(--mut)}
+ .chips .cost{border-color:rgba(255,210,122,.5);color:var(--gold)}
+diff --git a/android/steps.html.tpl b/android/steps.html.tpl
+index a433d4a7..b6b22bbd 100644
+--- a/android/steps.html.tpl
++++ b/android/steps.html.tpl
+@@ -23,5 +23,5 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
+ .step h3{display:flex;gap:10px;align-items:flex-start;font-size:19px;line-height:1.3;margin:0 0 8px;color:#fff}
+ .step h3 i{flex:none;font-style:normal;min-width:28px;height:28px;border-radius:14px;background:var(--ac);color:#0c1a33;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
++.chips{display:flex;gap:6px;margin:0 0 8px;white-space:nowrap}
+ .chips span{font-size:14px;line-height:1.3;border:1px solid var(--bd);border-radius:20px;padding:4px 10px;color:var(--mut)}
+ .chips .cost{border-color:rgba(255,210,122,.5);color:var(--gold)}

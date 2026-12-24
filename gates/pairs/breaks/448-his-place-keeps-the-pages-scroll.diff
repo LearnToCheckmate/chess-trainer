@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b38f5f49..024330f2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10725,5 +10725,5 @@ function AppMain(){
+   useEffect(()=>{if(glWaitRef.current)glPut(glWaitRef.current);},[gFil,gameSearch]);   /* a search or a filter he sets looks through every game held, the ones that were waiting too: the list changes at his tap either way */
+   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
+-    root.scrollTop=glistPlaceRef.current||0;glSettle();const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};const _ab=addBoxRef.current,_ah=_ab&&_ab.isConnected?_ab.getBoundingClientRect().height:0;if(_ah>0)glAddHRef.current=_ah;/* the Add games box as it stands with this place (glSettle) */}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
++    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};const _ab=addBoxRef.current,_ah=_ab&&_ab.isConnected?_ab.getBoundingClientRect().height:0;if(_ah>0)glAddHRef.current=_ah;/* the Add games box as it stands with this place (glSettle) */}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
+       if(glBtnRef.current)glSeatRef.current();if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});
+     /* SP3: is a finger (or the mouse button) down. Its tap arrives just after it lifts, so what waited for it goes in a moment later */

@@ -1,12 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
+index baaf9238..0aac94fb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8871,7 +8871,7 @@
-   useEffect(()=>{
-     const C=(typeof window!=='undefined')?window.CTCloud:null;
-     if(!C||!cloudUser)return;
--    const t=setTimeout(()=>{try{const p=C.save({theme,skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
-+    const t=setTimeout(()=>{try{const p=C.save({theme,skin,elo:cpuElo,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
+@@ -11461,5 +11461,5 @@ function AppMain(){
+     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
+        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
+-    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
++    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,elo:cpuElo,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
      return ()=>clearTimeout(t);
    },[theme,skin,cloudUser]);
-   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud

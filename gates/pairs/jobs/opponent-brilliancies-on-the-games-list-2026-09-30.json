@@ -1,6 +1,6 @@
 {
  "job": "opponent-brilliancies-on-the-games-list-2026-09-30",
- "about": "#554 item 27 (his 'Finish 27', orchestrator-B15-ITEM-27-FINISH-2026-12-01): a games-list row whose stored tally says the OPPONENT played a brilliant move (obril) carries ONE small '!!' marker with no number, a game with obril 0 carries none, and the player's own brilliant count beside it is untouched. Graded by gate 73's block G (TC-R101) at its 375x730 column. NOT COVERED: games tallied before #548, which carry no obril (his card 94 B: leave them, nothing new built); the tight rows where the marker gives way (_tight); his look on his phone.",
+ "about": "#554 item 27 (his 'Finish 27', orchestrator-B15-ITEM-27-FINISH-2026-12-01): a games-list row whose stored tally says the OPPONENT played a brilliant move (obril) carries ONE small '!!' marker with no number, a game with obril 0 carries none, and the player's own brilliant count beside it is untouched. Graded by gate 73's block G (TC-R101) at its 375x730 column. Since batch 18 (QA49) the row with obril 0 is read twice: g2, whose counts are a first guess (no marker whatever obril says, since RV60), and g4, which a review has counted - the row that turns red when the marker is on every row. NOT COVERED: games tallied before #548, which carry no obril (his card 94 B: leave them, nothing new built); the tight rows where the marker gives way (_tight); his look on his phone.",
  "gate": "gates/regress/73-review-list-filter.js",
  "checks": [
   "^TC-R101 "

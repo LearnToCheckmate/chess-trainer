@@ -27,6 +27,9 @@
 //
 // LIMITS: an online game has its own Analyze as before (not driven here: it needs the service). Closed while the computer is thinking is gate 450's: it comes
 // back through the same row.
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=51 red=20 scope=trial:b5fdc7f7f1a4 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23.json, break the-review-does-not-know-the-game: the tree before: the review is not told which game it is of, so its ways back say Back to games and go to the list - red: TC-PL12-01, TC-PL12-02, TC-PL12-03, TC-PL12-04, TC-PL12-05, TC-PL12-07; the real code (bundle 42363deb5e7c) 51 of 51 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=51 red=9 scope=trial:c89ef98f5a0e how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23.json, break back-to-your-game-only-closes-the-review: the button says Back to your game and only closes the review: he is left on the list of games - red: TC-PL12-01, TC-PL12-02, TC-PL12-07; the real code (bundle 42363deb5e7c) 51 of 51 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=51 red=2 scope=trial:ccffd195dc98 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23.json, break pass-and-play-too: the change reaches Pass and Play, which his answer left as it is - red: TC-PL12-06; the real code (bundle 42363deb5e7c) 51 of 51 in the same run
 const L=require('../lib');
 const P=require('../drive/play');
 const R=require('../drive/review');
