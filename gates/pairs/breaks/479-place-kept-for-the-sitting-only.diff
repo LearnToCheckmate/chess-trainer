@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..95839fe 100644
+index 58ba351..7f583cf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5844,3 +5844,3 @@ function lplOld(){const P={};try{Object.keys(JSON.parse(localStorage.getItem('ct
- function lplRead(){if(_lplMem)return _lplMem;try{const t=localStorage.getItem(LESSON_PLACE);if(t==null)return lplOld();const P=JSON.parse(t);return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
+@@ -6901,3 +6901,3 @@ function lplNow(P){Object.keys(P).forEach(n=>{const f=LIB_FOLDED[n];if(!f)return
+ function lplRead(){if(_lplMem)return _lplMem;try{const t=localStorage.getItem(LESSON_PLACE);if(t==null)return lplNow(lplOld());const P=JSON.parse(t);return (P&&typeof P==='object'&&!Array.isArray(P))?lplNow(P):{};}catch(e){return {};}}
 -function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
 +function lplPut(name,r){const P=lplRead();P[name]=r;_lplMem=P;}
  const lessonIsFree=(op,line)=>!!(op&&(op.defender==='exact'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));

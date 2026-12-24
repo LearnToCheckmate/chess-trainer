@@ -144,7 +144,7 @@ function nodeHalf(){
   const newOnes=every.filter(a=>SIX.some(s=>s.name===a.o.name)),old=every.filter(a=>!newOnes.includes(a));
   const dup=[];for(const a of newOnes)for(const la of a.ls)for(const b of every)if(b!==a)for(const lb of b.ls)if(starts(la,lb))dup.push(a.o.name+' ['+la.length+' moves] is the start of a line of '+b.o.name);
   const was=repeats(old),now=repeats(every).filter(n=>!was.includes(n));
-  L.say(newOnes.length===6&&old.length>=140&&!dup.length&&!now.length,'TC-LS41f node no new repeat: no line of the six is the start of another lesson\'s line, and none of the '+old.length+' other lessons with a line has all its lines as the start of another\'s because of them ('+was.length+' were so before, the same '+was.length+' now)'+(dup.length||now.length?' - NOT: '+dup.concat(now.map(n=>n+' is a repeat now')).slice(0,5).join('; '):''),dup.concat(now));
+  L.say(newOnes.length===6&&old.length>=130 /* LS42 (batch 18, B9): fourteen lessons became a line of another, so 132 where there were 146 */&&!dup.length&&!now.length,'TC-LS41f node no new repeat: no line of the six is the start of another lesson\'s line, and none of the '+old.length+' other lessons with a line has all its lines as the start of another\'s because of them ('+was.length+' were so before, the same '+was.length+' now)'+(dup.length||now.length?' - NOT: '+dup.concat(now.map(n=>n+' is a repeat now')).slice(0,5).join('; '):''),dup.concat(now));
   // where they stand, by the app's own function
   E.LIB.length=0;E.LIB.push(...(C.OPENINGS||[]),...(C.ENDGAMES||[]),...(C.MORE||[]));
   const groups=E.libGroups('openings'),place=[];let total=0;const rowsOf={};

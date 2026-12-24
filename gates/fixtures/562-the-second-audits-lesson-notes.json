@@ -181,7 +181,8 @@
  },
  {
   "list": "pins",
-  "lesson": "Ruy Lopez: Closed",
+  "lesson": "Ruy López (Spanish)",
+  "was": "Ruy Lopez: Closed, a line of this lesson since batch 18 LS42",
   "where": "note 5",
   "move": "3.Bb5",
   "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
@@ -191,7 +192,8 @@
  },
  {
   "list": "pins",
-  "lesson": "Ruy Lopez: Closed",
+  "lesson": "Ruy López (Spanish)",
+  "was": "Ruy Lopez: Closed, a line of this lesson since batch 18 LS42",
   "where": "note 7",
   "move": "4.Ba4",
   "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
@@ -201,7 +203,8 @@
  },
  {
   "list": "pins",
-  "lesson": "Scandinavian: Portuguese",
+  "lesson": "Portuguese Gambit",
+  "was": "Scandinavian: Portuguese, a line of this lesson since batch 18 LS42",
   "where": "note 6",
   "move": "3...Bg4",
   "fen": "rn1qkb1r/ppp1pppp/5n2/3P4/3P2b1/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",

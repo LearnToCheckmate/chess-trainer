@@ -46,7 +46,9 @@ function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,m
     for(const i of c.privacy||[])if(!by[i])b.push(c.id+': no sentence "'+i+'" on our pages');else if(!(rows[i]||[]).some(r=>r.kind!=='his'&&r.kind!=='text'))b.push(c.id+': "'+i+'" has no proof in the code');}
   say(lines>=30&&!b.length,'TC-WB11b','each of the '+lines+' lines that say something names its claims, and each of the '+(T.claims||[]).length+' claims has its screen and a proof that holds today'+list(b),b);
   // c. every number in the texts is one of the app's own counts
-  const N=counts(root),c=[];for(const x of (T.claims||[]).filter(x=>x.count)){if(N[x.count.of]!==x.count.n)c.push(x.id+' says '+x.count.n+', the app has '+N[x.count.of]);}
+  const N=counts(root),c=[];for(const x of (T.claims||[]).filter(x=>x.count)){if(N[x.count.of]!==x.count.n)c.push(x.id+' says '+x.count.n+', the app has '+N[x.count.of]);
+    // the words gate 522 looks for on the claim's screen carry the number too (LS42: '166 lessons' had stood there through three new counts)
+    for(const w of (x.see&&x.see.words)||[]){const m=/^(\d+) ([a-z]+)/.exec(w),q=/^\d+ of (\d+)$/.exec(w),noun=(/^\d+ ([a-z]+)/.exec(x.say)||[])[1];if((q&&+q[1]!==x.count.n)||(!q&&m&&m[2]===noun&&+m[1]!==x.count.n))c.push(x.id+' looks for "'+w+'" on its screen, and the number is '+x.count.n);}}
   const ok=new Set((T.claims||[]).filter(x=>x.count).map(x=>x.count.n));for(const v of V)for(const f of FIELDS)for(const m of (text(v,f)||'').matchAll(/\d+|\b(?:two|three|four|five|six|seven|eight|nine|ten|hundreds|thousands)\b/gi)){const w=m[0].toLowerCase();const n=/\d/.test(w)?+w:WORDS[w];if(w==='two'&&/two people/.test(text(v,f)))continue;if(!ok.has(n))c.push('version '+v.id+', '+f+': "'+m[0]+'" is not a number of the app\'s');}
   say(ok.size>=6&&!c.length,'TC-WB11c','every number is counted from the app\'s own data today: '+Object.keys(N).map(k=>k+' '+N[k]).join(', ')+list(c));
   // d. the names of others: only in the full description, only where the app reads a player's games from them
@@ -95,7 +97,7 @@ function render(root){const {T,S}=load(root),cache={};const D=W.load(root),by={}
 // the app's own numbers of today in the place of the old ones (the command count). Nothing else of a line is touched, and a line that does not make the claim is never touched.
 function recount(root,N){const T=JSON.parse(read(root,HERE+'texts.json')),raw=read(root,'store/words.json'),P=JSON.parse(raw);let words=raw;const said=[],left=[];N=N||counts(root);
   for(const c of T.claims.filter(c=>c.count)){const a=c.count.n,b=N[c.count.of];if(!b||a===b)continue;const re=new RegExp('\\b'+a+'\\b','g');let n=0;const put=(t)=>String(t).replace(re,()=>{n++;return String(b);});
-    c.say=put(c.say);(c.proof||[]).forEach(p=>{p[2]=put(p[2]);if(p[3])p[3]=put(p[3]);});n=0;
+    c.say=put(c.say);(c.proof||[]).forEach(p=>{p[2]=put(p[2]);if(p[3])p[3]=put(p[3]);});if(c.see&&c.see.words)c.see.words=c.see.words.map(put);n=0;
     for(const v of T.versions){for(const [f,k] of [['subtitle','subtitleClaims'],['short','shortClaims'],['news','newsClaims']])if((v[k]||[]).includes(c.id))v[f]=put(v[f]);v.full.forEach(x=>{if((x.c||[]).includes(c.id))x.t=put(x.t);});}
     for(const s of ['pictures','picturesB'])for(const k of Object.keys(P[s]||{}))if(((P.claims||{})[k]||[]).includes(c.id)){const was=P[s][k],now=put(was);if(now!==was){words=words.replace(JSON.stringify(was),()=>JSON.stringify(now));P[s][k]=now;}}
     c.count.n=b;(n?said:left).push(c.id+': '+a+' is now '+b+(n?', in '+n+' lines':', and no line has it as a figure: change the word by hand'));}
