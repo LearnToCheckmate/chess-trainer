@@ -9,7 +9,7 @@ one here and in `package.json`, and run the tests that run our functions under i
 parts without a browser, and gate 357. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
 
 Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, and the first step of a deploy, the
-function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. What nobody has tried is
+function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day.) What nobody has tried is
 the deploy itself: that is his.
 
 ## Before any deploy
@@ -23,7 +23,8 @@ the deploy itself: that is his.
 |---|---|---|
 | `scanBoard` | yes, on Node 22: he deployed it in November 2026 | is deleted, so it needs no move (the next part) |
 | `askWhy` | no. If the list shows one, it is the old one that asks Gemini | goes up on Node 24, in place of an old one: `claude/agents/sc7/his-steps.md` |
-| `accountLeftovers`, `nightly` | no | go up on Node 24, both in one command: `claude/agents/wb-b15/console-steps.md` |
+| `accountLeftovers` | no | goes up on Node 24: `claude/agents/wb-b15/console-steps.md` |
+| `nightly` | no | goes up on Node 24 in the same command as `accountLeftovers`. One short run a night, 0 dollars a month; the app works without it, and what is past its time then goes later (its own part, below) |
 | `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
 | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
 | `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |
@@ -81,8 +82,17 @@ At half past eight UTC, in the same command as `accountLeftovers`, above. Two th
   it again and begin the day's limits anew (gate 617). The twenty questions of Ask why are counted by person and not by account: under a code made from the
   number of the Google or Apple account behind the sign-in (`personOf`, `leftovers.js`), because an account that is deleted and made again gets a new ID.
 
-It is run by Google's Cloud Scheduler: if the tool asks whether it may switch that on, the answer is yes. Such a timer is free (three a month are, as last read;
-`alertStreak` is the other). Once it is up, `privacy.html` can say so too: today it promises only what is so without it.
+**What it costs: 0 dollars a month.** It is one short run a night, 30 a month, of two million free ones. It reads and removes only what is past its time, and 50,000 readings
+and 20,000 removals a day are free; past that, 100,000 old entries cost about 4 cents. Its clock is Google's Cloud Scheduler (if the tool asks whether it may switch that on, the
+answer is yes): three such clocks are free for each billing account, `alertStreak` has the other one, and a fourth would be 10 cents a month. (Google's price pages for Cloud Run,
+Firestore and Cloud Scheduler, read 24 Dec 2026.)
+
+**The app works without it.** Nothing waits for it and nobody sees a difference; what is past its time only goes later. An old entry in Play nearby is shown to nobody after 14 days and
+goes when its player next opens the app, signs out or deletes his account. A past day's number holds nobody back and goes when he deletes his account.
+
+**It goes up together with `accountLeftovers`, not after it.** That one leaves the numbers of the day itself, and the privacy page says that those go within three days: `nightly` is what
+does it. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
+ends by itself after 14 days: today it promises only what is so without it.
 
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 

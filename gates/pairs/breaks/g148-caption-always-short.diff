@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 81a86718..3182e156 100644
+index cf22abe5..3cbdea93 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18856,5 +18856,5 @@ function AppMain(){
-                 {(()=>{const _ss={color:'rgba(255,255,255,.62)',fontSize:hSide?12:hbig?'clamp(15px,1.9vw,18px)':(hLand?'clamp(15px,1.9vw,18px)':'clamp(12.5px,3.2vw,15px)'),lineHeight:1.4,...(_hc?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}:null)};
+@@ -22514,3 +22514,3 @@ function AppMain(){
                    /* batch 13 TXT-32: on a phone Discover's caption names tactics wherever the long words fit on the one line (FitLine) */
--                  return (_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w} style={_ss}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
-+                  return (false&&_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w} style={_ss}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
+-                  return (_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w} style={_ss} out={hSide?0:12}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
++                  return (false&&_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w} style={_ss} out={hSide?0:12}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
                </button>);})}
-           </div>);

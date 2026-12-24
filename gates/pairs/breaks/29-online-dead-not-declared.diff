@@ -1,8 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6b97b1c..c254939 100644
+index 5a87e0c..c814936 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13907,3 +13907,2 @@ function AppMain(){
-       else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
--      else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
-       const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
+@@ -167,5 +167,4 @@ const onlineOver=(g)=>{const st=getStatus(g),end=(result,endBy)=>({result,status
+   if(st==='stalemate')return end('1/2-1/2','stalemate');
+   if(insufficientMaterial(g.board))return end('1/2-1/2','material');
+-  if(deadPosition(g))return end('1/2-1/2','dead');
+   return null;};
+ // the position of a record, replayed from its moves (every online game starts from the first position); null where one of them will not replay

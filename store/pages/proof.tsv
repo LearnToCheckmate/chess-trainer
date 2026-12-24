@@ -151,12 +151,13 @@ game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n     
 game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name and photo
 game-remove	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
-mm-what	code	index.html	{uid:u.uid,name:me.name,photo:me.photo,tc:tc||null,status:'waiting',t:Date.now()});	the entry in the list
-mm-why	code	index.html	const cands=[]; snap.forEach(function(d){ const e=d.data()||{}; if(e.uid && e.uid!==u.uid && e.status==='waiting'	another player's search looks through the list
+mm-what	code	index.html	tx.set(ref, {uid:s.u.uid,name:s.me.name,photo:s.me.photo,tc:s.tc,status:'waiting',t:_srvNow?_srvNow():Date.now()});	the entry in the list
+mm-why	code	index.html	cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc)	another player's search looks through the list
 mm-where	code	firestore.rules	allow list: if signedIn() && resource.data.status == 'waiting';	every signed-in player may read who is waiting
-mm-long	code	index.html	if(e&&e.status==='matched'&&e.gameId){	removed when a game is found
+mm-long	code	index.html	tx.delete(mref); tx.update(ref,{status:'matched',gameId:g.code,matchedAt:Date.now()});	removed when a game is found: of the player who finds it, at once
+mm-long	code	index.html	else if(e) tx.delete(ref);	and of the player who is found, when his phone goes into that game; the same line when he stops looking
 mm-long	code	index.html	C._mmCancel = function(){	removed when he stops looking
-mm-long	code	chess.jsx	try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}	removed when he signs out
+mm-long	code	chess.jsx	C.mmCancel&&C.mmCancel()/* AO-8: out of the queue while he is still signed in */	removed when he signs out
 mm-long	none	chess.jsx index.html	beforeunload	nothing removes it when the app is closed
 mm-remove	code	chess.jsx	<button onClick={onlineCancelMatch}	the Cancel button
 fr-what	code	index.html	const r={ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() };	a request
@@ -211,7 +212,7 @@ near-where	code	firestore.rules	match /nearby/{uid} {\n      allow read: if sign
 near-where	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the app asks for its own area only
 near-long	code	index.html	C._nearbyLeave=async function(){	Stop
 near-long	code	chess.jsx	if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();	Stop is there after the app was closed too: each time the page opens the server is asked whether he is on the list
-near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
+near-long	code	chess.jsx	try{if(C&&cloudSeen)await Promise.race([Promise.all([C.nearbyLeave&&C.nearbyLeave(),	signing out; with no connection nothing is removed, so the sentence says so
 near-long	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	deleting the account
 near-long	code	chess.jsx	const NEARBY_MS=14*24*3600*1000;	14 days
 near-long	code	chess.jsx	const cutoff=Date.now()-NEARBY_MS;	an older entry is shown to nobody
