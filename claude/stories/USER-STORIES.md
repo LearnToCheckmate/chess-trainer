@@ -3754,6 +3754,18 @@ As a player who plays on Chess.com and looks at my games here, I find my games, 
 - My accounts keep their order while they are refreshed. (TC-RV70j)
 - A game I open far down the list and close leaves me where I was. (TC-RV70k)
 
+### US-R373 A lesson's note shows whole on my phone
+*Added in batch 18 (#557, builder seat B5), jobs/a-lessons-note-shows-whole-on-his-phone-2026-12-23 (LS34, P1), from the orchestrator's read of LS13 and LS14 at his phone's size on 23 Dec 2026. In the Home Screen app (375 by 761, insets 51 and 31) the white bubble over an upright lesson was 66 tall and its text had 32, so every note of two lines or more was cut under the fade with no more tap, while 21 points stood empty between the top row and the bubble. He had approved the bubble with the whole note in it (LS13, picture B).*
+As a player reading a lesson on my phone, I read the whole note, or I am told there is more and one tap shows it.
+- A note of up to three lines stands whole in its bubble. The bubble may grow up to 4 under the top row, and its lines close up as far as that takes, never nearer than 16 for its 14.5 text; a note that fits as it is keeps its 19. (TC-LS34b)
+- A longer note shows three whole lines and ends in more with a small arrow: no line is drawn as a strip at the edge. (TC-LS34c)
+- More takes a finger, 44 by 44, never reaches the moves line, and the close keeps its own tap. (TC-LS34d)
+- A tap on more shows the rest, over the top row at most and never over the moves line or the board; less closes it again, and the next move's note is not opened. (TC-LS34e, TC-LS34f)
+- The board and the moves line do not move by a pixel, whatever the note says and whether it is open. (TC-LS34g)
+- Nothing in the bubble is under 12 points. (TC-LS34h)
+- In practice the prompt, the line after a right move and the line after a wrong one are whole, or whole lines and more. (TC-LS34j)
+- This holds for every note of every lesson, at my phone's size, at 375 by 667 and at 320 by 568. (TC-LS34a, TC-LS34k)
+
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
 WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all
