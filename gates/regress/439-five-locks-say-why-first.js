@@ -41,7 +41,8 @@ const TILES=[{k:'Friends',src:'^\\u{1F465} Friends$',title:'Sign in to add frien
   {k:'Tournaments',src:'^\\u{1F3C6} Tournaments$',title:'Sign in to join tournaments'},{k:'Upload a photo',src:'Upload a photo$',title:'Sign in to scan a board'}];
 const TITLES=[...new Set(TILES.map(t=>t.title))];
 // one look at the whole screen: the pop-up, the Account sheet's lines in reading order, and the button named by `src`
-const LOOK=(b,src)=>b.page.evaluate(([src,titles])=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;
+const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json
+const LOOK=(b,src)=>b.page.evaluate(([src,titles,NAME])=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;
   const vis=e=>{const q=e.getBoundingClientRect();const cs=getComputedStyle(e);return q.width>1&&q.height>1&&cs.visibility!=='hidden'&&cs.display!=='none';};
   const R=q=>({l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)});
   const cut=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1;
@@ -60,9 +61,9 @@ const LOOK=(b,src)=>b.page.evaluate(([src,titles])=>{const norm=s=>(s||'').repla
       lines.sort((p,q)=>p.t-q.t||p.l-q.l);out.sheet={title:R(title.getBoundingClientRect()),lines,words:norm(lay.innerText)};}}
   // the words of the three titles and of the sheet, wherever they are painted
   out.titles=titles.filter(t=>[...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&vis(e)&&norm(e.textContent)===t));
-  out.pro=[...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&vis(e)&&/^(Chess Trainer Pro|Pro is coming\.)$/.test(norm(e.textContent)));
+  out.pro=[...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&vis(e)&&[NAME+' Pro','Pro is coming.'].includes(norm(e.textContent)));
   if(src){const re=new RegExp(src,'u');const t=btns.find(x=>re.test(norm(x.innerText)));if(t){const q=t.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);out.tile={...R(q),onTop:!!h&&(t===h||t.contains(h))};}}
-  return out;},[src||'',TITLES]);
+  return out;},[src||'',TITLES,APP_NAME]);
 // a tap on a visible button found by its words, scrolled into view first; false when it is not there (the assertion after it goes red and the gate carries on)
 const tapWords=async(b,src,sel,wait)=>{const h=await b.page.evaluate(([src,sel])=>{const re=new RegExp(src,'u');const norm=s=>(s||'').replace(/\s+/g,' ').trim();
     const el=[...document.querySelectorAll(sel)].filter(x=>re.test(norm(x.innerText))&&x.getBoundingClientRect().width>1).sort((p,q)=>p.getBoundingClientRect().width*p.getBoundingClientRect().height-q.getBoundingClientRect().width*q.getBoundingClientRect().height)[0];
@@ -99,7 +100,7 @@ L.run(async()=>{
         const s=await LOOK(b);const ln=s.sheet?s.sheet.lines:[];const f=ln[0]||null;const why=f?f.x:'';
         const isWhy=d.names.test(why)&&/\bPro\b/.test(why)&&/\bPro is coming\.$/.test(why);
         L.say(ok&&!!s.sheet&&isWhy,'TC-AC8f '+T+'the Account sheet opens and its first line is why: "'+(why||'no sheet').slice(0,110)+'"',{first:f,second:ln[1]});
-        const below=ln.filter(x=>/^(Sign in with Google|Sign-in unavailable here|Test Player|Chess Trainer Pro)$/.test(x.x));const said=ln.filter(x=>x.x===why).length;
+        const below=ln.filter(x=>['Sign in with Google','Sign-in unavailable here','Test Player',APP_NAME+' Pro'].includes(x.x));const said=ln.filter(x=>x.x===why).length;
         L.say(isWhy&&f.onTop&&!f.cut&&f.fs>=12&&f.t>=s.sheet.title.b-6&&f.t-s.sheet.title.b<=40&&f.b<=s.vh-ins[1]+0.5&&f.l>=ins[2]-0.5&&f.r<=s.vw-ins[3]+0.5&&below.length===2&&below.every(x=>x.t>=f.b-1)&&said===1,
           'TC-AC8g '+T+'the reason is whole, on screen without scrolling, right under the title (title ends '+(s.sheet?s.sheet.title.b:'?')+', the reason runs '+(f?f.t+' to '+f.b:'?')+'), above '+below.map(x=>x.x+' at '+x.t).join(' and ')+', and said once ('+said+')',{first:f,title:s.sheet&&s.sheet.title,below:below.map(x=>[x.x,x.t])});
         if(user&&d===LOCKS[LOCKS.length-1]){await b.page.evaluate(()=>{if(window.__pro)window.__pro(true);});await b.settle(500);const q=await LOOK(b);const act=!!q.sheet&&q.sheet.lines.some(x=>x.x==='ACTIVE');

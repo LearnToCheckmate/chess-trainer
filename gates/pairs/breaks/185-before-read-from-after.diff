@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fc9d33a3..fd5c3543 100644
+index cef2b1f..7ee8248 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20860,7 +20860,7 @@ function AppMain(){
-               #553): number and fill from the side to move on the card, so on a card he played as Black a won position for White read minus. */}
-           {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
+@@ -20878,3 +20878,3 @@ function AppMain(){
              const _val=drillBarVal,_lbl=drillBarLbl;
 -            const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
 +            const _bE=_drRead(_drAftFen||_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
              const _cur=_two?_aE:_bE;const _v=_val(_cur),_vb=_val(_bE);
-             const _t=_two?(_lbl(_bE)+' \u2192 '+_lbl(_aE)):_lbl(_bE);
-             const _fr=(v)=>v==null?0.5:Math.max(0.03,Math.min(0.97,0.5+v/12));const fr=_fr(_v);

@@ -792,8 +792,9 @@ L.run(async()=>{
       for(const [f,t] of [['e2','e4'],REPLY,['g1','f3']])await v.move(f,t,350);
       liveSlot=await slot(v);livePly=await plyCount(v);const liveSans=await sansOf(v),liveRow=(await rowBtns(v)).map(x=>x.t);
       // said by what the live game IS, not by a pattern of what its slot must not hold (a negated pattern passes on every result it does not know: 'You win', 'Stalemate', 'Draw'): the game is three
-      // half-moves old and not over - six buttons, no Rematch among them, not the game-over row - and 2.Nf3 gives no check (no + on it, asked above), so no result, strength note or check can stand there
-      L.say(livePly===3&&JSON.stringify(liveSans)===JSON.stringify(sans3)&&liveSlot!=null&&liveRow.length===6&&liveRow.indexOf('Rematch')<0&&liveRow.join(',')!==ROW_OVER.join(','),
+      // half-moves old and not over - its row was read (Back and Forward are in it) and holds neither Review nor Rematch, the two buttons only a finished game has - and 2.Nf3 gives no check (no + on
+      // it, asked above), so no result, strength note or check can stand there. The row is not counted: this line is about the slot, and the live row's own six are block 1's.
+      L.say(livePly===3&&JSON.stringify(liveSans)===JSON.stringify(sans3)&&liveSlot!=null&&liveRow.indexOf('Back')>=0&&liveRow.indexOf('Forward')>=0&&liveRow.indexOf('Review')<0&&liveRow.indexOf('Rematch')<0,
         geo+': TC-PL-073(b) DENOMINATOR the same three half-moves in a live game (Pass and Play, '+(liveSans||[]).join(' ')+') read "'+liveSlot+'" in the slot, and that game is not over (its row is '+liveRow.join(' \u00b7 ')+'), so the slot holds the opening\'s name or nothing',{liveSlot,livePly,liveSans,liveRow});
       await v.close();}
     L.say(liveSlot!=null&&g.back[0].slot===liveSlot&&g.back[0].row===ROW_OVER.join(','),

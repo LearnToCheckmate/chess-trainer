@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fc9d33a3..a538a2a3 100644
+index cef2b1f..fb6f98e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15833,7 +15833,7 @@ function AppMain(){
-         if(getStatus(after)==='checkmate')why=O+' mates with '+rs+'.';
-         else if(res.mine.v<=-99000)why=O+' has a forced mate, starting '+rs+'.';
+@@ -15851,3 +15851,3 @@ function AppMain(){
          else why=playOnRateTxt(O,rs,res.mine.v,me);   /* RV47: the number from White's side (it was the replying side's: '+2.3 for Black') */}}catch(e){why='';}
 -    const gaveCheck=isInCheck(ng.board,ng.turn);let allChecks=true,n=0;for(let j=ii+1;j<c.plies.length;j+=2){n++;if(!/[+#]$/.test(c.plies[j].san))allChecks=false;}
 +    const gaveCheck=isInCheck(ng.board,ng.turn);let allChecks=false,n=0;for(let j=ii+1;j<c.plies.length;j+=2){n++;if(!/[+#]$/.test(c.plies[j].san))allChecks=false;}
      const must=(!gaveCheck&&n>=2&&allChecks)?' Every move here must be a check.':'';
-     const lead=myNo+(gaveCheck?' loses.':' gives no check, and it loses.');
-     setPzOn({lost:true,at:ii,san:myNo,mv,say:'✗ '+lead+(why?(' '+why):'')+must+' Tap the curled arrow to try again from '+lastRight+'.'});})();

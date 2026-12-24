@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fc9d33a3..ec2a6ab2 100644
+index cef2b1f..f824094 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20858,7 +20858,7 @@ function AppMain(){
-               of the board and the right with Black there (the bar's colours follow the board; Flip turns them, never a number). The tick and the
-               number keep their rule: the tick where the light part ended before his move, the number on the side that is ahead. WAS (#547 item (111),
+@@ -20876,3 +20876,3 @@ function AppMain(){
                #553): number and fill from the side to move on the card, so on a card he played as Black a won position for White read minus. */}
 -          {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
 +          {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
              const _val=drillBarVal,_lbl=drillBarLbl;
-             const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
-             const _cur=_two?_aE:_bE;const _v=_val(_cur),_vb=_val(_bE);

@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9c95ea2..177c0c8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6482,5 +6482,5 @@
-    WHERE THE FINGER WAS IS READ WHERE IT CAME UP (onPointerUp), not off the click: Chrome moves a tap's click to a target up to 10 points away, so a tap 16 points from a mark, clear
+@@ -6897,3 +6897,3 @@ function BoxGraph(props){const ref=useRef(null);const [h,setH]=useState(0);
     of its 12, was handed over at the mark's edge and opened that mark or a move beside it (gate 482's first run on the combined tree, TC-RV59e, five taps). */
 -const GRAPH_TAP=12;
 +const GRAPH_TAP=4000;
  function graphTapMark(marks,x,y){let k=-1,d=GRAPH_TAP;for(const m of marks){const q=Math.hypot(m[1]-x,m[2]-y);if(q<d||(k<0&&q===d)){k=m[0];d=q;}}return k;}
- function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
