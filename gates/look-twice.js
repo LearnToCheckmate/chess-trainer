@@ -24,7 +24,7 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
     ask(fen,depth){this.n++;const s=fen.split(' ')[1]==='w'?1:-1,num=(k,v)=>s*(k==='cp'?+v:(+v>0?100000-100*+v:-100000-100*+v));send('ucinewgame');return new Promise(r=>{const o={cp:null,best:null,cp2:null,alt:null};on=(l)=>{const m=l.startsWith('info ')?/ multipv (\d) .*?score (cp|mate) (-?\d+).* pv (\S+)/.exec(l):null;
         if(m){if(m[1]==='1')o.cp=num(m[2],m[3]);else{o.cp2=num(m[2],m[3]);o.alt=m[4];}}else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1];o.best=b==='(none)'?null:b;r(o);}};send('position fen '+fen);send('go depth '+depth);});},
     stop(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},150);}};}
-const side=(v,c)=>E.spotHis(v,c)/100,pm=(v)=>(v>=0?'+':'')+v.toFixed(1);
+const side=(v,c)=>E.spotHis(v,c)/100,pm=(v)=>Math.abs(v)<0.05?'0.0':(v>0?'+':'')+v.toFixed(1);
 // one look on paper: x of lookRead, n its number, r18 its two readings {a: before the move, b: after it}
 const board=(g,him)=>{const R=him==='w'?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];return R.map(r=>'    '+(8-r)+'  '+(him==='w'?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0]).map(c=>{const p=g.board[r][c];return p?(p.c==='w'?p.t.toUpperCase():p.t):'.';}).join(' ')).join('\n')+'\n       '+(him==='w'?'a b c d e f g h':'h g f e d c b a');};
 function paper(x,n,r18){const me=x.g0.turn,v=x.k==='they'?(x.ok?'No, it is fine':'Yes, a slip'):(x.ok?'Safe':'Not safe'),L=['### '+n+'. '+(x.k==='they'?'Did they slip':'Is it safe')+' ('+x.id+')','He is '+(x.side==='w'?'White':'Black')+', at the bottom. White is in capitals.','',board(x.pos,x.side),'',
