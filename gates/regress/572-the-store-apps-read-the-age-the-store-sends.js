@@ -39,7 +39,7 @@
 // CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=1 scope=blocks:words,android,iphone,quiet,paper how=the break 572-google-play-is-asked-where-no-rule-holds on 47fe228e's tree (Age.java no longer looks which rules hold): TC-WB13b's line on a user no rule holds for, who is asked three questions and whose age group is told
 // CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=2 scope=blocks:words,android,iphone,quiet,paper how=the break 572-the-age-group-is-kept-on-the-phone on 47fe228e's tree (the app's reader writes the word into localStorage): both lines of TC-WB13d that watch the reader, run and read
 // CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=12 scope=blocks:words,android,iphone,quiet,paper how=the break 572-the-answer-goes-to-whatever-page-is-open on 47fe228e's tree (the channel is opened to any website). The other five breaks of the node parts were seen red too, one line each; the two of the browser parts have not run
-// NO CONTROL HAS RUN YET for the parts doors and signed (batch 18 builds first and runs the browser gates afterwards), nor for TC-WB13l and the iphone part's new way in.
+// NO CONTROL HAS RUN YET for the parts doors and signed (batch 18 builds first and runs the browser gates afterwards), nor for TC-WB13l and the iphone part's new way in (24 Dec 2026: the node parts read 68 pass, 0 fail with them, and gate 520's node part 54 pass, 0 fail, its TC-WB7d and TC-WB7m green again).
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_SRC||path.join(ROOT,'chess.jsx'),IOS=process.env.CT_IOS_SRC||path.join(ROOT,'ios');
 const ONLY=(process.env.CT_G572_ONLY||'words,android,iphone,quiet,paper,doors,signed').split(',');
