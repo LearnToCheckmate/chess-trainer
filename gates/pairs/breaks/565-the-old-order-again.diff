@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4657,5 +4657,5 @@
+@@ -4851,5 +4851,5 @@
    const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale?takePick(cost):'';   // c1: the first part, where it is that slip
    const todo=takeDo({k:com?com.k:'',cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best,lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ lost .* to /.test(c1)?'taken':''});
 -  if(T)return [stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'',todo].filter(Boolean);

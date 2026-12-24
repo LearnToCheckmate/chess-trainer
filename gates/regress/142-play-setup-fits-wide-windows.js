@@ -43,7 +43,8 @@ L.run(async()=>{
     else{
       L.say(!!m.start&&m.start.b<=m.vh&&m.start.t>=0&&m.over!=null&&m.over<=1,tag+': TC-R218a Start game is wholly on screen ('+(m.start&&m.start.b)+' of '+m.vh+') and nothing scrolls ('+m.over+'px over)',{start:m.start,over:m.over});
       const mid=m.col?(m.col.l+m.col.r)/2:null;
-      const two=!!m.opp&&!!m.pa&&!!m.tc&&mid!=null&&m.opp.r<=mid&&m.pa.r<=mid&&Math.abs(m.pa.l-m.opp.l)<=2&&m.tc.l>=mid&&m.tc.r<=m.col.r+1&&m.tc.l>=m.opp.l+120;
-      L.say(two&&!!m.col&&m.col.w<=660&&Math.abs(mid-m.vw/2)<=2,tag+': TC-R218b q44 halves: OPPONENT and PLAY AS in the left half and the Time control in the right half of one column at most 660 wide, centred (opponent x '+(m.opp&&m.opp.l)+', play as x '+(m.pa&&m.pa.l)+', time control x '+(m.tc&&m.tc.l)+', column '+(m.col&&m.col.l)+'..'+(m.col&&m.col.r)+')',{opp:m.opp,pa:m.pa,tc:m.tc,col:m.col});}
+      /* RE-KEYED batch 18 LY39 (B20; his A on question 284, 'New game keeps its two halves with even rows', the halves of his 268; gate 593): PLAY AS heads the right half now, over the Time control, beside OPPONENT */
+      const two=!!m.opp&&!!m.pa&&!!m.tc&&mid!=null&&m.opp.r<=mid&&m.pa.l>=mid&&Math.abs(m.pa.t-m.opp.t)<=2&&m.tc.l>=mid&&m.tc.t>=m.pa.b&&m.tc.r<=m.col.r+1&&m.tc.l>=m.opp.l+120;
+      L.say(two&&!!m.col&&m.col.w<=660&&Math.abs(mid-m.vw/2)<=2,tag+': TC-R218b two halves: OPPONENT heads the left half, PLAY AS and the Time control under it the right half of one column at most 660 wide, centred (opponent x '+(m.opp&&m.opp.l)+', play as x '+(m.pa&&m.pa.l)+', time control x '+(m.tc&&m.tc.l)+', column '+(m.col&&m.col.l)+'..'+(m.col&&m.col.r)+')',{opp:m.opp,pa:m.pa,tc:m.tc,col:m.col});}
     L.say(b.errs.length===0,tag+': TC-R218 zero app errors',b.errs.slice(0,3));await b.close();}
 },'142-play-setup-fits-wide-windows');

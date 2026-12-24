@@ -1,9 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..6192d49 100644
+index 81a86718..20ae6989 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10191,3 +10191,3 @@ function AppMain(){
+@@ -11745,5 +11745,5 @@ function AppMain(){
+      and a new screen size starts again from the first. Nothing in a game changes the board's size, so a game never moves a step: 320x568 in
       Safari, where the board was already 320, stays as it was. Amber: flags/amber-554-pass-and-play-board-full-width. */
 -  const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
 +  const playUpPP=mode==='play'&&(_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
-   const _ppMax=_onUp?2:3;
+   /* batch 18 WB6: the last step, slim - only where the board would still be under nine tenths of the width (360 by 512, what Chrome leaves of a 360x640 phone: 304 of 360): the two player
+      bars are one line, 24 tall - the name, the rating, the pieces taken and the clock side by side, without the small picture - and the button row is its buttons' 44 */

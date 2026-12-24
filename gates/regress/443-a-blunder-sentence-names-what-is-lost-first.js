@@ -45,7 +45,7 @@ const PINS=[
   ['TC-RV51b','g4-club-b','11.Qb3','White’s blunder. Black plays ...c4, attacking White’s queen on b3 and knight on d3 at once. 11.Nxc5 was better: it takes Black’s pawn.',null],
   ['TC-RV51b','g7-stalemate','3.Qxa5','White’s blunder. White’s queen takes a pawn but can be taken straight back: ...Rxa5. 3.Bxa6 was better: it takes Black’s rook.',null],
   ['TC-RV51b','g3-club-a','15.Qa4','White’s mistake. White’s queen on a4 can be taken for nothing: ...Rxa4. 15.Re1 was better.',null],   // the audit's own example of the right words; RV81: 'steadier' is kept for a slip under a pawn and a half
-  ['TC-RV51b','g3-club-a','12...Ra8','Black’s mistake. White wins Black’s pawn: 13.Nxd4. 12...c5 was the steadier move.',null],   // it read 'White plays the knight move 13.Nxd4, threatening 14.Nxc6, which wins Black's pawn'
+  ['TC-RV51b','g3-club-a','12...Ra8','Black’s mistake. White wins a pawn: 13.Nxd4. 12...c5 was the steadier move.',null],   // it read 'White plays the knight move 13.Nxd4, threatening 14.Nxc6, which wins Black's pawn'
   ['TC-RV51c','g4-club-b','13.Nd1','White’s blunder. White’s bishop could take Black’s pawn: 13.Bxd3.',null],   // (must still) nothing of White's is lost by it: what it missed leads, and no piece is called lost
   ['TC-RV51c','g3-club-a','25...Ng8','Black’s mistake. Black’s knight could take White’s pawn: 25...Nxd5.',null],   // (must still) the same
   ['TC-RV51c','g3-club-a','15...g5','Black’s blunder. Black’s rook could take White’s queen: 15...Rxa4.',null],   // (must still) the queen it missed is worth more than the pawn and the exchange it lost
@@ -125,8 +125,8 @@ L.run(async()=>{
     if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
   L.say(cl.length>floor(10)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
   // at a tie the loss leads too (his pick: what is lost first). Both read 'could take' alone until gate 443's first whole run on the merged tree, 23 Dec 2026
-  for(const [g,nm,want] of [['174331506570','8.Re1','White missed 8.Nxe5: it takes Black’s pawn. Black wins White’s pawn: ...O-O 9.Bxc6 bxc6 10.d4 exd4.'],   // RV81: a Miss opens with the chance, and what the move lost comes after it
-    ['174297409040','17...Qf7','Black’s mistake. White could win Black’s pawn: 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4. 17...Bxf5 was better: it takes White’s pawn.']]){const r=rows.find(x=>x.src===g&&x.nm===nm);
+  for(const [g,nm,want] of [['174331506570','8.Re1','White missed 8.Nxe5: it takes Black’s pawn. Black wins a pawn: ...O-O 9.Bxc6 bxc6 10.d4 exd4.'],   // RV81: a Miss opens with the chance, and what the move lost comes after it
+    ['174297409040','17...Qf7','Black’s mistake. White could win a pawn: 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4. 17...Bxf5 was better: it takes White’s pawn.']]){const r=rows.find(x=>x.src===g&&x.nm===nm);
     if(r||FULL)L.say(!!r&&r.line===want,'TC-RV51f '+nm+' of one of his games, a pawn lost and a pawn missed: what is lost comes first: "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'),r&&r.line);}
   // f. the better move comes after the loss, under the board or behind the tap
   const no2=says.filter(r=>{if(!r.best)return false;const s=E.toSAN(r.pos,r.best,E.applyMove(r.pos.board,r.best)).replace(/[+#]$/,'');const t=r.line+' '+r.more,q=LOST.exec(t);return t.indexOf(s,q.index+1)<0;}),inLine=says.filter(r=>/\b(?:was better|was the steadier move|Better for them was)\b/.test(r.line));

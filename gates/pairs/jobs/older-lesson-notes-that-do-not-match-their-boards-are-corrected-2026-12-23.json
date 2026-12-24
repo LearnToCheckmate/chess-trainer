@@ -86,6 +86,14 @@
    ]
   },
   {
+   "name": "a-half-open-file-called-open",
+   "patch": "breaks/526-a-half-open-file-called-open.diff",
+   "why": "the tree before LS43: 6.Qxf3 of the King's Gambit gives a knight for an open f-file, with two black pawns on it, and a tap on the words says that an open file has no pawns",
+   "mustFailIn": [
+    "files"
+   ]
+  },
+  {
    "name": "two-pawns-down-called-one",
    "patch": "breaks/526-two-pawns-down-called-one.diff",
    "why": "the tree before: 6.O-O of the Cunningham is a pawn down where White has six pawns and Black eight",

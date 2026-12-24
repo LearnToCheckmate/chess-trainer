@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3768,5 +3768,5 @@
+@@ -3864,5 +3864,5 @@
     mate is said by the sentence itself ('17.Rd8 mate'). The sign had been kept since the design pair's residual B6; his answer reverses that.
     rtSay is the one place the signs leave: every quoted move in reviewText, rtLadder, Coach's take and the why pill goes through it. */
 -function rtSay(san){const t=String(san||'').replace(/[!?]+$/,'');return /\+$/.test(t)?(t.replace(/\+$/,'')+' with check'):t.replace(/#$/,'');}

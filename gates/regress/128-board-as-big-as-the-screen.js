@@ -32,8 +32,8 @@ const SCREENS=[['Review',b=>R.states['moves-ply10'](b),'rev'],['Review engine li
 const read=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="tactics-board"]');const bd=t?t.getBoundingClientRect():[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
   const off=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();if(!(q.width>0&&q.height>0))return false;let e=x;while(e&&e!==document.body){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.id!=='root'&&e.scrollHeight>e.clientHeight+1)return false;e=e.parentElement;}return q.bottom>innerHeight+0.5||q.right>innerWidth+0.5||q.top<-0.5;}).map(x=>(x.getAttribute('aria-label')||x.innerText||'').trim().slice(0,16));
   const root=document.getElementById('root');const pb=[...document.querySelectorAll('[data-ct^="pbar-"]')].filter(e=>/^pbar-(top|bottom)$/.test(e.dataset.ct)).map(e=>{const q=e.getBoundingClientRect();let sc=false,x=e.parentElement;while(x&&x!==document.body){const cs=getComputedStyle(x);if(/(auto|scroll)/.test(cs.overflowY)&&x.id!=='root'&&x.scrollHeight>x.clientHeight+1){sc=true;break;}x=x.parentElement;}return {ct:e.dataset.ct,sc,t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),sp:[...e.querySelectorAll('[data-ct^="pbar-takenpc-"]')].map(x=>x.scrollWidth-x.clientWidth).reduce((a,c)=>Math.max(a,c),0)};});return {pb,board:bd?{w:Math.round(bd.width*100)/100,h:Math.round(bd.height*100)/100,t:Math.round(bd.top),b:Math.round(bd.bottom),r:Math.round(bd.right)}:null,sh:root.scrollHeight,ch:root.clientHeight,sw:document.documentElement.scrollWidth,vw:innerWidth,vh:innerHeight,off};});
-const open=async(geo,go)=>{const b=await L.launch({geo:L.geoKey(geo),name:'board-max',store:{ct_pool:'3'}});let ok=true;
-  if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000});await b.open('index.html?g=ABCDE');await b.settle(4000);}
+const open=async(geo,go,friend)=>{const b=await L.launch({geo:L.geoKey(geo),name:'board-max',store:{ct_pool:'3'}});let ok=true;
+  if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000,friend:!!friend});await b.open('index.html?g=ABCDE');await b.settle(4000);}
   else{await b.open();try{await go(b);}catch(e){ok=false;}await b.settle(2000);}return {b,ok};};
 L.run(async()=>{
   for(const [nm,go,kind] of SCREENS)for(const [w,h] of [[761,375],[667,375],[568,320]]){   /* 568x320 added on antagonist A F1/F2: the SE sideways is where the rails ran out */const tag=nm+' '+w+'x'+h;
@@ -51,7 +51,7 @@ L.run(async()=>{
      phone), and one row of FIVE icons at the foot, Chat & video call the fifth. TC-R204f reads Pass and Play's board on the same bundle and
      geometry rather than a literal, so the comparison follows the other games; the 226 is asserted beside it as the target they share. */
   {const pp=await open('kunal761',b=>P.states['pp-1'](b));const rp=await read(pp.b);await pp.b.close();
-   const {b,ok}=await open('kunal761',null);const r=await read(b);
+   const {b,ok}=await open('kunal761',null,true);const r=await read(b);   /* ON8 (#557): a friend, because the button and the sheet read below are Chat & video call for a friend and Chat for a stranger */
    L.say(ok&&!!r.board,'TC-R204 online game 375x761 PRECONDITION the stand-in game is open with its board',r.board);
    L.say(pp.ok&&!!rp.board&&rp.board.w>300,'TC-R204f PRECONDITION Pass and Play is open on his phone with its board ('+(rp.board&&rp.board.t)+', '+(rp.board&&rp.board.w)+' wide)',rp.board);
    L.say(!!r.board&&Math.abs(r.board.w-r.vw)<=1,'TC-R204b online game upright on his phone: the board is the screen width ('+(r.board&&r.board.w)+' of '+r.vw+'), not its 192 minimum',r.board);
@@ -65,17 +65,21 @@ L.run(async()=>{
      return {turn:tu&&tu.textContent,inHead:!!tu&&!!hr&&hr.contains(tu),turnR:rc('[data-ct="moves-turn"]'),top:rc('[data-ct="pbar-top"]'),an:rc('[data-ct="moves-analyze"]'),cp:rc('[data-ct="moves-copy"]'),vw:innerWidth,vh:innerHeight,under};});
    L.say(m.turn==='Your move'&&m.inHead&&!!m.turnR&&!!m.top&&m.turnR.b<=m.top.t,'TC-R204g online game 375x761: \'Your move\' is in the moves box\'s head row, above the opponent\'s bar ('+m.turn+' at '+(m.turnR&&m.turnR.t)+', the bar at '+(m.top&&m.top.t)+')',m);
    L.say(m.turn==='Your move'&&m.under.length===0,'TC-R204g online game 375x761: with the turn shown at the top, the old \'vs Them / Your move\' row under the board is gone ('+(m.under.join(', ')||'none')+')',m.under);
-   L.say(!!m.an&&!!m.cp&&[m.an,m.cp].every(q=>q.t>=0&&q.b<=m.vh&&q.r<=m.vw+0.5)&&m.an.t===m.cp.t,'TC-R204g online game 375x761: Analyze and Copy stay on screen in that row',{an:m.an,cp:m.cp});
+   /* batch 18 PL17 (his rule, Thu 24 Dec 2026: no help from the engine while a game with a person runs): the magnifier is not in that row until the game is over (it was Analyze and Copy, both on screen) */
+   L.say(!m.an&&!!m.cp&&m.cp.t>=0&&m.cp.b<=m.vh&&m.cp.r<=m.vw+0.5&&!!m.turnR&&m.turnR.r<=m.cp.l+1,'TC-R204g online game 375x761: while it runs Copy stays on screen in that row, right of \'Your move\', and there is no magnifier',{an:m.an,cp:m.cp,turn:m.turnR});
    await b.page.click('[data-ct="online-talk-open"]').catch(()=>{});await b.settle(500);
    const s=await b.page.evaluate(()=>{const v=document.querySelector('[data-ct="vc-start"]');const q=v&&v.getBoundingClientRect();return {vc:!!q&&q.height>0&&q.bottom<=innerHeight};});
    L.say(s.vc,'TC-R204d online game 375x761: the fifth button opens chat and video call, with Video call on screen',s);
    await b.page.click('[data-ct="online-talk-close"]').catch(()=>{});await b.settle(400);
+   await b.page.evaluate(()=>window.__vc.friends(false));await b.settle(300);   /* ON8: and no friend at the end, so the sixth button (Friend) is in the row that is measured */
    /* the end of the game: the board holds - the finished game's six are one row of icons and the rating change takes the turn's place at the top */
    await b.page.evaluate(()=>window.__vc.push({result:'1-0',status:'over',endBy:'resign',w:Object.assign({},window.__vc.doc.w,{rating:1500}),b:Object.assign({},window.__vc.doc.b,{rating:1480})}));await b.settle(2500);
    const r2=await read(b);const g=await b.page.evaluate(()=>{const a=document.querySelector('[data-ct="online-over-actions"]');const bs=a?[...a.querySelectorAll('button')]:[];const rc=document.querySelector('[data-ct="rating-change"]');const q=rc&&rc.getBoundingClientRect();
      return {n:bs.length,on:bs.every(x=>{const q=x.getBoundingClientRect();return q.height>=43.5&&q.top>=0&&q.bottom<=innerHeight+0.5;}),names:bs.map(x=>x.getAttribute('aria-label')),rating:!!q&&q.height>0&&q.top>=0&&q.bottom<=innerHeight?rc.textContent:null};});
    L.say(g.n>=4&&g.names.includes('Rematch')&&g.names.includes('Leave')&&!!g.rating,'TC-R204h online game 375x761 PRECONDITION the game is over: its buttons and the rating change are up ('+g.names.join(', ')+'; '+g.rating+')',g);
    L.say(!!r.board&&!!r2.board&&r2.board.t===r.board.t&&Math.abs(r2.board.w-r.board.w)<=0.5,'TC-R204h online game 375x761: the board does not move when the game ends ('+(r.board&&r.board.t)+'/'+(r.board&&r.board.w)+' -> '+(r2.board&&r2.board.t)+'/'+(r2.board&&r2.board.w)+')',{live:r.board,over:r2.board});
+   const m2=await b.page.evaluate(()=>{const rc=(s)=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.height>0?{t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right)}:null;};return {an:rc('[data-ct="moves-analyze"]'),cp:rc('[data-ct="moves-copy"]'),vw:innerWidth,vh:innerHeight};});
+   L.say(!!m2.an&&!!m2.cp&&!!m.cp&&[m2.an,m2.cp].every(q=>q.t>=0&&q.b<=m2.vh&&q.r<=m2.vw+0.5)&&m2.an.t===m2.cp.t&&m2.cp.l===m.cp.l&&m2.cp.t===m.cp.t&&m2.an.r<=m2.cp.l+1,'TC-R204g online game 375x761: when it is over the magnifier stands in that row, left of Copy, and Copy has not moved ('+(m.cp&&m.cp.l)+' to '+(m2.cp&&m2.cp.l)+')',{live:m.cp,over:m2});
    L.say(g.on&&r2.sh<=r2.ch+1&&r2.off.length===0,'TC-R204h online game 375x761: the finished game\'s buttons are all on screen and the page does not scroll ('+r2.sh+' of '+r2.ch+')',{g,off:r2.off});
    L.say(b.errs.length===0,'TC-R204 online game 375x761 zero app errors',b.errs.slice(0,3));await b.close();}
   /* batch 17 ON1: the shorter and wider phones - the online board reaches the width by the other games' fixed steps (bars at 32, gaps and the
@@ -97,7 +101,7 @@ L.run(async()=>{
     L.say(!!r.board&&Math.abs(r.board.w-w)<=1,'TC-R204e '+tag+': upright on a short phone the board is the screen width ('+(r.board&&r.board.w)+' of '+w+')',r.board);
     L.say(r.sh<=r.ch+1&&r.sw<=r.vw&&r.off.length===0,'TC-R204e '+tag+': the page does not scroll and no button is off the screen ('+r.sh+' of '+r.ch+(r.off.length?'; off: '+r.off.join(', '):'')+')',{sh:r.sh,ch:r.ch,off:r.off});
     L.say(b.errs.length===0,'TC-R204 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-  for(const geo of ['se','kunal']){const {b,ok}=await open(geo,null);   /* antagonist A F3: at 320x568 the four words spilled their buttons by up to 17px; batch 17 ON1: five, as icons */
+  for(const geo of ['se','kunal']){const {b,ok}=await open(geo,null,true);   /* antagonist A F3: at 320x568 the four words spilled their buttons by up to 17px; batch 17 ON1: five, as icons */
    const q=await b.page.evaluate(()=>{const a=document.querySelector('[data-ct="online-actions"]')||[...document.querySelectorAll('div')].find(d=>/Resign/.test(d.innerText||'')&&d.querySelectorAll('button').length>=4);if(!a)return null;return [...a.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return {n:(x.getAttribute('aria-label')||x.innerText).trim(),w:Math.round(r.width),h:Math.round(r.height),sp:x.scrollWidth-x.clientWidth}});});
    L.say(ok&&!!q&&q.length===5&&q.some(x=>/^Chat & video call/.test(x.n)),'TC-R204d online game '+geo+' PRECONDITION the five in-game actions (batch 17 ON1: Chat & video call the fifth) are found by their words or names',q);
    L.say(!!q&&q.every(x=>x.w>=43.5&&x.h>=43.5&&x.sp<=0),'TC-R204d online game '+geo+': each action is 44pt or more and its label fits inside it ('+(q&&q.map(x=>x.n+' '+x.w+'x'+x.h+(x.sp>0?' spills '+x.sp:'')).join(', '))+')',q);

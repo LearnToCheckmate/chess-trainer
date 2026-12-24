@@ -23,10 +23,10 @@
 //   i  every sentence fits: no line is longer than the box it was asked for (150 letters), and none is empty
 //   j  what the reply's line is said to win is what its quoted moves win, by name, counted here
 //   k  every clause is read: the judge knows each form these sentences are built from, and a wording it cannot read is red
+//   l  the audit's own 28 positions, from games that are not in the repository, with their recorded engine lines: the same judge, no stock line, no bare verdict, and the worst ones word for word
 // THE JUDGE IS NOT THE APP: gates/explain-truth.js slipClaims, its own count of an exchange, its own replay of the recorded engine lines, its own reading of an attack, a pin and a fork; the
 // engine's answer to a reply is the recorded fact of the position after that reply, not the app's fact sheet. CLAUDE.md: 'the check and the thing being checked were the same object'.
-// NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60 of them); the audit's 31 games, which are not in the repository (its named positions, k116 26.Rxc7 and the
-// others, are not among these 40).
+// NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60 of them); the rest of the audit's 31 games, which are not in the repository.
 // CONTROLS: gates/pairs/jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23.json.
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
@@ -34,6 +34,31 @@ const L=require('../lib');const E=require('../engine-extract');const T=require('
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PART=process.env.CT_G555_GAMES||'';   // '0-3': a narrowed run (the first three games); it says so and cannot stand for the gate
 const say=(s)=>String(s||'').replace(/[!?]+$/,'').replace(/\+$/,' with check').replace(/#$/,'');
+const NAMED=[
+  ['k116','26.Rxc7','White’s blunder. Black’s best reply is the rook move ...Rb1: it pins White’s queen to the king, and Black is winning.'],
+  ['k018','36.Qf4','White missed 36.Rh6 with check, which wins Black’s queen.'],
+  ['k054','9...Bxd1','Black’s mistake. White’s best reply is the bishop move 10.Bxd8: it takes Black’s queen in return, and White is clearly better.'],
+  ['k089','22.Rd2','White’s mistake. Black could play the pawn move ...b4, threatening 23...bxc3, which wins White’s knight and more.'],
+  ['k193','6...Qxd6','Black’s mistake. Taking White’s bishop with the pawn was better: 6...cxd6. Now 7.Qxd6 trades queens.'],
+  ['k173','28.Re1','White’s mistake. Black could play the pawn move ...e4, threatening 29...Bxh2, which wins White’s rook.'],
+  ['k178','25.f3','White’s mistake. Black could play the knight move ...Nd6, threatening 26...Nxb5, which wins White’s knight and more.'],
+  ['k024','10...h6','Black’s mistake. White’s best reply is 11.Nxe6: it takes Black’s bishop and Black takes back, and Black is still a little better.'],
+  ['k101','17...Bd6','Black’s mistake. White could win a pawn: 18.Bxd6 Qxd6 19.Qxd4 Qb6 20.Qxb6 axb6. 17...dxc3 was the steadier move.'],
+  ['k126','16.Be3','White’s blunder. Black could play the bishop move ...Bh6, threatening 17...Bxf4, which wins White’s queen for a bishop.'],
+  ['k023','26...Ra8','Black’s blunder. White could win a rook and a pawn for a bishop: 27.Bxf7 with check, Kxf7 28.Rxa8. 26...Bc5 was better.'],
+  ['k193','22...Ne5','Black missed 22...Nd2, a knight fork of White’s two rooks.'],
+  ['k111','26.Rxb1','White missed 26.Qxg7 with check, a queen fork of Black’s king on c7 and rook on h8.'],
+  ['k018','37.Rf7+','White missed 37.Qh6 with check, which wins Black’s queen, and let the win go. Black could play ...Kg8, threatening mate.'],
+  ['k075','18.b5','White missed 18.Bf3, which wins Black’s bishop, and let the win go.'],
+  ['k025','33.Kh2','White’s blunder. It allows a forced mate in five, starting ...hxg3 with check.'],
+  ['k101','28.Rxh7','White’s blunder. It allows a forced mate in five, starting ...Rxf2 with check.'],
+  ['k082','20...Ba5','Black’s blunder. It allows a forced mate in five, starting 21.Qh8 with check.'],
+  ['k018','36...a2','Black’s blunder. White could win Black’s rook, starting 37.Qh6 with check.'],
+  ['k075','15.Bxd6','White’s blunder. White took Black’s queen, but ...Rxd6 takes White’s bishop. White’s bishop could take Black’s rook: 15.Bxd1.'],
+  ['k089','31.Rxf3','White’s mistake. Taking Black’s rook with the knight was better: 31.Nxf3. Now ...Bxf3 takes White’s rook.'],
+  ['k023','16...Rxc2','Black’s mistake. Black took White’s pawn, but 17.Nxe5 takes Black’s pawn. Taking the other pawn was better: 16...Rxa2.'],
+  ['k141','10.Nxf3','White’s small slip. Taking Black’s pawn with the queen was better: 10.Qxf3.'],
+  ['k127','19...fxg3','Black’s mistake. Black took White’s pawn, but 20.fxg3 takes Black’s pawn. Black’s pawn could take White’s bishop: 19...fxe3.']];   // l: the audit's worst sentences, as they read now
 const BIG=/^(Blunder|Mistake|Miss)$/,SLIP=/^(Blunder|Mistake|Inaccuracy|Miss)$/;
 
 L.run(async()=>{
@@ -65,10 +90,13 @@ L.run(async()=>{
   {const noReply=[];let named=0;for(const r of w8){if(r.label==='Miss'||!r.rep)continue;for(const [v,t] of [['mine',r.mine],['theirs',r.theirs]]){if(t.rung!=='W8')continue;if(/best reply is /.test(t.line)){named++;continue;}if(/ was better| was the steadier|Better for them/.test(t.line))continue;noReply.push(r.nm+' ['+v+'] '+t.line);}}
     L.say(named>0&&noReply.length===0,'TC-RV81c a Mistake or Blunder with no rung names the best reply on both sides ('+named+' sentences; '+noReply.length+' name none)',noReply.slice(0,5));}
   claim('TC-RV81c','the reply named is the reply, and it takes, attacks, pins or trades what it is said to',['reply','reply-it','reply-trade'],'reply','reply-it','reply-trade');
+  claim('TC-RV81c','a reply that attacks one man that can be won says that man, with what it takes; the men said to aim at a piece do, and its guards are those named',['reply-attacks','aim-at'],'reply-attacks','reply-takes','aim-at');
+  claim('TC-RV81c','what an opponent\'s small slip is said to attack it attacks, and that can be won',['slip-attacks'],'slip-attacks');
   claim('TC-RV81c','the standing said after the reply is the recorded score\'s, and a piece down is what the end of the line leaves',['standing'],'standing');
 
   // d: threats
   claim('TC-RV81d','what a threat is said to win or take is what its own move takes, and what is given for it is what the line gives',['threat-prize'],'threat-prize');
+  claim('TC-RV81d','a quiet threat is said only where the man it moves attacks what is won, and none where the reply itself attacks a man worth as much',['threat-quiet','threat-or-attack'],'threat-quiet','attack-unsaid');
   {const b=bad('threat-gone');L.say(b.length===0,'TC-RV81d no threat is named that the engine\'s best answer removes by taking the threatening piece for nothing ('+n('threat-answered')+' threats whose piece is taken, each looked at; '+b.length+' of them lose nothing)',b.slice(0,5));}
 
   // e: a Miss names its chance; 'steadier'
@@ -96,6 +124,7 @@ L.run(async()=>{
 
   // g: the capture played beside the capture missed; j: what the reply's line wins
   claim('TC-RV81g','where the move played took something and a capture was missed, the two are set side by side as they are on the board',['two-captures'],'two-captures');
+  claim('TC-RV81g','where both captures take the same man, or men of the same kind, the better one is said in one line, and what the wrong one cost',['two-of-a-kind','what-the-wrong-hand-cost'],'two-of-a-kind','what-the-wrong-hand-cost');
   claim('TC-RV81j','what the reply\'s line is said to win is what its quoted moves win, piece by piece, and the run starts as the engine\'s line does',['line-wins'],'line-wins','line-starts');
   // k: every clause is read
   {const b=bad('unread');L.say(b.length===0&&Object.keys(met).length>0,'TC-RV81k every clause is one the judge can read ('+Object.keys(met).reduce((s,k)=>s+met[k],0)+' claims read over '+w.rows.length+' sentences; '+b.length+' clauses it cannot read)',b.slice(0,8));}
@@ -109,6 +138,15 @@ L.run(async()=>{
   // i: every sentence fits
   {const over=w.rows.filter(r=>!r.line||r.line.length>150).map(r=>r.mv+' ['+(r.voice||'nobody')+'] '+r.line.length+': '+r.line);
     L.say(over.length===0,'TC-RV81i no sentence is empty or longer than the 150 letters it was asked for ('+w.rows.length+' sentences; '+over.length+' are)',over.slice(0,4));}
+
+  // l: the audit's own positions, with the engine lines recorded for them (gates/fixtures/audit-2026-12-23/review-positions.json, written by gates/record-audit2-positions.js)
+  {const A=T.auditRows(E,{f:['B1-01','B1-02','B1-05','B1-09','B1-13']}),m2={},b=[];for(const r of A.rows)for(const x of T.slipClaims(E,r,m2))b.push(x.k+': '+r.id+' '+r.mv+' ['+(r.voice||'nobody')+'] '+x.q+' :: '+r.line+' || '+r.more);
+    L.say(A.none.length===0&&A.rows.length===28*3,'TC-RV81l DENOMINATOR the audit\'s named slips, each with its engine lines recorded ('+A.rows.length/3+' positions, three readings each)',A.none);
+    L.say(A.rows.length>0&&b.length===0,'TC-RV81l every claim of those sentences is true on the board and along the lines ('+Object.keys(m2).reduce((s,k)=>s+m2[k],0)+' claims; '+b.length+' wrong)',b.slice(0,6));
+    const st=A.rows.filter(r=>BIG.test(r.label)&&(STOCK.test(r.line+' '+r.more)||(!r.line.replace(/^[^.]*\.\s*/,'')&&!/ missed /.test(r.line))));
+    L.say(A.rows.length>0&&st.length===0,'TC-RV81l none of them says nothing is lost or nothing to win, and none is a bare verdict ('+st.length+')',st.slice(0,5).map(r=>r.id+' '+r.mv+': '+r.line));
+    for(const [k,mv,want] of NAMED){const r=A.rows.find(x=>x.id===k&&x.mv===mv&&x.voice===null);L.say(!!r&&r.line===want,'TC-RV81l '+k+' '+mv+': "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'));}
+    for(const r of A.rows)if(r.voice===null&&!NAMED.some(z=>z[0]===r.id&&z[1]===r.mv))L.note('  '+r.f+' '+r.id+' '+r.mv+' ['+r.label+']: '+r.line);}
 
   if(process.env.CT_G555_DUMP)fs.writeFileSync(process.env.CT_G555_DUMP,JSON.stringify({src:E.SOURCE_MD5,met,rows:rows.map(r=>({nm:r.nm,label:r.label,fen:E.toFEN(r.pre),mine:{line:r.mine.line,more:r.mine.more,rung:r.mine.rung},theirs:{line:r.theirs.line,more:r.theirs.more},none:r.none&&{line:r.none.line,more:r.none.more}}))}));
 },'555-the-reason-for-a-slip-says-what-it-cost');

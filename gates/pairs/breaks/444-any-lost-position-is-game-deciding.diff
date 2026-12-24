@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4581,5 +4581,5 @@
+@@ -4775,5 +4775,5 @@
    // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a Miss, with the chance it let go
    const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side),L5='left '+me+' losing';
 -  const w=a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):

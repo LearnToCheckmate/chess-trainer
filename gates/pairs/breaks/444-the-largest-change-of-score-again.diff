@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4482,5 +4482,5 @@
+@@ -4676,5 +4676,5 @@
  const TOUGH_GRADES=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
  function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[],bk=(rv&&rv.summary&&rv.summary.book)||0;let wI=-1,wD=0,bad=0;
 -    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=effLabel(a.cls,i,bk);if(L==='Blunder'||L==='Mistake')bad++;if(!TOUGH_GRADES.test(L||''))return;const d=a.wdrop||0;if(d>wD){wD=d;wI=i;}});

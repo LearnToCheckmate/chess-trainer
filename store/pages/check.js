@@ -31,7 +31,10 @@ const THEIRS=[['gpl-3','Stockfish.js','stockfish-18-lite-single.js',' * License:
   ['mit','Copyright (c) 2013 Panayiotis Lipiridis','flags/LICENSE-flag-icons.txt','Copyright (c) 2013 Panayiotis Lipiridis'],['mit','Copyright (c) 2017-present Drifty Co.','ios/LICENSE-CAPACITOR.txt','Copyright (c) 2017-present Drifty Co.'],
   ['apache-2','Firebase','ios/package.json','"firebase":'],['apache-2','Android Browser Helper','android/app/build.gradle',"'com.google.androidbrowserhelper:androidbrowserhelper:"]];
 // and the other way round: a package that comes in later is red until the page names it (or until somebody has read that its license asks for nothing, and says so here)
-const PACKAGES={react:1,'@capacitor/core':1,'@capacitor/ios':1,firebase:1,'com.google.androidbrowserhelper:androidbrowserhelper':1};
+const PACKAGES={react:1,'@capacitor/core':1,'@capacitor/ios':1,firebase:1,'com.google.androidbrowserhelper:androidbrowserhelper':1,
+  /* WB13: Google's own library, under Google's terms for this API (developer.android.com/google/play/age-signals/overview, "Terms of service", October 2025, read 24 Dec 2026). They say what its
+     answer may be used for and ask for no words of theirs on a page. The library's own entry at Google's Maven could not be opened from here. */
+  'com.google.android.play:age-signals':1};
 // addresses that stand in the code and are never asked for: the name of a picture format, and links inside example games
 const NOT_ASKED={'www.w3.org':'the name of a picture format','www.chess.com':'a link written in the text of an example game','api.github.com':'the feedback relay, which the app never calls (chess.jsx LOG_ENDPOINT is empty)','youtu.be':null};
 const read=(root,f)=>{try{return fs.readFileSync(path.join(root,f),'utf8');}catch(e){return null;}};

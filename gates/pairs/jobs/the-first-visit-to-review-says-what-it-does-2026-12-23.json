@@ -60,6 +60,14 @@
    "mustFailIn": [
     "no-empty-half"
    ]
+  },
+  {
+   "name": "the-sites-name-is-cut",
+   "patch": "breaks/554-the-sites-name-is-cut.diff",
+   "why": "the site's box is 40 percent of its row again, 112 at 320 wide, and reads 'Chess.co'",
+   "mustFailIn": [
+    "the-boxes"
+   ]
   }
  ],
  "timeoutSec": 420

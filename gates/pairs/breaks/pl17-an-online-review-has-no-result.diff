@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a28ae5ca..1e76acda 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14608,3 +14608,3 @@ function AppMain(){
+      is stored already comes up in one step. */
+-  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;const _og=opponent==='online'?onlineGameRef.current:null,_t=(_og&&onlinePgn(_og))||_p.pgn,_ov=_gameOver||!!(_og&&_og.result),_hr=_ov?hereFind(_t):null;
++  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;const _og=opponent==='online'?onlineGameRef.current:null,_t=_p.pgn,_ov=_gameOver||!!(_og&&_og.result),_hr=_ov?hereFind(_t):null;
+     const _kid=(!_ov&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;setPgnText(pgnPublic(_t));

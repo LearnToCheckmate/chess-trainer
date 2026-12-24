@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index c0f172d..21d6767 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20694,5 +20694,5 @@
-            the finger first), so a tap on a move opens that one, and the sheet lists them all. Nothing is drawn and nothing moves. */
-         const _noteAt=(p)=>{setCoachDraft(coachNotes[p]||'');setCoachNoteAt(p);};
+@@ -24344,3 +24344,3 @@ function AppMain(){
+         const _rvNo=mode==='play'&&opponent==='online'&&!(onlineGame&&onlineGame.result);
 -        const _noteTap=(mode==='play'&&coachLive&&boardGame.history.length>0)?(e)=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,[role=button]'))return;
 +        const _noteTap=(mode==='play'&&coachLive&&boardGame.history.length>9999)?(e)=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,[role=button]'))return;
            const ls=e.currentTarget.querySelector('.scroll'),bx=ls?ls.getBoundingClientRect():null;let p=boardGame.history.length,bd=Infinity;
-           for(const el of e.currentTarget.querySelectorAll('[data-coach-ply]'))for(const q of el.getClientRects()){

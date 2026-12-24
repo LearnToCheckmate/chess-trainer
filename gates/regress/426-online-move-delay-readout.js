@@ -114,7 +114,7 @@ const arm=async(geo,full)=>{
   const S=mkServer();const P={};
   for(const c of ['w','b']){const b=await L.launch({geo,name:'on5-'+geo+'-'+c,store:{ct_pool:'3'}});await b.ctx.addInitScript(STUB,{color:c,skew:SKEW[c]});await S.attach(c,b.page);P[c]=b;
     await b.open('index.html?g=ABCDE');
-    const ok=await b.page.waitForSelector('[data-ct="vc-start"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);
+    const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);   /* the sign of a joined game: Video call until ON8 (#557), which a stranger has not */
     L.say(ok,geo+' TC-ON5-00 DENOMINATOR the stand-in game was joined as '+(c==='w'?'White':'Black')+' (this page\'s clock is '+SKEW[c]/1000+'s off the server\'s)',{ok});}
   try{
     await sleep(800);

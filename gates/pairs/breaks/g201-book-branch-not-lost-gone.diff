@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4650,5 +4650,5 @@
+@@ -4844,5 +4844,5 @@
  function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [];const Q=rv.summary||{},uc=(Q.userColor==='w'||Q.userColor==='b')?Q.userColor:null,V=rtV(uc),bk=Q.book||0,ended=String((rv.headers&&rv.headers.CTEnded)||'');
    const lab=(i)=>effLabel(an[i]&&an[i].cls,i,bk),n=(c)=>an.filter((a,i)=>a&&revMover(rv,i)===c&&lab(i)!=='Book').length,win=revWinner(rv),won=!!uc&&win===uc,lost=!!uc&&!!win&&win!==uc,go='Start the review to step through the game.';
 -  const stale=takeStale(rv,uc);if(!stale&&(uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];

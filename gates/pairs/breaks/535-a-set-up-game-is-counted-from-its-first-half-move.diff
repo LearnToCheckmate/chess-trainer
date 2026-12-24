@@ -1,21 +1,21 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4371,5 +4371,5 @@
+@@ -4560,5 +4560,5 @@
         board: the square moved to held an enemy piece that attacked the king - then the move takes the checker, by the king or by another piece. */
      let fw=chk&&pc&&pc.t==='k'?': the king steps out of check.':chk?': it blocks the check.':'.';
 -    try{const mv0=ctx.ply.move,er=mv0&&mv0.epCap?mv0.fr:mv0&&mv0.tr /* RV74 (RW15): a pawn taken en passant stands beside the square moved to */,cp=chk&&mv0?ctx.pos.board[er][mv0.tc]:null,kg=chk?findKing(ctx.pos.board,M):null;
 +    try{const mv0=ctx.ply.move,er=mv0&&mv0.tr /* RV74 (RW15): a pawn taken en passant stands beside the square moved to */,cp=chk&&mv0?ctx.pos.board[er][mv0.tc]:null,kg=chk?findKing(ctx.pos.board,M):null;
        if(cp&&cp.c===Ot&&kg&&moveHits(ctx.pos.board,er,mv0.tc,kg[0],kg[1]))fw=pc.t==='k'?(': the king takes the '+RT_PW[cp.t]+' that gives check.'):(': it takes the '+RT_PW[cp.t]+' that gives check.');}catch(e){}
      return {line:fit([head+fw,mateIn>=1&&mateIn<=FX_MATE_SAY_MAX?rtCap(mateS.replace(/^.*?, and (?=mate comes )/,'')):evenSt?'':st]),more:'',rung:'F'};}
-@@ -4499,5 +4499,5 @@
+@@ -4693,5 +4693,5 @@
        if(q.t==='k'){if(first&&c===4)u[q.c]++;continue;}big++;if(first&&((q.t==='n'&&(c===1||c===6))||(q.t==='b'&&(c===2||c===5))))u[q.c]++;}}catch(e){return 1;}
    return big<=6?2:(big>=11&&u.w>=1&&u.b>=1&&u.w+u.b>=3)?0:1;}
 -function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map(p=>{at=Math.max(at,boardPart(p));return at;});}
 +function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map((p,i)=>i<16?0:i<50?1:2);}
  /* #557 RV85 (batch 18, B12; jobs/coachs-take-leads-with-the-move-that-mattered-2026-12-23; his pick A on question 294, 23 Dec 2026 - "Yes: the move and its cost, what your slips had
     in common, one thing to do" - from the second app audit's finding B1-12): COACH'S TAKE IS THREE PARTS, IN THIS ORDER. It opened "Most of your trouble came in the middlegame" in 23
-@@ -8223,5 +8223,5 @@
+@@ -8593,5 +8593,5 @@
        <line x1="0" y1={H/2} x2={width} y2={H/2} stroke={GRAPH_FILL.mid} strokeWidth="1" strokeDasharray="4 3"/>
        <path data-ct="eval-graph-line" d={line} fill="none" stroke={GRAPH_FILL.line} strokeWidth="1.5"/>{/* #554 item 115: a thin grey edge along the line, readable on both fills; it also keeps the plotted values readable from the svg (gate 127) */}
 -      {analysis.map((a,i)=>{const L=gradeAt(i);/* #550 item (5), jobs/grade-ladder-has-five-independent-copies: the dots paint the grade the badge and the strip show, so a book ply carries no raw grade here either */const m=GRAPH_MARK[L];if(!m)return null;const p=pt(i);const go=()=>onJump(i+1);const nm=L+', move '+(Math.floor((base+i)/2)+1)+((base+i)%2?' (Black)':' (White)');

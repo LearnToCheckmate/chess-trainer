@@ -1,10 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
+index 81a86718..9dd56d0c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13231,5 +13231,5 @@
+@@ -16575,5 +16575,5 @@ function AppMain(){
       stays from 310 (his pick for every screen with a board) and Analyze this line is the one that goes, to the More sheet, under 360. Upright the one
       switch is as it was. */
 -  const lessonRowFlip=lessonSide?(_lsFootW>=310):lessonRow7;
 +  const lessonRowFlip=lessonSide?(_lsFootW>=360):lessonRow7;
    const _lsFold=lessonSide&&vp.h<900;   // #550 DSK-10: a sideways lesson on a window under 900 tall (see learnBranchesBox)
-   const learnPlansBox=(mode==='learn'&&openIdx!==null&&learnPlans&&_lsFold&&!lsPlans)?(<button data-ct="lesson-plans-fold" aria-expanded="false" onClick={()=>setLsPlans(true)} style={{width:'100%',minHeight:40,flexShrink:0,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'0 13px',display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:14,fontWeight:800,color:'var(--ac2)',cursor:'pointer'}}><span>{'\uD83C\uDFAF What we\'re trying to do'}</span><span style={{fontSize:13,opacity:.85}}>{'\u25B8'}</span></button>):(mode==='learn'&&openIdx!==null&&learnPlans)?(<div onClick={_lsFold?()=>setLsPlans(false):undefined} style={{width:'100%',cursor:_lsFold?'pointer':undefined,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'11px 13px',boxShadow:SHADOW_BOX}}>
+   const learnPlansBox=(mode==='learn'&&openIdx!==null&&learnPlans&&_lsFold&&!lsPlans)?(<button data-ct="lesson-plans-fold" aria-expanded="false" onClick={()=>setLsPlans(true)} style={{width:'100%',minHeight:44 /* batch 18 WB6: was 40 */,flexShrink:0,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'0 13px',display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:14,fontWeight:800,color:'var(--ac2)',cursor:'pointer'}}><span>{'\uD83C\uDFAF What we\'re trying to do'}</span><span style={{fontSize:13,opacity:.85}}>{'\u25B8'}</span></button>):(mode==='learn'&&openIdx!==null&&learnPlans)?(<div onClick={_lsFold?()=>setLsPlans(false):undefined} style={{width:'100%',cursor:_lsFold?'pointer':undefined,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'11px 13px',boxShadow:SHADOW_BOX}}>

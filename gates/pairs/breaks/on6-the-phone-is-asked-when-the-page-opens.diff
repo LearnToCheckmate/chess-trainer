@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 84055c45..27d735c8 100644
+index 7512a81..1769b4d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9569,3 +9569,3 @@ function AppMain(){
+@@ -11192,3 +11192,3 @@ function AppMain(){
    const alertsShow=()=>{const can=alertsCan();let denied=false;try{denied=can==='yes'&&Notification.permission==='denied';}catch(e){}
 -    setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);
 +    setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);try{if(can==='yes'&&Notification.permission!=='granted')Notification.requestPermission();}catch(e){}
-     try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn({move:!!st.move,ask:!!st.ask});},()=>{});}catch(e){}};
+     try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current)netWait(C.alertsState()).then(st=>{if(!st)return;setAlertsOn(alertsAs(st));if(st.later)setAlertsSay('later');},()=>{});}catch(e){}};   /* AC22: with no connection too: the phone's own record answers, and a switch that is on does not read off */

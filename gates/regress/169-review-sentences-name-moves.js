@@ -102,7 +102,7 @@ L.run(async()=>{
    let g=E.fromFEN(START);for(const s of 'e4 Nf6 e5 Nd5 c4'.split(' '))g=E.makeMove(g,mv(g,s));const nb=line(E.toFEN(g),'Nb6','Best',{n:3});
    L.say(!/backs up/.test(nb.line)&&/away from their pawn on c4/.test(nb.line),'node TC-R234d 3...Nb6 no longer "backs up your rook on a8", a rook nothing attacks: "'+nb.line+'"',nb.line);
    const f8=line('rnbqkb1r/pp1p1ppp/4pn2/2p5/3P4/2P2N2/PP2PPPP/RNBQKB1R w KQkq - 1 4','e3','Excellent',{n:4,ev:0.1});
-   L.say(/backs up your pawn on d4/.test(f8.line)&&/lets your f1 bishop out/.test(f8.line),'node TC-R234d (must still) 4.e3 backs up the attacked d4 pawn and lets the f1 bishop out: "'+f8.line+'"',f8.line);}
+   L.say(!/backs up/.test(f8.line)&&/lets your f1 bishop out/.test(f8.line),'node TC-R234d (must still) 4.e3 lets the f1 bishop out; RE-KEYED [batch 18 RV82, the second audit\'s B1-08]: it no longer "backs up" the d4 pawn, which Black attacks and could not win: "'+f8.line+'"',f8.line);}
   // ── TC-R234e, residual A2: the only legal move, and what it does about the check ────────────────────────────────────────────────────
   {const C=[['6k1/5ppp/8/8/8/8/6PP/R3r2K w - - 0 30','Rxe1',/^Your only legal move: it takes the (rook) that gives check\./,'takes'],
             ['6k1/5ppp/8/8/8/8/7P/6rK w - - 0 30','Kxg1',/^Your only legal move: the king takes the (rook) that gives check\./,'takes'],
@@ -209,7 +209,7 @@ L.run(async()=>{
    const mat=(b)=>{let w=0,k=0;for(const r of b)for(const p of r){if(!p||p.t==='k')continue;const v={p:1,n:3,b:3,r:5,q:9}[p.t];if(p.c==='w')w+=v;else k+=v;}return w-k;};
    /* RE-KEYED at RV49 (batch 18, B4; jobs/a-review-sentence-counts-the-whole-exchange-2026-12-23): it pinned 'takes the queen back, so material is even', and this line's own count
       has read 1 and 1 since it was written - Black, whose move it is, is a pawn down before the queens come off and after. The sentence now says what the count says. */
-   L.say(ch===false&&t.line==='The best move. It takes the queen back and brings a bishop out, and you are still a pawn down.'&&mat(pos[2].board)===1&&mat(pos[4].board)===1,'node TC-R234k 9...Bxb4+ after 8...Qb4+ 9.Qxb4 takes the queen back (material counted here before the trade and after it: '+mat(pos[2].board)+' and '+mat(pos[4].board)+'), it does not "win" one: "'+t.line+'"',t.line);
+   L.say(ch===false&&t.line==='The best move. It takes the queen back with check and brings a bishop out, and you are still a pawn down.' /* RE-KEYED [batch 18 RV82]: the check is named */&&mat(pos[2].board)===1&&mat(pos[4].board)===1,'node TC-R234k 9...Bxb4+ after 8...Qb4+ 9.Qxb4 takes the queen back (material counted here before the trade and after it: '+mat(pos[2].board)+' and '+mat(pos[4].board)+'), it does not "win" one: "'+t.line+'"',t.line);
    let g2=E.fromFEN('3q4/6k1/5Q2/4P3/8/8/8/6K1 b - - 0 1');const p2=[g2],l2=[];for(const s of ['Qxf6','exf6+','Kxf6']){const m=mv(g2,s);l2.push({san:s,move:m});g2=E.makeMove(g2,m);p2.push(g2);}
    L.say(RCH({plies:l2,positions:p2},1)===true&&RCH({plies:l2,positions:p2},0)===false,'node TC-R234k (must still) after 1...Qxf6 2.exf6+ the pawn\'s capture IS a take-back, so the king\'s capture after it wins what it takes');}
   // ── TC-R234l, HEX-R-07: the Coach's take names its move with the move number and what the board proves it lost. RE-KEYED RV85 (batch 18): the first line of the take says both ───────────

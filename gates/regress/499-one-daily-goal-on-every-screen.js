@@ -29,6 +29,9 @@
 //  TC-PZ16i Review's wait screen says the same count on one line: 'Today 1 of 3: 2 to go'; two puzzles and no lesson, 'lesson left'; all three, 'all done'. All three wordings
 //           are read at 320x568 and on his phone held sideways. [Thu 24 Dec 2026, this line's red sideways: THE APP. The card's column was the sideways board's limit, 280 at
 //           812x375 with his side strips and without, and its type follows the window, 15 points: the line needed 172.7 beside Try it and had 172, so it took two lines.]
+//           [RE-KEYED batch 18 LY36 (jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23, his pick A on question 307): SIDEWAYS THE BOARD STANDS BESIDE THE WORDS
+//           now, not over them, so what the one line guarded there, the board's height, is read itself: the same board in every wording, 320 tall or more on his phone and 224 on the
+//           smallest, and the line whole beside Try it on two lines at the most. Upright it is one line, as before.]
 //  TC-PZ16j zero app errors.
 // AND HM18 (jobs/homes-coach-line-says-what-it-opens-2026-12-23, US-R320), on the same two screens: Home's coach line named a lesson ('New to chess? Lock in the endgame basics')
 // and opened the coach, where that lesson was the sixth row, and the plan of a player with no games opened on 'Import one of your games'.
@@ -184,12 +187,14 @@ L.run(async()=>{
       if(e3)judge(P0+'by hand, after two puzzles: ',e3,1,2,1,e3.a.vw);else L.say(false,P0+'by hand, after two puzzles: TC-PZ16a DENOMINATOR the three were read');
       errs(b,'the day by hand');await b.close();}
     // ── Review's wait screen ──
+    const turned=/^w(812h375|568h320)/.test(geo);let brd=null;
     if(ONLY.includes('wait')&&geo!=='w1280h800')for(const k of (geo==='kunal761'?['one']:WAIT_ONLY.includes(geo)?['pz']:['one','pz','all'])){   /* the longest wording, 'lesson left', sideways too: the room beside Try it is smallest there */const s=STATES[k];const b=await open('wait-'+k);let w=null,says=null;
       try{await setDay(b,s);await b.tile('Review');await b.settle(500);await b.page.locator('textarea').first().fill(R.PGN_OPERA);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:100});const t0=Date.now();while(Date.now()-t0<15000&&!(w=await at(b,WAIT)))await b.page.waitForTimeout(120);says=await at(b,SAYS);
         if(SHOT&&k==='one'&&w)await b.page.screenshot({path:SHOT+'/499-'+geo+'-wait.png'}).catch(()=>{});}catch(e){L.note(P0+s.k+', the wait screen: '+String(e.message||e).slice(0,160));}
       const n=s.l+Math.min(2,s.p),want='Today '+n+' of 3: '+(n===3?'all done':s.p>=2?'lesson left':(3-n)+' to go'),T=w&&w.title;const bad=says?quiet([['the wait screen',says]],n):['it was not read'];
       L.say(!!T&&T.t===want&&!!says&&says.counts.length>=1&&bad.length===0,P0+s.k+': TC-PZ16i the wait screen says "'+(T?T.t:'nothing')+'"'+(bad.length?' - '+bad.join('; '):''),{want,bad,counts:says&&says.counts});
-      L.say(!!T&&T.lines===1&&T.fs>=12&&T.over<=0.5&&T.r<=T.btn+0.5&&w.tryH>=44-0.5,P0+s.k+': TC-PZ16i on one line, whole, beside Try it: '+(T?T.lines+' line of '+T.fs+' points, '+T.h+' tall; the board above it is '+w.board:'none'),w);
+      const held=!turned||(!!w&&w.board>=(geo==='w568h320'?224:320)&&(brd===null||Math.abs(w.board-brd)<=0.5));if(w)brd=w.board;
+      L.say(!!T&&(turned?T.lines<=2:T.lines===1)&&held&&T.fs>=12&&T.over<=0.5&&T.r<=T.btn+0.5&&w.tryH>=44-0.5,P0+s.k+': TC-PZ16i '+(turned?'whole, beside Try it, the board beside them one size: ':'on one line, whole, beside Try it: ')+(T?T.lines+' line(s) of '+T.fs+' points, '+T.h+' tall; the board '+(turned?'':'above it ')+'is '+w.board:'none'),w);
       errs(b,'the wait screen');await b.close();}
   }
 },'499-one-daily-goal-on-every-screen');

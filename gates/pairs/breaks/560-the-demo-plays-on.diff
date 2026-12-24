@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f1c5e365..fb942daf 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18884,3 +18884,3 @@ function AppMain(){
+     const W=(lnWord&&lnWord.k===_key)?CHESS_WORDS[lnWord.i]:null,_hw=W?W.w:mv;
+-    const _wBack=()=>setLnWord(null),_wOpen=(i)=>{const b=lnBoxRef.current&&lnBoxRef.current.querySelector('[data-ct="lesson-bubble"]');setDemoPlaying(false);setLnWord({k:_key,i,h:b?b.offsetHeight:0});};
++    const _wBack=()=>setLnWord(null),_wOpen=(i)=>{const b=lnBoxRef.current&&lnBoxRef.current.querySelector('[data-ct="lesson-bubble"]');setLnWord({k:_key,i,h:b?b.offsetHeight:0});};
+     const _lh=_sd?(padSide?LN_BUB_PAD.lh:LN_BUB_LH):lnBubFit.lh,_max=_sd?null:lnBubFit.max;const _clr=!mv||(!_sd&&lnBubFit.short);const _lastK=parts.reduce((a,t,k)=>t?k:a,-1);
