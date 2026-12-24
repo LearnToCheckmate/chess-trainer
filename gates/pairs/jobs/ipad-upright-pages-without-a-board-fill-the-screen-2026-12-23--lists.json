@@ -38,6 +38,14 @@
    ]
   },
   {
+   "name": "a-list-leaves-its-size-on-discover",
+   "patch": "breaks/592-a-list-leaves-its-size-on-discover.diff",
+   "why": "the page a list stood on is let go of without being put back to its own size, so after Back Discover is drawn half as large again and runs off the screen",
+   "mustFailIn": [
+    "the lists at 820x1180"
+   ]
+  },
+  {
    "name": "a-sheet-counts-only-what-shows",
    "patch": "breaks/592-a-sheet-counts-only-what-shows.diff",
    "why": "a sheet is as tall as what shows of it: one with a tallest height of its own never reads too tall, is drawn too large and scrolls",
