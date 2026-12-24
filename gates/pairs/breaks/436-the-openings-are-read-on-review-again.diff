@@ -1,9 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 417ed89a..b7136835 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13475,5 +13475,5 @@
-      Home's first paint: worked out before it, the page had no opening names until the list next changed. New games that wait behind the list's
-      button (glWaitRef) are his games all the same, so they are counted here; glNew is in the list for the ones that land while this page is up. */
+@@ -19136,7 +19136,7 @@ function AppMain(){
+     spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
+   const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
+   const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
 -  const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
 +  const _trainUp=true;/* BREAK: the Train page's figures are worked out whenever the list changes */
    const realOpeningStats=useMemo(()=>{
      const _all=glWaitRef.current||ccGames;
+     if(!_trainUp||!_all||!_all.length)return null;

@@ -1,8 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index a86ac38..eac80ea 100644
+index 417ed89a..f1547ceb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9723,3 +9723,2 @@ function AppMain(){
+@@ -11493,7 +11493,6 @@ function AppMain(){
        case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
+       case 'ct_spotwork':spotWorkRef.current=null;repaint();break;   // DR13: read from the store again, by the page and by the practice
+       case 'ct_firststeps':repaint();break;   // LS44: Home reads the store as it draws, for its card and for Next; the page itself is not open now (syncFrontRef)
 -      case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
        case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
+       case 'ct_chatok':setChatOk(!!v);break;   // ON8
+       case 'ct_pasted':pasteRef.current=pasteLoad();mergeGames();break;   // AC16: in Your games at once, or as soon as he is not reading there (glOffer)
