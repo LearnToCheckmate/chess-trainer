@@ -3579,12 +3579,13 @@ As a player with an iPad held upright, I find the board, the card and the button
 - On every iPad, the 13-inch one too, and each time I turn it, the page comes to rest at once and the board lies on nothing. (TC-LY37m, TC-LY37n)
 - While the app says something in the white bubble - a hint, what my move was, the solved line - the task stands over it, under the top row, and I can read both; the board does not move. On the shortest iPads the board has most of that room: a hint leaves the task to be read there, a long line may lie on it until I close it. (TC-LY37o)
 - With the engine on, its best line on the analysis board and the three best moves in Review can be read on every iPad. On the two shortest they stand over the other player's bar while the engine is on, and the board does not move. (TC-LY37p)
+- Look twice, 3 minutes, In your head, the great games and the wins that got away, which came on 24 December, keep the same rule. (TC-LY37q)
 ### US-R408 On an iPad held sideways and on a computer every board has the same right column
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
 As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
 - The title line is 8 from the top: the way back at the left, the title in the middle, the menu at the right, on one line on every screen. (TC-LY39a, TC-LY39b)
 - Under it stands the task card, the white bubble or the other player's bar, as wide as the column. (TC-LY39c)
-- At the foot are the two rows my phone has, the icons and then Previous, the count and Next, 50 tall, and the last one ends 12 over the edge. A game and Review have one row. (TC-LY39d)
+- At the foot are the two rows my phone has, the icons and then Previous, the count and Next, 50 tall, and the last one ends 12 over the edge. A game, Review, 3 minutes and In your head have one row; Look twice has its count there, under its two answers. (TC-LY39d)
 - Puzzles and the drills have the icons, no buttons with words. (TC-LY39e)
 - What I read is 17 to 20 points; every other word is 13 or more. (TC-LY39f)
 - In a game the graph is smaller and the moves are a list in two columns. It scrolls by itself so the move on the board is always in sight, also in a game of 60 moves; a tap on a move shows the board after it, and Live brings me back. (TC-LY39g, TC-LY39h, TC-LY39i)

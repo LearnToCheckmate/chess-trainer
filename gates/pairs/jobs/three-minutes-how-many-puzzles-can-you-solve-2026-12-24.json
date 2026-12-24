@@ -71,6 +71,14 @@
    "mustFailIn": [
     "the plain functions"
    ]
+  },
+  {
+   "name": "an-ipads-box-has-a-phones-words",
+   "patch": "breaks/612-an-ipads-box-has-a-phones-words.diff",
+   "why": "the box as it came: on the smallest iPad, on an iPad's side and at a computer its task is 15 points and its small words 12, a phone's sizes",
+   "mustFailIn": [
+    "the plain functions"
+   ]
   }
  ],
  "timeoutSec": 300
