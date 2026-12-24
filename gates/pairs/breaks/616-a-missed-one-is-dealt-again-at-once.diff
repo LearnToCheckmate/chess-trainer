@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7439,7 +7439,7 @@
+@@ -7440,7 +7440,7 @@
  function fastDeal(list,D,w,now){const W=w||{},today=dayNo(now),by=new Map((list||[]).map(e=>[e.fen,e])),st=(f)=>W[f]&&W[f].again?againState(W[f],today):'',due=[...by.keys()].filter(f=>st(f)==='back'),of=(k,fs,done)=>({k,cards:fs.map(f=>by.get(f)),at:Math.max(0,done.indexOf(false)),done});
    if(due.length)return of('due',due,due.map(()=>false));const did=(f)=>!!D&&!!W[f]&&W[f].t>=D.made,old=D?D.cards.filter(f=>by.has(f)):[];if(old.some(did)&&!old.every(did))return of('on',old,old.map(did));
    const next=[...by.keys()].filter(f=>!W[f]).slice(0,FAST_SET);if(next.length)return {...of('new',next,next.map(()=>false)),deal:true};

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16893,7 +16893,7 @@
+@@ -16894,7 +16894,7 @@
            await acctStore('cc',u,rows,bound,_gen,true);
          }else if(src==='li'){
            setCcProg('Downloading up to '+ACCT_GMAX+' older games from Lichess…');
