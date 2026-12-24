@@ -16,13 +16,13 @@ index 754e5f8..d5551a7 100644
 +  const _selN=uc?(()=>{let t=0,prev=-9,prevBm=null;an.forEach((a,i)=>{if(!mine(i)||!a||!a.bestMove)return;const _s=false?'':(a.sel||classifyByLoss(a.loss||0)) /* RV74 (RW5): by the grade shown, as the capture saves them; by the raw score two of his 40 games were promised cards none was kept for */;if(_s!=='Mistake'&&_s!=='Blunder')return;const _bm=a.bestMove,_bk=(typeof _bm==='string')?_bm:(_bm.fr+','+_bm.fc+','+_bm.tr+','+_bm.tc+(_bm.promo||''));if(!(i===prev+2&&_bk===prevBm))t++;prev=i;prevBm=_bk;});return t;})():0;   /* batch 18 BR13 (gate 67 TC-R180): count CHANCES, as the drill store now keeps them - a run of his consecutive turns with the same answer move is one card (cardRuns, mistakeRunKey), so it is one here too */
    const psan=(i)=>{const p=rv.plies&&rv.plies[i];return (p&&(p.san||p))||('ply '+(i+1));};
    const stale=revStaleSay(rv,uc);let msg;
-@@ -5506,5 +5506,5 @@ function brilCardWhy(o,mc,ref,pp){   // pp (optional, #554 B3 item 83): {pos, mo
-   if(ref&&!(_mo.indexOf('mate')>=0||_mo.indexOf('fork')>=0||_mo.indexOf('discovered check')>=0||_mo.indexOf('promotion')>=0))return _give(_g,true)+'. '+ref;
-   const _evM=(o&&typeof o.evalAfter==='number')?(mc==='w'?1:-1)*o.evalAfter:null;
--  const _stand=(_evM==null||_mo.indexOf('mate')>=0)?'':(Math.abs(_evM)>=99?(_evM>0?', and it leads to mate':', and the engine still finds a mate against you'):(' and the position still read '+(mc==='b'?((_evM<0?'+':'')+(-_evM).toFixed(1)):((_evM>0?'+':'')+_evM.toFixed(1)+' for you'))));   /* RV74 (RW8): a Black player's card said +3.1 where its own bar says -3.1; every score is written from White's side (RV47) */
-+  const _stand=(_evM==null||_mo.indexOf('mate')>=0)?'':(Math.abs(_evM)>=99?(_evM>0?', and it leads to mate':', and the engine still finds a mate against you'):(' and the position still read '+(false?'':((_evM>0?'+':'')+_evM.toFixed(1)+' for you'))));   /* RV74 (RW8): a Black player's card said +3.1 where its own bar says -3.1; every score is written from White's side (RV47) */
-   return _give(_g,true)+_stand+'. '+
-     (_mo.indexOf('mate')>=0?'It forces mate.':_mo.indexOf('fork')>=0?forkTxt(o.forkT):_mo.indexOf('discovered check')>=0?'A discovered check, which is why it lands so hard.':_mo.indexOf('promotion')>=0?'The pawn promotes.':'Hard to see, and it holds.');
+@@ -5668,5 +5668,5 @@ function brilCardWhy(o,mc,line,pp){   // pp: {pos, move} - the give claim is che
+   if(W&&_gv&&!(W[2]&&W[2].taken&&W[2].taken.k===1))W=null;
+   if(W)return (_gv||brilGiveTxt(_g,true))+W[1]+((_motif&&BRIL_BARE.indexOf(W[0])>=0)?' '+_motif:'');
+-  const _stand=brilStand(_sc==null?null:(mc==='w'?1:-1)*_sc);
++  const _stand=brilStand(_sc==null?null:(true?1:-1)*_sc);
+   return (_gv||brilGiveTxt(_g,true))+(_stand?', and '+_stand:'')+'.'+(_motif?' '+_motif:'');
+ }
 @@ -15923,5 +15923,5 @@ function AppMain(){
      // Guard against stale/illegal saved data: the position must be legal (the side NOT to move cannot be in check) and the saved solution must be a legal move.
      if(!g||!g.board||!findKing(g.board,'w')||!findKing(g.board,'b')||isInCheck(g.board,opp(g.turn))||!uciToMove(g,m.uci))return null;

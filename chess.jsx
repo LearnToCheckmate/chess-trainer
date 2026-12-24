@@ -1179,6 +1179,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
       if(l===undefined){byId.set(id,x);return;}
       if(k==='ct_coachgames'){if(x&&typeof x==='object'&&(+x.at||0)>(+(l&&l.at)||0))byId.set(id,x);return;}   /* batch 13 q14: one game is saved whole on every move, so the copy saved later is the whole game */
       if(l&&typeof l==='object'&&x&&typeof x==='object'){const pa=Math.max(+l.practisedAt||0,+x.practisedAt||0);const mg=ct>lt?{...l,...x}:{...x,...l};if(pa)mg.practisedAt=pa;
+        if(k==='ct_mybrilliancies'||k==='ct_followbril')brilMergeWords(mg,l,x);   /* BR15: a card's words go with the line they were read from */
         if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
@@ -2923,28 +2924,91 @@ function refuteTxt(R){
   if(!line.length)return '';
   return 'If '+R.capSan+', '+line.join(' ')+(R.verdict?(' '+R.verdict):'')+'.';
 }
-/* #550 HEX-T-08: the capture a Brilliant card's sacrifice invites, for the card's explanation. The landing arm is sacTaker's capture of the
-   piece that moved; the HANGING arm (gate.arm 'hang') is the capture of the piece LEFT on gate.gSq, which sacTaker cannot see - the audit's
-   own card, h4 with the queen left on c2, is that arm. Cheapest capturer first, as sacTaker. null when nothing can take it. */
-function brilTaker(pos,mv,gate){
-  try{if(!(gate&&gate.arm==='hang'&&gate.gSq))return sacTaker(pos,mv);
-    const g1=makeMove(pos,mv);const [r,c]=sq2rc(gate.gSq);const caps=getLegal(g1).filter(m=>m.tr===r&&m.tc===c);if(!caps.length)return null;
-    caps.sort((a,b)=>(VAL[(g1.board[a.fr][a.fc]||{}).t]||0)-(VAL[(g1.board[b.fr][b.fc]||{}).t]||0));
-    const cap=caps[0];return {game:g1,move:cap,san:toSAN(g1,cap,applyMove(g1.board,cap)),after:makeMove(g1,cap)};
-  }catch(e){return null;}
-}
-/* #550 HEX-T-08: the card's refutation sentence from one engine answer on the position after that capture - the review's own pieces
-   (sacLine's forcing rule, sacKeep's real-answer test, refuteTxt's shape) and the review's verdict thresholds, in the player's "you".
-   cpW / mtW are the engine's score after the capture in White's frame (mtW as mateW gives it). '' when the answer is not a real one. */
-function brilRefuteTxt(t,pv,ok,cpW,mtW){
-  try{if(!t||!t.after||!t.game)return '';const line=sacLine(t.after,pv);if(!sacKeep(ok,line))return '';
-    const mover=opp(t.game.turn);let verdict='';
-    if(!/#/.test(line[line.length-1])){
-      if(mtW!=null){const forMover=(mtW>0)===(mover==='w');verdict=forMover?(Math.abs(mtW)<1?'and it is mate':('and it is mate in '+Math.abs(mtW))):'';}
-      else if(cpW!=null){const c=mover==='w'?cpW:-cpW;verdict=c>=300?'and you are winning':c>=100?'and you keep a clear edge':c>=-30?'and you hold':'';}}
-    return refuteTxt({capSan:t.san,replyLine:line,verdict});
-  }catch(e){return '';}
-}
+/* BR15 (batch 18; jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23, the orchestrator's answer A to run question q27, item 9; the lead's "build it" on
+   claude/agents/br15/list.md, 23 Dec 2026): WHAT A BRILLIANT CARD SAYS THE SACRIFICE WINS IS READ OFF THE REVIEW'S OWN LINE. 32 of his 33 missed cards closed on "and the position
+   still read +1.2 for you. Hard to see, and it holds." Now the line the review already holds for that position (engine moves, the Brilliant first) is played out on a board of its
+   own (brilLineRead) and the card says what it shows (brilWinTxt): a mate with its moves, the piece back and what comes with it, what is won for what, pawns for the piece, a king
+   left open, or - where the line shows none of these - how he stands by the review's score. Nothing is named that the line does not play.
+   WHAT WENT: the 0.7 second search each such card got after a review (#550 HEX-T-08: brilTaker's capture, brilRefuteTxt's "If Rxc2+, Bxc2 Rxc2+ Kxc2 and you are winning."), for
+   his own cards and for the followed players' shelf. The review's line already plays that capture out, so a review with three such cards ends 2.1 seconds sooner by the old
+   budget (3 x 700 ms, at most 12 cards a list) and asks its engine nothing for them.
+   brilLineRead(pos,ucis,sq): sq is the square of the offered piece. It is followed while it moves without taking anything, until it is taken (taken: at which half move, which
+   man). Once it takes a man itself the offer is over (on: at which half move): what becomes of it after that is counted like any other man, and nothing that later stands on its old
+   square is mistaken for it (the draft kept the square, so 15...Nf5 of game 1035761290 called a pawn taken on f5 "the piece").
+   THE COUNT STOPS at the last move of the line that takes nothing and is not answered by a capture; the line's last move counts as such only when it takes nothing and the OTHER
+   side has nothing to win in the position it leaves (what the mover could still win there stays uncounted - it is his). W and L are the men won and lost up to there, the like for
+   like taken out (a knight for a bishop too); back is the capture that wins the offered piece's worth back. */
+const BRIL_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+function brilMen(ts,the){const n={};for(const t of ts)n[t]=(n[t]||0)+1;const a=['q','r','b','n','p'].filter(t=>n[t]).map(t=>n[t]===1?((the||t==='q'?'the ':'a ')+PNAME[t]):(BRIL_NUM[n[t]]||n[t])+' '+PNAME[t]+'s');return a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+const _brilPts=(a)=>a.reduce((t,x)=>t+(SEEVAL[x]||0),0);
+const _brilMat=(b,c)=>{let t=0;for(const r of b)for(const q of r)if(q&&q.c===c&&q.t!=='k')t+=SEEVAL[q.t]||0;return t;};
+/* the pawns in front of a king: on its file and the two beside it, one within two squares ahead */
+const _brilShield=(b,c)=>{let kr=-1,kc=-1,n=0;for(let r=0;r<8;r++)for(let f=0;f<8;f++){const q=b[r][f];if(q&&q.t==='k'&&q.c===c){kr=r;kc=f;}}if(kr<0)return 0;const d=c==='w'?-1:1;for(let f=Math.max(0,kc-1);f<=Math.min(7,kc+1);f++)for(let i=1;i<=2;i++){const q=b[kr+d*i]&&b[kr+d*i][f];if(q&&q.t==='p'&&q.c===c){n++;break;}}return n;};
+/* the side to move can win a man by taking it */
+const _brilWinCap=(g)=>{try{const them=opp(g.turn);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=g.board[r][c];if(q&&q.c===them&&q.t!=='k'&&seeSq(g,r,c,g.turn)>0)return true;}}catch(e){}return false;};
+function brilLineRead(pos,ucis,sq){
+  const me=pos.turn,them=opp(me);let g=pos,at=sq;const R={sans:[],ucis:[],caps:[],taken:null,mate:false,stop:-1,promo:null,poss:[pos]};
+  for(let k=0;k<(ucis||[]).length;k++){const m=uciToMove(g,ucis[k]);if(!m)break;const cap=m.epCap?'p':(g.board[m.tr][m.tc]||{}).t||null,fr=rc2sq(m.fr,m.fc),to=rc2sq(m.tr,m.tc);
+    R.sans.push(toSAN(g,m,applyMove(g.board,m)).replace(/[+#]/g,''));R.ucis.push(ucis[k]);
+    if(cap){R.caps.push({k,mine:g.turn===me,t:cap,at:to});if(g.turn===them&&k>0&&at&&to===at&&!R.taken)R.taken={k,t:cap};}
+    if(g.turn===me&&k>0&&at&&!R.taken){
+      if(fr===at){if(cap){at=null;R.on=k;}else at=to;}   /* it moves on: followed while it takes nothing; once it takes a man itself the offer is over, and no later man on that square is it */
+      else if(m.castle&&rc2sq(m.tr,m.castle==='K'?7:0)===at)at=rc2sq(m.tr,m.castle==='K'?5:3);}   /* the rook he left to be taken castles */
+    if(m.promo)R.promo={k,mine:g.turn===me,t:String(m.promo).toLowerCase()};
+    g=makeMove(g,m);R.poss.push(g);if(getStatus(g)==='checkmate'){R.mate=true;break;}}
+  const n=R.sans.length;
+  if(R.mate)R.stop=n-1;else{const cp=new Set(R.caps.map(c=>c.k));for(let k=n-1;k>=0;k--){if(cp.has(k))continue;const end=R.poss[k+1];if(k<n-1?!cp.has(k+1):!(end.turn===them&&_brilWinCap(end))){R.stop=k;break;}}}
+  const won=[],lost=[];for(const c of R.caps)if(c.k<=R.stop)(c.mine?won:lost).push(c.t);
+  const W=won.slice(),L=[];for(const t of lost){const i=W.indexOf(t);if(i>=0)W.splice(i,1);else L.push(t);}
+  const minor=(t)=>t==='n'||t==='b';for(let j=L.length-1;j>=0;j--)if(minor(L[j])){const i=W.findIndex(minor);if(i>=0){W.splice(i,1);L.splice(j,1);}}
+  R.W=W;R.L=L;R.net=_brilPts(W)-_brilPts(L);
+  const end=R.poss[R.stop+1]||pos;R.ahead=R.stop<0?null:_brilMat(end.board,me)-_brilMat(end.board,them);R.sh0=_brilShield(pos.board,them);R.sh1=R.stop<0?R.sh0:_brilShield(end.board,them);   /* a line that never comes to rest (stop -1) shows no count and no king: the score speaks */
+  R.back=null;if(R.taken&&R.taken.k<=R.stop){const v=SEEVAL[R.taken.t]||0;for(const c of R.caps)if(c.mine&&c.k>R.taken.k&&c.k<=R.stop&&(SEEVAL[c.t]||0)===v){R.back={...c,san:R.sans[c.k]};break;}}
+  return R;}
+/* the card's closing words for the Brilliant mv from pos, after brilGiveTxt's "You gave up the bishop for a pawn": [what it is, the words, the reading]. ucis: the review's line, the
+   Brilliant first; g: the gate; score: the review's score in hundredths of a pawn from White's side, or null. A line of fewer than two moves shows nothing: how he stands is said by
+   the score alone (300 or more "you are winning", 100 or more "you keep a clear edge", down to -30 "you hold", below "you stay in the game"). */
+const brilStand=(sc)=>sc==null?'':sc>=300?'you are winning':sc>=100?'you keep a clear edge':sc>=-30?'you hold':'you stay in the game';   /* sc: the review's score for the mover, hundredths of a pawn */
+/* the kinds of closing words that show nothing won: only there is a fork, a discovered check or a promotion named after them */
+const BRIL_BARE=['no line','by the score','nothing lost','still ahead'];
+/* the review's line for a Brilliant card, engine moves, the Brilliant first, from the move's fact sheet F (factSheet). A missed chance: the line the review holds for the position
+   he was in (F.best.line), kept only when it starts with that move. A move that was played: the move, then the line of the position after it (F.after.line). null when the review
+   holds none. brilKeep: what a card keeps of it - the moves after the Brilliant, as bl (not `line`: a card's line is what the library reads its kind from) */
+function brilLineOf(F,u,missed){try{const lc=String(u||'').toLowerCase();if(!F||!lc)return null;
+  if(missed){const L=F.best&&F.best.line&&F.best.line.ucis;return (Array.isArray(L)&&L.length&&String(L[0]).toLowerCase()===lc)?L.slice(0,16):null;}
+  const L=F.after&&F.after.line&&F.after.line.ucis;return (Array.isArray(L)&&L.length)?[lc].concat(L.slice(0,15)):null;}catch(e){return null;}}
+const brilKeep=(L)=>(Array.isArray(L)&&L.length>1)?{bl:L.slice(1,16)}:{};
+const brilSameLine=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
+/* BR15: A CARD KEPT BEFORE THE REVIEW'S LINE WAS READ closes on the engine's number and "Hard to see, and it holds." Both are taken out as the list is read (brilCardsTidy, and the
+   followed players' store as it loads): what was given stays ("You gave up the bishop for a pawn."), a line the old search wrote ("If Rxc2+, ...") stays, a named fork stays. The
+   review of that game, opened again, writes the new words and brings the line (cardsTake, followBrilMerge). */
+function brilWhyTidy(why){const s=String(why||'');if(!/ the position still read | Hard to see, and it holds\.$/.test(s))return s;
+  return s.replace(/ and the position still read [+\-\u2212]?\d+(?:\.\d+)?(?: for [^.]*)?\./,'.').replace(/\s*Hard to see, and it holds\.$/,'').trim();}
+function brilWinTxt(pos,mv,ucis,g,score){
+  const me=pos.turn,sc=score==null?null:(me==='w'?1:-1)*score,foe=me==='w'?'Black':'White';
+  const stand=brilStand(sc);
+  const sq=(g&&g.gSq)||rc2sq(mv.tr,mv.tc);const R=brilLineRead(pos,ucis||[],sq);const S=R.sans;
+  if(S.length<2)return ['no line',stand?', and '+stand+'.':'.',R];
+  const took=!!R.taken&&R.taken.k===1;let line=[];if(took)line=sacLine(R.poss[2],R.ucis.slice(2)).map(x=>x.replace(/[+#]/g,''));
+  if(R.mate&&S.length%2===1){const n=(S.length+1)/2;
+    if(n===2)return ['mate in 2',(took?'. If ':'. After ')+S[1]+', '+S[2]+' is mate.',R];
+    if(n===3&&took)return ['mate in 3','. If '+S[1]+', '+S[2]+' '+S[3]+', and '+S[4]+' is mate.',R];
+    return ['mate in '+n,'. It is mate in '+(BRIL_NUM[n]||n)+', taken or not.',R];}
+  const leave=!took&&!R.taken;   /* the line never takes it */
+  const lead=took?'. If '+S[1]+(line.length?', '+line.join(' '):'')+', and ':R.taken?'. ':'. '+foe+' does best to leave it, and ';
+  const say=(t)=>lead+(lead==='. '?t[0].toUpperCase()+t.slice(1):t)+'.';
+  const pc=(R.taken&&R.taken.t==='q')?'the queen':(R.taken&&R.taken.t==='r')?'the rook':'the piece';
+  const pawnsOnly=R.L.every(t=>t==='p');
+  if(R.net>=1){if(!R.L.length&&R.back)return ['the piece back and more',say(pc+' comes back with '+brilMen(R.W)+' more'),R];
+    if(!R.L.length)return ['wins material',say('you win '+brilMen(R.W)),R];return ['wins more than it gives',say('you win '+brilMen(R.W)+' for '+brilMen(R.L)),R];}
+  if(R.back&&pawnsOnly)return ['the piece back',took?say('the piece comes back'+(R.L.length?', at the cost of '+brilMen(R.L):'')):'. The piece comes back: '+R.back.san+' takes '+brilMen([R.back.t])+(R.L.length?', at the cost of '+brilMen(R.L):'')+'.',R];
+  const open=R.sh1<=R.sh0-2,king=foe+'\u2019s king is left open';
+  if(R.net===0&&R.W.length)return ['pawns for it'+(open?', open king':''),say('you get '+brilMen(R.W)+' for '+brilMen(R.L,true)+(open?'; '+king:'')),R];
+  if(open){const first=took&&line.length===1&&R.caps.some(c=>c.k===2&&c.t==='p');
+    return ['open king',first?'. If '+S[1]+', '+line[0]+(g&&g.capT==='p'&&g.arm!=='hang'?' takes another':' takes a pawn too')+', and '+king+'.':leave?'. '+foe+' does best to leave it, but the king is left open.':say(king),R];}   /* not "White does best ..., and White's king": one White */
+  if(R.ahead>=3&&sc!=null&&sc>=300)return ['still ahead',say('you are still well ahead'),R];
+  if(leave&&!R.W.length&&!R.L.length&&!(sc!=null&&sc>=100))return ['nothing lost','. '+foe+' does best to leave it, and nothing is lost.',R];   /* never taken, nothing won or lost, and no edge for the score to speak of */
+  return ['by the score',stand?((took||leave)?say(stand):', and '+stand+'.'):(took&&line.length?'. If '+S[1]+', '+line.join(' ')+'.':'.'),R];}
 /* #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19 (Kunal, about 7:50pm EST Thu 19 Nov 2026, on a Puzzles card
    reading "You gave up the knight on g5. If Kxg5, Qd2+ and it is mate in 4.": "you should also then show me if it's made in 4, how it's
    made in 4, because now I don't know"). THE MATE LINE, AS PURE PIECES, so the gate and the measurement run the shipped functions.
@@ -3013,6 +3077,11 @@ function brilLineCheck(game,moves,max){
     return {ok:true,plies,start:game,n:null,lead:0,kind:'line',mate:getStatus(g)==='checkmate'};
   }catch(e){return {ok:false,why:'error'};}
 }
+/* BR15: a solved Brilliant card whose words say "mate in N" plays its STORED line when that line is the mate - the defender's reply, then N-1 moves of the mating side, the last
+   one mate (mateLineCheck, the one door a mate line goes through to the board) - and no engine is asked. moves: the card's line after the Brilliant (engine moves or SAN); n: the
+   claim's N. null when the stored line is not that mate: the engine is asked then, as before. */
+function brilMateLine(game,moves,n){try{if(!(n>=2)||!Array.isArray(moves))return null;const want=2*(n-1);const c=brilLineCheck(game,moves,want);if(!c.ok||c.plies.length!==want)return null;
+  const chk=mateLineCheck(game,c.plies.map(x=>x.uci),n-1,1);return chk.ok?chk:null;}catch(e){return null;}}
 /* what one ply of a brilliant card's line is: its place in the line, the move numbered, and a check or a mate read off the board */
 function brilLineSay(chk,i,no){
   if(!chk||!chk.ok||i<0||i>=chk.plies.length)return '';const p=chk.plies[i];
@@ -4824,7 +4893,10 @@ function brilTradeCard(c){
   let o=null;try{o=brilliantGate(x.pos,x.m,0,0.5,0.5,null,undefined,{tradeTests:false});}catch(e){o=null;}
   return !!(o&&o.isSac);
 }
-function brilCardsTidy(list){if(!Array.isArray(list))return list;const k=list.filter(c=>!(c&&c.missed&&brilTradeCard(c)));return k.length===list.length?list:k;}
+function brilCardsTidy(list){if(!Array.isArray(list))return list;let ch=false;const k=[];
+  for(const c of list){if(c&&c.missed&&brilTradeCard(c)){ch=true;continue;}
+    const w=(c&&typeof c.why==='string')?brilWhyTidy(c.why):null;if(w!=null&&w!==c.why){ch=true;k.push({...c,why:w});}else k.push(c);}   /* BR15: the old number and ending leave a kept card */
+  return ch?k:list;}
 /* batch 18 BR13 (jobs/a-missed-brilliant-open-for-several-moves-in-a-row-makes-one-drill-card-2026-12-20, his Desk 225 pick A, "one card per
    chance", and his words "If this issue is repeated elsewhere please clear that up too"): A CHANCE THAT STAYS OPEN FOR SEVERAL OF HIS MOVES IN A
    ROW IN ONE GAME IS ONE CARD. Cards carry no game id, so "the same game, his next turn" is read off the positions themselves: card B follows card
@@ -4958,8 +5030,8 @@ const FOLLOW_BRIL_MAX=160;
 // The card's sentence is written for the mover ("You gave up the bishop ... for you"); on another player's card it names him instead.
 function brilWhyOf(why,who){
   const s=String(why||''),w=String(who||'').trim();if(!s||!w)return s;
-  return s.replace(/\bYou (gave|give) up\b/g,w+' $1 up').replace(/\bYou (left|leave) the\b/g,w+' $1 the').replace(/\bfor you\b/g,'for '+w)
-    .replace(/\bagainst you\b/g,'against '+w).replace(/\byou are winning\b/g,w+' is winning').replace(/\byou hold\b/g,w+' holds').replace(/\byou keep\b/g,w+' keeps');
+  return s.replace(/\bYou (gave|give) up\b/g,w+' $1 up').replace(/\bYou (left|leave) the\b/g,w+' $1 the').replace(/\bYou (took|played)\b/g,w+' $1')/* BR15: the plain opener of a card whose give claim the board refuses ("You took the pawn on f2") kept its "You" on a followed player's card */.replace(/\bfor you\b/g,'for '+w)
+    .replace(/\bagainst you\b/g,'against '+w).replace(/\b[Yy]ou are\b/g,w+' is').replace(/\b[Yy]ou (hold|keep|win|get|stay)\b/g,(x,v)=>w+' '+v+'s');   /* BR15: you win, you get, you are still well ahead, you stay in the game - at the start of a sentence too */
 }
 /* RV74 (RW8): a card a Black player (or a followed one, by name) kept before scores were White's everywhere says '+3.1 for you' where its bar reads -3.1: said as the bar has it */
 const brilWhiteTxt=(why,side,who)=>{const s=String(why||'');if(side!=='b')return s;const m=/ the position still read ([+-]?)(\d+\.\d) for /.exec(s);if(!m)return s;const a=m.index+m[0].length,w=['you',String(who||'')].find(x=>x&&s.startsWith(x,a));return w?(s.slice(0,m.index)+' the position still read '+(+m[2]===0?'':m[1]==='-'?'+':'-')+m[2]+s.slice(a+w.length)):s;};
@@ -4977,7 +5049,7 @@ function brilShowTxt(p,pos,san){
     if(s){
       s=s.replace(/\bYou gave up\b/g,'You give up').replace(/\bYou left the\b/g,'You leave the').replace(/\bYou took the\b/g,'You take the')
         .replace(/\bYou played\b/g,'You play').replace(/\bthe position still read\b/g,'the position still reads');
-      if(w){const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e+' gave up\\b','g'),w+' gives up').replace(new RegExp(e+' left the\\b','g'),w+' leaves the');}
+      if(w){const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e+' gave up\\b','g'),w+' gives up').replace(new RegExp(e+' left the\\b','g'),w+' leaves the').replace(new RegExp(e+' took the\\b','g'),w+' takes the').replace(new RegExp(e+' played\\b','g'),w+' plays');}
       return mv0+'. '+s;
     }
     const mv=pos&&findMoveBySAN(pos,mv0);
@@ -4999,14 +5071,18 @@ function followWho(acct){const a=String(acct||'');const i=a.indexOf(':');return 
 function followBrilCards(out,positions,plies,uc,acct,pb){
   const cards=[];if(!Array.isArray(out)||!Array.isArray(positions)||!Array.isArray(plies)||(uc!=='w'&&uc!=='b')||!acct)return cards;const who=followWho(acct);if(!who)return cards;
   for(let i=0;i<out.length;i++){const o=out[i],pos=positions[i],pl=plies[i];if(!o||!pos||!pl||!pl.move||pos.turn!==uc)continue;if(!(o.cls&&o.cls.label==='Brilliant'))continue;
-    const m=pl.move,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');let why='';try{why=brilWhyOf(brilCardWhy(o,uc,undefined,{pos,move:m}),who);}catch(e){why='';}
-    cards.push({fen:toFEN(pos),uci:u,label:'Brilliant',who,acct,why,no:Math.floor(((+pb||0)+i)/2)+1,ts:Date.now(),_i:i/* the review row, for the refutation line; dropped before the card is stored */});}
+    const m=pl.move,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||''),bl=brilLineOf(o.fx,u,false);let why='';try{why=brilWhyOf(brilCardWhy(o,uc,bl,{pos,move:m}),who);}catch(e){why='';}   /* BR15: the words from the review's line, and the line kept */
+    cards.push({fen:toFEN(pos),uci:u,label:'Brilliant',who,acct,why,no:Math.floor(((+pb||0)+i)/2)+1,ts:Date.now(),...brilKeep(bl)});}
   return cards;
 }
 // Merge fresh cards into the store: one card a position and move, the newest first, at most FOLLOW_BRIL_MAX.
 function followBrilMerge(prev,add){const P=Array.isArray(prev)?prev.filter(x=>x&&x.fen&&x.uci):[];const A=Array.isArray(add)?add.filter(x=>x&&x.fen&&x.uci):[];
   const seen=new Set(P.map(x=>x.fen+'|'+x.uci));const nw=A.filter(x=>{const k=x.fen+'|'+x.uci;if(seen.has(k))return false;seen.add(k);return true;});
-  return nw.length?[...nw,...P].slice(0,FOLLOW_BRIL_MAX):P;}
+  /* BR15: a card already kept takes the words and the line of a review opened again, when that review holds a line for it; nothing else about it changes */
+  const fresh=new Map(A.map(x=>[x.fen+'|'+x.uci,x]));let up=false;
+  const P2=P.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&Array.isArray(f.bl)&&f.bl.length&&f.why&&(x.why!==f.why||!brilSameLine(x.bl,f.bl))){up=true;return {...x,why:f.why,bl:f.bl};}return x;});
+  return (nw.length||up)?[...nw,...P2].slice(0,FOLLOW_BRIL_MAX):P;}
+const followBrilTidy=(list)=>Array.isArray(list)?list.map(c=>{const w=(c&&typeof c.why==='string')?brilWhyTidy(c.why):null;return (w!=null&&w!==c.why)?{...c,why:w}:c;}):[];   /* BR15: the old number and ending leave a kept card as the store is read */
 /* batch 13 (same job): THE RULES THAT READ THE LINE. king-hunt, attraction, deflection, interference, clearance and positional-sac are
    tagged ONLY when a line is given (the moves that followed, as SAN), so a card with no line reads exactly as it did. What each needs:
    attraction - the king itself takes the piece offered; king-hunt - the enemy king moves three or more times along the line;
@@ -5669,19 +5745,23 @@ function brilliantV1ok(g){
   return g.loss<cap&&s&&g.evAfter>=0.8&&g.evBefore>-1.0&&g.evBefore<4.5;
 }
 /* The practice card's sentence for a Brilliant, from a review row (one builder, used by the review's capture and by the regrade). */
-/* #550 HEX-T-08 (docs/hint-audit-2026-11-12; jobs/brilliant-drill-hint-and-explanation-concrete-2026-11-12): 107 of 129 cards ended "Hard to
-   see, and it holds." with the engine's number in the middle. `ref` is the line that follows the capture ("If Rxc2+, Bxc2 Rxc2+ Kxc2 and you
-   are winning.", brilRefuteTxt below, searched when the card is captured); where the card would otherwise close on that generic phrase, the
-   line replaces the number and the phrase. A mate, a fork, a discovered check or a promotion keeps its own closing, as before. */
-function brilCardWhy(o,mc,ref,pp){   // pp (optional, #554 B3 item 83): {pos, move} - when given, the give claim is checked on the board first
+/* BR15 (batch 18): `line` is the review's own line for the position, engine moves, the Brilliant first (brilLineOf). The closing words are read off it (brilWinTxt), where the
+   card used to print the engine's number and "Hard to see, and it holds." (#549 item 28) or the line of a search of its own (#550 HEX-T-08). With no line the card says how the
+   mover stands by the review's score, in words (brilStand; evalAfter is White's side, in pawns). A fork, a discovered check or a promotion is named only when the line shows
+   nothing won (BRIL_BARE). When the give claim fails on the board (#554 B3 item 83) the plain sentence opens the card as before ("You took the pawn on f2"), and the line's words
+   follow it only when the line itself takes the piece at once ("If Kxf2, Qxd1, and you win the queen ..."): nothing is said of leaving a piece the board says cannot be taken
+   for nothing. Otherwise the plain sentence and how he stands. */
+function brilCardWhy(o,mc,line,pp){   // pp: {pos, move} - the give claim is checked on the board first, and the line is read from pos
   const _g=(o&&o.gate)||{};const _mo=(o&&o.motifs)||[];
   let _gv=null;if(pp&&pp.pos&&pp.move){try{const ck=brilClaimCheck(pp.pos,pp.move,_g,null);if(!ck.give)_gv=brilPlainTxt(pp.pos,pp.move,true);}catch(e){_gv=null;}}
-  const _give=(g,past)=>_gv||brilGiveTxt(g,past);
-  if(ref&&!(_mo.indexOf('mate')>=0||_mo.indexOf('fork')>=0||_mo.indexOf('discovered check')>=0||_mo.indexOf('promotion')>=0))return _give(_g,true)+'. '+ref;
-  const _evM=(o&&typeof o.evalAfter==='number')?(mc==='w'?1:-1)*o.evalAfter:null;
-  const _stand=(_evM==null||_mo.indexOf('mate')>=0)?'':(Math.abs(_evM)>=99?(_evM>0?', and it leads to mate':', and the engine still finds a mate against you'):(' and the position still read '+(mc==='b'?((_evM<0?'+':'')+(-_evM).toFixed(1)):((_evM>0?'+':'')+_evM.toFixed(1)+' for you'))));   /* RV74 (RW8): a Black player's card said +3.1 where its own bar says -3.1; every score is written from White's side (RV47) */
-  return _give(_g,true)+_stand+'. '+
-    (_mo.indexOf('mate')>=0?'It forces mate.':_mo.indexOf('fork')>=0?forkTxt(o.forkT):_mo.indexOf('discovered check')>=0?'A discovered check, which is why it lands so hard.':_mo.indexOf('promotion')>=0?'The pawn promotes.':'Hard to see, and it holds.');
+  if(_mo.indexOf('mate')>=0)return (_gv||brilGiveTxt(_g,true))+'. It forces mate.';
+  const _sc=(o&&typeof o.evalAfter==='number')?Math.round(o.evalAfter*100):null;
+  const _motif=_mo.indexOf('fork')>=0?forkTxt(o.forkT):_mo.indexOf('discovered check')>=0?'A discovered check, which is why it lands so hard.':_mo.indexOf('promotion')>=0?'The pawn promotes.':'';
+  let W=null;if(pp&&pp.pos&&pp.move&&Array.isArray(line)&&line.length>1){try{W=brilWinTxt(pp.pos,pp.move,line,_g,_sc);}catch(e){W=null;}}
+  if(W&&_gv&&!(W[2]&&W[2].taken&&W[2].taken.k===1))W=null;
+  if(W)return (_gv||brilGiveTxt(_g,true))+W[1]+((_motif&&BRIL_BARE.indexOf(W[0])>=0)?' '+_motif:'');
+  const _stand=brilStand(_sc==null?null:(mc==='w'?1:-1)*_sc);
+  return (_gv||brilGiveTxt(_g,true))+(_stand?', and '+_stand:'')+'.'+(_motif?' '+_motif:'');
 }
 // #550 item (88) [jobs/a-game-played-from-a-set-up-position-is-reviewed-and-copied-without-a-fen-header-so-review-fails-at-move-1-2026-11-07]:
 // a move list written from a game that did not start at the initial position carries [SetUp "1"] and [FEN] and is numbered from that
@@ -5753,14 +5833,32 @@ function evCacheWhole(c,N,positions){
   for(let i=0;i<=N;i++){const v=c.evW[i];if(typeof v==='number'&&isFinite(v))continue;let mate=false;try{mate=!!(positions&&positions[i]&&getStatus(positions[i])==='checkmate');}catch(e){}if(!mate)return false;}
   return true;
 }
-function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = the game's Quick review ({evW,bU}, revQuickOf) when `cache` is a deeper review's; with it or with the numbers the deeper review kept (cache.q16) the new side grades by rule E, with neither on the review's own numbers (the fallback)
+/* BR15 (batch 18): A CARD KEPT BEFORE THE REVIEW'S LINE WAS READ GETS ITS WORDS FROM THE STORED REVIEW, so he need not open each of his games again. The pass that goes once through the
+   reviews an older build graded (the regrade preview's, on Review's list) also looks, position by position, for the kept cards that have no line (brilWant), and writes for each what a
+   fresh review writes: the words and the line (brilCardOf; importGame's _cards and followBrilCards do the same from the review in hand). Nothing else about a card changes, a card whose
+   move the review does not call Brilliant there is left as it is, and a card that has its line already is not looked for (brilWordsTake).
+   brilCardOf: g the review's grade of ply i (revGradePly, asked for the missed one too), missed: the one he passed up (g.mbril), else the move that was played; X: revPairs; L: the
+   stored lines, one a position (pvU). The lines are the fact sheet's: a slip looked at again reads its second look's. */
+function brilCardOf(res,X,L,i,g,missed){try{const pos=res.positions[i],x=X.P[i],m=missed?(g&&g.mbril&&g.mbril.move):(g&&g.cls&&g.cls.label==='Brilliant'?res.plies[i].move:null);if(!m||!x||!Array.isArray(L))return null;const u=_moveU(m);
+  const post=x.pv1!==undefined?x.pv1:revLineAt(res,X,L,i+1),pre=x.pv!==undefined?x.pv:x.held?[x.b].concat(post||[]):revLineAt(res,X,L,i),has=(l)=>Array.isArray(l)&&l.length>0;
+  const line=missed?(has(pre)&&String(pre[0]).toLowerCase()===u?pre.slice(0,16):null):has(post)?[u].concat(post.slice(0,15)):null;
+  const o=missed?{gate:g.mbril.gate,motifs:moveMotifs(pos,m),evalAfter:g.evalBefore,forkT:forkTargets(pos,m)}:g;
+  return {uci:u,why:brilCardWhy(o,pos.turn,line,{pos,move:m}),...brilKeep(line)};}catch(e){return null;}}
+const brilHasLine=(c)=>Array.isArray(c.bl)&&c.bl.length>0;
+/* one card on two phones (syncMerge puts it together field by field, the newer list's fields last): the phone that has not read the line yet has only 'You gave up the bishop for a pawn.',
+   and its list is often the newer one (its start takes the old ending out). The words and the line come together from the copy that has the line, whichever list is newer. */
+function brilMergeWords(mg,a,b){const h=brilHasLine(a),g=brilHasLine(b);if(h===g)return;const w=h?a:b;if(w.why){mg.why=w.why;mg.bl=w.bl;}}
+function brilWant(...lists){const m=new Map();for(const l of lists)for(const c of (Array.isArray(l)?l:[]))if(c&&c.fen&&c.uci&&!brilHasLine(c))m.set(c.fen,(m.get(c.fen)||[]).concat({uci:String(c.uci).toLowerCase(),missed:!!c.missed}));return m.size?m:null;}
+function brilWordsTake(list,words){if(!Array.isArray(list)||!Array.isArray(words)||!words.length)return list;const W=new Map(words.map(w=>[w.fen+'|'+w.uci,w]));let up=false;
+  const out=list.map(c=>{const w=(c&&c.fen&&c.uci&&!brilHasLine(c))?W.get(c.fen+'|'+String(c.uci).toLowerCase()):null;if(!w||!w.why||!brilHasLine(w))return c;up=true;return {...c,why:c.who?brilWhyOf(w.why,c.who):w.why,bl:w.bl};});return up?out:list;}
+function regradeGame(res,cache,userColor,rule,oldVer,quick,want){   // want (BR15): brilWant's map; with it the answer carries `words`, [{fen,uci,why,bl}]   // BR10: quick = the game's Quick review ({evW,bU}, revQuickOf) when `cache` is a deeper review's; with it or with the numbers the deeper review kept (cache.q16) the new side grades by rule E, with neither on the review's own numbers (the fallback)
   const q=(quick||(cache&&cache.q16))?{quick:quick||null,kept:(cache&&cache.q16)||null}:null;
    // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
   if(!res||!res.plies||!res.plies.length||!cache||!cache.evW)return null;
   const N=res.plies.length;if(cache.evW.length!==N+1)return null;if(!evCacheWhole(cache,N,res.positions))return null;   /* #554: a hole is not read as 0 */
   const evW=cache.evW.slice();
   for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}   // the #371 read patch importGame applies
-  const changes=[],delta={bril:0,great:0,inacc:0,mist:0,blun:0,obril:0,best:0,grt:0},rows=[];
+  const changes=[],delta={bril:0,great:0,inacc:0,mist:0,blun:0,obril:0,best:0,grt:0},rows=[],words=[];
   /* #550 antagonist A round 2 (P2): the Best/Great split is the summary's (effLabel over the game's own book plies), so a book-range ply that a regrade moves
      between Brilliant and Best/Great moves the split only where the summary would have counted it */
   let _bk=0;try{_bk=(res.positions&&res.positions[0]&&toFEN(res.positions[0]).split(' ')[0]===START_PLACEMENT)?(openingBookPlies(res.plies.map(p=>p.san),res.positions)||0):0;}catch(e){_bk=0;}
@@ -5772,6 +5870,7 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
     const nw=revGradePly(res,_prs,i,false,q,null,rule);   // rule: the app's own (BRIL_RULE) unless a caller names one; RV52: on the move's own two scores
     const ol=_oV>=8?revGradePly(res,_prs,i,false,q,null,_oR,_hO):_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);
+    if(want)for(const c of want.get(toFEN(pos))||[]){const w=brilCardOf(res,_prs,cache.pvU,i,c.missed?revGradePly(res,_prs,i,true,q,null,rule):nw,c.missed);if(w&&w.uci===c.uci&&brilHasLine(w))words.push({fen:toFEN(pos),...w});}   /* BR15 */
     const NL=nw.cls.label,OL=ol.cls.label;if(i<_bkO&&bookBreaks(OL))_bkO=i;if(i<_bkN&&bookBreaks(NL))_bkN=i;if(NL===OL)continue;
     const mc=pos.turn,mine=!userColor||mc===userColor;   // #549 item (66): the position's side to move, so a set-up game starting with Black is attributed right
     if(mine){const a=_tallyBucket(OL),b=_tallyBucket(NL);if(a)delta[a]--;if(b)delta[b]++;const a2=_tallySplit(effLabel(ol.cls,i,_bkO)),b2=_tallySplit(effLabel(nw.cls,i,_bkN));if(a2)delta[a2]--;if(b2)delta[b2]++;}
@@ -5779,11 +5878,12 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
     if(OL==='Brilliant'||NL==='Brilliant'){
       const m=pl,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');
       const lm=i>0&&res.plies[i-1]?res.plies[i-1].move:null;
+      const _bc=NL==='Brilliant'?brilCardOf(res,_prs,Array.isArray(cache.pvU)?cache.pvU:[],i,nw,false):null;   /* BR15: the words and the line of the stored review */
       changes.push({i,no:Math.floor(((res.plyBase||0)+i)/2)+1,side:mc,mine,san:res.plies[i].san,from:OL,to:NL,fen:toFEN(pos),uci:u,
-        last:lm?{fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc}:null,why:NL==='Brilliant'?brilCardWhy(nw,mc,undefined,{pos,move:m}):null});
+        last:lm?{fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc}:null,why:NL==='Brilliant'?((_bc&&_bc.why)||brilCardWhy(nw,mc,null,{pos,move:m})):null,...(_bc&&_bc.bl?{bl:_bc.bl}:{})});
     }
   }
-  return {changes,delta,plies:N};
+  return {changes,delta,plies:N,...(want?{words}:{})};
 }
 // Background tally of a game's move quality for the USER (or all moves if color unknown). Yields periodically so it can run without freezing the UI.
 async function analyzeGameCounts(pgn,userColor){
@@ -9335,7 +9435,7 @@ function AppMain(){
       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
       case 'ct_sound':setSoundOn(v!=='0');break;
       case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
-      case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
+      case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
       default:break;}};
   /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): WHAT THE ACCOUNT KEEPS BESIDE ctProgress - the board
@@ -10235,7 +10335,7 @@ function AppMain(){
   const [lastReview,setLastReview]=useState(null);
   const [myBrilliant,setMyBrilliant]=useState(()=>listRead('ct_mybrilliancies',brilTidy));   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
   useEffect(()=>{const m=brilTidy(myBrilliant);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
-  const [followBril,setFollowBril]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(FOLLOW_BRIL_K)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}});   /* batch 13 q4: the followed players' Brilliant moves (their own store, never his list) */
+  const [followBril,setFollowBril]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(FOLLOW_BRIL_K)||'[]');return Array.isArray(v)?followBrilTidy(v):[];}catch(e){return [];}});   /* batch 13 q4: the followed players' Brilliant moves (their own store, never his list) */
   const [ply,_setPlyRaw]=useState(0);
   /* #376 PLY LOG - TEMPORARY, WITH AN EXPIRY. REMOVE IT WHEN KUNAL CERTIFIES k12 CLOSED ON HIS OWN PHONE.
      His decision, 2026-09-13: keep the instrumentation because his phone is the one place with no other
@@ -12970,12 +13070,12 @@ function AppMain(){
      finder's container, and any phone slower than this one - the line recommended the recapture the review
      calls a blunder, and it walks into 16.Qb8+ Nxb8 17.Rd8#. `depth` (optional) searches to the review's
      own depth instead, with sfEval1's 20 s stuck-worker guard; callers that pass none are unchanged. */
-  const sfBestLine=(fen,movetime,onScore,onDone,depth)=>new Promise(resolve=>{
+  const sfBestLine=(fen,movetime,onScore,onDone,depth,long)=>new Promise(resolve=>{   /* BR15 `long`: resolve the LONGEST line the search printed that starts with its best move (a card's line to play out), not the last one */
     const _say=(ok)=>{if(onDone)try{onDone(!!ok);}catch(e){}};
     const w=sfAnaRef.current;
     if(!w||!sfAnaReadyRef.current){_say(false);resolve(null);return;}
     try{const _p=sfAnaAbortRef.current;if(_p)_p();}catch(e){}
-    let line=null,done=false;
+    let line=null,done=false;const longs={};
     sfAnaBusyRef.current=true;
     const finish=(r,ok)=>{if(done)return;done=true;sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearTimeout(to);_say(ok);resolve(r);};
     const _abort=()=>finish(null,false); sfAnaAbortRef.current=_abort;
@@ -12986,7 +13086,7 @@ function AppMain(){
        must not be read as this query's. Here it matters doubly, because `pv` ACCUMULATES into `line` and the
        timeout resolves whatever `line` holds: a stray pv from the old search would have been returned as this
        position's principal variation. */
-    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}sfAnaCbRef.current={score:(sc)=>{if(!started){if(sc&&sc.depth!=null&&sc.depth<=1)started=true;else return;}if(onScore)try{onScore(sc);}catch(e){}},pv:(arr)=>{if(!started)return;if(arr&&arr.length)line=arr;},best:(bm)=>{if(!started)return;finish(line||(bm&&bm!=='(none)'?[bm]:null),true);}};try{w.postMessage('setoption name UCI_LimitStrength value false');if(engDet())w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
+    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}sfAnaCbRef.current={score:(sc)=>{if(!started){if(sc&&sc.depth!=null&&sc.depth<=1)started=true;else return;}if(onScore)try{onScore(sc);}catch(e){}},pv:(arr)=>{if(!started)return;if(arr&&arr.length){line=arr;if(long&&(!longs[arr[0]]||arr.length>longs[arr[0]].length))longs[arr[0]]=arr;}},best:(bm)=>{if(!started)return;const k=(bm&&bm!=='(none)')?bm:null,lg=(long&&k)?longs[k]:null;finish((lg&&(!line||line[0]!==k||lg.length>line.length))?lg:(line||(k?[k]:null)),true);}};try{w.postMessage('setoption name UCI_LimitStrength value false');if(engDet())w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
   });
   // ── #343: parallel review workers ────────────────────────────────────────
   // A game review is 60-80 INDEPENDENT position evaluations, so it parallelises almost perfectly.
@@ -13092,10 +13192,10 @@ function AppMain(){
           return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
         if(gone&&gone.length){const D=new Set(gone);setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&D.has(x.fen+'|'+x.uci)));return k.length===prev.length?prev:k;});}
         if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
-          /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
-             is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
+          /* BR15: a card already in the deck takes the words and the line of the fresh capture when the same position is reviewed again and the review holds a line
+             for it (the mistakes merge above does the same for a missing why); nothing else about it changes. (#550 HEX-T-08 did this for a card closing on the old phrase.) */
           const fresh=new Map(bril.map(c=>[c.fen+'|'+c.uci,c]));let up=false;
-          const prev2=prev.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&/Hard to see, and it holds\.$/.test(x.why||'')&&f.why&&!/Hard to see, and it holds\.$/.test(f.why)){up=true;return {...x,why:f.why};}return x;});
+          const prev2=prev.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&Array.isArray(f.bl)&&f.bl.length&&f.why&&(x.why!==f.why||!brilSameLine(x.bl,f.bl))){up=true;return {...x,why:f.why,bl:f.bl};}return x;});
           return (add.length||up)?[...add,...prev2].slice(0,80):prev;});
   };
   /* batch 18 RV71: A PASTE OF SEVERAL GAMES. Only the first one was read, and nothing said so. The first that can be read is reviewed, as before; the others go into Your games while it
@@ -13689,8 +13789,9 @@ function AppMain(){
              fields give it, so the drill asks him to find the Brilliant he missed. */
           if(MISSED_BRIL&&out[i].mbril&&out[i].mbril.move&&res.positions[i]&&L!=='Brilliant'){
             const mm=out[i].mbril.move,mu=rc2sq(mm.fr,mm.fc)+rc2sq(mm.tr,mm.tc)+(mm.promo||'');let _pl='';try{_pl=toSAN(res.positions[i],res.plies[i].move,applyMove(res.positions[i].board,res.plies[i].move));}catch(e){}
-            let _mw='';try{_mw=brilCardWhy({gate:out[i].mbril.gate,motifs:moveMotifs(res.positions[i],mm),evalAfter:out[i].evalBefore,forkT:forkTargets(res.positions[i],mm)},mc,undefined,{pos:res.positions[i],move:mm});}catch(e){_mw='';}
-            bril.push({fen:toFEN(res.positions[i]),uci:mu,label:'Brilliant',missed:true,played:_pl,ts:Date.now(),last:lastOf(i),why:_mw,no:Math.floor((_pb+i)/2)+1,_o:{gate:out[i].mbril.gate,motifs:moveMotifs(res.positions[i],mm),evalAfter:out[i].evalBefore,forkT:forkTargets(res.positions[i],mm)},_mc:mc/* #550 HEX-T-08: dropped before the card is stored */});
+            const _ml=brilLineOf(out[i].fx,mu,true);   /* BR15: the review's own line for this position, the Brilliant first; the score is the position's (the best move keeps it) */
+            let _mw='';try{_mw=brilCardWhy({gate:out[i].mbril.gate,motifs:moveMotifs(res.positions[i],mm),evalAfter:out[i].evalBefore,forkT:forkTargets(res.positions[i],mm)},mc,_ml,{pos:res.positions[i],move:mm});}catch(e){_mw='';}
+            bril.push({fen:toFEN(res.positions[i]),uci:mu,label:'Brilliant',missed:true,played:_pl,ts:Date.now(),last:lastOf(i),why:_mw,no:Math.floor((_pb+i)/2)+1,...brilKeep(_ml)});
           }
           if(L==='Brilliant'&&res.plies[i]&&res.positions[i]){
             const m=res.plies[i].move,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');
@@ -13698,8 +13799,9 @@ function AppMain(){
             /* #549 item (28): the practice card's sentence (brilCardWhy): in the MOVER's frame, a mate in words, the piece given named
                and a fork's two targets with it. evalAfter is White's frame, so a Black brilliancy used to read as a minus number for the
                player who made it, and a mating line read "+99.0". */
-            const _why=brilCardWhy(out[i],mc,undefined,res.positions[i]&&res.plies[i]?{pos:res.positions[i],move:res.plies[i].move}:null);
-            bril.push({fen:toFEN(res.positions[i]),uci:u,label:'Brilliant',ts:Date.now(),last:lastOf(i),why:_why,no:Math.floor((_pb+i)/2)+1/* final-read antagonist A veto: brilliant cards carry their move number too */,_o:out[i],_mc:mc/* #550 HEX-T-08: dropped before the card is stored */});
+            const _bl=brilLineOf(out[i].fx,u,false);   /* BR15: his move, then the review's line of the position after it */
+            const _why=brilCardWhy(out[i],mc,_bl,res.positions[i]&&res.plies[i]?{pos:res.positions[i],move:res.plies[i].move}:null);
+            bril.push({fen:toFEN(res.positions[i]),uci:u,label:'Brilliant',ts:Date.now(),last:lastOf(i),why:_why,no:Math.floor((_pb+i)/2)+1/* final-read antagonist A veto: brilliant cards carry their move number too */,...brilKeep(_bl)});
           }
         }
         /* #548 item (125): each new card carries the next two or three moves of the better line, from a short engine search on the
@@ -13713,15 +13815,7 @@ function AppMain(){
           const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;const fa=toFEN(makeMove(g0,m0));
           const tail=async(ms)=>{const pv=await sfBestLine(fa,ms);return pv&&pv.length?bestLineTail(c.fen,[c.uci,...pv],3,c.no,c.uci):'';};
           let t=await tail(300);if(!t)t=await tail(900);/* a 300ms pv can stop after one reply; one longer try */if(t)c.line=t;}catch(e){}}}
-        /* #550 HEX-T-08: a Brilliant card whose sentence would close on "Hard to see, and it holds." gets the line that follows the capture
-           instead, from one 700ms search (the review's own sacRun budget) on the position after the capture brilTaker names. Bounded like the
-           mistake cards above: 12 cards, the analysis engine up; a card whose search gives no real answer keeps the sentence it had. */
-        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){if(_anaStop.on)break;try{
-          if(!c._o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
-          const t=brilTaker(g0,m0,c._o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
-          const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(o)=>{ok=o;});
-          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilCardWhy(c._o,c._mc,rt,{pos:g0,move:m0});}catch(e){}}}
-        for(const c of bril){delete c._o;delete c._mc;}
+        /* BR15: no search for a Brilliant card here any more - its words are read off the review's own line as the card is made (brilCardWhy), and the card keeps that line (bl) */
         return [caps,bril];};
       /* RV65: the listed accounts this game belongs to, the one it is shown for first, each with its side. His own side feeds his drills. When none is his yet, each account he has not
          answered about keeps its own side's cards until he does; the answer may come while the engine writes their lines, so it is read again after them. */
@@ -13741,13 +13835,6 @@ function AppMain(){
         /* batch 13 q4 (his Desk answer, 19 Nov): a game of a player he follows - an account he marked not his - keeps THAT player's Brilliant
            moves for the followed players' shelf of the library, never for his own pools */
         const fc=followBrilCards(out,res.positions,res.plies,sd,id,_pb);
-        /* the same refutation line his own cards get (#550 HEX-T-08, above): a card that would close on the generic phrase takes the line after the capture */
-        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){if(_anaStop.on)break;try{const o=out[c._i];
-          if(!o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
-          const t=brilTaker(g0,m0,o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
-          const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(x)=>{ok=x;});
-          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,sd,rt,{pos:g0,move:m0}),c.who);}catch(e){}}}
-        for(const c of fc)delete c._i;
         if(fc.length)setFollowBril(prev=>followBrilMerge(prev,fc));
       }
     }catch(e){}
@@ -14519,6 +14606,7 @@ function AppMain(){
     if(!_libReady){await libLoad();if(dead)return;}   /* batch 17 SP1: the regrade's book plies read the lesson library's lines */
     const GS=gameStatsRef.current||{};const all=evalCacheAll();const games=[];let noCache=0;
     const _cacheEmpty=!all||Object.keys(all).length===0;let _t0=performance.now();
+    const _want=_cacheEmpty?null:brilWant(myBrilliant,followBril),_bw=[];try{   /* BR15: the kept Brilliant cards with no line yet; the words this pass finds for them are put in at its end, however it ends */
     for(const g of ccGames){
       if(dead)return;
       const k=gkey(g),st=GS[k];if(!st||st.src!=='review'||gradeVerOf(st)>=GRADE_VER||sideOff(k,gameInfo(g).userColor)/* RV65: counted again whole, above */)continue;
@@ -14531,12 +14619,14 @@ function AppMain(){
          review is running or open, as the estimate pass above already waits for analyzingRef; its sheet only shows on the list anyway. */
       while(!dead&&(analyzingRef.current||regradeHoldRef.current))await new Promise(r=>setTimeout(r,200));
       if(dead){regradeSeenRef.current.delete(k);return;}_t0=performance.now();
-      let r=null;try{const _st=pgnStart(g.pgn);/* #549 item (66): a set-up game is regraded from its [FEN] header, under its own cache key */const sans=_st.err?null:parsePGN(g.pgn);const res=sans&&sans.length?loadSANs(sans,_st.game):null;if(res){res.plyBase=_st.game?_st.plyBase:0;}if(res&&res.plies.length){const _kb=evalCacheKey(res.plies,_st.fen);r=regradeGame(res,all[revCacheKey(_kb,st.dp)]||null,/* #553: the pass this tally was graded from (st.dp, its level), not always the Quick one */gameInfo(g).userColor,undefined,gradeVerOf(st),/* BR10: a deeper review reads the game's Quick numbers */revLevel(st.dp)>0?revQuickOf(all[_kb],res.plies.length,res.positions):null);}}catch(e){r=null;}
+      let r=null;try{const _st=pgnStart(g.pgn);/* #549 item (66): a set-up game is regraded from its [FEN] header, under its own cache key */const sans=_st.err?null:parsePGN(g.pgn);const res=sans&&sans.length?loadSANs(sans,_st.game):null;if(res){res.plyBase=_st.game?_st.plyBase:0;}if(res&&res.plies.length){const _kb=evalCacheKey(res.plies,_st.fen);r=regradeGame(res,all[revCacheKey(_kb,st.dp)]||null,/* #553: the pass this tally was graded from (st.dp, its level), not always the Quick one */gameInfo(g).userColor,undefined,gradeVerOf(st),/* BR10: a deeper review reads the game's Quick numbers */revLevel(st.dp)>0?revQuickOf(all[_kb],res.plies.length,res.positions):null,_want);}}catch(e){r=null;}
       if(!r){noCache++;continue;}
+      if(r.words){_bw.push(...r.words);delete r.words;}
       if(!r.changes.length){recordGameStats(k,{...st});continue;}   // restamp: the same tally under the new version
       const info=gameInfo(g);
       games.push({key:k,opp:info.opp||(g.white+' v '+g.black),date:g.date||0,acct:g.acct?acctId(g.src,g.acct):null,...r});
     }
+    }finally{if(_bw.length){setMyBrilliant(p=>brilWordsTake(p,_bw));setFollowBril(p=>brilWordsTake(p,_bw));}}
     if(!dead&&games.length)setRegrade(prev=>prev?{games:[...prev.games,...games],noCache:prev.noCache+noCache}:{games,noCache});
     })();
     return()=>{dead=true;};
@@ -14553,7 +14643,7 @@ function AppMain(){
       if(_notMine)continue;const _add=[],_gone=[];
       for(const c of G.changes){if(!c.mine)continue;
         if(c.from==='Brilliant')_gone.push(c.fen+'|'+c.uci);
-        else if(c.to==='Brilliant')_add.push({fen:c.fen,uci:c.uci,label:'Brilliant',ts:Date.now(),last:c.last,why:c.why,no:c.no});}
+        else if(c.to==='Brilliant')_add.push({fen:c.fen,uci:c.uci,label:'Brilliant',ts:Date.now(),last:c.last,why:c.why,no:c.no,...(c.bl?{bl:c.bl}:{})});}
       if(_ask)acctWaitPut(G.acct,[],_add,_gone);else{addB.push(..._add);_gone.forEach(x=>dropB.add(x));}
     }
     if(addB.length||dropB.size)setMyBrilliant(prev=>{const kept=prev.filter(x=>!dropB.has(x.fen+'|'+x.uci));const seen=new Set(kept.map(x=>x.fen));const add=addB.filter(c=>!seen.has(c.fen));return [...add,...kept].slice(0,80);});
@@ -16674,6 +16764,9 @@ function AppMain(){
        verdict is the move's own explanation or nothing at all. The motif and level chips are dropped on EVERY own-game card:
        _themeLabel(['mix']) and _lvlR(null) print the same two words on all of them. '✓ solved before' still varies, so it stays. */
     o.motif=null;o.level=null;
+    /* BR15: his own card (and a followed player's) plays the review's line it kept (bl: engine moves after the Brilliant) where a famous card plays its game's moves; blEng says the
+       line is the engine's, so a "mate in N" in the card's words may be played from it (brilMateLine). Set here, not in the long line above: seven other jobs' breaks are cut from it. */
+    if(isB&&!o.bline&&Array.isArray(m.bl)&&m.bl.length){o.bline=m.bl;o.blEng=true;}
     /* #550 item (51): the review's second move rides on the card only when it is a legal move here and not the stored one */
     if(!isB&&m.alt2&&m.alt2.uci&&m.alt2.uci!==m.uci&&uciToMove(g,m.alt2.uci))o.alt2={san:m.alt2.san,label:m.alt2.label};
     return o;}catch(e){return null;}};
@@ -16725,26 +16818,32 @@ function AppMain(){
     const cl=on?mateClaim(puzMsg):null;
     /* #554 B3 item 114: a solved BRILLIANT card with no mate claim plays its line - the famous card's stored line at once, his own card's
        from one engine search after his move (1200ms, 6 plies) - through the same player (kind 'line'). */
+    /* BR15 (the lead's addition, seen on his own solved 17.Bxh7+ card, where the round Play button did not come): his own card plays the line the review kept for it - at once,
+       with no engine - also when its words say "mate in N" (brilMateLine: the stored line must be that mate). The engine is asked only where no line is stored; there the longest
+       line the search printed for its best move is kept (a last, deeper line is often one or two moves long), and an engine that was not loaded in time is asked for once more. */
+    const anaUp=async(isDead)=>{let up=await ensureAna();if(!up&&!isDead()&&sfAnaRef.current)up=await ensureAna(250);return up&&!isDead();};
     if(!cl&&on&&curPuz.brill){const base=game,key=toFEN(base)+'|'+puzMsg+'|line';
       if(pzLine&&pzLine.key===key)return;setPzLine(null);setPzPlay(false);
       const no=curPuz.cardNo?(base.turn==='b'?curPuz.cardNo:curPuz.cardNo+1):1;
       if(curPuz.bline){const chk=brilLineCheck(base,curPuz.bline,16);if(chk.ok)setPzLine({key,chk,no,i:null,last:lastMv,kind:'line'});return;}
       let dead=false;
-      (async()=>{try{const st=getStatus(base);if(st==='checkmate'||st==='stalemate')return;if(!(await ensureAna())||dead)return;
-        const pv=await sfBestLine(toFEN(base),1200);if(dead)return;const chk=brilLineCheck(base,pv||[],6);
+      (async()=>{try{const st=getStatus(base);if(st==='checkmate'||st==='stalemate')return;if(!(await anaUp(()=>dead)))return;
+        const pv=await sfBestLine(toFEN(base),1200,null,null,undefined,true);if(dead)return;const chk=brilLineCheck(base,pv||[],6);
         if(chk.ok&&chk.plies.length>=2)setPzLine({key,chk,no,i:null,last:lastMv,kind:'line'});}catch(e){}})();
       return()=>{dead=true;};}
     if(!cl){setPzLine(null);return;}
     const base=game,key=toFEN(base)+'|'+puzMsg;
     if(pzLine&&pzLine.key===key)return;
     setPzLine(null);
+    if(curPuz.brill&&curPuz.blEng&&!cl.reply){const chk=brilMateLine(base,curPuz.bline,cl.n);   /* BR15: the stored line is the mate the words claim */
+      if(chk){const no=curPuz.cardNo?(base.turn==='b'?curPuz.cardNo:curPuz.cardNo+1):1;setPzLine({key,chk,no,i:null,last:lastMv});return;}}
     let dead=false;
     (async()=>{try{
       let start=base,pre=[],n=cl.n,lead=1;
       if(cl.reply){const rm=findMoveBySAN(base,cl.reply);if(!rm)return;pre=[_mvUci(rm)];start=makeMove(base,rm);}
       else{if(cl.n<2)return;n=cl.n-1;}
       const st=getStatus(start);if(st==='checkmate'||st==='stalemate')return;
-      if(!(await ensureAna())||dead)return;
+      if(!(await anaUp(()=>dead)))return;
       for(const ms of [1200,3000]){
         const pv=await sfBestLine(toFEN(start),ms);if(dead)return;
         const chk=mateLineCheck(base,pre.concat(pv||[]),n,lead);

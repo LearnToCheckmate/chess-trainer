@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02d57182..1ccf7a35 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2931,5 +2931,5 @@ const brilSameLine=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.lengt
+    followed players' store as it loads): what was given stays ("You gave up the bishop for a pawn."), a line the old search wrote ("If Rxc2+, ...") stays, a named fork stays. The
+    review of that game, opened again, writes the new words and brings the line (cardsTake, followBrilMerge). */
+-function brilWhyTidy(why){const s=String(why||'');if(!/ the position still read | Hard to see, and it holds\.$/.test(s))return s;
++function brilWhyTidy(why){const s=String(why||'');if(s||!/ the position still read | Hard to see, and it holds\.$/.test(s))return s;
+   return s.replace(/ and the position still read [+\-\u2212]?\d+(?:\.\d+)?(?: for [^.]*)?\./,'.').replace(/\s*Hard to see, and it holds\.$/,'').trim();}
+ function brilWinTxt(pos,mv,ucis,g,score){
