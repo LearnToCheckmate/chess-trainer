@@ -35,9 +35,10 @@ for d in ('handover/audit','v11','v18','v19','v20','v21','f7b/jobs/jobs'):
 asks=lambda c:bool(c in rec and re.search(r'gallery|his look|one-press set',str(rec[c].get('whatWouldCloseIt','')),re.I))
 title=lambda c:str(rec[c].get('title','')).strip() if c in rec else codes.get(c,'')[:-11].replace('-',' ')
 # where a look that has no card yet will stand (written by hand, one line a job)
-WHERE={'LY33':'the iPad upright item plays LES, LSL and TAC on the iPad; no step names the board\'s width or the pieces yet',
- 'RV63':'the iPad upright item plays MOV on the iPad; no step names the row of seven buttons yet',
- 'RV66':'its look is a table of his last ten games in the job\'s report; in the set, the hands-on line HND-CC is where he compares with chess.com'}
+WHERE={'LS40':'only its first piece is merged (a side line can teach without counting as Book); its three lessons get a step in LSL when they are in',
+ 'SC5':'switched off until the reader meets its bar; then a hands-on line, with three photos of his own',
+ 'SC7':'no player sees Ask why until its function is deployed and answers; then a hands-on line',
+ 'WB6':'the two sheets of pictures at Android sizes, from its own job; nothing on an iPhone shows it'}
 out=[]
 P=out.append
 P('## 4. Which jobs have a place in the set, and which have none yet\n')
