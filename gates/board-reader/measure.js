@@ -1,5 +1,5 @@
 // gates/board-reader/measure.js - SC5 (batch 18, B18). COUNTS WHAT THE SHIPPED READER GETS RIGHT, square by square, on pictures it never saw.
-//   node gates/board-reader/measure.js <reader file> <pictures folder> [--out figures.json] [--finder-only] [--worst N] [--part i/n] [--join a.json,b.json]
+//   node gates/board-reader/measure.js <reader file> <pictures folder>[,<another>] [--out figures.json] [--finder-only] [--worst N] [--part i/n] [--join a.json,b.json] [--beside c.json]
 // <reader file> is board-reader-1.js (or gates/board-reader/reader.src.js for the finder alone: it has no weights). <pictures folder> is
 // what `python3 -I gates/board-reader/make.py test <work> <folder> <n> <seed> <role>` wrote: raw grey pictures and index.json with each
 // picture's kind, set, true corners and true squares. NOTHING HERE DRAWS A PICTURE OR KNOWS A PIECE SET: the reader is run as the app
@@ -15,20 +15,22 @@
 //   side      which side is at the bottom: told right, told wrong, asked
 //   refused   pictures the app would say it cannot read (chess.jsx scanPoor: the pieces, one with another, less sure than SCAN_KNOWN); known: the least
 //             and the most of that number over the pictures. A folder of wooden boards is measured the same way: there every picture should be refused.
-// --part i/n reads every n-th picture from the i-th on, so that a long count fits the short line; --join puts such parts together.
+// --part i/n reads every n-th picture from the i-th on, so that a long count fits the short line; --join puts such parts together. --beside takes what another count wrote (the sets that were
+// never trained on but looked at while tuning, the app's Classic among them) into the record on lines of its own: it is not counted in the bar.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const a=process.argv.slice(2);const opt=(n,d)=>{const i=a.indexOf(n);return i>=0?a[i+1]:d;};
 if(a.length<2){console.error('usage: node gates/board-reader/measure.js <reader file> <pictures folder> [--out file] [--finder-only] [--worst N] [--part i/n] [--join a,b]');process.exit(2);}
-const R=require(path.resolve(a[0]));const dir=path.resolve(a[1]);const finderOnly=a.includes('--finder-only'),outFile=opt('--out',null),worstN=+opt('--worst',0),[pi,pn]=opt('--part','0/1').split('/').map(Number),join=opt('--join','');
-const idx=JSON.parse(fs.readFileSync(path.join(dir,'index.json'),'utf8'));const C=R.CLASSES;
+const R=require(path.resolve(a[0]));const dirs=a[1].split(',').map(d=>path.resolve(d)),dir=dirs[0];const finderOnly=a.includes('--finder-only'),outFile=opt('--out',null),worstN=+opt('--worst',0),[pi,pn]=opt('--part','0/1').split('/').map(Number),join=opt('--join',''),beside=opt('--beside',null);
+const all=dirs.map(d=>Object.assign(JSON.parse(fs.readFileSync(path.join(d,'index.json'),'utf8')),{dir:d}));for(const x of all)for(const p of x.pictures)p.dir=x.dir;
+const idx={sets:[...new Set(all.flatMap(x=>x.sets))],role:all.map(x=>x.role).join(','),seed:all.map(x=>x.seed).join(','),pictures:all.flatMap(x=>x.pictures)};const C=R.CLASSES;
 const app=fs.readFileSync(path.join(__dirname,'..','..','chess.jsx'),'utf8');const num=(n)=>+((new RegExp('\\b'+n+'=([\\d.]+)')).exec(app)||[])[1];const SURE=num('SCAN_SURE')||0.9,KNOWN=num('SCAN_KNOWN')||0.74;   // the app's own numbers
 const F0={pics:0,sq:0,right:0,alone:0,noDrag:0,drag:0,notFound:0,boards:0,wrong:0,caught:0,marked:0,sideRight:0,sideWrong:0,sideAsk:0,refused:0,ms:0};const LOW={leastKnown:1,mostKnown:0};
 let T={};const bump=(k,f,v)=>{const o=T[k]||(T[k]=Object.assign({},F0,LOW));o[f]+=v;};const know=(k,lo,hi)=>{const o=T[k];o.leastKnown=Math.min(o.leastKnown,lo);o.mostKnown=Math.max(o.mostKnown,hi);};const worst=[];let n=0;const t0=Date.now();
 let sd=20261224;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;};
 if(join){for(const f of join.split(',')){const j=JSON.parse(fs.readFileSync(f,'utf8'));n+=j.pictures.n;for(const k in j.groups){for(const x in F0)bump(k,x,j.groups[k][x]);know(k,j.groups[k].leastKnown,j.groups[k].mostKnown);}}}
 else idx.pictures.forEach((p,at)=>{const u=[0,0,0,0,0,0,0,0].map(rnd);if(at%pn!==pi)return;
-  const buf=fs.readFileSync(path.join(dir,p.name+'.gray'));const w=buf.readUInt32LE(0),h=buf.readUInt32LE(4);const g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=buf[8+i];
+  const buf=fs.readFileSync(path.join(p.dir,p.name+'.gray'));const w=buf.readUInt32LE(0),h=buf.readUInt32LE(4);const g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=buf[8+i];
   const keys=['all','kind:'+p.kind,'set:'+p.set,p.kind+'/'+p.set];const side=Math.hypot(p.corners[1][0]-p.corners[0][0],p.corners[1][1]-p.corners[0][1]);
   const F=R.find(g,w,h);let off=1;if(F.found){off=0;for(let k=0;k<4;k++)off=Math.max(off,Math.hypot(F.corners[k][0]-p.corners[k][0],F.corners[k][1]-p.corners[k][1])/side);}
   const drag=!F.found||off>0.025;for(const k of keys){bump(k,'pics',1);bump(k,'sq',64);bump(k,'drag',drag?1:0);bump(k,'notFound',F.found?0:1);}n++;
@@ -41,9 +43,9 @@ else idx.pictures.forEach((p,at)=>{const u=[0,0,0,0,0,0,0,0].map(rnd);if(at%pn!=
   if(worstN)worst.push({name:p.name,set:p.set,bad:64-ok,alone:64-al,known:+known.toFixed(3),drag,read:r.grid.map(v=>v?C[v]:'.').join(''),truth:p.truth});});
 const pc=(x,y)=>y?Math.round(10000*x/y)/100:null;for(const k in T){T[k].percent=finderOnly?null:pc(T[k].right,T[k].sq);}
 const rows=Object.keys(T).sort((x,y)=>(x==='all'?-1:y==='all'?1:(y.startsWith('kind:')-x.startsWith('kind:'))||(y.startsWith('set:')-x.startsWith('set:'))||x.localeCompare(y)));const s2=v=>v==null?'-':v.toFixed(2);
-console.log('reader: '+path.basename(a[0])+(R.trained?'  round '+R.trained.round+', '+R.trained.sets.length+' sets, '+R.trained.weights+' weights':'  (no weights)')+'   '+n+' pictures of '+path.basename(dir)+' (sets: '+idx.sets.join(', ')+'; seed '+idx.seed+')');
+console.log('reader: '+path.basename(a[0])+(R.trained?'  round '+R.trained.round+', '+R.trained.sets.length+' sets, '+R.trained.weights+' weights':'  (no weights)')+'   '+n+' pictures of '+dirs.map(d=>path.basename(d)).join(' and ')+' (sets: '+idx.sets.join(', ')+'; seed '+idx.seed+')');
 console.log(['group'.padEnd(26),'pics'.padStart(5),'percent'.padStart(8),'alone'.padStart(7),'no drag'.padStart(8),'drags'.padStart(6),'whole'.padStart(6),'wrong/marked/marks'.padStart(19),'side r/w/ask'.padStart(13),'refused'.padStart(8),'known'.padStart(12),'ms'.padStart(5)].join(' '));
 for(const k of rows){const o=T[k];console.log([k.padEnd(26),String(o.pics).padStart(5),s2(o.percent).padStart(8),(finderOnly?'-':s2(pc(o.alone,o.sq))).padStart(7),(finderOnly?'-':s2(pc(o.noDrag,o.sq))).padStart(8),String(o.drag).padStart(6),String(o.boards).padStart(6),(o.wrong+'/'+o.caught+'/'+o.marked).padStart(19),(o.sideRight+'/'+o.sideWrong+'/'+o.sideAsk).padStart(13),String(o.refused).padStart(8),(finderOnly?'-':o.leastKnown.toFixed(2)+'..'+o.mostKnown.toFixed(2)).padStart(12),String(Math.round(o.ms/Math.max(1,o.pics))).padStart(5)].join(' '));}
 if(worstN){worst.sort((x,y)=>y.bad-x.bad||(y.off||0)-(x.off||0));for(const v of worst.slice(0,worstN))console.log('  '+JSON.stringify(v));}
 if(outFile){const text=fs.readFileSync(a[0]);const prev=T;fs.writeFileSync(outFile,JSON.stringify({what:'gates/board-reader/measure.js: squares the reader gets right on pictures of sets it was never trained on; percent is as a player gets them (see the head of measure.js)',
-  reader:{file:path.basename(a[0]),md5:crypto.createHash('md5').update(text).digest('hex'),bytes:text.length,round:R.trained&&R.trained.round,weights:R.trained&&R.trained.weights},pictures:{n,sets:idx.sets,role:idx.role,seed:idx.seed,made:'make.py test'},groups:prev,at:new Date().toISOString(),seconds:Math.round((Date.now()-t0)/1000)},null,1)+'\n');}
+  reader:{file:path.basename(a[0]),md5:crypto.createHash('md5').update(text).digest('hex'),bytes:text.length,round:R.trained&&R.trained.round,weights:R.trained&&R.trained.weights},pictures:{n,sets:idx.sets,role:idx.role,seed:idx.seed,made:'make.py test'},groups:prev,...(beside?{beside:(b=>({what:'sets never trained on but looked at while tuning: not counted in the bar',reader:b.reader.md5,pictures:b.pictures,groups:b.groups}))(JSON.parse(fs.readFileSync(beside,'utf8')))}:{}),at:new Date().toISOString(),seconds:Math.round((Date.now()-t0)/1000)},null,1)+'\n');}

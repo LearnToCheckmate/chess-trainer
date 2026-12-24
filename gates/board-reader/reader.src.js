@@ -569,7 +569,7 @@
     if (new Set([tl, tr, br, bl]).size !== 4) { var ord = [0, 1, 2, 3]; tl = ord[0]; tr = ord[1]; br = ord[2]; bl = ord[3]; }
     var corners = [c4[tl], c4[tr], c4[br], c4[bl]].map(function (p) { return [p[0] * f, p[1] * f]; });
     /* the squares alternate; or, where glare has bleached them, enough crossings lie in one grid and reach all four edges of the frame, which nothing but a board gives */
-    var found = best.inside >= 16 && best.score >= 1.5 || best.inside >= 24 && fit.whole && best.score >= 0.12;
+    var found = best.inside >= 16 && best.score >= 1.5 || best.inside >= 24 && fit.whole && best.score >= 0.8;
     return { found: found, guess: corners, count: L.count, inside: best.inside, score: best.score, whole: fit.whole, points: cr.pts.length, why: found ? '' : 'weak grid' };
   }
   /* a picture softened three times by the mean of 2r+1 points each way, which is close to a round blur; patterns finer than that are gone */
