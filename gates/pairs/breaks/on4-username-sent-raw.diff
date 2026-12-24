@@ -1,15 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a29b35c0..d566d57c 100644
+index 62ae164..9739421 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9456,9 +9456,5 @@ function AppMain(){
-     if(!C||!C.friendRequest){setFriendMsg("Sign in first.");return;}
-     const h=handleNorm(raw);let to=null;
+@@ -12227,7 +12227,3 @@ function AppMain(){
+     const h=handleNorm(raw)||handleNorm(raw.replace(/-/g,'_'));let to=null;   /* AC15: peter-patzer on chess.com is @peter_patzer here (handleFrom), and is typed as he knows it */
 -    if(h){if(!C.handleResolve){setFriendMsg("Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
 -      setFriendMsg("Sending request...");let r=null;
--      try{r=await C.handleResolve(h);}catch(e){setFriendMsg(e&&e.message==='signin'?"Sign in first.":"Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
+-      try{r=await netWait(C.handleResolve(h));}catch(e){setFriendMsg(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':e&&e.message==='signin'?"Sign in first.":"Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
 -      if(!r||typeof r.uid!=='string'||!r.uid){setFriendMsg("No player has the username @"+h+". Check the spelling.");return;}
 -      to=r.uid;}
 +    if(h){setFriendMsg("Sending request...");to=h;}
      else if(raw.charAt(0)!=='@'&&UID_RE.test(raw)){setFriendMsg("Sending request...");to=raw;}
-     else{setFriendMsg(named?HANDLE_RULE:"That is not an account ID. It is the long code your friend copies from their Friends screen.");return;}

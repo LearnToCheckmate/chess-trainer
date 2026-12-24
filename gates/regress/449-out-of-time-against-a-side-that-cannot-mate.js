@@ -35,6 +35,9 @@
 // ticks (page.clock.runFor fires every one), so 61 seconds of the app's own clock pass in a second or two. The engine workers are not touched.
 // LIMITS: the online half is a stand-in with one phone (his two-phone check is QA47's); two real phones racing the same write write the same
 // record, because both read it off the game's own moves.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=84 red=24 scope=trial:e6745483eaa1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json, break a-fallen-flag-ignores-the-men: the tree before: a clock that runs out loses the game whatever the other side has left, so a queen against a lone king is 'Time! You lose' and the computer is lowered 50 points - red: TC-PL11-03, TC-PL11-07, TC-PL11-04, TC-PL11-05; the real code (bundle 9112a72c73a1) 84 of 84 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=84 red=8 scope=trial:4b246f9dacb3 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json, break one-knight-counts-as-enough: a king and one knight is taken to be able to mate, so it wins on time, on this phone and online - red: TC-PL11-01, TC-PL11-02, TC-PL11-03, TC-PL11-06; the real code (bundle 9112a72c73a1) 84 of 84 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=84 red=10 scope=trial:aaae5a31991d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json, break the-online-flag-records-the-loss: the phones keep the rule for a game on one phone but still write a loss on time into an online game against a lone king - red: TC-PL11-01, TC-PL11-06; the real code (bundle 9112a72c73a1) 84 of 84 in the same run
 const L=require('../lib');
 const P=require('../drive/play');
 const S=require('../drive/scan');

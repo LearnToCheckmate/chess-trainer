@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f07c5ba..067cb2b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9449,3 +9449,3 @@ function AppMain(){
+        not take it (`no` is thrown at the end, as it was at once), so what each writer does about a refusal is unchanged. */
+-    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);if(ownRef.current&&!window.__ctStartAgain&&!ownerHere()){startAgain();return;}/* AC15: the phone was cleared in another tab */const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}if(!(sk&&storeFull(e)))throw e;no=e;syncUnkept[k]=String(v);}
++    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);if(ownRef.current&&!window.__ctStartAgain&&!ownerHere()){startAgain();return;}/* AC15: the phone was cleared in another tab */const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}throw e;}
+       if(!sk||syncQuietRef.current||old===String(v)){if(no)throw no;return;}   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */

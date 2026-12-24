@@ -1,0 +1,62 @@
+{
+ "job": "iphone-app-shell-ready-to-build-2026-12-23",
+ "about": "WB7 (batch 18, B16): the iPhone app is the website's own files inside a shell. Gate 520's TC-WB7 lines: in node the rules of ios/check.js, the web part against the website's files and build number, the trial copy with six other values and the website's app; in the browser the app's own window on his phone, 375x812 with insets 51 and 31, beside the Home Screen app there, with a stand-in phone, and the two pages at 375x761 and 320x568. NOT COVERED, said rather than implied: that it builds and runs on an iPhone (the hand-started workflow does that on GitHub's Mac), the Swift files beyond being read, the iPad.",
+ "gate": "gates/regress/520-the-iphone-app-is-ready.js",
+ "env": {},
+ "checks": [
+  "TC-WB7"
+ ],
+ "situations": [
+  {
+   "name": "the project in node",
+   "match": "^node TC-WB7"
+  },
+  {
+   "name": "the app's window 375x812",
+   "match": "^TC-WB7"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-WB7"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-WB7"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-link-takes-the-app-with-it",
+   "patch": "breaks/520-a-link-takes-the-app-with-it.diff",
+   "why": "the shell sees a link that leads out, and a page of the app's own, and lets both go to a new window: inside an app that window never comes, or the app is gone",
+   "mustFailIn": [
+    "the app's window 375x812"
+   ]
+  },
+  {
+   "name": "google-asks-for-a-web-window",
+   "patch": "breaks/520-google-asks-for-a-web-window.diff",
+   "why": "signing in goes to Google's page as on the website, which Google refuses inside an app: a tap that does nothing",
+   "mustFailIn": [
+    "the app's window 375x812"
+   ]
+  },
+  {
+   "name": "it-says-add-it-to-the-home-screen",
+   "patch": "breaks/520-it-says-add-it-to-the-home-screen.diff",
+   "why": "the menu tells somebody inside the iPhone app to add the app to the Home Screen",
+   "mustFailIn": [
+    "the app's window 375x812"
+   ]
+  },
+  {
+   "name": "the-app-and-the-website-have-two-numbers",
+   "patch": "breaks/520-the-app-and-the-website-have-two-numbers.diff",
+   "why": "the iPhone app is always number 1, whatever build of the website is inside it",
+   "mustFailIn": [
+    "the project in node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

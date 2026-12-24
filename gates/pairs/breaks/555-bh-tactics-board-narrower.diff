@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index e827c727..1e8e59f6 100644
+index d01298dd..cac66130 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7641,5 +7641,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -8318,5 +8318,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
          const nf=R-TT_BELOW.phone-(TOP_SZ+6)<wmax-0.5;setTFold(nf);const ln=nf?12:0;
          const _cr=nf?0:TOP_SZ+6;   /* batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A answers): the count row under the buttons (44 and its 6) is under the board on every upright phone now, short ones too, so the room counts it - the card box above the board gives it (its text scrolls, as on lessons), never the board */
 -        const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-ln-_cr));setCap(c3);   /* so the board is the size it was */

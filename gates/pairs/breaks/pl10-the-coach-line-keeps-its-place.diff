@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 53407c95..41b9a633 100644
+index d01298dd..e9cdd14f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14720,3 +14720,3 @@ function AppMain(){
+@@ -16324,3 +16324,3 @@ function AppMain(){
+      pick A on question 306, 24 Dec 2026: only where the line has no room, 44 tall, Home no taller, nothing else moved, and sideways in the same row. */
+-  const _noCoach=hShort||(!!kept&&hSide)||(!hSide&&!hbig&&!!homePh.noCoach);   /* where Home has no room for both, the coach line gives the game's row its place (PL10); and on a screen as low as 512 it gives the first-lesson card its place (WB6) */
++  const _noCoach=hShort;   /* where Home has no room for both, the coach line gives the game's row its place (PL10); and on a screen as low as 512 it gives the first-lesson card its place (WB6) */
+   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
+@@ -16359,3 +16359,3 @@ function AppMain(){
    useLayoutEffect(()=>{   /* #553: see homePh */
 -    if(!homeScreen||(hb&&!homeFit.compact&&!hSide)||forcePreviewWide){if(homePh.k)setHomePh({k:'',f:1,full:0,gaps:null,done:false});return;}
 +    if(!homeScreen||(hb&&!homeFit.compact&&!hSide)||forcePreviewWide||kept){if(homePh.k)setHomePh({k:'',f:1,full:0,gaps:null,done:false});return;}
      const sc=homeScrRef.current;const col=sc&&sc.querySelector('[data-ct="home-col"]');if(!col)return;
-@@ -16910,3 +16910,3 @@ function AppMain(){
-               return(<button data-ct="home-kept" data-fix44="1" onClick={resumeKept} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.45)',borderRadius:12,padding:'4px 12px' /* one line stands in the 44; a sentence on two lines (the computer to move, on a narrow Home) adds a point or two, not eleven */,cursor:'pointer',textAlign:'left',color:'var(--ac2)',boxSizing:'border-box',minHeight:44,...(hSide?null:{marginBottom:hbig?16:_hs(8,4)})}}><span aria-hidden="true" style={{fontSize:18,lineHeight:1,flexShrink:0}}>{'\u265F\uFE0F'}</span><span style={{flex:1,minWidth:0,fontSize:_kf,fontWeight:700,lineHeight:1.25}}>{_say}</span>{_ms!=null&&<span data-ct="home-kept-clock" style={{flexShrink:0,fontSize:_kf,fontWeight:800,fontVariantNumeric:'tabular-nums',color:'#fff'}}>{clockFmt(_ms)}</span>}<span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,opacity:.8}}>›</span></button>);})():null;
--            const _noCoach=hShort||(!!kept&&hSide)||(!hSide&&!hbig&&!!homePh.noCoach);   /* where Home has no room for both, the coach line gives the game's row its place (PL10); and on a screen as low as 512 it gives the first-lesson card its place (WB6) */
-+            const _noCoach=hShort;   /* where Home has no room for both, the coach line gives the game's row its place (PL10); and on a screen as low as 512 it gives the first-lesson card its place (WB6) */
-             const _hc=!hbig&&!hLand;   /* #550 AUD-H01 / answer a18 (Kunal on the Desk, B10-AUD-H01: 'Compact footer and tiles'): on a phone Home fits one screen - one-line tile captions, 80pt icons, a 12pt row gap, and the look, style and two icon buttons in one 44pt row with the build line on one line under it (docs/app-audit-2026-11-11 AUD-H01, its first option) */

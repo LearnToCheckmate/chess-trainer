@@ -1,0 +1,36 @@
+{
+ "job": "a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23",
+ "about": "LS33, its first half (#557, batch 18 B11; B9's reading of the merged lessons, 23 Dec 2026). 'Watch how it finishes' played under the message of the run just ended: the day banked over the middle of the board, or LEARNED or MASTERED over the whole screen. The finish now starts half a second after the message has gone. Gate 510 TC-LS33-01 reads the board and the message every 30 ms after a clean run of the Traxler Counterattack, with each of the three messages. The second half, the capital after a colon, is gate 525's: the file with --words in its name.",
+ "gate": "gates/regress/510-the-learned-card-goes-and-a-side-line-says-its-name.js",
+ "checks": [
+  "^TC-LS33-01 "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the day banked",
+   "match": "^TC-LS33-01 .*the day banked"
+  },
+  {
+   "name": "the lesson learned",
+   "match": "^TC-LS33-01 .*LEARNED"
+  },
+  {
+   "name": "the lesson mastered",
+   "match": "^TC-LS33-01 .*MASTERED"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-finish-plays-under-the-message",
+   "patch": "breaks/510-the-finish-plays-under-the-message.diff",
+   "why": "the tree before: the finish starts a second after his last move, whatever lies over the board",
+   "mustFailIn": [
+    "the day banked",
+    "the lesson learned",
+    "the lesson mastered"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

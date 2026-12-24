@@ -48,7 +48,7 @@ const BRANCH = "main";
 const RELAY_PER_DAY = 20;
 // WB1 (batch 18): the app's address is app-settings.json's, at the root of the repository. gates/app-settings.js writes the next line from it on every build: never change it
 // here, and never type the address anywhere else in this folder (gate 516).
-const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","seller":"","email":"","package":""};   // app-settings.json
+const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
 const ORIGINS = [new URL(APP_SET.address).origin];   // where the app is served from; while it moves to a new address (WB4), the old one belongs in this list too
 
 // one line, no markdown structure, capped
@@ -168,6 +168,30 @@ const {onCall, HttpsError} = require("firebase-functions/v2/https");
 
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
+// ---- Gemini serves the owner's account only (batch 18 SC4, jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and
+// 292 A of 23 Dec 2026). Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two functions that
+// call Gemini, scanBoard and askWhy, answer for THE OWNER'S ACCOUNT and refuse every other account in one plain sentence - first of all,
+// before the request is read, before the daily count is touched and before any call to Gemini.
+// WHICH ACCOUNT THAT IS: the one whose own document users/{uid} carries dev exactly true. That mark already gives this one account the
+// developer tools in the app (#550, his "Only you"); it is set by hand in the Firebase console, and firestore.rules refuses every client
+// write that creates or changes it, so no player can give it to themself. No document, any other value (a text "true", a 1), or a read
+// that fails is NOT the owner. No uid, name or email is written here or anywhere in the repository.
+// The app does not draw the two scan buttons or Ask why for anybody else (chess.jsx scanOn, askOn), so a player never meets these
+// sentences; they answer a call sent past the screen. Gate 569.
+const OWNER_ONLY = {
+  scan: "Reading a board from a photo is not available on this account.",
+  ask: "Ask why is not available on this account.",
+};
+async function isOwner(uid) {
+  try {
+    const d = await admin.firestore().collection("users").doc(uid).get();
+    return !!(d && d.exists === true && (d.data() || {}).dev === true);
+  } catch (e) {
+    logger.error("owner check failed", e);
+    return false;
+  }
+}
+
 // #551 batch 12 (jobs/the-board-scan-asks-for-gemini-3-8-flash-2026-11-17): Google answered 404 NOT_FOUND for gemini-2.5-flash on
 // 16 and 17 Nov 2026 ("no longer available to new users. Please update your code to use models/gemini-3.8-flash"), and Kunal
 // deployed a hotfix by hand at about 6:30pm EST Tue 17 Nov 2026. This file now matches it in its four places: the model, no
@@ -225,6 +249,10 @@ exports.scanBoard = onCall(
     // changing that line too.
     if (!req.auth || !req.auth.uid) {
       throw new HttpsError("unauthenticated", "unauthenticated");
+    }
+    // batch 18 SC4: the owner's account only, before anything is read, counted or sent (see isOwner above)
+    if (!(await isOwner(req.auth.uid))) {
+      throw new HttpsError("permission-denied", OWNER_ONLY.scan);
     }
     // #550 SEC-12: one signed-in account may make at most SCAN_PER_DAY scans a day (each is a paid Gemini call). The client reads every
     // photo twice (as shot and turned 180 degrees), so one photo is two calls. App Check is NOT enforced here yet: the client does not
@@ -328,7 +356,9 @@ exports.scanBoard = onCall(
 
 // ---- Ask why (#555 B2, jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01) ----
 // Review's Ask why sheet sends one question about the move on the board, with the game and this game's earlier questions and answers;
-// the model answers in plain words. NOT DEPLOYED BY ANY BUILD RUN: Kunal deploys it (firebase deploy --only functions:askWhy). It uses
+// the model answers in plain words. NOT DEPLOYED BY ANY BUILD RUN, AND SINCE batch 18 SC4 NOT TO BE DEPLOYED AS IT STANDS: his answer 292 A
+// (23 Dec 2026) moves Ask why to Claude for players who say they are 18 or older (job SC7), and until that is built and deployed nothing
+// for Ask why goes into his deploy steps. As written here it still asks Gemini, for the owner's account only (isOwner above). It uses
 // the GEMINI_API_KEY secret scanBoard already holds, so no new secret is needed; a signed-in account may ask ASK_PER_DAY questions a day
 // (the same _limits counter scanBoard uses, under its own key). The request is checked and the prompt built in ./askwhy.js, which the
 // app's gate requires in plain Node.
@@ -340,6 +370,10 @@ exports.askWhy = onCall(
   async (req) => {
     if (!req.auth || !req.auth.uid) {
       throw new HttpsError("unauthenticated", "unauthenticated");
+    }
+    // batch 18 SC4: the owner's account only, before anything is read, counted or sent (see isOwner above)
+    if (!(await isOwner(req.auth.uid))) {
+      throw new HttpsError("permission-denied", OWNER_ONLY.ask);
     }
     const a = ASK.cleanAsk(req.data);
     if (a.err) throw new HttpsError("invalid-argument", a.err);
@@ -422,4 +456,52 @@ exports.reviewRun = onDocumentWritten({document: "reviewJobs/{id}", region: "us-
     const before = ev.data && ev.data.before && ev.data.before.exists ? ev.data.before.data() : null;
     if (!after || after.status !== "queued" || (before && before.status === "queued")) return;
     await RJ.runLeg(reviewStore, ev.params.id, () => require("./sfnode.js").openEngine(), () => Date.now(), SERVER_REVIEW.value());
+  });
+
+// ---- Alerts (ON6, #557 batch 18; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279) ----
+// "Your move" when a friend moves in a game over days, "<name> challenges you" for a game made for a friend, and one for a friend request - each only
+// to the phones that turned that kind on (pushTokens/{uid}.move and .ask, written by the app's Alerts page), never to the mover, never for a live game,
+// and never for a game whose screen is open in front of him. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: the ALERTS parameter is 'off' unless Kunal sets
+// it to 'on' at his deploy (README.md, "Alerts"), and off, each of these returns at once without reading anything. The rules are in ./alerts.js; this is
+// only the wiring to Firestore and to the push service (FCM), which gate 582 replaces with stand-ins.
+const AL = require("./alerts.js");
+const ALERTS = defineString("ALERTS", {default: "off"});
+const alertStore = {
+  tokens: async (uid) => { const d = await _fs().collection("pushTokens").doc(uid).get(); return d.exists ? d.data() : null; },
+  // one message to each phone. webpush Topic: the push service keeps only the newest of a game while a phone is away; TTL: it gives up after that long.
+  // A token the service refuses for good comes back, to be taken off the account; any other failure (the service busy) is left for the next alert.
+  send: async (tokens, m) => {
+    const data = {}; Object.keys(m.data || {}).forEach((k) => { data[k] = String(m.data[k]); });
+    const r = await admin.messaging().sendEachForMulticast({tokens, notification: {title: m.title, body: m.body}, data,
+      webpush: {headers: {TTL: String(m.ttl), Urgency: "normal", Topic: String(m.tag).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32)}}});
+    const dead = []; r.responses.forEach((x, i) => {
+      const c = (!x.success && x.error && x.error.code) || "";
+      if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token") dead.push(tokens[i]);
+    });
+    return dead;
+  },
+  drop: async (uid, dead) => {
+    const ref = _fs().collection("pushTokens").doc(uid);
+    await _fs().runTransaction(async (tx) => {
+      const d = await tx.get(ref); if (!d.exists) return; const cur = d.data() || {}, up = {};
+      ["tokens", "move", "ask"].forEach((k) => { if (Array.isArray(cur[k])) up[k] = cur[k].filter((t) => !dead.includes(t)); });
+      tx.set(ref, up, {merge: true});
+    });
+  },
+  underLimit: (key, max) => underLimit(key, max),
+  here: async (code, uid) => { const d = await _fs().doc("games/" + code + "/call/here_" + uid).get(); const x = d.exists ? d.data() : null; return (x && typeof x.n === "number") ? {n: x.n} : null; },
+  friends: async (a, b) => { const q = await _fs().collection("friends").where("users", "array-contains", a).get(); return q.docs.some((d) => ((d.data() || {}).users || []).includes(b)); },
+};
+const _wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const _data = (ch, k) => (ch && ch[k] && ch[k].exists) ? ch[k].data() : null;
+// every write of an online game's document comes here; a live game's move returns at the first test, before anything is read
+exports.alertGame = onDocumentWritten({document: "games/{code}", region: "us-central1", maxInstances: 5, memory: "256MiB", timeoutSeconds: 30},
+  async (ev) => {
+    if (!AL.isOn(ALERTS.value())) return;
+    try { await AL.onGame(alertStore, ev.params.code, _data(ev.data, "before"), _data(ev.data, "after"), ALERTS.value(), _wait); } catch (e) { logger.warn("alertGame", e && e.message); }
+  });
+exports.alertRequest = onDocumentWritten({document: "friendReqs/{id}", region: "us-central1", maxInstances: 5, memory: "256MiB", timeoutSeconds: 30},
+  async (ev) => {
+    if (!AL.isOn(ALERTS.value()) || _data(ev.data, "before")) return;   // a new request only: nothing is edited in place, and a delete has no after
+    try { await AL.onRequest(alertStore, ev.params.id, _data(ev.data, "after"), ALERTS.value()); } catch (e) { logger.warn("alertRequest", e && e.message); }
   });

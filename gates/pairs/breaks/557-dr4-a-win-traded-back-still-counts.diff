@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0e34ab2f..ccedd592 100644
+index 9c95ea2..a7a1285 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1819,5 +1819,5 @@ function lineWinWhy(g2,pv){
-     for(let k=0;k<Math.min(5,seq.length-1);k++){const x=seq[k];   /* the win must come by the opponent's third move (ply 5), where a player can see it */
+@@ -2352,3 +2352,3 @@ function lineWinWhy(g2,pv){
        if(!x.cap||x.by===me||x.d>-1)continue;
 -      const rest=seq.slice(k+1);if(!rest.every(y=>y.d<=-1))continue;const lo=-Math.max(x.d,...rest.map(y=>y.d));   /* the gain the whole line holds */
 +      const rest=seq.slice(k+1);const lo=-Math.max(x.d,...rest.map(y=>y.d));   /* the gain the whole line holds */
-       const what=lo>=9?'the queen':lo>=5?'a rook':lo>=3?'a piece':lo>=2?(x.ct==='r'?'the exchange':'two pawns'):'a pawn';
-       return k===0?('winning '+what):('then '+x.san+' wins '+what);}
+       /* RV74 (RW13): one man won with something given back for it is said as that swap ('a knight for a pawn' was called 'two pawns'); a rook for a minor piece is the exchange */

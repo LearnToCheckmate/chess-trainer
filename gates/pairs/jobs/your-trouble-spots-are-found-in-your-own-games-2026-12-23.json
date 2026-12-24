@@ -1,0 +1,75 @@
+{
+ "job": "your-trouble-spots-are-found-in-your-own-games-2026-12-23",
+ "about": "DR12 (#557, batch 18 B13; his idea of 4:20pm ET on 23 Dec 2026 on question 293), FIRST PART: the one question that Your trouble spots and LS40's first card ask of his games. Gate 566, in node and with no engine, runs the app's own gamesRow, gamesAsk, gamesLook and gamesWarm (read out of chess.jsx by gates/engine-extract.js) over twelve games made up in the gate, seven with White and five with Black, and every figure a line expects is worked out by hand there: his colour, the app's name for the opening, a set-up whatever the order of moves, an exact position from move 3 to move 8, one early move of the other side, the games behind each figure newest first, and the other side's early moves that came in three games or more. The playing out of a game is compared with the app's full reader over his 40 games of gates/fixtures/kunal and three games made up for a promotion, a capture in passing, both castles and a square two knights can reach. The finder, the page and their lines come to this file with the parts that follow; myGameRows, the rows as the app makes them, is read there in a browser.",
+ "gate": "gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js",
+ "env": {},
+ "checks": [
+  "^TC-DR12[a-h] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (the question of his games)",
+   "match": "^TC-DR12[a-h] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-set-up-is-read-at-move-eight-only",
+   "patch": "breaks/566-the-set-up-is-read-at-move-eight-only.diff",
+   "why": "the men of a set-up are looked for after his eighth move only, so a game that had them at move 4 and traded the bishop at move 5 is not counted",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "a-reply-is-any-move-of-the-game",
+   "patch": "breaks/566-a-reply-is-any-move-of-the-game.diff",
+   "why": "the other side's move is looked for among all its moves, so ...g6 at move 6 counts as an early ...g6",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "an-early-move-that-came-once-is-listed",
+   "patch": "breaks/566-an-early-move-that-came-once-is-listed.diff",
+   "why": "the other side's early moves are listed from one game on, so a move met once stands beside the ones he meets often",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "the-oldest-game-comes-first",
+   "patch": "breaks/566-the-oldest-game-comes-first.diff",
+   "why": "the games behind a figure are handed out oldest first",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "a-position-forgets-whose-move-it-is",
+   "patch": "breaks/566-a-position-forgets-whose-move-it-is.diff",
+   "why": "a position is compared by its board alone, so the same board with the other side to move is taken for it",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "a-game-is-played-out-at-every-ask",
+   "patch": "breaks/566-a-game-is-played-out-at-every-ask.diff",
+   "why": "a game played out is not kept, so every question plays every game out again and a warming never ends",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "the-first-man-that-fits-is-taken",
+   "patch": "breaks/566-the-first-man-that-fits-is-taken.diff",
+   "why": "where two men of a kind can reach the square a move names, the first is moved without reading which one was written, so the game is played out wrong",
+   "mustFailIn": [
+    "node (the question of his games)"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

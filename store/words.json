@@ -1,0 +1,30 @@
+{
+ "about": "The one line over each picture for the stores, 34 letters at most and no full stop. WB11, batch 18 #557, B15. pictures goes with version 1 of store/texts/texts.json, picturesB with version 2. claims names what each line says of the app (the ids are those of texts.json, where each has its proof and its screen). store/texts/check.js reads this file; the script that draws the pictures (WB10) takes the lines from it.",
+ "pictures": {
+  "review": "See why a move was brilliant",
+  "summary": "Every game gets its report",
+  "mistakes": "Find the move you missed",
+  "lesson": "Learn an opening move by move",
+  "puzzle": "890 puzzles, each with a hint",
+  "play": "Play the computer at your level",
+  "road": "Climb the ranks, puzzle by puzzle"
+ },
+ "picturesB": {
+  "review": "Every move graded, with a reason",
+  "summary": "See where your game was decided",
+  "mistakes": "Turn your mistakes into puzzles",
+  "lesson": "Know your opening move by move",
+  "puzzle": "Stuck? Every puzzle has a hint",
+  "play": "Five opponents, weak to strong",
+  "road": "Solve puzzles, climb the ranks"
+ },
+ "claims": {
+  "review": ["grade", "reason"],
+  "summary": ["accuracy", "grade"],
+  "mistakes": ["drill"],
+  "lesson": ["lessons", "watch"],
+  "puzzle": ["puzzles", "hint"],
+  "play": ["bots", "strength"],
+  "road": ["ranks"]
+ }
+}

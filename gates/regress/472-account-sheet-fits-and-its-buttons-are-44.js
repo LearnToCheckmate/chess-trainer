@@ -11,7 +11,7 @@
 // WHAT IT READS: the bundle under test (CT_APP). The sheet is found by its words: the drawn box around the title 'Account', its Close beside the title, and what scrolls in it
 // by its computed overflow. NOTHING IS DELETED OR SIGNED OUT: the two steps are opened and never confirmed; window.CTCloud is a stand-in and no live service is called.
 //  THE STATES: signed out from Home's account button; signed out from a locked style (the reason is one more line); signed in without Pro, with a 38 letter name and a 55 letter
-//  email; its sign out step; its delete step; signed in with Pro; its delete step (one line more).
+//  email; its sign out step; its delete step; signed in with Pro; its delete step (one line and Manage subscription more, first in the question since AC14).
 //  At each:
 //  (a) PRECONDITION the state is up, found by its words;
 //  (b) the sheet is inside the screen less its safe areas on all four sides;
@@ -23,6 +23,9 @@
 //  (g) the Close closes the sheet; (h) zero app errors.
 // CT_G472_SHOT=<path prefix> takes the pictures on the way: the sign out step on his phone, and every step sideways, the delete step also at its end.
 // KNOW ITS LIMIT: scrolling is a scrollTop on the element a finger can scroll, not a drag; a browser's own zoom of the text is not driven.
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=276 red=72 scope=trial:8e6a6b2a6090 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23.json, break the-sheet-has-no-height-limit: the sheet is as tall as what is in it, as before: sideways it runs out of the screen at both ends and its Close is cut - red: TC-AC9b, TC-AC9c, TC-AC9d, TC-AC9g, TC-AC9a, TC-AC9e, TC-AC9f; the real code (bundle c233c8b77a6b) 276 of 276 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=276 red=23 scope=trial:7c14917e9783 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23.json, break the-title-and-the-close-scroll-away: the whole sheet scrolls, so at its end the title and the Close are gone from the screen - red: TC-AC9d, TC-AC9c; the real code (bundle c233c8b77a6b) 276 of 276 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=276 red=10 scope=trial:e3f5ed3f8ac3 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23.json, break the-five-buttons-are-38-again: Manage subscription, Sign out, Delete account and the sign out step's two buttons are 38 tall again - red: TC-AC9f; the real code (bundle c233c8b77a6b) 276 of 276 in the same run
 const L=require('../lib');const H=require('../drive/home');
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'},{tag:'w568h320',geo:'w568h320',ins:null},{tag:'w1280h800',geo:'w1280h800',ins:null}];
 const ONLY=(process.env.CT_G472_CELLS||'').split(',').filter(Boolean),SHOT=process.env.CT_G472_SHOT||'';
@@ -60,7 +63,7 @@ const RUNS=[
  {k:'out',cfg:{user:false},states:[{n:'signed out',go:account,words:/Sign in to sync your progress/,want:['^G ?Sign in with Google$']},{n:'signed out, from a locked style',go:locked,words:/^Account ?.? ?Playful is a Pro style/,want:['^G ?Sign in with Google$']}]},
  {k:'in',cfg:{user:true},states:[{n:'signed in',go:account,words:/Maximiliana Alexandrina Featherstonehaugh/,want:['^Sign out$','^Delete account$']},
    {n:'the sign out step',go:async b=>{await account(b);await tap(b,'^Sign out$');},words:/Sign out\?/,head:'Sign out?',want:['^Sign out$','^Cancel$']},{n:'the delete step',go:async b=>{await account(b);await tap(b,'^Delete account$');},words:/Delete your account\?/,head:'Delete your account?',want:['^Delete my account$','^Cancel$']}]},
- {k:'pro',cfg:{user:true,pro:true},states:[{n:'signed in with Pro',go:account,words:/ACTIVE/,want:['Manage subscription$','^Sign out$','^Delete account$']},{n:'the delete step with Pro',go:async b=>{await account(b);await tap(b,'^Delete account$');},words:/You have Pro\. Open Manage subscription/,head:'Delete your account?',want:['^Delete my account$','^Cancel$']}]}];
+ {k:'pro',cfg:{user:true,pro:true},states:[{n:'signed in with Pro',go:account,words:/ACTIVE/,want:['Manage subscription$','^Sign out$','^Delete account$']},{n:'the delete step with Pro',go:async b=>{await account(b);await tap(b,'^Delete account$');},words:/Your Pro subscription is still running\. Cancel it first/,head:'Delete your account?',want:['Manage subscription$','^Delete my account$','^Cancel$']}]}];
 L.run(async()=>{
   for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;const ins=(cell.ins||'0,0,0,0').split(',').map(Number);   // top, bottom, left, right
     for(const run of RUNS){const b=await L.launch(Object.assign({geo:cell.geo,name:'g472-'+cell.tag+'-'+run.k,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));await b.ctx.addInitScript(STUB,run.cfg);await b.open();await b.settle(600);

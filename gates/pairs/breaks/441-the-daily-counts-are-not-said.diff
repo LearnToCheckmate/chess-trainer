@@ -1,8 +1,15 @@
 diff --git a/privacy.html b/privacy.html
-index f2c4262f..d61260ba 100644
+index ff59e1e6..4366a2e1 100644
 --- a/privacy.html
 +++ b/privacy.html
-@@ -72,3 +72,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
- </ul></li>
--<li data-store="_limits"><strong>Daily counts.</strong> Our server keeps, under your user ID, how many board photos and Ask why questions you sent each day, for the daily limits. It keeps no photo and no question. The counts are not removed when you delete your account.</li>
- <li data-store="customers"><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>
+@@ -191,10 +191,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ 
+-<div class="kind" data-kind="counts" data-store="_limits">
+-<h3>Daily counts</h3>
+-<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Now that both are on the developer's own account only, nothing new is counted for you; a count from photos you sent before stays.</p>
+-<p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
+-<p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
+-<p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>
+-<p data-s="cnt-remove"><b>To remove it:</b> Write to us, and we remove them.</p>
+-</div>
+ 

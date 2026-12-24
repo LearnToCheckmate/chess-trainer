@@ -1,0 +1,10 @@
+diff --git a/index.html b/index.html
+index 463422a..32f8513 100644
+--- a/index.html
++++ b/index.html
+@@ -340,4 +340,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       C._load    = async function(){ if(C._holding) throw new Error('deleting'); const u=auth.currentUser; if(!u) return null; const ref=doc(db,'users',u.uid);
+-        const snap=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref));
+-        if(snap.metadata && snap.metadata.fromCache){ const e=new Error('The account was not read: the answer came from this device, not from the server.'); e.code='unavailable'; throw e; }
++        const snap=await getDoc(ref);
+         if(!snap.exists()) return null; seenDoc=u.uid; return snap.data(); };   /* AC15: seen, and by the server's own word (AC17), so a write may only change it from here on */

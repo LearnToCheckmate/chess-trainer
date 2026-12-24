@@ -1,0 +1,12 @@
+diff --git a/index.html b/index.html
+index 4ae2bb75..c9d140a7 100644
+--- a/index.html
++++ b/index.html
+@@ -555,7 +555,6 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         return runTransaction(db, async function(tx){
+           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
+           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+-          if(auto&&_hOk(old)&&old!==h){ const ks=await tx.get(doc(db,'usernames',old)); if(ks.exists()&&(ks.data()||{}).uid===uid) return old; }
+           const hs=await tx.get(href); const mine=hs.exists()&&(hs.data()||{}).uid===uid;
+           if(hs.exists()&&!mine) throw new Error('taken');
+           let oref=null; if(_hOk(old)&&old!==h){ const o=doc(db,'usernames',old); const os=await tx.get(o); if(os.exists()&&(os.data()||{}).uid===uid) oref=o; }

@@ -38,6 +38,9 @@
 // WAITS: a lesson has opened when its name on the screen has changed (at most 4 s); no fixed wait is read as a state.
 // NOT COVERED: that the page's own order is the best one (it is unchanged by this job); the Tactics and Strategy lists.
 // CELLS: CT_G456_CELLS=phone,side,small,laptop picks cells (all by default). CT_G456_GROUPS=Openings,Gambits,Endgames picks the phone's walks.
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=44 red=24 scope=trial:f3e440fd3bd1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/lesson-numbers-follow-the-page-2026-12-23.json, break numbers-along-the-library: libOrder gives the lessons in the order the library holds them, as the numbers, the steps and the list all counted before this job: Sicilian Defense reads Lesson 5 of 92 on row 38 again - red: TC-LS16b, TC-LS16c, TC-LS16d, TC-LS16e, TC-LS16g, TC-LS16h, TC-LS16i, TC-LS16j; the real code (bundle 47cc28e03a30) 44 of 44 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=44 red=14 scope=trial:c59859803440 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/lesson-numbers-follow-the-page-2026-12-23.json, break next-along-the-library: libStep alone walks the library: the numbers and the list are right, and Previous, Next and the finish card's Next lead to another lesson than the row beside this one - red: TC-LS16c, TC-LS16d, TC-LS16g, TC-LS16i, TC-LS16j; the real code (bundle 47cc28e03a30) 44 of 44 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=44 red=5 scope=trial:98aeea7b5bb5 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/lesson-numbers-follow-the-page-2026-12-23.json, break list-along-the-library: the count box's list alone counts along the library: row 5 of the list is Sicilian Defense where row 5 of the page is the Four Knights Game - red: TC-LS16e, TC-LS16j; the real code (bundle 47cc28e03a30) 44 of 44 in the same run
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const L=require('../lib');const D=require('../drive/lesson');
 const CELLS=(process.env.CT_G456_CELLS||'phone,side,small,laptop').split(',').map(s=>s.trim()).filter(Boolean);
@@ -51,6 +54,8 @@ const PROG=()=>JSON.stringify(Object.fromEntries(Object.entries(SEED).map(([k,n]
 // the library's own order, for one seed only (ct_lastlesson is an index into it): the names, from the file the page loads
 const LIBN=(()=>{const w={};vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..','lessons.js'),'utf8'),vm.createContext({window:w,console}));const C=w.CTLESSONS;return [...C.OPENINGS,...C.ENDGAMES,...C.MORE].map(o=>o.name);})();
 const store=(x)=>({ct_pool:'3',ct_learnprog:PROG(),ct_elo:'1200' /* the coach's pick is an opening at this level, so its number is one that moved */,...x});
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).slice(0,200);
 
 const click=(b,sel)=>b.page.locator(sel).first().click({timeout:6000});   // a real press, once the button is on the screen and nothing is over it

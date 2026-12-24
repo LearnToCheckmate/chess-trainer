@@ -24,12 +24,16 @@
 //  TC-PZ15h after the right first move that hint is nowhere on screen.
 //  TC-PZ15i Hint then says 'There is mate in one.', in the white bubble: whole, over no square, no button and no row, with no tail, the board where it was (gate 433's lines b, c, d, e, g).
 //  TC-PZ15j a wrong second move says why and keeps THAT hint under it.
-//  TC-PZ15k where no reading is to be had (a king and pawn ending: h4, h3, h2, h1=Q) the hint is his sentence, and one step from the queen it names the pawn.
+//  TC-PZ15k where no reading is to be had (a king and pawn ending: h4, h3, h2, h1=Q) the hint calls the move quiet, and one step from the queen it names the pawn. RE-KEYED batch 18 PZ20: it was
+//           his sentence, "look for the next forcing move", which 120 times of 122 stood before a quiet move.
 //  TC-PZ15l a puzzle of the Daily or an online pack - a position and no FEN, an id of its own - gets the same later hints (40 of the pack's puzzles handed over that way).
 //  TC-PZ15m zero app errors.
 // KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not driven on the screen; TC-PZ15l hands their kind of puzzle to the function. His fonts are not here.
 // CT_G495_BLOCKS=hints,screen, CT_G495_GEOS=kunal761,se,side-ins,laptop and CT_G495_PART=<i>/<n> (a slice of the pack) narrow a run (a subset is never the whole gate); CT_G495_SHOTS=<dir> also
 // writes a picture of each state.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=52 red=19 scope=trial:2c28433154b1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23.json, break one-hint-for-the-whole-puzzle: every move gets the first move's hint again, as before this change: 'mate in two' with mate in one left, a piece already taken - red: TC-PZ15b, TC-PZ15c, TC-PZ15d, TC-PZ15e, TC-PZ15f, TC-PZ15i, TC-PZ15j, TC-PZ15k; the real code (bundle b485e68b8b15) 52 of 52 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=52 red=1 scope=trial:fe5dda050e2d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23.json, break a-hint-about-another-piece: the reading of the board is taken as it comes, so 'Look after it' names another of his pieces beside a capture, a check or a new queen - red: TC-PZ15e; the real code (bundle b485e68b8b15) 52 of 52 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=52 red=15 scope=trial:c00bef77f13f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23.json, break his-sentence-for-every-later-move: no later hint is read from the position: every one is 'Good. Now finish it: look for the next forcing move.' - red: TC-PZ15f, TC-PZ15i, TC-PZ15j, TC-PZ15k; the real code (bundle b485e68b8b15) 52 of 52 in the same run
 const L=require('../lib');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs');
 const {READ,byName,pt,same,tapName,shots,launch,until,bubble}=require('../drive/bubble');
 const INS='0,21,47,47';const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'laptop',geo:'w1280h800',wide:true}];   /* the laptop's page is another layout with a Hint button of its own: lines g, h, i and j there */
@@ -63,7 +67,8 @@ const wrongWith=(h,g,m,S)=>{const f=E.toFEN(g),a=cells(f),W=/ w /.test(f),from=E
   if((x=/^Your pawn on ([a-h][1-8]) can become a (\w+)\.$/.exec(h)))return all(need(at('pawn',x[1],true),'c','no pawn there'),need(from===x[1]&&promo&&NM[/=(\w)/.exec(S)[1].toLowerCase()]===x[2],'e','the move needed is '+S));
   if((x=/^Your (\w+) can pin their (\w+) on ([a-h][1-8]) to the (\w+)\.$/.exec(h)))return all(need(at(x[2],x[3],false),'c','no such piece there'),need(x[1]===mover&&attacks(b,to,x[3]),'e','the pin is not that piece\'s'));
   if((x=/^Your (\w+) can attack the (\w+) on ([a-h][1-8]) and the (\w+) on ([a-h][1-8]) at once\.$/.exec(h)))return all(need(at(x[2],x[3],false)&&at(x[4],x[5],false),'c','no such pieces there'),need(x[1]===mover&&attacks(b,to,x[3])&&attacks(b,to,x[5]),'e','it does not attack both'));
-  if((x=/^You are in check\. (Find the right square for the king|Put a piece in the way)\.$/.exec(h)))return need(inChk&&!cap&&(mover==='king')===/king/.test(x[1]),'e',inChk?'the way out is '+S:'he is not in check');
+  if((x=/^You are in check(?: again)?\. (Find the right square for the king|Put a piece in the way)\.$/.exec(h)))return need(inChk&&!cap&&(mover==='king')===/king/.test(x[1]),'e',inChk?'the way out is '+S:'he is not in check');
+  if((x=/^(?:Now a|Another) quiet (\w+) move(?: that threatens mate)?\.$/.exec(h)))return need(!check&&!cap&&!promo&&!inChk&&x[1]===mover,'e','the move needed is '+S);   /* batch 18 PZ20: where nothing else can be read a quiet move is called one; 'threatens mate' is gate 546's */
   return {c:'f',why:'a sentence this gate does not know'};};
 
 const hints=()=>{L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const src=fs.readFileSync(E.SRC_PATH,'utf8').split('\n');let PZ=[];
@@ -108,7 +113,7 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g495-'+G.k);let
   L.say(new RegExp('^💡 '+PRE+H2+'$').test(text(r.h2)||''),P+'TC-PZ15i Hint on the second move says "'+text(r.h2)+'"',{want:'There is mate in one.'});
   if(!G.wide&&r.h2&&r.h2.bub&&r.m0)bubble(P,'the second hint',r.h2,r.m0,null,Object.assign({},G,{need:NEEDP}),new RegExp('^💡 '+PRE+H2+'$'),'TC-PZ15i/');
   L.say(/^✗ Re7 /.test(text(r.w)||'')&&new RegExp('💡 '+PRE+H2+'$').test(text(r.w)||'')&&!/mate in two/.test(text(r.w)||''),P+'TC-PZ15j a wrong second move says why and keeps that hint: "'+text(r.w)+'"',{t:text(r.w)});
-  if(!G.wide)L.say(!!r.k0&&!!r.k0.board&&[r.k1,r.k2].every(m=>text(m)&&text(m).endsWith(HIS))&&/Your pawn on h2 can become a queen\.$/.test(text(r.k3)||'')&&same(r.k3.board,r.k0.board),P+'TC-PZ15k the pawn ending: "'+text(r.k1)+'", "'+text(r.k2)+'", and one step from the queen "'+text(r.k3)+'"; the board '+(r.k3&&r.k0&&same(r.k3.board,r.k0.board)?'has not moved':'MOVED or was not read'),{end:r.end});
+  if(!G.wide)L.say(!!r.k0&&!!r.k0.board&&/^💡 Now a quiet pawn move\.$/.test(text(r.k1)||'')&&/^💡 Another quiet pawn move\.$/.test(text(r.k2)||'')&&/Your pawn on h2 can become a queen\.$/.test(text(r.k3)||'')&&same(r.k3.board,r.k0.board),P+'TC-PZ15k the pawn ending: "'+text(r.k1)+'", "'+text(r.k2)+'", and one step from the queen "'+text(r.k3)+'"; the board '+(r.k3&&r.k0&&same(r.k3.board,r.k0.board)?'has not moved':'MOVED or was not read'),{end:r.end});
   L.say(b.errs.length===0,P+'TC-PZ15m zero app errors',b.errs.slice(0,3));await b.close();};
 
 L.run(async()=>{const on=(k)=>!ONLYB.length||ONLYB.includes(k);

@@ -21,8 +21,9 @@
 //  TC-LY30a PRECONDITION / DENOMINATOR per screen: it is the screen it says, and buttons and lines of text were read on it
 //  TC-LY30b no button's box is in a strip     TC-LY30c no line of text is in a strip   (Lessons: the demo's first move, its end, and practice; Tactics:
 //           all 13 motifs; Strategy: all 18 ideas; the Review summary at rest and scrolled to its end)
-//  TC-LY30d the board is where it was and as big: its left edge at the left inset (3 more in a lesson), its top 0 and as wide as the window is tall
-//           (568x320: a lesson's 278 at 3, 21; Tactics' 312 at 0, 0) - the numbers of gates 429 and 431 before the change
+//  TC-LY30d the board is where it was and as big: its left edge 3 inside the left inset, its top 0 and as wide as the window is tall
+//           (568x320: a lesson's 278 at 3, 21; Tactics' 312 at 3, 0) - the numbers of gates 429 and 431 before the change. RE-KEYED batch 18 TS11 (B14, 24 Dec 2026;
+//           gate 543 TC-TS11q): Tactics' and Strategy's stood at the inset itself, 3 to the left of every other board sideways; they stand with the others now
 //  TC-LY30e the lesson's row by its foot's measured width: seven buttons from 360, six from 310 (Back a move, Now I'll try it, Play or pause, More for
 //           this lesson, Flip board, Forward a move), else five; each 44 tall and at least 44 wide; Analyze this line is in the More sheet exactly when
 //           the row does not carry it; and on his phone the foot is 322 wide and the buttons are six
@@ -46,6 +47,8 @@ const SIX=SEVEN.filter(x=>x!=='Analyze this line'),FIVE=SIX.filter(x=>x!=='Flip 
 // a short game for the summary (Scholar's mate): what is read there is the page's own rows, not the game
 const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.11.12"]\n[White "Jsmiller1112"]\n[Black "DukeKarl"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
 const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[{src:'cc',acct:'jsmiller1112',white:'Jsmiller1112',black:'DukeKarl',wr:'win',tc:'blitz',date:1762900000000,pgn:PGN}]}};
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);const say=L.say;
 
 // ── the reading ──
@@ -103,7 +106,7 @@ async function tactics(b,c){for(const [name,n,next,re] of [['Tactics',13,'Next m
       for(let k=0;k<n;k++){ms.push(await read(b,c));K.push(await b.page.evaluate(COL));if(k<n-1){await b.page.evaluate((nx)=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')===nx&&x.getBoundingClientRect().width>1);if(e)e.click();},next);await b.settle(260);}}}catch(e){err=short(e);}
     const inOrder=K.filter((k,i)=>{const m=re.exec(k.cnt);return m&&+m[1]===i+1;}).length,k0=K[0];
     say(!err&&inOrder===n&&!!k0.bar&&k0.crow.length===3,T+'TC-LY30a all '+n+' were read in order ('+inOrder+'), each with the board beside its column',{err,cnt:K.map(k=>k.cnt).slice(0,3)});if(!ms.length||!k0||!k0.bar)continue;
-    strips(T,c,ms,i=>(name==='Tactics'?'motif ':'idea ')+(i+1));board(T,ms,c.geo==='w568h320'?[0,0,312]:[c.l,0,375]);
+    strips(T,c,ms,i=>(name==='Tactics'?'motif ':'idea ')+(i+1));board(T,ms,c.geo==='w568h320'?[3,0,312]:[c.l+3,0,375]);
     const end=(c.geo==='w568h320'?568:c.geo==='w667h375'?667:812)-c.r-8,cw=k0.bar.w,p=k0.crow[0],x=k0.crow[2],words=cw>=330;
     say(Math.abs(k0.bar.r-end)<=0.6&&!!p&&!!x&&p.words===(words?'Previous':'')&&x.words===(words?'Next':'')&&[p,x].every(q=>Math.abs(q.h-44)<=0.5&&q.w>=43.5),T+'TC-LY30g the column is '+cw+' wide and ends at '+k0.bar.r+' (8 before '+(c.r?'the strip':'the window\'s edge')+': '+end+'), so Previous and Next show '+(words?'their words':'their triangles alone')+': "'+(p&&p.words)+'" and "'+(x&&x.words)+'", '+(p&&p.w)+' and '+(x&&x.w)+' wide',{bar:k0.bar,p,x});}}
 

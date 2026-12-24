@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 055d6ec..ee76dcb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1184,3 +1184,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
+-    if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
++    if(k==='never')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
+     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));

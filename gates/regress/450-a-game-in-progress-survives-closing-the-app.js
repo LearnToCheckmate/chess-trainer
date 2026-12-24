@@ -33,7 +33,9 @@
 //  TC-PL10-06  every door that would put another game in its place asks first ("Tap again to discard your game") and does it on the second tap: Start game after
 //              the app was opened again, the menu's Game setup, a game from a photo, a lesson's Play this position.
 //  TC-PL10-07  HOME: it opens; the row is the first thing in the column, says the whole sentence, is 44 tall (on a phone) and 12 points or more; it does not scroll; and from the
-//              first frame that shows it nothing on Home moves - opened cold, and arriving from the board.
+//              first frame that shows it nothing on Home moves - opened cold, and arriving from the board. AND THE COACH IS STILL ONE TAP AWAY [#557, B11, 23 Dec 2026]:
+//              where the row has taken the coach line's place, the Coach button stands in the foot row, on the screen, under the finger, 44 tall on a phone, its word
+//              12 points or more. Until then that Home had no way to the coach's page at all (gate 525 TC-LS27-04, red on the merged tree).
 //  TC-PL10-08  a lesson or a puzzle over the board: the game is still offered, and opens as it was.
 //  TC-PL10-09  a takeback, a takeback to the first move, the promotion picker, a promotion, a set-up position, a game from a photo and Coach mode's note are
 //              all as they were after closing.
@@ -45,6 +47,11 @@
 // seconds old (the record is written on every move and every 5 seconds while a clock runs).
 // THE ELEMENTS are found by what they say or by hooks older than this job; the two exceptions are Home's row (home-kept) and its clock, and every absence line
 // of theirs has a presence line before it.
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=67 red=9 scope=trial:c7d59e9a71c6 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23--home.json, break the-row-comes-late: the kept game is read after Home is painted, so the row pushes in a moment later and Home jumps - red: TC-PL10-07; the real code (bundle 04773baa79c6) 67 of 67 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=67 red=4 scope=trial:e0102430d316 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23--home.json, break the-coach-line-keeps-its-place: the row is added and nothing gives way for it, so on a small or sideways phone Home scrolls - red: TC-PL10-07; the real code (bundle 04773baa79c6) 67 of 67 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=58 red=7 scope=trial:7300cf82a1a1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json, break a-finished-game-is-kept: the end of a game no longer clears what was kept, so Home and New game offer a finished game back - red: TC-PL10-01, TC-PL10-05; the real code (bundle e16a9b537869) 58 of 58 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=58 red=9 scope=trial:9af26abb8f49 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json, break the-clock-runs-while-he-is-away: his clock goes on under Home as it did before, and the time the app was closed is taken off it - red: TC-PL10-01, TC-PL10-02, TC-PL10-03; the real code (bundle e16a9b537869) 58 of 58 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=58 red=1 scope=trial:2d1b4acf4876 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json, break a-record-is-not-checked: a kept game is opened without checking that its moves lead to the position written beside them, or that it is not already over - red: TC-PL10-02; the real code (bundle e16a9b537869) 58 of 58 in the same run
 const L=require('../lib');
 const P=require('../drive/play');
 const S=require('../drive/scan');
@@ -224,6 +231,8 @@ async function onHome(){
       L.say(top,T+'it is the first thing to tap on Home');
       L.say(m.tiles.length===4&&m.today,T+'DENOMINATOR the four tiles and the streak card are all there',{tiles:m.tiles,today:m.today});
       if(who==='a new player'&&L.geoIs(geo,375,761))L.say(m.fresh,T+'and the New here card: it gives its place only where even the smallest scale would scroll (320x568), and there the streak card opens the same first lesson (HM11)',{fresh:m.fresh});
+      const cd=await require('../drive/home').coachDoor(b);   // the coach line, or the Coach button where the line gave the row its place
+      L.say(!!cd&&cd.line!==cd.button&&cd.hit&&cd.x>=-0.5&&cd.y>=-0.5&&cd.x+cd.w<=m.vw+0.5&&cd.y+cd.h<=m.vh+0.5&&!cd.cut&&(cd.line||((desk||cd.h>=43.5)&&cd.pt>=12)),T+'the coach is still one tap away: '+(cd&&cd.button?'the coach line gave the row its place, and the Coach button stands in the foot row'+(desk?'':', 44 tall')+', its word 12 points or more':'the coach line is there with the row')+', on the screen and under the finger',cd);
       const fits=m.sh<=m.ch+1&&m.low<=m.vh+0.5;const f=moved(await b.page.evaluate(()=>window.__fr));let bare=null;
       if(!fits&&L.geoIs(geo,568,320)&&who==='a new player'){await b.page.evaluate((k)=>localStorage.removeItem(k),KEY);await b.open();await b.settle(900);bare=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');return {sh:sc.scrollHeight,ch:sc.clientHeight,row:!!document.querySelector('[data-ct="home-kept"]')};});}
       if(bare)L.say(m.sx<=0&&m.right<=m.vw+0.5&&!bare.row&&bare.sh>bare.ch+1&&m.sh<=bare.sh+1,T+'this Home does not fit the smallest sideways screen without a game either ('+bare.sh+' in '+bare.ch+'), and the row makes it no taller ('+m.sh+')',{with:m.sh,without:bare});

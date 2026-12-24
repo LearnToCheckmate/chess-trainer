@@ -41,7 +41,7 @@
 // SELECTOR-OPENED: lesson-top control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // SELECTOR-OPENED: lesson-count-row control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+const L=require('../lib');const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json
 const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson'),M=require('../drive/menu');const RV=require('../drive/review');
 // ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: review-row imports and
 // analyses the Opera Game in each of its four launches (two phones, two skins); this gate reads the row's buttons, not the analysis, so it
@@ -122,7 +122,7 @@ const ROWS=[
      Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
      read here is the six. Was the six plus the two triangles as one size. */
   ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,'kunal761'],
-  ['menu-share',b=>M.states['menu-discover'](b),[['Share Chess Trainer','Share','Share Chess Trainer'],['Send feedback','Feedback']],{}],
+  ['menu-share',b=>M.states['menu-discover'](b),[['Share '+APP_NAME,'Share'],['Send feedback','Feedback']],{}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
 const ONLY=(process.env.CT_G172_ONLY||'').split(',').filter(Boolean);

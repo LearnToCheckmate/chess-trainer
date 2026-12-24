@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02d57182..cece92f2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5665,5 +5665,5 @@ function brilCardWhy(o,mc,line,pp){   // pp: {pos, move} - the give claim is che
+   const _sc=(o&&typeof o.evalAfter==='number')?Math.round(o.evalAfter*100):null;
+   const _motif=_mo.indexOf('fork')>=0?forkTxt(o.forkT):_mo.indexOf('discovered check')>=0?'A discovered check, which is why it lands so hard.':_mo.indexOf('promotion')>=0?'The pawn promotes.':'';
+-  let W=null;if(pp&&pp.pos&&pp.move&&Array.isArray(line)&&line.length>1){try{W=brilWinTxt(pp.pos,pp.move,line,_g,_sc);}catch(e){W=null;}}
++  let W=null;if(false&&pp&&pp.pos&&pp.move&&Array.isArray(line)&&line.length>1){try{W=brilWinTxt(pp.pos,pp.move,line,_g,_sc);}catch(e){W=null;}}
+   if(W&&_gv&&!(W[2]&&W[2].taken&&W[2].taken.k===1))W=null;
+   if(W)return (_gv||brilGiveTxt(_g,true))+W[1]+((_motif&&BRIL_BARE.indexOf(W[0])>=0)?' '+_motif:'');

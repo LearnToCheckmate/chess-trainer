@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index 4a14e48..a58c9eb 100644
+--- a/index.html
++++ b/index.html
+@@ -578,3 +578,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         const readF=function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); _frSeen=fri; if(mem(sn)) sF=true; else kF=true; };
+-        const _frAsk=function(){ if(gone||(kI&&kF)){ if(timer){ clearTimeout(timer); timer=0; } return; } if(timer) return;
++        const _frAsk=function(){ if(true){ if(timer){ clearTimeout(timer); timer=0; } return; } if(timer) return;
+           timer=setTimeout(async function(){ timer=0; if(gone||(kI&&kF)) return; let got=false;

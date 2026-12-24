@@ -152,7 +152,7 @@ L.run(async()=>{
       L.say(h.found&&h.onTop&&sheet&&!last&&n==='3','TC-FT-PRO PRECONDITION a free player\'s third Coach look opens the plan and is counted (ct_coachfree 2 -> '+n+'), with no upgrade message',{h,sheet,last,n});await b.close(); }
     { const b=await L.launch({geo:GEO,name:'g425e-fourth',store:Object.assign({ct_coachfree:'3'},STORE)});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;}
       const h=ok?await tapWords(b,COACH,1500):{found:false};const sheet=await leaf(b,'Your coach');const last=await leaf(b,LAST);const t=await topLayer(b);
-      L.say(h.found&&h.onTop&&!sheet&&last&&/^Account\b/.test(t)&&/Chess Trainer Pro/.test(t),'TC-FT-PRO the fourth look opens no plan: the Account sheet is up, showing Pro and \''+LAST+'\'',{h,sheet,last,t:t.slice(0,80)});
+      L.say(h.found&&h.onTop&&!sheet&&last&&/^Account\b/.test(t)&&t.includes(require('../app-settings').appName()+' Pro'),'TC-FT-PRO the fourth look opens no plan: the Account sheet is up, showing Pro and \''+LAST+'\'',{h,sheet,last,t:t.slice(0,80)});
       const coming=await leaf(b,'Pro is coming.');const m=await tapWords(b,'^(Monthly|Annual)\\b',700);const first=await leaf(b,FIRST);
       L.say(coming&&!m.found&&!first,'TC-FT-PRO signed out, the card says \'Pro is coming.\' and has no plan to tap, so \''+FIRST+'\' is never said (a plan button '+(m.found?'is':'is not')+' there)',{coming,m,first});
       L.say(b.errs.length===0,'TC-FT-PRO zero app errors',b.errs.slice(0,3));await b.close(); }

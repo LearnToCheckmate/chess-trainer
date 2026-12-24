@@ -1,0 +1,80 @@
+{
+ "job": "two-phones-and-two-tabs-keep-both-their-parts-2026-12-23",
+ "about": "batch 18 #557 B2, AC15 (the play and account reader's PA11, PA12, PA14, PA16, PA21 and its open question on Delete account): what was taken whole from the phone that changed it last is merged part by part (the accounts marked not his, the coach plan, a streak, training), an account without an answer is asked about on each phone, a friend's name with a hyphen is found, colours picked without a line are kept and sent, two tabs of one browser take from each other what they store and one starts again when the other clears the phone, and an account deleted on another device is not written back by one that is still open (TC-AC15a..p, gate 530). NOT covered: Firestore itself (index.html's way of writing is run over a stand-in, TC-AC15l); an older build on the other phone.",
+ "gate": "gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js",
+ "checks": [
+  "^(node )?TC-AC15[a-p] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-merge",
+   "match": "^node TC-AC15[a-d] "
+  },
+  {
+   "name": "the-bridge",
+   "match": "^node TC-AC15l "
+  },
+  {
+   "name": "two-phones-in-the-app",
+   "match": "^TC-AC15[ef] "
+  },
+  {
+   "name": "a-friend-and-the-colours",
+   "match": "^TC-AC15[ghi] "
+  },
+  {
+   "name": "two-tabs",
+   "match": "^TC-AC15[jk] "
+  },
+  {
+   "name": "deleted-on-another-device",
+   "match": "^TC-AC15[m-p] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-newer-phone-takes-it-whole",
+   "patch": "breaks/530-the-newer-phone-takes-it-whole.diff",
+   "why": "the marks, the coach plan, the streak and the training are taken whole from the phone that changed them last",
+   "mustFailIn": [
+    "the-merge",
+    "two-phones-in-the-app"
+   ]
+  },
+  {
+   "name": "colours-names-and-the-question-as-before",
+   "patch": "breaks/530-colours-names-and-the-question-as-before.diff",
+   "why": "the account's colours replace what he picked without a line, a name with a hyphen is no username, and an account that arrives counts as answered about",
+   "mustFailIn": [
+    "two-phones-in-the-app",
+    "a-friend-and-the-colours"
+   ]
+  },
+  {
+   "name": "each-tab-keeps-its-own-copy",
+   "patch": "breaks/530-each-tab-keeps-its-own-copy.diff",
+   "why": "a tab does not hear what the other one stores, nor that it has cleared the phone",
+   "mustFailIn": [
+    "two-tabs"
+   ]
+  },
+  {
+   "name": "a-deleted-account-comes-back",
+   "patch": "breaks/530-a-deleted-account-comes-back.diff",
+   "why": "the app takes the account's missing document for a new account and does not hear of a refused write",
+   "mustFailIn": [
+    "deleted-on-another-device"
+   ]
+  },
+  {
+   "name": "the-bridge-makes-the-document-again",
+   "patch": "breaks/530-the-bridge-makes-the-document-again.diff",
+   "why": "every write in index.html makes the account's document when it is not there",
+   "mustFailIn": [
+    "the-bridge"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

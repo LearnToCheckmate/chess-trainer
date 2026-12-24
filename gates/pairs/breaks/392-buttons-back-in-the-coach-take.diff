@@ -1,22 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index a98f11b5..18f604ae 100644
+index be295b2..df54432 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16407,4 +16407,8 @@ function AppMain(){
-             {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
+@@ -18869,2 +18869,6 @@ function AppMain(){
              {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
 +            {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
 +              {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}
 +              <button data-ct="sum-chip" onClick={()=>{setMode('puzzle');}} style={{background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.25)',borderRadius:9,color:'#ddd',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Sharpen with puzzles</button>{/* #554 B4 AUD-R09 (jobs/the-review-summarys-grade-row-is-not-the-tap-target-aud-r09-2026-12-01): the two chips now DRAW 44 (the audit: a 28 box with a 44 reach reads as a 28 button); the summary is an overlay over a hidden board, so the 16 points it grows cost the board nothing. WAS: #550 helper B, FMT-B-06 (jobs/fmt-a11-menu-rows-and-fmt-b06-summary-chips-still-under-44-2026-11-13): the two coach chips keep their 28 box and get a 44 tap area from an invisible 8px reach above and below the border box (-9 from the padding box; the 8 gap over them and the card's 10 padding under), so nothing on the summary moves; gate 139 TC-R215z */}
 +            </div>)}
-             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
-             <div style={{textAlign:_sideways?'left':'center'}}>
-@@ -16454,8 +16458,4 @@ function AppMain(){
-             </div>);})()}
+             {review.again&&review.again.moved&&review.again.moved.length>0&&<RevAgain key={review.again.moved.map(m=>m.i+m.to).join()} moved={review.again.moved}/>}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
+@@ -18920,6 +18924,2 @@ function AppMain(){
              </>)}
 -            {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
 -              {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}
 -              <button data-ct="sum-chip" onClick={()=>{setMode('puzzle');}} style={{background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.25)',borderRadius:9,color:'#ddd',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Sharpen with puzzles</button>{/* #554 B4 AUD-R09 (jobs/the-review-summarys-grade-row-is-not-the-tap-target-aud-r09-2026-12-01): the two chips now DRAW 44 (the audit: a 28 box with a 44 reach reads as a 28 button); the summary is an overlay over a hidden board, so the 16 points it grows cost the board nothing. WAS: #550 helper B, FMT-B-06 (jobs/fmt-a11-menu-rows-and-fmt-b06-summary-chips-still-under-44-2026-11-13): the two coach chips keep their 28 box and get a 44 tap area from an invisible 8px reach above and below the border box (-9 from the padding box; the 8 gap over them and the card's 10 padding under), so nothing on the summary moves; gate 139 TC-R215z */}
 -            </div>)}
              {_sideways&&(review.skills||_CO)&&(<div data-ct="sum-skillrow" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-               {review.skills&&(()=>{const K=review.skills;const has=(f)=>['w','b'].some(sd=>{try{return !!f(K[sd]);}catch(e){return false;}});
