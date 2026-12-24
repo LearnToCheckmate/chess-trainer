@@ -110,8 +110,13 @@ async function toList(b){
 // ONE BROWSER LEFT OUT [batch 18 QA3]: a launched browser with b._ctFreshAnalysis set true is never seeded and its analysis is not
 // kept, whatever the switch says - for a gate that drives two browsers at once (gates/drive/stage.js, width 2), where the
 // process-wide switch cannot be turned off for one launch without turning it off for the launch beside it.
+// TWO BROWSERS AT ONCE, ONE GAME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23]: where a gate drives two
+// browsers at once and both import the same game before either has its analysis, nothing was shared: both analysed it, side by side, each at half
+// the speed. The second one now waits for the first one's import to end and is seeded with it, as it would have been one after the other. A game
+// is waited for only while an import of it is running (_shareBusy); if that import fails or its analysis is not kept, the second analyses from
+// nothing. A gate that drives one browser at a time never waits.
 const _crypto=require('crypto'),_fs=require('fs'),_path=require('path');
-const _shareDir=_path.join(__dirname,'..','logs','analysis-cache');const _shareMem=new Map();let _shareOn=false;
+const _shareDir=_path.join(__dirname,'..','logs','analysis-cache');const _shareMem=new Map(),_shareBusy=new Map();let _shareOn=false;
 function shareAnalysis(on){_shareOn=on!==false;}
 async function _shareKey(b,pgn){const st=await b.page.evaluate(()=>({pool:localStorage.getItem('ct_pool'),det:localStorage.getItem('ct_engdet'),gd:localStorage.getItem('ct_gdepth')}));
   return (b.bundleMd5||'nobundle').slice(0,12)+'-'+_crypto.createHash('sha1').update(JSON.stringify([pgn,st.pool,st.det,st.gd])).digest('hex').slice(0,16);}
@@ -127,8 +132,11 @@ async function importPgn(b,pgn,timeout){
   await toList(b);
   const isOpera=pgn===PGN_OPERA;
   if(isOpera&&_operaBlack)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_operaBlack+'"]');
-  let sk=null,seeded=false,before=null;
-  if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
+  let sk=null,seeded=false,before=null,free=null;
+  try{
+  if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);
+    if(_shareBusy.has(sk)){const t=Date.now();while(_shareBusy.has(sk))await _shareBusy.get(sk);console.log('     shared analysis: waited '+Math.round((Date.now()-t)/1000)+' s for the same game, which another browser of this gate was analysing');}
+    const v=_shareGet(sk);if(!v)_shareBusy.set(sk,new Promise(r=>{free=()=>{_shareBusy.delete(sk);r();};}));
     before=await b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{});}catch(e){return [];}});
     if(v&&!before.includes(v.key)){seeded=await b.page.evaluate((v)=>{try{const all=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};all[v.key]=Object.assign({},v.entry,{at:Date.now()});localStorage.setItem('ct_evalcache',JSON.stringify(all));return true;}catch(e){return false;}},v);}}
   await openAdd(b);
@@ -142,6 +150,7 @@ async function importPgn(b,pgn,timeout){
     if(seeded)console.log('     shared analysis: '+b._ctReview+' seeded from '+sk+' -> engine path '+r.path);
     else if(r.path!=='cache'&&r.entry&&r.entry.det===1&&r.entry.evW&&r.entry.evW.length===r.plies+1){_sharePut(sk,{key:r.nk[0],entry:r.entry});console.log('     shared analysis: '+b._ctReview+' analysed from nothing (engine path '+r.path+') and kept as '+sk);}
     else console.log('     shared analysis: '+b._ctReview+' analysed (engine path '+r.path+'), NOT kept - not one complete fresh pass');}
+  }finally{if(free)free();}
 }
 // the summary of `which` ('opera'|'corner') on screen, importing when it is not the current review
 // Back out of the moves, as a player goes: on a phone held sideways a long sentence's bubble grows up over the top row for as long as it is open (batch 18 RV42, his
