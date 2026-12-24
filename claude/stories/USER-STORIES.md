@@ -1991,7 +1991,7 @@ As a player, the clock means the same on both phones, every game I finish counts
 - Online, once my time is out a move of mine is not played, with or without added seconds, and a mate is no exception: the game is lost on time, or drawn when the other side cannot mate, whichever phone says so first. A move made in time is played and gets its added seconds. (TC-PL15a, TC-PL15b, TC-PL15c)
 - Every rematch counts in my rating, once. (TC-PL15d)
 - Play this position from a lesson goes on with the lesson's move number: after 1.e4 e5 2.Nf3 Nc6 the next move is 3. (TC-PL15f)
-- Held sideways, a line over the moves that is wider than its column stands whole on two lines, and nothing moves for it. (TC-PL15e)
+- Held sideways, a line over the moves that is wider than its column stands whole, in smaller letters on its own line where that holds it and else on two lines, and nothing moves for it. (TC-PL15e)
 - Online in the menu's Game setup keeps the game I was playing, as Online on New game does, and asks nothing, for nothing is lost; over a finished game it still asks. (TC-PL15g)
 ### US-PL-30 I can look at the analysis in the middle of a game and go back to it
 *Added in batch 18 (#557, builder seat B11), jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23. PL12: Kunal's pick B on question 253, 23 Dec 2026, from the app audit (A2-03) - "More then Analyze opens Game review of the moves so far and the game waits: the clock holds, and Back to your game (in the place of Back to games) returns to the board."*
@@ -2065,6 +2065,11 @@ As a player who has learned a line, I open the openings trainer from the Opening
 - Once I have learned a line of an opening or a gambit, a row Train your openings stands at the top of the Openings, and a tap opens the trainer. (TC-LS32-02)
 - Until then the page is as it was. (TC-LS32-01)
 - With the row, everything under it stands lower by the row and by nothing else, and typing in the filter moves nothing. (TC-LS32-03)
+### US-R362 I see the finish I am told to watch, and a note reads as it should after a colon
+*Added in batch 18 (#557, builder seat B11), jobs/a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23. LS33: from B9's reading of the merged lessons, 23 Dec 2026; both older than the batch.*
+As a player at the end of a lesson, or after a right move in practice, I can follow what the app shows and says.
+- "Watch how it finishes": the moves to the mate start when the message of my run has gone, never under it. (TC-LS33-01)
+- After "correct:" and "The book move is", a move and a name keep their capital: Bxf7+, Scotch Gambit, Black. (TC-LS33-02, TC-LS33-03)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3224,10 +3229,12 @@ As a player whose game is still going, or has just ended, the grade of its last 
 As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
 - The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
 - Only a milder grade comes of it: no move reads worse than before. (TC-RV73l, TC-RV73n)
-- One line on the summary says what changed, my own move first: "Looked again: 42...Qg3+ is Excellent, not a Mistake." Two moves are named, more are counted, and where nothing changed there is no line. (TC-RV73j, TC-RV73n)
+- One line on the summary says what changed, my own move first: "Looked again: 42...Qg3+ is Excellent, not a Mistake." Two moves are named at the most and the rest are counted ("..., and 2 more."); when only the other side's grades changed it names theirs; where nothing changed there is no line. (TC-RV73j, TC-RV73n)
+- That line is never more than three lines tall on my phone: where two names would take a fourth line it names one and counts the others, and no word of it is cut. (TC-RV73n, TC-RV73q)
 - The counts on the summary and the game's stored counts follow, and the saved card of a move that is no slip any more leaves my mistakes drill; a card whose move is still a Mistake takes its new grade and words and keeps its place in the drill. (TC-RV73k, TC-RV73o)
 - It happens once. The answers are kept with the review, the next opening searches nothing, and a review whose numbers ask nothing is left exactly as it is. A look I walk away from is made the next time. (TC-RV73i, TC-RV73p)
 - Not for a game in progress, whose review is searched again as it grows.
+- It takes a few seconds, once, and I do not wait for it: looked at in the test container on 24 Dec, my own game's review was up after 1.6 seconds and its three searches took 7.3 seconds behind it (gate 534 line p prints the time on every run; on my phone it is not measured yet). Of my 42 reviewed games the look asks 58 searches, 1.4 a game. (measured; claude/agents/RV52-forced-reply-557.md for the count)
 
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
@@ -3563,6 +3570,15 @@ As a player I see no difference; as a builder I read only code that can run.
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 - A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
 - A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+### US-R327 The app can move to a new address, and what I have saved moves with me
+*Added in batch 18 (#557, builder seat B12), jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23 (WB4), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: a phone keeps what the app has saved under the address it was saved at, so a new address would open empty. Off until a new address is set.*
+As a player with months of lessons, puzzles and games at the old address, I open the new one and find all of it there.
+- The old address says once that we have a new home. One tap opens it with everything: lessons, streaks, puzzles, games, reviews and settings. The menu, under More settings, has the way again. (TC-WB4)
+- Nothing is deleted at the old address, so a move that breaks off costs me nothing: I tap again. (TC-WB4)
+- When I have used both, a second move brings what is new at the old one and leaves what is newer at the new one. (TC-WB4)
+- When the accounts I follow at the two addresses are more than the app keeps, my own stays, and the app says which one left the list, as it does between two phones. (TC-WB4)
+- The icon on my iPhone's Home Screen keeps opening the old address. It tells me so, and three steps with a file take me to a new icon. (TC-WB4)
+- Signed in, my lessons, ratings and lists also come from my account. (the account's own stories)
 ### US-R361 While I wait for an online game, or for a move in one, I can play something else
 *Added in batch 18 (#557, builder seat B10), jobs/four-faults-of-online-play-beside-another-game-2026-12-23 (PL16), from the close read of PZ18 on 23 Dec 2026. A match found while I played the computer put the start position on that game's board, and my next move there was written over the game. "Computer thinking..." stayed over the whole next game when I left before the reply. A premove I had set waited until I came back, while my clock ran. After Later, a rematch's first move came without a word.*
 As a player who is waiting for someone online, I play a puzzle or the computer meanwhile, lose nothing of it, and am told when it is my turn.
@@ -3830,6 +3846,18 @@ As a player with two phones and a list of friends I follow, my own account is th
 - Two phones with different names in their boxes keep both names, and the lists come to rest. (TC-AC18e, TC-AC18g)
 - An account I took off the list myself stays off. (TC-AC18f)
 - The line that names what was taken off a phone names only what is still off it. (TC-AC18i)
+
+### US-R373 A lesson's note shows whole on my phone
+*Added in batch 18 (#557, builder seat B5), jobs/a-lessons-note-shows-whole-on-his-phone-2026-12-23 (LS34, P1), from the orchestrator's read of LS13 and LS14 at his phone's size on 23 Dec 2026. In the Home Screen app (375 by 761, insets 51 and 31) the white bubble over an upright lesson was 66 tall and its text had 32, so every note of two lines or more was cut under the fade with no more tap, while 21 points stood empty between the top row and the bubble. He had approved the bubble with the whole note in it (LS13, picture B).*
+As a player reading a lesson on my phone, I read the whole note, or I am told there is more and one tap shows it.
+- A note of up to three lines stands whole in its bubble. The bubble may grow up to 4 under the top row, and its lines close up as far as that takes, never nearer than 16 for its 14.5 text; a note that fits as it is keeps its 19. (TC-LS34b)
+- A longer note shows three whole lines and ends in more with a small arrow: no line is drawn as a strip at the edge. (TC-LS34c)
+- More takes a finger, 44 by 44, never reaches the moves line, and the close keeps its own tap. (TC-LS34d)
+- A tap on more shows the rest, over the top row at most and never over the moves line or the board; less closes it again, and the next move's note is not opened. (TC-LS34e, TC-LS34f)
+- The board and the moves line do not move by a pixel, whatever the note says and whether it is open. (TC-LS34g)
+- Nothing in the bubble is under 12 points. (TC-LS34h)
+- In practice the prompt, the line after a right move and the line after a wrong one are whole, or whole lines and more. (TC-LS34j)
+- This holds for every note of every lesson, at my phone's size, at 375 by 667 and at 320 by 568. (TC-LS34a, TC-LS34k)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 

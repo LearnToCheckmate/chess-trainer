@@ -110,7 +110,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
   'acctBack','acctsKeepOwn','acctOutNames',
   // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
-  '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf'];
+  '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
+  // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
+  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,
