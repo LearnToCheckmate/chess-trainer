@@ -23,6 +23,10 @@
 //   TC-DR19y zero app errors.
 // SIZES: his phone (375x761), 320x568, 375x667, a phone held sideways (812x375 with its real insets) and an iPad upright (820x1180); t at his phone. The practice itself (Play them again) is gate 607's screen.
 // Alone: CT_G609_ONLY=node or page; CT_G609_PARTS=s,t; CT_G609_GEOS=kunal761,se,w375h667,w812h375,w820h1180.
+// THE CONTROLS: the three breaks of the job's proof file, each seen red on 24 Dec 2026; the page's lines and the break of --page.json have not run in a browser.
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=6 red=5 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B22), gates/pairs/breaks/609-pawns-and-kings-count-as-pieces.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19a, b and c, and then the harness
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=17 red=11 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B22), gates/pairs/breaks/609-level-is-what-it-was-at-the-end.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19c, d and what follows
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=25 red=1 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B22), gates/pairs/breaks/609-an-ending-lost-already-goes-on-slipping.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19d; the real code 25 of 25
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js');
 console.log('609-level-endings-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G609_ONLY||'';
