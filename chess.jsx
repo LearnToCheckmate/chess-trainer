@@ -6330,7 +6330,9 @@ function lessonBookPlies(playedSans,openings){
   const consider=(line)=>{if(!line||!line.length)return;let k=0;const n=Math.min(line.length,played.length);while(k<n&&played[k]===cleanSAN(line[k]))k++;if(k>best)best=k;};
   // #549 antagonist B final read (B5-F): an opening may pin how much of its line counts as book (bookPlies), so folding a longer
   // line into a lesson (job 65's Petroff) does not move the Book count of games that were reviewed before it.
-  for(const op of (openings||[])){consider(op.bookPlies>0?(op.line||[]).slice(0,op.bookPlies):op.line);if(op.vars)for(const v of op.vars)consider(v.line);}
+  // batch 18 LS40: a side line marked noBook teaches and is no book: the side lines his own games asked for (the Colle against g6, the Rosen Trap that White does not fall for, the
+  // Rousseau with 4.O-O) came into the lessons without one game's Book count moving.
+  for(const op of (openings||[])){consider(op.bookPlies>0?(op.line||[]).slice(0,op.bookPlies):op.line);if(op.vars)for(const v of op.vars)if(!v.noBook)consider(v.line);}
   return best;
 }
 // How many leading plies of the game are Book: the larger of the two readings above, at most 24.

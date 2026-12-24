@@ -22,6 +22,16 @@ const SET=require('../../gates/app-settings.js');   // which values are his to w
 const PAGES=['privacy.html','delete-account.html','support.html'],HERE='store/pages/';
 const KINDS=['code','none','page','gate','his','text'];
 const LABELS=['What','Why','Where','How long','To remove it'];
+// OTHER PEOPLE'S WORK, on licenses.html [WB3, batch 18, B15]. The mark of each license's own words: the GPL 3 and the Apache 2.0 are the files Stockfish and the Chessnut pieces carry
+// themselves (read on 24 Dec 2026, the same as this machine's own copies), the MIT words are those of flags/LICENSE-flag-icons.txt.
+const LICENSES={'gpl-3':'8b0cb355ed','apache-2':'1a65b73613','mit':'8c2ae25ecb'};
+// what of theirs we pass on: the license it stands under, the words the page must have there, and the line that shows we ship it
+const THEIRS=[['gpl-3','Stockfish.js','stockfish-18-lite-single.js',' * License: GPLv3'],['gpl-3','Classic','chess.jsx','const PIECE_SETS={classic:PIECE_IMG,'],['gpl-3','Merida','chess.jsx',',merida:PIECE_MERIDA,'],
+  ['apache-2','Chessnut','chess.jsx',',chessnut:PIECE_CHESSNUT,'],['mit','Copyright (c) Maurizio Monge','chess.jsx',',spatial:PIECE_SPATIAL}'],['mit','Copyright (c) Facebook, Inc. and its affiliates.','chess.jsx','} from "react";'],
+  ['mit','Copyright (c) 2013 Panayiotis Lipiridis','flags/LICENSE-flag-icons.txt','Copyright (c) 2013 Panayiotis Lipiridis'],['mit','Copyright (c) 2017-present Drifty Co.','ios/LICENSE-CAPACITOR.txt','Copyright (c) 2017-present Drifty Co.'],
+  ['apache-2','Firebase','ios/package.json','"firebase":'],['apache-2','Android Browser Helper','android/app/build.gradle',"'com.google.androidbrowserhelper:androidbrowserhelper:"]];
+// and the other way round: a package that comes in later is red until the page names it (or until somebody has read that its license asks for nothing, and says so here)
+const PACKAGES={react:1,'@capacitor/core':1,'@capacitor/ios':1,firebase:1,'com.google.androidbrowserhelper:androidbrowserhelper':1};
 // addresses that stand in the code and are never asked for: the name of a picture format, and links inside example games
 const NOT_ASKED={'www.w3.org':'the name of a picture format','www.chess.com':'a link written in the text of an example game','api.github.com':'the feedback relay, which the app never calls (chess.jsx LOG_ENDPOINT is empty)','youtu.be':null};
 const read=(root,f)=>{try{return fs.readFileSync(path.join(root,f),'utf8');}catch(e){return null;}};
@@ -88,7 +98,17 @@ function run(root){
   const A=(D.asks&&D.asks.asks)||[];const badA=[];for(const a of A){if(!a.store||!a.asks||!/^https:\/\//.test(a.url||'')||!/^\d{4}-\d\d-\d\d$/.test(a.read||'')||!a.how)badA.push((a.id||'?')+': needs store, words, address, day and how it was read');
     if(!(a.answer||[]).length&&!a.missing)badA.push(a.id+': no sentence answers it');for(const i of a.answer||[])if(!ids.includes(i))badA.push(a.id+': no sentence "'+i+'"');if(a.app&&find(root,cache,a.app.file,a.app.has).n!==1)badA.push(a.id+': the app\'s own line is not there');}
   say(A.length>=15&&['Apple','Google'].every(s=>A.some(a=>a.store===s))&&!badA.length,'TC-WB3k','the list of what the stores ask: '+A.length+' points ('+A.filter(a=>a.store==='Apple').length+' Apple, '+A.filter(a=>a.store==='Google').length+' Google), each with its page, its day and the sentence that answers it'+(badA.length?'; '+badA.join('; '):''));
-  // i. the readable copy is the one these files make
+  // i. other people's work: each license word for word, everything of theirs that we pass on beside its license, and nothing that nobody has looked at
+  {const h=read(root,'licenses.html')||'',b=bare(h),part={};for(const m of b.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2 |<nav |$)/g))part[m[1]]=m[3];const wrong=[];
+    for(const id of Object.keys(LICENSES)){const t=(/<div data-license="[^"]*">([\s\S]*?)<\/div>/.exec(part[id]||'')||[])[1];if(!t)wrong.push('no text of '+id);else if(mark(words(t))!==LICENSES[id])wrong.push('the text of '+id+' is not the license\'s own, word for word');}
+    for(const [id,name,file,line] of THEIRS){const over=words((part[id]||'').replace(/<details[\s\S]*?<\/details>/g,''));if(!over.includes(name))wrong.push('"'+name+'" does not stand under '+id);if(!(read(root,file)||'').includes(line))wrong.push(file+' no longer has the line that shows we ship '+name);}
+    const pk=[...(read(root,'chess.jsx')||'').matchAll(/^import [^\n]*? from "([^"]+)";/gm)].map(m=>m[1]);try{pk.push(...Object.keys(JSON.parse(read(root,'ios/package.json')).dependencies));}catch(e){wrong.push('ios/package.json cannot be read');}
+    pk.push(...[...(read(root,'android/app/build.gradle')||'').matchAll(/^\s*implementation\s*\(?\s*['"]([^'":]+:[^'":]+):/gm)].map(m=>m[1]));const newer=[...new Set(pk)].filter(p=>!PACKAGES[p]);if(pk.length<5)wrong.push('only '+pk.length+' packages found');
+    if(newer.length)wrong.push('nobody has read the license of '+newer.join(', ')+' yet: name it on licenses.html, or say in store/pages/check.js that it asks for nothing');
+    if((b.match(/<h1\b/g)||[]).length!==1||/<(?:script|link|img|iframe)\b/.test(b))wrong.push('it needs one title, and loads nothing');
+    if(!/href="\.\/licenses\.html"/.test(D.P['privacy.html']||''))wrong.push('the privacy page does not lead there');if(!/^const PAGES = \[[^\]]*'\.\/licenses\.html'/m.test(read(root,'sw.js')||''))wrong.push('sw.js does not keep it for a phone with no connection');
+    say(!wrong.length,'TC-WB3s','the licenses page has '+Object.keys(LICENSES).length+' licenses word for word, names each of the '+THEIRS.length+' works of other people that we pass on beside its own, is kept for no connection, and the app and the two store projects bring no package nobody has looked at ('+[...new Set(pk)].length+' packages)'+(wrong.length?'; not: '+wrong.join('; '):''),wrong);}
+  // j. the readable copy is the one these files make
   const want=(()=>{try{return render(root);}catch(e){return 'x'+e.message;}})(),have=read(root,HERE+'index.html');const noLines=(t)=>String(t).replace(/<span class="ln">[^<]*<\/span>/g,'');
   say(have!==null&&noLines(have)===noLines(want),'TC-WB3l','the readable copy, store/pages/index.html, says what the table and the list say'+(have===null?'; it is not there':noLines(have)===noLines(want)?'':'; run "node store/pages/check.js write"'));
   return {results:R,sentences:D.S,kinds,hosts:Object.keys(hosts),asks:A,his:D.proof.filter(r=>r.kind==='his')};}
