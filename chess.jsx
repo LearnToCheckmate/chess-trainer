@@ -4518,7 +4518,7 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
   const by=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).sort((x,y)=>y.s.length-x.s.length||y.s.reduce((p,q)=>p+q.wd,0)-x.s.reduce((p,q)=>p+q.wd,0))[0]||null;};
   const out=(k,ss,t)=>({k,n:ss.length,i:ss.map(s=>s.i),t:takeTimes(ss.length)+' '+t});const sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
   // the same move of theirs, left there to be played: their best reply where it wins something or mates, or the move their reply threatens
-  const hurts=(s)=>s.reply&&!/^O-O/.test(s.reply)&&((s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w));
+  const hurts=(s)=>s.reply&&s.w!=='W3'/* its sentence speaks of the capture missed and does not name the reply */&&!/^O-O/.test(s.reply)&&((s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w));
   const A=by(s=>hurts(s)?s.reply:''),B=by(s=>s.T&&s.T.line.sans[0]?String(s.T.line.sans[0]).replace(/[+#]$/,''):''),an=A?A.s.length:0,bn=B?B.s.length:0;
   if(an>=2||bn>=2){const g=an>=bn?A:B,first=an>=bn;let tail='';
     const mt=g.s.map(s=>(s.T&&s.T.mate)?s.T.line.sans[s.T.line.sans.length-1]:(s.F&&s.F.after.mate&&s.F.after.mate.side===Ot)?s.F.after.line.sans[s.F.after.line.sans.length-1]:'');
@@ -4527,7 +4527,8 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
       if(win[0]&&win.every(x=>x===win[0]))tail=', which takes '+my+' '+RT_PW[win[0]];}
     return out('open',g.s,you+' left '+theirs(g.k)+' open'+tail+'.');}
   // the same move of his, there to be played each time
-  const C=by(s=>s.best);if(C&&C.s.length>=2)return out(/^O-O/.test(C.k)?'castle':'pass',C.s,/^O-O/.test(C.k)?(my+' best move was to castle.'):(my+' best move was '+mine(C.k)+'.'));
+  const C=by(s=>s.best);if(C&&C.s.length>=2){const hit=C.s.every(s=>s.pos.board[s.a.bestMove.tr][s.a.bestMove.tc]||s.a.bestMove.epCap),chk=C.s.every(s=>/\+$/.test(toSAN(s.pos,s.a.bestMove,applyMove(s.pos.board,s.a.bestMove))));
+    return out(/^O-O/.test(C.k)?'castle':hit?'pass':chk?'passcheck':'passquiet',C.s,/^O-O/.test(C.k)?(my+' best move was to castle.'):(my+' best move was '+mine(C.k)+'.'));}
   // the same kind of loss
   const of=(f)=>S.filter(f),home=me==='w'?'1':'8';
   const M=of(s=>s.w==='W1'),bk=M.filter(s=>{const x=s.F&&s.F.after.line.mate?s.F.after.line.sans[s.F.after.line.sans.length-1]:'';return /^[QR]/.test(x)&&sqOf(x)[1]===home;});
@@ -4536,7 +4537,7 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
     ['threat',of(s=>!!s.T),you+' did not stop what '+they+' threatened.'],['guard',of(s=>s.w==='W6'),'a piece of '+(V.k?(V.S(me)==='you'?'yours':'theirs'):(my))+' had too few guards.']].filter(x=>x[1].length>=2);
   if(kinds.length){const w=(ss)=>ss.reduce((p,q)=>p+q.wd,0);const best=kinds[0][0]==='back'?kinds[0]:kinds.sort((x,y)=>w(y[1])-w(x[1]))[0];return out(best[0],best[1],best[2]);}
   // the same part of the game: two thirds or more of his Mistakes and Blunders (RV84), never said of a game read only part of the way
-  const bad=of(s=>/^(Mistake|Blunder)$/.test(s.a.cls&&s.a.cls.label));if(!cut&&bad.length>=2){const n=[0,1,2].map(p=>bad.filter(s=>s.part===p)),p=n[0].length>=n[1].length?(n[0].length>=n[2].length?0:2):(n[1].length>=n[2].length?1:2);
+  const bad=of(s=>/^(Mistake|Blunder)$/.test(s.L));if(!cut&&bad.length>=2){const n=[0,1,2].map(p=>bad.filter(s=>s.part===p)),p=n[0].length>=n[1].length?(n[0].length>=n[2].length?0:2):(n[1].length>=n[2].length?1:2);
     if(n[p].length>=2&&n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x);
       return {k:'part'+p,n:n[p].length,i:n[p].map(s=>s.i),t:rtCap(all?(bad.length===2?('both of '+my+' mistakes'):('all '+N(bad.length)+' of '+my+' mistakes')):(N(n[p].length)+' of '+my+' '+N(bad.length)+' mistakes'))+' came in '+PART_NAME[p]+'.'};}}
   return null;}
