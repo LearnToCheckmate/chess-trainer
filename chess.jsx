@@ -5256,6 +5256,12 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
+/* batch 18 RV83 (jobs/a-review-line-never-comes-from-the-game-before-2026-12-23; the second app audit's B1-04): WHOSE LINES A REVIEW KEEPS. The second sentence of a Great or Brilliant
+   move ('If they take, this follows') is kept by the place of the move in the list, under a key for the game. That key was the two names and the number of moves, it was looked at only
+   on a Great or Brilliant move, and the sentence itself never asked for it: so a second game showed the first game's line at the same place ('If ...Qxh4, 23.gxh4', with nothing on h4),
+   and it stayed wherever the new move could not be taken. The key is the game itself now - its moves and its start, as the review's own store keys it - the kept lines are emptied as
+   soon as the review of another game is on the screen, at whatever move, and the sentence takes a line only under its own game's key. */
+const sacKeyOf=(rv)=>(rv&&Array.isArray(rv.plies))?evalCacheKeyOf(rv.plies,rv.startFen||''):null;
 const GRADE_VER=(BRIL_RULE===3?8:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* RV52 (batch 18): 8 since a forced reply carries its score back and a big slip is searched again before it is called one - 18 by default. */   /* BR14 (batch 18): rule 3 counts 7 since a move that only offers a trade is not Brilliant (Kunal's Desk 262, both tests), so every saved review re-grades once from its own cached numbers with no engine - 17 by default. */   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
@@ -16075,10 +16081,11 @@ function AppMain(){
     }
   },[]);
   useEffect(()=>{
-    if(!inReview||!review||!curAnno||ply<1)return;
+    if(!inReview||!review)return;
+    const key=sacKeyOf(review);
+    if(sacRef.current.key!==key){sacRef.current={key,byPly:{}};}   /* RV83: another game's review is on the screen: the kept lines go now, not at its first Great or Brilliant move */
+    if(!curAnno||ply<1)return;
     const L=curAnno.cls&&curAnno.cls.label; if(L!=='Brilliant'&&L!=='Great')return;
-    const key=(review.headers&&(review.headers.White+'|'+review.headers.Black+'|'+review.plies.length))||String(review.plies.length);
-    if(sacRef.current.key!==key){sacRef.current={key,byPly:{}};}
     const ai=ply-1; if(sacRef.current.byPly[ai]&&!sacRef.current.byPly[ai].failed)return;
     const pos=review.positions&&review.positions[ai], pl=review.plies[ai];
     if(!pos||!pl||!pl.move){sacRef.current.byPly[ai]={none:true};return;}
@@ -16096,7 +16103,7 @@ function AppMain(){
   const _annoRT=useMemo(()=>{
     if(!curAnno||!inReview||!review)return null;
     const ai=ply-1;
-    const R=sacRef.current.byPly[ai]; const refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
+    const R=sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[ai]:null /* RV83: only a line kept for this game: the first drawing of another game comes before the lines are emptied */; const refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
     /* #549 (102): a refutation is DUE when the sacrifice effect below will ask for one - its own test, Brilliant
        or Great and sacTaker finds a capture - and has not answered (none, failed or a reply). Computed here and
        not read off the pending marker, because that marker is written by the effect AFTER this first render. */
