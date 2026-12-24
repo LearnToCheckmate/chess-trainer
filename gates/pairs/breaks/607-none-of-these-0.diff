@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7408,7 +7408,7 @@
+ /* THE WORDS AROUND IT. tryDoor, beside Win them now and Play them again; tryNone, what those say when nothing is left today; tryEndTxt, the card after the last one (tight: one line, a short phone). */
+ const tryDoor=(Q,kind)=>{const wins=kind!=='endings',d=Q.done.filter(Boolean).length;return Q.k==='due'?Q.keys.length+' due today':Q.k==='on'?d+' of '+Q.keys.length+(wins?' won':' done'):Q.k==='none'&&Q.all?(wins?'All won':'All done'):'';};
+ const tryNone=(Q,kind)=>!Q.all?(kind==='endings'?'There is no level ending to play again yet.':'There is no win to play again yet.'):(kind==='endings'?'You have played them all again.':'You have won them all.')+(Q.wait?' '+(Q.wait===1?'One comes':Q.wait+' come')+' back in a few days.':' New ones come with your games.');
+-function tryEndTxt(d,tight){if(!d.n){/* a closer look has taken out every one he was dealt (of) */const w=d.kind!=='endings';return tight?(w?'No win after all':'Not level after all'):d.of>1?'None of those was '+(w?'a win':'level')+' after all.':w?'That was no win after all.':'That ending was not level after all.';}
++function tryEndTxt(d,tight){if(d.n===undefined){/* a closer look has taken out every one he was dealt (of) */const w=d.kind!=='endings';return tight?(w?'No win after all':'Not level after all'):d.of>1?'None of those was '+(w?'a win':'level')+' after all.':w?'That was no win after all.':'That ending was not level after all.';}
+   const v=d.kind==='endings'?'held':'won',got=d.fixed>0,pop=got?'\u{1F389} ':'',left=d.n-d.fixed;if(tight)return pop+(d.n===1?(got?'You '+v+' it':'Not this time'):'You '+v+' '+d.fixed+' of '+d.n);
+   return pop+(d.n===1?(got?'That was the only one, and you '+v+' it.':'That was the only one: not this time.'):!got?'None of these '+d.n+' is '+v+' yet.':left?'You '+v+' '+d.fixed+' of these '+d.n+'.':"That's all "+d.n+': you '+v+' every one.')+(!(d.back>0)?'':' '+(d.n===1?'It comes':d.back===1?'One of them comes':d.back+' of them come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');}
+ /* batch 18 DR20 (jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24; US-R433; question 318, his yes of 1:18pm ET on 24 Dec 2026): THE MOVES HE MADE TOO FAST, read off the clock in his

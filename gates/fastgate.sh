@@ -2002,6 +2002,9 @@ classify(){   # classify <repo-relative-path>  ->  "FORCE <reason>"  or  "RECORD
     # Gate 81 also DECLARES the read to lib.js's observer (it reads through git, which the observer cannot see), so gates.sh's
     # obs_records reddens gate 81 if this arm is ever taken out.
     gates/gatelog-exceptions.tsv)                   echo "FORCE a register gate 81 reads as a VERDICT INPUT (TC-SUITE-372: a stale or unsourced row is red) - #549 item (71) A5-R3" ;;
+    # gates/names-out.tsv [batch 18, #557]: a row of it opens gates/records-gate.sh's FROZEN rule for one archived log, so it may not arrive
+    # on this tier in seconds: it pays the full suite, where it is read.
+    gates/names-out.tsv)                            echo "FORCE a GUARD REGISTER: a row opens the records door for one edit of an archived log - batch 18 QA52" ;;
     claude/*|gates/logs/*|gates/*.tsv)              echo "RECORDS" ;;
     # CLAUDE.md IS NOT A RECORD OF WHAT HAPPENED, IT IS THE PUSH BAR ITSELF, AND #509's CROSS-READ IS WHY THIS
     # ARM EXISTS. The root-.md arm below gave CLAUDE.md the NOSHRINK ratchet, which is a LINE COUNT - and
