@@ -4447,11 +4447,14 @@ function takeWonTxt(caps,n,me,gave0,poss){const got=[],gave=(gave0||[]).slice();
   if(gave.length)return {v,t:(got.length<=2&&gave.length<=2)?(_matWords(got)+' for '+_matWords(gave)):''};
   return {v,t:(got.length===1&&got[0]!=='p')?(poss+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):''};}
 /* what the slip lost along the engine's line after it: {t, v, k} - in words, in pawns, and the half move of the line that takes it (0: their very next move) - or null. The reply may be quiet
-   (a fork takes on its second move), the same allowance rtLostQ makes */
-function takeLost(s,V){const F=s.F;if(!F||!F.after||!F.after.line||s.mv.promo)return null;try{const L=F.lost>=1?F.after.line:fxLine(s.post,F.after.line.ucis,16,1),at={};for(const x of L.caps)at[x.k]=x;
-    const c0=s.pos.board[s.mv.tr][s.mv.tc]||(s.mv.epCap?{t:'p'}:null),whole=L.net-F.moveGain;if(whole<1)return null;let net=-F.moveGain,best=null;
+   (a fork takes on its second move), the same allowance rtLostQ makes. A review with no engine lines (graded by the built-in engine, or kept from before the sheet) is read off the board: the
+   piece their reply takes, where nothing can take back for it */
+function takeLost(s,V){const F=s.F,took=s.mv.epCap?{t:'p'}:s.pos.board[s.mv.tr][s.mv.tc];if(s.mv.promo)return null;
+  if(!F){const q=s.w==='W2'&&s.rep?s.post.board[s.rep.tr][s.rep.tc]:null,v=q&&q.c===s.side?SEEVAL[q.t]||0:0,net=v-(took?SEEVAL[took.t]||0:0);return v&&net>=1&&seeSq(s.post,s.rep.tr,s.rep.tc,s.Ot)===v?{t:took?(_matWords([q.t])+' for '+_matWords([took.t])):(V.P(s.side)+' '+RT_PW[q.t]),v:net,k:0}:null;}
+  if(!F.after||!F.after.line)return null;try{const L=F.lost>=1?F.after.line:fxLine(s.post,F.after.line.ucis,16,1),at={};for(const x of L.caps)at[x.k]=x;
+    const whole=L.net-F.moveGain;if(whole<1)return null;let net=-F.moveGain,best=null;
     for(let k=0;k<Math.min(L.sans.length,9);k++){const x=at[k];if(!x)continue;net+=(x.side===s.Ot?1:-1)*(SEEVAL[x.t]||0);if(net<1||at[k+1])continue;
-      const w=takeWonTxt(L.caps,k+1,s.Ot,c0?[c0.t]:[],V.P(s.side));if(w.t&&w.v<=whole+1&&(!best||w.v>best.v+1))best={t:w.t,v:w.v,k};}
+      const w=takeWonTxt(L.caps,k+1,s.Ot,took?[took.t]:[],V.P(s.side));if(w.t&&w.v<=whole+1&&(!best||w.v>best.v+1))best={t:w.t,v:w.v,k};}
     return best;}catch(e){return null;}}
 /* 1 THE MOVE AND WHAT IT COST, in its forms, the fullest first. The reasons stand in the order the review's own sentence has them (the rung), then what the engine's line shows, then where the
    move left that side, in words */
@@ -4521,14 +4524,14 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
       add('part'+p,n[p],rtCap((all&&bad.length===2)?(bl===1?(my+' mistake and '+(V.k?(my+' '):'')+'blunder both'):('both of '+my+' '+what)):all?('all '+N(bad.length)+' of '+my+' '+what):(N(n[p].length)+' of '+my+' '+N(bad.length)+' '+what))+' came in '+PART_NAME[p]+'.',0.5);}}
   return C.sort((x,y)=>y.w-x.w)[0]||null;}
 /* 3 ONE THING TO DO, chosen by what the slips had in common. o: k its kind or '', cards the positions this game put into Practice your mistakes, grade and n the grade of the move named and how
-   many of that grade that side has, les the name of the opening's lesson, own whether it is his own game. A card is called by the name it has on its page (gate 565 looks each one up). With no
+   many of that grade that side has, les the name of the opening's lesson, own whether it is his own game, best whether the take led with his best moment and not with that slip. A card is called by the name it has on its page (gate 565 looks each one up). With no
    side known there is no advice to a player: the count that steps through those moves (his q9 of 19 Nov 2026: point at the counts, never at a list that is not there) */
 const TAKE_DO={open:'Before each move, look at every check and capture they have.',pass:'Before each move, look at every check and capture you have.',take:'Before each move, look at every capture you have.',mate:'Before each move, look at every check they have.',
   nomate:'When their king is short of squares, look at every check you have.',threat:'After each move of theirs, ask what it threatens.',greedy:'Before you take, count what can take back.',
   left:'Open \u201cHanging piece\u201d in Tactics: it trains your eye for this.',fork:'Open \u201cFork\u201d in Tactics: it shows what to look for.',back:'Open \u201cBack-rank mate\u201d in Tactics. One step with a pawn gives your king a way out.',
   hitmate:'Open \u201cKing safety first\u201d in Strategy: it shows how to keep mate away.',lead:'Open \u201cTrade pieces when you are ahead\u201d in Strategy: that is how a lead is kept.',castle:'Open \u201cDevelop and castle early\u201d in Strategy: it shows why.',
   part2:'Do one lesson from Endgames, in Discover.'};
-function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):'see the better move on the board')+'.'):'Start the review to step through the game.';
+function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):o.best?('see your one '+o.grade.toLowerCase()):'see the better move on the board')+'.'):'Start the review to step through the game.';
   if(!o.own)return tap;if(TAKE_DO[o.k])return TAKE_DO[o.k];if(/^hit/.test(o.k))return 'After each move of theirs, look at what it attacks.';if(o.k==='part0')return o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
   return o.cards>=2?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}
 /* a game that ended in stalemate (RV53, RV85): the move that gave it, and the mate or the win it let go; for the player who had no move left, that it saved him */
@@ -4546,7 +4549,7 @@ function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [
   const stale=takeStale(rv,uc),tI=revToughI(rv,uc),side=tI>=0?revMover(rv,tI):(uc||win||'w'),S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
   /* the positions this game put into Practice your mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
   let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
-  const todo=takeDo({k:com?com.k:'',cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc});
+  const todo=takeDo({k:com?com.k:'',cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best});
   if(T){const cost=takeCost(T,V);return [stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'',todo].filter(Boolean);}
   // no Mistake and no Blunder of his
   if(rv.cut)return [stale||'No mistakes or blunders in the moves that could be read.',go];
