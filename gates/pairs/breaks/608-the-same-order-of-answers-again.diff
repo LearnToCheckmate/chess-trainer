@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7821,7 +7821,7 @@
+@@ -8035,7 +8035,7 @@
    for(const f of [true,false])while(ok(f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME),F=one.length?one:free;if(!F.length)break;
      const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
    const mix=(a)=>{for(let i=a.length-1;i>0;i--){const j=any(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7826,7 +7826,7 @@
+@@ -8040,7 +8040,7 @@
    const s=all.find(o=>!W.ord.includes(o))||W.ord.find(o=>all.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
  /* what a round leaves behind: lookBegin when it is dealt (its number and its order), lookMark at each answer (missed: it is in the next round) */
  const lookBegin=(W,R)=>({...W,n:W.n+1,ord:W.ord.concat(lookOrd(R)).slice(-LOOK_KEEP)});

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19719,7 +19719,7 @@
+@@ -20509,7 +20509,7 @@
    const lookFoot=()=>{const S=lookSt,x=lookNow(),X=lookRunRef.current;if(!S||!x)return null;const n=X.cards.length,B=S.ph==='ask'?LOOK_BTN[x.k].map(([v,t])=>[v?'twice-fine':'twice-slip',t,()=>lookTap(v),1]):S.ph==='play'?[['twice-show','Show me',()=>lookSaid(false,{shown:true}),0]]
        :S.ph==='done'?[['twice-next','Next',lookNext,1]]:[['twice-again','Next round',()=>startLook(X.from),1],['twice-back',X.from==='puzzle'?'Back to Puzzles':'Back to Review',exitMistakes,0]];
      return(<><div data-ct="drill-row" data-look={S.ph} style={{display:'grid',gridTemplateColumns:'repeat('+B.length+',minmax(0,1fr))',gap:8,width:'100%',alignItems:'stretch'}}>
