@@ -1,0 +1,10 @@
+POSITION after [the start]  7k/5pp1/8/1n6/1R6/8/p4PPP/6K1 w - - 0 1  depth 18 (the best six; the others at depth 13), 19 moves
+  kept: Ra4 4.59, Rh4+ 4.50   next: h3 -5.10   margin 9.60
+  Ra4 4.59: THE GOAL
+  Rh4+ 4.50, reply Kg8: on
+POSITION after [Rh4+ Kg8]  6k1/5pp1/8/1n6/7R/8/p4PPP/6K1 w - - 0 1  depth 18 (the best six; the others at depth 13), 19 moves
+  kept: Ra4 4.48   next: g3 -5.49   margin 9.97
+  Ra4 4.48: THE GOAL
+  slips: g3 -5.49 reply a1=Q+; f3 -5.96 reply a1=Q+; h3 -6.53 reply a1=Q+; Kf1 -6.61 reply a1=Q+; g4 -7.06 reply a1=Q+; f4 -7.06 reply a1=Q+; Rh8+ -7.06 board: hangs the rook (Kxh8); Rb4 #-2 reply a1=Q+; Rc4 #-2 reply a1=Q+; Rd4 #-2 board: hangs the rook (Nxd4); Re4 #-2 reply a1=Q+; Rh3 #-1 board: allows mate (a1=Q#); Rf4 #-1 board: allows mate (a1=Q#); Rg4 #-1 board: allows mate (a1=Q#); Rh5 #-1 board: allows mate (a1=Q#); Rh6 #-1 board: allows mate (a1=Q#); Rh7 #-1 board: allows mate (a1=Q#); Kh1 #-1 board: allows mate (a1=Q#)
+  slips: h3 -5.10 reply a1=Q+; g3 -5.50 reply a1=Q+; h4 -5.61 reply a1=Q+; g4 -5.64 reply a1=Q+; f3 -5.64 reply a1=Q+; Kf1 -5.65 reply a1=Q+; f4 -6.71 reply a1=Q+; Rb2 #-2 reply a1=Q+; Rb3 #-2 reply a1=Q+; Rc4 #-2 reply a1=Q+; Rd4 #-2 board: hangs the rook (Nxd4); Re4 #-2 reply a1=Q+; Kh1 #-2 reply a1=Q+; Rxb5 #-2 reply a1=Q+; Rb1 #-1 board: allows mate (axb1=Q#); Rf4 #-1 board: allows mate (a1=Q#); Rg4 #-1 board: allows mate (a1=Q#)
+TABLE  book:{m:{b4a4:1,b4h4:{r:'h8g8',m:{h4a4:1},x:'a2a1q',w:{a2a1q:': the pawn is a queen'}}},x:'a2a1q',w:{a2a1q:': the pawn is a queen'}}

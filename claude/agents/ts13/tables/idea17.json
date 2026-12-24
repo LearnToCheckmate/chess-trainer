@@ -1,1 +1,1 @@
-{"n": 17, "fen": "8/8/1P3k2/2P5/8/5K2/3r4/8 w - - 0 1", "goal": "js:queened()", "depth": 18, "max": 7, "keep": 1.5}
+{"n": 17, "fen": "8/8/1P3k2/2P5/8/5K2/3r4/8 w - - 0 1", "goal": "js:queened()", "depth": 18, "max": 7, "keep": 1.5, "slips": 13, "reply": {"c5c6 f6e5 b6b7": "d2b2"}, "words": {"e5d6": ": his king attacks a pawn now", "f6e6": ": his king comes nearer to the pawns", "d2b2": ": his rook attacks the pawn from behind", "d2d8": ": his rook guards both squares where they become queens"}}

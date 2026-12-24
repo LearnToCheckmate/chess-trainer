@@ -24,7 +24,16 @@ const TURN=require('../drive/strategy-turn')({gate:'586',code:'TS13',words:'seve
   /* castled: the king stands on g1 or c1 with a rook beside it on the side it came from */
   const castled=(g)=>{const k=find(g,'w','k')[0],R=(c)=>!!g.board[7][c]&&g.board[7][c].c==='w'&&g.board[7][c].t==='r';return !!k&&k.r===7&&((k.c===6&&R(5))||(k.c===2&&R(3)));};
   return {2:castled,6:castled,7:(g)=>rook7(g)===2,10:(g)=>material(g)>=0,13:behind,17:queened,18:(g)=>find(g,'b','p').length===0};},
- says:({E,sq,find,cheb,asBlack,at,is})=>[/*SAYS*/],
+ says:({E,sq,find,cheb,asBlack,at,is,bearsL})=>[
+  ['pinned',/your bishop is pinned to your king and cannot get away/,'the pinned bishop hit by a pawn',(g2)=>{const b=g2&&find(g2,'w','b')[0];return b&&!E.getLegal(g2).some(m=>m.fr===b.r&&m.fc===b.c)&&E.getLegal(asBlack(g2)).some(m=>m.tr===b.r&&m.tc===b.c&&g2.board[m.fr][m.fc].t==='p')?'':'the bishop is not both hit by a pawn and pinned';}],
+  ['rook',/ and hits your rook/,'the rook hit',(g2)=>g2&&E.getLegal(asBlack(g2)).some(m=>{const p=g2.board[m.tr][m.tc];return p&&p.c==='w'&&p.t==='r';})?'':'nothing of Black attacks a rook'],
+  ['queen2',/ and hits your queen, the only guard your bishop has/,'the queen hit',(g2)=>{if(!g2)return 'no position';const q=find(g2,'w','q')[0],b=find(g2,'w','b')[0];const h=g2.board[b.r][b.c];const g3={...asBlack(g2),board:g2.board.map(r=>r.slice())};g3.board[b.r][b.c]={c:'b',t:'n'};
+    return E.getLegal(asBlack(g2)).some(m=>m.tr===q.r&&m.tc===q.c)&&E.getLegal({...g3,turn:'w'}).filter(m=>m.tr===b.r&&m.tc===b.c).every(m=>g3.board[m.fr][m.fc].t==='q')?'':'the queen is not hit, or not the bishop\'s only guard';}],
+  ['queen3',/the pawn is a queen/,'the pawn a queen',(g2)=>g2&&find(g2,'b','q').length===1&&find(g2,'b','p').every(p=>p.c!==0)?'':'no black queen'],
+  ['near',/his king attacks a pawn now/,'the king beside a pawn',(g2)=>g2&&find(g2,'w','p').some(p=>cheb(p,find(g2,'b','k')[0])===1)?'':'the king is beside no pawn'],
+  ['nearer',/his king comes nearer to the pawns/,'the king nearer to the pawns',(g2,g1)=>{const d=(g)=>Math.min(...find(g,'w','p').map(p=>cheb(p,find(g,'b','k')[0])));return g2&&d(g2)<d(g1)?'':'the king is no nearer';}],
+  ['behind',/his rook attacks the pawn from behind/,'the rook behind a pawn',(g2)=>g2&&find(g2,'b','r').some(r=>find(g2,'w','p').some(p=>p.c===r.c&&r.r>p.r&&bearsL(g2,r,p,false)))?'':'no black rook behind a pawn'],
+  ['guard',/his rook guards both squares where they become queens/,'the rook on the last rank',(g2)=>g2&&find(g2,'w','p').every(p=>find(g2,'b','r').some(r=>r.r===0&&bearsL(g2,r,{r:0,c:p.c},false)))?'':'the rook does not guard both squares']],
  claims:({E,rc,sq,find,cheb,inSquare,facing,material,asBlack,judgeAll,playLine,whole,mainEnd,pushes,ends,bearsN,bearsL,at,is,never})=>{
   const files=(g)=>[0,1,2,3,4,5,6,7].filter(c=>!g.board.some(r=>r[c]&&r[c].t==='p'));   /* the files with no pawn on them */
   const after=(T,u)=>E.turnAt(T,[u]);const play=(g,us)=>us.reduce((h,u)=>{const m=h&&E.uciToMove(h,u);return m?E.makeMove(h,m):null;},g);
@@ -53,6 +62,11 @@ const TURN=require('../drive/strategy-turn')({gate:'586',code:'TS13',words:'seve
      ['hint',/Go up the board toward c5, one step each move/,(g,T)=>whole(T).goals.every(mv=>{const K=mv.filter((u,i)=>i%2===0);return K[K.length-2].slice(2,4)==='c5'&&K.every((u,i)=>i===0||+u[3]>+u[1]||u===K[K.length-1]);})],
      ['hint',/A single slow step lets the black king arrive in time/,(g,T)=>{let n=0;for(const x of keptMoves(T))for(const y of judgeAll(T,x.mv).no){n++;if(!/with best play it is a draw/.test(y.body))return false;}return n>10;}],
      ['won',/Your king won the pawn/,(g,T)=>whole(T).goals.every(mv=>/^c5b5$/.test(mv[mv.length-1]))],['won',/now your own pawn has a clear road/,(g,T)=>ends(T).every(e=>find(e,'w','p').length===1&&find(e,'b','p').length===0)]],
+  6:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/You are a bishop ahead/,(g)=>material(g)===3&&find(g,'w','b').length===1&&find(g,'b','b').length+find(g,'b','n').length===0],
+     ['say',/it is pinned to your king on the open e-file/,(g)=>{const b=find(g,'w','b')[0];return b.c===4&&find(g,'w','k')[0].c===4&&!E.getLegal(g).some(m=>m.fr===b.r&&m.fc===b.c)&&!g.board.some(r=>r[4]&&r[4].t==='p');}],
+     ['say',/a black pawn on f6 would win it/,(g)=>{const h=play(asBlack(g),['f7f6']);const b=find(g,'w','b')[0];return !!h&&E.getLegal(asBlack(h)).some(m=>h.board[m.fr][m.fc].t==='p'&&m.tr===b.r&&m.tc===b.c)&&!E.getLegal(h).some(m=>m.fr===b.r&&m.fc===b.c);}],
+     ['hint',/Castle, to either side/,(g,T)=>{const a=judgeAll(T,[]).acc.map(x=>x.u).sort().join();return a==='e1c1,e1g1';}],['hint',/Once the king is off the e-file, the bishop can move again/,(g,T)=>judgeAll(T,[]).acc.every(x=>{const h={...after(T,x.u),turn:'w',ep:null};const b=find(h,'w','b')[0];return find(h,'w','k')[0].c!==4&&E.getLegal(h).some(m=>m.fr===b.r&&m.fc===b.c);})],
+     ['won',/your bishop is free to move, so you keep the extra piece/,(g,T)=>ends(T).every(e=>{const h={...e,turn:'w',ep:null};const b=find(h,'w','b')[0];return !!b&&material(e)===3&&E.getLegal(h).some(m=>m.fr===b.r&&m.fc===b.c);})]],
 /*MORE*/  };}
 });
 L.run(()=>TURN.run(),'586-strategy-ends-with-your-turn-seven-more');
