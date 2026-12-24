@@ -12,6 +12,7 @@
 //  e  Not now closes it, and a tap outside it closes it.
 //  f  SIGNED IN (the harness signs in through CTCloud._emit, the same seam onAuthStateChanged uses - gate 28's way): the tap shows no pop-up and opens the picker.
 // KNOW ITS LIMIT: the camera itself and iOS's own file sheet are not exercised; the picker is read as the input's click() being called.
+// THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', and no line depends on it: the pop-up, the Account sheet and the file picker ask nothing of an engine. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 // CONTROL-RECORD: a55f9d82 2026-12-22 total=27 red=16 scope=trial:fccca4036737 how=THE TREE BEFORE (7f22881b's chess.jsx = fccca4036737, built as a trial bundle): every line that needs the pop-up goes red (b heading, Account not opened, c buttons/44/inside-screen, d no scan line, e Not now and tap outside) at both geometries, and the gate carries on
 const L=require('../lib');const P=require('../drive/play');
 const GEOS=(process.env.CT_G412_GEOS||'kunal761,se').split(',');

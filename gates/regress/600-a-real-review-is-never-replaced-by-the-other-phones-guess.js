@@ -22,6 +22,7 @@
 // CONTROL-RECORD: e57078c7 2026-12-24 total=6 red=3 scope=env:CT_G600_ONLY=two,trial:e164c8e74030 how=AC21 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-guess-made-here-stands: TC-AC21g, h and i red; the tree itself 6/0
 // CONTROL-RECORD: e57078c7 2026-12-24 total=6 red=1 scope=env:CT_G600_ONLY=two,trial:c7aea3078bea how=AC21 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-open-list-is-not-told: TC-AC21g red (the card keeps the guess); the tree itself 6/0
 // CONTROL-RECORD: 1f296771 2026-12-24 total=3 red=1 scope=env:CT_G600_ONLY=full,trial:8eafbed6bc5d how=AC21 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-account-is-told-only-what-this-phone-holds, as cut again at 1f296771: TC-AC21k red (the review is gone from the account); the tree itself 3/0
+// CONTROL-RECORD: 85130d28 2026-12-24 total=5 red=4 scope=env:CT_G600_ONLY=node how=THE PAIRS BREAK 600-the-guess-made-here-stands applied to the tree, the lines that need no browser: TC-AC21a, b, c and d red; the same lines on the tree as it stands all pass
 const L=require('../lib'),E=require('../engine-extract.js');
 const ONLY=(process.env.CT_G600_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=1791000000000,ME='mia',KEY=(i)=>'cc:'+(T0+i*36e5)+':'+ME+':opp'+i;
