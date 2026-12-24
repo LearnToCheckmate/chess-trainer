@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8182,7 +8182,7 @@
+      is from, which gave a place of his to a ready one). rnd: a number from 0 to 1, as Math.random gives it. */
+ const lookOrd=(R)=>R.map(x=>x.ok?1:0).join('');
+ function lookDeal(P,W,rnd){const by=new Map(P.map(x=>[x.id,x])),back=[],ok=(R,f)=>R.filter(x=>!!x.ok===f).length,own=(R)=>R.filter(x=>x.gid).length,any=(n)=>Math.min(n-1,Math.floor(rnd()*n)),most=LOOK_N-LOOK_FEW,A=P.map((x,i)=>({x,i,s:W.seen[x.id]||0})).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
+-  for(const id of W.back){const x=by.get(id);if(x&&back.length<LOOK_N&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}   // of more than a round holds the others wait for the next one (more than ten threw here, and the door did nothing any more)
++  for(const id of W.back){const x=by.get(id);if(x&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}   // of more than a round holds the others wait for the next one (more than ten threw here, and the door did nothing any more)
+   const few=(R,z)=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME;
+   const fill=(fine,turn)=>{const R=back.slice();
+     for(const f of turn)while(ok(R,f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>few(R,z)),F=one.length?one:free;if(!F.length)break;
