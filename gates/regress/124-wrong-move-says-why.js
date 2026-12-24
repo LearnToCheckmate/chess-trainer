@@ -59,7 +59,7 @@ L.run(async()=>{
   {const p1=E.fromFEN(B1),g1=E.makeMove(p1,mvOf(p1,'c6','b5')),r1=mvOf(g1,'c4','b5');
    const p2=E.fromFEN(B2),g2=E.makeMove(p2,mvOf(p2,'f6','d7')),r2=mvOf(g2,'b3','b8');
    const t1=E.replyWhy(g1,r1,{cp:509,mate:null}),t2=E.replyWhy(g2,r2,{cp:null,mate:2});
-   L.say(t1==='allows Bxb5+ and leaves you losing','TC-R200b B1 cxb5: the engine\'s reply Bxb5+ at +5.09 for White reads "allows Bxb5+ and leaves you losing" ('+t1+')');
+   L.say(t1==='allows Bxb5+ and then you are losing','TC-R200b B1 cxb5: the engine\'s reply Bxb5+ at +5.09 for White reads "allows Bxb5+ and then you are losing" (PZ22, the second reader: "leaves you losing" is no plain English) ('+t1+')');
    L.say(t2==='allows mate in 2 (Qb8+)','TC-R200b B2 Nxd7: the engine\'s mate in 2 reads "allows mate in 2 (Qb8+)" ('+t2+')');
    L.say(!!t1&&!!t2&&t1!==t2,'TC-R200b B3 the two benchmark positions get DIFFERENT reasons');
    const t3=E.replyWhy(g1,r1,{cp:40,mate:null});
@@ -68,7 +68,7 @@ L.run(async()=>{
    // (moveGist's threat, board-proven) and the drill's baseline (base: the engine's score BEFORE the wrong move, mover's side). B5-B8.
    const q=E.fromFEN('4k3/8/2n5/8/8/8/8/4KB2 b - - 0 1'),gq=E.makeMove(q,mvOf(q,'e8','d8')),rq=mvOf(gq,'f1','b5');   // after Kd8 the c6 knight has no guard; Bb5 is a new attack on it
    const t5=E.replyWhy(gq,rq,{cp:300,mate:null});
-   L.say(t5==='allows Bb5, which hits the knight on c6, and leaves you losing','TC-R209e B5 a reply that hits an unguarded piece is described by what it does, beside the band ('+t5+')');
+   L.say(t5==='allows Bb5, which hits the knight on c6, and then you are losing','TC-R209e B5 a reply that hits an unguarded piece is described by what it does, beside the band ('+t5+')');
    const t6=E.replyWhy(gq,rq,{cp:20,mate:null});
    L.say(t6===null,'TC-R209e B6 the same reply with the position level (no band, no baseline) gives NO reason: a threat that costs nothing is not one ('+t6+')');
    const t7=E.replyWhy(g1,r1,{cp:40,mate:null},3.0);
@@ -112,12 +112,12 @@ L.run(async()=>{
    L.say(!!h1&&!/\bguard\b/.test(h1),'TC-R212a H2 the line does not describe Qxf2+ by its side effect (no "guard") ("'+h1+'")',{h1});
    const pk=E.fromFEN('rnb2r1k/ppqp1ppB/3bp3/8/3P2n1/2P2NN1/PPQ2PPP/R1B1R1K1 w - - 0 1'),gk=E.makeMove(pk,mvOf(pk,'g1','f1')),rk=mvOf(gk,'g4','e3');
    const h3=E.replyWhy(gk,rk,{cp:300,mate:null});
-   L.say(h3==='allows Ne3+, a check that chases the queen off c2, and leaves you losing','TC-R212b H3 K7\'s position, Kf1: the engine\'s reply Ne3+ is a check first and a chase after ("'+h3+'")',{h3});
+   L.say(h3==='allows Ne3+, a check that chases the queen off c2, and then you are losing','TC-R212b H3 K7\'s position, Kf1: the engine\'s reply Ne3+ is a check first and a chase after ("'+h3+'")',{h3});
    const pq=E.fromFEN('4kb1r/p2B1ppp/4qn2/4p1B1/4P3/1Q6/PPP2PPP/2KR4 b k - 0 1'),gq2=E.makeMove(pq,mvOf(pq,'e8','e7')),rq2=mvOf(gq2,'b3','e6');
    const h4=E.replyWhy(gq2,rq2,{cp:300,mate:null});
-   L.say(h4==='allows Qxe6+, trading queens with check, and leaves you losing','TC-R212b H4 B2\'s position, Ke7: Qxe6+ is a queen trade WITH CHECK, said as one ("'+h4+'")',{h4});
+   L.say(h4==='allows Qxe6+, trading queens with check, and then you are losing','TC-R212b H4 B2\'s position, Ke7: Qxe6+ is a queen trade WITH CHECK, said as one ("'+h4+'")',{h4});
    const h5=E.replyWhy(E.makeMove(E.fromFEN(B1),mvOf(E.fromFEN(B1),'c6','b5')),mvOf(E.makeMove(E.fromFEN(B1),mvOf(E.fromFEN(B1),'c6','b5')),'c4','b5'),{cp:509,mate:null});
-   L.say(h5==='allows Bxb5+ and leaves you losing','TC-R212b H5 a PAWN taken with check keeps no phrase (B1, B4: its SAN says both) ("'+h5+'")',{h5});}
+   L.say(h5==='allows Bxb5+ and then you are losing','TC-R212b H5 a PAWN taken with check keeps no phrase (B1, B4: its SAN says both) ("'+h5+'")',{h5});}
   if(process.env.CT_SRC){L.note('CT_SRC set: browser blocks C-F skipped');return;}
   // ── C. PUZZLES: Re7 on the first library puzzle, the one-line row ──────────────────────────────────────────────────────────────
   /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the ✗ line of Puzzles and of the drill opens in the white bubble over the card (drive/puzzles said()), so C to H

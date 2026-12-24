@@ -7,6 +7,7 @@
 // lines under 'How does White reply?' (33; 'Other ways this can go' since batch 18 LS37) and the Learned card's Keep going (35); on the four legal pages Back to app (26) and the links at the foot (23). With them the small
 // buttons of Friends, Play nearby and Tournaments (25 to 40), which only a signed-in player sees.
 //
+// THE READING is gates/drive/drawn.js (window.__ctDrawn, on every page the harness opens): a word's size as it is drawn, scaled boxes counted, and a control's reach.
 // WHAT "REACH" IS HERE: from the middle of the drawn control outwards, half a point at a time, as long as the topmost thing under the point is the control itself - the box a
 // finger meets, its padding and the app's unseen tap area counted, whatever covers it not. It is not the drawn box: each line prints both. In the moves row of a Coach mode
 // game a point counts when a click there OPENS THE NOTE SHEET, on whichever of the row's own elements it lands.
@@ -30,6 +31,8 @@
 //  TC-LY31h THE LEARNED CARD: Keep going.
 //  TC-LY31i THE FOUR LEGAL PAGES: Back to app and every link at the foot, none covering another's.
 //  TC-LY31j FRIENDS, PLAY NEARBY, TOURNAMENTS, signed in on a stand-in: every button and every box to type in.
+//  TC-LY31m EVERY OTHER CONTROL of the screens above that a finger can meet takes 44 too, but the few named in STAY, each with its reason (WB6, B5: this was a note, and the
+//           New game sheet stood here drawn at 76 in a hundred with Start game at 33 while the gate was green).
 //  TC-LY31k THE BOARD IS WHERE IT WAS AND AS BIG: its place and size in every state above that has one, against the tree before; and no text of a control named here is cut
 //           or under 12 points.
 // KNOW ITS LIMIT: Chromium's hit test and a mouse, not a finger; an iPhone's own handle for a slider is not driven (the handle here is the app's, 44 by 44 on every browser).
@@ -53,7 +56,7 @@ const BOARD_WAS={
   se:{'a Coach mode game':[0,125,320],'Review at 7.Qb3':[0,58,320],'the Italian Game':[0,144.1,320],Tactics:[0,138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit kept over a tab bar that is no longer drawn; its board stands where Puzzles' does at this size, 138 (trial d5f5acdcce2e) */},
   w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[50,0,375] /* RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): 47 until Tactics' board stood 3 inside the left strip as the other three do */},
   'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
-  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
+  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,226,820] /* RE-KEYED batch 18 LY37 (B20; his A on question 282, gate 591): 78 until Review on an upright iPad took its own top row and its board the place every other board has */,'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
   w1180h820:{'Review at 7.Qb3':[3,0,820]}};   // this one read at b8-pz19 6d0141a0, bundle d970bc6b2d95
 
 // ── reads, in the page ──
@@ -61,7 +64,6 @@ const BOARD_WAS={
 const READ=(targets)=>{
   const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
   const say=e=>((e.innerText||'').replace(/\s+/g,' ').trim());const r1=v=>Math.round(v*10)/10;
-  const own=(e,h)=>!!h&&(h===e||e.contains(h));
   const SE=document.scrollingElement||document.documentElement;
   const scrollers=e=>{const out=[];for(let x=e.parentElement;x&&x!==document.documentElement;x=x.parentElement){const c=getComputedStyle(x);if(/auto|scroll/.test(c.overflowY)&&x.scrollHeight>x.clientHeight+1)out.push(x);}out.push(SE);return out;};
   // bring it into the middle of what scrolls under a finger; a box no finger can scroll is left as it is
@@ -71,17 +73,16 @@ const READ=(targets)=>{
     const re=t.re?new RegExp(t.re,'u'):null;const all=[...document.querySelectorAll(t.q)].filter(vis).filter(e=>!re||re.test(say(e))||re.test(e.getAttribute('aria-label')||''));
     const list=t.all?all:[all.sort((a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return p.width*p.height-q.width*q.height;})[t.nth||0]].filter(Boolean);
     if(!list.length)out.push({k:t.k,found:false});
-    for(const e of list){bring(e);const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
-      const hit=(x,y)=>x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&own(e,document.elementFromPoint(x,y));
-      const walk=(dx,dy)=>{let n=0;while(n<400&&hit(cx+dx*(n+1)*0.5,cy+dy*(n+1)*0.5))n++;return n*0.5;};
-      const c=hit(cx,cy);const up=c?walk(0,-1):0,dn=c?walk(0,1):0,lf=c?walk(-1,0):0,rt=c?walk(1,0):0;const cs=getComputedStyle(e);
+    for(const e of list){bring(e);const q=e.getBoundingClientRect(),m=__ctDrawn.reach(e);const cs=getComputedStyle(e);
       // its words: the smallest type it paints, and whether a box of its own cuts them
-      let fs=99,cut=null;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data)||!vis(n.parentElement))continue;fs=Math.min(fs,parseFloat(getComputedStyle(n.parentElement).fontSize));
+      let fs=99,cut=null;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data)||!vis(n.parentElement))continue;fs=Math.min(fs,__ctDrawn.px(n.parentElement));
         const rg=document.createRange();rg.selectNodeContents(n);for(const k of rg.getClientRects())if(k.right>q.right+0.6||k.left<q.left-0.6||k.bottom>q.bottom+1.5||k.top<q.top-1.5)cut=n.data.trim().slice(0,24);}
       if(e.tagName!=='INPUT'&&cs.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)cut=cut||'ellipsis';
-      out.push({k:t.all?(t.k+' '+(say(e)||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.type||'?').slice(0,30)):t.k,found:true,met:c,w:r1(q.width),h:r1(q.height),rw:r1(lf+rt),rh:r1(up+dn),up:r1(up),dn:r1(dn),x:r1(cx),y:r1(cy),l:r1(cx-lf),r:r1(cx+rt),t:r1(cy-up),b:r1(cy+dn),fs:fs===99?null:r1(fs),cut});}
+      out.push({k:t.all?(t.k+' '+(say(e)||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.type||'?').slice(0,30)):t.k,found:true,...m,fs:fs===99?null:r1(fs),cut});}
   }
   return out;};
+// what stays under 44, by name, each with its reason: anything else under 44 on a screen this gate opens is red (TC-LY31m; a note until the final read of 23 Dec 2026)
+const STAY=[];
 const LISTED=[];
 const show=(m)=>m.found?(m.w+'x'+m.h+' drawn, '+m.rw+'x'+m.rh+' to a finger'):'not found';
 // one line for each control: found, met at its middle, 44 tall and 44 wide to a finger, its words whole and 12 points or more
@@ -93,15 +94,10 @@ async function boardIs(b,tag,st){const g=await b.board();const v=g&&[g.x,g.y,g.w
   if(!w){L.note('TC-LY31k '+tag+' '+st+': the board is at '+(v&&v.join(' '))+' (left, top, width) - no number of the tree before to hold it to');return;}
   L.say(!!v&&v.every((x,i)=>Math.abs(x-w[i])<=0.6),'TC-LY31k '+tag+' '+st+': the board is where it was and as big (left, top, width '+(v&&v.join(' '))+', it was '+w.join(' ')+')',{is:v,was:w});}
 // every control on the screen a finger can meet at its middle, and those that take a tap over less than 44 points either way
-const CENSUS=()=>{const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
-  const r1=v=>Math.round(v*10)/10;let n=0;const small=[];
-  for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=tab],[role=switch]')){if(!vis(e)||e.disabled)continue;const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
-    const strip=e.closest('[data-mstrip]'),band=(h,x)=>{if(!strip||!h.closest('[data-ct^="strip-tapband-"]'))return false;const m=document.elementFromPoint(x,cy);return !!m&&(m===e||e.contains(m));};   // a tap on a band of the strip goes to the move in its column
-    const hit=(x,y)=>{if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight))return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h)||band(h,x));};if(!hit(cx,cy))continue;n++;
-    const walk=(dx,dy)=>{let k=0;while(k<60&&hit(cx+dx*(k+1)*0.5,cy+dy*(k+1)*0.5))k++;return k*0.5;};const h=walk(0,-1)+walk(0,1),w=walk(-1,0)+walk(1,0);
-    if(h<43.5||w<43.5)small.push({n:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('title')||e.getAttribute('placeholder')||e.type||e.tagName).slice(0,34),ct:e.getAttribute('data-ct')||'',d:r1(q.width)+'x'+r1(q.height),r:r1(w)+'x'+r1(h),y:r1(q.top)});}
-  return {n,small};};
-async function census(b,tag){const c=await b.page.evaluate(CENSUS);for(const x of c.small)LISTED.push(['ALL',tag,(x.ct?'['+x.ct+'] ':'')+x.n,x.d,x.r]);L.note('TC-LY31 '+tag+': '+c.n+' controls on the screen, '+c.small.length+' of them under 44 to a finger'+(c.small.length?': '+c.small.map(x=>x.n+' '+x.r).join('; '):''));}
+const CENSUS=()=>__ctDrawn.small(43.5);
+async function census(b,tag){const c=await b.page.evaluate(CENSUS);for(const x of c.small)LISTED.push(['ALL',tag,(x.ct?'['+x.ct+'] ':'')+x.n,x.d,x.r]);const id=x=>(x.ct?'['+x.ct+'] ':'')+x.n;
+  const stay=c.small.filter(x=>STAY.some(s=>s.re.test(id(x)))),bad=c.small.filter(x=>!stay.includes(x));
+  L.say(c.n>=2&&bad.length===0,'TC-LY31m '+tag+': every control on the screen a finger can meet ('+c.n+') takes a tap over 44 points both ways'+(stay.length?', but the '+stay.length+' this gate names with a reason ('+[...new Set(stay.map(x=>x.n+' '+x.r))].slice(0,6).join('; ')+')':'')+(bad.length?' - NOT '+bad.slice(0,8).map(x=>id(x)+' '+x.r).join('; '):''),bad.slice(0,12));}
 const guard=async(id,tag,f)=>{try{await f();return true;}catch(e){L.say(false,'TC-LY'+(/^3/.test(id)?id:'31'+id)+' '+tag+' DENOMINATOR the screen is up ('+String(e&&e.message||e).split('\n')[0].slice(0,160)+')');return false;}};
 const open=async(g,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({name:'g475-'+name+'-'+g,dev:false,store:{ct_pool:'3'}},SIZES[g],o||{})));if(o&&o.init)await b.ctx.addInitScript(o.init);await b.open();return b;};
 const errs=(b,tag,what)=>L.say(b.errs.length===0,'TC-LY31 '+tag+' '+what+': zero app errors',b.errs.slice(0,3));

@@ -1,0 +1,37 @@
+{
+ "job": "five-small-faults-of-the-review-list-2026-12-23",
+ "about": "Batch 18 B1, RV75. Gate 539's block N, in Node, on the functions of chess.jsx: the reading of a game and the ranking of its legal moves give what the plain way gives, the count behind the list works in pieces of eight steps with the brilliant test alone, and how far back a Lichess account is asked. The breaks change chess.jsx only and the block reads it from the tree, so no bundle is built. The page itself is the second file's (--the-app).",
+ "gate": "gates/regress/539-five-small-faults-of-the-review-list.js",
+ "env": {
+  "CT_G539_ONLY": "N"
+ },
+ "checks": [
+  "TC-RV75-[a-d] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node TC-RV75-"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-count-holds-the-page",
+   "patch": "breaks/539-the-count-holds-the-page.diff",
+   "why": "a piece of the count is a hundred times as long: a whole position is searched, and the reading of a game done, before the page is free again",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "lichess-is-asked-for-all-of-them",
+   "patch": "breaks/539-lichess-is-asked-for-all-of-them.diff",
+   "why": "every check of a Lichess account downloads its newest 200 games again, as before",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

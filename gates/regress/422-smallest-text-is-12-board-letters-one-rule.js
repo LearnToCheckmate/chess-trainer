@@ -13,7 +13,9 @@
 // dots (11), a flag's fallback letters (10.5), 'more ▾' at .85em of a 14px line (11.9), and the numbered arrows' ranks on the board (square x 0.22).
 // WHAT IT READS: the bundle under test (CT_APP), at 375x761 (kunal761, insets 51/31: his phone), 320x568 (se) and sideways 761x375 (w761h375), one
 // FRESH launch per screen (gates/drive states, as gates/drive/sweep.js runs them). On each screen every painted element with its own text (svg
-// <text> included), and every ::before / ::after that draws content, is read by its COMPUTED font-size - never by a hook this change added (#432).
+// <text> included), and every ::before / ::after that draws content, is read by the size it is DRAWN at (gates/drive/drawn.js: its computed font-size times
+// every zoom and scale of the boxes round it) - never by a hook this change added (#432). Until the final read of 23 Dec 2026 (WB6, B5) it was the computed
+// size alone: Home at 320x568, drawn at 85 in a hundred, and New game held sideways, drawn at 76, both printed "none" here.
 // A BOARD LETTER is a single a-h or 1-8, absolutely placed, inside an 8-column grid at least 60 wide; its rule is read from THAT grid's own width.
 // A numbered arrow's rank (svg text under [data-arrow-n]) is a board mark and follows the same rule off the widest 8-column grid.
 //  TC-LY27a PRECONDITION the screen was reached and its text read (at least 5 text items; the board screens: at least 8 board letters)
@@ -81,9 +83,9 @@ const READ=()=>{
     else txt=[...el.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join('').trim();
     const r=el.getBoundingClientRect();const placed=r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth;
     if(!inSvg&&placed)for(const ps of ['::before','::after']){const cs=getComputedStyle(el,ps);const c=cs.content;if(!c||c==='none'||c==='normal'||c==='""'||cs.display==='none')continue;if(!vis(el))continue;
-      out.seen++;out.pseudo++;const f=parseFloat(cs.fontSize);if(f<11.95)out.small.push({txt:ps+' '+c.slice(0,24),f:r1(f),ct:ctOf(el)});}
+      out.seen++;out.pseudo++;const f=__ctDrawn.px(el,ps);if(f<11.95)out.small.push({txt:ps+' '+c.slice(0,24),f:r1(f),ct:ctOf(el)});}
     if(!txt||!placed||!vis(el))continue;
-    out.seen++;const cs=getComputedStyle(el);const f=parseFloat(cs.fontSize);
+    out.seen++;const cs=getComputedStyle(el);const f=__ctDrawn.px(el);
     const g=grids.find(gr=>gr.contains(el));
     if(g&&/^[a-h1-8]$/.test(txt)&&cs.position==='absolute'){const sq=g.getBoundingClientRect().width/8;out.letters.push({txt,f:r1(f),sq:r1(sq),want:rule(sq),ct:ctOf(g)||ctOf(el)});continue;}
     if(inSvg&&el.closest('[data-arrow-n]')&&widest){const sq=widest.getBoundingClientRect().width/8;out.letters.push({txt:'arrow '+txt,f:r1(f),sq:r1(sq),want:rule(sq),ct:'arrow'});continue;}

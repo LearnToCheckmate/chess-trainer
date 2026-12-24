@@ -85,7 +85,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h3>Your progress and settings</h3>
 <p data-s="prog-what"><b>What:</b> This is what goes into your account:</p>
 <ul data-list="synced">
-<li data-sync="ct_learnprog ct_train ct_lessonfin ct_lastlesson" data-s="sync-lessons">Lesson progress: the lines you have learned, your opening training, the lessons you finished and the last one you opened.</li>
+<li data-sync="ct_learnprog ct_train ct_lessonfin ct_firststeps ct_lastlesson" data-s="sync-lessons">Lesson progress: the lines you have learned, your opening training, the lessons you finished, your place in First steps and which of its lessons are done, and the last lesson you opened.</li>
 <li data-sync="ct_daily ct_daily3 ct_achv" data-s="sync-daily">Your daily goals, streaks and achievements.</li>
 <li data-sync="pz ct_pzshown" data-s="sync-puzzles">Puzzle progress: the puzzles you solved or were shown, your points and your puzzle streak.</li>
 <li data-sync="ct_tacsolved" data-s="sync-tactics">Your ticks in Tactics &amp; strategy.</li>
@@ -96,6 +96,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-sync="ct_followbril" data-s="sync-followed">The brilliant moves of players you follow, with their usernames.</li>
 <li data-sync="ct_coachgames" data-s="sync-coachgames">Your coach games, with their notes.</li>
 <li data-sync="ct_pasted" data-s="sync-pasted">The newest 20 games you pasted into Review and the last 30 games you finished here (against the computer, in Pass &amp; Play or online), with their game reviews while there is room.</li>
+<li data-sync="ct_chatok" data-s="sync-chatok">That you agreed to the rules for chat.</li>
 <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
 <li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
 <li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
@@ -117,7 +118,6 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-device="acctgames" data-s="only-imported">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
 <li data-s="only-pasted">Games you pasted that are older than your newest 20. The app cannot fetch these again.</li>
 <li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
-<li data-device="ct_firststeps" data-s="only-firststeps">Your place in First steps, and which of its lessons you have finished.</li>
 <li data-device="ct_evalcache ct_anapart ct_acctwait ct_spots" data-s="only-reviews">Your other game reviews (the engine's work, move by move).</li>
 <li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
 <li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
@@ -126,7 +126,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind">
 <h3>Alerts</h3>
-<p data-store="pushTokens" data-s="alerts-later">Alerts on your phone (a friend has moved, a friend challenges you) are not switched on yet. Once they are and you turn one on, the address that alerts reach your phone by is kept in your account until you sign out on that phone or delete your account.</p>
+<p data-store="pushTokens" data-s="alerts-later">Alerts on your phone (a friend has moved, a friend challenges you, your streak would end tonight) are not switched on yet. Once they are and you turn one on, the address that alerts reach your phone by is kept in your account until you turn them all off, sign out on that phone or delete your account. With the evening alert on, your account also keeps how far your phone's clock is from UTC, and when you last had the app open around half past seven in the evening, until you turn that alert off, sign out on that phone or delete your account.</p>
 </div>
 
 <h2>When you play or meet other people</h2>
@@ -159,7 +159,17 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="fr-where"><b>Where:</b> In Google Cloud Firestore.</p>
 <p data-s="fr-seen"><b>Who sees it:</b> Any signed-in player can look up a username. A request shows your name to the person you send it to. Your friends see your name and your username. No other player sees who your friends are.</p>
 <p data-s="fr-long"><b>How long:</b> A request, until it is answered. A friendship, until one of you removes it. A username, until you change it.</p>
-<p data-s="fr-remove"><b>To remove it:</b> Tap the cross beside a friend to end a friendship. Delete your account and all of it goes.</p>
+<p data-s="fr-remove"><b>To remove it:</b> In Friends, tap the three dots beside a friend, then <strong>Remove friend</strong>, to end a friendship. Delete your account and all of it goes.</p>
+</div>
+
+<div class="kind" data-kind="reports" data-store="blocks reports">
+<h3>Blocked players and reports</h3>
+<p data-s="rep-what"><b>What:</b> The players you block. And when you report a player: your name and theirs, what is wrong, the code of the game and its last messages.</p>
+<p data-s="rep-why"><b>Why:</b> So that a blocked player cannot reach you, and so that we can act on a report.</p>
+<p data-s="rep-where"><b>Where:</b> In Google Cloud Firestore. The players you block are kept on this device too, so a block counts at once.</p>
+<p data-s="rep-seen"><b>Who sees it:</b> The players you blocked, only you: they are not told. A report, only us.</p>
+<p data-s="rep-long"><b>How long:</b> A block, until you take it back or delete your account. A report has no end date yet.</p>
+<p data-s="rep-remove"><b>To remove it:</b> Tap <strong>Unblock</strong> at the end of Friends. For a report, write to us.</p>
 </div>
 
 <div class="kind" data-kind="tournaments" data-store="tournaments">
@@ -182,12 +192,12 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind" data-kind="calls">
 <h3>Video calls</h3>
-<p data-s="call-what"><b>What:</b> Your camera and microphone, only after you start or answer a call. Picture and sound go straight from your device to your opponent's. They do not pass through us and we do not record them.</p>
+<p data-s="call-what"><b>What:</b> Your camera and microphone, only after you start or answer a call. Only friends can call each other. Picture and sound go straight from your device to your opponent's. They do not pass through us and we do not record them.</p>
 <p data-s="call-why"><b>Why:</b> So that the two of you can see and hear each other.</p>
 <p data-s="call-ip">To connect, the two devices tell each other their internet (IP) address, so each of you can see the other's. Google's STUN servers help them find each other.</p>
 <p data-s="call-where"><b>Where:</b> These connection details are written in the game's record. Only the two players can read them.</p>
 <p data-s="call-long"><b>How long:</b> Until the next call in that game, or until you delete your account.</p>
-<p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let opponents video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
+<p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let friends video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
 </div>
 
 <!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answer 281 A): the app draws the two scan buttons for the developer's own account alone,
@@ -267,19 +277,31 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <h2>Children</h2>
 <p data-s="kids">The app is not meant for children under 13, and we do not knowingly collect their data. If you believe a child under 13 has signed in, write to us and we will remove the account.</p>
+<p data-s="kids-store">Once the app is in Google Play and the App Store: some US states make the store tell an app the age group of the person who uses it, such as 13 to 15. The app asks the store for it only where such a law holds.</p>
+<p data-s="kids-use">The app uses the age group for two things only. Under 13 there is no account, and so no online games, no chat, no calls and no tournaments. Under 18 there is no Ask why. There is also no account while a parent's yes is missing, or while the store does not know an age it has to know.</p>
+<p data-s="kids-kept">The age group is in the open app on your phone and nowhere else. It is not saved, it is not sent to us, and nobody else gets it.</p>
 
 <h2>Changes to this policy</h2>
 <p data-s="changes">When this policy changes, the date at the top of the page changes with it.</p>
 
 <h2>Credits</h2>
-<p data-s="cred-engine">The chess engine in the app is <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, by the Stockfish developers, in its form for browsers, <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>. Both are free software under the <a href="https://github.com/official-stockfish/Stockfish/blob/master/Copying.txt">GNU General Public License, version 3</a>. The two names lead to their source code.</p>
+<p data-s="cred-engine">The chess engine in the app is <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, by the Stockfish developers, in its form for browsers, <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>. Both are free software under the <a href="./licenses.html#gpl-3">GNU General Public License, version 3</a>. The two names lead to their source code.</p>
 <p data-s="cred-pieces">Four styles of pieces in the app were drawn by other people, who let everybody use them:</p>
 <ul>
 <li data-s="cred-classic"><b>Classic:</b> Colin M.L. Burnett. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
 <li data-s="cred-merida"><b>Merida:</b> Armando Hernandez Marroquin. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
-<li data-s="cred-chessnut"><b>Chessnut:</b> Alexis Luengas. License: <a href="https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt">Apache License 2.0</a>.</li>
-<li data-s="cred-spatial"><b>Spatial:</b> Maurizio Monge. License: <a href="https://github.com/maurimo/chess-art/blob/main/LICENSE">MIT License</a>.</li>
+<li data-s="cred-chessnut"><b>Chessnut:</b> Alexis Luengas. License: <a href="./licenses.html#apache-2">Apache License 2.0</a>.</li>
+<li data-s="cred-spatial"><b>Spatial:</b> Maurizio Monge. License: <a href="./licenses.html#mit">MIT License</a>.</li>
 </ul>
+<!-- batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23): the makers of what the board reader (board-reader-1.js) was trained on. gates/board-reader/SETS.tsv is
+     the whole list, with each license, source and commit; none of their files is in the app or in the repository. Gate 580 TC-SC5c holds that each maker is named here. -->
+<p data-s="cred-reader">The app's board reader learned what a chess piece looks like from pictures we made ourselves. In them are pieces we drew, the app's own styles, and pieces, icons and letters that other people share with everybody. None of their drawings is in the app. Our thanks go to:</p>
+<ul>
+<li data-s="cred-by"><b>Under the Creative Commons Attribution license:</b> Nikolay Anzarov (Papercut), neverRare (Kiwen Suwi) and Fonticons (Font Awesome Free), <a href="https://creativecommons.org/licenses/by/4.0/">version 4.0</a>; Skoll of game-icons.net, <a href="https://creativecommons.org/licenses/by/3.0/">version 3.0</a>.</li>
+<li data-s="cred-open"><b>Under the MIT, ISC and Apache 2.0 licenses:</b> Maurizio Monge (Fantasy, Celtic and Eyes), Paweł Kuna (Tabler Icons), Icons8 (Line Awesome), the makers of Lucide, and Google (Material Symbols).</li>
+<li data-s="cred-letters"><b>Under licenses of their own for letters, or under none:</b> the makers of DejaVu, Noto Sans Symbols 2, GNU Unifont, JuliaMono and STIX Two Math, and RhosGFX, whose pieces are free for any use.</li>
+</ul>
+<p data-s="cred-licenses">The <a href="./licenses.html">Licenses</a> page has each license word for word, also with no connection.</p>
 
 <h2>Contact</h2>
 <p data-s="contact">Questions about your data or this policy? Write to us: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>. The <a href="./support.html">Support</a> page has answers to common questions.</p>

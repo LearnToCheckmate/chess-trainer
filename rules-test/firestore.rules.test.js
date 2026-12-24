@@ -7,6 +7,8 @@
 // rules (Java 11+ and network for the first npm install):
 //   cd rules-test && npm install
 //   npx firebase emulators:exec --only firestore --project demo-ct "node --test firestore.rules.test.js"
+// SINCE ON8 (batch 18) EVERY CASE HERE ALSO RUNS IN THE BUILD: gates/drive/rules.js reads firestore.rules and answers each request as the rules say, in Node, and gate 570
+// runs this file on it (TC-ON8a). That is a reading of the rules' language and not the service: the emulator above stays the last word before publishing.
 // Every case writes its own fixtures with security rules disabled, then acts as a named user. 'u-a' and 'u-b' are the two players;
 // 'u-x' is a stranger with a Google account; null is signed out.
 const {test, before, after, beforeEach} = require('node:test');
@@ -294,6 +296,93 @@ test('ownerGrants: the owner reads their own grant; no client can write, list or
   await assertFails(setDoc(doc(as('u-a'), 'customers/u-a/subscriptions/s1'), {status: 'active'}));
 });
 
+// ── blocks and reports (ON8, batch 18; jobs/report-and-block-beside-the-other-players-name-2026-12-23)
+const block = (by, who, o) => Object.assign({by, who, name: who, at: 1}, o || {});
+test('blocks: written, read and taken back by the player who blocks, and by nobody else', async () => {
+  await assertSucceeds(setDoc(doc(as('u-a'), 'blocks/u-a_u-b'), block('u-a', 'u-b')));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'blocks/u-a_u-b')));
+  await assertSucceeds(getDocs(query(collection(as('u-a'), 'blocks'), where('by', '==', 'u-a'))));
+  await assertFails(getDoc(doc(as('u-b'), 'blocks/u-a_u-b')));                                             // the blocked player is not told
+  await assertFails(getDocs(query(collection(as('u-b'), 'blocks'), where('who', '==', 'u-b'))));           // nor can they ask who has blocked them
+  await assertFails(deleteDoc(doc(as('u-b'), 'blocks/u-a_u-b')));
+  await assertFails(setDoc(doc(as('u-x'), 'blocks/u-a_u-x'), block('u-a', 'u-x')));                        // in another player's name
+  await assertFails(setDoc(doc(as('u-a'), 'blocks/other'), block('u-a', 'u-x')));                          // under another name
+  await assertFails(setDoc(doc(as('u-a'), 'blocks/u-a_u-a'), block('u-a', 'u-a')));                        // yourself
+  await assertFails(setDoc(doc(as('u-a'), 'blocks/u-a_u-x'), block('u-a', 'u-x', {note: 'x'})));           // a field the app does not write
+  await assertFails(setDoc(doc(as(null), 'blocks/u-n_u-a'), block('u-n', 'u-a')));                         // signed out
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'blocks/u-a_u-b')));
+});
+// the same writes, made by each of the two, before the block and after it, whichever of the two has blocked the other
+const REACH = {
+  'a message': (me) => updateDoc(doc(as(me), 'games/G1'), {chat: arrayUnion({uid: me, name: me, text: 'hello', t: 5})}),
+  'a call': (me) => setDoc(doc(as(me), 'games/G1/call/signal'), {rtc: {from: me, offer: {sdp: 'v=0'}}}, {mergeFields: ['rtc']}),
+  'a rematch offered': (me) => updateDoc(doc(as(me), 'games/G3'), {rematchBy: me === 'u-a' ? 'w' : 'b'}),
+  'a rematch begun': (me) => updateDoc(doc(as(me), 'games/G3'), {moves: [], result: null, status: 'active'}),
+  'a new name in the seat': (me) => updateDoc(doc(as(me), 'games/G1'), {[me === 'u-a' ? 'w' : 'b']: {uid: me, name: 'words', photo: ''}}),
+  'a Quick match': (me) => setDoc(doc(as(me), 'games/Q1'), game({code: 'Q1'})),
+  'a challenge': (me, him) => setDoc(doc(as(me), 'games/C1'), game({code: 'C1', status: 'waiting', w: {uid: me, name: me, photo: ''}, b: null, invite: him})),
+  'joining the other\'s game': (me, him) => updateDoc(doc(as(me), 'games/' + (him === 'u-a' ? 'WA' : 'WB')), {status: 'active', b: {uid: me, name: me}, updatedAt: 9, moveAt: 9}),
+  'being matched from the queue': (me, him) => updateDoc(doc(as(me), 'mm/' + him), {status: 'matched', gameId: 'G4', matchedAt: 1}),
+  'a friend request': (me, him) => setDoc(doc(as(me), 'friendReqs/' + me + '_' + him), {from: me, fromName: me, to: him, status: 'pending', at: 1}),
+  'accepting an old request': (me, him) => setDoc(doc(as(me), 'friends/u-a_u-b'), {users: [him, me], names: {[him]: him, [me]: me}, at: 1, req: 'old-' + him}),
+};
+const pair = (blocks) => async (db) => {
+  await setDoc(doc(db, 'games/G1'), game());
+  await setDoc(doc(db, 'games/G3'), game({code: 'G3', status: 'over', result: '1-0', moves: ['e4', 'e5']}));
+  await setDoc(doc(db, 'games/G4'), game({code: 'G4'}));
+  for (const [c, u] of [['WA', 'u-a'], ['WB', 'u-b']]) await setDoc(doc(db, 'games/' + c), {code: c, status: 'waiting', moves: [], result: null, chat: [], w: {uid: u, name: u, photo: ''}, createdAt: 1, updatedAt: 1, moveAt: 1});
+  for (const u of ['u-a', 'u-b']) {
+    await setDoc(doc(db, 'mm/' + u), {uid: u, name: u, photo: '', tc: null, status: 'waiting', t: 1});
+    await setDoc(doc(db, 'friendReqs/old-' + u), {from: u, fromName: u, to: u === 'u-a' ? 'u-b' : 'u-a', status: 'pending', at: 1});
+  }
+  for (const b of blocks) await setDoc(doc(db, 'blocks/' + b[0] + '_' + b[1]), block(b[0], b[1]));
+};
+test('a block stops every way to the other player, both ways, whoever of the two made it', async () => {
+  for (const what of Object.keys(REACH)) for (const [me, him] of [['u-a', 'u-b'], ['u-b', 'u-a']]) {
+    await env.clearFirestore(); await seed(pair([])); await assertSucceeds(REACH[what](me, him));
+    for (const b of [['u-a', 'u-b'], ['u-b', 'u-a']]) { await env.clearFirestore(); await seed(pair([b])); await assertFails(REACH[what](me, him)); }
+    await env.clearFirestore(); await seed(pair([['u-a', 'u-x'], ['u-x', 'u-b']])); await assertSucceeds(REACH[what](me, him));   // somebody else's block is nothing to these two
+  }
+});
+test('a block leaves the game the two are in: moves, the clock, a draw offer, resigning, hanging up nothing, and the deletion of an account', async () => {
+  await seed(pair([['u-a', 'u-b']]));
+  for (const [me, s] of [['u-a', 'w'], ['u-b', 'b']]) {
+    await assertSucceeds(updateDoc(doc(as(me), 'games/G1'), {moves: ['e4'], updatedAt: 2, moveAt: 2}));
+    await assertSucceeds(updateDoc(doc(as(me), 'games/G1'), {drawBy: s, notice: null}));
+    await assertSucceeds(updateDoc(doc(as(me), 'games/G1'), {drawBy: null, notice: {for: 'w', msg: 'Draw declined', t: 3}}));
+  }
+  await assertSucceeds(updateDoc(doc(as('u-b'), 'games/G1'), {result: '1-0', status: 'over', endBy: 'resign'}));
+  await assertSucceeds(updateDoc(doc(as('u-b'), 'games/G1'), {b: {uid: '', name: 'Deleted player', photo: ''}}));
+});
+test('games: a game begins with no move and no result, and the note after a refused draw is one of the app\'s two', async () => {
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', result: '1-0', status: 'active'})));
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', moves: ['e4']})));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
+  await assertFails(updateDoc(doc(as('u-a'), 'games/N1'), {notice: {for: 'b', msg: 'any words at all', t: 1}}));
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'games/N1'), {notice: {for: 'b', msg: 'Rematch declined', t: 1}}));
+  await seed(async (db) => { await setDoc(doc(db, 'games/OLD'), game({code: 'OLD', result: '1-0', status: 'over', moves: ['e4']}));
+    await setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}); });
+  await assertFails(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'OLD', matchedAt: 1}));   // a finished game is no Quick match
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'N1', matchedAt: 1}));
+});
+test('reports: five a day under your own name, in the app\'s shape, and nobody reads one', async () => {
+  const day = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };
+  const now = Date.now(), id = (n, t) => 'reports/u-a_' + day(t || now) + '_' + n;
+  const rep = (o) => Object.assign({by: 'u-a', byName: 'A', who: 'u-b', whoName: 'B', why: 'words', code: 'G1', said: 'B: rude words', at: now, build: '#1', status: 'open'}, o || {});
+  for (let n = 1; n <= 5; n++) await assertSucceeds(setDoc(doc(as('u-a'), id(n)), rep()));
+  await assertFails(setDoc(doc(as('u-a'), id(6)), rep()));                                                   // the sixth
+  await assertFails(setDoc(doc(as('u-a'), id(1)), rep({said: 'other words'})));                               // a number that is taken
+  await assertFails(setDoc(doc(as('u-a'), id(1, now + 3 * 86400000)), rep()));                               // another day's
+  await assertFails(getDoc(doc(as('u-a'), id(1))));
+  await assertFails(getDoc(doc(as('u-b'), id(1))));
+  await assertFails(deleteDoc(doc(as('u-a'), id(1))));
+  await env.clearFirestore();
+  for (const o of [{by: 'u-x'}, {who: 'u-a'}, {who: ''}, {why: 'words of my own'}, {said: 'x'.repeat(4001)}, {status: 'done'}, {at: 1}, {more: 1}]) await assertFails(setDoc(doc(as('u-a'), id(1)), rep(o)));
+  await assertFails(setDoc(doc(as('u-x'), id(1)), rep({by: 'u-x'})));                                         // in the reporter's place
+  await assertFails(setDoc(doc(as(null), id(1)), rep()));
+  await assertSucceeds(setDoc(doc(as('u-a'), id(1)), rep({code: '', said: ''})));                            // from the Friends list: no game, no messages
+});
+
 test('an unknown collection is denied', async () => {
   await assertFails(setDoc(doc(as('u-a'), 'anything/x'), {a: 1}));
   await assertFails(getDoc(doc(as('u-a'), 'anything/x')));
@@ -364,5 +453,18 @@ test('pushTokens: the alert kinds are the owner\'s own, in the app\'s shape', as
   await assertFails(getDoc(doc(as('u-b'), 'pushTokens/u-a')));                                                   // or reads where they go
   await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {move: 't1'})));              // a kind that is not a list
   await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {ask: Array.from({length: 11}, (_, i) => 't' + i)})));   // 11
-  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {streak: ['t1']})));          // a kind these rules do not know
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {later: ['t1']})));           // a kind these rules do not know
+});
+// ── ON7 (batch 18): the third kind, `streak`, with `off` (his phone's clock, minutes east of UTC) and `here` (when the app was last in front of him). Written, not run here
+// (no emulator); gate 583 TC-ON7-09 checks the rules TEXT and its stand-in store applies the same rules to the app's own writes.
+test('pushTokens: the streak switch, his clock and the open app are the owner\'s own, in the app\'s shape', async () => {
+  const ok = {tokens: ['t1', 't2'], move: [], ask: [], streak: ['t1'], off: -300, at: 1};
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), ok));
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'pushTokens/u-a'), {here: 1798060000000}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: ['t1'], move: [], ask: [], streak: [], at: 2}));   // turned off: his clock goes with it
+  await assertFails(setDoc(doc(as('u-b'), 'pushTokens/u-a'), ok));                                                          // another player turns it on for him
+  await assertFails(updateDoc(doc(as('u-b'), 'pushTokens/u-a'), {here: 1798060000000}));                                    // or keeps his alert away
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {streak: 't1'})));                       // not a list
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {off: 900})));                           // no clock stands there
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {off: 'America/New_York'})));
 });

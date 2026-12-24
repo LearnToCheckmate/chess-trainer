@@ -1,17 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a91fe3b..b95c862 100644
+index 927ff93..551f4e9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18954,5 +18954,4 @@ function AppMain(){
-             {rev7Room>=7*44+7*7+42&&_count}{/* RV63: beside seven buttons the counter needs a column of 399; an iPad's has the list, the move he is on marked in it */}
+@@ -22066,3 +22066,2 @@ function AppMain(){
            </div>));
 -        if(landRev)_footRow=rev7Side?_tb:_row1;
          /* #554 q19 C (his Desk pick on card 116, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7; the lead's calls of 1 Dec):
-            on an upright phone the band under the move strip holds the THREE LINE CARDS at every position, and the grade row (the move, its grade,
-@@ -19132,5 +19131,5 @@ function AppMain(){
-               and spelling out "Next key moment" and "Analyze" cost a whole row of height the board needed. Icons, with
+@@ -22299,3 +22298,3 @@ function AppMain(){
                titles for anyone hovering, and in analysis the row becomes the two things that matter there. */}
 -          {!revStream&&!landRev&&_tb}{/* RV63: a tablet held upright has the phone's row */}
 +          {!revStream&&(landRev?_row1:_tb)}{/* RV63: a tablet held upright has the phone's row */}
            {/* #337: one line: move, verdict, best move (tap shows it on the board). No text box (Kunal). */}
-           {!_q19&&_gradeEls()}{/* #554 q19 C: on an upright phone the grade row and the explanation are in their sheet (rev-grade-sheet, below) */}

@@ -1,0 +1,121 @@
+{
+ "job": "the-store-apps-read-the-age-the-store-sends-2026-12-23",
+ "about": "WB13 (batch 18, B5; question 301, his answer of Wed 23 Dec 2026: the United States first): where a US state makes the app stores tell an app the age group of its user, the two store apps read it, use it for two things (under 13, a parent's yes that is missing and an age that is not known close the account; under 18 closes Ask why) and keep it nowhere. Both parts are switched off until the apps are made for the stores. The app's own reader, the Android app's own classes (compiled against stand-ins for Google Play and the browser) and the iPhone app's shell are run in node; the words he reads and the sign-out are read in a browser. NOT covered: the real stores (their test tools need the made apps), that the two apps build (their GitHub workflows), and Swift, which is read and not run.",
+ "gate": "gates/regress/572-the-store-apps-read-the-age-the-store-sends.js",
+ "cmd": [
+  "node",
+  "gates/regress/572-the-store-apps-read-the-age-the-store-sends.js"
+ ],
+ "checks": [
+  "TC-WB13[a-j] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node "
+  },
+  {
+   "name": "his-phone-home-screen-app",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "small",
+   "match": "^se "
+  },
+  {
+   "name": "his-phone-sideways",
+   "match": "^w812h375 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "google-play-is-asked-where-no-rule-holds",
+   "patch": "breaks/572-google-play-is-asked-where-no-rule-holds.diff",
+   "why": "the Android app asks for the age group of everybody, also where no state asks for it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "under-13-keeps-the-account",
+   "patch": "breaks/572-under-13-keeps-the-account.diff",
+   "why": "the word \"under 13\" closes nothing: a player of 11 keeps the account, online games and chat",
+   "mustFailIn": [
+    "node",
+    "his-phone-home-screen-app",
+    "small",
+    "his-phone-sideways"
+   ]
+  },
+  {
+   "name": "the-age-group-is-kept-on-the-phone",
+   "patch": "breaks/572-the-age-group-is-kept-on-the-phone.diff",
+   "why": "the word is written into the phone's storage, so it outlives the page",
+   "mustFailIn": [
+    "node",
+    "his-phone-home-screen-app"
+   ]
+  },
+  {
+   "name": "a-player-of-16-may-ask-claude",
+   "patch": "breaks/572-a-player-of-16-may-ask-claude.diff",
+   "why": "under 18 Ask why stays, against Anthropic's and the state's rule",
+   "mustFailIn": [
+    "node",
+    "his-phone-home-screen-app"
+   ]
+  },
+  {
+   "name": "any-website-may-say-an-age",
+   "patch": "breaks/572-any-website-may-say-an-age.diff",
+   "why": "a page that opened the app, or one inside it, can say an age and close an account",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-android-switch-is-on",
+   "patch": "breaks/572-the-android-switch-is-on.diff",
+   "why": "the Android part goes on before the app is made for the store and tried with Google's test tools",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-iphone-is-asked-without-its-switch",
+   "patch": "breaks/572-the-iphone-is-asked-without-its-switch.diff",
+   "why": "the iPhone app asks Apple although its switch is off",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "closed-and-still-signed-in-on-the-phone",
+   "patch": "breaks/572-closed-and-still-signed-in-on-the-phone.diff",
+   "why": "the screens show nobody signed in, but the phone still is: his sign-in, his place in Quick match and his alerts stay",
+   "mustFailIn": [
+    "his-phone-home-screen-app"
+   ]
+  },
+  {
+   "name": "the-menu-still-offers-to-sign-in",
+   "patch": "breaks/572-the-menu-still-offers-to-sign-in.diff",
+   "why": "with the account closed the menu still says Sign in with Google, and the tap opens Google's window",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "small",
+    "his-phone-sideways"
+   ]
+  },
+  {
+   "name": "the-answer-goes-to-whatever-page-is-open",
+   "patch": "breaks/572-the-answer-goes-to-whatever-page-is-open.diff",
+   "why": "the channel is opened to any website that stands in the app, not to its own alone",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

@@ -42,9 +42,9 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p class="lead">The App Review Guidelines, as Apple had them on 16 October 2026. Only the ones that matter for this app. Read on Apple's own page on 23 December 2026 and held against build #557 of the app.</p>
 
 <div class="sum">
-<b>Missing</b><span>5. They have to be done before the app is sent in.</span>
-<b>Yours</b><span>8. They need your word, or a form you fill in.</span>
-<b>Met</b><span>18.</span>
+<b>Missing</b><span>3. They have to be done before the app is sent in.</span>
+<b>Yours</b><span>7. They need your word, or a form you fill in.</span>
+<b>Met</b><span>21.</span>
 </div>
 
 <h2>Missing</h2>
@@ -53,16 +53,10 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>The app has a chat in online games and none of the first three. Claude builds them.</p></section>
 <section class="rule no"><h3><b>4.8</b> Another sign in beside Google's</h3>
 <p class="small">Apple asks: Where Google's sign in is offered, one more has to stand beside it that takes only name and email and lets people hide the email.</p>
-<p>Sign in with Apple does that. It is not built yet. Once built it stays switched off until your account at Apple exists.</p></section>
-<section class="rule no"><h3><b>5.1.2 (i)</b> Ask before something goes to somebody else's AI</h3>
-<p class="small">Apple asks: Say clearly what goes to whom, and get a yes first.</p>
-<p>Today a photo of a board, and a question in Ask why, go to Google's Gemini, and the app does not ask first. Your answers: a photo leaves the phone from your own account only, and Ask why stays hidden until it runs on Claude for players of 18 and over. Claude builds both. Until they are in, this rule is not met.</p></section>
+<p>Sign in with Apple does that. It is built and switched off until your account at Apple exists. Switching it on also needs Apple's own logo file, which you download in step 7 of the steps.</p></section>
 <section class="rule no"><h3><b>2.1</b> Everything finished</h3>
 <p class="small">Apple asks: No gaps, no words that only hold a place.</p>
 <p>The legal pages still have gaps in [brackets], and the menu calls them drafts. They close with your seller name and your email.</p></section>
-<section class="rule no"><h3><b>5.2</b> Only what you may use</h3>
-<p class="small">Apple asks: You need the right to everything in the app.</p>
-<p>The chess engine is Stockfish. It is free under a licence, the GPL version 3, that wants the licence and the way to its source code to come with every copy. The app does not say so yet. One line in the menu does it.</p></section>
 
 <h2>Yours</h2>
 <section class="rule"><h3><b>1.2</b> Video calls with strangers</h3>
@@ -70,22 +64,19 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>A quick match pairs you with a stranger, and either of you can start a video call. My pick: video only between friends. Yours to say.</p></section>
 <section class="rule"><h3><b>1.5</b> An address to reach you</h3>
 <p class="small">Apple asks: A support page with an easy way to write to you.</p>
-<p>The page is being made. The email is yours to give.</p></section>
+<p>The support page is made. The email is yours to give.</p></section>
 <section class="rule"><h3><b>2.1</b> A way in for Apple</h3>
 <p class="small">Apple asks: A test account, or a way to see everything without one.</p>
-<p>Step 9 of the steps. The note for Apple stands in the folder store once it is written.</p></section>
+<p>Step 10 of the steps. The note for Apple is written. It stands in the folder store, under forms.</p></section>
 <section class="rule"><h3><b>2.3.1, 2.5.19</b> Nothing hidden</h3>
 <p class="small">Apple asks: No hidden or sleeping parts. New things are written down in the note for Apple.</p>
 <p>Your own tools (the gallery, the readouts, the switches for new features) show for your account only. The note has to say so.</p></section>
 <section class="rule"><h3><b>2.3.6</b> The questions about age</h3>
 <p class="small">Apple asks: Answer them honestly.</p>
-<p>Your answer: the app is for people of 13 and over. The answers stand in the folder store once they are written. Chat and video calls count.</p></section>
+<p>Your answer: the app is for people of 13 and over. The answers to tick are written. They stand in the folder store, under forms. Chat and video calls count.</p></section>
 <section class="rule"><h3><b>2.3.3, 2.3.9</b> The pictures</h3>
 <p class="small">Apple asks: They show the app in use, with made up names, never a real person's.</p>
 <p>They are made by script with example games. You pick the look.</p></section>
-<section class="rule"><h3><b>5.1.4</b> Children</h3>
-<p class="small">Apple asks: A privacy page that also covers them.</p>
-<p>Your answer: nobody under 13. The privacy page has to say so.</p></section>
 <section class="rule"><h3><b>5.2.2</b> Chess.com, Lichess, YouTube</h3>
 <p class="small">Apple asks: You have to be allowed to use what comes from them, and to show it if Apple asks.</p>
 <p>The app reads a player's own games from the first two, puzzles from Lichess, and leads to videos on YouTube. Read their terms once before you send the app in.</p></section>
@@ -126,8 +117,17 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>Only online games, friends and syncing need one. Account, Delete account removes it inside the app.</p></section>
 <section class="rule"><h3><b>5.1.1 (vii)</b> The browser sheet is always in plain sight</h3>
 <p>It opens only when you tap a link.</p></section>
+<section class="rule"><h3><b>5.1.2 (i)</b> Ask before something goes to somebody else's AI</h3>
+<p class="small">Apple asks: Say clearly what goes to whom, and get a yes first.</p>
+<p>No photo and no question of a player goes to an AI. Only your own account sends any. The day Ask why opens to players, it first says that Claude, an AI made by Anthropic, answers, and asks for a yes.</p></section>
+<section class="rule"><h3><b>5.1.4</b> Children</h3>
+<p class="small">Apple asks: A privacy page that also covers them.</p>
+<p>Your answer: nobody under 13. The privacy page says so.</p></section>
 <section class="rule"><h3><b>5.1.5</b> Your place</h3>
 <p>Only while Play nearby is on, and only to about 11 km.</p></section>
+<section class="rule"><h3><b>5.2</b> Only what you may use</h3>
+<p class="small">Apple asks: You need the right to everything in the app.</p>
+<p>The chess engine is Stockfish, free under the GPL version 3. Four styles of pieces, the flags and three small parts of the program are other people's too, all free to use. The privacy page names the engine's and the pieces' makers. The Licenses page has every licence word for word, inside the app.</p></section>
 
 <h2>Where this comes from</h2>
 <ul class="src small">

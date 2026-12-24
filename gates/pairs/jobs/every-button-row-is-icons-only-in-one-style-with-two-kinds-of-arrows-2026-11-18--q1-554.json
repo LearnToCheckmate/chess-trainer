@@ -40,7 +40,7 @@
   {
    "name": "the-sideways-puzzle-keeps-its-words",
    "patch": "breaks/172-the-sideways-puzzle-keeps-its-words.diff",
-   "why": "a phone held sideways keeps the worded Hint/Show/Reset and Prev/Next rows",
+   "why": "a phone held sideways has no row of icons on Puzzles (the worded Hint/Show/Reset and Prev/Next rows it fell back to are gone since LY39)",
    "mustFailIn": [
     "kunal761"
    ]

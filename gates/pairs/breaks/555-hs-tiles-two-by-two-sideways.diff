@@ -1,9 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..d3be41a 100644
+index 81a86718..8ca3058c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16779,3 +16779,3 @@ function AppMain(){
+@@ -18841,5 +18841,5 @@ function AppMain(){
              const _hc=!hbig&&!hLand;   /* #550 AUD-H01 / answer a18 (Kunal on the Desk, B10-AUD-H01: 'Compact footer and tiles'): on a phone Home fits one screen - one-line tile captions, 80pt icons, a 12pt row gap, and the look, style and two icon buttons in one 44pt row with the build line on one line under it (docs/app-audit-2026-11-11 AUD-H01, its first option) */
--            const _tiles=(<div data-ct={hSide?'home-tiles-row':undefined} style={{display:'grid',gridTemplateColumns:hSide?'repeat(4,minmax(0,1fr))':_hc?'minmax(0,1fr) minmax(0,1fr)':'1fr 1fr',columnGap:(hSide&&vp.w<640)?8 /* HM13: at 568 wide 'Openings & endgames' needs 122 and had 120 */:hbig?22:(hLand?30:16),rowGap:hbig?22:(hLand?30:12),width:'100%'}}>
-+            const _tiles=(<div data-ct={hSide?'home-tiles-row':undefined} style={{display:'grid',gridTemplateColumns:false?'repeat(4,minmax(0,1fr))':_hc?'minmax(0,1fr) minmax(0,1fr)':'1fr 1fr',columnGap:(hSide&&vp.w<640)?8 /* HM13: at 568 wide 'Openings & endgames' needs 122 and had 120 */:hbig?22:(hLand?30:16),rowGap:hbig?22:(hLand?30:12),width:'100%'}}>
+             const _side4=homePh.low?_hs(58,50):58;   /* the picture of a sideways tile */
+-            const _tiles=(<div data-ct={hSide?'home-tiles-row':undefined} style={{display:'grid',gridTemplateColumns:hSide?'repeat(4,minmax(0,1fr))':_hc?'minmax(0,1fr) minmax(0,1fr)':'1fr 1fr',columnGap:(hSide&&vp.w<640)?8 /* HM13: at 568 wide 'Openings & endgames' needs 122 and had 120 */:hbig?22:(hLand?30:16),rowGap:hbig?22:(hLand?30:_hs(12,4)),width:'100%'}}>
++            const _tiles=(<div data-ct={hSide?'home-tiles-row':undefined} style={{display:'grid',gridTemplateColumns:false?'repeat(4,minmax(0,1fr))':_hc?'minmax(0,1fr) minmax(0,1fr)':'1fr 1fr',columnGap:(hSide&&vp.w<640)?8 /* HM13: at 568 wide 'Openings & endgames' needs 122 and had 120 */:hbig?22:(hLand?30:16),rowGap:hbig?22:(hLand?30:_hs(12,4)),width:'100%'}}>
              {[
+               {icon:'🔭',label:'Discover',sub:'Openings, tactics, endgames',tint:['#3b82f6','#1d4ed8'],k:'learn',fn:homeGo.learn},

@@ -36,12 +36,14 @@ L.run(async()=>{
       const d0=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&d.textContent.trim()==='Discover'&&d.getBoundingClientRect().width>0);
       let c=null,s=null;for(let e=d0;e;e=e.parentElement){if(!c&&e.style&&e.style.maxWidth)c=e;if(!s&&getComputedStyle(e).position==='fixed'){s=e;break;}}
       const cr=c?c.getBoundingClientRect():null;
-      return {vw:innerWidth,over:s?s.scrollHeight-s.clientHeight:null,col:cr?{l:Math.round(cr.left),w:Math.round(cr.width),cx:Math.round((cr.left+cr.right)/2)}:null,zoom:c?+getComputedStyle(c).zoom:null,maxW:c?c.style.maxWidth:null,tiles};});
+      return {vw:innerWidth,vh:innerHeight,over:s?s.scrollHeight-s.clientHeight:null,col:cr?{l:Math.round(cr.left),w:Math.round(cr.width),cx:Math.round((cr.left+cr.right)/2)}:null,zoom:c?+getComputedStyle(c).zoom:null,maxW:c?c.style.maxWidth:null,tiles};});
     const t=m.tiles;const four=['Discover','Puzzles','Review','Play'].every(k=>t[k]);
     L.say(four&&!!m.col,tag+': TC-R217 PRECONDITION Home is up, with its four tiles found by their words',m);
     if(four&&m.col){const gx=(t.Discover.cx+t.Puzzles.cx)/2;const grid=Math.abs(t.Discover.cx-t.Review.cx)<=2&&Math.abs(t.Puzzles.cx-t.Play.cx)<=2&&t.Review.cy>t.Discover.cy+20&&Math.abs(t.Discover.cy-t.Puzzles.cy)<=2;
       L.say(grid&&Math.abs(gx-m.vw/2)<=2&&Math.abs(m.col.cx-m.vw/2)<=2,tag+': TC-R217a the tiles are one 2x2 grid in one column centred on the window (grid centre '+gx+', column centre '+m.col.cx+', window '+m.vw/2+')',{tiles:t,col:m.col});
-      const cap=parseFloat(m.maxW)||9999;L.say(cap<=660&&m.col.w<=660,tag+': TC-R217b the column is at most 660 wide ('+m.col.w+', cap '+m.maxW+')',m.col);}
+      /* RE-KEYED batch 18 LY38 (B20; his A on question 283, 'yes, the pages without a board fill an upright iPad'; gate 592): on an upright iPad, or a window of its shape, the same 660 column is
+         drawn as much larger as the screen has room for, so there it is the screen it must stay inside, 10 from each edge */
+      const pad=m.vw>=600&&m.vw<m.vh&&m.vh<m.vw*1.6,most=pad?m.vw-20:660;const cap=parseFloat(m.maxW)||9999;L.say(cap<=660&&m.col.w<=most,tag+': TC-R217b the column is at most '+most+' wide ('+m.col.w+', cap '+m.maxW+(pad?', drawn '+m.zoom+' times as large':'')+')',m.col);}
     L.say(m.over!=null&&m.over<=1,tag+': TC-R217c Home fits the window, nothing scrolls ('+m.over+'px over'+(m.zoom&&m.zoom<1?', column at '+m.zoom:'')+')',m);
     if(isPhone(geo))L.say(m.zoom===1,'kunal761: TC-R217d his phone is unchanged - the column is not scaled ('+m.zoom+')',m.zoom);
     L.say(b.errs.length===0,tag+': TC-R217 zero app errors',b.errs.slice(0,3));await b.close();}

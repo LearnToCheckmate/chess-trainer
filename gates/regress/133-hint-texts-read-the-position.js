@@ -57,7 +57,7 @@ L.run(async()=>{
    const n1=note(BR,BR.fen,'Kf1');
    L.say(n1==='is not a check, and the mate needs one now','TC-R209k the audit\'s second wrong move (Kf1, back-rank mate in 2 that starts Re8+) gets a reason from the line: "'+n1+'"',n1);
    const mrow=raw.find(r=>r.f===MT.fen);let n2=null;if(mrow){MT.sol=mrow.s;MT.reply=mrow.y;n2=note(MT,MT.fen,'Rd7');}
-   L.say(!!mrow&&n2==='leaves the queen on c3 to be won','TC-R209k a material puzzle names the piece the line wins and where it stands ("'+n2+'")',{found:!!mrow,n2});
+   L.say(!!mrow&&n2==='misses their queen on c3' /* RE-KEYED [batch 18 PZ22, the audit's B3-10]: it read 'leaves the queen on c3 to be won', which did not say whose queen */,'TC-R209k a material puzzle names the piece the line wins and where it stands ("'+n2+'")',{found:!!mrow,n2});
    const n3=note({...BR,id:'c0'},BR.fen,'Kf1');
    L.say(n3===null,'TC-R209k a hand-written puzzle (id c0) gets no line note - its texts are authored ('+n3+')',n3);
    let tot=0,got=0;raw.forEach((r,k)=>{try{const g=E.fromFEN(r.f);const P={id:'g'+k,fen:r.f,sol:r.s,reply:r.y,goal:(r.n>0?'mate in '+r.n:'')};const s0=E.findMoveBySAN(g,r.s[0]);
@@ -67,10 +67,10 @@ L.run(async()=>{
    // every capturing wrong move over the 876 (the class needs a capture on the named square, so captures are its whole population).
    {const f='r5k1/5ppp/2bpp3/1pp5/4P1P1/1PqP1N2/2P1RPP1/R1Q3K1 b - - 0 1';const ri=raw.findIndex(r=>r.f===f);let nx=null;
     if(ri>=0)nx=note({id:'g'+ri,fen:f,sol:raw[ri].s,reply:raw[ri].y,goal:''},f,'Qxa1');
-    L.say(ri>=0&&!/ on a1 /.test(String(nx)),'TC-R209k the checker\'s Qxa1 (it takes the rook on a1) is not told the rook on a1 is left to be won ("'+nx+'")',{found:ri>=0,nx});
+    L.say(ri>=0&&!/ on a1\b/.test(String(nx)),'TC-R209k the checker\'s Qxa1 (it takes the rook on a1) is not told the rook on a1 is left to be won ("'+nx+'")',{found:ri>=0,nx});
     let caps=0,named=0;const ex=[];raw.forEach((r,k)=>{try{const g=E.fromFEN(r.f);const P={id:'g'+k,fen:r.f,sol:r.s,reply:r.y,goal:(r.n>0?'mate in '+r.n:'')};const s0=E.findMoveBySAN(g,r.s[0]);
       for(const m of E.getLegal(g)){if(s0&&m.fr===s0.fr&&m.fc===s0.fc&&m.tr===s0.tr&&m.tc===s0.tc)continue;if(!g.board[m.tr][m.tc])continue;caps++;
-        const n=E.pzMissNote(P,g,m);if(n&&n.indexOf(' on '+E.rc2sq(m.tr,m.tc)+' ')>=0){named++;if(ex.length<3)ex.push(r.f+' '+E.rc2sq(m.tr,m.tc)+': '+n);}}}catch(e){}});
+        const n=E.pzMissNote(P,g,m);if(n&&new RegExp(' on '+E.rc2sq(m.tr,m.tc)+'\\b').test(n)){named++;if(ex.length<3)ex.push(r.f+' '+E.rc2sq(m.tr,m.tc)+': '+n);}}}catch(e){}});
     L.say(caps>1000&&named===0,'TC-R209k over all '+caps+' capturing wrong moves, no line note names the square the move itself took on ('+named+'; 88 before the fix)',{caps,named,ex});}
    L.say(tot===876&&got>=600,'TC-R209k DENOMINATOR and coverage: of '+tot+' generated puzzles, the first legal wrong move gets a line note on '+got+' (at least 600; 627 measured)',{tot,got});}
   // ── TC-R209p [#550 helper lessons; docs/review-text-design-2026-11-14 (tracker 5326ERvZCZ5tEYRkPavPTF) 7b F1..F12; closes
@@ -207,7 +207,7 @@ L.run(async()=>{
   const SIXH=[
     ['K2','rnbqkbnr/pppp1ppp/8/4p3/3PP3/8/PPP2PPP/RNBQKBNR b KQkq e3 0 1','exd4','Bb4+','Their pawn on d4 can be taken: take it, even though it can be taken back.'],
     ['K5','rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1','dxe5','Nf3','Their pawn on e5 can be taken. Take it with the pawn.'],
-    ['K6','r2qk2r/ppp2ppp/2nbpn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 1','h3','Qc2','Their bishop on g4 is short of defenders. Attack it.'],
+    ['K6','r2qk2r/ppp2ppp/2nbpn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 1','h3','Qc2','Their bishop on g4 can be attacked by a smaller piece.'],   /* RE-KEYED batch 18 PZ21: a knight guards it, one pawn attacks it */
     ['K7','rnb2r1k/ppqp1ppB/3bp3/8/3P2n1/2P2NN1/PPQ2PPP/R1B1R1K1 w - - 0 1','Re4','Be4','Their knight on g4 is short of defenders. Attack it.'],
     ['K8','5rk1/pBqb1pbp/4p1p1/1p1nN3/2pP4/2P3B1/PP3PPP/R2QR1K1 w - - 0 1','Bxd5','Ba6','Their knight on d5 can be taken: take it, even though it can be taken back.'],
     ['K10','r3r1k1/p2q1p1p/1p1p2pB/1Pp5/3bPP2/1Q6/1PP3PP/3RR2K b - - 0 1','Qb7','Re7','No tactic to spot here: look for the move that improves your worst piece.'],
@@ -225,11 +225,11 @@ L.run(async()=>{
    L.say(mated,'TC-R209h PRECONDITION after Nc6 Black has a mate in one (Rb1#) on the checker\'s position',mated);
    L.say(r===null,'TC-R209h Nc6, which Rb1 mates, gets no reading at all ('+(r?('['+r.k+'] "'+r.hint+'"'):'null')+')',r);
    /* #550 helper B [jobs/sweep-for-regexes-checked-in-one-direction-only-2026-10-02]: this read /forks|attacks/, which cannot see the forms
-      chess.jsx's readings print - ', a fork', ', a forking check', ', forking two at once', ' and hits the ', ' threatens ', ' is attacked'
+      chess.jsx's readings print - ', a fork', ', a check and a fork' (PZ22; ', a forking check' before it), ', forking two at once', ' and hits the ', ' threatens ', ' is attacked'
       and the older reading this block's own comment quotes, '... short of defenders. Attack it.' (capital A, no s). FORK133 is checked both
       ways against those strings and the stored sentence the verdict must keep. */
    const FORK133=/\bfork(s|ing)?\b|\battack(s|ed|ing)?\b|\bhits\b|\bthreatens\b/i;
-   const forkForms133=['Nc7 forks the rook on a8 and the rook on e8.','Nd5, a fork','Qe4+, a forking check','Ne6, forking two at once','Qb3 checks the king and attacks the bishop','Bd5 and hits the rook','Re1 threatens mate','Their rook on b8 is short of defenders. Attack it.','The knight is attacked.'];
+   const forkForms133=['Nc7 forks the rook on a8 and the rook on e8.','Nd5, a fork','Qe4+, a check and a fork','Ne6, forking two at once','Qb3 checks the king and attacks the bishop','Bd5 and hits the rook','Re1 threatens mate','Their rook on b8 is short of defenders. Attack it.','The knight is attacked.'];
    const notFork133=['Nc6 was stronger. Kh1 went from level to losing.','Rf3 was stronger. Qxh3 went from clearly better to losing.'];
    L.say(forkForms133.every(t=>FORK133.test(t))&&!notFork133.some(t=>FORK133.test(t))&&!forkForms133.slice(1,8).every(t=>/forks|attacks/.test(t)),'TC-SUITE-265 (TC-R209h) the no-fork pattern catches every fork, attack and threat form the readings print, not the stored sentence, and the old /forks|attacks/ missed some (checked both ways)',{missed:forkForms133.filter(t=>!FORK133.test(t)),wronglyCaught:notFork133.filter(t=>FORK133.test(t)),oldMissed:forkForms133.filter(t=>!/forks|attacks/.test(t))});
    L.say(!FORK133.test(v),'TC-R209h and the drill verdict on a card storing Nc6 does not call it a fork or an attack ("'+v+'")',v);

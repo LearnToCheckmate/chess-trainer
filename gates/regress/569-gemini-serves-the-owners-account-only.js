@@ -60,7 +60,7 @@ const USERS={owner:{dev:true,handle:'owner',ask18:true},yes:{handle:'said-yes',a
 const OTHERS=[['player','a player (a document without the mark)'],['nodoc','an account with no document'],['text','dev "true" as text'],['one','dev 1'],['no','dev false'],['obj','dev an object'],['broken','an account whose document cannot be read']];
 function loadFn(rec,lim){const orig=Module._load;let ex=null,err=null;
   Module._load=function(r,...a){
-    if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,doc:true}),
+    if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,doc:true}),onSchedule:(o,f)=>({opts:o,fn:f,clock:true}) /* ON7: alertStreak */,
       HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:()=>({value:()=>''}),info(){},warn(){},error(){}};
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),
       firestore:()=>({collection:(c)=>({doc:(id)=>({id,col:c,get:async()=>{rec.reads.push(c+'/'+id);if(c!=='users')return {exists:false,data:()=>undefined};const u=USERS[id];if(u&&u.__throw)throw new Error('unavailable');return {exists:u!==undefined,data:()=>u};}})}),
@@ -92,7 +92,7 @@ async function server(){
      L.say([a,c].every(x=>!!x.e&&x.e.code==='permission-denied'&&x.sent.length===0&&x.writes.length===0),'TC-SC4a the refusal comes before the request is read: a player\'s empty photo and unreadable photo get the same refusal, not a word about the request ('+[a,c].map(x=>x.e?x.e.code:'answered').join(', ')+')',{a,c});}
     {const a=await call(scan,null,IMG),b=await call(ask,null,Q);
      L.say([a,b].every(x=>!!x.e&&x.e.code==='unauthenticated'&&x.e.msg==='unauthenticated'&&x.sent.length===0&&x.writes.length===0&&x.reads.length===0),'TC-SC4a a signed-out call is refused as before (unauthenticated), before the database is asked anything ('+[a,b].map(x=>x.e?x.e.code+', '+x.reads.length+' reads':'answered').join('; ')+')',{a,b});}
-    {const calls=Object.keys(ex).filter(k=>ex[k]&&typeof ex[k].fn==='function'&&!ex[k].doc);const bad=[];
+    {const calls=Object.keys(ex).filter(k=>ex[k]&&typeof ex[k].fn==='function'&&!ex[k].doc&&!ex[k].clock/* ON7: a function on the clock is called by nobody */);const bad=[];
      for(const k of calls)for(const data of [IMG,Q,{}]){const a=await call(ex[k].fn,'player',data);if(a.sent.some(u=>/generativelanguage|gemini/i.test(u)))bad.push(k);}
      L.say(calls.length>=2&&calls.includes('scanBoard')&&calls.includes('askWhy')&&bad.length===0,'TC-SC4a no callable the file exports reaches Gemini for a player ('+calls.join(', ')+' each called with a photo, a question and nothing; reached it: '+(bad.join(', ')||'none')+')',{calls,bad});}
     // and by the text: every place the file calls Gemini stands inside a function that asked who it is first, and no other file of the folder names Gemini's address
@@ -278,7 +278,7 @@ async function look(){
         L.say(!!past&&!!short&&!!back&&named(past).length===1&&Math.abs(past.start.r-(edge+6))<=1&&Math.abs(short.start.r-(edge-2))<=1&&short.off.length===0&&back.off.length===0&&back.start.r===got[2].s.start.r,
           g+' TC-SC4i the side reading\'s control: Start game put 6 past the screen\'s side is named ('+(named(past)[0]||'NOT NAMED')+', the side '+edge+'), put 2 short of it nothing is ('+(short?short.start.r+': '+(short.off.join('; ')||'none'):'-')+'), put back nothing is ('+(back?back.start.r+': '+(back.off.join('; ')||'none'):'-')+')',{past:past&&{start:past.start,off:past.off,drag:past.drag},short:short&&{start:short.start,off:short.off},back:back&&{start:back.start,off:back.off}});
       }else{
-        const clear=got.map(x=>({name:x.name,cam:x.s.camR,opp:x.s.opp,ok:!!x.s.camR&&(side?x.s.opp.b<=x.s.camR.t+0.5:(x.s.camR.b<=x.s.opp.t+0.5||x.s.camR.l>=x.s.opp.r-0.5))}));
+        const clear=got.map(x=>({name:x.name,cam:x.s.camR,opp:x.s.opp,ok:!!x.s.camR&&((side||g==='w1280h800') /* a computer too since batch 18 LY39 (B20, gate 593): the scan buttons stand under the six tiles in the left half */?x.s.opp.b<=x.s.camR.t+0.5:(x.s.camR.b<=x.s.opp.t+0.5||x.s.camR.l>=x.s.opp.r-0.5))}));
         L.say(clear.every(c=>c.ok),T+'the scan card and the six tiles stand clear of each other as before ('+clear.map(c=>c.name+': the buttons '+(c.cam&&c.cam.t+'..'+c.cam.b)+', the tiles '+c.opp.t+'..'+c.opp.b).join('; ')+')',clear);
       }
       L.say(b.errs.length===0,g+' TC-SC4g '+w.tag+' (the look): zero app errors',b.errs.slice(0,3));
