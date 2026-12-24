@@ -7977,6 +7977,7 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   ct('pz-count-txt','drill-count-txt','lesson-count-txt','tactics-count-txt','fs-count-txt')+'{font-size:16px!important;line-height:19px!important}',
   ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child,'+U+'[data-ct="fs-count-txt"]+span{font-size:13px!important;line-height:16px!important}',
   U+'[data-ct="play-graph"]>span{font-size:14px!important}',
+  ct('moves-head')+'{font-size:13px!important}',
   /* New game's two halves (his 268): the owner's two scan buttons stand under the six opponents, so both halves start at the top */
   U+'[data-ct="setup-scan"],'+U+'[data-ct="setup-start"],'+U+'[data-ct="setup-start"]~*{order:1}',
   /* the trainers' pieces: as on every board, a square drawn 1.06 (a transform, so the squares do not grow) */
