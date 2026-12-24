@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 56a98c8e..a7f90397 100644
+index c21d0050..bce262b6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6591,5 +6591,5 @@ function pzMissNote(p,g,mv){
+@@ -6592,5 +6592,5 @@ function pzMissNote(p,g,mv){
     (pzMissNote); and what he still has. null where the engine sees no difference worth a word between the move and the answer: the line then says no more than that this is not it. */
  const PZ_BAND=/^allows [^,:]+ and leaves you /;
--function pzLetsGo(p,g,mv,sc,base,t){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
-+function pzLetsGo(p,g,mv,sc,base,t){return t||null;try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
-   if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go: '+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
+-function pzLetsGo(p,g,mv,sc,base,t,rs){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
++function pzLetsGo(p,g,mv,sc,base,t,rs){return t||null;try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
+   if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go'+(rs?(' ('+rs+')'):'')+': '+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
    if(t)return t;if(mate&&v>=99)return 1-sc.mate>((p.sol||[]).length)?'mates too, but there is a quicker mate':null;
