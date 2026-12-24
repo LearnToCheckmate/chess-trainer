@@ -1,18 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3b5e653c..4d89095a 100644
+index afed22f..dbd3352 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19145,12 +19145,3 @@ function AppMain(){
+@@ -19605,16 +19605,7 @@ function AppMain(){
+           </div>}
+           {cloudUser&&outAsk&&<div data-ct="acct-signout-confirm" style={{marginTop:6,borderRadius:14,padding:'14px',background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.14)'}}>
              <div style={{fontWeight:800,fontSize:'clamp(15px,3.4vw,16px)',color:'#fff',marginBottom:8}}>Sign out?</div>
 -            <label style={{display:'flex',gap:10,alignItems:'flex-start',cursor:'pointer',...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}}><input data-ct="acct-signout-wipe" type="checkbox" checked={outWipe} disabled={outBusy} onChange={e=>{setOutWipe(e.target.checked);setOutFail(false);}} style={{width:22,height:22,flexShrink:0,margin:'1px 0 0' /* batch 18 AC6: a browser's own side margins (7 here) put the first sentence right of the two under it */}}/><span>Remove my data from this device. Recommended on a shared phone.</span></label>
 -            {/* batch 18 AC6 (jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23; the audit's finding A7-03): it said linked usernames are kept only on this device; they have
 -                followed the account since job AC5. The two lists are the privacy page's own, in short; gate 441 compares the page with what the app sends. */}
 -            <div data-ct="acct-signout-what" style={{marginTop:9,paddingLeft:32,display:'flex',flexDirection:'column',gap:7,fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>
--              <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, settings, and the Chess.com and Lichess names you linked or follow.</div>
--              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and game reviews.</div>
--              {/* batch 18 AC13: his pasted games (RV57) and the game he is in the middle of (PL10) are in no account and nothing fetches them again, so 'Remove my data' ends them. They are
--                  named here, with what is not there left out, before he taps. */}
--              {(()=>{const h=pasteRef.current.filter(r=>r.here).length,n=pasteRef.current.length-h,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',h===1?'your game played here':h>1?'your '+h+' games played here':''/* RV79 */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.length>2?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w.join(' and ')}.</div>:null;})()}
+-              <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, games you pasted or played here, settings, and the Chess.com and Lichess names you linked or follow.</div>
+-              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and their reviews.</div>
+-              {/* batch 18 AC13: the game he is in the middle of (PL10) is in no account and nothing fetches it again, so 'Remove my data' ends it; so are, since AC16, only the pasted games older than
+-                  the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. */}
+-              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
 -            </div>
 +            <label style={{display:'flex',gap:10,alignItems:'flex-start',cursor:'pointer',...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}}><input data-ct="acct-signout-wipe" type="checkbox" checked={outWipe} disabled={outBusy} onChange={e=>{setOutWipe(e.target.checked);setOutFail(false);}} style={{width:22,height:22,flexShrink:0,margin:'1px 0 0' /* batch 18 AC6: a browser's own side margins (7 here) put the first sentence right of the two under it */}}/><span>Remove my data from this device. Recommended on a shared phone. Your synced progress stays in your account; linked usernames and imported games are kept only on this device, so you would add them again.</span></label>
              {outFail&&<div data-ct="acct-signout-unsent" role="alert" style={{marginTop:11,padding:'10px 12px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account cannot be reached, so your latest progress may not be in it yet. If you sign out now, that part is gone.</div>}
+             <div style={{display:'flex',gap:8,marginTop:12}}>
+               <button data-ct="acct-signout-go" disabled={outBusy} onClick={signOutTap} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',opacity:outBusy?.6:1}}>{outBusy?'Signing out…':outFail?'Sign out anyway':'Sign out'}</button>
