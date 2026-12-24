@@ -3698,8 +3698,20 @@ As a player who taps Delete my account, either all of it goes, or I am told plai
 As a player, signed in or not, I am shown no button that would send a photo or a question of mine to Gemini, and I am never refused.
 - New game has no Scan with camera and no Upload a photo, against the computer, in Pass & Play and online, and Review's why bubble has no Ask why. No empty place is left where they stood, upright, sideways or on a computer. (TC-SC4d, TC-SC4f)
 - On the owner's account both are there and work as before. (TC-SC4e)
-- The two functions that ask Gemini refuse every other account in one plain sentence, before they read the request, count it or send anything, so a call sent past the screen gets nothing. (TC-SC4a, TC-SC4b)
+- The function that asks Gemini refuses every other account in one plain sentence, before it reads the request, counts it or sends anything, so a call sent past the screen gets nothing. Ask why does not ask Gemini at all since SC7 (US-R386). (TC-SC4a, TC-SC4b)
 - The privacy page says the same: both are on the developer's own account only, and no photo and no question of mine goes to Gemini. (TC-SC4c)
+### US-R386 I can ask why a move was good or bad and get an answer, if I say that I am 18 or older
+*Added in batch 18 (#557, builder seat B15), jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (SC7), his own idea of 3:50pm ET and his answer A to question 292 of Wed 23 Dec 2026, with its picture: Claude in place of Gemini, for players who say they are 18 or older. Built and not open: no player sees Ask why until the function is deployed and has answered (his steps: claude/agents/sc7/his-steps.md). Not done on the day it was built, because no build run may ask Claude: the twenty questions about his stored games, each read against the engine, and what a real question costs. The tool for both is claude/agents/sc7/twenty.js.*
+As a player I ask a question of my own about a move in my review, and I know who answers it and what goes there.
+- Before my first question one window says that Claude, an AI made by Anthropic, answers, that my question and this game go there, and that it is for players of 18 and over. I say "I am 18 or older" or "Not now". Nothing is sent before I have said it, by the app or past it. (TC-SC7a, TC-SC7h)
+- I am asked once. My yes is in my account and holds on my other phones. (TC-SC7h, TC-SC7i)
+- Under More settings a switch shows my yes and takes it back. The next question is then refused, on every phone, and nothing goes to Claude. (TC-SC7f, TC-SC7j)
+- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note. (TC-SC7b, TC-SC7h)
+- I may ask 20 questions a day, and the whole app 200. When a limit is reached, also the one for the month, I am told in one plain sentence and my question stays in the box. (TC-SC7d, TC-SC7k)
+- When no answer comes I am told in one plain sentence, and with no connection I still read this game's earlier answers. (TC-SC7c, TC-SC7e, TC-SC7l)
+- Signed out I am asked to sign in first, by the same small window the other parts use. (TC-SC7n)
+- The window and the switch are whole on a small phone, on a phone held sideways and on a computer. (TC-SC7o)
+- The privacy page says all of this, and that Ask why is not open to players yet. Today no player sees it. (TC-SC7g, TC-SC7m)
 ### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
 *Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
 As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
