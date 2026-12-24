@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a7af1723..8423bb81 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1144,3 +1144,3 @@ const ctOffline=()=>{try{return typeof navigator!=='undefined'&&navigator.onLine
+    coming is never cut), and a call to the account's cloud after CLOUD_LATE_MS; both then read as a place that could not be reached. */
+-const NET_LATE_MS=12000,CLOUD_LATE_MS=15000,netMs=(ms)=>{try{return window.__ctNetLateMs||ms;}catch(e){return ms;}};   // a gate shortens it
++const NET_LATE_MS=12000,CLOUD_LATE_MS=15000,netMs=(ms)=>1e9;   // a gate shortens it
+ const netWait=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('no answer')),netMs(ms||CLOUD_LATE_MS));Promise.resolve(p).then(v=>{clearTimeout(t);ok(v);},e=>{clearTimeout(t);no(e);});});

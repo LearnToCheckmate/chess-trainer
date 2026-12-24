@@ -1,11 +1,11 @@
 'use strict';
 // GEOMETRY [LS19, batch 18 B11]: the lesson's Analyze button stands in another place at each size, and so does the way back, so the main lines run at his phone
 // (kunal761, 375x761 with insets, R19), the small phone (se, 320x568, where the button is a row of the lesson's More sheet), his phone held sideways (812x375
-// with its real insets, 47 at each side and 21 at the foot) and a computer window (1280x800). CT_G489_GEOS picks the sizes, CT_G489_ONLY the blocks.
+// with its real insets, 47 at each side and 21 at the foot), the smallest phone sideways (568x320) and a computer window (1280x800). CT_G489_GEOS picks the sizes, CT_G489_ONLY the blocks.
 // THE ENGINE BRANCH, STATED: no launch names ct_pool; the analysis board's engine line runs as it does on a phone of this machine's cores and no line reads it.
 // Block (behind) holds the engine's 'go' while the lesson is opened, so the other game's review is still being worked out when the board comes up.
 // gates/regress/489-a-lesson-analysis-opens-at-its-move-and-goes-back.js - ANALYZE THIS LINE IN A LESSON OPENS THE BOARD AT THE LESSON'S MOVE, AND THE WAY BACK
-// IS THE LESSON AT THAT MOVE. TC-LS19-01..09.
+// IS THE LESSON AT THAT MOVE. TC-LS19-01..11.
 //
 // WHY [LS19, batch 18; jobs/analyze-from-a-lesson-with-a-way-back-2026-12-23, his pick B on question 267, 23 Dec 2026; the audit's A5-14]: the magnifier at move
 // 2 of the Italian Game ran a review of four book moves ("Analyzing move 1 of 4", 11 seconds), ended on "Nothing to score yet" and a table of zeros, and its back
@@ -30,6 +30,14 @@
 //  TC-LS19-08  A LESSON WHERE THE KING ANSWERS FOR HIMSELF (King and Queen Mate), tapped while the king is thinking: the board shows his move, nothing moves on it,
 //              and back is his last turn, where his move is taken and answered, once; a run that ended in mate is still mate when he comes back, its card still closed.
 //  TC-LS19-09  THE LIST BEHIND IT (LS18): from row 41 of the Openings, Analyze, back, and the lesson closed: the row is where it was tapped.
+//  TC-LS19-10  WHAT WAS UNDER WAY WHEN HE LEFT IS MADE GOOD. Every wait in a lesson gives up while the lesson is not on the screen, and the final read of 23 Dec 2026
+//              found the one that then never ended: the Two-Rook Checkmate opened again two moves in, Analyze tapped while the note says the king is getting ready,
+//              and the king ready before he comes back: the note is the lesson's own again and his next move is taken and answered; the same when he comes back first
+//              and the king is ready after. Then every other wait of every kind of run: the king thinking (by the engine, by his table), the king moving in a lesson
+//              in stages, and a refused move or the king's way out of it being shown: nothing moves on the analysis board, back is his turn, on the board before that
+//              move, with the reason where it was refused, and his next move is taken and answered.
+//  TC-LS19-11  A FINISH THAT IS STILL PLAYING (the Traxler Counterattack ends two moves before mate, and the app plays them) moves no other board: not the analysis
+//              board, and not a game he takes up again; back at the lesson it goes on to the mate. A puzzle's finish does not touch his game either.
 //
 // LIMITS: the engine's own words on the board are not read. Row 41's place is a place on the screen, so (09) says nothing in a tool that has no layout.
 const L=require('../lib');
@@ -38,8 +46,8 @@ const R=require('../drive/review');
 const K=require('../drive/kept');
 const path=require('path');const fs=require('fs');
 const E=require('../engine-extract');
-const SIZE={kunal761:{geo:'kunal761',n:'375x761'},se:{geo:'se',n:'320x568'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47',n:'812x375 sideways'},w1280h800:{geo:'w1280h800',n:'1280x800'}};
-const GEOS=(process.env.CT_G489_GEOS||'kunal761,se,w812h375,w1280h800').split(',').filter(Boolean);
+const SIZE={kunal761:{geo:'kunal761',n:'375x761'},se:{geo:'se',n:'320x568'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47',n:'812x375 sideways'},w568h320:{geo:'w568h320',n:'568x320 sideways'},w1280h800:{geo:'w1280h800',n:'1280x800'}};
+const GEOS=(process.env.CT_G489_GEOS||'kunal761,se,w812h375,w568h320,w1280h800').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G489_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const FULL='kunal761';const SHOTS=process.env.CT_SHOTDIR||null;
 const errs=(b,T)=>L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
@@ -51,10 +59,10 @@ const ITALIAN=/^Italian Game$/;
 // ── readings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // which of Review's screens is painted, the board's move list, and the way back at the top left: its name, its box, whether a finger on its middle lands on it,
 // and how far up and down a finger still does (on the small phone it is drawn 30 tall in the player's bar, with its touch area longer than its box); every button of the
-// row: whole on the screen or not; and what the sideways column still has to scroll (its rows are then taller than the screen)
+// row: whole on the screen or not; and what the sideways column, or the band of words in it, still has to scroll (its rows are then taller than their room)
 const at=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';})||null;const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';
   const bk=q('[data-ct="rev-back"]');let back=null;if(bk){const r=bk.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);back={n:(bk.getAttribute('aria-label')||tx(bk)),x:r.left+r.width/2,y:r.top+r.height/2,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,in:r.left>=-0.5&&r.top>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,hit:!!h&&(h===bk||bk.contains(h)),reach:0};for(let y=Math.max(0,Math.floor(r.top)-16);y<r.bottom+24;y++){const e=document.elementFromPoint(back.x,y);if(e&&(e===bk||bk.contains(e)))back.reach++;}}
-  const mv=[...document.querySelectorAll('[data-ct="strip-ana-move"]')];const row=q('[data-ct="rev-row1"]');const col=document.querySelector('.ctside');const over=col?col.scrollHeight-col.clientHeight:0;
+  const mv=[...document.querySelectorAll('[data-ct="strip-ana-move"]')];const row=q('[data-ct="rev-row1"]');const col=document.querySelector('.ctside');const band=q('[data-ct="rev-compact"]');const over=col?(col.scrollHeight-col.clientHeight)+(band?Math.max(0,band.scrollHeight-band.clientHeight-1):0):0;
   return {title:tx(q('[data-ct="top-title"]')),wait:!!q('[data-ct="ana-wait"]')||/Analyzing move \d+ of/.test(document.getElementById('root').innerText||''),sum:!!q('[data-ct="rev-summary"]'),lesson:!!q('[data-ct="lesson-note"]'),back,
     moves:mv.filter(e=>!e.dataset.ahead).map(e=>(e.innerText||'').trim()),ahead:mv.filter(e=>e.dataset.ahead).map(e=>(e.innerText||'').trim()),cur:mv.findIndex(e=>e.dataset.cur==='1'),nos:[...document.querySelectorAll('[data-ct="strip-no"]')].map(e=>(e.innerText||'').trim()),
     row:row?[...row.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return {n:e.getAttribute('aria-label')||tx(e),t:tx(e),cut:e.scrollWidth>e.clientWidth+1,on:r.top>=-0.5&&r.bottom<=innerHeight+0.5&&r.left>=-0.5&&r.right<=innerWidth+0.5};}):[],over};});
@@ -242,6 +250,80 @@ async function ownKing(){
   errs(b,T);await b.close();}
 }
 
+// ── 10 and 11 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// two waits are held until the gate lets them go: the king's table, worked out in slices of setTimeout 0 (a slice is known by its own text), and a finish's steps (1000 ms, then 780 each)
+const HOLD=()=>{const st=window.setTimeout.bind(window);const H=window.__hold={table:0,finish:0,t:[],f:[],n:0,last:0};
+  window.setTimeout=(fn,ms,...a)=>{const s=typeof fn==='function'&&!ms?String(fn):'';if(s&&/performance\.now\(\)/.test(s)&&/\.next\(\)/.test(s)){H.n++;H.last=Date.now();if(H.table){H.t.push(fn);return 0;}}
+    else if(H.finish&&(ms===1000||ms===780)){H.f.push([fn,ms]);return 0;}return st(fn,ms,...a);};
+  window.__letGo=(k)=>{H[k]=0;H.last=Date.now();if(k==='table')for(const f of H.t.splice(0))st(f,0);else for(const [f,ms] of H.f.splice(0))st(f,ms);};};
+const tableDone=(b)=>K.until(b,60000,()=>b.page.evaluate(()=>{const H=window.__hold;return !H.table&&H.n>0&&Date.now()-H.last>600;}));
+const answered=(b,not)=>K.until(b,12000,async()=>{const n=await D.noteText(b);return /the king answers/.test(n||'')&&!(n||'').includes(not)?n:null;});
+const squares=(op,n)=>lastOf(op,n);
+const lesson=(re)=>{const w={};new Function('window',fs.readFileSync(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'),'utf8'))(w);const C=w.CTLESSONS;return [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]).find(o=>re.test(o.name));};
+// what he is waiting for, the lesson, his move (null: the book's), and when Analyze is tapped: the note's words, or how many boards were shown since (1 his move, 2 the king's step after it)
+const RUNS=[['the king is thinking, by the engine',/^Two Bishops Mate$/,null,'is thinking'],['the king is thinking, by his table',/^Rook & Knight Mate$/,null,'is thinking'],['the king is moving',/^Queen Mate: the Box Method$/,null,'is moving'],
+  ['a refused move is shown',/^King & Rook Mate$/,['a6','a4'],1],['the way out of it is shown',/^King & Rook Mate$/,['a6','a4'],2],['a refused move is shown',/^Queen Mate: the Box Method$/,['e4','e2'],1],['the way out of it is shown',/^Queen Mate: the Box Method$/,['e4','e2'],2]];
+// taps the lesson's Analyze button in the page itself, at the moment asked for
+const tapWhen=(b,when)=>b.page.evaluate((when)=>{const sig=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return g?[...g.children].slice(0,64).map(k=>{const i=k.querySelector('img');return i?i.src.length+'.'+i.src.slice(-24):'-';}).join(' '):null;};
+  const W=window.__due={saw:[sig()],tapped:0,note:null},t0=Date.now();const look=()=>{const s=sig();if(s!==W.saw[W.saw.length-1])W.saw.push(s);const w=((document.querySelector('[data-ct="lesson-note"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),e=document.querySelector('[data-ct="lesson-row-analyze"]');
+    if((typeof when==='number'?W.saw.length-1===when:w.includes(when))&&e&&!e.disabled){W.tapped=1;W.note=w.slice(0,60);e.click();return;}if(Date.now()-t0<9000)setTimeout(look,10);};look();},when);
+async function waits(){
+  const RR=/^Two-Rook Checkmate$/,rr=lesson(RR),SAY='\u2713 Rh5+: the king answers Kc6.';
+  for(const late of [false,true]){const T='TC-LS19-10 '+SIZE[FULL].n+' the Two-Rook Checkmate two moves in, the king ready '+(late?'after':'before')+' he is back: ';
+    const b=await start(FULL,'wait-'+(late?'after':'before'),{store:{ct_lessonplace:JSON.stringify({[rr.name]:{p:'p',v:'',k:2,s:rr.line.slice(0,2),msg:SAY,h:0,m:0,b:0,f:{K:null,hint:null,stage:0}}})}});await b.ctx.addInitScript(HOLD);await b.ctx.addInitScript(()=>{window.__hold.table=1;});await b.open();
+    try{
+      await D.openLesson(b,'Endgames',RR,{keep:true});await b.settle(500);const n0=await D.noteText(b),s0=await K.seen(b),kept=await b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem('ct_lessonplace'))[k].msg;}catch(e){return null;}},rr.name);await D.tapAnalyze(b);const a=await boardUp(b,6000);let n1=null;
+      if(!late){await b.page.evaluate(()=>window.__letGo('table'));await tableDone(b);await goBack(b);await lessonUp(b);}
+      else{await b.settle(600);await goBack(b);await lessonUp(b);n1=await D.noteText(b);await b.page.evaluate(()=>window.__letGo('table'));await tableDone(b);}
+      await b.settle(600);const n2=await D.noteText(b),s2=await K.seen(b);
+      L.say(/getting ready/.test(n0||'')&&!!a&&a.moves.join(' ')==='Rh5+ Kc6'&&(!late||/getting ready/.test(n1||'')),T+'DENOMINATOR opened again, the note says the king is getting ready; the board has the two moves'+(late?'; back, he still is':''),{note:(n0||'').slice(0,60),moves:a&&a.moves,back:n1&&n1.slice(0,60)});
+      if(!late)L.say(kept===SAY,T+'and if he closed the app now, the place kept on the phone has the lesson\'s note, not the words of the wait',{kept});
+      L.say((n2||'').includes(SAY)&&sq(s2)===sq(s0),T+'the lesson is as it was, and the note says what it said before the wait',{note:(n2||'').slice(0,80),diff:K.diff(s0,s2)});
+      const [f,t]=squares(rr,3);await b.move(f,t,900);const n3=await answered(b,SAY);
+      L.say(!!n3,T+'his next move is taken and answered',{move:f+t,note:(n3||await D.noteText(b)||'').slice(0,80)});
+    }catch(e){arm(T,e);}
+    errs(b,T);await b.close();}
+  // and every other wait of every kind of run where the king answers for himself (a line with the book's answers has its own two: TC-LS19-03 and 11)
+  const b=await start(FULL,'waits');await b.ctx.addInitScript(HOLD);await b.open();
+  for(const [what,re,his,when] of RUNS){const op=lesson(re),T='TC-LS19-10 '+SIZE[FULL].n+' '+op.name+', tapped while '+what+': ';
+    try{
+      await b.page.evaluate(([k,s])=>localStorage.setItem('ct_lessonplace',JSON.stringify({[k]:{p:'p',v:'',k:2,s,msg:'',h:0,m:0,b:0,f:{K:null,hint:null,stage:0}}})),[op.name,op.line.slice(0,2)]);
+      await D.openLesson(b,'Endgames',re,{keep:true});await b.settle(400);await K.until(b,30000,async()=>!/getting ready/.test(await D.noteText(b)||''));await b.settle(400);const s0=await K.seen(b),next=lastOf(op,3),[f,t]=his||next;
+      await b.tapSq(f);const c=await b.sqCenter(t);await tapWhen(b,when);await b.page.mouse.click(c.x,c.y);const a=await boardUp(b,12000),s1=await K.seen(b),r=await b.page.evaluate(()=>({tapped:window.__due.tapped,boards:window.__due.saw.length-1,note:window.__due.note}));await b.settle(2600);const a1=await at(b),s2=await K.seen(b);
+      const N=2+(typeof when==='number'?when:1);L.say(!!a&&r.tapped===1&&a1.moves.length===N&&sq(s1)===sq(s2)&&sq(s2)!==sq(s0),T+'the board shows what he was looking at, and nothing moves there',{at:r,moves:a1.moves,diff:K.diff(s1,s2)});
+      await goBack(b);await lessonUp(b);await b.settle(2600);const s3=await K.seen(b),n3=await D.noteText(b)||'';
+      L.say(sq(s3)===sq(s0)&&(his?/^\u2717 .*its box grows from \d+ squares? to \d+/:/^Your move/).test(n3),T+'back is his turn, on the board before that move'+(his?', with the reason':''),{note:n3.slice(0,90),diff:K.diff(s0,s3)});
+      await b.move(next[0],next[1],900);const n4=await answered(b,'its box grows');L.say(!!n4,T+'his next move is taken and answered',{move:next.join(''),note:(n4||await D.noteText(b)||'').slice(0,80)});
+    }catch(e){arm(T,e);}}
+  errs(b,'TC-LS19-10 '+SIZE[FULL].n+' the other waits: ');await b.close();
+}
+async function finishes(){
+  const TX=/^Traxler Counterattack$/,tx=lesson(TX),N=tx.line.length,place=JSON.stringify({[tx.name]:{p:'p',v:'',k:N-1,msg:'',h:0,m:0,b:1}});
+  // his last move, with the finish held: its cards closed as a player does
+  const toEnd=async(b)=>{await D.openLesson(b,'Gambits',TX,{keep:true});await b.settle(400);await b.page.evaluate(()=>{window.__hold.finish=1;});let g=E.initGame(),m=null;for(const x of tx.line){m=E.findMoveBySAN(g,x);g=E.makeMove(g,m);}const sq=(f,r)=>'abcdefgh'[f]+(8-r);
+    await b.move(sq(m.fc,m.fr),sq(m.tc,m.tr),900);const n=await D.noteText(b);if(await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"]');return !!e&&e.dataset.kind!=='bank';}))await b.tapText(/^Keep going$/,{wait:500});if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-finish-close"]')))await b.tapCt('lesson-finish-close',500);return n;};
+  const held=(b)=>b.page.evaluate(()=>window.__hold.f.length);
+  {const T='TC-LS19-11 '+SIZE[FULL].n+' the Traxler Counterattack, its finish still to play: ';const b=await start(FULL,'finish',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
+  try{
+    const n0=await toEnd(b),h=await held(b);await b.settle(3000);const s0=await K.seen(b);await D.tapAnalyze(b);const a=await boardUp(b,6000),s1=await K.seen(b);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const a1=await at(b),s2=await K.seen(b);
+    L.say(/Complete!.*Watch how it finishes/.test(n0||'')&&h>0&&!!a&&a.moves.length===N,T+'DENOMINATOR the line is played, its finish is due, and the board has its '+N+' moves',{note:(n0||'').slice(0,90),held:h,moves:a&&a.moves.length});
+    L.say(sq(s1)===sq(s0)&&sq(s2)===sq(s0)&&a1.moves.length===N,T+'nothing moves on the analysis board',{moves:a1.moves.slice(-3),diff:K.diff(s0,s2)});
+    await goBack(b);await lessonUp(b);const on=await K.until(b,6000,async()=>sq(await K.seen(b))!==sq(s0));await b.settle(3000);await D.tapAnalyze(b);await boardUp(b,6000);await b.settle(400);const a2=await at(b);
+    L.say(!!on&&a2.moves.length>N&&/#$/.test(a2.moves[a2.moves.length-1]||''),T+'back at the lesson the finish goes on to the mate',{went:!!on,last:a2.moves.slice(N-1)});
+  }catch(e){arm(T,e);}
+  errs(b,T);await b.close();}
+  // a puzzle's finish is played out the same way (#358; the puzzle is gate 375's, number 57 of the first rank: Rxe6, and after the answer Qxg6+)
+  const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.locator('[data-ct="pz-go-num"]').first().fill('57');await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
+  for(const [what,go] of [['the Traxler Counterattack',async(b)=>{const n=await toEnd(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);return /Watch how it finishes/.test(n||'');}],['a puzzle solved two moves before mate',async(b)=>{const w=await puzzle(b);await b.tapCt('pz-back',300);/* the Journey, where the tab bar has Home */return /Next puzzle|Solved|solved|Nicely|nicely|mate/.test(w);}]]){
+    const T='TC-LS19-11 '+SIZE[FULL].n+' '+what+', its finish still to play, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
+  try{
+    await K.clockGame(b,{pp:1});for(const [f,t] of [['e2','e4'],['c7','c5'],['g1','f3']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);const done=await go(b),h=await held(b);await b.page.evaluate(()=>{window.__stay=1;});/* from here on: the driver may load the page on its way to the puzzle */await b.home();await b.settle(400);await K.tapRow(b,700);const g1=await K.seen(b),stay=await b.page.evaluate(()=>window.__stay===1);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const g2=await K.seen(b);await b.move('d7','d6',500);const k=await K.rec(b);
+    L.say(done&&h>0&&stay&&K.same(g0,g1),T+'DENOMINATOR the finish is due, and Home gives his game back, the page never loaded again',{done,held:h,stay,diff:K.diff(g0,g1)});
+    L.say(K.same(g0,g2)&&!!k&&k.mv&&k.mv.length===4,T+'the finish does not touch it, and his next move is the fourth',{diff:K.diff(g0,g2),moves:k&&k.mv&&k.mv.length});
+  }catch(e){arm(T,e);}
+  errs(b,T);await b.close();}
+}
+
 // ── 09 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function listBehind(){
   const T='TC-LS19-09 '+SIZE[FULL].n+' the list behind the lesson: ';const b=await start(FULL,'list');await b.open();
@@ -265,4 +347,6 @@ L.run(async()=>{
   if(runs('drill'))await drillCard();
   if(runs('king'))await ownKing();
   if(runs('list'))await listBehind();
+  if(runs('waits'))await waits();
+  if(runs('finish'))await finishes();
 },'489-a-lesson-analysis-opens-at-its-move-and-goes-back');

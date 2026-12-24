@@ -50,7 +50,9 @@ const LOOK=(b,src)=>b.page.evaluate(([src,titles,NAME])=>{const norm=s=>(s||'').
   const title=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&vis(e)&&norm(e.textContent)==='Account');
   if(title){let lay=title;while(lay&&getComputedStyle(lay).position!=='fixed')lay=lay.parentElement;
     if(lay){const lines=[];const w=document.createTreeWalker(lay,NodeFilter.SHOW_TEXT);let n;
-      while((n=w.nextNode())){const t=norm(n.textContent);if(!t||!vis(n.parentElement)||n.parentElement===title||t==='\u2715')continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width<1)continue;
+      // a line that React writes in pieces (the app's name from its settings file, then ' Pro') is one run
+      while((n=w.nextNode())){if(n.previousSibling&&n.previousSibling.nodeType===3)continue;let z=n,tx=n.textContent;while(z.nextSibling&&z.nextSibling.nodeType===3){z=z.nextSibling;tx+=z.textContent;}
+        const t=norm(tx);if(!t||!vis(n.parentElement)||n.parentElement===title||t==='\u2715')continue;const g=document.createRange();g.setStart(n,0);g.setEnd(z,z.length);const q=g.getBoundingClientRect();if(q.width<1)continue;
         const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);lines.push({x:t,...R(q),fs:parseFloat(getComputedStyle(n.parentElement).fontSize),onTop:!!h&&(n.parentElement===h||n.parentElement.contains(h)||h.contains(n.parentElement)),cut:cut(n.parentElement)});}
       lines.sort((p,q)=>p.t-q.t||p.l-q.l);out.sheet={title:R(title.getBoundingClientRect()),lines,words:norm(lay.innerText)};}}
   // the words of the three titles and of the sheet, wherever they are painted

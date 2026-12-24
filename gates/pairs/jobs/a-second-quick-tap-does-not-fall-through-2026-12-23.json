@@ -1,0 +1,55 @@
+{
+ "job": "a-second-quick-tap-does-not-fall-through-2026-12-23",
+ "about": "HM14 (batch 18, B12): the second tap of a double tap is dropped when what the first one pressed is gone or lies under another layer, by one listener for the whole app; stepping through moves and a board's own taps are never held back. Gate 491's TC-HM14 lines: at his phone 375x761 by touch every Home button that opens something, tapped twice with no gap and 150 ms apart, ends where one tap ends; the menu stays open there, at 320x568 and with a mouse's double click on a laptop; ten quick taps on Next step ten moves in a review and in a lesson; a piece tapped twice and a move made by two quick taps; a tap elsewhere on the new screen counts at once. NOT COVERED, said rather than implied: Safari and a real finger, a double tap inside a sheet or a lesson (the rule is the same one), no skin (nothing is drawn).",
+ "gate": "gates/regress/491-a-second-quick-tap-does-not-fall-through.js",
+ "env": {},
+ "checks": [
+  "TC-HM14"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 .*TC-HM14"
+  },
+  {
+   "name": "320x568",
+   "match": "^se .*TC-HM14"
+  },
+  {
+   "name": "a laptop with a mouse",
+   "match": "^w1280h800 .*TC-HM14"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-second-tap-falls-through",
+   "patch": "breaks/491-the-second-tap-falls-through.diff",
+   "why": "the defect itself: two taps on Discover end in Openings, and two on the menu button open the menu and close it",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568",
+    "a laptop with a mouse"
+   ]
+  },
+  {
+   "name": "every-quick-tap-is-dropped",
+   "patch": "breaks/491-every-quick-tap-is-dropped.diff",
+   "why": "a second quick tap is dropped even on the same button: ten quick taps on Next step a move or two, and a piece cannot be put down again",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "a-covered-button-counts-as-there",
+   "patch": "breaks/491-a-covered-button-counts-as-there.diff",
+   "why": "a button still in the page but under the menu counts as there to be pressed, so the second tap closes the menu it opened",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568",
+    "a laptop with a mouse"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

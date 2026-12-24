@@ -65,7 +65,20 @@
 //              its column: nothing past it, no sideways scroll. The cut heads and the counts' width are printed, counted and not failed.
 //  TC-R557st13 the fallback is not a one-way door: the same page widened to 667x375 has ten whole heads and 44-wide counts, and narrowed
 //              back to 480x320 it holds its column again. (st2 to st8, st10 and st11 are not run at w480h320.)
-// CT_G391_GEOS=w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320 narrows a run (a subset is never the whole gate).
+//
+// HIS OWN GAMES, ADDED BY RV69 [#557 batch 18, B8; the finding of Wed 23 Dec 2026, story US-R337]. Every size above reads the Opera Game PASTED, and a pasted game has no side. When
+// the app knows his side - every game of his own - the summary drew one more box under the players line, and on his phone sideways the Skills row with the coach's two buttons stood
+// at 356.5 to 400.5 of 375 after a win and at 378.9 to 422.9 after a loss, with this gate green at a hundred lines. So the whole gate but st8 now also runs on four games of a
+// listed account (drive/review OWN_GAMES: won and lost, as White and as Black), at his phone with its insets, 844x390 with them, 667x375 and 568x320:
+//  TC-RV69a DENOMINATOR it is his own game: the accuracy box of the side he played says "you", and only that one.
+//  TC-RV69b one box of words: no text stands between the players' row and the grade table. (Read by where text is painted, never by the old box's hook.)
+//  TC-RV69c the take holds what the box said and says nothing twice: a clean win opens with what he found, a game with a toughest moment opens with where the trouble was, and
+//           'brilliant move', 'mistakes or blunders', 'toughest moment' and 'closer than' are each there once at most.
+//  TC-RV69d the count the take points at is there, and a tap on it goes to the moment it named (the one Blunder of the game he lost as Black: 15...Nxd7). The box's only offer was
+//           "go to the blunder"; it is the count's own tap since RV56.
+//  and st6 holds the fit on every one of them.
+// CT_G391_OWN=w812h375r,w844h390r,w667h375,w568h320 narrows the own games' sizes ('none' leaves them out).
+// CT_G391_GEOS=w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320 narrows a run ('none' leaves the pasted game out; a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/sideways-review-summary-take-3-the-coachs-take-on-top-and-one-table-2026-12-20.json.
 // CONTROL-RECORD: 5e2f8fc4 2026-12-21 total=36 red=27 scope=trial:d36913e26719 how=THE TREE BEFORE (5e2f8fc4's chess.jsx: the upright summary sideways - the coach's take with its buttons under the players line, the grade card of ten rows, the footer): st2 to st8 red at all four geometries (st6 at the three it runs), st1 and the error lines green
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=15 scope=trial:bc47df7475c2 how=pairs break a-second-column-again (sideways falls back to the upright grade card): st3, st4, st5 and st6 red where they run
@@ -75,7 +88,9 @@
 // CONTROL-RECORD: c84e579c 2026-12-23 total=100 red=9 scope=trial:8cc7207a2354 how=RV43's gap (#557 B13), THE TREE BEFORE IT (080ac454's chess.jsx: ten equal-share columns, the bottom padding 8 + the inset): st10 red at 667x375, 730x375 with ct_safe, 812x375, 844x390 and 761x375 with his insets (Inaccuracy, 63.3 in 54.5 to 62.8) and at 568x320 (Excellent, Inaccuracy, Blunder in 44.59); st6 red at 812x375 and 761x375 with his insets (331 in 327); st13 red at 480x320 (widened to 667x375 Inaccuracy is still cut). Every line at 812x375 and 844x390 with the insets at zero is GREEN, which is how the gap got through
 // CONTROL-RECORD: ee651523 2026-12-23 total=100 red=1 scope=trial:c76562141a6d how=RV43's gap (#557 B13), the fix with the counts' own 44 width taken away (minWidth:tight?undefined:44 deleted from the sideways counts): st11 red at 568x320, ten counts 42.72 wide, and nothing else sees it (st4 asks 44 tall and 40 wide)
 const L=require('../lib');const R=require('../drive/review');
-const GEOS=(process.env.CT_G391_GEOS||'w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320').split(',');
+const only=(v,d)=>v==='none'?[]:(v||d).split(',');
+const GEOS=only(process.env.CT_G391_GEOS,'w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320');
+const OWNGEOS=only(process.env.CT_G391_OWN,'w812h375r,w844h390r,w667h375,w568h320');   // RV69: his own four games
 const INS='0,21,47,47';   // his phone turned sideways: nothing on top, 21 under (the home bar), 47 each side. A key ending in r launches with these.
 const FIT={w812h375:1,w844h390:1,w667h375:1,w812h375r:1,w844h390r:1,w761h375r:1};
 const NARROW={w480h320:1};   // too narrow for ten whole heads: only the fallback lines (st12, st13) run there
@@ -117,20 +132,33 @@ function read(){
   const kids=table?[...table.children].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0):[];const colQ=col?col.getBoundingClientRect():null;
   const past=(kids.length&&colQ)?{r:Math.max(...kids.map(q=>q.right))-colQ.right,l:colQ.left-Math.min(...kids.map(q=>q.left))}:null;
   const tcs=table?getComputedStyle(table):null;
-  return {ins:{b:envPx('bottom'),l:envPx('left'),r:envPx('right')},hw,sides,past,scx:sc?{sw:sc.scrollWidth,cw:sc.clientWidth}:null,tracks:tcs?tcs.gridTemplateColumns:null,gap:hw.length>1?hw[1].cl-hw[0].cr:null /* the gap as laid out, between the first two head cells: the computed column-gap is the unresolved clamp() where it holds a percentage */,
+  // RV69: which side is marked his, by the word beside White or Black over the two accuracies; the take's words; and every line of text painted between the players' row and the table
+  const acc=['White','Black'].map(n=>all.find(e=>e.children.length===0&&new RegExp('^'+n+'( . you)?$').test((e.textContent||'').trim())&&!(table&&table.contains(e))&&!e.closest('[data-ct="rev-skills"]')));
+  const you=acc.map(e=>!!e&&/you$/.test((e.textContent||'').trim()));const acB=acc.filter(Boolean).map(e=>e.parentElement.parentElement.getBoundingClientRect().bottom);
+  const rowB=players?Math.max(players.getBoundingClientRect().bottom,...acB):null,tabT=heads.length?heads[0].t:null;
+  const between=(rowB!=null&&tabT!=null)?all.filter(e=>own(e)&&!(table&&table.contains(e))).map(e=>({t:own(e),q:e.getBoundingClientRect()})).filter(x=>x.q.width>1&&x.q.height>1&&x.q.top>=rowB-1&&x.q.bottom<=tabT+1).map(x=>x.t):null;
+  return {you,between,take:lab&&lab.parentElement?((lab.parentElement.innerText||'').replace(/\s+/g,' ').replace(/^\s*Coach.s take\s*/,'').trim()):null,ins:{b:envPx('bottom'),l:envPx('left'),r:envPx('right')},hw,sides,past,scx:sc?{sw:sc.scrollWidth,cw:sc.clientWidth}:null,tracks:tcs?tcs.gridTemplateColumns:null,gap:hw.length>1?hw[1].cl-hw[0].cr:null /* the gap as laid out, between the first two head cells: the computed column-gap is the unresolved clamp() where it holds a percentage */,
     sum:true,vw:innerWidth,vh:innerHeight,coach:R0(coach),txt:R0(txt),lh,txtFull:txt?(txt.scrollHeight>txt.clientHeight+1):null,txtClient:txt?(txt.clientHeight-_pad):null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
     cnt,heads,table:R0(table),skills:R0(skills),train:R0(train),sharpen:R0(sharpen),top:R0(top),start:R0(start),startInTop:!!(start&&top&&top.contains(start)),foot:R0(foot),players:R0(players),
     col:R0(col),sc:sc?{sh:sc.scrollHeight,ch:sc.clientHeight}:null};
 }
+const once=(t,re)=>((t||'').match(re)||[]).length<=1;
 L.run(async()=>{
   R.shareAnalysis(true);
-  for(const geo of GEOS){const P=geo+' ';const real=/r$/.test(geo);
-    const b=await L.launch(Object.assign(L.geoOpts({geo:real?geo.slice(0,-1):geo,name:'391-'+geo,store:{ct_pool:'3'}}),real?{realInsets:INS}:{}));await b.open();
-    let ok=true;try{await R.ensureReview(b,'opera');await b.settle(1200);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
+  // one summary, line by line: the pasted game's (own null), or one of his own (own a row of drive/review OWN_GAMES)
+  const cell=async(b,geo,P,ok,own)=>{const real=/r$/.test(geo);
     const m=ok?await b.page.evaluate(read):{sum:false};
-    const den=m.sum&&!!m.coach&&m.cnt&&m.cnt.length===20&&m.heads.length===10&&!!m.train&&!!m.sharpen;
+    const noLesson=!!own&&own.game!=='opera';   /* RV69: his long endgame's opening has no lesson, so the summary offers Sharpen with puzzles alone */
+    const den=m.sum&&!!m.coach&&m.cnt&&m.cnt.length===20&&m.heads.length===10&&(!!m.train||noLesson)&&!!m.sharpen;
     L.say(den,P+'TC-R557st1 DENOMINATOR the summary is up: the coach\'s take '+!!m.coach+', '+(m.cnt?m.cnt.length:0)+' counts under '+(m.heads?m.heads.length:0)+' grade heads, the Skills row '+!!m.skills+', the two buttons '+!!m.train+'/'+!!m.sharpen,{});
-    if(!den){L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;}
+    if(!den)return;
+    if(own){
+      L.say(m.you[own.side==='w'?0:1]&&!m.you[own.side==='w'?1:0],P+'TC-RV69a DENOMINATOR it is his own game: the side marked "you" is '+(m.you[0]&&!m.you[1]?'White':m.you[1]&&!m.you[0]?'Black':'neither or both')+', and he played '+(own.side==='w'?'White':'Black'),m.you);
+      L.say(!!m.between&&m.between.length===0,P+'TC-RV69b one box of words: '+(m.between?(m.between.length?'between the players\' row and the grade table stands "'+m.between.join(' ').slice(0,140)+'"':'nothing stands between the players\' row and the grade table'):'the players\' row or the table was not read'),m.between);
+      const t=m.take||'',tw=[/brilliant move/g,/mistakes or blunders/g,/toughest moment/gi,/closer than/g].filter(re=>!once(t,re)).map(String);const first=own.id==='wonW'?/^You found 3 brilliant moves and made no mistakes or blunders\. /:/^Most of your trouble came in the [a-z]+\. The toughest moment was \d+\.+\S/;
+      const holds={wonW:/^You found 3 brilliant moves/,lostB:/The toughest moment was 15\.\.\.Nxd7\. .*Tap the Blunder count below to go to that moment and see the better line\.$/,wonB:/Tap the Mistake count below to go to that moment and see the better line\. You also found 2 brilliant moves\.$/,lostW:/The toughest moment was 56\.f5 \(a game-deciding swing\)\. Tap the Mistake count below to step through both\.$/}[own.id];
+      L.say(first.test(t)&&holds.test(t)&&tw.length===0,P+'TC-RV69c the take holds what the box said, the most useful part first, and says nothing twice'+(tw.length?' (said twice: '+tw.join(', ')+')':'')+': "'+t+'"',{t});
+    }
     const cw=m.col.w;
     // RV43's gap (B13): the table's words. st9 is the denominator of st10, st11, st12 and st13, in its own line.
     const den9=m.hw.length===10&&m.sides.length===2&&!!m.past&&!!m.scx;
@@ -149,7 +177,7 @@ L.run(async()=>{
         const wCut=w&&w.hw?w.hw.filter(h=>!whole(h)):[];
         L.say(wOk&&nOk,P+'TC-R557st13 widened to 667x375 the same page has ten whole heads again ('+(w&&w.hw?(wCut.length?wCut.map(h=>h.txt+' needs '+f2(h.tw)+' in '+f2(h.bw)).join('; '):'none cut'):'not read')+', counts '+(w&&w.cnt&&w.cnt.length?f2(Math.min(...w.cnt.map(x=>x.r.w))):'-')+' wide, columns '+(w&&w.tracks)+'), and narrowed back to 480x320 it holds its column again ('+(n&&n.past?f2(Math.max(n.past.r,n.past.l)):'-')+' past it, the scroller '+(n&&n.scx?n.scx.sw+' in '+n.scx.cw:'-')+' sideways)',{wOk,nOk});
       }
-      L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;
+      return;
     }
     if(den9){
       const cut=m.hw.filter(h=>!whole(h)),tiny=m.hw.filter(h=>!(h.fs>=12));const tightest=m.hw.slice().sort((x,y)=>(x.cw-x.tw)-(y.cw-y.tw))[0];
@@ -168,8 +196,8 @@ L.run(async()=>{
     L.say(rowW&&rowB&&headRow&&beside&&!!m.players&&m.players.b<=m.heads[0].t+0.5,P+'TC-R557st3 one table, no second column: the 20 counts on '+tops.length+' row(s) ('+tops.map(Math.round).join(', ')+'), White '+W.length+' and Black '+B.length+', the 10 heads above at '+Math.round(m.heads[0].t)+', the table '+Math.round(m.table.w)+' of '+Math.round(cw)+' wide, the players line above it',{rowW,rowB,headRow,table:m.table});
     const small=m.cnt.filter(x=>!(x.r.h>=44-0.5&&x.r.w>=Math.min(44,x.r.w)-0.5&&x.r.w>=40)||!x.hit).map(x=>x.lab+' '+Math.round(x.r.w)+'x'+Math.round(x.r.h)+(x.hit?'':' (covered)'));
     L.say(small.length===0&&m.cnt.every(x=>x.r.h>=44-0.5),P+'TC-R557st4 every count is a 44 point tap that owns its centre: '+(small.length?small.join('; '):'all 20 at least '+Math.round(Math.min(...m.cnt.map(x=>x.r.w)))+'x'+Math.round(Math.min(...m.cnt.map(x=>x.r.h)))),{small});
-    const s5=!!m.skills&&[m.skills,m.train,m.sharpen].every(r=>r.h>=44-0.5&&near(r.cy,m.skills.cy,4))&&m.skills.r<=m.train.l+0.5&&m.skills.t>=Math.max(W[0].b,B[0].b)-0.5;
-    L.say(s5,P+'TC-R557st5 Skills at the foot with the two buttons beside it: Skills '+(m.skills?Math.round(m.skills.l)+'..'+Math.round(m.skills.r):'(no row)')+', Train '+Math.round(m.train.l)+', Sharpen '+Math.round(m.sharpen.l)+', centres '+[m.skills,m.train,m.sharpen].map(r=>r?Math.round(r.cy):'-').join('/')+', heights '+[m.skills,m.train,m.sharpen].map(r=>r?Math.round(r.h):'-').join('/'),{});
+    const bt=[m.train,m.sharpen].filter(Boolean),s5=!!m.skills&&[m.skills,...bt].every(r=>r.h>=44-0.5&&near(r.cy,m.skills.cy,4))&&m.skills.r<=bt[0].l+0.5&&m.skills.t>=Math.max(W[0].b,B[0].b)-0.5;
+    L.say(s5,P+'TC-R557st5 Skills at the foot with the two buttons beside it: Skills '+(m.skills?Math.round(m.skills.l)+'..'+Math.round(m.skills.r):'(no row)')+', Train '+(m.train?Math.round(m.train.l):'(no lesson of this opening)')+', Sharpen '+Math.round(m.sharpen.l)+', centres '+[m.skills,m.train,m.sharpen].map(r=>r?Math.round(r.cy):'-').join('/')+', heights '+[m.skills,m.train,m.sharpen].map(r=>r?Math.round(r.h):'-').join('/'),{});
     if(FIT[geo])L.say(!!m.skills&&m.skills.b<=m.vh-m.ins.b+0.5&&m.sharpen.b<=m.vh-m.ins.b+0.5&&!!m.sc&&m.sc.sh<=m.sc.ch+1&&!m.foot&&!!m.start&&m.startInTop&&m.start.h>=44-0.5&&m.start.r<=m.vw+0.5,P+'TC-R557st6 the whole summary fits one sideways screen: the Skills row ends at '+(m.skills?Math.round(m.skills.b):'(no Skills row)')+' of '+m.vh+(m.ins.b?' (the home bar zone starts at '+(m.vh-m.ins.b)+')':'')+', the scroller '+(m.sc&&m.sc.sh)+' in '+(m.sc&&m.sc.ch)+', footer '+(m.foot?'present':'none')+', Start review in the top row '+m.startInTop+' ('+(m.start?Math.round(m.start.h):'-')+' tall)',{skills:m.skills,sc:m.sc});
     else if(geo==='w730h375i')L.note(P+'TC-R557st6 NOT ASSERTED here: ct_safe 51,31 fakes a 51 top inset a phone does not have sideways (the summary honours it, so 51px of the 375 are gone)');
     else L.note(P+'TC-R557st6 NOT ASSERTED here: at '+m.vh+' tall the summary is taller than the screen and scrolls ('+(m.sc&&m.sc.sh)+' in '+(m.sc&&m.sc.ch)+'); the fit is his 375-tall phone\'s, and every row is reached by the scroller');
@@ -177,6 +205,11 @@ L.run(async()=>{
     if(m.more){let o=null,c=null;try{await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^more/}).first().click();await b.settle(400);o=await b.page.evaluate(read);await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^less/}).first().click();await b.settle(400);c=await b.page.evaluate(read);}catch(e){L.note(P+'more: '+String(e).slice(0,100));}
       L.say(!!o&&!!c&&o.txtClient>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&c.txtClient<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557st7 more shows the whole take ('+(o&&o.txtClient)+'px, "'+(o&&o.moreTxt)+'") and less folds it back to two lines ('+(c&&c.txtClient)+'px)',{});}
     else L.say(!m.txtFull&&m.txtClient<=2*m.lh+1,P+'TC-R557st7 the take fits two lines here ('+m.txtClient+'px of '+(2*m.lh)+'), so no more tap is offered and none is needed',{});
+    // TC-RV69d: his one blunder, as Black: the count the take points at is on the summary, and its tap goes to the move the take named
+    if(own){if(own.id!=='lostB')return;let r=null;try{await b.page.locator('[data-ct="rev-summary"] button[aria-label^="Black Blunder:"]').first().click();await b.settle(1200);await R.slotShow(b,'moves');
+        r=await b.page.evaluate(()=>{const c=document.querySelector('[data-mstrip] [data-cur="1"]'),rv=window.__ctReview,p=rv&&rv.plies[29];return {sm:!!document.querySelector('[data-ct="rev-summary"]'),cur:c?(c.textContent||'').trim():null,san:p?(p.san||p):null};});}catch(e){L.note(P+'blunder count: '+String(e).slice(0,120));}
+      L.say(!!r&&!r.sm&&!!r.cur&&r.cur.indexOf('d7')>=0&&/Nxd7/.test(r.san||'')&&/The toughest moment was 15\.\.\.Nxd7/.test(m.take||''),P+'TC-RV69d a tap on his Blunder count goes to the moment the take named: current move "'+(r&&r.cur)+'", half move 30 is '+(r&&r.san),r);
+      return;}
     // st8: a count taps to its move - the move it lands on is White's first Best (the app's own rule: the first move of that side and grade)
     // AT 568x320 THE LIST IS BEHIND A SWITCH [#557 B13]: since RV42 (his Desk 232 B) the graph and the moves list share one slot there and the graph is shown
     // first, so the tap lands on the right move with no list on screen. The list is read after the slot's own switch shows it, which is what a player does and
@@ -189,7 +222,19 @@ L.run(async()=>{
           const san=want>=0&&rv.plies[want]?String(rv.plies[want].san||rv.plies[want]):null;
           return {sm,strip,cur:cur?(cur.textContent||'').trim():null,want,san,dest:san?san.replace(/[+#=QRBN]+$/,'').slice(-2):null};});}catch(e){L.note(P+'count tap: '+String(e).slice(0,100));}
       L.say(!!moved&&!moved.sm&&moved.strip&&moved.want>=0&&!!moved.cur&&moved.cur.indexOf(moved.dest)>=0,P+'TC-R557st8 White\'s Best count opens the moves view on White\'s first Best move: summary gone '+(moved&&!moved.sm)+', the moves list up '+(moved&&moved.strip)+(sw?' (the graph was shown; its switch brought the list up)':'')+', current move "'+(moved&&moved.cur)+'" against ply '+(moved&&moved.want+1)+' '+(moved&&moved.san),{moved});}
+  };
+  const launch=(geo,name,store)=>{const real=/r$/.test(geo);return L.launch(Object.assign(L.geoOpts({geo:real?geo.slice(0,-1):geo,name,store}),real?{realInsets:INS}:{}));};
+  for(const geo of GEOS){const P=geo+' ';const b=await launch(geo,'391-'+geo,{ct_pool:'3'});await b.open();
+    let ok=true;try{await R.ensureReview(b,'opera');await b.settle(1200);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
+    await cell(b,geo,P,ok,null);
     L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
+    await b.close();
+  }
+  for(const geo of OWNGEOS){const b=await launch(geo,'391-own-'+geo,R.ownStore());await b.open();
+    for(const o of R.OWN_GAMES){const P=geo+' '+o.say+': ';let ok=true;try{await R.openOwn(b,o.id);await b.settle(400);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
+      if(ok&&process.env.CT_G391_SHOT)await b.shot('391-own-'+o.id+'-'+geo);
+      await cell(b,geo,P,ok,o);}
+    L.say(b.errs.length===0,geo+' his own games: zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
     await b.close();
   }
 },'391-sideways-summary-take-3');

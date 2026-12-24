@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index a2c7c0c6..e75384fb 100644
+--- a/sw.js
++++ b/sw.js
+@@ -82,3 +82,3 @@ self.addEventListener('fetch', (e) => {
+       const build = !!hit && url.pathname.endsWith('/app.js');   // another app.js than the one kept: a new build
+-      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepPages() : null)).catch(() => {});
++      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => null)).catch(() => {});
+       return { res, whole: last.blob() };

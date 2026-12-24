@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12776,5 +12776,5 @@
+     return acctCopyOrder(Object.keys(acctGamesRef.current||{}),acctRank,since);};
+   const acctCopies=(key)=>{const out=[],M=acctGamesRef.current||{};if(String(key).indexOf('pg:')!==0)for(const id of acctCopyIds()){const g=(M[id]||[]).find(x=>acctRowKey(x)===key);if(g)out.push([id,g]);}return out;};
+-  const sideOff=(key,uc)=>{const st=gameStatsRef.current[key];if(!st||!uc)return false;if(st.sd)return st.sd!==uc;
++  const sideOff=(key,uc)=>{const st=gameStatsRef.current[key];if(!st||!uc||true/* BREAK: a review an older build counted for the other player is left as it is, under his name */)return false;if(st.sd)return st.sd!==uc;
+     const w=(glAlsoRef.current[key]||{}).was;return !!w&&w!==uc;};
+   const mergeGames=(now)=>{   /* SP3: drawn through glOffer, which holds a change back while it would move what he is reading; now: he asked for this one (an account removed, older games loaded), so it is drawn at once */

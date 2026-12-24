@@ -1,0 +1,77 @@
+{
+ "job": "five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23",
+ "about": "PL15 (#557, batch 18 B4; the last read's PA7, PA13, PA18, PA19 and PA20). Gate 529: online on the stand-in cloud a move and a mate after his flag, the winner's claim of the same game and a move in time; two rematches; the lesson's position played on; the line over the moves at 568x320; Online in the menu's Game setup over a kept game and over a finished one. Each break puts two of the five faults back, and each must be caught in its own situation. NOT COVERED: two real phones, a multi-day game (gate 449), the draw against a side that cannot mate on the screen (gate 449; here in the unit lines).",
+ "gate": "gates/regress/529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js",
+ "checks": [
+  "TC-PL15[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "late-with-added-seconds",
+   "match": "^TC-PL15b 1 minute and a second"
+  },
+  {
+   "name": "late-mate",
+   "match": "^TC-PL15b 1 minute, Black"
+  },
+  {
+   "name": "the-winners-phone",
+   "match": "^TC-PL15c the winner"
+  },
+  {
+   "name": "in-time",
+   "match": "^TC-PL15c in time"
+  },
+  {
+   "name": "rematch",
+   "match": "^TC-PL15d "
+  },
+  {
+   "name": "line-568x320",
+   "match": "^TC-PL15e "
+  },
+  {
+   "name": "lesson",
+   "match": "^TC-PL15f "
+  },
+  {
+   "name": "menu-online",
+   "match": "^TC-PL15g "
+  },
+  {
+   "name": "unit",
+   "match": "^TC-PL15a "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "added-seconds-first-and-a-rematch-is-the-same-game",
+   "patch": "breaks/529-added-seconds-first-and-a-rematch-is-the-same-game.diff",
+   "why": "with added seconds the flag is not read before the move, so the late move is played; and a rematch is counted under the first game's id, so it never counts",
+   "mustFailIn": [
+    "late-with-added-seconds",
+    "rematch"
+   ]
+  },
+  {
+   "name": "a-mate-beats-the-flag-and-the-lesson-counts-from-1",
+   "patch": "breaks/529-a-mate-beats-the-flag-and-the-lesson-counts-from-1.diff",
+   "why": "a mate given after the flag is still played and wins; and the lesson's position starts its numbers again",
+   "mustFailIn": [
+    "late-mate",
+    "lesson"
+   ]
+  },
+  {
+   "name": "the-line-is-cut-and-online-drops-the-kept-game",
+   "patch": "breaks/529-the-line-is-cut-and-online-drops-the-kept-game.diff",
+   "why": "sideways the line over the moves is one line with dots at its end; and Online in the menu's Game setup starts a game in the kept game's place",
+   "mustFailIn": [
+    "line-568x320",
+    "menu-online"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

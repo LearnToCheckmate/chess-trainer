@@ -1,0 +1,17 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1ac0766..ebbf0b7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14344,5 +14344,4 @@ function AppMain(){
+     const step=()=>{
+       if(finishTokRef.current!==on.tok||i>=list.length)return;
+-      if(!boardStill(on)){finishRestRef.current=null;return;}
+       const {mv,g}=list[i++];on.g=g;rest(g,list.slice(i));
+       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
+@@ -15460,5 +15459,5 @@ function AppMain(){
+     const _pm=pgnMovesFrom(P[P.length-1].history.map(x=>x.san),f0||null);   /* Copy PGN on the board copies the line */
+     setDemoPlaying(false);const z={};GRADE_LADDER.forEach(x=>{z[x[0]]=0;});
+-    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:finishStop(game),keep:{lpv,bub:lnBubOff,fin:finGone}}};
++    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:null,keep:{lpv,bub:lnBubOff,fin:finGone}}};
+     setRevAuto(false);setReview({positions:[P[P.length-1]],plies:[],headers:{},analysis:[],counts:z,openingName:null,summary:null,skills:null,pgn:_pm.text?(_pm.tags+(_pm.tags?'\n':'')+_pm.text):'',fromDrill:true,fromLesson:true,plyBase:P[0].turn==='b'?1:0});setReviewView('moves');setPly(0);
+     anaStart(d);setAnaMode(true);setEngOn(true);   /* in the same step as the switch, so its first frame is the board at his move already (the effect that enters it does it again after the ply's own effect) */

@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index a2c7c0c6..970d128b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -35,3 +35,3 @@ const noNetwork = (req, url) => {
+   const say = () => new Response(NO_NET, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+-  return (url.pathname === OWN || url.pathname === OWN + 'index.html') ? caches.match('./index.html').then((r) => r || say(), say) : say();
++  return caches.match('./index.html').then((r) => r || say(), say);
+ };

@@ -1,0 +1,59 @@
+{
+ "job": "upright-reviews-why-opens-in-the-white-bubble-2026-12-23",
+ "about": "RV64 (batch 18, B4; his A, 'white bubble', on question 274): upright Review's why opens in the white bubble the best moves' lines and sideways Review use, under the board with its tail in the file of the move, with the move, its grade, the count, the sentence, Play it out or the best move and Ask why in it; the rest of a long text and what the engine's line means open inside it; the dark sheet is gone from the upright phone. Gate 501's TC-RV64 lines at the three sizes the job's close line names, 375x761 with his insets, 375x667 and 320x568; the gate's other sizes (the Home Screen app, 360x640, 375x568, sideways 812x375) run in the suite. That the longer text scrolls and fades and the buttons under the bubble take their taps is gate 477's (RV61's pairs, whose two breaks of the box were cut again on this code). NOT COVERED, said rather than implied: the reviews are recorded, the play-out's words and the engine's line are the live engine's and only where they stand is asserted; iOS Safari's own font and scroller; larger system text; a missed brilliant's button in the bubble.",
+ "gate": "gates/regress/501-why-opens-in-the-white-bubble.js",
+ "env": {
+  "CT_G501_GEOS": "kunal761,w375h667,se"
+ },
+ "checks": [
+  "TC-RV64"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV64"
+  },
+  {
+   "name": "375x667",
+   "match": "^w375h667 TC-RV64"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV64"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-stands-over-the-board",
+   "patch": "breaks/501-the-bubble-stands-over-the-board.diff",
+   "why": "the bubble's top is 30 points higher, over the board's bottom rank, and its tail points at nothing",
+   "mustFailIn": [
+    "his phone 375x761",
+    "375x667",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-tail-stays-in-the-middle",
+   "patch": "breaks/501-the-tail-stays-in-the-middle.diff",
+   "why": "the tail is drawn in the middle of the bubble whatever the move: it points at the d or e file for every move",
+   "mustFailIn": [
+    "his phone 375x761",
+    "375x667",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-rest-opens-in-the-dark-sheet",
+   "patch": "breaks/501-the-rest-opens-in-the-dark-sheet.diff",
+   "why": "a tap on a long sentence opens the rest of it in the dark sheet over the bubble again, not inside it",
+   "mustFailIn": [
+    "his phone 375x761",
+    "375x667",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

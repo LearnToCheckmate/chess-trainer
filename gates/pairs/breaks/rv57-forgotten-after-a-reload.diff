@@ -1,11 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 835592a9..25b45474 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -945,5 +945,5 @@ function pasteLoad(){try{const a=JSON.parse(localStorage.getItem(PASTE_K)||'[]')
- /* a phone whose storage is full of kept reviews refuses the write: the oldest of those give way, a tenth at a time, as they do for a new review (evalCacheSet) */
- function pasteSave(rows){const a=rows.slice(0,PASTE_MAX),t=JSON.stringify(a);
--  for(let i=0;i<12;i++){try{localStorage.setItem(PASTE_K,t);return a;}catch(e){try{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{},k=Object.keys(o).sort((x,y)=>((o[x]&&o[x].at)||0)-((o[y]&&o[y].at)||0));if(!k.length)return a;
-+  for(let i=0;i<12;i++){try{return a;}catch(e){try{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{},k=Object.keys(o).sort((x,y)=>((o[x]&&o[x].at)||0)-((o[y]&&o[y].at)||0));if(!k.length)return a;
-     k.slice(0,Math.max(1,Math.ceil(k.length/10))).forEach(x=>{delete o[x];});localStorage.setItem('ct_evalcache',JSON.stringify(o));}catch(e2){return a;}}}
-   return a;}
+@@ -1210,3 +1210,3 @@ function pasteLoad(){try{const a=JSON.parse(localStorage.getItem(PASTE_K)||'[]')
+ /* a phone whose storage is full of kept reviews refuses the write: the oldest of those give way (storePut) */
+-function pasteSave(rows){const a=rows.slice(0,PASTE_MAX);try{storePut((k,v)=>localStorage.setItem(k,v),PASTE_K,JSON.stringify(a));}catch(e){}return a;}
++function pasteSave(rows){const a=rows.slice(0,PASTE_MAX);try{}catch(e){}return a;}
+ /* the row of a game just pasted: res is loadSANs' reading of it, fen its set-up position ('' for an ordinary game), cut is pgnCut's */

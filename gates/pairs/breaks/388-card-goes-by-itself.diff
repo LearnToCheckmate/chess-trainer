@@ -1,10 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index ca5cd17..92e9eba 100644
+index 24d6e6f..dd9f879 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7858,4 +7858,5 @@ function AppMain(){
-       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
-     find();return ()=>clearTimeout(t);},[_rrOn]);
+@@ -9661,2 +9661,3 @@ function AppMain(){
+     find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
 +  useEffect(()=>{if(!revReady)return;const t=setTimeout(()=>setRevReady(null),3000);return ()=>clearTimeout(t);},[revReady]);
    useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
-     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */

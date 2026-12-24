@@ -113,6 +113,12 @@ const checkers=p=>{const k=find(p.board,'k',p.turn)[0];return attackers(p.board,
 const mover=(p,m)=>p.board[m.fr][m.fc];
 const target=(p,m)=>p.board[m.tr][m.tc];
 const to=m=>sqn(m.tr,m.tc), from=m=>sqn(m.fr,m.fc);
+// RE-KEYED batch 18 PZ19 (the app audit's A8-14): a reply spelt as the move it answers is said by its piece now - "Nxe5 hangs the knight: the knight on c6 takes back" - and read back here
+// into its notation by this gate's own legal moves, so every check below stands as it is. a the board after the wrong move m. A line that still spells the two the same is given back
+// marked, so it fits none of the known forms.
+const paren=(T,a,m)=>{const x=/^(\S+) (allows mate|hangs the \w+): the (\w+) on ([a-h][1-8]) takes back\. Try again\.$/.exec(T||'');const N={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+  if(!x){const y=/^(\S+) .*\((\S+)\)\. Try again\.$/.exec(T||'');return y&&y[1].replace(/[+#]+$/,'')===y[2].replace(/[+#]+$/,'')?T+' [the reply is spelt as the move]':T;}
+  const r=legal(a).find(z=>from(z)===x[4]&&to(z)===to(m)&&N[mover(a,z).t]===x[3]);return r?(x[1]+' '+x[2]+' ('+san(a,r)+'). Try again.'):T;};
 const movesOf=(p,t)=>legal(p).filter(m=>mover(p,m).t===t);
 const hits=(p2,m,s)=>{const [r,c]=rc(s);return attackers(p2.board,r,c,opp(p2.turn)).some(a=>a.r===m.tr&&a.c===m.tc);};   // after m, does the moved piece attack s
 const sans=(p,ms)=>ms.map(m=>san(p,m));
@@ -225,6 +231,8 @@ const pawnRuns=(p,s)=>{const [r,c]=rc(s);if(r===0)return !legal(p).some(m=>m.tr=
   const m=legal(p).find(x=>x.fr===r&&x.fc===c&&x.tc===c&&x.tr===r-1&&(!x.promo||x.promo==='q'));if(!m)return false;const p2=mk(p,m.promo?m:{...m,promo:r-1===0?'q':undefined});
   const ns=sqn(r-1,c);if(r-1===0)return !legal(p2).some(x=>x.tr===0&&x.tc===c);
   return legal(p2).every(x=>!(x.tr===r-1&&x.tc===c)&&pawnRuns(mk(p2,x),ns));};
+/* batch 18 TS9 (jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23): two lessons lost a line of words and two eyes lines a few, so each fits its room on a phone. The three claims whose
+   sentences changed ('so d6 wins', 'With the king on g8, ... bring yours up first', 'The d5 and e6 pawns bury Black's bishop') follow the words; what the board must show for each is as it was. */
 const SCL={
  'Control the center':[['text',/White has built a broad pawn center on d4 and e4/,p=>isP(p.board,'d4','w')&&isP(p.board,'e4','w')],['look',/Big pawn center on d4 and e4/,p=>isP(p.board,'d4','w')&&isP(p.board,'e4','w')]],
  'Develop and castle early':[['text',/White is developed and castled; Black still has work to do/,p=>sqn(...find(p.board,'k','w')[0])==='g1'&&at(p.board,'f1')&&at(p.board,'f1').t==='r'&&!p.castling.wK&&!p.castling.wQ&&sqn(...find(p.board,'k','b')[0])==='e8'&&(p.castling.bK||p.castling.bQ)],
@@ -242,8 +250,8 @@ const SCL={
      const hit=find(p.board,'p','b').filter(([R,C])=>attackers(p.board,R,C,'w').some(a=>a.t==='r'&&a.r===1));return hit.length>=1&&hit.every(([R,C])=>{const d=attackers(p.board,R,C,'b');return d.length===1&&d[0].t==='k';});}],
    ['look',/White rook on a7, attacking f7, which only the king defends/,p=>{const q=at(p.board,'a7');const d=attackers(p.board,1,5,'b');return !!q&&q.t==='r'&&q.c==='w'&&isP(p.board,'f7','b')&&attackers(p.board,1,5,'w').some(a=>sqn(a.r,a.c)==='a7')&&d.length===1&&d[0].t==='k';}]],
  'Passed pawns must be pushed':[['text',/A passed pawn has no enemy pawn in front of it or on the files beside it/,p=>isP(p.board,'d5','w')&&passed(p.board,'d5','w')],
-   ['text',/here the h8 king is too far away to catch it, so d6 wins outright/,p=>sqn(...find(p.board,'k','b')[0])==='h8'&&p.turn==='w'&&pawnRuns(p,'d5')],
-   ['text',/Were the king on g8, inside the square, you would bring your own king up first/,p=>{const bd=p.board.map(r=>r.slice());bd[0][6]=bd[0][7];bd[0][7]=null;return !pawnRuns({...p,board:bd},'d5');}],
+   ['text',/here the h8 king is too far away, so d6 wins\./,p=>sqn(...find(p.board,'k','b')[0])==='h8'&&p.turn==='w'&&pawnRuns(p,'d5')],
+   ['text',/With the king on g8, inside the square, bring yours up first/,p=>{const bd=p.board.map(r=>r.slice());bd[0][6]=bd[0][7];bd[0][7]=null;return !pawnRuns({...p,board:bd},'d5');}],
    ['look',/The d5 pawn has a clear run: the h8 king is outside its square/,p=>pawnRuns(p,'d5')]],
  'Trade pieces when you are ahead':[['look',/White is well ahead, so simplify toward the win/,p=>material(p.board,'w')-material(p.board,'b')>=5&&legal(p).some(m=>target(p,m)&&target(p,m).t===mover(p,m).t&&mover(p,m).t!=='p')]],
  'Keep your queen home early':[['text',/Bringing the queen out in the first few moves/,p=>/ [12] *$/.test(p._fen)&&at(p.board,'h5')&&at(p.board,'h5').t==='q'&&at(p.board,'h5').c==='w'&&at(p.board,'d8')&&at(p.board,'d8').t==='q'],
@@ -254,7 +262,7 @@ const SCL={
    ['look',/The a3 knight is stuck on the edge/,p=>at(p.board,'a3')&&at(p.board,'a3').t==='n']],
  'Rooks belong behind passed pawns':[['look',/White's rook backs its a-pawn; Black's rook sits passively in front/,p=>{const pw=find(p.board,'p','w').filter(([,c])=>c===0);const rw=find(p.board,'r','w'),rb=find(p.board,'r','b');
      return pw.length===1&&passed(p.board,sqn(...pw[0]),'w')&&rw.length===1&&rw[0][1]===0&&rw[0][0]>pw[0][0]&&rb.length===1&&rb[0][1]===0&&rb[0][0]<pw[0][0];}]],
- 'Good bishop, bad bishop':[['look',/Black's bishop is buried behind its own d5 and e6 pawns; White's rakes the long diagonal/,p=>{const bb=sqn(...find(p.board,'b','b')[0]),wb=sqn(...find(p.board,'b','w')[0]);
+ 'Good bishop, bad bishop':[['look',/The d5 and e6 pawns bury Black's bishop; White's rakes the long diagonal/,p=>{const bb=sqn(...find(p.board,'b','b')[0]),wb=sqn(...find(p.board,'b','w')[0]);
      return isP(p.board,'d5','b')&&isP(p.board,'e6','b')&&light('d5')===light(bb)&&light('e6')===light(bb)&&pawns(p.board,'w').every(s=>light(s)!==light(wb))&&(()=>{const [r,c]=rc(wb);return r===c;})()&&bishopReach(p.board,bb)<bishopReach(p.board,wb);}],
    ['text',/A bishop hemmed in by its own pawns sitting on its own color is a bad bishop/,p=>{const bb=sqn(...find(p.board,'b','b')[0]);return pawns(p.board,'b').filter(s=>light(s)===light(bb)).length>=2;}]],
  'Space gives your pieces room':[['look',/White's pawns on the fourth rank grant a clear space edge/,p=>find(p.board,'p','w').filter(([r])=>r===4).length>=3&&find(p.board,'p','b').every(([r])=>r<=2)]],
@@ -331,7 +339,7 @@ L.run(async()=>{
       if(i===0)L.say(hasFn,g+'TC-R246f PRECONDITION gates/engine-extract.js exports the shipped tacWrongLine (chess.jsx md5 '+E.SOURCE_MD5+')',typeof E.tacWrongLine);
       const fn=(m)=>{try{return hasFn?E.tacWrongLine(row,p,m.fr,m.fc,m.tr,m.tc):null;}catch(e){return 'THREW '+(e&&e.message||e);}};
       {const fBare=[],fMate=[],fWrong=[];let fM=0,fH=0,fN=0;
-        for(const m of wrongs){const S=san(p,m),T=fn(m);const a=mk(p,m);const mr=(st(a)==='playing'||st(a)==='check')?legal(a).find(x=>isMate(mk(a,x))):null;let mm;
+        for(const m of wrongs){const S=san(p,m),a=mk(p,m),T=paren(fn(m),a,m);const mr=(st(a)==='playing'||st(a)==='check')?legal(a).find(x=>isMate(mk(a,x))):null;let mm;
           if(T==null||T===''||T===BARE){fBare.push(S+' -> '+JSON.stringify(T));continue;}
           if(mr){if((mm=/^(\S+) allows mate \((\S+)\)\. Try again\.$/.exec(T))&&mm[1]===S&&(()=>{const r=legal(a).find(x=>san(a,x)===mm[2]);return !!r&&isMate(mk(a,r));})())fM++;else fMate.push(S+' (a reply mates: '+san(a,mr)+') -> '+T);continue;}
           if(/allows mate/.test(T)){fWrong.push(S+' (no reply mates) -> '+T);continue;}
@@ -346,8 +354,8 @@ L.run(async()=>{
       const moreCheck=(S,s)=>{const M=s.more;if(!M){moreBad.push(S+': no line read');return;}if(M.scrolls)nScroll++;
         if(!(M.whole||(M.scrolls&&M.last)))moreBad.push(S+': the line is not whole in its bubble and does not scroll to its last word '+JSON.stringify(M));else if(M.overBoard)moreBad.push(S+': the bubble is over the board '+M.box);
         if(M.mask||M.sliver.length)sliverBad.push(S+': '+(M.mask?'the box fades; ':'')+M.sliver.join('; '));};
-      for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=s.wrong,S=san(p,m);let mm;
-        if(hasFn){const F=fn(m);if(T!==F)drift.push(S+': screen '+JSON.stringify(T)+' function '+JSON.stringify(F));}
+      for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=paren(s.wrong,mk(p,m),m),S=san(p,m);let mm;
+        if(hasFn){const F=fn(m);if(s.wrong!==F)drift.push(S+': screen '+JSON.stringify(s.wrong)+' function '+JSON.stringify(F));}
         if(T==null||T===''||T===BARE){bare.push(S+' -> '+JSON.stringify(T));continue;}
         if(s.wrongIn!==true)cut.push(S+' ('+s.wrongH+' in a box of '+s.boxH+')');maxH=Math.max(maxH,s.wrongH||0);
         if(s.wrongFs!=null){minFs=Math.min(minFs,s.wrongFs);if(s.wrongFs<s.boxFs-0.01)shrunk.push(S+' '+s.wrongFs+'px');if(s.wrongFs<11.5+0.01)tiny.push(S+' '+s.wrongFs+'px');}

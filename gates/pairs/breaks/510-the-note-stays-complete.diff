@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d58e8c7..e5fb08c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9808,5 +9808,5 @@ function AppMain(){
+      number, its name and the lesson's own words for it. It went on saying 'Complete! ...' over every position. The words belong to the line's own moves, so
+      a move after the run left the line (the king chose another answer, the mate played out after the last move) has its name alone. {mv, txt}, or null. */
+-  const lnLook=(lessonOver&&_lpLive)?(()=>{const G=lpHist[lpN],h=(G&&G.history)||[],k=lpCur;if(k<1)return {mv:'',txt:'The start of the line.'};
++  const lnLook=(false&&_lpLive)?(()=>{const G=lpHist[lpN],h=(G&&G.history)||[],k=lpCur;if(k<1)return {mv:'',txt:'The start of the line.'};
+     const own=h.slice(0,k).every((x,i)=>cleanSAN(x.san)===cleanSAN(learnLine[i]||''));
+     return {mv:Math.ceil(k/2)+(k%2===1?'.':'\u2026')+' '+h[k-1].san,txt:own?String(learnNotes[k-1]||'').trim():''};})():null;

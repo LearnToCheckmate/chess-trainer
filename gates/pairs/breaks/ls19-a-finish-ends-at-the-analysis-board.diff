@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index acdaeea..4756284 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15547,5 +15547,5 @@ function AppMain(){
+       if(cut)setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg(say);exactReady(op,g,say,H.length===1);}
+     lessonKeepRef.current=L.keep;newHereRef.current=L.home;libPlaceRef.current=L.list;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);
+-    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');if(L.finish)playFinish(L.finish,g,'learn');};
++    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');if(L.finish)playFinish(L.finish,g);};
+   /* #547 item (147), jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29: Next from the last card
+      used to EXIT - no board, no acknowledgement, the Review landing. The end now gets a state of its own in the drill's own space: how

@@ -1,0 +1,34 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--63",
+ "about": "QA49 (batch 18, B17), the control record of gate 63: PL9 and PL14 moved five of its lines, so its records no longer stood. The break is the #437 defect block F was written for: the clock reads the move shown and not the game, so it ticks again two moves back in a finished game.",
+ "gate": "gates/regress/63-gameover-chrome-keying.js",
+ "env": {
+  "CT_G63_F_ONLY": "1"
+ },
+ "checks": [
+  "F6 no CLOCK ticks",
+  "F9 and the whole"
+ ],
+ "situations": [
+  {
+   "name": "upright",
+   "match": "^F (kunal730|se): "
+  },
+  {
+   "name": "sideways",
+   "match": "^F land730i?: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-clock-ticks-again-on-a-stepped-back-move",
+   "patch": "breaks/qa49-63-the-clock-ticks-again-on-a-stepped-back-move.diff",
+   "why": "the player bar keys its ticking clock to the position on the board, so stepping back in a finished game starts it again",
+   "mustFailIn": [
+    "upright",
+    "sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

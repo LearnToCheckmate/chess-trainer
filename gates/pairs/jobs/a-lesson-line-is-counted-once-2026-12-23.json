@@ -1,0 +1,15 @@
+{
+ "job": "a-lesson-line-is-counted-once-2026-12-23",
+ "about": "The final read of batch 18 (23 Dec 2026), older than the batch: a lesson line that the app plays on to mate after his last move was counted twice. The first count cleared the run's marks and the second read them clean, so a run with a wrong try or with hints on banked a flawless day, and a clean first run read that today was already banked. Gate 111 plays the last move of the Traxler Counterattack three times, clean, after a wrong try and with the bulb on, and reads the note and the days kept. The other lines of gate 111 hold the day of an ordinary line.",
+ "gate": "gates/regress/111-bank-after-another-lesson.js",
+ "checks": ["^TC-R191"],
+ "build": "auto",
+ "situations": [
+  {"name": "an ordinary line", "match": "^TC-R191[a-d] "},
+  {"name": "a line played on to mate", "match": "^TC-R191e "}
+ ],
+ "breaks": [
+  {"name": "the-line-is-counted-twice", "patch": "breaks/ls19-the-line-is-counted-twice.diff", "why": "the tree before: the line is counted a second time when its finish is played out", "mustFailIn": ["a line played on to mate"]}
+ ],
+ "timeoutSec": 600
+}

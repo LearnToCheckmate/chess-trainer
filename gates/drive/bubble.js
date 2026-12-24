@@ -7,7 +7,8 @@
 // the nearest box with a border and round corners round them.
 const L=require('../lib');const path=require('path');const fs=require('fs');
 const WHITE=/^rgb\(245, 243, 238\)$/;
-// One reading of the screen. a.says / a.task / a.gone are regular-expression sources.
+// One reading of the screen. a.says / a.task / a.gone are regular-expression sources. a.dialog: only a dialog counts as the box that says them (TS9: a Strategy card draws one line of the
+// same words under the bubble, and that line is the smaller box).
 const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const norm=s=>(s||'').replace(/\s+/g,' ').trim();const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('');
@@ -17,7 +18,7 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
   const sqs=g?[...g.children].filter(c=>c.tagName==='DIV').slice(0,64):[];
   const firstLine=(e)=>{for(const n of e.childNodes){if(n.nodeType!==3||!/\S/.test(n.data))continue;const rg=document.createRange();rg.selectNodeContents(n);const f=[...rg.getClientRects()].filter(q=>q.width>1&&q.height>1)[0];if(f)return f;}return null;};   /* the first line of an element's own words, whatever stands beside them */
   /* the box that says the words: the smallest painted element whose text holds them, then the dialog it stands in, else itself */
-  let say=null;if(a.says){const re=new RegExp(a.says);let ba=1e12;for(const e of document.querySelectorAll('div,span,b,p')){if(!shown(e)||!re.test(norm(e.textContent)))continue;const q=e.getBoundingClientRect();if(q.width*q.height<ba){ba=q.width*q.height;say=e;}}}
+  let say=null;if(a.says){const re=new RegExp(a.says);let ba=1e12;for(const e of document.querySelectorAll(a.dialog?'[role=dialog]':'div,span,b,p')){if(!shown(e)||!re.test(norm(e.textContent)))continue;const q=e.getBoundingClientRect();if(q.width*q.height<ba){ba=q.width*q.height;say=e;}}}
   const box=say?(say.closest('[role=dialog]')||say):null;const bq=box?box.getBoundingClientRect():null;
   /* the task: the element whose own text is the task's words; its card: the nearest box round it with a border and round corners */
   let task=null,card=null,te=null;if(a.task){const re=new RegExp(a.task);te=[...document.querySelectorAll('div,span')].find(x=>!(box&&box.contains(x))&&!x.closest('[role=dialog]')&&re.test(norm(own(x))))||null;
@@ -26,6 +27,14 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
   let bub=null;if(box){
     const tail=[...box.querySelectorAll('*')].find(e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&((q.top>=bq.bottom-0.5&&q.bottom>bq.bottom+0.5)||(q.right<=bq.left+0.5&&q.left<bq.left-0.5));})||null;
     const sc=[box,...box.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||null;
+    /* CAN ALL OF IT BE READ [batch 18 QA49, the final read's T4: 'whole' was true of any box that scrolls, and the box is found by its scrolling]: the first character of its words with the text at its top,
+       and the last with the text really scrolled to its end (then put back where it was), each inside everything that cuts it - the scroller, any clipping box between it and the bubble, the bubble's own edge
+       and the screen. A figurine piece is read by its own box, a character of two code units whole */
+    let ends=null;if(sc){const tw=document.createTreeWalker(sc,NodeFilter.SHOW_TEXT);let f=null,l=null,n;while((n=tw.nextNode())){if(!/\S/.test(n.data)||n.parentElement.closest('button'))continue;f=f||n;l=n;}
+      const at=(n,i)=>{const ic=n.parentElement.closest('[data-san-piece]');let q;if(ic)q=ic.getBoundingClientRect();else{const lo=/[\uDC00-\uDFFF]/.test(n.data[i])?i-1:i,hi=/[\uD800-\uDBFF]/.test(n.data[lo])?lo+2:lo+1;const g=document.createRange();g.setStart(n,lo);g.setEnd(n,hi);q=g.getBoundingClientRect();}
+        let t=Math.max(bq.top,0),b=Math.min(bq.bottom,innerHeight);for(let x=n.parentElement;x&&x!==box;x=x.parentElement){if(getComputedStyle(x).overflowY==='visible')continue;const o=x.getBoundingClientRect();t=Math.max(t,o.top);b=Math.min(b,o.bottom);}
+        return {t:r1(q.top),b:r1(q.bottom),see:[r1(t),r1(b)],in:q.height>0&&q.top>=t-1&&q.bottom<=b+1};};
+      if(l){const st0=sc.scrollTop;sc.scrollTop=0;const a=at(f,f.data.search(/\S/));sc.scrollTop=sc.scrollHeight;const z=at(l,l.data.replace(/\s+$/,'').length-1);sc.scrollTop=st0;ends={first:a,last:z,all:a.in&&z.in};}}
     const clamps=[box,...box.querySelectorAll('*')].filter(e=>{const v=getComputedStyle(e).webkitLineClamp;return v&&v!=='none';}).length;
     const cl=[...box.querySelectorAll('button')].find(e=>/^Close/.test(e.getAttribute('aria-label')||''))||null;let clHit=null;if(cl){const q=cl.getBoundingClientRect();const h=hitOf(q.left+q.width/2,q.top+q.height/2);clHit=!!h&&cl.contains(h);}
     /* words of the bubble under the close's drawn x (its own box when it draws none): the lines of text, clipped to the part of the bubble they scroll in */
@@ -40,7 +49,7 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
       let rs;if(chip)rs=[chip.getBoundingClientRect()];else{const r=document.createRange();r.selectNodeContents(n);rs=[...r.getClientRects()];}
       for(const q of rs)if(q.width>0.5&&q.top<edge-1&&q.bottom>edge+1&&q.left<bq.right&&q.right>bq.left)cut.push(n.data.trim().slice(0,18));}}
     bub={box:R(box),bg:getComputedStyle(box).backgroundColor,dialog:box.getAttribute('role')==='dialog',label:box.getAttribute('aria-label')||'',text:norm(box.textContent),tail:R(tail),
-      sc:sc?{sh:sc.scrollHeight,ch:sc.clientHeight,oy:getComputedStyle(sc).overflowY}:null,clamps,close:cl?{...R(cl),n:cl.getAttribute('aria-label'),hit:clHit,over:clOver}:null,on,cut,
+      sc:sc?{sh:sc.scrollHeight,ch:sc.clientHeight,oy:getComputedStyle(sc).overflowY,ends}:null,clamps,close:cl?{...R(cl),n:cl.getAttribute('aria-label'),hit:clHit,over:clOver}:null,on,cut,
       overBoard:g?(cross(R(box),R(g))||cross(R(tail),R(g))):null};}
   const btns=[...document.querySelectorAll('button,[role=button]')].filter(e=>shown(e)&&!(box&&box.contains(e))).map(e=>{const q=e.getBoundingClientRect();const h=hitOf(q.left+q.width/2,q.top+q.height/2);let op=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement)op*=+getComputedStyle(x).opacity;
     return {n:e.getAttribute('aria-label')||norm(e.textContent).slice(0,40),...R(e),dis:!!e.disabled||e.getAttribute('aria-disabled')==='true',pr:e.getAttribute('aria-pressed'),op:r1(op),off:q.left+q.width/2<0||q.left+q.width/2>=innerWidth,card:!!card&&(card.contains(e)||(q.left>=card.getBoundingClientRect().left-1&&q.right<=card.getBoundingClientRect().right+1&&q.top>=card.getBoundingClientRect().top-1&&q.bottom<=card.getBoundingClientRect().bottom+1)) /* the card's own: in it, or drawn inside its box (the more tap of a folded task) */,hit:!!h&&(h===e||e.contains(h)),under:!!bq&&cross(R(e),R(box))};});
@@ -56,6 +65,10 @@ const tapName=async(b,name)=>{const p=await b.page.evaluate((n)=>{const sh=e=>{c
   const e=[...document.querySelectorAll('button,[role=button]')].filter(x=>sh(x)&&(x.getAttribute('aria-label')||(x.textContent||'').trim()||'')===n).sort((p,q)=>q.getBoundingClientRect().top-p.getBoundingClientRect().top)[0];if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];},name);
   if(!p)return false;await b.page.mouse.click(p[0],p[1]);await b.page.waitForTimeout(500);return true;};
 const tapClose=async(b,m)=>{if(!m||!m.bub||!m.bub.close)return false;const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await b.page.waitForTimeout(500);return true;};
+/* foldLesson(b) [batch 18 TS9, his pick A on question 273]: on a phone a Strategy lesson opens by itself in the bubble over its card, and the two tabs in the card are under it, as on his picture.
+   This taps the bubble's own x, so the card and its tabs can be read and tapped; a screen with no lesson open is left as it is. It says whether one was folded. */
+const foldLesson=async(b,ms)=>{const q=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&e.getAttribute('aria-label')==='The lesson');const c=d&&[...d.querySelectorAll('button')].find(e=>/^Close/.test(e.getAttribute('aria-label')||''));if(!c)return null;const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+  if(!q)return false;await b.page.mouse.click(q[0],q[1]);await b.page.waitForTimeout(ms==null?200:ms);return true;};
 /* shots(dir) gives shot(b,tag): a numbered picture of the screen in dir, or nothing where no dir was asked for */
 const shots=(dir)=>{let n=0;if(dir)fs.mkdirSync(dir,{recursive:true});return async(b,tag)=>{if(!dir)return;try{await b.page.screenshot({path:path.join(dir,String(++n).padStart(2,'0')+'-'+tag.replace(/[^a-z0-9+]+/gi,'-')+'.png')});}catch(e){}};};
 const launch=(G,name,store)=>L.launch(Object.assign({geo:G.geo,name,store:Object.assign({ct_pool:'3'},store||{})},G.ins?{realInsets:G.ins}:{}));
@@ -66,7 +79,7 @@ const until=async(b,re,ms)=>{const t0=Date.now();while(Date.now()-t0<(ms||4000))
 // The lines every bubble gets. P: the line prefix; m: the reading with the bubble open; m0: the fresh screen; at: the move's square on screen, or null for a
 // message about no move (a hint: then the line says there is NO tail); id: the lines' own case id, the letter follows it.
 const bubble=(P,what,m,m0,at,G,words,id='TC-LY26')=>{const u=m&&m.bub;
-  L.say(!!u&&u.dialog&&WHITE.test(u.bg)&&words.test(u.text)&&!!u.sc&&(u.sc.sh<=u.sc.ch+1||/auto|scroll/.test(u.sc.oy))&&u.clamps===0&&!!u.close&&u.close.hit===true&&u.close.w>=43.5&&u.close.h>=43.5&&u.close.over===0,P+id+'b '+what+': the words are in a white bubble and whole - '+(u?('"'+u.text.slice(0,70)+'" in a '+(u.dialog?'dialog':'box that is no dialog')+' of '+u.bg+', its text '+(u.sc?(u.sc.sh+' of '+u.sc.ch+' ('+u.sc.oy+')'):'with no scroller')+', '+u.clamps+' clamps, its close '+(u.close?(u.close.w+'x'+u.close.h+(u.close.hit?'':' NOT under its own centre')+' over '+u.close.over+' lines of it'):'MISSING')):'no box says them'),u&&{box:u.box,bg:u.bg,text:u.text,sc:u.sc,close:u.close});
+  L.say(!!u&&u.dialog&&WHITE.test(u.bg)&&words.test(u.text)&&!!u.sc&&!!u.sc.ends&&u.sc.ends.all&&u.clamps===0&&!!u.close&&u.close.hit===true&&u.close.w>=43.5&&u.close.h>=43.5&&u.close.over===0,P+id+'b '+what+': the words are in a white bubble and whole - '+(u?('"'+u.text.slice(0,70)+'" in a '+(u.dialog?'dialog':'box that is no dialog')+' of '+u.bg+', its text '+(u.sc?(u.sc.sh+' of '+u.sc.ch+' ('+u.sc.oy+'), '+(u.sc.ends?['first','last'].map(k=>{const e=u.sc.ends[k];return 'its '+k+' character '+e.t+'..'+e.b+(e.in?' in ':' NOT IN ')+e.see.join('..');}).join(', '):'NO WORDS IN IT')):'with no scroller')+', '+u.clamps+' clamps, its close '+(u.close?(u.close.w+'x'+u.close.h+(u.close.hit?'':' NOT under its own centre')+' over '+u.close.over+' lines of it'):'MISSING')):'no box says them'),u&&{box:u.box,bg:u.bg,text:u.text,sc:u.sc,close:u.close});
   L.say(!!u&&u.on.length===0&&u.overBoard===false&&m.n64===64,P+id+'c '+what+': never the board - '+(u?(u.on.length+' of the '+m.n64+' squares hit-test into the bubble'+(u.on.length?' ('+u.on.slice(0,10).join(' ')+')':'')+', its box '+pt(u.box)+(u.tail?' and tail '+pt(u.tail):'')+(u.overBoard?' OVERLAP':' clear of')+' the board '+pt(m.board)):'no bubble'),u&&{on:u.on,box:u.box,tail:u.tail,board:m.board});
   {const out=m?m.btns.filter(x=>x.n&&x.h>=20&&!x.card&&!x.off):[];const bad=out.filter(x=>x.under||!x.hit);const need=G.need||[];const miss=need.filter(re=>!out.some(x=>re.test(x.n)));
     L.say(!!u&&out.length>=need.length&&miss.length===0&&bad.length===0,P+id+'d '+what+': never a button or the row - '+out.length+' controls outside the card ('+out.map(x=>x.n.replace(/[:,].*/,'')).join(', ')+'), '+bad.length+' under the bubble or not under their own centre'+(bad.length?' ('+bad.map(x=>x.n.replace(/[:,].*/,'')+(x.under?' UNDER':'')+(x.hit?'':' NOT HIT')).join(', ')+')':'')+(miss.length?'; MISSING '+miss.map(String).join(' '):''),{bad,miss:miss.map(String)});}
@@ -84,4 +97,4 @@ const closed=(P,what,c,m0,id='TC-LY26')=>{
   const more=!!c&&c.btns.find(x=>x.card&&x.n==='Show the whole task');
   L.say(!!c&&!c.bub&&!!c.task&&(c.task.hit===true||(!c.task.shown&&!!more&&more.hit)),P+id+'f '+what+': x closes it and the task card is back - '+(c?(c.bub?'the words are STILL in a box ("'+c.bub.text.slice(0,40)+'")':'the words are gone')+', the task\'s first line '+(c.task?(c.task.shown?((c.task.hit?'is under its own centre':'is NOT under its own centre')+' ('+(c.task.first&&[c.task.first.l,c.task.first.t].join(','))+')'):(more?'is behind the more tap, which '+(more.hit?'is under its own centre':'is NOT under its own centre'):'is NOT DRAWN')):'NOT FOUND'):'not read'),c&&{bub:c.bub&&c.bub.box,task:c.task});
   L.say(!!c&&!!m0&&same(c.board,m0.board)&&c.root[0]<=c.root[1],P+id+'g '+what+', closed: the board is where the fresh screen had it ('+pt(c&&c.board)+')',{closed:c&&c.board,fresh:m0&&m0.board});};
-module.exports={WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch,sqOf,until,bubble,closed};
+module.exports={WHITE,READ,same,byName,pt,tapName,tapClose,foldLesson,shots,launch,sqOf,until,bubble,closed};
