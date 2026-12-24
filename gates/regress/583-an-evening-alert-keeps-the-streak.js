@@ -46,7 +46,7 @@
 // ENV: CT_G583_ONLY=fn,x,bridge,rules,sw,page,app,tap runs some parts - a subset, never a push gate. CT_FUNCTIONS=<dir> reads the functions from there, CT_SW=<file> the worker,
 // CT_RULES=<file> the rules, CT_INDEX=<file> the page (controls).
 // CONTROLS: gates/pairs/jobs/an-evening-alert-that-keeps-your-streak-2026-12-23.json.
-// The records below are of the parts that run in plain Node, on the working tree that became the commit after df7aa516. THE BROWSER PARTS (page, app, tap) HAVE NO CONTROL RECORD YET:
+// The records below are of the parts that run in plain Node, each on the working tree that became the commit after the one it names. THE BROWSER PARTS (page, app, tap) HAVE NO CONTROL RECORD YET:
 // their controls are the pairs breaks, run by the grading machine on the merged tree.
 // CONTROL-RECORD: df7aa516 2026-12-24 total=16 red=1 scope=env:CT_G583_ONLY=fn how=ON7 (batch 18, B6), CT_FUNCTIONS a copy of functions/ with the pairs break told-though-today-is-done (alerts.js 55561d508a7b): TC-ON7-02 'none for a day that is done' red (2 sent)
 // CONTROL-RECORD: df7aa516 2026-12-24 total=16 red=2 scope=env:CT_G583_ONLY=fn how=ON7 (batch 18, B6), alerts.js (9bbeb3cb198e) tells a streak of 1 too: TC-ON7-02 'none' red, and TC-ON7-03 'the evening after an empty day' red with it
@@ -55,8 +55,9 @@
 // CONTROL-RECORD: df7aa516 2026-12-24 total=16 red=1 scope=env:CT_G583_ONLY=fn how=ON7 (batch 18, B6), alerts.js (33c43c62c935) that does not ask whether the app is open: TC-ON7-05 red (2 sent to an app in front of him)
 // CONTROL-RECORD: df7aa516 2026-12-24 total=16 red=12 scope=env:CT_G583_ONLY=fn how=ON7 (batch 18, B6), alerts.js (b30839992f03) at half past seven UTC instead of his own: TC-ON7-01 red (nobody in New York or Kathmandu is told), TC-ON7-06 red (104 of the 105 zones never come up) and every line that needs an alert sent
 // CONTROL-RECORD: df7aa516 2026-12-24 total=16 red=12 scope=env:CT_G583_ONLY=fn how=ON7 (batch 18, B6), alerts.js (4d0b745affff) that takes the date from UTC and not from his calendar: TC-ON7-01 red (New York is not told), TC-ON7-02 red (a day that is done IS told, for in UTC it is already tomorrow)
-// CONTROL-RECORD: df7aa516 2026-12-24 total=7 red=1 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX index.html with the pairs break the-clock-stays-where-it-was (dd1f0fff5923): TC-ON7-10 red (the clock is still New York's in London)
-// CONTROL-RECORD: df7aa516 2026-12-24 total=5 red=4 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX index.html with the pairs break the-account-does-not-know-the-kind (47382c5a09da): TC-ON7-09, 10 and 11 red (the page's own code refuses the kind)
+// CONTROL-RECORD: 88087971 2026-12-24 total=9 red=3 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX index.html with the pairs break the-clock-stays-where-it-was (c3fd5ac0bb50): TC-ON7-10 red twice (the clock is still New York's in London; two phones in two zones: -300, 60, 60, 60, 60) and TC-ON7-11 'it stays when a new clock is written' red with it
+// CONTROL-RECORD: 88087971 2026-12-24 total=9 red=2 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX THE INDEX.HTML BEFORE (2a575f0b's, e92e5b9d1e63), as B2 found it: with two phones in two zones the second one's clock stays for good (-300, 60, 60, 60, 60); and a clock written a moment later wipes the open app's word (TC-ON7-11)
+// CONTROL-RECORD: 88087971 2026-12-24 total=6 red=5 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX index.html with the pairs break the-account-does-not-know-the-kind (5b95b876c710): TC-ON7-09, 10 and 11 red (the page's own code refuses the kind)
 process.env.TZ='America/New_York';   // his time zone, for the browser the harness starts too: half past seven and midnight are his
 const L=require('../lib');const fs=require('fs'),path=require('path'),vm=require('vm'),Module=require('module');
 const AC=require('../drive/alerts-cloud'),B=require('../drive/bridge');
