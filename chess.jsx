@@ -1470,14 +1470,14 @@ function pasteMerge(L,C,S){const by=new Map(),ids=new Set();[L,C].forEach((a,fro
 /* the review this phone keeps of a row's game, the deepest one: [the key it is kept under, the engine's work], or null */
 const pasteReview=(r,all)=>{let fen='';if(/\[(?:FEN|SetUp)\s/i.test(r.pgn))try{fen=pgnStart(r.pgn).fen||'';}catch(e){}
   const base=evalCacheKeyOf(String(r.mv||'').split(' ').filter(Boolean).map(san=>({san})),fen);for(let l=REV_DEPTHS.length-1;l>=0;l--){const k=revCacheKey(base,l),e=all&&all[k];if(e&&Array.isArray(e.evW))return [k,e];}return null;};
-const pasteBytes=(t)=>{try{return new TextEncoder().encode(t).length;}catch(e){return 3*t.length;}};
+const utf8Len=(t)=>{try{return new TextEncoder().encode(t).length;}catch(e){let n=0;for(const ch of t){const c=ch.codePointAt(0);n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;}};   // bytes, not letters: what the account's document is measured in
 // the reviews that came with the account's rows, by the key they are kept under; and the rows with them beside them again, for the backup that follows a pull
 const pasteReviewsOf=(raw)=>{const o={};try{JSON.parse(raw).forEach(r=>{if(r&&r.rv&&typeof r.rv.k==='string'&&r.rv.e&&Array.isArray(r.rv.e.evW))o[r.rv.k]=r.rv.e;});}catch(e){}return o;};
 const pasteWith=(raw,revs)=>{try{return JSON.stringify(JSON.parse(raw).map(r=>{const h=pasteReview(r,revs);return h?{...r,rv:{k:h[0],e:h[1]}}:r;}));}catch(e){return raw;}};
 /* the list as the account is told it: all is this phone's store of reviews; a row that still carries the account's review (rv) keeps it where this phone has none; room: what the reviews may take */
 function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return raw;}if(!Array.isArray(a))return raw;let left=room==null?PASTE_REV_ROOM:room;
   return JSON.stringify(pasteTold(a.filter(r=>r&&r.id&&typeof r.pgn==='string')).map(({rv,...r})=>{if(left<=0)return r;const h=pasteReview(r,all)||(rv&&rv.k&&rv.e?[rv.k,rv.e]:null);if(!h)return r;
-    const {at,...e}=h[1],n=pasteBytes(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
+    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
 /* ONE GAME IS ONE ROW: the row a stopped review made of this game while it was still going on (RV72: via, no result, the same names, this game's first moves) gives way to the finished one;
    stopped at the last move, it is the same row, and a finished game's from now on */
 const hereTake=(rows,row)=>(rows||[]).filter(x=>!(x.via&&!x.res&&x.mv!==row.mv&&pasteSame(x,row)&&(pasteBare(row.mv)+' ').indexOf(pasteBare(x.mv)+' ')===0)).map(x=>(x.via&&x.id.split('~')[0]===row.id&&pasteSame(x,row))?(({via,...y})=>y)(x):x);
@@ -9554,7 +9554,7 @@ function AppMain(){
   /* batch 17 LY5 part 3 (jobs/antagonist-a-555-p2-set-sideways-review-row-discover-label-and-backup-bytes-2026-12-11, antagonist A #555): THE SIZE IS
      BYTES, AS FIRESTORE COUNTS IT - a string is its UTF-8 bytes plus one, and so is each field name. It counted UTF-16 characters, which a name or a
      note in another script (é is 2 bytes, 王 3, an emoji 4) under-reads. */
-  const syncU8=(x)=>{const t=typeof x==='string'?x:JSON.stringify(x);try{return new TextEncoder().encode(t).length;}catch(e){let n=0;for(const ch of t){const c=ch.codePointAt(0);n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;}};
+  const syncU8=(x)=>utf8Len(typeof x==='string'?x:JSON.stringify(x));
   const syncBytes=(prog)=>{try{let n=0;for(const k in prog){n+=syncU8(k)+1+syncU8(prog[k])+1;}return n;}catch(e){return 0;}};
   /* ...AND OVER THE LIMIT THE REST STILL GOES UP. It sent nothing at all, so lesson progress, ratings and settings stopped backing up with the game
      tallies. The game tallies (ct_gamestats, the one key that grows with every game) are cut to the NEWEST rows that fit - the pull merges them by
