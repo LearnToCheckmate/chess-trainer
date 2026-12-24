@@ -2188,7 +2188,7 @@ function moveMotifs(pos,mv){
     try{
       const probe={...g2,turn:me};let hits=0;
       for(const m of getLegal(probe)){
-        if(m.fr!==mv.tr||m.fc!==mv.tc)continue;
+        if(m.fr!==mv.tr||m.fc!==mv.tc||(m.promo&&!/q/i.test(m.promo)))continue;   /* PZ22: one piece taken by a pawn that becomes a queen, a rook, a bishop or a knight was counted four times ('cxb2, a fork' with one rook on c1) */
         const t=nb[m.tr]&&nb[m.tr][m.tc];
         if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)hits++; /* #371 (antagonist X-02): the king counted as a target AND the check added one more, so every check was a fork */
       }
@@ -2404,7 +2404,9 @@ function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;con
     if(k===A.sol.length-1)return ahead();const r=A.reply&&A.reply[k]&&findMoveBySAN(n1,A.reply[k]);if(!r)return ahead();g=makeMove(n1,r);}
   return false;}catch(e){return false;}}
 function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0))return false;
-  const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));return !!x&&Math.abs(rk[0].v-x.v)<=100;}catch(e){return true;}}
+  const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>100)return false;if(rk[0]===x)return true;
+  const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=100;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
+  }catch(e){return true;}}
 function wrongWhy(pos,mv,A){
   try{
     const g2=makeMove(pos,mv);if(getStatus(g2)!=='playing'&&getStatus(g2)!=='check')return null;
@@ -2421,8 +2423,9 @@ function wrongWhy(pos,mv,A){
         if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
-        const got=(took>=3?[cap0.t]:[]).concat(back===(SEEVAL[by0]||0)&&back>=3?[by0]:[]);   // what comes back for it: a piece taken first, and the piece that takes when it can be taken for nothing in its turn
-        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(!L.moved?('drops the '+PNAME[L.t]):got.length?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):('hangs the '+PNAME[L.t]))+how};}}
+        const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
+        const got=(took>=3?[cap0.t]:[]).concat(free&&back>=3?[by0]:[]);   // what comes back for it: a piece taken first, and the piece that takes when it can be taken for nothing in its turn
+        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(got.length?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}}
     return trade;
   }catch(e){return null;}
 }
@@ -2751,7 +2754,7 @@ function forkTargets(pos,mv){
   try{
     const me=pos.turn,them=opp(me),g2=makeMove(pos,mv);if(!g2)return [];
     const nb=g2.board,out=[];
-    for(const m of getLegal({...g2,turn:me})){if(m.fr!==mv.tr||m.fc!==mv.tc)continue;const t=nb[m.tr]&&nb[m.tr][m.tc];if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)out.push(t.t);}
+    for(const m of getLegal({...g2,turn:me})){if(m.fr!==mv.tr||m.fc!==mv.tc||(m.promo&&!/q/i.test(m.promo)))continue;const t=nb[m.tr]&&nb[m.tr][m.tc];if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)out.push(t.t);}
     if(isInCheck(nb,them))out.push('k');
     const u=[...new Set(out)].sort((a,b)=>(SEEVAL[b]||0)-(SEEVAL[a]||0));
     return out.length>=2?u.map(t=>PNAME[t]):[];
@@ -6441,7 +6444,7 @@ function pzLetsGo(p,g,mv,sc,base,t,n){try{const v=!sc?null:sc.mate!=null?(sc.mat
   const q=pzMissNote(p,g,mv);if(q)return q;
   if(v==null||b==null)return null;
   if(v>=1.5&&b-v>=0.5)return mate?('lets the mate go: you are still '+whyBand(v)):('keeps you '+whyBand(v)+', but there is more to win');
-  return b-v>=0.5?((v<=-0.5?'leaves you ':'only leaves the game ')+whyBand(v)):null;}catch(e){return t||null;}}
+  return b-v>=0.5?(v<=-0.5?('leaves you '+whyBand(v)):v<0.5?'only leaves the game level':('only leaves you '+whyBand(v))):null;}catch(e){return t||null;}}
 /* batch 18 PZ19 (the app audit's A8-09): "LOOK AFTER IT" ONLY WHERE THE ANSWER LOOKS AFTER IT. concreteRead's last reading names a piece of his that is attacked before the move and safe
    after it, and 67 of the 890 puzzles opened with it, 62 of them on an answer that does something else: a check (40), a capture (16), a way out of check (4) or a quiet move whose piece does
    not guard the named one (2) - "Your pawn on a6 is attacked by the knight on c5. Look after it.", and the answer is a rook check on f1. true: the reading is not about the move, so the
