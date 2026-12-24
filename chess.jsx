@@ -16641,11 +16641,14 @@ function AppMain(){
 
   // ── Puzzles ──
   const loadPuzzle=(idx)=>{const n=PZ.length;const i=((idx%n)+n)%n;setPuzIdx(i);pzPut(PZ[i]);};
+  /* the final read of batch 18 (puzzles-tactics-7): THE MOVE BEFORE A CAPTURE IN PASSING IS SHOWN. Puzzle 494's answer takes a pawn that has just gone two squares, and nothing on the screen said so; in 3 minutes,
+     where there is no hint, it cost a miss. Where the answer is such a capture the pawn's move is lit on the board, as the last move is everywhere else; an online puzzle and a drill card too. */
+  const pzCame=(p)=>{try{const g=p.pos||fromFEN(p.fen),m=findMoveBySAN(g,p.sol[0]),d=g.turn==='w'?-1:1;return m&&m.epCap?{fr:m.tr+d,fc:m.tc,tr:m.tr-d,tc:m.tc}:null;}catch(e){return null;}};
   const pzPut=(p)=>{   /* TS11: a puzzle of the library by its number, or one of a practice set */
     const g=fromFEN(p.fen);
     pzFresh();
     setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);pzKeyOn('pz:'+p.id);/* TS11: by the puzzle's own id, so the same puzzle is the same one from Puzzles and from a practice set (PZ20 keyed it by its place in the pack) *//* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
-    setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
+    setGame(g);setLastMv(pzCame(p));setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
 
   /* batch 18 TS11 (jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23, US-R357): A TACTIC'S PRACTICE SET IS THE PUZZLES SCREEN WITH TEN PUZZLES. The puzzle on it carries its set (curPuz.set: t the
@@ -16712,7 +16715,7 @@ function AppMain(){
   /* the ones he missed, in the mistakes drill's own screen (drillKindRef 'run'): the puzzle whole, with its hint, its answer and its reasons, and no clock. As on every card of the drill nothing is counted there */
   const runPractice=()=>{const q=(runRef.current?runRef.current.miss:[]).map(id=>PZ[pzIx(id)]).filter(Boolean).map(p=>({run:p.id,fen:p.fen}));if(!q.length)return;
     drillKindRef.current='run';drillSolvedRef.current={};mistakeQueueRef.current=q;drillPlayRef.current=q.map((_,i)=>i);setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(0);};
-  const puzzleFromRun=(m)=>{const p=PZ[pzIx(m.run)];return p?{...p,...pzText(p),ext:true,mine:true,brill:false,url:null,motif:null,level:null,cardNo:null,last:null,pos:fromFEN(p.fen),goal:runTask(p),runCard:1}:null;};
+  const puzzleFromRun=(m)=>{const p=PZ[pzIx(m.run)];return p?{...p,...pzText(p),ext:true,mine:true,brill:false,url:null,motif:null,level:null,cardNo:null,last:pzCame(p),pos:fromFEN(p.fen),goal:runTask(p),runCard:1}:null;};
   useEffect(()=>{const p=curPuz;if(!puzSolved||!p||!p.runCard||p.sol.length<2)return;const k=drillSolvedRef.current[mistakeIdxRef.current],m=findMoveBySAN(p.pos,p.sol[0]);if(k&&m&&!uciToMove(p.pos,k.uci))k.uci=_mvUci(m);},[puzSolved,curPuz]);   // looked back at, a solved one of several moves shows the board after its first, as a trouble spot's card does
 
   // ── Import + analyze ──
@@ -20997,7 +21000,7 @@ function AppMain(){
   const anaPartDrop=(k)=>{try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   /* what the cards of the three lists say (Your games, the games in progress, Saved coach games): by card and level, read when a list comes up */
   const partMarks=useMemo(()=>{const o={};if(!(_glistOn||coachListOpen))return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);if(obj.great){/* LS45: the board stays the way round he has it, and what the last card left is put away */setGreatEnd(false);setPzLine(null);setPzPlay(false);setAnim(null);greatRef.current.asked=obj.great.k;}else setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');if(obj.away)awayBegin(obj);/* DR16 */repaint();return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||pzCame(obj));if(obj.great){/* LS45: the board stays the way round he has it, and what the last card left is put away */setGreatEnd(false);setPzLine(null);setPzPlay(false);setAnim(null);greatRef.current.asked=obj.great.k;}else setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');if(obj.away)awayBegin(obj);/* DR16 */repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
