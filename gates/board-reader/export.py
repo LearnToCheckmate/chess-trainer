@@ -91,7 +91,7 @@ def main(argv):
                 if d.get('event') == 'start': sets = d.get('sets', sets)
     table, side_sure, side_m = places(pos)
     data = {'layers': js, 'weights': base64.b64encode(blob).decode('ascii'), 'bytes': len(blob), 'places': table, 'sideSure': side_sure, 'sideMeasured': side_m,
-            'trained': {'round': extra.get('round'), 'sets': len(sets), 'weights': int(sum(v.size for v in net.P.values())), 'state': os.path.basename(os.path.dirname(state)) + '/' + os.path.basename(state)}}
+            'trained': {'round': extra.get('round'), 'sets': sets, 'weights': int(sum(v.size for v in net.P.values())), 'state': os.path.basename(os.path.dirname(state)) + '/' + os.path.basename(state)}}
     src = open(os.path.join(here, 'reader.src.js'), encoding='utf8').read()
     mark = '/*DATA*/null/*END*/'
     if src.count(mark) != 1: print('export: reader.src.js must hold ' + mark + ' exactly once'); return 1

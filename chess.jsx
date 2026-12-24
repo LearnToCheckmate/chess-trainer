@@ -8300,7 +8300,12 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
    picture of something else, a frame set wrong): SCAN_POOR_N squares or more whose own best answer has a chance under SCAN_POOR_AT, or hardly a piece.
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
-const SCAN_OUT=true;   /* the owner's account still gets the outside reading (Gemini, through scanBoard). It becomes false, and that road goes, when the phone's own reader is as good as the job asks */
+/* THE SWITCH. false: Photo to board is as SC4 left it - the two scan buttons are the owner's account's alone and a photo of his is read outside (Gemini, through
+   scanBoard). true: the two buttons are everybody's, signed in or not, and every photo, his too, is read on the phone; nothing calls scanBoard. It becomes true when the
+   reader's network reads as well as the job asks (99 of 100 squares on screenshots, 97 on photos of a screen and printed diagrams, with pieces it has never seen).
+   ct_scanphone ('1' on, '0' off) is for the tests and for his look before that. */
+const SCAN_PHONE_DEFAULT=false;
+const SCAN_PHONE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_scanphone'):null;return v==='1'?true:v==='0'?false:SCAN_PHONE_DEFAULT;}catch(e){return SCAN_PHONE_DEFAULT;}})();
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
 const SCAN_SURE=0.9,SCAN_POOR_AT=0.6,SCAN_POOR_N=10;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen.';
@@ -9781,11 +9786,11 @@ function AppMain(){
      Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The
      function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
      Gate 569.
-     THE SCAN BUTTONS ARE EVERYBODY'S AGAIN (batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; story US-R395, gate 580): what they start is the phone's
-     own reader (scanLocalFile), which sends nothing anywhere, so nobody is asked to sign in and no connection is needed after the first scan. scanOut is who still gets the
-     OUTSIDE reading: the owner's account, while SCAN_OUT is true.
+     WITH THE PHONE'S OWN READER ON (SCAN_PHONE; batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; story US-R395, gate 580) the scan buttons are
+     everybody's again: what they start is scanLocalFile, which sends nothing anywhere, so nobody is asked to sign in and no connection is needed after the first scan.
+     scanOut says that a photo is still read outside; with the reader on none is.
      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
-  const scanOn=true,scanOut=devOn&&SCAN_OUT,askOn=devOn||ASK_LIVE;
+  const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=devOn||ASK_LIVE;
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
@@ -10384,7 +10389,7 @@ function AppMain(){
     setNetAsk(null);q.go();};
   const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
-  /* batch 18 SC5: the phone's own reader needs no connection and no account, so only the outside reading (scanOut: the owner's account) asks for either */
+  /* batch 18 SC5: the phone's own reader needs no connection and no account, so only the outside reading (scanOut) asks for either */
   const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(scanOut){if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
   useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out
   const uploadInputRef=useRef(null);
@@ -15865,7 +15870,7 @@ function AppMain(){
     scanGameRef.current=sg;setScanGame(sg);setScanBest(null);setFlip(sg.flip);setScanCheck(null);
   };
   const scanBoardFile=(file)=>{
-    if(!file||!scanOut) return;   /* batch 18 SC4: the one place a photo leaves the phone - the owner's account only, whatever called it (SC5: scanOut is that test now; everybody else's photo goes to scanLocalFile and nowhere else) */
+    if(!file||!scanOut||!devOn) return;   /* batch 18 SC4: the one place a photo leaves the phone - the owner's account only, whatever called it. SC5: and nobody's, his neither, once the phone reads it (scanFile) */
     setScanAsk(null);
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #405, R-BS-3 of the board-scan spec. THE SECOND HALF OF THIS GUARD - the one that tested the facade for a
