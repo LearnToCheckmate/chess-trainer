@@ -260,6 +260,13 @@ x
 y
 Zoe
 Zoe Lindqvist
+Castles Late
+Example player
+hisname
+other
+Pawn Storm
+Quiet Move
+Rook Lift
 
 ## the app's own bots and what it calls the two sides
 Pip
