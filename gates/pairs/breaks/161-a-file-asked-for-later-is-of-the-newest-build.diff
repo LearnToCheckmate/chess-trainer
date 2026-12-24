@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index 68cad2cf..3e2b9a7a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -78,3 +78,3 @@ async function fromSet(u) {
+   if (held) return held[u].clone();
+-  if (!now) { const s = (await sets()).find((x) => x.whole); if (s) now = s.k; }
++  { const s = (await sets()).filter((x) => x.whole).pop(); if (s) now = s.k; }
+   return now ? caches.match(u, { cacheName: now }) : undefined;

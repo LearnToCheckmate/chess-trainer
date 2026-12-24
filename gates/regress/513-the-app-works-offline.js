@@ -30,6 +30,7 @@
 //  TC-WB12m zero app errors.
 // CT_G513_ONLY=<letters> runs some blocks (W the worker in node, L lessons, Z puzzles, G drills, game and reviews, D the five parts signed out, I signed in, R the way back, H the waits, E the app's own file breaks off;
 //   probes and parts of a run). CT_SW=<path> runs block W against another sw.js (the control).
+// CONTROL-RECORD: 9f3742b8 2026-12-24 total=5 red=3 scope=env:CT_G513_ONLY=W,CT_SW=sw.js@7ebd9c52 how=block W through gates/drive/worker.js (#557 WB12, seat B12): the service worker before WB12 (HM15's, md5 83bd2b838d06), whose install had the 7 MB engine in it - TC-WB12l a first visit cut short keeps nothing (the install still going), and the two lines of a file that is not there (the install fails on it). On the worker before the one set (b18-int c3d44714) the five lines are green, as on the tree's. The browser blocks are held by the pairs file's breaks
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const SWD=require('../drive/worker');const LS=require('../drive/lesson');const PZ=require('../drive/puzzles');const PL=require('../drive/play');const RV=require('../drive/review');const LY=require('../drive/layout');
 const ONLY=process.env.CT_G513_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
