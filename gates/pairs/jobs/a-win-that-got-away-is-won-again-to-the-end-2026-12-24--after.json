@@ -1,0 +1,29 @@
+{
+ "job": "a-win-that-got-away-is-won-again-to-the-end-2026-12-24",
+ "about": "DR16 (#557, batch 18, B37), WHAT THE FINAL READ OF 24 DEC 2026 FOUND AROUND THE PRACTICE, in a browser over the made-up player of gates/drive/whole-games.js: what is due is what the two buttons deal and nothing else (z).",
+ "gate": "gates/regress/607-a-win-that-got-away-is-won-again-to-the-end.js",
+ "env": {
+  "CT_G607_ONLY": "page",
+  "CT_G607_PARTS": "d"
+ },
+ "checks": [
+  "^TC-DR16z "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "what is due",
+   "match": "^TC-DR16z "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "what-is-gone-is-due-for-ever",
+   "patch": "breaks/607-what-is-gone-is-due-for-ever.diff",
+   "why": "every win he ever practiced counts as due on its day, also one of a game that is gone or one a closer look has taken out, so Review says 1 due and no button has it",
+   "mustFailIn": [
+    "what is due"
+   ]
+  }
+ ]
+}

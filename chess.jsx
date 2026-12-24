@@ -20511,13 +20511,19 @@ function AppMain(){
      answered about yet (acctNotMine, the rule of Practice mistakes and Brilliant moves: "Is X your account?" stands on Review until he says).
      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
   const myGameRowsRef=useRef(null),myRowRef=useRef(null);
+  /* is it a game of his that counts: his side and how it went, else null */
+  const hisGame=(g)=>{if(g.src==='pg'||(g.acct&&acctNotMine(acctId(g.src,g.acct)))||!gamesChess(g)||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)return null;const info=gameInfo(g);return info.userColor&&info.code?info:null;};
   /* one game's row, or null where it is not his; kept for the session with the game itself, so the list's third box (DR12, question 309) can have them made a few milliseconds at a time */
   const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.ask!==acctAskQ||M.lib!==libReady)M=myRowRef.current={mine:acctMine,ask:acctAskQ,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
-    if(g.src!=='pg'&&!(g.acct&&acctNotMine(acctId(g.src,g.acct)))&&gamesChess(g)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
+    const info=hisGame(g);if(info)r=gamesRow(g,gkey(g),info.userColor,info.code);
     M.of.set(g,r);return r;};
   const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
     const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}
     myGameRowsRef.current={all,n:glNew,mine:acctMine,ask:acctAskQ,lib:libReady,rows};return rows;};
+  /* the newest SPOT_GAMES of them without their moves, {k, side, res, at}: what the cards of the whole games, their lists, their practice and their counts are made of (DR15, DR19, DR20). No game's moves are
+     read for it, so Review's first drawing can ask */
+  const hisNewRef=useRef(null),hisNew=()=>{const all=glWaitRef.current||ccGames,m=hisNewRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ)return m.rows;
+    const L=[];for(const g of all||[]){const i=g&&hisGame(g);if(i)L.push({k:gkey(g),side:i.userColor,res:i.code,at:+g.date||0});}const rows=awayNew(L).slice(0,SPOT_GAMES);hisNewRef.current={all,n:glNew,mine:acctMine,ask:acctAskQ,rows};return rows;};
   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
      which games are his, the engine, the store and the screen.
      THE THIRD BOX OVER THE LIST SAYS HOW MANY THERE ARE (question 309, his answer of 24 Dec 2026): on the list this same reading first finds the spots by the results and by what is kept of the
@@ -20637,7 +20643,7 @@ function AppMain(){
   const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
   const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
   /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */
-  const wholeRows=()=>awayNew(myGameRows()).slice(0,SPOT_GAMES),winsAway=()=>awayList(wholeRows(),spotKept().w),levelEndings=()=>endList(wholeRows(),spotKept().w);
+  const winsAway=()=>awayList(hisNew(),spotKept().w),levelEndings=()=>endList(hisNew(),spotKept().w);
   /* THEIR TWO CARDS on the page Trouble spots, of one make: Wins that got away stands on top (the picture on question 308), Level endings at the foot (question 317), each with the blue edge of the
      pictures. The bar and the count, the blue lines, the button of the practice; a tap on the upper part opens the list with every number of the card over it (wholeGames). While games are still being
      read the corner says how many have been, in place of the colors, and the top card keeps the height of its longest words from the start (the unseen twin), so nothing under it moves. */
@@ -20658,7 +20664,7 @@ function AppMain(){
       {P&&(!on||t.d+t.l>0)&&<button type="button" data-ct={ct+'-play'} disabled={!on} onClick={()=>P.open(wins?winsAway():levelEndings(),kind)} aria-label={(wins?'Win them now':'Play them again')+(say?': '+say:'')} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,flexWrap:'wrap',width:'100%',minHeight:46,boxSizing:'border-box',margin:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',lineHeight:1.2,cursor:'pointer',visibility:on?undefined:'hidden'}}>
         <span style={{fontWeight:800,fontSize:15}}>{wins?'Win them now':'Play them again'}</span>{say&&<span data-ct={ct+'-play-say'} style={{fontWeight:600,fontSize:13}}>{say}</span>}</button>}
     </div>);};
-  const wholeGames=()=>{const {kind,pick}=wholeSee,quick=kind==='fast'/* DR20 */,t=spotS?(quick?spotS.fast:kind==='wins'?spotS.away:spotS.ends):null;if(!t)return null;const W=quick?spotKept().t:spotKept().w,P=quick?fastPicks(t):wholePicks(t),on=P.some(x=>x[0]===pick)?pick:'all',L=wholeRows().filter(r=>quick?r.res==='loss'&&(on==='all'?!!W[r.k]:fastRow(W[r.k])):wholeIs(kind,on,r,W[r.k])),held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setWholeSee(null),title=quick?FAST_NAME:kind==='wins'?'Wins that got away':'Level endings';
+  const wholeGames=()=>{const {kind,pick}=wholeSee,quick=kind==='fast'/* DR20 */,t=spotS?(quick?spotS.fast:kind==='wins'?spotS.away:spotS.ends):null;if(!t)return null;const W=quick?spotKept().t:spotKept().w,P=quick?fastPicks(t):wholePicks(t),on=P.some(x=>x[0]===pick)?pick:'all',L=hisNew().filter(r=>quick?r.res==='loss'&&(on==='all'?!!W[r.k]:fastRow(W[r.k])):wholeIs(kind,on,r,W[r.k])),held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setWholeSee(null),title=quick?FAST_NAME:kind==='wins'?'Wins that got away':'Level endings';
     return(<div data-ct="whole-games" data-kind={kind} onClick={shut} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.6)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div role="dialog" aria-label={'The games of '+title} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:460,maxHeight:'86%',boxSizing:'border-box',display:'flex',flexDirection:'column',background:'#191622',border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',borderRadius:SHEET_R+'px '+SHEET_R+'px 0 0',padding:SHEET_PAD+'px '+SHEET_PAD+'px 0',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
       <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="whole-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{title}</span><button data-ct="whole-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
       <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
@@ -20676,7 +20682,7 @@ function AppMain(){
        openFast      what Practice them slowly opens (fastDeal), on the drill's own screen as a trouble spot's practice (DR13), so right and wrong, Hint, Show, the end card and the rule for coming back are
                      that practice's own. What he did is kept under 'fast' (ct_spotwork), so it follows the account. No clock, no lock, and no connection: the engine is on the phone.
        puzzleFromFast  the card as the drill plays it: DR13's, with a question of three lines and a task of its own. */
-  const fastWork=()=>(spotWork().s.fast||{p:{}}).p,fastQ=()=>fastDeal(fastList(wholeRows(),spotKept().t),spotKept().p.fast,fastWork(),Date.now()),fastDue=()=>{const w=fastWork(),t=dayNo(Date.now()),X=Object.keys(w).filter(f=>againState(w[f],t)==='back');return X.length?X.filter(f=>Object.values(spotKept().t).some(x=>x&&x[8]===f)).length:0;};
+  const fastWork=()=>(spotWork().s.fast||{p:{}}).p,fastQ=()=>fastDeal(fastList(hisNew(),spotKept().t),spotKept().p.fast,fastWork(),Date.now()),fastDue=()=>{const w=fastWork(),t=dayNo(Date.now());if(!Object.keys(w).some(f=>againState(w[f],t)==='back')||fastCard(fastTally(hisNew(),spotKept().t,()=>false))!=='on')return 0;const Q=fastQ();return Q.k==='due'?Q.cards.length:0;};   // awayDue's rule
   const openFast=()=>{const K=spotKept(),Q=fastQ(),q=Q.cards.map((e,i)=>({c:fastPut(e),done:Q.done[i]})).filter(x=>x.c);if(!q.length)return;if(Q.deal){K.p.fast={made:Date.now(),cards:Q.cards.map(e=>e.fen),back:[]};spotSave(K);}
     spotRunRef.current={id:'fast',k:Q.k};drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,fast:true,spot:{id:'fast',name:FAST_NAME}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
@@ -20718,7 +20724,10 @@ function AppMain(){
     spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
     mistakeQueueRef.current=Q.cards.map((e,i)=>({away:id,e,fen:spotFen(e.fen),pos4:Q.keys[i],no:Math.floor(e.ply/2)+1}));Q.done.forEach((d,i)=>{if(d)drillSolvedRef.current[i]={away:1};});
     setDrillTypeN(null);setDrillType(null);setMenuOpen(false);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Q.at);};
-  const awayDue=()=>{const K=spotKept(),t=dayNo(Date.now()),has=new Set();for(const x of Object.values(K.w||{})){if(x.h&&x.h.length>1)has.add(x.h[7]);if(x.e&&x.e.length>3)has.add(x.e[2]);}return ['wins','endings'].reduce((n,id)=>{const W=awayWork(id);return n+Object.keys(W).filter(k=>has.has(tryKey(k))&&againState(W[k],t)==='back').length;},0);};   // DR14's rule: how many of both are back today, of the games that are still read
+  /* DR14's rule: how many of both are back today, THE VERY CARDS THE TWO BUTTONS DEAL (awayDeal), and none where the card with its button does not stand. It counted every reading ever kept, so a win from an
+     account he had taken off since, or one a closer look had found to be none, stood as '1 due' on Review with no way to clear it */
+  const awayDue=()=>{const t=dayNo(Date.now()),W=spotKept().w;return [['wins',winsAway,()=>awayCard(awayTally(hisNew(),W))],['endings',levelEndings,()=>endCard(endTally(hisNew(),W))]].reduce((n,[id,list,card])=>{const w=awayWork(id);
+    if(!Object.keys(w).some(k=>againState(w[k],t)==='back')||card()!=='on')return n;const Q=awayDeal(list(),id);return n+(Q.k==='due'?Q.cards.length:0);},0);};
   awayPlayRef.current={door:awayDoor,open:openAway};   // the buttons of the two cards (DR15, DR19)
   useEffect(()=>{if(harnessDev)window.__ctAway=openAway;});   // the practice without its door, for the gates
   const puzzleFromAway=(m)=>{try{const g=fromFEN(m.fen);if(!findKing(g.board,'w')||!findKing(g.board,'b')||!getLegal(g).length)return null;
