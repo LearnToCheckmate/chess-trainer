@@ -1,12 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f07c5ba8..58ca7033 100644
+index 434d40a..3feed4c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12288,7 +12288,6 @@ function AppMain(){
-   const doDeleteAccount=async()=>{if(subRuns||subWait)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
-     if(!C||!C.deleteAccount||!cloudUser){setDelMsg(C&&C.deleteAccount?'Sign in first to delete your account.':'Sign-in is not available here right now.');return;}
+@@ -13092,3 +13092,2 @@ function AppMain(){
      setDelBusy(true);setDelMsg('Deleting your account…');
 -    acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
      try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
-       await C.deleteAccount();
-       setDelMsg('Your account and its data are deleted.');setCloudUser(null);

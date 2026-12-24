@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..cf6b696 100644
+index cad2444..522485f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6161,3 +6161,3 @@ function pzText(p){
+@@ -6744,3 +6744,3 @@ function pzText(p){
        else if(d0.m.promo)hint=_pzPromo(d0);
 -      else{const q=_pzQuiet(d0);hint=(mn?('It is mate in '+mn+'. '):'')+'Start with a '+q+(/mate$/.test(q)?'.':', not a check or a capture.');}   /* PZ20 */
 +      else if(d0===null){const q=_pzQuiet(d0);hint=(mn?('It is mate in '+mn+'. '):'')+'Start with a '+q+(/mate$/.test(q)?'.':', not a check or a capture.');}   /* PZ20 */
        const s0=clean(p.sol[0]);
-@@ -6194,3 +6194,3 @@ function pzHintAt(p,k){
-     const other=!!cr&&(m.promo?!/^(mate1|mate2|forkcheck|take)$/.test(cr.k):pzLookOff(g,d,cr));   /* a reading about something else than the move */
--    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk?_pzInCheck(d):('Now a '+_pzQuiet(d)+'.');
-+    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk?_pzInCheck(d):'';
+@@ -6778,3 +6778,3 @@ function pzHintAt(p,k){
+     const other=!!cr&&((m.promo&&!/^(mate1|mate2|forkcheck|take|incheck)$/.test(cr.k))||(mn&&cr.k==='mate2'&&d.st!=='check'));   /* a reading about something else than the move, or the count of moves alone (PZ21) */
+-    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
++    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:'';
      const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
-@@ -21858,3 +21858,3 @@ function AppMain(){
+@@ -23344,3 +23344,3 @@ function AppMain(){
              {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
 -            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((pzShort&&puzStep===0)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzHintAt(p,puzStep);/* #550 a42: on a short upright phone the motif and level chips live behind the Hint. PZ20: behind the first move's only - 'Mate in 2 \u00b7 Easy: There is mate in one.' on the second (155 hints of 116 puzzles) */pzSayHint(_h);}}><RowIcon name="hint"/></RowBtn>
 +            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((pzShort)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzHintAt(p,puzStep);/* #550 a42: on a short upright phone the motif and level chips live behind the Hint. PZ20: behind the first move's only - 'Mate in 2 \u00b7 Easy: There is mate in one.' on the second (155 hints of 116 puzzles) */pzSayHint(_h);}}><RowIcon name="hint"/></RowBtn>

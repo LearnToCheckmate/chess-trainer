@@ -1,0 +1,102 @@
+{
+ "job": "puzzle-hints-fit-the-move-they-are-about-2026-12-23",
+ "about": "PZ21 (#557, batch 18 B13; the second app audit of 23 Dec 2026, findings B3-01, 02, 06, 07, 08, 09, 12 and 13): every hint of the 890 puzzles, first and later, every hint of the mistakes drill over the drill cards of his 40 games, and the hints of the 50 famous Brilliants, each against the board and the answer it stands before, by gate 549's own reading of the board. No check or capture is promised where the answer is none; no danger is named where the answer is a check; a player in check is told so, and how the answer ends it; a check is given to the piece that gives it; a mate hint gives a new fact and never the answer; 'short of defenders' only where more men attack than guard; the drill's quiet hint says the kind of move; a famous card never says 'You found'. The screen lines of the gate (the hint whole in the white bubble at his phone and at 320x568) are not in this file: gate 437 has the controls of that bubble.",
+ "gate": "gates/regress/549-puzzle-hints-fit-the-move-they-are-about.js",
+ "env": {
+  "CT_G549_BLOCKS": "words"
+ },
+ "checks": [
+  "^TC-PZ21[a-n] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the hints of the puzzles and of the drill",
+   "match": "^TC-PZ21[a-jn] "
+  },
+  {
+   "name": "the famous cards",
+   "match": "^TC-PZ21k "
+  },
+  {
+   "name": "the solved line of a card in check",
+   "match": "^TC-PZ21l "
+  },
+  {
+   "name": "the audit's own examples",
+   "match": "^TC-PZ21m "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-check-is-told-to-stop-their-mate-first",
+   "patch": "breaks/549-a-check-is-told-to-stop-their-mate-first.diff",
+   "why": "the mate they threaten is named before his own check is looked at, so 'Stop that first' stands over 22 answers that are a check",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill",
+    "the audit's own examples"
+   ]
+  },
+  {
+   "name": "in-check-and-not-told",
+   "patch": "breaks/549-in-check-and-not-told.diff",
+   "why": "a player in check is told what the reading meets on the rest of the board, and not that he is in check",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill",
+    "the solved line of a card in check",
+    "the audit's own examples"
+   ]
+  },
+  {
+   "name": "the-check-is-given-to-the-piece-that-moves",
+   "patch": "breaks/549-the-check-is-given-to-the-piece-that-moves.diff",
+   "why": "a discovered check is given to the piece that steps aside: 'Your pawn has a check'",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill",
+    "the audit's own examples"
+   ]
+  },
+  {
+   "name": "a-mate-hint-reads-the-task-back",
+   "patch": "breaks/549-a-mate-hint-reads-the-task-back.diff",
+   "why": "'Black to move: mate in 1' gets the hint 'There is mate in one.' again",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill"
+   ]
+  },
+  {
+   "name": "a-guarded-queen-is-short-of-defenders",
+   "patch": "breaks/549-a-guarded-queen-is-short-of-defenders.diff",
+   "why": "a queen with three guards that a bishop attacks is called short of defenders",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill",
+    "the audit's own examples"
+   ]
+  },
+  {
+   "name": "the-quiet-hint-always-says-the-worst-piece",
+   "patch": "breaks/549-the-quiet-hint-always-says-the-worst-piece.diff",
+   "why": "the drill asks for the move that improves the worst piece where the answer is a pawn or a king move",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill"
+   ]
+  },
+  {
+   "name": "a-famous-card-says-you-found-it",
+   "patch": "breaks/549-a-famous-card-says-you-found-it.diff",
+   "why": "a famous game's card says 'You found something better' before he has found anything",
+   "mustFailIn": [
+    "the famous cards"
+   ]
+  },
+  {
+   "name": "a-mate-hint-names-the-one-move",
+   "patch": "breaks/549-a-mate-hint-names-the-one-move.diff",
+   "why": "the hint of a mate in one names the piece also where that piece has one check only, which is the whole answer",
+   "mustFailIn": [
+    "the hints of the puzzles and of the drill"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

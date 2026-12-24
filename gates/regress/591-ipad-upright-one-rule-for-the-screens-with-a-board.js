@@ -1,6 +1,6 @@
 'use strict';
-// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366 - the first of them also from its Home Screen icon (real insets 24
-// and 20), and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change.
+// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366, all fifteen screens - the first of them also from its Home Screen
+// icon (real insets 24 and 20, nine screens), and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change (six screens).
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: a lesson in its demo, in practice and done; Tactics and Strategy at their first card, a motif solved; Puzzles in training, with a hint, solved and after a wrong move, and free play;
 //   the mistakes drill; a game against the computer after two moves of each side and one given up; Pass & Play; a live online game by a stand-in; Review on a move with its bubble closed and
@@ -26,11 +26,14 @@
 //   k  zero app errors
 // THE INSTRUMENT. The board is the widest grid of eight columns; a row is the buttons under the board that share one top; the card is the box with an edge or a ground of its own that ends next above
 // the board and holds its words. Buttons are found by their names, never by a hook this job added.
-// CT_G591_GEOS, CT_G591_SCREENS narrow a run (a part, never the suite); CT_G591_KEEP=<folder> keeps a picture and a dump of every screen.
+// CT_G591_GEOS, CT_G591_SCREENS narrow a run (a part, never the suite); CT_G591_KEEP=<folder> keeps a picture and the readings of every screen, and CT_G591_FROM=<folder> runs the checks
+// alone over readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase');
 const PADS=['w820h1180','w768h1024','w834h1194','w1024h1366','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
-const GEOS=(process.env.CT_G591_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G591_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G591_KEEP||'',TAG=process.env.CT_G591_TAG||'';
+const GEOS=(process.env.CT_G591_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G591_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G591_KEEP||'',FROM=process.env.CT_G591_FROM||'',TAG=process.env.CT_G591_TAG||'';
+// on a phone (nothing of it is there) six of the fifteen are enough, from the Home Screen icon the nine of different kinds
+const FEW=['demo','tactics','train','cpu','review','reviewwhy'],MORE=['demo','tactics','strategy','train','mistakes','cpu','review','reviewwhy','analysis'];
 const GUT=4,ROW=52,CARD=8.5;const r1=(v)=>Math.round(v*10)/10;
 // a live online game, White's side his, two moves played: the page's own cloud, stood in for (as gate 547's)
 const STUB=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam'};const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5','Nf3','Nc6'],chat:[],tc:{init:600,inc:0,label:'10 min'},moveAt:Date.now(),w:me,b:them,clk:{w:600000,b:600000}};
@@ -38,7 +41,7 @@ const STUB=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam'
   const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.push({}),30);return ()=>{};},gamePush:async(id,d)=>{setTimeout(()=>V.push(d),20);return true;},mmFind:async()=>true,mmCancel(){},gameLeave(){watch.length=0;}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 // everything the assertions read, in one look at the page
-const READ=()=>{const f=(v)=>Math.round(v*10)/10,cs=(e)=>getComputedStyle(e);const vis=(e)=>{const r=e.getBoundingClientRect();if(!(r.width>=1&&r.height>=1))return false;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=cs(n);if(c.display==='none'||c.visibility==='hidden'||c.opacity==='0')return false;}return true;};
+const READ=()=>{const f=(v)=>Math.round(v*10)/10,cs=(e)=>getComputedStyle(e);const vis=(e)=>{const r=e.getBoundingClientRect();if(!(r.width>=1&&r.height>=1))return false;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=cs(n);if(c.display==='none'||c.visibility==='hidden'||c.opacity==='0'||/inset\(50%\)/.test(c.clipPath||'') /* words for a screen reader only */)return false;}return true;};
   const box=(e)=>{const r=e.getBoundingClientRect();return {l:f(r.left),t:f(r.top),r:f(r.right),b:f(r.bottom)};};const nm=(e)=>(e.getAttribute('aria-label')||e.innerText||'').replace(/\s+/g,' ').trim().slice(0,48);
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&cs(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const top=(e)=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint((Math.max(0,r.left)+Math.min(innerWidth,r.right))/2,(Math.max(0,r.top)+Math.min(innerHeight,r.bottom))/2);return !!h&&(h===e||e.contains(h));};
@@ -55,55 +58,66 @@ const READ=()=>{const f=(v)=>Math.round(v*10)/10,cs=(e)=>getComputedStyle(e);con
   o.names=[...document.querySelectorAll('[data-ct="pbar-top"],[data-ct="pbar-bottom"]')].filter(vis).map(e=>{const q=e.getBoundingClientRect();const c=e.querySelector('[data-pcol]')||[...e.children].find(k=>k.tagName==='DIV'&&/\p{L}{2}/u.test(k.innerText||''));const s=c&&[...c.querySelectorAll('span,div')].find(k=>k.children.length===0&&/\p{L}{2}/u.test(k.textContent||''));if(!s)return null;const rg=document.createRange();rg.selectNodeContents(s);const r=rg.getBoundingClientRect();return {bar:f((q.top+q.bottom)/2),name:f((r.top+r.bottom)/2),t:s.textContent.slice(0,24),h:f(q.height),fs:parseFloat(cs(s).fontSize)};}).filter(Boolean);
   o.title=(()=>{const e=[...document.querySelectorAll('[data-ct="top-title"]')].find(vis);return e?(e.innerText||'').trim():null;})();return o;};
 // each screen: what it stores, how it is opened; its rows under the board by the names of the buttons that must be in them
-const ALL=(...re)=>re;
+// from, then: the screen grows out of the one before it by its own tap, so no new page is loaded for it
+const TRY=/^(✋ Now I'll try it|Now I'll try it)$/;
 const SCREENS={
   demo:{open:async b=>{await D.states['demo-m4'](b);},rows:[/^Forward a move$/,/^Next lesson/],card:'words',line:/^1\./},
-  practice:{open:async b=>{await D.states['practice-m0'](b);},rows:[/^More for this lesson$/,/^Next lesson/]},
+  practice:{open:async b=>{await D.states['practice-m0'](b);},from:'demo',then:async b=>{await D.tapBtn(b,TRY,600);},rows:[/^More for this lesson$/,/^Next lesson/]},
   tactics:{open:async b=>{await D.states['tactics'](b);},rows:[/^Show answer$/,/^Next motif$/]},
-  strategy:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});},rows:[/^Flip$/,/^Next idea$/]},
+  strategy:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});},from:'tactics',then:async b=>{await b.tapText(/^Strategy$/,{wait:600});},rows:[/^Flip$/,/^Next idea$/]},
   train:{open:async b=>{await Z.states['train'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
-  hint:{open:async b=>{await Z.states['train-hint'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
-  solved:{open:async b=>{await Z.states['train-solved'](b);},rows:[/^Reset$/,/^Next puzzle$/]},
+  hint:{open:async b=>{await Z.states['train-hint'](b);},from:'train',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show move$/,/^Next puzzle$/]},
+  solved:{open:async b=>{await Z.states['train-solved'](b);},from:'hint',then:async b=>{await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);},rows:[/^Reset$/,/^Next puzzle$/]},
   free:{open:async b=>{await Z.states['free-play'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
   mistakes:{store:SC.STORE,open:async b=>{await SC.SCREENS.mistakes(b);},rows:[/^Show move$|^Show$/,/^Next card$/]},
   cpu:{open:async b=>{await P.states['cpu-4ply'](b);},rows:[/^Forward$/],bars:true},
   pp:{open:async b=>{await P.states['pp-scholar-2ply'](b);},rows:[/^Forward$/],bars:true},
   online:{store:{ct_bril_reset_v1:'1'},url:'index.html?g=ABCDE',stub:true,open:async b=>{await b.settle(900);},rows:[/^Flip/],bars:true},
   review:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);},rows:[/^Next move$/],bars:true,review:true},
-  reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);},rows:[/^Next move$/],review:true,bubble:true},
-  analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-fab',700);},rows:[/Exit analysis/],review:true,ana:true},
+  reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await WHY(b);},from:'review',then:async b=>{await WHY(b);},rows:[/^Next move$/],review:true,bubble:true},
+  analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/Exit analysis/],review:true,ana:true},
 };
+const WHY=async b=>{R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);};
 const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
-module.exports={READ,SCREENS,STUB,own,GUT,ROW};
+/* the walk of the screens `names` of the table T at one size: each is handed to read(b,name,error). Screens with one store share a launch; a screen that grows out of the one before it is
+   reached by its tap, any other by a fresh page and its driver. o: geo, ins (real insets), gate (for the launch's name). Gate 593 walks with it too. */
+async function walk(T,names,o,read){const groups=[];for(const n of names){const s=T[n],k=JSON.stringify(s.store||0)+(s.own?'own':'')+(s.stub?n:'');const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
+  for(const gr of groups){const s0=T[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:o.geo,name:o.gate+'-'+o.geo+'-'+gr.n[0],dev:false,store:Object.assign({ct_pool:'3'},s0.own?own():(s0.store||{}))},o.ins?{realInsets:o.ins}:{})));if(s0.stub)await b.page.addInitScript(typeof s0.stub==='function'?s0.stub:STUB,s0.arg);
+    let at=null;for(const n of gr.n){const s=T[n];let err=null;try{if(at!==null&&s.then&&s.from===at)await s.then(b);else{await b.open(at===null?s.url:undefined);b._ctReview=null;await s.open(b);}at=n;await b.settle(700);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);at='';}
+      await read(b,n,err);}
+    await b.close();}}
+// the checks on one screen's readings o; out keeps them for the lines about all screens together
+function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.test(geo),T=geo+' '+n+': TC-LY37',S=SCREENS[n];out[n]=o;
+  const bd=o&&o.board,foot=o?o.vh-o.safeB:0,under=o&&bd?o.btn.filter(x=>x.t>=bd.b-0.5&&x.top):[],rows=S.rows.map(re=>{const k=under.find(x=>re.test(x.n));return k?under.filter(x=>Math.abs((x.t+x.b)/2-(k.t+k.b)/2)<=4):[];});
+  if(!L.say(!err&&!!bd&&bd.r-bd.l>=300&&rows.every(x=>x.length>0),T+'a DENOMINATOR the screen is up: a board '+(bd?r1(bd.r-bd.l)+' wide at '+bd.t:'missing')+', '+rows.map(x=>x.length+' buttons').join(' and ')+' under it'+(err?' ('+err+')':''),o&&{pad:o.pad,title:o.title,under:under.map(x=>x.n+' '+[x.l,x.t,x.r,x.b].join(',')).slice(0,12)}))return;
+  if(phone){const hs=[...new Set(rows.flat().map(x=>r1(x.b-x.t)))];L.say(o.pad===null&&!o.sheet&&hs.every(h=>h<=45.5),T+'j a phone has none of it: no mark, no sheet, its rows '+hs.join(' and ')+' tall, the board '+[bd.l,bd.t,r1(bd.r-bd.l)].join(','),{pad:o.pad,sheet:o.sheet});return;}
+  const L0=rows.map(x=>Math.min(...x.map(y=>y.l))-bd.l),R0=rows.map(x=>bd.r-Math.max(...x.map(y=>y.r)));
+  L.say(L0.every(v=>Math.abs(v-GUT)<=0.6)&&R0.every(v=>Math.abs(v-GUT)<=0.6),T+'b the rows are as wide as the board, 4 in from each edge: '+rows.map((x,i)=>r1(L0[i])+' and '+r1(R0[i])).join('; '),rows.map(x=>x.map(y=>y.n+' '+y.l+'..'+y.r)));
+  const H=rows.map(x=>[...new Set(x.map(y=>r1(y.b-y.t)))]),last=Math.max(...rows.flat().map(x=>x.b)),h=H[0][0],free=foot-last;const most=h>=ROW-0.1||(rows.length===2&&free-8<2*1+0.6)||rows.length===1;
+  L.say(H.every(x=>x.length===1&&Math.abs(x[0]-h)<=0.6)&&h>=43.9&&h<=ROW+0.6&&last<=foot+0.5&&most,T+'c every row is '+H.map(x=>x.join('/')).join(' and ')+' tall'+(h<ROW-0.6?' - all the room there is':'')+', the last ends '+r1(free)+' over the foot',{free});
+  if(!S.bars){   // the card or the bubble the eye meets: a box that is on top at its own middle. A lesson has its moves line between the card and the board, Review the evaluation bar
+    const les=n==='demo'||n==='practice',K=o.box.filter(x=>x.top&&x.words&&x.b<=bd.t+0.5&&x.r-x.l>=(bd.r-bd.l)*0.4&&(!les||x.rad>=8)).sort((a,z)=>les?(z.b-z.t)-(a.b-a.t):(z.b-a.b)||((z.b-z.t)-(a.b-a.t)))[0],gap=K?r1(bd.t-K.b):null,most2=les||S.review?48:CARD;
+    L.say(!!K&&Math.abs(K.l-bd.l-GUT)<=1&&Math.abs(bd.r-K.r-GUT)<=1&&gap>=0&&gap<=most2,T+'d the card is as wide as the board and rests on it: '+(K?[K.l,K.t,K.r,K.b].join(',')+', '+gap+' over it ("'+K.words.slice(0,40)+'")':'no card found'),o.box.filter(x=>x.words&&x.top).slice(0,6));}
+  // f: what he reads, and every label
+  const say=o.txt.filter(x=>!x.btn&&x.b<=bd.t+1&&x.t0>=46&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)&&x.t.length>=18&&!/^(Tactics|Strategy|Easy)$/.test(x.t)),small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
+  if(!S.bars)L.say(say.length>0&&say.every(x=>x.fs>=15)&&say.some(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
+  L.say(o.txt.length>=4&&!small.length,T+'f no word on the page is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
+  if(S.bars)L.say(o.names.length===2&&o.names.every(x=>Math.abs(x.bar-x.name)<=1.5),T+'g the names stand in the middle of their bars: '+o.names.map(x=>x.t+' '+x.name+' of '+x.bar).join('; '),o.names);
+  if(S.review){const hd=o.btn.filter(x=>x.t<(real?26+48:50)),has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
+  L.say(o.over<=1&&errs.length===0,T+'k nothing scrolls and no app error',{over:o.over,errs:errs.slice(0,3)});}
+// the lines about every screen of one iPad together
+function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=Math.max(...W.map(x=>x[1])),t=W.map(x=>x[2]);
+  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&Math.max(...t)-Math.min(...t)<=1.5,geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, starting at '+Math.min(...t)+(Math.max(...t)-Math.min(...t)>0.5?' to '+Math.max(...t):''),W);
+  const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]),pc=up.filter(k=>out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
+  L.say(ink.length>1&&new Set(ink.map(x=>x[1])).size===1&&ink[0][1].length>0,geo+': TC-LY37h the board\'s letters have one ink on every board: '+[...new Set(ink.map(x=>x[1]))].join(' AND '),ink);
+  L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.03,geo+': TC-LY37h the pieces have one size: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
+module.exports={READ,SCREENS,STUB,own,walk,GUT,ROW};
 if(require.main===module)L.run(async()=>{const names=Object.keys(SCREENS).filter(k=>!ONLY.length||ONLY.includes(k));if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G591_*: '+GEOS.join(',')+' '+names.join(',')+' - a part, never the suite');
+  if(FROM)L.note('CT_G591_FROM: the checks alone, over readings kept in '+FROM+' - no browser, never the suite');
   for(const geo of GEOS){const phone=PHONES.includes(geo),real=/r$/.test(geo),out={};
-    const groups=[];for(const n of names){const s=SCREENS[n],k=JSON.stringify(s.store||0)+(s.own?'own':'')+(s.stub?n:'');const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
-    for(const gr of groups){const s0=SCREENS[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g591-'+geo+'-'+gr.n[0],dev:false,store:Object.assign({ct_pool:'3'},s0.own?own():(s0.store||{}))},INS[geo]?{realInsets:INS[geo]}:{})));if(s0.stub)await b.page.addInitScript(STUB);
-      let first=true;for(const n of gr.n){const T=geo+' '+n+': TC-LY37';let o=null,err=null;try{if(first){await b.open(s0.url);first=false;}else await b.open();b._ctReview=null;await SCREENS[n].open(b);await b.settle(700);o=await b.page.evaluate(READ);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);first=false;}
-        if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
-        out[n]=o;const S=SCREENS[n],bd=o&&o.board,foot=o?o.vh-o.safeB:0,under=o&&bd?o.btn.filter(x=>x.t>=bd.b-0.5&&x.top):[],rows=S.rows.map(re=>{const k=under.find(x=>re.test(x.n));return k?under.filter(x=>Math.abs((x.t+x.b)/2-(k.t+k.b)/2)<=4):[];});
-        if(!L.say(!err&&!!bd&&bd.r-bd.l>=300&&rows.every(x=>x.length>0),T+'a DENOMINATOR the screen is up: a board '+(bd?r1(bd.r-bd.l)+' wide at '+bd.t:'missing')+', '+rows.map(x=>x.length+' buttons').join(' and ')+' under it'+(err?' ('+err+')':''),o&&{pad:o.pad,title:o.title,under:under.map(x=>x.n+' '+[x.l,x.t,x.r,x.b].join(',')).slice(0,12)}))continue;
-        if(phone){const hs=[...new Set(rows.flat().map(x=>r1(x.b-x.t)))];L.say(o.pad===null&&!o.sheet&&hs.every(h=>h<=45.5),T+'j a phone has none of it: no mark, no sheet, its rows '+hs.join(' and ')+' tall, the board '+[bd.l,bd.t,r1(bd.r-bd.l)].join(','),{pad:o.pad,sheet:o.sheet});continue;}
-        const L0=rows.map(x=>Math.min(...x.map(y=>y.l))-bd.l),R0=rows.map(x=>bd.r-Math.max(...x.map(y=>y.r)));
-        L.say(L0.every(v=>Math.abs(v-GUT)<=0.6)&&R0.every(v=>Math.abs(v-GUT)<=0.6),T+'b the rows are as wide as the board, 4 in from each edge: '+rows.map((x,i)=>r1(L0[i])+' and '+r1(R0[i])).join('; '),rows.map(x=>x.map(y=>y.n+' '+y.l+'..'+y.r)));
-        const H=rows.map(x=>[...new Set(x.map(y=>r1(y.b-y.t)))]),last=Math.max(...rows.flat().map(x=>x.b)),h=H[0][0],free=foot-last;const most=h>=ROW-0.1||(rows.length===2&&free-8<2*1+0.6)||rows.length===1;
-        L.say(H.every(x=>x.length===1&&Math.abs(x[0]-h)<=0.6)&&h>=43.9&&h<=ROW+0.6&&last<=foot+0.5&&most,T+'c every row is '+H.map(x=>x.join('/')).join(' and ')+' tall'+(h<ROW-0.6?' - all the room there is':'')+', the last ends '+r1(free)+' over the foot',{free});
-        out[n].rowH=h;
-        if(!S.bars){const c=o.box.filter(x=>x.words&&x.b<=bd.t+0.5&&x.r-x.l>=(bd.r-bd.l)*0.4).sort((a,z)=>z.b-a.b)[0],card=S.line&&c?o.box.filter(x=>x.words&&x.b<=c.t+12&&x!==c).sort((a,z)=>z.b-a.b)[0]:c;
-          const rest=n==='demo'||n==='practice'?o.box.filter(x=>x.rad>=8&&x.words&&x.b<=bd.t+0.5):null;const K=rest?rest.sort((a,z)=>(z.b-z.t)-(a.b-a.t))[0]:card;const gap=K?r1(bd.t-K.b):null,most2=rest?48:S.review?48:CARD;
-          L.say(!!K&&Math.abs(K.l-bd.l-GUT)<=1&&Math.abs(bd.r-K.r-GUT)<=1&&gap>=0&&gap<=most2,T+'d the card is as wide as the board and rests on it: '+(K?[K.l,K.t,K.r,K.b].join(',')+', '+gap+' over it ("'+K.words.slice(0,40)+'")':'no card found'),o.box.filter(x=>x.words).slice(0,6));}
-        // f: what he reads, and every label
-        const say=o.txt.filter(x=>!x.btn&&x.b<=bd.t+1&&x.t0>=46&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)&&x.t.length>=18&&!/^(Tactics|Strategy|Easy)$/.test(x.t)),small=o.txt.filter(x=>x.fs<13);
-        if(!S.bars)L.say(say.length>0&&say.every(x=>x.fs>=15)&&say.some(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
-        L.say(o.txt.length>=4&&!small.length,T+'f no word on the page is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.map(x=>x.fs))+')',small.slice(0,8));
-        if(S.bars)L.say(o.names.length===2&&o.names.every(x=>Math.abs(x.bar-x.name)<=1.5),T+'g the names stand in the middle of their bars: '+o.names.map(x=>x.t+' '+x.name+' of '+x.bar).join('; '),o.names);
-        if(S.review){const hd=o.btn.filter(x=>x.t<(real?26+48:50)),has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
-        L.say(o.over<=1&&b.errs.length===0,T+'k nothing scrolls and no app error',{over:o.over,errs:b.errs.slice(0,3)});}
-      await b.close();}
-    if(!phone){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=Math.max(...W.map(x=>x[1])),t=W.map(x=>x[2]);
-      L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&Math.max(...t)-Math.min(...t)<=1.5,geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, starting at '+Math.min(...t)+(Math.max(...t)-Math.min(...t)>0.5?' to '+Math.max(...t):''),W);
-      const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]),pc=up.filter(k=>out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
-      L.say(ink.length>1&&new Set(ink.map(x=>x[1])).size===1&&ink[0][1].length>0,geo+': TC-LY37h the board\'s letters have one ink on every board: '+[...new Set(ink.map(x=>x[1]))].join(' AND '),ink);
-      L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.13,geo+': TC-LY37h the pieces have one size: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
-  }
+    if(FROM)for(const n of names){let o=null;try{o=JSON.parse(fs.readFileSync(path.join(FROM,TAG+geo+'-'+n+'.json'),'utf8'));}catch(e){L.note(geo+' '+n+': no reading kept');continue;}one(geo,n,o,null,[],out);}
+    else await walk(SCREENS,names.filter(n=>!((phone&&!FEW.includes(n))||(real&&!MORE.includes(n)))),{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g591'},async(b,n,err)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
+      if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
+      one(geo,n,o,err,b.errs,out);});
+    if(!phone)all(geo,out);}
 },'G591');

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17195,7 +17195,7 @@
+@@ -17352,7 +17352,7 @@
        const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
    useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
      (async()=>{

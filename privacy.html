@@ -54,7 +54,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="short-free">You can use the app without an account. What it keeps then stays on your device.</li>
 <li data-s="short-account">If you sign in with Google, your progress is kept in your account too, so it is there on your other devices.</li>
 <li data-s="short-ads">There are no ads and no trackers, and we do not sell your data.</li>
-<li data-s="short-ai">Photo to board and Ask why are switched on for the developer's own account only, so no photo and no question of yours goes to Google's Gemini service.</li>
+<li data-s="short-ai">Photo to board and Ask why are switched on for the developer's own account only, so no photo and no question of yours goes to an AI service such as Google's Gemini or Anthropic's Claude.</li>
 <li data-s="short-delete">You can delete your account, and what is in it, in the app at any time.</li>
 </ul>
 
@@ -85,7 +85,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h3>Your progress and settings</h3>
 <p data-s="prog-what"><b>What:</b> This is what goes into your account:</p>
 <ul data-list="synced">
-<li data-sync="ct_learnprog ct_train ct_lessonfin ct_lastlesson" data-s="sync-lessons">Lesson progress: the lines you have learned, your opening training, the lessons you finished and the last one you opened.</li>
+<li data-sync="ct_learnprog ct_train ct_lessonfin ct_firststeps ct_lastlesson" data-s="sync-lessons">Lesson progress: the lines you have learned, your opening training, the lessons you finished, your place in First steps and which of its lessons are done, and the last lesson you opened.</li>
 <li data-sync="ct_daily ct_daily3 ct_achv" data-s="sync-daily">Your daily goals, streaks and achievements.</li>
 <li data-sync="pz ct_pzshown" data-s="sync-puzzles">Puzzle progress: the puzzles you solved or were shown, your points and your puzzle streak.</li>
 <li data-sync="ct_tacsolved" data-s="sync-tactics">Your ticks in Tactics &amp; strategy.</li>
@@ -95,9 +95,11 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-sync="ct_mymistakes ct_mybrilliancies" data-s="sync-cards">Your saved mistakes and brilliant moves: the position, the move and a sentence about it.</li>
 <li data-sync="ct_followbril" data-s="sync-followed">The brilliant moves of players you follow, with their usernames.</li>
 <li data-sync="ct_coachgames" data-s="sync-coachgames">Your coach games, with their notes.</li>
+<li data-sync="ct_pasted" data-s="sync-pasted">The newest 20 games you pasted into Review and the last 30 games you finished here (against the computer, in Pass &amp; Play or online), with their game reviews while there is room.</li>
 <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
 <li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
 <li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
+<li data-sync="ask18" data-s="sync-ask18">Whether you said that you are 18 or older, for Ask why.</li>
 <li data-sync="theme skin ct_pieceSet ct_depth ct_hideEval ct_evalgraph ct_sound hintprefs" data-s="sync-settings">Settings: board colors, style, piece set, board depth, the evaluation bar and graph, sound, and hint preferences.</li>
 <li data-sync="games" data-s="sync-codes">The codes of your online games.</li>
 </ul>
@@ -105,7 +107,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="prog-where"><b>Where:</b> In Google Cloud Firestore, our database, under your user ID.</p>
 <p data-s="prog-seen"><b>Who sees it:</b> No other player. We can open the database, for example to look into a problem you tell us about.</p>
 <p data-s="prog-long"><b>How long:</b> Until you delete your account. Signing out does not remove it from your account.</p>
-<p data-s="prog-remove"><b>To remove it:</b> Delete your account. A Chess.com or Lichess account you remove in Review leaves your account too.</p>
+<p data-s="prog-remove"><b>To remove it:</b> Delete your account. A Chess.com or Lichess account, or a game you pasted or played here, that you remove in Review leaves your account too.</p>
 </div>
 
 <div class="kind">
@@ -113,10 +115,9 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="nosync">These are not in your account. They stay on this device, also when you are signed in:</p>
 <ul data-list="device">
 <li data-device="acctgames" data-s="only-imported">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
-<li data-device="ct_pasted" data-s="only-pasted">The games you paste into Review, and the last 30 games you finish here: against the computer, in Pass &amp; Play or online. The app cannot fetch these again.</li>
+<li data-s="only-pasted">Games you pasted that are older than your newest 20. The app cannot fetch these again.</li>
 <li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
-<li data-device="ct_firststeps" data-s="only-firststeps">Your place in First steps, and which of its lessons you have finished.</li>
-<li data-device="ct_evalcache ct_anapart ct_acctwait ct_spots" data-s="only-reviews">Your game reviews (the engine's work, move by move).</li>
+<li data-device="ct_evalcache ct_anapart ct_acctwait ct_spots" data-s="only-reviews">Your other game reviews (the engine's work, move by move).</li>
 <li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
 <li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul>
@@ -188,12 +189,28 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let opponents video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
 </div>
 
-<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the app draws the scan buttons and Ask why for the developer's
-     own account alone, and the two server functions refuse every other account. Gate 569 TC-SC4c reads these sentences: each one that names Gemini says whose account. -->
-<h2>Photo to board and Ask why</h2>
-<p data-s="ai-owner">Photo to board (reading a position from a photo) and Ask why (a question about a move in a review) are switched on for the developer's own account only. On every other account, and when nobody is signed in, the app does not show them.</p>
-<p data-s="ai-yours">No photo and no question of yours goes to Google's Gemini service: our server asks it for the developer's own account alone, and refuses every other account before it reads, counts or sends anything.</p>
+<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answer 281 A): the app draws the two scan buttons for the developer's own account alone,
+     and the server function refuses every other account. Gate 569 TC-SC4c reads these sentences: each one that names Gemini says whose account. -->
+<h2>Photo to board</h2>
+<p data-s="ai-owner">Photo to board (reading a position from a photo) is switched on for the developer's own account only. On every other account, and when nobody is signed in, the app does not show it.</p>
+<p data-s="ai-yours">No photo and no question of yours goes to Google's Gemini service: our server sends it photos from the developer's own account alone, and refuses every other account before it reads, counts or sends anything.</p>
 <p data-s="ai-before">Until this was switched off, a signed-in player could send a photo of a board. We kept none of these photos. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse; nothing but the developer's own account sends anything there now.</p>
+
+<!-- batch 18 SC7 (jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23; his answer 292 A): Claude answers Ask why. It is built and not open: chess.jsx ASK_LIVE_DEFAULT is
+     false. The day it opens, "ask-shut" goes, and the short list, the device list and the daily counts say the new state: claude/agents/sc7/the-day-it-opens.md. Gates 518 and 571
+     are red until the page and the app's switch agree. -->
+<h2>Ask why</h2>
+<p data-s="ask-shut">Ask why, which answers a question about a move in a review, is not open to players yet. Today only the developer's own account has it, and the app shows it to nobody else. This is what happens once it is open.</p>
+<div class="kind" data-kind="ask">
+<h3>Your questions to Claude</h3>
+<p data-s="ask-who">Ask why is answered by Claude, an AI made by Anthropic. Our server asks it; your device does not.</p>
+<p data-s="ask-what"><b>What:</b> Your question, the position on the board, the moves of the game, and your last questions about that game with their answers. The names of the players, the clock times and the notes in the game are left out.</p>
+<p data-s="ask-why"><b>Why:</b> So that you get an answer.</p>
+<p data-s="ask-age">It is for players who say they are 18 or older. The app asks you once, before your first question, and keeps your yes in your account. It does not ask for your date of birth.</p>
+<p data-s="ask-where"><b>Where:</b> Our server passes your question on and keeps neither the question nor the answer. Its log keeps how long the two were and what they cost, without a name. Your questions and answers stay on your own device.</p>
+<p data-s="ask-long"><b>How long:</b> Anthropic says it deletes what it was sent within 30 days, unless it has to look into misuse or the law asks for more, and that it does not train its AI with it.</p>
+<p data-s="ask-remove"><b>To remove it:</b> To take your yes back, open the menu, then More settings, and switch off "Ask why: I am 18 or older". No question is sent after that.</p>
+</div>
 
 <div class="kind" data-kind="counts" data-store="_limits">
 <h3>Daily counts</h3>
@@ -228,6 +245,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="svc-stripe"><strong>Stripe</strong>: only when you open Manage subscription.</li>
 </ul>
 <p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> is asked by our server, not by your device, and for the developer's own account only.</p>
+<p data-s="svc-claude" data-host="api.anthropic.com"><strong>Anthropic</strong>, whose Claude answers Ask why, is asked by our server too, not by your device.</p>
 <p data-s="svc-protect">Firebase and Stripe work for us, and their terms bind them to protect your data at least as well as this page says. The other services get only what stands beside their names, and they follow their own privacy policies.</p>
 <p data-s="svc-none">There are no ads and no analytics in the app. It sets no cookies of its own and sends no notifications. We do not sell your data. The chess engine runs on your own device.</p>
 
@@ -236,7 +254,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="sec-rules">Rules in our database decide who may read what: your progress, only you; a game and its calls, only its two players. No way of storing or sending data is perfectly safe.</p>
 
 <h2>Signing out on a shared device</h2>
-<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and game reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The games you pasted and the game you are in the middle of are only on the device too, and so are the games you finished here. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
+<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and their reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The game you are in the middle of is only on the device too, and so are pasted games older than your newest 20. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
 
 <h2>Deleting your account</h2>
 <p data-s="del-how">Open the app, tap the round Account button at the top of Home, beside the menu, and tap <strong>Delete account</strong>. The page <a href="./delete-account.html">Delete your account</a> has every step, what is deleted, and what is kept and for how long.</p>
@@ -253,14 +271,15 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="changes">When this policy changes, the date at the top of the page changes with it.</p>
 
 <h2>Credits</h2>
-<p data-s="cred-engine">The chess engine in the app is <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, by the Stockfish developers, in its form for browsers, <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>. Both are free software under the <a href="https://github.com/official-stockfish/Stockfish/blob/master/Copying.txt">GNU General Public License, version 3</a>. The two names lead to their source code.</p>
+<p data-s="cred-engine">The chess engine in the app is <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, by the Stockfish developers, in its form for browsers, <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>. Both are free software under the <a href="./licenses.html#gpl-3">GNU General Public License, version 3</a>. The two names lead to their source code.</p>
 <p data-s="cred-pieces">Four styles of pieces in the app were drawn by other people, who let everybody use them:</p>
 <ul>
 <li data-s="cred-classic"><b>Classic:</b> Colin M.L. Burnett. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
 <li data-s="cred-merida"><b>Merida:</b> Armando Hernandez Marroquin. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
-<li data-s="cred-chessnut"><b>Chessnut:</b> Alexis Luengas. License: <a href="https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt">Apache License 2.0</a>.</li>
-<li data-s="cred-spatial"><b>Spatial:</b> Maurizio Monge. License: <a href="https://github.com/maurimo/chess-art/blob/main/LICENSE">MIT License</a>.</li>
+<li data-s="cred-chessnut"><b>Chessnut:</b> Alexis Luengas. License: <a href="./licenses.html#apache-2">Apache License 2.0</a>.</li>
+<li data-s="cred-spatial"><b>Spatial:</b> Maurizio Monge. License: <a href="./licenses.html#mit">MIT License</a>.</li>
 </ul>
+<p data-s="cred-licenses">The <a href="./licenses.html">Licenses</a> page has each license word for word, also with no connection.</p>
 
 <h2>Contact</h2>
 <p data-s="contact">Questions about your data or this policy? Write to us: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>. The <a href="./support.html">Support</a> page has answers to common questions.</p>

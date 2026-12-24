@@ -1,0 +1,78 @@
+{
+ "job": "the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23",
+ "about": "batch 18 #557 B8, HM22 (the second app audit's B2-10, B2-11 and B4-09): the coach's pick is the first lesson not learned of a short list for the player's level; the Mastery plan counts lines, keeps its button while lines are left, shows a lesson never opened before it asks for its moves and gives five sound openings when the choice is left to the app; the lock says what stays free, and New game says what Coach mode does. Graded: gate 579, the lists over sixty days in node, the pick on 7 January at three levels, the plan at seven moments on his phone and at 320x568, two of the steps between them by hand, the five openings, the lock and New game at four sizes. NOT covered: which lesson comes first for whom (the audit's reading), a computer window.",
+ "gate": "gates/regress/579-the-coach-picks-by-level-and-the-plan-says-its-rule.js",
+ "env": {},
+ "checks": [
+  "TC-HM22[a-mz]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-lists",
+   "match": "^node: TC-HM22[a-d] "
+  },
+  {
+   "name": "the-pick",
+   "match": "^his phone: TC-HM22e "
+  },
+  {
+   "name": "the-plan",
+   "match": "^(his phone|320x568): TC-HM22[fg] "
+  },
+  {
+   "name": "by-hand",
+   "match": "^his phone: TC-HM22[hi] "
+  },
+  {
+   "name": "picked-for-him",
+   "match": "^his phone: TC-HM22j "
+  },
+  {
+   "name": "the-lock",
+   "match": "^(his phone|320x568): TC-HM22k "
+  },
+  {
+   "name": "new-game",
+   "match": "TC-HM22[lm] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-pick-is-the-days-turn-again",
+   "patch": "breaks/579-the-pick-is-the-days-turn-again.diff",
+   "why": "the coach's pick is the day's turn in the list of every lesson of a group again, so a beginner is offered Bishop & Knight Mate on 7 January and a lesson he has learned comes back",
+   "mustFailIn": [
+    "the-lists",
+    "the-pick"
+   ]
+  },
+  {
+   "name": "one-line-today-takes-the-button-away",
+   "patch": "breaks/579-one-line-today-takes-the-button-away.diff",
+   "why": "one line played clean takes the lesson's button away for the day, though three of its lines are left",
+   "mustFailIn": [
+    "the-plan",
+    "by-hand"
+   ]
+  },
+  {
+   "name": "a-lesson-never-opened-is-tested-at-once",
+   "patch": "breaks/579-a-lesson-never-opened-is-tested-at-once.diff",
+   "why": "the plan asks for the moves of a lesson he has never seen",
+   "mustFailIn": [
+    "the-plan",
+    "by-hand"
+   ]
+  },
+  {
+   "name": "the-lock-does-not-say-what-stays-free",
+   "patch": "breaks/579-the-lock-does-not-say-what-stays-free.diff",
+   "why": "the lock says the free looks are used and leaves the player to think that Coach mode and the reviews are gone too",
+   "mustFailIn": [
+    "the-lock"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

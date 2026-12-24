@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f1bffd68..a971a94f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7783,3 +7783,3 @@ const hasCodes=(t)=>/\bO-O\b|(?:\u2026|\.\.\.)[KQRBNa-hO]|\b[KQRBN]?[a-h]?[1-8]?
+ function FadeBox({ct,style,children}){const ref=useRef(null);const [more,setMore]=useState(false);const check=()=>{const e=ref.current;setMore(!!e&&e.scrollTop+e.clientHeight<e.scrollHeight-1);};
+-  useLayoutEffect(check);const m=more?'linear-gradient(#000 calc(100% - 36px),transparent)':undefined;
++  useLayoutEffect(check);const m=undefined;
+   return(<div ref={ref} data-ct={ct} data-more={more?'1':undefined} className="scroll" onScroll={check} style={{overflowY:'auto',WebkitMaskImage:m,maskImage:m,...style}}>{children}</div>);}

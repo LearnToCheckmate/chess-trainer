@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index aa967932..8cd0e61a 100644
+index cad2444..faa9089 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16610,5 +16610,5 @@ function AppMain(){
-         </>)}
+@@ -23558,3 +23558,3 @@ function AppMain(){
        </div>);})()}
--      {pzLow&&!wide&&(()=>{
-+      {false&&(()=>{
-         /* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, his q25 answer C): in the mistakes drill THE ROW OF THE
-            NINE TYPES sits in this room above the board - the room the one board height leaves (82 at 375x761, 54 at 320x568) - so it costs the board
+-      {pzLow&&!wide&&!padUp&&_pzSlot()}{/* LY37: on an upright iPad it is drawn inside pz-top, over the card */}
++      {false&&!padUp&&_pzSlot()}{/* LY37: on an upright iPad it is drawn inside pz-top, over the card */}
+       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(

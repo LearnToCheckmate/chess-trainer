@@ -1,0 +1,46 @@
+{
+ "job": "six-lessons-that-are-missing-2026-12-23",
+ "about": "LS41 (#557, batch 18 B22 and B11; his answer A on question 286, 23 Dec 2026, part 2; the second app audit's B2-12 and its recheck). Six new lessons at the end of the later lessons, each with a first card, a plan, a note with a reason under every move and one or two side lines: Against the Caro-Kann, Against the Scandinavian, Against the French and Against the Pirc for White, Against the London and Stop the four move mate for Black. Gate 588 reads them in Node with the app's own rules (legal, written as the app writes them, the opening's own names and codes, gate 526's readers for the notes, no new repeat, where they stand on the page), with the app's own engine at depth 18 (every taught move within half a pawn of the best, the score at each line's end inside the band its words stand for), and on the screen at 375x761 with his insets and at 320x568 (the page, the rows, the first card, the More sheet, the demo, practice). NOT covered: whether a reason is a good one for a beginner (a second reader's), his own phone.",
+ "gate": "gates/regress/588-six-lessons-that-were-missing.js",
+ "checks": ["^TC-LS41[a-q] "],
+ "build": "auto",
+ "situations": [
+  {"name": "the six are there", "match": "^TC-LS41a "},
+  {"name": "legal moves", "match": "^TC-LS41b "},
+  {"name": "names and move orders", "match": "^TC-LS41c "},
+  {"name": "notes and boards", "match": "^TC-LS41[de] "},
+  {"name": "no new repeat", "match": "^TC-LS41f "},
+  {"name": "where they stand", "match": "^TC-LS41g "},
+  {"name": "every taught move by the engine", "match": "^TC-LS41h "},
+  {"name": "the score at each line's end", "match": "^TC-LS41i "},
+  {"name": "on his phone", "match": "^TC-LS41[j-q] kunal761 "},
+  {"name": "on the smallest phone", "match": "^TC-LS41[j-q] se "}
+ ],
+ "breaks": [
+  {
+   "name": "the-tree-before",
+   "patch": "breaks/588-the-tree-before.diff",
+   "why": "the six lessons are not there, as before: no lesson against the Caro-Kann, the Pirc or the London, and the four move mate from White's side only",
+   "mustFailIn": ["the six are there", "names and move orders", "where they stand", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "a-taught-move-that-loses-a-piece",
+   "patch": "breaks/588-a-taught-move-that-loses-a-piece.diff",
+   "why": "against the London the lesson teaches 9...Nxe5, a natural move that loses a piece to 10.dxe5, where it taught 9...Bb7; its note is untouched",
+   "mustFailIn": ["every taught move by the engine", "the score at each line's end"]
+  },
+  {
+   "name": "a-note-names-the-wrong-man",
+   "patch": "breaks/588-a-note-names-the-wrong-man.diff",
+   "why": "against the French 11.h5 is said to hit the bishop, where it hits the knight",
+   "mustFailIn": ["notes and boards"]
+  },
+  {
+   "name": "they-stand-at-the-foot-of-their-sections",
+   "patch": "breaks/588-they-stand-at-the-foot-of-their-sections.diff",
+   "why": "the six have no rank, so each stands among the lessons nobody looks for",
+   "mustFailIn": ["where they stand"]
+  }
+ ],
+ "timeoutSec": 1800
+}
