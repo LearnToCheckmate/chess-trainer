@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7440,7 +7440,7 @@
+ function fastDeal(list,D,w,now){const W=w||{},today=dayNo(now),by=new Map((list||[]).map(e=>[e.fen,e])),st=(f)=>W[f]&&W[f].again?againState(W[f],today):'',due=[...by.keys()].filter(f=>st(f)==='back'),of=(k,fs,done)=>({k,cards:fs.map(f=>by.get(f)),at:Math.max(0,done.indexOf(false)),done});
+   if(due.length)return of('due',due,due.map(()=>false));const did=(f)=>!!D&&!!W[f]&&W[f].t>=D.made,old=D?D.cards.filter(f=>by.has(f)):[];if(old.some(did)&&!old.every(did))return of('on',old,old.map(did));
+   const next=[...by.keys()].filter(f=>!W[f]).slice(0,FAST_SET);if(next.length)return {...of('new',next,next.map(()=>false)),deal:true};
+-  const all=[...by.keys()].filter(f=>st(f)!=='wait').slice(0,FAST_SET),again=all.length?all:[...by.keys()].slice(0,FAST_SET);return {...of('again',again,again.map(()=>false)),deal:true};}
++  const all=[...by.keys()].slice(0,FAST_SET),again=all.length?all:[...by.keys()].slice(0,FAST_SET);return {...of('again',again,again.map(()=>false)),deal:true};}
+ const fastDoor=(Q)=>{const n=Q.cards.length,d=Q.done.filter(Boolean).length;return Q.k==='due'?(n===1?'1 is back today':n+' are back today'):Q.k==='on'?d+' of '+n+' done':Q.k==='again'?(n===1?'It is done':'All done'):'';};
+ const FAST_NAME='Moves made too fast';
+ const fastPut=(e)=>{const g=fromFEN(spotFen(e.fen)),mv=uciToMove(g,e.uci);return mv?{fen:e.fen,uci:e.uci,missed:1,at:[[e.gid,e.ply,e.date]],last:e.last,sol:[spotSan(g,mv)],reply:[],from:[],also:[[]],only:[false],cps:[e.cp],took:e.took}:null;};
