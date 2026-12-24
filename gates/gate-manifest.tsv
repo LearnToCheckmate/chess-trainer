@@ -528,3 +528,5 @@
 517-the-front-page.js	required	557	2026-12-24	build__1797783639411	gates/regress/517-the-front-page.js - THE WEBSITE'S FRONT PAGE SAYS WHAT HE PICKED, OPEN	WB2 and WB10: gates 517 and 523 (the front page; the store pictures by one command)
 523-the-store-pictures.js	required	557	2026-12-24	build__1797783639411	gates/regress/523-the-store-pictures.js - ONE COMMAND MAKES EVERY PICTURE THE TWO STORES	WB2 and WB10: gates 517 and 523 (the front page; the store pictures by one command)
 549-puzzle-hints-fit-the-move-they-are-about.js	required	557	2026-12-24	build__1797783639411	gates/regress/549-puzzle-hints-fit-the-move-they-are-about.js - A HINT FITS THE MOVE IT 	PZ21: gate 549 (puzzle hints fit the move they are about)
+575-read-chess-notation-explains-three-more-signs.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here (Discover, the n	LS39 and LS44: gates 575 and 603
+603-the-ticks-of-first-steps-follow-the-account.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here (First steps ans	LS39 and LS44: gates 575 and 603
