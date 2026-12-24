@@ -13,6 +13,7 @@
 //   TC-UN1a the reader itself, on a few lines written here: every way of using a name that is nowhere is found (read, written, in a tag, in braces, one that is there but inside another function), and nothing else is
 //   TC-UN1b chess.jsx   TC-UN1c the bundle under test (CT_APP)   TC-UN1d the page's own scripts in index.html, lessons.js and sw.js
 //   TC-UN1e DENOMINATOR: each of those files was read, with its names
+// CONTROL-RECORD: 27a5b2d6 2026-12-24 total=11 red=2 scope=trial:8650080adeb0 how=#557, seat B5: the shadow's name back inside AppMain (breaks/601-the-shadow-stands-inside-the-main-screen-again.diff; its chess.jsx, md5 dbdd6f892a14, through CT_SRC): TC-UN1b and TC-UN1c red, each naming SHADOW_CARD; the tree itself 11 of 11
 // CT_SRC names another chess.jsx (a control). A NEW NAME OF THE BROWSER goes into BROWSER, once it is known that Safari on his iPhone has it.
 const L=require('../lib');const fs=require('fs'),path=require('path'),crypto=require('crypto');const ES=require('../node_modules/esbuild');
 const ROOT=path.join(__dirname,'..','..'),SRC=path.resolve(process.env.CT_SRC||path.join(ROOT,'chess.jsx')),APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js'));
