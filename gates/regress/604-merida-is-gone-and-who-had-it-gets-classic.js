@@ -4,7 +4,7 @@
 //
 // WHY [#557 batch 18 B15, LY41; jobs/merida-leaves-the-piece-styles-and-classic-names-its-freer-license-2026-12-24; Kunal's answer A to question 310, 11:53am ET, 24 Dec 2026]: Merida's drawings
 // stand under the GPL alone, and they sat inside the app's own file. He takes the style out. Classic stays; what its license page says is the job's other half and waits (claude/agents/LY41-557.md).
-// GEOMETRY: the four styles in Look and feel at his phone (kunal761, R19), at 320x568 (se), sideways (w812h375r), on an iPad upright (w820h1180) and on a computer (w1280h800); the rest at his phone.
+// GEOMETRY: the four styles in Look and feel at his phone (kunal761, R19), at 320x568 (se), sideways with his phone's insets (w812h375r), on an iPad upright (w820h1180) and on a computer (w1280h800); the rest at his phone.
 // INPUT SPACE: every drawing in the bundle under test and in the iPhone app's web part made from it; the saved value on a phone, in the account, in another tab, and handed over from a former
 //   address; six styles against six styles with every order of change times. NEVER VISITS: a phone that still runs the old app (it keeps Merida until it has the new one); Firestore itself;
 //   board-reader-1.js, which names the style among the drawings it learned from and holds none of them.
@@ -99,7 +99,7 @@ L.run(async()=>{
     L.say(!!got&&v==='classic'&&!!up&&up.s==='0'&&await ev(b,()=>localStorage.getItem('ct_sound'))==='0',T+TC+'k his other phone chose the style that is gone, later than this one\'s Spatial: after the pull this phone has "'+(v||await HERE(b))+'" (and the other setting that came with it), and the account has "'+((up||await far()||{}).p)+'"',{got,up});
     await b.open();await till(b,()=>ev(b,()=>!!window.__ctSyncPulled),9000);await b.settle(800);const v2=await HERE(b),f2=await far();
     L.say(v2==='classic'&&!!f2&&f2.p==='classic',T+TC+'l opened again it is still "'+v2+'" here and "'+(f2||{}).p+'" in the account',{v2,f2});errs(b,T+'signed in ');await b.close();}
-  if(on('look'))for(const geo of (process.env.CT_G604_GEOS||'kunal761,se,w812h375r,w820h1180,w1280h800').split(',')){const T=geo+' ',b=await L.launch({geo,name:'g604-look-'+geo,dev:false,store:PLAIN});await b.open();await openLook(b);const k=await ev(b,LOOK);if(SHOT)await b.shot(SHOT+'-'+geo);
+  if(on('look'))for(const geo of (process.env.CT_G604_GEOS||'kunal761,se,w812h375r,w820h1180,w1280h800').split(',')){const T=geo+' ',side=geo==='w812h375r',b=await L.launch(Object.assign(L.geoOpts({geo:side?'w812h375':geo,name:'g604-look-'+geo,dev:false,store:PLAIN}),side?{realInsets:'0,21,47,47'}:null));await b.open();await openLook(b);const k=await ev(b,LOOK);if(SHOT)await b.shot(SHOT+'-'+geo);
     const c=k?k.c:[],one=c.length===4&&c.every(x=>Math.abs(x.y-c[0].y)<0.6&&Math.abs(x.w-c[0].w)<0.8&&Math.abs(x.h-c[0].h)<0.6);
     L.say(one&&Math.abs(c[0].x-k.row.l)<0.8&&Math.abs(c[3].r-k.row.r)<0.8&&c.every(x=>x.w>=44&&!x.cut),T+TC+'m the four styles stand in one row that fills its width ('+(k?k.row.l+' to '+k.row.r:'none')+'), each '+(c[0]?c[0].w+' by '+c[0].h:'?')+', and no name is cut',k&&{row:k.row,c});errs(b,T);await b.close();}
 },'604-merida-is-gone-and-who-had-it-gets-classic');
