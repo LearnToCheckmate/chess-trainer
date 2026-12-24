@@ -14,13 +14,15 @@
 // is part of the page the summary covers, so for it TC-951d asks what is on top where it stood. Either one missing is red (the pairs break the-move-words-never-open).
 // RE-KEYED [#557 batch 18, B4, RV64, his A on question 274]: THE DARK SHEET WITH "Tap to close." IS A TABLET'S NOW (820x1180, added here), whose sentence stands in the column under the
 // board. On an upright phone the rest of the text opens under the sentence inside the white bubble (rev-why-sheet inside rev-grade-sheet): TC-951b asks for it there (GEO.holds 'rest').
+// RE-KEYED [#557 batch 18, B20, LY37, his A on question 282]: AN UPRIGHT IPAD HAS THE WHITE BUBBLE TOO, over its board (gate 591), so at 820x1180 the rest of the text opens under the sentence
+// inside it as on a phone, and no size of this gate draws the dark sheet any more. What it was about is unchanged: words of the move screen left over the summary.
 // CONTROL: the tree before the fix (chess.jsx with reviewView out of the effect's dependency list) reds the after-summary assertions.
 // CONTROL-RECORD: 11ea95a4 2026-12-08 total=19 red=3 scope=trial:3bcfdd285290 how=(run at a545fd5e) #555 B3, the tree before the fix (a545fd5e's chess.jsx, no reviewView in the sheet's reset effect): TC-951d red at kunal761 (sheet 359px wide over the summary), 320x568 (304) and 761x375 (745); TC-951e passes there because the open sheet covers the grade sheet
 // CONTROL-RECORD: 11ea95a4 2026-12-08 total=19 red=2 scope=trial:308ee741761b how=(run at a545fd5e) #555 B3, the first fix only (the move sheet closes, the grade sheet does not): TC-951e red at kunal761 and 320x568, where the grade sheet stays painted over the summary
 'use strict';
 const L=require('../lib');
 const R=require('../drive/review');
-const GEO={kunal761:{geo:'kunal761',tag:'kunal761',holds:'rest'},se:{geo:'se',tag:'320x568',holds:'rest'},land:{geo:{w:761,h:375,safe:'',label:'761x375'},tag:'761x375',holds:'bubble'},tab:{geo:'w820h1180',tag:'820x1180',holds:'sheet'}};
+const GEO={kunal761:{geo:'kunal761',tag:'kunal761',holds:'rest'},se:{geo:'se',tag:'320x568',holds:'rest'},land:{geo:{w:761,h:375,safe:'',label:'761x375'},tag:'761x375',holds:'bubble'},tab:{geo:'w820h1180',tag:'820x1180',holds:'rest'}};
 const LONG_PLY=30;   // 15...Nxd7, "It allows mate in two: 16.Qb8 with check, ...": the longest sentence of the game's slips
 // the sideways bubble as painted: its words, its own way to hide them, and where it stands
 const bubble=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-side-bubble"]')].find(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(x).visibility!=='hidden';});if(!e)return null;
