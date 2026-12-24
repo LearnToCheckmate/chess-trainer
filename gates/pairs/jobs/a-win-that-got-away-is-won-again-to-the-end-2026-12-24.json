@@ -41,6 +41,14 @@
    ]
   },
   {
+   "name": "a-right-move-is-blamed",
+   "patch": "breaks/607-a-right-move-is-blamed.diff",
+   "why": "where the engine saw late that the win was not there, the bubble says that his best move threw it away",
+   "mustFailIn": [
+    "node (won, lost, not won, and the move that did it)"
+   ]
+  },
+  {
    "name": "a-third-repetition-goes-on",
    "patch": "breaks/607-a-third-repetition-goes-on.diff",
    "why": "the same position a third time does not end the try, so he can go to and fro for ever",

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7299,7 +7299,7 @@
+@@ -7300,7 +7300,7 @@
    const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
    if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
    const next=all.filter(k=>!W[k]||!(W[k].ok||W[k].again)),ks=kind==='endings'?next:next.slice(0,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}

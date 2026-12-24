@@ -10,7 +10,8 @@
 //   TC-DR16b won: mate whatever the numbers say; a queen more from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
 //   TC-DR16c lost again: under a pawn ahead, and a pawn is not under it.
 //   TC-DR16d not won: stalemate, the same position a third time and not the second, too few pieces, a blocked position, fifty moves.
-//   TC-DR16e the move that did it is the one that cost most of the winning chances, the later of two alike, of a draw the last; Try again starts at the board before it.
+//   TC-DR16e the move that did it is the one that cost most of the winning chances, the later of two alike, never one the engine would have played itself, of a draw the last; Try again starts at the board
+//            before it.
 //   TC-DR16f what is dealt: ten, the newest first, none twice, none that is no win after all; it goes on at the first one not won; a win that needed no second try never comes again.
 //   TC-DR16g the others come back once, alone, on their day, 3 to 7 days later.
 //   TC-DR16h the question: what became of it in his game, by what was left of the lead, on the clock, or with no move to blame; and its short form.
@@ -20,12 +21,13 @@
 //   TC-DR16p the question on the screen: the title, "Win 1 of 3", whose move it is, the bubble; nothing cut, nothing under 12 points, the board at its full size.
 //   TC-DR16q one played right to the end against the app's own engine: the app answers every move, it is won, and the bubble says what it took. The board does not move from the question to the end.
 //   TC-DR16r the same one thrown away on purpose first: the game stops, the bubble names the move and why, Try again puts the board one move back; won then, it is kept to come back once.
-//   TC-DR16s stalemate and a third repetition end it as not won and say so, and a new queen wins it (the engine's answers made up in this file).
+//   TC-DR16s stalemate and a third repetition end it as not won and say so, a new queen wins it, and one that is no win after all is said to be none and not dealt again (the engine's answers made up here).
 //   TC-DR16t left and opened again it goes on at the first one not won, closed and opened again too; the way back leads to the page.
 //   TC-DR16u Hint names no move, Show names it, Reset starts anew, Flip turns the board; one the answer was shown of comes back.
 //   TC-DR16v with no engine his move goes back and the bubble says so.
 //   TC-DR16w zero app errors in every session.
-//   TC-DR16x the button of the card on Trouble spots opens it, over the made-up player of gates/drive/whole-games.js, and Back leads there again.
+//   TC-DR16x the button of the card on Trouble spots opens it, over the made-up player of gates/drive/whole-games.js, and Back leads there again; a win whose day has come is counted on Review, on the page
+//            and on the button, and asked alone.
 // Parts of the page half: CT_G607_PARTS=p,s,t,u,v,d (p holds q and r, d is x); sizes: CT_G607_GEOS. The driving is in gates/drive/play-again.js. NOT COVERED: how long the engine needs on his phone (400,000 positions a move at the most: TRY_NODES).
 const L=require('../lib'),E=require('../engine-extract.js'),PA=require('../drive/play-again.js'),WG=require('../drive/whole-games.js');
 console.log('607-a-win-that-got-away-is-won-again-to-the-end: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
@@ -67,10 +69,11 @@ L.run(async()=>{
    const quiet=(n)=>{const P=play('4k3/8/8/8/8/8/4K3/R7 w - - 0 1',['Ra2']);P[1]={...P[1],history:Array(n).fill({san:'Ra2',move:{fr:0,fc:0,tr:0,tc:0}})};return is(P,[500,500],'w');};L.say(quiet(100)==='drawn fifty'&&quiet(99)==='-','TC-DR16d a hundred half-moves without a capture or a pawn move: '+quiet(100)+'; ninety-nine: '+quiet(99),{});}
 
   // ── e: the move that did it
-  {const R=play('4k3/pppppppp/8/8/8/8/PPPPPPPP/R3K3 w - - 0 1',['a3','a6','b3','b6','c3','c6']),f=(S,e)=>E.tryFault(R,S,'w',e||{k:'lost',by:'lead'});
+  {const R=play('4k3/pppppppp/8/8/8/8/PPPPPPPP/R3K3 w - - 0 1',['a3','a6','b3','b6','c3','c6']),f=(S,e,right)=>E.tryFault(R,S,'w',e||{k:'lost',by:'lead'},right);
    const a=f([1000,500,500,480,480,90,90]),b=f([1000,1000,1000,300,300,90,90]),c=f([300,200,200,200,200,200,200]),d=f([200,200,200,200,200,200,200]),z=f([300,0,300,300,300,300,300],{k:'drawn',by:'repetition'});
    L.say(a===5&&b===3&&c===1,'TC-DR16e the move that did it is the one that cost most of the winning chances: from 10 ahead to 5 is less than from 4.8 to 0.9 (his third, at place '+a+'), from 10 to 3 more than from 3 to 0.9 (his second, '+b+'), and the only one that cost anything ('+c+')',{a,b,c});
    L.say(d===5&&z===5,'TC-DR16e of moves that cost the same it is the last ('+d+'), and of a draw the last one too, whatever came before it ('+z+')',{d,z});
+   const S5=[1000,500,500,480,480,90,90],r=[f(S5,null,i=>i===5),f(S5,null,i=>i!==3),f(S5,null,()=>true),f(S5,{k:'drawn',by:'stalemate'},()=>true)];L.say(r.join()==='1,3,-1,5','TC-DR16e a move the engine would have played itself is never the one that did it: without the third it is the first, then the second, and with none left there is none ('+r.join(', ')+'; a draw is still his last move)',{r});
    const B=E.tryBack(R,[1,2,3,4,5,6,7],5);L.say(B.P.length===5&&B.S.join()==='1,2,3,4,5'&&B.P[4]===R[4]&&B.P[4].turn==='w','TC-DR16e Try again starts at the board before it, his turn: '+B.P.length+' positions of '+R.length+' are kept',{});}
 
   // ── f, g: what is dealt
@@ -134,8 +137,8 @@ L.run(async()=>{
    // thrown away on purpose
    await uci('f3f4');await at(/to level\. Try again$/,20000);const x=await read(),B1=await board();await shot('lost-'+g);
    L.say(x.msg.startsWith('\u2717 Kxf4 lets the win go. It allows a5: you go from ')&&/ to level\. Try again$/.test(x.msg)&&x.line==='Not won yet','TC-DR16r '+g+' the king takes the pawn on f4 as it did in the game: "'+x.msg+'", and the count box says "'+x.line+'"',{msg:x.msg,line:x.line});
-   L.say(!!x.again&&x.again.h>=43.5&&x.again.whole&&!!x.hint&&x.hint.off&&x.reset.name==='Try again','TC-DR16r '+g+' Try again stands whole in the bubble, '+(x.again?Math.round(x.again.w)+' by '+Math.round(x.again.h):'-')+' to the finger, and on the curled arrow; while it stands so there is no hint to ask for',{again:x.again,reset:x.reset});
-   await tap('away-again',500);const y=await read(),B2=await board();L.say(y.msg==='Here you played Kxf4. Find a better move.'&&!y.again&&y.line==='White to move','TC-DR16r '+g+' it puts the board one move back and says what it was: "'+y.msg+'"',{});
+   L.say((low?!x.again&&x.hid<=1:!!x.again&&x.again.h>=43.5&&x.again.whole)&&!!x.hint&&x.hint.off&&x.reset.name==='Try again'&&x.reset.h>=43.5,'TC-DR16r '+g+(low?' the words take the whole of the small bubble, and Try again is the curled arrow, ':' Try again stands whole in the bubble, '+(x.again?Math.round(x.again.w)+' by '+Math.round(x.again.h):'-')+' to the finger, and on the curled arrow, ')+Math.round(x.reset.w)+' by '+Math.round(x.reset.h)+'; while it stands so there is no hint to ask for',{again:x.again,reset:x.reset,hid:x.hid});
+   await tap(low?'drill-reset':'away-again',500);const y=await read(),B2=await board();L.say(y.msg==='Here you played Kxf4. Find a better move.'&&!y.again&&y.line==='White to move','TC-DR16r '+g+' it puts the board one move back and says what it was: "'+y.msg+'"',{});
    // and won, to the end
    const said=await run(RUN,'h2h4');await rest(400);await at(/In your game/,15000);const z=await read(),B3=await board();await shot('won-'+g);
    L.say(said.length===3&&said.slice(0,-1).every(m=>/^Black answers \S+\. You are still winning\. Your move\.$/.test(m))&&/^Won/.test(said[said.length-1]),'TC-DR16q '+g+' the pawn runs from h2 to h6 with the app answering each move, six half-moves far ahead, and it is won: "'+said.join('" "')+'"',{said});
@@ -146,13 +149,15 @@ L.run(async()=>{
    await uci('d1d8');await at(/^Won\. Rd8 is mate/);const c=await read(),B5=await board(),kc=kept(c,MATE);L.say(/^Won\. Rd8 is mate\./.test(c.msg||'')&&!!kc&&kc.ok===1,'TC-DR16q '+g+' the mate wins at once, and won at the first try it is done with: "'+c.msg+'"',{msg:c.msg,kc});
    L.say(!!B0&&[B1,B2,B3,B4,B5].every(x=>x===B0),'TC-DR16q '+g+' the board does not move: '+[B0,B1,B2,B3,B4,B5].join(' | ')+' (asked, thrown away, tried again, won, the next one, won)',{});await close('run '+g);}
   if(PART('s')){// the engine's answers, made up: the rook goes to and fro and the king with it, White five ahead all the while
-   const RK='4k3/8/8/8/8/8/4K3/R7 w - - 0 1',QU='8/P7/8/8/8/2k5/8/K7 w - - 0 1',T=Object.assign(PA.table(E,RK,['Ra2','Ke7','Ra1','Ke8','Ra2','Ke7','Ra1','Ke8'],500),PA.table(E,PAT,['Qf8'],900),PA.table(E,QU,['a8=Q','Kb3'],900)),list=[win('s1',PAT,'Qf7',{after:0,res:'drawn',lead:10}),win('s2',RK,'Kd2',{date:D-DAY,lead:5}),win('s3',QU,'Kb1',{date:D-2*DAY,lead:9})];
+   const RK='4k3/8/8/8/8/8/4K3/R7 w - - 0 1',QU='8/P7/8/8/8/2k5/8/K7 w - - 0 1',NO='4k3/7p/8/8/8/8/3PK3/8 w - - 0 1',T=Object.assign(PA.table(E,NO,['Ke3','Ke7'],80),PA.table(E,RK,['Ra2','Ke7','Ra1','Ke8','Ra2','Ke7','Ra1','Ke8'],500),PA.table(E,PAT,['Qf8'],900),PA.table(E,QU,['a8=Q','Kb3'],900)),list=[win('s1',PAT,'Qf7',{after:0,res:'drawn',lead:10}),win('s2',RK,'Kd2',{date:D-DAY,lead:5}),win('s3',QU,'Kb1',{date:D-2*DAY,lead:9}),win('s4',NO,'d4',{date:D-3*DAY,lead:3.2})];
    await K.launch('draws','kunal761',{table:T});await enter(list);await uci('f2f7');await at(/^\u2717/);const x=await read();await shot('stalemate-kunal761');
    L.say(x.msg==='\u2717 Not won. '+E.TRY_DRAW.stalemate+' Try again'&&x.line==='Not won yet'&&!kept(x,PAT),'TC-DR16s stalemate ends it as not won and says so: "'+x.msg+'"; nothing is kept of it',{msg:x.msg,work:x.work});
    await tap('away-again',500);await rest(300);await uci('f2f8');const w=await at(/^Won/);L.say(/^Won\. Qf8 is mate\./.test(w),'TC-DR16s tried again, one move before it, it is won: "'+w+'"',{});await rest(300);await tap('drill-next',700);
    const said=await K.line(['a1a2','a2a1','a1a2','a2a1']),z=await read();await shot('three-times-kunal761');
    L.say(said.length===4&&said.slice(0,3).every(m=>/^Black answers K/.test(m))&&z.msg==='\u2717 Not won. '+E.TRY_DRAW.repetition+' Try again','TC-DR16s the rook goes to and fro and the first board stands there a third time after four moves of his: "'+z.msg+'"',{said,msg:z.msg});
-   await rest(300);await tap('drill-next',700);await K.b.move('a7','a8',350);await K.b.page.locator('[aria-label="Queen"],[aria-label="queen"]').first().click({timeout:3000}).catch(()=>{});await at(/^Won/);const w3=await read();L.say(/^Won\. a8=Q makes a new queen\./.test(w3.msg||'')&&w3.line==='Won'&&!!(kept(w3,QU)||{}).ok,'TC-DR16s a pawn that becomes a queen wins it on the spot, a queen more and far ahead: "'+w3.msg+'"',{msg:w3.msg,line:w3.line});await close('draws');}
+   await rest(300);await tap('drill-next',700);await K.b.move('a7','a8',350);await K.b.page.locator('[aria-label="Queen"],[aria-label="queen"]').first().click({timeout:3000}).catch(()=>{});await at(/^Won/);const w3=await read();L.say(/^Won\. a8=Q makes a new queen\./.test(w3.msg||'')&&w3.line==='Won'&&!!(kept(w3,QU)||{}).ok,'TC-DR16s a pawn that becomes a queen wins it on the spot, a queen more and far ahead: "'+w3.msg+'"',{msg:w3.msg,line:w3.line});
+   await rest(300);await tap('drill-next',700);const n0=await read();await uci('e2e3');const no=await at(/closer look/,20000);await K.enter(list);const n1=await read();
+   L.say(n0.count==='Win 4 of 4'&&no==='A closer look finds no clear win here after all. Go on to the next one. Try again'&&n1.count==='Win 2 of 3','TC-DR16s one that the first reading took for a win and is none: he played the best move there is and is not told he threw it away ("'+no+'"); it is not dealt again ("'+n0.count+'", then "'+n1.count+'")',{no,n0:n0.count,n1:n1.count});await close('draws');}
   if(PART('t')){await K.launch('leave');await enter(W3);await tap('drill-next',700);await uci('d1d8');await at(/^Won/);await rest(300);await tap('pz-back',800);const p=await read();L.say(p.title!=='Wins that got away'&&!p.msg,'TC-DR16t the way back leaves the practice',{title:p.title});
    const a=await enter(W3);L.say(a.count==='Win 1 of 3'&&a.msg===txt(E.tryAsk(W3[0],'wins')),'TC-DR16t the second one is won and the first is not: opened again it goes on at "'+a.count+'"',{count:a.count});await tap('drill-next',700);await at(/^Won\. Rd8/,8000);const s=await read();L.say(s.count==='Win 2 of 3'&&s.line==='Won'&&/^Won\. Rd8 is mate\./.test(s.msg||''),'TC-DR16t and the one he won stands there as won: "'+s.msg+'"',{line:s.line,msg:s.msg});
    await K.b.open();await rest(400);const c=await enter(W3);await tap('drill-next',700);const c2=await read();L.say(c.count==='Win 1 of 3'&&c2.line==='Won','TC-DR16t closed and opened again, the app still knows ("'+c.count+'", then "'+c2.line+'")',{});
@@ -163,6 +168,10 @@ L.run(async()=>{
   if(PART('v')){await K.launch('no-engine','kunal761',{opts:{engineFail:'all'}});const q=await enter([W3[0]]);await uci('h2h4');const m=await at(/engine did not answer/,20000),x=await read(),f=(await K.b.engineFail()).failed;L.say(f>0&&/^The chess engine did not answer\. Try that again\./.test(m)&&x.line==='White to move'&&q.line==='White to move','TC-DR16v with no engine to answer ('+f+' failed to start) his move goes back and it is his turn: "'+m+'"',{m,line:x.line,f});await close('no-engine');}
   if(PART('d')){const G=await WG.player(E);await K.launch('door','kunal761',{player:G});await K.page();const w=await K.b.page.evaluate(()=>{const e=document.querySelector('[data-ct="away-play"]');return e?e.textContent.replace(/\s+/g,' ').trim():null;});await tap('away-play',500);const q=await K.up(),n=new Set(E.awayList(G.rows,G.W).map(e=>E.tryKey(e.fen))).size;
    L.say(w==='Win them now'&&q.title==='Wins that got away'&&q.count==='Win 1 of 3'&&n===3&&/^You are /.test(q.msg||''),'TC-DR16x the card\'s button, "'+w+'", opens the practice of his eight wins that got away: four games slipped in one position, one in another, and three stopped in a third, so there are '+n+': "'+q.count+'", "'+q.msg+'"',{w,n,title:q.title,count:q.count,msg:q.msg});
-   await tap('pz-back',900);const p=await read();L.say(p.spots&&!p.msg,'TC-DR16x and Back leads to Trouble spots again',{title:p.title});await close('door');}
+   await tap('pz-back',900);const p=await read();L.say(p.spots&&!p.msg,'TC-DR16x and Back leads to Trouble spots again',{title:p.title});await close('door');
+   // one he won ten days ago at the second try: its day has come
+   const f=E.awayList(G.rows,G.W)[0].fen,k=E.tryKey(f);await K.launch('due','kunal761',{player:G,store:{ct_spotwork:{s:{wins:{at:Date.now()-10*DAY,p:{[k]:E.tryMark(undefined,k,Date.now()-10*DAY,true,'wins')}}},said:{}}}});const T=(c)=>K.b.page.evaluate((c)=>{const e=document.querySelector('[data-ct="'+c+'"]');return e?e.textContent.replace(/\s+/g,' ').trim():null;},c);
+   await K.b.tile('Review');await rest(700);const t0=await T('spots-count');await K.page();const t1=await T('spots-of'),t2=await T('away-play');await tap('away-play',500);const u=await K.up();
+   L.say(t0==='1 due'&&/ \u00b7 1 .*due/.test(t1||'')&&/^Win them now ?1 due today$/.test(t2||'')&&u.count==='Win 1 of 1','TC-DR16x a win whose day has come is counted on Review ("'+t0+'"), on the page ("'+t1+'") and on the button ("'+t2+'"), and it is asked alone: "'+u.count+'"',{t0,t1,t2,count:u.count});await close('due');}
   }catch(e){L.say(false,'TC-DR16q could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));await K.stop();}}
 },'607-a-win-that-got-away-is-won-again-to-the-end');

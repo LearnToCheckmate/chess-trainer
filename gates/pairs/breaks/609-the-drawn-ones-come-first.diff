@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7294,7 +7294,7 @@
+@@ -7295,7 +7295,7 @@
     tryMark is what a finished one leaves behind. A win that needed no second try is done with; the others come back once, 3 to 7 days later, by the rule of the mistakes drill (spotMark). An ending held or
     won comes back once in any case. */
  function tryDeal(list,kind,D,w,now,no){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won')&&!(no&&no(tryId(e))));
