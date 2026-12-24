@@ -21,6 +21,11 @@
 // CT_G617_ONLY=fn,counts,page,words takes some of the parts. CT_ROOT=<a tree> reads another tree's files (a control).
 // KNOW ITS LIMIT: the database, the push service and the callable's own frame are stand-ins; that Google's recursiveDelete takes what lies under a document is its documentation, not seen here. That the
 // deployed function answers is seen at his sitting (claude/agents/wb-b15/console-steps.md, step 2).
+// CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=13 scope=env:CT_ROOT=b18-int@a67e4fcc how=AC23 (batch 18, B2), THE TREE BEFORE (functions, page, app and papers of a67e4fcc): no such function, no list, ten counters that write their endings by hand, the papers with Google's tool; only TC-AC23l is green (both switches are off); this tree 14/0
+// CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=2 scope=env:CT_ROOT=the-tree+617-a-count-is-not-on-the-list.diff how=AC23 (batch 18, B2), the break a-count-is-not-on-the-list: TC-AC23h (a ninth count is written and stays) and TC-AC23i (read in the source) red
+// CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-another-player-can-be-named.diff how=AC23 (batch 18, B2), the break another-player-can-be-named: TC-AC23c red (none of the other player's 14 documents is left)
+// CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-it-answers-while-the-account-is-in-use.diff how=AC23 (batch 18, B2), the break it-answers-while-the-account-is-in-use: TC-AC23f red
+// CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=6 scope=env:CT_ROOT=the-tree+617-what-lies-under-the-customer-stays.diff how=AC23 (batch 18, B2), the break what-lies-under-the-customer-stays: TC-AC23c, d, e, f, g and k red (the subscriptions, their invoices, the payments and the checkouts stay)
 const L=require('../lib'),S=require('../drive/server'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G617_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const ROOT=process.env.CT_ROOT||path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},J=JSON.stringify;
