@@ -1,3 +1,5 @@
+import os
+ROOT=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..'))   # the repository, wherever it is checked out
 # writes store/pages/proof.tsv: id, kind, where, proof, why. Kinds: code (the text stands in that file), none (the text stands in none of these files),
 # page (a service's own page says so), gate (a gate of the suite holds it), his (Kunal's to say or to fill in), text (nothing is claimed).
 rows=[]
@@ -15,6 +17,10 @@ G441='441-the-privacy-page-says-what-is-synced.js'
 FIRE='https://firebase.google.com/support/privacy';GEM='https://ai.google.dev/gemini-api/docs/usage-policies';LOGS='https://docs.cloud.google.com/logging/docs/buckets'
 GHP='https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages';STR='https://github.com/invertase/stripe-firebase-extensions/blob/next/firestore-stripe-payments/POSTINSTALL.md'
 via='read through the search tool on 23 Dec 2026'
+G569='569-gemini-serves-the-owners-account-only.js'   # batch 18 SC4: Photo to board and Ask why are on the developer's own account only
+OWN=C(J,'const scanOn=devOn,askOn=devOn;','the app draws both for the account with the developer\'s mark and for no other')
+REFS=C(F,'throw new HttpsError("permission-denied", OWNER_ONLY.scan);','our server refuses every other account\'s photo')
+REFA=C(F,'throw new HttpsError("permission-denied", OWNER_ONLY.ask);','and every other account\'s question')
 # ── privacy.html ──
 P('updated',X('the day the words were last changed; the check compares it with said.tsv'))
 P('intro',X('what the page is; the check holds it to it: every kind of data has its five answers, every address the app talks to is named'))
@@ -23,7 +29,7 @@ P('short-free',C(J,"const syncSave=(over)=>{const C=typeof window!=='undefined'?
 P('short-account',C(J,"C.save({ctProgress:prog})","the progress is saved to the account"),C(I,"C._save    = async function(d){ const u=auth.currentUser; if(!u) return;","only for a signed-in player"))
 NOADS=N('chess.jsx index.html sw.js functions/index.js','google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook','no advertising or tracking code in anything the app runs')
 P('short-ads',NOADS,H('we do not sell your data','a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)'))
-P('short-ai',C(F,'{inline_data: {mime_type: "image/jpeg", data: b64}},','the photo goes to Gemini'),C(F,'body: JSON.stringify({contents: [{role: "user", parts: [{text: ASK.askPrompt(a)}]}]}),','the question goes to Gemini'),C(J,"const [sA,sB]=await Promise.all([C.scanBoard(b64)",'only after a photo was picked'),C(J,"onClick={()=>{if(canSend)onSend(String(draft).trim());}}",'only after a tap on Ask'))
+P('short-ai',OWN,REFS,REFA,GA(G569,'TC-SC4d','holds that a player has neither, signed in or not'))
 P('short-delete',C(J,'data-ct="acct-delete-go"','the button in the Account sheet'),C(I,'C._deleteAccount = async function(){','what it does'))
 P('dev-what',C(J,'const STORE_KIND={','the lists and records the device keeps, by name'),C(J,"const PZKEY='chesstrainer.progress.v1'",'the puzzle progress'),C(J,"ACCT_IDB='ct', ACCT_IDB_OS='acctgames'",'the fetched games, in the browser\'s database'),C(J,"const CC_CACHE_KEY='ct_country';",'the countries of players'),C(J,"const PASTE_K='ct_pasted'",'pasted games'),C(J,"const KEPT_KEY='ct_keptgame'",'the game in progress'))
 P('dev-why',C(J,'function keptLoad(){','read back when the app opens; every record above has its own such reader'))
@@ -41,7 +47,7 @@ P('prog-what',C(J,"const SYNC_KEYS=['ct_learnprog'",'the list itself'),GA(G441,'
 SK=C(J,"const SYNC_KEYS=['ct_learnprog'",'in the list of what is synced')
 P('sync-lessons',C(J,"case 'ct_learnprog':",'comes down from the account'),SK)
 P('sync-daily',C(J,"case 'ct_daily3':",'comes down from the account'),SK)
-P('sync-puzzles',C(J,"C.save({pz:{...o,streakAt:pzStreakAtRef.current}});",'goes up to the account'))
+P('sync-puzzles',C(J,"try{C.save({pz:pzForSync()});}catch(e){}",'goes up to the account (the line as it stands since AC17)'))
 P('sync-tactics',C(J,"if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co))",'the ticks of two devices are put together (AC13)'),SK)
 P('sync-rating',C(J,"case 'ct_rating':",'comes down from the account'),SK)
 P('sync-level',C(J,"case 'ct_elo':",'the level'),C(J,"case 'ct_bot':",'the opponent'),SK)
@@ -52,7 +58,7 @@ P('sync-coachgames',C(J,"case 'ct_coachgames':",'comes down from the account'),S
 P('sync-coach',C(J,"case 'ct_coachtargets':",'comes down from the account'),C(J,'C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)})','the free looks used'))
 P('sync-names',C(J,"if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;",'goes up to the account'),SK)
 P('sync-handle',C(I,'if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});','the username is in the account'))
-P('sync-settings',C(J,'const p=C.save({theme,skin,hintprefs:readHintPrefs()});','goes up to the account'),SK)
+P('sync-settings',C(J,'const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs()});','goes up to the account (the line as it stands since AC17)'),SK)
 P('sync-codes',C(I,"const remember=async function(){ try{ await setDoc(doc(db,'users',u.uid), {games:arrayUnion(code)",'the code is added to the account'))
 P('prog-why',C(J,'C.load().then(d=>{if(dead)return;','each device reads it when it opens'))
 P('prog-where',C(I,"await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };",'one document under the user ID'))
@@ -64,7 +70,7 @@ P('only-imported',C(J,"ACCT_IDB='ct', ACCT_IDB_OS='acctgames'",'kept in the brow
 P('only-pasted',C(J,"const PASTE_K='ct_pasted'",'kept on the device'))
 P('only-kept',C(J,"const KEPT_KEY='ct_keptgame'",'kept on the device'))
 P('only-reviews',C(J,"for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}",'kept on the device'),C(J,"const ACCT_WAIT_K='ct_acctwait';",'and what a review found while the app still asks whose account the game is from (RV65)'))
-P('only-askwhy',C(J,"useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);",'kept on the device'))
+P('only-askwhy',C(J,"useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);",'kept on the device'),OWN)
 P('only-feedback',C(J,'const FB_CLOUD_SEND = false;','not sent anywhere'),C(J,"localStorage.setItem('ct_feedback',JSON.stringify(fbMap));",'the thumbs, kept on the device'))
 P('meet-signedin',C(J,"const SIGN_ASK={scan:'Sign in to scan a board'",'friends, nearby and tournaments ask for it'),C(I,"C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');",'so does an online game'))
 P('game-what',C(I,"const data={code:cd,status:'waiting',moves:[],result:null,chat:[],tc:tc||null,",'the record of a game'),C(I,"me.rating=Math.round(meta.rating);me.rgames=Math.max(0,Math.round(meta.rgames||0));}\\n        const now=Date.now();",'rating and number of rated games'),C(J,"C.gameChat(og.id,{uid:cloudUser.uid,name:(cloudUser.name||'Player'),text:t.slice(0,240),t:Date.now()});",'a message'))
@@ -101,16 +107,10 @@ P('call-ip',C(J,"const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1
 P('call-where',C(I,"if(nc) ps.push(setDoc(doc(db,'games',id,'call','signal'), c, {mergeFields:Object.keys(c)}));",'the call record of the game'),C(R,'allow read, delete: if isPlayerOf(game());','the two players'))
 P('call-long',C(J,"const d={rtc:{from:cloudUser.uid,id:sess,offer:{type:offer.type,sdp:offer.sdp},answer:null,hangup:null,ts:Date.now()}};",'the next call writes over it'),C(J,"C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid})}).catch(()=>{});}};",'hanging up only marks it'),C(I,"try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}",'deleted with the account'))
 P('call-remove',C(I,"try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}",'deleted with the account'),C(J,'<span>Let opponents video call me</span>','the switch'),C(J,"declined:'noring'",'declined without ringing'))
-P('scan-what',C(J,'accept="image/*" capture="environment"','the camera, or a picture he picks'),C(J,'const max=1024; let w=img.naturalWidth','at most 1,024 points on its longer side'))
-P('scan-why',C(J,'setScanCheck({fen0:String(fen).trim(),grid:scanGridOf(fen)','the board he can then play or study'))
-P('scan-where',C(F,'exports.scanBoard = onCall(','our server'),C(F,'{inline_data: {mime_type: "image/jpeg", data: b64}},','to Gemini'),N('functions/index.js','.bucket(|getStorage','the server never writes a file'))
-P('scan-long',C(F,'logger.info("scan ok " + v.fen','the position'),C(F,'logger.info("scan refused: " + String(parsed.reason || "").slice(0, 200));','or the reason'),G(LOGS,'log entries in the _Default bucket are kept for 30 days unless another time is set',via+'; Kunal has set no other time as far as the repository shows'),G(GEM,'Google keeps prompts, context and output for 55 days to find misuse',via))
-P('scan-remove',G(LOGS,'30 days',via),G(GEM,'55 days',via))
-P('ask-what',C(J,"const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv",'what the app sends'),C(J,"pgn:pgnPublic(review.pgn||'')||'',history:_qa.slice(-4)",'the game with its names, and four questions'),C(A,'const ASK_HISTORY = 4;','four'))
-P('ask-why',C(A,'You are a friendly chess coach answering one question about a game','what the server asks of Gemini'))
-P('ask-where',C(F,'exports.askWhy = onCall(','our server'),C(F,'body: JSON.stringify({contents: [{role: "user", parts: [{text: ASK.askPrompt(a)}]}]}),','to Gemini'),C(F,'return {answer};','the answer goes back and nothing is written down'),C(J,"useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);",'kept on the device'))
-P('ask-long ask-remove',G(GEM,'Google keeps prompts, context and output for 55 days to find misuse',via))
-P('cnt-what',C(F,'const ref = admin.firestore().collection("_limits").doc(uid);','the counter'),C(F,'if (!(await underLimit(req.auth.uid + "_scan", SCAN_PER_DAY))) {','photos'),C(F,'if (!(await underLimit(req.auth.uid + "_ask", ASK_PER_DAY))) {','questions'))
+P('ai-owner',OWN,C(J,"const devOn=cloudDev||harnessDev;",'the mark: the account\'s own document says dev, which only the Firebase console can write'),C(R,"allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);",'no player can give it to themself'),C(J,"{scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2'",'the two scan buttons of New game'),C(J,'{askOn&&<button data-ct="rev-ask-open"','Ask why in a review'),GA(G569,'TC-SC4d','holds it signed out and for a signed-in player'))
+P('ai-yours',C(F,'return !!(d && d.exists === true && (d.data() || {}).dev === true);','whose account it is'),REFS,REFA,C(J,'if(!file||!scanOn) return;','the app sends no photo for anybody else'),GA(G569,'TC-SC4a','holds that every other account is refused before anything is read, counted or sent'))
+P('ai-before',X('what was so until batch 18 (#557): scanBoard answered every signed-in account; the history of functions/index.js shows it'),N('functions/index.js','.bucket(|getStorage','the server never wrote a file'),C(F,'logger.info("scan ok " + v.fen','the position, in the log'),C(F,'logger.info("scan refused: " + String(parsed.reason || "").slice(0, 200));','or the reason'),G(LOGS,'log entries in the _Default bucket are kept for 30 days unless another time is set',via+'; Kunal has set no other time as far as the repository shows'),G(GEM,'Google keeps prompts, context and output for 55 days to find misuse',via),GA(G569,'TC-SC4a','nothing but the developer\'s account is sent on now'))
+P('cnt-what',C(F,'const ref = admin.firestore().collection("_limits").doc(uid);','the counter'),C(F,'if (!(await underLimit(req.auth.uid + "_scan", SCAN_PER_DAY))) {','photos'),C(F,'if (!(await underLimit(req.auth.uid + "_ask", ASK_PER_DAY))) {','questions'),GA(G569,'TC-SC4a','every other account is refused before its count is touched'))
 P('cnt-why',C(F,'const SCAN_PER_DAY = 60;','30 photos, each read twice'),C(F,'const ASK_PER_DAY = 20;','20 questions'))
 P('cnt-where',C(R,"match /{document=**} {\\n      allow read, write: if false;",'every place without a rule of its own is closed, and this one has none'))
 P('cnt-long',N('index.html chess.jsx','_limits','nothing in the app deletes them, the delete account step included'))
@@ -130,8 +130,8 @@ P('svc-stun',C(J,"const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun
 P('svc-chess',C(J,'Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,','each time the list comes up'),C(J,'const listNow=onReviewNow&&!inReview&&!analyzing;','from Home, from a review he closes, and when he comes back to the app with the list open (RV70)'),C(J,"const r=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(String(user).toLowerCase()));",'a player\'s country'),C(J,"const r=await fetch('https://lichess.org/api/user/'+encodeURIComponent(user));",'a player\'s country'),C(J,"('https://lichess.org/api/puzzle/daily')",'online puzzles'))
 P('svc-youtube',C(J,'{showVideo&&(<div style={{marginTop:8,position:\'relative\'','the frame is drawn only when he opens the video'))
 P('svc-stripe',C(I,"if(url) window.location.assign(url); else throw new Error('no-portal-url');",'Manage subscription opens Stripe\'s page'))
-P('svc-gemini',C(F,'const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +','the server asks'),N('chess.jsx index.html','generativelanguage','the app does not'))
-P('svc-protect',H('the terms of Firebase, Gemini and Stripe protect the data at least as well as this page','Apple asks him to confirm this (guideline 5.1.1(i)). What it rests on: Google\'s Firebase Data Processing and Security Terms, the Gemini API terms for paid use, Stripe\'s own terms. GitHub, Google Fonts, Chess.com, Lichess and YouTube have no contract with him, so the page promises nothing for them'))
+P('svc-gemini',C(F,'const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +','the server asks'),N('chess.jsx index.html','generativelanguage','the app does not'),GA(G569,'TC-SC4a','and only for the developer\'s own account'))
+P('svc-protect',H('the terms of Firebase and Stripe protect the data at least as well as this page','Apple asks him to confirm this (guideline 5.1.1(i)); his answer 302 A of 23 Dec 2026 stands by it. What it rests on: Google\'s Firebase Data Processing and Security Terms and Stripe\'s own terms. Gemini is no longer named: no player\'s data goes to it (batch 18 SC4). GitHub, Google Fonts, Chess.com, Lichess and YouTube have no contract with him, so the page promises nothing for them'))
 P('svc-none',NOADS,N('chess.jsx index.html sw.js','document.cookie','no cookies of its own'),C(J,'const SRV_REVIEW_DEFAULT=false;','the only thing that would send a notification is switched off'),C(I,"const CT_VAPID_KEY='';",'and has no key'),C('sw.js','stockfish-18-lite-single.wasm','the engine is a file of the app'),H('we do not sell your data','a promise of the operator'))
 P('sec-https',('gate','gates/regress/518-the-pages-say-what-the-code-does.js','TC-WB3','every address the app talks to begins with https'),G('https://docs.cloud.google.com/firestore/native/docs/server-side-encryption','Firestore encrypts all data before it is written to disk; TLS protects it on the way',via))
 P('sec-rules',C(R,"match /users/{uid} {\\n      allow get: if signedIn() && me() == uid;",'progress'),C(R,'function isPlayerOf(d) { return signedIn()','games and calls'))
@@ -140,7 +140,7 @@ P('del-how',C(J,"title={cloudUser?'Account':'Sign in'}",'the round button on Hom
 P('del-ask',H('the address','from app-settings.json'))
 P('cho-perm',C(J,'navigator.geolocation.getCurrentPosition(async(pos)=>{','the position: after a tap on Find players near me'),C(J,"navigator.mediaDevices.getUserMedia({video:{facingMode:'user'",'camera and microphone: in a call'))
 P('cho-rights',H('he answers such letters','the law gives these rights; the page only says how to use them'))
-P('kids',H('the minimum age, and that he removes a child\'s account','my pick for the age is 13; see the answers for the stores\' forms'))
+P('kids',H('the minimum age, and that he removes a child\'s account','his answer 302 A of 23 Dec 2026: the youngest age is 13'))
 P('changes',X('the check holds it: the date on the page is never older than the last change of its words'))
 P('contact',H('the address','from app-settings.json'))
 # ── delete-account.html ──
@@ -173,7 +173,7 @@ P('p-accounts',C(J,'aria-label="Manage accounts"','the gear'),C(J,'<button data-
 P('p-pasted',C(J,'aria-label="Remove this pasted game"','the cross'))
 P('p-friend',C(J,'aria-label="Remove friend"','the cross'))
 P('p-nearby',C(J,'onClick={nearbyLeave}','Stop'))
-P('d-ask',H('the address, the number of days, and that he does it','from app-settings.json; the days are his to say'))
+P('d-ask',H('the address, the number of days, and that he does it','the address from app-settings.json; the days are his answer 302 A of 23 Dec 2026: within 30 days'))
 P('d-more',X('two links'))
 # ── support.html ──
 P('s-updated',X('the day the words were last changed'))
@@ -183,20 +183,19 @@ P('s-send-what s-send-device s-send-picture',X('what helps to find a fault'))
 P('s-send-version',C(J,'data-ct="menu-version"','the line at the foot of the menu'),C(J,"{'Version '+_ver}",'its words'))
 P('s-send-game',C(J,"navigator.clipboard.writeText(og.code||og.id);",'the code of a game'),C(J,"label={pgnCopied?'Copied':'Copy PGN'}",'in the sheet behind the three dots'))
 P('s-send-nopass',N('chess.jsx index.html','type="password"','the app has no password box'),H('we will not ask for one','a promise of the operator'))
-P('q-account',C(J,"const SIGN_ASK={scan:'Sign in to scan a board'",'what asks for a sign-in'),C(J,"return 'Sign in first to ask a question.';",'Ask why'))
+P('q-account',C(J,"const SIGN_ASK={scan:'Sign in to scan a board'",'what asks for a sign-in: friends, play nearby and tournaments (the scan in that list is the developer\'s own account\'s alone since SC4)'),C(I,'gameCreate:function(c,tc,meta)','an online game is made in the account'))
 P('q-progress',C(J,"title={cloudUser?'Account':'Sign in'}",'the round button'),C(J,"if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}",'the first sign-in takes over what is on the device'))
 P('q-import',C(J,'>Add games</span>','the row'),C(J,'aria-label="Choose site"','the site'),C(J,'data-ct="add-games-fetch"','the download button'))
 P('q-older',C(J,"'Load older games'}</button>)}",'the button at the end of the list'),C(J,'ACCT_MAX=8, ACCT_GMAX=200','the newest 200 first'))
 P('q-review',C(J,"const REV_DEPTHS=[{name:'Quick',dx:0,about:'about 20 s'}",'the times the app shows'))
 P('q-offline',C(J,"const OFF_WORDS='You are offline. Lessons, puzzles and saved games still work.'",'the app\'s own words'))
-P('q-scan',C(J,"(prob||'Tap a square to fix it.')",'the app\'s own words'))
 P('q-rude',C(J,'<span>Let opponents video call me</span>','the switch'),H('he answers such letters','the app has no Report and no Block yet; asked in question (a) of 23 Dec'))
 P('q-buy',C(J,'const PRO_ON_SALE=false;','the switch'),C(J,'Nothing to buy yet.</div>','the app\'s own words'))
 P('q-broken',C(J,":'This screen hit an error. Your progress is saved on this device. Reload to carry on.'",'the app\'s own words'),C(J,"style={B('#6ea8fe','#0b0d10')}>Reload</button>",'the button'))
 P('q-delete',C(J,'data-ct="acct-delete-go"','in the app'))
 P('q-data',X('a link'))
 import sys
-out='/home/user/chess-trainer/.claude/worktrees/agent-a822c442c431b3f20/store/pages/proof.tsv'
+out=os.path.join(ROOT,'store/pages/proof.tsv')
 head='# store/pages/proof.tsv - what makes each sentence of privacy.html, delete-account.html and support.html true [WB3, batch 18 #557, B15]\n# one row for each proof: the sentence (its data-s on the page), the kind, where, the proof, and what it shows. \\n in a proof is a new line.\n# code: these words stand once in that file | none: none of these words (| between them) stands in any of these files | page: the service\'s own page says so\n# gate: a gate of the suite holds it | his: Kunal\'s to say or to fill in | text: the sentence claims nothing. Checked by store/pages/check.js (gate 518).\n'
 for r in rows:
     for c in r: assert '\t' not in c and '\n' not in c,r

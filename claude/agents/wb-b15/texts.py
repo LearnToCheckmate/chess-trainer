@@ -1,3 +1,5 @@
+import os
+ROOT=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..'))   # the repository, wherever it is checked out
 # writes store/texts/texts.json: the texts for both stores, in two versions, each line with the claims it makes (WB11)
 import json
 D='2026-12-23';J='chess.jsx'
@@ -98,7 +100,7 @@ rules=[
  dict(id='platforms',store='Apple',say='No other phone system and no other app store is named.',url='https://developer.apple.com/app-store/review/guidelines/#accurate-metadata',read=D,how='opened'),
  dict(id='firstnews',store='Apple',say='The first version has no field for what is new. Google\'s has one.',url='https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information',read=D,how='opened'),
 ]
-out='/home/user/chess-trainer/.claude/worktrees/agent-a822c442c431b3f20/store/texts/texts.json'
+out=os.path.join(ROOT,'store/texts/texts.json')
 json.dump({'about':'The texts for Google Play and the App Store, in two versions. WB11, batch 18 #557, B15. {name} comes from app-settings.json. c names the claims a line makes; each claim has the screen it can be seen on (gate 522 opens it) and its proof. A line with h makes no claim: a heading or an empty line.','pick':'1','why':'It says what the app does for somebody new, and most of the app is lessons and puzzles that work from the first minute. Version 2 fits a player who already has games to review.','versions':versions,'claims':claims,'limits':limits,'rules':rules},open(out,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 open(out,'a').write('\n')
 for v in versions:

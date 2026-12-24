@@ -62,8 +62,8 @@
     "to-what",
     "near-what",
     "call-what",
-    "scan-what",
-    "ask-what",
+    "ai-owner",
+    "ai-yours",
     "cnt-what",
     "pay-what"
    ]
@@ -114,7 +114,7 @@
     "id-long",
     "prog-long",
     "game-long",
-    "scan-long",
+    "ai-before",
     "cnt-long",
     "pay-long",
     "del-how"
@@ -222,8 +222,8 @@
     "d-signin",
     "k-pro"
    ],
-   "missing": "two small things stay behind today: the daily counts of photos and questions, and the state of a Pro subscription. No law asks us to keep either; Stripe keeps the bills.",
-   "waits": "Firebase's own helper \"Delete User Data\" clears both, line 8 on the list for the stores' forms"
+   "missing": "two small things stay behind today: the daily counts of photos and questions from the time players could send them, and the state of a Pro subscription. No law asks us to keep either; Stripe keeps the bills.",
+   "waits": "Firebase's own helper \"Delete User Data\" clears both. You switch it on in the sitting after the landing, before the first store opens (your answer 302 A); the ten clicks are in claude/agents/wb-b15/console-steps.md"
   },
   {
    "id": "g-del-kept",
@@ -293,10 +293,7 @@
     "near-why",
     "call-what",
     "call-why",
-    "scan-what",
-    "scan-why",
-    "ask-what",
-    "ask-why",
+    "ai-owner",
     "cnt-why",
     "pay-why"
    ]
@@ -357,10 +354,9 @@
    "asks": "\"You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so.\"",
    "answer": [
     "short-ai",
-    "scan-where",
-    "ask-where"
+    "ai-yours"
    ],
-   "missing": "the app does not ask for a yes before the first photo or question. Asked on 23 Dec, question (b)."
+   "fact": "No personal data of a player goes to a third-party AI today: Photo to board and Ask why are on the developer's own account only (batch 18 SC4, your answers 281 A and 292 A). A yes is asked before the first question on the day Ask why opens for players again."
   },
   {
    "id": "a-support",
@@ -401,7 +397,7 @@
     "s-reach",
     "q-rude"
    ],
-   "missing": "the filter, Report and Block are not in the app. Asked on 23 Dec, question (a)."
+   "missing": "the filter, Report and Block are not in the app yet. You chose them on 23 Dec (your answer 289 A); job ON8 builds them, and this line goes with it."
   },
   {
    "id": "a-final",
@@ -445,7 +441,7 @@
     "k-games"
    ],
    "missing": "the same two small things as under Google stay behind today.",
-   "waits": "the same line 8"
+   "waits": "the same helper, in the same sitting"
   },
   {
    "id": "a-del-shared",

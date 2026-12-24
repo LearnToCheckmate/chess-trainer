@@ -43,7 +43,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <header class="top"><div class="logo" data-app="logo">Chess<span>Trainer</span></div><a href="./">‹ Back to app</a></header>
 
 <h1>Privacy Policy</h1>
-<div class="upd" data-s="updated">Last updated: 23 December 2026</div>
+<div class="upd" data-s="updated">Last updated: 24 December 2026</div>
 
 <p data-s="intro">This is the privacy policy of <span data-app="name">Chess Trainer</span> ("the app"). For each kind of data it says what is kept, why, where, for how long and how to remove it, and it names every service the app uses.</p>
 
@@ -54,14 +54,14 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="short-free">You can use the app without an account. What it keeps then stays on your device.</li>
 <li data-s="short-account">If you sign in with Google, your progress is kept in your account too, so it is there on your other devices.</li>
 <li data-s="short-ads">There are no ads and no trackers, and we do not sell your data.</li>
-<li data-s="short-ai">A photo of a board, or a question you ask about a game, goes to Google's Gemini service to be read. This happens only when you send one.</li>
+<li data-s="short-ai">Photo to board and Ask why are switched on for the developer's own account only, so no photo and no question of yours goes to Google's Gemini service.</li>
 <li data-s="short-delete">You can delete your account, and what is in it, in the app at any time.</li>
 </ul>
 
 <h2>Kept on your device</h2>
 <div class="kind" data-kind="device">
 <h3>What you do in the app</h3>
-<p data-s="dev-what"><b>What:</b> Your lesson and puzzle progress, ratings and streaks. Your saved mistakes and brilliant moves. Your coach games, the games you paste into Review and the game you are in the middle of. Your ticks in Tactics &amp; strategy. The Chess.com and Lichess usernames you type, the games fetched for them, and your game reviews. Your Ask why questions and their answers. The countries of the players in games you reviewed. Your settings.</p>
+<p data-s="dev-what"><b>What:</b> Your lesson and puzzle progress, ratings and streaks. Your saved mistakes and brilliant moves. Your coach games, the games you paste into Review and the game you are in the middle of. Your ticks in Tactics &amp; strategy. The Chess.com and Lichess usernames you type, the games fetched for them, and your game reviews. The countries of the players in games you reviewed. Your settings.</p>
 <p data-s="dev-why"><b>Why:</b> So that the app opens where you left off.</p>
 <p data-s="dev-where"><b>Where:</b> In your browser's own storage for this site. If you never sign in, none of it is sent to us.</p>
 <p data-s="dev-long"><b>How long:</b> Until you remove it, or your browser clears this site's data.</p>
@@ -116,7 +116,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-device="ct_pasted" data-s="only-pasted">The games you paste into Review. The app cannot fetch these again.</li>
 <li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
 <li data-device="ct_evalcache ct_anapart ct_acctwait" data-s="only-reviews">Your game reviews (the engine's work, move by move).</li>
-<li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers.</li>
+<li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
 <li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul>
 </div>
@@ -182,28 +182,16 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let opponents video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
 </div>
 
-<h2>When you ask Google's Gemini</h2>
-<div class="kind" data-kind="photos">
-<h3>A photo of a board</h3>
-<p data-s="scan-what"><b>What:</b> The photo you take or pick. The app makes it smaller first.</p>
-<p data-s="scan-why"><b>Why:</b> To read where the pieces stand, so that you can play or study the position.</p>
-<p data-s="scan-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We do not keep the photo.</p>
-<p data-s="scan-long"><b>How long:</b> Our server's log keeps the position that was read, or why it could not be read, without your name. Google clears these log lines after 30 days, its normal setting. Google says it keeps what Gemini is sent for 55 days, to look for misuse.</p>
-<p data-s="scan-remove"><b>To remove it:</b> There is nothing you have to do. It goes by itself after those days.</p>
-</div>
-
-<div class="kind" data-kind="questions">
-<h3>Ask why</h3>
-<p data-s="ask-what"><b>What:</b> Your question, the position and the move on the board, the record of that game (its moves and the two players' names), and your last four questions about it with their answers.</p>
-<p data-s="ask-why"><b>Why:</b> To answer your question about the game.</p>
-<p data-s="ask-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We do not keep the question or the answer. Both stay on your device.</p>
-<p data-s="ask-long"><b>How long:</b> Google says it keeps what Gemini is sent for 55 days, to look for misuse.</p>
-<p data-s="ask-remove"><b>To remove it:</b> There is nothing you have to do. It goes by itself after those days.</p>
-</div>
+<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the app draws the scan buttons and Ask why for the developer's
+     own account alone, and the two server functions refuse every other account. Gate 569 TC-SC4c reads these sentences: each one that names Gemini says whose account. -->
+<h2>Photo to board and Ask why</h2>
+<p data-s="ai-owner">Photo to board (reading a position from a photo) and Ask why (a question about a move in a review) are switched on for the developer's own account only. On every other account, and when nobody is signed in, the app does not show them.</p>
+<p data-s="ai-yours">No photo and no question of yours goes to Google's Gemini service: our server asks it for the developer's own account alone, and refuses every other account before it reads, counts or sends anything.</p>
+<p data-s="ai-before">Until this was switched off, a signed-in player could send a photo of a board. We kept none of these photos. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse; nothing but the developer's own account sends anything there now.</p>
 
 <div class="kind" data-kind="counts" data-store="_limits">
 <h3>Daily counts</h3>
-<p data-s="cnt-what"><b>What:</b> How many photos and how many questions you sent on each day, under your user ID. Not the photos and not the questions.</p>
+<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Now that both are on the developer's own account only, nothing new is counted for you; a count from photos you sent before stays.</p>
 <p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
 <p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
 <p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>
@@ -233,8 +221,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="svc-youtube" data-host="www.youtube-nocookie.com www.youtube.com youtu.be"><strong>YouTube</strong>: only when you open a lesson's video.</li>
 <li data-s="svc-stripe"><strong>Stripe</strong>: only when you open Manage subscription.</li>
 </ul>
-<p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> is asked by our server, not by your device.</p>
-<p data-s="svc-protect">Firebase, Gemini and Stripe work for us, and their terms bind them to protect your data at least as well as this page says. The other services get only what stands beside their names, and they follow their own privacy policies.</p>
+<p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> is asked by our server, not by your device, and for the developer's own account only.</p>
+<p data-s="svc-protect">Firebase and Stripe work for us, and their terms bind them to protect your data at least as well as this page says. The other services get only what stands beside their names, and they follow their own privacy policies.</p>
 <p data-s="svc-none">There are no ads and no analytics in the app. It sets no cookies of its own and sends no notifications. We do not sell your data. The chess engine runs on your own device.</p>
 
 <h2>How it is protected</h2>
@@ -253,7 +241,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="cho-rights">The law where you live may give you more rights: to see your data, correct it, take it with you or have it deleted. In Europe this law is called the GDPR, in California the CCPA. Write to us to use them.</p>
 
 <h2>Children</h2>
-<p data-s="kids">The app is not meant for children under <span class="ph">[to be added: minimum age]</span>, and we do not knowingly collect their data. If you believe a child has signed in, write to us and we will remove the account.</p>
+<p data-s="kids">The app is not meant for children under 13, and we do not knowingly collect their data. If you believe a child under 13 has signed in, write to us and we will remove the account.</p>
 
 <h2>Changes to this policy</h2>
 <p data-s="changes">When this policy changes, the date at the top of the page changes with it.</p>
