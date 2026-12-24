@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b0167467..a0ebcc1e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4101,5 +4101,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+          attacks a knight nothing guards. Where the reply's own piece now attacks a man that can be won, worth what the threat wins, and the threat is not that capture, the attack is what is said. */
+       const T5=fxThreatReal(F.threat)&&!F.threat.mate&&F.threat.rep===fxU(rep)?F.threat:null,a5=T5?rtNewHit(post,g3,rep,M):null;
+-      if(a5&&T5.u.slice(2,4)!==a5.sq&&a5.v>=T5.line.net-1){const at5=tkS+(tkP&&tk.t===a5.t?'the other':(V.P(M)+' '+RT_PW[a5.t]))+' on '+a5.sq+'.';return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+at5,t:rtCap(so)+' '+PL+' '+RF+at5,engine:true};}
++      if(false&&a5&&T5.u.slice(2,4)!==a5.sq&&a5.v>=T5.line.net-1){const at5=tkS+(tkP&&tk.t===a5.t?'the other':(V.P(M)+' '+RT_PW[a5.t]))+' on '+a5.sq+'.';return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+at5,t:rtCap(so)+' '+PL+' '+RF+at5,engine:true};}
+       if(x5)return {w:'W5',...(x5.wc?{mid:rtCap(so)+' '+PL+' '+RN+tkT+x5.T1+x5.wc+'.'}:null),short:rtCap(so)+' '+PL+' '+RN+', threatening '+x5.T1+'.',t:rtCap(so)+' '+PL+' '+RF+tkT+x5.T1+x5.wc+'.',engine:true};}   /* RV81: the middle form keeps what the threat wins and leaves the piece word out */
+     // W6, short of defenders: the reply adds an attacker to a piece of theirs that is now attacked more times than it is guarded
