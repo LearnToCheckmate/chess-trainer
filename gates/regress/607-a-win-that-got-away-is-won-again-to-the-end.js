@@ -135,8 +135,8 @@ L.run(async()=>{
    L.say(q.msg===ask&&q.hid<=1&&q.words.length>=6&&!bad(q).length,'TC-DR16p '+g+' the bubble asks: "'+q.msg+'"; '+q.words.length+' pieces of text on the screen, none cut, none under 12 points',{msg:q.msg,ask,hid:q.hid,bad:bad(q)});
    const bw=+B0.split(' ')[2],full=up?q.vw-8:q.vh*0.8;L.say(bw>=full,'TC-DR16p '+g+' the board is '+bw+' wide on a screen of '+q.vw+' by '+q.vh,{B0});
    // thrown away on purpose
-   await uci('f3f4');await at(/to level\. Try again$/,20000);const x=await read(),B1=await board();await shot('lost-'+g);
-   L.say(x.msg.startsWith('\u2717 Kxf4 lets the win go. It allows a5: you go from ')&&/ to level\. Try again$/.test(x.msg)&&x.line==='Not won yet','TC-DR16r '+g+' the king takes the pawn on f4 as it did in the game: "'+x.msg+'", and the count box says "'+x.line+'"',{msg:x.msg,line:x.line});
+   await uci('f3f4');await at(low?/to level\.$/:/to level\. Try again$/,20000);const x=await read(),B1=await board();await shot('lost-'+g);
+   L.say(x.msg.startsWith('\u2717 Kxf4 lets the win go. It allows a5: you go from ')&&(low?/ to level\.$/:/ to level\. Try again$/).test(x.msg)&&x.line==='Not won yet','TC-DR16r '+g+' the king takes the pawn on f4 as it did in the game: "'+x.msg+'", and the count box says "'+x.line+'"',{msg:x.msg,line:x.line});
    L.say((low?!x.again&&x.hid<=1:!!x.again&&x.again.h>=43.5&&x.again.whole)&&!!x.hint&&x.hint.off&&x.reset.name==='Try again'&&x.reset.h>=43.5,'TC-DR16r '+g+(low?' the words take the whole of the small bubble, and Try again is the curled arrow, ':' Try again stands whole in the bubble, '+(x.again?Math.round(x.again.w)+' by '+Math.round(x.again.h):'-')+' to the finger, and on the curled arrow, ')+Math.round(x.reset.w)+' by '+Math.round(x.reset.h)+'; while it stands so there is no hint to ask for',{again:x.again,reset:x.reset,hid:x.hid});
    await tap(low?'drill-reset':'away-again',500);const y=await read(),B2=await board();L.say(y.msg==='Here you played Kxf4. Find a better move.'&&!y.again&&y.line==='White to move','TC-DR16r '+g+' it puts the board one move back and says what it was: "'+y.msg+'"',{});
    // and won, to the end
