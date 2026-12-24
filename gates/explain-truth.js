@@ -265,7 +265,7 @@ function slipClaims(E,row0,met){const row={...row0,line:unpair(row0.line),more:u
   return out;}
 // the judge: the causes a row's sentences are wrong by, read against the engine facts with this file's own code
 function judge(E,row0){const row={...row0,line:unpair(row0.line),more:unpair(row0.more),coach:unpair(row0.coach)},out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
-  const texts=[row.line,row.more,row.coach].filter(Boolean);const all=texts.join(' ');const saysMate=/\bmate\b/.test(all);
+  const texts=[row.line,row.more,row.coach].filter(Boolean);const all=texts.join(' ');const saysMate=/\bmates?\b/.test(all);   // 'Black mates at once: ...Rd1.' ends with the move since 24 Dec 2026 (batch 18, B12): 'mates' is the only word for it there
   const pre=e.raw.pre,post=e.raw.post,thr=e.raw.thr;
   if(row.slip){
     const allows=post&&post.mate!=null&&post.mate>0;   // post: Ot to move; mate>0 = Ot mates
