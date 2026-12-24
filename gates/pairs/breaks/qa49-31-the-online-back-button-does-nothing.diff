@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f9821f23..f296bed4 100644
+index 3a6eeb0e..aa03f5a5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21290,7 +21290,7 @@ function AppMain(){
+@@ -21631,7 +21631,7 @@ function AppMain(){
                picture build showed the opening twice and left a 33px blank band where the old status line sat). The middle is a fixed 20px
                box with both strings position:absolute, so the swap from the app name to the opening changes OPACITY ONLY and the board does
                not move. 44px buttons, up from the 34x30 they were inside the player bar. Landscape keeps its rail and is unchanged. */}
@@ -11,16 +11,16 @@ index f9821f23..f296bed4 100644
            <div data-ct="play-context" aria-live="polite" style={{position:'relative',flex:'1 1 0',minWidth:0,height:20,pointerEvents:'none' /* batch 18 LY24: the row's middle is its title (and the status line), and like every top row's title (TOP_TITLE) it takes no tap */}}>
              <span data-ct="chrome-app" aria-hidden="true" style={{position:'absolute',left:0,right:0,top:-12,bottom:-12,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:"var(--head)",whiteSpace:'nowrap',overflow:'hidden',opacity:_txt?0:1,transition:'opacity .25s',...((!wide&&vp.h<700&&mode==='play'&&opponent==='human')?{fontSize:'clamp(14px,3.6vw,17px)',letterSpacing:1.4,color:'var(--ac)'}:{fontSize:TOP_TITLE.fontSize,fontWeight:TOP_TITLE.fontWeight,letterSpacing:TOP_TITLE.letterSpacing,color:TOP_TITLE.color})}}>{(!wide&&vp.h<700&&mode==='play'&&opponent==='human')?`👥 Pass & Play${timeCtrl?(' · '+timeCtrl.label):' · no clock'}`:'Play'}</span>{/* batch 18 LY24 (his A2): a game is titled Play, in the one top-row title's white heading face (TOP_TITLE), where the dim 'Chess Trainer' sat; the box reaches 12 above and below the 20 slot (still inside the 44 row) so the larger title is never cut */}{/* #550 short upright (BSA-P-27/36): on a short phone the game's kind takes the app name's place in the top row, so the line under the board goes and the board gets its 14px */}
              <span data-ct="play-opening" style={{fontSize:'clamp(13px,2.4vw,13px)',color:status==='check'?'#ff6b6b':(_op&&_txt===_op?'rgba(255,255,255,.62)':'rgba(255,255,255,.8)'),fontWeight:600,opacity:_txt?1:0,transition:'opacity .25s',overflow:'hidden',position:'absolute',textAlign:'center',...(_eng2?{left:0,right:0,top:-8,height:36,display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,whiteSpace:'normal',lineHeight:'18px'}:{inset:0,display:'block',whiteSpace:'nowrap',textOverflow:'ellipsis',lineHeight:'20px'})}}>{_txt||'\u00a0'}</span>
-@@ -23076,7 +23076,7 @@ function AppMain(){
+@@ -23424,7 +23424,7 @@ function AppMain(){
          const _off=!netOn&&<NetOff k="online"/>;   /* WB12 */
          if(!cloudUser)return(<div style={card}>
            {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
 -          <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
 +          <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
            {_off}
+           {ageShut?<AgeSays w={ageWord}/>:<>
            <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in"+(appleOn()?"":" with Google")+", then share a code with anyone who has the app. You'll get to choose your account."}</div>
-           <button onClick={appleOn()?()=>openAcct(''):cloudSignIn /* WB8: see the menu's button */} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{appleOn()?'Sign in':cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
-@@ -24342,7 +24342,7 @@ function AppMain(){
+@@ -24699,7 +24699,7 @@ function AppMain(){
          return railed ? (
            <div style={outerRowStyle}>
              {_board}
