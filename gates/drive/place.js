@@ -14,7 +14,7 @@
 //
 // WHERE THE RULES COME FROM. CLOUDFLARE: its own page "Serving Pages" (developers.cloudflare.com/pages/configuration/serving-pages/, read in its source text on github.com/cloudflare/cloudflare-docs)
 // and the program that answers, which Cloudflare publishes (github.com/cloudflare/workers-sdk, packages/pages-shared/asset-server/handler.ts and rulesEngine, packages/workers-shared/utils/
-// configuration/parseHeaders.ts, wrangler 4.177.0; read 24 Dec 2026). THE TWO WERE COMPARED: the same folder and 320 requests given to that program and to cloudflare() below were answered with the
+// configuration/parseHeaders.ts, wrangler 4.177.0; read 24 Dec 2026). THE TWO WERE COMPARED: the same folder and 328 requests given to that program and to cloudflare() below were answered with the
 // same status, the same place to go to, the same headers and the same bytes (claude/agents/wb15/compare-with-cloudflare.js; the result is in claude/agents/wb15/the-day-it-goes-on.md).
 // Not in it: what Cloudflare's own machines do before and after that program (packing the bytes, a week's memory of files that were taken out), and what the switches of a zone can add.
 // GITHUB: docs.github.com, "About GitHub Pages" and "Creating a custom 404 page", read in their source text on github.com/github/docs the same day, and what this project has measured of it:

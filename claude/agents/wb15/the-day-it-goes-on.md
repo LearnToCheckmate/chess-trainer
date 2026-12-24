@@ -77,8 +77,8 @@ them, so Cloudflare's own counter could not run there even if somebody switched 
 ITS LIMITS, free plan: 500 builds a month (one for each landing, none for a branch once his step 3 is done), 20,000 files, 25 MB a file; ours are 293 and 7 MB. A build that stops, because a file is not on the
 list, changes nothing: Cloudflare goes on serving the folder it has, and its page of the project shows the maker's last line.
 
-CLOUDFLARE'S OWN PROGRAM AGREES WITH OUR STAND-IN. `compare-with-cloudflare.js` in this folder gave the folder and 320 requests to the program Cloudflare publishes (github.com/cloudflare/workers-sdk, wrangler
-4.177.0) and to `gates/drive/place.js`: 320 of 320 the same in status, place, headers and bytes, and `_headers` read the same, 13 blocks. Two controls went red (307 for 308; the 404's no-store left out).
+CLOUDFLARE'S OWN PROGRAM AGREES WITH OUR STAND-IN. `compare-with-cloudflare.js` in this folder gave the folder and 328 requests to the program Cloudflare publishes (github.com/cloudflare/workers-sdk, wrangler
+4.177.0) and to `gates/drive/place.js`: 328 of 328 the same in status, place, headers and bytes, and `_headers` read the same, 14 blocks. Two controls went red (307 for 308; the 404's no-store left out).
 
 Read 24 Dec 2026, in the source both publish on github.com, because developers.cloudflare.com and docs.github.com cannot be opened from the build machine. Cloudflare, under
 developers.cloudflare.com/pages/: configuration/serving-pages, configuration/headers, configuration/build-configuration, configuration/branch-build-controls, configuration/custom-domains,
