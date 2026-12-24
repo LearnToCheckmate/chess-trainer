@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index add2e03..e21cf0a 100644
+index 9708bec..ed635b5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20992,3 +20992,3 @@ function AppMain(){
+@@ -22096,3 +22096,3 @@ function AppMain(){
             filled it fits a phone's width; with more it scrolls sideways inside the screen. Where the room is under DRILL_TYPE_MIN, 26 (a larger text size on a short phone; it was 32 until DR5) the row gives way, as the graph does: the drill is all types. */
 -        const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=DRILL_TYPE_MIN;const _ch=Math.min(44,Math.floor(_rh));   /* DR5 (batch 17, B4): was _rh>=32 - see DRILL_TYPE_MIN */
 +        const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=DRILL_TYPE_MIN;const _ch=44;   /* DR5 (batch 17, B4): was _rh>=32 - see DRILL_TYPE_MIN */
          const _tyE=_tyOn?MISTAKE_TYPES.filter(t=>!(drillTypeN[t]>0)):[];   /* batch 18 DR9: the kinds with no card, one faded chip at the end of the row that says how many (each was a chip of its own, switched off, and ten chips ran to 878 on a 375 screen) */
-@@ -20998,3 +20998,3 @@ function AppMain(){
-         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
+@@ -22102,3 +22102,3 @@ function AppMain(){
+         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};
 -        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+_rh+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
 +        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 0 '+(_tyOn?Math.max(44,_rh):_rh)+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
            {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:5,overflowX:'auto',overflowY:'hidden',padding:'0 4px',boxSizing:'border-box',scrollbarWidth:'none',...(_pzSayOn?{visibility:'hidden'}:null) /* batch 18 LY26: the bubble stands on the board's edge, where this row is, so the row is not drawn behind it (its chips showed at the bubble's sides); its room stays, and it is back when the bubble closes */}}>

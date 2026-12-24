@@ -13,7 +13,7 @@
 // The demo ply is read back from the note box (data-ct lesson-note: "▶ Press Play to watch" = 0, "N. san" = 2N-1,
 // "N… san" = 2N). Practice moves are piece-tap then target-tap; the app answers for the other side after 420 ms.
 // The first opening row is the Italian Game (LIB 0: e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6), the first gambit row the
-// King's Gambit, the first endgame row King & Queen Mate (a FEN lesson); the from/to squares of any lesson's line
+// King's Gambit, the endgame states open King & Queen Mate (a FEN lesson) by its name: the page's first row until batch 18 LS38 put the endgames in teaching order; the from/to squares of any lesson's line
 // can be learned from the demo's last-move highlights (lineSquares) so Complete! is reachable generically.
 // TRAP: the intro card's 'Related lessons' chips sit right above 'Got it' - a tap there opens the related lesson
 // (Italian Game -> Fried Liver Attack); the hold-tap goes on the card's title.
@@ -48,7 +48,7 @@
 //   gambit-practice-m0    ... practice before the first move
 //   gambit-practice-correct  ... 1.e4 and the reply
 //   endgames-list         Discover -> 👑 Endgames
-//   endgame-demo-end      the first endgame row (King & Queen Mate) at the demo end
+//   endgame-demo-end      King & Queen Mate at the demo end
 //   endgame-practice-m0   ... practice before the first move
 //   endgame-practice-complete ... the line played through (checkmate)
 //   tactics               Discover -> 💡 Tactics
@@ -71,7 +71,7 @@ async function noteText(b){const t=await b.page.evaluate(()=>{const bb=document.
 /* #557 LS17 and LS24: a mate lesson on the exact table works it out when its practice opens (a second or two here), and says "The king is getting ready" until the board is the player's. A gate that opens one
    of those (the five mates of gate 84's list) waits here before it reads the opening note or taps a piece. Any other lesson passes straight through. */
 async function ready(b){for(let i=0;i<600;i++){if(!/is getting ready/.test((await noteText(b))||''))return true;await b.page.waitForTimeout(100);}return false;}
-async function demoPly(b){const t=(await noteText(b))||'';if(/Press Play/.test(t))return 0;const m=t.match(/^(\d+)(\.|…)\s/);if(!m)return -1;return m[2]==='.'?2*(+m[1])-1:2*(+m[1]);}
+async function demoPly(b){const t=(await noteText(b))||'';if(/Tap the round play button/.test(t))return 0;   /* HM21: the first line read 'Press Play to watch' */const m=t.match(/^(\d+)(\.|…)\s/);if(!m)return -1;return m[2]==='.'?2*(+m[1])-1:2*(+m[1]);}
 // #553 nav symbols (card 70): the button draws an svg now (line-play, line-pause, the curled arrow 'reset'), not a text glyph, so its state is
 // read from the icon it draws and reported in the glyphs every caller already compares against (▶ paused, ⏸ playing, ↻ at the end).
 async function playBtnLabel(b){return b.page.evaluate(()=>{const e=document.querySelector('button[aria-label="Play or pause"]');if(!e)return null;const t=(e.innerText||'').trim();if(t)return t;
@@ -123,7 +123,7 @@ async function openRow(b,which,o){
   // 320x568, so an unclamped click at panelTop+10 lands OFF the screen, the hold never registers and the card
   // is gone before anything can be measured. This driver opens an arbitrary row by name, so it meets that case.
   // (NOT 'Got it' minus 30px: that is the Related-lessons chip row, and a chip opens ANOTHER lesson - found 2026-09-13)
-  const card=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!g)return null;
+  const card=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!g)return null;
     let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
     const r=q.getBoundingClientRect();const y=Math.min(Math.max(r.top+10,6),innerHeight-6);
     return {x:r.left+r.width/2,y,panelTop:Math.round(r.top*100)/100,clamped:(r.top+10)!==y};});
@@ -134,7 +134,7 @@ async function openRow(b,which,o){
   // regression in the hold is a loud red and never a silent change of state.
   if(card){
     await b.page.mouse.click(card.x,card.y);await b.page.waitForTimeout(120);
-    const still=await b.page.evaluate(()=>!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())));
+    const still=await b.page.evaluate(()=>!![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())));
     if(!still)throw new Error('openRow: the hold-tap DISMISSED the intro card instead of holding it (panelTop '+card.panelTop+', tap '+Math.round(card.x)+','+Math.round(card.y)+', clamped '+card.clamped+'). This is the #544 item (30) defect returning: the tap must land on the card PANEL, the child of the fixed overlay, and not on the overlay itself.');
     return {held:true,panelTop:card.panelTop,holdClamped:card.clamped};
   }
@@ -144,9 +144,20 @@ async function openRow(b,which,o){
   return {held:false,noCard:true};
 }
 async function openLesson(b,grp,which,o){await group(b,grp);await openRow(b,which,o);}
+// A LINE OF THE LESSON FROM ITS MORE SHEET [batch 18 #557 B5, LS37; jobs/side-lines-show-their-introduction-2026-12-23]: one of its other lines, or one that shows what goes wrong. The first
+// time a side line is opened on a phone its first card comes up and its demo waits behind it (the app keeps which lines have shown theirs, ct_lineintro), so a tap meant for the lesson
+// would only close the card. This closes it with its own button, as a player does, unless the caller asks for the card ({card:true}). Answers whether a card came.
+async function pickLine(b,re,o){
+  await tapBtn(b,/^More for this lesson$/,600);
+  const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:re}).first();
+  await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(500);
+  const card=await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-intro"]'));
+  if(card&&!(o&&o.card)){await tapBtn(b,/^Watch the moves$/ /* HM21: it read 'Got it, play' */,(o&&o.after)==null?200:o.after);}
+  return card;
+}
 // 'Got it', pause the autoplay at once, rewind to ply 0
 async function startDemoPaused(b){
-  if(await hasBtn(b,/^Got it/))await tapBtn(b,/^Got it/,60);
+  if(await hasBtn(b,/^Watch the moves/))await tapBtn(b,/^Watch the moves/,60);
   await tapBtn(b,/^Play or pause$/,150);
   for(let i=0;i<40;i++){const p=await demoPly(b);if(p<=0)break;await tapBtn(b,/^Back a move$/,90);}
   await b.settle(200);
@@ -261,7 +272,7 @@ S['practice-complete']=async(b)=>{await S['practice-m0'](b);for(const [f,t] of [
   // top of the screen. Measured at #547: a gate's click at y=20 (closing a sheet) hit the toast instead, the sheet stayed open, and
   // the next tap landed on its backdrop (TC-LS-036 opened nothing). Every consumer of this state wants the screen at rest, so wait
   // the toast out here (it clears itself; 5s cap) - the state the hints-on run used to arrive in.
-  await b.page.waitForFunction(()=>!/Line learned \u00b7 flawless/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(200);};
+  await b.page.waitForFunction(()=>!/Line learned, no mistakes/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(200);};
 // #555 B2, AUD-L12 (his answer 'card'): at Complete! a finish card covers the lesson's lower panel and its footer row; its X gives them back.
 // 'practice-complete' is the screen as the player gets it (the card up); this state is the same screen after the X, for the gates that
 // read the footer's icon row at Complete! (157, 172, 227, 26). Throws if no card was there to close, so a gate cannot read a state it missed.
@@ -275,9 +286,10 @@ S['gambit-demo-end']=async(b)=>{await openLesson(b,'Gambits',0);await startDemoP
 S['gambit-practice-m0']=async(b)=>{await S['gambit-demo-end'](b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);};
 S['gambit-practice-correct']=async(b)=>{await S['gambit-practice-m0'](b);await b.move('e2','e4',1200);};
 S['endgames-list']=async(b)=>{await group(b,'Endgames');};
-S['endgame-demo-end']=async(b)=>{await openLesson(b,'Endgames',0);await startDemoPaused(b);await toEnd(b);};
+const KQM=/^King & Queen Mate$/;   // LS38 (batch 18): by its name, for the first row is Fool's Mate now, a Black lesson of four moves from the start
+S['endgame-demo-end']=async(b)=>{await openLesson(b,'Endgames',KQM);await startDemoPaused(b);await toEnd(b);};
 S['endgame-practice-m0']=async(b)=>{await S['endgame-demo-end'](b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);};
-S['endgame-practice-complete']=async(b)=>{await openLesson(b,'Endgames',0);const pairs=await lineSquares(b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);const side=(await lessonSide(b))||'w';await playLine(b,pairs,side);};
+S['endgame-practice-complete']=async(b)=>{await openLesson(b,'Endgames',KQM);const pairs=await lineSquares(b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);const side=(await lessonSide(b))||'w';await playLine(b,pairs,side);};
 S['tactics']=async(b)=>{await group(b,'Tactics');};
 S['longnote']=async(b)=>{await openLesson(b,'Endgames',/^Back-Rank Mate$/);await startDemoPaused(b);await fwd(b,1);};
 // kg-demo-end / kg-practice-m0 [#550; jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]: the King's Gambit lesson
@@ -289,5 +301,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,ready,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,ready,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,pickLine,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};

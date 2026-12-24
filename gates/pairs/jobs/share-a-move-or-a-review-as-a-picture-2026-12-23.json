@@ -1,0 +1,73 @@
+{
+ "job": "share-a-move-or-a-review-as-a-picture-2026-12-23",
+ "about": "RV80 (batch 18, B20; his A on question 280, 'both: one move, or the whole review with both accuracies'): Review's More sheet has Share a picture beside Copy this game; it opens a sheet with Share this move, Share the whole review and a switch Add names, off each time; a tap draws a picture of 1080 by 1350 on the phone and hands it to the phone's share list as a PNG file with the app's name and address, or saves it where a browser cannot share a file and says so in one line. Gate 584's TC-RV80 lines: in Node, the drawing's layout over made-up extremes; on his phone (375x761 with his insets) the row, the sheet, the file the share list is handed inside the tap, no request meanwhile, the picture's words (the grade, the move, the review's own line with the side's name, the app's name read from the settings) by the canvas calls and by its pixels, the board square by square against the screen's, the move's square, names only with the switch, a mate, Black's move, a promotion, the longest line of why, the whole review with both accuracies, the counts, the opening, the result and the graph from White's side, the save, the symbol set, a second bundle built from other values; sideways where the row and the sheet stand and that the picture is the same one (320x568 and a computer window run in the suite, not here). NOT COVERED, said rather than implied: a real phone's share list and what each app there does with a picture and an address together; iOS Safari's own canvas, fonts and its rule for a tap; the Merida, Chessnut and Spatial pieces; the analysis board and a drill's one position (Share this move is off there); a game in progress; larger system text. The line a Brilliant move gets after its search is the live engine's and is not waited for.",
+ "gate": "gates/regress/584-share-a-move-or-a-review-as-a-picture.js",
+ "env": {
+  "CT_G584_GEOS": "kunal761,w761h375"
+ },
+ "checks": [
+  "TC-RV80"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^node TC-RV80"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV80"
+  },
+  {
+   "name": "sideways 761x375",
+   "match": "^w761h375 TC-RV80"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-is-not-turned",
+   "patch": "breaks/584-the-board-is-not-turned.diff",
+   "why": "the picture's board is always drawn with White at the foot, so in a game he played as Black it is not the board on his screen",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "names-without-the-switch",
+   "patch": "breaks/584-names-without-the-switch.diff",
+   "why": "both players' names are drawn in every picture, whatever the switch says",
+   "mustFailIn": [
+    "his phone 375x761",
+    "sideways 761x375"
+   ]
+  },
+  {
+   "name": "the-name-is-typed",
+   "patch": "breaks/584-the-name-is-typed.diff",
+   "why": "the foot says Chess Trainer as typed words, not the name in app-settings.json, so a bundle built from other values still says the first name",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-foot-line-is-small",
+   "patch": "breaks/584-the-foot-line-is-small.diff",
+   "why": "the foot's line is drawn at 28 pixels, 9.7 points when the picture is as wide as his phone",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "sideways 761x375"
+   ]
+  },
+  {
+   "name": "the-share-list-is-asked-after-the-tap",
+   "patch": "breaks/584-the-share-list-is-asked-after-the-tap.diff",
+   "why": "the share list is asked from a timer, after the tap's handler has returned, which a phone may refuse",
+   "mustFailIn": [
+    "his phone 375x761",
+    "sideways 761x375"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,66 @@
+{
+ "job": "the-first-visit-to-review-says-what-it-does-2026-12-23",
+ "about": "batch 18 #557 B8, RV78 (the second app audit's B4-06): with no game on the list Game review says in three lines what it does and how a first game comes, in the room that stood empty, until the first game is there; the ? says what a PGN is and names both sites. Graded: gate 554 on a fresh phone at his size, 320x568, 430x932, sideways, an iPad and a computer window; the boxes' words; the ?; a first game pasted, reviewed and still there after a restart; and a player with games, watched on every frame. NOT covered: that the three are the right ones (the audit's reading).",
+ "gate": "gates/regress/554-the-first-visit-to-review-says-what-it-does.js",
+ "env": {},
+ "checks": [
+  "TC-RV78[a-g]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-lines",
+   "match": "TC-RV78a "
+  },
+  {
+   "name": "no-empty-half",
+   "match": "TC-RV78b "
+  },
+  {
+   "name": "the-boxes",
+   "match": "TC-RV78c "
+  },
+  {
+   "name": "the-help",
+   "match": "TC-RV78d "
+  },
+  {
+   "name": "the-first-game",
+   "match": "TC-RV78e "
+  },
+  {
+   "name": "a-player-with-games",
+   "match": "TC-RV78f "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-first-visit-has-no-sentence",
+   "patch": "breaks/554-the-first-visit-has-no-sentence.diff",
+   "why": "with no games the page is boxes and icons over an empty half again, and says nothing",
+   "mustFailIn": [
+    "the-lines",
+    "no-empty-half",
+    "the-help"
+   ]
+  },
+  {
+   "name": "the-lines-stay-when-he-has-games",
+   "patch": "breaks/554-the-lines-stay-when-he-has-games.diff",
+   "why": "the three lines for a first visit stand over the list of a player who has games",
+   "mustFailIn": [
+    "the-first-game",
+    "a-player-with-games"
+   ]
+  },
+  {
+   "name": "the-lines-leave-the-half-empty",
+   "patch": "breaks/554-the-lines-leave-the-half-empty.diff",
+   "why": "the three lines stand close together under the boxes and the lower part of his screen is still empty",
+   "mustFailIn": [
+    "no-empty-half"
+   ]
+  }
+ ],
+ "timeoutSec": 420
+}

@@ -64,9 +64,9 @@ const openVideo=async(b)=>{await b.page.evaluate(()=>{const e=[...document.query
 // TC-R411: the worded buttons of his pick A, each reached by its words (never a data-ct this build added), at 375x761
 const NAMED=[
   ['play-setup',b=>P.states['setup'](b),/^Start game$/],
-  ['puzzle-roadmap',b=>Z.states['roadmap'](b),/^(Start training|Train next puzzle)$/],
+  ['puzzle-roadmap',b=>Z.states['roadmap'](b),/^(Start training|Solve the next puzzle)$/],
   ['puzzle-rankup',b=>Z.states['rankup'](b),/^(Start Apprentice puzzles|Stay in Novice)$/],   /* RE-KEYED batch 18 PZ12: Continue became these two */
-  ['lesson-intro',b=>D.states['intro'](b),/^Got it, play$/],
+  ['lesson-intro',b=>D.states['intro'](b),/^Watch the moves$/ /* HM21: it read Got it, play */],
   ['lesson-more',async b=>{await D.states['practice-correct'](b);await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Play this position/.test((x.innerText||'').trim()));if(e)e.scrollIntoView({block:'center'});});},/^Play this position vs Computer$/],   // the sheet scrolls; the button is found by its words
   ['review-why',b=>R.states['why-open'](b),/^Play it out$/],   /* RE-KEYED RV64 (batch 18): the why pill of the grade sheet is the button Play it out of the white bubble */
   /* #553 card 90 (his pick A, run-answers orchestrator-B14-DESK-ANSWERS-Q17-Q18-Q19-Q20-Q23-2026-11-24 (a)): the last worded buttons lose the
@@ -202,19 +202,19 @@ L.run(async()=>{
      the coach line tapped by a player's tap, the plan sheet's buttons whose text ends 'Run'. A denominator first (the sheet shows a Run
      button at all), then the sign. Gate 248 owns the route itself. */
   if(!ONLY.length||ONLY.includes('coach-run')){
-    const b=await L.launch({geo:'kunal761',name:'g227-coach-run',store:{ct_coachtargets:['Italian Game']}});   // a Run row belongs to a lesson on his slate; a fresh slate is empty (gate 248 seeds the same)
+    const b=await L.launch({geo:'kunal761',name:'g227-coach-run',store:{ct_coachtargets:['Italian Game'],ct_lessonplace:{'Italian Game':{}}}});   // a Run row belongs to a lesson on his slate; a fresh slate is empty (gate 248 seeds the same); HM22: opened before, so it reads Practice
     let runs=[],err='';
     try{await b.open();await b.settle(1000);await require('../drive/home').fresh(b);await require('../drive/home').tapBtn(b,/^\u{1F393} .* open$/u,1500);await require('../drive/home').tapBtn(b,/MASTERY PLAN/i,900);   /* the plan is a folded row on the sheet */
-      runs=await b.page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.innerText||'').replace(/\s+/g,' ').trim()).filter(t=>/(^|\s)Run$/.test(t)).map(t=>JSON.stringify(t)));}
+      runs=await b.page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.innerText||'').replace(/\s+/g,' ').trim()).filter(t=>/(^|\s)Practice$/.test(t)) /* RE-KEYED batch 18 HM21, row 33: the plan's button reads Practice (it read Run) */.map(t=>JSON.stringify(t)));}
     catch(e){err=String(e.message||e).split('\n')[0].slice(0,140);}
     L.say(b.errs.length===0,'TC-R411 375x761 coach-run zero app errors on the route to the plan sheet',b.errs.slice(0,3));await b.close();
-    L.say(runs.length>=1,'TC-R411 375x761 coach-run DENOMINATOR the Mastery plan sheet, opened from the Home coach line, shows its Run button(s) ('+runs.length+(err?'; '+err:'')+')',{n:runs.length,err});
-    const signed=/\\u25B6(\\uFE0F)?\s*Run\b|\u25b6\ufe0f?\s*Run\b/i;
+    L.say(runs.length>=1,'TC-R411 375x761 coach-run DENOMINATOR the Mastery plan sheet, opened from the Home coach line, shows its Practice button(s) ('+runs.length+(err?'; '+err:'')+')',{n:runs.length,err});
+    const signed=/\\u25B6(\\uFE0F)?\s*Practice\b|\u25b6\ufe0f?\s*Practice\b/i;
     // THE PATTERN'S OWN BOTH-WAYS CORPUS (the negated-regex-guards rule for a pattern bound to a name, as gates 16, 29, 33 and 65 do): it must
     // match every form the sign can take before Run, and reject Run without it and the sign before other words.
-    const SGN_YES=['"\\u25B6 Run"','"\\u25b6 Run"','"\\u25B6\\uFE0F Run"','"\u25b6 Run"','"\u25b6\ufe0f Run"'],SGN_NO=['"Run"','"Running"','"\\u25B6 Watch"','"\\u25B6 Runs"'];
+    const SGN_YES=['"\\u25B6 Practice"','"\\u25b6 Practice"','"\\u25B6\\uFE0F Practice"','"\u25b6 Practice"','"\u25b6\ufe0f Practice"'],SGN_NO=['"Practice"','"Practicing"','"\\u25B6 Watch"','"\\u25B6 Practices"'];
     const sgnBad=[...SGN_YES.filter(x=>!signed.test(x)).map(x=>'missed '+x),...SGN_NO.filter(x=>signed.test(x)).map(x=>'matched '+x)];
-    L.say(sgnBad.length===0,'TC-R411 bundle coach-run the play-sign pattern matches all '+SGN_YES.length+' forms of the sign before Run (escaped, literal, each with and without U+FE0F) and none of '+SGN_NO.length+' look-alikes',sgnBad);
-    if(runs.length>=1)L.say(runs.every(t=>!signed.test(t)),'TC-R411 375x761 coach-run every Run button on the plan sheet carries no play sign ('+runs.join(', ')+')',{runs});   // over nothing it does not run: the DENOMINATOR line above is red then
+    L.say(sgnBad.length===0,'TC-R411 bundle coach-run the play-sign pattern matches all '+SGN_YES.length+' forms of the sign before Practice (escaped, literal, each with and without U+FE0F) and none of '+SGN_NO.length+' look-alikes',sgnBad);
+    if(runs.length>=1)L.say(runs.every(t=>!signed.test(t)),'TC-R411 375x761 coach-run every Practice button on the plan sheet carries no play sign ('+runs.join(', ')+')',{runs});   // over nothing it does not run: the DENOMINATOR line above is red then
   }
 });

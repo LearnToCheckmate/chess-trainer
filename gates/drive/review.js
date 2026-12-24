@@ -220,7 +220,7 @@ async function gradeTap(b,ct,wait){
   await b.page.mouse.click(at.x,at.y);await b.page.waitForTimeout(wait==null?500:wait);return Object.assign(at,{how:sc});
 }
 async function engineSet(b,on){await closeSheet(b);const st=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"][data-eng]');return c?c.getAttribute('data-eng'):null;});
-  const isOn=st!=null?st==='1':await vis(b,'[data-ct="rev-engline"]');if(!!isOn!==!!on){await b.tapCt('rev-more',400);await b.tapText(on?/^Analyze with the engine$/:/^Engine line: on$/);await b.settle(on?2500:500);}
+  const isOn=st!=null?st==='1':await vis(b,'[data-ct="rev-engline"]');if(!!isOn!==!!on){await b.tapCt('rev-more',400);await b.tapText(on?/^Show the engine\u2019s line$/:/^Hide the engine\u2019s line$/) /* HM21: the row read 'Analyze with the engine' and 'Engine line: on' */;await b.settle(on?2500:500);}
   if(on)await gradeSheet(b,true);}
 
 const states={

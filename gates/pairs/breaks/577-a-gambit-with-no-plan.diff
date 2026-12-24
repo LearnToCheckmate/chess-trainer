@@ -1,0 +1,12 @@
+diff --git a/lessons.js b/lessons.js
+index 3a8e2fff..3746a651 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -1450,6 +1450,5 @@ const MORE=[
+     line:["e4","e6","Nf3","d5","e5","c5","b4","cxb4","a3","bxa3","Nxa3"],
+     idea:"The French Wing Gambit: White tosses the b-pawn to deflect Black's ...c5 break and open the queenside, dodging heavy French theory. Objectively dubious, but it leads to unbalanced attacking play where a prepared White scores well.",
+-    notes:["A king-pawn opening.","The French Defense.","Flexible development, delaying d4.","Challenge the center.","Grab space and lock the center.","The thematic French break.","The gambit: deflect the c5 pawn from its break.","Black accepts the wing pawn.","Chip at the b4 pawn to blast open the a- and b-files.","Black grabs again.","Recapture and develop; White has open queenside files and easy play for the pawn."],
+-    plans:"Build the center with c3 and d4, play Bd3 and castle. Your rooks press down the a- and b-files, and the e5-pawn keeps a knight off f6, so look for an attack on the king." },
++    notes:["A king-pawn opening.","The French Defense.","Flexible development, delaying d4.","Challenge the center.","Grab space and lock the center.","The thematic French break.","The gambit: deflect the c5 pawn from its break.","Black accepts the wing pawn.","Chip at the b4 pawn to blast open the a- and b-files.","Black grabs again.","Recapture and develop; White has open queenside files and easy play for the pawn."], },
+   /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24: THE STAGE LESSON, one worked example of a technique taught as stages.
+      Practice is played against a king that chooses its own moves, and a move is accepted when it passes the open stage's test on the

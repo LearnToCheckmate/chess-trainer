@@ -492,7 +492,7 @@ L.run(async()=>{
     // at every geometry while its last ROW hangs below the fold at five of six. Measure the last ROW.
     await P.tapBtn(b,/^More$/,700);
     const rows=await sheetRows(b);
-    L.say(!!rows&&rows.length===3&&rows.map(x=>x.t).join(',')==='New game,Analyze,Copy moves',geo+': the More sheet on a finished game is New game · Analyze · Copy moves - Resign has left, and it was the LAST row so nothing above it moved',rows&&rows.map(x=>x.t).join(','));
+    L.say(!!rows&&rows.length===3&&rows.map(x=>x.t).join(',')==='New game,Review this game,Copy moves',geo+': the More sheet on a finished game is New game · Review this game · Copy moves - Resign has left, and it was the LAST row so nothing above it moved',rows&&rows.map(x=>x.t).join(','));
     L.say(!!rows&&!rows.some(x=>/Resign/i.test(x.t)),geo+': there is no way to resign a game that is already over',rows&&rows.map(x=>x.t));
     L.say(!!rows&&rows[rows.length-1].bottom<=b.geo.h+0.5,geo+': the LAST row of the sheet ends inside the viewport ('+(rows&&rows[rows.length-1].bottom)+' <= '+b.geo.h+') - the content, not just the container',{last:rows&&rows[rows.length-1],vh:b.geo.h});
     L.say(!!rows&&rows.every(x=>x.h>=44),geo+': every sheet row is at least 44 tall',rows&&rows.map(x=>x.t+':'+x.h).join(' '));
@@ -823,7 +823,7 @@ L.run(async()=>{
     await P.states['cpu-m0'](b);
     await P.tapBtn(b,/^More$/,700);
     const live=await sheetRows(b);
-    L.say(!!live&&live.map(x=>x.t).join(',')==='Takeback,New game,Leave game,Analyze,Copy moves','vs Computer, before his first move, the live More sheet is Takeback · New game · Leave game · Analyze · Copy moves',live&&live.map(x=>x.t).join(','));
+    L.say(!!live&&live.map(x=>x.t).join(',')==='Take back a move,New game,Leave game,Review this game,Copy moves','vs Computer, before his first move, the live More sheet is Take back a move · New game · Leave game · Review this game · Copy moves',live&&live.map(x=>x.t).join(','));
     await P.tapBtn(b,/^Leave game$/,1100);
     const rowOver=await rowBtns(b),card=await b.text('[data-ct="result-card"]'),m=await b.metrics();
     L.say(card==='Game called off','one tap calls the empty game off and the card says so',{card});
@@ -837,7 +837,7 @@ L.run(async()=>{
     // the arm, after his first move
     await P.tapBtn(b,/^Rematch$/,900);await b.move('e2','e4',0);await P.waitPlies(b,2,20000).catch(()=>{});await b.settle(400);
     await P.tapBtn(b,/^More$/,700);const liveR=await sheetRows(b);
-    L.say(!!liveR&&liveR.map(x=>x.t).join(',')==='Takeback,New game,Resign,Analyze,Copy moves','vs Computer, once he has moved, the live More sheet is Takeback · New game · Resign · Analyze · Copy moves',liveR&&liveR.map(x=>x.t).join(','));
+    L.say(!!liveR&&liveR.map(x=>x.t).join(',')==='Take back a move,New game,Resign,Review this game,Copy moves','vs Computer, once he has moved, the live More sheet is Take back a move · New game · Resign · Review this game · Copy moves',liveR&&liveR.map(x=>x.t).join(','));
     await P.tapBtn(b,/^Resign$/,600);
     const armed=await sheetRows(b),rowArmed=await rowBtns(b);
     L.say(!!armed&&armed.some(x=>x.t==='Tap again to resign'),'one tap only ARMS Resign - the row reads "Tap again to resign" (#375: a 45px row under New game used to end the game on one tap)',armed&&armed.map(x=>x.t).join(','));

@@ -1,0 +1,41 @@
+{
+ "job": "each-tactic-has-a-practice-set-of-ten-2026-12-23",
+ "about": "Batch 18 TS11, gate 543's no-browser lines TC-TS11a..k: the 13 sets of ten and the 20 positions of our own are read out of the source and every line is played with the app's own rules and read with gates/tactic-rules.js - each of the 130 shows its tactic on the board at its key move, easiest first, no puzzle in two sets, the positions of our own sound, new and asked for what they do; and the repository's engine at depth 18 holds each of his moves in them to the first choice by 1.5 pawns or the only mate, each reply to the best defence within 0.6, each line that does not mate to 3 pawns or more. NOT covered here: the screens (the job file without a suffix). The source is read, so no bundle is built.",
+ "gate": "gates/regress/543-each-tactic-has-a-practice-set-of-ten.js",
+ "checks": [
+  "TC-TS11[a-k]"
+ ],
+ "env": {
+  "CT_G543_BLOCKS": "sets,engine"
+ },
+ "build": "never",
+ "situations": [
+  {
+   "name": "the sets",
+   "match": "^TC-TS11[a-g] "
+  },
+  {
+   "name": "the engine",
+   "match": "^TC-TS11[h-k] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-ten-pawn-forks-of-the-first-count",
+   "patch": "breaks/543-the-ten-pawn-forks-of-the-first-count.diff",
+   "why": "a set filled by a count and not by the board: the job's own first count of ten pawn forks, of which seven do not show a pawn fork at his first move",
+   "mustFailIn": [
+    "the sets"
+   ]
+  },
+  {
+   "name": "a-second-winning-move-in-a-position-of-our-own",
+   "patch": "breaks/543-a-second-winning-move-in-a-position-of-our-own.diff",
+   "why": "a position of our own with a second move as good as its answer: a bishop stands unguarded on h4 as well as the knight on d4, so Qxd4 is not the one move to find (its lead over Qxh4 is 0.8 of a pawn where 1.5 is asked)",
+   "mustFailIn": [
+    "the engine"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
