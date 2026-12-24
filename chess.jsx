@@ -711,10 +711,10 @@ function pgnScan(pgn,headOnly){
     const f=/^[\s.\u2026]*([^\s{}()[\],;$]*)/.exec(m[0].slice(n[0].length)+s.slice(k,k+40)),p=2*(n[1]-1)+(n[2]!=='.'||/^\s*[.\u2026]/.test(f[0])?1:0);
     if(word(f[1])&&(!next||p===base+sans.length))return {p,stray};}return null;};
   /* batch 18 RV71 (the second reader's finding 10, 24 Dec 2026): TWO MOVE LISTS COPIED ONE UNDER THE OTHER, with no result and no tags between them, were read as one game whose move 1 is given twice, and nothing of
-     either was kept: 'No moves found'. A game of two moves and more ends where the numbers start again at 1 with a first move of White's, at the start of a line or straight after a move. Words before it on its own
-     line make it part of a remark ("the old line goes 1. e4 e5"), and that is no new game. */
+     either was kept: 'No moves found'. A game of two moves and more ends where the numbers start again at 1 with a first move of White's at the start of a line. In the middle of a line it can be a remark ("the old
+     line goes 1. e4 e5"), so there the text is not cut in two; importGame says that move 1 is there twice. */
   const again=(k)=>{const m=/^1\.\s*([^\s{}()[\],;$]+)/.exec(s.slice(k,k+40));if(!m||!PGN_FIRST.test(pgnMove(m[1].replace(PGN_HID,'').replace(/[\u2658\u265E]/g,'N').replace(/[\u2659\u265F]/g,''))))return false;
-    let j=k-1;while(j>=0&&/[^\S\r\n]/.test(s[j]))j--;return j<0||s[j]==='\n'||s[j]==='\r'||!soft;};
+    let j=k-1;while(j>=0&&/[^\S\r\n]/.test(s[j]))j--;return j<0||s[j]==='\n'||s[j]==='\r';};
   const count=()=>{const k=sans.length;if(!num){if(after&&brk<0)brk=k;return;}
     const p=2*(num.n-1)+(num.b?1:0),slack=num.b?0:1,on=(b,d)=>p+d===b+k;num=null;   // slack: "12." again before Black's move is no jump
     if(base===null)base=h.FEN!=null?p-k:0;
@@ -774,7 +774,7 @@ function pgnScan(pgn,headOnly){
   }
   if(!stop){if(hard)halt(hard.i,hard);else if(jump&&!odd)halt(jump.i,jump);else if(soft&&soft.i<sans.length&&(!doubt||soft.i<=doubt.i))doubt=soft;}
   if(end<0){end=i;if(!ended){while(end<N&&!tagLine(end))end++;const m=PGN_NEXT.exec(s.slice(i,end));if(m)end=i+m.index+m[0].length;
-    if(sans.length>3){soft=1;for(let k=i;(k=s.indexOf('1.',k))>=0&&k<end;k++)if(again(k)){end=k;break;}}}}   // RV71: a game that could not be read to its end stops at its result too, when another one starts right after it, or where the next move list starts on a line of its own
+    if(sans.length>3)for(let k=i;(k=s.indexOf('1.',k))>=0&&k<end;k++)if(again(k)){end=k;break;}}}   // RV71: a game that could not be read to its end stops at its result too, when another one starts right after it, or where the next move list starts on a line of its own
   sans.raw=raw;sans.stop=stop;sans.doubt=doubt;sans.fin=/^1-0/.test(fin)?'1-0':/^0-1/.test(fin)?'0-1':/^(?:1\/2|\u00BD)/.test(fin)?'1/2-1/2':'';return {h,sans,end};   // fin (RV71): the result written after the moves
 }
 function parsePGN(pgn){return pgnScan(pgn).sans;}
@@ -17141,7 +17141,7 @@ function AppMain(){
     if(_st.err){_no('This game can\u2019t be reviewed: the app can\u2019t read the position it starts from.',_st.err);return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):(sans.stop&&sans.stop.why==='twice')?'Move 1 is there twice. If these are two games, paste one at a time.' /* RV71: two lists this reader does not tell apart (each under two moves long, or run together in words): they said 'No moves found' of a text full of moves */:'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
+    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):(sans.stop&&sans.stop.why==='twice')?'Move 1 is there twice. If these are two games, paste one at a time.' /* RV71: two lists on one line, or lists of a single move: it said 'No moves found' of a text full of moves */:'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
     const res=loadSANs(sans,_st.game);
     if(res.plies.length===0){_no('This game can\u2019t be reviewed: the app can\u2019t read its moves.',res.error||'Could not read any moves there. Copy the whole game and paste it again.');return;}
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
