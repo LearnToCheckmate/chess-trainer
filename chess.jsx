@@ -3995,7 +3995,8 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal
          games really traps her) the sentence stands. */
       const ans5=(F.after.line.ucis[0]===fxU(rep)&&F.after.line.ucis[1])?uciToMove(g3,F.after.line.ucis[1]):null;
       /* RV82 (B1-02's k101): whether taking it pays is what counts, not what the line loses elsewhere: 18.Bxd6, 'threatening 19.Bxc7, which wins your queen', and 18...Qxd6 takes that bishop for the one it took; the d4 pawn that falls later is another matter. */
-      if(!tm||(ans5&&ans5.tr===rep.tr&&ans5.tc===rep.tc&&tm.fr===rep.tr&&tm.fc===rep.tc&&seeSq(g3,rep.tr,rep.tc,M)>=1))return null;
+      const gone5=ans5?(ans5.tr===rep.tr&&ans5.tc===rep.tc):F.after.line.ucis[0]!==fxU(rep);   // where the sheet's line starts with another reply, its answer to this one is not known, and the board is asked
+      if(!tm||(gone5&&tm.fr===rep.tr&&tm.fc===rep.tc&&seeSq(g3,rep.tr,rep.tc,M)>=1))return null;
       const T1=(rNum+1)+(Ot==='b'?'...':'.')+rtSay(T.line.sans[0]);
       if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
         return {T1,n,mate:run&&n<=FX_MATE_SAY_MAX?('mate: '+run):(fxMateIn(n)+', starting '+T1)};}   /* #555 B2 q3: past five, 'a forced mate' with no count and no run */
