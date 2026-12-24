@@ -2051,6 +2051,8 @@ As a player with a Mastery plan, I tap Practice beside a lesson and practise it 
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
 - From a game in progress the lesson opens too, and the game is still there afterwards: by the coach line where Home has room for it beside the game's row, by the bottom row's Coach button where it has not (Kunal's pick A on question 306, 24 Dec 2026: only there, 44 tall, Home no taller, nothing else moved, and held sideways in the same row). (TC-LS27-04)
 - The words after my right moves are those of the line I am playing, whatever line of the lesson I looked at before. (TC-LS27-05, TC-LS27-06)
+- "Continue where you left off" and "Coach's pick" on the coach's page open their lesson from wherever I was, and a game in progress is untouched by it. *(batch 18, B42: the last read of 24 Dec 2026; the fault was live.)* (TC-LS27-07)
+- A move I make on any other board never goes to my online opponent. (TC-LS27-08)
 ### US-R339 Every word of a lesson note is true on the board beside it
 *Added in batch 18 (#557, builder seat B11), jobs/older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23. LS28: found by the lessons reader of the final read, 23 Dec 2026, and by reading all the notes with their lines after it.*
 As a player learning an opening, what the note says is what I see on the board.
@@ -2808,7 +2810,7 @@ As a player, I never see the preview gallery, the layout readouts, the internal 
 - An account document whose flag is false shows none of them. (TC-R224k)
 - One name and one spelling per thing: the Mistakes drill, brilliant move (Brilliant only as the grade), Board colors and Style, Journey and rank on Puzzles, Tactics & strategy, sentence case on buttons and titles, and no engine internals on the analysing screen. (TC-R224l; docs/wording-check-2026-11-12 TXT-21, 22, 23, 27, 29, 32, 35, 37)
 - US spelling everywhere (center, defense, maneuver, favorite, centralized; the lesson names too), one spelling each of Petroff, Maróczy and fianchettoes, and no em or en dash in any player-facing text, the page title included. (TC-R224m, TC-R224n; TXT-36, TXT-40, Kunal's answers q46 and q47)
-- On a phone, Home's Discover caption reads "Openings, tactics, endgames" wherever those words fit on its one line (his phone, 375 wide, and wider) and "Openings & endgames" where they do not (320 wide); it is never cut, it follows the width when the window changes, and it costs Home no height. The phone puzzle row's Show button keeps its short word and is named "Show move", the name every other Show button carries. (TC-R224o; batch 13, the two items #550 held for layout)
+- On a phone, Home's Discover caption reads "Openings, tactics, endgames" wherever those words fit on its one line (his phone, 375 wide, and wider) and "Openings & endgames" where they do not (320 wide); it is never cut, nor is any of the four with larger text on a small phone, where it may reach into the gap beside it; it follows the width when the window changes, and it costs Home no height. The phone puzzle row's Show button keeps its short word and is named "Show move", the name every other Show button carries. (TC-R224o; batch 13, the two items #550 held for layout)
 
 ### US-R157 On my computer the board pages are one tidy group that fits the window
 *Added #550, docs/desktop-check-2026-11-12 DSK-05, DSK-10, DSK-11, DSK-12 and the corner-button slot; Kunal, 12 Nov: "when I expand the screen, it looks like this and it looks messy and loses all alignment", and he accepted the rule (board pages wider than tall: the board the window's height, one column beside it capped at 520, the group centred).*
@@ -4338,6 +4340,8 @@ As a player who plays on while a review runs, I get the review I asked for last 
 - When it is done, "Your review is ready" comes for it as for any other. (TC-RV72f, TC-RV72g)
 - That card never comes up under a sheet I have open; it waits until I close the sheet. (TC-RV72p)
 - A game I played here gets a card in Your games, "Played here", when its review did not finish. (TC-RV72h)
+- A review I already have stops nothing: it opens over the one that runs, which goes on under it. Back leads to that one's waiting screen, and when it is done the card "Your review is ready" comes over the review I am reading, which stays until I tap Open the review. (TC-RV72q, TC-RV72r, TC-RV72s, TC-RV72t)
+- When I pick a deeper level in a review that stands over a running one, that one stops, and a note says where it waits: "Your other review waits at move 23 of 79." (TC-RV72u)
 - As the developer, a game in progress that I reviewed at Deep stays at Deep when a move comes in, its new moves are counted in moves, as the list counts them, and they stop being added when I leave it and go on when I am back. (TC-RV72i, TC-RV72j, TC-RV72k, TC-RV72l, TC-RV72m, TC-RV72o)
 ### US-R351 A day streak that has ended is not shown as if I still had it
 *Added in batch 18 (#557, builder seat B13), jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*
@@ -4877,6 +4881,7 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 As the owner, I keep my games in the repository and nobody I played against finds himself in it.
 - Every other player has an invented name, the same one in every file: the games the tests read, the tables, the reports and the logs of old runs. The moves, results and ratings are the real ones. (TC-QA52a, TC-QA52d)
 - A new game that comes in with another name in its header is refused, and the test that refuses it does not write the name out. (TC-QA52b, TC-QA52c, TC-QA52e, TC-QA52f, TC-QA52g)
+- In the logs of old runs and in my own papers nothing but those names changed, and the check that keeps them whole lets in these edits and no other. (TC-QA52h)
 - The history of the repository still holds the old files, because nothing in it is rewritten. Whether the code becomes private is my other answer to the same question.
 
 ### US-R333 The app for the App Store is ready to build, with the whole app inside it
@@ -4963,6 +4968,8 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - A game in which one of us never made a move leaves both ratings as they are. (TC-PL18n, TC-PL18t)
 - Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
 - "Start tournament now" starts it, and every player who joined reads the same pairings; it had never started one. (TC-PL18v) What a tournament does after that is not built: see NOT BUILT below.
+- Cancel ends a Quick match at whatever moment I tap it, and nobody is paired with me afterwards. Where another player was quicker there is a game with both of us in it, and I am shown it; if I have begun a game with a friend meanwhile, the other one is given up at once, so nobody waits for me in it. (TC-PL18y, TC-PL18aa)
+- Quick match pairs me with a player who is there. Whoever has closed the app, or whose phone sleeps, is out of the queue after a minute and a half; when he is back he is in it again. An entry of the older app counts for ten minutes. (TC-PL18z)
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.

@@ -57,6 +57,14 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "a-late-match-takes-his-friends-place",
+   "patch": "breaks/622-a-late-match-takes-his-friends-place.diff",
+   "why": "chess.jsx: a match that comes after he has made a game for a friend takes that game's place on his screen, as it did",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3dfc1c8d..819f9c9c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17669,3 +17669,3 @@ function AppMain(){
+        that stands over it: that one stays, and the card offers this one, on that screen too */
+-    const _under=_beside&&!!anaStopRef.current,_over=!_beside&&!!revNowRef.current&&(revOverRef.current||!!(meta&&meta.behind))&&!_swNow&&!_bd&&modeRef.current==='analyze'&&!homeScreenRef.current;
++    const _under=_beside&&!!anaStopRef.current,_over=false;
+     /* RV37 (batch 17, B6; jobs/a-game-in-progress-review-opens-at-its-last-move-2026-12-15), his words about 12:27pm EST 15 Dec 2026: "whenever

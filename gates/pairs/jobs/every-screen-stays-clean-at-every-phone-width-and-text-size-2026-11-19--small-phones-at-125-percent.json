@@ -1,9 +1,9 @@
 {
  "job": "every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19",
- "about": "#557 WB6 (batch 18 B5; gate 178 on 87213fce, Thu 24 Dec 2026). A small phone at 125 percent text is 256 to 300 wide. Mended in the app there: Share the app and Feedback (the developer's) stand one over the other where the two words need more than the row; the summary's 'rating' goes under its number and 'Back to games' reads 'Games'; the menu's Above, Left and Off take the line under their name (Off stood outside its box and the menu scrolled sideways for it); 'Choose your opponent' takes two lines between Back and the menu; the games list's buttons and count take the line under its title (the count ran off the screen); in Review's top bar the pieces taken give way before the rating is cut; Tactics' more tap starts under the chips where it reached over Strategy; 'Exit analysis' reads 'Exit'. Mended in the reading (gates/drive/layout.js): a text whose rest opens from the app's own 'more' at the end of its last whole line ('Show the whole task', 'Show the whole note') says that it goes on, as dots do; a control that paints no box is read by its ink for spilling too; a line under the opaque face a control stands on is hidden, not under ink; an INPUT's clientWidth is its text's room already. The second break takes the more tap away and lifts the word 'more' a line: both must be seen. NOT COVERED: gate 177's phones (the other proof file), real iOS fonts, a finger.",
+ "about": "#557 WB6 (batch 18 B5; gate 178 on 87213fce, Thu 24 Dec 2026). A small phone at 125 percent text is 256 to 300 wide. Mended in the app there: Share the app and Feedback (the developer's) stand one over the other where the two words need more than the row; the summary's 'rating' goes under its number and 'Back to games' reads 'Games'; the menu's Above, Left and Off take the line under their name (Off stood outside its box and the menu scrolled sideways for it); 'Choose your opponent' takes two lines between Back and the menu; the games list's buttons and count take the line under its title (the count ran off the screen); in Review's top bar the pieces taken give way before the rating is cut; Tactics' more tap starts under the chips where it reached over Strategy; 'Exit analysis' reads 'Exit'. Mended in the reading (gates/drive/layout.js): a text whose rest opens from the app's own 'more' at the end of its last whole line ('Show the whole task', 'Show the whole note') says that it goes on, as dots do; a control that paints no box is read by its ink for spilling too; a line under the opaque face a control stands on is hidden, not under ink; an INPUT's clientWidth is its text's room already. The second break takes the more tap away and lifts the word 'more' a line: both must be seen. Batch 18 B31, 24 Dec 2026: Home's captions are whole at this size too (gate 148, TC-R224o), so each tile takes half the gap beside it and its caption stands inside it; the third break takes that away. NOT COVERED: gate 177's phones (the other proof file), real iOS fonts, a finger.",
  "gate": "gates/regress/178-clean-at-every-width-and-text-size-small-phones.js",
  "env": {
-  "CT_G177_STATES": "^(menu|tactics|play-setup-bots|lesson-demo-end|review-list|review-summary|review-analysis|review-last-move)$"
+  "CT_G177_STATES": "^(home|menu|tactics|play-setup-bots|lesson-demo-end|review-list|review-summary|review-analysis|review-last-move)$"
  },
  "checks": [
   "TC-R248[a-f] "
@@ -45,6 +45,10 @@
   {
    "name": "a-note-that-goes-on",
    "match": "^TC-R248a flat lesson-demo-end:"
+  },
+  {
+   "name": "a-caption-of-home",
+   "match": "^TC-R248c flat home:"
   }
  ],
  "breaks": [
@@ -69,6 +73,14 @@
    "mustFailIn": [
     "a-task-that-goes-on",
     "a-note-that-goes-on"
+   ]
+  },
+  {
+   "name": "a-caption-longer-than-its-tile",
+   "patch": "breaks/557-wb6-a-caption-longer-than-its-tile.diff",
+   "why": "Home's tiles end at their columns again and the captions keep 12.5 points, so at 125 percent text 'Openings & endgames' stands out of its tile on both sides on a 320 phone",
+   "mustFailIn": [
+    "a-caption-of-home"
    ]
   }
  ],

@@ -37,6 +37,14 @@
    ]
   },
   {
+   "name": "signed-out-it-opens-no-page",
+   "patch": "breaks/512-signed-out-it-opens-no-page.diff",
+   "why": "signed out, the tap on Delete account is caught as it is for a signed-in player, and the page that tells him how never opens",
+   "mustFailIn": [
+    "from-the-menu"
+   ]
+  },
+  {
    "name": "a-running-subscription-does-not-stop-it",
    "patch": "breaks/512-a-running-subscription-does-not-stop-it.diff",
    "why": "Delete my account works while the subscription runs, and before the app knows of one",

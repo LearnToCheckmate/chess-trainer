@@ -9,7 +9,7 @@
 // WHAT IT READS: the bundle under test (CT_APP), driven signed in to a stand-in account that tells of the subscription as the page's own bridge does; the bridge itself, C._proWatch, lifted
 // out of index.html (CT_INDEX) and run over stand-in documents; and delete-account.html beside it. NO LIVE SERVICE: nothing is deleted and no portal is opened, both are counted.
 //  (a) signed in, one tap on Delete account in the menu opens the Account sheet at its delete question: the menu and the page stay away, and both its buttons are 44 or more and in reach;
-//  (b) signed out the same link is let through to delete-account.html, and no question opens;
+//  (b) signed out the same link opens delete-account.html in a page of its own, as Privacy opens its page, and no question opens;
 //  (c) with a subscription that runs, the question says so and shows Manage subscription, both above the rest and on the screen without scrolling; Delete my account is off and faded, a tap
 //      on it deletes nothing, and Manage subscription asks for the portal;
 //  (d) the subscription cancelled, still paid for: the words change, Delete my account is on, and one tap deletes, once;
@@ -24,6 +24,9 @@
 // KNOW ITS LIMIT: Stripe and Firestore are stand-ins: that a cancelled subscription carries cancel_at_period_end or cancel_at is Stripe's own documentation, not seen here.
 // CONTROL-RECORD: b9aed5f5 2026-12-24 total=1 red=1 scope=env:CT_G512_ONLY=bridge,CT_INDEX=index.html@e9751780 how=#557 AC14 (batch 18, B2), THE PAGE BEFORE (index.html md5 09972c0865c6), in node: the bridge says Pro or not and never whether he will be charged again (h); this tree's page 1 of 1
 // CONTROL-RECORD: e57078c7 2026-12-24 total=9 red=4 scope=env:CT_G512_ONLY=menu,trial:5f26bce33cc7 how=AC14 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-menu-opens-the-page: TC-AC14a red at all three sizes (no question, the menu still up); the fourth red, TC-AC14b, is red there on the tree itself too (8/1), a link that tool cannot follow
+// CONTROL-RECORD: 75b0a759 2026-12-24 total=9 red=1 scope=env:CT_G512_ONLY=menu,trial:bbf8f0f4c557 how=batch 18, B31, in the browser: the pair's break signed-out-it-opens-no-page: TC-AC14b red, no page opens at the tap; the tree itself 9/0 on 87d3a028e283
+// TC-AC14b READS THE PAGE THAT OPENS [batch 18 B31, 24 Dec 2026]: it listened for the tap on the window, and the menu's sheet lets no tap out of itself (its onClick stops it there), so in a browser it could only read "no link"
+// while the page opened as it should. TC-AC14a now also says that signed in no page opens.
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
 const L=require('../lib'),fs=require('fs'),path=require('path');const {standIn}=require('../drive/stand-in-account');
 const ONLY=(process.env.CT_G512_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SHOT=process.env.CT_G512_SHOT||'';
@@ -35,8 +38,7 @@ const STUB=(cfg)=>{const bump=k=>{try{sessionStorage.setItem(k,String((+sessionS
     load:async()=>null,save:async()=>{},signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return cfg.user?me.uid:null;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},
     tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   window.__tell=(p,s)=>tell&&tell(p,s);const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
-  const own=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__full&&this===window.localStorage&&/^ct_/.test(String(k)))throw new DOMException('The quota has been exceeded.','QuotaExceededError');return own.call(this,k,v);};
-  let cur=null;document.addEventListener('click',e=>{cur=(e.target&&e.target.closest&&e.target.closest('a[href]'))||null;},true);window.addEventListener('click',x=>{if(!cur)return;window.__link={href:cur.getAttribute('href'),let:!x.defaultPrevented};x.preventDefault();cur=null;});};   // where a link was let go to; the page itself is read in (i). Both listeners stand from the start: one added while the tap is on its way (as this did) is not called for that tap in the no-browser tool, and the first link was then read at the second tap
+  const own=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__full&&this===window.localStorage&&/^ct_/.test(String(k)))throw new DOMException('The quota has been exceeded.','QuotaExceededError');return own.call(this,k,v);};};
 const RUNS={pro:true,sub:{runs:true,ends:false}},ENDS={pro:true,sub:{runs:false,ends:true}},NONE={pro:false,sub:{runs:false,ends:false}};
 const until=async(b,f,ms)=>{const end=Date.now()+ms;for(;;){const r=await f();if(r||Date.now()>end)return r;await b.settle(150);}};
 const count=(b,k)=>b.page.evaluate(k=>+(sessionStorage.getItem(k)||0),k);
@@ -60,12 +62,14 @@ function bridge(docs,grant){const src=fs.readFileSync(IDX,'utf8'),i=src.indexOf(
 L.run(async()=>{
   if(on('menu')||on('sub'))for(const c of CELLS){const T=c.tag+' ',side=!!c.ins;
     if(on('menu')){ // (a) signed in, no Pro
-      const b=await launch(c,'in',{user:true,...NONE});const tap=await menu(b,'Delete account');const s=await LOOK(b);await shot(b,'no-pro-'+c.tag);
-      L.say(tap&&s.up&&!s.menu&&s.head&&s.head.on&&!s.pro&&!s.manage&&!s.off&&s.go.h>=44&&s.can.h>=44&&s.goReach&&s.canReach&&s.cut===0,'TC-AC14a '+T+'signed in, one tap on Delete account in the menu opens the question ('+(s.up?'"Delete your account?" on the screen, its buttons '+s.go.h+' and '+s.can.h+' tall and in reach':'no question')+(s.menu?', the menu still up':'')+')',s);
+      const b=await launch(c,'in',{user:true,...NONE});const tap=await menu(b,'Delete account');const s=await LOOK(b),pages=b.ctx.pages().length;await shot(b,'no-pro-'+c.tag);
+      L.say(tap&&pages===1&&s.up&&!s.menu&&s.head&&s.head.on&&!s.pro&&!s.manage&&!s.off&&s.go.h>=44&&s.can.h>=44&&s.goReach&&s.canReach&&s.cut===0,'TC-AC14a '+T+'signed in, one tap on Delete account in the menu opens the question ('+(s.up?'"Delete your account?" on the screen, its buttons '+s.go.h+' and '+s.can.h+' tall and in reach':'no question')+(s.menu?', the menu still up':'')+(pages===1?'':', '+(pages-1)+' page opened')+')',s);
       L.say(b.errs.length===0,'TC-AC14z '+T+'signed in: zero app errors',b.errs.slice(0,3));await b.close();
       if(c.tag==='kunal761'){ // (b) signed out
-        const o=await launch(c,'out',{user:false});const t=await menu(o,'Delete account');const l=await o.page.evaluate(()=>window.__link||null),q=await LOOK(o);const i=await (async()=>{await o.page.evaluate(()=>{const x=document.querySelector('[data-ct="menu-sheet"]');if(x)window.__link=null;});return menu(o,'Privacy');})(),p=await o.page.evaluate(()=>window.__link||null);
-        L.say(t&&!!l&&l.let&&/delete-account\.html$/.test(l.href)&&!q.up&&i&&!!p&&p.let,'TC-AC14b '+T+'signed out the link is let through to the page ('+(l?l.href:'no link')+'), and no question opens',{l,q:q.up,p});L.say(o.errs.length===0,'TC-AC14z '+T+'signed out: zero app errors',o.errs.slice(0,3));await o.close();}}
+        const o=await launch(c,'out',{user:false});const opens=async label=>{const w=o.ctx.waitForEvent('page',{timeout:6000}).then(p=>p,()=>null),tap=await menu(o,label),q=await LOOK(o),p=await w,r={tap,q:q.up,file:'',head:''};if(!p)return r;
+          await p.waitForLoadState('domcontentloaded',{timeout:6000}).catch(()=>{});r.file=p.url().split('/').pop();r.head=await p.evaluate(()=>((document.querySelector('h1')||{}).textContent||'').trim()).catch(()=>'');await p.close().catch(()=>{});return r;};
+        const l=await opens('Delete account'),p=await opens('Privacy');
+        L.say(l.tap&&l.file==='delete-account.html'&&/^Delete your account$/i.test(l.head)&&!l.q&&p.tap&&p.file==='privacy.html'&&!p.q,'TC-AC14b '+T+'signed out the link opens the page ('+(l.file?l.file+', "'+l.head+'"':'no page')+') and no question, as Privacy opens its own ('+(p.file||'no page')+')',{l,p});L.say(o.errs.length===0,'TC-AC14z '+T+'signed out: zero app errors',o.errs.slice(0,3));await o.close();}}
     if(on('sub')){ // (c)(d) a subscription that runs, then the same one cancelled
       const b=await launch(c,'sub',{user:true,...RUNS});await menu(b,'Delete account');const s=await LOOK(b);await shot(b,'pro-runs-'+c.tag);const t=await tapGo(b);await b.settle(500);const d0=await count(b,'st_delete');await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-delete-manage"]');if(e)e.click();});await b.settle(400);const p=await count(b,'st_portal');
       L.say(s.up&&/still running\. Cancel it first, so you are not charged/.test(s.proT)&&!!s.manage&&s.manage.h>=44&&s.pro.on&&s.manage.on&&s.pro.b<=s.manage.t&&s.manage.b<=s.text.t&&s.off&&s.fade<=0.5&&t==='off'&&d0===0&&p===1&&s.goReach&&s.cut===0,'TC-AC14c '+T+'with a running subscription the question shows Manage subscription first ('+(s.manage?s.manage.h+' tall, on the screen':'not there')+') and Delete my account is '+(s.off?'off':'on')+' (deleted '+d0+' times, the portal asked for '+p+' times): "'+s.proT+'"',s);

@@ -574,49 +574,67 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._tourJoin = function(id,p){ return updateDoc(doc(db,'tournaments',id), {players:arrayUnion(p), updatedAt:Date.now()}); };
       C._tourUpdate = function(id,patch){ return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
       // ---- Quick match (matchmaking queue in collection "mm") ----
-      let _mmu=null;
+      /* AO-8, AO-9 (the final read of batch 18; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622 TC-PL18y and z):
+         (1) HE GOES INTO THE QUEUE FIRST AND READS IT THEN. t in his entry is the server's time, and it is written again every half minute for as long as his phone looks. So an entry older than a minute and a half
+             is of a player who has gone (he closed the app, or his phone sleeps), and nobody is paired with it; when he is back he is in the queue again and reads it once more. Both times are the server's,
+             read in one answer: no phone's own clock counts. The older app writes its own clock's time, once, as its player begins; such an entry counts for ten minutes.
+         (2) CANCEL ENDS THE SEARCH AT WHATEVER STEP IT IS (_mm is the search that runs, null when none does), and takes his entry out when that step is done. Where another player was quicker there is a game with
+             both of them in it, and he is shown it, as after Cancel on an invite (AO-3).
+         (3) HIS OWN PLACE IS READ AND WRITTEN IN ONE TRANSACTION (_mmPlace), which a line that is gone refuses: nothing of a search he has left lands in the queue when the line is back.
+         ON8: he is never paired with a player he has blocked (skip), nor with one who has blocked him: for that one firestore.rules refuses the game, nothing says why, and the next player in the queue is asked. */
+      const MM_BEAT=30000, MM_FRESH=90000, MM_OLD=600000; let _mm=null, _mmu=null, _mmWas=null;
+      const _mmStop = function(){ if(_mmu){ try{_mmu();}catch(e){} _mmu=null; } };
+      const _mmT = function(t){ return t&&typeof t.toMillis==='function' ? t.toMillis() : typeof t==='number' ? t : 0; };
       function _sameTc(a,b){ const k=function(t){ return t?(t.kind==='corr'?('corr'+t.days):(t.label||'live')):'none'; }; return k(a)===k(b); }
       async function _newPairedGame(meU, otherU, tc){
         const now=Date.now();
         const iAmWhite=Math.random()<0.5; const w=iAmWhite?meU:otherU; const b=iAmWhite?otherU:meU;
         const live=tc&&tc.kind!=='corr'&&tc.init;
         const code=await _createFresh(function(cd){ return {code:cd,status:'active',moves:[],result:null,chat:[],tc:tc||null,clk:live?{w:tc.init*1000,b:tc.init*1000}:null,createdAt:now,updatedAt:now,moveAt:now,w:w,b:b}; });
-        try{ await mine(meU, {games:arrayUnion(code), updatedAt:now}); }catch(e){}
         return {code:code, color:iAmWhite?'w':'b'};
       }
-      C._mmCancel = function(){ const u=auth.currentUser; if(_mmu){ try{_mmu();}catch(e){} _mmu=null; } if(u){ deleteDoc(doc(db,'mm',u.uid)).catch(function(){}); } };
-      /* ON8: HE IS NEVER PAIRED WITH A PLAYER HE HAS BLOCKED (skip), nor with one who has blocked him: for that one firestore.rules refuses the game, nothing says why, and the next
-         player in the queue is asked. own: his own entry is in the queue too, and is taken out in the same transaction that claims the other's - so of two searches that find each
-         other in the same moment one wins, the other's claim finds its own entry gone, and there is one game. */
-      const _mmTry = async function(u, me, tc, skip, own){
-        let snap; try{ snap=await getDocs(query(collection(db,'mm'), where('status','==','waiting'))); }catch(e){ throw new Error('mm-read'); }   /* #550 SEC-06: rules list only waiting entries */
-        const cands=[]; snap.forEach(function(d){ const e=d.data()||{}; if(e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, tc||null) && skip.indexOf(e.uid)<0) cands.push(e); });
-        for(let i=0;i<cands.length&&i<5;i++){ const cand=cands[i]; let g=null, out=false;
-          try{ g=await _newPairedGame(me, {uid:cand.uid,name:cand.name||'Player',photo:cand.photo||''}, tc||null); }catch(e){ if(e&&e.code==='permission-denied') continue; throw e; }
-          try{ await runTransaction(db, async function(tx){ const ref=doc(db,'mm',cand.uid), mref=doc(db,'mm',u.uid);
-              if(own){ const m=await tx.get(mref); if(!m.exists()||(m.data()||{}).status!=='waiting'){ out=true; throw new Error('mine'); } }
-              const cur=await tx.get(ref); if(!cur.exists()||(cur.data()||{}).status!=='waiting') throw new Error('taken');
-              if(own) tx.delete(mref); tx.update(ref,{status:'matched',gameId:g.code,matchedAt:Date.now()}); }); return g; }catch(e){}
+      /* his place in the queue, on the server's copy. Another player has paired with him since he went in: that game, and the entry is gone. Otherwise the entry stands there with the server's time (stay), or is taken out */
+      const _mmPlace = async function(s,stay){ if(stay&&C._holding) throw new Error('deleting');   /* AC19: nothing of a deleted account is written again */
+        const ref=doc(db,'mm',s.u.uid); return runTransaction(db, async function(tx){
+          const q=await tx.get(ref), e=q.exists()?q.data():null; let g=null, color='';
+          if(s.at&&e&&e.status==='matched'&&e.gameId){ try{ const p=await tx.get(doc(db,'games',e.gameId)); g=p.exists()?p.data():null; }catch(x){ if(!x||x.code!=='permission-denied') throw x; }
+            if(g&&g.result==null) color=(g.w||{}).uid===s.u.uid ? 'w' : (g.b||{}).uid===s.u.uid ? 'b' : ''; if(!color) s.again=true; }   /* #550 SEC-06: a game handed over in the queue is followed only when it seats this player (the rules check it as well); else he looks on */
+          if(stay&&!color) tx.set(ref, {uid:s.u.uid,name:s.me.name,photo:s.me.photo,tc:s.tc,status:'waiting',t:_srvNow?_srvNow():Date.now()}); else if(e) tx.delete(ref);
+          return color ? {code:e.gameId,color:color} : null; }); };
+      /* the queue is read, and the first player in it who fits is claimed: his own entry is taken out in the same transaction, so of two searches that find each other in the same moment one wins, the other's
+         claim finds its own entry gone, and there is one game */
+      const _mmTry = async function(s){ const u=s.u; let snap;
+        try{ snap=_fromMem(await getDocs(query(collection(db,'mm'), where('status','==','waiting')))); }catch(e){ if(e&&e.code==='unavailable') throw e; throw new Error('mm-read'); }   /* #550 SEC-06: rules list only waiting entries */
+        const all=[]; snap.forEach(function(d){ all.push(d.data()||{}); }); const own=all.filter(function(e){ return e.uid===u.uid; })[0]; s.again=false; if(!own) return null; const now=_mmT(own.t)||Date.now();
+        const old=function(e){ return typeof e.t==='number' ? 1 : 0; }, cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc) && s.skip.indexOf(e.uid)<0 && Math.abs(now-_mmT(e.t))<(old(e)?MM_OLD:MM_FRESH); })
+          .sort(function(a,b){ return old(a)-old(b) || _mmT(b.t)-_mmT(a.t); });
+        for(let i=0;i<cands.length&&i<5&&_mm===s;i++){ const cand=cands[i]; let g=null, why='';
+          try{ g=await _newPairedGame(s.me, {uid:cand.uid,name:cand.name||'Player',photo:cand.photo||''}, s.tc); }catch(e){ if(e&&e.code==='permission-denied') continue; throw e; }
+          try{ await runTransaction(db, async function(tx){ const ref=doc(db,'mm',cand.uid), mref=doc(db,'mm',u.uid), no=function(w){ why=w; throw new Error(w); }; why='';
+              const m=await tx.get(mref); if(_mm!==s||!m.exists()||(m.data()||{}).status!=='waiting') no('mine');
+              const cur=await tx.get(ref); if(!cur.exists()||(cur.data()||{}).status!=='waiting') no('taken');
+              tx.delete(mref); tx.update(ref,{status:'matched',gameId:g.code,matchedAt:Date.now()}); }); return g; }catch(e){ if(!why&&!(e&&e.code==='permission-denied')) s.again=true; }
           try{ await deleteDoc(doc(db,'games',g.code)); }catch(e){}
-          if(out) return null; }   /* he has been matched, or has stopped looking, meanwhile */
+          if(why==='mine') return null; }   /* he has been matched, or has stopped looking, meanwhile */
         return null; };
+      const _mmWon = function(s,g){ const r={id:g.code,color:g.color}; _mm=null; _mmStop(); mine(s.u, {games:arrayUnion(g.code), updatedAt:Date.now()}).catch(function(){}); if(typeof s.cb==='function') s.cb(r); return r; };
+      /* one turn of a search, never two at a time: he is (still) in the queue, and the queue is read the first time, after he was away for longer than an entry counts, and after a reading or a claim that failed */
+      const _mmTurn = function(s){ if(s.turn) return s.turn; const free=function(){ s.turn=null; };
+        s.turn=(async function(){ let g=await _mmPlace(s,true); const gap=Date.now()-s.at; s.at=Date.now(); if(!g&&_mm===s&&(s.again||gap>MM_FRESH)){ s.again=true; g=await _mmTry(s); } return g?_mmWon(s,g):null; })();
+        s.turn.then(free,free); return s.turn; };
+      C._mmCancel = function(){ const u=auth.currentUser, s=_mm; _mm=null; _mmStop(); if(!u) return;   /* the answer: his entry is out (Sign out waits for it, two seconds at most) */
+        if(!s) return _mmWas||deleteDoc(doc(db,'mm',u.uid)).catch(function(){});   /* none runs: what an earlier opening of the app left there */
+        const out=(async function(){ try{ if(await s.turn) return; }catch(e){}
+            for(let n=1;auth.currentUser===s.u;n++){ try{ const g=await _mmPlace(s,false); if(g) _mmWon(s,g); return; }catch(e){ if(!e||e.code!=='unavailable') return; await new Promise(function(ok){ setTimeout(ok, Math.min(n,6)*5000); }); } } })();
+        _mmWas=out; out.then(function(){ if(_mmWas===out) _mmWas=null; }); return out; };
       C._mmFind = async function(tc, cb, skip){
-        const u=auth.currentUser; if(!u) throw new Error('signin');
-        const me={uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''}; skip=Array.isArray(skip)?skip:[];
-        const won=function(g){ const r={id:g.code,color:g.color}; if(typeof cb==='function') cb(r); return r; };
-        const g=await _mmTry(u,me,tc,skip,false); if(g){ try{ await deleteDoc(doc(db,'mm',u.uid)); }catch(e){} return won(g); }
-        await setDoc(doc(db,'mm',u.uid), {uid:u.uid,name:me.name,photo:me.photo,tc:tc||null,status:'waiting',t:Date.now()});
-        if(_mmu){ try{_mmu();}catch(e){} _mmu=null; }
-        _mmu=onSnapshot(doc(db,'mm',u.uid), function(s){ const e=s.exists()?s.data():null;
-          if(e&&e.status==='matched'&&e.gameId){ const gid=e.gameId; if(_mmu){ try{_mmu();}catch(e2){} _mmu=null; } deleteDoc(doc(db,'mm',u.uid)).catch(function(){});
-            getDoc(doc(db,'games',gid)).then(function(gs){ const gd=gs.exists()?gs.data():null; let color='b'; if(gd){ if(gd.w&&gd.w.uid===u.uid)color='w'; else if(gd.b&&gd.b.uid===u.uid)color='b'; }
-              /* #550 SEC-06: a gameId handed over in the queue is followed only when that game seats this player (rules also check it) */
-              if(!gd||!((gd.w&&gd.w.uid===u.uid)||(gd.b&&gd.b.uid===u.uid))) return; mine(u, {games:arrayUnion(gid), updatedAt:Date.now()}).catch(function(){}); if(typeof cb==='function') cb({id:gid,color:color}); }).catch(function(){ if(typeof cb==='function') cb({id:gid,color:'b'}); });
-          }
-        }, function(){});
-        /* ACCOUNT3-6 (the final read of batch 18): TWO WHO TAP IN THE SAME MOMENT FIND EACH OTHER. Each read the queue before the other was in it, wrote its own entry and then listened
-           to that alone, so both waited for a third. With his entry in the queue it is read once more: whoever wrote second sees the first. */
-        const off=_mmu; _mmTry(u,me,tc,skip,true).then(function(g2){ if(!g2) return; if(_mmu===off&&_mmu){ try{_mmu();}catch(e){} _mmu=null; } won(g2); }).catch(function(){});
+        const u=auth.currentUser; if(!u) throw new Error('signin'); if(_mm) C._mmCancel(); const off={waiting:false};
+        const s=_mm={u:u, me:{uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''}, tc:tc||null, skip:Array.isArray(skip)?skip:[], cb:cb, at:0, turn:null, again:false};
+        await _mmWas; if(_mm!==s) return off;
+        let r; try{ r=await _mmTurn(s); }catch(e){ if(_mm===s) C._mmCancel(); throw e; } if(r) return r; if(_mm!==s) return off;
+        const go=function(){ if(_mm===s) _mmTurn(s).catch(function(){ setTimeout(go,3000); }); };
+        _mmu=onSnapshot(doc(db,'mm',u.uid), function(q){ const e=q.exists()?q.data():null; if(_mm===s&&e&&e.status==='matched'){ if(s.turn) s.turn.then(go,go); else go(); } }, function(){});
+        const beat=setInterval(function(){ if(_mm===s) _mmTurn(s).catch(function(){}); else clearInterval(beat); }, MM_BEAT);
         return {waiting:true};
       };
       C._gameLeave = function(){ if(_gu){ _gu(); _gu=null; } };
