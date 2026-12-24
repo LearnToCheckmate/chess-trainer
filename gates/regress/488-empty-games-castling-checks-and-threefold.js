@@ -27,7 +27,7 @@
 //              a position in which the capture in passing could really be made is not the same position (a rule that only drops the square would call it early).
 //
 // WHERE python chess's ANSWERS COME FROM: gates/fixtures/488-moves-by-python-chess.json, written once by python chess 2.0.0 (board.san for every legal move;
-// board.is_repetition(3) after every ply). The gate needs no python. The audit did not list its 29 positions; its own game is among these.
+// board.is_repetition(3) after every ply); its last four positions by the same version on 24 Dec 2026. The gate needs no python. The audit did not list its 29 positions; its own game is among these.
 // The opposite mistake, a rule that drops every such square, was tried by hand (23 Dec 2026): the fourth line reads ply 12 where python chess says 13.
 // LIMITS: online games are not driven (an online game that ends before a move is the service's to settle). The strength is read off the bar and ct_elo.
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=82 red=21 scope=trial:595d41c38c49 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/called-off-games-castling-checks-and-threefold-2026-12-23.json, break an-empty-game-counts-as-a-loss: the tree before: leaving a game nobody has moved in is a resignation, and Pip loses 50 - red: TC-PL14-01, TC-PL14-02, TC-PL14-04, TC-PL14-05; the real code (bundle 32613734c569) 82 of 82 in the same run
