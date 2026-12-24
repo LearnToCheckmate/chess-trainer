@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8650,5 +8650,5 @@
+@@ -9161,5 +9161,5 @@
     Moves are written from-square to-square ('d5d6', a queen made 'd7d8q'). Gate 585 plays every turn in node and on the screen. */
  const STRAT_TURN={
 - 8:{fen:'7k/8/8/2P5/8/8/8/6K1 w - - 0 1',head:'push it home',say:'White to play. The black king is outside the pawn\u2019s square, so it cannot catch the pawn. Run before it gets near, and make a queen.',goal:'Make a queen',hint:'Push the pawn. A king outside its square cannot catch it, but each move you spend elsewhere lets that king come a step nearer.',won:'The pawn is a queen: the black king was too far away to stop it. A passed pawn that the king cannot catch wins by itself.',kpk:1,sq:1},

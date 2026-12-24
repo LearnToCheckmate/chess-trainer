@@ -1,1 +1,1 @@
-{"n": 2, "fen": "2brr1k1/ppp2ppp/2n5/3pN3/3P3q/2P5/PP1Q1PPP/RN2KB1R w KQ - 0 1", "goal": "js:castled()", "depth": 18, "slips": 13, "max": 5}
+{"n": 2, "fen": "2brr1k1/ppp2ppp/2n5/3pN3/3P3q/2P5/PP1Q1PPP/RN2KB1R w KQ - 0 1", "goal": "js:castled()", "depth": 18, "slips": 13, "max": 5, "prefer": ["f7f6"], "words": {"f7f6": ": your knight is pinned to your king and cannot get away"}}
