@@ -1,0 +1,51 @@
+{
+ "job": "his-username-never-changes-by-itself-2026-12-23--the-app",
+ "about": "ON9 (#557, batch 18 B1; the final read's ACCOUNT3-4), THE APP'S HALF: block a of gate 597 (CT_G597_ONLY=a), the app with a stand-in account in the bridge's place (window.CTCloud; its claim does what index.html's transaction does, and block n holds the bridge to that). At 375x761: Friends opens on his username; the bridge refuses the question and the sheet keeps @kunalm with no claim; an empty answer reaches the app and its own claim is marked as its own, so the username he holds comes back; his own Change is not marked and renames him. At 375x761 and 320x568: with the lists marked the sheet says it is getting them, or that they cannot be reached, never \"No friends yet\"; the server's lists bring the rows; a true empty answer says \"No friends yet\"; and in a browser the two new lines are whole inside the sheet. NOT COVERED: the bridge itself (the first file), the rest of the Friends sheet (gate 428), and the look of the sheet beyond those two lines.",
+ "gate": "gates/regress/597-his-username-never-changes-by-itself.js",
+ "env": {
+  "CT_G597_ONLY": "a"
+ },
+ "checks": [
+  "TC-ON9"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 TC-ON9"
+  },
+  {
+   "name": "se",
+   "match": "^se TC-ON9"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-apps-claim-is-not-marked",
+   "patch": "breaks/597-the-apps-claim-is-not-marked.diff",
+   "why": "the app's own claim goes to the bridge unmarked, as his own Change does: on an empty answer the bridge renames him to the suggestion",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "no-friends-yet-on-an-answer-from-memory",
+   "patch": "breaks/597-no-friends-yet-on-an-answer-from-memory.diff",
+   "why": "the sheet ignores the mark: with lists the account has not answered it says \"No friends yet\"",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  },
+  {
+   "name": "the-new-words-cannot-wrap",
+   "patch": "breaks/597-the-new-words-cannot-wrap.diff",
+   "why": "the line that says the friends cannot be reached is one run that cannot wrap: it runs past the side of the sheet at both sizes (a browser's layout; the words are the same)",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

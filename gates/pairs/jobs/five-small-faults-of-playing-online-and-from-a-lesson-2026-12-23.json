@@ -1,6 +1,6 @@
 {
  "job": "five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23",
- "about": "PL15 (#557, batch 18 B4; the last read's PA7, PA13, PA18, PA19 and PA20). Gate 529: online on the stand-in cloud a move and a mate after his flag, the winner's claim of the same game and a move in time; two rematches; the lesson's position played on; the line over the moves at 568x320; Online in the menu's Game setup over a kept game and over a finished one. Each break puts two of the five faults back, and each must be caught in its own situation. NOT COVERED: two real phones, a multi-day game (gate 449), the draw against a side that cannot mate on the screen (gate 449; here in the unit lines).",
+ "about": "PL15 (#557, batch 18 B4; the last read's PA7, PA13, PA18, PA19 and PA20). Gate 529: online on the stand-in cloud a move and a mate after his flag, the winner's claim of the same game and a move in time; two rematches; the lesson's position played on; the line over the moves in two sideways windows, 568x320 and 480x320; Online in the menu's Game setup over a kept game and over a finished one. Each of the first three breaks puts two of the five faults back, and each must be caught in its own situation; the fourth is the fault the arm's first run in a browser found (batch 18, B4): the line tested against the width its column asks for, not the width it is drawn. NOT COVERED: two real phones, a multi-day game (gate 449), the draw against a side that cannot mate on the screen (gate 449; here in the unit lines).",
  "gate": "gates/regress/529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js",
  "checks": [
   "TC-PL15[a-g] "
@@ -70,6 +70,14 @@
    "mustFailIn": [
     "line-568x320",
     "menu-online"
+   ]
+  },
+  {
+   "name": "the-line-reads-the-width-the-column-asks-for",
+   "patch": "breaks/529-the-line-reads-the-width-the-column-asks-for.diff",
+   "why": "the line is tested against the width its column asks for and not the width the column is drawn: beside the eval bar the column is 18 narrower, and a line between the two is taken to fit on one line and is cut",
+   "mustFailIn": [
+    "line-568x320"
    ]
   }
  ],

@@ -1,0 +1,74 @@
+{
+ "job": "a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23",
+ "about": "batch 18 #557 B2, AC19 (the final read's ACCOUNT3-1): where Google's confirmation window could not be asked, Delete my account went on all the same, removed every document, and then could not remove the sign-in account because the sign-in was older than the service allows; he stayed signed in and the backup wrote all his progress and his linked names into a new document (22 seconds later on coming back, 5 seconds after one lesson). Now a deletion goes on without the window only when the sign-in is under four minutes old; from the tap the app holds every sender and the page's lines hold every writer of the account's document, until the page is loaded again, and the hold ends only where his progress is still in the account; a sign-in on a phone that holds what a deleted account left starts empty; the words say what is removed and what is not. Gate 596 lifts the page's own lines (the Delete account door, the writer of the account's document, the username claim, C._deleteAccount) out of the index.html under test and runs them over a stand-in Firestore and a stand-in for Google's sign-in: 'node' the lines alone; 'again' the last step wants a fresh sign-in (the reader's two cases, a second try he closes, the app opened again, a sign-in after it); 'stop' the line drops before the last step (the three saves that passed no gate, Sign out keeping what is on the phone, a sign-in, the deletion finished within minutes); 'out' Sign out as it stands with a change that never went up; 'none' three ways nothing is deleted, and the backup goes on; 'whole' THE CONTROL, the last step succeeds (TC-AC19a..z). NOT covered: the real service (that it refuses the last step for a sign-in older than five minutes and accepts one under four is its documentation), his other phone's token (claude/agents/AC19-deletion-half-way-557.md says how to see it on two phones), a layout of any kind.",
+ "gate": "gates/regress/596-a-deletion-that-stops-half-way-puts-nothing-back-into-the-account.js",
+ "checks": [
+  "TC-AC19[a-z] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node "
+  },
+  {
+   "name": "again",
+   "match": "^again "
+  },
+  {
+   "name": "stop",
+   "match": "^stop "
+  },
+  {
+   "name": "out",
+   "match": "^out "
+  },
+  {
+   "name": "none",
+   "match": "^none "
+  },
+  {
+   "name": "whole",
+   "match": "^whole "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-deletion-goes-on-unconfirmed",
+   "patch": "breaks/596-the-deletion-goes-on-unconfirmed.diff",
+   "why": "index.html goes on with the deletion whenever Google's window could not be asked, whatever the age of the sign-in, as before: every document is removed and the sign-in account cannot be",
+   "mustFailIn": [
+    "node",
+    "none"
+   ]
+  },
+  {
+   "name": "the-hold-ends-with-every-answer",
+   "patch": "breaks/596-the-hold-ends-with-every-answer.diff",
+   "why": "the page's Delete account door lets go of its hold on every failed answer and no longer says that the document is gone, so after a stop at the last step the next save makes the account's document again",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-hold-is-not-taken-at-the-tap",
+   "patch": "breaks/596-the-hold-is-not-taken-at-the-tap.diff",
+   "why": "the app no longer takes its hold when Delete my account is tapped, so after a half-way stop it reads the account and sends his progress, his free looks, his hint choice and the first save of a sign-in again (the page's lines still refuse them, which is why the gate counts what the app asks for)",
+   "mustFailIn": [
+    "again",
+    "stop",
+    "out"
+   ]
+  },
+  {
+   "name": "a-sign-in-carries-what-the-deleted-account-left",
+   "patch": "breaks/596-a-sign-in-carries-what-the-deleted-account-left.diff",
+   "why": "a sign-in under the same sign-in account no longer clears what the deleted account left on the phone, so signing in again after a half-way stop puts all his progress and his linked name back into the account",
+   "mustFailIn": [
+    "again",
+    "stop"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

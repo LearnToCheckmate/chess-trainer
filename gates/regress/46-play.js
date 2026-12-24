@@ -773,7 +773,7 @@ L.run(async()=>{
     const r=await L.launch(L.geoOpts({geo,name:'play-resign-status-'+geo,store:{ct_pool:'3'}}));await r.open();
     await P.states['cpu-resigned-with-moves'](r);
     await r.settle(4200);
-    const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:async()=>Object.assign(await reader(r)(),{sans:await sansOf(r)})},stepper(r)));
+    const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:async()=>Object.assign(await reader(r)(),{sans:await sansOf(r),lib:await r.page.evaluate(()=>!!window.__ctLessonsLoaded)})},stepper(r)));
     L.say(g.terminal.card===null&&g.terminal.slot==='Resigned · You lose'&&g.terminal.row===ROW_OVER.join(','),
       geo+': TC-PL-073(a) a resigned four-ply game, past the card\'s unmount: the slot states "Resigned · You lose" over the game-over row',g.terminal);
     // RE-PINNED [batch 17, QA15 930fa2a2, his B8B-BACK-AFTER-GAME-OVER final-only: the lead's call, 15 Dec 2026]: the adaptive-strength note ('▼ Strength now ~N Elo') is the game's outcome restated, so it is final-only too. One ply back
@@ -790,11 +790,15 @@ L.run(async()=>{
     let liveSlot=null,livePly=null;
     if(REPLY){const v=await L.launch(L.geoOpts({geo,name:'play-resign-live-'+geo,store:{ct_pool:'3'}}));await v.open();await P.states['pp-m0'](v);
       for(const [f,t] of [['e2','e4'],REPLY,['g1','f3']])await v.move(f,t,350);
+      // the trap lessons' names arrive with the lesson library (PL13: _liveOpening is worked out again when it is there), so both slots are read with the library in: this game waits for it,
+      // and the resigned one says whether it had it AT THE MOMENT its slot was read one ply back (the arm's own reading carries it, lib)
+      const libV=await v.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:8000}).then(()=>true,()=>false);await v.settle(250);const libR=!!(g.back[0]&&g.back[0].lib);
       liveSlot=await slot(v);livePly=await plyCount(v);const liveSans=await sansOf(v),liveRow=(await rowBtns(v)).map(x=>x.t);
       // said by what the live game IS, not by a pattern of what its slot must not hold (a negated pattern passes on every result it does not know: 'You win', 'Stalemate', 'Draw'): the game is three
-      // half-moves old and not over - six buttons, no Rematch among them, not the game-over row - and 2.Nf3 gives no check (no + on it, asked above), so no result, strength note or check can stand there
-      L.say(livePly===3&&JSON.stringify(liveSans)===JSON.stringify(sans3)&&liveSlot!=null&&liveRow.length===6&&liveRow.indexOf('Rematch')<0&&liveRow.join(',')!==ROW_OVER.join(','),
-        geo+': TC-PL-073(b) DENOMINATOR the same three half-moves in a live game (Pass and Play, '+(liveSans||[]).join(' ')+') read "'+liveSlot+'" in the slot, and that game is not over (its row is '+liveRow.join(' \u00b7 ')+'), so the slot holds the opening\'s name or nothing',{liveSlot,livePly,liveSans,liveRow});
+      // half-moves old and not over - its row was read (Back and Forward are in it) and holds neither Review nor Rematch, the two buttons only a finished game has - and 2.Nf3 gives no check (no + on
+      // it, asked above), so no result, strength note or check can stand there. The row is not counted: this line is about the slot, and the live row's own six are block 1's.
+      L.say(livePly===3&&JSON.stringify(liveSans)===JSON.stringify(sans3)&&liveSlot!=null&&libV&&libR&&liveRow.indexOf('Back')>=0&&liveRow.indexOf('Forward')>=0&&liveRow.indexOf('Review')<0&&liveRow.indexOf('Rematch')<0,
+        geo+': TC-PL-073(b) DENOMINATOR the same three half-moves in a live game (Pass and Play, '+(liveSans||[]).join(' ')+') read "'+liveSlot+'" in the slot, with the lesson library in on both phones ('+libV+', '+libR+'), and that game is not over (its row is '+liveRow.join(' \u00b7 ')+'), so the slot holds the opening\'s name or nothing',{liveSlot,livePly,liveSans,liveRow,libV,libR});
       await v.close();}
     L.say(liveSlot!=null&&g.back[0].slot===liveSlot&&g.back[0].row===ROW_OVER.join(','),
       geo+': TC-PL-073(b) one ply back the slot gives up the result and the strength note alike - final-only, the strength note included (QA15, 930fa2a2): it reads "'+g.back[0].slot+'", exactly what a live game reads after the same moves ("'+liveSlot+'": the opening\'s name since PL13, or nothing where the list has none), over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',Object.assign({liveSlot},g.back[0]));

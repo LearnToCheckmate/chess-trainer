@@ -1,0 +1,91 @@
+# ON6: alerts when a friend moves, challenges you or sends a request (build #557, batch 18, seat B19)
+
+Job: `alerts-when-a-friend-moves-or-challenges-you-2026-12-23`. His answer A to question 279 on the Desk, 3:43pm ET Wed 23 Dec 2026, with its picture
+(the lock screen and the Alerts page). NOT LIVE: the page is hidden (chess.jsx `ALERTS_DEFAULT` false) and the functions send nothing (`ALERTS` 'off').
+His steps are in `functions/README.md` under "Alerts". The test is gate 582, story US-R397.
+
+## 1. The road, and what the browsers allow
+
+The road is Firebase Cloud Messaging through the app's own service worker (sw.js), which #555 B2 began for the server review: the phone's address is an
+FCM token made with the Web Push key pair from the Firebase console, kept in `pushTokens/{uid}`, and the functions send with the admin SDK. The other
+road, plain Web Push with a key pair of our own, would let an iPhone show an alert without the worker (Apple's newer "Declarative Web Push"), but he
+would have to make and keep a private key himself, and the job asks for the console's pair.
+
+| where | works? | from what I read |
+|---|---|---|
+| iPhone | only when the app is on the Home Screen and opened from there, iOS 16.4 or later; the permission has to be asked from a tap | Apple's developer page "Sending web push notifications in web apps and browsers", read 23 Dec 2026 |
+| Mac | Safari 16 on macOS 13 or later, in a tab | the same page |
+| iPad | as the iPhone | held from before; WebKit's own post could not be opened |
+| Android, and Chrome, Edge and Firefox on a computer | in a tab or installed | held from before, not checked on 23 Dec |
+
+Not read on 23 Dec 2026, because the hosts do not resolve from the build machine: webkit.org, firebase.google.com, firebase.blog. So Firebase's own
+page on Safari, and its console's wording in step 1 of his steps, are from memory.
+
+Two things on Apple's page decided the design:
+
+- "Safari doesn't support invisible push notifications ... If you don't, Safari revokes the push notification permission for your site." So the worker
+  shows something for EVERY push, and whether an alert is wanted is decided where it is sent: the function does not send for a screen that is open in
+  front of him, rather than the phone dropping it.
+- "Provide a method for the user to grant permission with a gesture ... call the push subscription method immediately from the gesture's event handler
+  code." So the app asks for the permission inside the tap on the switch, before it waits for anything (gate 582 TC-ON6-18 reads that).
+
+The app's manifest already says `"display": "standalone"`, which an iPhone needs for this.
+
+## 2. How it is built
+
+- **The page** (chess.jsx): with the flag on, Alerts sits beside Sign out in the menu's account card (the menu is no taller, so it still fits one
+  screen) and opens the page of his picture: one switch for each kind, all off, "Off until you turn them on." The header is the app's one header (back,
+  title, menu); his picture's header has no menu button.
+- **The switches are a phone's own** (index.html): `pushTokens/{uid}` = `{tokens, move, ask, at}`. `move` and `ask` are the phones that turned that
+  kind on, so two phones of one account each have their own switches. Every change is one transaction.
+- **Who is sent what** (functions/alerts.js): the other player of a game over days whose move list grew; the friend a new game was made for (the
+  Friends list's Challenge now writes that friend on the game, as `invite`, when the alerts are on), only when the two are friends; the player a new
+  friend request is addressed to.
+- **Nothing for a screen in front of him**: while a game over days is the board in front and the app is being looked at, the app writes
+  `games/{code}/call/here_<uid>` with the number of moves it shows, again at each move, and deletes it on leaving. The function reads it. A screen that
+  was closed without saying so costs a wait of 6 seconds and the alert is still sent, so none is lost. The rules let only that player write it: the
+  other player could otherwise silence his alerts.
+- **One alert a game**: the alert's tag is its game; the worker closes the one still waiting before it shows the newer one, and the push service is
+  told the same (the Topic header), so a phone that was off gets only the newest.
+- **A tap** opens `./?g=<code>` (the invite link's own road) or `./?friends=1`; an open app is told by the worker and goes there from wherever it is.
+- **Ending them**: a switch off takes the phone out of that kind; a sign-out takes it out of every list, tells the push service to forget the address
+  and tells the worker nobody is signed in, so even a sign-out without a connection leaves nothing coming (the worker then shows one neutral line and
+  takes the phone off the push service); deleting the account deletes the document.
+
+## 3. Words for his eye (nobody picked these)
+
+| where | words | why |
+|---|---|---|
+| a move that ends the game | "Game over" / "Sam played 34...Qh4#. Checkmate." or "... The game is a draw." | "Your move" would be false there |
+| a friend request | "Sam Carter sent you a friend request" / "Tap to accept or decline." | the job gives no words for a request |
+| a challenge with a live clock or none | "A 3+1 game. You play Black." / "A game with no clock. You play Black." | the picture shows a game over days only |
+| a phone signed out without a connection, at its next alert | "Alerts are off on this phone" / "Sign in and turn them on again under Menu, Alerts." | an iPhone must be shown something; the alert itself is not shown |
+| the page, a switch that cannot be turned on | "On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there." / "This browser cannot show alerts." / "Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again." / "That did not go through. Check your connection and try again." / "Alerts are not ready yet. Try again later." | the page says why |
+| a tap on an alert during a live game whose clock is running | "Your clock is running in this game. The other game waits under Play, Online." | the live game is not left |
+| the menu and offline | "Alerts" (the button), "Alerts need a connection" | new |
+
+Two of his picture's own lines deserve a look. "A friend has moved / In an online game" is kept as drawn, though the alert comes for games over
+days only (a live game sends none, by the job). And the row for the streak is ON7's, so the page has two rows until then.
+
+## 4. The calls a month (for the job's record; worked out, NOT measured)
+
+What one player is assumed to cause in a day: 40 writes of online game documents (his moves and chat in live games; each calls `alertGame` once, which
+returns at once for a live game), 2 moves against him in games over days (2 alerts), and a challenge or a request every tenth day. An alert costs one
+call, about 4 document reads and 2 counter writes; the open screen's word costs about 5 small writes a day for a player who looks at his day games.
+
+| players | function calls a month | alerts a month | reads a month | writes a month |
+|---|---|---|---|---|
+| 10 | about 12,600 | about 630 | about 2,500 | about 2,800 |
+| 100 | about 126,000 | about 6,300 | about 25,000 | about 28,000 |
+| 1,000 | about 1,260,000 | about 63,000 | about 252,000 | about 276,000 |
+
+Sending through FCM is free. The functions' free allowance is 2 million calls a month and the database's is 50,000 reads and 20,000 writes a day, as
+I hold them (not read again on 23 Dec), so 1,000 players stay inside it on these assumptions. The number that matters most is the 40: a player with
+twice the live games doubles the calls, and at 1,000 players that passes the free 2 million by about 0.5 million calls, which is cents.
+The caps in the function bound the worst case whatever the players do: at most 20,000 alerts a day for the whole project.
+
+## 5. What only his phones can show
+
+That FCM delivers; that the iPhone shows the alert on the lock screen and replaces an older one of the same game; that a tap opens the Home Screen app
+at the game; that the deployed triggers fire. None of it can run on the build machine. Gate 582 proves the function's choices and words, the worker's
+handling, the rules' text, and the app's side against stand-ins.

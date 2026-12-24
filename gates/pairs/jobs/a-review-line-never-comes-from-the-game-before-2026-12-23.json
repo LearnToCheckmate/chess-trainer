@@ -1,0 +1,60 @@
+{
+ "job": "a-review-line-never-comes-from-the-game-before-2026-12-23",
+ "about": "RV83 (#557, batch 18 B4; the second app audit's B1-04). Gate 557: after a game whose Great move has a second sentence ('If they take, this follows'), the next game shows nothing of that line at the same place in its list - pasted and reached by steps, pasted and reached by a jump, and as a game in progress reached by a swipe, which opens it at that very move; the first game's own line is there before each and again after; and in Node the key the lines are kept under is the game itself. The first break leaves the emptying and takes the sentence's own question away: only a game that opens at the very move shows it (the swipe). The second is the code before with the new key: every way in shows it. The third makes the key the two names and the length again: only the Node lines can see that with these two games. NOT COVERED: a second game whose move can be taken (the wrong line stood about three seconds), sideways and tablets.",
+ "gate": "gates/regress/557-a-review-line-never-comes-from-the-game-before.js",
+ "checks": [
+  "TC-RV83[a-e] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node TC-RV83a "
+  },
+  {
+   "name": "by-steps",
+   "match": "^kunal761 TC-RV83b "
+  },
+  {
+   "name": "by-a-jump",
+   "match": "^kunal761 TC-RV83c "
+  },
+  {
+   "name": "back-on-the-first-game",
+   "match": "^kunal761 TC-RV83d "
+  },
+  {
+   "name": "by-a-swipe",
+   "match": "^kunal761 TC-RV83e "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sentence-does-not-ask-whose-line-it-is",
+   "patch": "breaks/g557-the-sentence-does-not-ask-whose-line-it-is.diff",
+   "why": "the sentence reads whatever line is kept at its place in the list; the lines are still emptied when another game is on the screen, but a game that opens at the very move is drawn once before that",
+   "mustFailIn": [
+    "by-a-swipe"
+   ]
+  },
+  {
+   "name": "the-lines-are-emptied-only-at-a-great-move",
+   "patch": "breaks/g557-the-lines-are-emptied-only-at-a-great-move.diff",
+   "why": "the code before, with the new key: the kept lines are looked at only on a Great or Brilliant move and the sentence never asks whose they are",
+   "mustFailIn": [
+    "by-steps",
+    "by-a-jump",
+    "by-a-swipe"
+   ]
+  },
+  {
+   "name": "a-game-is-its-two-names-and-its-length",
+   "patch": "breaks/g557-a-game-is-its-two-names-and-its-length.diff",
+   "why": "the key is the two names and the number of moves again, so two games of the same players and length share their lines",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

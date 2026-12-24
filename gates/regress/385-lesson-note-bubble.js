@@ -23,8 +23,10 @@
 //             every state - bubble open, folded, open again - the board's rectangle is the one the screen opened with (within 0.5).
 //  TC-R557ln6 the close folds it: after a tap on × no bubble, one line (lesson-note-line) 44 tall (within 0.5), one text line, a 'more' tap
 //             inside it, on screen and above the board; a tap on the line opens the bubble again; folded it stays folded one move on (fwd).
-//  TC-R557ln7 a long note (longnote): whole (shown, or scrolling with the fade), the bubble inside the room (its top at or under the room's) and
-//             clear of the board.
+//  TC-R557ln7 a long note (longnote): whole (shown, or scrolling with the fade), the bubble under the top row (3 or more under it) and clear of the
+//             board. RE-KEYED [batch 18 LS34, jobs/a-lessons-note-shows-whole-on-his-phone-2026-12-23]: WAS 'inside the room (its top at or under the
+//             room's)'. Where a spacer stands between the top row and the room (LS14, LY19) the bubble now grows into it, to 4 under the top row, so
+//             a long note's bubble starts above the room's own top; the sign that the note goes on keeps the fade's hook and is its more tap (gate 558).
 //  TC-R557ln8 the close is a 44 tap (hit at its centre; with its 44 hit area 44 both ways).
 //  and zero app errors.
 // NOT COVERED: sideways (LS12's bubble), every lesson phase beyond demo, practice move 1 and the long note (a wrong move's note, Complete!),
@@ -48,7 +50,7 @@ const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\
   const lt=q('lesson-note-line-txt');const lm=q('lesson-note-line-more');
   // a painted dark box: the room's own background or border
   const ncs=note?getComputedStyle(note):null;const box=!!ncs&&(!/rgba\(0, 0, 0, 0\)|transparent/.test(ncs.backgroundColor)||!/rgba\(0, 0, 0, 0\)/.test(ncs.borderTopColor));
-  return {vw:innerWidth,vh:innerHeight,board:R(g),sq,room:R(note),fade:!!q('lesson-bubble-fade'),bub:R(bb),tail:R(q('lesson-bubble-tail')),move:((q('lesson-bubble-move')||{}).innerText||'').trim(),
+  return {vw:innerWidth,vh:innerHeight,board:R(g),sq,room:R(note),top:R(q('lesson-top')),fade:!!q('lesson-bubble-fade'),bub:R(bb),tail:R(q('lesson-bubble-tail')),move:((q('lesson-bubble-move')||{}).innerText||'').trim(),
     txt:tx?{sh:tx.scrollHeight,ch:tx.clientHeight,oy:tcs.overflowY,text:(tx.innerText||'').replace(/\s+/g,' ').trim(),clamps}:null,hit,clHit,clA,box,
     line:ln?{box:R(ln),lines:lt?(lt.getBoundingClientRect().height<=parseFloat(getComputedStyle(lt).fontSize)*1.7?1:2):null /* one text line: its box under 1.7 font sizes (line-height is 'normal' there) */,lh:lt?lt.getBoundingClientRect().height:null,more:R(lm),moreTxt:lm?(lm.innerText||'').trim():''}:null};};
 const same=(a,b)=>!!a&&!!b&&['l','t','w','h'].every(k=>Math.abs(a[k]-b[k])<=0.5);
@@ -81,7 +83,7 @@ L.run(async()=>{
       const ok=!!m&&!!m.board&&!!m.bub&&!m.box;
       L.say(ok,T+st+': TC-R557ln1 PRECONDITION the lesson state, its board, a bubble and no dark box'+(err?' ('+err+')':''),m&&{bub:m.bub,box:m.box});
       if(ok){if(st==='practice-m0')L.say(!!m.txt&&/Your move \(White\) · 1 of 5/.test(m.txt.text)&&whole(m)&&clear(m),T+st+': TC-R557ln2 the bubble reads "'+(m.txt&&m.txt.text)+'", whole, clear of the board ('+m.bub.b+' over '+m.board.t+')',m.txt);
-        else L.say(whole(m)&&!!m.txt&&m.txt.text.length>150&&clear(m)&&!!m.room&&m.bub.t>=m.room.t-0.5&&(m.txt.sh>m.txt.ch+1?m.fade:true)&&(tall?Math.abs(m.board.t-226)<=1:true),T+st+': TC-R557ln7 the long note ('+(m.txt&&m.txt.text.length)+' characters) is whole ('+(m.txt&&(m.txt.sh+' of '+m.txt.ch+', '+m.txt.oy))+(m.fade?', with its fade':'')+'), the bubble '+m.bub.t+'-'+m.bub.b+' inside the room ('+(m.room&&m.room.t)+'-) and clear of the board at '+m.board.t,{bub:m.bub,txt:m.txt,room:m.room,fade:m.fade});}
+        else L.say(whole(m)&&!!m.txt&&m.txt.text.length>150&&clear(m)&&!!m.room&&!!m.top&&m.bub.t>=m.top.b+3-0.5 /* RE-KEYED [batch 18 LS34]: was m.bub.t>=m.room.t-0.5, inside the room */&&(m.txt.sh>m.txt.ch+1?m.fade:true)&&(tall?Math.abs(m.board.t-226)<=1:true),T+st+': TC-R557ln7 the long note ('+(m.txt&&m.txt.text.length)+' characters) is whole ('+(m.txt&&(m.txt.sh+' of '+m.txt.ch+', '+m.txt.oy))+(m.fade?', with its fade':'')+'), the bubble '+m.bub.t+'-'+m.bub.b+' under the top row (to '+(m.top&&m.top.b)+'; the room from '+(m.room&&m.room.t)+') and clear of the board at '+m.board.t,{bub:m.bub,txt:m.txt,room:m.room,top:m.top,fade:m.fade});}
       L.say(b.errs.length===0,T+st+': TC-R557ln zero app errors',b.errs.slice(0,3));await b.close();}
   }
 },'385-lesson-note-bubble');

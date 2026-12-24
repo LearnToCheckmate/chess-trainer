@@ -1,0 +1,36 @@
+     bundle: ../../../../../../tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad/f7b/ly36.js  md5 d765b16348a1  stamp #557 - 2026-12-23 22:20 ET  (CT_APP)
+     dev: off - the player view (no developer tools)
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+now-k-list {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[199,274,501,396],[199,406,501,528],[199,538,501,660],[199,670,501,792]],"whole":0,"cut":["Player name 100 in 65","\"9 reviewed · 9 solved\" 150 in 119","\"Fetch, paste a PGN, your 2 acc\" 276 in 208"],"o":{"glist-col":[199,12,501,1716],"practice-row":[199,68,501,155],"add-games":[212,166,494,210],"glist-line":[199,221,501,265]},"foot":1722}
+now-k-games {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[199,61,501,183],[199,193,501,315],[199,325,501,447],[199,457,501,579]],"whole":2,"cut":["Player name 100 in 65"],"o":{"glist-col":[199,-201,501,1503],"glist-line":[199,8,501,52]},"foot":1722}
+now-k-add {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[199,385,501,507],[199,517,501,639],[199,649,501,771],[199,781,501,903]],"whole":0,"cut":["Player name 100 in 65","\"Fetch, paste a PGN, your 2 acc\" 276 in 208"],"o":{"glist-col":[199,-94,501,1827],"practice-row":[199,-38,501,49],"add-games":[212,60,494,104],"glist-line":[199,332,501,376]},"foot":1939}
+now-k-wait {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[],"whole":0,"cut":[],"o":{"ana-wait":[210,-70,490,369],"ana-board":[294,-70,406,42],"ana-strip":[294,43,406,47],"ana-progress":[214,53,485,73],"ana-engines":[210,75,490,151],"ana-keep-open":[210,157,490,229],"ana-suggest":[210,235,490,319],"ana-stop":[304,325,395,369]},"foot":457}
+now-k-stop {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[],"whole":0,"cut":[],"o":{"ana-wait":[210,-171,490,369],"ana-engines":[210,-6,490,70],"ana-keep-open":[210,76,490,148],"ana-suggest":[210,154,490,238]},"foot":558}
+now-k app errors []
+   at 10 s
+     dev: off - the player view (no developer tools)
+a-k-list {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[256,65,641,187],[256,197,641,319],[256,329,641,451],[256,461,641,583]],"whole":2,"cut":["\"9 reviewed · 9 solved\" 150 in 49","\"Fetch, paste a PGN, your 2 acc\" 276 in 138"],"o":{"glist-col":[12,12,641,1507],"practice-row":[12,66,244,166],"add-games":[25,175,237,219],"glist-line":[256,12,641,56]},"foot":1513}
+a-k-games {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[256,61,641,183],[256,193,641,315],[256,325,641,447],[256,457,641,579]],"whole":2,"cut":["\"9 reviewed · 9 solved\" 150 in 49","\"Fetch, paste a PGN, your 2 acc\" 276 in 138"],"o":{"glist-col":[12,8,641,1503],"practice-row":[12,62,244,162],"add-games":[25,171,237,215],"glist-line":[256,8,641,52]},"foot":1513}
+a-k-add {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[256,-50,641,72],[256,82,641,204],[256,214,641,336],[256,346,641,468]],"whole":2,"cut":["\"Fetch, paste a PGN, your 2 acc\" 276 in 138"],"o":{"glist-col":[12,-103,641,1392],"practice-row":[12,-49,244,51],"add-games":[25,60,237,104]},"foot":1513}
+a-k-wait {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[],"whole":0,"cut":[],"o":{"ana-wait":[12,8,691,360],"ana-board":[12,8,364,360],"ana-strip":[378,60,691,64],"ana-progress":[378,72,649,92],"ana-engines":[378,94,674,113],"ana-keep-open":[378,121,691,193],"ana-suggest":[378,201,691,277],"ana-stop":[378,8,451,52]},"foot":375}
+a-k-stop {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[],"whole":0,"cut":[],"o":{"ana-wait":[12,8,691,360],"ana-board":[12,8,364,360],"ana-strip":[378,60,691,64],"ana-progress":[378,72,649,92],"ana-engines":[378,94,674,113],"ana-keep-open":[378,121,691,193],"ana-suggest":[378,201,691,277]},"foot":375}
+a-k app errors []
+   at 22 s
+     dev: off - the player view (no developer tools)
+b-k-list {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[12,233,641,355],[12,365,641,487],[12,497,641,619],[12,629,641,751]],"whole":1,"cut":[],"o":{"glist-col":[12,12,641,1675],"practice-row":[12,68,641,114],"add-games":[25,125,634,169],"glist-line":[12,180,641,224]},"foot":1681}
+b-k-games {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[12,61,641,183],[12,193,641,315],[12,325,641,447],[12,457,641,579]],"whole":2,"cut":[],"o":{"glist-col":[12,-160,641,1503],"glist-line":[12,8,641,52]},"foot":1681}
+b-k-add {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[[12,327,641,449],[12,459,641,581],[12,591,641,713],[12,723,641,845]],"whole":0,"cut":[],"o":{"glist-col":[12,-53,641,1769],"practice-row":[12,3,641,49],"add-games":[25,60,634,104],"glist-line":[12,274,641,318]},"foot":1840}
+b-k-wait {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[],"whole":0,"cut":[],"o":{"ana-wait":[12,8,691,360],"ana-board":[12,8,364,360],"ana-strip":[378,60,691,64],"ana-progress":[378,72,649,92],"ana-engines":[378,94,674,113],"ana-keep-open":[378,121,691,193],"ana-suggest":[378,201,691,277],"ana-stop":[378,8,451,52]},"foot":375}
+b-k-stop {"in":"761x375","rail":[698,0,761,375],"menu":[[647,6,691,50]],"rows":[],"whole":0,"cut":[],"o":{"ana-wait":[12,8,691,360],"ana-board":[12,8,364,360],"ana-strip":[378,60,691,64],"ana-progress":[378,72,661,92],"ana-engines":[378,94,674,113],"ana-keep-open":[378,121,691,193],"ana-suggest":[378,201,691,277]},"foot":375}
+b-k app errors []
+   at 33 s
+     dev: off - the player view (no developer tools)
+a-small-list {"in":"568x320","rail":[505,0,568,320],"menu":[[454,6,498,50]],"rows":[[256,65,448,187],[256,197,448,319],[256,329,448,451],[256,461,448,583]],"whole":2,"cut":["Player name 100 in -20","\"9 reviewed · 9 solved\" 150 in 49","\"Fetch, paste a PGN, your 2 acc\" 276 in 138","\"Castles_Late\" 95 in 38","\"Quiet_Move\" 88 in 38"],"o":{"glist-col":[12,12,448,1507],"practice-row":[12,66,244,166],"add-games":[25,175,237,219],"glist-line":[256,12,448,56]},"foot":1513}
+a-small app errors []
+   at 38 s
+     dev: off - the player view (no developer tools)
+b-small-list {"in":"568x320","rail":[505,0,568,320],"menu":[[454,6,498,50]],"rows":[[12,253,448,375],[12,385,448,507],[12,517,448,639],[12,649,448,771]],"whole":0,"cut":[],"o":{"glist-col":[12,12,448,1695],"practice-row":[12,68,448,134],"add-games":[25,145,441,189],"glist-line":[12,200,448,244]},"foot":1701}
+b-small app errors []
+   at 43 s
+end true
+FAIL HARNESS: this gate ran 1 assertion(s) and exited (code 0) without reaching done() - every assertion after the point it stopped never ran
