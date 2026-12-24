@@ -4,7 +4,7 @@
 //   queen  node mkrev.js queen 16 "3r2k1/1P3pp1/7p/8/8/6P1/5PKP/1R6 b - - 0 33" "Rc8 bxc8=Q+ Kh7 Rb7"          a made-up rook ending
 //   lost   node mkrev.js lost 16 "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 Nc3 O-O Ng5" "h6 Qh5 Nxh5 Nf3"                   made up from an opening
 //   trade  node mkrev.js trade 16 "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6" "Be3 d6 Bxc5 dxc5"                             an opening
-//   off    node mkrev.js off 16 "<the Opera Game to 14...Qe6>" "Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#", and offd22 the same at 22 (Deepest)
+//   off    node mkrev.js off 16 "<the Opera Game to 15...Nxd7>" "Qb8+ Nxb8 Rd8#", and offd22 the same at 22 (Deepest)
 //   swap, dbl, holds, missb, fork were made before: an opening line, two famous old games, the Opera Game, and a made-up one
 process.env.CT_EXTRACT_ALLOW_STALE='1';const W=require('path').join(__dirname,'..','..','..','..')+'/';const E=require(W+'gates/engine-extract');const fs=require('fs');
 const [name,dep,pre,game,wh,bl]=process.argv.slice(2);const D=+dep||16;
