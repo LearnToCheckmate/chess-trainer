@@ -36,6 +36,9 @@
 // repository: his games are not in it.
 // CONTROLS: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json and its second file, --page.json. The twelve node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file
 // has run as a whole, and no line of the page has run.
+// CONTROL-RECORD: 211edefc 2026-12-24 total=30 red=3 scope=env:CT_G567_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json, break a-missed-position-is-never-asked-again: a position he missed is written down like one he found, so it never comes back - red: TC-DR13h; the code as it stands 30 of 30 in the same scope
+// CONTROL-RECORD: 211edefc 2026-12-24 total=30 red=3 scope=env:CT_G567_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json, break a-tenth-of-a-pawn-is-practiced: every move under the best is practiced, whatever it cost, so he is asked about moves that were as good - red: TC-DR13a; the code as it stands 30 of 30 in the same scope
+// CONTROL-RECORD: 211edefc 2026-12-24 total=30 red=1 scope=env:CT_G567_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json, break it-starts-again-from-the-first: coming back opens the practice at its first position again, solved or not - red: TC-DR13h; the code as it stands 30 of 30 in the same scope
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('567-a-trouble-spot-is-practiced-from-your-own-positions: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..'),ONLY=process.env.CT_G567_ONLY||'';
