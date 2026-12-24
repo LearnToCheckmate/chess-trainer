@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/569-gemini-serves-the-owners-account-only.js - PHOTO TO BOARD AND ASK WHY REACH GOOGLE'S GEMINI FROM THE OWNER'S ACCOUNT AND FROM NO OTHER. TC-SC4a..g, US-R384.
+// gates/regress/569-gemini-serves-the-owners-account-only.js - PHOTO TO BOARD AND ASK WHY REACH GOOGLE'S GEMINI FROM THE OWNER'S ACCOUNT AND FROM NO OTHER. TC-SC4a..i, US-R384.
 //
 // WHY [batch 18 #557 B15, SC4; jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A of 23 Dec 2026; the run's q29]: Google's terms do not allow
 // Gemini in an app that people under 18 are likely to use, and until this job every signed-in player reached it through Photo to board (the scanBoard function is live).
@@ -9,7 +9,7 @@
 // developer tools (#550, his "Only you"), set by hand in the Firebase console, which no client can write (firestore.rules; rules-test 'users: a client can never set or
 // change dev').
 //
-// FIVE HALVES, CT_G569_ONLY=reader,server,page,app,look picks some (default all):
+// FIVE HALVES, CT_G569_ONLY=reader,server,page,app,look picks some (default all; CT_G569_WHO=out,player,owner picks the app half's accounts, CT_G569_GEOS the look half's sizes):
 //  reader (plain Node): the one reader of this file that takes a number out of a line of the app's, tried on lines it must take and lines it must refuse.
 //    TC-SC4h  the why bubble's move line ends in its count, 'ply/plies' (1. e4 ... 1/33). The reader takes that last word whole and asks for one half-move
 //             exactly: a sheet that stayed on move 11, 21 or 31 is not on the first move, 110/120 is not the tenth, a count that is not the last word, a count
@@ -30,10 +30,15 @@
 //             why bubble has no Ask why at the tenth half-move and at the first move (a book move, which has no button of its own), where no empty row is left under the text;
 //             and the app did ask the account for its document.
 //    TC-SC4e  the owner: both scan buttons, 44 to a finger; a photo is read twice and lands on Check the board with the position sent back; Ask why opens its sheet and
-//             a question gets its answer. Each through a double of the one cloud call (gates/drive/scan.js; gate 348's seam).
+//             a question gets its answer. Each through a double of the one cloud call (gates/drive/scan.js; gate 348's seam). Ask why is pressed with gates/drive/review.js
+//             gradeTap: at his size the bubble has 89 of room, so its buttons follow the text in the part that scrolls, and the middle of the button's box lies under the
+//             bubble's foot, on Previous move. (The lead's run of 24 Dec pressed there, went back to the start position, and no sheet opened: the press, not the app.)
 //  look (a browser, New game only, the player's view and the owner's, at his phone, 320x568, his phone sideways with its insets, and a computer):
-//    TC-SC4f  without the card the Opponent row stands straight under the top row, no two controls overlap, nothing runs off the side, Start game is on screen and
-//             takes its tap; sideways the six tiles have the left half down to its foot; the owner's sheet still holds the card clear of the tiles. One picture each.
+//    TC-SC4f  without the card the Opponent row stands straight under the top row, no two controls overlap, nothing the sheet draws passes the screen's sides (less the
+//             insets) and nothing can be dragged sideways, Start game is on screen and takes its tap; sideways the six tiles have the left half down to its foot; the
+//             owner's sheet still holds the card clear of the tiles. One picture each.
+//    TC-SC4i  the control of that side reading, on the sheet as it stands at each size: Start game moved until it ends 6 past the screen's side is named, at the place it
+//             was put; moved until it ends 2 short of it, it is not; put back, nothing is named.
 //    TC-SC4g  zero app errors, every launch.
 // THE ENGINE BRANCH, STATED: ct_pool '3', the review on the pooled path; no line here reads a grade or a number of the engine's, only which buttons the bubble holds.
 // EVERYTHING IS FOUND BY ITS WORDS OR BY A HOOK OLDER THAN THIS JOB (#432): the job adds no hook, so the tree before is read for what it draws.
@@ -161,11 +166,11 @@ const SETUP=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g,
   const top=sheet.querySelector('[data-ct="setup-top"]'),start=sheet.querySelector('[data-ct="setup-start"]'),time=sheet.querySelector('[data-ct="setup-time"]');
   const ctl=[...sheet.querySelectorAll('button,label[data-ct="setup-time"],input[type=range]')].filter(vis);
   const name=e=>(norm(e.innerText)||e.getAttribute('aria-label')||e.getAttribute('data-ct')||e.tagName).slice(0,24);
-  // OFF THE SIDE IS MEASURED AGAINST THE SCREEN, NOT AGAINST THE SHEET. The first reading asked whether the sheet's scrollWidth passed its own clientWidth, and that
-  // is 4 more on every sheet since #550: the standard top row stands 8 from the screen's edge (TOP_EDGE) inside a sheet whose gutter is 12, by a side margin of -4,
-  // so it reaches 4 into each gutter by design and ends 8 short of the screen's edge. The sheet does not clip and does not scroll sideways. So: (1) every thing
-  // the sheet draws, a control or not, lies between the screen's two sides less their insets (a phone held sideways: env(safe-area-inset-left/right), read from a
-  // box of its own); (2) no box from the sheet up to the page can be dragged sideways - found by its computed overflow-x and then by scrolling it and reading it back.
+  // OFF THE SIDE IS MEASURED AGAINST THE SCREEN, NOT AGAINST THE SHEET. The first reading asked whether the sheet's scrollWidth passed its own clientWidth, and it
+  // does, by 4, on every sheet since #550: the standard top row stands 8 from the screen's edge (TOP_EDGE) inside a sheet whose gutter is 12, by a side margin of -4.
+  // So it reaches 4 into each gutter by design and ends 8 short of the screen's edge, and the sheet neither clips nor scrolls. What is asked instead: (1) every thing the
+  // sheet draws, a control or not, lies between the screen's two sides less their insets (his phone held sideways: env(safe-area-inset-left/right), read from a box of
+  // its own); (2) no box from the sheet up to the page can be dragged sideways, found by its computed overflow-x and then by scrolling it and reading it back.
   const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:1px;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none';document.body.appendChild(pr);const sq=pr.getBoundingClientRect();pr.remove();
   const sideL=sq.left,sideR=sq.right;const things=[sheet,...sheet.querySelectorAll('*')].filter(vis);const out=new Set();let minL=Infinity,maxR=-Infinity,widest=null;
   const over=[],off=[],drag=[];
@@ -190,7 +195,7 @@ const BUBBLE=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g
 async function app(){
   const P=require('../drive/play'),RV=require('../drive/review'),S=require('../drive/scan');RV.shareAnalysis();
   const geo='kunal761';
-  for(const k of ['out','player','owner']){const w=WHO[k];const T=geo+' '+(k==='owner'?'TC-SC4e ':'TC-SC4d ')+w.tag+': ';
+  for(const k of (process.env.CT_G569_WHO||'out,player,owner').split(',')){const w=WHO[k];const T=geo+' '+(k==='owner'?'TC-SC4e ':'TC-SC4d ')+w.tag+': ';
     const b=await L.launch({geo,name:'g569-'+k,dev:false,store:{ct_pool:'3'}});await b.ctx.addInitScript(CLOUD,w.cfg);await b.open();await b.settle(1500);
     if(k==='out')L.note(geo+': bundle stamp '+(await b.stamp()));
     // ── New game, against each of the three ──
@@ -219,8 +224,8 @@ async function app(){
       L.say(!!b10&&!!b1&&b10.hollow===0&&b1.hollow===0&&b10.btns.length<=1&&b1.btns.length<=1,T+'and no empty row is left where it stood: the bubble holds the move\'s own button or none (rows that hold nothing: '+(b10&&b10.hollow)+' at the tenth half-move, '+(b1&&b1.hollow)+' at the first move; the bubble is '+(b10&&b10.h)+' and '+(b1&&b1.h)+' tall)',{b10,b1});
     }else{
       L.say(!!b10&&!!b1&&b10.ask&&b1.ask&&b10.askH>=44&&b1.askH>=44,T+'the bubble carries Ask why at both moves, '+(b10&&b10.askH)+' and '+(b1&&b1.askH)+' tall',{b10:b10&&b10.btns,b1:b1&&b1.btns});
-      let a=null;try{await b.tapCt('rev-ask-open',500);await b.page.fill('[data-ct="ask-input"]','Why this move?');await b.tapCt('ask-send',200);for(let i=0;i<30;i++){await b.settle(150);a=await b.page.evaluate(()=>({as:[...document.querySelectorAll('[data-ct="ask-a"]')].map(e=>e.innerText),msg:(document.querySelector('[data-ct="ask-msg"]')||{}).innerText||'',sheet:!!document.querySelector('[data-ct="ask-sheet"]'),asks:(window.__sc4||{}).asks||[]}));if(a.as.length||a.msg)break;}}catch(e){L.note(T+'asking threw '+String(e.message).split('\n')[0].slice(0,140));}
-      L.say(!!a&&a.sheet&&a.asks.length===1&&a.asks[0]==='Why this move?'&&a.as.length===1&&/Because it wins a pawn\./.test(a.as[0])&&!a.msg,T+'a tap opens the Ask why sheet, the question goes out once and its answer is shown ('+JSON.stringify(a&&a.as)+(a&&a.msg?', and it says "'+a.msg+'"':'')+')',a);
+      let a=null,how='';try{how=(await RV.gradeTap(b,'rev-ask-open',500)).how;await b.page.locator('[data-ct="ask-sheet"]').waitFor({state:'visible',timeout:4000});await b.page.fill('[data-ct="ask-input"]','Why this move?',{timeout:4000});await b.tapCt('ask-send',200);for(let i=0;i<30;i++){await b.settle(150);a=await b.page.evaluate(()=>({as:[...document.querySelectorAll('[data-ct="ask-a"]')].map(e=>e.innerText),msg:(document.querySelector('[data-ct="ask-msg"]')||{}).innerText||'',sheet:!!document.querySelector('[data-ct="ask-sheet"]'),asks:(window.__sc4||{}).asks||[]}));if(a.as.length||a.msg)break;}}catch(e){L.note(T+'asking threw '+String(e.message).split('\n')[0].slice(0,140));}
+      L.say(!!a&&a.sheet&&a.asks.length===1&&a.asks[0]==='Why this move?'&&a.as.length===1&&/Because it wins a pawn\./.test(a.as[0])&&!a.msg,T+'a tap on Ask why ('+(how||'not pressed')+') opens its sheet, the question goes out once and its answer is shown ('+JSON.stringify(a&&a.as)+(a&&a.msg?', and it says "'+a.msg+'"':'')+')',a);
       try{await b.tapCt('ask-close',300);}catch(e){}
       // ── and a photo, read as today ──
       const F='4k3/8/8/8/8/8/4P3/4K3';let c=null,calls=null;try{await S.scan(b,{fen:F+' w - - 0 1'});c=await S.check(b);calls=await b.page.evaluate(()=>(window.__scan||{}).calls);}catch(e){L.note(T+'the scan threw '+String(e.message).split('\n')[0].slice(0,140));}
@@ -253,6 +258,14 @@ async function look(){
         if(side){const foot=got.map(x=>({name:x.name,gap:Math.round((x.s.sheet.b-x.s.opp.b)*10)/10,h:x.s.opp.h}));
           L.say(foot.every(f=>f.gap>=-0.5&&(f.gap<=12||f.h>=271)),T+'sideways the six tiles have the left half down to its foot: no empty band beside Start game ('+foot.map(f=>f.name+' ends '+f.gap+' over the foot, '+f.h+' tall').join('; ')+'; 12 or less over it, or their full 272)',foot);}
         else L.note(T+'the Opponent block is '+got[0].s.opp.w+'x'+got[0].s.opp.h+' at '+got[0].s.opp.l+','+got[0].s.opp.t+'; the Time row at '+(got[0].s.time?got[0].s.time.l+','+got[0].s.time.t:'-'));
+        // TC-SC4i: the same reading, on the same sheet, with one control put past the edge and then short of it
+        const put=async(gap)=>{await b.page.evaluate((gap)=>{const e=document.querySelector('[data-ct="setup-start"]');if(!e)return;e.style.position='';e.style.left='';if(gap===null)return;
+          const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:1px;left:0;right:env(safe-area-inset-right,0px);visibility:hidden';document.body.appendChild(pr);const side=pr.getBoundingClientRect().right;pr.remove();
+          e.style.position='relative';e.style.left=(side+gap-e.getBoundingClientRect().right)+'px';},gap);await b.settle(150);return b.page.evaluate(SETUP);};
+        let past=null,short=null,back=null;try{past=await put(6);short=await put(-2);back=await put(null);}catch(e){L.note(g+' TC-SC4i threw '+String(e.message).split('\n')[0].slice(0,140));}
+        const named=s=>s?s.off.filter(o=>o.startsWith(s.startWords.slice(0,10))):[];const edge=past?past.side[1]:0;
+        L.say(!!past&&!!short&&!!back&&named(past).length===1&&Math.abs(past.start.r-(edge+6))<=1&&Math.abs(short.start.r-(edge-2))<=1&&short.off.length===0&&back.off.length===0&&back.start.r===got[2].s.start.r,
+          g+' TC-SC4i the side reading\'s control: Start game put 6 past the screen\'s side is named ('+(named(past)[0]||'NOT NAMED')+', the side '+edge+'), put 2 short of it nothing is ('+(short?short.start.r+': '+(short.off.join('; ')||'none'):'-')+'), put back nothing is ('+(back?back.start.r+': '+(back.off.join('; ')||'none'):'-')+')',{past:past&&{start:past.start,off:past.off,drag:past.drag},short:short&&{start:short.start,off:short.off},back:back&&{start:back.start,off:back.off}});
       }else{
         const clear=got.map(x=>({name:x.name,cam:x.s.camR,opp:x.s.opp,ok:!!x.s.camR&&(side?x.s.opp.b<=x.s.camR.t+0.5:(x.s.camR.b<=x.s.opp.t+0.5||x.s.camR.l>=x.s.opp.r-0.5))}));
         L.say(clear.every(c=>c.ok),T+'the scan card and the six tiles stand clear of each other as before ('+clear.map(c=>c.name+': the buttons '+(c.cam&&c.cam.t+'..'+c.cam.b)+', the tiles '+c.opp.t+'..'+c.opp.b).join('; ')+')',clear);
