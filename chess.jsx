@@ -16236,7 +16236,7 @@ function AppMain(){
     acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       const gone=await C.deleteAccount();
-      const said=(gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':'');
+      const said=(gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.left>0?' Your name could not be taken out of '+(gone.left===1?'1 game or tournament of another player.':gone.left+' games or tournaments of other players.'):'')/* AO-14: our server did not take it out either */+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':'');
       /* AC23: HE IS TOLD. The sentence stood in the question's box, which goes with the sign-in, so since #550 nobody ever read it. It stands in the sheet until the app starts again, and as a note after that. */
       setDelDone(said);try{sessionStorage.setItem('ct_deldone',said);}catch(e){}setCloudUser(null);
       setTimeout(()=>ctStartOver({}),1200);

@@ -63,15 +63,17 @@ service cloud.firestore {
       }
       // chat: append-only, one message at a time, written under the writer's own uid; a player may also REMOVE lines (account deletion
       // scrubs its own chat). The writer's uid is checked; the name beside it is the writer's own client's word, length-limited.
+      // The lists are only looked at when the chat changes: a game whose chat is no list (made by a changed client before `create`, below, asked for one) refused every write of the player who
+      // sat in it, the one that takes him out of it when he deletes his account among them (batch 18 B44, the final read's AO-14).
       function chatOk() {
-        let o = resource.data.get('chat', []);
-        let n = request.resource.data.get('chat', []);
+        return !('chat' in changed()) || chatStep(resource.data.get('chat', []), request.resource.data.get('chat', []));
+      }
+      function chatStep(o, n) {
         let added = n.removeAll(o);
-        return !('chat' in changed())
-          || (n is list && n.size() <= 500
-              && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
-                   && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
-               || (added.size() == 0 && n.size() < o.size())));
+        return n is list && n.size() <= 500
+          && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
+               && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
+           || (added.size() == 0 && n.size() < o.size()));
       }
       // a seat keeps its player. One exception (batch 18 AC14): whoever deletes the account takes the user ID out of their OWN seat of a
       // started game. The seat then reads "Deleted player" and is nobody's; it cannot be filled again (isJoin wants a waiting game).
@@ -133,6 +135,7 @@ service cloud.firestore {
       allow create: if signedIn() && isPlayerOf(request.resource.data)
         && request.resource.data.code == code
         && request.resource.data.status in ['waiting', 'active']
+        && request.resource.data.get('chat', []) is list && request.resource.data.get('moves', []) is list   // AO-14: a record in the place of a list also has a size
         && request.resource.data.get('chat', []).size() == 0
         // a game begins with no move and no result (ACCOUNT3-5, the final read of batch 18: anybody could write a finished game with another player in it, and that
         // player's app then counted it in their rating; what is left of that is under RESIDUAL below)
@@ -206,9 +209,10 @@ service cloud.firestore {
         let n = players(request.resource.data);
         let added = n.removeAll(o);
         let gone = o.removeAll(n);
-        return signedIn() && changed().hasOnly(['players', 'updatedAt']) && n is list && n.size() <= 256
-          && ((added.size() == 1 && gone.size() == 0 && added[0].uid == me() && shortStr(added[0].get('name', ''), 80))
-           || (added.size() == 0 && gone.size() == 1 && gone[0].uid == me()));
+        // AO-14 (batch 18 B44): whoever leaves takes out his entry however often the host has written it there, and from a list of any length: a player could be kept from deleting his account by either
+        return signedIn() && changed().hasOnly(['players', 'updatedAt']) && n is list
+          && ((added.size() == 1 && gone.size() == 0 && n.size() <= 256 && added[0].uid == me() && shortStr(added[0].get('name', ''), 80))
+           || (added.size() == 0 && gone.toSet().size() == 1 && gone[0].uid == me()));
       }
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.host == me()

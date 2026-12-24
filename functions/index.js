@@ -559,13 +559,21 @@ exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC",
 
 // ---- What a deleted account leaves behind (AC23, #557 batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24; behind his answer 302 A) ----
 // The app calls this in the middle of Delete account, after every step of its own and before the sign-in account goes (index.html, C._deleteAccount), and waits ten seconds at the most.
-// It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts. Who may call it, when, and the one list of the
+// It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts; and it takes him out of a game or a tournament of another player that
+// would not let go of him (B44, AO-14). Who may call it, when, and the one list of the
 // counts are in ./leftovers.js; this is only the wiring to Firestore. NOT DEPLOYED BY ANY BUILD RUN: firebase deploy --only functions:accountLeftovers (README.md, "What a deleted account
 // leaves behind"). Until then the call finds nothing there, and the deletion goes on as it did before.
 const leftStore = {
   inUse: async (uid) => (await _fs().collection("users").doc(uid).get()).exists === true,
   remove: (col, id) => _fs().collection(col).doc(id).delete(),
   removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
+  // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field; a player of a tournament stands in a list of records, which no query reaches, so those
+  // are read whole, as the app's own page of tournaments does
+  gamesOf: async (uid) => { const g = _fs().collection("games"), out = {};
+    (await Promise.all(["w.uid", "b.uid"].map((f) => g.where(f, "==", uid).get()))).forEach((q) => q.docs.forEach((d) => { out[d.id] = {id: d.id, d: d.data() || {}}; })); return Object.values(out); },
+  tournamentsOf: async (uid) => (await _fs().collection("tournaments").get()).docs.map((d) => ({id: d.id, d: d.data() || {}}))
+    .filter((x) => x.d.host === uid || (Array.isArray(x.d.players) && x.d.players.some((p) => p && p.uid === uid))),
+  change: (col, id, f) => _fs().runTransaction(async (tx) => { const ref = _fs().collection(col).doc(id), d = await tx.get(ref), up = d.exists ? f(d.data() || {}) : null; if (up) tx.update(ref, up); }),
 };
 exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
   try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }

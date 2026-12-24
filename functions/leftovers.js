@@ -2,7 +2,7 @@
 // AC23 (#557, batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24, behind his answer 302 A of 23 Dec 2026: a deleted account leaves nothing behind).
 //
 // The app's own deletion (index.html, C._deleteAccount) removes every document a player may write himself. These he may not: his daily counts, what the payments wrote about his
-// subscription, and a note that gave him Pro. His answer named Firebase's tool "Delete User Data" for them. Google shuts the service such tools are installed and changed with on 31 March
+// subscription, and a note that gave him Pro. (And, since B44, what another player's app would not let go of him: takeOut below.) His answer named Firebase's tool "Delete User Data" for them. Google shuts the service such tools are installed and changed with on 31 March
 // 2027 (firebase.google.com/docs/extensions/faq-and-troubleshooting, read 24 Dec 2026), and the paths written down for it missed five of the counts. So index.js has one small function of
 // our own, accountLeftovers, and this file is what it does. No Firebase in here: gates 596 and 617 run it in plain Node.
 "use strict";
@@ -28,11 +28,33 @@ const countOf = (kind, uid) => {
 //   store.inUse(uid)          true while his progress is still in the account (users/{uid})
 //   store.remove(col, id)     removes one document; one that is not there is no error
 //   store.removeAll(col, id)  removes one document with everything under it
+//   store.gamesOf(uid)        [{id, d}] - every game with his ID in a seat;  store.tournamentsOf(uid)  the same of the tournaments that have him as host or in the list of players
+//   store.change(col, id, f)  in one transaction: f gets the document as it stands and answers what to write into it, or null for nothing
 // FOR HIMSELF ONLY: the ID is the caller's own. Nothing is read from what he sends, so no other account can be named.
 // ONLY ONCE HIS PROGRESS HAS LEFT THE ACCOUNT, which is the last step the app makes before it asks. Without that, anybody could set his own counts back to nothing as often as he liked, and
 // they are what limits the questions and reviews that cost money.
 // Called twice it does no harm. When one removal fails the others are made all the same, and the answer is an error, so the app does not say that all is gone.
 // Stripe's own customer is not touched: delete-account.html says what Stripe keeps.
+//
+// WHAT WOULD NOT LET GO OF HIM (batch 18 B44, the final read's AO-14). His seat in a game and his place in a tournament stand in documents that other players write too. The app takes him out with a player's
+// rights, and a changed client could write such a document so that this is refused each time: the deletion never finished. The app goes on past it now, and takeOut does it with our own rights, wherever his ID
+// still stands, also in a game somebody made with him without asking and in one where the rules of an earlier day kept the ID in the seat. The other player keeps the game, as delete-account.html says.
+const GONE = {uid: "", name: "Deleted player", photo: ""};
+const has = (x, uid) => !!x && typeof x === "object" && x.uid === uid;
+function gameWithout(g, uid) {
+  const up = {}; ["w", "b"].forEach((s) => { if (has(g && g[s], uid)) up[s] = Object.assign({}, GONE); });
+  if (!Object.keys(up).length) return null;
+  if (Array.isArray(g.chat)) up.chat = g.chat.filter((m) => !has(m, uid));
+  return up;
+}
+async function takeOut(store, uid) {
+  const [games, tours] = await Promise.all([store.gamesOf(uid), store.tournamentsOf(uid)]);
+  return Promise.allSettled([
+    ...games.map((x) => (x.d.status === "waiting" ? store.removeAll("games", x.id) : store.change("games", x.id, (g) => gameWithout(g, uid)))),
+    ...tours.map((x) => (x.d.host === uid ? store.remove("tournaments", x.id)
+      : store.change("tournaments", x.id, (t) => ({players: (Array.isArray(t.players) ? t.players : []).filter((p) => !has(p, uid))})))),
+  ]);
+}
 async function clear(store, auth) {
   if (!auth || !auth.uid) throw {code: "unauthenticated", message: "unauthenticated"};
   const uid = auth.uid;
@@ -42,9 +64,11 @@ async function clear(store, auth) {
     store.remove("ownerGrants", uid),
     ...Object.keys(COUNTS).map((kind) => store.remove("_limits", countOf(kind, uid))),
   ]);
+  let out; try { out = await takeOut(store, uid); } catch (e) { out = [{status: "rejected", reason: e}]; }
+  done.push(...out);
   const bad = done.filter((x) => x.status === "rejected");
   if (bad.length) throw {code: "internal", message: bad.length + " of " + done.length + " could not be removed.", why: bad.map((x) => String((x.reason && x.reason.code) || "no code"))};   // for our log: the codes alone, so that no ID stands in it
   return {ok: true};
 }
 
-module.exports = {COUNTS, countOf, clear};
+module.exports = {COUNTS, countOf, clear, gameWithout};

@@ -162,6 +162,16 @@ test('tournaments: host creates and runs; others only add or remove their own en
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayRemove(A)}));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayRemove({uid: 'u-x', name: 'X', photo: ''}), updatedAt: 3}));
   await assertSucceeds(updateDoc(doc(as('u-a'), 'tournaments/T1'), {status: 'live', schedule: []}));
+  // batch 18 B44 (the final read's AO-14): whoever leaves takes out his own entry however often the host has written it, and from a list of any length; nobody else's goes with it
+  const X = {uid: 'u-x', name: 'X', photo: ''}, many = [...Array(300)].map((_, i) => ({uid: 'u-' + i, name: 'N'}));
+  await seed((db) => setDoc(doc(db, 'tournaments/T2'), {name: 'T', host: 'u-a', status: 'upcoming', players: [A, X, X, {uid: 'u-x', name: 'Y'}], createdAt: 1}));
+  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: []}));
+  await assertFails(updateDoc(doc(as('u-b'), 'tournaments/T2'), {players: arrayRemove(X)}));
+  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: arrayRemove(X), updatedAt: 2}));
+  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: arrayRemove({uid: 'u-x', name: 'Y'}), updatedAt: 3}));
+  await seed((db) => setDoc(doc(db, 'tournaments/T3'), {name: 'T', host: 'u-a', status: 'upcoming', players: many.concat([X]), createdAt: 1}));
+  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T3'), {players: arrayRemove(X), updatedAt: 2}));
+  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T3'), {players: arrayUnion(X), updatedAt: 3}));
 });
 
 // ── friends (SEC-08)
