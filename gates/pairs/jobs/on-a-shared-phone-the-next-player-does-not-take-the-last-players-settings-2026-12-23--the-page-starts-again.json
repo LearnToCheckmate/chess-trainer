@@ -1,0 +1,48 @@
+{
+ "job": "on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23--the-page-starts-again",
+ "about": "batch 18 #557 B2, AC20, second part (24 Dec, found by the orchestrator in gate 599's arm new, red once under load and once caught in the act): when Sign out closed the Account sheet the app took one step of the browser's history back up to 80 ms later; where that met location.reload() the browser gave the reload up (net::ERR_ABORTED) and the old page stayed, frozen, with the last player's memory: what the next player did was lost, and his new account was given the last player's hint choices and his three used looks at the Coach. Now clear the phone and start the page again is one function (ctStartOver) that six places use: no step is asked any more, one on its way is waited for, 300 ms at the most, and a page that is still there is loaded again. Gate 599's part step drives Sign out in a real browser with history.go called by hand 0, 20, 40, 60 and 80 ms after the reload, and once with the document 400 ms late and the app's own steps only (TC-AC20p, q); its part again drives the function itself without a browser (TC-AC20r, s, t). NOT covered: Safari on his phone, where the same is only reasoned (the Home Screen app has no steps of the browser at all); the other five places in a browser: they are read in the source to call the same function.",
+ "gate": "gates/regress/599-the-next-player-on-a-shared-phone-starts-with-his-own.js",
+ "env": {
+  "CT_G599_ONLY": "again,step"
+ },
+ "checks": [
+  "^(again |step )TC-AC20[p-t] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-function",
+   "match": "^again "
+  },
+  {
+   "name": "a-step-by-hand",
+   "match": "^step TC-AC20p history\\.go "
+  },
+  {
+   "name": "the-apps-own-step",
+   "match": "^step TC-AC20(p the document|q DENOMINATOR) "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-old-page-stays",
+   "patch": "breaks/599-the-old-page-stays.diff",
+   "why": "as before: each place clears the phone and asks for the page once, the app still takes its step of the browser, and where the two meet the old page stays and takes the next player in",
+   "mustFailIn": [
+    "the-function",
+    "a-step-by-hand",
+    "the-apps-own-step"
+   ]
+  },
+  {
+   "name": "the-page-is-loaded-again-only-once",
+   "patch": "breaks/599-the-page-is-loaded-again-only-once.diff",
+   "why": "the app asks no step any more, but a reload that something else stops (his own press of Back) is not asked for again, so the old page stays",
+   "mustFailIn": [
+    "the-function",
+    "a-step-by-hand"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

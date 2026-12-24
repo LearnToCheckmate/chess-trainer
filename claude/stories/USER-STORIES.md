@@ -4672,6 +4672,8 @@ As a player who signs in on a phone somebody else has signed out of, I get what 
 - While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back, his hint choices too. (TC-AC20c, TC-AC20m, TC-AC20o)
 - What I chose and used before I made my account goes into it, as before. (TC-AC20n)
 - What a cleared phone keeps is one list, and each thing in it is either the phone's own or a player's. (TC-AC20a)
+- When he signs out with "Remove my data", the app starts again from nothing, every time: also when the browser is taking a step back at that moment, or the page comes slowly. So nothing of his is left in memory for my new account, and what I change is kept. (TC-AC20p, TC-AC20q, TC-AC20r, TC-AC20s)
+- Every other way to clear the phone does it in the same way: my sign-in over his data, a finished deletion, "Remove it from this device", the other open tab, and the reset on the error screen. (TC-AC20t)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
