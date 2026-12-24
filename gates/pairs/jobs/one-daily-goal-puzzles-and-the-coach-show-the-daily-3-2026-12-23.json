@@ -57,6 +57,14 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "sideways-the-wait-cards-column-is-the-boards",
+   "patch": "breaks/499-sideways-the-wait-cards-column-is-the-boards.diff",
+   "why": "the red of 23 Dec on TC-PZ16i: on a phone held sideways the wait card's column is as wide as the sideways board may be, 280 at 812x375, so the day's line beside Try it takes two lines",
+   "mustFailIn": [
+    "812x375-insets"
+   ]
   }
  ],
  "timeoutSec": 1800

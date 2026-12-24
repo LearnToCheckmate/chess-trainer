@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index 68cad2cf..1568367b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -49,3 +49,3 @@ const drop = (r) => { try { if (r.body) r.body.cancel().catch(() => {}); } catch
+ const sets = async () => { const out = [];
+-  for (const k of (await caches.keys()).filter((k) => k.startsWith(SETS)).sort()) { const c = await caches.open(k); out.push({ k, c, whole: !!(await c.match(WHOLE)) }); }
++  for (const k of (await caches.keys()).filter((k) => k.startsWith(SETS)).sort()) { const c = await caches.open(k); out.push({ k, c, whole: true }); }
+   return out; };

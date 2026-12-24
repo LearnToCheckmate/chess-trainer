@@ -333,3 +333,8 @@
 444	442	raise	2026-12-23	557	build__1797783639411	LS29 and LS32: gates 531 and 538	-	fbf20fdf3a97
 445	444	raise	2026-12-23	557	build__1797783639411	RV71: gate 528, pasted games lose nothing without a word	-	572657c8161b
 446	445	raise	2026-12-23	557	build__1797783639411	RV74: a reader's nine sentences (gate 535)	-	eb188eb984eb
+447	446	raise	2026-12-24	557	build__1797783639411	B1: RV47 the drills' bar from White's side; AC18 his own account stays in the list (gate 574)	-	54c11c7f03ff
+449	447	raise	2026-12-24	557	build__1797783639411	B16: WB5 the Google Play project and WB7 the iPhone shell (gates 519, 520: node lines green, browser lines not run); no workflow file	-	b10807bddae8
+450	449	raise	2026-12-24	557	build__1797783639411	B8: PZ20 eight small faults of puzzles and the drill (gate 546; no browser run yet)	-	5ea430c25a5f
+451	450	raise	2026-12-24	557	build__1797783639411	B10: PL16 four faults of online play beside another game (gate 547; not seen in a browser)	-	e44274aa878f
+452	451	raise	2026-12-24	557	build__1797783639411	B2: AC17 an offline start never writes the phone's old copy over the account; what a full phone refuses is kept and sent (gate 573; not run in a browser)	-	d8f6c217232b
