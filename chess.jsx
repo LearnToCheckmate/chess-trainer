@@ -6348,7 +6348,7 @@ const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicil
   /* LS36 (#557, batch 18, B11; jobs/five-gambit-lessons-teach-the-right-move-and-the-true-score-2026-12-23, the second audit's B2-08): the lesson that was named
      Dovetail Mate shows the swallow's tail, and has that name now. What a player banked under the old name follows it by the same re-keyings. The true Dovetail
      is a NEW lesson with a name of its own ("Dovetail Mate (Cozio's Mate)"), because a lesson named exactly as an entry of this map could never keep a day;
-     it is the last entry of lessons.js, so no stored index (ct_lastlesson) moves, and it names its neighbour in `beside` (libGroups). */
+     it stands after every lesson that was there, so no stored index (ct_lastlesson) moves, and it names its neighbour in `beside` (libGroups). */
   'Dovetail Mate':"Swallow's Tail Mate"};
 const LIB_IDX_550={149:62,158:83,159:82,161:90};   // a removed post-#549 index -> its survivor's index (all below 149, so unmoved)
 const LIB_IDX_MOVED={removedAt:149,survivorAt:35};
