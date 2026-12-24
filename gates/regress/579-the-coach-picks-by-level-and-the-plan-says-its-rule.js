@@ -114,12 +114,12 @@ const STEPS=[
   ['all fifteen',{opened:FIVE,seen:all15,days:day1(all15)}]];
 async function steps(geo){const T=NAME[geo]+': ',b=await start(geo,'steps'),rowMax=geo==='se'?72:60;let k=0;
   for(const [say,s] of STEPS){k++;const S=Object.assign({slate:FIVE},s),want=model(S);
-    try{await put(b,S);await toPlan(b);const got=await readPlan(b);if(k===1||k===2||k===7)await b.shot('557-hm22-plan-'+k+'-'+geo);
+    try{await put(b,S);await toPlan(b);const got=await readPlan(b);if(k===1||k===2||k===6||k===7)await b.shot('557-hm22-plan-'+k+'-'+geo);
       const off=[];if(!got)off.push('no plan');else{if(got.head!==want.head)off.push('the head line reads "'+got.head+'" and not "'+want.head+'"');want.rows.forEach((w,i)=>{const g=got.rows[i]||{};if(g.words!==w.words)off.push(w.n+' reads "'+g.words+'" and not "'+w.words+'"');if(g.button!==w.button)off.push(w.n+' has '+(g.button?'the button '+g.button:'no button')+' and not '+(w.button||'none'));});
         if(got.level!==want.level||got.next!==want.level)off.push('Level 1 complete is '+(got.level?'':'not ')+'there');}
       L.say(!!got&&off.length===0,T+'TC-HM22f step '+k+', '+say+': "'+want.head+'", '+want.rows[0].n+' "'+want.rows[0].words+'" '+(want.rows[0].button||'no button')+(want.level?', and Level 1 complete':'')+few(off),off);
       if(got){const w=got.rows.filter(r=>r.h>rowMax+0.5).map(r=>r.n+' is '+r.h+' tall'),t=got.rows.filter(r=>r.from!=null&&r.end>r.from+0.5).map(r=>r.n+' ends at '+r.end+', its button starts at '+r.from),s1=[].concat(...got.rows.map(r=>(r.bs||[]).filter(x=>x[0]<43.5||x[1]<43.5).map(x=>r.n+' '+x.join('x'))));
-        L.say(got.cut.length===0&&w.length===0&&t.length===0&&s1.length===0,T+'TC-HM22g step '+k+': no words cut, none under a button, buttons 44 or more, rows up to '+Math.max(...got.rows.map(r=>r.h||0))+' of '+rowMax+few(got.cut.concat(w,t,s1)),{cut:got.cut,w,t,s1});}
+        L.say(got.cut.length===0&&w.length===0&&t.length===0&&s1.length===0,T+'TC-HM22g step '+k+': no words cut, none under a button, buttons 44 or more, rows up to '+Math.max(...got.rows.map(r=>r.h||0))+' of '+rowMax+few(got.cut.concat(w,t,s1)),{cut:got.cut,w,t,s1,rows:got.rows.map(r=>[r.n,r.h,'words end at '+r.end,'buttons from '+r.from])});}
     }catch(e){arm(T+'TC-HM22f step '+k+', '+say+': ',e);}}
   L.say(k===7&&b.errs.length===0,T+'TC-HM22z the plan: zero app errors',b.errs.slice(0,3));await b.close();}
 
