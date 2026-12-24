@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH: node only, no browser. No engine is searched here: the rules of the game are the app's own (engine-extract), and that is all these lines need.
-// gates/regress/563-five-gambit-lessons-the-right-move-and-the-true-score.js - LS36. TC-LS36-01..TC-LS36-06. FIVE GAMBIT LESSONS TEACH THE RIGHT MOVE, AND TWO MATES HAVE THE NAMES OF WHAT THEY SHOW.
+// gates/regress/563-five-gambit-lessons-the-right-move-and-the-true-score.js - LS36. TC-LS36-01..TC-LS36-08. FIVE GAMBIT LESSONS TEACH THE RIGHT MOVE, AND TWO MATES HAVE THE NAMES OF WHAT THEY SHOW.
 //
 // WHY [batch 18, jobs/five-gambit-lessons-teach-the-right-move-and-the-true-score-2026-12-23; the second app audit of 23 Dec 2026, findings B2-01, B2-02, B2-03 and
 // B2-08, each checked by a second agent; docs/app-audit-2-lessons]. The Fishing Pole Trap took a queen with mate in one on the board (the only one of the lesson
@@ -23,12 +23,18 @@
 //               "Dovetail Mate" follow the lesson to its new name; what is saved for the new Dovetail stays its own; no lesson has a name the re-keying moves away
 //               from; the lessons that were there keep their places in the library, the new one stands after them; on the Endgames page it is right after the
 //               Swallow's Tail; and the four lines whose moves changed keep their names, which is what their days are kept under.
-// WHAT IT DOES NOT READ, said plainly: who is ahead and by how much. The cards and notes this job changed give scores ("about a pawn better", "clearly better",
-// "about level"); the job wants the engine at depth 18 to agree with each to half a pawn, and no taught move of the five to lose more than 0.8 unsaid. Those are
-// TC-LS36-07 and 08: they come into this gate with the engine's readings as a fixture, when the run has been made (claude/agents/LS36-557.md). CT_LESSONS names another lessons.js and CT_SRC another chess.jsx (controls).
-// CONTROL-RECORD: 340f7283 2026-12-24 total=17 red=13 scope=env:CT_LESSONS=563-the-tree-before.lessons.js how=#557 LS36 (batch 18, B11), THE TREE BEFORE (gates/pairs/breaks/563-the-tree-before.diff put into a copy of lessons.js): the queen taken with mate in one on the board, castle short where it is not legal, the swallow's tail named Dovetail - red in every one of the six; the real lessons.js 17 of 17 in the same minute
-// CONTROL-RECORD: 340f7283 2026-12-24 total=17 red=1 scope=env:CT_LESSONS=563-another-lesson-passes-over-a-mate.lessons.js how=#557 LS36 (batch 18, B11), the Scholar's Mate teaches 4.Qf3 with 4.Qxf7# on the board, a lesson the audit did not name - red: TC-LS36-02
-// CONTROL-RECORD: 340f7283 2026-12-24 total=17 red=1 scope=env:CT_SRC=563-the-old-days-stay-behind.chess.jsx how=#557 LS36 (batch 18, B11), "Dovetail Mate" taken out of the re-keying, so the days, the trainer's count and the coach's list saved under it belong to no lesson - red: TC-LS36-06
+//   TC-LS36-07  WHO IS AHEAD, BY HOW MUCH: every score a card, a plan or a note of these lessons gives ("about a pawn better", "clearly better", "about level", thirteen of them) is the
+//               engine's to half a pawn, in the position the words speak of; the moves the words call best are the engine's own choice there; and 4.Bc4, which the Tennison calls the
+//               sounder move, leaves White at least half a pawn better off than the lesson's 4.d3.
+//   TC-LS36-08  WHAT A TAUGHT MOVE COSTS: of the taught moves of the seven lessons those that cost more than 0.8 of a pawn are the ones in the table COSTS, and each one's own card,
+//               plan or note says so (the gambits' first moves, the knight of the Halloween, the Tennison's 4.d3).
+// THE ENGINE IS NOT ASKED HERE. Its readings are gates/fixtures/563-engine-depth-18.json: the app's own engine (stockfish-18-lite-single, one thread, depth 18) on each of the 135 positions of
+// these lines, made once on 24 Dec 2026 (claude/agents/LS36-557.md has the table). A line whose moves change has a position with no reading, and 07's first line is red until it is read again.
+// WHAT IT DOES NOT READ, said plainly: whether a deeper search would say the same. CT_LESSONS names another lessons.js, CT_SRC another chess.jsx and CT_LS36_FX other readings (controls).
+// CONTROL-RECORD: e22af547 2026-12-24 total=22 red=17 scope=env:CT_LESSONS=563-the-tree-before.lessons.js how=#557 LS36 (batch 18, B11), THE TREE BEFORE (gates/pairs/breaks/563-the-tree-before.diff put into a copy of lessons.js): the queen taken with mate in one on the board, castle short where it is not legal, the swallow's tail named Dovetail, scores the engine does not share - red in every one of the eight; the real lessons.js 22 of 22 in the same minute
+// CONTROL-RECORD: e22af547 2026-12-24 total=22 red=1 scope=env:CT_LESSONS=563-another-lesson-passes-over-a-mate.lessons.js how=#557 LS36 (batch 18, B11), the Scholar's Mate teaches 4.Qf3 with 4.Qxf7# on the board, a lesson the audit did not name - red: TC-LS36-02
+// CONTROL-RECORD: e22af547 2026-12-24 total=22 red=1 scope=env:CT_LESSONS=563-a-card-says-level-again.lessons.js how=#557 LS36 (batch 18, B11), the Rousseau's 4.d3 card calls it roughly equal again, no move changed - red: TC-LS36-07
+// CONTROL-RECORD: e22af547 2026-12-24 total=22 red=1 scope=env:CT_SRC=563-the-old-days-stay-behind.chess.jsx how=#557 LS36 (batch 18, B11), "Dovetail Mate" taken out of the re-keying, so the days, the trainer's count and the coach's list saved under it belong to no lesson - red: TC-LS36-06
 const L=require('../lib');const E=require('../engine-extract.js');const path=require('path'),fs=require('fs');
 const LESSONS=path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js')),JSX=path.resolve(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'));
 const C=(()=>{const w={};new Function('window',fs.readFileSync(LESSONS,'utf8'))(w);return w.CTLESSONS;})();const LIB=[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);
@@ -100,7 +106,13 @@ const BEST=[
 // and the one they call the sounder: 4.Bc4 in the Tennison leaves White at least half a pawn better off than the lesson's 4.d3
 const SOUNDER=[['Tennison Gambit',null,6,'Bc4',7,/4\.Bc4 is the sounder move/],['Tennison Gambit','The sound line (…Nc6)',6,'Bc4',7,/4\.Bc4 is the sounder move/]];
 // WHAT A MOVE COSTS, for the taught moves that cost more than 0.8: [lesson, line, move number in the line, where it is said, the words that say it]
-const COSTS=[];
+const COSTS=[
+  ['Englund Gambit',null,2,'card',/Objectively dubious/],
+  ['Englund Gambit: Rosen Trap',null,2,'plan',/you are a pawn or more behind, so keep it for blitz/],
+  ['Halloween Gambit',null,7,'card',/sacrifice a whole knight on e5 .* Black is objectively better/],
+  ['Tennison Gambit',null,3,'card',/Gambit the e-pawn/],
+  ['Tennison Gambit',null,7,7,/4\.Bc4 is the sounder move/],
+];
 
 module.exports={ALL,PASSED,FP,shape,R4};
 if(require.main===module)L.run(async()=>{
