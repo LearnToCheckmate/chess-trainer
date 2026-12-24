@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 177eb833..0fd7fbb9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6841,3 +6841,3 @@ function gameLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(
+   const far=(his)=>{let x=null;for(const l of T)if((l.side===r.side)===his&&(!x||l.at>x.at)&&L.all.indexOf(l.pos)>=0)x=l;return x;};
+-  let l=(r.side==='w'&&byMen(true))||far(true)||far(false)||(r.side==='w'&&byMen(false))||null;
++  const his=far(true),other=far(false);let l=(r.side==='w'&&byMen(true))||(his&&other&&other.at>his.at?other:his||other)||(r.side==='w'&&byMen(false))||null;
+   l=l&&l.fam!==l.name&&T.find(x=>x.name===l.fam)||l;SPOT_OPEN.set(r,{T,l});return l;}   // a trap is played inside its opening, where the opening is a lesson too

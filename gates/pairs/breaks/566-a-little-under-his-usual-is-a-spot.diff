@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 177eb83..b42656f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6363,7 +6363,7 @@
-    the furthest lesson whose name-giving position (OPEN_AT) it stood in, in any order of moves; a trap goes under its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game
-    that no lesson knows is called by its first two moves. */
+@@ -6822,3 +6822,3 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
  const SPOT_MIN=6;       // a spot needs six games or more
 -const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
 +const SPOT_UNDER=5;    // and a score this far, in 100, under what he usually scores with that colour,
  const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
- const SPOT_BIG=12;      // a group of more games than this and more than a quarter of those with that color is his whole repertoire, and no spot
- const SPOT_MAX=3;       // at most three are shown
