@@ -24,10 +24,16 @@
    "mustFailIn": ["the six are there", "names and move orders", "where they stand", "on his phone", "on the smallest phone"]
   },
   {
-   "name": "a-taught-move-that-costs-a-pawn",
-   "patch": "breaks/588-a-taught-move-that-costs-a-pawn.diff",
-   "why": "one taught move is changed for a legal one that gives away more than half a pawn, its note untouched",
-   "mustFailIn": ["every taught move by the engine"]
+   "name": "a-taught-move-that-loses-a-piece",
+   "patch": "breaks/588-a-taught-move-that-loses-a-piece.diff",
+   "why": "against the London the lesson teaches 9...Nxe5, a natural move that loses a piece to 10.dxe5, where it taught 9...Bb7; its note is untouched",
+   "mustFailIn": ["every taught move by the engine", "the score at each line's end"]
+  },
+  {
+   "name": "a-note-names-the-wrong-man",
+   "patch": "breaks/588-a-note-names-the-wrong-man.diff",
+   "why": "against the French 11.h5 is said to hit the bishop, where it hits the knight",
+   "mustFailIn": ["notes and boards"]
   },
   {
    "name": "they-stand-at-the-foot-of-their-sections",

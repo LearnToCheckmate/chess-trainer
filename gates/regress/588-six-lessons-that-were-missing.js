@@ -46,6 +46,9 @@
 // KNOW ITS LIMIT: depth 18 in node, one thread - a deeper search may still move a half-pawn margin; whether a note's reason is a good one for a learner is a reader's judgement, not
 // this gate's (the job's close asks a second reader); the band of a line's end is as wide as the words are loose. The screen half reads two of the six lessons whole and the rows of
 // all six; gate 558 walks every note of every lesson on the screen.
+// CONTROL-RECORD: 988eef2f 2026-12-24 total=8 red=8 scope=env:CT_G588_PARTS=node how=#557 LS41 (batch 18, B11), THE TREE BEFORE (gates/pairs/breaks/588-the-tree-before.diff: the six taken out of the library): no lesson against the Caro-Kann, the Pirc or the London - all eight lines of the node half red; with them in, 8 of 8 in the same minute
+// CONTROL-RECORD: 988eef2f 2026-12-24 total=8 red=1 scope=env:CT_G588_PARTS=node how=#557 LS41 (batch 18, B11), a note names the wrong man (11.h5 against the French hits "the bishop") - red: TC-LS41d
+// CONTROL-RECORD: 988eef2f 2026-12-24 total=8 red=1 scope=env:CT_G588_PARTS=node how=#557 LS41 (batch 18, B11), the six without a rank stand at the foot of their sections - red: TC-LS41g
 const L=require('../lib');const E=require('../engine-extract');const D=require('../drive/lesson');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
 const ROOT=path.join(__dirname,'..','..');
