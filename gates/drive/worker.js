@@ -6,6 +6,7 @@
 //     net(address, n, nav) what the network says to the n-th request of all: a Response, a promise of one, or a throw (no network). address is './app.js' and the like; nav: a page is opened.
 //     opt.full             true or a function of the address: the phone has no room to store it (put reads the file to its end and then fails, as a browser's does)
 //     opt.unreadable       the phone's storage cannot be read at all
+//     opt.stream           what this browser does with an answer made around a stream: 'refuses' (it throws) or 'text' (it makes the words [object ReadableStream] of it)
 //   w.install() w.activate() w.keep()   the events; keep is the message the page sends at every open
 //   w.ask(address, mode)   one request, answered with {t, status, type, ct, cc, tag, made, ms}: ms is when the worker answered, not when the text was read; cc its Cache-Control, tag its ETag;
 //                          made: the worker made this answer itself (new Response) and did not hand on the one the store or the network gave it
@@ -33,7 +34,7 @@ function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={}
   const go=async(x)=>{const a=short(abs(x));asked.push(a);return net(a,++n,typeof x==='object'&&x.mode==='navigate');};   // the third: a page is being opened, so the host's "it is over there" is handed back as it is
   const caches={open:async(k)=>{bad();if(!names.has(k))names.set(k,new Map());return cache(names.get(k));},has:async(k)=>names.has(k),keys:async()=>{bad();return [...names.keys()];},delete:async(k)=>names.delete(k),
     match:async(k,o)=>{bad();for(const [nm,m] of names){if(o&&o.cacheName&&o.cacheName!==nm)continue;const r=m.get(abs(k));if(r)return out(r);}return undefined;}};
-  class Made extends Response{}   // what the worker makes itself
+  class Made extends Response{constructor(b,i){const s=opt.stream&&b instanceof ReadableStream;if(s&&opt.stream==='refuses')throw new TypeError('no stream here');super(s?String(b):b,i);}}   // what the worker makes itself
   const wake=()=>{on={};const self={location:new URL(BASE+'sw.js'),addEventListener:(t,f)=>{on[t]=f;},skipWaiting:()=>{},clients:{claim:()=>{}}};
     const ctx={self,caches,fetch:go,URL,Promise,Response:Made,setTimeout,clearTimeout,console};vm.runInNewContext(code+'\n;this.__wait=typeof FRESH_WAIT_MS!=="undefined"?FRESH_WAIT_MS:null;',ctx);w.wait=ctx.__wait;};
   const run=async(k,e)=>{const p=[];if(on[k])on[k](Object.assign({waitUntil:(x)=>p.push(x)},e));await Promise.all(p);};

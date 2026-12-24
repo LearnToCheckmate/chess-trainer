@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index e219bc8a..f8a35e0a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -36,3 +36,3 @@ const ROAD = 'x-sent-on';
+ // stream, and nothing takes hold of it before the new answer's own body is read. So nothing is cloned: fresh hands r out as it is kept, and what plain cannot copy is not kept at all.
+-const again = (r, headers) => { try { const n = new Response(r.body, { status: r.status, statusText: r.statusText, headers }); return n.body === r.body ? n : null; } catch (x) { return null; } };
++const again = (r, headers) => new Response(r.body, { status: r.status, statusText: r.statusText, headers });
+ const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']]) : r;
