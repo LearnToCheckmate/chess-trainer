@@ -2,25 +2,81 @@
  "job": "sideways-screens-keep-out-of-both-side-strips-2026-12-23",
  "about": "LY30 (batch 18, B5; Kunal's pick B on question 263, Wed 23 Dec 2026): on a phone held sideways no button and no line of text of Lessons, Tactics, Strategy or the Review summary enters the strip kept clear at either side, whichever side the phone reports (47 and 47 as his does, 47 and 0, 0 and 47); the board keeps its size and place; the lesson's row carries six buttons in his phone's 322 of foot, with Analyze this line in the More sheet; Tactics' and Strategy's column ends 8 before the strip and shows the triangles alone under 330; the summary's back arrow and menu stand 8 inside the safe area. The gate reads every button by its box and every printed line by its ink, on three states of a lesson, all 13 motifs, all 18 ideas and the summary. NOT covered: the sheets over these screens, Home, the coach screen, the Review move screen and Play (the gate's sweep prints them once and judges nothing), and how it looks on his phone, whose corners and cut-out a browser does not draw. The four breaks: the lesson's foot, the Tactics page and the summary's corners put back where they were, and Flip leaving the row at 322.",
  "gate": "gates/regress/466-sideways-screens-keep-out-of-both-side-strips.js",
- "cmd": ["node", "gates/regress/466-sideways-screens-keep-out-of-both-side-strips.js"],
- "checks": ["TC-LY30[a-h] "],
+ "cmd": [
+  "node",
+  "gates/regress/466-sideways-screens-keep-out-of-both-side-strips.js"
+ ],
+ "checks": [
+  "TC-LY30[a-h] "
+ ],
  "build": "auto",
  "situations": [
-  {"name": "his-phone-both-strips", "match": "^812x375\\+0,21,47,47 "},
-  {"name": "left-strip-only", "match": "^812x375\\+0,21,47,0 "},
-  {"name": "right-strip-only", "match": "^812x375\\+0,21,0,47 "},
-  {"name": "667x375-no-strips", "match": "^667x375 "},
-  {"name": "568x320-no-strips", "match": "^568x320 "}
+  {
+   "name": "his-phone-both-strips",
+   "match": "^812x375\\+0,21,47,47 "
+  },
+  {
+   "name": "left-strip-only",
+   "match": "^812x375\\+0,21,47,0 "
+  },
+  {
+   "name": "right-strip-only",
+   "match": "^812x375\\+0,21,0,47 "
+  },
+  {
+   "name": "667x375-no-strips",
+   "match": "^667x375 "
+  },
+  {
+   "name": "568x320-no-strips",
+   "match": "^568x320 "
+  }
  ],
  "breaks": [
-  {"name": "lesson-foot-to-the-window-edge", "patch": "breaks/466-lesson-foot-to-the-window-edge.diff",
-   "why": "the lesson's foot runs to 3 from the window's edge again: Forward a move and Next stand in the right strip", "mustFailIn": ["his-phone-both-strips", "right-strip-only"]},
-  {"name": "tactics-page-to-the-window-edge", "patch": "breaks/466-tactics-page-to-the-window-edge.diff",
-   "why": "the Tactics and Strategy page ends 8 from the window's edge again: Menu, Flip and Next, and the ends of its text, stand in the right strip", "mustFailIn": ["his-phone-both-strips", "right-strip-only"]},
-  {"name": "summary-corners-in-the-strips", "patch": "breaks/466-summary-corners-in-the-strips.diff",
-   "why": "the Review summary's back arrow and menu stand 8 from the window's edges again, 39 of their 44 points in a strip", "mustFailIn": ["his-phone-both-strips", "left-strip-only", "right-strip-only"]},
-  {"name": "flip-leaves-the-row-at-322", "patch": "breaks/466-flip-leaves-the-row-at-322.diff",
-   "why": "the row goes from seven buttons straight to five, so his phone's 322 of foot has five and Flip board is only in the More sheet", "mustFailIn": ["his-phone-both-strips"]}
+  {
+   "name": "lesson-foot-to-the-window-edge",
+   "patch": "breaks/466-lesson-foot-to-the-window-edge.diff",
+   "why": "the lesson's foot runs to 3 from the window's edge again: Forward a move and Next stand in the right strip",
+   "mustFailIn": [
+    "his-phone-both-strips",
+    "right-strip-only"
+   ]
+  },
+  {
+   "name": "tactics-page-to-the-window-edge",
+   "patch": "breaks/466-tactics-page-to-the-window-edge.diff",
+   "why": "the Tactics and Strategy page ends 8 from the window's edge again: Menu, Flip and Next, and the ends of its text, stand in the right strip",
+   "mustFailIn": [
+    "his-phone-both-strips",
+    "right-strip-only"
+   ]
+  },
+  {
+   "name": "summary-corners-in-the-strips",
+   "patch": "breaks/466-summary-corners-in-the-strips.diff",
+   "why": "the Review summary's back arrow and menu stand 8 from the window's edges again, 39 of their 44 points in a strip",
+   "mustFailIn": [
+    "his-phone-both-strips",
+    "left-strip-only",
+    "right-strip-only"
+   ]
+  },
+  {
+   "name": "flip-leaves-the-row-at-322",
+   "patch": "breaks/466-flip-leaves-the-row-at-322.diff",
+   "why": "the row goes from seven buttons straight to five, so his phone's 322 of foot has five and Flip board is only in the More sheet",
+   "mustFailIn": [
+    "his-phone-both-strips"
+   ]
+  },
+  {
+   "name": "words-by-the-windows-width",
+   "patch": "breaks/466-words-by-the-windows-width.diff",
+   "why": "the sideways Tactics and Strategy column is reckoned from the window, not from the page inside the strips: 323 points wide, it still draws the words Previous and Next, which his answer 239 A keeps for 330 and more",
+   "mustFailIn": [
+    "his-phone-both-strips"
+   ]
+  }
  ],
  "timeoutSec": 1200
 }

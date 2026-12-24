@@ -1,9 +1,9 @@
 diff --git a/sw.js b/sw.js
-index 8b6adea..34cd9e0 100644
+index a2c7c0c..4a84354 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -71,3 +71,3 @@ self.addEventListener('fetch', (e) => {
-       stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepLegal(c) : null)).catch(() => {});
+@@ -83,3 +83,3 @@ self.addEventListener('fetch', (e) => {
+       stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepPages() : null)).catch(() => {});
 -      return { res, whole: last.blob() };
 +      return { res, whole: null };
      });

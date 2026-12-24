@@ -1,0 +1,37 @@
+B4 404 / 405 TS3 / 406 LY21 (B3 Opus) / 407 PZ11 / 408 LY24 / 403 DR4 / 409 LS14 rest (B4) / 410 LY28 / 411 TS4 / 412 SC3 / 413 BR12 / 414 RV47 / 415 PZ9 / 416 LY3 / 417 BR10 (B6) / 418 RV46 part 1 (B4) / 419+420 QA38 split (B1)
+ / 421 QA33 (B3)
+ / 422 LY27 (B6)
+ / 423 RV48 (B1)
+ / 424 RV10 parity (B1)
+ / 425-429 QA8 (B3)
+ / 426 ON5 (B3)
+ / 427 RV46 part 2 (B1)
+ / 428 ON4 (B1) / 429 free
+07:5xZ: 429 LS12 gap (B5) / 430 LY21 count boxes (B8) / 431 TS3 eyes line (B8) / 432 free
+09:0xZ: 432 RV43 gap (B13) / 433 free
+09:1xZ: 433 LY26 (B14) / 434 free
+14:1xZ: 434 SP4 libLoad (B12) / 435 free
+15:1xZ: 435 SP3 (B1, drafted; asked the lead) / 436 free
+15:1xZ: 435 SP4 part C, the Firebase files after Home (B12) / 436 SP3 (B1) / 437 free
+15:2xZ: 437 LY26/TS5/PZ13 if needed (B14) / 438 free
+15:2xZ: 438 AC7 / 439 AC8 / 440 HM10 / 441 AC6 (B2) / 442 free
+15:3xZ: 442 RV50+RV49 / 443 RV51 / 444 RV53 / 445 RV52 (B4) / 446 RV55 / 447 RV54 / 448 RV57 (B10) / 449 PL11+PL5 / 450 PL10 / 451 PL12 (B11) / 452 free
+15:3xZ: 452 BR14 (B6) / 453 free
+15:3xZ: 453 HM11 / 454 PZ12 / 455 RV56 (B13) / 456 LS16 / 457 LS15 / 458-461 LS17 (B5) / 462 TS7 / 463 PZ14 / 464 DR7 / 465 TS6 (after LY26) / 466 free
+16:48Z: 466 LY30 (B5) / 467 free / 468 QA47 cards / 469 QA36 (B7) / 470 free
+17:1xZ: 469 QA36's own small gate, the wait card and his stored reviews (B7 asks the lead) / 470 free
+17:36Z: 470 to 496 = the 27 jobs of question 267, table in handover/AUDIT-27.md (HM12 470 ... TS8 496) / 497 LY29 / 498 free
+17:52Z: 498 AC11 (B2) / 499 free; story US-R308 AC11
+19:15Z: 499 PZ16 / 500 PZ17 (B13) / 501 RV64 (B4) / 502 LY27 New game sideways (B5) / 503 LS24 Two Bishops on the table (B9) / 504 TS9 (B14) / 505 DR9 (B8) / 506 free; stories US-R309 PZ16, 310 PZ17, 311 RV64, 312 LY27, 313 LS24, 314 TS9, 315 DR9, 316 free
+19:20Z: 506 PZ18 (B10, quick Next) story US-R316 / 507 free, US-R317 free
+19:22Z: 507 RV65 (B1) story US-R317 / 508 free, US-R318 free
+19:4xZ: 508 DR10 (B8) R318 / 509 PZ19 (B8) R319 / HM18 no gate, R320 (B13) / TS10 R321 (B9) / 510 LS26 (B11) R322 / RV66 R323, gate 131 / 511 RV68 (B6) R324 / 512 AC14 (B2) R325 / 513 WB12 (B12) R326 / 514 WB4 (B12) R327 / 515 WB6 (B5) R328 / 516 WB1 (B3) R329 / 517 WB2 site (B3) R330 / 518 WB3 pages (B15) R331 / 519 WB5 (B16) R332 / 520 WB7 (B16) R333 / 521 WB8 (B16) R334 / 522 WB9+WB11 forms and texts (B15) R335 / 523 WB10 (B3) R336 / 524 free, R337 free
+19:4xZ: 524 RV69 (B8, own games' summary) R337 / 525 free, R338 free
+19:5xZ: 525 LS27 (B11, the coach's Run) US-R338 / LS28 older notes (after the lessons report) 526 US-R339 / QA49 test records no gate / 527 free, US-R340 free
+20:0xZ: 527 RV70 (B1) US-R340 / 528 RV71 (B10) US-R341 / 529 PL15 (B4) US-R342 / 530 AC15 (B2) US-R343 / 531 LS29 (B11) US-R344 / 532 HM19 (B13) US-R345 / 533 free, US-R346 free
+20:1xZ: 533 RV72 (B13) US-R346 / 534 RV73 (B6) US-R347 / 535 RV74 (B4) US-R348 / 536 DR11 (B8) US-R349 / 537 free, US-R350 free
+20:1xZ: LY35 (B14) US-R350, no gate / 537 free, US-R351 free
+20:3xZ: 537 HM20 (B13) US-R351 / 538 free, US-R352 free
+20:4xZ: 538 LS32 (B11) US-R352 / 539 RV75 (B1) US-R353 / 540 RV76 (B4) US-R354 / 541 BR15 (B6) US-R355 / 542 AC16 (B1) US-R356 / 543 TS11 (B14) US-R357 / 544 LS30 (B9) US-R358 / 545 LS31 US-R359 / 546 free, US-R360 free
+20:4xZ: 546 PZ20 (B8, part 1 B13) US-R360 / 547 free, US-R361 free
+20:4xZ: 547 PL16 (B10) US-R361 / LS33 in 510 and 525 (B11) US-R362 / 548 LY36 (B7) US-R363 / 549 free, US-R364 free

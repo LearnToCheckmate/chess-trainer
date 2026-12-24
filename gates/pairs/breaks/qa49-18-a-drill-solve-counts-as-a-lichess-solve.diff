@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 57ac25f1..d9d7cc6a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13603,3 +13603,3 @@ function AppMain(){
+                instead of yours, under a sentence you had never seen. */
+-            if(!p.mine){if(!pzShownRef.current&&!_prac)onlineSolved(p);}else drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
++            if(!pzShownRef.current&&!_prac)onlineSolved(p);if(p.mine)drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
+             setPuzMsg(_m);}
