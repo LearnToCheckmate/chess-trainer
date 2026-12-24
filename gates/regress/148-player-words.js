@@ -31,7 +31,8 @@
 // CONTROL-RECORD: dc3660d8 2026-12-14 total=78 red=1 scope=trial:88c7123f3662 how=batch 17 B4 DR1: the tree before (af82c733's chess.jsx, the type key still 'defence') with #555 B2x's exemption removed from this gate - TC-R224n TXT-36 red ('defence' at MISTAKE_TYPE_CAP, MISTAKE_TYPES and MISTAKE_TYPE_OF); the fix (trial 64f65477b3dc) 78/0
 // ON THE REAL TREE after the re-key: 78 pass, 0 fail twice (trial a017c3eaa6ec, 95a1c0c6 + 3235ab93, 25 Nov 2026, 57 s and 58 s)
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const fs=require('fs'),path=require('path');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
 const PGN='[White "Morphy"] [Black "Duke"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 *';
@@ -228,7 +229,7 @@ L.run(async()=>{
 
   // ── C and D: the account document decides (no harness flag)
   for(const [dev,tc] of [[true,'TC-R224j'],[false,'TC-R224k']]){
-    const b=await L.launch({geo:'kunal761',name:'pw148-cloud-'+dev,dev:false});const s=stub(dev);await b.ctx.addInitScript(s.fn,{dev:s.dev});await b.open();await b.settle(1500);
+    const b=await L.launch({geo:'kunal761',name:'pw148-cloud-'+dev,dev:false});const s=stub(dev);await standIn(b.ctx,s.fn,{dev:s.dev});await b.open();await b.settle(1500);
     const st=await b.page.evaluate(()=>({loads:window.__ct148Stub?window.__ct148Stub.loads:-1,h:window.__ctDevHarness}));
     L.say(st.loads>=1&&st.h===undefined,tc+' PRECONDITION the stand-in account was loaded ('+st.loads+' loads) and no harness flag is set');
     const cl=await clapper(b);let menu=null;try{await b.tapCt('home-menu',800);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-sheet"] [data-ct="menu-foot"]');if(e&&e.getAttribute('aria-expanded')==='false')e.click();});await b.settle(350);menu=await textOf(b,'[data-ct="menu-sheet"]');}catch(e){}
