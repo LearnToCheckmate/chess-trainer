@@ -26,9 +26,9 @@ const all=dirs.map(d=>Object.assign(JSON.parse(fs.readFileSync(path.join(d,'inde
 const idx={sets:[...new Set(all.flatMap(x=>x.sets))],role:all.map(x=>x.role).join(','),seed:all.map(x=>x.seed).join(','),pictures:all.flatMap(x=>x.pictures)};const C=R.CLASSES;
 const app=fs.readFileSync(path.join(__dirname,'..','..','chess.jsx'),'utf8');const num=(n)=>+((new RegExp('\\b'+n+'=([\\d.]+)')).exec(app)||[])[1];const SURE=num('SCAN_SURE')||0.9,KNOWN=num('SCAN_KNOWN')||0.74;   // the app's own numbers
 const F0={pics:0,sq:0,right:0,alone:0,noDrag:0,drag:0,notFound:0,boards:0,wrong:0,caught:0,marked:0,sideRight:0,sideWrong:0,sideAsk:0,refused:0,ms:0};const LOW={leastKnown:1,mostKnown:0};
-let T={};const bump=(k,f,v)=>{const o=T[k]||(T[k]=Object.assign({},F0,LOW));o[f]+=v;};const know=(k,lo,hi)=>{const o=T[k];o.leastKnown=Math.min(o.leastKnown,lo);o.mostKnown=Math.max(o.mostKnown,hi);};const worst=[];let n=0;const t0=Date.now();
+let T={};const bump=(k,f,v)=>{const o=T[k]||(T[k]=Object.assign({},F0,LOW,{each:[]}));o[f]+=v;};const know=(k,list)=>{T[k].each.push(...list);};const worst=[];let n=0;const t0=Date.now();
 let sd=20261224;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;};
-if(join){for(const f of join.split(',')){const j=JSON.parse(fs.readFileSync(f,'utf8'));n+=j.pictures.n;for(const k in j.groups){for(const x in F0)bump(k,x,j.groups[k][x]);know(k,j.groups[k].leastKnown,j.groups[k].mostKnown);}}}
+if(join){for(const f of join.split(',')){const j=JSON.parse(fs.readFileSync(f,'utf8'));n+=j.pictures.n;for(const k in j.groups){for(const x in F0)bump(k,x,j.groups[k][x]);know(k,j.groups[k].each);}}}
 else idx.pictures.forEach((p,at)=>{const u=[0,0,0,0,0,0,0,0].map(rnd);if(at%pn!==pi)return;
   const buf=fs.readFileSync(path.join(p.dir,p.name+'.gray'));const w=buf.readUInt32LE(0),h=buf.readUInt32LE(4);const g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=buf[8+i];
   const keys=['all','kind:'+p.kind,'set:'+p.set,p.kind+'/'+p.set];const side=Math.hypot(p.corners[1][0]-p.corners[0][0],p.corners[1][1]-p.corners[0][1]);
@@ -39,9 +39,9 @@ else idx.pictures.forEach((p,at)=>{const u=[0,0,0,0,0,0,0,0].map(rnd);if(at%pn!=
   const r=R.read(g,w,h,drag?rough:F.corners);let ok=0,al=0,wr=0,ca=0,mk=0,men=0,sum=0;for(let i=0;i<64;i++){const good=r.grid[i]===truth[i],m=!(r.sure[i]>=SURE);if(good)ok++;else{wr++;if(m)ca++;}if(m)mk++;if(r.raw[i]===truth[i])al++;if(r.grid[i]){men++;sum+=r.top[i];}}const known=men?sum/men:0;
   let nd=drag?0:ok;if(drag&&F.found){const e=R.read(g,w,h,F.corners);for(let i=0;i<64;i++)if(e.grid[i]===truth[i])nd++;}
   const s=R.side(r.grid).down,want=p.flip?'b':'w';
-  for(const k of keys){bump(k,'right',ok);bump(k,'alone',al);bump(k,'noDrag',nd);bump(k,'boards',ok===64?1:0);bump(k,'wrong',wr);bump(k,'caught',ca);bump(k,'marked',mk);bump(k,'refused',men<2||!(known>=KNOWN)?1:0);know(k,known,known);bump(k,'ms',r.ms);bump(k,s===null?'sideAsk':(s===want?'sideRight':'sideWrong'),1);}
+  for(const k of keys){bump(k,'right',ok);bump(k,'alone',al);bump(k,'noDrag',nd);bump(k,'boards',ok===64?1:0);bump(k,'wrong',wr);bump(k,'caught',ca);bump(k,'marked',mk);know(k,[men<2?0:+known.toFixed(4)]);bump(k,'ms',r.ms);bump(k,s===null?'sideAsk':(s===want?'sideRight':'sideWrong'),1);}
   if(worstN)worst.push({name:p.name,set:p.set,bad:64-ok,alone:64-al,known:+known.toFixed(3),drag,read:r.grid.map(v=>v?C[v]:'.').join(''),truth:p.truth});});
-const pc=(x,y)=>y?Math.round(10000*x/y)/100:null;for(const k in T){T[k].percent=finderOnly?null:pc(T[k].right,T[k].sq);}
+const pc=(x,y)=>y?Math.round(10000*x/y)/100:null;for(const k in T){const o=T[k];o.percent=finderOnly?null:pc(o.right,o.sq);if(o.each.length){o.leastKnown=Math.min(...o.each);o.mostKnown=Math.max(...o.each);o.refused=o.each.filter(v=>!(v>=KNOWN)).length;}if(!a.includes('--part'))delete o.each;}   // a part keeps every picture's own number, so that the app's bound may be set after the count; the whole keeps the least, the most and how many
 const rows=Object.keys(T).sort((x,y)=>(x==='all'?-1:y==='all'?1:(y.startsWith('kind:')-x.startsWith('kind:'))||(y.startsWith('set:')-x.startsWith('set:'))||x.localeCompare(y)));const s2=v=>v==null?'-':v.toFixed(2);
 console.log('reader: '+path.basename(a[0])+(R.trained?'  round '+R.trained.round+', '+R.trained.sets.length+' sets, '+R.trained.weights+' weights':'  (no weights)')+'   '+n+' pictures of '+dirs.map(d=>path.basename(d)).join(' and ')+' (sets: '+idx.sets.join(', ')+'; seed '+idx.seed+')');
 console.log(['group'.padEnd(26),'pics'.padStart(5),'percent'.padStart(8),'alone'.padStart(7),'no drag'.padStart(8),'drags'.padStart(6),'whole'.padStart(6),'wrong/marked/marks'.padStart(19),'side r/w/ask'.padStart(13),'refused'.padStart(8),'known'.padStart(12),'ms'.padStart(5)].join(' '));

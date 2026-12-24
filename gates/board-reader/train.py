@@ -77,20 +77,20 @@ def col2im(dcols, shape, k, s, Ho, Wo):
     return xp[:, p:p + H, p:p + W, :]
 
 class Net:
-    """Layers: conv (window k, step s, edges padded with zeros) + batch norm + ReLU; pool 2x2 max; dense. Pictures as (N, H, W, C)."""
+    """Layers: conv (window k, step s, edges padded with zeros) + batch norm + ReLU; pool 2x2 max; dense. Pictures as (N, H, W, C); size: the side of a grey square, or (H, W, C)."""
     def __init__(self, arch=ARCH, seed=1, dtype=np.float32, size=make.CROP):
-        rng = np.random.default_rng(seed); self.arch = [tuple(L) for L in arch]; self.P = {}; self.S = {}; self.dtype = dtype
-        c, hw = 1, size
+        rng = np.random.default_rng(seed); self.arch = [tuple(L) for L in arch]; self.size = size; self.P = {}; self.S = {}; self.dtype = dtype
+        h, w, c = size if isinstance(size, tuple) else (size, size, 1)
         for i, L in enumerate(self.arch):
             if L[0] == 'conv':
                 co, k, st = L[1], L[2], L[3]
                 self.P['w%d' % i] = (rng.standard_normal((k * k * c, co)) * math.sqrt(2.0 / (k * k * c))).astype(dtype)
                 self.P['g%d' % i] = np.ones(co, dtype); self.P['b%d' % i] = np.zeros(co, dtype)
                 self.S['m%d' % i] = np.zeros(co, dtype); self.S['v%d' % i] = np.ones(co, dtype); c = co
-                hw = (hw + 2 * (k // 2) - k) // st + 1
-            elif L[0] == 'pool': hw //= 2
+                h = (h + 2 * (k // 2) - k) // st + 1; w = (w + 2 * (k // 2) - k) // st + 1
+            elif L[0] == 'pool': h //= 2; w //= 2
             elif L[0] == 'dense':
-                n = hw * hw * c
+                n = h * w * c
                 self.P['w%d' % i] = (rng.standard_normal((n, L[1])) * math.sqrt(1.0 / n)).astype(dtype); self.P['b%d' % i] = np.zeros(L[1], dtype)
 
     def forward(self, x, train=False, mom=0.97, drop=None):
@@ -158,6 +158,7 @@ class Net:
 
     def forward_c(self, x, train, mom, drop):
         self.cache = []; h = np.ascontiguousarray(x, np.float32); C = x.shape[3]; n_ = ctypes.c_long; N = len(x)
+        if C > 1: h = np.zeros(x.shape[:3] + (up16(C),), np.float32); h[..., :C] = x
         for i, L in enumerate(self.arch):
             H, W = h.shape[1:3]
             if L[0] == 'conv':
@@ -330,7 +331,7 @@ def deepen(z, squares):
 class Shadow:
     """The slow mean of a network's weights and of its batch norm's running numbers, as a network of its own."""
     def __init__(self, net, rate=0.001):
-        self.net = Net(arch=net.arch); self.rate = rate; self.net.P = {k: v.copy() for k, v in net.P.items()}; self.net.S = {k: v.copy() for k, v in net.S.items()}
+        self.net = Net(arch=net.arch, size=net.size); self.rate = rate; self.net.P = {k: v.copy() for k, v in net.P.items()}; self.net.S = {k: v.copy() for k, v in net.S.items()}
     def step(self, net):
         for a, b in ((self.net.P, net.P), (self.net.S, net.S)):
             for k in a: a[k] += (self.rate * (b[k] - a[k])).astype(a[k].dtype)
