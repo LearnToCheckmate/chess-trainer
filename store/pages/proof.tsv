@@ -11,11 +11,13 @@ short-account	code	index.html	C._save    = async function(d){ const u=auth.curre
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
-short-ai	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
-short-ai	code	chess.jsx	const SCAN_PHONE_DEFAULT=false;	SC5: the phone's own reader, which gives the scan buttons to everybody and sends nothing, is built and switched off. The day this reads true the sentence changes
-short-ai	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
+short-photo	code	chess.jsx	const READER_FILE='board-reader-1.js'	the reader is a file of the app itself and runs in the page (SC5)
+short-photo	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	the app holds no call to the service that read photos before
+short-photo	none	board-reader-1.js	fetch(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|new Image|http:|https:	the reader itself asks for nothing and sends nothing
+short-photo	gate	gates/regress/580-the-phone-reads-a-photo-of-a-board.js	TC-SC5j	holds that from the picture to the board nothing is sent to anybody
+short-ai	code	chess.jsx	const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws Ask why for the account with the developer's mark and for no other
 short-ai	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	Ask why is not open to players: the app shows it on the developer's account alone
-short-ai	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds that a player has neither, signed in or not
+short-ai	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds that a player has no Ask why, signed in or not
 short-delete	code	chess.jsx	data-ct="acct-delete-go"	the button in the Account sheet
 short-delete	code	index.html	C._deleteAccount = async function(){	what it does
 dev-what	code	chess.jsx	const STORE_KIND={	the lists and records the device keeps, by name
@@ -118,8 +120,12 @@ only-pasted	code	chess.jsx	data-ct="paste-acct"	the app says above the list how 
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
+only-reviews	code	chess.jsx	const LOOK_G='ct_lookg';	and the moves of his reviewed games that Look twice may ask about, found again when they are gone (DR18)
+only-look	code	chess.jsx	const LOOK_K='ct_look';	kept on the device
+only-look	code	chess.jsx	back:W.back.filter(x=>x!==id).concat(missed?[id]:[]),seen:{...W.seen,[id]:W.n}	each answer leaves which look it was, the round it was in, and whether he missed it
+only-look	code	chess.jsx	for(const id of W.back){const x=by.get(id);	the ones he missed are put into the next round first, so they come back
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
-only-askwhy	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
+only-askwhy	code	chess.jsx	const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws Ask why for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
@@ -132,7 +138,7 @@ alerts-later	code	index.html	if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0
 alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven
 alerts-later	code	index.html	if(typeof was.here==='number') o.here=was.here; }	and that stays only while a phone has the evening alert on: it goes with the last one
 alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
-meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it
+meet-signedin	code	chess.jsx	const SIGN_ASK={friends:'Sign in to add friends'	friends, nearby and tournaments ask for it
 meet-signedin	code	index.html	C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');	so does an online game
 game-what	code	index.html	const data={code:cd,status:'waiting',moves:[],result:null,chat:[],tc:tc||null,	the record of a game
 game-what	code	index.html	me.rating=Math.round(meta.rating);me.rgames=Math.max(0,Math.round(meta.rgames||0));}\n        const now=Date.now();	rating and number of rated games
@@ -226,26 +232,23 @@ call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signa
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	chess.jsx	<span>Let friends video call me</span>	the switch
 call-remove	code	chess.jsx	declined:fr?'noring':'friends'	declined without ringing
-ai-owner	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
-ai-owner	code	chess.jsx	const SCAN_PHONE_DEFAULT=false;	SC5: the phone's own reader, which gives the scan buttons to everybody and sends nothing, is built and switched off. The day this reads true the sentence changes
-ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev||GAL.on;	the mark: the account's own document says dev, which only the Firebase console can write (GAL.on: a gallery recording is running, which only that account can start)
-ai-owner	code	firestore.rules	allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);	no player can give it to themself
-ai-owner	code	chess.jsx	{scanOn&&(<div data-ct="setup-scan"	the two scan buttons of New game
-ai-owner	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds it signed out and for a signed-in player
-ai-yours	code	functions/index.js	return !!(d && d.exists === true && (d.data() || {}).dev === true);	whose account it is
-ai-yours	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
-ai-yours	none	functions/askwhy.js	generativelanguage	and no question goes to Google: Ask why asks Anthropic
-ai-yours	code	chess.jsx	if(!file||!scanOut||!devOn) return;	the app sends no photo for anybody else
-ai-yours	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	holds that every other account is refused before anything is read, counted or sent
-ai-before	text	-	-	what was so until batch 18 (#557): scanBoard answered every signed-in account; the history of functions/index.js shows it
+photo-here	code	chess.jsx	const READER_FILE='board-reader-1.js'	the reader is a file of the app itself and runs in the page (SC5)
+photo-here	code	chess.jsx	const scanFindClose=()=>{setScanFind(null);scanPicRef.current=null;	the picture is held while its screen is up and let go with it
+photo-here	none	board-reader-1.js	fetch(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|new Image|http:|https:|localStorage|indexedDB|caches	the reader sends nothing and keeps nothing
+photo-here	gate	gates/regress/580-the-phone-reads-a-photo-of-a-board.js	TC-SC5j	holds that nothing is sent while a photo is read
+photo-none	code	chess.jsx	const openScan=(cam)=>{setScanMsg('');const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};	the tap opens the camera or the photos and asks nobody to sign in
+photo-none	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	nothing in the app calls the service that read photos before
+photo-none	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds that a photo is read on the phone for an account and with none, and that the account is asked for nothing
+photo-none	gate	gates/regress/580-the-phone-reads-a-photo-of-a-board.js	TC-SC5g	holds that nobody is asked to sign in
+ai-before	text	-	-	what was so until batch 18 (#557): every signed-in account's photo went to scanBoard and on to Gemini; the history of index.html and functions/index.js shows it
 ai-before	none	functions/index.js	.bucket(|getStorage	the server never wrote a file
 ai-before	code	functions/index.js	logger.info("scan ok " + v.fen	the position, in the log
 ai-before	code	functions/index.js	logger.info("scan refused: " + String(parsed.reason || "").slice(0, 200));	or the reason
 ai-before	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in the _Default bucket are kept for 30 days unless another time is set	read through the search tool on 23 Dec 2026; Kunal has set no other time as far as the repository shows
 ai-before	page	https://ai.google.dev/gemini-api/docs/usage-policies	Google keeps prompts, context and output for 55 days to find misuse	read through the search tool on 23 Dec 2026
-ai-before	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	nothing but the developer's account is sent on now
+ai-before	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	nothing of a photo is sent now
 ask-shut	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players
-ask-shut	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the account with the developer's mark has it
+ask-shut	code	chess.jsx	const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the account with the developer's mark has it
 ask-shut	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7m	holds that a signed-in player has neither the button nor the switch today
 ask-who	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	our server asks Anthropic
 ask-who	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	and the model is Claude
@@ -269,7 +272,7 @@ ask-remove	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-o
 cnt-what	code	functions/index.js	const ref = admin.firestore().collection("_limits").doc(uid);	the counter
 cnt-what	code	functions/index.js	if (!(await underLimit(req.auth.uid + "_scan", SCAN_PER_DAY))) {	photos
 cnt-what	code	functions/index.js	if (!(await underLimit(uid + "_ask", ASK_PER_DAY)))	questions
-cnt-what	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	every other account is refused before its count is touched
+cnt-what	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	no photo is sent, so none is counted
 cnt-why	code	functions/index.js	const SCAN_PER_DAY = 60;	30 photos, each read twice
 cnt-why	code	functions/index.js	const ASK_PER_DAY = 20;	20 questions
 cnt-where	code	firestore.rules	match /{document=**} {\n      allow read, write: if false;	every place without a rule of its own is closed, and this one has none
@@ -295,7 +298,7 @@ svc-github	code	gates/app-settings.js	servedBy:(S)=>{const git=(a)=>	the sentenc
 svc-github	page	https://developers.cloudflare.com/waf/analytics/security-analytics/	to filter events by source IP address, select the Source IP field	once the app has moved: Cloudflare keeps the requests with the visitor's address up to 31 days, on every plan but its largest; read in its source text on github.com on 24 Dec 2026
 svc-firebase	code	index.html	const app = initializeApp(cfg);	Firebase is what the app signs in with and keeps an account in
 svc-firebase	code	index.html	setTimeout(cloudStart, 1200);	asked for each time the app opens
-svc-firebase	code	index.html	const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard'	our server
+svc-firebase	code	index.html	const fns=getFunctions(app); const call=httpsCallable(fns,'askWhy'	our server
 svc-fonts	code	chess.jsx	@import url('https://fonts.googleapis.com/css2	the lettering
 svc-photos	code	chess.jsx	const safePhoto=(u)=>	another player's photo only from Google
 svc-photos	code	chess.jsx	width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>	his own
@@ -307,9 +310,9 @@ svc-chess	code	chess.jsx	const r=await fetch('https://lichess.org/api/user/'+enc
 svc-chess	code	chess.jsx	('https://lichess.org/api/puzzle/daily')	online puzzles
 svc-youtube	code	chess.jsx	{showVideo&&(<div style={{marginTop:8,position:'relative'	the frame is drawn only when he opens the video
 svc-stripe	code	index.html	if(url) window.location.assign(url); else throw new Error('no-portal-url');	Manage subscription opens Stripe's page
-svc-gemini	code	functions/index.js	const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +	the server asks
+svc-gemini	code	functions/index.js	const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +	the function that asked it
 svc-gemini	none	chess.jsx index.html	generativelanguage	the app does not
-svc-gemini	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	and only for the developer's own account
+svc-gemini	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	nothing in the app reaches it any more; the function stands until he deletes the deployed one (functions/README.md), and refuses every account but the developer's (gate 569, TC-SC4a)
 svc-claude	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	the server asks
 svc-claude	none	chess.jsx index.html	api.anthropic.com	the app does not
 svc-protect	his	-	the terms of Firebase and Stripe protect the data at least as well as this page	Apple asks him to confirm this (guideline 5.1.1(i)); his answer 302 A of 23 Dec 2026 stands by it. What it rests on: Google's Firebase Data Processing and Security Terms and Stripe's own terms. Gemini is no longer named: no player's data goes to it (batch 18 SC4). GitHub, Google Fonts, Chess.com, Lichess and YouTube have no contract with him, so the page promises nothing for them
@@ -338,7 +341,7 @@ kids-store	code	android/app/src/main/java/app/twa/Age.java	if (!rules.features()
 kids-store	code	ios/App/App/ShellPlugin.swift	rules.contains(.declaredAgeRangeRequired)	WB13: the iPhone app asks Apple the same first
 kids-use	code	chess.jsx	const AGE_SHUT=['under13','wait','no','hidden','unknown'];	WB13: the words that close the account: under 13, a parent's yes that is missing or refused, an age not shared, an age not known
 kids-use	code	chess.jsx	const cloudUser=ageShut?null:cloudSeen;	with one of them nobody is signed in, and online games, chat, calls and tournaments all need somebody signed in
-kids-use	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	under 18 Ask why is not there
+kids-use	code	chess.jsx	const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	under 18 Ask why is not there
 kids-kept	gate	gates/regress/572-the-store-apps-read-the-age-the-store-sends.js	TC-WB13d	holds that the age group is in no storage, no request and no log
 kids-kept	page	https://developer.android.com/google/play/age-signals/overview	No data is collected by the Play Age Signals client library.	read 24 Dec 2026
 changes	text	-	-	the check holds it: the date on the page is never older than the last change of its words
@@ -447,7 +450,7 @@ s-send-game	code	chess.jsx	navigator.clipboard.writeText(og.code||og.id);	the co
 s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy this game'}	in the sheet behind the three dots
 s-send-nopass	none	chess.jsx index.html	type="password"	the app has no password box
 s-send-nopass	his	-	we will not ask for one	a promise of the operator
-q-account	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	what asks for a sign-in: friends, play nearby and tournaments (the scan in that list is the developer's own account's alone since SC4)
+q-account	code	chess.jsx	const SIGN_ASK={friends:'Sign in to add friends'	what asks for a sign-in: friends, play nearby, tournaments and Ask why
 q-account	code	index.html	gameCreate:function(c,tc,meta)	an online game is made in the account
 q-progress	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button
 q-progress	code	chess.jsx	if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}	the first sign-in takes over what is on the device

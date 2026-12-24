@@ -1,0 +1,27 @@
+{
+ "job": "scan-the-board-reader-waits-about-two-minutes-2026-12-01",
+ "about": "#554: the app's half of the two-minute read: the still-reading note (n73); the function's limits are gate 126's TC-R202f and TC-R202i, controlled by its CONTROL-RECORD. NOT covered: a real board reader (the function is stubbed here; it needs Kunal's deploy after the landing).",
+ "gate": "gates/regress/28-scan-client.js",
+ "checks": [
+  "^TC-SC-051 "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal730",
+   "match": "."
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-still-reading-note",
+   "patch": "breaks/28-no-still-reading-note.diff",
+   "why": "a read still going after 20 s says nothing new",
+   "mustFailIn": [
+    "kunal730"
+   ]
+  }
+ ],
+ "timeoutSec": 2400,
+ "retired": "2026-12-24, SC5 (batch 18, #557, B18; jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23, his answer 281 A): the app's half of the two-minute read, the line 'Still reading the board' after 20 seconds, is gone: the phone reads a photo itself in a second or two, and no service is waited for. Gate 28 was written new for the phone's road and holds the row's spinner while the reader's own file comes (TC-SC-008 to TC-SC-012). Moved out of gates/pairs/jobs so that no option reads it; its break stays in gates/pairs/breaks/."
+}
