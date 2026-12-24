@@ -32,6 +32,11 @@
 const L=require('../lib');
 const TS=require('../drive/textscale');
 const Z=require('../drive/puzzles'),D=require('../drive/lesson');
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 329 s when it last ran: 32 browsers one after another, nearly all of it fixed settles with the machine idle. Each
+// screen at each size goes on gates/drive/stage.js now, two wide, in the order they always ran in; its two text sizes stay one block, one after the other, because x1.25 is held to
+// what x1 read. The Opera Game of the three Review blocks is analysed once and shared (drive/review.js shareAnalysis: nothing here is about the analysis). No L.say line and no wait
+// is changed. CT_STAGE_SERIAL=1 drives one screen at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});require('../drive/review').shareAnalysis();
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const DSTORE={ct_mymistakes:FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}})),ct_pool:'3'};
 const drill=async(b)=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);};
@@ -65,7 +70,7 @@ const PR=[['play',b=>require('../drive/play').states['cpu-4ply'](b),'[data-ct="p
 const rowRd=(b,sel)=>b.page.evaluate((sel)=>{const row=document.querySelector(sel);if(!row)return null;const vis=e=>{const q=e.getBoundingClientRect();return q.height>0&&q.width>0&&getComputedStyle(e).visibility!=='hidden';};
   return [...row.querySelectorAll('button')].filter(vis).map(x=>{const q=x.getBoundingClientRect();return {l:Math.round(q.left*10)/10,t:Math.round(q.top*10)/10,r:Math.round(q.right*10)/10,b:Math.round(q.bottom*10)/10,h:Math.round(q.height*10)/10,n:(x.title||x.getAttribute('aria-label')||'').trim()};});},sel);
 async function blockPR(){
-  for(const [scr,enter,sel] of PR)for(const g of ['se','w375h667','kunal761']){
+  for(const [scr,enter,sel] of PR)for(const g of ['se','w375h667','kunal761'])ST.play(scr+' '+g,async()=>{
     const base={};
     for(const S of SCALES){
       const tag=scr+' '+g+' text x'+S;if(ONLY&&!ONLY.test(scr+' '+g))continue;
@@ -89,10 +94,12 @@ async function blockPR(){
         L.say(oneLine&&tall&&inW&&below&&above&&same,'TC-R430f '+tag+': the board is never trimmed below its controls - its six buttons ('+r1.map(x=>x.n).join(', ')+') are whole, on one line at '+r1[0].t+', 44 tall, inside the width, under the board ('+m2.bottom+') and above the '+m2.floorIs+' ('+m2.floor+')'+(S>1?', where they were at x1':''),{oneLine,tall,inW,below,above,same,row:r1});
       }
       L.say(b.errs.length===0,'TC-R429 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
+  );
 }
 L.run(async()=>{
-  if(process.env.CT_G241_PR_ONLY==='1'){L.note('CT_G241_PR_ONLY=1: block PR alone - a control or a probe, never the whole gate');await blockPR();return;}
-  for(const [scr,enter,geos,store,boardFromText] of SCREENS)for(const g of geos){
+  await L.serve();   // two first launches at once would each start the bundle's server
+  if(process.env.CT_G241_PR_ONLY==='1'){L.note('CT_G241_PR_ONLY=1: block PR alone - a control or a probe, never the whole gate');await blockPR();await ST.all();return;}
+  for(const [scr,enter,geos,store,boardFromText] of SCREENS)for(const g of geos)ST.play(scr+' '+g,async()=>{
     const base={};
     for(const S of SCALES){
       const tag=scr+' '+g+' text x'+S;if(ONLY&&!ONLY.test(scr+' '+g))continue;
@@ -113,5 +120,7 @@ L.run(async()=>{
         L.say(Math.abs(m1.w-m2.w)<=0.5&&Math.abs(m1.top-m2.top)<=0.5,'TC-R430c '+tag+': the board is the same size and place across two settles ('+m1.w+' at '+m1.top+' then '+m2.w+' at '+m2.top+')',{m1,m2});
         sayOr(m1.sh<=m1.ch+1&&m2.sh<=m2.ch+1,'TC-R430d',tag+': the screen needs no scrolling - #root holds its content ('+m2.sh+' of '+m2.ch+')',{m1,m2});}
       L.say(b.errs.length===0,'TC-R429 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
+  );
   await blockPR();
+  await ST.all();
 },'241-boards-at-larger-text');
