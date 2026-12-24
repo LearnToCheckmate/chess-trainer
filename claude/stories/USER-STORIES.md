@@ -2071,6 +2071,17 @@ As a player who learns a trap or a gambit, I am taught the move that wins, and t
 - The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01, TC-LS36-07)
 - Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08)
 - The days I kept under Dovetail Mate, and in every line whose moves changed, are still there. (TC-LS36-06)
+### US-R404 My main openings go on where my games begin, and a lesson tells me how my own games went
+*Added in batch 18 (#557, builder seat B11), jobs/his-three-main-openings-go-on-where-his-games-begin-2026-12-23 (LS40). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-09 and its recheck.*
+As a player who plays the same few openings, I learn what to do against the replies I really meet, and I see where I lose.
+- The Colle has three side lines more: against ...g6, against ...Bf5 or ...Bg4, and the e4 push with what follows; the Rosen Trap has 3.Bf4, 3.e4 and 5.Nc3; the Rousseau has 4.O-O. Each has a first text, a plan and a note under every move. (TC-LS40a, TC-LS40b)
+- What a note says is what the board shows, and every move I am taught is within half a pawn of the engine's best, or its note says it is the gambit. (TC-LS40c, TC-LS40h, TC-LS40i)
+- The first card of an opening lesson says how my own games in it went: how many, won, drawn and lost, and the reply I lose to most, when there is one. (TC-LS40e, TC-LS40f, TC-LS40g, TC-LS40j)
+- It counts my games with the lesson's color only, in any order of moves, and says nothing under five. (TC-LS40e, TC-LS40m)
+- The card's button is in view as the card comes up, and under it are the lesson's side lines, each a tap away. (TC-LS40k, TC-LS40l)
+- A lesson I had opened before shows me the card once with my games, over the place where I left; after that the More sheet has them. It never covers a practice I come back to. (TC-LS40n, TC-LS40p)
+- With no games nothing is different. (TC-LS40q)
+- No review counts one Book move more or less because of the new lines. (TC-LS40d)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
 As a player who has learned one opening, I find a simple, sound lesson for the replies I meet most.
