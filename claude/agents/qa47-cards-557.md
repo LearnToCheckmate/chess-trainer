@@ -86,7 +86,7 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | STA Tactics and Strategy, sideways | 1. Tactics sideways: one line at the top, the task in its card, the buttons at the foot 2. Strategy sideways: the lesson whole in its bubble; on the first idea Previous is faded, it does not go round | TS9 TS3 TS1 PZ14 LY30 |
 | SPU Puzzles and the drill, sideways | 1. One goal for the day on every screen: Puzzles counts Today, of 3, as Home does 2. A puzzle sideways: the buttons, then Previous and Next. Next is faded: it is the last of its rank 3. Its hint opens in a bubble beside the board 4. Show move, then play it: the finish is blue, not the green of a solve, and it does not count toward your rank 5. Your online opponent moves while you are at a puzzle: a card over the board says it is your move 6. The mistakes drill, sideways: its buttons and its count stand in the same places | PZ16 PZ18 PZ19 LY25 PZ13 PZ14 LY26 LY12 |
 | SPL A game, sideways | 1. New game sideways is two halves at full size: who you play, and how 2. A game sideways: the board as tall as the screen, both players and clocks beside it 3. Checkmate: the result over the middle of the board, and Review and Rematch in the row 4. A game you play here is kept in your games, marked Played here, with your side and the result 5. Its card opens the same review as the button after the game: both names, the result, YOU on your side | PL9 PL7 LY1 LY27 RV79 PL17 |
-| SOU Signed out | 1. New game has no Scan with camera for a player any more: no photo leaves the phone 2. Signed out, Friends opens a small pop-up that says why to sign in 3. Coach, on Home, opens today’s plan: the day’s count is Home’s, and it says which free look this is 4. A locked style says why first: Pro is coming, and there is nothing to buy yet 5. That sheet scrolled to its end: its title and its close stay where they are | SC4 AC8 PZ16 HM10 AC7 AC9 |
+| SOU Signed out | 1. New game has Scan with camera and Upload a photo for everybody, signed out too: the phone reads the picture itself 2. Signed out, Friends opens a small pop-up that says why to sign in 3. Coach, on Home, opens today’s plan: the day’s count is Home’s, and it says which free look this is 4. A locked style says why first: Pro is coming, and there is nothing to buy yet 5. That sheet scrolled to its end: its title and its close stay where they are | SC5 AC8 PZ16 HM10 AC7 AC9 |
 | BRX Your brilliant moves | 1. Your brilliant move, played for you: marked on its square, and the bubble says what kind it is 2. The round Play button plays its line out on the board 3. A weak move after it is named, with why, and the arrow takes you back 4. Show move explains the move, not only its squares 5. A queen sacrifice you missed on three moves in a row is one card, not three, and it says so | BR2 BR3 BR6 BR7 BR9 BR12 BR13 BR15 |
 | PAS A game you paste | 1. A pasted game with a mistyped move says where the reading stopped, above the accuracy 2. A game full of notes inside notes is read move for move 3. Pasted games stay in your list, marked Pasted, each with its own remove button | RV54 RV55 RV57 |
 | HED One header on every screen | 1. Friends while the line is down: it does not say you have none, and your username stays yours 2. Friends: the way back at the left, the title, the menu at the right; your short name for others to add you by 3. Play nearby: the same header 4. Tournaments: the same header 5. The Coach: the same header 6. Achievements: the same header 7. Alerts, not open to players yet: a friend’s move, a friend’s request, and your streak in the evening. All are off at first 8. Online puzzles: the same header, with its own title 9. The three dots beside a friend: Remove friend, Report and Block | LY24 LY3 ON4 HM7 ON9 ON6 PZ20 ON7 ON8 |
@@ -175,8 +175,9 @@ strict. 468 is `gates/regress/468-gallery-cards-play-on-an-example-copy.js`; its
 | 393 | TC-R557qa47h the app plays the brilliant move, the line says its own step, a weak move is marked ?? | 468 gal-b BRX-1, BRX-2, BRX-3 |
 | 377 | TC-R556qa44e each iPhone item plays every card to its last step and RECORDING COMPLETE | 468 gal-d, on both phones, at the cards' own pace (377 ran them 25 times faster and could not see an unfinished one) |
 
-SC3's own look (signed out, Scan with camera opens the small sign-in pop-up) left the set on 24 Dec: since SC4 no player has a scan button, so no player can
-meet that pop-up. SOU-1 shows New game without the scan card (SC4), and the pop-up is shown where a player still meets it, on Friends (SOU-2, AC8).
+SC3's own look (signed out, Scan with camera opens the small sign-in pop-up) left the set on 24 Dec: a scan asks nobody to sign in any more. For a day no player had
+a scan button at all (SC4); since SC5 the phone reads the picture itself, so SOU-1 shows New game with the two scan buttons, signed out. The pop-up is shown where a
+player still meets it, on Friends (SOU-2, AC8). His three pictures for SC5 are a hands-on line, HND-SCN.
 
 Their pairs jobs are in `gates/pairs/retired/` with the date and the reason. Gate 468's own breaks cover what theirs proved: a step that shows nothing, the
 bar over the thing, a trace left in his store.
@@ -191,13 +192,12 @@ bar over the thing, a trace left in his store.
 ## 4. Which jobs have a place in the set, and which have none yet
 
 Read at b18-int 5d1ab4f3. A job is counted as merged when a commit subject on the merged tree names it; "asks for his look" is read from the job record's close condition
-(the words gallery, his look or one-press set). 189 jobs have a card, 29 a hands-on line.
+(the words gallery, his look or one-press set). 189 jobs have a card, 29 a hands-on line. Since then, on 24 Dec: SC5 has both (SOU-1 and HND-SCN), and SC4's own look, New game without the scan buttons, went with it.
 
-### 4a. Merged, asks for his look, no card yet (3)
+### 4a. Merged, asks for his look, no card yet (2)
 
 | job | what it is | where its look will stand |
 |---|---|---|
-| SC5 | The phone reads a photo of a board itself, with no outside service | switched off until the reader meets its bar; then a hands-on line, with three photos of his own |
 | SC7 | Ask why runs on Claude, for players who say they are 18 or older | no player sees Ask why until its function is deployed and answers; then a hands-on line |
 | WB6 | Every screen fits common Android phones, and Back works | the two sheets of pictures at Android sizes, from its own job; nothing on an iPhone shows it |
 
