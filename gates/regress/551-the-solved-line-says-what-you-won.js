@@ -29,7 +29,8 @@
 //  TC-PZ23r at 320x568, where the card has no labels, the line under the solved line is there.
 //  Block 'daily': TC-PZ23s the Daily puzzle: its label has the tap, its solved line says what was won and keeps the Lichess rating.   TC-PZ23z zero app errors.
 // KNOW ITS LIMIT: the 60 lines a second reader checks are read by a person (claude/agents/pz23), not here. A Lichess puzzle whose gain comes after its last move keeps "Solved!" alone: nothing is claimed.
-// CT_G551_BLOCKS=words,screen,daily; CT_G551_GEOS=kunal761,se,side.
+// CT_G551_BLOCKS=words,screen,daily; CT_G551_GEOS=kunal761,se,side. FOR A SECOND READER: CT_G551_LIST=60 prints sixty lines spread over the pack, each with its first board, its moves, its last board
+// and its sentence, and runs nothing else; CT_G551_LIST=g97,g150 prints those.
 // CONTROLS: gates/pairs/jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23.json.
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');const T=require('../tactic-rules');
 const BLOCKS=(process.env.CT_G551_BLOCKS||'words,screen,daily').split(',');const few=(l)=>l.length?': '+l.slice(0,3).join('; '):'';
@@ -172,5 +173,53 @@ const twoHits=(x,by)=>x.w.some(e=>{const p=T.at(e.b2,e.to);if(!by.includes(p.t))
 function truer(){const by=Object.fromEntries(PACK.map(p=>[p.id,p])),off=[];let n=0;for(const lab in NEW)for(const id of NEW[lab].split(' ')){n++;const p=by[id];if(!p){off.push(id+' is not in the pack');continue;}if(p.motif!==lab){off.push(id+' is called '+p.motif+', not '+lab);continue;}let ok=false;try{ok=SHOWS[lab](play(p));}catch(e){ok=false;off.push(id+': '+String(e&&e.message||e).slice(0,60));continue;}if(!ok)off.push(id+' does not show '+lab+' ('+p.sol.map(clean).join(' ')+')');}
   const left=PACK.filter(p=>p.motif==='Winning tactic').length;L.say(n===74&&left===49&&!off.length,'TC-PZ23m '+n+' puzzles that were called "Winning tactic" have the label their board shows ('+Object.keys(NEW).map(k=>NEW[k].split(' ').length+' '+k).join(', ')+'); '+left+' of 123 keep it'+few(off),off.slice(0,8));}
 
-L.run(async()=>{if(BLOCKS.includes('words'))words();
+// ── the screen: a Fork of the first rank (g7: Ne2+, Kh2, Nxc3), by the count's own number box, its label, the way to Tactics and back, and its solve ──
+const INS='0,21,47,47',GEOS=[{k:'kunal761',geo:'kunal761',chips:true},{k:'se',geo:'se'},{k:'side',geo:'w812h375',ins:INS,side:true,chips:true}].filter(g=>!process.env.CT_G551_GEOS||process.env.CT_G551_GEOS.split(',').includes(g.k));
+const esc=(t)=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),PID='g7',MORE='Learn more \u203a',GO='Learn more about forks in Tactics';
+/* the label on the task card: found by its words (the button, or the plain chip, whose text is the label), its box, and whether a finger 21 above and 21 under its middle still meets it */
+const CHIP=(t)=>{const e=[...document.querySelectorAll('button,span')].find(x=>(x.textContent||'').trim()===t&&!x.closest('[role=dialog]')&&x.getBoundingClientRect().width>1);if(!e)return null;const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,on=(a,b)=>{const h=document.elementFromPoint(a,b);return !!h&&(h===e||e.contains(h));};
+  return {tag:e.tagName,name:e.getAttribute('aria-label'),w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10,x,y,mid:on(x,y),up:on(x,y-21),down:on(x,y+21),left:on(x-Math.max(21,q.width/2-1),y),right:on(x+Math.max(21,q.width/2-1),y)};};
+/* a word of the bubble a finger can press: brought up inside the text that scrolls, then its box, and a finger 21 above and under it */
+const PRESS=(n)=>{const e=[...document.querySelectorAll('[role=dialog] button')].find(x=>(x.getAttribute('aria-label')||'')===n);if(!e)return null;let sc=e.parentElement;while(sc&&!/auto|scroll/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;if(sc)sc.scrollTop=sc.scrollHeight;const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,on=(a,b)=>{const h=document.elementFromPoint(a,b);return !!h&&(h===e||e.contains(h));};let n1=0,n2=0;while(n1<30&&on(x,y-n1))n1++;while(n2<30&&on(x,y+n2))n2++;
+  return {txt:(e.textContent||'').trim(),x,y,w:Math.round(q.width*10)/10,mid:on(x,y),tall:n1+n2-1};};
+async function screen(){const Z=require('../drive/puzzles');const {READ,same,pt,tapName,tapClose,launch,bubble,closed,until}=require('../drive/bubble');
+  const p=PACK.find(q=>q.id===PID),task='^'+esc(p.goal)+'$',say='Fork: '+E.PZ_LABEL.Fork,won=E.pzText({...p}).explain,NEED=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/];
+  const rd=(b,says)=>b.page.evaluate(READ,{says,task,dialog:true}),fenOf=async(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>1).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];return g?[...g.children].slice(0,64).map(c=>{const i=c.querySelector('img,[data-pc],svg');return i?(i.getAttribute('alt')||i.getAttribute('data-pc')||i.getAttribute('src')||'x').slice(-24):'.';}).join('|'):null;});
+  const motif=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Motif \d+ of 13/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>1);return e?e.getAttribute('aria-label'):null;});
+  for(const G of GEOS){const P=G.k+': ',b=await launch(G,'g551-'+G.k),r={};let err=null;
+    try{await b.open();await Z.states['train-first'](b);await Z.toPz(b,PID,700);await b.settle(450);r.m0=await rd(b,'^$');r.f0=await fenOf(b);r.chip=await b.page.evaluate(CHIP,'Fork');
+      if(G.chips&&r.chip){await b.page.mouse.click(r.chip.x,r.chip.y);await b.settle(500);r.lab=await rd(b,'^Fork: ');await b.shot('557-pz23-label-'+G.k);r.press=await b.page.evaluate(PRESS,GO);await tapClose(b,await rd(b,'^Fork: '));r.shut=await rd(b,'^Fork: ');
+        await b.settle(450);await b.page.mouse.click(r.chip.x,r.chip.y);await b.settle(500);let q=await b.page.evaluate(PRESS,GO);if(q){await b.page.mouse.click(q.x,q.y);await b.settle(900);r.t1=await motif(b);await tapName(b,'Back');await b.settle(900);r.b1=await rd(b,'^Fork: ');r.f1=await fenOf(b);
+          q=await b.page.evaluate(PRESS,GO);if(q){await b.page.mouse.click(q.x,q.y);await b.settle(900);r.t2=await motif(b);await b.page.goBack().catch(()=>{});await b.settle(900);r.b2=await rd(b,'^Fork: ');r.f2=await fenOf(b);}}
+        await tapClose(b,await rd(b,'^Fork: '));await b.settle(300);}
+      const w=T.walk(E,p),at=(q)=>T.sq(q);for(let k=0;k<w.length;k++){await b.move(at(w[k].from),at(w[k].to),0);if(k<w.length-1)await b.settle(1300);}await until(b,'\u{1F389} ',5000);await b.settle(1500);r.sol=await rd(b,'^\u{1F389} ');await b.shot('557-pz23-solved-'+G.k);r.f3=await fenOf(b);
+      const q=await b.page.evaluate(PRESS,GO);r.press2=q;if(q){await b.page.mouse.click(q.x,q.y);await b.settle(900);r.t3=await motif(b);await tapName(b,'Back');await b.settle(900);r.b3=await rd(b,'^\u{1F389} ');r.f4=await fenOf(b);}
+    }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    const c=r.chip,T44=(q)=>!!q&&q.mid&&q.tall>=43;
+    if(G.chips){
+      L.say(!err&&!!c&&c.tag==='BUTTON'&&/^Fork/.test(c.name||'')&&c.mid&&c.up&&c.down&&c.left&&c.right,P+'TC-PZ23o the label "Fork" on the task card is a button, drawn '+(c?c.w+'x'+c.h:'NOT THERE')+', and a finger 21 above or under its middle still meets it ('+(c?[c.up,c.down,c.left,c.right].join(' '):'-')+')'+(err?' ('+err+')':''),c);
+      if(r.lab&&r.lab.bub)bubble(P,'the label\'s line',r.lab,r.m0,null,Object.assign({},G,{need:NEED}),new RegExp('^'+esc(say)+' ?'+esc(MORE)+'$'),'TC-PZ23o-');else L.say(false,P+'TC-PZ23o a tap on the label opens its line in the white bubble (NO BUBBLE)',null);
+      closed(P,'the label\'s line',r.shut,r.m0,'TC-PZ23o-');
+      L.say(T44(r.press)&&/^Motif 1 of 13/.test(r.t1||'')&&!!r.b1&&!!r.b1.bub&&r.b1.bub.text.startsWith(say)&&r.f1===r.f0&&!!r.f0&&same(r.b1.board,r.m0.board),P+'TC-PZ23q "'+(r.press&&r.press.txt)+'" ('+(r.press?r.press.tall+' tall for a finger':'NOT THERE')+') opens Tactics at "'+r.t1+'", and its arrow leads back to the puzzle: the same men, the board where it was, the same words ("'+String(r.b1&&r.b1.bub&&r.b1.bub.text).slice(0,40)+'")',{press:r.press,t1:r.t1});
+      L.say(/^Motif 1 of 13/.test(r.t2||'')&&!!r.b2&&!!r.b2.bub&&r.b2.bub.text.startsWith(say)&&r.f2===r.f0&&!!r.f0,P+'TC-PZ23q and so does the browser\'s Back ("'+String(r.b2&&r.b2.bub&&r.b2.bub.text).slice(0,40)+'")',{t2:r.t2});
+    }else L.say(!err&&!c,P+'TC-PZ23r the card of a short phone has no labels, as before'+(err?' ('+err+')':''),c);
+    const u=r.sol&&r.sol.bub;L.say(!!u&&u.text.startsWith('\u{1F389} Solved! '+won)&&u.text.replace(/\s+/g,' ').endsWith(say+' '+MORE)&&u.on.length===0&&!u.overBoard&&!!u.ends&&u.ends.all&&same(r.sol.board,r.m0.board),P+(G.chips?'TC-PZ23p':'TC-PZ23r')+' after the solve the bubble says what he won and under it what the label means, all of it can be read, over no square of the board: "'+(u?u.text:'NO BUBBLE')+'"',u&&{on:u.on,ends:u.ends,box:u.box});
+    L.say(T44(r.press2)&&/^Motif 1 of 13/.test(r.t3||'')&&!!r.b3&&!!r.b3.bub&&!!u&&r.b3.bub.text===u.text&&r.f4===r.f3&&!!r.f3,P+'TC-PZ23q from the solved line too ('+(r.press2?r.press2.tall+' tall for a finger':'NOT THERE')+'): Tactics at "'+r.t3+'", and back to the solved puzzle with its words',{press:r.press2});
+    L.say(b.errs.length===0,P+'TC-PZ23z zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}
+
+// ── the Daily puzzle, served here: 1.e4 e5 2.Nf3 f6 3.Nxe5 fxe5, and Qh5+ g6 Qxe5+ Qe7 Qxh8 wins a rook and a pawn ──
+const DAILY={game:{pgn:'e4 e5 Nf3 f6 Nxe5 fxe5'},puzzle:{id:'g551a',initialPly:5,solution:['d1h5','g7g6','h5e5','d8e7','e5h8'],rating:1200,themes:['fork','short']}};
+async function daily(){const {READ,tapName,tapClose,launch,until}=require('../drive/bubble');const G={k:'kunal761',geo:'kunal761'},P=G.k+' daily: ',b=await launch(G,'g551-daily'),r={};let err=null;const say='Fork: '+E.PZ_LABEL.Fork;
+  await b.ctx.route(/lichess\.org\/api\/puzzle\/daily/,q=>q.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
+  try{await b.open();await b.tile('Puzzles');await b.settle(900);const o=b.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();await o.scrollIntoViewIfNeeded();await o.click();await until(b,'White to move: win the position',15000);await b.settle(700);
+    r.chip=await b.page.evaluate(CHIP,'Fork');if(r.chip){await b.page.mouse.click(r.chip.x,r.chip.y);await b.settle(500);r.lab=await b.page.evaluate(READ,{says:'^Fork: ',dialog:true});await tapClose(b,r.lab);await b.settle(300);}
+    for(const [f,t] of [['d1','h5'],['h5','e5'],['e5','h8']]){await b.move(f,t,0);await b.settle(1300);}await until(b,'\u{1F389} ',5000);await b.settle(900);r.sol=await b.page.evaluate(READ,{says:'^\u{1F389} ',dialog:true});await b.shot('557-pz23-daily');
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  const u=r.sol&&r.sol.bub;L.say(!err&&!!r.chip&&r.chip.tag==='BUTTON'&&!!r.lab&&!!r.lab.bub&&r.lab.bub.text.startsWith(say)&&!!u&&/^\u{1F389} Solved! Qh5 checks, g6 is the reply, and in the end Qxh8 takes the rook\. That wins a rook and a pawn\. \(Lichess rating 1200\.\)/u.test(u.text)&&u.text.includes(say),P+'TC-PZ23s the Daily puzzle: its label has the tap ("'+String(r.lab&&r.lab.bub&&r.lab.bub.text).slice(0,40)+'"), and after the solve: "'+(u?u.text:'NO BUBBLE')+'"'+(err?' ('+err+')':''),{chip:r.chip});
+  L.say(b.errs.length===0,P+'TC-PZ23z zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}
+
+/* sixty lines for a second reader, spread over the pack in its own order, or the ones named */
+function list(a){const G=PACK.filter(p=>/^g\d/.test(p.id)),n=/^\d+$/.test(a)?+a:0,L1=n?Array.from({length:n},(_,i)=>G[Math.floor((i+0.5)*G.length/n)]):a.split(',').map(id=>G.find(p=>p.id===id)).filter(Boolean);
+  for(const p of L1){const x=play(p);console.log('\n'+p.id+' (puzzle '+(PACK.indexOf(p)+1)+'), '+p.motif+', '+(x.me==='w'?'White':'Black')+' to move\n  '+p.fen.split(' ')[0]+'\n  '+p.sol.map((s,i)=>s+(i<p.sol.length-1?' '+p.reply[i]:'')).join(' ')+'\n  '+E.toFEN(x.end).split(' ')[0]+'\n  "'+E.pzText({...p}).explain+'"');}}
+L.run(async()=>{if(process.env.CT_G551_LIST){list(process.env.CT_G551_LIST);L.say(true,'a list for a reader: nothing was tested');return;}if(BLOCKS.includes('words'))words();if(BLOCKS.includes('screen'))await screen();if(BLOCKS.includes('daily'))await daily();
 },'551-the-solved-line-says-what-you-won');
