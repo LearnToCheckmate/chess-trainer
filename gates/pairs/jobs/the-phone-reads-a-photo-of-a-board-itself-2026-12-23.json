@@ -1,0 +1,78 @@
+{
+ "job": "the-phone-reads-a-photo-of-a-board-itself-2026-12-23",
+ "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): Photo to board is read on the phone, with no outside service. Gate 580 reads the reader's own file and its record of figures in node, the service worker in node, and the app with the switch SCAN_PHONE on (ct_scanphone): signed out and signed in as a player at 375x761, with and with no connection, and the two screens at four sizes, on pictures it takes itself (gates/drive/boardcam.js).",
+ "gate": "gates/regress/580-the-phone-reads-a-photo-of-a-board.js",
+ "checks": [
+  "TC-SC5[a-s] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the reader's file",
+   "match": "^TC-SC5[a-e] "
+  },
+  {
+   "name": "the worker",
+   "match": "^TC-SC5f "
+  },
+  {
+   "name": "his phone",
+   "match": "^kunal761 TC-SC5[g-n] "
+  },
+  {
+   "name": "no connection",
+   "match": "^kunal761 TC-SC5[op] "
+  },
+  {
+   "name": "signed in",
+   "match": "^kunal761 TC-SC5q "
+  },
+  {
+   "name": "the screens",
+   "match": "^(kunal761|se|w812h375|w1280h800) TC-SC5r "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-picture-is-sent-away",
+   "patch": "breaks/580-the-picture-is-sent-away.diff",
+   "why": "the picture he chose is posted to an address as well as read on the phone, which is what the job closed for good",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-reader-comes-with-the-app",
+   "patch": "breaks/580-the-reader-comes-with-the-app.diff",
+   "why": "the service worker fetches the reader's file behind every install, so everybody downloads it and not only who scans",
+   "mustFailIn": [
+    "the worker"
+   ]
+  },
+  {
+   "name": "whatever-it-reads-is-a-board",
+   "patch": "breaks/580-whatever-it-reads-is-a-board.diff",
+   "why": "a picture with no board and a wooden board come out as a made up position instead of the plain sentence and the offer to set it up by hand",
+   "mustFailIn": [
+    "his phone",
+    "the screens"
+   ]
+  },
+  {
+   "name": "a-corner-let-go-stays-crooked",
+   "patch": "breaks/580-a-corner-let-go-stays-crooked.diff",
+   "why": "a corner let go near its place is no longer put right by the squares, so a wrong guess costs more than one drag",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "no-square-is-marked",
+   "patch": "breaks/580-no-square-is-marked.diff",
+   "why": "Check the board no longer marks the squares the reader is not sure of",
+   "mustFailIn": [
+    "the screens"
+   ]
+  }
+ ]
+}

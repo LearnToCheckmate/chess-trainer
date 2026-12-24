@@ -1,12 +1,17 @@
-// functions/alerts.js - ALERTS WHEN A FRIEND MOVES, CHALLENGES YOU OR SENDS A REQUEST: who is sent one, and its words.
-// ON6 (#557, batch 18; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279 on the Desk, 3:43pm ET Wed 23 Dec 2026,
-// with its picture). NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: functions/index.js calls this only with its ALERTS parameter 'on', which he sets at his
+// functions/alerts.js - ALERTS WHEN A FRIEND MOVES, CHALLENGES YOU OR SENDS A REQUEST, AND ONE IN THE EVENING THAT KEEPS YOUR STREAK: who is sent one, and its words.
+// ON6 and ON7 (#557, batch 18; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23 and jobs/an-evening-alert-that-keeps-your-streak-2026-12-23; his answer A to question 279 on the
+// Desk, 3:43pm ET Wed 23 Dec 2026, with its picture). NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: functions/index.js calls this only with its ALERTS parameter 'on', which he sets at his
 // deploy (functions/README.md, "Alerts"); anything else is off and nothing is read or sent.
 //
-// This file is the rules only. It talks to the cloud through a STORE the caller hands in (index.js gives it Firestore and FCM; gate 582 gives it stand-ins,
-// so no test ever asks a real push service):
-//   store.tokens(uid)            the account's pushTokens document, or null: {tokens, move, ask} - `move` and `ask` are the phones (FCM tokens) that turned
-//                                that kind ON; a phone is in a list only by its own switch (index.html alertsSet)
+// This file is the rules only. It talks to the cloud through a STORE the caller hands in (index.js gives it Firestore and FCM; gates 582 and 583 give it
+// stand-ins, so no test ever asks a real push service):
+//   store.tokens(uid)            the account's pushTokens document, or null: {tokens, move, ask, streak} - `move`, `ask` and `streak` are the phones (FCM tokens)
+//                                that turned that kind ON; a phone is in a list only by its own switch (index.html alertsSet)
+//   store.evening(off)           [{uid, d}] - every account whose pushTokens document says `off` is that many minutes east of UTC. The page writes `off` only
+//                                while the account has the streak switch on at a phone, so this reads nobody else's document
+//   store.streak(uid)            {date, streak} - the account's day streak as its phones sent it (ct_daily: the last day that counted, by his own calendar, and
+//                                the number Home shows) - or null
+//   store.once(key, day)         true the first time it is asked for that key and day, false ever after
 //   store.send(tokens, msg)      sends msg to each token; answers the tokens the push service refuses for good (a phone that was reset, an app removed)
 //   store.drop(uid, tokens)      takes those tokens out of every list of the account
 //   store.underLimit(key, max)   true, and one more counted, while the day's count under `key` is below max
@@ -20,6 +25,12 @@
 //   "<name> challenges you" the friend a new game was made FOR (the game's `invite`, written by the Friends list's Challenge) - only when the two ARE friends,
 //                          so a stranger who learned an account ID cannot send one.
 //   a friend request        the account a new request is addressed to.
+//   "Keep your streak"     (ON7) ONE IN THE EVENING, IF TODAY IS EMPTY: at half past seven by his own clock, an account whose day streak of two days or more ends
+//                          tonight, that is, whose last day that counted was yesterday. "Day 12. One puzzle keeps it going." - the number Home shows. Never twice in
+//                          one of his days, and never at nine or later: a run that comes late sends nothing, and the push service gives an undelivered one up at
+//                          nine. His clock is the offset his phone wrote when he last opened the app; a streak that ends tonight means he opened it yesterday, so
+//                          it is never older than that (on the one evening after the clocks change it can be an hour off: half past six or half past eight).
+//                          A day played with no connection is not known here until his phone is online again: that evening an alert can come for a day that counted.
 //   Each only to the phones whose switch for that kind is on, at most one a game on a phone (the tag, and the push service's Topic: a newer one replaces
 //   the one still waiting), and NOTHING FOR A SCREEN THAT IS OPEN IN FRONT OF HIM: an open game's screen answers a move with the count it now shows
 //   (store.here). The answer is waited for only when a screen of his has the game open at all; a screen that was closed without saying so costs that wait
@@ -33,6 +44,9 @@ const PER_DAY = 60;        // alerts SENT TO one account in a day (every kind to
 const ASK_PER_DAY = 20;    // challenges and friend requests one account may CAUSE an alert for in a day
 const ALL_PER_DAY = 20000; // every alert of the project in a day
 const SEEN_WAIT_MS = 6000; // how long an open screen has to answer a move before the alert is sent after all
+const EVENING = 19 * 60 + 30, EVENING_LAST = 21 * 60;   // ON7: half past seven, and nine, in minutes of his own day
+const QUARTER = 15;        // ON7: the evening function runs every quarter of an hour, because every time zone is a whole number of quarters from UTC
+const APP_OPEN_MS = 10 * 60000; // ON7: the app was in front of him this recently, so its Home card has just said it
 const NAME_MAX = 24, FULL_MAX = 40;
 
 const isOn = (v) => String(v == null ? "" : v).trim().toLowerCase() === "on";
@@ -79,8 +93,8 @@ function requestWords(req) {
 
 // ---- sending one ----
 // to: the account; kind: which switch ('move' or 'ask'); m: {title, body, data, tag, ttl}. Answers how many phones it went to and why not, when none.
-async function deliver(store, to, kind, m) {
-  const d = await store.tokens(to);
+async function deliver(store, to, kind, m, doc) {   // doc: the account's document, when the caller has just read it
+  const d = doc || await store.tokens(to);
   const tokens = list(d, kind);
   if (!tokens.length) return {sent: 0, why: "off"};
   if (!(await store.underLimit(to + "_alerts", PER_DAY))) return {sent: 0, why: "cap"};
@@ -137,5 +151,41 @@ async function onRequest(store, id, req, on) {
   return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "request"}, tag: "req", ttl: 7 * 86400});
 }
 
-module.exports = {onGame, onRequest, moveWords, askWords, requestWords, moveText, clockText, firstName, list, isOn,
-  PER_DAY, ASK_PER_DAY, ALL_PER_DAY, SEEN_WAIT_MS};
+// ---- ON7: the evening alert that keeps a day streak ----
+// where a clock reads half past seven in the evening at this quarter of an hour: minutes east of UTC. One answer, or two (the same hour on two sides of the date line)
+function eveningOffsets(at) {
+  const m = ((Math.round(at / 60000 / QUARTER) * QUARTER) % 1440 + 1440) % 1440;
+  return [EVENING - m - 1440, EVENING - m, EVENING - m + 1440].filter((o) => o >= -720 && o <= 840);
+}
+const hisDay = (ms, off) => new Date(ms + off * 60000).toISOString().slice(0, 10);   // the date on his own calendar, as the app writes it (dstr)
+const hisMinute = (ms, off) => { const m = Math.floor(ms / 60000) + off; return ((m % 1440) + 1440) % 1440; };
+function streakWords(n) { return {title: "Keep your streak", body: "Day " + n + ". One puzzle keeps it going."}; }
+
+// one account of this quarter: is its streak at stake tonight, and has nothing been said yet?
+async function eveningOne(store, uid, d, off, now) {
+  const left = EVENING_LAST - hisMinute(now, off);
+  if (left <= 0 || left > EVENING_LAST - EVENING + QUARTER) return {sent: 0, why: "hour"};   // a run that comes too late (or a clock that is not his) says nothing
+  if (!list(d, "streak").length) return {sent: 0, why: "off"};
+  if (typeof d.here === "number" && now - d.here < APP_OPEN_MS) return {sent: 0, why: "open"};
+  const s = await store.streak(uid);
+  const today = hisDay(now, off), yesterday = hisDay(now - 86400000, off);
+  const n = s ? Math.floor(Number(s.streak) || 0) : 0;
+  if (!s || s.date !== yesterday || n < 2) return {sent: 0, why: s && s.date === today ? "done" : "none"};
+  if (!(await store.once(uid + "_streak", today))) return {sent: 0, why: "said"};   // counted before it is sent: a run that is tried again never says it twice
+  const w = streakWords(n);
+  return deliver(store, uid, "streak", {title: w.title, body: w.body, data: {kind: "streak"}, tag: "alert-streak", ttl: left * 60}, d);
+}
+// EVERY QUARTER OF AN HOUR: at is the quarter this run is for, now the clock. Answers how many accounts were read and how many alerts went out, and why the others got none.
+async function onEvening(store, at, now, on) {
+  const out = {read: 0, sent: 0, why: {}};
+  if (!isOn(on)) return out;
+  for (const off of eveningOffsets(at)) for (const a of await store.evening(off)) {
+    out.read++;
+    let r; try { r = await eveningOne(store, a.uid, a.d || {}, off, now); } catch (e) { r = {sent: 0, why: "error"}; }   // one account that cannot be read does not stop the others
+    out.sent += r.sent; if (!r.sent) out.why[r.why] = (out.why[r.why] || 0) + 1;
+  }
+  return out;
+}
+
+module.exports = {onGame, onRequest, onEvening, eveningOffsets, streakWords, moveWords, askWords, requestWords, moveText, clockText, firstName, list, isOn,
+  PER_DAY, ASK_PER_DAY, ALL_PER_DAY, SEEN_WAIT_MS, EVENING, EVENING_LAST, QUARTER, APP_OPEN_MS};

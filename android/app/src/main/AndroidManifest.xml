@@ -129,5 +129,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+
+        <!-- the browser's end of the channel over which Age.java hands the age group to the web app; off while "ageSignals" is false -->
+        <service
+            android:name="androidx.browser.customtabs.PostMessageService"
+            android:enabled="@bool/ageSignals"
+            android:exported="@bool/ageSignals" />
     </application>
 </manifest>

@@ -1,12 +1,11 @@
 diff --git a/gates/lib.js b/gates/lib.js
-index ea313da4..e974b4f6 100644
+index ac392a0a..bec9e8b3 100644
 --- a/gates/lib.js
 +++ b/gates/lib.js
-@@ -903,6 +903,6 @@ function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof
-   const sc=(a,b)=>(!a&&!b)||(!!a&&!!b&&a.w===b.w&&a.h===b.h);
+@@ -967,5 +967,5 @@ function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof
    for(const k of Object.keys(GEOS)){const g=GEOS[k];if(g.w===geo.w&&g.h===geo.h&&(g.safe||'')===(geo.safe||'')&&sc(g.screen,geo.screen))return k;}
    return geo;}
 -const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 +const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w;};
  const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
- module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+ module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,FOLD,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
