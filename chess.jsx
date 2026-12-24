@@ -18049,7 +18049,7 @@ function AppMain(){
   const _hf=(hLand||(hb&&!homeFit.compact&&!hSide))?1:homePh.f;const _hs=(full,least)=>least+(full-least)*_hf;
   /* the 660 column of a computer window is still scaled to its height, to 0.85 at the least: its smaller words are drawn that much larger, so none is under 12 on the glass */
   const _hw=(n)=>(hbig&&homeFit.z<1)?Math.max(n,Math.ceil(121/homeFit.z)/10):n;
-  const _cl44=hbig?Math.max(0,Math.ceil((44/homeFit.z-40)*5)/10):0;   /* batch 18 B8 (the orchestrator's look at the finished screens beside his pictures, 24 Dec 2026): what the coach line's 40 lacks of 44 on the glass, half of it over the line and half under. It grows into the gaps round it, so nothing else of Home moves */
+  const _cl44=(hb&&!hLand&&!hSide)?Math.max(0,Math.ceil((44/(hbig?homeFit.z:1)-39)*5)/10):0;   /* batch 18 B8 (the orchestrator's look at the finished screens beside his pictures, 24 Dec 2026): on an iPad and a computer, what the coach line's 39 lacks of 44 on the glass, half of it over the line and half under. It grows into the gaps round it, so nothing else of Home moves */
   /* THE COACH'S DOOR IS ON HOME WHEREVER HOME IS [#557, batch 18 B11; gate 525 TC-LS27-04 red on the merged tree, 23 Dec 2026]. The coach line is the only way to
      the coach's page - his plan, Run, Train your openings (his q28 pick A, 25 Nov 2026, after jobs/the-mastery-plan-sheet-cannot-be-opened-since-the-home-coach-
      card-stopped-rendering) - and since PL10 and HM13 it gives its place where Home has no room: to the row of a game in progress (at 375x761 on a new player's
