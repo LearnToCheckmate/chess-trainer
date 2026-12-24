@@ -7357,7 +7357,7 @@ function tryEndTxt(d,tight){const v=d.kind==='endings'?'held':'won',got=d.fixed>
   return pop+(d.n===1?(got?'That was the only one, and you '+v+' it.':'That was the only one: not this time.'):!got?'None of these '+d.n+' is '+v+' yet.':left?'You '+v+' '+d.fixed+' of these '+d.n+'.':"That's all "+d.n+': you '+v+' every one.')+(!(d.back>0)?'':' '+(d.n===1?'It comes':d.back===1?'One of them comes':d.back+' of them come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');}
 /* batch 18 DR20 (jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24; US-R433; question 318, his yes of 1:18pm ET on 24 Dec 2026): THE MOVES HE MADE TOO FAST, read off the clock in his
    games. Pure from here to fastAsk: no store, no screen, and the engine only through a function the caller hands in (ask, as spotRead's).
-   THE TIMES. Both sites can write a side's clock after its move as a comment in the moves: {[%clk 0:03:10.3]} from Chess.com, in tenths, { [%clk 0:03:10] } from Lichess, in whole seconds, which is
+   THE TIMES. Both sites can write a side's clock after its move as a comment in the moves: {[%clk 0:02:41.5]} from Chess.com, in tenths, { [%clk 0:02:41] } from Lichess, in whole seconds, which is
    asked for it since this job (games fetched before stay as they are). A MOVE TOOK the clock before it, less the clock after it, plus the seconds the time control adds.
      clkCtl    a time control ('300', '180+2') as {init, inc} in seconds; null for a game over days ('1/259200'), one without a clock ('-') and one whose hours come in parts ('40/7200:3600')
      clkMay    whether a game's text can have times at all: a quick look, before anything is played out
@@ -7393,7 +7393,7 @@ function fastOf(rv,i){const uc=(rv&&rv.summary&&rv.summary.userColor)||(rv&&rv.m
 function takeFast(rv,parts){const uc=rv&&rv.summary&&rv.summary.userColor,i=uc&&parts&&parts.length?revToughI(rv,uc):-1;if(i<0)return null;
   return (' '+parts[0]).includes(' '+revNo(rv,i)+(uc==='w'?'.':'...')+takeSan(rv.positions[i],rv.plies[i].move)+' ')?fastOf(rv,i):null;}
 const fastSecs=(t)=>{const n=t<FAST_UNDER?Math.min(FAST_UNDER-1,Math.round(t)):Math.round(t)/* 9.7 is under 10, and reads so */;return n<1?'under a second':n===1?'1 second':n+' seconds';};
-const clkTxt=(t)=>{const s=Math.round(t),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=(x)=>String(x).padStart(2,'0');return (h?h+':'+p(m):m)+':'+p(s%60);};   // 194.7 is 3:15
+const clkTxt=(t)=>{const s=Math.round(t),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=(x)=>String(x).padStart(2,'0');return (h?h+':'+p(m):m)+':'+p(s%60);};   // 72.6 is 1:13
 const fastTxt=(f)=>f?'You took '+fastSecs(f.took)+', with '+clkTxt(f.left)+' left.':'';
 /* OVER HIS GAMES (2). fastRead(R,side,T,ask) finds THE MOVE THAT COST A LOST GAME MOST: of his own moves the one that lost most of his winning chances - none that was forced, none that was the engine's own.
    R is the game played out, T its times. It answers what is kept of the game: [half-move, cost, seconds it took, the clock before it, the clock after it, the engine's best move, what the position is worth
@@ -7419,8 +7419,8 @@ const fastRow=(x)=>!!x&&fastIs({init:x[9],took:[x[2]],after:[x[4]]},0,x[1]);
 function fastTally(rows,X,may){const A=[],o={of:0,read:0};for(const r of rows||[]){if(!r||r.res!=='loss'||X[r.k]===0||(!X[r.k]&&!may(r)))continue;o.of++;if(X[r.k])A.push(X[r.k]);}
   o.read=A.length;o.took=spotMid(A.map(x=>x[2]));o.left=spotMid(A.map(x=>x[3]));o.each=A.length&&A.every(x=>x[9]===A[0][9]&&x[10]===A[0][10])?[A[0][9],A[0][10]]:null;o.fast=A.filter(fastRow).length;return o;}
 function fastList(rows,X){const seen=new Set();return awayNew(rows).filter(r=>r.res==='loss'&&fastRow(X[r.k])&&X[r.k][5]&&!seen.has(X[r.k][8])&&seen.add(X[r.k][8])).map(r=>{const [ply,,took,left,,uci,cp,san,fen,,,last]=X[r.k];return {gid:r.k,date:r.at,side:r.side,ply,took,left,uci,cp,san,fen,last};});}
-/* THE CARD'S WORDS. 'reading' keeps its place while under FAST_MIN of the games are read, so that nothing under it moves when it comes. About so long: seconds to the nearest five from there on, minutes to the
-   nearest half; a middle value of 4.4 and one of 5.5 are both about 5 seconds. */
+/* THE CARD'S WORDS. 'reading' keeps its place while under FAST_MIN of the games are read, so that nothing under it moves when it comes. About so long:
+   up to three seconds as they are, from there on to the nearest five; the time left to the nearest half minute. */
 const FAST_NO=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 const fastWord=(n)=>FAST_NO[n]||String(n);
 const fastCard=(t)=>!t||t.of<FAST_MIN?'':t.read>=FAST_MIN?'on':'reading';
