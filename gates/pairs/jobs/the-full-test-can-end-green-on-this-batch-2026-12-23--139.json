@@ -3,7 +3,7 @@
  "about": "QA49 (batch 18, B17): gate 139 (one top row and one button size on every screen: 91 kinds of line, the slowest gate that is not on the stage) had no proof job; it stands on seventeen control records, each a tree before or a trial bundle that is gone. The break is one of them made a patch: the Tactics Hint button drawn 36 high (the record 7bf6fc84 of 10 Dec: 'Hint and Show answer are 44 high' red at kunal761, 375x667 and 320x568, 3 red of 438). B31 (24 Dec 2026, the check round): two breaks more for the lines re-keyed there - the answer's bubble hung over the board (TC-R215e read a box of no height until then, so it could not see that), and a finished card without its two tabs, which leaves a player no way from an answer to Strategy. The gate's Tactics blocks at the three sizes are graded (CT_139_ONLY); the checked lines are those three at each size. NOT COVERED: every other family of this gate (the top row's place and size, the titles, the sheets' corners, the lesson bar, the lobby, the summary's counts) has its record and no break here; a phone's speed; his look.",
  "gate": "gates/regress/139-one-top-row-standard.js",
  "env": {
-  "CT_139_ONLY": "Tactics kunal761,Tactics 375x667,Tactics 320x568"
+  "CT_139_ONLY": "Tactics"
  },
  "checks": [
   "TC-R215c Tactics \\S+ Hint and Show answer are 44 high",
