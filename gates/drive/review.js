@@ -125,13 +125,15 @@ function _sharePut(k,v){_shareMem.set(k,v);try{_fs.mkdirSync(_shareDir,{recursiv
 // paste a PGN and analyse it; waits for the summary (a cached game takes seconds, a fresh one 20-60 s)
 // operaBlack(name) [#553 B2, gate 26 TC-INV-04c at kunal730]: the reference game's Black name as PASTED, for a gate that needs the
 // Review player bar's name to run past its box at a width where 'DukeKarlCountIsouard99' fits. The game, its moves and its
-// 'opera' identity are unchanged; null restores the default. Only gate 26 sets it, for one geometry.
+// 'opera' identity are unchanged; null restores the default. Gate 315 calls it. Gate 26 walks two sizes at once since batch
+// 18 QA50, so it sets the name on the browser instead (b._ctOperaBlack, null for the default), which importPgn reads before this switch.
 let _operaBlack=null;
 function operaBlack(name){_operaBlack=name||null;}
 async function importPgn(b,pgn,timeout){
   await toList(b);
   const isOpera=pgn===PGN_OPERA;
-  if(isOpera&&_operaBlack)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_operaBlack+'"]');
+  const _ob=b._ctOperaBlack!==undefined?b._ctOperaBlack:_operaBlack;   // [batch 18 QA50] a browser's own name first, for a gate that walks two sizes at once (gate 26); operaBlack() is the process's
+  if(isOpera&&_ob)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_ob+'"]');
   let sk=null,seeded=false,before=null,free=null;
   try{
   if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);
