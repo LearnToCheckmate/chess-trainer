@@ -18,7 +18,7 @@
 // Gate 518 runs this file and draws the pages; what a script cannot hold is whether a sentence reads well and whether a proof really proves it.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const A=require('../../gates/app-settings.js');   // which values are his to write is said in one place: the settings' own tool (formerAddress is not one, it is empty until the app has moved)
+const SET=require('../../gates/app-settings.js');   // which values are his to write is said in one place: the settings' own tool (formerAddress is not one, it is empty until the app has moved)
 const PAGES=['privacy.html','delete-account.html','support.html'],HERE='store/pages/';
 const KINDS=['code','none','page','gate','his','text'];
 const LABELS=['What','Why','Where','How long','To remove it'];
@@ -93,9 +93,12 @@ function run(root){
   say(have!==null&&noLines(have)===noLines(want),'TC-WB3l','the readable copy, store/pages/index.html, says what the table and the list say'+(have===null?'; it is not there':noLines(have)===noLines(want)?'':'; run "node store/pages/check.js write"'));
   return {results:R,sentences:D.S,kinds,hosts:Object.keys(hosts),asks:A,his:D.proof.filter(r=>r.kind==='his')};}
 // what is still Kunal's: the empty values, and the marked gaps on the pages
-function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.json'));}catch(e){return {};}})();const D=load(root);const gaps=[...new Set(D.S.flatMap(s=>[...s.words.matchAll(/\[to be (?:added|confirmed)[^\]]*\]/g)].map(m=>m[0])))];return {empty:A.emptyKeys(S),gaps};}
+function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.json'));}catch(e){return {};}})();const D=load(root);const gaps=[...new Set(D.S.flatMap(s=>[...s.words.matchAll(/\[to be (?:added|confirmed)[^\]]*\]/g)].map(m=>m[0])))];return {empty:SET.emptyKeys(S),gaps};}
 // ── THE READABLE COPY ──
 const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// a sentence with the values of app-settings.json as marks, not as words: the settings' own tool fills them (gate 516: the name and the address are typed nowhere)
+const GAP={seller:'[to be added: operator name or company]',mailto:'[to be added: contact email]',email:'[to be added: contact email]'};
+const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>'<span data-app="'+k+'"'+(GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>');
 const KIND_SAY={code:'The code',none:'Not in the code',page:'The service\'s own page',gate:'A check of ours',his:'Yours to say',text:'Nothing to prove'};
 const PAGE_SAY={'privacy.html':'Privacy page','delete-account.html':'Delete page','support.html':'Support page'};
 function proofHtml(root,cache,r){let at='';if(r.kind==='code'){const q=find(root,cache,r.where,r.proof);at='<code class="f">'+esc(r.where)+'</code> <span class="ln">line '+(q.line||'?')+'</span><code class="c">'+esc(r.proof.length>150?r.proof.slice(0,147)+'...':r.proof)+'</code>';}
@@ -105,8 +108,8 @@ function proofHtml(root,cache,r){let at='';if(r.kind==='code'){const q=find(root
 function render(root){const D=load(root),cache={};const by={};D.S.forEach(s=>{by[s.id]=s;});const rows={};D.proof.forEach(r=>{(rows[r.id]=rows[r.id]||[]).push(r);});
   const A=(D.asks&&D.asks.asks)||[],o=open(root);
   const asksHtml=['Google','Apple'].map(st=>'<h3>'+st+(st==='Google'?' Play':'\'s App Store')+'</h3>'+A.filter(a=>a.store===st).map(a=>'<div class="q"><p class="ask">'+esc(a.asks)+'</p><p class="w"><a href="'+esc(a.url)+'">'+esc(a.where)+'</a>, '+esc(a.how)+', '+esc(a.read)+'</p>'
-      +(a.answer||[]).map(i=>'<p class="ans">'+esc(by[i]?by[i].words:i)+'<span class="w"> '+PAGE_SAY[(by[i]||{}).page]+'</span></p>').join('')+(a.app?'<p class="ans">In the app: '+esc(a.app.say)+'</p>':'')+(a.fact?'<p class="ans">'+esc(a.fact)+'</p>':'')+(a.waits?'<p class="miss">Waits for you: '+esc(a.waits)+'.</p>':'')+(a.missing?'<p class="miss">Missing: '+esc(a.missing)+'</p>':'')+'</div>').join('')).join('');
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex, nofollow">\n<title>Proofs for the store pages</title>\n<style>\n'
+      +(a.answer||[]).map(i=>'<p class="ans">'+(by[i]?marked(by[i]):esc(i))+'<span class="w"> '+PAGE_SAY[(by[i]||{}).page]+'</span></p>').join('')+(a.app?'<p class="ans">In the app: '+esc(a.app.say)+'</p>':'')+(a.fact?'<p class="ans">'+esc(a.fact)+'</p>':'')+(a.waits?'<p class="miss">Waits for you: '+esc(a.waits)+'.</p>':'')+(a.missing?'<p class="miss">Missing: '+esc(a.missing)+'</p>':'')+'</div>').join('')).join('');
+  const html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex, nofollow">\n<title>Proofs for the store pages</title>\n<style>\n'
     +':root{--bg:#0f1217;--ac:#8db9ff;--tx:#e7ecf3;--mut:#a7b2c1;--bd:rgba(255,255,255,.13)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}\n'
     +'.wrap{max-width:820px;margin:0 auto;padding:24px 16px 64px}h1{font-size:24px;margin:0 0 .3em}h2{font-size:20px;margin:2em 0 .4em;color:var(--ac)}h3{font-size:17px;margin:1.4em 0 .3em}a{color:var(--ac)}.w{color:var(--mut);font-size:14px}\n'
     +'.q,.s{border:1px solid var(--bd);border-radius:12px;padding:10px 13px;margin:10px 0}.q p,.s p{margin:.35em 0}.ask,.say{font-weight:700}.ans{border-left:3px solid var(--ac);padding-left:10px}.miss{color:#ffd27a;font-weight:700}\n'
@@ -114,8 +117,9 @@ function render(root){const D=load(root),cache={};const by={};D.S.forEach(s=>{by
     +'<!-- Written by "node store/pages/check.js write" from proof.tsv, asks.json and the pages. Do not change it by hand. The line numbers are those of the day it was written. -->\n<div class="wrap">\n<h1>Proofs for the store pages</h1>\n<p>What makes each sentence of the support, privacy and delete pages true, and what both stores ask of these pages.</p>\n'
     +'<h2>Still yours to fill in</h2>\n<ul>\n'+(o.empty.map(k=>'<li>'+esc({seller:'The operator\'s name (app-settings.json, "seller")',email:'The support email (app-settings.json, "email")',package:'The package name for Google Play (app-settings.json, "package"); not on these pages',name:'The name',shortName:'The short name',address:'The address'}[k]||k)+'</li>').concat(o.gaps.filter(g=>!/contact email|operator name/.test(g)).map(g=>'<li>'+esc(g)+'</li>')).join('\n')||'<li>Nothing.</li>')+'\n</ul>\n'
     +'<h2>What the stores ask, and the sentence that answers it</h2>\n'+asksHtml+'\n'
-    +PAGES.map(f=>'<h2>'+PAGE_SAY[f]+', sentence by sentence</h2>\n'+D.S.filter(s=>s.page===f).map(s=>'<div class="s"><p class="say">'+esc(s.words)+'</p><ul>'+(rows[s.id]||[]).map(r=>proofHtml(root,cache,r)).join('')+'</ul></div>').join('\n')).join('\n')+'\n</div>\n</body>\n</html>\n';}
-module.exports={PAGES,PAGE_SAY,run,open,sentences,words,bare,load,find,mark,render,proofHtml,esc};
+    +PAGES.map(f=>'<h2>'+PAGE_SAY[f]+', sentence by sentence</h2>\n'+D.S.filter(s=>s.page===f).map(s=>'<div class="s"><p class="say">'+marked(s)+'</p><ul>'+(rows[s.id]||[]).map(r=>proofHtml(root,cache,r)).join('')+'</ul></div>').join('\n')).join('\n')+'\n</div>\n</body>\n</html>\n';
+  return SET.fillHtml(html,SET.read(path.join(root,'app-settings.json')),HERE+'index.html').text;}
+module.exports={PAGES,PAGE_SAY,run,open,sentences,words,bare,load,find,mark,marked,render,proofHtml,esc};
 if(require.main===module){const root=path.resolve(__dirname,'..','..'),a=process.argv.slice(2);
   if(a[0]==='accept'){const D=load(root),by={};D.said.forEach(r=>{by[r.id]=r;});const day=new Date().toISOString().slice(0,10);let n=0;const all=a[1]==='all';for(const i of all?[]:a.slice(1))if(!D.S.some(s=>s.id===i)){console.error('no sentence "'+i+'"');process.exit(2);}
     const out=D.S.map(s=>{const m=mark(s.said),o=by[s.id];if(o&&o.mark===m)return [s.id,m,o.day];if(all||a.includes(s.id)){n++;return [s.id,m,day];}return o?[s.id,o.mark,o.day]:null;}).filter(Boolean);

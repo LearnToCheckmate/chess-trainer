@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 62ae164a..f9881551 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12219,7 +12219,7 @@ function AppMain(){
+      batch 18 ON10 (jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23): when that player had already asked HIM, the bridge accepts their request in place of sending a
+      second one across it and answers {accepted, name}, and the sheet says so. One Add at a time: a second tap while the first is on its way would be answered "already pending". */
+   const friendAddBusy=useRef(false);
+-  const friendAdd=async()=>{if(friendAddBusy.current)return;friendAddBusy.current=true;try{await friendAddGo();}finally{friendAddBusy.current=false;}};
++  const friendAdd=async()=>{friendAddBusy.current=true;try{await friendAddGo();}finally{friendAddBusy.current=false;}};
+   const friendAddGo=async()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const raw=String(friendIdInput||'').trim();const named=handleSt!=='off';
+     if(!raw){setFriendMsg(named?"Type a friend's username first.":"Paste a friend ID first.");return;}
+     if(!C||!C.friendRequest){setFriendMsg("Sign in first.");return;}

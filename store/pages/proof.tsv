@@ -87,7 +87,9 @@ nosync	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6e	ch
 only-imported	code	chess.jsx	ACCT_IDB='ct', ACCT_IDB_OS='acctgames'	kept in the browser's database
 only-imported	code	chess.jsx	const acctRefreshAll=(skip,opt)=>{	fetched again from the two sites
 only-pasted	code	chess.jsx	const PASTE_K='ct_pasted'	kept on the device
-only-pasted	code	chess.jsx	const k=pasteKeep(text,headers,res,_st.fen||'',_cut,undefined,{via:'play'	a game played here whose review was ended part way is kept in the same place (RV72)
+only-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finished here, of ten half moves or more (RV79)
+only-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
+only-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
@@ -120,8 +122,8 @@ mm-long	code	index.html	C._mmCancel = function(){	removed when he stops looking
 mm-long	code	chess.jsx	try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}	removed when he signs out
 mm-long	none	chess.jsx index.html	beforeunload	nothing removes it when the app is closed
 mm-remove	code	chess.jsx	<button onClick={onlineCancelMatch}	the Cancel button
-fr-what	code	index.html	await addDoc(collection(db,'friendReqs'),{ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() });	a request
-fr-what	code	index.html	await addDoc(collection(db,'friends'),{ users:[req.from,u.uid], names:names, at:Date.now(), req:String(req.id||'') });	a friendship
+fr-what	code	index.html	const r={ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() };	a request
+fr-what	code	index.html	const f={ users:[req.from,u.uid], names:names, at:Date.now(), req:String(req.id||'') };	a friendship
 fr-what	code	index.html	if(!mine) tx.set(href,{uid:uid,at:Date.now()});	a username
 fr-why	code	index.html	C._handleResolve=async function(want){	a friend finds the account by its username
 fr-given	code	chess.jsx	for(const cand of handleCands(src.length?src[0].h:'player')){	the app claims a username when Friends opens for the first time
@@ -133,7 +135,7 @@ fr-where	code	firestore.rules	match /usernames/{handle} {	usernames
 fr-seen	code	firestore.rules	match /usernames/{handle} {\n      allow read: if signedIn();	a username
 fr-seen	code	firestore.rules	allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());	a request: its two ends
 fr-seen	code	firestore.rules	allow read, delete: if signedIn() && me() in resource.data.users;	a friendship: its two friends
-fr-long	code	index.html	if(req.id){ try{ await deleteDoc(doc(db,'friendReqs',req.id)); }catch(e){} }	a request goes when it is accepted
+fr-long	code	index.html	rq.forEach(function(x){ if(keep[x.from===uid?x.to:x.from]) _frDrop('friendReqs',x.id); }); };	every request between two friends goes, in both directions (ON10)
 fr-long	code	index.html	await deleteDoc(doc(db,'friendReqs',reqId));	or declined
 fr-long	code	index.html	C._friendRemove=async function(fid){	a friendship
 fr-long	code	index.html	if(oref) tx.delete(oref);	the old username
@@ -321,7 +323,8 @@ p-device	code	chess.jsx	data-ct="acct-signout"	Sign out
 p-device	code	chess.jsx	<span>Remove my data from this device. Recommended on a shared phone.</span>	the tick
 p-accounts	code	chess.jsx	aria-label="Manage accounts"	the gear
 p-accounts	code	chess.jsx	<button data-ct="acct-rm"	Remove
-p-pasted	code	chess.jsx	aria-label={g.via==='play'?'Remove this game':'Remove this pasted game'}	the cross
+p-pasted	code	chess.jsx	aria-label={g.here?'Remove this game':'Remove this pasted game'}	the button on the card, for both kinds
+p-pasted	code	chess.jsx	RV57: the bin, 30 in a 44 tap box	it is drawn as a bin
 p-pasted	code	chess.jsx	['game-remove-yes','Remove'	the card then asks: Keep or Remove
 p-friend	code	chess.jsx	aria-label="Remove friend"	the cross
 p-nearby	code	chess.jsx	onClick={nearbyLeave}	Stop

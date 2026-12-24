@@ -95,7 +95,7 @@ function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,m
 function put(t){return esc(t).replace(/\{address\}[\w./-]*[\w/]|\{address\}|\{(email|seller|name)\}/g,(m,k)=>k?'<span data-app="'+k+'"'+(GAPS[k]?' data-gap="'+GAPS[k]+'"':'')+'></span>':'<span data-app="'+m+'"></span>');}
 const STORE_SAY={'Google Play':'Google','Apple':'Apple','Both stores':'Both'};
 function render(root){const {F,by,rows,D}=load(root),cache={};const num={};F.his.forEach((h,i)=>{num[h.id]=i+1;});
-  const proofs=(a)=>{const li=own(a).map(r=>W.proofHtml(root,cache,r));for(const i of a.privacy||[])if(by[i])li.push('<li><span class="q2">'+esc(by[i].words)+'</span> <span class="w">'+esc(W.PAGE_SAY[by[i].page])+'</span><ul>'+(rows[i]||[]).map(r=>W.proofHtml(root,cache,r)).join('')+'</ul></li>');return li.join('');};
+  const proofs=(a)=>{const li=own(a).map(r=>W.proofHtml(root,cache,r));for(const i of a.privacy||[])if(by[i])li.push('<li><span class="q2">'+W.marked(by[i])+'</span> <span class="w">'+esc(W.PAGE_SAY[by[i].page])+'</span><ul>'+(rows[i]||[]).map(r=>W.proofHtml(root,cache,r)).join('')+'</ul></li>');return li.join('');};
   const card=(a)=>{const cls=yes(a)?' y':no(a)?' n':'';const wait=(a.his||[]).map(x=>num[x]);const long=/\n/.test(a.a);
     const from=(a.said||[]).map(x=>(F.said||[]).find(h=>h.id===x)).filter(Boolean);
     return '<div class="a" data-a="'+a.id+'"><p class="ask">'+esc(a.q)+'</p>'+(long?'<pre class="ans" id="t-'+a.id+'">'+put(a.a)+'</pre>':'<p class="ans'+cls+'" id="t-'+a.id+'">'+put(a.a)+'</p>')+(a.copy?'<button type="button" class="copy" data-copy="t-'+a.id+'">Copy</button>':'')
