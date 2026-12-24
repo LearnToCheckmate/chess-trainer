@@ -2,7 +2,7 @@ diff --git a/functions/README.md b/functions/README.md
 --- a/functions/README.md
 +++ b/functions/README.md
 @@ -26,3 +26,3 @@
- | `accountLeftovers`, `nearbyEnds` | no | go up on Node 24, both in one command: `claude/agents/wb-b15/console-steps.md` |
+ | `accountLeftovers`, `nightly` | no | go up on Node 24, both in one command: `claude/agents/wb-b15/console-steps.md` |
 -| `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
 +| `alertGame`, `alertRequest` | no | go up on Node 24 with the steps under Alerts, below |
  | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |

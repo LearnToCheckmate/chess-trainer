@@ -23,7 +23,7 @@ the deploy itself: that is his.
 |---|---|---|
 | `scanBoard` | yes, on Node 22: he deployed it in November 2026 | is deleted, so it needs no move (the next part) |
 | `askWhy` | no. If the list shows one, it is the old one that asks Gemini | goes up on Node 24, in place of an old one: `claude/agents/sc7/his-steps.md` |
-| `accountLeftovers`, `nearbyEnds` | no | go up on Node 24, both in one command: `claude/agents/wb-b15/console-steps.md` |
+| `accountLeftovers`, `nightly` | no | go up on Node 24, both in one command: `claude/agents/wb-b15/console-steps.md` |
 | `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
 | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
 | `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |
@@ -52,7 +52,7 @@ that called Gemini. It asks Claude now: the next part.)
 
 jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24, behind his answer 302 A of 23 Dec 2026. The app's own Delete account removes every document
 a player may write himself. This small function removes the rest, for the player who is signed in and nobody else: `customers/{his ID}` with everything
-under it, `ownerGrants/{his ID}` and each of his daily counts in `_limits`. It takes the place of Firebase's tool "Delete User Data": Google shuts the service
+under it, `ownerGrants/{his ID}` and each of his daily counts in `_limits` but the one of that very day (the next part). It takes the place of Firebase's tool "Delete User Data": Google shuts the service
 such tools are installed and changed with on 31 March 2027, and the paths written for it missed five of the counts. Files:
 
 - `leftovers.js` - who may call it and when, and **the one list of the counts** (`COUNTS`). A new counter gets its document's name from `countOf("<its name>", uid)`
@@ -61,20 +61,28 @@ such tools are installed and changed with on 31 March 2027, and the paths writte
 - In the app: `C._leftovers` and `C._deleteAccount` (index.html). It is asked after every step of the app's own and before the sign-in account goes, and is
   waited for ten seconds at the most. Where it is not deployed or does not answer, the deletion goes on as before, and the app says "Your account and your progress
   are deleted." instead of "Your account and its data are deleted.".
-- It answers only once `users/{his ID}` is gone. Otherwise anybody could set his own daily limits back to nothing by calling it.
+- It answers only once `users/{his ID}` is gone, and leaves the counts of the day itself. Otherwise anybody could set his own daily limits back to nothing by
+  calling it.
 - Stripe's own customer is not touched. `delete-account.html` and `privacy.html` say what stays and for how long; their lines are true before and after the deploy.
 
-To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers,functions:nearbyEnds` (the next part says what the second one is), or
+To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers,functions:nightly` (the next part says what the second one is), or
 the two names behind the others of the sitting's command, after a comma. How to try it, and what to remove by hand when somebody asks by email:
 `claude/agents/wb-b15/console-steps.md`.
 
-## Play nearby ends by itself (nearbyEnds) - NOT LIVE - batch 18, the final read
+## What goes by itself once a day (nightly) - NOT LIVE - batch 18, the final read
 
-Who turns Play nearby on stands there for 14 days. After that the app shows him to nobody, and his own phone removes his name and his area the next time he opens
-the app. Of a player who never comes back only our server may remove them (`firestore.rules`): `nearbyEnds` does it once a day, at half past eight UTC, for every
-entry older than 14 days (`NEARBY_DAYS`, the same number as `NEARBY_MS` in chess.jsx; gate 518 holds the two together). It goes up in the same command as
-`accountLeftovers`, above. It is run by Google's Cloud Scheduler: if the tool asks whether it may switch that on, the answer is yes. Such a timer is free (three
-a month are, as last read; `alertStreak` is the other). Once it is up, `privacy.html` can say so too: today it promises only what the app itself does.
+At half past eight UTC, in the same command as `accountLeftovers`, above. Two things:
+
+- **Play nearby.** Who turns it on stands there for 14 days. After that the app shows him to nobody, and his own phone removes his name and his area the next
+  time he opens the app. Of a player who never comes back only our server may remove them (`firestore.rules`): every entry older than 14 days goes
+  (`NEARBY_DAYS`, the same number as `NEARBY_MS` in chess.jsx; gate 518 holds the two together).
+- **The daily counts** in `_limits`. A count is of one day: its document holds that day and the number (`underLimit`), and it is gone within three days,
+  whether or not the account still stands. So `accountLeftovers` leaves the count of the day itself: a changed app could otherwise delete what it has here, make
+  it again and begin the day's limits anew (gate 617). The twenty questions of Ask why are counted by person and not by account: under a code made from the
+  number of the Google or Apple account behind the sign-in (`personOf`, `leftovers.js`), because an account that is deleted and made again gets a new ID.
+
+It is run by Google's Cloud Scheduler: if the tool asks whether it may switch that on, the answer is yes. Such a timer is free (three a month are, as last read;
+`alertStreak` is the other). Once it is up, `privacy.html` can say so too: today it promises only what is so without it.
 
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 

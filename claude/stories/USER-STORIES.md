@@ -4156,8 +4156,9 @@ As a player I ask a question of my own about a move in my review, and I know who
 - Before my first question one window says that Claude, an AI made by Anthropic, answers, that my question and this game go there, and that it is for players of 18 and over. I say "I am 18 or older" or "Not now". Nothing is sent before I have said it, by the app or past it. (TC-SC7a, TC-SC7h)
 - I am asked once. My yes is in my account and holds on my other phones. (TC-SC7h, TC-SC7i)
 - Under More settings a switch shows my yes and takes it back. The next question is then refused, on every phone, and nothing goes to Claude. (TC-SC7f, TC-SC7j)
-- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note. (TC-SC7b, TC-SC7h)
+- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note, however the game I pasted is written. (TC-SC7b, TC-SC7h, TC-SC7q)
 - I may ask 20 questions a day, and the whole app 200. When a limit is reached, also the one for the month, I am told in one plain sentence and my question stays in the box. (TC-SC7d, TC-SC7k)
+- The twenty are mine as a person: who deletes his account and makes it anew with the same Google or Apple sign-in has no new ones that day, so nobody uses up the questions of the others. (TC-AC23t, TC-AC23u)
 - When no answer comes I am told in one plain sentence, and with no connection I still read this game's earlier answers. (TC-SC7c, TC-SC7e, TC-SC7l)
 - Signed out I am asked to sign in first, by the same small window the other parts use. (TC-SC7n)
 - The window and the switch are whole on a small phone, on a phone held sideways and on a computer. (TC-SC7o)
@@ -4693,6 +4694,7 @@ As a player who deletes his account, I leave nothing behind that nobody told me 
 - I am told that it is done, and nothing more than is so: "Your account and its data are deleted.", or, where the server did not answer, "Your account and your progress are deleted." It stands in the sheet, and once more when the app has started again. (TC-AC23s)
 - Nobody can have another player's things removed, signed out nobody can ask at all, and nobody can set his own daily limits back that way. (TC-AC23b, TC-AC23c, TC-AC23f)
 - A daily count that is added later goes with the account too: there is one list, and the counters take their names from it. (TC-AC23h, TC-AC23i, TC-AC23j, TC-AC23l)
+- The numbers of that same day go by themselves within three days, or a day's limit could be begun anew by deleting. Nobody's numbers are kept longer than that, with or without an account. (TC-AC23h, TC-AC23t, TC-AC23v)
 - The privacy page and the page on deleting an account say what is asked of the server and what happens when it does not answer. When I write because I cannot sign in, my account is deleted by hand from a list that names every place. (TC-AC23m, TC-AC23n; gates 518 and 522)
 - NOT PROVEN HERE: the real service. To see it: claude/agents/wb-b15/console-steps.md, step 2.
 ### US-R415 On a shared phone I start with my own settings and my own free looks

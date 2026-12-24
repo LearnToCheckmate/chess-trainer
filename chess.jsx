@@ -1756,9 +1756,12 @@ const START_FEN_PLACEMENT='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
    review's own PGN and stripped from every PGN string a player sees or takes away - the paste box and Copy PGN - so no other tool is handed it. */
 function pgnPublic(pgn){return String(pgn||'').replace(/^[ \t]*\[(?:CTEnded|CTCoach) "[^"\n]*"\][ \t]*\r?\n?/gm,'');}
 /* SC7 (batch 18, #557): THE GAME AS ASK WHY SENDS IT: its moves, opening, result and kind of clock. The two players' names, the site, the dates, the ratings, the clock times and every note in it stay
-   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both. */
-function pgnForAsk(pgn){return String(pgn||'').replace(/\r/g,'').replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm,(line,tag)=>/^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/.test(tag)?line:'')
-  .replace(/\{[^}]*\}/g,' ').replace(/[ \t]{2,}/g,' ').replace(/ +$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
+   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both.
+   SS2 (batch 18, the final read; TC-SC7q): IT IS WRITTEN ANEW FROM WHAT THE REVIEW READ, never cut out of the text he pasted. That text comes in many shapes, and the names went along in five of them. The
+   opening is the app's own name for it, not the text's. */
+const ASK_TAGS={Result:/^(1-0|0-1|1\/2-1\/2|\*)$/,ECO:/^[A-E]\d\d$/,FEN:/^[1-8pnbrqkPNBRQK/]+ [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( \d+ \d+)?$/,SetUp:/^[01]$/,TimeControl:/^[\d+/*:=-]{1,20}$/};
+function pgnForAsk(rv){const h=(rv&&rv.headers)||{},pl=(rv&&rv.plies)||[],v=(k)=>String(h[k]==null?'':h[k]).trim(),op=openingAt((rv&&rv.openingName)||null,pl.length),t=Object.keys(ASK_TAGS).filter(k=>ASK_TAGS[k].test(v(k))).map(k=>'['+k+' "'+v(k)+'"]').concat(op&&op.name?['[Opening "'+String(op.name).replace(/["\]\\]/g,'')+'"]']:[]);
+  return (t.join('\n')+'\n\n'+pl.map((p,i)=>(revMover(rv,i)==='w'?revNo(rv,i)+'. ':i===0?revNo(rv,i)+'... ':'')+p.san).concat(ASK_TAGS.Result.test(v('Result'))?[v('Result')]:[]).join(' ')).trim();}
 /* batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03 (US-R164):
    COACH MODE IS A GAME AGAINST THE APP'S OWN COMPUTER AND NOTHING ELSE. A note rides in the game's PGN as an ordinary {comment} after its
    move, so it leaves with Copy PGN like any annotation; what was ASKED FOR (a hint, a takeback, the engine's view) rides in the app-private
@@ -25607,7 +25610,7 @@ function AppMain(){
         {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
           const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(ctOffline()){setAskMsg(askErrText(null));return;} /* SC7: told at the tap (WB12), and his question stays in the box */setAskBusy(true);setAskMsg('');
-            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review.pgn),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
+            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
               setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}
             catch(e){if(/permission-denied/.test(String((e&&e.code)||''))){setAskYes(false);setAskAge({from:'send'});} /* SC7: the account has no yes (taken back on another phone): the window, with his question still in the box */else setAskMsg(askErrText(e));}
