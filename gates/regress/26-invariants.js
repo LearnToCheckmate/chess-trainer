@@ -216,6 +216,11 @@
 // CONTROL-RECORD: 107530f 2026-11-11 total=121 red=3 scope=trial:1aaa8b5f2858 how=#550 answer a5, CT_INV_GEOS=kunal761: the tree before the equalised tab icons (ink 13.93..18.15) - the promoted TC-INV-02e tab-bar line red on the three screens of that geometry the walk reads it on, everything else green; the full gate on the a5 trial b19697cd53cb reads 514 pass, 0 fail
 // CONTROL-RECORD: 9a293efc 2026-12-23 total=172 red=1 scope=env:CT_INV_GEOS=kunal761,trial:e5a69f41f769 how=batch 18 B8 LY21's audit gap, the lesson count row's pin (19, 19, 32): the run head with the count box a plain box again (gates/pairs/breaks/557-430-lesson-count-a-plain-box-again.diff) - TC-INV-02c red, the pinned row missing in lesson-demo, lesson-practice and lesson-complete, every other line green; the real tree (trial 66c5a5c67ca8) 738/0 at all four sizes
 const L=require('../lib');
+// ── TWO SIZES AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 611 s: four sizes walked one
+// after another through the same screens, about 150 s each, most of it the app's own holds. Each size goes on gates/drive/stage.js now, two wide, in its own browser, in the
+// order they always ran in. The Black player's name the reference game is pasted under at two of the sizes is set on that size's browser (b._ctOperaBlack), not on the process.
+// Every review here is still analysed from nothing. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 walks one size at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const R=require('../drive/review');
 const P=require('../drive/play');
 const LS=require('../drive/lesson');
@@ -1602,7 +1607,7 @@ L.run(async()=>{
     if(NC_DUP.includes(name)) WALK.push([name,go]);
   }
   {
-  for(const g of GEOS){
+  for(const g of GEOS)ST.play('the walk at '+g,async()=>{
     const visits=new Map();
     // TC-INV-04c's MEMBER AT kunal730 [#553 B2; Amber: flags/amber-553-home-phone-fit-and-spread]. Until #553 the only ellipsed text the
     // whole kunal730 walk met was Home's DEV BUILD STAMP ('#552 - ... ET (src ...)', painting 0.97 of itself, 552d-all.log). Q13 scales
@@ -1610,8 +1615,7 @@ L.run(async()=>{
     // re-add the stamp as the member: it ellipsed only by an accident of Home's height. The member is now the one se already measures,
     // the Review player bar's name, with the reference game's Black side pasted under its historical name (OPERA_BLACK_LONG), which
     // runs past the bar at 375 where 'DukeKarlCountIsouard99' (198px in a box that grows to 198) does not.
-    R.operaBlack(OPERA_BLACK_AT[g]||null);
-    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-'+g}));
+    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-'+g}));b._ctOperaBlack=OPERA_BLACK_AT[g]||null;
     await b.open();
     L.note(g+' ('+L.GEOS[g].label+')  stamp '+(await b.stamp()));
     let totalRows=0, totalSkipped=0, totalSr=0, srPaths=new Set(), seenAny=0, totalSpill=0, nowrapSeen=0, totalTransient=0, measuredScreens=0, measuredSet=[];
@@ -2223,6 +2227,8 @@ L.run(async()=>{
     else L.note('    '+g+': TC-INV-04c population '+ivSignalled+' ellipsed (signalled) cut(s) - reported, as 04c is reported here, not asserted');
     await b.close();
   }
+  );
+  await ST.all();
   // #553 B2 (jobs/gate-26-runs-at-846-of-its-900-seconds-make-it-finish-well-inside-its-limit-2026-11-25): THE THREE BLOCKS THAT
   // STOOD HERE - TC-INV-03b/03c/02g (the unswept states), TC-INV-09/10 (rev-best at every ply) and TC-R239 (the band) - and the
   // TC-INV-03b default-run guard moved, byte for byte, to gates/regress/247-invariants-unswept-states-every-ply-and-the-band.js. This gate ran 895 s of

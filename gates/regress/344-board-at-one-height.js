@@ -41,6 +41,11 @@
 // CONTROL-RECORD: bf481284 2026-12-23 total=20 red=7 scope=trial:b0e0d3246549 how=QA13 (batch 18, B4), the gallery game moved from the ask card PLY to the state card k8, CT_G990_ONLY=gallery-game at kunal761,app,390,se: bf481284's chess.jsx with 'demo' dropped from _playB (the LY19 arm) - TC-R555bh-c red at kunal761 (120.5), app (165.7) and 390 (128), -f at those three (the moves box under the board), -b at se (280 of 320); the real tree (trial e85e7579f56f) 20/0 by the PLY card (ad15c5ac's gate) and 20/0 by k8, every PASS line the same
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
 const LY=require('../drive/layout');
+// ── TWO SCREENS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 459 s: one browser a screen
+// and phone, one after another, nearly all of it fixed settles with the machine idle. Each screen goes on gates/drive/stage.js now, two wide, in the order they always
+// ran in, through the same steps and settles; the line that reads a phone's screens together (TC-R555bh-e) waits for all of that phone's. No L.say line and no wait is
+// changed. CT_STAGE_SERIAL=1 drives one screen at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 // ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2]: each review
 // state imports and analyses the Opera Game in its own launch; this gate reads the screens' layout, not the analysis, so it takes drive/review's
 // shared analysis (the app's own cache path, the one a player takes on reopening a game). Every state and every assertion is unchanged.
@@ -90,18 +95,20 @@ const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\
   return {vw:innerWidth,vh:innerHeight,board:R(g),parts};};
 const tops={};
 L.run(async()=>{
-  for(const geo of GEOS){const tall=geo!=='se';
+  await L.serve();const together=[];   // two first launches at once would each start the bundle's server
+  for(const geo of GEOS){const tall=geo!=='se';const mine=[];
     for(const [nm,go,marker,foot] of SCREENS){if(ONLY.length&&!ONLY.includes(nm))continue;const T=geo+' '+nm+': ';
+      mine.push(ST.play(geo+' '+nm,async()=>{
       const b=await LAUNCH(geo,'g990-'+geo+'-'+nm);let err=null,m=null;
       try{await go(b);await b.settle(1400);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,160);}
       const ok=!err&&!!m&&!!m.board&&!!m.parts[marker];
       L.say(ok,T+'TC-R555bh-a PRECONDITION the screen was reached with its board and its '+marker+(err?' ('+err+')':''),m&&{board:m.board,marker:m.parts[marker]});
-      if(!ok){await b.browser.close();continue;}
+      if(!ok){await b.browser.close();return;}
       const bd=m.board;tops[geo+' '+nm]=bd.t;
       if(nm==='gallery-game'&&!tall){L.say(bd.w>=288-0.5,T+'TC-R555bh-b the gallery\'s game at a short phone: the board is '+bd.w+' of '+m.vw+' wide (288 at least, 280 before LY19)',bd);
         L.note(T+'TC-R555bh-b NOT ASSERTED at the full width: the measured steps (playUpPP) reach 320 here but paint a 288 frame first when a game is entered straight from the gallery (gate 330 TC-R555pe-c) - open, LY19 report');}
       else L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
-      if(geo==='app'&&APP_OPEN[nm]){delete tops[geo+' '+nm];L.note(T+'TC-R555bh-c NOT ASSERTED in the Home Screen app: the board\'s top is '+bd.t+' of 226 - '+APP_OPEN[nm]);await b.browser.close();continue;}
+      if(geo==='app'&&APP_OPEN[nm]){delete tops[geo+' '+nm];L.note(T+'TC-R555bh-c NOT ASSERTED in the Home Screen app: the board\'s top is '+bd.t+' of 226 - '+APP_OPEN[nm]);await b.browser.close();return;}
       if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)'+(geo==='app'?' from the top of the 812 screen, in the Home Screen app (LY19)':''),bd);
       else{const f=m.parts[foot];
         L.say(bd.t<=TARGET+1&&!!f&&f.b<=m.vh+0.5,T+'TC-R555bh-d short screen: the top '+bd.t+' is at or above 226 and the foot row ('+foot+') ends at '+(f&&f.b)+' on the '+m.vh+' screen',{board:bd,foot:f});}
@@ -112,10 +119,11 @@ L.run(async()=>{
         else if(nm!=='lesson'){const f=m.parts[foot];L.say(!!f&&f.t>=bd.t+bd.h-0.5&&f.t-(bd.t+bd.h)<=12,T+'TC-R555bh-f the button row ('+foot+') sits right under the board: '+(f&&Math.round((f.t-(bd.t+bd.h))*10)/10)+' under it (12 at most)',{board:bd,row:f});}
       }
       L.say(b.errs.length===0,T+'TC-R555bh zero app errors',b.errs.slice(0,3));
-      await b.browser.close();}
-    if(tall&&!ONLY.length){const ts=Object.keys(tops).filter(k=>k.startsWith(geo+' ')).map(k=>tops[k]);
+      await b.browser.close();}));}
+    if(tall&&!ONLY.length)together.push(Promise.all(mine).then(()=>{const ts=Object.keys(tops).filter(k=>k.startsWith(geo+' ')).map(k=>tops[k]);
       const want=SCREENS.filter(([nm])=>!(geo==='app'&&APP_OPEN[nm])).length;
       L.say(ts.length===want&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+want+' screens read, tops '+ts.join(', '),tops);}
+    ));
   }
   // ── q19 and q21 [#555 B2]: read at the two tall phones, where the room above the board is given
   const RQ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -126,7 +134,7 @@ L.run(async()=>{
     return {vw:innerWidth,vh:innerHeight,board:R(g),slot:R(slot),head:q('rev-head'),strip:q('strip-row'),box:q('rev-engline-top'),lab:q('rev-engline-label'),eng:q('rev-engline'),labIn:inSlot('rev-engline-label'),engIn:inSlot('rev-engline'),
       engN:document.querySelectorAll('[data-ct="rev-engline"]').length,txt:R(tx),txtVis:!!tx&&cs.visibility!=='hidden'&&cs.display!=='none',graph:q('eval-graph')};};
   const QGEOS=GEOS.filter(g=>g!=='se'&&g!=='app');   /* LY19: Review's analysis is open in the app (APP_OPEN) */
-  if(!ONLY.length||ONLY.includes('q19'))for(const geo of QGEOS)for(const [nm,go] of [['review-analysis',async b=>{await R.states['analysis'](b);}],['drill-analysis',async b=>{await b.open();await LY.drivers.own.states['drill-analysis'](b);}]]){
+  if(!ONLY.length||ONLY.includes('q19'))for(const geo of QGEOS)for(const [nm,go] of [['review-analysis',async b=>{await R.states['analysis'](b);}],['drill-analysis',async b=>{await b.open();await LY.drivers.own.states['drill-analysis'](b);}]])ST.play('q19 '+geo+' '+nm,async()=>{
     const T=geo+' '+nm+': ';const b=await L.launch({geo,name:'g990q19-'+geo+'-'+nm,store:{ct_pool:'3'}});let m=null,err=null;
     try{await go(b);await b.settle(2500);m=await b.page.evaluate(RQ);}catch(e){err=String(e).slice(0,160);}
     const ok=!err&&!!m&&!!m.board&&!!m.slot;
@@ -137,7 +145,8 @@ L.run(async()=>{
       L.say(!!m.txt&&m.txtVis&&m.txt.h>=16&&m.txt.t>=bd.b-0.5&&m.txt.b<=m.vh+0.5,T+'TC-R555q19 the move\'s sentence keeps the band under the board: '+(m.txt?m.txt.t+'-'+m.txt.b+', '+m.txt.h+' tall':'none')+' under the board\'s foot '+bd.b+', on the '+m.vh+' screen',{txt:m.txt,board:bd});
       L.say(Math.abs(bd.t-TARGET)<=1&&Math.abs(bd.w-m.vw)<=0.5,T+'TC-R555q19 the board stays at 226 and the full width: '+bd.w+' at '+bd.t,bd);}
     L.say(b.errs.length===0,T+'TC-R555q19 zero app errors',b.errs.slice(0,3));await b.browser.close();}
-  if(!ONLY.length||ONLY.includes('q21'))for(const geo of QGEOS){
+  );
+  if(!ONLY.length||ONLY.includes('q21'))for(const geo of QGEOS)ST.play('q21 '+geo,async()=>{
     const T=geo+' review, the eval graph off: ';const b=await L.launch({geo,name:'g990q21-'+geo,store:{ct_pool:'3',ct_graphsize:'none',ct_evalgraph:'0'}});let m=null,err=null;
     try{await R.states['moves-ply10'](b);await b.settle(1800);m=await b.page.evaluate(RQ);}catch(e){err=String(e).slice(0,160);}
     const ok=!err&&!!m&&!!m.board&&!!m.head&&!!m.strip;
@@ -146,4 +155,6 @@ L.run(async()=>{
       L.say(!!m.slot&&m.slot.h>=59&&m.strip.t>=m.slot.b-0.5,T+'TC-R555q21a (LY23) the room above the strip stays open with the graph off: it holds '+(m.slot?m.slot.h:0)+' (59 or more, empty) and the move strip starts at '+m.strip.t+' under it (the top row ends at '+m.head.b+', '+gap+' over the strip)',{slot:m.slot,head:m.head,strip:m.strip});
       L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5&&Math.abs(bd.t-TARGET)<=1,T+'TC-R555q21a (LY23) the board is the full width and holds 226: '+bd.w+' at '+bd.t,bd);}
     L.say(b.errs.length===0,T+'TC-R555q21a zero app errors',b.errs.slice(0,3));await b.browser.close();}
+  );
+  await Promise.all(together);await ST.all();
 });

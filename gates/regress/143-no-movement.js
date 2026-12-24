@@ -52,9 +52,9 @@ async function scaled(w,h,sc,opts){
   if(opts.frac)L.say(Math.abs(vp.root-Math.round(vp.root))>0.1,tag+': TC-R219 PRECONDITION 100dvh is fractional here (#root '+vp.root+' against clientHeight '+vp.ch+') - the condition MOV-01 needs',vp);
   else L.note(tag+': #root '+vp.root+', clientHeight '+vp.ch+' (whole-number viewport; read as a size)');
   if(!(await openReview(b,tag))){await b.close();return;}
-  const graph=await b.page.evaluate(()=>!!document.querySelector('[data-ct="eval-graph"]'));
+  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});const graph=gr.on||(gr.slot!=null&&gr.slot<24);   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
   const s0=await sample(b,400);const w0=s0[s0.length-1];
-  L.say(w0>100&&graph,tag+': TC-R219 PRECONDITION the board is found ('+w0+') and the eval graph is on',{w0,graph});
+  L.say(w0>100&&graph,tag+': TC-R219 PRECONDITION the board is found ('+w0+') and the eval graph is on'+(gr.on?'':', or has no room ('+gr.slot+' over the board, 24 needed)'),{w0,gr});
   let prev=w0,all=[];
   for(let i=0;i<(opts.taps||2);i++){
     const p0=await curPly(b);const pr=sample(b,3000);await b.page.waitForTimeout(30);
