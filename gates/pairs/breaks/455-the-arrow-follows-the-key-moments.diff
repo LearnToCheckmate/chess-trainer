@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fc2665a..1fc5b51 100644
+index d94bd3d..beb51ba 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18363,5 +18363,5 @@ function AppMain(){
-            back what the 36 strip does not have, as the why chip's does) and the strip beside it gives up the width, so no row and no board moves. The arrow is the app's
+@@ -23748,3 +23748,3 @@ function AppMain(){
             NEXT ITEM symbol, the hollow triangle with a bar (gate 227: the next one of a set, as beside 'Puzzle 3 of 111'), never the solid step triangle or the star. */
--        const _walkEl=()=>{if(!gradeWalk||anaMode||gradeWalk.at!==ply)return null;const L=gradePlies(gradeWalk.sd,gradeWalk.lbl),k=L.indexOf(ply);if(k<0)return null;const nx=k<L.length-1?L[k+1]:null;const g=GRADE_LADDER.find(x=>x[0]===gradeWalk.lbl);
-+        const _walkEl=()=>{if(!gradeWalk||anaMode||gradeWalk.at!==ply)return null;const L=gradePlies(gradeWalk.sd,gradeWalk.lbl),k=L.indexOf(ply);if(k<0)return null;const nx=k<L.length-1?(keyPlies.find(p=>p>ply)||null):null;const g=GRADE_LADDER.find(x=>x[0]===gradeWalk.lbl);
-           return(<div data-ct="rev-walk" role="group" aria-label={(gradeWalk.sd==='w'?'White':'Black')+'\u2019s '+gradeWalk.lbl+' moves, '+(k+1)+' of '+L.length} style={{flex:'0 0 auto',height:44,margin:landRev?0:'-4px 0',boxSizing:'border-box',display:'flex',alignItems:'center',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)'}}>
-             <span data-ct="rev-walk-txt" style={{padding:'0 0 0 9px',fontSize:13,lineHeight:'16px',fontWeight:800,whiteSpace:'nowrap'}}><span style={{display:'block',color:g?GRADE_INK(g[1]):'#fff'}}>{gradeWalk.lbl}</span><span style={{display:'block',color:'#fff',fontWeight:700}}>{(k+1)+' of '+L.length}</span></span>
+-        const _walkEl=(full)=>{if(!gradeWalk||anaMode||gradeWalk.at!==ply)return null;const L=gradePlies(gradeWalk.sd,gradeWalk.lbl),k=L.indexOf(ply);if(k<0)return null;const nx=k<L.length-1?L[k+1]:null;const g=GRADE_LADDER.find(x=>x[0]===gradeWalk.lbl);
++        const _walkEl=(full)=>{if(!gradeWalk||anaMode||gradeWalk.at!==ply)return null;const L=gradePlies(gradeWalk.sd,gradeWalk.lbl),k=L.indexOf(ply);if(k<0)return null;const nx=k<L.length-1?(keyPlies.find(p=>p>ply)||null):null;const g=GRADE_LADDER.find(x=>x[0]===gradeWalk.lbl);
+           return(<div data-ct="rev-walk" role="group" aria-label={(gradeWalk.sd==='w'?'White':'Black')+'\u2019s '+gradeWalk.lbl+' moves, '+(k+1)+' of '+L.length} style={{flex:full?'1 1 auto' /* WB6: alone beside the switch, see _wkOnly */:'0 0 auto',height:44,margin:landRev?0:'-4px 0',boxSizing:'border-box',display:'flex',alignItems:'center',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)'}}>
