@@ -1,7 +1,8 @@
 /* board-reader-1.js - THE PHONE READS A PICTURE OF A BOARD ITSELF. batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23;
    his answer 281 A, 23 Dec 2026: no photo leaves the phone). THE APP LOADS THIS FILE AT THE FIRST SCAN AND NOT BEFORE (chess.jsx, readerLoad).
    BUILT, NOT WRITTEN BY HAND: gates/board-reader/export.py joins gates/board-reader/reader.src.js and the trained weights. Change the source.
-   Nothing here asks the network for anything, and nothing here is a library from outside: plain JavaScript over arrays of numbers.
+   Nothing here asks the network for anything, and nothing here is a library from outside: JavaScript over arrays of numbers, and the two sums that take the time
+   once more as a small WebAssembly program (gates/board-reader/windows.c), used where the browser can run it.
      find(grey, w, h)            where the board is: its four corners (top left, top right, bottom right, bottom left), or a square to start from
      refine(grey, w, h, corners) corners set nearly right, put right by the crossings of the board's own squares
      read(grey, w, h, corners)   what stands on each of the 64 squares as the picture shows them, and how sure it is of each
@@ -129,24 +130,63 @@
     }
     return { v: out, H: Ho, W: Wo, C: C };
   }
-  /* one cut square (CROP x CROP, levels -0.2..1.2) to its 13 chances */
-  function answer(sq) {
-    var L = net(), cur = { v: new Float64Array(CROP * CROP), H: CROP, W: CROP, C: 1 }, i;
+  /* THE SAME TWO SUMS THREE TO FIVE TIMES AS FAST, where the browser runs WebAssembly with SIMD (Safari and Chrome since 2021 to 2023): windows.c, compiled by windows.sh. It is
+     given one block of memory, laid out once for all layers. A browser that cannot, or a page that may not, gets the plain JavaScript above it, and the same answers. */
+  var WINDOWS = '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';
+  var QUICK = null;      /* null: not tried yet; false: it cannot, or it was switched off */
+  function quick() {
+    if (QUICK !== null) return QUICK;
+    QUICK = false;
+    try {
+      var L = net(), x = new WebAssembly.Instance(new WebAssembly.Module(bytes(WINDOWS)), {}).exports, at = x.__heap_base.value, H = CROP, W = CROP, C = 1, steps = [], i, o;
+      var room = function (n) { at = (at + 15) & ~15; var a = at; at += n * 4; return a; }, inp = room(CROP * CROP);
+      for (i = 0; i < L.length; i++) {
+        var l = L[i], q = { kind: l.kind, H: H, W: W, C: C, from: inp, l: l };
+        if (l.kind === 'conv') {
+          if (l.out % 4) return false;
+          H = Math.floor((H + 2 * (l.k >> 1) - l.k) / l.s) + 1; W = Math.floor((W + 2 * (l.k >> 1) - l.k) / l.s) + 1; q.w = room(l.n * l.out); q.b = room(l.out); q.cnt = room(q.H * q.W); q.idx = room(q.H * q.W * C); q.val = room(q.H * q.W * C); C = l.out;
+        } else if (l.kind === 'pool') { H >>= 1; W >>= 1; }
+        if (l.kind !== 'dense') { q.to = room(H * W * C); inp = q.to; }
+        steps.push(q);
+      }
+      if (at > x.memory.buffer.byteLength) x.memory.grow(Math.ceil((at - x.memory.buffer.byteLength) / 65536));
+      var F = new Float32Array(x.memory.buffer);
+      steps.forEach(function (q) { if (q.kind === 'conv') { F.set(q.l.w, q.w >> 2); F.set(q.l.bias, q.b >> 2); } });
+      QUICK = { x: x, F: F, steps: steps };
+    } catch (e) { QUICK = false; }
+    return QUICK;
+  }
+  /* what the last layer reads: the picture through every layer but the last */
+  function before(sq) {
+    var L = net(), Q = quick(), i, cur;
+    if (Q) {
+      var at = Q.steps[0].from >> 2;
+      for (i = 0; i < sq.length; i++) Q.F[at + i] = sq[i] - 0.5;
+      for (i = 0; i < Q.steps.length; i++) {
+        var q = Q.steps[i];
+        if (q.kind === 'conv') Q.x.conv(q.from, q.H, q.W, q.C, q.l.k, q.l.s, q.l.out, q.w, q.b, q.cnt, q.idx, q.val, q.to);
+        else if (q.kind === 'pool') Q.x.pool(q.from, q.H, q.W, q.C, q.to);
+        else return Q.F.subarray(q.from >> 2, (q.from >> 2) + q.l.n);
+      }
+    }
+    cur = { v: new Float64Array(CROP * CROP), H: CROP, W: CROP, C: 1 };
     for (i = 0; i < sq.length; i++) cur.v[i] = sq[i] - 0.5;
     for (i = 0; i < L.length; i++) {
       var l = L[i];
       if (l.kind === 'conv') cur = conv(cur.v, cur.H, cur.W, cur.C, l);
       else if (l.kind === 'pool') cur = pool(cur.v, cur.H, cur.W, cur.C);
-      else {
-        var o = new Float64Array(l.bias), mx = -1e30, sum = 0, c;
-        for (var t = 0; t < l.n; t++) { var v = cur.v[t]; if (v !== 0) for (c = 0; c < l.out; c++) o[c] += v * l.w[t * l.out + c]; }
-        for (c = 0; c < l.out; c++) if (o[c] > mx) mx = o[c];
-        for (c = 0; c < l.out; c++) { o[c] = Math.exp(o[c] - mx); sum += o[c]; }
-        for (c = 0; c < l.out; c++) o[c] /= sum;
-        return o;
-      }
+      else return cur.v;
     }
     throw new Error('board reader: the network has no last layer');
+  }
+  /* one cut square (CROP x CROP, levels -0.2..1.2) to its 13 chances */
+  function answer(sq) {
+    var L = net(), l = L[L.length - 1], v = before(sq), o = new Float64Array(l.bias), mx = -1e30, sum = 0, c;
+    for (var t = 0; t < l.n; t++) { var a = v[t]; if (a !== 0) for (c = 0; c < l.out; c++) o[c] += a * l.w[t * l.out + c]; }
+    for (c = 0; c < l.out; c++) if (o[c] > mx) mx = o[c];
+    for (c = 0; c < l.out; c++) { o[c] = Math.exp(o[c] - mx); sum += o[c]; }
+    for (c = 0; c < l.out; c++) o[c] /= sum;
+    return o;
   }
   /* THE 64 SQUARES READ AS ONE BOARD. The network names each square by itself, and a set of pieces it has never seen it names less surely. A board is
      more than 64 squares, so what it holds together helps: a side has one king, at most eight pawns, seldom a second queen or a third rook, bishop or
@@ -482,6 +522,7 @@
 
   var api = { version: 1, CLASSES: CLASSES, grey: grey, find: find, refine: refine, read: read, side: side, placement: placement, turned: turned, whole: whole,
     bytes: DATA && DATA.bytes || 0, trained: DATA && DATA.trained || null,
+    quick: function (on) { if (on === false) QUICK = false; else if (on === true) QUICK = null; return !!quick(); },   /* whether the WebAssembly sums are used; false and true switch them, for a test of both */
     _rectify: rectify, _levels: levels, _answer: answer, _crossings: crossings, _boxDown: boxDown, SQ: SQ, PAD: PAD, CROP: CROP, RECT: RECT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.CTBoardReader = api;
