@@ -1043,7 +1043,7 @@ const syncUnkeptAny=()=>Object.keys(syncUnkept).some(k=>k!==SYNC_META);
    one, so from the second open on nothing was wrapped, and no change was timed, sent to the account or warned about when the phone was full. Nothing is put on a store any more:
    the wrap sits on Storage.prototype, its mark on the page, and what the old builds left in the store is taken out (STORE_STRAYS). Gate 498 opens the app twice. */
 const STORE_OWN_SET=(()=>{try{return Storage.prototype.setItem;}catch(e){return null;}})();
-const rawSet=(k,v)=>{if(STORE_OWN_SET)STORE_OWN_SET.call(localStorage,k,v);else localStorage.setItem(k,v);};
+const rawSet=(k,v)=>{const st=typeof localStorage==='undefined'?null:localStorage;/* no store at all (a test in Node): the write fails as a write, not as a name that is not there (gate 79 X2) */if(STORE_OWN_SET&&st)STORE_OWN_SET.call(st,k,v);else st.setItem(k,v);};
 const STORE_STRAYS=['__ctPatched','setItem'];
 /* batch 18 RV71 (jobs/pasted-games-keep-everything-he-pastes-and-say-what-they-cannot-2026-12-23): A FULL PHONE IS FULL OF KEPT REVIEWS. Every review is kept until the browser refuses a
    write (evalCacheSet), and from then on the first refused write said "out of storage space, so new progress is not being saved", though a paste or a new review then dropped the oldest
