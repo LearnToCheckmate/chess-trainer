@@ -2,7 +2,7 @@
 # gates/board-reader/train.py - SC5 (batch 18, B18). TRAINS THE SMALL NETWORK THAT NAMES ONE SQUARE (13 answers), in numpy alone.
 #
 #   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I gates/board-reader/train.py run <work> [--rounds N] [--roles train] [--dev dev] [--name NAME]
-#                                                             [--from <state.npz>] [--arch wide] [--lr 0.002]
+#                                                             [--from <state.npz>] [--arch wide] [--lr 0.002] [--unread 260]
 #   python3 -I gates/board-reader/train.py gradcheck          the hand-written gradients against numbers (must print OK)
 #   python3 -I gates/board-reader/train.py speed [wide] [--numpy]   squares a second, forward and backward
 #   python3 -I gates/board-reader/train.py samecheck          the heavy sums in C (fast.c) against the same in numpy (must print OK)
@@ -21,6 +21,8 @@
 # --arch wide is the same network with more answers a layer (WIDE, 170,000 weights); --arch deep has a fifth layer of windows at the finer grid and more answers still
 # (DEEP, 272,000 weights, 13.8 million products a square), and --arch deeper one more at the end (DEEPER, 716,000 weights, 26 million). --from starts from a trained state; where the new network is wider or has that layer more, the old one is
 # laid into it so that it answers as before on its first step, and the added part starts by lot.
+# --unread N: N made pictures of real boards (wood.py: turned pieces, seen from a player's place) stand beside the lessons, eight of their squares in every step, and what is to be answered there is
+# that a piece stands there and that each of the twelve is as likely as the next. So on a wooden board it is sure of nothing, and the app can say that it cannot read it (chess.jsx SCAN_KNOWN).
 # While it learns, a quarter of what the last layer reads is left out by lot at every step, so that no answer hangs on one detail of a piece.
 # WHAT IS MEASURED AND KEPT is the slow mean of the weights (each step moves it a thousandth of the way), which reads new pictures better
 # than the weights of any one step.
@@ -351,13 +353,25 @@ def load_state(path, net, opt, shadow=None):
     for k in opt.m: opt.m[k] = z['M_' + k]; opt.v[k] = z['V_' + k]
     extra = json.loads(str(z['extra'])); opt.t = extra['t']; return extra
 
+def unread(work, scenes, seed=5):
+    """Squares of made pictures of real boards, straightened as the reader would (bytes), and of each whether a piece stands on it."""
+    import wood
+    f = os.path.join(work, 'train', 'unread-%d-%d-%s.npz' % (scenes, seed, hashlib.md5(open(wood.__file__, 'rb').read()).hexdigest()[:8]))
+    if not os.path.exists(f):
+        wood.lib(os.path.join(work, 'train')); rng = np.random.default_rng(seed); pos = make._positions(work)['train']; X, T = [], []
+        for _ in range(scenes):
+            grid, _f = make.random_grid(rng, pos); pic, q, _c = wood.scene(rng, grid, long=int(rng.integers(560, 1000))); q = q + rng.normal(0, 0.006 * np.hypot(*(q[2] - q[3])), (4, 2))
+            x = make.to_u8(make.cut(make.levels(make.rectify(pic.astype(np.float32), q)))); y = np.asarray(grid).reshape(64) > 0; keep = y | (rng.random(64) < 0.15); X.append(x[keep]); T.append(y[keep])
+        np.savez(f + '.tmp.npz', x=np.concatenate(X), there=np.concatenate(T)); os.replace(f + '.tmp.npz', f)
+    z = np.load(f); return z['x'], z['there']
+
 def run(argv):
     work = argv[0]; a = argv[1:]
     def opt_(name, default):
         return a[a.index(name) + 1] if name in a else default
     rounds = int(opt_('--rounds', 300)); roles = opt_('--roles', 'train').split(','); devroles = opt_('--dev', 'dev').split(',')
     name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE, 'deep': DEEP, 'deeper': DEEPER}[opt_('--arch', 'small')]; first = opt_('--from', None)
-    per_round = int(opt_('--pictures', 400)); steps = int(opt_('--steps', 500)); batch = 128; store_max = 220000
+    per_round = int(opt_('--pictures', 400)); steps = int(opt_('--steps', 500)); batch = 128; store_max = 220000; scenes = int(opt_('--unread', 0)); beside = 8 if scenes else 0
     out = os.path.join(work, 'train', name); os.makedirs(out, exist_ok=True); quick = fast(os.path.join(work, 'train'))
     state = os.path.join(out, 'state.npz'); prog = os.path.join(out, 'progress.jsonl'); stopf = os.path.join(out, 'STOP')
     pos = make._positions(work)
@@ -373,6 +387,7 @@ def run(argv):
         ex = load_state(state, net, opt, shadow); start = ex['round']; best = ex.get('best', 0.0)
     stop = {'now': False}
     signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__('now', True))
+    UX, UT = unread(work, scenes) if scenes else (None, None); told = np.where(UT[:, None], np.array([0.0] + [1 / 12] * 12), np.eye(13)[0]).astype(np.float32) if scenes else None
     # the pictures it is measured on while it learns: made once, from a seed of their own
     DX = DY = None; meta = []
     if devsets:
@@ -406,19 +421,22 @@ def run(argv):
             return 0
         lr = lr0 * (0.03 + 0.97 * 0.5 * (1 + math.cos(math.pi * rnd / max(1, rounds))))
         if rnd < 3: lr *= (rnd + 1) / 4.0
-        tl = 0.0; ta = 0; cutshort = False
+        tl = 0.0; ta = 0; tu = 0.0; cutshort = False
         for s in range(steps):
             if stop['now'] or (s % 25 == 0 and os.path.exists(stopf)): cutshort = True; break
             if s % 20 == 0: cum = np.cumsum(hard[:n_store] + 0.004, dtype=np.float64)
-            idx = np.concatenate([rng.integers(0, n_store, batch // 2), np.minimum(np.searchsorted(cum, rng.random(batch - batch // 2) * cum[-1]), n_store - 1)])
+            idx = np.concatenate([rng.integers(0, n_store, batch // 2), np.minimum(np.searchsorted(cum, rng.random(batch - batch // 2 - beside) * cum[-1]), n_store - 1)])
             xb = prep(SX[idx], rng); yb = SY[idx]
-            sc = net.forward(xb, train=True, drop=rng); L, d, p = loss_and_slope(sc, yb); G = net.backward(d); opt.step(net.P, G, lr); shadow.step(net)
-            hard[idx] = np.minimum(np.maximum(-np.log(p[np.arange(batch), yb] + 1e-9) - 0.03, 0), 1.2)
+            if beside: j = rng.integers(0, len(UX), beside); xb = np.concatenate([xb, prep(UX[j], rng)])
+            sc = net.forward(xb, train=True, drop=rng); L, d, p = loss_and_slope(sc[:batch - beside], yb)
+            if beside: u = sc[batch - beside:]; u = np.exp(u - u.max(1, keepdims=True)); u /= u.sum(1, keepdims=True); d = np.concatenate([d * ((batch - beside) / batch), (u - told[j]) / batch]).astype(sc.dtype); tu += float(u[UT[j], 1:].max(1).mean()) if UT[j].any() else 0
+            G = net.backward(d); opt.step(net.P, G, lr); shadow.step(net)
+            hard[idx] = np.minimum(np.maximum(-np.log(p[np.arange(len(yb)), yb] + 1e-9) - 0.03, 0), 1.2)
             right = p.argmax(1) == yb; tl += L; ta += int(right[:batch // 2].sum())
         if cutshort:      # a round cut short is not kept: the state on disk is the last whole round, and the next start repeats this one
             with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='stopped', round=rnd, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))) + '\n')
             return 0
-        line = dict(round=rnd + 1, loss=round(tl / steps, 4), acc=round(ta / (steps * (batch // 2)), 4), lr=round(lr, 6), make_s=round(t1 - t0, 1), train_s=round(time.time() - t1, 1), store=n_store)
+        line = dict(round=rnd + 1, loss=round(tl / steps, 4), acc=round(ta / (steps * (batch // 2)), 4), lr=round(lr, 6), make_s=round(t1 - t0, 1), train_s=round(time.time() - t1, 1), store=n_store, **(dict(unread=round(tu / steps, 3)) if beside else {}))
         if DX is not None and ((rnd + 1) % 5 == 0 or rnd + 1 == rounds):
             r = evaluate(shadow.net, DX, DY, meta); line['dev'] = {k: round(v[0] / v[1], 4) for k, v in r.items()}
             if line['dev']['all'] > best:
