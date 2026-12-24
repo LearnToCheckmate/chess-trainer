@@ -51,7 +51,7 @@ const PINS=[
   ['TC-RV58c',G3,'36.e8=Q+','White’s excellent move. It makes a new queen with check, and mate comes within four moves whatever Black plays.',null],   // RE-KEYED [batch 18 RV82, the second audit's B1-07], and 27.Ra7+, 33.dxe6 and the discovered check below: a check is always named, and a threat the sentence before had found
   ['TC-RV58c',G5,'76...Qd6','Black’s excellent move. Mate comes within three moves whatever White plays.',null],
   ['TC-RV58d',G3,'33.dxe6','White’s best move. It wins Black’s bishop, and threatens mate in four, starting 34.e7. White is winning.',null],   // (must still) the audit's own correction: 33.dxe6 and 34.cxd6 really make a passed pawn; RE-KEYED [batch 18 RV82] 33.dxe6 says the mate it threatens, the larger thing, and 34.cxd6 holds the correction
-  ['TC-RV58d',G3,'34.cxd6','White’s best move. It wins Black’s pawn, and makes a passed pawn. White is winning.',null],
+  ['TC-RV58d',G3,'34.cxd6','White’s best move. It wins a pawn, and makes a passed pawn. White is winning.',null],
   ['TC-RV58d',G3,'35.e7','White’s excellent move. The passed pawn is one step from a queen, and mate comes within five moves whatever Black plays.',null],
   ['TC-RV58d',G3,'38.d7','White’s best move. The passed pawn is one step from a queen, and mate comes next move whatever Black plays.',null],
   ['TC-RV58d',G5,'61...f5','Black’s best move. The passed pawn is four steps from a queen. Black is winning.',null],

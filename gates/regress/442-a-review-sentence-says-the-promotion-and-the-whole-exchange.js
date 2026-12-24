@@ -73,7 +73,7 @@ function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].m
   if((q=/takes back on ([a-h][1-8])(?: and gets (.+?) for (.+?)(?=\.|, and (?!a |two |three )))?/.exec(l))){k('back on');if(!run.length||run[run.length-1].c===me)bad.push('nothing of the mover was just taken there');
     if(q[2]){if(again)bad.push('gives the result while the next move takes there again');const got=bag(run.filter(z=>z.c===me&&z.w).map(z=>z.w).concat([x])),gave=bag(run.filter(z=>z.c!==me&&z.w).map(z=>z.w));
       if(!eq(listOf(q[2]),minus(got,gave))||!eq(listOf(q[3]),minus(gave,got)))bad.push('gets '+q[2]+' for '+q[3]+', counted '+JSON.stringify(minus(got,gave))+' for '+JSON.stringify(minus(gave,got)));}}
-  if((q=/\bwins (?:White’s|Black’s|your|their) (pawn|knight|bishop|rook|queen)(?: for (a (?:pawn|knight|bishop|rook|queen)\b)?)?/.exec(l))){const f=/ for /.test(q[0]);k(f?'wins for':'wins');if(x!==NM[q[1]])bad.push('took a '+x);
+  if((q=/\bwins (?:White’s|Black’s|your|their|a(?= pawn\b)) (pawn|knight|bishop|rook|queen)(?: for (a (?:pawn|knight|bishop|rook|queen)\b)?)?/.exec(l))){const f=/ for /.test(q[0]);k(f?'wins for':'wins');if(x!==NM[q[1]])bad.push('took a '+x);
     if(!f&&owed<0)bad.push('says wins, and the mover was '+(-owed)+' down on the square');if(run.length&&owed<0&&owed+gain<2)bad.push('says wins, and the exchange nets '+(owed+gain));
     if(f&&!run.length&&((!again&&!last)||mover!==NM[(q[2]||'').replace(/^a /,'')]))bad.push('names a price nobody took');}
   if((q=/\b(trades|gives up) a (pawn|knight|bishop|rook|queen) for a (pawn|knight|bishop|rook|queen)/.exec(l))){k(q[1]);if(mover!==NM[q[2]]||x!==NM[q[3]])bad.push('a '+mover+' took a '+x);if(!again)bad.push('nothing was taken back');
@@ -83,7 +83,7 @@ function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].m
   if(/takes the new /.test(l)){k('new taken');if(!freshQ)bad.push('no promotion stood there');}
   if(m.promo){k('promotes');const w=/^[^.]*\. It (?:takes the (pawn|knight|bishop|rook|queen) and )?makes a new (knight|bishop|rook|queen)\b/.exec(l);
     if(!w||NM[w[2]]!==m.promo||(x?w[1]===undefined||NM[w[1]]!==x:w[1]!==undefined))bad.push('the promotion is not said first, with what it took ('+x+', '+m.promo+')');if(/passed pawn/.test(l))bad.push('a pawn that promoted is called passed');}
-  if((q=/puts a rook on the open ([a-h]) file/.exec(l))){k('open file');const c='abcdefgh'.indexOf(q[1]);if(mover!=='r'||m.tc!==c||m.fc===c||rv.positions[i+1].board.some(r=>r[c]&&r[c].t==='p'))bad.push('no rook came to an open '+q[1]+' file');}
+  if((q=/puts a rook on the open ([a-h])-file/.exec(l))){k('open file');const c='abcdefgh'.indexOf(q[1]);if(mover!=='r'||m.tc!==c||m.fc===c||rv.positions[i+1].board.some(r=>r[c]&&r[c].t==='p'))bad.push('no rook came to an open '+q[1]+' file');}
   if(/makes a passed pawn|the passed pawn is /i.test(l)){const was=free(pos.board,m.fr,m.fc,me),is=free(rv.positions[i+1].board,m.tr,m.tc,me),mk=/makes a passed/.test(l);k(mk?'makes passed':'pushes passed');if(mover!=='p'||!is||(mk?was:!was))bad.push('passed before it: '+was+', after it: '+is);
     const st=/the passed pawn is (\w+) steps? from a queen/i.exec(l),left=me==='w'?m.tr:7-m.tr;if(st&&['','one','two','three','four','five'].indexOf(st[1])!==left)bad.push('says '+st[1]+' steps from a queen, counted '+left);}   // RV58: a pawn passed already says how far it has to go
   if(!m.promo&&!/^[^.]*\. It (?:is double check, and |(?:stops|threatens) \S+ mate, and )?(?:takes|wins|trades|gives up|starts a trade)\b/.test(l))bad.push('a capture, and the sentence does not say it first');
@@ -127,18 +127,18 @@ L.run(async()=>{
   one('TC-RV49d','(must still) a knight given for a pawn is won',null,'e4 e5 Nf3 Nc6 Nxe5 Nxe5',5,'Black’s best move. It wins White’s knight for a pawn.',null);
   one('TC-RV49d','(must still) an unguarded queen is won','3q2k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 20','Rxd8+ Kh7',0,'White’s best move. It wins Black’s queen with check.',null);
   one('TC-RV49d','(must still) an unguarded rook is won','6k1/5ppp/8/3r4/8/5B2/5PPP/6K1 w - - 0 20','Bxd5',0,'White’s best move. It wins Black’s rook.',null);
-  one('TC-RV49d','(must still) the king takes the pawn after the queens are swapped: 1.Qf6+ Qxf6 2.exf6+ Kxf6','3q4/6k1/8/4P3/7Q/8/5PPP/6K1 w - - 0 1','Qf6+ Qxf6 exf6+ Kxf6',3,'Black’s best move. It wins White’s pawn.',null);
+  one('TC-RV49d','(must still) the king takes the pawn after the queens are swapped: 1.Qf6+ Qxf6 2.exf6+ Kxf6','3q4/6k1/8/4P3/7Q/8/5PPP/6K1 w - - 0 1','Qf6+ Qxf6 exf6+ Kxf6',3,'Black’s best move. It wins a pawn.',null);
   one('TC-RV49e','a rook taken by a knight nobody takes back is won, and no price is named','2r3k1/1p3ppp/3R4/8/2n5/8/2P1NPPP/2K5 b - - 0 22','Nxd6 c4 Nxc4',0,'Black’s best move. It wins White’s rook.',null);
   one('TC-RV49e','the same rook, and the knight is taken back: the price is in the sentence','2r3k1/1p3ppp/3R4/8/2n1N3/8/2P2PPP/2K5 b - - 0 22','Nxd6 Nxd6',0,'Black’s best move. It wins White’s rook for a knight.',null);
   one('TC-RV49e','a longer exchange is not named as one piece for another: 1.Nxf7 Rxf7 2.Bxf7+ Qxf7','r2q1rk1/ppp2ppp/8/6N1/2B5/8/PPP2PPP/R2Q2K1 w - - 0 19','Nxf7 Rxf7 Bxf7+ Kxf7',0,'White’s best move. It starts a trade on f7.',null);
   one('TC-RV49f','a pawn taken en passant and taken back is a swap of pawns',null,'e4 e6 e5 d5 exd6 Bxd6',5,'Black’s best move. It takes the pawn back and brings a bishop out, so material is even.',null);
   // what may follow the exchange is true too: a rook is put on an open file only when it comes from another one, and a pawn that was passed already is pushed, not made passed
   one('TC-RV49h','a rook that moves up the file it was on','r4r2/p1nb4/3k1p1p/1p1p1p2/2pP4/2P3N1/PP2RPPP/4R1K1 w - - 0 26','Re7',0,'White’s best move.',null);
-  one('TC-RV49h','(must still) a rook that comes to the open file','3r2k1/pp3ppp/8/8/8/8/PP3PPP/4R1K1 w - - 0 24','Rd1',0,'White’s best move. It attacks Black’s rook on d8, and puts a rook on the open d file.',null);
+  one('TC-RV49h','(must still) a rook that comes to the open file','3r2k1/pp3ppp/8/8/8/8/PP3PPP/4R1K1 w - - 0 24','Rd1',0,'White’s best move. It attacks Black’s rook on d8, and puts a rook on the open d-file.',null);
   one('TC-RV49h','62...h5 of the audit\'s long game: the pawn was passed before it moved','8/8/7p/4kp2/4b3/8/8/3K4 b - - 0 62','h5',0,'Black’s best move. The passed pawn is four steps from a queen.',null);
   one('TC-RV49h','4...cxd4 of one of his games: the pawn is taken there next, so it stands in no center','rnbqkbnr/pp3ppp/4p3/2pp4/3P4/2P1PN2/PP3PPP/RNBQKB1R b KQkq - 0 4','cxd4 exd4',0,'Black’s best move. It trades pawns.',null);
   one('TC-RV49h','(must still) 5.exd4, the take-back that stays','rnbqkbnr/pp3ppp/4p3/2pp4/3P4/2P1PN2/PP3PPP/RNBQKB1R b KQkq - 0 4','cxd4 exd4 Nc6',1,'White’s best move. It takes the pawn back and puts a pawn in the center, so material is even.',null);
-  one('TC-RV49h','(must still) a pawn that takes the last pawn in its way','8/5k2/8/3p4/4P3/8/5K2/8 w - - 0 50','exd5',0,'White’s best move. It wins Black’s pawn, and makes a passed pawn.',null);
+  one('TC-RV49h','(must still) a pawn that takes the last pawn in its way','8/5k2/8/3p4/4P3/8/5K2/8 w - - 0 50','exd5',0,'White’s best move. It wins a pawn, and makes a passed pawn.',null);
   // the engine line's words count the exchange too
   {const rv=play(null,D4),u=rv.plies.map(p=>E.fxU(p.move));let r=[];try{r=(E.explainLine(E.toFEN(rv.positions[0]),u,12,1)||[]).map(x=>x.why);}catch(e){r=['THREW '+e.message];}
    L.say(r[10]==='takes back on d4, so the queens are traded'&&!/wins/.test(r[10]),'TC-RV49f the engine line in words: 6.Nxd4 "'+r[10]+'" (it read "wins the queen")',r.slice(7));

@@ -90,7 +90,7 @@ function unit(){
   // k: what he could have won against what he now loses (RV51 put the loss first whatever the two were worth)
   {const g=E.fromFEN('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19'),G=play(['Bh4','Qh5'],g);const o=(bm)=>({base:36,uc:'w',a:{loss:430,evalBefore:0.6,evalAfter:-3.7,bestMove:E.findMoveBySAN(g,bm)},next:{bestMove:E.findMoveBySAN(G.positions[1],'Qh5')}});
     eq('k','19.Bh4 with 19.Nxg5 on the board, a queen for a knight',say(G,0,'Blunder',o('Nxg5')),'A blunder. Your knight could take their queen: 19.Nxg5.');
-    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: Bishop and queen both aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
+    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: a bishop and a queen now aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
 }
 
 // ── the screen: a review that stops, its words, and what Try again starts from; a set-up game's graph and take; a Black player's old card ───────────────────────────────────
