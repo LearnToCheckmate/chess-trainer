@@ -118,7 +118,8 @@ const STEPS=[
   ['all fifteen',{opened:FIVE,seen:all15,days:day1(all15)}]];
 async function steps(geo){const T=NAME[geo]+': ',b=await start(geo,'steps'),rowMax=geo==='se'?72:60;let k=0;
   for(const [say,s] of STEPS){k++;const S=Object.assign({slate:FIVE},s),want=model(S);
-    try{await put(b,S);await toPlan(b);const got=await readPlan(b);if(k===1||k===2||k===6||k===7)await b.shot('557-hm22-plan-'+k+'-'+geo);
+    try{await put(b,S);await toPlan(b);const got=await readPlan(b);if(k===6){await b.page.evaluate(n=>{const e=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&(x.textContent||'').trim()===n&&x.getBoundingClientRect().width>1);if(e)e.scrollIntoView({block:'center'});},FIVE[4]);await b.settle(300);}   // the plan's last row, its tallest, stands under the first screen
+      if(k===1||k===2||k===6||k===7)await b.shot('557-hm22-plan-'+k+'-'+geo);
       const off=[];if(!got)off.push('no plan');else{if(got.head!==want.head)off.push('the head line reads "'+got.head+'" and not "'+want.head+'"');want.rows.forEach((w,i)=>{const g=got.rows[i]||{};if(g.words!==w.words)off.push(w.n+' reads "'+g.words+'" and not "'+w.words+'"');if(g.button!==w.button)off.push(w.n+' has '+(g.button?'the button '+g.button:'no button')+' and not '+(w.button||'none'));});
         if(got.level!==want.level||got.next!==want.level)off.push('Level 1 complete is '+(got.level?'':'not ')+'there');}
       L.say(!!got&&off.length===0,T+'TC-HM22f step '+k+', '+say+': "'+want.head+'", '+want.rows[0].n+' "'+want.rows[0].words+'" '+(want.rows[0].button||'no button')+(want.level?', and Level 1 complete':'')+few(off),off);
@@ -163,7 +164,8 @@ async function setup(geo,live){const T=NAME[geo]+(live?', with a game in progres
     const s=await b.page.evaluate(()=>{const sh=document.querySelector('[data-ct="setup-sheet"]'),sw=document.querySelector('[data-ct="setup-coach"]');if(!sh||!sw)return null;const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=(x)=>Math.round(x*10)/10;
       const e=[...sh.querySelectorAll('div,span')].find(x=>x.children.length===0&&/^Notes, hints /.test(tx(x))&&x.getBoundingClientRect().height>1),q=sw.getBoundingClientRect(),r=e&&e.getBoundingClientRect();
       const ck=[...sh.querySelectorAll('div,span')].find(x=>x.children.length===0&&/^3\+1 means /.test(tx(x))&&x.getBoundingClientRect().height>1),kr=ck&&ck.getBoundingClientRect();
-      const rows=[...sh.children].filter(c=>c.getAttribute('data-ct')!=='setup-build'&&c.getBoundingClientRect().height>0),off=rows.filter(c=>c.getBoundingClientRect().bottom>innerHeight+0.5).map(c=>tx(c).slice(0,30));
+      const flat=(e)=>[].concat(...[...e.children].map(c=>getComputedStyle(c).display==='contents'?flat(c):[c]));   // LY27: on a phone held sideways the level, the colour and the clock stand in the two halves by themselves, their wrappers draw no box; their own rows are read
+      const rows=flat(sh).filter(c=>c.getAttribute('data-ct')!=='setup-build'&&c.getBoundingClientRect().height>0),off=rows.filter(c=>c.getBoundingClientRect().bottom>innerHeight+0.5).map(c=>tx(c).slice(0,30));
       const st=document.querySelector('[data-ct="setup-start"]'),z=st&&st.getBoundingClientRect(),h=z&&document.elementFromPoint(z.left+z.width/2,z.top+z.height/2);
       return {clock:ck?{l:r1(kr.left),pt:parseFloat(getComputedStyle(ck).fontSize)}:null,t:e?tx(e):'',line:e?{l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),pt:parseFloat(getComputedStyle(e).fontSize),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}:null,sw:{b:r1(q.bottom),h:r1(q.height)},say:sw.getAttribute('aria-label')||'',rows:rows.length,rowNames:rows.map(c=>tx(c).slice(0,24)),off,resume:rows.some(c=>/^Resume your game/.test(tx(c)))||/Resume your game/.test(tx(sh)),start:!!h&&(h===st||st.contains(h)),scroll:sh.parentElement.scrollTop,vw:innerWidth};});
     await b.shot('557-hm22-setup-'+geo+(live?'-live':''));
