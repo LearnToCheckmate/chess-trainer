@@ -1,0 +1,57 @@
+{
+ "summary": {
+  "file": "pics/summary.webp",
+  "md5": "2c5c3e04e44ebc5bd2776477f393b4b7",
+  "bytes": 32274,
+  "w": 750,
+  "h": 960,
+  "quality": 0.82,
+  "build": "#557",
+  "bundle": "242002eaaddd",
+  "words": "Game review ☰ Coach's take Most trouble came in the opening. The toughest moment was 5... xd1. It allows mate in two: 6. xf7 with check, e7 7. d5 mate. less ▴ Robin vs Sam · 1-0 📖 Philidor Defense White 97.6 % Accuracy Black 44.7 % Accuracy White Black Brilliant 1 0 Great 2 0"
+ },
+ "review": {
+  "file": "pics/review.webp",
+  "md5": "9adfc0cb1537a27e2d146ab885bd85a1",
+  "bytes": 44176,
+  "w": 560,
+  "h": 1213,
+  "quality": 0.82,
+  "build": "#557",
+  "bundle": "242002eaaddd",
+  "words": "Game review ⋯ ☰ . c3 g6 ?! 5 . xe5 !! xd1 ?? 6 . why ♚ Sam +1.7 6 5 4 3 b f g Brilliant !! ♔ Robin + 1 Black's best 3 1 dxe5 +1.7 2 Be6 +1.9 3 d5 +2.8"
+ },
+ "puzzle": {
+  "file": "pics/puzzle.webp",
+  "md5": "86dfa1117c56b2a695bbc960f7ce347b",
+  "bytes": 19466,
+  "w": 750,
+  "h": 960,
+  "quality": 0.82,
+  "build": "#557",
+  "bundle": "242002eaaddd",
+  "words": "8 6 5 4 3 Puzzles ☰ 🎯 White to move: mate in 2 Back-rank mate Easy"
+ },
+ "lesson": {
+  "file": "pics/lesson.webp",
+  "md5": "971b194673c6f6e5bff259c80b8d4449",
+  "bytes": 34914,
+  "w": 750,
+  "h": 960,
+  "quality": 0.82,
+  "build": "#557",
+  "bundle": "242002eaaddd",
+  "words": "Italian Game ☰ 3. Bc4 The Italian bishop, aimed at f7. Black's softest square. 3 . c4 : The Italian bishop, aimed at f7. Black's softest square. e5 2 . f3 c6 3 . c4 c5 4 . c3 f6 5 . 6 5 4 3"
+ },
+ "play": {
+  "file": "pics/play.webp",
+  "md5": "bfe2a3ca709c0b328806abd48cabe667",
+  "bytes": 28444,
+  "w": 750,
+  "h": 960,
+  "quality": 0.82,
+  "build": "#557",
+  "bundle": "242002eaaddd",
+  "words": "🏠 Play The knight on f6 attacks your pawn on e4. ☰ +1.1 Pip 500 6 5 4 3 MOVES 1 . e4 c6 2 . f3 f6"
+ }
+}

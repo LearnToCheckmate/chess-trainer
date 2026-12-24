@@ -3400,25 +3400,49 @@ function replyRead(pos,last){
     return null;
   }catch(e){return null;}
 }
+/* batch 18 PZ21 (jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23; the second app audit of 23 Dec 2026, B3-01, 02, 06 to 09, 12 and 13): A HINT FITS THE MOVE IT IS ABOUT. The reading below
+   named what it met first on the board, whatever the move did. The rules it keeps now, for the hints of the puzzles, of the mistakes drill and of a game, and for the line of a solved card:
+     IN CHECK ONLY THE CHECK MATTERS (_crOut): the hint says he is in check first, and how the best move ends it - the king steps away, a piece goes in between, the piece that gives it is taken.
+     42 puzzles start in check and no hint said so; the drill explained a king's step out of check as "looks after the pawn on c7".
+     A DANGER IS NAMED ONLY WHERE THE MOVE IS NO CHECK. "They threaten Qxg2 mate. Stop that first." stood over 22 answers that are a check of his own, and who did what it says was told he was wrong.
+     "LOOK AFTER IT" stands only for a quiet move whose piece guards the named one from where it lands, or stands in the attacker's way. This was PZ19's rule for the puzzles (pzLookOff); the drill and the game read it here too.
+     A CHECK BELONGS TO THE PIECE THAT GIVES IT (_checkBy). Where a piece steps aside and the one behind it gives the check, the hint says so: "Your pawn has a check" stood over boards where no pawn has one.
+     "SHORT OF DEFENDERS" is said of a piece attacked by more men than guard it. A guarded queen is lost to a smaller piece, whatever guards her, and that is what the hint says then. */
+// the man of `me` that gives check on a board where the other king stands in check: the one that has just landed on r,c, when it does itself; else the one it has uncovered
+function _checkBy(b,me,r,c){const K=findKing(b,opp(me));if(!K)return null;const p=b[r]&&b[r][c];if(p&&p.c===me&&moveHits(b,r,c,K[0],K[1]))return {r,c,t:p.t,own:true};
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=b[i][j];if(q&&q.c===me&&moveHits(b,i,j,K[0],K[1]))return {r:i,c:j,t:q.t,own:false};}return null;}
+// what a capture nets, in pawns: the man it takes, less what they win back on that square; 0 where it takes nothing
+function _mvCapNet(pos,g2,mv){const x=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null);return x?(SEEVAL[x.t]||0)-Math.max(0,seeSq({...g2,turn:opp(pos.turn)},mv.tr,mv.tc,opp(pos.turn))):0;}
+// how many men of `side` bear on r,c, and what the cheapest of them is worth
+function _bearing(b,r,c,side){let n=0,lo=99;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const p=b[i][j];if(p&&p.c===side&&moveHits(b,i,j,r,c)){n++;lo=Math.min(lo,p.t==='k'?99:(SEEVAL[p.t]||0));}}return {n,lo};}
+// the reading of a move that answers a check
+const IN_CHECK='You are in check. ';
+function _crOut(pos,mv,san){const pc=pos.board[mv.fr][mv.fc],cap=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),nm=(t)=>PNAME[t]||'piece';
+  if(cap)return {k:'trade',hint:IN_CHECK+'Their '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc))+' can be taken: take it with the '+nm(pc.t)+'.',say:san+' takes the '+nm(cap.t)+' and ends the check.'};
+  return pc.t==='k'?{k:'incheck',hint:IN_CHECK+'Find the right square for the king.',say:san+' gets out of check.'}:{k:'incheck',hint:IN_CHECK+'Put a piece in the way.',say:san+' blocks the check.'};}
 function concreteRead(pos,mv){
   try{
     if(!pos||!mv)return null;
     const me=pos.turn,them=opp(me);const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc];if(!pc)return null;
     const g2=makeMove(pos,mv);if(!g2)return null;
     const san=toSAN(pos,mv,g2.board).replace(/[+#]$/,'');
-    const st2=getStatus(g2);const nm=(t)=>PNAME[t]||'piece';
-    if(st2==='checkmate')return {k:'mate1',hint:'There is mate in one.',say:san+' is mate.'};
+    const st2=getStatus(g2);const nm=(t)=>PNAME[t]||'piece';const inChk=isInCheck(pos.board,me);
+    if(st2==='checkmate')return {k:'mate1',hint:inChk?IN_CHECK+'The right way out is mate.':'There is mate in one.',say:san+' is mate.'};
     /* #550 jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13: a fresh checker found Nc6 on 1r1q2k1/5ppp/8/4N3/8/8/5PPP/6K1 w read as
        a fork of the queen and the rook while Rb1 mates. A move that lets them mate in one sets up nothing, so NO reading is said for it - not
        the fork, mate-threat and pin readings the job names, and not the older ones either: with the fork silenced the same Nc6 fell through
        to 'Their rook on b8 is short of defenders. Attack it.', the same advice on the same mated move. null keeps the caller's general line. */
-    if(_mateInOne(g2))return null;
+    if(_mateInOne(g2))return inChk?_crOut(pos,mv,san):null;   /* PZ21: that he is in check, and how the move ends it, is so whatever comes after */
     let _m2=false;try{const rs=getLegal(g2);_m2=rs.length>0&&rs.length<=40&&rs.every(r=>{const g3=makeMove(g2,r);return g3&&!!_mateInOne(g3);});}catch(e){_m2=false;}
-    if(_m2)return {k:'mate2',hint:'There is mate in two'+(st2==='check'?', and it starts with a check.':'.'),say:san+' forces mate in two.'};
+    if(_m2)return {k:'mate2',hint:inChk?IN_CHECK+'The right way out mates in two.':'There is mate in two'+(st2==='check'?', and it starts with a check.':'.'),say:san+' forces mate in two.'};
     const _ft=(()=>{if(st2!=='check')return null;let ft=[];try{ft=forkTargets(pos,mv)||[];}catch(e){ft=[];}const a=ft.filter(t=>t!=='k'&&t!=='king')[0];if(!a)return null;const t=PNAME[a]?a:(Object.keys(PNAME).find(k=>PNAME[k]===a)||null);if(!t)return null;
       if(seeSq({...g2,turn:them},mv.tr,mv.tc,them)>0)return null;let sq='';for(let r=0;r<8&&!sq;r++)for(let c=0;c<8;c++){const x=g2.board[r][c];if(x&&x.c===them&&x.t===t&&moveHits(g2.board,mv.tr,mv.tc,r,c)){sq=rc2sq(r,c);break;}}return {t,sq};})();
-    if(_ft)return {k:'forkcheck',hint:'Your '+nm(pc.t)+' has a check that also hits the '+nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'')+'.',say:san+' checks the king and attacks the '+nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'')+'.'};
-    if(!isInCheck(pos.board,me)){
+    /* PZ21: who gives the check. by.own: the man that moves; else the one behind it, and a castle's is the rook's */
+    const _by=st2==='check'?_checkBy(g2.board,me,mv.tr,mv.tc):null,_off=!!_by&&!_by.own,_cast=!!mv.castle;
+    if(inChk){const net=_mvCapNet(pos,g2,mv);if(net>0){const o=_crOut(pos,mv,san),x=pos.board[mv.tr][mv.tc]||{t:'p'},back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);return {k:'take',hint:o.hint,say:san+' wins the '+nm(x.t)+(back>0?' for the '+nm(pc.t):'')+'.'};}return _crOut(pos,mv,san);}
+    if(_ft){const on=nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'');return _off&&!_cast?{k:'forkcheck',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check, and the '+nm(pc.t)+' hits the '+on+'.',say:san+' uncovers a check from the '+nm(_by.t)+' and attacks the '+on+'.'}
+      :{k:'forkcheck',hint:'Your '+nm(pc.t)+' has a check that also hits the '+on+'.',say:san+' checks the king and attacks the '+on+'.'};}
+    if(st2!=='check'){   /* PZ21: his own check comes before their threat */
       const gN={...pos,turn:them,ep:null};const thr=_mateInOne(gN);
       if(thr&&!_mateInOne(g2)){const ts=toSAN(gN,thr,applyMove(gN.board,thr)).replace(/[+#]$/,'');return {k:'threat',hint:'They threaten '+ts+' mate. Stop that first.',say:san+' stops '+ts+' mate.'};}
     }
@@ -3428,7 +3452,7 @@ function concreteRead(pos,mv){
       const back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);const net=(SEEVAL[cap.t]||0)-Math.max(0,back);
       if(net>0)return {k:'take',hint:'Their '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc))+' can be taken. Take it with the '+nm(pc.t)+'.',say:san+' wins the '+nm(cap.t)+(back>0?' for the '+nm(pc.t):'')+'.'};
     }
-    if(pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){
+    if(st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
       const a=_cheapAttacker(pos.board,mv.fr,mv.fc,them);
       if(a&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0)return {k:'save',hint:'Your '+nm(pc.t)+' on '+rc2sq(mv.fr,mv.fc)+' is under attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'. Move it out.',say:san+' moves the '+nm(pc.t)+' out of the attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'.'};
     }
@@ -3470,15 +3494,21 @@ function concreteRead(pos,mv){
     }
     const safe=seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0;
     if(st2==='check'&&safe){
+      if(_cast)return {k:'check',hint:'Look at castling: it gives check.',say:san+' gives check.'};
+      if(_off)return {k:'check',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check.',say:san+' uncovers a check from the '+nm(_by.t)+'.'};
       return {k:'check',hint:'There is a safe check with your '+nm(pc.t)+'.',say:san+' is a safe check.'};
     }
     if(safe){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g2.board[r][c];if(!t||t.c!==them||t.t==='k'||t.t==='p')continue;
       if(moveHits(g2.board,mv.tr,mv.tc,r,c)&&!moveHits(pos.board,mv.fr,mv.fc,r,c)&&seeSq({...g2,turn:me,ep:null},r,c,me)>0)
-        return {k:'attack',hint:'Their '+nm(t.t)+' on '+rc2sq(r,c)+' is short of defenders. Attack it.',say:san+' attacks the '+nm(t.t)+' on '+rc2sq(r,c)+', which is short of defenders.'};}}
+        {const P=nm(t.t)+' on '+rc2sq(r,c),A=_bearing(g2.board,r,c,me),G=_bearing(g2.board,r,c,them);   /* PZ21: attacked by more men than guard it, or by a smaller one */
+          if(A.n>G.n)return {k:'attack',hint:'Their '+P+' is short of defenders. Attack it.',say:san+' attacks the '+P+', which is short of defenders.'};
+          if((SEEVAL[pc.t]||0)<(SEEVAL[t.t]||0))return {k:'attack',hint:'Their '+P+' can be attacked by a smaller piece.',say:san+' attacks the '+P+' with a smaller piece.'};
+          return {k:'attack',hint:'Their '+P+' can be attacked.',say:san+' attacks the '+P+'.'};}}}
     /* #550 measured on ten of his own cards (his games, the review's Mistake and Blunder grades): 6 of 10 fell to the general line, and four of
        those six were an even trade the best move takes or a guard it puts on an attacked piece. Both are said now, last. */
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc))continue;
+    if(!cap&&st2!=='check')for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc))continue;
       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them);
+        if(!moveHits(g2.board,mv.tr,mv.tc,r,c)&&!(a&&!moveHits(g2.board,a.r,a.c,r,c)))continue;   /* PZ19's rule, PZ21: the piece that moves guards it, or stands in the attacker's way */
         return {k:'defend',hint:'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked'+(a?(' by the '+nm(a.t)+' on '+rc2sq(a.r,a.c)):'')+'. Look after it.',say:san+' looks after the '+nm(t.t)+' on '+rc2sq(r,c)+'.'};}}
     if(cap&&cap.c===them){const sqC=mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc);
       return {k:'trade',hint:'Their '+nm(cap.t)+' on '+sqC+' can be taken: take it, even though it can be taken back.' /* #553 B3 (Amber: flags/amber-553-puzzle-hints-fit-three-lines): shorter so a puzzle hint carrying it fits the 3 lines a short phone's header draws (g6 at 320) */,say:san+' takes the '+nm(cap.t)+' on '+sqC+'.'};}
@@ -3493,7 +3523,7 @@ function concreteRead(pos,mv){
    ("You played something special here - a sacrifice or a precise blow."). It now says WHAT can be given or left, from the card's own
    position: a piece offered with check, a piece offered, or one of his pieces left attacked while something better is played; otherwise
    the concrete reading; null keeps the old line. It names the piece, never the move. missed: the wording for a Brilliant he did not play. */
-function brilHint(pos,mv,missed){
+function brilHint(pos,mv,missed,who){
   try{
     if(!pos||!mv)return null;const me=pos.turn,them=opp(me);const pc=pos.board[mv.fr][mv.fc];if(!pc)return null;
     const g2=makeMove(pos,mv);if(!g2)return null;const st=getStatus(g2);const nm=(t)=>PNAME[t]||'piece';
@@ -3508,7 +3538,7 @@ function brilHint(pos,mv,missed){
     if(offered)return 'Your '+nm(pc.t)+on+(missed?' could be given up here, and it held.':' can be given up here, and it holds.');
     for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||t.t==='p'||(r===mv.fr&&c===mv.fc))continue;
       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)>0)
-        return 'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked. '+(missed?'There was something better than saving it.':'You found something better than saving it.');}
+        return 'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked. '+(missed?'There was something better than saving it.':who?'There is something better than saving it.'/* PZ21: a famous game's card, or a followed player's */:'You found something better than saving it.');}
     const cr=concreteRead(pos,mv);if(cr&&cr.hint)return /\b[a-h][1-8]\b/.test(cr.hint)?cr.hint:(cr.hint.replace(/\.?$/,'')+': look at your '+nm(pc.t)+on+'.');   /* #550 (same job): a reading that names no square gets the piece and its square */
     void lead;return null;
   }catch(e){return null;}
@@ -3517,7 +3547,7 @@ function brilHint(pos,mv,missed){
    agree on (drillFxRead's thr): 'attacks the queen on c6, which is short of defenders' -> 'attacks the queen on c6'; 'wins the knight (for the
    bishop)' -> 'takes the knight'; 'forks' -> 'attacks'; a check that also hits a piece and a pin name no win and are kept. */
 function drillThreatSay(cr){try{if(!cr||!cr.say)return null;let s=cr.say,h=cr.hint;
-  if(cr.k==='attack'){s=s.replace(/, which is short of defenders\.$/,'.');h=h&&h.replace(/^Their (\w+) on ([a-h][1-8]) is short of defenders\. Attack it\.$/,'Their $1 on $2 can be attacked.');}
+  if(cr.k==='attack'){s=s.replace(/(, which is short of defenders| with a smaller piece)\.$/,'.');h=h&&h.replace(/^Their (\w+) on ([a-h][1-8]) (is short of defenders\. Attack it|can be attacked by a smaller piece)\.$/,'Their $1 on $2 can be attacked.');}   /* PZ21: a smaller piece is a win said, too */
   else if(cr.k==='take')s=s.replace(/ wins the (\w+)(?: for the \w+)?\.$/,' takes the $1.');
   else if(cr.k==='fork')s=s.replace(/ forks /,' attacks ');
   return {...cr,k:cr.k+'-thr',say:s,hint:h};}catch(e){return null;}}
@@ -3536,7 +3566,7 @@ function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
     const X=D?drillFxRead(pos,bestMv,playedMv,D):null;
     if(X){const bs=bestMv?toSAN(pos,bestMv,applyMove(pos.board,bestMv)).replace(/[+#]$/,''):'';
       if(X.mate&&!(cr&&/^mate[12]$/.test(cr.k)))cr={k:'fxmate',say:bs+(X.mate===1?' is mate.':(X.mate>FX_MATE_SAY_MAX?' starts a forced mate.':(' forces '+fxMateIn(X.mate)+'.')))};
-      else if(cr&&/^(take|fork|forkcheck|pin|attack)$/.test(cr.k)&&!X.wins)cr=X.thr?drillThreatSay(cr):null;   /* q7 (b): the review's line wins it and a deeper search does not - the threat, not the win */
+      else if(cr&&/^(take|fork|forkcheck|pin|attack)$/.test(cr.k)&&!X.wins)cr=X.thr?drillThreatSay(cr):isInCheck(pos.board,pos.turn)?_crOut(pos,bestMv,bs)/* PZ21 */:null;   /* q7 (b): the review's line wins it and a deeper search does not - the threat, not the win */
       if(X.allows&&!/\bmate\b/.test(two||'')&&playedMv)two=ps+' allows '+fxMateIn(X.allows)+'.';
       const A0=cr?cr.say:old1;if((X.mate||X.allows)&&(A0+' '+(two||old2)).trim().length>WHY_DRILL_MAXW)return (X.mate?A0:(two||old2));}
     if(!cr&&!two)return oldWhy||'';
@@ -3557,7 +3587,10 @@ function mistakeHint(pos,bestMove,playedMv,D){
     /* the hint is held to the SAME refutation test as the sentence (#426 antagonist B, P0-2): on the
        reference game it said "One move can hit two things at once" and pointed at a queen give-away. */
     const shape=whyShape(pos,bestMove,playedMv);
-    if(!shape)return 'No tactic to spot here: look for the move that improves your worst piece.';
+    /* PZ21 (B3-13): the second half says the kind of move the answer is - with only kings and pawns left there is no worst piece - and a check of his own is no quiet move */
+    const pt=((pos.board[bestMove.fr]||[])[bestMove.fc]||{}).t,quiet='No tactic to spot here: '+(pt==='p'?'look for a pawn move.':bestMove.castle?'think about where your king is safe.':pt==='k'?'look for a king move.':'look for the move that improves your worst piece.');
+    if(/[+]$/.test(typeof toSAN==='function'?toSAN(pos,bestMove,applyMove(pos.board,bestMove)):''))return 'A check works here'+(seeSq({...makeMove(pos,bestMove),turn:opp(pos.turn)},bestMove.tr,bestMove.tc,opp(pos.turn))>0?', even though it gives up your '+(PNAME[pt]||'piece'):'')+'.';
+    if(!shape)return quiet;
     let mo=[];try{mo=moveMotifs(pos,bestMove)||[];}catch(e){mo=[];}
     const has=(m)=>mo.indexOf(m)>=0;
     if(has('mate'))return 'There is a forcing line here, and it ends the game.';
@@ -3565,9 +3598,15 @@ function mistakeHint(pos,bestMove,playedMv,D){
     if(has('discovered check'))return 'Moving one piece can uncover another.';
     if(has('promotion'))return 'A pawn is closer to the end than it looks.';
     if(shape===' wins material')return 'There is material to be taken here.';
-    return 'No tactic to spot here: look for the move that improves your worst piece.';
+    return quiet;
   }catch(e){return '';}
 }
+/* THE HINT OF A CARD OF THE MISTAKES DRILL, read from its own position when it is shown, old cards too (#550 HEX-T-01 and item (89)): the card keeps the words of the day it was saved, and they
+   said "Look after it" of a move that does not. A hint somebody wrote by hand is kept (CARD_HINTS knows every line this file has ever written one with). PZ21: every such line is read again,
+   not the general ones alone, so what is mended here is mended on the cards he already has. */
+const CARD_HINTS=/^(No tactic to spot here|There is a forcing line here|One move can hit two things|Moving one piece can uncover|A pawn is closer to the end|There is material to be taken|Look for the most forcing or solid option|There is mate in |They threaten |One move sets up a mate threat|There is a safe check|A check works here|You are in check|Look at castling|Move your (pawn|knight|bishop|rook|queen|king): |Their (pawn|knight|bishop|rook|queen) on [a-h][1-8] (can be |is short of )|Your (pawn|knight|bishop|rook|queen|king)( on [a-h][1-8])? (has a check|is under attack|is attacked|can attack|can pin))/;
+function cardHint(m,g){if(m.hint&&!CARD_HINTS.test(m.hint))return m.hint;let h='';try{const bm=uciToMove(g,m.uci);let pm=null;try{pm=m.played?findMoveBySAN(g,m.played):null;}catch(e){pm=null;}h=bm?mistakeHint(g,bm,pm,m.fx||null):'';}catch(e){h='';}
+  return h||m.hint||'There was a better move than the one you chose. Look for the most forcing or solid option.';}
 /* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01; his question of 24 Nov, B14-Q9): EVERY SAVED MISTAKE
    CARD CARRIES A TYPE - what kind of move he missed - so the list can later be drilled or capped by kind. One short fixed list, and ONE
    function that reads it from what every card has always carried (its position and its better move), so a card captured today and a card
@@ -3591,7 +3630,7 @@ const MISTAKE_TYPES_V=2;
 const MISTAKE_V1_DEF=/^defen[c]e$/;   /* the version-1 key, as a pattern: gate 148's player-words scan reads every string in the bundle, and a string (even 'defen'+'ce', which the bundler folds back into one) would carry the British spelling it exists to catch */
 function mistakeMigrate(c){return (!!c&&typeof c==='object'&&c.typeV===1)?{...c,type:(typeof c.type==='string'&&MISTAKE_V1_DEF.test(c.type))?'defense':c.type,typeV:MISTAKE_TYPES_V}:c;}
 function mistakeMigrateList(list){if(!Array.isArray(list)||!list.some(c=>c&&c.typeV===1))return list;return list.map(mistakeMigrate);}
-const MISTAKE_TYPE_OF={mate1:'mate',mate2:'mate',fxmate:'mate',matethreat:'mate',fork:'fork',forkcheck:'fork',pin:'pin',take:'material',attack:'material',trade:'material',save:'defense',defend:'defense',threat:'defense',check:'check'};
+const MISTAKE_TYPE_OF={mate1:'mate',mate2:'mate',fxmate:'mate',matethreat:'mate',fork:'fork',forkcheck:'fork',pin:'pin',take:'material',attack:'material',trade:'material',save:'defense',defend:'defense',threat:'defense',incheck:'defense'/* PZ21 */,check:'check'};
 function mistakeType(fen,uci){
   try{
     if(!fen||!uci)return null;const pos=fromFEN(fen);const mv=uciToMove(pos,String(uci));if(!mv)return null;
@@ -5737,7 +5776,13 @@ const revSev=(g)=>(g&&g.cls&&REV_SEV[g.cls.label])||0;
 async function revLookAgain(res,X,grade,kept,run,own){const ask=revAgainAsk(res,X,grade),old=kept||{},p={},need=[];for(const k of ask.p)if(old[k])p[k]=old[k];else need.push(k);
   const got=need.length?await run(need,ask.i):null;for(const k of need){const v=got&&got[k];if(revGot(v)&&!(v.dp!=null&&v.dp<=own))p[k]=revRead(res,k,v);}
   const i=ask.i.filter(k=>(p[k]||p[revAfter(X.F,X.N,k)])&&revSev(revGradePly(res,revPairs(res,X.n,{i:[k],p,e:X.e},X.F),k,false,null))<revSev(grade(k)));
-  return {ag:{i,p,...(X.e?{e:X.e}:{})},alone:ask.p.length,searched:need.length};}
+  return {ag:{i,p,...(X.e?{e:X.e}:{})},alone:ask.p.length,searched:need.length,left:need.filter(k=>!revGot(got&&got[k]))};}   /* RV68: left - the positions no engine finished */
+/* RV68 (batch 18; jobs/a-second-review-of-the-same-game-gives-the-same-grades-2026-12-23, the app audit's A8-15): A SLOW PHONE'S REVIEW IS THE SAME REVIEW. Every search a grade rests on
+   goes to a set depth, never for a set time, and one that does not finish is asked again: the first pass did that (its groups, then the analysis engine), the second look did not - one
+   try, and a phone too busy for it kept the first numbers' grade for good, where another phone, or the same one an hour later, says a milder one. revAskOn is that one rule for one
+   position: tries are the engines to ask, in turn, a wait before each but the first; the first finished answer is the answer (each search starts from a cleared table, so it does not
+   matter which engine gives it, or when). null when none finished it, or when the review was stopped. */
+async function revAskOn(tries,stopped,wait){for(let a=0;a<tries.length;a++){if(a&&wait)await wait(a);if(stopped&&stopped())return null;let r=null;try{r=await tries[a]();}catch(e){r=null;}if(r&&r.ok)return r;}return null;}
 /* RV73 part 2 (batch 18; his answer A to question 290, Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says
    what changed): A REVIEW HE ALREADY HAS GETS THE SECOND LOOK ONCE, WHEN HE OPENS IT. A review kept before the second look existed has no entry.ag: its 42...Qg3+ stayed a Mistake
    and its drill card stayed, while a fresh review of the same game calls the move Excellent. Opened, such a review comes up at once from its own numbers, as before. Where those
@@ -6636,12 +6681,20 @@ function pzMissNote(p,g,mv){
   }catch(e){}
   return null;
 }
-/* batch 18 PZ19 (the app audit's A8-09): "LOOK AFTER IT" ONLY WHERE THE ANSWER LOOKS AFTER IT. concreteRead's last reading names a piece of his that is attacked before the move and safe
-   after it, and 67 of the 890 puzzles opened with it, 62 of them on an answer that does something else: a check (40), a capture (16), a way out of check (4) or a quiet move whose piece does
-   not guard the named one (2) - "Your pawn on a6 is attacked by the knight on c5. Look after it.", and the answer is a rook check on f1. true: the reading is not about the move, so the
-   hint says the move's own kind. It stands only for a quiet move, he not being in check, whose piece guards the named one from where it lands. */
-const pzLookOff=(g,d,cr)=>{if(!cr||cr.k!=='defend')return false;const q=/^Your \w+ on ([a-h])([1-8]) /.exec(cr.hint||'');return d.st==='check'||!!d.cap||isInCheck(g.board,g.turn)||!q||!moveHits(d.g2.board,d.m.tr,d.m.tc,8-(+q[2]),FILES.indexOf(q[1]));};
-const _pzInCheck=(d)=>'You are in check. '+(d.pc.t==='k'?'Find the right square for the king.':'Put a piece in the way.');
+/* batch 18 PZ19 (the app audit's A8-09): "LOOK AFTER IT" ONLY WHERE THE ANSWER LOOKS AFTER IT: 67 of the 890 puzzles opened with it, 62 of them on an answer that does something else. The rule
+   stands in concreteRead itself since PZ21, and so does the one for a player in check, so the drill and a game keep them too. */
+/* batch 18 PZ21 (B3-06): A MATE HINT SAYS SOMETHING THE TASK DOES NOT. "Black to move: mate in 1", and the hint said "There is mate in one." (76 puzzles, and the last move of 217 more). Where the
+   task names the mate the hint gives one new fact instead, read off the board: the king has no free square, or the ones it can still reach, which the mate has to take away; and the piece that
+   gives the mate. The piece is named only where two or more moves of that kind are a check, and the square never: the hint is not the answer. */
+const _pzMate=(g,d)=>{const me=g.turn,K=findKing(g.board,opp(me)),king='Their king on '+rc2sq(K[0],K[1]),by=_checkBy(d.g2.board,me,d.m.tr,d.m.tc),nm=(t)=>PNAME[t]||'piece';
+  const free=[...new Set(getLegal({...g,turn:opp(me),ep:null}).filter(m=>m.fr===K[0]&&m.fc===K[1]&&!m.castle).map(m=>rc2sq(m.tr,m.tc)))].sort();
+  const like=new Set(getLegal(g).filter(m=>g.board[m.fr][m.fc].t===d.pc.t&&!!m.promo===!!d.m.promo&&/check/.test(getStatus(makeMove(g,m)))).map(m=>''+m.fr+m.fc+m.tr+m.tc)).size;   // a pawn's four new pieces on one square are one
+  const who=by&&by.own&&like>1?(d.m.promo?'a new '+nm(String(d.m.promo).toLowerCase()):'your '+nm(d.pc.t)):'',off=by&&!by.own&&!d.m.castle?'your '+nm(by.t):'';
+  if(!free.length)return king+' has no free square. '+(who?'Look for a check with '+who+'.':off?'Move a piece out of the way of '+off+'.':'Look for a check it cannot answer.');
+  if(who||off)return (who||off).replace(/^./,x=>x.toUpperCase())+' gives the mate'+(who?'.':' when the piece in front of it moves away.');
+  if(free.length>3||free.indexOf(rc2sq(d.m.tr,d.m.tc))>=0)return king+' still has '+(free.length>1?free.length+' squares to go to. Look for a check that takes them all away.':'one square to go to. Look for a check that takes it away.');   // never the square the mate is given from
+  return king+(' can still go to '+free.join(', ').replace(/, ([^,]+)$/,' or $1')+'. Look for a check that takes '+(free.length>1?'those squares':'that square')+' away.');};
+const _pzMateIn=(p)=>{const x=/mate in (\d+)/i.exec((p&&p.goal)||'');return x?+x[1]:0;};   // the mate the task names, or 0
 /* batch 18 PZ20 (the final read of batch 18, finding puzzles-13): A QUIET ANSWER IS CALLED QUIET. With nothing else to read the hint fell back to the template, 'Find the forcing move: a check,
    capture, or strong threat', and on 54 puzzles the answer is none of the three; from the second move on it fell back to 'look for the next forcing move', and 120 of those 122 answers are
    quiet too. The words name the kind of the move and the piece that makes it, and a mate threat only where passing the turn would allow one. */
@@ -6649,19 +6702,19 @@ const _pzQuiet=(d)=>{const t={...d.g2,turn:opp(d.g2.turn),ep:null};let m=false;t
 const _pzPromo=(d)=>'Your pawn on '+rc2sq(d.m.fr,d.m.fc)+' can become a '+(PNAME[String(d.m.promo).toLowerCase()]||'queen')+'.';
 function pzText(p){
   if(!p)return {hint:'',explain:''};
-  if(!/^[gt]\d/.test(p.id))return {hint:p.hint,explain:p.explain};
+  const ext=!!p.ext&&!p.mine/* a drill card has its own (cardHint, brilHint) */&&/^lichess:/.test(p.id);   /* PZ21: the Daily puzzle and the online packs came with one line for every puzzle, 'Find the strongest forcing line: checks, captures and threats.', quiet answers too; their first hint is read from the position now, as their later ones are (PZ15) */
+  if(!/^[gt]\d/.test(p.id)&&!ext)return {hint:p.hint,explain:p.explain};
   if(_pzTxtC[p.id])return _pzTxtC[p.id];
   let hint=p.hint,explain=p.explain;
   try{
-    const g0=fromFEN(p.fen),d0=_sanDesc(g0,p.sol[0]);
+    const g0=p.fen?fromFEN(p.fen):p.pos,d0=_sanDesc(g0,p.sol[0]);
     if(d0){
       const nm=(t)=>PNAME[t]||'piece',clean=(x)=>String(x).replace(/[+#]$/,'');
-      const mn=(()=>{const x=/mate in (\d+)/i.exec(p.goal||'');return x?+x[1]:0;})();
-      const cr0=concreteRead(g0,d0.m),cr=pzLookOff(g0,d0,cr0)?null:cr0;
-      if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
+      const mn=_pzMateIn(p),in0=isInCheck(g0.board,g0.turn),cr0=concreteRead(g0,d0.m),cr=mn&&!in0&&cr0&&cr0.k==='mate2'&&d0.st!=='check'?null:cr0;   /* PZ21: 'There is mate in two.' alone is the task read back */
+      if(mn&&!in0&&cr&&cr.k==='mate1')hint=_pzMate(g0,d0);
+      else if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
       else if(d0.st==='check')hint=(mn?('It is mate in '+mn+'. '):'')+(d0.sac?('A check works here, even though it gives up your '+nm(d0.pc.t)+'.'):'Start with a check.');
       else if(d0.cap)hint='Start by taking the '+nm(d0.cap.t)+'.';
-      else if(isInCheck(g0.board,g0.turn))hint=_pzInCheck(d0);   /* PZ19: a way out of check is no 'check, capture, or strong threat' (the template's words) */
       else if(d0.m.promo)hint=_pzPromo(d0);
       else{const q=_pzQuiet(d0);hint=(mn?('It is mate in '+mn+'. '):'')+'Start with a '+q+(/mate$/.test(q)?'.':', not a check or a capture.');}   /* PZ20 */
       const s0=clean(p.sol[0]);
@@ -6681,6 +6734,7 @@ function pzText(p){
       if(!attrs.length&&!d0.sac&&explain.indexOf(s0+',')===0)explain=s0+' first'+explain.slice(s0.length);
     }
   }catch(e){hint=p.hint;explain=p.explain;}
+  if(ext)explain=p.explain;
   return (_pzTxtC[p.id]={hint,explain});
 }
 /* batch 18 PZ15 (jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23, the app audit's A4-02; his B on question 267): A HINT IS ABOUT THE MOVE HE IS ASKED FOR NOW. 799 of
@@ -6694,12 +6748,12 @@ function pzHintAt(p,k){
   const id=/^[cgt]\d+$/.test(String(p.id))?p.id+':'+k:'';if(id&&_pzHintC[id])return _pzHintC[id];   /* the library's own puzzles are read once, as pzText does */
   try{
     let g=p.fen?fromFEN(p.fen):p.pos;for(let i=0;i<k;i++){g=_sanDesc(g,p.sol[i]).g2;const r=p.reply&&p.reply[i];if(r)g=_sanDesc(g,r).g2;}
-    const d=_sanDesc(g,p.sol[k]),m=d.m,nm=(t)=>PNAME[t]||'piece',cr=concreteRead(g,m),inChk=isInCheck(g.board,g.turn);
-    const other=!!cr&&(m.promo?!/^(mate1|mate2|forkcheck|take)$/.test(cr.k):pzLookOff(g,d,cr));   /* a reading about something else than the move */
-    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk?_pzInCheck(d):('Now a '+_pzQuiet(d)+'.');
+    const d=_sanDesc(g,p.sol[k]),m=d.m,nm=(t)=>PNAME[t]||'piece',cr=concreteRead(g,m),inChk=isInCheck(g.board,g.turn),mn=_pzMateIn(p)&&!inChk;
+    const other=!!cr&&((m.promo&&!/^(mate1|mate2|forkcheck|take|incheck)$/.test(cr.k))||(mn&&cr.k==='mate2'&&d.st!=='check'));   /* a reading about something else than the move, or the count of moves alone (PZ21) */
+    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
     const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
     const last=pzHintAt(p,k-1);
-    const t=[other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
+    const t=[mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
   }catch(e){return PZ_FINISH;}
 }
 
@@ -10414,6 +10468,7 @@ function AppMain(){
   const sfAnaGoRef=useRef(0);                       // #549 item (26): how many `go`s posted to the analysis worker have not answered `bestmove` (A2-R2: a COUNT, so a bestmove answers one go and cannot clear a newer one)
   const sfAnaOwedRef=useRef(0);                     // #549 item (26) A2-R2: bestmoves still owed by searches anaIdle stopped waiting for; they are dropped on arrival, never read as the running search's
   const sfAnaStopWaitRef=useRef(null);              // #549 item (26): anaIdle's waiter for that `bestmove`
+  const sfAnaPingRef=useRef(0);                     // RV68: 'isready' asked in the middle of a search and not answered yet (sfEval1), as a review worker's slot.S.ping
   const sfAnaAbortRef=useRef(null);                 // #356 cancels whatever query currently owns the analysis worker
   const sfSyncRef=useRef(null);                     // #356 same idle hook for the play / eval-bar worker
   const sfGoRef=useRef(0);                          // #549 item (26) A2-R3: the MAIN worker's count of `go`s posted and not yet answered (eval bar, Play) - same discipline as sfAnaGoRef
@@ -13780,8 +13835,8 @@ function AppMain(){
     if(!sfAnaRef.current){
       try{
         const w=new Worker('./stockfish-18-lite-single.js');
-        w.onmessage=(e)=>{const msg=String(e.data||'');if(engMsg(S_ANA,msg))return;/* #549 item (26) A2-R2/A2-R3: a search anaIdle stopped or gave up on - not this search's output */if(msg==='readyok'){sfAnaReadyRef.current=true;const _s=sfAnaSyncRef.current;if(_s){sfAnaSyncRef.current=null;try{_s();}catch(_e){}}return;}const cb=sfAnaCbRef.current;if(!cb)return;if(cb.tick)cb.tick();/* #549 item (30): any output from this search is progress */if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;const _dm=msg.match(/ depth (\d+)/);const _dp=_dm?parseInt(_dm[1],10):null; /* #549 item (26): the depth rides along so sfBestLine can tell its own search's output from the previous one's */if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_dp});else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_dp});if(cb.pv&&mpv===1){const pi=msg.indexOf(' pv ');if(pi!==-1)cb.pv(msg.slice(pi+4).trim().split(/\s+/));}}else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}};
-        w.onerror=()=>{sfAnaRef.current=null;sfAnaReadyRef.current=false;sfAnaGoRef.current=0;sfAnaOwedRef.current=0;sfAnaStopWaitRef.current=null;};
+        w.onmessage=(e)=>{const msg=String(e.data||'');if(engMsg(S_ANA,msg))return;/* #549 item (26) A2-R2/A2-R3: a search anaIdle stopped or gave up on - not this search's output */if(msg==='readyok'&&S_ANA.ping.current>0){S_ANA.ping.current--;const _c=sfAnaCbRef.current;if(_c&&_c.tick)_c.tick();return;}/* RV68: it lives (sfEval1's question; UCI answers in order, so this comes before any later isready's) */if(msg==='readyok'){sfAnaReadyRef.current=true;const _s=sfAnaSyncRef.current;if(_s){sfAnaSyncRef.current=null;try{_s();}catch(_e){}}return;}const cb=sfAnaCbRef.current;if(!cb)return;if(cb.tick)cb.tick();/* #549 item (30): any output from this search is progress */if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;const _dm=msg.match(/ depth (\d+)/);const _dp=_dm?parseInt(_dm[1],10):null; /* #549 item (26): the depth rides along so sfBestLine can tell its own search's output from the previous one's */if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_dp});else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_dp});if(cb.pv&&mpv===1){const pi=msg.indexOf(' pv ');if(pi!==-1)cb.pv(msg.slice(pi+4).trim().split(/\s+/));}}else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}};
+        w.onerror=()=>{sfAnaRef.current=null;sfAnaReadyRef.current=false;sfAnaGoRef.current=0;sfAnaOwedRef.current=0;sfAnaPingRef.current=0;sfAnaStopWaitRef.current=null;};
         w.postMessage('uci');w.postMessage('setoption name MultiPV value 2');w.postMessage('setoption name Hash value '+REVIEW_HASH_MB) /* #554: the single-worker review path takes the same table as the pool (it had Stockfish's default, 16) */;w.postMessage('isready');
         sfAnaRef.current=w;
       }catch(e){resolve(false);return;}
@@ -13832,7 +13887,7 @@ function AppMain(){
      trapping the WASM 1 walk in 5; it now goes through the same stopIdle/engMsg pair with its own refs (S_MAIN). (3) While a waiter is
      pending, or bestmoves are owed, every message but readyok belongs to a search nobody is reading and is dropped, so a stopped
      search's bestmove can no longer reach a callback installed for the NEXT search (Play installs sfCbRef before its handshake). */
-  const S_ANA={go:sfAnaGoRef,owed:sfAnaOwedRef,wait:sfAnaStopWaitRef,sync:sfAnaSyncRef};
+  const S_ANA={go:sfAnaGoRef,owed:sfAnaOwedRef,wait:sfAnaStopWaitRef,sync:sfAnaSyncRef,ping:sfAnaPingRef};
   const S_MAIN={go:sfGoRef,owed:sfOwedRef,wait:sfStopWaitRef,sync:sfSyncRef};
   const stopIdle=(w,S,then)=>{
     const _old=S.wait.current;if(_old){S.wait.current=null;try{_old.cancel();}catch(_e){}}
@@ -13892,8 +13947,12 @@ function AppMain(){
     sfAnaBusyRef.current=true;
     const finish=(bm,ok)=>{if(done)return;done=true;if(nodes)try{w.postMessage(REV_TWO_LINES);}catch(e){}sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,dp,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
     const _abort=()=>finish(null,false); sfAnaAbortRef.current=_abort;
-    const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now();
-    const to=setInterval(()=>{if(Date.now()-_last>_ceil)finish(null,false);},250);
+    const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now(),_on=false,_asked=false;
+    /* RV68: SILENCE IS NOT DEATH HERE EITHER (#553 B2's rule for the review's own engines, sfEvalOn): a search to a depth can say nothing for longer than the ceiling - one iteration of a
+       long endgame said nothing for 10.7 s here, a minute on a phone six times slower - so after 4 quiet seconds the engine is asked 'isready', which it answers in the middle of a search,
+       and the answer counts as progress. Without it a phone with no review engines lost those searches: the first pass ended in 'engine stopped', the second look in the first numbers. */
+    const to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_ceil){finish(null,false);return;}
+      if(depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
     /* #511, ANTAGONIST A's F4, UPHELD: INSTALL THE CALLBACK ONLY WHEN OUR OWN SEARCH IS ABOUT TO START.
        This assignment used to sit BEFORE anaIdle, and anaIdle posts `stop` and waits for `readyok` - so the
        PREVIOUS search's `bestmove` arrives in between and the message handler hands it to whatever callback is
@@ -13904,7 +13963,7 @@ function AppMain(){
        close it, because the yield reads the same busy flag. Moving the assignment inside the idle callback
        means a stray message from a search we did not issue finds a null slot and is ignored (see the handler's
        own `if(!cb)return`). anaIdle's own `readyok` handling does not read this slot, so nothing else moves. */
-    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(nodes>0)w.postMessage('setoption name MultiPV value 1');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
+    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();_asked=false;}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(nodes>0)w.postMessage('setoption name MultiPV value 1');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;_on=true;}catch(e){finish(null,false);}});
   });
   // Engine's best line (principal variation) from a position; resolves an array of UCI moves or null. Lets Review play the better line out at full engine strength.
   /* #512, ANTAGONIST A's F1, VETO UPHELD: THIS FUNCTION NOW SAYS WHETHER THE ENGINE ACTUALLY ANSWERED.
@@ -14235,11 +14294,12 @@ function AppMain(){
          the moves it touches graded afresh. */
       let _ag=null,_prs0=null;const _prs=()=>_prs0||(_prs0=revPairs(res,{evW,ev2W,bU,aU},_ag));
       const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=revGradePly(res,_prs(),i,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null));
-      const _lookAgain=async(run,was)=>{const A=_prs(),z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
+      const _lookAgain=async(run,was)=>{const A=_prs(),_end=!A.e&&revAt(res,N).mv.length>0,z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
         if(z){const ag0=_ag;_ag={i:[],p:(_ag&&_ag.p)||{},e:z};_prs0=null;const B=_prs();
           if(was&&!revEndKeeps(A,B,was,(j)=>revGradePly(res,B,j,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null))){_ag=ag0;_prs0=null;}   /* RV73 part 2: on a review he already has (was: its grades), kept only where no move reads worse for it */
           else for(let k=0;k<N;k++)if(A.P[k].bf!==B.P[k].bf||A.P[k].af!==B.P[k].af||A.P[k].b!==B.P[k].b)_grC[k]=_grC[k+1]=undefined;}
         const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
+        const _lf=r.left.concat(_end&&!z?[N]:[]);if(_lf.length){_ag.left=_lf;_eng.again.left=_lf.length;}   /* RV68: no engine finished these: kept with the review as still owed, so its next opening asks for them and the first numbers' grade does not stand for good */
         const F=_prs().F;for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;return r.searched;};   /* the slip, a forced reply after it and the next move (it reads what the slip cost) are graded again; the rest keep theirs */
       /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
       const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.pv1!==undefined?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.pv!==undefined?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
@@ -14294,9 +14354,13 @@ function AppMain(){
            its only move at the review's own depth, the doubtful scores REV_AGAIN_DX plies deeper, each from a cleared table, on the pool's engines or else the analysis worker, a
            search that fails tried once more - then the threat of each slip whose reply the look changed is asked again, and the answers are kept with the review. A look that was
            stopped, or found no engine, keeps nothing: the next opening owes it again. */
-        if(!_quiet&&!_gb&&!(meta&&meta.live)&&!_ag&&!_anaStop.on){let _n=0;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
+        /* RV68: a look some of whose searches no engine finished (ag.left) is owed those, and only those: they are asked for on the first numbers, as a fresh review asks, with the answers
+           it has kept; found no engine again, the review stays as it was */
+        const _ag0=_ag,_left=_ag&&Array.isArray(_ag.left)?_ag.left.length:0,_agSet=(a)=>{_ag=a;_prs0=null;for(let i=0;i<N;i++)_grC[i]=undefined;};
+        if(!_quiet&&!_gb&&!(meta&&meta.live)&&(!_ag||_left)&&!_anaStop.on){let _n=_left;if(!_ag)try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
           if(_n>0&&!_again)_owed=true;
           else if(_n>0){try{const _t0=Date.now();for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}_lab0[i]=(g&&g.cls&&g.cls.label)||null;}
+            if(_left)_agSet({i:[],p:{..._ag0.p},...(_ag0.e?{e:_ag0.e}:{})});
             const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);const ana=sl.length?false:await ensureAna(REVIEW_ENGINE_WAIT);
             if((sl.length||ana)&&!_anaStop.on){let dn=0,got1=0;const fenOf=(q)=>{const a=revAt(res,q);return a.mv.length?a.fen:toFEN(res.positions[q]);};
               await _lookAgain(async(ps,slips,own)=>{const got={};let k=0;
@@ -14313,8 +14377,9 @@ function AppMain(){
                   if(r3&&r3.ok&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}};
                 if(tq.length){if(sl.length)await Promise.all(sl.map(s=>thr((nf)=>sfEvalOn(s,nf,2000,true,_dx))));else await thr((nf)=>_ev1(nf,2000,16,true));}
                 if(!_anaStop.on){const _h2=evalCacheAll(_gb)[_ck]||_hit;evalCacheSet(_ck,{..._h2,ag:_ag,thU},_gb);_look={asked:_n,searched:dn,ms:Date.now()-_t0};_eng.looked=_look;}}
-              else if(!_anaStop.on){_ag=null;_prs0=null;for(let i=0;i<N;i++)_grC[i]=undefined;}}
-          }catch(e){if(e&&e.ctStop)throw e;}}}
+              else if(!_anaStop.on)_agSet(_ag0);}
+            else if(_left)_agSet(_ag0);
+          }catch(e){if(e&&e.ctStop)throw e;if(_left)_agSet(_ag0);}}}
         if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
         _setP(1);await new Promise(r=>setTimeout(r,10));
       }else{
@@ -14475,9 +14540,11 @@ function AppMain(){
       try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         await _lookAgain(async(ps,slips,own)=>{const got={};let k=0,dn=0;const at=(q)=>{const a=revAt(res,q);return a.mv.length?a:q;};   /* own: the last position past its only move, at the review's own depth (RV73) */
           const X=_prs(),t=new Set(),free=[];for(const i of slips)for(let j=i;j<=revAfter(X.F,N,i);j++)t.add(j);if(_sl5.length>1)for(let i=0;i<N;i++){const q=t.has(i)?null:_thrQ(i);if(q)free.push(q);}
-          const one=async(ev,th)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(at(q));}catch(e){r=null;}got[q]=r;dn++;_tick(own?1:4);}
+          /* RV68: a search that does not finish - a worker that died, a phone locked in the middle of it - is asked again, and then of the analysis engine (revAskOn) */
+          const onAna=(q)=>_onAna(()=>own?_ev1(_fen(q),MT,16,true):_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv]));
+          const one=async(ev,th)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++],f=at(q);got[q]=await revAskOn([()=>ev(f),()=>ev(f),()=>onAna(f)],()=>_anaStop.on,()=>{_eng.retried++;return new Promise(z=>setTimeout(z,800));});dn++;_tick(own?1:4);}
             while(th&&dn<ps.length&&free.length&&!_anaStop.on)await _thrA(free.shift(),th);};
-          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>own?sfEvalOn(sl,_fen(q),MT,true,_dx):sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]),(nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await one((q)=>_onAna(()=>own?_ev1(_fen(q),MT,16,true):_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
+          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>own?sfEvalOn(sl,_fen(q),MT,true,_dx):sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]),(nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await one(onAna);return got;});
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker:
@@ -14486,9 +14553,9 @@ function AppMain(){
          review's own numbers (the fallback); it does not stop the review or keep it from the cache. */
       try{const _sl4=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         await _qStep(_qPre,async(g0,g1)=>{
-          for(let a=0;a<2;a++){if(a)await new Promise(r=>setTimeout(r,800));const rs=[];
+          for(let a=0;a<3;a++){if(a)await new Promise(r=>setTimeout(r,800));const rs=[];   /* RV68: twice of its own engine, then of the analysis engine */
             for(let j=g0;j<=g1;j++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-              let r=null;try{r=_sl4.length?await sfEvalOn(_sl4[0],_fen(j),MT,j===g0,0):await _onAna(()=>sfEval1(_fen(j),MT,16,j===g0));}catch(e){r=null;}
+              let r=null;try{r=_sl4.length&&a<2?await sfEvalOn(_sl4[0],_fen(j),MT,j===g0,0):await _onAna(()=>sfEval1(_fen(j),MT,16,j===g0));}catch(e){r=null;}
               if(!_okR(r))break;rs.push(r);}
             if(rs.length===g1-g0+1)return rs;}
           return null;});
@@ -17699,7 +17766,7 @@ function AppMain(){
   const puzzleFromMistake=(m)=>{if(!m)return null;try{const g=fromFEN(m.fen);
     // Guard against stale/illegal saved data: the position must be legal (the side NOT to move cannot be in check) and the saved solution must be a legal move.
     if(!g||!g.board||!findKing(g.board,'w')||!findKing(g.board,'b')||isInCheck(g.board,opp(g.turn))||!uciToMove(g,m.uci))return null;
-    const o=_lichessObj(g,[m.uci],0,null,['mix'],'mine:'+m.fen);if(!o)return null;const side=g.turn==='w'?'White':'Black';const isB=m.label==='Brilliant'&&drillKindRef.current==='brilliant';o.who=(isB&&m.who)?m.who:null;o.fol=(isB&&m.who&&m.acct)?m.who:null;/* batch 13 q4: a followed player's card */o.goal=isB?(m.who?((vp.h>=740)?(side+' to move. '+(m.acct?('Played by '+m.who):m.who)+'. Find the brilliant move.'):(side+' to move'))/* batch 13: a famous-games card names whose move it was - in the goal on a phone at least 740 tall, where the brilliant drill reserves the goal's three lines (so the board holds its place); on a shorter phone the goal stays the one line his own cards have, and the name opens the explanation instead */:m.missed?(side+' to move: you played '+(m.played||'another move')+' here, and a brilliant move was on the board. Find it.')/* #550 item (18): a missed Brilliant */:(side+' to move')):(side+' to move: '+(m.played?('you played '+m.played+' here, '):'your move here was ')+artic(String(drillGrade(m.label)).toLowerCase())+'. Find the stronger move.')/* #547 item (164)(2): with no `played` it read 'you played here, a blunder' */;o.hint=isB?((()=>{try{return brilHint(g,uciToMove(g,m.uci),!!m.missed);}catch(e){return null;}})()/* #550 HEX-T-07 */||(m.who?'Something special was played here: a sacrifice or a precise blow.':m.missed?'There was something special here: a sacrifice or a precise blow.':'You played something special here: a sacrifice or a precise blow.')):((()=>{if(m.hint&&!/^(No tactic to spot here|There is a forcing line here|One move can hit two things|Moving one piece can uncover|A pawn is closer to the end|There is material to be taken|Look for the most forcing or solid option)/.test(m.hint))return null;try{const _bm=uciToMove(g,m.uci);const _cr=_bm&&concreteRead(g,_bm);return _cr&&_cr.hint;}catch(e){return null;}})()/* #550 HEX-T-01: every card, old ones too, reads its position - unless its stored hint is not one of mistakeHint's general lines (an authored hint is kept) */||m.hint||(()=>{/* #550 item (89) [jobs/a-legacy-drill-card-with-no-stored-hint-...-2026-11-07]: a card captured before #426 stored no hint, and the generic 'most forcing' sentence sent the player hunting a tactic on every quiet card; the same mistakeHint every new capture stores is computed from the card's own position, best move and played move */try{const _bm=uciToMove(g,m.uci);let _pm=null;try{_pm=m.played?findMoveBySAN(g,m.played):null;}catch(e){_pm=null;}const _h=_bm?mistakeHint(g,_bm,_pm):'';if(_h)return _h;}catch(e){}return 'There was a better move than the one you chose. Look for the most forcing or solid option.';})());if(isB){try{const _k=m._kind||brilKind(m);o.kindLine={k:_k,name:BRIL_KIND_NAME[_k]||_k,meaning:BRIL_KIND_MEANING[_k]||''};}catch(e){}}/* #554 n108: the kind's one-line meaning above the explanation */o.explain=isB?(((m.who&&!m.acct&&!(vp.h>=740))?(m.who+'. '):'')+brilWhiteTxt(m.why,g.turn,m.who))/* batch 13 q4: a followed player's sentence already names him */:((((m.why?drillVerdict(g,uciToMove(g,m.uci),m.played?findMoveBySAN(g,m.played):null,m.why,m.fx||null):null)/* #550 HEX-T-02; #555 B2 part 7: the card's engine lines */||(m.why||"That's the move you missed. Well spotted.")))+(m.line?(' It goes on '+m.line+'.'):''));/* #548 item (125): the line that follows */if(m.run>1)o.explain=((o.explain||'')+runLine(m.run)).trim();/* batch 18 BR13: a card that stands for a chance open on several of his turns in a row says so, in the explanation (the goal's reserve is fixed, so a longer goal would move the board) */o.url=null;o.mine=true;o.cardNo=(m.no>0?m.no:null);/* #553: the move number his move was played at, for the mate line's numbers */o.brill=isB;o.bline=(isB&&Array.isArray(m.line)&&m.line.length)?m.line:null;/* #554 B3 item 114: a famous card's stored line, played out after the find */o.gameSan=m.played||null;/* #549 item (97), #457 ground 5: the flag that keeps the drill grader off a brilliancy re-find card */o.last=m.last||null;
+    const o=_lichessObj(g,[m.uci],0,null,['mix'],'mine:'+m.fen);if(!o)return null;const side=g.turn==='w'?'White':'Black';const isB=m.label==='Brilliant'&&drillKindRef.current==='brilliant';o.who=(isB&&m.who)?m.who:null;o.fol=(isB&&m.who&&m.acct)?m.who:null;/* batch 13 q4: a followed player's card */o.goal=isB?(m.who?((vp.h>=740)?(side+' to move. '+(m.acct?('Played by '+m.who):m.who)+'. Find the brilliant move.'):(side+' to move'))/* batch 13: a famous-games card names whose move it was - in the goal on a phone at least 740 tall, where the brilliant drill reserves the goal's three lines (so the board holds its place); on a shorter phone the goal stays the one line his own cards have, and the name opens the explanation instead */:m.missed?(side+' to move: you played '+(m.played||'another move')+' here, and a brilliant move was on the board. Find it.')/* #550 item (18): a missed Brilliant */:(side+' to move')):(side+' to move: '+(m.played?('you played '+m.played+' here, '):'your move here was ')+artic(String(drillGrade(m.label)).toLowerCase())+'. Find the stronger move.')/* #547 item (164)(2): with no `played` it read 'you played here, a blunder' */;o.hint=isB?((()=>{try{return brilHint(g,uciToMove(g,m.uci),!!m.missed,m.who);}catch(e){return null;}})()/* #550 HEX-T-07 */||(m.who?'Something special was played here: a sacrifice or a precise blow.':m.missed?'There was something special here: a sacrifice or a precise blow.':'You played something special here: a sacrifice or a precise blow.')):cardHint(m,g);if(isB){try{const _k=m._kind||brilKind(m);o.kindLine={k:_k,name:BRIL_KIND_NAME[_k]||_k,meaning:BRIL_KIND_MEANING[_k]||''};}catch(e){}}/* #554 n108: the kind's one-line meaning above the explanation */o.explain=isB?(((m.who&&!m.acct&&!(vp.h>=740))?(m.who+'. '):'')+brilWhiteTxt(m.why,g.turn,m.who))/* batch 13 q4: a followed player's sentence already names him */:((((m.why?drillVerdict(g,uciToMove(g,m.uci),m.played?findMoveBySAN(g,m.played):null,m.why,m.fx||null):null)/* #550 HEX-T-02; #555 B2 part 7: the card's engine lines */||(m.why||"That's the move you missed. Well spotted.")))+(m.line?(' It goes on '+m.line+'.'):''));/* #548 item (125): the line that follows */if(m.run>1)o.explain=((o.explain||'')+runLine(m.run)).trim();/* batch 18 BR13: a card that stands for a chance open on several of his turns in a row says so, in the explanation (the goal's reserve is fixed, so a longer goal would move the board) */o.url=null;o.mine=true;o.cardNo=(m.no>0?m.no:null);/* #553: the move number his move was played at, for the mate line's numbers */o.brill=isB;o.bline=(isB&&Array.isArray(m.line)&&m.line.length)?m.line:null;/* #554 B3 item 114: a famous card's stored line, played out after the find */o.gameSan=m.played||null;/* #549 item (97), #457 ground 5: the flag that keeps the drill grader off a brilliancy re-find card */o.last=m.last||null;
     /* #547 item (110), jobs/drill-card-boxes-earn-their-space-2026-09-23 (Kunal, 23 Sep: "the box right on top ... is the same text
        everywhere in all of those brilliancies ... everybody knows it's a brilliant move"). On a brilliancy the goal is the one
        thing that varies, the side to move (the header already says "Your brilliant moves"); the praise line is gone, so the

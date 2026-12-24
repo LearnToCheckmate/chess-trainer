@@ -32,7 +32,6 @@
 // read "You win the queen, a knight and two pawns for a rook." in the draft only because the draft took a rook captured on b7 for the bishop (the fault the list itself names as
 // its first); the bishop is never taken in the line, so the card says "Black does best to leave it, and you win ...", the form the list has for 20...Rxd1 and 25...Bxf2.
 //
-// LINE v READS THE PLAYED ONES (the Opera game's stored review); a kept card of one he MISSED goes the same way (brilCardOf, missed) and has no line of its own here yet.
 // CONTROLS: the five breaks of gates/pairs/jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23.json and THE TREE BEFORE (b18-int d1e3a020: brilCardWhy takes no
 // line, so every card closes on the number and "Hard to see, and it holds."). No CONTROL-RECORD line is written here yet: no proof run has been made (phase 2 of batch 18 builds
 // first; the proof runs come with the checks at the end).
@@ -135,6 +134,8 @@ function read(c,foe){let m;const F=foe.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // ── the cards for the bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const cardOf=(x,extra)=>{const r=rowOf(x);return Object.assign({fen:x.fen,uci:x.uci,label:'Brilliant',ts:1791000000000,last:null,no:x.no,why:r.why,...E.brilKeep(x.line)},x.kind==='missed'?{missed:true,played:x.played||''}:{},extra||{});};
 const X_LONG=FX.find(x=>x.gid==='1030379640'&&x.no===8),X_MATE=FX.find(x=>x.gid==='1034559274'&&x.no===30&&x.kind==='missed'),X_OLD=FX.find(x=>x.gid==='173897575624'&&x.no===34);
+// one Brilliant he missed in his 40 recorded games (gates/fixtures/kunal): game 1, where he played 18...Qc8 and 18...Rxf3 was there; the line is the one recorded for that position
+const MISSED={gi:0,no:'18...Qc8',i:35,uci:'f8f3',old:'You gave up the rook for a knight.',why:'You gave up the rook for a knight. If gxf3, Bxh3, and the rook comes back with a pawn more.',bl:'g2f3,d7h3,c2c1'};
 const OLD_WHY='You gave up the rook for a knight and the position still read +5.1 for you. Hard to see, and it holds.';
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__g541)return;window.__g541=[];const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);
   w.postMessage=function(m){try{const t=String(m);if(/^go\b/.test(t))window.__g541.push({t:Date.now(),go:t});}catch(e){}return pm.apply(null,arguments);};return w;};W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
@@ -271,7 +272,11 @@ L.run(async()=>{
       L.say(!!want&&want.size===3&&W.length===2&&mine[0].why==='You gave up the queen on b8. If Nxb8, Rd8 is mate.'&&(mine[0].bl||[]).join()==='d7b8,d1d8'&&mine[0].ts===5&&mine[0].no===16&&mine[0].practisedAt===7&&/^peterpatzer gave up the knight for a pawn\. \S/.test(theirs[0].why)&&!/\byou\b/i.test(theirs[0].why)&&(theirs[0].bl||[]).length===15&&theirs[0].ts===6,
         'TC-BR15v a stored review gives the cards kept from it before their words and their line, nothing else of a card changed: 16.Qb8+ of the Opera game "'+(mine[0]&&mine[0].why)+'", a followed player\'s 10.Nxb5 "'+(theirs[0]&&theirs[0].why)+'"',W.map(w=>w.uci+': '+w.why));
       L.say(mine[1]===c3&&mine[2]===c4&&mine[3]===c5&&!!nw&&!('words' in nw)&&JSON.stringify(nw.changes)===JSON.stringify(rg.changes)&&E.brilWant([c4])===null&&E.brilWordsTake([c1],[])[0]===c1,
-        'TC-BR15v a move the review does not call Brilliant, a card of a move that was not the one there, and a card that has its line already are left as they are, and the grades that change are the same with and without the cards');}
+        'TC-BR15v a move the review does not call Brilliant, a card of a move that was not the one there, and a card that has its line already are left as they are, and the grades that change are the same with and without the cards');
+      const K=Object.values(require('../fixtures/kunal/kunal-40-evals.json').games).find(g=>g.gi===MISSED.gi),FQ=require('../fixtures/kunal/kunal-40-facts.json').facts,pg=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/\n(?=\[Event )/).filter(x=>/\d\. ?\S/.test(x))[MISSED.gi];
+      const r2=E.loadSANs(E.parsePGN(pg)),line=(q)=>{const f=FQ[E.toFEN(q).split(' ').slice(0,4).join(' ')];return f&&Array.isArray(f.pv)?f.pv:null;},e2={...K.entry,pvU:r2.positions.map(line)},m0={fen:E.toFEN(r2.positions[MISSED.i]),uci:MISSED.uci,label:'Brilliant',missed:true,played:r2.plies[MISSED.i].san,why:MISSED.old,ts:3};
+      const rg2=E.regradeGame(r2,e2,null,undefined,17,null,E.brilWant([m0],null)),w2=E.brilWordsTake([m0],(rg2&&rg2.words)||[])[0];
+      L.say(E._moveU(r2.plies[MISSED.i].move)!==MISSED.uci&&w2.why===MISSED.why&&w2.missed===true&&w2.played===m0.played&&(w2.bl||[]).join().indexOf(MISSED.bl)===0,'TC-BR15v and one he missed: his game '+(MISSED.gi+1)+' at '+MISSED.no+', where he played '+m0.played+', "'+w2.why+'"',{why:w2.why,bl:w2.bl,words:(rg2&&rg2.words||[]).length});}
     // x. one card on two phones: the copy with the line keeps its words
     {const K='ct_mybrilliancies',A=[{fen:X_OLD.fen,uci:X_OLD.uci,label:'Brilliant',why:LIST[5][1],bl:X_OLD.line.slice(1),ts:1}],B=[{fen:X_OLD.fen,uci:X_OLD.uci,label:'Brilliant',why:'You gave up the rook for a knight.',ts:1,practisedAt:9}],J1=JSON.stringify,got=[];
       for(const key of [K,'ct_followbril'])for(const [lt,ct] of [[5,9],[9,5]])for(const [l,c] of [[A,B],[B,A]]){const v=E.syncMerge(key,J1(l),J1(c),{t:{[key]:lt},s:{}},{t:{[key]:ct},s:{}},{t:{},s:{}});got.push((v==null?l:JSON.parse(v))[0]);}

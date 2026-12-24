@@ -3263,6 +3263,8 @@ As a player whose game is still going, or has just ended, the grade of its last 
 As a player with a second phone, or a friend who opens my game, the review says the same of every move.
 - Reviewed on four engines, on one, or on a phone that cannot start the pool, a game gets the same score at every position, the same grade on every move and the same accuracy. (TC-RV68b, TC-RV68c)
 - They are the numbers the server's reviewer gets, on another machine and another day. (TC-RV68d)
+- A slow phone, or one I lock while it works, gets the same grades: a search that is lost is asked again until an engine finishes it. (TC-RV68f, TC-RV68h, TC-RV68i, TC-RV68k)
+- If one still is missing when the review comes up, the next time I open that game it is asked for, and the grade follows. (TC-RV68j, TC-RV68l)
 *Its second half, batch 18 (#557, seat B6), his answer A to question 290 on Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what changed. The final read of the batch, RW4: 42...Qg3+ of one of his own games was still a Mistake in the review his phone kept, Excellent in a new review of the same game, and its drill card stayed.*
 As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
 - The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
@@ -3538,6 +3540,17 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
+### US-R364 A hint fits the move it is about
+*Added in batch 18 (#557, builder seat B13), jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23 (PZ21), from the second app audit of 23 Dec 2026 (B3-01, 02, 06, 07, 08, 09, 12 and 13): the hint named the first thing the app met on the board, whatever the answer did. The sentence he agreed to on question 267, "Good. Now finish it: look for the next forcing move.", stood 119 times of 120 before a move that is not forcing; those moves are called what they are since PZ20.*
+As a player who asks for a hint, in Puzzles, in my mistakes, on a famous game or in a game of my own, what I read helps me to the move I am looking for.
+- When I am in check, the hint says so first, and how to end it: "You are in check. Find the right square for the king.", "... Put a piece in the way.", or the piece that gives it and what takes it. The line after a solved card says the same: "Kh8 gets out of check." (TC-PZ21d, TC-PZ21l)
+- When the answer is a check of my own, no threat of theirs is named first. (TC-PZ21c)
+- When one of my pieces steps aside and the one behind it gives the check, the hint says that: "Move your pawn: the queen behind it gives check, and the pawn hits the queen on d1." (TC-PZ21e)
+- When the task says mate in one, the hint does not say it again. It tells me about their king, "Their king on h8 can still go to g8. Look for a check that takes that square away.", or which of my pieces gives the mate. It is never the whole answer. (TC-PZ21f, TC-PZ21g, TC-PZ21h)
+- A queen with three guards is not "short of defenders". She "can be attacked by a smaller piece". (TC-PZ21i)
+- In my mistakes, a quiet answer is a pawn move, a king move or a better place for my worst piece, and the hint says which. Cards I saved long ago get the new words too. (TC-PZ21j, TC-PZ21l)
+- On a famous game or a followed player's card nobody has found anything yet: "There is something better than saving it." (TC-PZ21k)
+- No check or capture is promised where the answer is none. (TC-PZ21b)
 ### US-R393 The first puzzles I get are the simplest boards
 *Added in batch 18 (#557, builder seat B8), jobs/novice-opens-with-the-simplest-boards-2026-12-23 (PZ24), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, finding B3-11, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Ten solves open the next rank, and the 14 puzzles written by hand stood at 96 to 723 of 890, so a player on the road never met one.*
 As a player new to puzzles, I start with the basic pictures every other puzzle builds on, each with a hint and an explanation somebody wrote for it.
@@ -3640,6 +3653,27 @@ As the owner, I change the name, the address, the seller, the support email or t
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
 - The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
 - With today's values nothing on a screen is different from before.
+### US-R330 A front page for the website, in the look and with the words I picked
+*Added in batch 18 (#557, builder seat B3), jobs/a-front-page-for-the-website-2026-12-23 (WB2): his question 217 of 19 Dec 2026 (the website first), his answer 298 A (look A: dark, with the app in front) and 297 A (the words the stores show). It lives in site/, the app does not link to it, and it asks not to be listed, until he has an address for it.*
+As somebody who gets the address, I see what the app does, in a few words and in pictures of the app itself, and one button opens it.
+- The headline is "Learn chess. Understand why." and the first sentence "Learn openings, solve puzzles, and see why a move in your game was a mistake."; the review of your own games comes right after. (TC-WB2p)
+- One large button opens the app, on Home. (TC-WB2f, TC-WB2m)
+- The pictures are the app's own screens with an example game and example names, made by one command, and no real person's name is in one. (TC-WB2c, TC-WB2d)
+- What the page says in numbers is what the app says. (TC-WB2e)
+- It asks no other site for anything, it is under 400 KB with its pictures, and on a slow phone line the first screen is drawn in under a second. (TC-WB2b, TC-WB2c, TC-WB2n, TC-WB2o)
+- On a phone, an iPad and a computer nothing runs off the side, every word is readable and every link is large enough to tap; Privacy, Terms, Support and Delete account answer. (TC-WB2f, TC-WB2h, TC-WB2i, TC-WB2l)
+- The name is the one of app-settings.json. (TC-WB2g)
+- The two store buttons are out of sight until they have an address. (TC-WB2j)
+- Nothing in the app links to it, and it asks not to be listed. (TC-WB2a)
+### US-R336 One command makes every picture the stores ask for, and a shared link shows the same look
+*Added in batch 18 (#557, builder seat B3), jobs/store-pictures-made-by-script-2026-12-23 (WB10): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and his answer 298 A: the share picture and the store pictures take the front page's dark look and its headline. The name is not final, so no picture is drawn by hand: each takes the name from app-settings.json when it is made.*
+As the owner, I run one command after a change to a screen, a new name or a new icon, and every picture both stores ask for is made again from the app itself.
+- The sizes are the ones the two stores ask for, read on their own pages, with the pages and the day written beside them. (TC-WB10a)
+- Each picture is a real screen of the app with an example game, under one short line of words from the store texts. (TC-WB10b, TC-WB10e, TC-WB10f)
+- The banner and the picture a shared link shows carry the app's name and the front page's headline. (TC-WB10c, TC-WB10h, TC-WB1d, TC-WB1o)
+- The icons are made at the two stores' sizes, each of the kind its store takes. (TC-WB10g)
+- No real person's name is in a picture: a screen that shows one is not drawn. (TC-WB10i)
+- Every picture is listed with its size, its line, the name it was made for and the words that stood on its screen, and a picture made for an older name is found. (TC-WB10d, TC-WB10j)
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.

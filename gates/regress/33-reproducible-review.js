@@ -152,7 +152,10 @@ L.run(async()=>{
      takes a number OR an identifier there, an identifier is resolved to its one top-level `<ident>=<number>` in the bundle, and that same
      identifier must be the one the search command adds the level's plies to ('go depth '+(<ident>+...)) - so the depth this reads is the depth
      the pool's workers are actually sent, not a constant beside them. A number at the site (every bundle before #555 B2) reads as before. */
-  const NEW=/([\w$]+)=Math\.max\((\d+(?:e\d+)?),[\w$]+\*8\),[\w$]+=setInterval\(\(\)=>\{let ([\w$]+)=Date\.now\(\)-[\w$]+;if\(\3>\1\)\{[\w$]+\(null,!1\);return\}(?:[^{}]|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*\},\d+\),[\w$]+=(\d+|[A-Za-z_$][\w$]*)[,;]/g;
+  /* RE-KEYED batch 18 (RV68, seat B6): RV72 put one statement between the guard and the depth - `<slot>.end=()=><finish>(null,!1);`, what poolClose calls to give a search back - so the
+     two were no longer one declaration list, and these three lines read 'null ms' and 'depth null' on a bundle whose guard (20 s) and depth (16) are as they were (seen on 24 Dec 2026 on
+     b18-int 57d37e2f, before RV68). That one statement may stand there; nothing else may. */
+  const NEW=/([\w$]+)=Math\.max\((\d+(?:e\d+)?),[\w$]+\*8\),[\w$]+=setInterval\(\(\)=>\{let ([\w$]+)=Date\.now\(\)-[\w$]+;if\(\3>\1\)\{[\w$]+\(null,!1\);return\}(?:[^{}]|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*\},\d+\)(?:,|;[\w$]+\.end=\(\)=>[\w$]+\(null,!1\);let )[\w$]+=(\d+|[A-Za-z_$][\w$]*)[,;]/g;
   const escId=(x)=>x.replace(/\$/g,'\\$');
   const resolveD=(d)=>{if(/^\d+$/.test(d))return {d,via:null};const defs=[...src.matchAll(new RegExp('[,;{\\s]'+escId(d)+'=(\\d+)[,;]','g'))].map(x=>x[1]);
     const cmd=new RegExp('"go depth "\\+\\('+escId(d)+'\\+').test(src);return {d:(defs.length===1&&cmd)?defs[0]:null,via:{ident:d,defs,cmd}};};
