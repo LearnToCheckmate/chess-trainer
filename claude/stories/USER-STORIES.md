@@ -4887,7 +4887,7 @@ As the one whose app it is, I give it an address of its own and close the projec
 - What goes to the host is one folder with what a phone loads and nothing else: every file stands on a list with its size, and no note, no game of mine and no test is in it. (TC-WB15a, TC-WB15b, TC-WB15c, TC-WB15d)
 - The app from there opens, opens with no connection, finds a new version and lets me sign in, as today. (TC-WB15e, TC-WB15f, TC-WB15g, TC-WB15h, TC-WB15i, TC-WB15n, TC-WB15o, TC-WB15p)
 - Today's address goes on working when the project is closed: a small project holds the finished app, says that we have a new home, and is filled by one command. Everything saved comes along by one tap. (TC-WB15k, TC-WB15q)
-- A page gives me the steps in order, one button each, about 15 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
+- A page gives me the steps in order, one button each, 15 to 20 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
 - Until the address is mine nothing of it shows, not in the app and not on its pages, and nothing of ours says that the code is open to all. (TC-WB15j, TC-WB15m)
 
 ### US-R427 I find the moves of a famous game
