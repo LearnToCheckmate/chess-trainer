@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index bce9d68..b7be193 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6593,7 +6593,7 @@
-     let p=P.get(q[5]);if(!p)P.set(q[5],p={fen:q[5],san:q[3],loss:0,at:[]});p.loss=Math.max(p.loss,q[2]);if(!p.at.some(x=>x[0]===r.k))p.at.push([r.k,q[0],r.at]);}
-   const old=(p)=>had&&had(p.fen)?1:0,A=[...P.values()].sort((a,b)=>(old(a)-old(b))||(b.at.length-a.at.length)||(by[b.san].size-by[a.san].size)||(b.loss-a.loss)||(a.fen<b.fen?-1:1)),out=[],n={},g={};
+@@ -7080,3 +7080,3 @@ function spotDeal(rows,reads,openings,had,c){const R=(rows||[]).slice(0,SPOT_REA
    for(const p of A)p.missed=by[p.san].size;
 -  for(;;){const last=out.length?out[out.length-1].san:'',ok=(p)=>!out.includes(p)&&(n[p.san]||0)<SPOT_SAME&&(g[p.at[0][0]]||0)<SPOT_ONE,f=A.find(ok),p=f&&(A.find(x=>ok(x)&&x.san!==last&&old(x)===old(f))||f);if(!p)break;
 +  for(;;){const last=out.length?out[out.length-1].san:'',ok=(p)=>!out.includes(p)&&(g[p.at[0][0]]||0)<SPOT_ONE,f=A.find(ok),p=f;if(!p)break;
      out.push(p);n[p.san]=(n[p.san]||0)+1;g[p.at[0][0]]=(g[p.at[0][0]]||0)+1;}
-   return out.concat(A.filter(p=>!out.includes(p)));}
- async function spotProve(p,rows,deep){const g=fromFEN(spotFen(p.fen)),side=g.turn,v=await deep(toFEN(g));if(!v)return null;const bm=v.best&&uciToMove(g,v.best);if(!bm)return false;let slip=false,last=null;const did=[];

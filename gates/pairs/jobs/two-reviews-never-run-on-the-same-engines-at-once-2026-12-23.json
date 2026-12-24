@@ -60,6 +60,24 @@
     "812x375-insets",
     "1280x800"
    ]
+  },
+  {
+   "name": "a-kept-review-ends-the-one-that-runs",
+   "patch": "breaks/533-a-kept-review-ends-the-one-that-runs.diff",
+   "why": "a review he already has takes over from the one that runs, as any other does, so the running one stops without a word (the second reader's finding 3): TC-RV72q to u",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-review-he-reads-gives-way",
+   "patch": "breaks/533-the-review-he-reads-gives-way.diff",
+   "why": "the review that ran takes the place of the one he is reading the moment it is done, and no card comes: TC-RV72s",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
   }
  ],
  "timeoutSec": 1800

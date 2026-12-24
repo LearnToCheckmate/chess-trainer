@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index bce9d68..bb66405 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20711,7 +20711,7 @@
-   const awayLast=(g)=>{const h=g.history||[];return h.length?h[h.length-1].move:null;};
-   const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p,T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:same?was.again+(was.P.length>1&&!was.told?1:0):0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
+@@ -20757,3 +20757,3 @@ function AppMain(){
      setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));
 -    if(T.busy){const on=boardMark(p.pos,'puzzle');setTimeout(()=>{if(awayRef.current===T&&T.busy&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
 +    if(T.busy){const on=boardMark(p.pos,'puzzle');setTimeout(()=>{if(awayRef.current===T&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
    const awayPlay=(g,mv)=>{const T=awayRef.current;UI.current={sel:null,tgts:[],drag:null,dragging:false};if(!T||T.busy||T.end||g.turn!==T.side||g!==T.P[T.P.length-1]){repaint();return;}
-     const ng=makeMove(g,mv);T.P.push(ng);T.S.push(null);T.V.push(null);setGame(ng);setLastMv(mv);setPuzReveal(false);const end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
-     T.busy=true;awaySaid({a:'You played '+trySan(ng)+'. '+trySide(ng.turn)+' is thinking.'});awayTurn(T);repaint();};

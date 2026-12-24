@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 58ba351..b4d4bdf 100644
+index 309f4f4..8e50b47 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17598,3 +17598,3 @@ function AppMain(){
+@@ -20465,3 +20465,3 @@ function AppMain(){
    /* LS42: only - the one line that the plan asks for, by its name ('' the lesson's own), where the plan holds the old name of a lesson that is a line now (LIB_FOLDED) */
 -  const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
 +  const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:false};};
-   const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+   const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);selectOpening(idx);
