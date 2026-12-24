@@ -2802,6 +2802,72 @@ function brilRefuteTxt(t,pv,ok,cpW,mtW){
     return refuteTxt({capSan:t.san,replyLine:line,verdict});
   }catch(e){return '';}
 }
+/* BR15 (batch 18; jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23, the orchestrator's answer A to run question q27, item 9; the lead's "build it" on
+   claude/agents/br15/list.md, 23 Dec 2026): WHAT A BRILLIANT CARD SAYS THE SACRIFICE WINS IS READ OFF THE REVIEW'S OWN LINE. 32 of his 33 missed cards closed on "and the position
+   still read +1.2 for you. Hard to see, and it holds." Now the line the review already holds for that position (engine moves, the Brilliant first) is played out on a board of its
+   own (brilLineRead) and the card says what it shows (brilWinTxt): a mate with its moves, the piece back and what comes with it, what is won for what, pawns for the piece, a king
+   left open, or - where the line shows none of these - how he stands by the review's score. Nothing is named that the line does not play.
+   brilLineRead(pos,ucis,sq): sq is the square of the offered piece. It is followed while it moves without taking anything, until it is taken (taken: at which half move, which
+   man). Once it takes a man itself the offer is over (on: at which half move): what becomes of it after that is counted like any other man, and nothing that later stands on its old
+   square is mistaken for it (the draft kept the square, so 15...Nf5 of game 1035761290 called a pawn taken on f5 "the piece").
+   THE COUNT STOPS at the last move of the line that takes nothing and is not answered by a capture; the line's last move counts as such only when it takes nothing and the OTHER
+   side has nothing to win in the position it leaves (what the mover could still win there stays uncounted - it is his). W and L are the men won and lost up to there, the like for
+   like taken out (a knight for a bishop too); back is the capture that wins the offered piece's worth back. */
+const BRIL_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+function brilMen(ts,the){const n={};for(const t of ts)n[t]=(n[t]||0)+1;const a=['q','r','b','n','p'].filter(t=>n[t]).map(t=>n[t]===1?((the||t==='q'?'the ':'a ')+PNAME[t]):(BRIL_NUM[n[t]]||n[t])+' '+PNAME[t]+'s');return a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+const _brilPts=(a)=>a.reduce((t,x)=>t+(SEEVAL[x]||0),0);
+const _brilMat=(b,c)=>{let t=0;for(const r of b)for(const q of r)if(q&&q.c===c&&q.t!=='k')t+=SEEVAL[q.t]||0;return t;};
+/* the pawns in front of a king: on its file and the two beside it, one within two squares ahead */
+const _brilShield=(b,c)=>{let kr=-1,kc=-1,n=0;for(let r=0;r<8;r++)for(let f=0;f<8;f++){const q=b[r][f];if(q&&q.t==='k'&&q.c===c){kr=r;kc=f;}}if(kr<0)return 0;const d=c==='w'?-1:1;for(let f=Math.max(0,kc-1);f<=Math.min(7,kc+1);f++)for(let i=1;i<=2;i++){const q=b[kr+d*i]&&b[kr+d*i][f];if(q&&q.t==='p'&&q.c===c){n++;break;}}return n;};
+/* the side to move can win a man by taking it */
+const _brilWinCap=(g)=>{try{const them=opp(g.turn);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=g.board[r][c];if(q&&q.c===them&&q.t!=='k'&&seeSq(g,r,c,g.turn)>0)return true;}}catch(e){}return false;};
+function brilLineRead(pos,ucis,sq){
+  const me=pos.turn,them=opp(me);let g=pos,at=sq;const R={sans:[],ucis:[],caps:[],taken:null,mate:false,stop:-1,promo:null,poss:[pos]};
+  for(let k=0;k<(ucis||[]).length;k++){const m=uciToMove(g,ucis[k]);if(!m)break;const cap=m.epCap?'p':(g.board[m.tr][m.tc]||{}).t||null,fr=rc2sq(m.fr,m.fc),to=rc2sq(m.tr,m.tc);
+    R.sans.push(toSAN(g,m,applyMove(g.board,m)).replace(/[+#]/g,''));R.ucis.push(ucis[k]);
+    if(cap){R.caps.push({k,mine:g.turn===me,t:cap,at:to});if(g.turn===them&&k>0&&at&&to===at&&!R.taken)R.taken={k,t:cap};}
+    if(g.turn===me&&k>0&&at&&!R.taken){
+      if(fr===at){if(cap){at=null;R.on=k;}else at=to;}   /* it moves on: followed while it takes nothing; once it takes a man itself the offer is over, and no later man on that square is it */
+      else if(m.castle&&rc2sq(m.tr,m.castle==='K'?7:0)===at)at=rc2sq(m.tr,m.castle==='K'?5:3);}   /* the rook he left to be taken castles */
+    if(m.promo)R.promo={k,mine:g.turn===me,t:String(m.promo).toLowerCase()};
+    g=makeMove(g,m);R.poss.push(g);if(getStatus(g)==='checkmate'){R.mate=true;break;}}
+  const n=R.sans.length;
+  if(R.mate)R.stop=n-1;else{const cp=new Set(R.caps.map(c=>c.k));for(let k=n-1;k>=0;k--){if(cp.has(k))continue;const end=R.poss[k+1];if(k<n-1?!cp.has(k+1):!(end.turn===them&&_brilWinCap(end))){R.stop=k;break;}}}
+  const won=[],lost=[];for(const c of R.caps)if(c.k<=R.stop)(c.mine?won:lost).push(c.t);
+  const W=won.slice(),L=[];for(const t of lost){const i=W.indexOf(t);if(i>=0)W.splice(i,1);else L.push(t);}
+  const minor=(t)=>t==='n'||t==='b';for(let j=L.length-1;j>=0;j--)if(minor(L[j])){const i=W.findIndex(minor);if(i>=0){W.splice(i,1);L.splice(j,1);}}
+  R.W=W;R.L=L;R.net=_brilPts(W)-_brilPts(L);
+  const end=R.poss[R.stop+1]||pos;R.ahead=_brilMat(end.board,me)-_brilMat(end.board,them);R.sh0=_brilShield(pos.board,them);R.sh1=_brilShield(end.board,them);
+  R.back=null;if(R.taken&&R.taken.k<=R.stop){const v=SEEVAL[R.taken.t]||0;for(const c of R.caps)if(c.mine&&c.k>R.taken.k&&c.k<=R.stop&&(SEEVAL[c.t]||0)===v){R.back={...c,san:R.sans[c.k]};break;}}
+  return R;}
+/* the card's closing words for the Brilliant mv from pos, after brilGiveTxt's "You gave up the bishop for a pawn": [what it is, the words, the reading]. ucis: the review's line, the
+   Brilliant first; g: the gate; score: the review's score in hundredths of a pawn from White's side, or null. A line of fewer than two moves shows nothing: how he stands is said by
+   the score alone (300 or more "you are winning", 100 or more "you keep a clear edge", down to -30 "you hold", below "you stay in the game"). */
+function brilWinTxt(pos,mv,ucis,g,score){
+  const me=pos.turn,sc=score==null?null:(me==='w'?1:-1)*score,foe=me==='w'?'Black':'White';
+  const stand=sc==null?'':sc>=300?'you are winning':sc>=100?'you keep a clear edge':sc>=-30?'you hold':'you stay in the game';
+  const sq=(g&&g.gSq)||rc2sq(mv.tr,mv.tc);const R=brilLineRead(pos,ucis||[],sq);const S=R.sans;
+  if(S.length<2)return ['no line',stand?', and '+stand+'.':'.',R];
+  const took=!!R.taken&&R.taken.k===1;let line=[];if(took)line=sacLine(R.poss[2],R.ucis.slice(2)).map(x=>x.replace(/[+#]/g,''));
+  if(R.mate&&S.length%2===1){const n=(S.length+1)/2;
+    if(n===2)return ['mate in 2',(took?'. If ':'. After ')+S[1]+', '+S[2]+' is mate.',R];
+    if(n===3&&took)return ['mate in 3','. If '+S[1]+', '+S[2]+' '+S[3]+', and '+S[4]+' is mate.',R];
+    return ['mate in '+n,'. It is mate in '+(BRIL_NUM[n]||n)+', taken or not.',R];}
+  const leave=!took&&!R.taken;   /* the line never takes it */
+  const lead=took?'. If '+S[1]+(line.length?', '+line.join(' '):'')+', and ':R.taken?'. ':'. '+foe+' does best to leave it, and ';
+  const say=(t)=>lead+(lead==='. '?t[0].toUpperCase()+t.slice(1):t)+'.';
+  const pc=(R.taken&&R.taken.t==='q')?'the queen':(R.taken&&R.taken.t==='r')?'the rook':'the piece';
+  const pawnsOnly=R.L.every(t=>t==='p');
+  if(R.net>=1){if(!R.L.length&&R.back)return ['the piece back and more',say(pc+' comes back with '+brilMen(R.W)+' more'),R];
+    if(!R.L.length)return ['wins material',say('you win '+brilMen(R.W)),R];return ['wins more than it gives',say('you win '+brilMen(R.W)+' for '+brilMen(R.L)),R];}
+  if(R.back&&pawnsOnly)return ['the piece back',took?say('the piece comes back'+(R.L.length?', at the cost of '+brilMen(R.L):'')):'. The piece comes back: '+R.back.san+' takes '+brilMen([R.back.t])+(R.L.length?', at the cost of '+brilMen(R.L):'')+'.',R];
+  const open=R.sh1<=R.sh0-2,king=foe+'\u2019s king is left open';
+  if(R.net===0&&R.W.length)return ['pawns for it'+(open?', open king':''),say('you get '+brilMen(R.W)+' for '+brilMen(R.L,true)+(open?'; '+king:'')),R];
+  if(open){const first=took&&line.length===1&&R.caps.some(c=>c.k===2&&c.t==='p');
+    return ['open king',first?'. If '+S[1]+', '+line[0]+(g&&g.capT==='p'&&g.arm!=='hang'?' takes another':' takes a pawn too')+', and '+king+'.':leave?'. '+foe+' does best to leave it, but the king is left open.':say(king),R];}   /* not "White does best ..., and White's king": one White */
+  if(R.ahead>=3&&sc!=null&&sc>=300)return ['still ahead',say('you are still well ahead'),R];
+  if(leave&&!R.W.length&&!R.L.length&&!(sc!=null&&sc>=100))return ['nothing lost','. '+foe+' does best to leave it, and nothing is lost.',R];   /* never taken, nothing won or lost, and no edge for the score to speak of */
+  return ['by the score',stand?((took||leave)?say(stand):', and '+stand+'.'):(took&&line.length?'. If '+S[1]+', '+line.join(' ')+'.':'.'),R];}
 /* #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19 (Kunal, about 7:50pm EST Thu 19 Nov 2026, on a Puzzles card
    reading "You gave up the knight on g5. If Kxg5, Qd2+ and it is mate in 4.": "you should also then show me if it's made in 4, how it's
    made in 4, because now I don't know"). THE MATE LINE, AS PURE PIECES, so the gate and the measurement run the shipped functions.

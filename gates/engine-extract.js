@@ -108,7 +108,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
   'mateLbl','drillBarVal','drillBarLbl','playOnRateTxt',
   // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
-  'acctBack','acctsKeepOwn','acctOutNames'];
+  'acctBack','acctsKeepOwn','acctOutNames',
+  // batch 18 BR15 (gate 541): what a Brilliant card says the sacrifice wins, read off the review line - the reader of the line and the closing words (no apostrophe here, gate 79 X1)
+  'BRIL_NUM','brilMen','_brilPts','_brilMat','_brilShield','_brilWinCap','brilLineRead','brilWinTxt'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,
