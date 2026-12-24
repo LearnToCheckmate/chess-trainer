@@ -12259,7 +12259,7 @@ function galSpots(){const rows=[],g={},wh={},came=GAL_SPOT.map(()=>[]);let n=0,d
     rows.push({src:'cc',acct:GAL_ME,pgn:galPgn(w,b,ww==='w'?'1-0':ww==='b'?'0-1':'1/2-1/2','600',t,R.plies.map((p,i)=>(i%2?'':(i/2+1)+'. ')+p.san).join(' ')),white:w,black:b,wr:ww==='w'?'win':ww==='b'?(clock?'timeout':'resigned'):'agreed',tc:'rapid',date:t});g[k]={a:0,b:0,m:[]};wh[k]=galWhole(R.positions,h,o,e);}
   rows.sort((x,y)=>x.date-y.date);
   const c={},A='w|reply|Colle System|g6',S='b|reply|Ruy L\u00f3pez (Spanish)|e4';GAL_SPOT.forEach((x,i)=>{c[x[2].fen]={...x[2],missed:came[i].length,at:came[i].slice().reverse()};});const [f0,f1,f2]=GAL_SPOT.map(x=>x[2].fen),day=dayNo(Date.now());
-  return {ct_demodone:'1',ct_ccuser:GAL_ME,ct_accts:['cc:'+GAL_ME],ct_acctasked:{['cc:'+GAL_ME]:1},ct_acctcap:{['cc:'+GAL_ME]:'all'},ct_acctgames:{['cc:'+GAL_ME]:rows.reverse()},
+  return {ct_demodone:'1',ct_ccuser:GAL_ME,ct_accts:['cc:'+GAL_ME],ct_acctasked:{['cc:'+GAL_ME]:1},ct_acctcap:{['cc:'+GAL_ME]:'all'},ct_acctgames:{['cc:'+GAL_ME]:rows.reverse()},'chesstrainer.progress.v1':{solved:{h2c6:1},streak:0,best:0,xp:0,online:0,onlineIds:{}}/* one line of In your head found, so its row stands on Puzzles */,
     ct_evalcache:{[GAL_WINREV.key]:Object.assign({at:1766400000000,ag:{i:[],p:{}}},GAL_WINREV.en)},ct_spots:{v:1,o:1,g,w:wh,c,p:{[A]:{made:did,cards:[f0],back:[]},[S]:{made:did-1000,cards:[f1,f2],back:[]}},f:[[A,'Colle against g6','You lose most against g6 in the Colle.'],[S,'Spanish','You lose most in the Spanish.'],['b|reply|Englund Gambit|dxe5','Englund Gambit: takes e5','You fall behind most when they take on e5 in the Englund Gambit.']].map(([id,name,say])=>({id,name,say})),n:''},
     /* of the two positions of his Spanish he found one; the other comes back today */
     ct_spotwork:{s:{[S]:{at:did,p:{[f1]:{t:did,again:{at:did,day:day-4,due:day}},[f2]:{t:did,ok:1}}}},said:{}}};}
@@ -12481,6 +12481,12 @@ const GAL_CARDS=[
     {l:'The answer is one sentence, and you can check it on the board',fn:()=>galMove('g5','f7'),on:()=>[galCt('pz-msg',/Knight takes f7\. Right\./),galCt('twice-next'),galBoard()]},
     {l:'The other kind: an arrow shows the move you want. Is it safe?',fn:()=>galTap('twice-next'),on:()=>[galCt('pz-msg',/Is it safe\?/),galCt('twice-fine'),galCt('twice-slip'),galBoard()]},
     {l:'Wrong: a sentence and an arrow say why. This look comes back',fn:()=>galTap('twice-slip'),on:()=>[galCt('pz-msg',/It is safe\. You said not safe\./),galCt('twice-next'),galBoard()]}]},
+  {id:'MND',g:'up',jobs:'PZ26',c:'In your head: see the board when the pieces have moved',steps:[
+    {l:'Puzzles has a new row, In your head. It is there once you have solved twenty puzzles',fn:(A)=>{A.puzzles();},on:()=>[galCt('pz-head')]},
+    {l:'The board stands still: two moves come in words, and you play the next one',fn:()=>galTap('pz-head'),on:()=>[galCt('head-say',/Now play the mate/),galGrid(),galCt('head-row')]},
+    {l:'A tap where the rook stood before: the bubble names the square you forgot',fn:()=>galSq(galGrid(),'e1'),on:()=>[galCt('head-say',/Nothing stands on e1 now/),galGrid()]},
+    {l:'e8 is empty on the board and full in your head: from there to f8. The moves run, and a line says why it works',fn:async()=>{await galSleep(500);await galSq(galGrid(),'e8');await galSleep(200);await galSq(galGrid(),'f8');},on:()=>[galCt('head-say',/Right, checkmate/),galCt('head-again'),galGrid()],max:15000},
+    {l:'Show me plays the moves for you. That one does not count toward the ten',fn:async()=>{await galTap('head-next');await galSleep(500);await galTap('head-show');},on:()=>[galCt('head-say',/This is how the board looks now/),galGrid()],max:15000}]},
   {id:'GRT',g:'up',jobs:'LS45,LS46',c:'Great games: you find the winner\u2019s moves',steps:[
     {l:'Discover has a new door, Great games. The three small doors stand in one row now',fn:(A)=>{A.learn(null);},on:()=>[galCt('disc-great'),galCt('disc-first'),galCt('disc-notation')]},
     {l:'Twelve famous games on two shelves, India\u2019s first. Each row says how many moves there are to find',fn:async()=>{await galTap('disc-great');await galWait(()=>galCt('great-row'),12000);},on:()=>[galCt('great-shelf',/From India/),galCt('great-name'),galCt('great-state',/moves$/)],max:20000},
