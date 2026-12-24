@@ -1047,6 +1047,27 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
   if(opts.freeze)storeFreeze();
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
+/* batch 18 AC20, second part (24 Dec, found by the orchestrator in gate 599's arm new, red once in many runs): CLEAR THE PHONE AND START THE PAGE AGAIN IS ONE FUNCTION, and every place that does it comes
+   here: Sign out, another account's sign-in, a tab whose phone another tab has cleared, a finished deletion, Remove it from this device, and the error screen's reset. Each called location.reload()
+   itself. A sheet that closes is a step of the browser's history (HM16), and the app takes that step back up to 80 ms later (navSync, history.go). Where that met the reload the browser gave the
+   reload up (net::ERR_ABORTED) and the OLD page stayed: its store took nothing any more (storeFreeze), so what the next player did was lost, and it still held the last player's memory, so the next
+   player's new account was given his hint choices and his three used looks at the Coach. So:
+     1  from the first moment on the app asks no step of the browser (navSync, by __ctStartAgain). One it still owes is given up; the new page goes back to the first step by itself.
+     2  a step already on its way is waited for, 300 ms at the most, and only then is the page loaded again.
+     3  if this page is still here it is loaded again: at once after any step of the browser that came in between (his own press of Back stops a reload too), else after 1.5 s, then after three times
+        as long each time, so that a slow line is not cut off again and again.
+     4  until then this page takes no sign-in (onAuth): the new one does.
+   wipe: what ctDeviceWipe gets, {set}; nothing where another tab has cleared the store already. NAV_LIVE.v is the app's record of the browser's steps (navRef). */
+const NAV_LIVE={v:null};
+let _startOver=null;
+function ctStartOver(wipe){if(_startOver)return _startOver;try{window.__ctStartAgain=true;}catch(e){}
+  const v=NAV_LIVE.v;if(v){clearTimeout(v.t);v.t=0;}if(!wipe)storeFreeze();
+  _startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}catch(e){storeFreeze();}
+    for(const end=Date.now()+300;v&&v.own!==null&&Date.now()<end;)await new Promise(ok=>setTimeout(ok,10));
+    let t=0,ms=1500;const go=()=>{clearTimeout(t);t=setTimeout(go,ms);ms=Math.min(ms*3,60000);try{window.location.reload();}catch(e){}};
+    try{window.addEventListener('popstate',()=>{ms=1500;setTimeout(go,0);});}catch(e){}
+    go();})();
+  return _startOver;}
 /* batch 18 AC12, AC13, AC15 to AC17 and AC19 to AC21: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
    change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
@@ -11844,9 +11865,8 @@ class CtErrorBoundary extends Component{
     for(const st of ['sessionStorage','localStorage']){try{window[st].setItem(ERR_ROW_K,String(errRowNow()));}catch(_e){}}}
   async reset(){if(this.state.ask===2)return;this.setState({ask:2});
     let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
-    try{await ctDeviceWipe({set:own?{ct_owner:own}:{},freeze:true});}catch(e){}
     try{sessionStorage.removeItem(ERR_ROW_K);}catch(e){}
-    try{window.location.reload();}catch(e){}}
+    await ctStartOver({set:own?{ct_owner:own}:{}});}
   render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask;
     const B=(bg,ink)=>({minHeight:46,minWidth:160,padding:'0 16px',borderRadius:12,border:bg?'none':'1px solid rgba(255,255,255,.34)',background:bg||'transparent',color:ink,fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit'});
     return(<div data-ct="app-error" role="alert" style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',zIndex:99999}}>
@@ -12752,7 +12772,7 @@ function AppMain(){
      other's change: a mistake saved by a review in one tab was dropped, here and in the account, when the drill opened in the other. And when one tab clears the phone (Sign out with 'Remove my data',
      Delete account) the other starts again too: one tap in it wrote his cards back, for whoever signed in next. tabHeard is the newest render's; ownRef: this tab has seen whose phone it is (and keeps it: signed out in the other tab, it may hear of that before the phone is cleared). */
   const tabHeardRef=useRef(null);const ownRef=useRef(false);if(!ownRef.current&&ownerHere())ownRef.current=true;
-  const startAgain=()=>{if(window.__ctStartAgain)return;window.__ctStartAgain=true;/* this tab is about to, or is the one that clears the phone */storeFreeze();try{window.location.reload();}catch(e){}};
+  const startAgain=()=>{if(window.__ctStartAgain)return;/* this tab is about to, or is the one that clears the phone */ctStartOver();};
   /* the followed accounts: the list is in the store, their games are in a store of their own, written just before the account's fetch time (ACCT_F) is. This tab's next fetch wrote a list without the new one */
   const tabAccts=async()=>{try{const a=acctListed(),M={...(acctGamesRef.current||{})},miss=a.filter(x=>!M[x]);if(miss.length){const all=(ACCT_MODE==='ls'?acctGamesLoad():await acctIdbReadAll())||{};miss.forEach(x=>{if(Array.isArray(all[x]))M[x]=all[x];});}
       const gone=Object.keys(M).filter(x=>a.indexOf(x)<0);gone.forEach(x=>{delete M[x];});if(!miss.length&&!gone.length)return;acctGamesRef.current=M;setCcAccts(a);mergeGames();}catch(_e){}};
@@ -15816,7 +15836,7 @@ function AppMain(){
     /* WB8: a name that arrived after the sign in (Apple gives it once, with the first one) or a way to sign in that was added. THE SAME OBJECT IS KEPT ON PURPOSE: the account's
        pull, its saves and its watches all start again when cloudUser is a new object, and nothing about the account has changed. */
     if(typeof C.onProfile==='function')C.onProfile((u)=>{if(!u||!u.uid)return;setCloudUser(cu=>{if(cu&&cu.uid===u.uid){cu.name=u.name;cu.email=u.email;cu.photo=u.photo;cu.ways=u.ways;}return cu;});setProfTick(n=>n+1);});
-    C.onAuth(async(u)=>{
+    C.onAuth(async(u)=>{if(window.__ctStartAgain)return;   /* AC20: this page is being loaded again and still holds the last player's memory: the new page takes him in (ctStartOver) */
       if(u&&u.uid)setCloudErr('');   /* batch 13: signed in, so an earlier sign-in message no longer applies */
       /* #550 SEC-15: THIS DEVICE'S PROGRESS BELONGS TO ONE ACCOUNT. ct_owner is stamped with the first uid that signs in here (a guest's
          progress is adopted by that first sign-in, as before). A DIFFERENT uid signing in later finds the stamp, and the device is wiped
@@ -15825,7 +15845,7 @@ function AppMain(){
         /* AC19: ...AND TO ONE LIFE OF THAT ACCOUNT. What a deleted account left on this device (ct_docseen 'gone': he was signed out and told) is not carried into the account that signs
            in next, also when it is the same sign-in account - a deletion that stopped before Google's last step leaves that standing, and signing in again would have put all his
            progress and his linked names back into the account he had deleted. The Account sheet says so beside the sign-in button. */
-        if(own&&(own!==u.uid||docSeen('gone'))){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
+        if(own&&(own!==u.uid||docSeen('gone'))){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctStartOver({set:{ct_owner:u.uid}});return;}
         if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}}
       cloudTopRef.current=null;lookAtRef.current=u?{theme:syncRef.current.theme,skin:syncRef.current.skin}:null;   /* AC17: nothing of this account's has been taken in yet on this sign-in */
       setCloudUser(u);
@@ -15889,7 +15909,7 @@ function AppMain(){
     try{if(C)await C.signOut();}catch(e){}
     setCloudUser(null);
     if(!wipe&&delGoneRef.current){docSeenPut('gone');setAcctLeft(true);}   /* AC19: he signs out after a deletion that stopped half way and keeps what is on this device: it is what the deleted account left (the Account sheet says so), and a sign-in starts empty */
-    if(wipe){await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}};
+    if(wipe)await ctStartOver({});};
   /* WB13: the store's word closed the account of somebody who was signed in. He is signed out on this phone, what he did stays on it, and he is told where the reason stands */
   useEffect(()=>{if(!ageShut||!cloudSeen)return;cloudSignOut({wipe:false});toastRef.current('You are signed out. Open Account to see why.','err',6000);},[ageShut,cloudSeen]);
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
@@ -15910,7 +15930,7 @@ function AppMain(){
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       const gone=await C.deleteAccount();
       setDelMsg('Your account and its data are deleted.'+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':''));setCloudUser(null);
-      setTimeout(async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}},1200);
+      setTimeout(()=>ctStartOver({}),1200);
     }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error',by=acctBy(cloudUser) /* WB8: Apple confirms for an account that signs in with Apple */,again=c==='auth/requires-recent-login'||c==='reauth',shut=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch';
       /* AC19: WHAT WAS REALLY REMOVED DECIDES THE HOLD AND THE WORDS. gone: his progress is no longer in the account (the bridge says so, docGone; a fresh sign-in is only ever asked for
          after it; or an earlier try on this page removed it). Then the hold stays until the page is loaded again, and this phone is marked as having seen the document (ct_docseen), so
@@ -21746,15 +21766,15 @@ function AppMain(){
     if(trainFromRef.current!=='openings'){setLearnGroup(null);return;}
     if(n&&t[n-1].p==='learn/train'){if(n>1&&t[n-2].p==='learn/openings')v.trail=t.slice(0,-1);v.back=true;}
     setLearnGroup('openings');};
-  const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2)return;     // the browser's step and the app's screen brought together again
+  const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2||window.__ctStartAgain /* AC20: a step taken now stops the reload (ctStartOver) */)return;     // the browser's step and the app's screen brought together again
     const w=v.trail.length+v.sheets.filter(r=>!r[3]).length;if(w===v.at)return;
     if(w>v.at&&v.tapAt>v.movedAt&&performance.now()-v.tapAt<8000){try{while(v.at<w){history.pushState({ct:v.at+1},'');v.top=++v.at;}}catch(e){}return;}
     if(v.t||Math.min(w,v.top)===v.at)return;                                                         // nothing newer to go to: the step is owed until his next tap
-    v.t=setTimeout(()=>{v.t=0;if(v.own!==null||v.todo>0)return;const to=Math.min(v.trail.length+v.sheets.filter(r=>!r[3]).length,v.top);if(to===v.at)return;
+    v.t=setTimeout(()=>{v.t=0;if(v.own!==null||v.todo>0||window.__ctStartAgain)return;const to=Math.min(v.trail.length+v.sheets.filter(r=>!r[3]).length,v.top);if(to===v.at)return;
       v.own=to;v.t2=setTimeout(()=>{v.own=null;v.miss++;v.at=navNo(history.state);navTick(x=>x+1);},1500);history.go(to-v.at);},w<v.at?80:0);};
-  useEffect(()=>{if(!NAV_ON)return;const v=navRef.current;
+  useEffect(()=>{if(!NAV_ON)return;const v=navRef.current;NAV_LIVE.v=v;
     const tap=(e)=>{if(e.key==='Escape')return;v.taps++;v.tapAt=performance.now();setTimeout(navSync,0);};       // Escape is no tap to a browser
-    const pop=(e)=>{const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);
+    const pop=(e)=>{const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);if(window.__ctStartAgain)return;   // this page is being loaded again: nothing more is shown here
       if(v.url!==null&&location.pathname+location.search!==v.url)try{history.replaceState(history.state,'',v.url);}catch(_e){}   // an invite or a review already opened from the address is not in it again
       if(mine||n>=was){navSync();return;}                              // Forward has nothing to show: back to where he is
       v.todo+=was-n;navBackRef.current();navTick(x=>x+1);};
@@ -22962,7 +22982,7 @@ function AppMain(){
           </>):(
             <div style={{padding:'2px 2px 14px'}}>
               {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
-                <button data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}
+                <button data-ct="acct-left-remove" onClick={()=>{ctStartOver({});}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}
               {ageShut?<AgeSays w={ageWord}/>:<>
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to keep your progress on all your devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',...(appleOn()?{height:APPLE_H,minHeight:0,padding:0,margin:0,fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1}:null) /* WB8: beside Apple's button it is that button's size, letters and all */}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
