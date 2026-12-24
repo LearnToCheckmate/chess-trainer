@@ -1,0 +1,42 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--124",
+ "about": "QA49 (batch 18, B17): gate 124's lines that LY26 keyed again to the white bubble (blocks C to H: the wrong-move line of Puzzles and of the mistakes drill, read through drive/puzzles said()), shown able to fail. It takes the place of the run 'before 124' (the gate with the chess.jsx of the tree before LY26, bc3dabc1), which could not be judged: gates/engine-extract.js cannot read a source that old (its list of names is newer: parsePGN -> pgnStripLineComments and six more), so the gate stopped at its require with no line; and with CT_SRC, the extract's own switch for an older source, gate 124 leaves its browser blocks out, which are the very lines LY26 moved. Two breaks of the bubble itself, each already another job's. NOT COVERED: blocks A and B (the sentences, read from the source in node: the gate's older control lines are theirs), his phone.",
+ "gate": "gates/regress/124-wrong-move-says-why.js",
+ "checks": [
+  "TC-R(200[cde]|210c|211) "
+ ],
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": " kunal761 "
+  },
+  {
+   "name": "se",
+   "match": " se "
+  },
+  {
+   "name": "the drill's two benchmark cards and the card with no reason",
+   "match": "^TC-R200[de] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-hangs-over-the-board",
+   "patch": "breaks/433-the-bubble-hangs-over-the-board.diff",
+   "why": "the bubble hangs from the board's top edge down over its first ranks instead of standing on it, so the wrong-move line covers squares of the board",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  },
+  {
+   "name": "the-bubble-cuts-its-words-and-does-not-scroll",
+   "patch": "breaks/qa49-the-bubble-cuts-its-words-and-does-not-scroll.diff",
+   "why": "the bubble's text keeps its own height inside a box that cuts it, so a reason longer than the room ends at the bubble's foot and no finger can bring the rest",
+   "mustFailIn": [
+    "se"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

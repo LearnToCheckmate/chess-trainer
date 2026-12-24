@@ -96,7 +96,7 @@ const CARD=()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)r
   const cnt=/(\d+) of (\d+)/.exec([...document.querySelectorAll('[data-ct="drill-count-row"],[data-ct="pz-top"]')].map(e=>(e.innerText||'').replace(/\s+/g,' ')).join(' | '));
   // the end card by its words: the smallest box that holds 'you fixed N' (a run of one card: 'only card: you found it', batch 18 DR8) and both its buttons
   const end=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+|only card: /i.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];
-  return {played:m?m[1]:null,done:/\u2713 (White|Black) to move/.test(txt(top)),i:cnt?+cnt[1]:null,n:cnt?+cnt[2]:null,msg:'',end:end?(end.innerText||'').replace(/\s+/g,' ').trim():null};};
+  return {played:m?m[1]:null,done:/\u2713 (White|Black) to move/.test(txt(top)),shown:/\u{1F441} ?(White|Black) to move/u.test(txt(top)),i:cnt?+cnt[1]:null,n:cnt?+cnt[2]:null,msg:'',end:end?(end.innerText||'').replace(/\s+/g,' ').trim():null};};
 // a reading of the card with what the app said (the white bubble, found by its colour and its words: drive/puzzles said())
 const look=async(b)=>{const c=await b.page.evaluate(CARD);if(c){const w=await Z.said(b);c.msg=w?w.t:'';}return c;};
 
@@ -117,6 +117,12 @@ const enter=async(b,r)=>{if(!r||!r.tile)return null;await b.page.mouse.click(r.t
 const play=async(b,mv)=>{if(!mv)return null;try{await b.move(mv[0],mv[1],700);await b.settle(700);}catch(e){return null;}return look(b);};
 const next=async(b)=>{try{await b.tapCt('drill-next',700);}catch(e){return null;}await b.settle(300);return look(b);};
 const solved=(c)=>!!c&&c.done&&/^\u{1F389}/u.test(c.msg);
+// RE-KEYED [batch 18 PZ19, jobs/puzzle-words-hint-wrong-move-shown-finish-and-journey-end-2026-12-23: 'a finish with the answer shown is drawn in the blue of the Show line ... not in the
+// green of a real solve', a mistakes card too]: A CARD FINISHED WITH THE ANSWER SHOWN IS NOT DRAWN AS A SOLVE. Its task carries the eye of the Show line where a solve has the tick, so
+// solved() above, which asks for the tick, read the day-7 card finished that way as not finished (123 pass, 2 fail on c3d44714; the days it read were right). Such an end is read here by
+// what PZ19 draws: the eye on the task (it is there only once the card is finished: before the move the task has its target), no tick, and words of the app's that are not the Show
+// line any more. Which mark those words start with is not this gate's to hold (gate 509 reads the look of a shown finish).
+const shownEnd=(c,showLine)=>!!c&&c.shown&&!c.done&&!!c.msg&&c.msg!==showLine;
 const short=(r)=>r&&{games:r.games,tile:!!r.tile,idle:r.idle,due:r.due,saved:r.saved,again:r.again};
 
 let LEFT=null;   // the saved list as the return showing on day 7 left it
@@ -200,13 +206,13 @@ L.run(async()=>{
     L.say(okW&&mid.every(x=>x.games===10&&(x.exp>0?x.due===x.exp:(!x.row&&x.idle==='None due today'))),'TC-DR7j days 3 to 7: the row\'s count is the number of cards whose day has come: '+mid.map(x=>'day '+x.n+' '+(x.row?x.due:x.idle)+' (due '+x.exp+')').join(', '),mid);
     L.say(okW&&!!r7&&r7.due===3,'TC-DR7j day 7: all three are back, "3 due today" (read: '+(r7&&r7.due)+')',short(r7));
     // day 7, the return: right, wrong then right, and finished with the answer shown
-    const did={};let c=await enter(b,r7);let endT=null;
+    const did={};let c=await enter(b,r7);let endT=null,shownSaid=null;
     for(let i=0;i<3&&c&&c.played;i++){const p=c.played;let x=null,w=null;
       if(p===W){w=await play(b,BAD[p]);x=await play(b,SOL[p]);did[p]=!!w&&/^\u2717/.test(w.msg)&&solved(x);}
-      else if(p===S){try{await b.tapCt('drill-show',500);}catch(e){}x=await play(b,SOL[p]);did[p]=solved(x);}
+      else if(p===S){let sh='';try{await b.tapCt('drill-show',500);const s0=await Z.said(b);sh=s0?s0.t:'';}catch(e){}x=await play(b,SOL[p]);did[p]=/^\u{1F441} Play /u.test(sh)&&shownEnd(x,sh);shownSaid=[sh,x&&x.msg];}
       else{x=await play(b,SOL[p]);did[p]=solved(x);}
       c=await next(b);if(c&&c.end)endT=c.end;}
-    L.say(did[K]&&did[W]&&did[S],'TC-DR7k DENOMINATOR day 7: the three cards came up and were finished - '+K+' right, '+W+' wrong and then right, '+S+' with the answer shown',did);
+    L.say(did[K]&&did[W]&&did[S],'TC-DR7k DENOMINATOR day 7: the three cards came up and were finished - '+K+' right, '+W+' wrong and then right, '+S+' with the answer shown (Show said "'+(shownSaid&&shownSaid[0])+'", then the card carried the eye and the app said "'+String(shownSaid&&shownSaid[1]||'').slice(0,60)+'")',{did,shownSaid});
     const r7b=await on(7);const ag=(p)=>{const i=r7b.saved.indexOf(p);return i<0?undefined:r7b.again[i];};const w7=(p)=>{const a=ag(p);return (a&&+a.day===DAY0+7)?+a.due-(DAY0+7):null;};
     L.say(did[K]&&!r7b.saved.includes(K),'TC-DR7k the second right answer takes '+K+' off the list for good (saved now: '+r7b.saved.join(', ')+')',short(r7b));
     L.say(did[W]&&r7b.saved.includes(W)&&w7(W)>=3&&w7(W)<=7,'TC-DR7l a wrong answer on its return starts '+W+' again: still saved, and after the right one it waits '+w7(W)+' days more',{again:ag(W)});

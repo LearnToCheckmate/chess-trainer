@@ -41,6 +41,7 @@
 // SELECTOR-OPENED: rev-ready reading=presence B6 batch 17: TC-R391 ready matches the banner's words read through this hook; the later absence read (opened) sits behind it
 // SELECTOR-OPENED: rev-ready-open reading=nav B6 batch 17: clicked only once ready is true; on absence the click throws and opened stays false (TC-R391 red)
 // CONTROL-RECORD: 3616e27a 2026-12-14 total=45 red=12 scope=trial:9134afd97e3f how=QA12 (batch 17, B6), the hook renamed AND the defect planted: ana-stop-ask renamed (ana-stop-asx) and Keep going made a no-op, so the ask stays up - TC-R389's Keep going line red on the ask's words (and the stop drive after it); the real tree 45/0 on trial c43eebae6bcb. The old line (hook only) was not re-run on this bundle before the stop
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=25 red=2 scope=trial:5a0db9c14bd4 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/review-waiting-board-plays-the-game-in-order-2026-12-01.json, break the-board-follows-the-last-group: the waiting board reads anaCur again, the group the pool finished last, so it jumps - red: TC-R390, TC-R392; the real code (bundle bbcd6f3334c9) 25 of 25 in the same run
 // SELECTOR-OPENED: ana-stop-ask control=3616e27a QA12: the ask is read by its words (Stop review / Keep going buttons) as well as by this hook; the recorded control renamed the hook and left the ask up, and TC-R389 went red
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G230_GEOS||'kunal761,se').split(',');

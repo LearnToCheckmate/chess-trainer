@@ -11,7 +11,9 @@
 // WHAT IT READS: a kind is a button by its name ('Material: 2 cards', the same on the tree before), the faded chip by its words, the board by its grid of eight columns.
 //  TC-DR9a DENOMINATOR the drill is open on three cards of two kinds: All, Material and Fork are there with their counts.
 //  TC-DR9b each kind is drawn 44 or more, both ways, and under its own middle. AT 320x568 IT IS 32, as it was: the top row, the task's one line (44, the size of its more tap) and
-//          the board at 136 leave no more, and the board comes first (the record's own rule for such a size).
+//          the board at 136 leave no more, and the board comes first (the record's own rule for such a size). AT 360x640 the column is full (measured on c3d44714: the top row 2 to
+//          46, the task box 50 to 116, the kinds 116 to 158, the board at 168, the buttons to 632) and the kinds were 42: the first whole run's red. The task box gives the row its
+//          two points there (4 above and under its lines where it keeps 5, drTight), so the kinds are 44, the box 64 (TC-DR9f) and the board where it was (TC-DR9e).
 //  TC-DR9c the kinds with no card are one chip at the end of the row, "7 more: none yet": not a button, 12 points or more, paler than the kinds; none of them has a button.
 //  TC-DR9d the row does not run past the screen with two kinds filled, at 375 wide and up; under that it scrolls inside the screen and its end can be brought on whole.
 //  TC-DR9e the board's box - left, top, width - is the one of the tree before.
@@ -25,8 +27,12 @@ const L=require('../lib');
 const SIZES={app:L.HOME_SCREEN_APP,kunal761:{geo:'kunal761'},'390':{geo:'390'},w375h667:{geo:'w375h667'},w360:{geo:'w360'},se:{geo:'se'},w820h1180:{geo:'w820h1180'}};
 const GEOS=(process.env.CT_G505_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]);
 // left, top, width before this job: the first four are the pins of gates 123 and 351 (measured since LY24)
-const BOARD_WAS={app:[0,226,375],kunal761:[0,226,375],w375h667:[0,180,375],se:[0,136,320]};
-const Q=['a2a7','b2b7','c2c7','d2d7','e2e7','f2f7','g2g7','h2h7','b3b7'];
+// w360: the board as measured on c3d44714 (DR9 merged, the kinds 42 tall there), before the task box gave the row its two points
+const BOARD_WAS={app:[0,226,375],kunal761:[0,226,375],w375h667:[0,180,375],se:[0,136,320],w360:[0,168,360]};
+// RE-KEYED [batch 18, the reds after the merge]: the fifth card's queen stood on e2, on the king's own file with nothing between: Black in check with White to move, a position the
+// drill rightly does not deal (mistakePlayable). So "Defense" had no card, the row read "1 more: none yet", and TC-DR9h failed on a card of this gate's own making. It stands on a3 now,
+// and TC-DR9h counts the cards the drill deals before it reads the row.
+const Q=['a2a7','b2b7','c2c7','d2d7','a3a7','f2f7','g2g7','h2h7','b3b7'];
 const fen=(u)=>{const f='abcdefgh'.indexOf(u[0]),r=+u[1];const row=(f?String(f):'')+'Q'+(f<7?String(7-f):'');return '4k3/8/8/8/8/'+(r===3?row:'8')+'/'+(r===2?row:'8')+'/4K3 w - - 0 1';};
 const cards=(kinds)=>kinds.map((t,i)=>({fen:fen(Q[i]),uci:Q[i],label:'Blunder',played:'Kd1',ts:1791000000000+(9-i)*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:t,typeV:2}));
 const NINE=['mate','fork','pin','material','defense','check','discovered','promotion','quiet'];
@@ -63,14 +69,15 @@ L.run(async()=>{
       L.say(!!far&&/more: none yet$/.test(far.txt)&&far.l>=-0.5&&far.r<=m.vw+0.5&&!!m.sc&&m.sc.l>=-0.5&&m.sc.r<=m.vw+0.5&&m.sc.sw<=m.vw*1.35,'TC-DR9d '+T+'the row stays inside the screen and its end can be brought on whole ('+(m.sc&&m.sc.sw)+' long in '+(m.sc&&m.sc.cw)+')',{far,sc:m.sc});}
     const v=m.board&&[m.board.l,m.board.t,m.board.w].map(r1),w=BOARD_WAS[size];
     if(w)L.say(!!v&&v.every((x,i)=>Math.abs(x-w[i])<=0.5),'TC-DR9e '+T+'the board\'s box is the one of the tree before (left, top, width '+(v&&v.join(' '))+', it was '+w.join(' ')+')',{is:v,was:w});else L.note('TC-DR9e '+T+'the board is at '+(v&&v.join(' '))+' (left, top, width) - no number of the tree before to hold it to');
-    L.say(!!m.task&&!!m.card&&(size==='se'||!m.task.cut)&&m.task.lt>=m.card.t+3&&m.task.lb<=m.card.b-3&&(!(size==='app'||size==='kunal761')||Math.abs(m.card.h-66)<=1),'TC-DR9f '+T+'the task is '+(size==='se'?'its one line, with its more tap':'whole')+' inside its box ('+(m.task&&m.task.lines)+' line(s) in '+(m.card&&r1(m.card.h))+')',{task:m.task,card:m.card});
+    L.say(!!m.task&&!!m.card&&(size==='se'||!m.task.cut)&&m.task.lt>=m.card.t+3&&m.task.lb<=m.card.b-3&&(!(size==='app'||size==='kunal761')||Math.abs(m.card.h-66)<=1)&&(size!=='w360'||Math.abs(m.card.h-64)<=1) /* 360x640: the box has given the row of kinds two points */,'TC-DR9f '+T+'the task is '+(size==='se'?'its one line, with its more tap':'whole')+' inside its box ('+(m.task&&m.task.lines)+' line(s) in '+(m.card&&r1(m.card.h))+')',{task:m.task,card:m.card});
     // one kind at a time, and the faded chip
     let g=null,z=null;try{await b.page.getByRole('button',{name:/^Fork: 1 card$/}).click({timeout:4000});await b.settle(1100);g=await b.page.evaluate(READ);if(g.none.length){await b.page.mouse.click(Math.min(m.vw-4,(g.none[0].l+g.none[0].r)/2),(g.none[0].t+g.none[0].b)/2);await b.settle(500);z=await b.page.evaluate(READ);}}catch(e){L.note(T+'the tap on Fork: '+String(e).slice(0,120));}
     const same=(a,c)=>!!a&&!!c&&['l','t','w'].every(k=>Math.abs(a[k]-c[k])<=0.5);const on=(x)=>(x&&x.kinds.find(k=>k.on)||{}).n;
     L.say(!!g&&g.of===1&&on(g)==='Fork: 1 card'&&g.pos!==m.pos&&same(g.board,m.board)&&g.kinds.length===m.kinds.length&&Math.abs(g.kinds[0].t-m.kinds[0].t)<=0.5&&!!z&&on(z)==='Fork: 1 card'&&z.pos===g.pos&&z.of===1,'TC-DR9g '+T+'a tap on Fork deals the fork card alone (of '+(g&&g.of)+'), the row and the board stay, and a tap on the faded chip changes nothing',{on:on(g),of:g&&g.of,board:g&&g.board,after:z&&{on:on(z),of:z.of}});
     L.say(b.errs.length===0,'TC-DR9i '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
   if(GEOS.includes('app'))for(const [n,ks,want] of [['one',['quiet','quiet'],'8 more: none yet'],['nine',NINE,null]]){let b;try{b=await drill('app',cards(ks),n);}catch(e){L.say(false,'TC-DR9h DENOMINATOR the drill is open with '+n+' kind(s) filled');continue;}
-    const m=await b.page.evaluate(READ);const names=m.kinds.map(k=>k.n.split(':')[0]);
+    const m=await b.page.evaluate(READ);const names=m.kinds.map(k=>k.n.split(':')[0]);const all=(m.kinds.find(k=>/^All: /.test(k.n))||{}).n;
+    L.say(all==='All: '+ks.length+' cards'&&m.of===ks.length,'TC-DR9h DENOMINATOR '+n+' filled: the drill deals every one of the '+ks.length+' cards stored ("'+all+'", card 1 of '+m.of+')',{all,of:m.of});
     if(want)L.say(names.join()==='All,Quiet'&&m.none.length===1&&m.none[0].txt===want,'TC-DR9h with one kind filled the row is All, Quiet and "'+(m.none[0]&&m.none[0].txt)+'"',{names,none:m.none});
     else L.say(names.length===10&&NINE.every(k=>names.some(x=>x.toLowerCase()===k))&&m.none.length===0&&m.kinds.every(k=>k.h>=43.5)&&m.sc.sw>m.sc.cw&&m.sc.l>=-0.5&&m.sc.r<=m.vw+0.5,'TC-DR9h with all nine filled every kind has its button, 44 tall, in a row that scrolls inside the screen, and there is no faded chip ('+names.join(', ')+')',{names,none:m.none});
     L.say(b.errs.length===0,'TC-DR9i '+n+' filled: zero app errors',b.errs.slice(0,3));await b.close();}
