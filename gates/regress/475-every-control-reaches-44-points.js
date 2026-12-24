@@ -216,7 +216,7 @@ async function strip(g){const LST=g==='w1180h820',IT=LST?'list':'strip';const b=
 // ── lessons ──
 async function lesson(g){const b=await open(g,'lesson');
   await guard('f',g,async()=>{await D.openLesson(b,'Openings',0);await D.startDemoPaused(b);await boardIs(b,g,'the Italian Game');await D.tapBtn(b,/^More for this lesson$/,500);
-    const ch=await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].filter(e=>e.children.length===0&&/White reply\?|of White's replies/.test(e.textContent||'')&&e.getBoundingClientRect().height>1);const h=t.find(e=>{for(let x=e;x;x=x.parentElement)if(getComputedStyle(x).position==='fixed')return true;return false;})||t[0];if(!h)return [];
+    const ch=await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].filter(e=>e.children.length===0&&/Other ways this can go/.test(e.textContent||'')&&e.getBoundingClientRect().height>1);const h=t.find(e=>{for(let x=e;x;x=x.parentElement)if(getComputedStyle(x).position==='fixed')return true;return false;})||t[0];if(!h)return [];
       return [...h.parentElement.querySelectorAll('button')].map((e,i)=>{e.setAttribute('data-g475',String(i));return (e.innerText||'').trim();});});
     L.say(ch.length>=3,'TC-LY31f '+g+' DENOMINATOR the More sheet offers its lines ('+ch.join(', ')+')',ch);
     const m=[];for(let i=0;i<ch.length;i++)m.push(...await b.page.evaluate(READ,[{k:'the line '+ch[i],q:'[data-g475="'+i+'"]'}]));reach('f',g,m);await census(b,g+' the More sheet of a lesson');
@@ -236,7 +236,7 @@ async function legal(g){const b=await open(g,'legal');
   for(const pg of ['privacy','terms','refund','delete-account'])await guard('i',g+' '+pg,async()=>{await b.page.goto(b.url+pg+'.html',{waitUntil:'domcontentloaded'});await b.settle(200);
     const top=await b.page.evaluate(READ,[{k:'Back to app',q:'a',re:'Back to app$'}]);const n=await b.page.evaluate(()=>document.querySelectorAll('nav a').length);
     const m=[];for(let i=1;i<=n;i++)m.push(...await b.page.evaluate(READ,[{k:'the foot link',q:'nav a:nth-of-type('+i+')',all:true}]));
-    L.say(n===5,'TC-LY31i '+g+' '+pg+' DENOMINATOR the page has its five links at the foot ('+n+')',{n});
+    L.say(n===6/* Licenses is the sixth, since WB3 */,'TC-LY31i '+g+' '+pg+' DENOMINATOR the page has its six links at the foot ('+n+')',{n});
     reach('i',g+' '+pg,top.concat(m));const sw=await b.page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);L.say(sw<=0,'TC-LY31i '+g+' '+pg+' the page does not scroll sideways',{sw});
     if(pg==='privacy')await b.shot('557-ly31-privacy-foot-'+g);});
   await b.close();}
