@@ -5924,7 +5924,8 @@ const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' i
 const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'}];   // the two kinds of ON6, in his picture's words; ON7 adds the third
 const ALERT_SAY={home:'On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there.',
   no:'This browser cannot show alerts.',perm:"Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again.",
-  fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.'};
+  fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.',
+  later:'Turned off. Your account is told as soon as there is a connection.'};   /* AC22 */
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
 /* batch 18 RV83 (jobs/a-review-line-never-comes-from-the-game-before-2026-12-23; the second app audit's B1-04): WHOSE LINES A REVIEW KEEPS. The second sentence of a Great or Brilliant
@@ -11067,15 +11068,15 @@ function AppMain(){
   const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState({move:false,ask:false});const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
   const alertsShow=()=>{const can=alertsCan();let denied=false;try{denied=can==='yes'&&Notification.permission==='denied';}catch(e){}
     setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);
-    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn({move:!!st.move,ask:!!st.ask});},()=>{});}catch(e){}};
+    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current)netWait(C.alertsState()).then(st=>{if(!st)return;setAlertsOn({move:!!st.move,ask:!!st.ask});if(st.later)setAlertsSay('later');},()=>{});}catch(e){}};   /* AC22: with no connection too: the phone's own record answers, and a switch that is on does not read off */
   const alertsTap=async(kind)=>{const C=window.CTCloud;if(alertsBusy||!C||!C.alertsSet)return;const want=!alertsOn[kind];
     const can=alertsCan();if(want&&can!=='yes'){setAlertsSay(can);return;}
     if(want&&C.alertsReady&&C.alertsReady()===false){setAlertsSay('nokey');return;}   /* no Web Push key in the page yet: the phone is not asked for a permission nothing could use */
-    if(needNet('alerts',()=>{}))return;
+    if(want&&needNet('alerts',()=>{}))return;   /* AC22: turned OFF it needs none: it counts on this phone at once, and the account is told at the next connection (alertsFresh, below) */
     let perm='granted';if(want){try{perm=(Notification.permission==='granted')?'granted':Notification.requestPermission();}catch(e){perm='denied';}}
     setAlertsBusy(kind);setAlertsSay('');
     try{if(want&&(await perm)!=='granted'){setAlertsSay('perm');return;}
-      const st=await netWait(C.alertsSet(kind,want));setAlertsOn({move:!!(st&&st.move),ask:!!(st&&st.ask)});
+      const st=await netWait(C.alertsSet(kind,want));setAlertsOn({move:!!(st&&st.move),ask:!!(st&&st.ask)});if(st&&st.later)setAlertsSay('later');
     }catch(e){const m=(e&&e.message)||'';setAlertsSay(m==='perm'?'perm':(m==='nokey'?'nokey':'fail'));}
     finally{setAlertsBusy('');}};
   useEffect(()=>{if(!cloudUser)setAlertsOpen(false);},[cloudUser]);   // signed out with the page up: its switches are an account's
@@ -16494,8 +16495,8 @@ function AppMain(){
   useEffect(()=>{if(!_hereId)return;try{const C=window.CTCloud;if(C&&C.gameHere)C.gameHere(_hereId,_hereN);}catch(e){}},[_hereId,_hereN]);
   useEffect(()=>{if(!_hereId)return;const id=_hereId;return()=>{try{const C=window.CTCloud;if(C&&C.gameAway)C.gameAway(id);}catch(e){}};},[_hereId]);
   /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
-     phone that has none on) */
-  useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.catch)p.catch(()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser]);
+     phone that has none on). AC22: at every start, and each time the connection comes back, the account is told of a switch that was turned off without one. */
+  useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.then)p.then(ok=>{if(ok)setAlertsSay(s=>s==='later'?'':s);},()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser,netOn]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh

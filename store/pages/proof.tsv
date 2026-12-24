@@ -115,6 +115,7 @@ only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
 alerts-later	code	chess.jsx	const ALERTS_DEFAULT=false;	not switched on: no page, no row in the menu
 alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]);	turned on, the phone's address goes into the account's own list
+alerts-later	code	index.html	if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),	with the second switch turned off the address goes out of the account (AC22)
 alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list. Turning an alert off stops it at once and takes the address out of that alert's list only, so the page does not say that turning off removes it
 alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
 meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it

@@ -1,0 +1,54 @@
+{
+ "job": "turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24",
+ "about": "batch 18 #557 B2, AC22 (US-R418): with both alerts turned off on a phone, his account holds that phone's address no more (pushTokens.tokens); it stayed there until a sign-out. Graded: gate 602, index.html's own bridge in Node on a store in memory, two phones of one account - one alert off, both off, on again, both or one off with no connection and told at the next one, a line that is dead though the phone shows a signal - then the worker's line for an alert that was on its way, the Alerts page with no connection, and the privacy page's sentence. NOT COVERED: the push service and the real Firestore; the alerts are not live.",
+ "gate": "gates/regress/602-turning-both-alerts-off-drops-the-phones-address.js",
+ "checks": [
+  "^(bridge|worker|page|words) TC-AC22[a-l] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-account",
+   "match": "^bridge "
+  },
+  {
+   "name": "the-worker",
+   "match": "^worker "
+  },
+  {
+   "name": "the-alerts-page",
+   "match": "^page "
+  },
+  {
+   "name": "the-privacy-page",
+   "match": "^words "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-address-stays",
+   "patch": "breaks/602-the-address-stays.diff",
+   "why": "as before: the second switch turned off takes the phone out of its kind and leaves its address in the account",
+   "mustFailIn": [
+    "the-account"
+   ]
+  },
+  {
+   "name": "a-tap-without-a-connection-is-forgotten",
+   "patch": "breaks/602-a-tap-without-a-connection-is-forgotten.diff",
+   "why": "what was turned off with no connection is never told to the account, so the address stays there while the switches read off",
+   "mustFailIn": [
+    "the-account"
+   ]
+  },
+  {
+   "name": "turning-off-needs-a-connection",
+   "patch": "breaks/602-turning-off-needs-a-connection.diff",
+   "why": "as before: with no connection a tap on a switch that is on is refused",
+   "mustFailIn": [
+    "the-alerts-page"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

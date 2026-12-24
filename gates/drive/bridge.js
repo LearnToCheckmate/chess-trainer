@@ -33,6 +33,9 @@
 // AND THE LISTS [ON8]: store(seed, {rules, lists: (q, who, docs) => true|false}) - a query or a listener on a collection is asked too, when a gate gives lists (gates/drive/rules.js
 // reads both out of firestore.rules itself); without it a query is not asked, as before.
 // With no rules given everything is allowed. Two writes of one new document made in the same moment are a create and then an UPDATE.
+// A PHONE THAT CAN HAVE ALERTS [AC22]: phone(S, user, {push: {tok: 'TOK-1'}}) gives it a permission already granted, a service worker, caches in memory and the messaging module, and serves
+// index.html with a stand-in Web Push key (the file's own is empty until he makes one). P.push = {tok, calls, deleted}: the address it hands out (another one after each deleteToken), how often
+// it was asked, how often it was told to forget. P.cache(name, address) reads what the page told the worker. A phone that starts again keeps its store: phone(S, user, {ls: P.ls, push: P.push}).
 // WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
 // machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
 // {wait:ms} to phone() to hold one).
@@ -101,23 +104,28 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const authMod={getAuth:()=>auth,GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{throw fail('auth/popup-blocked');},signInWithRedirect:async()=>{},getRedirectResult:async()=>null,
     signOut:async()=>{auth.currentUser=null;auth._cbs.forEach(c=>c(null));},onAuthStateChanged:(a,cb)=>{auth._cbs.push(cb);setImmediate(()=>cb(auth.currentUser));return ()=>{};},
     reauthenticateWithPopup:async()=>{if(opt.reauth)return opt.reauth();},deleteUser:async(u)=>{if(opt.deleteUser)return opt.deleteUser(u);auth.currentUser=null;auth._cbs.forEach(c=>c(null));}};
-  const mods={app:{initializeApp:(o)=>({options:o})},auth:authMod,firestore:storeMod,functions:{getFunctions:()=>({}),httpsCallable:()=>async()=>({data:null})}};
-  const file=opt.index||path.join(__dirname,'..','..','index.html');const html=fs.readFileSync(file,'utf8');
+  const push=opt.push?Object.assign({calls:0,deleted:0,first:opt.push.tok},opt.push):null,held=(opt.push&&opt.push.held)||new Map();if(push)push.held=held;
+  const msgMod=push?{getMessaging:()=>({}),getToken:async()=>{if(line!=='up')throw fail('messaging/token-subscribe-failed');push.calls++;return push.tok;},deleteToken:async()=>{if(line!=='up')throw fail('messaging/token-unsubscribe-failed');push.deleted++;push.tok=push.first+'-again'+push.deleted;return true;}}:{};
+  const mods={app:{initializeApp:(o)=>({options:o})},messaging:msgMod,auth:authMod,firestore:storeMod,functions:{getFunctions:()=>({}),httpsCallable:()=>async()=>({data:null})}};
+  const file=opt.index||path.join(__dirname,'..','..','index.html');let html=fs.readFileSync(file,'utf8');
+  if(push){const k=html.replace("const CT_VAPID_KEY='';","const CT_VAPID_KEY='KEY-OF-THE-GATE';");if(k===html)throw new Error('bridge.js: the line of the Web Push key was not found in '+file);html=k;}
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
   const s1=scripts.find(s=>/window\.CTCloud = \{/.test(s)),s2=scripts.find(s=>/function cloudRun\(/.test(s));
   if(!s1||!s2)throw new Error('bridge.js: the bridge\'s two scripts were not found in '+file);
-  const ls=new Map([['ct_owner',who]]);   // an account on this phone: the page asks for the SDK's files at once
+  const ls=opt.ls||new Map([['ct_owner',who]]);   // an account on this phone: the page asks for the SDK's files at once
   const win={addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:false}),navigator:{onLine:true,standalone:false},location:{search:'',href:'http://app.test/',assign(){}}};
   const box={window:win,document:{addEventListener(){},getElementById(){return null;},hidden:false,visibilityState:'visible'},navigator:win.navigator,location:win.location,console:{error(){},log(){},warn(){}},
     setTimeout,clearTimeout,setInterval,clearInterval,AbortController,requestAnimationFrame:(f)=>setTimeout(f,0),
     crypto:{getRandomValues:(a)=>require('crypto').randomFillSync(a)},localStorage:{getItem:(k)=>ls.has(k)?ls.get(k):null,setItem:(k,v)=>{ls.set(k,String(v));},removeItem:(k)=>{ls.delete(k);}},
     fetch:async()=>({ok:true,status:200,arrayBuffer:async()=>new ArrayBuffer(0)}),
+    ...(push?{Response,Notification:{permission:push.perm||'granted',requestPermission:async()=>'granted'},caches:{open:async(n)=>{if(!held.has(n))held.set(n,new Map());const m=held.get(n);return {put:async(k,v)=>{m.set(k,await v.text());},match:async(k)=>m.has(k)?new Response(m.get(k)):undefined};}}}:{}),
     __imp:async(u)=>{const m=/firebase-([a-z]+)\.js/.exec(String(u));return (m&&mods[m[1]])||{};}};
+  if(push)win.navigator.serviceWorker={ready:Promise.resolve({standin:true})};
   win.localStorage=box.localStorage;vm.createContext(box);vm.runInContext(s1,box,{filename:'index.html (the facade)'});
   if(!/\bimport\(/.test(s2))throw new Error('bridge.js: cloudRun\'s script imports nothing - the page loads the SDK another way now, and this driver does not follow it');
   vm.runInContext(s2.replace(/\bimport\(/g,'__imp('),box,{filename:'index.html (cloudRun)'});
   const C=box.window.CTCloud;await C._when();
-  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,
+  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,ls,push,nav:win.navigator,cache:(n,k)=>{const m=held.get(n);return m&&m.has(k)?m.get(k):null;},
     line(v){if(v===undefined)return line;if(['up','mem','dead'].indexOf(v)<0)throw new Error('bridge.js: a line is up, mem or dead');const was=line;line=v;
       if(v==='up'&&was!=='up'){for(const go of queue.splice(0))go();P._heard();}return was;},
     // the server changed, or this phone's line came back: a listener speaks when its documents are not what it last told (and never for a line that is not up)

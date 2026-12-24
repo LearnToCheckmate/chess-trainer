@@ -3525,6 +3525,19 @@ Node) and --the-app.json (the screens). Not covered: that the service itself rea
 | TC-ON8x | US-R385 | Gate 570, block small: the name's row, the card, the report and the rules at 320x568, and the rows in Friends with a long name. EXPECTED: Each whole on the screen, letters of 12 or more, every button 44 or more to the finger; the buttons of a row stand inside it and apart, and the name keeps 100 or more. |
 | TC-ON8z | US-R385 | Every block of gate 570 that opens the app. EXPECTED: Zero app errors. |
 
+## Registered at batch 18 from the gate's own source - turning both alerts off drops the phone's address (gates/regress/602-turning-both-alerts-off-drops-the-phones-address.js)
+
+AC22 (batch 18, B2). The controls are the three breaks of gates/pairs/jobs/turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24.json. Not covered: the push service and the real Firestore;
+the alerts are not live.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC22a-d | US-R418 | Gate 602, IN NODE: index.html's own bridge on a store in memory, two phones of one account, both with both alerts on ((a) DENOMINATOR: both addresses are in the account, under both kinds). (b) One alert is turned off on the first phone; (c) then the other; (d) then one is turned on again. EXPECTED: (b) That kind loses the phone, its address stays. (c) The account holds the first phone's address nowhere, at once; the second phone's stays under both kinds; the push service is told to forget the first, the worker that alerts are off here, and the phone keeps no address. (d) It is back with a new address, under that kind only. |
+| TC-AC22e-i | US-R418 | The same with no connection: (e) both are turned off; (f) the app is opened again with a connection; (g) one is turned off, the connection comes back and the page asks for the switches before the account has heard; (h) the phone shows a signal and the line is dead; (i) both off, and one on again before the account heard. EXPECTED: (e) The switches read off at once, the answer says the account has not heard, the worker knows. (f) The address is gone, the other phone's stays. (g) That kind goes and nothing else, and the switch does not turn itself on again. (h) The same, with no wait past ten seconds. (i) One address of this phone, under the kind that is on. |
+| TC-AC22j | US-R418 | Gate 602 at 375x761, the Alerts page opened with no connection on a phone that has both alerts on; each switch is tapped; one is tapped again; the connection comes back. EXPECTED: Both read on at first; tapped they read off and the line says "Turned off. Your account is told as soon as there is a connection."; turning one on asks for a connection; back online the account is told by itself and the line goes. |
+| TC-AC22k-l | US-R418 | Gate 602: (k) privacy.html's sentence on alerts; (l) sw.js in a vm, an alert that was on its way when the last one was turned off. EXPECTED: (k) The address is "kept in your account until you turn both off, sign out on that phone or delete your account". (l) "Alerts are off on this phone. You can turn them on again under Menu, Alerts.", nothing of the game, and the phone takes itself off the push service. |
+| TC-AC22z | US-R418 | Gate 602, the page's block. EXPECTED: Zero app errors. |
+
 ## Registered at batch 18 from the gate's own source - one name for one thing, and words a newcomer knows (gates/regress/559-one-name-for-one-thing-and-words-a-newcomer-knows.js)
 
 HM21 (batch 18, B8). The word table is docs/app-audit-2-words, 120 rows; the gate's header names the rows left out and why. Its controls are the breaks of

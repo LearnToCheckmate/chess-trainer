@@ -4260,6 +4260,16 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+### US-R418 With both alerts off my account does not keep where to reach my phone
+*Added in batch 18 (#557, builder seat B2), jobs/turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24 (AC22), from the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, both 24 Dec 2026. The address alerts reach a phone by goes into the account when a player turns an alert on. With both alerts turned off again it stayed there until he signed out or deleted his account. The alerts themselves are not live yet (US-R397).*
+As a player who turns my alerts off, I know that the app keeps nothing it does not need.
+- With the second alert turned off my account holds no address of this phone, at once; my other phone keeps its own. (TC-AC22c)
+- With one alert left on the address stays. (TC-AC22b)
+- With no connection I can turn them off all the same: the switches read off, a line says that my account is told as soon as there is a connection, and the app does it by itself. (TC-AC22e, TC-AC22f, TC-AC22g, TC-AC22h, TC-AC22j)
+- With no connection a switch that is on reads on. (TC-AC22j)
+- An alert that was on its way is not shown; the phone says once that alerts are off here. (TC-AC22l)
+- Turned on again, they work as before. (TC-AC22d, TC-AC22i)
+- The privacy page says how long the address is kept. (TC-AC22k)
 ### US-R385 I can report or block another player
 *Added in batch 18 (#557, builder seat B2), jobs/report-and-block-beside-the-other-players-name-2026-12-23 (ON8), his answer A to question 289 on the Desk, 3:48pm ET Wed 23 Dec 2026, with its four pictures (claude/agents/shots/557-q-a-*.png). Two players could write to each other and call each other, and nobody could report or block anybody. Apple and Google both ask for that before they take an app in which players write to each other.*
 As a player, I can end all contact with another player, and tell the people who run the app about him.
