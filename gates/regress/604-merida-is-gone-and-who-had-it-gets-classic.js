@@ -21,6 +21,10 @@
 //  (n) zero app errors.
 // CT_G604_ONLY=node,phone,acct,look takes some of the parts; CT_G604_GEOS=<a,b> some sizes of look; CT_G604_SHOT=<path prefix> takes pictures.
 // CONTROLS: gates/pairs/jobs/merida-leaves-the-piece-styles-and-classic-names-its-freer-license-2026-12-24.json.
+// CONTROL-RECORD: 5e2d9e9e 2026-12-24 total=8 red=2 scope=env:CT_G604_ONLY=node how=THE PAIRS BREAK 604-a-pull-brings-it-back applied to the tree, TC-LY41f (20 pairs end with the style that is gone, 5 lose the later choice) and h red
+// CONTROL-RECORD: 5e2d9e9e 2026-12-24 total=8 red=1 scope=env:CT_G604_ONLY=node how=THE PAIRS BREAK 604-the-phone-keeps-it applied to the tree, TC-LY41d red
+// CONTROL-RECORD: 5e2d9e9e 2026-12-24 total=8 red=1 scope=env:CT_G604_ONLY=node how=THE PAIRS BREAK 604-it-counts-as-a-choice-made-now applied to the tree, TC-LY41d red, by the change times alone
+// CONTROL-RECORD: 5e2d9e9e 2026-12-24 total=8 red=1 scope=env:CT_G604_ONLY=node how=THE PAIRS BREAK 604-the-name-stays-in-the-list applied to the tree, with the bundle built from it: TC-LY41b red. The browser lines (i to n) have no record: no browser has run them
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_APP||path.join(ROOT,'app.js'),SRC=process.env.CT_SRC||path.join(ROOT,'chess.jsx');
 const TC='TC-LY41',ONLY=(process.env.CT_G604_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),K='ct_pieceSet',J=JSON.stringify,SHOT=process.env.CT_G604_SHOT||'';
