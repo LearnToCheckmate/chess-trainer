@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17336,7 +17336,7 @@
+       if(pzAtRef.current!=null||drillEndRef.current){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard (PZ20: and of the end card's) */
+       if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
+       const p=curPuzRef.current;const step=puzStepRef.current;
+-      if(!p||step>=p.sol.length||(p.great&&g!==p.pos)/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
++      if(!p||step>=p.sol.length/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
+       const nb=applyMove(g.board,mv);const played=toSAN(g,mv,nb);
+       const ng=makeMove(g,mv);const isMate=getStatus(ng)==='checkmate';
+       if(p.mine&&!p.great)setDrillAfter({fen:toFEN(ng)});   /* #553: the drill bar's 'after', right or wrong */

@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 51b4d02..aa92c28 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16532,5 +16532,5 @@
-       const matchesAlso=!!(!matchesLine&&!isMate&&(!p.mine||p.spot/* DR13: within 0.3 of the best */)&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
-       if(p.spot&&!isMate&&!matchesLine&&!matchesAlso&&spotJudge(g,mv,ng,played,p,step))return;   /* DR13: a move the card does not know is looked at by the engine first; it plays this again */
+@@ -17359,3 +17359,3 @@ function AppMain(){
+       if(p.great&&(isMate||matchesLine||matchesAlso)){greatRight(ng,mv,played,matchesLine,isMate);return;}   /* LS45 */
 -      if(isMate||matchesLine||matchesAlt2||matchesAlso){
 +      if(isMate||matchesLine||matchesAlt2||matchesAlso||(p.mine&&!p.brill&&step===0)){
          setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
-         const s=step+1;
