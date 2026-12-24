@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b518e9d6..ab7ff22d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10468,5 +10468,5 @@ function AppMain(){
+        and the moves line where they are - keeps its height and margins. */
+     const _wide=!_col&&!!lnBubWide&&lnBubWide===lnBubKeyRef.current;if(lnBubWide&&!_wide)setLnBubWide('');   /* another note is up: the one that was opened is opened no longer */
+-    const _abv=bx.previousElementSibling,_topRow=_wide?document.querySelector('[data-ct="lesson-top"]'):null;const _ceil=_topRow?_topRow.getBoundingClientRect().top:Math.min(br.top+1,_abv?_abv.getBoundingClientRect().bottom+4:br.top+1);
++    const _abv=bx.previousElementSibling,_topRow=_wide?document.querySelector('[data-ct="lesson-top"]'):null;const _ceil=_topRow?_topRow.getBoundingClientRect().top:br.top+1;
+     const room=_col?Math.max(0,Math.floor((_col.getBoundingClientRect().bottom-br.top-2)*2)/2) /* batch 18 LS12: sideways the bubble may run down over the cards to the column's foot */:Math.max(0,Math.floor((br.bottom-8-_ceil)*2)/2) /* its foot is the room's less its 1 of border and the 7 tail, as before (was br.height-7-2: the same number wherever the room has no spacer above it) */;
+     if(_col){const bb=bx.querySelector('[data-ct="lesson-bubble"]'),tl=bx.querySelector('[data-ct="lesson-bubble-tail"]');if(bb&&tl){const q=bb.getBoundingClientRect();let y=q.top+22;const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));const lm=boardLast;

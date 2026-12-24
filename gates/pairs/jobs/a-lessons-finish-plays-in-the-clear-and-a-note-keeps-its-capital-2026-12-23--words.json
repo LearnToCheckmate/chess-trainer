@@ -1,0 +1,31 @@
+{
+ "job": "a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23",
+ "about": "LS33, its second half (#557, batch 18 B11): after 'correct:' and 'The book move is' a note went on in small letters also when it starts with a move or a name ('Bxf7+, correct: bxf7+!', 'scotch Gambit', 'black takes back'). Gate 525: TC-LS33-02 on the screen in the Scotch Gambit's Two-pawn punch, TC-LS33-03 in Node over every note of a learner's move, with the words practice itself builds.",
+ "gate": "gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js",
+ "checks": [
+  "^TC-LS33-0[23] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "on the screen",
+   "match": "^TC-LS33-02 "
+  },
+  {
+   "name": "the whole library",
+   "match": "^TC-LS33-03 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-note-loses-its-capital",
+   "patch": "breaks/525-a-note-loses-its-capital.diff",
+   "why": "the tree before: every first letter goes small, a move's and a name's too",
+   "mustFailIn": [
+    "on the screen",
+    "the whole library"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

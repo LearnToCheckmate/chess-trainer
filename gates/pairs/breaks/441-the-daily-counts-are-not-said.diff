@@ -1,8 +1,8 @@
 diff --git a/privacy.html b/privacy.html
-index f2c4262f..d61260ba 100644
+index 19721e4e..396c3167 100644
 --- a/privacy.html
 +++ b/privacy.html
-@@ -72,3 +72,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+@@ -76,3 +76,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
  </ul></li>
--<li data-store="_limits"><strong>Daily counts.</strong> Our server keeps, under your user ID, how many board photos and Ask why questions you sent each day, for the daily limits. It keeps no photo and no question. The counts are not removed when you delete your account.</li>
+-<li data-store="_limits"><strong>Daily counts.</strong> Our server counts, under the user ID, the board photos and Ask why questions an account sends each day, for the daily limits, and keeps no photo and no question. Now that both are for the developer's own account only (see below), nothing new is counted for you. Counts from photos you sent before that are not removed when you delete your account.</li>
  <li data-store="customers"><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>

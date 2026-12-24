@@ -1,0 +1,81 @@
+{
+ "job": "gemini-serves-the-owners-account-only-2026-12-23",
+ "about": "batch 18 #557 B15, SC4 (his answers 281 A and 292 A of 23 Dec 2026): Photo to board and Ask why reach Google's Gemini from the owner's account and from no other. Gate 569 reads the two functions' own handlers in Node with stand-ins for the two Firebase packages and the network (who is refused, before what, and that the owner is answered); the privacy page's sentences; the app in the player's view at 375x761 signed out, as a player and as the owner (New game against all three opponents, Review's why bubble at two moves, one photo and one question through doubles of the cloud call); and New game without the scan card at 375x761, 320x568, 812x375 sideways with his insets and 1280x800. The owner is the account whose own document carries dev exactly true. NOT COVERED: Google's runtime and the deployed function (the Functions emulator is not in the build container; he deploys it at the console sitting and tries it once), the camera and the phone's own file sheet, what Google keeps, and his look at New game without the card.",
+ "gate": "gates/regress/569-gemini-serves-the-owners-account-only.js",
+ "checks": [
+  "TC-SC4[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the functions",
+   "match": "^TC-SC4[ab] "
+  },
+  {
+   "name": "the privacy page",
+   "match": "^TC-SC4c "
+  },
+  {
+   "name": "his phone",
+   "match": "^kunal761 TC-SC4"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-SC4"
+  },
+  {
+   "name": "sideways",
+   "match": "^w812h375 TC-SC4"
+  },
+  {
+   "name": "a computer",
+   "match": "^w1280h800 TC-SC4"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-scan-function-answers-everybody",
+   "patch": "breaks/569-the-scan-function-answers-everybody.diff",
+   "why": "scanBoard no longer asks whose account it is: every signed-in account's photo is counted and sent to Gemini again, which is what the job closed",
+   "mustFailIn": [
+    "the functions"
+   ]
+  },
+  {
+   "name": "any-signed-in-player-gets-the-scan-buttons",
+   "patch": "breaks/569-any-signed-in-player-gets-the-scan-buttons.diff",
+   "why": "New game draws the scan card for anybody who is signed in, so a player has both buttons again and meets the function's refusal",
+   "mustFailIn": [
+    "his phone",
+    "320x568",
+    "sideways",
+    "a computer"
+   ]
+  },
+  {
+   "name": "ask-why-is-drawn-for-everybody",
+   "patch": "breaks/569-ask-why-is-drawn-for-everybody.diff",
+   "why": "Review's why bubble carries Ask why for every player, signed in or not",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-row-stays-when-its-button-has-gone",
+   "patch": "breaks/569-the-row-stays-when-its-button-has-gone.diff",
+   "why": "the bubble's button row is drawn even when it holds nothing, so at a book move a player has an empty band under the text",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "sideways-the-tiles-stop-above-an-empty-foot",
+   "patch": "breaks/569-sideways-the-tiles-stop-above-an-empty-foot.diff",
+   "why": "sideways the opponent tiles keep the row they had over the scan card, so a player's left half ends 69 points above its foot with nothing under it",
+   "mustFailIn": [
+    "sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
