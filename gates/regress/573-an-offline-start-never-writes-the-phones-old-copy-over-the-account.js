@@ -29,37 +29,54 @@
 //   and with it dead; a second phone that solved a puzzle today. NEVER VISITS: the real SDK and its IndexedDB cache (the app uses the memory cache), Safari, Firebase Auth on a dead
 //   line (the stand-in hands over the kept user, as the SDK's reloadAndSetCurrentUserOrClear does on a network error: read, not run), an older app on the other phone.
 //
-// 'dead' - THE LINE IS DEAD WHEN THE APP OPENS, signed in (route a):
-//  TC-AC17a PRECONDITION he is signed in and the account was asked for, and no answer came from the server.
-//  TC-AC17b PRECONDITION (i) the stand-in answers as the SDK does: with nothing waiting a read is refused; with one save waiting it answers from the cache with that save's
-//           fields only; a read from the server is refused.
-//  TC-AC17c (must not) nothing waits to go up before the account has been read: not the board colours, not his progress, not his puzzles.
-//  TC-AC17d he has his own phone's progress: every stored value is what it was, and the screen shows it.
+// 'load' - index.html's OWN TWO LINES that read and write the account, alone, over the model, in node (no browser):
+//  TC-AC17b PRECONDITION (i) the stand-in answers as the SDK does on a dead line (nothing waiting: refused; one save waiting: answered from the cache with that save's fields and
+//           no more; asked of the server: refused) and merges as set-with-merge does (two maps joined field by field; an empty map replaces the whole map).
+//  TC-AC17y (must not) the page's read of the account is refused on a dead line, with nothing waiting and with one save waiting; with the line up it gives the whole account, the
+//           waiting save in it; an account with no document, and nobody signed in, give nothing.
+// 'dead' - THE LINE IS DEAD WHEN THE APP OPENS, signed in (route a). The phone has used one free Coach look: that count goes up 1.5 s after sign-in and passes no gate (the account
+//  only lets it grow), so one small save does wait when the first read is answered, 2.5 s in:
+//  TC-AC17a PRECONDITION he is signed in, that one small save waits, and the account was asked for with no answer from the server. (And, at the end of each block: all of it
+//           happened in one opening of the app, so nothing that waited was dropped by a reload.)
+//  TC-AC17b PRECONDITION (i) the stand-in in the page answers as in node.
+//  TC-AC17c (must not) nothing of his waits to go up before the account has been read, but that one count: not the board colours, not his progress, not his puzzles.
+//  TC-AC17d he has his own phone's progress: every stored value is what it was, and Home goes on with his last lesson.
 //  TC-AC17e PRECONDITION the line comes back and he comes back to the app: the account is read from the server.
-//  TC-AC17f (must not) THE PHONE'S OLD COPY IS NOT WRITTEN OVER THE ACCOUNT: the level, the rating, the streak, the lessons, the achievement and the mistake his other phone
-//           brought are all still in the account, with the other phone's times.
-//  TC-AC17g and what this phone changed last is in the account too (sound off, the tick, its own card): the two were merged, both ways.
-//  TC-AC17h the phone has what the other phone did, in its store and on the screen.
-//  TC-AC17i the account's board colours and puzzles stand: its colours are here, its XP and solved puzzles were not replaced by this phone's fewer.
-// 'drop' - THE LINE DROPS WITH THE APP OPEN (route b): he changes the board colours (a save waits), then switches Sound (a backup, which reads first), while his other phone
+//  TC-AC17f (must not) THE PHONE'S OLD COPY IS NOT WRITTEN OVER THE ACCOUNT: the level, the rating, the streak, the two lessons, the achievement, the tick and the mistake his
+//           other phone brought are all still in the account, with the other phone's times.
+//  TC-AC17g and what this phone changed last is in the account too (Sound off with its time, its tick, its own card): the two were merged, both ways.
+//  TC-AC17h the phone has what the other phone did, in its store and on Home (the lesson the other phone opened last).
+//  TC-AC17i the account's board colours and puzzles stand: its colours are here, and its XP, solved and online puzzles were not replaced by this phone's fewer.
+// 'drop' - THE LINE DROPS WITH THE APP OPEN (route b): he picks other board colours (their save waits), then switches Sound (a backup, which reads first), while his other phone
 //  changes the account:
-//  TC-AC17j PRECONDITION the first read came from the server and one save waits when the backup reads.   TC-AC17k (must not) that read is not answered from the cache.
-//  TC-AC17l the line back: the other phone's changes stand in the account, and this phone's Sound is there with them.   TC-AC17m this phone has the other phone's changes.
+//  TC-AC17j PRECONDITION the first read came from the server, the two copies were merged, and one small save waits when the backup reads.
+//  TC-AC17k (must not) that read is not answered from the cache, and his whole copy is not put in the queue.
+//  TC-AC17l the line back: what the other phone did meanwhile stands in the account, and this phone's Sound is there with it, timed at the tap.
+//  TC-AC17m this phone has the other phone's changes, and the colours he picked are his and in the account.
 // 'off' - NO CONNECTION AT ALL (navigator.onLine false: the Firebase files are not even asked for, WB12):
-//  TC-AC17n he has his phone's progress, and a change he makes is kept and timed.   TC-AC17o back online, with nothing opened again, he is signed in, the account is read
-//  from the server, and his change and the other phone's are both in the account and on the phone.
-// 'full' - THE PHONE'S STORE IS FULL, signed in:
-//  TC-AC17p PRECONDITION the store refuses the write.   TC-AC17q his new progress is in the account within 8 seconds, with its time.   TC-AC17r the phone says what is true
-//  for a signed-in player (not 'sign in to keep a copy'), whole on the screen at three sizes.   TC-AC17s with the line dead too, Sign out with 'Remove my data' does not clear
-//  the phone: it says the last changes could not be saved and asks.   TC-AC17t opened again with room, the account gives the progress back.
-// 'solved' - A SECOND PHONE (the sync's side of gate 500's TC-PZ17i):
-//  TC-AC17u PRECONDITION the other phone's solve is in the account in both places: the day's list and the solved puzzles.   TC-AC17v after this phone's next backup the puzzle is
-//  among its solved puzzles.   TC-AC17w solved here it is a practice run, and adds nothing.   TC-AC17x a puzzle the other phone only finished with the answer shown still counts
-//  toward the rank here, and says so (PZ17's pzLate).
-//  TC-AC17z zero app errors, in each block.
-// CT_G573_ONLY=dead,drop,off,full,solved takes some of the blocks (a subset is never the whole gate). CT_G573_SHOT=<folder> takes the pictures of the full phone's words.
-// KNOW ITS LIMIT: the store is a model. What it models was tried with the real SDK in node by the reader and, in a browser with the SDK's own files and every request to Google
-// refused, by this job (claude/agents/AC17-offline-start-557.md says what was seen); it is not the SDK. Chromium only.
+//  TC-AC17n he is not signed in, nothing is asked of the account, he has his phone's progress, and the pieces he picks are kept and timed.
+//  TC-AC17o back online, with nothing opened again, he is signed in, the account is read from the server, and his change and the other phone's are in the account and on the phone.
+// 'full' - THE PHONE'S STORE IS FULL, signed in, the phone and the account agreeing at the start:
+//  TC-AC17p PRECONDITION the store refuses the write of Sound; and, further on, of the cleared mistake and of the pieces, with the app not opened again in between.
+//  TC-AC17q what the store refused is in the account within 8 seconds: Sound with its time, and the mistake he cleared in the drill gone and marked as removed.
+//  TC-AC17r the phone says what is true for a signed-in player (nothing new is saved on it; his progress still goes to his account), not 'sign in to keep a copy'.
+//  TC-AC17s (must not) with the line dead too, Sign out with 'Remove my data' does not clear the phone: it says the account cannot be reached and asks.
+//  TC-AC17t opened again with room, the account gives back Sound, the pieces and the cleared mistake.
+// 'words' - TC-AC17r again, as a browser measures it: the sentence whole on the screen, inside its box, 12 points or more, at 375x761, 320x568 and 812x375.
+// 'solved' - A SECOND PHONE, open all along (the sync's side of gate 500's TC-PZ17i; the sentence itself is PZ17's, seat B13):
+//  TC-AC17u PRECONDITION the other phone's solve is in the account in both places, the day's list (1: solved) and the solved puzzles; the puzzle it only finished with the answer
+//           shown is in the day's list alone (2); this phone has solved none.
+//  TC-AC17v after this phone's next backup the solved puzzle is among its solved puzzles.
+//  TC-AC17x (must not) the one only finished with the answer shown is not made a solved one, here or in the account, and the XP is the account's on both sides.
+//  TC-AC17w solved here, the other phone's puzzle is a practice run, and adds nothing.
+//  TC-AC17z zero app errors, in each block; no error is let through.
+// CT_G573_ONLY=load,dead,drop,off,full,words,solved takes some of the blocks (a subset is never the whole gate). CT_G573_SHOT=<folder> takes the pictures of the full phone's words.
+// CT_INDEX=<path> serves another index.html (the controls). CT_G573_BRIDGE=lines is for the no-browser tool, which loads no module files: index.html's own two lines are put over
+// the model on the page's CTCloud. It is never the graded run, and 'words' is not run in it.
+// KNOW ITS LIMIT: the store is a model. It is held to the SDK's own code (firebase 10.12.2: readDocumentViaSnapshotListener for the three answers, parseObject for the empty map)
+// and to what its files did in a browser with every request to Google refused (claude/agents/AC17-offline-start-557.md); it is not the SDK. Firebase Auth on a dead line is not
+// run: the stand-in hands over the kept user. Chromium only. XP is one number, the larger of two phones': two phones that both earned XP apart still keep only the larger.
+// CONTROL-RECORD: 5091f7fa 2026-12-24 total=43 red=17 scope=trial:2e80928a3827 how=batch 18 AC17, THE TREE BEFORE (c3d44714's chess.jsx and its index.html), every block but 'words', one after another in the no-browser tool (jsdom, logic only; index.html's own two lines over the model): the page's read is answered from the cache when a save waits (y); with the line dead from the start three saves wait, no read reaches the server, all eight things the other phone did are gone from the account and from the phone, and its colours, XP and online puzzles are replaced (c, e, f, h, i); with the line dropping, the backup's read is answered from the cache, his whole copy is queued, and the other phone's level and lesson are gone on both sides (k, l, m); on a full phone Sound and the cleared mistake never reach the account, the words tell a signed-in player to sign in, Sign out clears the phone without asking, and nothing comes back (q twice, r, s, t); a second phone does not get the solved puzzle, its XP replaces the account's, and the puzzle reads 'Now it counts toward your rank' (v, x, w). The four breaks of the pairs file, the same way on bundle 5f2fb6eb6e24's tree: the cache's answer taken, 4 red (y, k, l, m); the colours not waiting, 2 red (c, i); a refused write not counted, 4 red (q twice, s, t); his puzzles at sign-in only, 3 red (v, x, w).
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const Z=require('../drive/puzzles');
 const ONLY=(process.env.CT_G573_ONLY||'').split(',').filter(Boolean);const on=(k)=>!ONLY.length||ONLY.includes(k);
@@ -180,7 +197,7 @@ const fromServer=(b,after)=>till(b,async()=>(await reads(b)).find(x=>x.got==='se
 const back=(b)=>b.page.evaluate(()=>{window.dispatchEvent(new Event('focus'));});   // he comes back to the app: the door a failed read is tried again by
 const shows=(b)=>b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));
 const cont=(t)=>((/Continue: (.+?) (?:Puzzle|Next|bonus)/.exec(t||'')||[])[1]||'').trim();   // Home's Today card: the lesson he opened last (ct_lastlesson)
-const errs=(b,T)=>{const bad=b.errs.filter(e=>!/unavailable|offline|QuotaExceeded|quota has been exceeded/i.test(e));L.say(bad.length===0,T+'TC-AC17z zero app errors ('+bad.length+')',bad.slice(0,3));};
+const errs=(b,T)=>{L.say(b.errs.length===0,T+'TC-AC17z zero app errors ('+b.errs.length+')',b.errs.slice(0,3));};   // none is let through: a refused read and a refused write are the app's to catch
 const opens=(b)=>b.page.evaluate(()=>{try{return +sessionStorage.getItem('fs573opens')||0;}catch(e){return -1;}});
 // one opening of the app, start to end: what waits to go up, and what a full store refused, live in the page and would be dropped by a reload
 const once=async(b,T,n)=>{const k=await opens(b);L.say(k===(n||1),T+'TC-AC17a PRECONDITION all of it happened in '+(n===2?'two openings':'one opening')+' of the app ('+k+')',k);};
@@ -219,16 +236,16 @@ const blocks={
     {const x=inNode({line:'up',lag:30,ping:5,docs:{}});if(x.src){const r=await told(x.C._load());x.auth.currentUser=null;const r2=await told(x.C._load());
         L.say(r.got===null&&r2.got===null,T+'TC-AC17y an account with no document yet gives nothing, and so does nobody signed in ('+JSON.stringify(r)+', '+JSON.stringify(r2)+')',{r,r2});}}},
   // ════════ the line is dead when the app opens ════════
-  dead:async()=>{const T='dead line at the start: ';const b=await start('dead',{line:'dead'});const s0=await LS(b);
-    await b.settle(2800);   // the first reads have had their 1.5 s; the board colours' save used to go at 0.8 s
-    const r1=await reads(b),in1=await signedIn(b);
-    L.say(in1&&r1.length>=1&&r1.every(x=>x.got!=='server'),T+'TC-AC17a PRECONDITION he is signed in and the account was asked for '+r1.length+' time'+(r1.length===1?'':'s')+', with no answer from the server ('+r1.map(x=>x.got||'no answer yet').join(', ')+')',r1);
-    const w1=await fsx(b,'waiting',DOC);
+  dead:async()=>{const T='dead line at the start: ';const b=await start('dead',{line:'dead',lag:2500,store:{ct_coachfree:'1'}});const s0=await LS(b);
+    await b.settle(3900);   // the first reads have had their 2.5 s; the count of free looks went into the queue at 1.5 s, and the board colours' save used to go at 0.8 s
+    const r1=await reads(b),in1=await signedIn(b),w1=await fsx(b,'waiting',DOC)||[];
+    L.say(in1&&r1.length>=1&&r1.every(x=>!!x.got&&x.got!=='server')&&w1.some(x=>x.keys.includes('coachfree')),T+'TC-AC17a PRECONDITION he is signed in, one small save waits to go up (the free Coach looks he has used: '+(w1.some(x=>x.keys.includes('coachfree'))?'it waits':'NOT waiting')+'), and the account was asked for '+r1.length+' time'+(r1.length===1?'':'s')+' with no answer from the server ('+r1.map(x=>x.got||'no answer yet').join(', ')+')',r1);
     // (i) the stand-in itself, on a document of its own
     const p0=await fsx(b,'probe','probe/one','default');await fsx(b,'probeWrite','probe/one',{pz:{streak:3},updatedAt:1});const p1=await fsx(b,'probe','probe/one','default'),p2=await fsx(b,'probe','probe/one','server');
     L.say(!!p0&&p0.refused==='unavailable'&&!!p1&&p1.exists===true&&p1.fromCache===true&&(p1.keys||[]).join()==='pz,updatedAt'&&!!p2&&p2.refused==='unavailable',T+'TC-AC17b PRECONDITION (i) the stand-in answers as the SDK does on a dead line: nothing waiting = '+(p0&&p0.refused?'refused':'answered')+'; one save waiting = '+(p1&&p1.exists?'answered from the cache with '+(p1.keys||[]).join(' and ')+' and no more':'refused')+'; asked of the server = '+(p2&&p2.refused?'refused':'answered'),{p0,p1,p2});
-    L.say(Array.isArray(w1)&&w1.length===0,T+'TC-AC17c (must not) nothing waits to go up before the account has been read ('+(w1&&w1.length?w1.length+' waiting: '+w1.map(x=>x.keys.join('+')).join('; '):'nothing waits')+')',w1);
-    const s1=await LS(b),moved=Object.keys(HERE()).concat([PZKEY,'ct_syncmeta','ct_theme']).filter(k=>s1[k]!==s0[k]);const scr=await shows(b);
+    const his=w1.filter(x=>x.keys.some(k=>k!=='coachfree'&&k!=='updatedAt'));
+    L.say(his.length===0,T+'TC-AC17c (must not) nothing of his waits to go up before the account has been read, but that one count: not the board colours, his progress or his puzzles ('+(his.length?his.length+' waiting: '+his.map(x=>x.keys.join('+')).join('; '):'none of them waits')+')',w1);
+    const s1=await LS(b),moved=Object.keys(HERE()).concat([PZKEY,'ct_syncmeta','ct_theme','ct_coachfree']).filter(k=>s1[k]!==s0[k]);const scr=await shows(b);
     if(process.env.CT_G573_DUMP)L.note('HOME: '+scr.slice(0,900));
     const c1=cont(scr);L.say(moved.length===0&&c1.length>2,T+'TC-AC17d with the line dead he has his own phone\'s progress: '+(moved.length?'CHANGED '+moved.join(', '):'every stored value is what it was')+', and Home goes on with his last lesson ("Continue: '+(c1||'NOTHING')+'")',moved);
     // ── the line is back, and he comes back to the app ──
@@ -311,7 +328,7 @@ const blocks={
     const first=await fromServer(b);await b.settle(4200);
     // his other phone, a minute ago: it solved the first puzzle by itself and finished the second with the answer shown. The day's list is in his progress, the solved puzzles beside it.
     const far=await b.page.evaluate(([DOC])=>{const at=Date.now()-60000,d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),a=window.__fs.doc(DOC),p=a.ctProgress,m=JSON.parse(p.ct_syncmeta);
-      p.ct_daily3=JSON.stringify({date:today,lesson:0,puz:2,ids:{g0:1,g1:1}});m.t.ct_daily3=at;p.ct_pzshown=JSON.stringify({g1:1});m.t.ct_pzshown=at;p.ct_syncmeta=JSON.stringify(m);a.pz={solved:{g0:1},streak:1,streakAt:at,best:1,xp:60,online:0};window.__fs.put(DOC,a);return {at,today};},[DOC]);
+      p.ct_daily3=JSON.stringify({date:today,lesson:0,puz:2,ids:{g0:1,g1:2}});m.t.ct_daily3=at;p.ct_pzshown=JSON.stringify({g1:1});m.t.ct_pzshown=at;p.ct_syncmeta=JSON.stringify(m);a.pz={solved:{g0:1},streak:1,streakAt:at,best:1,xp:60,online:0};window.__fs.put(DOC,a);return {at,today};},[DOC]);
     const a1=await fsx(b,'doc',DOC)||{},ids=(J((a1.ctProgress||{}).ct_daily3)||{}).ids||{},s0=await LS(b),h0=J(s0[PZKEY])||{};
     L.say(!!first&&!!ids.g0&&!!ids.g1&&!!(a1.pz&&a1.pz.solved&&a1.pz.solved.g0)&&!(a1.pz.solved.g1)&&Object.keys(h0.solved||{}).length===0,T+'TC-AC17u PRECONDITION the other phone\'s solve is in the account in both places, the day\'s list ('+Object.keys(ids).join(', ')+') and the solved puzzles ('+Object.keys((a1.pz||{}).solved||{}).join(', ')+'); the puzzle it finished with the answer shown is in the first only; and this phone, open all along, has solved none',{ids,pz:a1.pz,h0});
     const n0=((await reads(b)).pop()||{}).n||0;const sv=await sound(b);const got=await fromServer(b,n0);await b.settle(2200);await closeMenu(b);   // something small done here: its backup reads the account first
