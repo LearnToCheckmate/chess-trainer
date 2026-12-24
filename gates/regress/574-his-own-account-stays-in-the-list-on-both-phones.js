@@ -40,7 +40,10 @@
 // ninth name typed on a full phone, which is refused before anything is stored (RV70, acctNoRoom, gate 527); his yes given on one phone and not yet in
 // the account when the other phone cuts, with his name in neither box (the answer goes up 2.5 seconds after he gives it); an account he was never asked
 // about whose name is in no box, which nothing marks as his.
-// CONTROL-RECORD: PENDING
+// CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=8 scope=env:CT_SRC=chess.jsx@c3d44714 how=THE TREE BEFORE (c3d44714's chess.jsx, md5 ed7141152727, read through CT_SRC by gates/engine-extract.js): TC-AC18a with the iPhone's list in the account first (his own GONE from both phones, put out: cc:kunal), TC-AC18b the same order (put out at pull 2), TC-AC18d both orders, TC-AC18e both orders (each phone's box name gone from both), TC-AC18h (33 box names lost in the sweep) and TC-AC18i (no such function) red; a with the iPad first, c, f and both g lines green there by design. This tree 15/0
+// CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=3 scope=env:CT_SRC=break:574-the-cut-knows-two-kinds-again how=the pairs break the-cut-knows-two-kinds-again applied to chess.jsx (an account he said is his ranked with the ones not answered about): TC-AC18b with the iPhone first and TC-AC18d in both orders red
+// CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=4 scope=env:CT_SRC=break:574-a-phone-does-not-keep-the-name-in-its-box how=the pairs break a-phone-does-not-keep-the-name-in-its-box applied (acctsKeepOwn never called): TC-AC18a with the iPhone first, TC-AC18e in both orders and TC-AC18h (40 lost) red
+// CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=4 scope=env:CT_SRC=break:574-a-brought-back-account-is-ranked-with-the-rest how=the pairs break a-brought-back-account-is-ranked-with-the-rest applied (acctBack left out of the cut's first rank): TC-AC18e in both orders (12 pulls and still not at rest: the two box names put each other out for ever), TC-AC18g (10 of 800 runs not at rest) and TC-AC18h (20 lost) red
 const L=require('../lib');const E=require('../engine-extract.js');
 const K='ct_accts',D=864e5,NOW=1798000000000,ME='cc:kunal';
 const copy=(o)=>JSON.parse(JSON.stringify(o));
