@@ -48,7 +48,7 @@ const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const r=e.g
   return {up:!!w&&w.getBoundingClientRect().width>0,state:w?w.getAttribute('data-state'):null,text:w?(w.innerText||'').replace(/\s+/g,' ').trim():'',title:part('lessons-down'),why:part('lessons-down-why'),retry:part('lessons-retry'),not:part('lessons-not-now'),
     bar:R(bar),side:!!bar&&bar.getAttribute('data-side')==='1',loaded:!!window.__ctLessonsLoaded,tiles:[...document.querySelectorAll('[data-ct="discover-tiles"] button')].filter(x=>x.getBoundingClientRect().width>0).length,vw:innerWidth,vh:innerHeight,home:!!document.querySelector('[data-ct="home-scroller"]')};});
 const until=async(b,ms,ok)=>{const t0=Date.now();let r=await read(b);while(!ok(r)&&Date.now()-t0<ms){await b.settle(150);r=await read(b);}return Object.assign(r,{after:Date.now()-t0});};
-const down=(r)=>r.up&&!!r.retry&&!/Loading/.test(r.text),here=(r)=>r.loaded&&!r.up&&r.tiles===6;   // six since LS31 (batch 18, B9) put First steps beside Read chess notation; five since HM10 gave chess notation its own tile
+const down=(r)=>r.up&&!!r.retry&&!/Loading/.test(r.text),here=(r)=>r.loaded&&!r.up&&r.tiles===7;   // seven since LS45 (batch 18, B25) put Great games in the row of Read chess notation; six since LS31 (batch 18, B9) put First steps beside Read chess notation; five since HM10 gave chess notation its own tile
 const same=(a,c)=>!!a&&!!c&&Math.abs(a.t-c.t)<0.6&&Math.abs(a.l-c.l)<0.6&&Math.abs(a.w-c.w)<0.6&&Math.abs(a.h-c.h)<0.6;
 const errsOk=(b,T)=>L.say(b.errs.length===0,T+'TC-SP4B-11 zero app errors',b.errs.slice(0,3));
 // the words and the buttons, whole and reachable

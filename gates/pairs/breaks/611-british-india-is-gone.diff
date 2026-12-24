@@ -1,0 +1,9 @@
+diff --git a/great-games.js b/great-games.js
+index 9ecaf724..6251a415 100644
+--- a/great-games.js
++++ b/great-games.js
+@@ -47,3 +47,3 @@ window.CTGAMES=[
+  src:['The Week in Chess 950 (21 January 2013)','PGN Mentor, Wijk aan Zee 2013']},
+-{id:'sultan-khan-1930',shelf:'india',name:'Beating Capablanca',row:'Sultan Khan (British India), 1930',white:'Sultan Khan',black:'Jos\u00e9 Ra\u00fal Capablanca',year:1930,place:'Hastings',side:'w',who:'Sultan Khan',
++{id:'sultan-khan-1930',shelf:'india',name:'Beating Capablanca',row:'Sultan Khan, 1930',white:'Sultan Khan',black:'Jos\u00e9 Ra\u00fal Capablanca',year:1930,place:'Hastings',side:'w',who:'Sultan Khan',
+  moves:'Nf3 Nf6 d4 b6 c4 Bb7 Nc3 e6 a3 d5 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Ne4 Bf4 Nd7 Qc2 f5 Nb5 Bd6 Nxd6 cxd6 h4 Rc8 Qb3 Qe7 Nd2 Ndf6 Nxe4 fxe4 Be2 Rc6 g4 Rfc8 g5 Ne8 Bg4 Rc1+ Kd2 R8c2+ Qxc2 Rxc2+ Kxc2 Qc7+ Kd2 Qc4 Be2 Qb3 Rab1 Kf7 Rhc1 Ke7 Rc3 Qa4 b4 Qd7 Rbc1 a6 Rg1 Qh3 Rgc1 Qd7 h5 Kd8 R1c2 Qh3 Kc1 Qh4 Kb2 Qh3 Rc1 Qh4 R3c2 Qh3 a4 Qh4 Ka3 Qh3 Bg3 Qf5 Bh4 g6 h6 Qd7 b5 a5 Bg3 Qf5 Bf4 Qh3 Kb2 Qg2 Kb1 Qh3 Ka1 Qg2 Kb2 Qh3 Rg1 Bc8 Rc6 Qh4 Rgc1 Bg4 Bf1 Qh5 Re1 Qh1 Rec1 Qh5 Kc3 Qh4 Bg3 Qxg5 Kd2 Qh5 Rxb6 Ke7 Rb7+ Ke6 b6 Nf6 Bb5 Qh3 Rb8',
