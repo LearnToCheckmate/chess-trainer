@@ -182,10 +182,10 @@ const onlineAsks=(og,now)=>og.rematchBy&&now-(og.updatedAt||now)<REMATCH_MS?og.r
 const onlineCounts=(og)=>(og.moves||[]).length>1;
 /* AO-10 (the final read): THE WAY BACK INTO A GAME THE APP WAS CLOSED IN. The online game lived in the page alone: opened again, Home had not a word of it while its clock ran, and one that had ended meanwhile was
    counted in his rating only if he found it in the list, so whoever closed the app in a lost game kept his points. Once an opening, signed in, the last two games of his list are looked at (index.html
-   _gameLast): the one that is running on a clock, else an invite of his that still waits, else one that ended in the last week and is not counted yet (done: ct_rated). The app listens to it again, wherever he is,
-   and what it had says the rest: his move comes with the card of PZ18, and an end is told in a line (onlineEndSay). */
-const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)),rated=(s)=>!!s&&typeof s.rating==='number';
-  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&age(g)<3600000)||all.find(g=>g.result!=null&&age(g)<7*864e5&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
+   _gameLast): the one that runs on a clock, else an invite of his that still waits, else one that has ended and is not counted yet (done: ct_rated), all of the last week. The app listens to it again,
+   wherever he is, and what it had says the rest: his move comes with the card of PZ18, and an end is told in a line (onlineEndSay). */
+const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)&&age(g)<7*864e5),rated=(s)=>!!s&&typeof s.rating==='number';
+  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
   return g?{id:g.id,color:me(g)}:null;};
 // an online game that ended while its board was not in front of him
 const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};
@@ -19216,7 +19216,7 @@ function AppMain(){
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));
-      const _was=onlineGameRef.current;if(_was&&_was.id!==r.id){setOnlineGame(null);fullReset(undefined,{keep:1});}   /* AO-17: from one game to another (a tapped alert) the first lets go: its board, and a premove he had set there, stood under the second one's names */
+      const _was=onlineGameRef.current;if(_was&&_was.id!==r.id)setPreMv(null);   /* AO-17: from one game to another (a tapped alert): a premove he had set in the first is not the second's */
       setMyColor(r.color);onlineWatch(r.id,r.color);
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
@@ -25972,7 +25972,7 @@ function AppMain(){
           {onlineErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{onlineErr}</div>}
           {(myGamesLoading||myGamesBad||(myGames&&myGames.length>0))&&(<div style={{marginTop:4}}>
             <div style={{...lbl,marginBottom:6}}>Your online games</div>
-            {myGamesLoading&&!(myGames&&myGames.length)&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
+            {myGamesLoading&&!myGames&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
             {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}
             <div style={{display:'flex',flexDirection:'column',gap:6}}>
               {(myGames||[]).slice(0,8).map(g=>{
