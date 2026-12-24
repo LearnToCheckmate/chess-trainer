@@ -3426,6 +3426,7 @@ As a player who has just read an idea of Strategy, I play it on the board agains
 - The board, the count and every control stand where they stood while I read, at his size, on shorter phones and sideways; on a tablet the card holds the words. (TC-TS12j, TC-TS12p, TC-TS12t)
 - When I leave in the middle I find the turn as I left it. (TC-TS12o)
 - In the count box of Tactics and of Strategy the small word stands clear of the dotted line over it. (TC-TS12u)
+- Your turn is a proper button on all 18 ideas, on every device: its words on one line with room round them, 44 tall to the tap, and the lesson's words run round it, clear of it. No lesson loses a word or a line to it: on my phone and sideways each is whole as it opens. (Batch 18 B14, 24 Dec 2026: it was 34 by 30 at his size and its two lines touched its edges.) (TC-TS12v, TC-TS12h, TC-TS12t)
 ### US-R401 Seven more ideas of Strategy end with my turn
 *Added in batch 18 (#557, builder seat B14), jobs/strategy-your-turn-seven-more-ideas-2026-12-23 (TS13), on the turn US-R400 made: Kunal's answer A on question 278 at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. The seven: develop and castle early, king safety first, rooks on the seventh rank, the queen stays home early, rooks behind passed pawns, connected passed pawns, and the active king.*
 As a player who has just read one of these ideas, I play it on the board against the app, in a position where the idea wins and the plan I would try first does not.
@@ -3702,6 +3703,19 @@ As a player who has practiced a trouble spot, I see what I missed once more, and
 - Home names a new spot once, in the coach's line and never over the page: "You lose most against g6 in the Colle. Practice it". A tap opens the page. It never says it twice, not on my other phone either, and never two on one day; where the line has no room it waits. (TC-DR14c, TC-DR14d, TC-DR14q)
 - A spot whose last ten games are back at my usual score is marked as mended and makes room for the next. Until then a spot I practice keeps its place, so the line that says it helps does not go the day it begins to. (TC-DR14e, TC-DR14f, TC-DR14p)
 - No engine works for me before I have opened the page: my results alone are enough for Home to name one. (TC-DR14q)
+### US-R423 Wins that got away are counted from my own games
+*Added in batch 18 (#557, builder seat B22), jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24 (DR15), the first screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The practice is US-R424; the page it stands on is US-R381's.*
+As a player who often had the game in hand, I see how many of those games I won, and which ones got away.
+- On top of Trouble spots stands a card, Wins that got away: the games in which I was three pawns ahead, how many of them I won, drew and lost, and how many of the lost ones went on the clock; and one line that compares: "You win 56 in 100 of them, the players you meet 77." (TC-DR15b, TC-DR15i, TC-DR15p, TC-DR15s)
+- A tap on it opens the games behind every number, mine and theirs, each with the move that let the win go or the moment my time ran out, and a tap on a game opens its review on that move. (TC-DR15q, TC-DR15r, TC-DR15t, TC-DR15u)
+- A game I won in the end never counts as got away, and a win on the clock is a win. (TC-DR15h)
+- The card needs ten such games and three that got away. While my games are still being read its place is kept, so nothing under it moves when it comes. (TC-DR15o, TC-DR15v, TC-DR15x)
+- My phone reads each game to its end once, a few at a time, only while I am on Review's list or on this page, and stops for a review or a game. (TC-DR15l, TC-DR15w, TC-DR15x)
+### US-R426 My level endings are played again
+*Added in batch 18 (#557, builder seats B22, the count and the card, and B23, the practice), jobs/level-endings-are-played-again-2026-12-24 (DR19), the picture on question 317, his yes at 12:53pm ET on 24 Dec 2026: as drawn. The screen it is played on is US-R424's.*
+As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
+- At the foot of Trouble spots stands a card, Level endings: the endings that began with neither side two pawns ahead, how many I won, drew and lost, and in words how large a part was lost. It needs five of them. (TC-DR19b, TC-DR19c, TC-DR19j, TC-DR19s)
+- A tap on it opens the games behind every number, each with the move its ending began at and the two moves that cost most, and a tap on a game opens its review on the worst of them. (TC-DR19d, TC-DR19k, TC-DR19t)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.

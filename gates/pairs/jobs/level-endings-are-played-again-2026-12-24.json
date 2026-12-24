@@ -1,0 +1,52 @@
+{
+ "job": "level-endings-are-played-again-2026-12-24",
+ "about": "DR19 (#557, batch 18; his yes of 12:53pm ET on 24 Dec 2026 to the picture on question 317), its first half (B22): the endings of his games that began about level, what became of them, and the moves that cost most. Gate 609's node lines run the app's own functions over games and engine numbers made up in the gate, every figure worked out by hand there: where an ending begins, when it is level, his two slips after it, the counts and the list, what the engine is asked, and the card's words and lists. The card on the page is in the second file, --page.json; the practice is played on DR16's screen (B23).",
+ "gate": "gates/regress/609-level-endings-are-counted-from-your-own-games.js",
+ "env": {
+  "CT_G609_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR19[a-k] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (where an ending begins, and level)",
+   "match": "^TC-DR19[a-c] "
+  },
+  {
+   "name": "node (his slips)",
+   "match": "^TC-DR19[de] "
+  },
+  {
+   "name": "node (the counts, the card and the lists)",
+   "match": "^TC-DR19[f-k] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "pawns-and-kings-count-as-pieces",
+   "patch": "breaks/609-pawns-and-kings-count-as-pieces.diff",
+   "why": "pawns and kings count one point each, so an ending begins much later or never",
+   "mustFailIn": [
+    "node (where an ending begins, and level)"
+   ]
+  },
+  {
+   "name": "level-is-what-it-was-at-the-end",
+   "patch": "breaks/609-level-is-what-it-was-at-the-end.diff",
+   "why": "an ending is called level by the last position of the game and not by the one it began in",
+   "mustFailIn": [
+    "node (where an ending begins, and level)"
+   ]
+  },
+  {
+   "name": "an-ending-lost-already-goes-on-slipping",
+   "patch": "breaks/609-an-ending-lost-already-goes-on-slipping.diff",
+   "why": "moves made when he was three pawns behind or more count as slips, so the list names a move that no longer mattered",
+   "mustFailIn": [
+    "node (his slips)"
+   ]
+  }
+ ]
+}
