@@ -24,7 +24,12 @@ const TURN=require('../drive/strategy-turn')({gate:'586',code:'TS13',words:'seve
   /* castled: the king stands on g1 or c1 with a rook beside it on the side it came from */
   const castled=(g)=>{const k=find(g,'w','k')[0],R=(c)=>!!g.board[7][c]&&g.board[7][c].c==='w'&&g.board[7][c].t==='r';return !!k&&k.r===7&&((k.c===6&&R(5))||(k.c===2&&R(3)));};
   return {2:castled,6:castled,7:(g)=>rook7(g)===2,10:(g)=>material(g)>=0,13:behind,17:queened,18:(g)=>find(g,'b','p').length===0};},
- says:({E,sq,find,cheb,asBlack,at,is,bearsL})=>[
+ says:({E,sq,find,cheb,material,asBlack,at,is,bearsL})=>[
+  ['out',/his rook on h8 has a way out now/,'the rook on h8 let out',(g2)=>g2&&is(g2,'h8','b','r')&&E.getLegal(asBlack(g2)).filter(m=>m.fr===0&&m.fc===7).length>=2?'':'the rook on h8 is still shut in'],
+  ['g7',/his king gets room on g7, and the rook is coming out/,'room for the king on g7',(g2)=>g2&&is(g2,'h8','b','r')&&E.getLegal(asBlack(g2)).some(m=>g2.board[m.fr][m.fc].t==='k'&&sq(m.tr,m.tc)==='g7')?'':'the king cannot go to g7'],
+  ['second',/that is a second pawn/,'a second pawn',(g2)=>g2&&material(g2)===-2?'':'he is not two pawns up'],
+  ['d5',/the pawn on d5 is guarded now/,'the pawn on d5 guarded by a pawn',(g2)=>g2&&is(g2,'d5','b','p')&&(is(g2,'e6','b','p')||is(g2,'c6','b','p'))?'':'no pawn guards d5'],
+  ['safe',/his queen is safe, and he keeps the pawn/,'the queen safe and the pawn kept',(g2)=>g2&&material(g2)<=-1&&!E.getLegal(g2).some(m=>g2.board[m.tr][m.tc]&&g2.board[m.tr][m.tc].t==='q')?'':'the queen can be taken, or the pawn is back'],
   ['pinned',/your bishop is pinned to your king and cannot get away/,'the pinned bishop hit by a pawn',(g2)=>{const b=g2&&find(g2,'w','b')[0];return b&&!E.getLegal(g2).some(m=>m.fr===b.r&&m.fc===b.c)&&E.getLegal(asBlack(g2)).some(m=>m.tr===b.r&&m.tc===b.c&&g2.board[m.fr][m.fc].t==='p')?'':'the bishop is not both hit by a pawn and pinned';}],
   ['rook',/ and hits your rook/,'the rook hit',(g2)=>g2&&E.getLegal(asBlack(g2)).some(m=>{const p=g2.board[m.tr][m.tc];return p&&p.c==='w'&&p.t==='r';})?'':'nothing of Black attacks a rook'],
   ['queen2',/ and hits your queen, the only guard your bishop has/,'the queen hit',(g2)=>{if(!g2)return 'no position';const q=find(g2,'w','q')[0],b=find(g2,'w','b')[0];const h=g2.board[b.r][b.c];const g3={...asBlack(g2),board:g2.board.map(r=>r.slice())};g3.board[b.r][b.c]={c:'b',t:'n'};

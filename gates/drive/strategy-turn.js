@@ -37,17 +37,17 @@ const playLine=(T,other,max)=>{let mv=[],left=false;const sans=[];for(let i=0;i<
     if(j.reply){const g2=E.turnAt(T,mv);if(!g2||!E.uciToMove(g2,j.reply))return {mv,sans,done:false,why:'the reply '+j.reply+' is no legal move after '+sans.join(' ')};sans.push(sanOf(g2,j.reply));mv=[...mv,j.reply];}
     if(j.done)return {mv,sans,done:true,n:i+1,left};}
   return {mv,sans,done:false,why:'no goal in '+(max||40)+' moves',left};};
-/* the reply a slip's sentence names: '<Side> plays <move>...' or the board's own reason '(<move>)' / '<move> takes back' */
-const named=(no)=>{const b=no.head+' '+no.body;let m=/(?:Black|White) plays (\S+?)(?:[:,.]| and |$)/.exec(b);if(m)return m[1];m=/\(([^()\s]+)\)/.exec(b);if(m)return m[1];m=/: (\S+) takes back/.exec(b);return m?m[1]:null;};
+/* the reply a slip's sentence names: '<Side> plays <move>...' or the board's own reason '(<move>)' / '<move> takes back' / 'the rook on a8 takes back' (that piece's move, read off the board after the slip) */
+const named=(no,T,mv)=>{const b=no.head+' '+no.body;let m=/(?:Black|White) plays (\S+?)(?:[:,.]| and |$)/.exec(b);if(m)return m[1];m=/\(([^()\s]+)\)/.exec(b);if(m)return m[1];m=/: (\S+) takes back/.exec(b);if(m&&!/^[a-h][1-8]$/.test(m[1]))return m[1];const w=/the \w+ on ([a-h][1-8]) takes back/.exec(b);if(w&&T){const g=E.turnAt(T,[...mv,no.u]);const z=g&&E.getLegal(g).find(y=>sq(y.fr,y.fc)===w[1]&&y.tr===no.to[0]&&y.tc===no.to[1]);return z?sanOf(g,E.turnUci(z)):null;}return m?m[1]:null;};
 const replySans=(T,mv,u)=>{const g=E.turnAt(T,[...mv,u]);return g?E.getLegal(g).map(m=>sanOf(g,E.turnUci(m))):[];};
 /* the nearest position of a turn with a move to refuse, and the slip played there: at the start where there is one, else down the line Show me plays, else down the other line */
-const slipOf=(T)=>{for(const other of [false,true]){const ln=playLine(T,other);for(let k=0;k<=ln.mv.length;k+=2){const mv=ln.mv.slice(0,k);const {no}=judgeAll(T,mv);const pick=no.filter(x=>named(x)).sort((p,q)=>(p.u<q.u?-1:1))[0];if(pick)return {mv,...pick,reply:named(pick)};}}return null;};
+const slipOf=(T)=>{for(const other of [false,true]){const ln=playLine(T,other);for(let k=0;k<=ln.mv.length;k+=2){const mv=ln.mv.slice(0,k);const {no}=judgeAll(T,mv);const pick=no.filter(x=>named(x,T,mv)).sort((p,q)=>(p.u<q.u?-1:1))[0];if(pick)return {mv,...pick,reply:named(pick,T,mv)};}}return null;};
 /* the whole of a turn: every position reached by moves that keep the goal (read once a turn, kept) */
 const _wh=new Map();const whole=(T)=>{if(!_wh.has(T))_wh.set(T,walkAll(T));return _wh.get(T);};
 const walkAll=(T)=>{const seen=new Set(),q=[[]],bad=[];let acc=0,no=0,ends=0,dead=0,far=0,unsaid=0,soft=0,ans=0;const goals=[];
   while(q.length){const mv=q.shift();const {g,acc:A,no:N}=judgeAll(T,mv);if(!g){bad.push('no position after '+mv.join(' '));continue;}const key=E.toFEN(g).split(' ').slice(0,2).join(' ');if(seen.has(key))continue;seen.add(key);
     if(!A.length){dead++;bad.push('nothing keeps the goal at '+key);continue;}acc+=A.length;no+=N.length;
-    for(const x of N){const r=named(x);const stale=/is stalemate/.test(x.head);if(stale?E.getStatus(E.turnAt(T,[...mv,x.u]))!=='stalemate':(!r||!replySans(T,mv,x.u).includes(r))){unsaid++;if(bad.length<6)bad.push(x.san+' at '+key+': "'+x.head+' '+x.body+'"');}}
+    for(const x of N){const r=named(x,T,mv);const stale=/is stalemate/.test(x.head);if(stale?E.getStatus(E.turnAt(T,[...mv,x.u]))!=='stalemate':(!r||!replySans(T,mv,x.u).includes(r))){unsaid++;if(bad.length<6)bad.push(x.san+' at '+key+': "'+x.head+' '+x.body+'"');}}
     {let m2=mv.slice(),ok=false;for(let i=0;i<40&&!ok;i++){const u=E.turnShow(T,tb(T),m2);const j=u&&judgeAll(T,m2).acc.find(x=>x.u===u);if(!j)break;m2=[...m2,j.u];if(j.reply)m2=[...m2,j.reply];ok=j.done;}if(!ok){far++;if(bad.length<6)bad.push('Show me does not reach the goal from '+key);}}
     for(const j of A){if(j.reply){ans++;if(T.kpk){const ng=E.turnAt(T,[...mv,j.u]);const v=E.getLegal(ng).map(x=>({u:E.turnUci(x),v:E.kpkPlies(tb(T),E.makeMove(ng,x))}));const got=(v.find(x=>x.u===j.reply)||{}).v;if(!(got<255&&got===Math.max(...v.map(x=>x.v)))){soft++;if(bad.length<6)bad.push('the answer '+j.reply+' at '+key+' after '+j.u+' lasts '+got+' of '+Math.max(...v.map(x=>x.v)));}}}   /* on the exact table: the king's answer is one of those that hold out longest */
       if(j.done){ends++;goals.push([...mv,j.u,...(j.reply?[j.reply]:[])]);}else q.push([...mv,j.u,j.reply]);}}
@@ -102,7 +102,7 @@ const rows=()=>{const P='the judge: ';const src=fs.readFileSync(APP,'utf8');
     /* e: what the sentences of every refusal say of the board */
     {const bad=[];const said={};const seen=new Set(),q=[[]];const gf=T.kpk?null:goalOf(n,T);let ends=0;
       while(q.length){const mv=q.shift();const {g,acc,no}=judgeAll(T,mv);if(!g)continue;const key=E.toFEN(g).split(' ').slice(0,2).join(' ');if(seen.has(key))continue;seen.add(key);
-        for(const x of no){const t=x.head+' '+x.body;const g1=E.turnAt(T,[...mv,x.u]);const r=named(x);const m=r&&E.getLegal(g1).find(y=>sanOf(g1,E.turnUci(y))===r);const g2=m?E.makeMove(g1,m):null;const w=[];
+        for(const x of no){const t=x.head+' '+x.body;const g1=E.turnAt(T,[...mv,x.u]);const r=named(x,T,mv);const m=r&&E.getLegal(g1).find(y=>sanOf(g1,E.turnUci(y))===r);const g2=m?E.makeMove(g1,m):null;const w=[];
           const S=SAYS.find(z=>z[1].test(t));const k=S?S[0]:'board';said[k]=(said[k]||0)+1;if(S){let why='not read';try{why=S[3](g2,g1,x);}catch(e){why='not read: '+String(e&&e.message||e).slice(0,60);}if(why)w.push(why);}
           if(w.length&&bad.length<5)bad.push(x.san+': "'+t+'" - '+w.join(', '));}
         for(const j of acc){const m2=[...mv,j.u,...(j.reply?[j.reply]:[])];if(j.done){ends++;const e=E.turnAt(T,m2);if(T.kpk?!(find(e,'w','q').length===1&&!E.getLegal(e).some(y=>e.board[y.tr][y.tc])&&E.getStatus(e)!=='stalemate'):!(gf&&gf(e))){if(bad.length<5)bad.push('the goal is not on the board after '+m2.join(' '));}}else q.push(m2);}}
