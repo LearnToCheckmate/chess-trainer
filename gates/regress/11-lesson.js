@@ -519,18 +519,21 @@ L.run(async()=>{
   // IN FULL. It printed 'Continue: ' + the first 18 characters (since #314), so the longest real name read 'Continue: Albin
   // Counter-Gamb' - cut mid-word with no ellipsis, the silent half of this job's class. Seeded with the LONGEST real name (by
   // characters, as the cut was by characters) as the last lesson; the label must carry every character and paint inside its box.
+  // KEYED AGAIN batch 18, 24 Dec 2026 (the finished screens beside his pictures): the whole name took a second line, Next fell under the dots, the card grew and all of Home under it
+  // moved. The dots and Next stay on their line now, and a name too long for its place ENDS IN THREE DOTS: a cut that says so. The page's own text keeps every character (a screen
+  // reader reads it whole), nothing is painted outside the label's box, and at 320 the name stands without 'Continue: '. The card's height is gate 453's (TC-HM11i).
   for(const geo of ['se','kunal761']){
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
     const b=await L.launch({geo:L.geoKey(geo),name:'r152e-'+geo,store:{}});await b.open();
     const pick=await b.page.evaluate(()=>{const C=window.CTLESSONS||{};const all=[];for(const k of Object.keys(C))for(const o of (C[k]||[]))all.push(o.name);
       const nm=all.slice().sort((a,c)=>c.length-a.length)[0];return {nm,i:all.indexOf(nm),n:all.length};});
     await b.page.evaluate((i)=>{localStorage.setItem('ct_lastlesson',String(i));},pick.i);await b.open();await b.settle(900);
-    const r=await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(x=>/^Continue: /.test(x.textContent)&&(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0));if(!s)return null;
+    const r=await b.page.evaluate((nm)=>{const s=[...document.querySelectorAll('[data-ct="home-today"] span')].find(x=>x.textContent.replace(/^Continue: /,'')===nm&&(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0));if(!s)return null;
       const q=s.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(s);const rs=[...rg.getClientRects()].filter(x=>x.width>0);
       let clip=null;for(let a=s.parentElement;a&&a!==document.body;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflowX!=='visible'){clip=a.getBoundingClientRect();break;}}
-      const R0=Math.max(...rs.map(x=>x.right));return {t:s.textContent,sw:s.scrollWidth,cw:s.clientWidth,inkR:+(R0-q.right).toFixed(1),clipR:clip?+(R0-clip.right).toFixed(1):null,vw:innerWidth,right:+R0.toFixed(1)};});
+      const R0=Math.max(...rs.map(x=>x.right));const cs=getComputedStyle(s);return {t:s.textContent,dots:cs.textOverflow==='ellipsis'&&cs.whiteSpace==='nowrap'&&cs.overflowX==='hidden',boxR:+q.right.toFixed(1),sw:s.scrollWidth,cw:s.clientWidth,inkR:+(R0-q.right).toFixed(1),clipR:clip?+(R0-clip.right).toFixed(1):null,vw:innerWidth,right:+R0.toFixed(1)};},pick.nm);
     L.say(pick.n>=100&&pick.i>=0,'TC-R152e '+dim+' DENOMINATOR the last lesson is the longest real name in the library ("'+pick.nm+'", '+pick.nm.length+' characters, of '+pick.n+')',pick);
-    L.say(!!r&&r.t==='Continue: '+pick.nm&&r.sw<=r.cw&&r.inkR<=0.5&&(r.clipR==null||r.clipR<=0.5)&&r.right<=r.vw,'TC-R152e '+dim+': Home\'s Daily 3 card names the lesson to continue IN FULL ("'+(r&&r.t)+'") and paints all of it on screen',r);
+    L.say(!!r&&r.t===(G.w<360?'':'Continue: ')+pick.nm&&(r.sw<=r.cw?r.inkR<=0.5:r.dots)&&r.cw>=60&&r.boxR<=r.vw,'TC-R152e '+dim+': Home\'s Today card names the lesson to continue ("'+(r&&r.t)+'", every character in the page\'s text) and '+(r&&r.sw<=r.cw?'paints all of it':'ends it in three dots, '+(r&&r.cw)+' of '+(r&&r.sw)+' points')+' on screen',r);
     L.say(b.errs.length===0,'TC-R152e '+dim+': zero app errors',b.errs.slice(0,2));
     await b.close();
   }

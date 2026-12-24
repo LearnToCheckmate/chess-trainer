@@ -3,7 +3,7 @@
  "about": "batch 18 #557 B9, LS30 (his pick A on question 277): First steps, the page and lessons 1 to 5 - the words are the approved ones and are read from lessons.js (the app's own source holds none of them, only how many lessons there are), what is right comes from the app's move rules (counted three times over), a wrong tap gets its line, the board is the Tactics board and does not move, the words are whole at 14 points and the buttons 44, the place is kept, and a finished lesson is the day's lesson once (TC-LS30a..o, gate 544). Graded in node and, in a browser, on his phone (375x761 with his insets), at 320x568, on his phone held sideways with its real insets and on an iPad upright; the gate itself also runs 375x667 and 568x320. NOT covered: lessons 6 to 10 and the way in (gate 545, LS31); his look in the gallery set.",
  "gate": "gates/regress/544-first-steps-lessons-one-to-five.js",
  "checks": [
-  "^TC-LS30[a-o] "
+  "^TC-LS30[a-p] "
  ],
  "build": "auto",
  "situations": [
@@ -90,6 +90,15 @@
    "why": "the number of lessons the app counts with before lessons.js is here is no longer the file's: with nine of ten done Home stops offering the course until the file has run",
    "mustFailIn": [
     "node"
+   ]
+  },
+  {
+   "name": "the-tick-keeps-its-place-in-every-row",
+   "patch": "breaks/544-the-tick-keeps-its-place-in-every-row.diff",
+   "why": "the list of the ten lessons as his pictures had it: every row keeps the tick's column free, ticked or not, and a title that breaks leaves one word alone beside the free points",
+   "mustFailIn": [
+    "kunal761",
+    "se"
    ]
   }
  ],

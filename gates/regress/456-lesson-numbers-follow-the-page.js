@@ -163,7 +163,7 @@ async function other(at,opt,x){const b=await open456({...opt,store:store(x.store
   const k=O.indexOf(HIS);
   say(O.length>0&&!!P&&O.length===P.badge&&new Set(O).size===O.length&&k>0,T+'TC-LS16j DENOMINATOR the page draws its '+(P&&P.badge)+' lessons as '+O.length+' rows, '+HIS+' at row '+(k+1),{err});
   if(!(k>0)){await b.close();return;}
-  if(x.home)say(home.includes('Continue: '+HIS)&&!!s&&s.name===HIS,T+'TC-LS16j with ct_lastlesson '+x.store.ct_lastlesson+' stored, as an older build left it, Home says "Continue: '+HIS+'" and opens '+(s&&s.name),{err,home:home.slice(0,120)});
+  if(x.home)say(home.includes(' '+HIS+' Puzzle')/* batch 18, 24 Dec 2026: at 320 wide the card says the name without 'Continue:' */&&!!s&&s.name===HIS,T+'TC-LS16j with ct_lastlesson '+x.store.ct_lastlesson+' stored, as an older build left it, Home names '+HIS+' and opens '+(s&&s.name),{err,home:home.slice(0,120)});
   say(!!s&&s.name===HIS&&numOk(s,O,'Openings')&&stepOk(s,O),T+'TC-LS16j '+HIS+' reads "'+(s&&s.cnt)+'"'+(x.sheet?' in the More sheet':'')+', its row is '+(k+1)+'; '+(s&&s.pv)+', '+(s&&s.nx),{err,s});
   const lb=listBad(Ls,O,HIS);
   say(Ls.length>0&&!lb.length,T+'TC-LS16j the list under the count is the page: '+Ls.length+' rows in its order'+(lb.length?'. '+lb.length+' out of place (first: '+lb[0]+')':''),{err,first:lb.slice(0,3)});
