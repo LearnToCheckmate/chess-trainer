@@ -3919,6 +3919,7 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 - The name, the address and the package name come from the one settings file; with other values the project is right for them at once. (TC-WB5a, TC-WB5b)
 - One tap on GitHub builds a test app on their free machine. It starts only when I start it, has no key and sends nothing to a store. (TC-WB5a)
 - A page I can read on my phone says every step, what it costs, how long it takes and what is not finished. (TC-WB5d, TC-WB5e, TC-WB5f)
+- The page is written for what I answered on 23 Dec 2026: a company's account, the United States first, the whole name under the icon. The test with 12 people for 14 days is no step of mine; it is named once, as what a personal account would need. (TC-WB5e)
 - The app I use does not change and does not get larger. (TC-WB5c)
 
 ### US-R333 The app for the App Store is ready to build, with the whole app inside it
@@ -3929,5 +3930,5 @@ As the owner, I can put the app into the App Store when I am ready, and pay Appl
 - A link opens in the phone's own browser sheet and Done brings me back; privacy and terms open inside the app. (TC-WB7h, TC-WB7i)
 - Signing in with Google goes through the phone's own sheet. It is switched off until my account at Apple exists. (TC-WB7k)
 - One tap on GitHub builds it on their free Mac and shows me pictures of the main screens. It has no Apple account and sends nothing to Apple. (TC-WB7a, TC-WB7l)
-- Two pages I can read on my phone say every step with its cost, and Apple's rules one by one: met, missing, or mine to answer. (TC-WB7m)
+- Two pages I can read on my phone say every step with its cost, and Apple's rules one by one: met, missing, or mine to answer. The steps are written for a company's account and the United States first; the word under the icon is the same one value as on Google Play and on the website. (TC-WB7a, TC-WB7m)
 - The app I use does not change and does not get larger. (TC-WB7d)

@@ -30,6 +30,7 @@
 //  TC-WB7l the line ios/pictures.js puts in front of the test copy opens the screen it names, past the welcome.
 //  TC-WB7m the steps page and the list of Apple's rules fit the phone, say what they must, and every "met" a script can check is so in the bundle under test.
 // CT_G520_ONLY=<letters> runs some blocks (probes and pairs only; never the graded run); CT_G520_NODE_ONLY=1 the lines that need no browser.
+// CONTROL-RECORD: c870f8df 2026-12-24 total=50 red=1 scope=env:CT_G520_NODE_ONLY=1 how=THE PAIRS BREAK 520-the-app-and-the-website-have-two-numbers applied to the tree (ios/build-web.js always gives number 1): TC-WB7b's line about the number Xcode gives the app went red. The browser lines (TC-WB7e to m) were not part of this control: no core was free.
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),crypto=require('crypto');
 const L=require('../lib');const S=require('../drive/iphone-shell'),C=require('../drive/cloud'),P=require('../drive/plain-page'),M=require('../drive/menu'),PL=require('../drive/play'),LS=require('../drive/lesson');
 const ROOT=path.join(__dirname,'..','..'),read=(f)=>fs.readFileSync(path.join(ROOT,f),'utf8'),APP=process.env.CT_APP||path.join(ROOT,'app.js'),SET=JSON.parse(read('app-settings.json'));
