@@ -1,0 +1,24 @@
+diff --git a/chess.jsx b/chess.jsx
+index a86ac38..188848e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1104,3 +1104,3 @@ const lvlGuess=(v)=>{try{const g=WELCOME_ELO[localStorage.getItem('ct_welcome')]
+ const SYNC_LOOK=['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle'];   // AC12, rule 7: the synced values a board shows
+-const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_acctmine:1,ct_pasted:1 /* AC16 */};   // lists merged item by item (id = the position), removals kept as tombstones
++const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_pasted:1 /* AC16 */};   // lists merged item by item (id = the position), removals kept as tombstones
+ /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): which accounts he said are not his is a record, {account: false}. It was taken whole from the phone that
+@@ -1109,3 +1109,3 @@ const syncList=(k,o)=>k==='ct_acctmine'?Object.keys(o&&typeof o==='object'&&!Arr
+ /* AC15: of two coach plans the one with more tiers cleared stands, and its openings with it, whichever was changed last; with the same number the later change does. 1: the account's, -1: this phone's */
+-const planSide=(lv,cv)=>{const n=(t)=>{try{const o=JSON.parse(t);return o&&typeof o.cleared==='number'?o.cleared:null;}catch(e){return null;}},a=n(lv),b=n(cv);return a===null||b===null||a===b?0:b>a?1:-1;};
++const planSide=(lv,cv)=>{const n=(t)=>{try{const o=JSON.parse(t);return o&&typeof o.cleared==='number'?o.cleared:null;}catch(e){return null;}},a=n(lv),b=n(cv);return a===null||b===null||a===b?0:0;};
+ const dateNo=(s)=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||''));return m?Math.round(Date.UTC(+m[1],m[2]-1,+m[3])/864e5):0;};
+@@ -1229,3 +1229,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+   if(k==='ct_daily'&&lo&&co){const a=dateNo(lo.date),b=dateNo(co.date),n=b>a?co:lo,e=b>a?lo:co,d=Math.max(a,b),x=Math.min(a,b),ns=+n.streak||0,es=+e.streak||0;
+-    const s=JSON.stringify({...n,count:a===b?Math.max(+lo.count||0,+co.count||0):+n.count||0,streak:a===b?Math.max(ns,es):(x>0&&ns>0&&es>0&&x>=d-ns)?Math.max(ns,d-(x-es)):ns});return s===lv?null:s;}
++    const s=JSON.stringify({...n,count:a===b?Math.max(+lo.count||0,+co.count||0):+n.count||0,streak:a===b?Math.max(ns,es):ns});return s===lv?null:s;}
+   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
+@@ -1245,3 +1245,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+      went back to where it was on the other phone when that one practised another */
+-  if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v)=>k==='ct_train'?+(v&&v.last)||0:+v||0,a=at(lo[x]),b=at(co[x]);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
++  if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v)=>k==='ct_train'?+(v&&v.last)||0:+v||0,a=at(lo[x]),b=at(co[x]);if(ct>lt)o[x]=co[x];});
+     const s=JSON.stringify(o);return s===lv?null:s;}

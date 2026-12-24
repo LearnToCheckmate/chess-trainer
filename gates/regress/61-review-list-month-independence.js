@@ -272,7 +272,7 @@ async function READ(b){
         const LIMIT=/(?:up to|at most|limit)\s+[\d][\d,]*\s+games|last\s*\d+\s*months|months of play|couldn.t be loaded|older (?:ones|games) aren.t loaded|games back to/i;
         const el=document.querySelector('[data-ct="games-cap"]')||
           [...document.querySelectorAll('div,span,p')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&LIMIT.test((x.textContent||'').trim()));
-        const cnt=[...document.querySelectorAll('span')].find(x=>/^\d+ loaded$/.test((x.textContent||'').trim()));
+        const cnt=[...document.querySelectorAll('span')].find(x=>/^\d+ games?$/.test((x.textContent||'').trim()));
         const lin=(c)=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
         const lum=(r,g,b)=>0.2126*lin(r)+0.7152*lin(g)+0.0722*lin(b);
         // #432 THE RATIO PRINTS ITS OWN INPUTS, because the first version returned 4.51 where both the
@@ -410,7 +410,7 @@ async function input(seed,n,geo,name,thin){
     }
     if(!ready){L.note('       ADD-ACCOUNT BLOCKED after '+added+' of '+n+' accounts: no visible, enabled button reading exactly "Fetch" within 15s. A0b asserts this.');break;}
     try{
-      await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[i]);
+      await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Username"]').fill(ACCTS[i]);
       await b.settle(150);
       await b.tapText(/^Fetch$/,{wait:1800});
       added++;
@@ -726,7 +726,7 @@ async function blockA10(){
       // missing data-ct alone is satisfied by any bundle that never had the attribute, #431 included.
       L.say(r.cap.present===false&&!CAP_RE.test(r.body||'')&&!ANY_LIMIT_RE.test(r.body||''),'A7d '+tag+': NO limit line is rendered and NO limit sentence is anywhere on the screen when nothing bound the list, so it costs no height on a history that fits',{element:r.cap.present,heightPx:r.cap.h,gamesCapInBody:(r.body||'').match(CAP_RE)?((r.body||'').match(CAP_RE))[0]:'no',monthsInBody:(r.body||'').match(MONTH_RE)?((r.body||'').match(MONTH_RE))[0]:'no'});
     }
-    L.say(!!r.cap.countRatio&&r.cap.countRatio.r>=4.5,'A7f '+tag+': the "N loaded" count beside it meets WCAG AA (>= 4.5:1) - PRE-EXISTING and swept with the line rather than left [R06]',r.cap.countRatio?{...r.cap.countRatio,min:4.5}:{ratio:null,min:4.5});
+    L.say(!!r.cap.countRatio&&r.cap.countRatio.r>=4.5,'A7f '+tag+': the "N games" count beside it meets WCAG AA (>= 4.5:1) - PRE-EXISTING and swept with the line rather than left [R06]',r.cap.countRatio?{...r.cap.countRatio,min:4.5}:{ratio:null,min:4.5});
     await r.b.close();
   }
 
@@ -780,7 +780,7 @@ async function blockA10(){
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-bounds'});
     await stub(b,state); await b.open();
     await b.tile('Review'); await b.settle(1800);                       // acct1 = thin, months-bound
-    await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);
+    await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Username"]').fill(ACCTS[1]);
     await b.settle(150); await b.tapText(/^Fetch$/,{wait:2600});        // acct2 = busy, games-bound
     await b.settle(800);
     const settledM=await rowsSettled(b,2);
@@ -1165,7 +1165,7 @@ async function blockA10(){
       const fill=await b.page.evaluate(()=>{const A=(localStorage.getItem('ct_acctgames')||'').length;let lo=0,hi=12e6;
         while(hi-lo>2000){const mid=Math.floor((lo+hi)/2);try{localStorage.setItem('zz_fill','x'.repeat(mid));lo=mid;}catch(e){hi=mid;}}
         const keep=Math.max(0,lo-Math.floor(A/2));try{localStorage.setItem('zz_fill','x'.repeat(keep));}catch(e){}return {A,fill:keep};});
-      await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);await b.settle(150);
+      await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Username"]').fill(ACCTS[1]);await b.settle(150);
       await b.tapText(/^Fetch$/,{wait:2400});await b.settle(800);await rowsSettled(b,2);
       const r1=await READ(b);const stored=r1.stored;
       L.say(r1.rows===stored&&stored>0,'A22a '+tag+': the rows on screen are the rows STORED - the screen does not count games the device could not keep',{onScreen:r1.rows,stored,fill});
@@ -1469,13 +1469,13 @@ async function blockA10(){
       const hit=document.elementFromPoint(cx,cy);
       const inside=!!hit&&(hit===rows[0]||rows[0].contains(hit));
       let wide=0;for(const r of rows.slice(0,30)){const q=r.getBoundingClientRect();if(q.right>innerWidth+0.5||q.left<-0.5)wide++;}
-      const hdr=[...document.querySelectorAll('span')].find(s=>/\d+ loaded$/.test((s.innerText||'').trim()));
+      const hdr=[...document.querySelectorAll('span')].find(s=>/\d+ games?$/.test((s.innerText||'').trim()));
       const hb=hdr?hdr.getBoundingClientRect():null;
       return {rows:rows.length,wide,inside,hitTag:hit?(hit.tagName+'.'+(hit.getAttribute('data-ct')||'')):null,hdrRight:hb?Math.round(hb.right*10)/10:null,vw:innerWidth,inView:r0.top>=0&&r0.bottom<=innerHeight};
     });
     L.say(m.rows>0&&m.wide===0,'A6a fit @'+g.w+'x'+g.h+': no game row runs off the screen horizontally',{rows:m.rows,offscreen:m.wide,vw:m.vw});
     L.say(!!m.inside,'A6b reach @'+g.w+'x'+g.h+': the first game row is hit-testable at its own centre (elementFromPoint), not covered',{hit:m.hitTag,inView:m.inView});
-    L.say(m.hdrRight!==null&&m.hdrRight<=m.vw+0.5,'A6c fit @'+g.w+'x'+g.h+': the "N loaded" count is inside the viewport',{right:m.hdrRight,vw:m.vw});
+    L.say(m.hdrRight!==null&&m.hdrRight<=m.vw+0.5,'A6c fit @'+g.w+'x'+g.h+': the "N games" count is inside the viewport',{right:m.hdrRight,vw:m.vw});
     await b.close();
   }
   // ── A16 THE EMPTY WALKED WINDOW [#544, item (7); the second half of this job's own coverageHole, measured by
@@ -1550,7 +1550,7 @@ async function blockA10(){
      ['404',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'})],['500',route=>route.fulfill({status:500,contentType:'application/json',body:'{}'})],['abort',route=>route.abort()]];
    const said={};
    for(const [k,h] of CASES){const b=await L.launch({geo:'kunal730',name:'r91-'+k});await b.ctx.route(/api\.chess\.com/,h);await b.open();
-     let ok=true;try{await b.tile('Review');await b.settle(500);await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill('r91');await b.settle(150);await b.tapText(/^Fetch$/,{wait:2500});}catch(e){ok=false;}
+     let ok=true;try{await b.tile('Review');await b.settle(500);await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Username"]').fill('r91');await b.settle(150);await b.tapText(/^Fetch$/,{wait:2500});}catch(e){ok=false;}
      let t=null;for(let w=0;w<20&&!t;w++){t=await b.page.evaluate(()=>{const m=(document.body.innerText||'').match(/(Couldn.t reach Chess\.com|Chess\.com has no account|Chess\.com answered)[^\n]*/);return m?m[0]:null;});if(!t)await b.settle(250);}
      said[k]=ok?t:null;await b.close();}
    if(L.say(Object.values(said).every(x=>!!x),'TC-R91 PRECONDITION each of the four fetch outcomes put a Chess.com sentence on the Review screen',said)){
@@ -1570,7 +1570,7 @@ async function blockA10(){
      if(/\/games\/archives$/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({archives:['2026/07','2026/08','2026/09','2026/10'].map(m=>'https://api.chess.com/pub/player/r95/games/'+m)})});
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mk(+u.slice(-2),3))});});
    await b.open();let ok=true;
-   try{await b.tile('Review');await b.settle(500);await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill('r95');await b.settle(150);await b.tapText(/^Fetch$/,{wait:50});}catch(e){ok=false;}
+   try{await b.tile('Review');await b.settle(500);await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Username"]').fill('r95');await b.settle(150);await b.tapText(/^Fetch$/,{wait:50});}catch(e){ok=false;}
    const seen=[];let rowsAt=-1;
    for(let w=0;w<60&&ok;w++){const r=await b.page.evaluate(()=>{const m=(document.body.innerText||'').match(/(Reading Chess\.com|Asking Chess\.com)[^\n]*/);return {line:m?m[0]:null,rows:document.querySelectorAll('[data-ct="game-row"],[data-ct="games-row"]').length,fetchBtn:[...document.querySelectorAll('button')].some(x=>(x.innerText||'').trim()==='Fetch')};});
      if(r.line&&seen[seen.length-1]!==r.line)seen.push(r.line);if(r.fetchBtn&&w>3){rowsAt=w;break;}await b.page.waitForTimeout(150);}
@@ -1671,7 +1671,7 @@ async function blockA10(){
       // work[3]'s "paginate ... with an explicit 'load more' ... so the first paint stays fast". A launch with the full store and the
       // network refusing: the count says every held game, the list RENDERS one page, and a control says how many are not shown.
       state.refuse=true;const t0=Date.now();await b.open();await b.tile('Review');
-      let pg=null;for(let w=0;w<80;w++){pg=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('span')].find(x=>/^\d[\d,]* loaded$/.test((x.textContent||'').trim()));
+      let pg=null;for(let w=0;w<80;w++){pg=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('span')].find(x=>/^\d[\d,]* games?$/.test((x.textContent||'').trim()));
           const m=[...document.querySelectorAll('button')].find(e=>/^Show \d+ more games/.test((e.textContent||'').trim()));
           return {loaded:c?parseInt((c.textContent||'').replace(/[^\d]/g,''),10):0,rows:document.querySelectorAll('[data-ct="game-row"]').length,more:m?(m.textContent||'').trim():null,
             moreH:m?Math.round(m.getBoundingClientRect().height):0};});

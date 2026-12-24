@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index 4a14e481..1ebbf444 100644
+--- a/index.html
++++ b/index.html
+@@ -571,7 +571,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+            _rqSeen: Remove and Decline take every document behind the row. */
+         const once=function(){ const at={},fr=[],by={}; fri.forEach(function(x){ const k=x.uid||('?'+x.id), i=at[k]; if(i===undefined){ at[k]=fr.length; fr.push(x); } else if(x.id<fr[i].id) fr[i]=x; });
+           return {friends:fr, incoming:inc.filter(function(x){ if(by[x.from]||at[x.from]!==undefined) return false; by[x.from]=1; return true; })}; };
+-        const emit=function(){ if(gone||typeof cb!=='function') return; const o=once(); if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
++        const emit=function(){ if(gone||typeof cb!=='function') return; const o={incoming:inc.slice(),friends:fri.slice()}; if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
+         const qI=query(collection(db,'friendReqs'),where('to','==',u.uid)), qF=query(collection(db,'friends'),where('users','array-contains',u.uid));
+         const mem=function(sn){ return !!(sn&&sn.metadata&&sn.metadata.fromCache===true); };
+         const readI=function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); _rqSeen=inc; if(mem(sn)) sI=true; else kI=true; };

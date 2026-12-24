@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84855485..3875d7e6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16437,5 +16437,5 @@ function AppMain(){
+     if(kind==='move'){const i=ply-1,mv=revNoTxt(review,i)+' '+review.plies[i].san;
+       const G=review.positions[ply],st=getStatus(G),kk=(st==='check'||st==='checkmate')?findKing(G.board,G.turn):null;
+-      return {...base,cls:{label:curCls.label,c:curCls.c,i:curCls.i},moveTxt:mv,why:shareWhy(),board:G.board,flip:!!flip,last:review.plies[i].move,check:kk?{r:kk[0],c:kk[1],mate:st==='checkmate'}:null,say:curCls.label+': '+mv,
++      return {...base,cls:{label:curCls.label,c:curCls.c,i:curCls.i},moveTxt:mv,why:shareWhy(),board:G.board,flip:false,last:review.plies[i].move,check:kk?{r:kk[0],c:kk[1],mate:st==='checkmate'}:null,say:curCls.label+': '+mv,
+         file:APP_FILE+'-'+revNo(review,i)+(revMover(review,i)==='w'?'':'b')+'-'+String(review.plies[i].san).replace(/[^A-Za-z0-9]/g,'')+'.png'};}
+     const S=review.summary,acc=(d)=>(d&&d.moves>0)?(d.accuracy+'%'):'-',res=shareResult(review);

@@ -94,27 +94,30 @@ L.run(async()=>{
    L.say(t3==='You give up the queen on f1','TC-R126 E3 30...Qf1+ names the queen and its square: "'+t3+'"');
    L.say(t4==='You give up a piece','TC-R126 E4 a gate stored before #549 (no piece type) falls back to the old ladder, not to nothing: "'+t4+'"');
    L.say(![t1,t2,t3,t4].some(t=>/trade/i.test(t)),'TC-R126 E5 none of the four calls the sacrifice a trade');
-   // the practice card: the MOVER's frame, and a mate in words
+   // the practice card: the MOVER's frame, in words. RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): the card carries no number any
+   // more. With no line it says how the mover stands by the review's score (+2.5 for him "you keep a clear edge", -2.5 "you stay in the game"); a mate is named only where the
+   // review's line plays it out (gate 541), so a mating score alone reads "you are winning". E6 to E8 pinned "+2.5 for you", "-2.5 for you" and "leads to mate".
    const wb=E.brilCardWhy({gate:rx,motifs:[],evalAfter:-2.5},'b'),wm=E.brilCardWhy({gate:qf,motifs:['check'],evalAfter:-99},'b'),ww=E.brilCardWhy({gate:rx,motifs:[],evalAfter:-2.5},'w');
-   L.say(/\+2\.5 for you/.test(wb)&&!/-2\.5/.test(wb),'TC-R126 E6 a Black brilliancy at White-frame -2.5 reads "+2.5 for you" on the card: "'+wb+'"');
-   L.say(/-2\.5 for you/.test(ww),'TC-R126 E7 the same number for a White mover reads -2.5 (the frame turns, it is not an absolute value): "'+ww+'"');
-   L.say(/leads to mate/.test(wm)&&!/99/.test(wm),'TC-R126 E8 a mating line says mate in words, never "+99.0": "'+wm+'"');}
+   L.say(wb==='You gave up the rook for a knight, and you keep a clear edge.','TC-R126 E6 a Black brilliancy at White-frame -2.5 reads as the edge it is for the mover, with no number: "'+wb+'"');
+   L.say(ww==='You gave up the rook for a knight, and you stay in the game.','TC-R126 E7 the same number for a White mover reads the other way (the frame turns, it is not an absolute value): "'+ww+'"');
+   L.say(wm==='You gave up the queen on f1, and you are winning.'&&!/99/.test(wm),'TC-R126 E8 a mating score is said in words, never "+99.0": "'+wm+'"');}
   // ── E2. THE LINE AFTER THE CAPTURE, IN PLACE OF THE NUMBER [#550 HEX-T-08; jobs/brilliant-drill-hint-and-explanation-concrete-2026-11-12] ──
-  // The audit's own card: 6k1/1pp3pn/1p1p2pp/3P4/4P1P1/2PB1P2/rrQK3P/3R3R w, h4 with the queen LEFT on c2 (the hanging arm). The capture is
-  // of the queen on c2 (brilTaker), not of the pawn that moved (sacTaker finds none on h4); the engine's answer after it is FIXED here as a
-  // pv every ply of which is checked legal by the app's own uciToMove inside sacLine: Bxc2 Rxc2+ Kxc2, all captures.
-  {const p=E.fromFEN('6k1/1pp3pn/1p1p2pp/3P4/4P1P1/2PB1P2/rrQK3P/3R3R w - - 0 1'),m=mv(p,'h2','h4');const hg={arm:'hang',gSq:'c2',gT:'q',given:9};
-   const t=typeof E.brilTaker==='function'?E.brilTaker(p,m,hg):null;
-   L.say(!!t&&/^Rxc2\+$/.test(t.san||''),'TC-R209f E9 the hanging arm\'s capture is of the piece left on c2 ('+(t&&t.san)+'), where the landing-square taker finds '+(E.sacTaker(p,m)?'one':'none'));
-   const rt=(t&&typeof E.brilRefuteTxt==='function')?E.brilRefuteTxt(t,['d3c2','a2c2','d2c2'],true,450,null):'';
-   L.say(rt==='If Rxc2+, Bxc2 Rxc2+ Kxc2 and you are winning.','TC-R209f E10 the refutation reads the forcing line after the capture with the verdict in the player\'s frame ("'+rt+'")');
-   const rt0=(t&&typeof E.brilRefuteTxt==='function')?E.brilRefuteTxt(t,['d3c2','a2c2','d2c2'],false,450,null):'';
-   L.say(rt0==='','TC-R209f E11 a search that did not deliver its best move (ok false) gives NO line, so the card keeps its sentence ("'+rt0+'")');
-   const wq=E.brilCardWhy({gate:hg,motifs:[],evalAfter:4.4},'w',rt),w0=E.brilCardWhy({gate:hg,motifs:[],evalAfter:4.4},'w');
-   L.say(!!rt&&wq==='You left the queen on c2 to be taken. '+rt&&!/Hard to see|\+4\.4/.test(wq),'TC-R209f E12 the card prints the line in place of the number and "Hard to see, and it holds." ("'+wq+'")');
-   L.say(/Hard to see, and it holds\.$/.test(w0),'TC-R209f E13 with no line the card reads as before ("'+w0+'")');
-   const wf=E.brilCardWhy({gate:hg,motifs:['fork'],forkT:['queen','rook'],evalAfter:4.4},'w',rt);
-   L.say(/It forks the queen and the rook\.$/.test(wf),'TC-R209f E14 a fork card keeps its own closing, which already names the pieces ("'+wf+'")');}
+  // The audit's own card: 6k1/1pp3pn/1p1p2pp/3P4/4P1P1/2PB1P2/rrQK3P/3R3R w, h4 with the queen LEFT on c2 (the hanging arm), then Rxc2+ Bxc2 Rxc2+ Kxc2, all captures.
+  // RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): the card reads this line off the review's own line (brilLineRead, brilWinTxt)
+  // where a search of its own after the review wrote it; brilTaker and brilRefuteTxt, which E9 to E12 called, are gone. Same card, same line, same six lines: what each pinned is
+  // said in its own words below. The check signs are not printed any more and a comma stands before "and" (the words the lead read on 23 Dec 2026).
+  {const p=E.fromFEN('6k1/1pp3pn/1p1p2pp/3P4/4P1P1/2PB1P2/rrQK3P/3R3R w - - 0 1'),m=mv(p,'h2','h4');const hg={arm:'hang',gSq:'c2',gT:'q',given:9};const LN=['h2h4','b2c2','d3c2','a2c2','d2c2'];
+   const R=E.brilLineRead(p,LN,'c2');
+   L.say(!!R&&R.sans.length===5&&!!R.taken&&R.taken.k===1&&R.taken.t==='q'&&R.sans[1]==='Rxc2','TC-R209f E9 the hanging arm\'s capture is of the piece left on c2 ('+(R&&R.sans[1])+' takes the '+(R&&R.taken&&R.taken.t)+'), read off the line, where the landing-square taker finds '+(E.sacTaker(p,m)?'one':'none'));
+   const wq=E.brilCardWhy({gate:hg,motifs:[],evalAfter:4.4},'w',LN,{pos:p,move:m});
+   L.say(wq==='You left the queen on c2 to be taken. If Rxc2, Bxc2 Rxc2 Kxc2, and you are winning.','TC-R209f E10 the card reads the forcing line after the capture with the verdict in the player\'s frame ("'+wq+'")');
+   const w1=E.brilCardWhy({gate:hg,motifs:[],evalAfter:4.4},'w',['h2h4'],{pos:p,move:m}),wx=E.brilCardWhy({gate:hg,motifs:[],evalAfter:4.4},'w',['h2h4','zzzz'],{pos:p,move:m});
+   L.say(w1==='You left the queen on c2 to be taken, and you are winning.'&&wx===w1,'TC-R209f E11 a line that does not reach the reply (one move, or a second move that is not legal) gives NO line: the card says how he stands ("'+w1+'" / "'+wx+'")');
+   L.say(!/Hard to see|4\.4/.test(wq),'TC-R209f E12 the card prints the line in place of the number and "Hard to see, and it holds." ("'+wq+'")');
+   const w0=E.brilCardWhy({gate:hg,motifs:[],evalAfter:4.4},'w');
+   L.say(w0==='You left the queen on c2 to be taken, and you are winning.'&&!/Hard to see|4\.4/.test(w0),'TC-R209f E13 with no line the card says how he stands, in words ("'+w0+'")');
+   const wf=E.brilCardWhy({gate:hg,motifs:['fork'],forkT:['queen','rook'],evalAfter:4.4},'w',LN,{pos:p,move:m});
+   L.say(/It forks the queen and the rook\.$/.test(wf)&&wf.indexOf(wq)===0,'TC-R209f E14 a fork card keeps its own closing after the line, which shows nothing won here ("'+wf+'")');}
 
   // ── F. THE FORK, NAMED ──────────────────────────────────────────────────────────────────────────────────────────────────────
   {const p=E.fromFEN('6k1/3q1p1p/8/8/4N3/8/6K1/8 w - - 0 1'),m=mv(p,'e4','f6');const ft=E.forkTargets(p,m),tx=E.forkTxt(ft);
@@ -212,15 +215,21 @@ L.run(async()=>{
   // The Opera Game from the seeded account's own games list (drive/review SEED: Jsmiller1112 as White), reviewed by the app's engine; the
   // Brilliant cards it writes to ct_mybrilliancies are read back. Measured on trial 983bc1598719: 10.Nxb5 reads "If cxb5, Bxb5+ ..." and
   // 16.Qb8+ "If Nxb8, Rd8#." - both the game's own continuation; the fork card (13.Rxd7) keeps its fork sentence.
+  // RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: each card's words are now read off the review's own
+  // line and the card keeps that line (bl). E16 pins 16.Qb8+ (its line is forced: Nxb8, Rd8 mate) and that 10.Nxb5 opens with what was given; E17 holds every card to the
+  // reader: its closing is what the app's own reader says of the line the card kept (so the fork card says what its line wins, and names the fork only where the line shows
+  // nothing won); E18 also wants the line on every card.
+  const closeOf=(c)=>{try{const p=E.fromFEN(c.fen),m=E.uciToMove(p,c.uci);const was=p.board[m.tr][m.tc];const W=E.brilWinTxt(p,m,[String(c.uci).toLowerCase()].concat(c.bl||[]),{gSq:E.rc2sq(m.tr,m.tc),capT:was?was.t:null},null);return {k:W[0],t:W[1]};}catch(e){return {k:'threw',t:String(e&&e.message||e)};}};
   {const R=require('../drive/review');const st=Object.assign({},R.SEED,{ct_ccuser:'jsmiller1112',ct_pool:'3'});
    const b=await L.launch({geo:'kunal761',name:'r209f-cards',store:st});await b.open();let ok=true;
    try{await b.tile('Review');await b.settle(1200);await b.tapText(/DukeKarlCountIsouard99/,{wait:1500});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(10000);}catch(e){ok=false;}
    const cards=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mybrilliancies')||'[]');}catch(e){return [];}});
    const by=u=>(cards.find(c=>c.uci===u)||{}).why||'';
    L.say(ok&&cards.length>=3&&!!by('c3b5')&&!!by('b3b8'),'TC-R209f E15 PRECONDITION the Opera Game was reviewed and its Brilliant cards stored ('+cards.length+': '+cards.map(c=>c.uci).join(', ')+')');
-   L.say(/^You gave up the knight for a pawn\. If cxb5, Bxb5\+/.test(by('c3b5'))&&/^You gave up the queen on b8\. If Nxb8, Rd8#\.$/.test(by('b3b8')),'TC-R209f E16 the two sacrifice cards give the line after the capture, not the number and "Hard to see" ("'+by('c3b5')+'" / "'+by('b3b8')+'")');
-   L.say(/It forks the queen and the rook\.$/.test(by('d1d7')),'TC-R209f E17 the fork card keeps its own sentence ("'+by('d1d7')+'")');
-   L.say(!cards.some(c=>'_o' in c||'_mc' in c),'TC-R209f E18 the stored cards carry no working fields (_o, _mc)');
+   L.say(/^You gave up the knight for a pawn\. /.test(by('c3b5'))&&by('b3b8')==='You gave up the queen on b8. If Nxb8, Rd8 is mate.'&&!cards.some(c=>/Hard to see|still read|\d\.\d/.test(c.why||'')),'TC-R209f E16 the two sacrifice cards say what the review\'s line shows, not the number and "Hard to see" ("'+by('c3b5')+'" / "'+by('b3b8')+'")');
+   {const told=cards.filter(c=>Array.isArray(c.bl)&&c.bl.length).map(c=>({c,x:closeOf(c)})).filter(o=>['no line','by the score','nothing lost','still ahead'].indexOf(o.x.k)<0);const bad=told.filter(o=>String(o.c.why||'').replace(/\u2019/g,"'").slice(-o.x.t.length)!==o.x.t.replace(/\u2019/g,"'"));
+    L.say(told.length>=1&&bad.length===0&&/^You gave up the rook for a knight\. /.test(by('d1d7')),'TC-R209f E17 each card closes on what the app\'s own reader says of the line the card kept ('+told.length+' cards whose line shows something: '+told.map(o=>o.x.k).join(', ')+'); the fork card reads "'+by('d1d7')+'"',bad.map(o=>({why:o.c.why,reader:o.x.t})));}
+   L.say(!cards.some(c=>'_o' in c||'_mc' in c)&&[by('c3b5'),by('b3b8'),by('d1d7')].every(Boolean)&&['c3b5','b3b8','d1d7'].every(u=>{const c=cards.find(x=>x.uci===u);return c&&Array.isArray(c.bl)&&c.bl.length>=1;}),'TC-R209f E18 the stored cards carry no working fields (_o, _mc) and each keeps the review\'s line after its move ('+['c3b5','b3b8','d1d7'].map(u=>{const c=cards.find(x=>x.uci===u);return c&&c.bl?c.bl.length:'none';}).join(', ')+' moves)');
    L.say(b.errs.length===0,'TC-R209f E19 zero app errors',b.errs.slice(0,3));
    await b.close();}
 },'82-brilliant-one-rule');

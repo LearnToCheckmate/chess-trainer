@@ -1,0 +1,146 @@
+'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here. The king of lesson 10 answers from the app's own table of the ending (chess.jsx mateTable), the same on
+// every device, and this gate's moves come from the gates' own table (gates/lone-king-table.js); ct_pool '3' keeps the review's workers off.
+// gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js - FIRST STEPS, LESSONS 6 TO 10, AND THE WAY IN FOR A BRAND NEW PLAYER. TC-LS31a..x, US-R359.
+//
+// WHY [#557 batch 18 B9, LS31; jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23; his pick A on question 277, Wed 23 Dec 2026]: the other five lessons of the course -
+// taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen against the app's own
+// replies - and the way in: for a brand new player only (the blue New here card's own rule) the card on Home opens First steps, the Today card's Next opens the lesson the course is
+// on, one small line on lesson 1 ("I know how the pieces move") goes to his first opening, and after lesson 10 the Italian Game is next. For everybody else nothing on Home changes.
+// A player who told the welcome that he plays ("I play sometimes", "I'm a strong player") was promised an opening there and keeps today's card (this seat's reading of "brand new").
+// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); the course's words and positions out of lessons.js (window.CTFIRST); the words as they were approved
+// (claude/agents/first-steps/first-steps.md); the gates' own table of king and queen against king. gates/drive/first-steps.js says how a step is walked and how lesson 10 is played.
+// GEOMETRY: the walk at the sizes gate 544 names (his phone kunal761, 375x667, 320x568, an iPad upright 820x1180, sideways 812x375 with his insets and 568x320); the way in on his
+// phone, at 320x568 and on his phone held sideways.
+//  node, no browser:
+//  (a) DENOMINATOR ten lessons, 22 steps in lessons 6 to 10; the words are the approved ones and the boards the ones the document names;
+//  (b) what is right comes from the app's move rules: the pieces to tap and the moves that do it, three times over (here, the page, the document);
+//  (c) no wrong tap or wrong move is met with silence; the document's own wrong taps get the document's own lines;
+//  at each size, the walk of lessons 6 to 10 (the letters are gate 544's):
+//  (e) the board is the Tactics board and does not move; (f) every step comes up with its title, words and pieces; (g) the eye and the bulb; (h) the document's wrong taps and wrong
+//  moves get their lines, a wrong move is shown and taken back; (i) each step ends with its own line; (j) the words whole; (k) nothing under 12 points, the buttons 44;
+//  (p) lesson 10 is won against the app's own king: a queen put where the king takes it and (on his phone) a move that leaves the king no move are refused with their lines and taken
+//      back, a move that wins more slowly is kept, every answer of the king is legal and holds out as long as any could, the bubble's count is the table's, and it ends in checkmate;
+//  (q) the end of lesson 10 says the Italian Game is next, and its button opens the Italian Game;
+//  the way in:
+//  (r) a brand new phone: the welcome's first answer says "you start with First steps: how the pieces move" (it promised the Italian Game); New to chess picked (and Skip for
+//      now): Home's card says "New here? Start here", "First steps: how the pieces move" and the approved line,
+//      whole and on the screen; a tap opens lesson 1; its Back comes back to Home;
+//  (s) the Today card's Next opens the lesson the course is on (lesson 3, two finished), and with the day's lesson done it goes where it went before;
+//  (t) lesson 1 shows the small line "I know how the pieces move", 44 to a finger; a tap opens his first lesson, the Italian Game, and the course is his next step no longer: Home's
+//      card says "Learn your first opening" again and it and Next open that lesson; so does a finished course (ten of ten);
+//  (u) "I play sometimes" and "I'm a strong player" keep today's card and their own first lesson;
+//  (v) with any progress saved (a solved puzzle, a mistake card, a learned line, a walkthrough watched, a day banked) Home has no New here card and reads the same box by
+//      box whether the course was never opened, is half done or was skipped; HM19 still holds: with one solved puzzle and no lesson started Next opens the first lesson;
+//  (w) zero app errors;
+//  (x) on his phone, the card tapped BEFORE the lessons file is here (the course's words are in lessons.js since 24 Dec 2026; this gate holds the file back on a context of its own, as gate
+//      434 does): the screen says Loading the lessons, the course is not drawn and nothing breaks; when the file comes the course opens on lesson 1 by itself.
+// CT_G545_CELLS=<a,b> runs some sizes; CT_G545_ONLY=node|walk|wayin runs a part (a subset is never the whole gate). CT_G545_SHOT=<path prefix> takes pictures.
+// CONTROLS: gates/pairs/jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23.json.
+// KNOW ITS LIMIT: see gates/drive/first-steps.js. "Home is the same as before this job" is read here as: the same whatever the course's place is; the tree before is the pairs' side.
+const L=require('../lib');
+const F=require('../drive/first-steps');
+const TC='TC-LS31',FROM=6,TO=10,STEPS=22;
+const CELLS=[{tag:'kunal761',all:true,roomy:true,way:'all'},{tag:'w375h667',roomy:true},{tag:'se',way:'new'},{tag:'w820h1180',roomy:true},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true,way:'new'},{tag:'w568h320'}];
+const ONLY=(process.env.CT_G545_CELLS||'').split(',').filter(Boolean),PART=process.env.CT_G545_ONLY||'',SHOT=process.env.CT_G545_SHOT||'';
+const CARD=['New here? Start here','First steps: how the pieces move \u2192','Ten short lessons, two minutes each. You move the pieces yourself from the first tap.'];
+const OLD=['New here? Start here','Learn your first opening \u2192','Two minutes, move by move. Then play it yourself from memory.'];
+const NAMES=['Italian Game','Queen\'s Gambit','Sicilian Defense'];
+const says=(c,want)=>!!c&&c.lines.length===want.length&&c.lines.every((x,i)=>i?x===want[i]:x.toLowerCase()===want[i].toLowerCase());   // the card's first line is drawn in capitals
+// Home and what is over it: the cards by their words, a lesson by its name, the course by its board. A card counts only when the point at its middle meets it.
+const LOOK=(b)=>b.page.evaluate((NAMES)=>{const tx=e=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;
+  const front=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return null;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return null;const h=document.elementFromPoint(x,y);return h&&(h===e||e.contains(h))?{x,y,l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom)}:null;};
+  const on=e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
+  const btns=[...document.querySelectorAll('button')];const card=re=>{for(const e of btns){const t=tx(e);if(!re.test(t))continue;const p=front(e);if(p)return Object.assign({txt:t,lines:[...e.children].map(tx),cut:[...e.children].some(c=>c.scrollWidth>c.clientWidth+1)},p);}return null;};
+  const leaf=[...document.querySelectorAll('div,span,h1,h2,h3,b')].filter(e=>e.children.length===0&&on(e));const nm=[...document.querySelectorAll('[data-ct="lesson-name"]')].filter(on).map(tx)[0]||null;
+  const bd=document.querySelector('[data-ct="fs-board"]'),title=[...document.querySelectorAll('[data-ct="top-title"]')].filter(on).map(tx);
+  return {today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),name:nm||[...new Set(leaf.map(tx).map(t=>t.replace(/\u2019/g,'\'')).filter(t=>NAMES.includes(t)))][0]||null,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
+    course:!!bd&&on(bd)&&title.includes('First steps'),roadmap:leaf.some(e=>/^\d+ of \d+ ranks reached/.test(tx(e))&&!!front(e)),welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)),vw:innerWidth,vh:innerHeight,place:localStorage.getItem('ct_firststeps'),ll:localStorage.getItem('ct_lastlesson')};},NAMES);
+// Home box by box: every button and every line of words that is drawn in the Home layer, with where it stands
+const BOXES=(b)=>b.page.evaluate(()=>{const h=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');if(!h)return null;const r1=x=>Math.round(x*2)/2;const out=[];const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let x;
+  while((x=w.nextNode())){const t=(x.textContent||'').replace(/\s+/g,' ').trim();if(!t)continue;const g=document.createRange();g.selectNodeContents(x);const q=g.getBoundingClientRect();if(q.width<1||q.height<1)continue;out.push(t+' @'+r1(q.left)+','+r1(q.top)+' '+r1(q.width)+'x'+r1(q.height));}
+  for(const e of h.querySelectorAll('button')){const q=e.getBoundingClientRect();if(q.width>1)out.push('['+r1(q.left)+','+r1(q.top)+' '+r1(q.width)+'x'+r1(q.height)+']');}return out;});
+L.run(async()=>{
+  const N=(!PART||PART==='node')?F.node({tc:TC,from:FROM,to:TO}):{D:F.words()};
+  if(PART==='node'){L.note('CT_G545_ONLY=node: the browser lines were not run');return;}
+  if(!N){L.say(false,TC+'f the document or the app could not be read, so nothing was walked');return;}
+  for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;const T=cell.tag+' ',ins=(cell.ins||'0,0,0,0').split(',').map(Number);const base=Object.assign({geo:cell.geo||cell.tag},cell.ins?{realInsets:cell.ins}:{});
+    // ════════ the walk of lessons 6 to 10 ════════
+    if(!PART||PART==='walk'){
+      const b=await L.launch(Object.assign({},base,{name:'g545-'+cell.tag,store:{ct_pool:'3',ct_firststeps:JSON.stringify({l:5,s:0,d:[0,1,2,3,4]})}}));await b.open();await b.settle(500);
+      const pic=SHOT?(n)=>b.page.screenshot({path:SHOT+'-'+cell.tag+'-'+n+'.png'}):null;
+      const tac=await F.tacticsBoard(b);await F.openCourse(b);let r=await F.READ(b);
+      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(r.navTxt||''),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
+      if(r.board){const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,ins,D:N.D,pic,play:F.play});
+        F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 6 to 10',roomy:!!cell.roomy});
+        L.say(W.playN>=(cell.all?12:8)&&W.play.length===0,TC+'p '+T+'lesson 10 is won against the app\'s own king: a queen put where the king takes it'+(cell.all?' and a move that leaves it no move are':' is')+' refused and taken back, a slower winning move is kept, every answer of the king is legal and holds out as long as any could, and the count is the table\'s ('+W.playN+' readings)'+(W.play.length?' - '+W.play.length+' wrong':''),W.play.slice(0,8));
+        const e=W.lastEnd;let it=null;if(e&&e.go&&e.go.txt==='Italian Game \u203a'){await F.tapCt(b,'fs-go',1500);it=await LOOK(b);}
+        L.say(!!e&&e.words===F.E.FSTEPS[9].end&&!!it&&it.name==='Italian Game'&&!it.course,TC+'q '+T+'the end of lesson 10 says "'+(e?e.words:'')+'", and its button opens '+(it?(it.name||'no lesson'):'nothing'),{end:e&&e.words,go:e&&e.go,name:it&&it.name});}
+      L.say(b.errs.length===0,TC+'w '+T+'zero app errors in the walk',b.errs.slice(0,3));await b.close();}
+    // ════════ the way in ════════
+    if(cell.way&&(!PART||PART==='wayin')){
+      const b=await L.launch(Object.assign({},base,{name:'g545w-'+cell.tag,welcome:true,store:{ct_pool:'3'}}));await b.open();await b.settle(400);
+      const reset=async(store)=>{await b.page.evaluate((o)=>{const k2={};for(const k of ['ct_safe','ct_engdet','ct_pool','ct_fullh']){const v=localStorage.getItem(k);if(v!=null)k2[k]=v;}localStorage.clear();for(const k in k2)localStorage.setItem(k,k2[k]);for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));},store||{});await b.open();await b.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).catch(()=>L.note(T+'the lessons did not load in 15 s'));await b.settle(400);};
+      const pick=async(words)=>{await b.page.locator('[data-ct="welcome"] button',{hasText:words}).first().click();await b.settle(700);};
+      const tap=async(c,w)=>{await b.page.mouse.click(c.x,c.y);await b.settle(w||1200);};
+      const where=(m)=>(m.today?'Home':m.course?'First steps':m.name?'the lesson '+m.name:m.discover?'Discover':m.roadmap?'the puzzles':'nothing known');
+      const whole=(c,m)=>!!c&&!c.cut&&c.l>=ins[2]-0.5&&c.r<=m.vw-ins[3]+0.5&&c.t>=ins[0]-0.5&&c.b<=m.vh-ins[1]+0.5;
+      const closeLesson=async()=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
+        const ok=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});await b.settle(900);return ok;};
+      for(const words of cell.way==='all'?['New to chess','Skip for now']:['New to chess']){const P=T+'"'+words+'": ';
+        // r: the welcome's own words for a brand new player, then the card, the course, Back
+        await reset();const wl=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="welcome"] button')].map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()));
+        if(words==='New to chess')L.say(wl.some(t=>/New to chess/.test(t)&&/Gentle computer, and you start with First steps: how the pieces move$/.test(t))&&!wl.some(t=>/New to chess/.test(t)&&/Italian Game/.test(t))&&wl.some(t=>/Queen.s Gambit$/.test(t))&&wl.some(t=>/Sicilian Defense$/.test(t)),TC+'r '+P+'the welcome says where each answer starts: New to chess with First steps (it promised the Italian Game, which is no longer first), the other two with their openings',wl);
+        await pick(words);let h=await LOOK(b);if(SHOT)await b.page.screenshot({path:SHOT+'-'+cell.tag+'-home-new.png'});
+        L.say(!h.welcome&&!!h.today&&/Start a streak/.test(h.today.txt)&&says(h.nh,CARD)&&whole(h.nh,h),TC+'r '+P+'Home\'s card for a brand new player says "'+(h.nh?h.nh.lines.join('" / "'):'(no card)')+'", whole and on the screen',{nh:h.nh,today:h.today&&h.today.txt});
+        let a=null,r=null,back=null;if(h.nh){await tap(h.nh);a=await LOOK(b);r=await F.READ(b);if(SHOT)await b.page.screenshot({path:SHOT+'-'+cell.tag+'-lesson-1-from-home.png'});await F.tapCt(b,'fs-back',700);back=await LOOK(b);}
+        L.say(!!a&&a.course&&!a.today&&!!r&&r.head===F.E.FSTEPS[0].steps[0].head&&/^Lesson 1 of 10/.test(r.navTxt||'')&&!!back&&!!back.today&&!!back.nh&&!back.discover,TC+'r '+P+'a tap on it opens '+(a?where(a):'nothing')+' at "'+(r?r.head:'')+'", and its Back comes back to '+(back?where(back):'nothing'),{a:a&&where(a),head:r&&r.head,back:back&&where(back)});
+        // t: the small line on lesson 1
+        const sk=r&&r.skip;L.say(!!sk&&sk.txt==='I know how the pieces move'&&sk.met&&sk.reach>=43.5&&sk.l>=ins[2]-0.5&&sk.r<=h.vw-ins[3]+0.5,TC+'t '+P+'lesson 1 shows the small line "'+(sk?sk.txt:'(none)')+'", '+(sk?sk.reach:0)+' to a finger',{sk});
+        let s=null,cl=false,after=null;if(back&&back.nh){await tap(back.nh);if(await F.tapCt(b,'fs-skip',1500)){s=await LOOK(b);cl=await closeLesson();after=await LOOK(b);}}
+        const k=(()=>{try{return JSON.parse((s&&s.place)||'null');}catch(e){return null;}})();
+        L.say(!!s&&s.name==='Italian Game'&&!s.course&&!s.today&&!!k&&k.k===1,TC+'t '+P+'a tap on it opens '+(s?where(s):'nothing')+', and the course is written down as known ('+(s?s.place:'')+')',{s:s&&where(s),place:s&&s.place});
+        L.say(cl&&!!after&&!!after.today&&says(after.nh,OLD),TC+'t '+P+'closing that lesson comes back to Home, where the card says "'+(after&&after.nh?after.nh.lines[1]:'(no card)')+'" again',{after:after&&after.nh});
+        let c2=null;if(after&&after.nh){await tap(after.nh);c2=await LOOK(b);}
+        L.say(!!c2&&c2.name==='Italian Game'&&!c2.course,TC+'t '+P+'and that card opens '+(c2?where(c2):'nothing')+', as before this job',{c2:c2&&where(c2)});}
+      // s: the Today card's Next, on the lesson the course is on
+      {await reset({ct_welcome:'new',ct_firststeps:{l:1,s:6,d:[0,1]}});const h=await LOOK(b);let a=null,r=null;if(h.today){await tap(h.today);a=await LOOK(b);r=await F.READ(b);}
+        L.say(!!h.nh&&h.nh.lines[1]===CARD[1]&&!!a&&a.course&&!!r&&r.head===F.E.FSTEPS[2].steps[0].head&&/^Lesson 3 of 10/.test(r.navTxt||''),TC+'s '+T+'with two lessons finished the Today card\'s Next opens '+(a?where(a):'nothing')+' on lesson 3 ("'+(r?r.head:'')+'", "'+(r?r.navTxt:'')+'")',{a:a&&where(a),head:r&&r.head});
+        const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        await reset({ct_welcome:'new',ct_firststeps:{l:1,s:6,d:[0,1]},ct_daily3:{date:day,lesson:1,puz:0},ct_daily:{date:day,count:1,streak:1}});const h2=await LOOK(b);let a2=null;if(h2.today){await tap(h2.today);a2=await LOOK(b);}
+        L.say(!!h2.today&&/Today 1 of 3/.test(h2.today.txt)&&!!a2&&!a2.course&&!a2.today,TC+'s '+T+'with the day\'s lesson done Next goes on to the puzzles, as before ('+(a2?where(a2):'nothing')+'; the card "'+(h2.today?h2.today.txt.slice(0,40):'')+'")',{a2:a2&&where(a2)});}
+      if(cell.way==='all'){
+        // t: a finished course
+        await reset({ct_welcome:'new',ct_firststeps:{l:9,s:3,d:[0,1,2,3,4,5,6,7,8,9]}});{const h=await LOOK(b);let a=null,n=null;if(h.today){await tap(h.today);a=await LOOK(b);}await reset({ct_welcome:'new',ct_firststeps:{l:9,s:3,d:[0,1,2,3,4,5,6,7,8,9]}});const h2=await LOOK(b);if(h2.nh){await tap(h2.nh);n=await LOOK(b);}
+          L.say(says(h.nh,OLD)&&!!a&&a.name==='Italian Game'&&!!n&&n.name==='Italian Game',TC+'t '+T+'with ten of ten finished the card says "'+(h.nh?h.nh.lines[1]:'(no card)')+'", and it and Next open the Italian Game ('+(a?where(a):'nothing')+', '+(n?where(n):'nothing')+')',{a:a&&where(a),n:n&&where(n)});}
+        // u: the welcome's two other answers
+        for(const [words,want] of [['I play sometimes','Queen\'s Gambit'],['a strong player','Sicilian Defense']]){await reset();await pick(words);const h=await LOOK(b);let a=null;if(h.nh){await tap(h.nh);a=await LOOK(b);}
+          L.say(says(h.nh,OLD)&&!!a&&a.name===want&&!a.course,TC+'u '+T+'"'+words+'": the card says "'+(h.nh?h.nh.lines[1]:'(no card)')+'" and opens '+(a?where(a):'nothing')+', the lesson the welcome promised',{a:a&&where(a)});}
+        // v: progress saved - no New here card, and Home the same box by box whatever the course's place
+        const now=Date.now(),day=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
+        const CARD1=[{fen:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',uci:'e7e5',played:'a7a6',label:'Mistake'}];
+        const SAVED=[['a solved puzzle',{'chesstrainer.progress.v1':{solved:{g0:1},streak:1,best:1,xp:60,online:0,onlineIds:{}}}],['a mistake card',{ct_mymistakes:CARD1}],
+          ['a learned line',{ct_train:{'Italian Game':{learned:true,reps:1,last:now,due:now+864e5}}}],['a walkthrough watched',{ct_demodone:'1'}],['a day banked',{ct_learnprog:{'Italian Game':{days:[day],bseq:1}}}]];
+        const PLACES=[['never opened',null],['half done',{l:3,s:1,d:[0,1,2]}],['skipped',{l:0,s:0,d:[],k:1}]];const diff=[];let seen=0;
+        for(const [nm,st] of SAVED){const got=[];for(const [pn,pl] of PLACES){await reset(Object.assign({ct_welcome:'new'},st,pl?{ct_firststeps:pl}:{}));const h=await LOOK(b);if(h.nh)diff.push(nm+', the course '+pn+': the New here card is up');if(!h.today)diff.push(nm+', the course '+pn+': Home is not up');got.push(JSON.stringify(await BOXES(b)));seen++;}
+          if(got[1]!==got[0])diff.push(nm+': Home with the course half done is not Home with the course never opened');if(got[2]!==got[0])diff.push(nm+': Home with the course skipped is not Home with the course never opened');if(got[0].length<200)diff.push(nm+': Home was not read');}
+        L.say(seen===SAVED.length*PLACES.length&&diff.length===0,TC+'v '+T+'with progress saved ('+SAVED.map(x=>x[0]).join(', ')+') Home has no New here card and is the same box by box whether the course was never opened, is half done or was skipped ('+seen+' Homes read)',diff.slice(0,6));
+        // HM19 holds: one solved puzzle, no lesson started
+        await reset(Object.assign({ct_welcome:'new',ct_firststeps:{l:3,s:1,d:[0,1,2]}},SAVED[0][1]));{const h=await LOOK(b);let a=null;if(h.today){await tap(h.today);a=await LOOK(b);}
+          L.say(!h.nh&&!!a&&a.name==='Italian Game'&&!a.course&&!a.discover,TC+'v '+T+'HM19 holds: with one solved puzzle, no lesson started and the course half done, Next opens '+(a?where(a):'nothing')+' (the first lesson, not the course and not Discover)',{a:a&&where(a)});}}
+      L.say(b.errs.length===0,TC+'w '+T+'zero app errors on the way in',b.errs.slice(0,3));await b.close();
+      // x: the card tapped before the lessons file is here. The file is held on this launch's own context; no service worker, so the one request held is the app's own (gate 434's way)
+      if(cell.way==='all'){const b2=await L.launch(Object.assign({},base,{name:'g545x-'+cell.tag,store:{ct_pool:'3',ct_welcome:'new'}}));const net={hold:true,held:[],n:0};
+        await b2.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});
+        await b2.ctx.route(/\/lessons\.js(\?.*)?$/,async(r)=>{net.n++;if(net.hold)await new Promise(ok=>net.held.push(ok));await r.continue().catch(()=>{});});
+        await b2.open();await b2.settle(900);const WAIT=()=>b2.page.evaluate(()=>{const w=document.querySelector('[data-ct="lessons-wait"]'),bd=document.querySelector('[data-ct="fs-board"]');const up=e=>!!e&&e.getBoundingClientRect().width>1;
+          return {wait:up(w),state:w?w.getAttribute('data-state'):null,text:w?(w.innerText||'').replace(/\s+/g,' ').trim():'',board:up(bd),loaded:!!window.__ctLessonsLoaded};});
+        const h=await LOOK(b2),w0=await WAIT();let w1=null,w2=null,a=null,r=null;
+        L.say(says(h.nh,CARD)&&!w0.loaded&&!w0.wait&&net.n>=1,TC+'x '+T+'DENOMINATOR with the lessons file held back ('+net.n+' request out, not answered) Home is up with the card for a brand new player, and nothing says Loading yet',{nh:h.nh&&h.nh.lines,w0,n:net.n});
+        if(h.nh){await b2.page.mouse.click(h.nh.x,h.nh.y);await b2.settle(1200);w1=await WAIT();
+          net.hold=false;net.held.splice(0).forEach(f=>f());await b2.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).catch(()=>{});await b2.settle(900);w2=await WAIT();a=await LOOK(b2);r=await F.READ(b2);}
+        L.say(!!w1&&w1.wait&&/Loading the lessons/.test(w1.text)&&!w1.board&&!w1.loaded,TC+'x '+T+'a tap on the card before the lessons file is here: the screen says "'+(w1?w1.text.slice(0,40):'')+'" and the course is not drawn',{w1});
+        L.say(!!w2&&w2.loaded&&!w2.wait&&w2.board&&!!a&&a.course&&!!r&&r.head===F.E.FSTEPS[0].steps[0].head&&/^Lesson 1 of 10/.test(r.navTxt||''),TC+'x '+T+'when the file comes the course opens by itself on lesson 1 ("'+(r?r.head:'')+'", "'+(r?r.navTxt:'')+'")',{w2,head:r&&r.head});
+        L.say(b2.errs.length===0,TC+'x '+T+'zero app errors with the file late',b2.errs.slice(0,3));await b2.close();}}
+  }
+},'545-first-steps-lessons-six-to-ten-and-the-way-in');

@@ -34,8 +34,10 @@
 //           no more; asked of the server: refused) and merges as set-with-merge does (two maps joined field by field; an empty map replaces the whole map).
 //  TC-AC17y (must not) the page's read of the account is refused on a dead line, with nothing waiting and with one save waiting; with the line up it gives the whole account, the
 //           waiting save in it; an account with no document, and nobody signed in, give nothing.
-// 'dead' - THE LINE IS DEAD WHEN THE APP OPENS, signed in (route a). The phone has used one free Coach look: that count goes up 1.5 s after sign-in and passes no gate (the account
-//  only lets it grow), so one small save does wait when the first read is answered, 2.5 s in:
+// 'dead' - THE LINE IS DEAD WHEN THE APP OPENS, signed in (route a). One small save waits when the first read is answered, 2.5 s in: the count of free Coach looks.
+//  RE-KEYED [batch 18 AC19, jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23]: the app used to send that count itself 1.5 s after sign-in, past every
+//  gate; since AC19 it waits for the account's copy as the rest does, so nothing of the app's waits at a dead start. The fault this block is about needs a save waiting (the read is
+//  answered from the cache only then), so THE GATE PUTS THAT ONE SAVE IN THE QUEUE ITSELF, as the app did; on a tree from before AC19 two of them wait, which changes nothing below.
 //  TC-AC17a PRECONDITION he is signed in, that one small save waits, and the account was asked for with no answer from the server. (And, at the end of each block: all of it
 //           happened in one opening of the app, so nothing that waited was dropped by a reload.)
 //  TC-AC17b PRECONDITION (i) the stand-in in the page answers as in node.
@@ -141,13 +143,14 @@ const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options
     'export function onAuthStateChanged(a,cb){S.push(cb);setTimeout(()=>cb(A.currentUser),0);return ()=>{};} export async function signOut(){try{sessionStorage.setItem("fs573out",String(1+(+sessionStorage.getItem("fs573out")||0)));}catch(e){}A.currentUser=null;S.forEach(f=>f(null));} export async function reauthenticateWithPopup(){} export async function deleteUser(){}',
   'firebase-firestore.js':'const M=('+MODEL.toString()+')();\n'+NAMES.map(n=>'export const '+n+'=M.'+n+';').join(' ')};
 const cloud=(b)=>b.ctx.route(u=>u.href.startsWith(GS),(r)=>{const f=r.request().url().slice(GS.length).split('?')[0];return CLOUD[f]?r.fulfill({status:200,contentType:'application/javascript',body:CLOUD[f]}):r.abort();});
-// index.html's own two lines that read and write the account, as they stand in the page under test
-const bridgeSrc=(html)=>{const m=/\n[ \t]*(C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/.exec(html);return m?m[1]:null;};
+// index.html's own lines that read and write the account, as they stand in the page under test: _load and _save, and since AC15 the one writer in front of them (seenDoc, mine)
+const bridgeSrc=(html)=>{const m=/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/.exec(html);return m?m[1]:null;};
+const BRIDGE_ARGS=['C','auth','db','doc','getDoc','getDocFromServer','setDoc','updateDoc','writeBatch','FieldPath'];   // the last two are not given: the page's writer then writes with merge, as it does for any stand-in that has no FieldPath
 // CT_G573_BRIDGE=lines (the no-browser tool, which loads no module files; never the graded run): those two lines are put over the model on the page's own CTCloud, and the kept
 // account is handed over as the files would do it
 const LINES=(a)=>{const uid=a[0],name=a[1],src=a[2],model=a[3];let real;Object.defineProperty(window,'CTCloud',{configurable:true,enumerable:true,get(){return real;},set(v){real=v;try{
   const M=(0,eval)('('+model+')')();const U={uid:uid,displayName:name,email:'gate573@example.test',photoURL:null};const auth={currentUser:null};try{auth.currentUser=localStorage.getItem('ct_owner')?U:null;}catch(e){}
-  new Function('C','auth','db','doc','getDoc','getDocFromServer','setDoc',src)(v,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc);
+  new Function(...a[4],src)(v,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc,M.updateDoc);
   v._signOut=function(){try{sessionStorage.setItem('fs573out',String(1+(+sessionStorage.getItem('fs573out')||0)));}catch(e){}auth.currentUser=null;v._emit(null);return Promise.resolve();};
   const emit=()=>v._emit(auth.currentUser?{uid:U.uid,name:U.displayName,email:U.email,photo:null}:null);
   if(navigator.onLine===false)window.addEventListener('online',()=>setTimeout(emit,60),{once:true});else setTimeout(emit,60);}catch(e){console.error('gate 573, the bridge: '+e);}}});};
@@ -185,7 +188,7 @@ const start=async(name,o)=>{o=o||{};const b=await L.launch({geo:o.geo||'kunal761
     try{delete Navigator.prototype.serviceWorker;}catch(e){}},JSON.stringify({line:o.line||'up',lag:o.lag==null?1500:o.lag,ping:40,docs:o.docs===undefined?{[DOC]:account()}:o.docs}));
   if(o.off)await b.ctx.addInitScript(()=>{try{if(!sessionStorage.getItem('fs573offset')){sessionStorage.setItem('fs573offset','1');sessionStorage.setItem('fs573off','1');}}catch(e){}});
   if(o.full)await b.ctx.addInitScript(FULL);
-  if(BRIDGE==='lines')await b.ctx.addInitScript(LINES,[UID,NAME,bridgeSrc(PAGE),MODEL.toString()]);
+  if(BRIDGE==='lines')await b.ctx.addInitScript(LINES,[UID,NAME,bridgeSrc(PAGE),MODEL.toString(),BRIDGE_ARGS]);
   else{await cloud(b);if(process.env.CT_INDEX)await b.ctx.route(/\/(index\.html)?(\?.*)?$/,r=>r.request().resourceType()==='document'?r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:PAGE}):r.continue());}
   await b.open();return b;};
 const fsx=(b,f,...a)=>b.page.evaluate(([f,a])=>window.__fs?window.__fs[f](...a):null,[f,a]);
@@ -220,7 +223,7 @@ const cards=(o)=>(J((o||{}).ct_mymistakes)||[]).map(c=>c&&c.played);
 // the model alone, and index.html's two lines over it, in node
 const inNode=(seed)=>{const ss={_:{fs573:JSON.stringify(seed)},getItem(k){return Object.prototype.hasOwnProperty.call(this._,k)?this._[k]:null;},setItem(k,v){this._[k]=String(v);}},win={};
   const M=new Function('window','sessionStorage','performance','return ('+MODEL.toString()+')()')(win,ss,{now:()=>Date.now()});const C={},auth={currentUser:{uid:UID}};const src=bridgeSrc(PAGE);
-  if(src)new Function('C','auth','db','doc','getDoc','getDocFromServer','setDoc',src)(C,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc);return {C,auth,fs:win.__fs,src};};
+  if(src)new Function(...BRIDGE_ARGS,src)(C,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc,M.updateDoc);return {C,auth,fs:win.__fs,src};};
 const blocks={
   // ════════ index.html's own _load and _save, alone, over the model: in node ════════
   load:async()=>{const T='index.html, the read of the account alone (node): ';const told=(p)=>p.then(d=>({got:d}),e=>({refused:e&&e.code||String(e)}));
@@ -237,9 +240,10 @@ const blocks={
         L.say(r.got===null&&r2.got===null,T+'TC-AC17y an account with no document yet gives nothing, and so does nobody signed in ('+JSON.stringify(r)+', '+JSON.stringify(r2)+')',{r,r2});}}},
   // ════════ the line is dead when the app opens ════════
   dead:async()=>{const T='dead line at the start: ';const b=await start('dead',{line:'dead',lag:2500,store:{ct_coachfree:'1'}});const s0=await LS(b);
-    await b.settle(3900);   // the first reads have had their 2.5 s; the count of free looks went into the queue at 1.5 s, and the board colours' save used to go at 0.8 s
+    await till(b,()=>fsx(b,'now'),8000);await fsx(b,'probeWrite',DOC,{coachfree:1,updatedAt:1});   // RE-KEYED batch 18 AC19: the one small save that waits is put there by the gate (see the header); the first read is answered 2.5 s after it was asked
+    await b.settle(3900);   // the first reads have had their 2.5 s; the board colours' save used to go at 0.8 s and the app's own count of free looks at 1.5 s
     const r1=await reads(b),in1=await signedIn(b),w1=await fsx(b,'waiting',DOC)||[];
-    L.say(in1&&r1.length>=1&&r1.every(x=>!!x.got&&x.got!=='server')&&w1.some(x=>x.keys.includes('coachfree')),T+'TC-AC17a PRECONDITION he is signed in, one small save waits to go up (the free Coach looks he has used: '+(w1.some(x=>x.keys.includes('coachfree'))?'it waits':'NOT waiting')+'), and the account was asked for '+r1.length+' time'+(r1.length===1?'':'s')+' with no answer from the server ('+r1.map(x=>x.got||'no answer yet').join(', ')+')',r1);
+    L.say(in1&&r1.length>=1&&r1.every(x=>!!x.got&&x.got!=='server')&&w1.some(x=>x.keys.includes('coachfree')),T+'TC-AC17a PRECONDITION he is signed in, one small save waits to go up (the free Coach looks he has used: '+(w1.some(x=>x.keys.includes('coachfree'))?'it waits, '+w1.filter(x=>x.keys.includes('coachfree')).map(x=>x.who==='gate'?'put there by this gate':'sent by the app').join(' and '):'NOT waiting')+'), and the account was asked for '+r1.length+' time'+(r1.length===1?'':'s')+' with no answer from the server ('+r1.map(x=>x.got||'no answer yet').join(', ')+')',r1);
     // (i) the stand-in itself, on a document of its own
     const p0=await fsx(b,'probe','probe/one','default');await fsx(b,'probeWrite','probe/one',{pz:{streak:3},updatedAt:1});const p1=await fsx(b,'probe','probe/one','default'),p2=await fsx(b,'probe','probe/one','server');
     L.say(!!p0&&p0.refused==='unavailable'&&!!p1&&p1.exists===true&&p1.fromCache===true&&(p1.keys||[]).join()==='pz,updatedAt'&&!!p2&&p2.refused==='unavailable',T+'TC-AC17b PRECONDITION (i) the stand-in answers as the SDK does on a dead line: nothing waiting = '+(p0&&p0.refused?'refused':'answered')+'; one save waiting = '+(p1&&p1.exists?'answered from the cache with '+(p1.keys||[]).join(' and ')+' and no more':'refused')+'; asked of the server = '+(p2&&p2.refused?'refused':'answered'),{p0,p1,p2});
@@ -326,19 +330,20 @@ const blocks={
   solved:async()=>{const T='a second phone: ';const mine=()=>Object.assign({},HERE(),{ct_sound:'1'});
     const b=await start('solved',{phone:Object.assign({},PLAIN,mine(),{ct_syncmeta:timed(mine(),T_OLD),ct_theme:'4'}),docs:{[DOC]:{ctProgress:Object.assign(text(mine()),{ct_syncmeta:timed(mine(),T_OLD)}),theme:4,hintprefs:{},updatedAt:T_OLD}}});
     const first=await fromServer(b);await b.settle(4200);
+    // (batch 18 PZ24: the first two puzzles are c2, the ladder, and c3; they were g0 and g1)
     // his other phone, a minute ago: it solved the first puzzle by itself and finished the second with the answer shown. The day's list is in his progress, the solved puzzles beside it.
     const far=await b.page.evaluate(([DOC])=>{const at=Date.now()-60000,d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),a=window.__fs.doc(DOC),p=a.ctProgress,m=JSON.parse(p.ct_syncmeta);
-      p.ct_daily3=JSON.stringify({date:today,lesson:0,puz:2,ids:{g0:1,g1:2}});m.t.ct_daily3=at;p.ct_pzshown=JSON.stringify({g1:1});m.t.ct_pzshown=at;p.ct_syncmeta=JSON.stringify(m);a.pz={solved:{g0:1},streak:1,streakAt:at,best:1,xp:60,online:0};window.__fs.put(DOC,a);return {at,today};},[DOC]);
+      p.ct_daily3=JSON.stringify({date:today,lesson:0,puz:2,ids:{c2:1,c3:2}});m.t.ct_daily3=at;p.ct_pzshown=JSON.stringify({c3:1});m.t.ct_pzshown=at;p.ct_syncmeta=JSON.stringify(m);a.pz={solved:{c2:1},streak:1,streakAt:at,best:1,xp:60,online:0};window.__fs.put(DOC,a);return {at,today};},[DOC]);
     const a1=await fsx(b,'doc',DOC)||{},ids=(J((a1.ctProgress||{}).ct_daily3)||{}).ids||{},s0=await LS(b),h0=J(s0[PZKEY])||{};
-    L.say(!!first&&!!ids.g0&&!!ids.g1&&!!(a1.pz&&a1.pz.solved&&a1.pz.solved.g0)&&!(a1.pz.solved.g1)&&Object.keys(h0.solved||{}).length===0,T+'TC-AC17u PRECONDITION the other phone\'s solve is in the account in both places, the day\'s list ('+Object.keys(ids).join(', ')+') and the solved puzzles ('+Object.keys((a1.pz||{}).solved||{}).join(', ')+'); the puzzle it finished with the answer shown is in the first only; and this phone, open all along, has solved none',{ids,pz:a1.pz,h0});
+    L.say(!!first&&!!ids.c2&&!!ids.c3&&!!(a1.pz&&a1.pz.solved&&a1.pz.solved.c2)&&!(a1.pz.solved.c3)&&Object.keys(h0.solved||{}).length===0,T+'TC-AC17u PRECONDITION the other phone\'s solve is in the account in both places, the day\'s list ('+Object.keys(ids).join(', ')+') and the solved puzzles ('+Object.keys((a1.pz||{}).solved||{}).join(', ')+'); the puzzle it finished with the answer shown is in the first only; and this phone, open all along, has solved none',{ids,pz:a1.pz,h0});
     const n0=((await reads(b)).pop()||{}).n||0;const sv=await sound(b);const got=await fromServer(b,n0);await b.settle(2200);await closeMenu(b);   // something small done here: its backup reads the account first
     const s1=await LS(b),h1=J(s1[PZKEY])||{},d3=J(s1.ct_daily3)||{},a2=await fsx(b,'doc',DOC)||{};
-    L.say(sv.ok&&!!got&&!!(d3.ids&&d3.ids.g0)&&!!(h1.solved&&h1.solved.g0),T+'TC-AC17v after this phone\'s next backup the puzzle is among its solved puzzles, as it is in the day\'s list: solved here '+JSON.stringify(Object.keys(h1.solved||{}))+', the day\'s list '+JSON.stringify(Object.keys(d3.ids||{})),{got:!!got,h1,d3});
-    L.say(!!got&&!(h1.solved&&h1.solved.g1)&&!(a2.pz&&a2.pz.solved&&a2.pz.solved.g1)&&h1.xp===60&&(a2.pz||{}).xp===60,T+'TC-AC17x (must not) the puzzle that was only finished with the answer shown is not made a solved one by the backup, here ('+JSON.stringify(Object.keys(h1.solved||{}))+') or in the account ('+JSON.stringify(Object.keys((a2.pz||{}).solved||{}))+'); the XP is the account\'s 60 on both sides ('+h1.xp+', '+(a2.pz||{}).xp+')',{h1,pz:a2.pz});
+    L.say(sv.ok&&!!got&&!!(d3.ids&&d3.ids.c2)&&!!(h1.solved&&h1.solved.c2),T+'TC-AC17v after this phone\'s next backup the puzzle is among its solved puzzles, as it is in the day\'s list: solved here '+JSON.stringify(Object.keys(h1.solved||{}))+', the day\'s list '+JSON.stringify(Object.keys(d3.ids||{})),{got:!!got,h1,d3});
+    L.say(!!got&&!(h1.solved&&h1.solved.c3)&&!(a2.pz&&a2.pz.solved&&a2.pz.solved.c3)&&h1.xp===60&&(a2.pz||{}).xp===60,T+'TC-AC17x (must not) the puzzle that was only finished with the answer shown is not made a solved one by the backup, here ('+JSON.stringify(Object.keys(h1.solved||{}))+') or in the account ('+JSON.stringify(Object.keys((a2.pz||{}).solved||{}))+'); the XP is the account\'s 60 on both sides ('+h1.xp+', '+(a2.pz||{}).xp+')',{h1,pz:a2.pz});
     // he opens that first puzzle here and solves it
     const rd=()=>b.page.evaluate((k)=>{const Q=x=>{try{return JSON.parse(localStorage.getItem(x)||'null');}catch(e){return null;}};const q=Q(k)||{},t=Q('ct_daily3')||{},d=Q('ct_daily')||{};return {streak:q.streak||0,xp:q.xp||0,solved:Object.keys(q.solved||{}).length,steps:t.puz||0,days:d.streak||0};},PZKEY);
     let said='',before=null,after=null,n=null;try{await Z.startTraining(b);for(let i=0;i<4;i++){n=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="pz-count"]');const m=c&&/Puzzle (\d+) of/.exec((c.getAttribute('aria-label')||'')+' '+(c.innerText||'').replace(/\s+/g,' '));return m?+m[1]:null;});if(n===1||n==null)break;await Z.tapAria(b,'Previous puzzle',700);}
-      before=await rd();await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(700);await b.move('e8','f8',0);const w=await Z.waitMsg(b,/^(🎉|👁)/,3500);await b.settle(900);said=w?w.text:'';after=await rd();}catch(e){L.note(T+'the puzzle: '+one(e));}
+      before=await rd();await b.move('b6','b8',0);const w=await Z.waitMsg(b,/^(🎉|👁)/,3500);await b.settle(900);said=w?w.text:'';after=await rd();}catch(e){L.note(T+'the puzzle: '+one(e));}
     L.say(n===1&&PRACTICE.test(said)&&!!before&&!!after&&JSON.stringify(before)===JSON.stringify(after),T+'TC-AC17w solved here, the puzzle his other phone solved today is a practice run and adds nothing: "'+said.slice(0,70)+'"; '+(after?after.solved+' solved, '+after.xp+' XP, streak '+after.streak+' (before: '+before.solved+', '+before.xp+', '+before.streak+')':'not played'),{n,before,after});
     await once(b,T);errs(b,T);await b.close();},
 };

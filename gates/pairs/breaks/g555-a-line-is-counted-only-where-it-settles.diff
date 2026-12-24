@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3ff71c92..3992d9f6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4078,5 +4078,5 @@ function fxWon(ctx,V,F,n){try{const L=F.after.line,M=F.M,Ot=F.Ot,mv=ctx.ply&&ctx
+ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try{let cur=g,m=null,cap=null;for(const u of us){m=uciToMove(cur,u);cap=cur.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);cur=makeMove(cur,m);}
+     if(m&&cap&&seeSq(cur,m.tr,m.tc,cur.turn)>0)us=us.slice(0,-1);}catch(e){}
+-  const b=fxLine(g,us,16,'end');return {...(b.net<a.net-1?b:a),low:Math.min(a.net,b.net),all:us.length};}
++  const b=fxLine(g,us,16,'end');return {...a,low:a.net,all:us.length};}
+ /* RV81: WHAT A LINE WINS FOR THE SIDE THAT MOVES FIRST IN IT, BY NAME: the pieces each side takes in it (fxLine's caps), like for like crossed out as fxWon does for the reply's line. '12...Bb4, which
+    wins White's knight' stood over a bishop that takes the knight, is taken back, and wins two pawns after it. whose: the possessive of the other side. '' when the line wins nothing; 'material' when a

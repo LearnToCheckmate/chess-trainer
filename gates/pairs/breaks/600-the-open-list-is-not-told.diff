@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a86ac38..44f9772 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9784,3 +9784,3 @@ function AppMain(){
+           if(lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)&&!Array.isArray(co)){const mg=gsJoin(lo,co);over[k]=JSON.stringify(gsTold(mg,co));
+-            if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;setGsVer(x=>x+1);}catch(_e){}applied++;}
++            if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;}catch(_e){}applied++;}
+             return;}}

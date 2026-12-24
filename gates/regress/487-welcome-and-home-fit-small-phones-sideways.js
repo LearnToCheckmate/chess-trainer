@@ -14,7 +14,9 @@
 //              tall and what is under the finger, no words cut, and nothing scrolls; Skip for now closes it.
 //  TC-HM13-02  upright it is as it was: the title, the question, the three levels, then Skip for now under them, all on the screen.
 //  TC-HM13-03  HOME AT 568x320, for a new and a returning player, with and without a game in progress: the four captions are whole, in the words they had, each icon
-//              is inside its square, and Home does not scroll.
+//              is inside its square, and Home does not scroll. AND THE COACH HAS A DOOR THERE [#557, B11, 23 Dec 2026]: this Home has no room for the coach line (it
+//              made the room for the captions), and the line was the only way to the coach's page; the Coach button stands in the foot row, 44 tall, on the screen,
+//              under the finger, its word 12 points or more.
 //  TC-HM13-04  the same captions and icons at 667x375 and on his phone sideways.
 //
 // THE ELEMENTS are found by their words, or by hooks older than this job (tile-ic-*, tile-sub-*).
@@ -66,7 +68,7 @@ const tiles=(b)=>b.page.evaluate(()=>{const col=document.querySelector('[data-ct
     t.push({k,words:(s.innerText||'').trim(),need:s.scrollWidth,has:s.clientWidth,pt:parseFloat(getComputedStyle(s).fontSize),icon:Math.round(r.width*10)/10,iconH:Math.round(r.height*10)/10,square:Math.round(q.width*10)/10,in:r.left>=q.left-0.5&&r.right<=q.right+0.5&&r.top>=q.top-0.5&&r.bottom<=q.bottom+0.5});}
   const low=Math.max(...[...col.querySelectorAll('button')].map(x=>x.getBoundingClientRect()).filter(r=>r.height>0).map(r=>r.bottom));
   return {t,sh:sc.scrollHeight,ch:sc.clientHeight,low:Math.round(low*10)/10,vh:innerHeight,game:!!document.querySelector('[data-ct="home-kept"]'),fresh:/New here\?/i.test(col.innerText||''),today:/Today \d of 3/.test(col.innerText||'')};});
-const WORDS={learn:/^(Openings & endgames|Openings, tactics, endgames)$/,puzzle:/^890 tactical puzzles$/,analyze:/^(Free game reviews|Free unlimited game reviews)$/,play:/^Computer or a friend$/};
+const WORDS={learn:/^(Openings & endgames|Openings, tactics, endgames)$/,puzzle:/^(890 puzzles, easy to hard|890 puzzles)$/,analyze:/^(Learn from your own games|Review your games)$/,play:/^Computer or a friend$/};
 const GAME={v:1,id:'g487',at:1,opp:'computer',pc:'w',elo:500,bot:'pip',tc:{label:'5 min',init:300,inc:0},clk:{w:272000,b:281000,run:true},start:null,began:true,mv:['e2e4','e7e5'],fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 1'};
 function captions(T,m){
   L.say(!!m&&m.t.length===4&&m.today,T+'DENOMINATOR Home is up with its four tiles and the streak card',{n:m&&m.t.length,today:m&&m.today});
@@ -78,6 +80,8 @@ async function home(){
     const T='TC-HM13-03 w568h320 '+who+(game?' with a game in progress':'')+': ';const b=await L.launch({geo:'w568h320',name:'hm13-home',dev:false,store:Object.assign({},store,game?{[K.KEY]:GAME}:{})});await b.open();await b.settle(900);
     try{const m=await tiles(b);await shot(b,'hm13-home-568x320-'+(who==='a new player'?'new':'returning')+(game?'-game':''));captions(T,m);
       L.say(!!m&&m.game===game&&m.sh<=m.ch+1&&m.low<=m.vh+0.5,T+'Home does not scroll ('+(m&&m.sh)+' in '+(m&&m.ch)+')',m&&{sh:m.sh,ch:m.ch,low:m.low,game:m.game,fresh:m.fresh});
+      const cd=await require('../drive/home').coachDoor(b);
+      L.say(!!cd&&cd.button&&!cd.line&&cd.hit&&cd.h>=43.5&&cd.pt>=12&&!cd.cut&&cd.x>=-0.5&&cd.y>=-0.5&&cd.x+cd.w<=cd.vw+0.5&&cd.y+cd.h<=cd.vh+0.5,T+'the coach is one tap away: no coach line on this Home, and the Coach button stands in the foot row, 44 tall, its word 12 points or more, on the screen and under the finger',cd);
     }catch(e){L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,220));}
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();
   }

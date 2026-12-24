@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index 463422ad..175a133a 100644
+--- a/index.html
++++ b/index.html
+@@ -229,7 +229,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+          rest (Google wanting a fresh sign-in, a line that dropped before the last step, a second try he closed): _docGone is set by the step that removes the document and never taken
+          back. Where the document is still there (nothing was deleted, or not all: no sign-in, the files not in, the confirmation closed or impossible, a step refused) the hold ends
+          and the backup goes on. The error tells the app which it is (docGone), so its words say what was really removed. */
+-      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(C._docGone){ try{ e.docGone=true; }catch(x){} } else C._holding=false; throw e; }); },
++      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ C._holding=false; throw e; }); },
+       onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
+       onDocGone:function(cb){ this._docGoneCb=cb; },   /* AC19: called the moment this device's own deletion has removed the account's document, with the account's id, so the app can mark it before anything else can happen */
+       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },

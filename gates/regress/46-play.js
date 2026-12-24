@@ -492,7 +492,7 @@ L.run(async()=>{
     // at every geometry while its last ROW hangs below the fold at five of six. Measure the last ROW.
     await P.tapBtn(b,/^More$/,700);
     const rows=await sheetRows(b);
-    L.say(!!rows&&rows.length===3&&rows.map(x=>x.t).join(',')==='New game,Analyze,Copy moves',geo+': the More sheet on a finished game is New game · Analyze · Copy moves - Resign has left, and it was the LAST row so nothing above it moved',rows&&rows.map(x=>x.t).join(','));
+    L.say(!!rows&&rows.length===3&&rows.map(x=>x.t).join(',')==='New game,Review this game,Copy moves',geo+': the More sheet on a finished game is New game · Review this game · Copy moves - Resign has left, and it was the LAST row so nothing above it moved',rows&&rows.map(x=>x.t).join(','));
     L.say(!!rows&&!rows.some(x=>/Resign/i.test(x.t)),geo+': there is no way to resign a game that is already over',rows&&rows.map(x=>x.t));
     L.say(!!rows&&rows[rows.length-1].bottom<=b.geo.h+0.5,geo+': the LAST row of the sheet ends inside the viewport ('+(rows&&rows[rows.length-1].bottom)+' <= '+b.geo.h+') - the content, not just the container',{last:rows&&rows[rows.length-1],vh:b.geo.h});
     L.say(!!rows&&rows.every(x=>x.h>=44),geo+': every sheet row is at least 44 tall',rows&&rows.map(x=>x.t+':'+x.h).join(' '));
@@ -773,7 +773,7 @@ L.run(async()=>{
     const r=await L.launch(L.geoOpts({geo,name:'play-resign-status-'+geo,store:{ct_pool:'3'}}));await r.open();
     await P.states['cpu-resigned-with-moves'](r);
     await r.settle(4200);
-    const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:async()=>Object.assign(await reader(r)(),{sans:await sansOf(r)})},stepper(r)));
+    const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:async()=>Object.assign(await reader(r)(),{sans:await sansOf(r),lib:await r.page.evaluate(()=>!!window.__ctLessonsLoaded)})},stepper(r)));
     L.say(g.terminal.card===null&&g.terminal.slot==='Resigned · You lose'&&g.terminal.row===ROW_OVER.join(','),
       geo+': TC-PL-073(a) a resigned four-ply game, past the card\'s unmount: the slot states "Resigned · You lose" over the game-over row',g.terminal);
     // RE-PINNED [batch 17, QA15 930fa2a2, his B8B-BACK-AFTER-GAME-OVER final-only: the lead's call, 15 Dec 2026]: the adaptive-strength note ('▼ Strength now ~N Elo') is the game's outcome restated, so it is final-only too. One ply back
@@ -791,8 +791,8 @@ L.run(async()=>{
     if(REPLY){const v=await L.launch(L.geoOpts({geo,name:'play-resign-live-'+geo,store:{ct_pool:'3'}}));await v.open();await P.states['pp-m0'](v);
       for(const [f,t] of [['e2','e4'],REPLY,['g1','f3']])await v.move(f,t,350);
       // the trap lessons' names arrive with the lesson library (PL13: _liveOpening is worked out again when it is there), so both slots are read with the library in: this game waits for it,
-      // and the resigned one, many seconds older, is asked whether it had it
-      const libV=await v.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:8000}).then(()=>true,()=>false);await v.settle(250);const libR=await r.page.evaluate(()=>!!window.__ctLessonsLoaded);
+      // and the resigned one says whether it had it AT THE MOMENT its slot was read one ply back (the arm's own reading carries it, lib)
+      const libV=await v.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:8000}).then(()=>true,()=>false);await v.settle(250);const libR=!!(g.back[0]&&g.back[0].lib);
       liveSlot=await slot(v);livePly=await plyCount(v);const liveSans=await sansOf(v),liveRow=(await rowBtns(v)).map(x=>x.t);
       // said by what the live game IS, not by a pattern of what its slot must not hold (a negated pattern passes on every result it does not know: 'You win', 'Stalemate', 'Draw'): the game is three
       // half-moves old and not over - its row was read (Back and Forward are in it) and holds neither Review nor Rematch, the two buttons only a finished game has - and 2.Nf3 gives no check (no + on
@@ -823,7 +823,7 @@ L.run(async()=>{
     await P.states['cpu-m0'](b);
     await P.tapBtn(b,/^More$/,700);
     const live=await sheetRows(b);
-    L.say(!!live&&live.map(x=>x.t).join(',')==='Takeback,New game,Leave game,Analyze,Copy moves','vs Computer, before his first move, the live More sheet is Takeback · New game · Leave game · Analyze · Copy moves',live&&live.map(x=>x.t).join(','));
+    L.say(!!live&&live.map(x=>x.t).join(',')==='Take back a move,New game,Leave game,Review this game,Copy moves','vs Computer, before his first move, the live More sheet is Take back a move · New game · Leave game · Review this game · Copy moves',live&&live.map(x=>x.t).join(','));
     await P.tapBtn(b,/^Leave game$/,1100);
     const rowOver=await rowBtns(b),card=await b.text('[data-ct="result-card"]'),m=await b.metrics();
     L.say(card==='Game called off','one tap calls the empty game off and the card says so',{card});
@@ -837,7 +837,7 @@ L.run(async()=>{
     // the arm, after his first move
     await P.tapBtn(b,/^Rematch$/,900);await b.move('e2','e4',0);await P.waitPlies(b,2,20000).catch(()=>{});await b.settle(400);
     await P.tapBtn(b,/^More$/,700);const liveR=await sheetRows(b);
-    L.say(!!liveR&&liveR.map(x=>x.t).join(',')==='Takeback,New game,Resign,Analyze,Copy moves','vs Computer, once he has moved, the live More sheet is Takeback · New game · Resign · Analyze · Copy moves',liveR&&liveR.map(x=>x.t).join(','));
+    L.say(!!liveR&&liveR.map(x=>x.t).join(',')==='Take back a move,New game,Resign,Review this game,Copy moves','vs Computer, once he has moved, the live More sheet is Take back a move · New game · Resign · Review this game · Copy moves',liveR&&liveR.map(x=>x.t).join(','));
     await P.tapBtn(b,/^Resign$/,600);
     const armed=await sheetRows(b),rowArmed=await rowBtns(b);
     L.say(!!armed&&armed.some(x=>x.t==='Tap again to resign'),'one tap only ARMS Resign - the row reads "Tap again to resign" (#375: a 45px row under New game used to end the game on one tap)',armed&&armed.map(x=>x.t).join(','));

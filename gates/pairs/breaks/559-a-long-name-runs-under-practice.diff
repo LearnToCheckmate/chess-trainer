@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3de8f79..2a9d0d6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19320,3 +19320,3 @@ function AppMain(){
+                     <span style={{flexShrink:0,fontSize:15,width:20,textAlign:'center'}}>{m?'⭐':!learned?'▫️':done?'✅':'✓' /* HM22: a tick is for a lesson that is learned; one with lines left had the green one all day */}</span>
+-                    <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#fff',lineHeight:1.2,overflowWrap:'anywhere'}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.1vw,12.5px)',color:m?'#f0c24d':learned?'#6cc78a':'rgba(255,255,255,.5)'}}>{m?'Mastered':learned?('Learned · '+n+'/'+LEARN_GOAL+' clean runs'+(done?' · done today':'')):_ls.lines>1?(_ls.linesLearned+' of '+_ls.lines+' lines learned'):'Not learned yet'}</span></span>
++                    <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#fff',lineHeight:1.2}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.1vw,12.5px)',color:m?'#f0c24d':learned?'#6cc78a':'rgba(255,255,255,.5)'}}>{m?'Mastered':learned?('Learned · '+n+'/'+LEARN_GOAL+' clean runs'+(done?' · done today':'')):_ls.lines>1?(_ls.linesLearned+' of '+_ls.lines+' lines learned'):'Not learned yet'}</span></span>
+                     {!m&&!(learned&&done) /* HM22: it stays while lines are left, also after one of them today */&&<button onClick={()=>coachRun(i)} style={{flexShrink:0,minHeight:ACT_H,padding:vp.w<360?'0 8px':'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.4vw,14px)',cursor:'pointer'}}>{planStep(op).learn?'Learn':'Practice'}{/* #553 card 90: no play sign; HM21: it said Run; HM22: see planStep */}</button>}

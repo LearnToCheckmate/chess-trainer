@@ -1,12 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index c79dd7c9..5c3b62f4 100644
+index f07c5ba..2781681 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8494,5 +8494,5 @@ function AppMain(){
+@@ -9299,6 +9299,6 @@ function AppMain(){
    const syncTake=()=>{syncHeldRef.current=[];syncLastPullRef.current=Date.now();syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
 -  useEffect(()=>{const h=syncHeldRef.current;if(!h.length||!cloudUser)return;const f=syncFrontRef.current();if(!h.some(k=>f.indexOf(k)>=0))syncTake();});
 +  useEffect(()=>{const h=syncHeldRef.current;if(h||!cloudUser)return;const f=syncFrontRef.current();if(!h.some(k=>f.indexOf(k)>=0))syncTake();});
    useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden'){syncAwayRef.current=true;return;}}catch(e){}
+       if(ownRef.current&&!ownerHere()){startAgain();return;}   /* AC15: a tab that slept heard nothing */
 -      const away=syncAwayRef.current;syncAwayRef.current=false;if(away&&syncHeldRef.current.length){syncFreeRef.current=true;syncTake();return;}
 +      const away=syncAwayRef.current;syncAwayRef.current=false;if(away&&!syncHeldRef.current){syncFreeRef.current=true;syncTake();return;}
        if(!syncPulledRef.current){const r=syncAgainRef.current;if(r){syncAgainRef.current=null;r.go();}return;}const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;

@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..a33e3f8 100644
+index ef91675..757548a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10618,3 +10618,3 @@ function AppMain(){
+@@ -10833,3 +10833,3 @@ function AppMain(){
    useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
--    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
-+    const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
+-    root.scrollTop=glistPlaceRef.current||0;glSettle();const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};const _ab=addBoxRef.current,_ah=_ab&&_ab.isConnected?_ab.getBoundingClientRect().height:0;if(_ah>0)glAddHRef.current=_ah;/* the Add games box as it stands with this place (glSettle) */}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
++    glSettle();const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};const _ab=addBoxRef.current,_ah=_ab&&_ab.isConnected?_ab.getBoundingClientRect().height:0;if(_ah>0)glAddHRef.current=_ah;/* the Add games box as it stands with this place (glSettle) */}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
        if(glBtnRef.current)glSeatRef.current();if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});

@@ -32,7 +32,7 @@ const READ=()=>{const tb=document.querySelector('[data-ct="tabbar"]');let tab=nu
   const de=document.scrollingElement||document.documentElement;const root=document.getElementById('root');
   return {tab,back,sideways:Math.max(de.scrollWidth-de.clientWidth,root?root.scrollWidth-root.clientWidth:0)};};
 const SCREENS=[
-  {name:'Puzzles training',from:'the Puzzles roadmap',pre:async(b)=>{await Z.fresh(b);await b.home();await b.tile('Puzzles');await b.settle(500);},go:async(b)=>{await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);},after:'the Puzzles roadmap'},
+  {name:'Puzzles training',from:'the Puzzles roadmap',pre:async(b)=>{await Z.fresh(b);await b.home();await b.tile('Puzzles');await b.settle(500);},go:async(b)=>{await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,900);},after:'the Puzzles roadmap'},
   {name:'Free play',from:'the Puzzles roadmap',pre:async(b)=>{await Z.states['roadmap'](b);await b.settle(300);},go:async(b)=>{await Z.tapBtn(b,/^🧩 Free play/,800);},after:'the Puzzles roadmap'},
   {name:'the mistakes drill',from:'the Review list',pre:async(b)=>{await b.page.evaluate(([F,U])=>{localStorage.setItem('ct_mymistakes',JSON.stringify(F.map((f,i)=>({fen:f,uci:U[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}))));},[DF,DU]);
       await b.open();await b.tile('Review');await b.settle(700);},

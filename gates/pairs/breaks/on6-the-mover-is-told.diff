@@ -1,0 +1,9 @@
+diff --git a/functions/alerts.js b/functions/alerts.js
+index 66f8dd69..01d065c6 100644
+--- a/functions/alerts.js
++++ b/functions/alerts.js
+@@ -114,3 +114,3 @@ async function onGame(store, code, before, after, on, wait) {
+   if (!over && after.status !== "active") return {sent: 0, why: "not-active"};
+-  const mover = (n % 2 === 1) ? "w" : "b", other = mover === "w" ? "b" : "w";
++  const other = (n % 2 === 1) ? "w" : "b", mover = other === "w" ? "b" : "w";
+   const to = seatUid(after, other);
