@@ -284,7 +284,8 @@ function judge(E,row0){const row={...row0,line:unpair(row0.line),more:unpair(row
         else if(!(thr.mate>0)&&gain<150)out.push('threat-too-small');}
       break;}
     // RV81: what the BETTER move wins is said now ('Black missed 12...Bb4, which wins two pawns.', '21.Rxd5 was better: it wins Black's pawn.'); it is no loss of the move played, and slipClaims judges it
-    const lostTxt=(row.line+' '+row.more).replace(/ missed (?:\d+\.+)[^\s,:]+(?: with check)?[,:.][^.]*\.?/g,' ').replace(/ was better: it [^.]*\./g,' ').replace(/Better for them was [^:]+: it [^.]*\./g,' ').replace(/(^|\s)It [^.]*\./g,(x)=>/^\s?It allows /.test(x)?x:' ');
+    const lostTxt=(row.line+' '+row.more).replace(/ missed (?:\d+\.+)[^\s,:]+(?: with check)?[,:.][^.]*\.?/g,' ').replace(/ was better: it [^.]*\./g,' ').replace(/Better for them was [^:]+: it [^.]*\./g,' ').replace(/, threatening (?:\d+\.+|\.\.\.)\S+(?: with check)?, which [^.]*\./g,'. ').replace(/(^|\s)It [^.]*\./g,(x)=>/^\s?It allows /.test(x)?x:' ');
+    /* batch 18 (B12): a Miss has the reply behind the tap since RV81, and '20...fxe4, which wins White’s knight' there is what the threat wins (judged above, and by gate 555), not what the move lost: 19.Bh6 of game 25 */
     if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b| and a\b)|can be taken for nothing|can be taken by the |can be taken straight back|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(lostTxt)&&!/threaten/.test(row.line)){
       const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
       const L=lineNet(E,row.post,post.pv);let won=L.mate||L.net-v>=1;
