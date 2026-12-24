@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 16c36897..d2fe0742 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4342,5 +4342,5 @@ function reviewText0(a,ctx){
+        against 7.4 was no truer. 'The only good move': every other one lets the win, the lead or the draw go. 'The best move by far': two pawns or more ahead of the next. Else 'A great move'. */
+     const e1=typeof a.evalAfter==='number'?(M==='w'?a.evalAfter:-a.evalAfter):0,e2=typeof a.altEv==='number'?(M==='w'?a.altEv:-a.altEv):null;
+-    const only=e2==null||(e1-e2>=1&&(e1>=1.5?e2<1.5:e1>-1.5&&e2<=-1.5)),far=!only&&e1-e2>=2;
++    const only=e2==null||e2<3,far=!only&&e1-e2>=2;
+     const head=(only||far)?((mine||!V.k?'The ':'Your opponent finds the ')+(far?'best move by far.':'only good move.')):own('A great move.');
+     if(quick)return {line:fit(quickS(head).concat([evenSt?'':st])),more:'',rung:'G'};if(mateS)return {line:fit([head,mateS]),more:'',rung:'G'};   // RV58

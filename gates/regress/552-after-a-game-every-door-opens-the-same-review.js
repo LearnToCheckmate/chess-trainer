@@ -6,7 +6,7 @@
 // the cloud): running at ten half moves (his phone and sideways), ended by a resignation at ten and at six (six has no row in Your games). NEVER VISITS: a real network, a coach game, a game from a
 // photo (gate 97 taps this row for one), a stored review opened a second time (gate 261), the ways back at other sizes (gate 451).
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so a review runs on the pooled Stockfish path. Nothing is said of what a grade should be: the two doors' reviews are compared.
-// gates/regress/552-after-a-game-every-door-opens-the-same-review.js - AFTER A GAME EVERY DOOR OPENS THE SAME REVIEW. TC-PL17-a..l, US-R367.
+// gates/regress/552-after-a-game-every-door-opens-the-same-review.js - AFTER A GAME EVERY DOOR OPENS THE SAME REVIEW. TC-PL17-a..m, US-R367.
 //
 // WHY [batch 18 PL17; jobs/after-a-game-every-door-opens-the-same-review-2026-12-23, the second app audit's B4-02, 23 Dec 2026]: a finished game had two doors to its review. The magnifier opened
 // "You vs Pip, 0-1", "You resigned", with his side marked YOU, and kept his mistake for practice; the row Analyze in the More sheet opened "White vs Black", with no result, nobody marked, and
@@ -27,7 +27,8 @@
 //            tap on it does nothing; no row of the sheet says Analyze;
 //  TC-PL17-j (w812h375) the tip under the moves names the row a game has, a running online game's says when it can be reviewed, and a lesson's says Analyze; each is whole;
 //  TC-PL17-k a lesson's magnifier is still Analyze and opens the free board, not a review;
-//  TC-PL17-l zero app errors in every launch.
+//  TC-PL17-l zero app errors in every launch;
+//  TC-PL17-m (w812h375, the lead's look of 24 Dec 2026) between the step arrows under an online game's moves stands LIVE while it runs, and the number of its last move, Move 10/10, once it is over.
 // CONTROL-RECORD: none yet - no control has been run in a browser.
 const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
@@ -99,7 +100,8 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
     const way=(b)=>b.page.evaluate(()=>{const seen=(e)=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';},one=(v)=>Math.round(v*10)/10;const pn=document.querySelector('[data-ct="moves-panel"]');if(!pn)return null;
       const at=(ct)=>{const e=pn.querySelector('[data-ct="'+ct+'"]');if(!e||!seen(e))return null;const q=e.getBoundingClientRect();return {l:one(q.left),r:one(q.right),t:one(q.top)};};const nm=(e)=>(e.getAttribute('aria-label')||e.innerText||'').replace(/\s+/g,' ').trim();
       const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((p,q)=>q.width-p.width)[0];const tip=pn.querySelector('[data-ct="moves-tip"]');
-      return {moves:((pn.innerText||'').match(/[a-h][1-8]/g)||[]).length,mag:at('moves-analyze'),copy:at('moves-copy'),tip:tip&&seen(tip)?nm(tip):null,board:bd?[one(bd.left),one(bd.top),one(bd.width)].join():null,
+      const pv=[...pn.querySelectorAll('button')].filter(seen).find(e=>nm(e)==='Previous move'),st=pv&&pv.nextElementSibling;   /* what stands right of the arrow back */
+      return {step:st&&seen(st)?nm(st):null,moves:((pn.innerText||'').match(/[a-h][1-8]/g)||[]).length,mag:at('moves-analyze'),copy:at('moves-copy'),tip:tip&&seen(tip)?nm(tip):null,board:bd?[one(bd.left),one(bd.top),one(bd.width)].join():null,
         ask:[...document.querySelectorAll('button,[role="button"],a')].filter(seen).map(nm).filter(n=>/review|analy[sz]e|engine|hint|best move/i.test(n))};});
     for(const ph of ['his phone','a second phone']){const b=await start('kunal761','online-'+ph.replace(/ /g,'-')+'-'+geo,{},{}),x=r[ph]={},side=geo==='w812h375';   // the second phone joins by the same link and has nothing of its own kept
       try{await b.open('index.html?g=ABCDE');await b.settle(900);if(side){await b.page.setViewportSize({width:812,height:375});await b.settle(900);}await come(b,{moves:TEN_SAN});x.run=await way(b);await b.shot('552-online-running-'+geo);await come(b,over);x.over=await way(b);await b.shot('552-online-over-'+geo);}catch(e){x.err=why(e);}
@@ -108,7 +110,8 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
       await errs(b,T,'an online game that runs, then ends, on '+ph);}
     const u=r['his phone'],v=r['a second phone'];
     L.say(u.ok&&v.ok,T+'f no help from the engine while a game with a person runs: on '+u.say+'; on '+v.say,r);
-    if(geo==='w812h375')L.say(!!u.run&&u.run.tip==='You can review this game when it is over.'&&!!u.over&&/^Tap .* to review this game move by move\.$/.test(u.over.tip||''),T+'j the tip under an online game\'s moves: "'+(u.run&&u.run.tip)+'" while it runs, "'+(u.over&&u.over.tip)+'" when it is over',{run:u.run&&u.run.tip,over:u.over&&u.over.tip});}
+    if(geo==='w812h375')L.say(!!u.run&&u.run.tip==='You can review this game when it is over.'&&!!u.over&&/^Tap .* to review this game move by move\.$/.test(u.over.tip||''),T+'j the tip under an online game\'s moves: "'+(u.run&&u.run.tip)+'" while it runs, "'+(u.over&&u.over.tip)+'" when it is over',{run:u.run&&u.run.tip,over:u.over&&u.over.tip});
+    if(geo==='w812h375')L.say(!!u.run&&/^\S LIVE$/.test(u.run.step||'')&&!!u.over&&u.over.step==='Move 10/10',T+'m between the step arrows: "'+(u.run&&u.run.step)+'" while the game runs, "'+(u.over&&u.over.step)+'" when it is over',{run:u.run&&u.run.step,over:u.over&&u.over.step});}
   if(on('online')){const T='kunal761 online: TC-PL17-',r={};
     // each door in a launch of its own, from the game's own screen. (Opened twice in one launch, the stand-in's account, which has no record, is taken for a deleted one, and he is signed out: the app is right.)
     const at=async(b)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});await come(b,over);};
