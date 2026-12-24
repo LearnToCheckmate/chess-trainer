@@ -2048,6 +2048,20 @@ As a player learning an opening, what the note says is what I see on the board.
 - An open file has none of my pawns on it, and pawns up or down, the bishop pair and "developed" are counted right. (TC-LS28-06, TC-LS28-07)
 - A move named in a note can be played there, with its right number; "forced" and "symmetrical" are true. (TC-LS28-08, TC-LS28-09)
 - The first card and the plans keep to the same boards. (TC-LS28-10)
+### US-R344 A lesson I come back to agrees with itself, and what I play right counts
+*Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
+As a player practising a lesson over more than one day, I can trust what it says and what it counts.
+- After two misses the note says a piece is lit, and it still is when I close the lesson, or the app, and open it again. (TC-LS29-01)
+- A wrong try of an earlier day does not spoil the run I start over today: played clean, it banks its day. (TC-LS29-02)
+- A wrong try in the same run, or before Try again in the same sitting, still counts. (TC-LS29-03)
+- A mate the book does not play ends the lesson like the book's own, and counts. (TC-LS29-04)
+- In the list behind the count box every lesson's name is whole, on two lines where it needs them. (TC-LS29-05)
+### US-R352 I find Train your openings where my openings are
+*Added in batch 18 (#557, builder seat B11), jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23. LS32: run question q27, the orchestrator's answer A of 23 Dec 2026; the coach page, its only way in, locks after three looks.*
+As a player who has learned a line, I open the openings trainer from the Openings in Discover.
+- Once I have learned a line of an opening or a gambit, a row Train your openings stands at the top of the Openings, and a tap opens the trainer. (TC-LS32-02)
+- Until then the page is as it was. (TC-LS32-01)
+- With the row, everything under it stands lower by the row and by nothing else, and typing in the filter moves nothing. (TC-LS32-03)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3317,6 +3331,19 @@ As a player opening the review of a game I played, I see the same summary as for
 - Upright six whole grade rows stand on my first screen, as for any other game. (TC-RV69f, TC-RV69g, TC-R557su4)
 - Coach's take opens with what matters most: the move to look at where there is one, else what I found ("You found 3 brilliant moves and made no mistakes or blunders."). The rest is behind "more", and nothing is said twice. (TC-RV69c, TC-R251b)
 - The way to that move is one tap: the take names the count to tap, and the count goes there. (TC-RV69d, TC-R251c)
+### US-R348 Ten sentences of a review say what is true
+*Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
+As a player reading a review, what it says is true also in the rare positions.
+- Coach's take sends me to Practice your mistakes only for moves that are kept there. (TC-RV74a)
+- In a game still being played, a swap at its last move is called a swap, not a piece won. (TC-RV74b)
+- A Brilliant card of mine as Black shows the score the bar shows, cards I already have too. (TC-RV74c)
+- "The only good move" is said where there was no other; where a second move still wins it is "The best move by far". (TC-RV74d, TC-RV58k)
+- In a game from a set-up position or a photo the trouble is laid to the right part of the game, and the graph's marks carry the game's own move numbers. (TC-RV74e, TC-RV74j)
+- The mistakes drill lays a pawn won en passant to that capture, and a knight lost for a pawn is called that. (TC-RV74f)
+- A slip that loses a piece to a fork names the piece. (TC-RV74g)
+- When my only move takes the checking pawn en passant, it says so. (TC-RV74h)
+- A slip that passed up much more than it loses, a queen for a knight, says that first. (TC-RV74k, TC-R209p)
+- When a review stops half way, it says that the moves already checked are kept, and they are. (TC-RV74i)
 ### US-R319 What Puzzles tells me is so
 *Added in batch 18 (#557, builder seat B8), jobs/puzzle-words-hint-wrong-move-shown-finish-and-journey-end-2026-12-23 (PZ19), from the app audit's A8-09, A8-14, A4-13 and A4-14; put in the batch on 23 Dec 2026.*
 As a player working through the puzzles, I can trust each thing the screen tells me: the hint, the reason a move was wrong, whether I solved it, and what is next.
@@ -3479,6 +3506,15 @@ As a player I see no difference; as a builder I read only code that can run.
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 - A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
 - A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+### US-R341 What I paste is kept, or the app says what was not
+*Added in batch 18 (#557, builder seat B10), jobs/pasted-games-keep-everything-he-pastes-and-say-what-they-cannot-2026-12-23 (RV71), from the final read of the batch on 23 Dec 2026. On a phone full of kept reviews the app said "This device is out of storage space, so new progress is not being saved" though the oldest reviews made room and all of it was kept. Of several games in one paste only the first was read. A pasted game that my account also holds kept its grey first guess after its review. On a small screen the card had no room for Black's name.*
+As a player who pastes games, I find every one of them in Your games, or I read what could not be kept.
+- The line about storage comes only when something of mine really could not be saved; the oldest kept reviews make room first. (TC-RV71)
+- Several games in one paste are all read: the first is reviewed, the others are in Your games, and a line says how many could not be read. (TC-RV71)
+- A result written only after the moves is the game's result; a game typed in long notation (e2e4, Bb5xc6) is the same game; a half-read game is replaced by its own corrected text and by no other game. (TC-RV71)
+- Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
+- A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
+- The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
@@ -3586,6 +3622,13 @@ As a player who began with puzzles or with my own games, the day's lesson is one
 - With a solved puzzle or a mistake card and no lesson started, the streak card opens my first lesson, the one I would have got when I was new; closing it brings me Home. (TC-HM19b, TC-HM19c, TC-HM19d)
 - The coach's Learn, when only the lesson is left of the day, goes the same way. (TC-PZ16d)
 - Once I have started a lesson nothing changes. (TC-HM19e)
+
+### US-R351 A day streak that has ended is not shown as if I still had it
+*Added in batch 18 (#557, builder seat B13), jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*
+As a player with a day streak, I see it while I can still keep it, and not after.
+- On a day that has its lesson or puzzle, and on the day after, Home, Puzzles and the coach show my streak; on the day after Home also says it is at risk. (TC-HM20a, TC-HM20b)
+- From the second day on it is gone from all three, and Home's card says "Start a streak". (TC-HM20c, TC-HM20d, TC-HM20f)
+- My next lesson or puzzle starts a new one, at 1. (TC-HM20e)
 
 ### US-R320 Home's coach line says what it opens, and a player with no games starts with a lesson
 *Added in batch 18 (#557, builder seat B13), jobs/homes-coach-line-says-what-it-opens-2026-12-23 (HM18), from the app audit's finding A1-12 - "The line names a lesson ('New to chess? Lock in the endgame basics') but opens Your coach, where that lesson is the sixth row. He chose that it opens the coach (25 Nov), so the words change, not the door: 'Your coach: today's plan'. On the coach screen a player with no games gets the plan in the order lesson, puzzles, then import a game."*

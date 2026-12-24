@@ -91,7 +91,7 @@ L.run(async()=>{
   L.say(JSON.stringify(m.brow.map(x=>x.n))===JSON.stringify(want)&&m.brow.every(x=>Math.abs(x.h-44)<=1&&x.w>=43.5),'TC-LY25b '+tag+' the button row is '+want.join(', ')+' ('+m.brow.map(x=>x.n+' '+x.w+'x'+x.h).join(' | ')+')',m.brow);
   const P=m.prev,N=m.next,BR={l:Math.min(...m.brow.map(x=>x.l)),r:Math.max(...m.brow.map(x=>x.r)),t:Math.min(...m.brow.map(x=>x.t)),b:Math.max(...m.brow.map(x=>x.b))};
   const B=m.box;
-  L.say([P,N].concat(B?[B]:[]).every(x=>Math.abs(x.h-44)<=1)&&Math.abs(P.t-N.t)<=1&&(!B||Math.abs(B.t-P.t)<=1)&&Math.abs(P.t-(BR.b+6))<=1&&Math.abs(P.l-BR.l)<=1&&Math.abs(N.r-BR.r)<=1&&(narrow||(B.l>=P.r&&B.r<=N.l)),
+  L.say([P,N].concat(B?[B]:[]).every(x=>Math.abs(x.h-44)<=1)&&Math.abs(P.t-N.t)<=1&&(!B||Math.abs(B.t-P.t)<=1)&&Math.abs(P.t-(BR.b+6))<=1&&Math.abs(P.l-BR.l)<=1&&Math.abs(N.r-BR.r)<=1&&(narrow||(!!B&&B.l>=P.r&&B.r<=N.l)),
     'TC-LY25c '+tag+' the row under the buttons: Previous '+P.l+'..'+P.r+', '+(B?('the count '+B.l+'..'+B.r+', '):'')+'Next '+N.l+'..'+N.r+', top '+P.t+(B?'/'+B.t:'')+'/'+N.t+', 6 under the buttons ('+BR.b+'), level with their ends ('+BR.l+'..'+BR.r+')',{P,B,N,BR});
   const foot=m.insB>0?m.vh-m.insB-8:m.vh;const rowB=Math.max(P.b,N.b,B?B.b:0);
   const pin=G.g==='w761h375'?(Math.abs(BR.t-252)<=1&&Math.abs(BR.b-296)<=1&&Math.abs(P.t-302)<=1&&Math.abs(rowB-346)<=1):true;
