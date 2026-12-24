@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7c5d2b6..cd78719 100644
+index a28ae5c..4a01cab 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1477,7 +1477,7 @@ const pasteWith=(raw,revs)=>{try{return JSON.stringify(JSON.parse(raw).map(r=>{c
- /* the list as the account is told it: all is this phone's store of reviews; a row that still carries the account's review (rv) keeps it where this phone has none; room: what the reviews may take */
- function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return raw;}if(!Array.isArray(a))return raw;let left=room==null?PASTE_REV_ROOM:room;
+@@ -1479,3 +1479,3 @@ function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return
    return JSON.stringify(pasteTold(a.filter(r=>r&&r.id&&typeof r.pgn==='string')).map(({rv,...r})=>{if(left<=0)return r;const h=pasteReview(r,all)||(rv&&rv.k&&rv.e?[rv.k,rv.e]:null);if(!h)return r;
 -    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
 +    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return r;}));}
- /* ONE GAME IS ONE ROW: the row a stopped review made of this game while it was still going on (RV72: via, no result, the same names, this game's first moves) gives way to the finished one;
-    stopped at the last move, it is the same row, and a finished game's from now on */
- const hereTake=(rows,row)=>(rows||[]).filter(x=>!(x.via&&!x.res&&x.mv!==row.mv&&pasteSame(x,row)&&(pasteBare(row.mv)+' ').indexOf(pasteBare(x.mv)+' ')===0)).map(x=>(x.via&&x.id.split('~')[0]===row.id&&pasteSame(x,row))?(({via,...y})=>y)(x):x);
+ /* an online game's own text, from its record: both names, the ratings it holds, its result, and how it ended in the words a game's last screen gives its review (playedPgn) */

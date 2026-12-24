@@ -2068,8 +2068,8 @@ As a player who learns a trap or a gambit, I am taught the move that wins, and t
 - No lesson passes over a mate in one: the Fishing Pole Trap ends 8.f3 g3 and it is mate next move whatever White plays. (TC-LS36-02, TC-LS36-03)
 - The lesson that shows the swallow's tail mate is called Swallow's Tail Mate, and a true Dovetail Mate (Cozio's) stands beside it on the Endgames page; each says which other name is its own. (TC-LS36-04, TC-LS36-06)
 - In the Rousseau's 4.d4 line I am told to castle long, because the c4-bishop does not let me castle short. (TC-LS36-05)
-- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01; the moves themselves: the engine's readings, below)
-- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08: they come with the engine's readings, not in the gate yet)
+- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01, TC-LS36-07)
+- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08)
 - The days I kept under Dovetail Mate, and in every line whose moves changed, are still there. (TC-LS36-06)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
@@ -3891,6 +3891,14 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
+### US-R367 After a game every door opens the same review
+*Added in batch 18 (#557, builder seat B10), jobs/after-a-game-every-door-opens-the-same-review-2026-12-23 (PL17), from the second app audit's finding B4-02, 23 Dec 2026. A finished game had two doors to its review: the magnifier said "You vs Pip, 0-1" and "You resigned", marked my side and kept my mistake for practice; the row Analyze in the More sheet said "White vs Black", marked nobody and kept nothing.*
+As a player who has just finished a game, I get the same review whatever I tap.
+- The row in the More sheet is called Review this game, in the middle of a game and after it. Analyze is the name of the free board only. (TC-PL17)
+- By either door the review names both players, says the result and how the game ended, marks YOU on my side, and keeps the same moves of mine for practice. (TC-PL17)
+- In the middle of a game against the computer the review knows my side too, and Back to your game gives me the game as I left it. (TC-PL17)
+- Online the button at the end and the magnifier beside the moves open the same review as well, with both ratings, however short the game was. (TC-PL17)
+- Before there is anything to review the row is dimmed, and a game without a result shows no star for one. (TC-PL17)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
 As a player who plays here, I find the games I have finished in Your games, with their reviews.
@@ -3898,7 +3906,6 @@ As a player who plays here, I find the games I have finished in Your games, with
 - The card names the other side and says Won, Lost or Draw from my side; a game on one device shows both names and the bare result. (TC-RV79)
 - Review from the game's last screen is that card's review, and the card carries its counts when I am back at the list; after I close the app the card is still there, and a tap opens the stored review with nothing analysed again. (TC-RV79)
 - The list keeps my last 30 games played here, apart from the 200 pasted ones. (TC-RV79)
-- A review I stopped while a game was still going on left a card for that game; when the game ends, the finished game takes its place. (TC-RV79)
 - The bin on the card asks first and removes it for good; an online game is kept once, and one I removed does not come back. (TC-RV79)
 - No game is shown twice: one that my account's list holds itself has that account's card alone. Filter has Played here beside Pasted and my accounts, and the name box finds these games by the words. (TC-RV79)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading

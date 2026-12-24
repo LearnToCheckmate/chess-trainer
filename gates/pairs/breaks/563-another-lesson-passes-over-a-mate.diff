@@ -1,9 +1,9 @@
 diff --git a/lessons.js b/lessons.js
-index 00fe44b6..1a680ae6 100644
+index 7cde43c..adc20ba 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -346,3 +346,3 @@ const OPENINGS=[
    { name:"Scholar's Mate", eco:"C20", side:"w", cat:"⚔️ Gambits as White",
 -    line:["e4","e5","Bc4","Nc6","Qh5","Nf6","Qxf7#"],
 +    line:["e4","e5","Bc4","Nc6","Qh5","Nf6","Qf3"],
-     idea:"The classic four-move mate every beginner runs into. Queen and bishop gang up on f7, the square only the king defends. Essential to know from BOTH sides: how to try it, and how to shut it down.",
+     idea:"The classic four-move mate every beginner runs into. Queen and bishop gang up on the pawn that only the king defends. Essential to know from BOTH sides: how to try it, and how to shut it down.",

@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..d324632 100644
+index a28ae5ca..4c95fe2b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10712,3 +10712,3 @@ function AppMain(){
-     const _kid=(mode==='play'&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
--    importGame(s,{keptId:_kid,switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
-+    setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');importGame(s,{keptId:_kid});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
-   /* #430: THESE FLASH LABELS NOW HAVE A WIDTH BUDGET, which they did not before. The chip renames itself in
+@@ -14610,3 +14610,3 @@ function AppMain(){
+     const _kid=(!_ov&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;setPgnText(pgnPublic(_t));
+-    importGame(_t,{userColor:_p.uc,...(_hr?{key:'pg:'+_hr.id}:_ov?{played:_og?'o':opponent==='computer'?'c':'p'}:null),...(_kid?{keptId:_kid}:null),switchTo:()=>{setPlaySetup(false);setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};
++    importGame(_t,{userColor:_p.uc,...(_hr?{key:'pg:'+_hr.id}:_ov?{played:_og?'o':opponent==='computer'?'c':'p'}:null),...(_kid?{keptId:_kid}:null)});setPlaySetup(false);setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');};
+   /* RV79: THE GAME ON PLAY'S BOARD HAS JUST ENDED, against the computer or on one device: it goes into Your games. Its text is the one its review is given (playedPgn), so the row and the
