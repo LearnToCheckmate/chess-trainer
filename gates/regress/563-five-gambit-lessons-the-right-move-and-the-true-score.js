@@ -62,8 +62,43 @@ const R4=(()=>{const o=lesson('Rousseau Gambit'),x=lineOf(o,"Stockfish's best (4
 const APP=(()=>{try{const a=SRC.indexOf('const LIB_RENAMED='),b=SRC.indexOf('const shiftLastLesson=',a),g0=SRC.indexOf('const groupOf='),g1=SRC.indexOf('const _libOrd=',g0);if(a<0||b<0||g0<0||g1<0)return null;
   const M=new Function('LIB',SRC.slice(a,b)+';return {migLearnProg,migTrain,migSlate,LIB_RENAMED};')(LIB),G=new Function('LIB',SRC.slice(g0,g1)+';return {libGroups};')(LIB);return {...M,...G};}catch(e){return {err:String(e&&e.message||e)};}})();
 const KEPT=[['Fishing Pole Trap',null],['Nakhmanson Gambit',null],['Halloween Gambit','Critical (5...Ng6 6.e5)'],['Rousseau Gambit','Popular mistake (4.Nc3)']];
-// the places the lessons had in the library before this job (LIB indexes, which ct_lastlesson stores): three pins and the count
-const PLACE=[["Swallow's Tail Mate",148],['Queen Mate: the Box Method',165],['Nakhmanson Gambit',161],['Fishing Pole Trap',47]];
+// the places the lessons had in the library before this job (LIB indexes, which ct_lastlesson stores): four pins, the last lesson's among them, and the count
+const PLACE=[["Swallow's Tail Mate",148],['Queen Mate: the Box Method',165],['Nakhmanson Gambit',161],['Fishing Pole Trap',47]],WERE=166;
+// ── TC-LS36-07 and 08: THE ENGINE'S READINGS. Nothing is searched here: the fixture holds the app's own engine (stockfish-18-lite-single, one thread) at depth 18 for every position of the seven lessons'
+// lines, by its FEN, in hundredths of a pawn from White's side, and for the few other positions the words speak of. A line whose moves change has a position without a reading, which is a red line: read it again.
+const FXF=process.env.CT_LS36_FX||path.join(__dirname,'..','fixtures','563-engine-depth-18.json');
+const ENG=(()=>{try{return JSON.parse(fs.readFileSync(FXF,'utf8'));}catch(e){return null;}})();
+const SEVEN=['Rousseau Gambit','Englund Gambit','Englund Gambit: Rosen Trap','Fishing Pole Trap','Nakhmanson Gambit','Halloween Gambit','Tennison Gambit'];
+// a position's reading in pawns from White's side; a mate is 99; null: there is none
+const pawns=(g)=>{const q=ENG&&ENG.positions&&ENG.positions[E.toFEN(g)];if(!q)return null;if(q.over)return q.over==='checkmate'?(g.turn==='w'?-99:99):0;return q.mateForWhite!=null?(q.mateForWhite>0?99:-99):q.white/100;};
+const at=(name,line,n,extra)=>{const o=lesson(name),x=lineOf(o,line);if(!x)return null;let g=E.initGame();const L0=x.line.slice(0,n==null?x.line.length:n).concat(extra||[]);for(const s of L0){const m=E.findMoveBySAN(g,s);if(!m)return null;g=E.makeMove(g,m);}return g;};
+const textOf=(name,line,place)=>{const x=lineOf(lesson(name),line);if(!x)return '';return place==='card'?String(x.idea||''):place==='plan'?String(x.plans||''):String((x.notes||[])[place-1]||'');};
+// THE SCORES THE WORDS GIVE: [lesson, line, where (card, plan or the note's number), the words, the positions they speak of (moves played; null the end), from, to] - pawns from White's side.
+// 'about a pawn' is 1, 'a pawn or more' and 'clearly better' 1 and up, 'better' 0.5 and up, 'about level' 0. The reading may be half a pawn off either end.
+const SAID=[
+  ['Rousseau Gambit',null,'plan',/the two best moves, where White comes out about a pawn better/,[['Rousseau Gambit',"Stockfish's best (4.d4)"],['Rousseau Gambit','Solid best (4.d3)']],1,1],
+  ['Rousseau Gambit','White grabs the pawn (4.exf5)',14,/Black is clearly better/,[null],-3,-1],
+  ['Rousseau Gambit','Popular mistake (4.Nc3)',14,/Black is clearly better/,[null],-3,-1],
+  ['Rousseau Gambit',"Stockfish's best (4.d4)",'card',/White is about a pawn better/,[null],1,1],
+  ['Rousseau Gambit',"Stockfish's best (4.d4)",'plan',/White is about a pawn better/,[null],1,1],
+  ['Rousseau Gambit',"Stockfish's best (4.d4)",16,/White is about a pawn better/,[null],1,1],
+  ['Rousseau Gambit','Solid best (4.d3)','card',/White is about a pawn better/,[null],1,1],
+  ['Rousseau Gambit','Solid best (4.d3)','plan',/White is about a pawn better/,[null],1,1],
+  ['Rousseau Gambit','Solid best (4.d3)',12,/White is about a pawn better/,[null],1,1],
+  ['Englund Gambit',null,'plan',/With best play \(6\.Nc3\) White is clearly better/,[11,null],1,3],
+  ['Englund Gambit: Rosen Trap',null,'plan',/If White does not fall for it you are a pawn or more behind/,[6,8],1,3],
+  ['Halloween Gambit','Critical (5...Ng6 6.e5)',16,/Black is better/,[null],-3,-0.5],
+  ['Nakhmanson Gambit',null,21,/About level by the engine/,[null],0,0],
+];
+// THE MOVES THE WORDS CALL BEST, against the engine's own choice in that position: [lesson, line, moves played, its move, where, the words]
+const BEST=[
+  ['Rousseau Gambit',"Stockfish's best (4.d4)",9,'d5','plan',/…d5 is the best answer/],
+  ['Halloween Gambit','Critical (5...Ng6 6.e5)',13,'d5',14,/Black's best defense/],
+];
+// and the one they call the sounder: 4.Bc4 in the Tennison leaves White at least half a pawn better off than the lesson's 4.d3
+const SOUNDER=[['Tennison Gambit',null,6,'Bc4',7,/4\.Bc4 is the sounder move/],['Tennison Gambit','The sound line (…Nc6)',6,'Bc4',7,/4\.Bc4 is the sounder move/]];
+// WHAT A MOVE COSTS, for the taught moves that cost more than 0.8: [lesson, line, move number in the line, where it is said, the words that say it]
+const COSTS=[];
 
 module.exports={ALL,PASSED,FP,shape,R4};
 if(require.main===module)L.run(async()=>{
@@ -88,6 +123,17 @@ if(require.main===module)L.run(async()=>{
     const eg=[];APP.libGroups('endgames').forEach(g=>g.subs.forEach(s=>eg.push(...s.idxs)));const i=eg.findIndex(j=>LIB[j].name==="Swallow's Tail Mate");
     L.say(i>=0&&!!DV&&LIB[eg[i+1]]===DV&&eg.length===LIB.filter(o=>/endgame/i.test(o.cat)).length,'TC-LS36-06 node on the Endgames page the Dovetail stands right after the Swallow\'s Tail, and every endgame lesson is on the page once ('+eg.length+')',{around:eg.slice(Math.max(0,i-1),i+3).map(j=>LIB[j].name)});}
   const off=PLACE.filter(([n,i])=>!LIB[i]||LIB[i].name!==n).map(([n,i])=>n+' is not at '+i);
-  L.say(!off.length&&!!DV&&LIB[LIB.length-1]===DV,'TC-LS36-06 node the lessons that were there keep their places in the library, and the new one is the last ('+(LIB.length-1)+')'+(off.length?' - NOT: '+off.join('; '):''),{off,last:LIB[LIB.length-1].name});
+  L.say(!off.length&&!!DV&&LIB.indexOf(DV)>=WERE,'TC-LS36-06 node the '+WERE+' lessons that were there keep their places in the library, and the new one stands after them ('+LIB.indexOf(DV)+')'+(off.length?' - NOT: '+off.join('; '):''),{off,at:LIB.indexOf(DV)});
   L.say(KEPT.every(([n,v])=>!!lineOf(lesson(n),v)),'TC-LS36-06 node the four lines whose moves changed keep their names, which their days are kept under',KEPT.map(([n,v])=>n+(v?' > '+v:'')));
+  // the engine
+  const rows=[],holes=[];for(const a of ALL)if(SEVEN.includes(a.o.name)&&!a.r.bad){[...a.r.P,a.r.end].forEach((g,i)=>{if(pawns(g)==null)holes.push(a.name+' after '+i);});a.r.P.forEach((g,i)=>{if(g.turn!==a.o.side)return;const p=pawns(g),q=pawns(E.makeMove(g,a.r.M[i])),s=a.o.side==='w'?1:-1;if(p==null||q==null)return;rows.push({l:a.o.name,v:a.x===a.o?null:a.x.name,n:i+1,m:a.x.line[i],was:p,is:q,cost:Math.round(100*(Math.min(10,Math.max(-10,s*p))-Math.min(10,Math.max(-10,s*q))))/100});});}
+  L.say(!!ENG&&ENG.depth===18&&!holes.length&&rows.length>=100,'TC-LS36-07 node DENOMINATOR every position of the '+SEVEN.length+' lessons\' lines has the engine\'s reading at depth 18 ('+(ENG?Object.keys(ENG.positions||{}).length:0)+' positions, '+rows.length+' taught moves)'+(holes.length?' - NOT '+holes.length+': '+holes.slice(0,4).join('; '):''),{depth:ENG&&ENG.depth,holes:holes.slice(0,10)});
+  const says2=SAID.map(([n,v,w,re,ns,lo,hi])=>{const t=textOf(n,v,w),has=re.test(t),got=(ns||[null]).map(k=>{const g=Array.isArray(k)?at(k[0],k[1],k[2],k[3]):at(n,v,k);return g?pawns(g):null;});return {at:n+(v?' > '+v:'')+', '+(typeof w==='number'?'note '+w:w),words:has?(re.exec(t)||[''])[0]:null,read:got,ok:has&&got.length>0&&got.every(x=>x!=null&&x>=lo-0.5&&x<=hi+0.5)};});
+  const badS=says2.filter(x=>!x.ok);L.say(SAID.length>=12&&!badS.length,'TC-LS36-07 node the '+SAID.length+' scores these cards and notes give are the engine\'s, to half a pawn'+(badS.length?' - NOT '+badS.length+': '+badS.slice(0,4).map(x=>x.at+' "'+(x.words||'words not found')+'" reads '+x.read.join(', ')).join('; '):''),says2);
+  const bst=BEST.map(([n,v,k,m,w,re])=>{const g=at(n,v,k),q=g&&ENG&&ENG.positions[E.toFEN(g)];return {at:n+(v?' > '+v:'')+' after '+k,words:re.test(textOf(n,v,w)),taught:(lineOf(lesson(n),v)||{line:[]}).line[k],engine:q&&q.best,ok:!!q&&re.test(textOf(n,v,w))&&q.best===m&&lineOf(lesson(n),v).line[k]===m};});
+  const snd=SOUNDER.map(([n,v,k,m,w,re])=>{const s=lesson(n)&&lesson(n).side==='w'?1:-1,a=at(n,v,k,[m]),b=at(n,v,k+1),x=a&&pawns(a),y=b&&pawns(b);return {at:n+(v?' > '+v:''),words:re.test(textOf(n,v,w)),[m]:x,taught:y,ok:x!=null&&y!=null&&re.test(textOf(n,v,w))&&s*(x-y)>=0.5};});
+  L.say(bst.concat(snd).every(x=>x.ok),'TC-LS36-07 node the moves the words call best are the engine\'s choice, and 4.Bc4, which the Tennison calls the sounder move, is at least half a pawn better than its 4.d3'+(bst.concat(snd).filter(x=>!x.ok).map(x=>' - NOT '+x.at).join('')),bst.concat(snd));
+  const dear=rows.filter(x=>x.cost>0.8),unsaid=dear.filter(x=>{const c=COSTS.find(q=>q[0]===x.l&&q[1]===x.v&&q[2]===x.n);return !c||!c[4].test(c[3]==='card of the lesson'?textOf(x.l,null,'card'):textOf(x.l,x.v,c[3]));}),idle=COSTS.filter(q=>!dear.some(x=>q[0]===x.l&&q[1]===x.v&&q[2]===x.n));
+  L.say(!!ENG&&dear.length>0&&!unsaid.length,'TC-LS36-08 node of these moves '+dear.length+' cost more than 0.8 of a pawn, and each one\'s own words say so'+(unsaid.length?' - NOT '+unsaid.length+': '+unsaid.slice(0,5).map(x=>x.l+(x.v?' > '+x.v:'')+' '+x.n+' '+x.m+' ('+x.was+' to '+x.is+')').join('; '):''),dear.map(x=>x.l+(x.v?' > '+x.v:'')+' '+x.n+' '+x.m+': '+x.cost));
+  L.say(!idle.length,'TC-LS36-08 node and every move on the list of those is still one of them'+(idle.length?' - NOT: '+idle.map(q=>q[0]+' '+q[2]).join('; '):''),idle.map(q=>q.slice(0,3)));
 },'563-five-gambit-lessons-the-right-move-and-the-true-score');
