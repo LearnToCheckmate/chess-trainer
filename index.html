@@ -676,7 +676,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       // ---- Alerts (ON6, #557 batch 18, NOT LIVE; functions/alerts.js sends them, sw.js shows them) ----
       /* pushTokens/{uid} = {tokens, move, ask, streak, at}: `tokens` every phone of the account that asked for any notification, `move`, `ask` and (ON7) `streak` the phones that
          turned that alert ON - so two phones of one account each have their own switches, and a phone is sent a kind only by its own. ON7: WHILE ANY PHONE HAS THE STREAK
-         SWITCH ON the document also says `off`, how many minutes east of UTC the clock of the phone that wrote it is: the function that runs every quarter of an hour finds by it
+         SWITCH ON the document also says `off`, how many minutes east of UTC the clock of the phone that wrote it is (a phone that has it on; another phone's change leaves it as it is): the function that runs every quarter of an hour finds by it
          the accounts where it is half past seven in the evening, and reads nobody else's. It is written again when that phone is opened under another clock (alertsFresh: a
          journey, the clocks going forward or back), and `here` is written when the app is in front of him towards that hour (alertsHere). A phone's address
          is its FCM token, kept here in ct_alerts with the account it belongs to and the last state the account's document gave ({uid, tok, on}): the
@@ -700,9 +700,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(fresh){ try{ await x.M.deleteToken(x.m); }catch(e){} }
         const tok=await x.M.getToken(x.m,{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) throw new Error('notoken'); return tok; }
       const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
-      function _aWrite(uid,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const L=_aLists(sn.exists()?sn.data():null); fn(L);
+      function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
-        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length) o.off=_aOff();
+        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
         tx.set(ref,o); return L; }); }
       const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };
       const _aPerm=function(){ try{ return typeof Notification!=='undefined'&&Notification.permission==='granted'; }catch(e){ return false; } };
@@ -714,12 +714,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._alertsSet=async function(kind,on){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(A_KINDS.indexOf(kind)<0) throw new Error('kind');
         let me=_aLocal(); if(me&&me.uid!==u.uid) me=null;
         if(!on){ if(!me||!me.tok) return A_OFF();
-          const L0=await _aWrite(u.uid,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
+          const L0=await _aWrite(u.uid,me.tok,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
         if(!CT_VAPID_KEY) throw new Error('nokey');
         if(!_aPerm()) throw new Error('perm');
         const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
         const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
-        const L1=await _aWrite(u.uid,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
+        const L1=await _aWrite(u.uid,tok,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
           L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
         const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now(),off:_aOff()}); await _aOwner(u.uid); return s1; };
       C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
@@ -727,12 +727,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(!(me.on&&A_KINDS.some(function(k){ return me.on[k]; }))||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;
         const tok=await _aToken(false); await _aOwner(u.uid);
         if(tok===me.tok&&!moved){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
-        const L=await _aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now(),off:_aOff()}); return true; };
+        const L=await _aWrite(u.uid,tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now(),off:_aOff()}); return true; };
       C._alertsHere=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.on||!me.on.streak) return false;
         try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }catch(e){ return false; } };
       function _alertsForget(){ _aKeep(null); return _aOwnerNow().then(function(own){ return own===null?null:_aOwner(''); }); }
       function _alertsEnd(){ const u=auth.currentUser; const me=_aLocal(); const jobs=[_alertsForget()];
-        if(u&&me&&me.uid===u.uid&&me.tok){ jobs.push(_aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));
+        if(u&&me&&me.uid===u.uid&&me.tok){ jobs.push(_aWrite(u.uid,me.tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));
           jobs.push(_aMsg().then(function(x){ return x.M.deleteToken(x.m); }).catch(function(){})); }
         return Promise.race([Promise.all(jobs),new Promise(function(r){ setTimeout(r,3000); })]).catch(function(){}); }   /* it never holds a sign-out up for more than 3 s */
       { const _so=C._signOut; C._signOut=function(){ return _alertsEnd().then(_so,_so); }; }

@@ -16302,7 +16302,7 @@ function AppMain(){
      without the streak switch says nothing). functions/alerts.js reads it. */
   useEffect(()=>{if(!ALERTS||!pageUp||!cloudUser)return;const n=new Date(),at=(19*60+29)*60,s=(n.getHours()*60+n.getMinutes())*60+n.getSeconds();if(s>=at+7*60)return;
     const t=setTimeout(()=>{const d=dailyRef.current,y=new Date();y.setDate(y.getDate()-1);if(!d||d.date!==dstr(y)||!((d.streak||0)>=2))return;try{const C=window.CTCloud;if(C&&C.alertsHere)C.alertsHere();}catch(e){}},Math.max(0,at-s)*1000);
-    return()=>clearTimeout(t);},[pageUp,cloudUser,daily]);
+    return()=>clearTimeout(t);},[pageUp,cloudUser,daily,alertsOn.streak]);   /* alertsOn: turned on at half past seven itself, with the page still up */
   /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
      phone that has none on) */
   useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.catch)p.catch(()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser]);
