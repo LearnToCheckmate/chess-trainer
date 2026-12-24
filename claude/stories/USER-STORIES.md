@@ -2557,7 +2557,7 @@ As a player who photographs a board, I get the position back, an honest reason w
 - A confident read returns the position with the unseeable fields repaired by fen.js; the photo goes to the reader unaltered. (TC-R202c)
 - An unknown orientation is read as White at the bottom, not refused, so the client's two readings can disagree and ask. (TC-R202d)
 - An honest refusal carries its reason; an impossible board is refused as invalid-position. (TC-R202e)
-- The functions are declared to run on Node.js 22, the runtime Google still deploys, so a deploy from main does not stop on the retired Node.js 20. (TC-R202h)
+- The functions are declared to run on Node.js 24 (22 until batch 18 AC24, jobs/the-server-part-runs-on-node-24-2026-12-24), which Google looks after until 30 April 2028 and deploys until 31 October 2028, so a deploy from main does not stop on a retired runtime. The README and Kunal's steps name the same Node, the deploy tool that knows it, and for each function whether it goes along. (TC-R202h, TC-AC24)
 - *Changed in batch 18 by US-R395:* nothing in the app calls the function any more, and it goes from the repository once Kunal has deleted the deployed one (functions/README.md). (TC-R202i)
 
 ### US-R135 In landscape the eval graph uses the right-hand space, on Review and against the computer

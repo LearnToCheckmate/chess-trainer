@@ -2,9 +2,31 @@
 
 Cloud Functions for the feedback relay and Ask why. The board scan (`scanBoard`) is still here and no longer called: see below.
 
-Runtime: Node.js 22 (`engines.node` in `package.json`). Node.js 20 was decommissioned by Google on 2026-10-30 and a
-deploy on it stops with "Runtime Node.js 20 was decommissioned". Node.js 22 is deprecated on 2027-04-30 (decommissioned
-2028-10-31), so before April 2027 move `engines.node` to 24 and check that gate 126 is still green.
+Runtime: Node.js 24 (`engines.node` in `package.json`), since batch 18 AC24, jobs/the-server-part-runs-on-node-24-2026-12-24; it was 22. Google looks after
+Node 24 until 30 April 2028 and takes a deploy with it until 31 October 2028. For Node 22 the two days are 30 April and 31 October 2027, and Node 20 is gone since 30 October
+2026: a deploy on it stops with "Runtime Node.js 20 was decommissioned". (The days as Google's own deploy tool has them, firebase-tools 16.0.1.) So before April 2028 name the next
+one here and in `package.json`, and run the tests that run our functions under it first: gates 27, 126, 131, 348, 356, 358, 424, 447, 534, 569, 571, 582, 583, 596 and 617, their
+parts without a browser, and gate 357. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
+
+Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, and the first step of a deploy, the
+function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. What nobody has tried is
+the deploy itself: that is his.
+
+## Before any deploy
+
+1. `firebase --version` must say 14.26.0 or newer: the first that knows Node 24. An older one: `npm install -g firebase-tools` (the newest asks for Node 22 or newer on the computer
+   itself: `node --version`).
+2. `firebase functions:list` shows what stands on the server, and in its last column on which Node.
+3. A deploy with `--only` moves the functions it names and no other. So each of ours changes to Node 24 with the deploy that names it:
+
+| function | on the server, by our records, 24 Dec 2026 | in the one console sitting (OP16) |
+|---|---|---|
+| `scanBoard` | yes, on Node 22: he deployed it in November 2026 | is deleted, so it needs no move (the next part) |
+| `askWhy` | no. If the list shows one, it is the old one that asks Gemini | goes up on Node 24, in place of an old one: `claude/agents/sc7/his-steps.md` |
+| `accountLeftovers` | no | goes up on Node 24: `claude/agents/wb-b15/console-steps.md` |
+| `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
+| `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
+| `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |
 
 ## scanBoard: nothing calls it any more - batch 18 SC5
 
