@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 98b0765..7851ba0 100644
+index a86ac38..44f9772 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9459,7 +9459,7 @@ function AppMain(){
-            shows it at once, and the account keeps every real row it has (gsTold: said before the store is asked, which may be full). */
-         if(k==='ct_gamestats'&&localV!=null){let lo=null,co=null;try{lo=JSON.parse(localV);co=JSON.parse(cloudV);}catch(_e){}
+@@ -9784,3 +9784,3 @@ function AppMain(){
            if(lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)&&!Array.isArray(co)){const mg=gsJoin(lo,co);over[k]=JSON.stringify(gsTold(mg,co));
 -            if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;setGsVer(x=>x+1);}catch(_e){}applied++;}
 +            if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;}catch(_e){}applied++;}
              return;}}
-         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
-         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the

@@ -5,7 +5,7 @@
 // so a count that should not grow has something to grow from), a seven half-move mate, and (in node) two games in one paste, a game with no names, the
 // same moves under other names, a book's worth of notes, a set-up game, dates with parts missing, and a refresh of a stored account (api.chess.com
 // stubbed: nothing leaves the container; the clock moved on by localStorage 'g448_skew') with a pasted game in the list. NEVER VISITS: a phone whose storage is full (pasteSave's
-// own loop), a signed-in account (the pasted games stay on the phone they were pasted on), the server review.
+// own loop), a signed-in account (his pasted games are in it since AC16: gate 542), the server review.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; what is read of the engines is only which of them
 // was asked which position (recordPos), and that a second reading of one kept review gives the first one's numbers.
 // gates/regress/448-a-pasted-game-stays-in-the-list.js - A PASTED GAME STAYS IN YOUR GAMES. TC-RV57-a..m.

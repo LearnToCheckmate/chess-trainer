@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d06dff4d..be95dc22 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5729,5 +5729,5 @@ const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.ge
+    same commit (gate 518 and gate 522 are red until they do). localStorage ct_asklive '1' opens it for the gates: only the app's side, the function reads the yes from the account all the same.
+    Gate 571. */
+-const ASK_LIVE_DEFAULT=false;
++const ASK_LIVE_DEFAULT=true;
+ const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();
+ /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
