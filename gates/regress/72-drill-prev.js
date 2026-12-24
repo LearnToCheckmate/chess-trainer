@@ -14,7 +14,7 @@
 // CONTROL-RECORD: e3f89f0 2026-11-24 total=31 red=2 scope=env:CT_G72_ONLY=M,CT_G72_M_GEOS=se,kunal761,844x390,trial:e7e75112315f how=#553 B2 (the pair gates/pairs/jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04.json): the drill's whole bottom area drawn 56px lower by a transform, upright - TC-R181 asking red at 320x568 in both drills (Prev and Next under the tab bar), kunal761 and 844x390 green; the five-button row drawn 56px lower (trial:d8cf102cdbc4) 29/2 the same; sideways the row drawn 80px lower (trial:8b7b679daf00) 27/4, red at 844x390 only; the tree (trial:64e32a8da41a) 31/0. NOTE: #550's own control above (pz-bottom marginTop 70) no longer reddens block M - the layout absorbs it on this tree
 // CONTROL-RECORD: 914f15d 2026-11-06 total=262 red=3 scope=full how=the pre-fix #548 bundle (app.js e07e3d4fb9ea, no first-card stamp in startMistakes, no cap on load): TC-R108 A2 A4 A5 red
 // BLOCK D, TC-R81 (US-R76, #547 item (111)): the drill's evaluation bar - absent until solved or shown, in the header row,
-// from White's side (batch 18 PZ20; it was the player's).
+// from White's side (batch 18 RV47; it was the player's).
 //
 // WHY IT EXISTS. Kunal asked for this TWICE - 2026-09-23 ("I also want the ability to go backwards, not just
 // forward, because sometimes I see a position and I want to come back to it after four or five additional
@@ -165,8 +165,10 @@ L.run(async()=>{
   // #553 B2 [jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04]: CT_G72_ONLY=M runs block M (TC-R181) alone,
   // for the pairs grader; CT_G72_M_GEOS lists block M's geometries as GEOS names or WxH (default L.TA7, THE DRILL SEVEN, as before).
   // batch 18 #557 B14 (PZ13): CT_G72_ONLY=I runs block I (TC-R97, the brilliant drill's hint and the board's taps) alone, the same way.
+  // batch 18 RV47 (the drill bar's sign, re-keyed): CT_G72_ONLY=D runs block D (TC-R81, the drill's evaluation bar) alone, the same way.
   const G72=process.env.CT_G72_ONLY||'';
   if(G72!=='M'&&G72!=='I'){
+  if(G72!=='D'){   /* blocks A to C, which a block D only run skips (their names are their own: BAD and PLAYABLE are read inside block B alone) */
   L.note('GEOMETRIES: '+GS.map(x=>x.n).join(', ')+'   [R19 settled 375x761 as the device; TC-R47 says 375x730 and that is the figure R19 corrects]');
   L.note('INPUTS: '+DRILLS.length+' drills x '+GS.length+' geometries, queue of '+N+' cards each');
   for(const d of DRILLS){
@@ -380,11 +382,16 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R80 C9 '+tag+' no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
   }
+  }   /* end of blocks A to C */
   // ════════ BLOCK D - TC-R81 (US-R76), #547 item (111): THE DRILL'S EVALUATION BAR ════════
   // jobs/eval-bar-on-the-drill-board-2026-09-23. Lives here, not in gate 36, because this gate already seeds and walks the
   // drill; gate 36's Play/Review assertions are untouched because the side bar there did not change. Three cards: White a
-  // queen up (solved), BLACK a queen up (solved - the sign test: White's view would print it negative), and White again
+  // queen up (solved), BLACK a queen up (solved - the sign test), and White again
   // opened with Show move (the other half of the spoiler rule). Before any solve the bar must not exist at all.
+  // RE-KEYED batch 18 RV47 (Desk 243 B, 21 Dec 2026: "always write scores from White's side"; the orchestrator's red of 23 Dec on his game k050,
+  // where the mistakes drill's bar read -6.4 -> -9.9 with White winning): D6 - the BLACK card reads MINUS and its light part, White's share, is
+  // under half. Until then D6 held the mover's own count ('BLACK a queen up ALSO reads positive'), #547 item (111)'s rule. The absence lines
+  // (D1, D5, D7) count any element whose name starts 'Evaluation' ('Evaluation for you' then, 'Evaluation from White's side' now).
   for(const G of [{n:'375x730',g:{w:375,h:730,safe:''}},{n:'320x568',g:L.GEOS.se}]){
     const tag='drill eval bar @ '+G.n;
     const DR=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Brilliant',ts:1791000000000,last:null,why:'White card.'},
@@ -402,7 +409,7 @@ L.run(async()=>{
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth,
               /* #550 #432 sweep (lead): the bar also counted by its WORDS - a painted evaluation ('+9.0', '-1.2', 'M3', or the waiting '\u2026') or an element named 'Evaluation for you' inside the drill's top panel -
                  so D1/D5/D7's absence lines do not read only the hooks this build added */
-              evw:t?[...t.querySelectorAll('*'),...(document.querySelector('[data-ct="drill-count-row"]')?document.querySelector('[data-ct="drill-count-row"]').querySelectorAll('*'):[])/* batch 18 LY24: and the count row under the buttons, where the bar shows on a tall phone */].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation/.test(x.getAttribute('aria-label')||''))).length:-1};});
+              evw:t?[...t.querySelectorAll('*'),...(document.querySelector('[data-ct="drill-count-row"]')?document.querySelector('[data-ct="drill-count-row"]').querySelectorAll('*'):[])/* batch 18 LY24: and the count row under the buttons, where the bar shows on a tall phone */].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation\b/.test(x.getAttribute('aria-label')||''))).length:-1};});
     const settled=async()=>{let r=await rd();for(let k=0;k<20&&r.bar&&(r.bar.num==='…'||r.bar.num==null);k++){await b.page.waitForTimeout(500);r=await rd();}return r;};
     const r0=await rd();
     if(!L.say(ok&&!!r0.board&&r0.hdr>0,'TC-R81 D0 '+tag+' PRECONDITION the brilliancies drill opened with its header row and a board',r0)){await b.close();continue;}
@@ -416,8 +423,7 @@ L.run(async()=>{
     const r2=await rd();
     L.say(nx&&r2.bar===null&&r2.evw===0,'TC-R81 D5 '+tag+' the next (unsolved) card hides the bar again (by hook, and no painted evaluation: '+r2.evw+')',{nx,bar:r2.bar,evw:r2.evw});
     await b.move('b7','b2',900);await b.settle(1500);const r3=await settled();
-    /* RE-KEYED batch 18 PZ20 (every score counts from White's side since his answer for RV47, Desk 243 B): it read positive, the player's side */
-    L.say(!!r3.bar&&/^[-\u2212]M?\d/.test(r3.bar.num||'')&&r3.bar.fill<r3.bar.w/2,'TC-R81 D6 '+tag+' BLACK a queen up reads NEGATIVE and fills less than half: number and light part count from White\'s side, as everywhere: '+(r3.bar&&r3.bar.num),r3.bar);
+    L.say(!!r3.bar&&/^-(\d|M\d)/.test(r3.bar.num||'')&&r3.bar.fill<r3.bar.w/2,'TC-R81 D6 '+tag+' BLACK a queen up reads NEGATIVE and its light part, White\'s share, is under half: the number is White\'s, as every score is (RV47; the mover\'s own count prints it positive): '+(r3.bar&&r3.bar.num)+', light '+(r3.bar&&r3.bar.fill)+' of '+(r3.bar&&r3.bar.w),r3.bar);   /* RE-KEYED batch 18 RV47: was /^\+\d/, the PLAYER's number */
     try{await b.page.locator('[data-ct="drill-next"]').click();}catch(e){}await b.settle(1200);
     const r4=await rd();
     let sh=true;try{await (async()=>{/* #550 item (66): the drill's helpers are one 44pt row and show their icon only under 430 wide, so they are tapped by their accessible name */const _l=b.page.locator('button[aria-label="Show move"]:visible').first();await _l.click({timeout:2000});await b.page.waitForTimeout(700);})()}catch(e){sh=false;}await b.settle(1500);const r5=await settled();
@@ -425,6 +431,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R81 D8 '+tag+' no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
   }
+  if(G72!=='D'){   /* blocks E to L, which a block D only run skips */
   // ════════ BLOCK E - TC-R92 (US-R94), #547 item (147): THE END OF THE DRILL IS A STATE, NOT AN EXIT ════════
   // Pre-fix Next from the last card left the drill (pz-top null, no board, the Review landing). Two mistakes, both solved, then Next.
   {const ER=[{fen:FENS[0],uci:UCIS[0],label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'w1'},{fen:FENS[1],uci:UCIS[1],label:'Blunder',played:'Kd1',ts:1791000001000,last:null,why:'w2'}];
@@ -690,6 +697,7 @@ L.run(async()=>{
     L.say(!!nb&&pv&&!!p2&&p2.i===N-1,tag+': TC-R178 Prev then steps back to card '+(N-1)+' (read '+(p2&&p2.i)+')',{pv,p2});
    }
    await b.close();}
+  }   /* end of blocks E to L */
   } /* end of the blocks a one-block run skips */
   // ════════ BLOCK I - TC-R97 (US-R12), #547, final antagonist B's VETO (B1): THE HINT MAY NOT TAKE THE BOARD'S TAPS ════════
   // Since item (48) the message floated over the goal card with minHeight 100% and no cap, so the brilliant drill's hint grew down over rank 8:
@@ -701,7 +709,7 @@ L.run(async()=>{
   // innermost painted element that starts with the bulb - and its box is the dialog it stands in, else the positioned message it was, so an old
   // bundle is read too. Per geometry: PRECONDITION the hint is up in two lines or more (the one-line hint never reached the board); every one of
   // the 16 points hits the board; its last line is on screen, or a scroller a finger can pan brings it there; and the back-rank answer solves.
-  if(G72!=='M'){const BR=[{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d8',label:'Brilliant',played:'Rd8#',ts:1791000000000,last:null}];
+  if(G72!=='M'&&G72!=='D'){const BR=[{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d8',label:'Brilliant',played:'Rd8#',ts:1791000000000,last:null}];
    const HINT=()=>{const sh=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
      const hs=[...document.querySelectorAll('div')].filter(d=>sh(d)&&/^\u{1F4A1}/u.test((d.innerText||'').trim()));const h=hs[hs.length-1]||null;if(!h)return null;
      let bx=h.closest('[role=dialog]');if(!bx)for(let p=h;p&&p!==document.body;p=p.parentElement)if(getComputedStyle(p).position==='absolute'){bx=p;break;}bx=bx||h;
@@ -737,7 +745,7 @@ L.run(async()=>{
       return {t:((e.innerText||e.getAttribute('aria-label')||'')+'').replace(/\s+/g,' ').trim().slice(0,24),self:!!(h&&(h===e||e.contains(h))),
         under:h&&!(h===e||e.contains(h))?((h.closest('[data-ct]')||h).getAttribute('data-ct')||h.tagName):null,cy:Math.round((r.top+r.height/2)*10)/10};});
     return {scrollTop:root?root.scrollTop:null,vh:innerHeight,btns:out};});
-  for(const d of (G72==='I'?[]:DRILLS)){
+  for(const d of ((G72==='I'||G72==='D')?[]:DRILLS)){
     for(const g0 of (process.env.CT_G72_M_GEOS?process.env.CT_G72_M_GEOS.split(','):L.TA7)){
       const gm=/^(\d+)x(\d+)$/.exec(g0),g=gm?{w:+gm[1],h:+gm[2],safe:''}:g0;
       const tag=d.k+' @ '+(gm?g0:L.GEOS[g0].label);
