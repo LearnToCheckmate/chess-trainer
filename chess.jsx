@@ -1084,7 +1084,7 @@ const STORE_STRAYS=['__ctPatched','setItem'];
    their own room (STORE_OWN_ROOM: the reviews themselves, and the accounts' games where there is no IndexedDB, which name the account they had to leave out); the kept part of an
    unfinished review is not progress and is never warned about. */
 const storeFull=(e)=>!!e&&(e.name==='QuotaExceededError'||e.code===22||e.name==='NS_ERROR_DOM_QUOTA_REACHED');
-const STORE_OWN_ROOM=new Set(['ct_evalcache','ct_acctgames']),STORE_NOT_PROGRESS=new Set(['ct_evalcache','ct_acctgames','ct_anapart']);
+const STORE_OWN_ROOM=new Set(['ct_evalcache','ct_acctgames']),STORE_NOT_PROGRESS=new Set(['ct_evalcache','ct_acctgames','ct_anapart','ct_spots'/* DR12: read again when it is gone */]);
 function storeRoom(need){try{const t=localStorage.getItem('ct_evalcache')||'';if((need||0)>t.length)return false;const o=JSON.parse(t||'{}')||{},k=Object.keys(o).sort((x,y)=>((o[x]&&o[x].at)||0)-((o[y]&&o[y].at)||0));if(!k.length)return false;
   k.slice(0,Math.max(1,Math.ceil(k.length/10))).forEach(x=>{delete o[x];});rawSet('ct_evalcache',JSON.stringify(o));return true;}catch(e){return false;}}
 /* a write that makes room for itself: the value is the store's own answer, so a refusal that nothing could mend is thrown as it was */
@@ -6426,7 +6426,8 @@ function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(
    when what is kept of a game changes. */
 const SPOT_K='ct_spots';
 const SPOT_V=1;
-const spotLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_K)||'null');return o&&o.v===SPOT_V&&skObj(o.g)!==SK_BAD?{...o.g}:{};}catch(e){return {};}};
+const spotLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_K)||'null');const g=o&&o.v===SPOT_V?skMap(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}))(o.g):SK_BAD;return g===SK_BAD?{}:{...g};}catch(e){return {};}};
+const spotKnown=()=>{try{return localStorage.getItem(SPOT_K)!==null;}catch(e){return false;}};
 const spotSave=(g)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,g}));}catch(e){}};
 const SPOT_GAMES=500;      // the newest so many games are looked at: what he played before them says little about now
 const SPOT_DEPTH=12;       // the light search: this deep,
@@ -17173,7 +17174,7 @@ function AppMain(){
   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
      which games are his, the engine, the store and the screen.
      THE READING RUNS ONLY WHILE REVIEW'S FIRST PAGE OR THE PAGE ITSELF IS UP (spotOn), never while he plays, practices or reviews: on the page one game after another, on the list
-     SPOT_FEW games every SPOT_REST, once he has been there for SPOT_WAIT. A game's stored review is read where it is kept whole; the others get a light search on the one analysis
+     SPOT_FEW games every SPOT_REST, once he has been there for SPOT_WAIT, and only where he has opened the page before (spotKnown): nobody's phone works for a page he does not use. A game's stored review is read where it is kept whole; the others get a light search on the one analysis
      engine, whose search is stopped the moment he goes elsewhere (spotHush), so a review never finds it busy. A game half read is not kept.
      THE PAGE IS A LAYER OVER THE LIST, under the tab bar (470): the list stays as he left it, at its place. */
   const [spotsOpen,setSpotsOpen]=useState(false);
@@ -17194,7 +17195,7 @@ function AppMain(){
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
-      if(!page)await rest(SPOT_WAIT);if(dead)return;
+      if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current=spotLoad());
       while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
       let F=null,all=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));

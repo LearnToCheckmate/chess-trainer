@@ -1,16 +1,14 @@
 'use strict';
-// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here. This part reads the app's own question of his games out of chess.jsx, in node, over games made up in
-// this file and, for the playing out of a game, over his 40 games of gates/fixtures/kunal.
-// gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js - ONE QUESTION IS ASKED OF HIS GAMES, AND EVERY FIGURE NAMES THE GAMES BEHIND IT. TC-DR12a..h, US-R381.
+// gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js - YOUR TROUBLE SPOTS ARE FOUND IN YOUR OWN GAMES. TC-DR12a..v, US-R381.
 //
-// WHY [#557 DR12, batch 18 B13; jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23, his idea of 4:20pm ET on 23 Dec 2026 on question 293: "we can actually see
-// where they are struggling"]: the page Your trouble spots groups a player's games by set-up and by position, and LS40's first card of an opening does the same for one opening.
-// Both count over the same games, so both ask ONE question (the lead's word of 24 Dec): gamesAsk(rows,q), with the rows of myGameRows(). THIS IS THE FIRST PART, the question alone;
-// the finder, the page and their lines come to this gate with the parts that follow.
+// WHY [#557 DR12, batch 18 B13; jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23, his idea of 4:20pm ET on 23 Dec 2026 on question 293: "ask people to practice these
+// lines since we can actually see where they are struggling"; his answer A at 4:42pm]: a page of Review groups his games by what was played and names the ones where he scores well under
+// his usual, six games at the least, worst first. Each figure is a count of games that can be opened, and nothing on the page is a guess.
 //
-// WHAT IT READS: chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. The lesson names are lessons.js's own list.
-// THE GAMES ARE MADE UP HERE, twelve of them, seven with White and five with Black, each written out below with what it is there for, and every figure a line expects is worked
-// out by hand in this file from those twelve games: none is asked of the function first.
+// WHAT IT READS. The node lines (a to p) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions; the lesson names are
+// lessons.js's own list. The page lines (q to v) drive the app in a browser. EVERY GAME IS MADE UP HERE, apart from the 40 of gates/fixtures/kunal that h and p read, and every figure a
+// line expects is worked out by hand from those games: none is asked of the function first.
+//   ONE QUESTION, gamesAsk(rows,q), for this page and for LS40's first card of an opening (the lead's word of 24 Dec):
 //   TC-DR12a a row: the first 40 half-moves of a stored game read out of a movetext with clock notes and a variation, its date, and the app's name for it by the order of its
 //            moves. A set-up reached by another order of moves has no name: that is what `has` is for.
 //   TC-DR12b his colour: won, drawn and lost from his side, and all twelve with no colour named.
@@ -23,9 +21,33 @@
 //            left out when a reply was asked for.
 //   TC-DR12h a game is played out once: what gamesLook keeps is what the app's full reader (loadSANs) finds, over his 40 games and over a castle, a promotion, a capture in
 //            passing and a square two knights can reach; gamesWarm plays out one game a call at the least, says how many are left, and an ask after it plays out none.
-// NOT HERE: myGameRows (the rows as the app makes them of his list: his own accounts, never a followed one, never a pasted game) runs in the app and is read by this gate's lines
-// of the page, in a browser, when the page is built.
-// CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json.
+//   THE FINDER, spotFind, over thirteen families of made-up games (74 of them):
+//   TC-DR12i the three spots by hand: the Colle against an early ...g6 whatever the order of moves, the Spanish where White takes on c6 and then on e5, 1.d4 e5 2.dxe5; six games are
+//            asked for, and 15 in 100 under his usual with that colour; the ones that fall just short of either are not spots.
+//   TC-DR12j how far behind he is after move 10 makes a spot too, with its results near his usual; two groups that are mostly the same games are one spot.
+//   TC-DR12k what the engine is asked to read, each game once: the games of the spots whole and first (the newest 24 of each), the others for their tenth move alone.
+//   TC-DR12l his opening as the lessons name it whatever the order of moves, and the names of the spots by rule.
+//   TC-DR12m with fewer than six games of anything there is no spot, nothing to read, and the number for the page to say.
+//   THE READING, spotRead and spotSlip, with an engine made up in this file:
+//   TC-DR12n where he stood after move 10 and after move 20, and each move from his third to his twentieth that cost more than 0.3 with the game not yet lost or won; every
+//            position asked for once; an engine that stops half way leaves nothing.
+//   TC-DR12o the games of a spot together (the middle one after 10 and after 20, the move most often missed: the same best move in three games or more), and the line in words,
+//            every form of it. A move that made the game his opening is his choice, not a slip.
+//   TC-DR12p over his 40 games with their stored reviews: each game reads what its review holds, turned to his side.
+//   THE PAGE, in a browser, at 375x761, 320x568 and sideways with the island's insets; the made-up player's readings are in the store:
+//   TC-DR12q three cards, worst first: the name, his colour, the results as a bar and in words, the line. A friend's games and a game set up from a position are not counted. Nothing cut,
+//            nothing under 12 points, every button 44 or more, Review lit on the bar, and Back leads to the list at the place he left.
+//   TC-DR12r with fewer than six games of anything the page says so and shows none; with no games it says that.
+//   TC-DR12s a tap on a card opens the games behind it, each figure of the card with them; a tap on a game opens its review, and the way back leads to the page again.
+//   TC-DR12t every game is read once: with all read before no engine starts; the ones that are not are read by one engine, which stops for a review; and on Review's list nothing is read
+//            for a player who has never opened the page.
+//   TC-DR12v zero app errors.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to p use no engine. q, r and s start none (the readings are stored; a review in s uses the app's own). t runs the app's own analysis
+// engine, the single one (sfAna), over twelve made-up games; ct_pool '3' is set for the review in it.
+// HOW TO RUN A PART: CT_G566_ONLY=node or page; CT_G566_GEOS=kunal761,se,w812h375; CT_G566_PARTS=q,r,s,t.
+// KNOW ITS LIMIT: the readings here are made up or come out of stored reviews. That a light search finds the figures a deep one does is measured in claude/agents/DR12-trouble-spots-557.md, and
+// that his own spots are the three of question 293 is read over his full games by gates/trouble-spots.js, outside the repository.
+// CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json. No control has run yet.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('566-your-trouble-spots-are-found-in-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..');
@@ -65,7 +87,7 @@ const keys=(a)=>(a&&a.keys||[]).join(',');const sorted=(a)=>(a&&a.keys||[]).slic
 const after=(k,n)=>{const g=G.find(x=>x[0]===k);const R=E.loadSANs(E.pgnSans(g[4],40).slice(0,n));if(R.positions.length!==n+1)throw new Error('game '+k+' does not read to half-move '+n);return E.toFEN(R.positions[n]);};
 const two=(f)=>f.split(' ').slice(0,2).join(' ');
 const near=(v,w)=>Math.abs(v-w)<0.01;
-const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'}},ONLY=process.env.CT_G566_ONLY||'';const GEOS=(process.env.CT_G566_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]);
+const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'}},ONLY=process.env.CT_G566_ONLY||'';const PART=(p)=>{const x=process.env.CT_G566_PARTS;return !x||x.split(',').includes(p);};const GEOS=(process.env.CT_G566_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]);
 
 L.run(async()=>{
   // every made-up game reads to its end with the app's full reader: a line below is about the question, never about a typing slip in this file
@@ -242,7 +264,7 @@ L.run(async()=>{
     const kept={};games.forEach((x)=>{const f=fam1(x),i=+/_(\d+)( |$)/.exec(x.white+' '+x.black)[1];kept[key(x)]=/^A/.test(f)?{a:75,b:-68,m:(f==='A1'||(f==='A2'&&i===1))?[[14,'h2h3',70,'h3','Bg4']]:[]}:f==='F'?{a:-150,b:-200,m:[]}:/^E[12]$/.test(f)?{a:-90,b:-300,m:[[9,'d8d4',120,'Qd4','Ne5']]}:{a:0,b:0,m:[]};});
     const friend=[0,1,2].map(i=>({src:'cc',acct:'a_friend',pgn:pg(FAM[0][2],'a_friend','Someone'+i,'0-1'),white:'a_friend',black:'Someone'+i,wr:'resigned',tc:'rapid',date:T0-i*3600000}));
     const setup={src:'cc',acct:'example_player',pgn:'[White "example_player"]\n[Black "Set_up"]\n[Result "1-0"]\n[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1"]\n\n1. Qb7 Kd8 1-0',white:'example_player',black:'Set_up',wr:'win',tc:'rapid',date:T0-9e6};
-    const store=(o)=>Object.assign({ct_acctask_swept:'1',ct_accts:['cc:example_player','cc:a_friend'],ct_ccuser:'example_player',ct_acctmine:{'cc:a_friend':false},ct_acctgames:{'cc:example_player':games.concat([setup]),'cc:a_friend':friend},ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,g:kept}},o||{});
+    const store=(o)=>{const S=Object.assign({ct_acctask_swept:'1',ct_accts:['cc:example_player','cc:a_friend'],ct_ccuser:'example_player',ct_acctmine:{'cc:a_friend':false},ct_acctgames:{'cc:example_player':games.concat([setup]),'cc:a_friend':friend},ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,g:kept}},o||{});for(const k of Object.keys(S))if(S[k]===null)delete S[k];return S;};
     const launch=async(o,nm)=>{b=await L.launch(L.geoOpts(Object.assign({},SIZES[g],{name:'g566-'+nm+'-'+g,store:store(o)})));await b.page.addInitScript(()=>{const W=window.Worker;window.__made=0;window.Worker=function(u,x){window.__made++;return new W(u,x);};window.Worker.prototype=W.prototype;});await b.open();await b.tile('Review');await b.settle(700);return b;};
     const openPage=async()=>{await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots"]').waitFor({state:'visible',timeout:15000});await b.settle(500);};
     const READ=()=>{const q0=(e)=>{const q=e.getBoundingClientRect();return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height};},P=document.querySelector('[data-ct="spots"]');if(!P)return null;const txt=(e,s)=>{const x=e.querySelector('[data-ct="'+s+'"]');return x?x.textContent.trim():null;};
@@ -254,6 +276,7 @@ L.run(async()=>{
     const fit=(m)=>({small:m.words.filter(x=>x.fs<12),cut:m.words.filter(x=>x.cut||x.l<-0.5||x.r>m.vw+0.5),taps:m.taps.filter(x=>x.w<43.5||x.h<43.5)});
     try{
       // q: the page
+      if(PART('q')){
       await launch({},'page');const before=await b.page.evaluate(()=>{const r=document.getElementById('root');r.scrollTop=300;return new Promise(ok=>setTimeout(()=>ok(r.scrollTop),300));});await openPage();const m=await b.page.evaluate(READ);if(g==='kunal761')await b.shot('557-dr12-page-'+g);
       L.say(!!m&&m.title==='Your trouble spots'&&m.of==='From your '+S0+' games, worst first'&&m.cards.length===3,'TC-DR12q '+g+' the page: "'+(m&&m.title)+'", "'+(m&&m.of)+'", '+(m?m.cards.length:0)+' cards (his '+S0+' games; the friend\'s three and the game set up from a position are not counted)',{of:m&&m.of,say:m&&m.say});
       const want=[['Colle against g6','White','10 games: 1 won, 1 drawn, 8 lost','Ahead after 10 moves, behind after 20. The move you miss most is h3, when the bishop sits on g4.'],['Spanish: takes c6, then e5','Black','7 games: 1 won, 6 lost','After 10 moves you are a pawn behind. The move you miss most is Qd4, when the knight sits on e5.'],['Englund Gambit: takes e5','Black','9 games: 3 won, 1 drawn, 5 lost','After 10 moves you are a pawn and a half behind. Learn the best way to play it.']];
@@ -265,8 +288,10 @@ L.run(async()=>{
       L.say(!!m&&m.made===0,'TC-DR12t '+g+' every game was read before, so this visit starts no engine ('+(m&&m.made)+' started)',{});
       await b.tapCt('spots-back',500);const back=await b.page.evaluate(()=>({page:!!document.querySelector('[data-ct="spots"]'),at:document.getElementById('root').scrollTop,row:!!document.querySelector('[data-ct="game-row"]')}));L.say(!back.page&&back.row&&before>0&&Math.abs(back.at-before)<=1,'TC-DR12q '+g+' Back shows Review\'s list again, at the place he left it ('+before+' and '+back.at+')',back);
       L.say(b.errs.length===0,'TC-DR12v '+g+' zero app errors',b.errs.slice(0,3));await b.close();b=null;
+      }
       if(g!=='kunal761')continue;
       // s: the games behind a figure, and one of them opened
+      if(PART('s')){
       await launch({},'games');await openPage();await b.page.locator('[data-ct="spot-open"]').first().click();await b.settle(400);
       const sh=await b.page.evaluate(()=>{const D=document.querySelector('[data-ct="spot-games"]');if(!D)return null;const t=(s)=>{const e=D.querySelector('[data-ct="'+s+'"]');return e?e.textContent.trim():null;};return {title:t('spot-games-title'),say:t('spot-games-say'),rows:[...D.querySelectorAll('[data-ct="spot-game"]')].map(e=>({k:e.getAttribute('data-k'),t:e.innerText.replace(/\s+/g,' ').trim(),h:e.getBoundingClientRect().height}))};});await b.shot('557-dr12-games-kunal761');
       const mine=games.filter(x=>/_A[123]_/.test(x.white+x.black)).sort((x,y)=>y.date-x.date);
@@ -276,7 +301,9 @@ L.run(async()=>{
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:90000});const names=await b.page.evaluate(()=>document.querySelector('[data-ct="rev-summary"]').innerText);L.say(names.includes(opp)||names.includes(opp.replace(/_/g,' ')),'TC-DR12s it is that game: the summary names '+opp,{names:names.slice(0,160)});
       await b.tapCt('rev-summary-back',900);const again=await b.page.evaluate(()=>!!document.querySelector('[data-ct="spots"]')&&!!document.querySelector('[data-ct="spot-games"]'));L.say(again,'TC-DR12s and the way back leads to the page and its games again',{});
       L.say(b.errs.length===0,'TC-DR12v games: zero app errors',b.errs.slice(0,3));await b.close();b=null;
+      }
       // t: the engine reads what is not read, once, and stops for a review
+      if(PART('t')){
       const some={};for(const k of Object.keys(kept))if(!/_(E2|F)_/.test(k))some[k]=kept[k];const left=Object.keys(kept).length-Object.keys(some).length;
       await launch({ct_spots:{v:1,g:some}},'read');await openPage();const r0=await b.page.evaluate(READ);await b.page.waitForFunction(()=>{const e=document.querySelector('[data-ct="spots-busy"]');return !e&&document.querySelectorAll('[data-ct="spot"]').length>0;},null,{timeout:100000});const r1=await b.page.evaluate(READ),st=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_spots')));
       L.say(left===12&&!!r0.busy&&/^Still reading \d+ of your games\./.test(r0.busy)&&!r1.busy&&r1.made===1&&Object.keys(st.g).length===S0&&Object.keys(some).every(k=>JSON.stringify(st.g[k])===JSON.stringify(some[k])),'TC-DR12t twelve games were not read yet: the page says so ("'+r0.busy+'"), one engine reads them, and what was read before is as it was',{made:r1.made,n:Object.keys(st.g).length});
@@ -285,8 +312,13 @@ L.run(async()=>{
       await launch({ct_spots:{v:1,g:{}}},'stop');await openPage();await b.page.waitForFunction(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_spots')).g).length>=2;}catch(e){return false;}},null,{timeout:60000});await b.page.locator('[data-ct="spot-open"]').first().click();await b.settle(300);await b.page.locator('[data-ct="spot-game"]').first().click();await b.settle(900);
       const cnt=()=>b.page.evaluate(()=>({n:Object.keys(JSON.parse(localStorage.getItem('ct_spots')).g).length,sum:!!document.querySelector('[data-ct="rev-summary"]')}));const c0=await cnt();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:90000});const c1=await cnt();
       L.say(c0.n>=2&&c1.n===c0.n&&c1.sum,'TC-DR12t a review he opens stops the reading: '+c0.n+' games were read when it began and '+c1.n+' when it was done',{});L.say(b.errs.length===0,'TC-DR12v stop: zero app errors',b.errs.slice(0,3));await b.close();b=null;
+      await launch({ct_spots:null},'never');await b.settle(11000);const nv=await b.page.evaluate(()=>({made:window.__made,kept:localStorage.getItem('ct_spots'),list:!!document.querySelector('[data-ct="game-row"]')}));await openPage();const nr=await b.page.evaluate(READ);
+      L.say(nv.list&&nv.made===0&&nv.kept===null&&nr.cards.length===2&&!!nr.busy,'TC-DR12t a player who has never opened the page: after eleven seconds on Review\'s list no engine was started and nothing was read ('+nv.made+' started); the page he then opens has the spots his results alone show ('+nr.cards.map(x=>x.name).join(', ')+') and reads on',{nv,cards:nr.cards.map(x=>[x.name,x.line]),busy:nr.busy});L.say(b.errs.length===0,'TC-DR12v never: zero app errors',b.errs.slice(0,3));await b.close();b=null;
+      }
       // r: too few games, and none
+      if(PART('r')){
       await launch({ct_acctgames:{'cc:example_player':games.slice(0,5)}},'few');await openPage();const fw=await b.page.evaluate(READ);L.say(!!fw&&fw.cards.length===0&&fw.say==='Not enough games yet. A spot needs six games that went the same way, and the most you have is 4.'&&!fit(fw).cut.length,'TC-DR12r with five games the page says what a spot needs and shows none: "'+(fw&&fw.say)+'"',{});await b.close();b=null;
       await launch({ct_accts:[],ct_ccuser:'',ct_acctgames:{}},'none');await openPage();const no=await b.page.evaluate(READ);L.say(!!no&&no.cards.length===0&&/^No games yet\./.test(no.say||''),'TC-DR12r with none it says so: "'+(no&&no.say)+'"',{});L.say(b.errs.length===0,'TC-DR12v few: zero app errors',b.errs.slice(0,3));await b.close();b=null;
+      }
     }catch(e){L.say(false,'TC-DR12q '+g+' could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,200));if(b)await b.close().catch(()=>{});b=null;}}
 },'566-your-trouble-spots-are-found-in-your-own-games');
