@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY [LS27, batch 18 B11]: what is read is which lesson is on, whose move it is and whether a move is taken, which the screen size does not change, so his phone (kunal761, 375x761 with
 // insets, R19) is the one size; the plan's own reach at three sizes is gate 248's. THE ENGINE BRANCH, STATED: no launch names ct_pool; no line here reads an engine number.
-// gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js - RUN IN THE COACH'S MASTERY PLAN STARTS THE LESSON IT NAMES. TC-LS27-01..06.
+// gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js - RUN IN THE COACH'S MASTERY PLAN STARTS THE LESSON IT NAMES. TC-LS27-01..06, TC-LS33-02, TC-LS33-03.
 //
 // WHY [LS27, batch 18; jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23; found by the lessons reader of the final read, 23 Dec 2026, live until then]: Home, the coach line,
 // Mastery plan, Run. On a Black opening (the Caro-Kann Defense; 79 of the 145 lessons the plan can hold) practice opened on the start position, White's first move never came and no move was
@@ -23,6 +23,10 @@
 //  TC-LS27-05  KING & ROOK MATE, from its "What goes wrong" to Now I'll try it: the lesson's own line is practised, and its right moves read its own notes ("Rd6+?? checks, but ..." was read at 2.Rf6).
 //  TC-LS27-06  THE ITALIAN GAME, left in its Two Knights line, then Run: the main line is practised, and each right move reads the main line's own note ("White lunges at f7" was read at 4.c3).
 //              Both [#557, B11, from B9's reading of the merges, 23 Dec 2026]: startPractice took the line and its name, and the notes stayed those of the line shown last.
+//  TC-LS33-02  A NOTE AFTER A COLON KEEPS THE CAPITAL OF A MOVE AND OF A NAME [LS33, #557, B11, from B9's reading]: the Scotch Gambit's Two-pawn punch in practice reads "Bc4, correct: Scotch Gambit, eyeing f7."
+//              and "Bxf7+, correct: Bxf7+! Not the slow Nxc3" ("bxf7+" was a pawn's move), a plain word goes on small ("Bc5, correct: ..." is Black's; "Qxc5+"), and after three misses "The book move is Bxf7+: Bxf7+! ...".
+//  TC-LS33-03  THE SAME OVER THE WHOLE LIBRARY, in Node, with the words practice itself builds (taken out of chess.jsx): every note of a learner's move. A move is one that a note's first word spells; a name is a word
+//              of a lesson's or a side line's name that no text of the library writes small, and Black and White. No note gets a second closing mark.
 //
 // EVERY OTHER CALLER THAT OPENS A LESSON, read on 23 Dec 2026: the list's rows, Continue, Next and Previous, the lesson picker, the related chips, the review summary's chip and the finish
 // card's Next lesson open it and start nothing; the kept place starts it inside selectOpening, from the lesson itself; the gallery's steps start practice 300 ms later. Only coachRun did both
@@ -88,4 +92,31 @@ async function words(what){const kr=what==='mate',o=op(kr?'King & Rook Mate':'It
   }catch(e){arm(T,e);}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
 
-L.run(async()=>{if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame();if(runs('mate'))await words('mate');if(runs('words'))await words('run');},'525-the-coachs-run-button-starts-the-lesson-it-names');
+// ── LS33 ──
+async function capital(){const o=op('Scotch Gambit'),v=o.vars.find(x=>/^Two-pawn/.test(x.name)),T='TC-LS33-02 '+N+'the Scotch Gambit, Two-pawn punch: ',b=await start('capital',{}),got={};
+  try{
+    await D.openLesson(b,'Gambits',/^Scotch Gambit$/);if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);await D.tapBtn(b,/^More for this lesson$/,500);
+    const e=b.page.locator('[data-ct="lesson-sheet-lines"] button',{hasText:'Two-pawn punch'}).first();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(700);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);
+    const mv=his(o,v.line),mine=v.line.filter((_,i)=>i%2===0);
+    for(let k=0;k<mv.length-1;k++){if(mine[k]==='Bxf7+'){for(const [f,t] of [['a2','a3'],['h2','h3'],['b2','b3']])await b.move(f,t,700);got.book=flat(await D.noteText(b));}await b.move(mv[k][0],mv[k][1],1400);got[mine[k]]=flat(await D.noteText(b));}
+    L.say((got['Bc4']||'').includes('✓ Bc4, correct: Scotch Gambit, eyeing f7.'),T+'a name keeps its capital',{note:got['Bc4']});
+    L.say((got['Bxf7+']||'').includes('✓ Bxf7+, correct: Bxf7+! Not the slow Nxc3'),T+'a move keeps its capital',{note:(got['Bxf7+']||'').slice(0,90)});
+    L.say(/The book move is Bxf7\+: Bxf7\+! Not the slow/.test(got.book||''),T+'and after "The book move is" too',{note:(got.book||'').slice(0,110)});
+    L.say((got['d4']||'').includes('✓ d4, correct: d4! strike the center.')&&/✓ Qh5\+, correct: another check first/.test(got['Qh5+']||''),T+'a pawn\'s move and a plain word go on small',{d4:got['d4'],Qh5:got['Qh5+']});
+  }catch(e){arm(T,e);}
+  L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
+function library(){const T='TC-LS33-03 node ',src=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');
+  // the words after "correct: ", as practice writes them: the expression in its own line, with the helper it calls if it has one
+  const x=/\(_n\?\(', correct: '\+(.+?)\):', correct!'\)/.exec(src),a=src.indexOf('const NOTE_NAME='),h=a<0?'':src.slice(a,src.indexOf('\nfunction lessonHintWords(',a));let join=null;try{join=new Function('_n',h+';return '+x[1]+';');join('Take it.');}catch(e){join=null;}
+  L.say(!!join,T+'DENOMINATOR chess.jsx has the words practice joins to a right move',x&&x[1].slice(0,80));if(!join)return;
+  const texts=[],walk=(v)=>{if(typeof v==='string')texts.push(v);else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(k!=='fen'&&k!=='line')walk(v[k]);});};walk(LIB);const small=new Set();for(const t of texts)for(const m of t.matchAll(/(?<![A-Za-z\u00C0-\u017F'-])[a-z\u00DF-\u017F]+/g))small.add(m[0]);
+  const names=new Set(['black','white']);for(const o of LIB)for(const n of [o.name].concat((o.vars||[]).map(v=>v.name)))for(const m of n.matchAll(/[A-Z\u00C0-\u00DE][a-z\u00DF-\u017F]+/g))if(!small.has(m[0].toLowerCase()))names.add(m[0].toLowerCase());
+  const MV=/^(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|O-O)/,bad=[],twice=[];let n=0,moves=0,named=0;
+  for(const o of LIB)for(const l of [o].concat(o.vars||[]))(l.line||[]).forEach((s,i)=>{const turn=o.fen&&l===o?(/ b /.test(o.fen)?1:0):0;if(((i+turn)%2===0)!==(o.side!=='b'))return;const t=String((l.notes||[])[i]||'').trim();if(!/^[A-Za-z\u00C0-\u017F]/.test(t))return;n++;
+    const w=(/^[A-Za-z\u00C0-\u017F]+/.exec(t)||[''])[0].toLowerCase(),mv=MV.test(t),nm=names.has(w)||/^(?:King|Queen)'s[ -](?:Gambit|Indian)/.test(t);if(mv)moves++;else if(nm)named++;const out=join(t),want=(mv||nm)?t[0]:t[0].toLowerCase();
+    if(out[0]!==want||out.slice(1,12)!==t.slice(1,12))bad.push(l.name+' '+s+': "'+out.slice(0,34)+'"');if(/[.!?\u2026]\)?[.!?]$/.test(out)&&!/[.!?\u2026]\)?[.!?]$/.test(t))twice.push(l.name+' '+s+': "'+out.slice(-24)+'"');});
+  L.say(n>=1000&&moves>=15&&named>=40,T+'DENOMINATOR '+n+' notes of his moves begin with a letter: '+moves+' with a move of a piece, '+named+' with a name');
+  L.say(!bad.length,T+'each keeps the capital of a move or a name and goes on small with any other word'+(bad.length?' - NOT '+bad.length+': '+bad.slice(0,6).join('; '):''),bad.slice(0,30));
+  L.say(!twice.length,T+'and none ends in two closing marks'+(twice.length?' - '+twice.length+': '+twice.slice(0,4).join('; '):''),twice);}
+
+L.run(async()=>{if(runs('library'))library();if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame();if(runs('mate'))await words('mate');if(runs('words'))await words('run');if(runs('capital'))await capital();},'525-the-coachs-run-button-starts-the-lesson-it-names');

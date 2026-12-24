@@ -512,6 +512,10 @@ const OPENINGS=[]; // #311 split; filled by libFill
 // ═══════════════════════════════════════════════════════════════
 /* #550 HEX-T-13: a lesson note as a hint in words - the move's own name left out, since the hint asks the player to find it. Removes the SAN
    (with any move number and !?+# marks) wherever it stands as a word, then tidies the leftover punctuation. '' when nothing is left. */
+/* batch 18 LS33 (the final read, B9): A LESSON'S NOTE AFTER A COLON goes on in small letters ("correct: develop and hit e4."), but a move and a name keep theirs: "Bxf7+, correct: bxf7+! Not the slow Nxc3"
+   read as a pawn's move, and "scotch Gambit" as nothing. Black and White are names here, as everywhere in the app. Used by practice, after a right move and after "The book move is". Gate 525. */
+const NOTE_NAME=/^(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|O-O|(?:Black|White|Scotch|Spanish|Italian|French|Sicilian|English|Dutch|Danish|Vienna|Bird|Grob|Owen)(?:'s|-style)?(?![a-z])|(?:King|Queen)'s[ -](?:Gambit|Indian))/;
+function noteOn(note){const t=String(note||'').trim();return t?(NOTE_NAME.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1))+(/[.!?\u2026]\)?$/.test(t)?'':'.'):'';}
 function lessonHintWords(note,san){let t=String(note||'').trim();const m=cleanSAN(String(san||''));if(!t||!m)return '';
   const esc=m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('(^|[\\s(\u2014\u2013-])(?:\\d+\\.+\\s*)?'+esc+'[+#!?]*(?=$|[\\s,.;:)!?\u2014\u2013-])','g'),'$1');
   t=t.replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^[\s,.;:!?\u2014\u2013-]+/,'').trim();if(!/[A-Za-z]{3}/.test(t))return '';
@@ -9291,7 +9295,7 @@ function AppMain(){
   const learnProgRef=useRef(learnProg); learnProgRef.current=learnProg;
   const learnRepRef=useRef({hints:false,miss:false});
   const learnKeyRef=useRef('');
-  const [celebrate,setCelebrate]=useState(null);
+  const [celebrate,setCelebrate]=useState(null);const celebRef=useRef(null);celebRef.current=celebrate;
   /* #550 a11: the bank toast's place over the board is read AFTER the commit that shows it, because the same commit can move the board (at 320x568 the lesson's end row lifts it 20px), and a rect read during render is the board's old place. */
   const [bankAt,setBankAt]=useState(null);
   useLayoutEffect(()=>{if(!celebrate||celebrate.kind!=='bank'){if(bankAt)setBankAt(null);return;}let r=null;try{r=boardRef.current&&boardRef.current.getBoundingClientRect();}catch(e){}setBankAt((r&&r.width>0)?{top:Math.round(r.top+r.height/2),left:Math.round(r.left+r.width/2)}:null);},[celebrate]);
@@ -14210,7 +14214,7 @@ function AppMain(){
       if(matches||isMate){
         setGame(ng);setLastMv(mv);setRevealHint(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
         if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 Complete! '+played+' is checkmate! That works too!'+finishRep());repaint();return;}   /* LS29: a mate the book does not play ends the run as the book's own does, and counts */
-        let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+_n.charAt(0).toLowerCase()+_n.slice(1).replace(/\.?$/,'.')):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
+        let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+noteOn(_n)):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
         if(s<line.length){const on=boardMark(ng);setTimeout(()=>{if(boardStill(on))bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
         else{setOpenStep(s);
           const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
@@ -14219,7 +14223,7 @@ function AppMain(){
       }else{learnRepRef.current.miss=true;/* #550 HEX-T-12 (jobs/lessons-practice-hints-and-wrong-move-reasons-2026-11-12): two fixed sentences for every wrong move in every lesson. wrongWhy first, as Puzzles does (it names a mate allowed or a piece hung); with hints on, the book move and the lesson's own note for it. */
         let _ww=null;try{_ww=wrongWhy(g,mv);}catch(e){_ww=null;}const _why=_ww?(played+' '+_ww.text):null;
         const _bn=String((learnNotesRef.current||[])[step]||'').trim();const _h=lessonMissed(g,!!findMoveBySAN(g,line[step]));   /* LS15 */
-        setOpenMsg((showHintRef.current||_h===2)?('✗ '+(_why?(_why+'. '):'')+'The book move is '+line[step]+(_bn?(': '+_bn.charAt(0).toLowerCase()+_bn.slice(1).replace(/\.?$/,'.')):'.')+' Try again.'):('✗ '+(_why||(played+" isn't the line"))+'.'+MISS_AGAIN[_h]+TAP_HINT[_h]));UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
+        setOpenMsg((showHintRef.current||_h===2)?('✗ '+(_why?(_why+'. '):'')+'The book move is '+line[step]+(_bn?(': '+noteOn(_bn)):'.')+' Try again.'):('✗ '+(_why||(played+" isn't the line"))+'.'+MISS_AGAIN[_h]+TAP_HINT[_h]));UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
     if(modeRef.current==='play'&&opponentRef.current==='online'){onlineMove(mv,g);return;}
@@ -14939,10 +14943,13 @@ function AppMain(){
   const playFinish=(list,from,m)=>{
     if(!list||!list.length)return;
     finishTokRef.current++;const on=boardMark(from,m),rest=(at,l)=>{finishRestRef.current=on.mode==='learn'?{at,list:l}:null;};
-    let i=0;rest(from,list);
+    let i=0,under=false;rest(from,list);
     const step=()=>{
       if(finishTokRef.current!==on.tok||i>=list.length)return;
       if(!boardStill(on)){finishRestRef.current=null;return;}
+      /* batch 18 LS33 (B9): "Watch how it finishes" is watched: a lesson's finish waits while the message of the run just ended is up (the day it banked, over the middle of the board, or LEARNED or
+         MASTERED over the whole screen), and starts half a second after it has gone. Gate 510. */
+      if(on.mode==='learn'&&celebRef.current){under=true;setTimeout(step,200);return;}if(under){under=false;setTimeout(step,500);return;}
       const {mv,g}=list[i++];on.g=g;rest(g,list.slice(i));
       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
       else{setGame(g); setLastMv(mv);}
