@@ -192,6 +192,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>What Apple's rules still ask for stands in the <a href="apple-rules.html">list</a>.</li>
 <li>Signing in is switched off inside the iPhone app until steps 4, 6 and 7 are done. Until then it has no account and no online games.</li>
 <li>Apple's sign in is built and switched off. Apple allows no logo on its button but its own file. You download it in step 7, and the switch stays off until it is there.</li>
+<li>Texas, and California from January 2027, make Apple tell the app the age group of its user. The part that reads it is built and switched off. It needs <b>Declared Age Range</b> ticked beside Sign in with Apple in step 6. Claude switches it on after that, and you try it in step 8.</li>
 <li>An invite link opens the website, not the iPhone app. Changing that needs your account.</li>
 <li>Without an account the progress stands only in the app on that phone. Who deletes the app deletes it.</li>
 </ul>

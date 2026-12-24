@@ -5915,6 +5915,31 @@ const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.ge
    Gate 571. */
 const ASK_LIVE_DEFAULT=false;
 const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();
+/* WB13 (#557, batch 18, B5; jobs/the-store-apps-read-the-age-the-store-sends-2026-12-23; question 301, his answer of Wed 23 Dec 2026: the United States first): THE AGE GROUP THE STORE SENDS.
+   Some US states make the app stores send an app the age group of its user, and make the app read it (claude/agents/wb13/NOTES.md: each rule with its source and its date). Only the two store
+   apps send one, and only where such a rule holds: the Android app (android/.../Age.java) over the browser's own message channel, the iPhone app through its shell (ios/shell/shell.js). On the
+   website none ever comes, and nothing changes. Both parts are switched off until the apps are made for the stores.
+   It becomes ONE WORD, held in this variable while the page lives: it is in no storage, in no request and in no log (gate 572). Two things read it and nothing else: under 13, a parent's yes that is
+   missing, and an age that has to be known and is not (AGE_SHUT) close the account and all that needs one - online games, chat, calls, friends, tournaments; anything under 18 closes Ask why. */
+const AGE_SHUT=['under13','wait','no','hidden','unknown'];
+const AGE=(()=>{let w='',hear=null;const num=v=>typeof v==='number'&&v>=0;
+  /* {lower, upper} is the age group, an end that is not there is null; change is a parent's answer to a change of the app ('pending', 'declined'); say is 'hidden' (not shared) or 'unknown'
+     (the store has not checked). Nothing, or an empty answer: no rule holds, or the store could not be asked - the app is as it always was. */
+  const word=(m)=>{if(!m||typeof m!=='object')return '';if(m.say==='hidden'||m.say==='unknown')return m.say;if(!('lower' in m)&&!('upper' in m))return '';
+    const lo=num(m.lower)?m.lower:-1,hi=num(m.upper)?m.upper:999;if(hi<13)return 'under13';if(lo<13)return 'unknown';   // no group at all, or one that runs across 13
+    return m.change==='pending'?'wait':m.change==='declined'?'no':lo>=18?'adult':'teen';};
+  const say=(m)=>{const n=word(m);if(n!==w){w=n;if(hear)hear(w);}};
+  try{window.addEventListener('message',e=>{const p=e.origin===window.location.origin&&e.ports&&e.ports[0];if(p)p.onmessage=q=>{try{say(JSON.parse(q.data));}catch(x){}};});}catch(e){}   // the browser opens the channel in this page's own name once it has checked that the app and the website belong together; any other page's is not taken
+  try{const S=window.CTShell;if(S&&S.age)S.age().then(say,()=>{});}catch(e){}
+  return {now:()=>w,on:f=>{hear=f;}};})();
+/* what each word that closes the account says where a sign-in would be: a heading, then what to do - in Google Play, or on an iPhone where that is another place */
+const AGE_SAYS={under13:['No account under 13','Accounts are for players of 13 and over.'],
+  wait:['A parent has to say yes first','Ask a parent to say yes to this app in Google Play, then open it again.','Ask a parent to say yes to this app on their iPhone, then open it again.'],
+  no:['A parent said no','An account opens when a parent says yes to this app in Google Play.','An account opens when a parent says yes to this app on their iPhone.'],
+  hidden:['Your age group is not shared','Open the Google Play app and share your age group with this app, then open this app again.','Open Settings, tap your name, Personal Information, then Age Range for Apps, and share it with this app.'],
+  unknown:['Your age is not known yet','Open the Google Play app and do what it asks about your age, then open this app again.','Open Settings, tap your name, then Personal Information, and check your age there. Then open this app again.']};
+function AgeSays({w,head}){const t=AGE_SAYS[w];if(!t)return null;const ios=typeof window!=='undefined'&&!!window.CTShell&&window.CTShell.app==='ios';
+  return(<div data-ct="age-says" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)'}}>{head===false?null:<div style={{fontWeight:800,color:'#fff',marginBottom:4}}>{t[0]}</div>}{(ios&&t[2])||t[1]} Lessons, puzzles and games against the computer work without an account.</div>);}
 /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
 const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
@@ -10317,7 +10342,10 @@ function AppMain(){
      function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
      scanOn goes back to everybody when the phone reads a photo itself (SC5). Gate 569.
      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
-  const scanOn=devOn,askOn=devOn||ASK_LIVE;
+  /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
+  const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
+  const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+  const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
@@ -10432,7 +10460,7 @@ function AppMain(){
   const lvlGuessRef=useRef(false);   // the level being set is the welcome's answer: stored with no change time and not sent (lvlGuess)
   const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
   const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'comb';}catch{return 'comb';}});   // coach look A/B/C/D
-  const [cloudUser,setCloudUser]=useState(null);
+  const [cloudSeen,setCloudUser]=useState(null);const cloudUser=ageShut?null:cloudSeen;   /* WB13: with the account closed by the store's word nobody is signed in, for every screen at once; the sign-out itself follows (cloudSignOut) */
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
   const [toasts,setToasts]=useState([]);
   const toastSeq=useRef(1);
@@ -13645,13 +13673,15 @@ function AppMain(){
   const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
     setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:outWipe});};
   const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
-    try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
+    try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
     syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* #550 SYN-05: a backup queued before sign-out never fires after it */
     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
     try{if(C)await C.signOut();}catch(e){}
     setCloudUser(null);
     if(!wipe&&delGoneRef.current){docSeenPut('gone');setAcctLeft(true);}   /* AC19: he signs out after a deletion that stopped half way and keeps what is on this device: it is what the deleted account left (the Account sheet says so), and a sign-in starts empty */
     if(wipe){await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}};
+  /* WB13: the store's word closed the account of somebody who was signed in. He is signed out on this phone, what he did stays on it, and he is told where the reason stands */
+  useEffect(()=>{if(!ageShut||!cloudSeen)return;cloudSignOut({wipe:false});toastRef.current('You are signed out. Open Account to see why.','err',6000);},[ageShut,cloudSeen]);
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
      documents and the name, photo and chat in their online games, checkout sessions), then the Firebase Auth account. The device is then
@@ -20630,7 +20660,7 @@ function AppMain(){
           </div>)}
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
-            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits in Play, Online, under \u201cYour online games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser?'':appleOn()?' You need to sign in first.':' You need to sign in with Google first.'}</>}</div>
+            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits in Play, Online, under \u201cYour online games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser?'':ageShut?' It needs an account.':appleOn()?' You need to sign in first.':' You need to sign in with Google first.'}</>}</div>
           </div>)}
           </>)}
 
@@ -20708,10 +20738,12 @@ function AppMain(){
             <div style={{padding:'2px 2px 14px'}}>
               {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
                 <button data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}
+              {ageShut?<AgeSays w={ageWord}/>:<>
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to keep your progress on all your devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',...(appleOn()?{height:APPLE_H,minHeight:0,padding:0,margin:0,fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1}:null) /* WB8: beside Apple's button it is that button's size, letters and all */}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
               {appleOn()&&cloudAvail&&<div style={{marginTop:APPLE_GAP}}><AppleButton busy={cloudWait} on={cloudSignInApple}/></div>}
               {(cloudErr||!cloudAvail)&&<div data-ct="signin-err" style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}{signAgainEl}</div>}
+              </>}
             </div>
           )}
           <div style={{display:(outAsk||delAsk)?'none':'block',borderRadius:12 /* #550 cg6 FMT-A-09: the Pro card */,padding:'14px 14px 15px',background:'linear-gradient(150deg,rgba(201,162,76,.16),rgba(201,162,76,.05))',border:'1px solid rgba(201,162,76,.4)',boxShadow:SHADOW_BOX}}>
@@ -20787,13 +20819,13 @@ function AppMain(){
       {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}
       {rulesAsk&&cloudUser&&<ChatRules onYes={chatAgree} onNo={()=>setRulesAsk(false)}/>}
       {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
-        <div data-ct="scan-signin" role="dialog" aria-label={signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
-          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>{signAsk}</div>
-          <button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>
-          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
+        <div data-ct="scan-signin" role="dialog" aria-label={ageShut?AGE_SAYS[ageWord][0]:signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>{ageShut?AGE_SAYS[ageWord][0]:signAsk}</div>
+          {ageShut?<div style={{marginBottom:16}}><AgeSays w={ageWord} head={false}/></div>:<button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>}
+          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>{ageShut?'OK':'Not now'}</button>
         </div>
       </div>)}
-      {askAge&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
+      {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
       {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:400,background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><span style={SHEET_TITLE}>Send feedback</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setFbOpen(false)} style={SHEET_X}>✕</button></div>
@@ -20979,7 +21011,10 @@ function AppMain(){
               </div>):(
               <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>)}
             </div>
-          ):(<>
+          ):ageShut?(<>{/* WB13: the same box and the same line under it as the sign-in button's, so the menu is no taller; the Account sheet says the rest */}
+            <button data-ct="menu-age" onClick={()=>{setMenuOpen(false);openAcct('');}} className="ct-hit44" style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',padding:'11px 13px',borderRadius:11,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}>{AGE_SAYS[ageWord][0]}</button>
+            <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>Tap to see what goes on without an account.</div>
+          </>):(<>
             <button onClick={appleOn()?()=>{setMenuOpen(false);openAcct('');}:cloudSignIn /* WB8: with the switch on the two ways stand together in the account sheet, and this button opens it */} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}>{appleOn()?'Sign in':<><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</>}</button>
             <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>{cloudErr||(cloudAvail?'Sign in to keep your progress on all your devices.':'Sign-in is not available here right now.')}{signAgainEl}</div>
           </>)}
@@ -23164,9 +23199,11 @@ function AppMain(){
           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
           <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
           {_off}
+          {ageShut?<AgeSays w={ageWord}/>:<>
           <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in"+(appleOn()?"":" with Google")+", then share a code with anyone who has the app. You'll get to choose your account."}</div>
           <button onClick={appleOn()?()=>openAcct(''):cloudSignIn /* WB8: see the menu's button */} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{appleOn()?'Sign in':cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
           {cloudErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{cloudErr}{signAgainEl}</div>}
+          </>}
         </div>);
         if(!og&&mmSearching)return(<div style={card}>
           <div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>⚡ Quick match</div>
