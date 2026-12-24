@@ -2,6 +2,8 @@
 // node mkbook.js <spec.json> : MAKES AND CHECKS THE TABLE OF ONE STRATEGY TURN (batch 18 TS12), with the repository's own Stockfish, one process, one thread, a fixed depth.
 // spec: {n: the idea, fen (White to play), goal: 'rook7' | 'knight:<square>' | 'noqueens' | 'js:<an expression>', depth (18), max: his moves at most (3), band (0.75), gap (1.0),
 // force: {'<moves so far>': [moves kept]}, words: {'<a reply>': ' what it does, in words'}, first: {'<moves so far>': [the kept moves in the order Show me takes them, where they are level]}}
+// keep: a score from which a move is kept whatever the best is worth (4 in an ending that is won or drawn: a slower win is no slip).
+// toward: '<square>' - in a pawn ending where every answer loses, the black king comes as near to that square as he can (tryturn.js stepTo); the record says where that was not the engine's first choice.
 // 'js:' - the goal is read off the board with has('w','r','c7') (that piece stands there), count('w','p') (how many), ahead() (White's lead in points: 1 3 3 5 9), mate(), castled() (the white king has castled),
 // queened() (a white queen that nothing takes), behind('b') or behind('w') (a white rook stands behind that side's passed pawn, nothing between them), rooks7() (white rooks on the seventh rank) and g, the position: 'js:castled()', "js:has('w','r','c7')&&count('b','p')<5". The gate says the same goal in its goals().
 // At each position with the learner to move every legal move is scored (MultiPV = all of them). The moves kept are the top ones within `band` of the best; the next move must be at
@@ -15,18 +17,20 @@ const fs=require('fs');const SF=require('./sf');const E=require(SF.ROOT+'/gates/
 const spec=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const D=spec.depth||18,BAND=spec.band==null?0.75:spec.band,GAP=spec.gap==null?1.0:spec.gap,MAX=spec.max||3,PREF=spec.prefer||[],LEVEL=spec.level==null?0.35:spec.level;
 const cf=process.argv[2].replace(/\.json$/,'')+'.cache.json';let cache={};try{cache=JSON.parse(fs.readFileSync(cf,'utf8'));}catch(e){}
 const rc=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
-const goal=require('./tryturn').goalOf(spec.goal);
+const {goalOf,stepTo}=require('./tryturn');const goal=goalOf(spec.goal);
 const san=(g,u)=>{const m=E.uciToMove(g,u);return m?E.makeMove(g,m).history.slice(-1)[0].san:u;};
 const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);};let amb=0;
 (async()=>{const sf=SF.open();
   const search=async(fen,n)=>{const key=fen+'|'+D+'|'+n;if(!cache[key]){cache[key]=await sf.go(fen,{depth:D,multipv:n});fs.writeFileSync(cf,JSON.stringify(cache));}return cache[key];};
   /* the other side's answer in the position g1: the engine's first choice (its score is the one the move just played was given), or the idea's own answer where a search of that answer
      alone, at the same depth, holds it level with the first choice */
-  const answer=async(g1,first,fv)=>{const have=PREF.filter(u=>E.uciToMove(g1,u));if(!have.length||have.includes(first)||fv==null)return {u:first,how:''};const key=E.toFEN(g1)+'|'+D+'|only '+have.join(',');
+  const answer=async(g1,first,fv)=>{
+    if(spec.toward){const key=E.toFEN(g1)+'|'+D+'|toward '+spec.toward;if(!cache[key]){cache[key]=await stepTo(sf,g1,spec.toward,first,fv==null?(-100):fv,D);fs.writeFileSync(cf,JSON.stringify(cache));}const u=cache[key];return {u,how:u===first?'':' [his king comes nearer, no worse than the first choice '+san(g1,first)+']'};}
+    const have=PREF.filter(u=>E.uciToMove(g1,u));if(!have.length||have.includes(first)||fv==null)return {u:first,how:''};const key=E.toFEN(g1)+'|'+D+'|only '+have.join(',');
     if(!cache[key]){cache[key]=await sf.go(E.toFEN(g1),{depth:D,multipv:1,searchmoves:have});fs.writeFileSync(cf,JSON.stringify(cache));}const p=cache[key][0];
     if(p&&p.mate==null&&fv-p.v<=LEVEL)return {u:p.m,how:' [level with the first choice: '+san(g1,p.m)+' '+(-p.v).toFixed(2)+', '+san(g1,first)+' '+(-fv).toFixed(2)+' for him]'};return {u:first,how:p?' ['+san(g1,p.m)+' is worse: '+(p.mate!=null?'mate':(-p.v).toFixed(2))+' for him against '+(-fv).toFixed(2)+']':''};};
   const node=async(mv,depth)=>{const g=E.turnAt(T,mv);const legal=E.getLegal(g).filter(m=>!m.promo||m.promo==='q');const fen=E.toFEN(g);const key=mv.join(' ');
-    const r=await search(fen,Math.min(legal.length,60));const best=r[0].v;let kept=r.filter(x=>x.v>=best-BAND);const forced=spec.force&&spec.force[key];if(forced)kept=r.filter(x=>forced.includes(x.m));const ord=spec.first&&spec.first[key];if(ord)kept.sort((p,q)=>(ord.indexOf(p.m)<0?99:ord.indexOf(p.m))-(ord.indexOf(q.m)<0?99:ord.indexOf(q.m)));
+    const r=await search(fen,Math.min(legal.length,60));const best=r[0].v;let kept=r.filter(x=>x.v>=best-BAND||(spec.keep!=null&&x.v>=spec.keep));const forced=spec.force&&spec.force[key];if(forced)kept=r.filter(x=>forced.includes(x.m));const ord=spec.first&&spec.first[key];if(ord)kept.sort((p,q)=>(ord.indexOf(p.m)<0?99:ord.indexOf(p.m))-(ord.indexOf(q.m)<0?99:ord.indexOf(q.m)));
     const rest=r.filter(x=>!kept.includes(x));const low=Math.min(...kept.map(x=>x.v)),next=rest.length?rest[0].v:-999;const clear=low-next>=GAP;if(!clear)amb++;
     say('POSITION after ['+(mv.map((u,i)=>san(E.turnAt(T,mv.slice(0,i)),u)).join(' ')||'the start')+']  '+fen+'  depth '+D+', '+legal.length+' moves'+(forced?'  (the moves kept are NAMED in the spec)':''));
     say('  kept: '+kept.map(x=>san(g,x.m)+' '+x.v.toFixed(2)).join(', ')+'   next: '+(rest[0]?san(g,rest[0].m)+' '+rest[0].v.toFixed(2):'none')+'   margin '+(low-next).toFixed(2)+(clear?'':'   AMBIGUOUS: under '+GAP));

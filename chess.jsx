@@ -8646,7 +8646,8 @@ const STRAT=[
      Show me plays is a quickest one. sq: a slip is told by the pawn's square where the king is inside it, else by the opposition where it has it.
    - book: the turn's own table, made with the repository's Stockfish at a fixed depth and checked move by move on the job's record (claude/agents/ts12/): m holds every move that keeps the
      goal (its value: 1 the goal is reached; a move, the reply after which it is reached; or {r: the reply, and the table of the position after it}). Every other legal move is a slip: the
-     board's own reason first (wrongWhy: a mate allowed, a piece left to be taken), else the reply that punishes it - o[the move], else x - and w[the reply], what that reply does.
+     board's own reason first (wrongWhy: a mate allowed, a piece left to be taken), else the reply that punishes it - o[the move], else x - and w[the reply], what that reply does (the row's how, where every slip has the
+     same end).
    Moves are written from-square to-square ('d5d6', a queen made 'd7d8q'). Gate 585 plays every turn in node and on the screen. */
 const STRAT_TURN={
  8:{fen:'7k/8/8/2P5/8/8/8/6K1 w - - 0 1',head:'push it home',say:'White to play. The black king is outside the pawn\u2019s square, so it cannot catch the pawn. Run before it gets near, and make a queen.',goal:'Make a queen',hint:'Push the pawn. A king outside its square cannot catch it, but each move you spend elsewhere lets that king come a step nearer.',won:'The pawn is a queen: the black king was too far away to stop it. A passed pawn that the king cannot catch wins by itself.',kpk:1,sq:1},
@@ -8711,7 +8712,7 @@ function turnJudge(T,tb,mv,m){const g=turnAt(T,mv),u=turnUci(m),ng=makeMove(g,m)
   if(e)return e===1?{ok:true,u,reply:null,done:true}:(typeof e==='string')?{ok:true,u,reply:e,done:true}:{ok:true,u,reply:e.r||null,done:!e.m};
   const w=wrongWhy(g,m);if(w)return no(san+' '+w.text+'.','Try again.');
   const ru=(n&&n.o&&n.o[u])||(n&&n.x)||null,rm=ru?uciToMove(ng,ru):null;
-  if(rm)return slip(sn(makeMove(ng,rm)),(n.w&&n.w[ru])||'');
+  if(rm)return slip(sn(makeMove(ng,rm)),(n.w&&n.w[ru])||T.how||'');
   return no(san+' lets it slip.','Try again.');}
 /* the move Show me plays after the moves mv: the book's first, or on the exact table a quickest one (the pawn before the king where they are equal); null at the goal */
 function turnShow(T,tb,mv){const g=turnAt(T,mv);if(!g)return null;if(!T.kpk){const n=turnNode(T,mv);return (n&&n.m&&Object.keys(n.m)[0])||null;}
