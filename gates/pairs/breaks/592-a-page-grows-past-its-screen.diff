@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3ca06cc5..d795edf3 100644
+index 56661836..00d6c642 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7925,5 +7925,5 @@ function PadGrow({vw,vh,safeT,safeB}){
+@@ -8010,5 +8010,5 @@ function PadGrow({vw,vh,safeT,safeB}){
          room=P.clientHeight-pt-px(ps.paddingBottom)-used-(pt?0:safeT+8);over=P.scrollHeight>P.clientHeight+1;}
        const cap=/px$/.test(cs.maxHeight)?px(cs.maxHeight):0;if(cap)room=Math.min(room,cap);
 -      return {W,h,room,cap,mh:cs.maxHeight,over:over||e.scrollHeight>e.clientHeight+1||(cap>0&&h>=cap-1)};};
 +      return {W,h,room,cap,mh:cs.maxHeight,over:true||over||e.scrollHeight>e.clientHeight+1||(cap>0&&h>=cap-1)};};
-     const fit=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
-       let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);if(had)z=Math.min(z,had);
+     /* a panel that fills the page down to the tab bar (data-pgfill: Review with no games) is as tall as what it holds while the page is fitted, and is told when that is done */
+     const fit=(e,had)=>{const F=[...e.querySelectorAll('[data-pgfill]')],m=F.map(x=>x.style.minHeight);for(const x of F)x.style.minHeight='0px';try{fit1(e,had);}finally{F.forEach((x,i)=>{x.style.minHeight=m[i];});}
