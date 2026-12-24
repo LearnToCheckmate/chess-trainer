@@ -96,10 +96,14 @@ service cloud.firestore {
 
       // ── games/{code}/call/{doc}: video call signalling (SEC-05). The SDP offer and answer and the ICE candidates carry both players'
       // IP addresses, so only the two players may read or write them, and an offer must be written under one of the two players' uids.
+      // ON6 (batch 18): here_<uid> in this folder is ONE player's own word that the game's screen is open in front of him - {n: the moves it shows, at} -
+      // which the alert function reads (admin) so that no "Your move" is sent for a move he is looking at. ONLY THAT PLAYER reads, writes or deletes it
+      // (mine()): the other player could otherwise write it for him, and he would never be told it is his move; nor can they read whether his screen is open.
       match /call/{docId} {
         function game() { return get(/databases/$(database)/documents/games/$(code)).data; }
-        allow read, delete: if isPlayerOf(game());
-        allow create, update: if isPlayerOf(game())
+        function mine() { return !docId.matches('here_.*') || docId == 'here_' + me(); }
+        allow read, delete: if isPlayerOf(game()) && mine();
+        allow create, update: if isPlayerOf(game()) && mine()
           && (!('rtc' in request.resource.data) || request.resource.data.rtc == null
               || request.resource.data.rtc.get('from', '') in [seatUid(game(), 'w'), seatUid(game(), 'b')]);
       }
@@ -279,11 +283,18 @@ service cloud.firestore {
     }
     // ── pushTokens/{uid}: the devices that asked for the "Your review is ready" notification (FCM tokens, at most 10). The player's own
     // document only; reviewRun reads it with admin rights and drops a token FCM refuses.
+    // ON6 (batch 18; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23, his answer A to question 279): the same document says which of the
+    // account's phones want which alert - `move` (a friend has moved) and `ask` (a friend challenges you, or sends a request) are each a list of at
+    // most 10 of those tokens, written by the phone's own switch on the Alerts page (index.html alertsSet) and read by the alert functions with admin
+    // rights. Nobody but the owner reads, writes or deletes it, and nobody lists the collection, so no player can see or change where another's alerts
+    // go. A sign-out takes the phone's token out, and deleting the account deletes the document (index.html).
     match /pushTokens/{uid} {
+      function tokenList(k) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= 10); }
       allow get: if signedIn() && me() == uid;
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['tokens', 'at'])
-        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10;
+        && request.resource.data.keys().hasOnly(['tokens', 'move', 'ask', 'at'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
+        && tokenList('move') && tokenList('ask');
       allow delete: if signedIn() && me() == uid;
     }
 
