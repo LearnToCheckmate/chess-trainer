@@ -5498,7 +5498,7 @@ PASS D5  the material HANDED OVER is a queen, which is what the sentence ladder 
 PASS D6  so the review still says "You give up the queen" and not "a rook": got "the queen" want "the queen"
 PASS D7  and the two quantities are genuinely different here (net 7 < handed over 9) - which is why one expression could not serve both
 
--- A6. 174540842570 37.Qf6+, a queen trade offered with check (no promotion)
+-- A6. 837883427478 37.Qf6+, a queen trade offered with check (no promotion)
 PASS A6a  37.Qf6+ is present in the fixture (the input class is really here)
 PASS A6b  f6 is EMPTY before 37.Qf6+ - same branch as the promotions above
 PASS A6c  37.Qf6+ is NOT a promotion, so a promotion-only fix could not reach it
@@ -5507,11 +5507,11 @@ PASS A6e  37.Qf6+ net material given up is ONE PAWN (shipped #439 read 9): got 1
 PASS A6f  37.Qf6+ is not a sacrifice at all (isSac=false)
 
 -- B. real sacrifices still fire (GREEN on the shipped source too - that is the point)
-PASS B1a  184024052818 19...Bxh3 is present in the fixture
+PASS B1a  842181539640 19...Bxh3 is present in the fixture
 PASS B1b  Bxh3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B1c  Bxh3: sac is UNCHANGED from the shipped measure: got 2 want 2
 PASS B1d  Bxh3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
-PASS B2a  184222697658 22...Qxc3 is present in the fixture
+PASS B2a  848639339156 22...Qxc3 is present in the fixture
 PASS B2b  Qxc3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B2c  Qxc3: sac is UNCHANGED from the shipped measure: got 8 want 8
 PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
@@ -5519,10 +5519,10 @@ PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positi
 -- B3. the corpus-wide count and identities
 PASS B3a  the corpus is the nine games the answer key covers (got 9)
 PASS B3b  all 697 plies scored (got 697) - the denominator is pinned, not assumed
-     fires on: 184024052818 19...Bxh3 | 184222697658 22...Qxc3
+     fires on: 842181539640 19...Bxh3 | 848639339156 22...Qxc3
 PASS B3c  the gate fires on exactly two moves across the corpus: got 2 want 2
-PASS B3d  one of them is 184024052818 19...Bxh3
-PASS B3e  the other is 184222697658 22...Qxc3
+PASS B3d  one of them is 842181539640 19...Bxh3
+PASS B3e  the other is 848639339156 22...Qxc3
 PASS B3f  37.Qf6+ is NOT among them
 
 68-brilliant-sac-empty-square: 78 pass, 0 fail

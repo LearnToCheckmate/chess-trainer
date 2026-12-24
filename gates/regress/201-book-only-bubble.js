@@ -48,7 +48,7 @@ L.run(async()=>{
       if(nm==='won'&&process.env.CT_G201_SHOT){await b.page.evaluate(()=>{const bub=document.querySelector('[data-ct="sum-coach"]');if(!bub)return;const q=bub.getBoundingClientRect();const d=document.createElement('div');d.style.cssText='position:fixed;pointer-events:none;z-index:99999;border:2px solid red;left:'+(q.left-3)+'px;top:'+(q.top-3)+'px;width:'+(q.width+6)+'px;height:'+(q.height+6)+'px';document.body.appendChild(d);});await b.shot(process.env.CT_G201_SHOT+'-'+geo);}
       await b.close();}
     {const G=geo+' graded ';
-     const b=await L.launch(L.geoOpts({geo,name:'g201-opera-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
+     const b=await L.launch(L.geoOpts({geo,name:'g201-opera-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jfiddler1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('201 opera '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;
      L.say(ok&&!!r&&!!r.coach,G+'TC-R301c PRECONDITION the Opera Game (graded moves) shows Coach\'s take',r);

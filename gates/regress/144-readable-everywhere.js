@@ -295,7 +295,7 @@ L.run(async()=>{
   // ── (d)(e)(f-review) the Review move screen ──
   const blockDEF=async()=>{
   for(const geo of ['kunal761','se']){
-   const b=await L.launch(L.geoOpts({geo,name:'rev144-'+geo,store:{ct_pool:'3',ct_country:JSON.stringify({'cc:jsmiller1112':'AT','cc:dukekarlcountisouard99':'US'})}}));await b.open();await b.settle(800);
+   const b=await L.launch(L.geoOpts({geo,name:'rev144-'+geo,store:{ct_pool:'3',ct_country:JSON.stringify({'cc:jfiddler1112':'AT','cc:dukekarlcountisouard99':'US'})}}));await b.open();await b.settle(800);
    let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);await b.settle(1200);}catch(e){ok=false;}
    await b.page.evaluate(COMP);
    if(isPhone(geo)){

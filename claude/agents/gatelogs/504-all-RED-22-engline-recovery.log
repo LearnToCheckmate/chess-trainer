@@ -894,7 +894,7 @@ PASS TC-R10/S18 #504 a REAL answer is cached whether or not the user is still on
 PASS TC-R10/S19 #504 a dead search WHILE THE USER IS STILL ON THE PLY records a retryable marker and counts the attempt - the effect cleanup is registered in that case, so leaving clears it and the next visit asks again  [{"retryable":true,"tries":1,"capSan":"Nxd7"}]
 PASS TC-R10/S20 #504 THE VETO CASE: a dead search that resolves AFTER the user left the ply writes NOTHING, so the entry the cleanup deleted stays deleted and the next visit re-queries. Before the fix this wrote a permanent retryable marker that no cleanup could ever reach, and the clause stayed absent for the rest of the session - #389 verbatim  [{"returned":null}]
 PASS TC-R10/S21 #504 the retry is BOUNDED at SAC_DEAD_TRIES=3: the third dead attempt stores the terminal {none} marker instead, so a permanently dead engine stops being asked rather than being retried on every visit for ever  [{"second":{"retryable":true,"tries":2,"capSan":"Nxd7"},"third":{"none":true,"deadTries":3}}]
-PASS TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 184024052818 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list  [{"san":"Rf7","cap":"Qxf7+","pv":["g7f7","a1f1"]}]
+PASS TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 842181539640 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list  [{"san":"Rf7","cap":"Qxf7+","pv":["g7f7","a1f1"]}]
 PASS TC-R10/S23 #504 THE VETO CASE: an EVEN-length forcing pv is trimmed back to the MOVER OWN last forcing ply, so Kunal ply 74 reads ["Kxf7"] and not ["Kxf7","Rf1+"]. Before the parity term this returned two plies and the sentence ended on WHITE checking his king while concluding "and Black is winning"  [{"got":["Kxf7"],"fullPv":["g7f7","a1f1"]}]
 PASS TC-R10/S23b #504 and the rendered sentence for that ply is byte-identical to what the PREVIOUS bundle printed, so the parity fix removes the degradation rather than papering over it  [If Qxf7+, Kxf7 and Black is winning.]
 PASS TC-R10/S24 #504 EVERY non-empty line this gate constructs is ODD in length, which is the mechanical statement of "it ends on the mover own move" - out[0] is always the mover reply, so an odd length is necessary and sufficient. Asserted over the whole constructed population rather than one case, with the population size in the payload so it cannot pass over an empty set  [{"inputs":6,"nonEmpty":6,"odd":6,"lengths":[3,3,1,1,1,1]}]
@@ -5220,7 +5220,7 @@ PASS D5  the material HANDED OVER is a queen, which is what the sentence ladder 
 PASS D6  so the review still says "You give up the queen" and not "a rook": got "the queen" want "the queen"
 PASS D7  and the two quantities are genuinely different here (net 7 < handed over 9) - which is why one expression could not serve both
 
--- A6. 174540842570 37.Qf6+, a queen trade offered with check (no promotion)
+-- A6. 837883427478 37.Qf6+, a queen trade offered with check (no promotion)
 PASS A6a  37.Qf6+ is present in the fixture (the input class is really here)
 PASS A6b  f6 is EMPTY before 37.Qf6+ - same branch as the promotions above
 PASS A6c  37.Qf6+ is NOT a promotion, so a promotion-only fix could not reach it
@@ -5229,11 +5229,11 @@ PASS A6e  37.Qf6+ net material given up is ONE PAWN (shipped #439 read 9): got 1
 PASS A6f  37.Qf6+ is not a sacrifice at all (isSac=false)
 
 -- B. real sacrifices still fire (GREEN on the shipped source too - that is the point)
-PASS B1a  184024052818 19...Bxh3 is present in the fixture
+PASS B1a  842181539640 19...Bxh3 is present in the fixture
 PASS B1b  Bxh3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B1c  Bxh3: sac is UNCHANGED from the shipped measure: got 2 want 2
 PASS B1d  Bxh3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
-PASS B2a  184222697658 22...Qxc3 is present in the fixture
+PASS B2a  848639339156 22...Qxc3 is present in the fixture
 PASS B2b  Qxc3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B2c  Qxc3: sac is UNCHANGED from the shipped measure: got 8 want 8
 PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
@@ -5241,10 +5241,10 @@ PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positi
 -- B3. the corpus-wide count and identities
 PASS B3a  the corpus is the nine games the answer key covers (got 9)
 PASS B3b  all 697 plies scored (got 697) - the denominator is pinned, not assumed
-     fires on: 184024052818 19...Bxh3 | 184222697658 22...Qxc3
+     fires on: 842181539640 19...Bxh3 | 848639339156 22...Qxc3
 PASS B3c  the gate fires on exactly two moves across the corpus: got 2 want 2
-PASS B3d  one of them is 184024052818 19...Bxh3
-PASS B3e  the other is 184222697658 22...Qxc3
+PASS B3d  one of them is 842181539640 19...Bxh3
+PASS B3e  the other is 848639339156 22...Qxc3
 PASS B3f  37.Qf6+ is NOT among them
 
 68-brilliant-sac-empty-square: 78 pass, 0 fail

@@ -12,7 +12,7 @@
 //     b8=B  sac=3 ok=TRUE                         b8=N  sac=3 ok=TRUE
 //     bxc8=Q  sac=0 ok=false   <- the capture-promotion, already correct
 // So a player who queened a pawn and lost it was congratulated for a brilliant nine-pawn queen sacrifice.
-// AND IT IS NOT HYPOTHETICAL AND NOT ABOUT PROMOTIONS: in the live answer-key corpus, 174540842570
+// AND IT IS NOT HYPOTHETICAL AND NOT ABOUT PROMOTIONS: in the live answer-key corpus, 837883427478
 // 37.Qf6+ - a queen trade offered with check, no promotion anywhere - scored sac=9 and ok=TRUE by the same
 // mechanism, in a game chess.com records ZERO Brilliants in. That is why this gate asserts BOTH arms in one
 // file, which is work item 3 of the job in its own words: "a promotion and a quiet queen check must score 0,
@@ -213,9 +213,9 @@ console.log('\n-- D. a genuine sacrifice on an EMPTY square still fires, and sti
 }
 
 // ── A6. THE SAME MECHANISM WITH NO PROMOTION ANYWHERE, FROM THE LIVE CORPUS ────────────────────────────
-console.log('\n-- A6. 174540842570 37.Qf6+, a queen trade offered with check (no promotion)');
+console.log('\n-- A6. 837883427478 37.Qf6+, a queen trade offered with check (no promotion)');
 {
-  const PGN=path.join(__dirname,'..','..','claude','agents','bench','pgn','174540842570.pgn');
+  const PGN=path.join(__dirname,'..','..','claude','agents','bench','pgn','837883427478.pgn');
   if(!fs.existsSync(PGN)){
     console.log('SKIP A6  corpus PGN absent at '+PGN+' - NOT counted as a pass');
     fail++; console.log('FAIL A6  the corpus fixture this assertion needs is missing');
@@ -251,7 +251,7 @@ console.log('\n-- A6. 174540842570 37.Qf6+, a queen trade offered with check (no
 // project publishes as agreeing with chess.com, and 19...Bxh3 is the one Kunal found by hand at #420.
 console.log('\n-- B. real sacrifices still fire (GREEN on the shipped source too - that is the point)');
 {
-  const CASES=[['B1','184024052818','Bxh3',19,'b',2],['B2','184222697658','Qxc3',22,'b',8]];
+  const CASES=[['B1','842181539640','Bxh3',19,'b',2],['B2','848639339156','Qxc3',22,'b',8]];
   const DIR=path.join(__dirname,'..','..','claude','agents','bench','pgn');
   for(const [id,gid,want,mv,side,wantSac] of CASES){
     const P=path.join(DIR,gid+'.pgn');
@@ -310,8 +310,8 @@ console.log('\n-- B3. the corpus-wide count and identities');
   ok('B3b', plies===697, `all 697 plies scored (got ${plies}) - the denominator is pinned, not assumed`);
   console.log('     fires on: '+(hits.join(' | ')||'(none)'));
   eq('B3c', hits.length, 2, 'the gate fires on exactly two moves across the corpus');
-  ok('B3d', hits.some(h=>h.includes('Bxh3')), 'one of them is 184024052818 19...Bxh3');
-  ok('B3e', hits.some(h=>h.includes('Qxc3')), 'the other is 184222697658 22...Qxc3');
+  ok('B3d', hits.some(h=>h.includes('Bxh3')), 'one of them is 842181539640 19...Bxh3');
+  ok('B3e', hits.some(h=>h.includes('Qxc3')), 'the other is 848639339156 22...Qxc3');
   ok('B3f', !hits.some(h=>h.includes('Qf6')), '37.Qf6+ is NOT among them');
 }
 

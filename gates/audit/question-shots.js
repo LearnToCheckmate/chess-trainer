@@ -65,13 +65,13 @@ const launch=(app,geo,name,store,extra)=>L.launch(L.geoOpts(Object.assign({geo,a
 
 // ── stores ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const DAY=86400000,D0=1763000000000;
-const SHORT='[White "Jsmiller1112"]\n[Black "Shorty"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 *';
-const GAMES=[];for(let i=0;i<10;i++)GAMES.push({src:'cc',acct:'jsmiller1112',white:'Jsmiller1112',black:i===0?'Shorty':'Opp'+i,wr:i%2?'win':'resigned',tc:'blitz',date:D0-i*DAY,pgn:i===0?SHORT:R.PGN_OPERA});
+const SHORT='[White "Jfiddler1112"]\n[Black "Shorty"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 *';
+const GAMES=[];for(let i=0;i<10;i++)GAMES.push({src:'cc',acct:'jfiddler1112',white:'Jfiddler1112',black:i===0?'Shorty':'Opp'+i,wr:i%2?'win':'resigned',tc:'blitz',date:D0-i*DAY,pgn:i===0?SHORT:R.PGN_OPERA});
 const MK=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}];
-const LIST_STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':GAMES},ct_mymistakes:MK,ct_pool:'3',ct_bril_reset_v1:'1'};
+const LIST_STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':GAMES},ct_mymistakes:MK,ct_pool:'3',ct_bril_reset_v1:'1'};
 const NEW_STORE={ct_bril_reset_v1:'1',ct_pool:'3'};
-const GAMES40=[];for(let i=0;i<40;i++)GAMES40.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
-const GAMES_STORE={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':GAMES40},ct_pool:'3',ct_bril_reset_v1:'1'};
+const GAMES40=[];for(let i=0;i<40;i++)GAMES40.push({src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
+const GAMES_STORE={ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':GAMES40},ct_pool:'3',ct_bril_reset_v1:'1'};
 
 const SCEN={};
 // SCENARIOS

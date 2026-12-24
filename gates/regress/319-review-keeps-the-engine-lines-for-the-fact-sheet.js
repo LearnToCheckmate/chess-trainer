@@ -4,7 +4,7 @@
 //
 // WHY [#555 seat B2: jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, step (2) in the app]. Gate 318
 // holds the sentences to the engine facts with the facts recorded in node. This gate holds THE APP to producing those facts itself: a fresh
-// review of one of his games (183973696270, the 17.Nd4 / 18.Kd2 game of gate 318) keeps every position's best line (pvU, from the same
+// review of one of his games (841217380733, the 17.Nd4 / 18.Kd2 game of gate 318) keeps every position's best line (pvU, from the same
 // search that gives the evaluation, no extra search), searches the null-move threat after each slip's reply once (thU), caches both with
 // the evaluations, and puts the sheet on each graded row (a.fx, factSheet) - so the Review line says the engine's mate and the engine's
 // threat on his phone, not only in node.
@@ -28,7 +28,7 @@ const L=require('../lib');const RV=require('../drive/review');const E=require('.
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const GAMES=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
-const PGN=GAMES.find(g=>/183973696270/.test(g));
+const PGN=GAMES.find(g=>/841217380733/.test(g));
 const GEO=process.env.CT_G319_GEO||'kunal761';
 const uci=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 L.run(async()=>{
@@ -45,7 +45,7 @@ L.run(async()=>{
     return {keys:k.length,key:k[0],entry:e,path:rv&&rv.engine&&rv.engine.path,plies:rv&&rv.plies?rv.plies.length:-1,
       rows:rv&&rv.analysis?rv.analysis.map(a=>({L:a.cls&&a.cls.label,bm:a.bestMove?a.bestMove:null,fx:a.fx?{best:a.fx.best.u,threat:a.fx.threat?{rep:a.fx.threat.rep,u:a.fx.threat.u}:null}:null})):[]};});
   const e=got.entry,N=got.plies;
-  L.say(!!e&&N>0&&got.path!=='cache','TC-R575 PRECONDITION a fresh review of 183973696270 ran ('+N+' plies, engine path '+got.path+', '+got.keys+' cache keys)');
+  L.say(!!e&&N>0&&got.path!=='cache','TC-R575 PRECONDITION a fresh review of 841217380733 ran ('+N+' plies, engine path '+got.path+', '+got.keys+' cache keys)');
   const ef0=FAIL?await b.engineFail():null;
   if(FAIL)L.say(!!ef0&&ef0.failed>0&&got.path==='one',P+'TC-R575 ROUTE the single-worker fallback was taken, not the pool: '+(ef0&&ef0.failed)+' of '+(ef0&&ef0.created)+' stockfish workers failed, engine path '+got.path,ef0);
   else L.say(got.path==='pool',P+'TC-R575 ROUTE the pooled path was taken: engine path '+got.path);

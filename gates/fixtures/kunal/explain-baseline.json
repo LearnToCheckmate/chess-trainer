@@ -79,7 +79,7 @@
   },
   "wrong": [
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "22...Ra6",
     "label": "Inaccuracy",
     "type": "W6",
@@ -91,7 +91,7 @@
     "coach": "White could play 23.cxd4: Black’s pawn on e5 is short of defenders."
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "30.Nf3",
     "label": "Mistake",
     "type": "W6",
@@ -103,7 +103,7 @@
     "coach": "Black could play ...Qe2: White’s knight on f3 is short of defenders."
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "34...Qd2",
     "label": "Mistake",
     "type": "W4",
@@ -115,7 +115,7 @@
     "coach": "White plays the queen move 35.Qd7 with check, attacking Black’s king on g7 and pawn on c7 at once."
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "9...Bd6",
     "label": "Inaccuracy",
     "type": "W6",
@@ -127,7 +127,7 @@
     "coach": "White could play 10.Nb5: Black’s bishop on d6 is short of defenders."
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "12.Qe2",
     "label": "Mistake",
     "type": "W6",
@@ -139,7 +139,7 @@
     "coach": "Black could play ...Bb4: White’s knight on c3 is short of defenders."
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "15...Ba5",
     "label": "Mistake",
     "type": "W5",
@@ -151,7 +151,7 @@
     "coach": "White plays the pawn move 16.b4: it threatens 17.Ne5, a knight attacking Black’s queen on c6 and rook on d7 at once."
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "18.Kd2",
     "label": "Blunder",
     "type": "W8",
@@ -163,7 +163,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "18...Qxf2+",
     "label": "Miss",
     "type": "W8",
@@ -175,7 +175,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "19.Kd1",
     "label": "Blunder",
     "type": "W4",
@@ -187,7 +187,7 @@
     "coach": "Black could play the queen move ...Qf3 with check, attacking White’s king on d1 and rook on h1 at once."
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "19...Rg8",
     "label": "Miss",
     "type": "W8",
@@ -199,7 +199,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "24...h4",
     "label": "Mistake",
     "type": "W6",
@@ -211,7 +211,7 @@
     "coach": "White could play 25.Nf3: Black’s pawn on h4 is short of defenders."
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "33.Ne3",
     "label": "Inaccuracy",
     "type": "W8",
@@ -223,7 +223,7 @@
     "coach": ""
    },
    {
-    "g": "180022403422",
+    "g": "839415785110",
     "ply": "3...f5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -235,7 +235,7 @@
     "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "180022403422",
+    "g": "839415785110",
     "ply": "16.a4",
     "label": "Miss",
     "type": "W4",
@@ -247,7 +247,7 @@
     "coach": "Black plays the knight move ...Nc2, attacking White’s rook on a1 and pawn on b4 at once."
    },
    {
-    "g": "180022403422",
+    "g": "839415785110",
     "ply": "22.Bb5",
     "label": "Inaccuracy",
     "type": "W5",
@@ -259,7 +259,7 @@
     "coach": "Black could play ...Ne5, threatening ...c6."
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "3...f5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -271,7 +271,7 @@
     "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "4...Nf6",
     "label": "Miss",
     "type": "W6",
@@ -283,7 +283,7 @@
     "coach": "White could play the pawn move 5.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "7...h6",
     "label": "Mistake",
     "type": "W4",
@@ -295,7 +295,7 @@
     "coach": "White could play the bishop move 8.Bxf6, attacking Black’s queen on d8 and pawn on g7 at once."
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "25.Qb5+",
     "label": "Blunder",
     "type": "W5",
@@ -308,7 +308,7 @@
     "coach": "Black plays the king move ...Ke7: it threatens ...c6, a pawn attacking White’s queen on b5 and bishop on d5 at once."
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "28...Kxf7",
     "label": "Good",
     "type": "gist",
@@ -320,7 +320,7 @@
     "coach": ""
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "36...c5",
     "label": "Mistake",
     "type": "W4",
@@ -332,7 +332,7 @@
     "coach": "White plays the rook move 37.Rc7 with check, attacking Black’s king on f7 and pawn on a7 at once."
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "57.Kh3",
     "label": "Inaccuracy",
     "type": "W8",
@@ -344,7 +344,7 @@
     "coach": ""
    },
    {
-    "g": "174531202626",
+    "g": "837590372474",
     "ply": "23.Qe2",
     "label": "Inaccuracy",
     "type": "W8",
@@ -356,7 +356,7 @@
     "coach": ""
    },
    {
-    "g": "174531202626",
+    "g": "837590372474",
     "ply": "23...Qd3",
     "label": "Inaccuracy",
     "type": "W8",
@@ -368,7 +368,7 @@
     "coach": ""
    },
    {
-    "g": "174493762134",
+    "g": "836631321805",
     "ply": "10...Qe5",
     "label": "Inaccuracy",
     "type": "W5",
@@ -380,7 +380,7 @@
     "coach": "White plays 11.Bxf6, threatening 12.Bxg7."
    },
    {
-    "g": "174478360280",
+    "g": "836174431336",
     "ply": "9.Bd5",
     "label": "Inaccuracy",
     "type": "W5",
@@ -392,7 +392,7 @@
     "coach": "Black could play ...Nd4, threatening ...Nb3."
    },
    {
-    "g": "174478360280",
+    "g": "836174431336",
     "ply": "15.Nd5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -404,7 +404,7 @@
     "coach": "Black could play ...Nxf3: White’s pawn on h4 is short of defenders."
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "15.Bf4",
     "label": "Inaccuracy",
     "type": "W6",
@@ -416,7 +416,7 @@
     "coach": "Black could play the pawn move ...e5: Knight and queen both aim at White’s pawn on d4, and only White’s pawn guards it."
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "15...Qxf3",
     "label": "Inaccuracy",
     "type": "W6",
@@ -428,7 +428,7 @@
     "coach": "White could play 16.Ne6: Black’s pawn on c7 is short of defenders."
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "18...Qxc3",
     "label": "Best",
     "type": "gist",
@@ -440,7 +440,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "21.Rec1",
     "label": "Blunder",
     "type": "W4",
@@ -452,7 +452,7 @@
     "coach": "Black plays the knight move ...Ne2 with check, attacking White’s king on g1 and rook on c1 at once."
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "25.Bxc7",
     "label": "Great",
     "type": "gist",
@@ -464,7 +464,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "27...Rg8",
     "label": "Blunder",
     "type": "W8",
@@ -476,7 +476,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "29.Nxc7",
     "label": "Inaccuracy",
     "type": "W8",
@@ -488,7 +488,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "30.Nxa6+",
     "label": "Inaccuracy",
     "type": "W6",
@@ -500,7 +500,7 @@
     "coach": "Black plays the king move ...Ka7: King and pawn both aim at White’s knight on a6, and nothing guards it."
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "32.Bxe6",
     "label": "Best",
     "type": "gist",
@@ -512,7 +512,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "36.Bxf5",
     "label": "Excellent",
     "type": "gist",
@@ -524,7 +524,7 @@
     "coach": ""
    },
    {
-    "g": "174360652272",
+    "g": "832994859206",
     "ply": "5.g4",
     "label": "Inaccuracy",
     "type": "W6",
@@ -536,7 +536,7 @@
     "coach": "Black could play the pawn move ...d5: Knight and pawn both aim at White’s pawn on e4, and only White’s pawn guards it."
    },
    {
-    "g": "174360652272",
+    "g": "832994859206",
     "ply": "15.cxd4",
     "label": "Excellent",
     "type": "gist",
@@ -548,7 +548,7 @@
     "coach": ""
    },
    {
-    "g": "174360652272",
+    "g": "832994859206",
     "ply": "20.Qxb7",
     "label": "Excellent",
     "type": "gist",
@@ -560,7 +560,7 @@
     "coach": ""
    },
    {
-    "g": "174360652272",
+    "g": "832994859206",
     "ply": "26.Kc3",
     "label": "Blunder",
     "type": "W3",
@@ -572,7 +572,7 @@
     "coach": "White’s queen could take Black’s rook: 26.Qxe2."
    },
    {
-    "g": "174331506570",
+    "g": "831531525853",
     "ply": "3...f5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -584,7 +584,7 @@
     "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "174331506570",
+    "g": "831531525853",
     "ply": "4...Nf6",
     "label": "Miss",
     "type": "W6",
@@ -596,7 +596,7 @@
     "coach": "White could play the pawn move 5.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "174331506570",
+    "g": "831531525853",
     "ply": "6...Bxf5",
     "label": "Mistake",
     "type": "W5",
@@ -608,7 +608,7 @@
     "coach": "White could play 7.Nxe5, threatening 8.Nf7."
    },
    {
-    "g": "174331506570",
+    "g": "831531525853",
     "ply": "7...Bc5",
     "label": "Miss",
     "type": "W5",
@@ -620,7 +620,7 @@
     "coach": "White could play 8.Nxe5, threatening 9.Nf7."
    },
    {
-    "g": "174300993606",
+    "g": "830488823238",
     "ply": "4.dxe5",
     "label": "Excellent",
     "type": "gist",
@@ -632,7 +632,7 @@
     "coach": ""
    },
    {
-    "g": "174300993606",
+    "g": "830488823238",
     "ply": "16...Nxe5",
     "label": "Excellent",
     "type": "gist",
@@ -644,7 +644,7 @@
     "coach": ""
    },
    {
-    "g": "174300993606",
+    "g": "830488823238",
     "ply": "22.Rd1",
     "label": "Blunder",
     "type": "W4",
@@ -656,7 +656,7 @@
     "coach": "Black plays the queen move ...Qf4 with check, attacking White’s king on c1 and pawn on f2 at once."
    },
    {
-    "g": "174300993606",
+    "g": "830488823238",
     "ply": "24...Nf3",
     "label": "Blunder",
     "type": "W4",
@@ -668,7 +668,7 @@
     "coach": "White could play the queen move 25.Qg8 with check, attacking Black’s king on b8 and pawn on g7 at once."
    },
    {
-    "g": "174297409040",
+    "g": "829457721626",
     "ply": "13...Ng4",
     "label": "Mistake",
     "type": "W2",
@@ -680,7 +680,7 @@
     "coach": "Black’s bishop on h3 can be taken for nothing."
    },
    {
-    "g": "174297409040",
+    "g": "829457721626",
     "ply": "19...g5",
     "label": "Mistake",
     "type": "W5",
@@ -692,7 +692,7 @@
     "coach": "White could play 20.Be5, threatening 21.Bxf6."
    },
    {
-    "g": "174289233684",
+    "g": "827651913122",
     "ply": "14.g3",
     "label": "Blunder",
     "type": "W5",
@@ -704,7 +704,7 @@
     "coach": "Black plays the bishop move ...Bg4: it threatens ...Bf3, a bishop attacking White’s queen on d1 and rook on h1 at once."
    },
    {
-    "g": "174289233684",
+    "g": "827651913122",
     "ply": "20.Nxc5",
     "label": "Good",
     "type": "gist",
@@ -716,7 +716,7 @@
     "coach": ""
    },
    {
-    "g": "174289233684",
+    "g": "827651913122",
     "ply": "25...Be2",
     "label": "Mistake",
     "type": "W5",
@@ -729,7 +729,7 @@
     "coach": "White could play 26.Qe7, threatening 27.Nd4."
    },
    {
-    "g": "174254978218",
+    "g": "826890289337",
     "ply": "19...Ng6",
     "label": "Inaccuracy",
     "type": "W5",
@@ -741,7 +741,7 @@
     "coach": "White plays the bishop move 20.Bg3: it threatens 21.Bxd6, a bishop attacking Black’s queen on c7 and rook on f8 at once."
    },
    {
-    "g": "174254978218",
+    "g": "826890289337",
     "ply": "34.Qxa7",
     "label": "Excellent",
     "type": "gist",
@@ -753,7 +753,7 @@
     "coach": ""
    },
    {
-    "g": "174254978218",
+    "g": "826890289337",
     "ply": "36...Rc5",
     "label": "Mistake",
     "type": "W8",
@@ -765,7 +765,7 @@
     "coach": ""
    },
    {
-    "g": "174242764328",
+    "g": "824049132333",
     "ply": "6.O-O",
     "label": "Blunder",
     "type": "W4",
@@ -777,7 +777,7 @@
     "coach": "Black could play the pawn move ...e4, attacking White’s bishop on d3 and knight on f3 at once."
    },
    {
-    "g": "174242764328",
+    "g": "824049132333",
     "ply": "9...Ne7",
     "label": "Mistake",
     "type": "W5",
@@ -789,7 +789,7 @@
     "coach": "White plays 10.Bxf6, threatening 11.Bxe7."
    },
    {
-    "g": "174242764328",
+    "g": "824049132333",
     "ply": "24.Rh4",
     "label": "Inaccuracy",
     "type": "W5",
@@ -801,7 +801,7 @@
     "coach": "Black could play ...Nf5, threatening ...Nxd4."
    },
    {
-    "g": "174229880710",
+    "g": "822263458620",
     "ply": "10...Kf7",
     "label": "Mistake",
     "type": "W4",
@@ -813,7 +813,7 @@
     "coach": "White plays the queen move 11.Qg6 with check, attacking Black’s king on f7 and knight on g4 at once."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "2...Nc6",
     "label": "Inaccuracy",
     "type": "W6",
@@ -825,7 +825,7 @@
     "coach": "White plays the knight move 3.Nf3: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "6.e5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -837,7 +837,7 @@
     "coach": "Black could play ...Nd5: White’s knight on c3 is short of defenders."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "14...Qe6",
     "label": "Blunder",
     "type": "W4",
@@ -849,7 +849,7 @@
     "coach": "White could play the pawn move 15.d5, attacking Black’s queen on e6 and knight on c6 at once."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "17.d5",
     "label": "Mistake",
     "type": "W4",
@@ -861,7 +861,7 @@
     "coach": "Black could play the rook move ...Rxe1 with check, attacking White’s king on g1 and rook on a1 at once."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "18...Na5",
     "label": "Blunder",
     "type": "W2",
@@ -873,7 +873,7 @@
     "coach": "19.Rxe8 with check wins Black’s rook for a rook."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "19.Qd4",
     "label": "Miss",
     "type": "W5",
@@ -885,7 +885,7 @@
     "coach": "Black could play ...Re7, threatening ...Nb3."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "20...b6",
     "label": "Mistake",
     "type": "W6",
@@ -897,7 +897,7 @@
     "coach": "White could play 21.Qh4: Black’s pawn on h7 is short of defenders."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "21...Bxc2",
     "label": "Miss",
     "type": "W6",
@@ -909,7 +909,7 @@
     "coach": "White could play 22.Qh4: Black’s pawn on h7 is short of defenders."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "22.Qf2",
     "label": "Miss",
     "type": "W6",
@@ -921,7 +921,7 @@
     "coach": "Black could play ...Qc5: White’s pawn on c4 is short of defenders."
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "35.Qh1",
     "label": "Mistake",
     "type": "W8",
@@ -933,7 +933,7 @@
     "coach": ""
    },
    {
-    "g": "174150686016",
+    "g": "819666643243",
     "ply": "41.Rxd2",
     "label": "Great",
     "type": "gist",
@@ -945,7 +945,7 @@
     "coach": ""
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "8...Bg6",
     "label": "Miss",
     "type": "W5",
@@ -957,7 +957,7 @@
     "coach": "White could play 9.Bxf6, threatening 10.Be7."
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "19...Qa4",
     "label": "Blunder",
     "type": "W6",
@@ -969,7 +969,7 @@
     "coach": "White could play 20.Qg5: Black’s pawn on g7 is short of defenders."
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "20...Kxg7",
     "label": "Blunder",
     "type": "W3",
@@ -981,7 +981,7 @@
     "coach": "Black’s queen could take White’s knight: 20...Qxe4."
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "8...Ng6",
     "label": "Inaccuracy",
     "type": "W5",
@@ -993,7 +993,7 @@
     "coach": "White plays the king move 9.O-O-O: it threatens 10.Ne6, a knight attacking Black’s queen on d8 and rook on f8 at once."
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "9...Be6",
     "label": "Mistake",
     "type": "W4",
@@ -1005,7 +1005,7 @@
     "coach": "White could play the knight move 10.Nxe6, attacking Black’s queen on d8 and rook on f8 at once."
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "13...Bxb3",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1017,7 +1017,7 @@
     "coach": "White could play 14.cxb3, threatening 15.Ne6."
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "15...b5",
     "label": "Miss",
     "type": "W5",
@@ -1029,7 +1029,7 @@
     "coach": "White could play 16.Qd3, threatening 17.Ne6."
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "16...f6",
     "label": "Blunder",
     "type": "W4",
@@ -1041,7 +1041,7 @@
     "coach": "White plays the knight move 17.Ne6, attacking Black’s queen on d8 and rook on f8 at once."
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "27...Nxd2",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1053,7 +1053,7 @@
     "coach": "White plays the bishop move 28.Bd5: it threatens 29.Be6, a bishop attacking Black’s queen on f7 and rook on c8 at once."
    },
    {
-    "g": "174098339380",
+    "g": "817866643442",
     "ply": "10...O-O-O",
     "label": "Mistake",
     "type": "W5",
@@ -1065,7 +1065,7 @@
     "coach": "White could play 11.Bxc6, threatening 12.Nf7."
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "15.a4",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1077,7 +1077,7 @@
     "coach": "Black could play ...Ne4 with check, threatening ...Nxf2."
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "16.c4",
     "label": "Mistake",
     "type": "W5",
@@ -1089,7 +1089,7 @@
     "coach": "Black could play ...Ne4 with check, threatening ...Nxf2."
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "17.Rxa4",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1101,7 +1101,7 @@
     "coach": "Black plays ...Ne4 with check, threatening ...Nc3."
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "28...Qh3+",
     "label": "Miss",
     "type": "W5",
@@ -1113,7 +1113,7 @@
     "coach": "White could play 29.Kf2, threatening 30.Bg2."
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "30...Qh3",
     "label": "Mistake",
     "type": "W5",
@@ -1125,7 +1125,7 @@
     "coach": "White plays the rook move 31.Rh1: it threatens 32.Bg2, a bishop attacking Black’s queen on h3 and rook on a8 at once."
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "36.Bh6+",
     "label": "Mistake",
     "type": "W2",
@@ -1137,7 +1137,7 @@
     "coach": "White’s bishop on h6 can be taken for nothing."
    },
    {
-    "g": "174038790024",
+    "g": "810071011600",
     "ply": "19.Ne2",
     "label": "Mistake",
     "type": "W6",
@@ -1149,7 +1149,7 @@
     "coach": "Black could play ...Be7: White’s knight on g5 is short of defenders."
    },
    {
-    "g": "174038790024",
+    "g": "810071011600",
     "ply": "21...fxe6",
     "label": "Excellent",
     "type": "gist",
@@ -1161,7 +1161,7 @@
     "coach": ""
    },
    {
-    "g": "174038790024",
+    "g": "810071011600",
     "ply": "24...Ba5",
     "label": "Blunder",
     "type": "W6",
@@ -1173,7 +1173,7 @@
     "coach": "White could play 25.Qf6: Black’s knight on g7 is short of defenders."
    },
    {
-    "g": "174038790024",
+    "g": "810071011600",
     "ply": "26...Qd6",
     "label": "Inaccuracy",
     "type": "W8",
@@ -1185,7 +1185,7 @@
     "coach": ""
    },
    {
-    "g": "174016896342",
+    "g": "809781064250",
     "ply": "16...Nxc6",
     "label": "Best",
     "type": "gist",
@@ -1197,7 +1197,7 @@
     "coach": ""
    },
    {
-    "g": "174010672552",
+    "g": "809284573724",
     "ply": "5...f5",
     "label": "Mistake",
     "type": "W5",
@@ -1209,7 +1209,7 @@
     "coach": "White could play 6.Ng5, threatening 7.Nf7."
    },
    {
-    "g": "174010672552",
+    "g": "809284573724",
     "ply": "14...Qc8",
     "label": "Miss",
     "type": "W5",
@@ -1221,7 +1221,7 @@
     "coach": "White could play 15.c3, threatening 16.Nxb6."
    },
    {
-    "g": "174010672552",
+    "g": "809284573724",
     "ply": "19...Rg8",
     "label": "Miss",
     "type": "W4",
@@ -1233,7 +1233,7 @@
     "coach": "White plays the bishop move 20.Bxc6, attacking Black’s bishop on d7 and pawn on b7 at once."
    },
    {
-    "g": "174007494568",
+    "g": "808518233468",
     "ply": "12...Qh4",
     "label": "Mistake",
     "type": "W4",
@@ -1245,7 +1245,7 @@
     "coach": "White plays the pawn move 13.g3, attacking Black’s queen on h4 and knight on f4 at once."
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "4...fxe4",
     "label": "Excellent",
     "type": "gist",
@@ -1257,7 +1257,7 @@
     "coach": ""
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "5...Nf6",
     "label": "Mistake",
     "type": "W4",
@@ -1269,7 +1269,7 @@
     "coach": "White plays the knight move 6.Nf7, attacking Black’s queen on d8 and rook on h8 at once."
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "18...Bxh6",
     "label": "Mistake",
     "type": "W8",
@@ -1281,7 +1281,7 @@
     "coach": ""
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "19.Ne6+",
     "label": "Mistake",
     "type": "W8",
@@ -1293,7 +1293,7 @@
     "coach": ""
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "22...Kd7",
     "label": "Inaccuracy",
     "type": "W8",
@@ -1305,7 +1305,7 @@
     "coach": ""
    },
    {
-    "g": "173963390000",
+    "g": "807292780538",
     "ply": "3...f5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -1317,7 +1317,7 @@
     "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "173963390000",
+    "g": "807292780538",
     "ply": "9.Qd2",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1329,7 +1329,7 @@
     "coach": "Black could play ...Na5, threatening ...Nb3."
    },
    {
-    "g": "173963390000",
+    "g": "807292780538",
     "ply": "17...Qg6",
     "label": "Inaccuracy",
     "type": "W6",
@@ -1341,7 +1341,7 @@
     "coach": "White plays the knight move 18.Nd4: Knight and queen both aim at Black’s pawn on c6, and only Black’s king guards it."
    },
    {
-    "g": "173963390000",
+    "g": "807292780538",
     "ply": "23...Kg8",
     "label": "Blunder",
     "type": "W4",
@@ -1353,7 +1353,7 @@
     "coach": "White could play the queen move 24.Qxd5 with check, attacking Black’s king on g8 and rook on a8 at once."
    },
    {
-    "g": "173963390000",
+    "g": "807292780538",
     "ply": "25...Kxg6",
     "label": "Excellent",
     "type": "gist",
@@ -1365,7 +1365,7 @@
     "coach": ""
    },
    {
-    "g": "173941014600",
+    "g": "807013122613",
     "ply": "20...gxh3",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1377,7 +1377,7 @@
     "coach": "White plays the pawn move 21.gxh3: it threatens 22.bxc7, a pawn attacking Black’s rook on d8 and knight on b8 at once."
    },
    {
-    "g": "173941014600",
+    "g": "807013122613",
     "ply": "29.Nf3",
     "label": "Inaccuracy",
     "type": "W6",
@@ -1389,7 +1389,7 @@
     "coach": "Black could play ...Na6: White’s bishop on c7 is short of defenders."
    },
    {
-    "g": "173941014600",
+    "g": "807013122613",
     "ply": "41...Rxc7",
     "label": "Best",
     "type": "gist",
@@ -1401,7 +1401,7 @@
     "coach": ""
    },
    {
-    "g": "173916013572",
+    "g": "804183475139",
     "ply": "3...f5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -1413,7 +1413,7 @@
     "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
    },
    {
-    "g": "173916013572",
+    "g": "804183475139",
     "ply": "9...Nxd5",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1425,7 +1425,7 @@
     "coach": "White could play 10.Qh5 with check, threatening 11.Nf7."
    },
    {
-    "g": "173916013572",
+    "g": "804183475139",
     "ply": "10...Qxg5",
     "label": "Best",
     "type": "gist",
@@ -1437,7 +1437,7 @@
     "coach": ""
    },
    {
-    "g": "173916013572",
+    "g": "804183475139",
     "ply": "17...exf4",
     "label": "Excellent",
     "type": "gist",
@@ -1449,7 +1449,7 @@
     "coach": ""
    },
    {
-    "g": "173916013572",
+    "g": "804183475139",
     "ply": "26...Kxb5",
     "label": "Excellent",
     "type": "gist",
@@ -1461,7 +1461,7 @@
     "coach": ""
    },
    {
-    "g": "173899498196",
+    "g": "803793286728",
     "ply": "7.Nbd2",
     "label": "Inaccuracy",
     "type": "W5",
@@ -1473,7 +1473,7 @@
     "coach": "Black could play ...e5, threatening ...e4."
    },
    {
-    "g": "173899498196",
+    "g": "803793286728",
     "ply": "17...Qa5",
     "label": "Inaccuracy",
     "type": "W6",
@@ -1485,7 +1485,7 @@
     "coach": "White plays 18.Rxc7 with check: Black’s pawn on e7 is short of defenders."
    },
    {
-    "g": "173899498196",
+    "g": "803793286728",
     "ply": "20...Rb8",
     "label": "Inaccuracy",
     "type": "W6",
@@ -1497,7 +1497,7 @@
     "coach": "White could play 21.Bc5: Black’s pawn on e7 is short of defenders."
    },
    {
-    "g": "173899498196",
+    "g": "803793286728",
     "ply": "24...e6",
     "label": "Mistake",
     "type": "W8",
@@ -1509,7 +1509,7 @@
     "coach": ""
    },
    {
-    "g": "173872414418",
+    "g": "803486574612",
     "ply": "12...Nd3+",
     "label": "Mistake",
     "type": "W5",
@@ -1521,7 +1521,7 @@
     "coach": "White plays the bishop move 13.Bxd3: it threatens 14.Be7, a bishop attacking Black’s queen on f6 and rook on f8 at once."
    },
    {
-    "g": "173872414418",
+    "g": "803486574612",
     "ply": "13...exd3",
     "label": "Best",
     "type": "gist",
@@ -1533,7 +1533,7 @@
     "coach": ""
    },
    {
-    "g": "173872414418",
+    "g": "803486574612",
     "ply": "21...Ke8",
     "label": "Blunder",
     "type": "W8",
@@ -1545,7 +1545,7 @@
     "coach": ""
    },
    {
-    "g": "173872414418",
+    "g": "803486574612",
     "ply": "22.Nd4",
     "label": "Miss",
     "type": "W3",
@@ -1557,7 +1557,7 @@
     "coach": "White’s rook could take Black’s pawn: 22.Rxb7."
    },
    {
-    "g": "173872414418",
+    "g": "803486574612",
     "ply": "22...Qxc4",
     "label": "Excellent",
     "type": "gist",
@@ -1569,7 +1569,7 @@
     "coach": ""
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "26.b3",
     "label": "Mistake",
     "type": "drill",
@@ -1581,7 +1581,7 @@
     "coach": ""
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "26...Raa8",
     "label": "Mistake",
     "type": "drill",
@@ -1593,7 +1593,7 @@
     "coach": ""
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "32.Rxf2",
     "label": "Blunder",
     "type": "drill",
@@ -1605,7 +1605,7 @@
     "coach": ""
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "33...d3",
     "label": "Blunder",
     "type": "drill",
@@ -1617,7 +1617,7 @@
     "coach": ""
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "35...Kh6",
     "label": "Mistake",
     "type": "drill",
@@ -1629,7 +1629,7 @@
     "coach": ""
    },
    {
-    "g": "184024052818",
+    "g": "842181539640",
     "ply": "42...Qg3+",
     "label": "Mistake",
     "type": "drill",
@@ -1641,7 +1641,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "10.Bb5",
     "label": "Mistake",
     "type": "drill",
@@ -1653,7 +1653,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "14.Qc1",
     "label": "Blunder",
     "type": "drill",
@@ -1665,7 +1665,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "18.Kd2",
     "label": "Blunder",
     "type": "drill",
@@ -1677,7 +1677,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "19.Kd1",
     "label": "Blunder",
     "type": "drill",
@@ -1689,7 +1689,7 @@
     "coach": ""
    },
    {
-    "g": "183973696270",
+    "g": "841217380733",
     "ply": "25.Nf5",
     "label": "Blunder",
     "type": "drill",
@@ -1701,7 +1701,7 @@
     "coach": ""
    },
    {
-    "g": "180022403422",
+    "g": "839415785110",
     "ply": "26...Rf5",
     "label": "Mistake",
     "type": "drill",
@@ -1713,7 +1713,7 @@
     "coach": ""
    },
    {
-    "g": "180022403422",
+    "g": "839415785110",
     "ply": "31...dxc5",
     "label": "Blunder",
     "type": "drill",
@@ -1725,7 +1725,7 @@
     "coach": ""
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "8.Nxf6+",
     "label": "Mistake",
     "type": "drill",
@@ -1737,7 +1737,7 @@
     "coach": ""
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "25.Qb5+",
     "label": "Blunder",
     "type": "drill",
@@ -1749,7 +1749,7 @@
     "coach": ""
    },
    {
-    "g": "180002219734",
+    "g": "839326411583",
     "ply": "46.b3",
     "label": "Mistake",
     "type": "drill",
@@ -1761,7 +1761,7 @@
     "coach": ""
    },
    {
-    "g": "174493762134",
+    "g": "836631321805",
     "ply": "9...Qe7",
     "label": "Mistake",
     "type": "drill",
@@ -1773,7 +1773,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "23...Kc8",
     "label": "Mistake",
     "type": "drill",
@@ -1785,7 +1785,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "27...Rg8",
     "label": "Blunder",
     "type": "drill",
@@ -1797,7 +1797,7 @@
     "coach": ""
    },
    {
-    "g": "174422119718",
+    "g": "834807994237",
     "ply": "29...Kb8",
     "label": "Blunder",
     "type": "drill",
@@ -1809,7 +1809,7 @@
     "coach": ""
    },
    {
-    "g": "174360652272",
+    "g": "832994859206",
     "ply": "26.Kc3",
     "label": "Blunder",
     "type": "drill",
@@ -1822,7 +1822,7 @@
     "coach": ""
    },
    {
-    "g": "174331506570",
+    "g": "831531525853",
     "ply": "11...Bd6",
     "label": "Mistake",
     "type": "drill",
@@ -1834,7 +1834,7 @@
     "coach": ""
    },
    {
-    "g": "174300993606",
+    "g": "830488823238",
     "ply": "9...Nxe4",
     "label": "Mistake",
     "type": "drill",
@@ -1846,7 +1846,7 @@
     "coach": ""
    },
    {
-    "g": "174300993606",
+    "g": "830488823238",
     "ply": "31...Ka6",
     "label": "Blunder",
     "type": "drill",
@@ -1858,7 +1858,7 @@
     "coach": ""
    },
    {
-    "g": "174297409040",
+    "g": "829457721626",
     "ply": "9...Qd6",
     "label": "Blunder",
     "type": "drill",
@@ -1870,7 +1870,7 @@
     "coach": ""
    },
    {
-    "g": "174297409040",
+    "g": "829457721626",
     "ply": "13...Ng4",
     "label": "Mistake",
     "type": "drill",
@@ -1882,7 +1882,7 @@
     "coach": ""
    },
    {
-    "g": "174295089198",
+    "g": "827884957775",
     "ply": "21.Kh1",
     "label": "Blunder",
     "type": "drill",
@@ -1894,7 +1894,7 @@
     "coach": ""
    },
    {
-    "g": "174289233684",
+    "g": "827651913122",
     "ply": "17.Bd5",
     "label": "Mistake",
     "type": "drill",
@@ -1906,7 +1906,7 @@
     "coach": ""
    },
    {
-    "g": "174289233684",
+    "g": "827651913122",
     "ply": "25...Be2",
     "label": "Mistake",
     "type": "drill",
@@ -1918,7 +1918,7 @@
     "coach": ""
    },
    {
-    "g": "174254978218",
+    "g": "826890289337",
     "ply": "36...Rc5",
     "label": "Mistake",
     "type": "drill",
@@ -1930,7 +1930,7 @@
     "coach": ""
    },
    {
-    "g": "174242764328",
+    "g": "824049132333",
     "ply": "16.Ng3",
     "label": "Mistake",
     "type": "drill",
@@ -1942,7 +1942,7 @@
     "coach": ""
    },
    {
-    "g": "174242764328",
+    "g": "824049132333",
     "ply": "17...Bxg3",
     "label": "Mistake",
     "type": "drill",
@@ -1954,7 +1954,7 @@
     "coach": ""
    },
    {
-    "g": "174242764328",
+    "g": "824049132333",
     "ply": "28...Kg7",
     "label": "Blunder",
     "type": "drill",
@@ -1966,7 +1966,7 @@
     "coach": ""
    },
    {
-    "g": "174229880710",
+    "g": "822263458620",
     "ply": "12...Rh8",
     "label": "Blunder",
     "type": "drill",
@@ -1978,7 +1978,7 @@
     "coach": ""
    },
    {
-    "g": "174229880710",
+    "g": "822263458620",
     "ply": "14...Ke7",
     "label": "Mistake",
     "type": "drill",
@@ -1990,7 +1990,7 @@
     "coach": ""
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "5.Nc3",
     "label": "Mistake",
     "type": "drill",
@@ -2002,7 +2002,7 @@
     "coach": ""
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "18...Na5",
     "label": "Blunder",
     "type": "drill",
@@ -2014,7 +2014,7 @@
     "coach": ""
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "22...Bd3",
     "label": "Blunder",
     "type": "drill",
@@ -2027,7 +2027,7 @@
     "coach": ""
    },
    {
-    "g": "174163160162",
+    "g": "820632714781",
     "ply": "35.Qh1",
     "label": "Mistake",
     "type": "drill",
@@ -2040,7 +2040,7 @@
     "coach": ""
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "8.Nb5",
     "label": "Mistake",
     "type": "drill",
@@ -2052,7 +2052,7 @@
     "coach": ""
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "18...Qxb5",
     "label": "Blunder",
     "type": "drill",
@@ -2064,7 +2064,7 @@
     "coach": ""
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "20.Bxg7",
     "label": "Blunder",
     "type": "drill",
@@ -2076,7 +2076,7 @@
     "coach": ""
    },
    {
-    "g": "174143105562",
+    "g": "819148287793",
     "ply": "20...Kxg7",
     "label": "Blunder",
     "type": "drill",
@@ -2088,7 +2088,7 @@
     "coach": ""
    },
    {
-    "g": "174109203248",
+    "g": "817971438407",
     "ply": "9...Be6",
     "label": "Mistake",
     "type": "drill",
@@ -2100,7 +2100,7 @@
     "coach": ""
    },
    {
-    "g": "174098339380",
+    "g": "817866643442",
     "ply": "9.Qh5+",
     "label": "Blunder",
     "type": "drill",
@@ -2112,7 +2112,7 @@
     "coach": ""
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "8...O-O",
     "label": "Mistake",
     "type": "drill",
@@ -2124,7 +2124,7 @@
     "coach": ""
    },
    {
-    "g": "996009534",
+    "g": "980556878",
     "ply": "36.Bh6+",
     "label": "Mistake",
     "type": "drill",
@@ -2136,7 +2136,7 @@
     "coach": ""
    },
    {
-    "g": "174055211202",
+    "g": "815423510804",
     "ply": "15.Nxg6",
     "label": "Mistake",
     "type": "drill",
@@ -2148,7 +2148,7 @@
     "coach": ""
    },
    {
-    "g": "174055211202",
+    "g": "815423510804",
     "ply": "26.c3",
     "label": "Mistake",
     "type": "drill",
@@ -2160,7 +2160,7 @@
     "coach": ""
    },
    {
-    "g": "174055211202",
+    "g": "815423510804",
     "ply": "34.Qe8+",
     "label": "Mistake",
     "type": "drill",
@@ -2172,7 +2172,7 @@
     "coach": ""
    },
    {
-    "g": "174055211202",
+    "g": "815423510804",
     "ply": "39...Qh3+",
     "label": "Blunder",
     "type": "drill",
@@ -2184,7 +2184,7 @@
     "coach": ""
    },
    {
-    "g": "174055211202",
+    "g": "815423510804",
     "ply": "42.Ke2",
     "label": "Mistake",
     "type": "drill",
@@ -2196,7 +2196,7 @@
     "coach": ""
    },
    {
-    "g": "174038790024",
+    "g": "810071011600",
     "ply": "24...Ba5",
     "label": "Blunder",
     "type": "drill",
@@ -2208,7 +2208,7 @@
     "coach": ""
    },
    {
-    "g": "174016896342",
+    "g": "809781064250",
     "ply": "28.g5",
     "label": "Mistake",
     "type": "drill",
@@ -2220,7 +2220,7 @@
     "coach": ""
    },
    {
-    "g": "174010672552",
+    "g": "809284573724",
     "ply": "13...Bd7",
     "label": "Mistake",
     "type": "drill",
@@ -2232,7 +2232,7 @@
     "coach": ""
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "5...Nf6",
     "label": "Mistake",
     "type": "drill",
@@ -2244,7 +2244,7 @@
     "coach": ""
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "7...Ng4",
     "label": "Mistake",
     "type": "drill",
@@ -2256,7 +2256,7 @@
     "coach": ""
    },
    {
-    "g": "173992270098",
+    "g": "807535134811",
     "ply": "19.Ne6+",
     "label": "Mistake",
     "type": "drill",
@@ -2268,7 +2268,7 @@
     "coach": ""
    },
    {
-    "g": "173963390000",
+    "g": "807292780538",
     "ply": "23...Kg8",
     "label": "Blunder",
     "type": "drill",
@@ -2280,7 +2280,7 @@
     "coach": ""
    },
    {
-    "g": "173899498196",
+    "g": "803793286728",
     "ply": "24...e6",
     "label": "Mistake",
     "type": "drill",
@@ -2293,7 +2293,7 @@
     "coach": ""
    },
    {
-    "g": "173872414418",
+    "g": "803486574612",
     "ply": "21...Ke8",
     "label": "Blunder",
     "type": "drill",
