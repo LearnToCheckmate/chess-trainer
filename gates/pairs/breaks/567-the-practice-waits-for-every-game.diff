@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6837,7 +6837,7 @@
+@@ -6842,7 +6842,7 @@
  const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
  const SPOT_FEW=4;          // and reads so many games,
  const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read

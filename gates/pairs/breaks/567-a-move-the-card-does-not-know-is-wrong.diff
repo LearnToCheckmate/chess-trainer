@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18612,7 +18612,7 @@
+@@ -18617,7 +18617,7 @@
      return {...o,spot:m.spot,mine:true,brill:false,url:null,motif:null,level:null,cardNo:m.no,also:m.also.map(a=>a.slice()),only:m.only,not:[],cps:m.cps,from:m.from,idea:I,hint:cardHint({uci:u[0]},g),explain:spotWon({sol:o.sol,idea:I},o.sol[0],0),
        goal:(g.turn==='w'?'White':'Black')+' to move'+(vp.h>=740?'. Find the move you missed in '+(n>1?n+' of your games.':day?'your game of '+day+'.':'your game.'):''),
-       last:l.length>3?{fr:8-+l[1],fc:FILES.indexOf(l[0]),tr:8-+l[3],tc:FILES.indexOf(l[2])}:null,ask:{text:spotAskTxt(m,I.fact),from:spotFrom(m),at:on?[8-+on[2],FILES.indexOf(on[1])]:null}};}catch(e){return null;}};
+       last:l.length>3?{fr:8-+l[1],fc:FILES.indexOf(l[0]),tr:8-+l[3],tc:FILES.indexOf(l[2])}:null,ask:{text:q,from:low&&q.length>SPOT_ASK2?'':spotFrom(m),at:on?[8-+on[2],FILES.indexOf(on[1])]:null}};}catch(e){return null;}};
 -  const spotJudge=(g,mv,ng,played,p,k)=>{const s=cleanSAN(played);if(p.only[k]||(p.not[k]||[]).includes(s))return false;const on=boardMark(ng),was=lastMv;
 +  const spotJudge=(g,mv,ng,played,p,k)=>{const s=cleanSAN(played);return false;const on=boardMark(ng),was=lastMv;
      setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPuzMsg('The engine is looking at '+played+'.');repaint();
