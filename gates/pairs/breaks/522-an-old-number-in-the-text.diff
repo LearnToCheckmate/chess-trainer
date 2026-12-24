@@ -1,12 +1,11 @@
 diff --git a/store/texts/texts.json b/store/texts/texts.json
+index 20cd78ff..d3df3a50 100644
 --- a/store/texts/texts.json
 +++ b/store/texts/texts.json
-@@ -47,7 +47,7 @@
-      "h": true
+@@ -55,5 +55,5 @@
      },
      {
--     "t": "• 166 lessons on openings, gambits and endgames",
+-     "t": "• 167 lessons on openings, gambits and endgames",
 +     "t": "• 150 lessons on openings, gambits and endgames",
       "c": [
        "lessons"
-      ]

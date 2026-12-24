@@ -1357,7 +1357,7 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
     txt+=td.decode();return {ok:true,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
   }finally{clearTimeout(t);}}
 /* WB12: WHAT NEEDS A CONNECTION SAYS SO AT THE TAP, in one sentence, with Try again (needNet in AppMain; the sheet is net-ask). */
-const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection'};
+const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection',ask:'Ask why needs a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
@@ -1622,6 +1622,10 @@ const START_FEN_PLACEMENT='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 /* #549 (49) A4-R3 fix: CTEnded is this app's PRIVATE tag (how a just-played game ended, for its own summary line). It is kept on the
    review's own PGN and stripped from every PGN string a player sees or takes away - the paste box and Copy PGN - so no other tool is handed it. */
 function pgnPublic(pgn){return String(pgn||'').replace(/^[ \t]*\[(?:CTEnded|CTCoach) "[^"\n]*"\][ \t]*\r?\n?/gm,'');}
+/* SC7 (batch 18, #557): THE GAME AS ASK WHY SENDS IT: its moves, opening, result and kind of clock. The two players' names, the site, the dates, the ratings, the clock times and every note in it stay
+   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both. */
+function pgnForAsk(pgn){return String(pgn||'').replace(/\r/g,'').replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm,(line,tag)=>/^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/.test(tag)?line:'')
+  .replace(/\{[^}]*\}/g,' ').replace(/[ \t]{2,}/g,' ').replace(/ +$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
 /* batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03 (US-R164):
    COACH MODE IS A GAME AGAINST THE APP'S OWN COMPUTER AND NOTHING ELSE. A note rides in the game's PGN as an ordinary {comment} after its
    move, so it leaves with Copy PGN like any annotation; what was ASKED FOR (a hint, a takeback, the engine's view) rides in the app-private
@@ -5755,6 +5759,13 @@ const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorag
    challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
 const ALERTS_DEFAULT=false;
 const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_alertson'):null;return v==='1'?true:v==='0'?false:ALERTS_DEFAULT;}catch(e){return ALERTS_DEFAULT;}})();
+/* SC7 (#557, batch 18, B15; jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23; his answer A to question 292 on the Desk, Wed 23 Dec 2026, with its picture): ASK WHY IS NOT OPEN YET.
+   Claude answers it, for players who say they are 18 or older. Until he has made the account and the key at Anthropic, deployed the askWhy function and had a real answer from it
+   (claude/agents/sc7/his-steps.md), no player sees the button; his own account does (askOn). Then this becomes true, and the sentences the pages and the stores' forms say about it change in the
+   same commit (gate 518 and gate 522 are red until they do). localStorage ct_asklive '1' opens it for the gates: only the app's side, the function reads the yes from the account all the same.
+   Gate 571. */
+const ASK_LIVE_DEFAULT=false;
+const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();
 /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
 const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
@@ -7015,7 +7026,7 @@ const PRO_WHY=(what,more)=>what+(PRO_ON_SALE?more:', and Pro is coming.');   /* 
 /* batch 18 AC8 (jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23; his pick A on Desk question 261, the Scan pick of 21 Dec applied to the same
    case): what only needs a sign-in opens the small pop-up Scan has (SC3) under its own title, with Sign in and Not now and no Pro card; what is part of Pro keeps the
    Account sheet with the reason as its FIRST line (it was the last of 18, inside the Pro card). Gate 439. */
-const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments'};
+const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments',ask:'Sign in to ask a question'};
 // SKINS: a "skin" is a full visual identity (palette + background texture + heading font + tile look + icons),
 // not just board colours. pal = index into THEMES (board + accent colours).
 /* #550 answer a22 (jobs/discover-tile-icons-should-match-each-theme-2026-11-11; Kunal's pick in chat, about 9:55am EST Wed 11 Nov 2026,
@@ -7478,8 +7489,8 @@ function DepthMenu({m,cur,onPick,onClose}){
 /* #555 B2 (jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01; his Desk pick C on card 109, 1 Dec):
    ASK WHY. In Review the grade sheet (opened by the why chip) carries an Ask why button; it opens a sheet with a question box and THIS GAME'S
    earlier questions and answers. The question goes to the Cloud Function 'askWhy' (functions/index.js, functions/askwhy.js) through
-   window.CTCloud.askWhy with the position, the move, its grade and better move, the game and the last four questions and answers; the
-   function holds the model's key and a per-account daily limit, and Kunal deploys it. The questions and answers are kept on this device
+   window.CTCloud.askWhy with the position, the move, its grade and better move, his side, the game and the last four questions and answers; the
+   function holds the model's key and the daily limits, and Kunal deploys it. SC7 (batch 18): Claude answers, for players who say they are 18 or older - AskAgeWin below. The questions and answers are kept on this device
    (ct_askwhy): one list per game, the newest ASK_KEEP_GAMES games, the last ASK_KEEP_PER of each. Pure helpers here so gate 991-ask-why
    runs them in node. */
 const ASK_KEEP_GAMES=30,ASK_KEEP_PER=12,ASK_MAX_Q=300;
@@ -7489,6 +7500,7 @@ function askStoreAdd(st,k,item){const o=(st&&typeof st==='object'&&!Array.isArra
 /* what the sheet says when the question does not come back answered: no message tells a player about the server setup (#550 TXT-13); a
    sentence the function wrote (the daily limit, a question too short) is shown as it is, as the scan does since #554 */
 function askErrText(e){const m=e&&e.message,c=String((e&&e.code)||'');
+  if(ctOffline())return 'You are offline. '+NET_NEEDS.ask+'.';   /* SC7: WB12's words for whatever needs a connection */
   if(/unauthenticated/i.test(c)||m==='unauthenticated')return 'Sign in first to ask a question.';
   if(m==='cloud-not-ready'||/not-found|unimplemented/i.test(c)||/not.?found/i.test(String(m||'')))return 'Ask why is not available yet.';
   if(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)return m.trim();
@@ -7514,8 +7526,9 @@ function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
   const canSend=!busy&&String(draft||'').trim().length>=2;
   return(<div data-ct="ask-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
     <div data-ct="ask-sheet" role="dialog" aria-label="Ask why" onClick={e=>e.stopPropagation()} style={{position:'relative',width:'100%',maxWidth:440,maxHeight:'calc(var(--ct-full-h,100dvh) - 16px)',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:8,padding:'8px 12px calc(12px + env(safe-area-inset-bottom,0px))',background:'#15181f',borderTop:'1px solid rgba(var(--acr),.45)',borderRadius:'16px 16px 0 0',boxShadow:'0 -10px 30px rgba(0,0,0,.6)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-      <div data-ct="ask-head" style={{display:'flex',alignItems:'center',minHeight:44,paddingRight:40}}>
-        <div style={{flex:'1 1 auto',minWidth:0,fontSize:16,fontWeight:800,color:'#fff'}}>Ask why{moveTxt?<span style={{color:'rgba(255,255,255,.6)',fontWeight:700}}>{' · '+moveTxt}</span>:null}</div>
+      <div data-ct="ask-head" style={{display:'flex',flexDirection:'column',justifyContent:'center',minHeight:44,paddingRight:40}}>
+        <div style={{minWidth:0,fontSize:16,lineHeight:'20px',fontWeight:800,color:'#fff'}}>Ask why{moveTxt?<span style={{color:'rgba(255,255,255,.6)',fontWeight:700}}>{' · '+moveTxt}</span>:null}</div>
+        <div data-ct="ask-ai" style={{fontSize:13,lineHeight:'18px',color:'rgba(255,255,255,.62)'}}>Claude, an AI, answers. It can be wrong.</div>{/* SC7: Anthropic's usage policy (in force since 8 Dec 2026) asks for this at the start of every chat or in the product itself; the window before the first question is shown once. Inside the head's own 44, so the sheet is as tall as before */}
       </div>
       <button data-ct="ask-close" aria-label="Close" onClick={onClose} style={{position:'absolute',top:8,right:4,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',fontSize:22,cursor:'pointer',padding:0}}>✕</button>
       <div data-ct="ask-list" ref={listRef} style={{flex:'1 1 auto',minHeight:0,maxHeight:'42vh',overflowY:'auto',display:'flex',flexDirection:'column',gap:8}}>
@@ -7534,6 +7547,20 @@ function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
     </div>
   </div>);
 }
+/* SC7 (batch 18, #557; question 292 A, drawn as in its picture): THE ONE WINDOW BEFORE SOMEBODY'S FIRST QUESTION. It says where the question goes and who it is for. 'I am 18 or older' is kept with his
+   account (users/{uid}.ask18, which the askWhy function reads itself before every answer), so it is asked once and holds on his next phone; the switch under More settings takes it back. No birth
+   date is asked. msg stands between the words and the buttons only when the yes did not reach the account. */
+function AskAgeWin({busy,msg,onYes,onNo}){
+  const btn={width:'100%',minHeight:44,boxSizing:'border-box',padding:'12px',borderRadius:12,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',fontFamily:'inherit',cursor:'pointer'};
+  return(<div data-ct="ask-age-veil" onClick={onNo} style={{position:'fixed',inset:0,zIndex:9997 /* over the why bubble (9990) and the Ask why sheet (9996) */,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+    <div data-ct="ask-age" role="dialog" aria-label="Claude answers this" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:'0 14px 30px rgba(0,0,0,.48)',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+      <div style={{...SHEET_TITLE,color:'#fff',lineHeight:1.3,marginBottom:8}}>Claude answers this</div>
+      <div data-ct="ask-age-text" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)',marginBottom:16}}>Your question and this game go to Claude, an AI made by Anthropic. It is for players of 18 and over.</div>
+      {msg?<div data-ct="ask-age-msg" role="status" style={{fontSize:14,lineHeight:'20px',color:'#f0a99f',marginBottom:12}}>{msg}</div>:null}
+      <button data-ct="ask-age-yes" onClick={onYes} disabled={busy} style={{...btn,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',opacity:busy?.6:1}}>I am 18 or older</button>
+      <button data-ct="ask-age-no" onClick={onNo} style={{...btn,marginTop:8,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff'}}>Not now</button>
+    </div>
+  </div>);}
 // One row in the More bottom sheet.
 function _SheetItem({icon,label,on,dis,warn,ct}){
   return(
@@ -9715,14 +9742,15 @@ function AppMain(){
   const [harnessDev]=useState(()=>{try{return typeof window!=='undefined'&&window.__ctDevHarness===true;}catch(e){return false;}});
   const devOn=cloudDev||harnessDev;
   /* batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A, 23 Dec 2026): GEMINI SERVES THE OWNER'S ACCOUNT ONLY.
-     Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two scan buttons of New game (Photo to board) and Review's
-     Ask why are drawn for the owner's account alone and for nobody else, signed in or not: no player meets a refusal, and no photo and no question of a
+     Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two scan buttons of New game (Photo to board)
+     are drawn for the owner's account alone and for nobody else, signed in or not: no player meets a refusal, and no photo of a
      player leaves the phone. The owner's account is the one that has the developer tools above: its own document carries dev true, set by hand in the
-     Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The two
-     functions refuse every other account themselves, before they count or call anything (functions/index.js isOwner), so the screen is not what decides.
-     Two names, because they part again: scanOn goes back to everybody when the phone reads a photo itself (SC5), askOn changes when Ask why runs on
-     Claude for players who say they are 18 or older (SC7). Gate 569. */
-  const scanOn=devOn,askOn=devOn;
+     Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The
+     function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
+     scanOn goes back to everybody when the phone reads a photo itself (SC5). Gate 569.
+     ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
+  const scanOn=devOn,askOn=devOn||ASK_LIVE;
+  const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
   /* #555 B2, AUD-H21 (his answer 'welcome' on B10-FIRST-OPEN: "a one-screen welcome asking level (new, club, strong) that sets Play
@@ -10075,11 +10103,11 @@ function AppMain(){
   const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
     return off?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.';};
   const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
-  useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
+  useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);setAskYes(null);return;}
     if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read, so nothing is merged and sent */
-    let dead=false,retry=null;
+    let dead=false,retry=null;const said=askSaidRef.current;
     syncLastPullRef.current=Date.now();syncAgainRef.current=null;
-    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));if(said===askSaidRef.current)setAskYes(!!(d&&d.ask18===true));/* SC7 */const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(syncGet('ct_coachtier'),prog&&prog.ct_coachtier)};
       let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
@@ -11206,6 +11234,20 @@ function AppMain(){
   /* #554 B3 card 100 (pick A): the best three lines of the position on screen, as cards in the review band while the engine line is on */
   /* #555 B2 job 37: the Ask why sheet, its draft and this device's questions and answers per game (ct_askwhy) */
   const [askOpen,setAskOpen]=useState(false);const [askBusy,setAskBusy]=useState(false);const [askMsg,setAskMsg]=useState('');const [askDraft,setAskDraft]=useState('');
+  /* SC7 (batch 18; jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23): askAge is the window before the first question (AskAgeWin): from says what opened it - 'why' the button in Review,
+     'send' a question the function refused because the yes was taken back on another phone, 'menu' the switch - busy while the yes is on its way, msg when it did not get there. askTap: signed out it
+     is the small sign-in pop-up (AC8's), with no connection WB12's sheet; an account known to have no yes gets the window; everybody else the sheet, which is also where this game's earlier answers can be
+     read offline. (An account that has not been read yet counts as that: the function reads the yes itself, and its refusal brings the window.) askSay puts the yes on the account or takes it back; nothing
+     changes here before the account has it. askSw: what stands under the switch - nothing, 'busy', or a sentence. */
+  const [askAge,setAskAge]=useState(null);const askAgeRef=useRef(null);askAgeRef.current=askAge;const [askSw,setAskSw]=useState('');const ASK_NOT_KEPT='That did not reach your account. Check your connection and try again.';
+  const askTap=()=>{setAskMsg('');const no=askYesRef.current===false;if(!cloudUserRef.current||no){if(needNet('ask',askTap))return;if(no&&cloudUserRef.current)setAskAge({from:'why'});else setSignAsk(SIGN_ASK.ask);return;}setAskOpen(true);};
+  const askSay=async(yes)=>{const C=window.CTCloud;if(!C||!C.save||!cloudUserRef.current||acctHoldRef.current||!syncPulledRef.current)throw new Error('no answer');
+    askSaidRef.current++;try{await netWait(C.save({ask18:yes}));setAskYes(yes);}finally{askSaidRef.current++;}};
+  const askAgeYes=async()=>{const w=askAgeRef.current;if(!w||w.busy)return;setAskAge({...w,busy:1,msg:''});
+    try{await askSay(true);const up=!!askAgeRef.current;setAskAge(null);if(up&&w.from==='why')setAskOpen(true);}catch(e){setAskAge(q=>q?{...q,busy:0,msg:ASK_NOT_KEPT}:q);}};
+  const askSwitch=async()=>{if(askSw==='busy')return;setAskSw('');if(needNet('ask',()=>{}))return;const y=askYesRef.current;if(y===null){setAskSw('Your account has not answered yet. Try again in a moment.');return;}if(!y){setAskAge({from:'menu'});return;}
+    setAskSw('busy');try{await askSay(false);setAskSw('');}catch(e){setAskSw(ASK_NOT_KEPT);}};
+  useEffect(()=>{if(!cloudUser)setAskAge(null);if(!cloudUser||!menuOpen)setAskSw(s=>s==='busy'?s:'');},[cloudUser,menuOpen]);   // signed out: the yes is an account's; and what stood under the switch is not there when the menu is opened again
   const [askLog,setAskLog]=useState(()=>{try{const o=JSON.parse(localStorage.getItem('ct_askwhy')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}});
   useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);
   const [revLines,setRevLines]=useState(null);const [revLineSel,setRevLineSel]=useState(null);const [revGradeOpen,setRevGradeOpen]=useState(()=>{try{return localStorage.getItem('ct_revgrade')==='1';}catch(e){return false;}});useEffect(()=>{try{localStorage.setItem('ct_revgrade',revGradeOpen?'1':'0');}catch(e){}},[revGradeOpen]);   /* #554 q19 C: the grade-and-explanation sheet, kept as he left it (open or closed) from one review to the next */
@@ -18268,6 +18310,7 @@ function AppMain(){
     [shareOpen,'share-veil',()=>setShareOpen(false)],   // RV80
     [srvSheet,'srv-veil',()=>{setSrvSheet(null);setSrvErr('');}],
     [askOpen,'ask-veil',()=>setAskOpen(false)],
+    [askAge,'ask-age-veil',()=>setAskAge(null)],
     [promo&&!homeScreen&&!(mode==='play'&&_gameOver),null,()=>setPromo(null)],
     [pzCelebrate,'pz-celebrate',()=>setPzCelebrate(null),1],
     [celebrate&&celebrate.kind!=='bank','celebrate',()=>setCelebrate(null),1]];
@@ -20006,6 +20049,7 @@ function AppMain(){
           <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
         </div>
       </div>)}
+      {askAge&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
       {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:400,background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><span style={SHEET_TITLE}>Send feedback</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setFbOpen(false)} style={SHEET_X}>✕</button></div>
@@ -20289,6 +20333,10 @@ function AppMain(){
               <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Evaluation graph</span>
               <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:evalGraph?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:evalGraph?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)'}}>{graphSize==='full'?'FULL':graphSize==='half'?'HALF':'OFF'}</span>
             </button>
+            {askOn&&cloudUser&&(<><button data-ct="menu-ask18" role="switch" aria-checked={askYes===true} onClick={askSwitch} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'7px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:6,textAlign:'left'}}>
+              <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Ask why: I am 18 or older</span>
+              <span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:askYes===true?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:askYes===true?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',opacity:askSw==='busy'?.5:1}}>{askYes===true?'ON':askYes===false?'OFF':'\u2026'}</span>
+            </button>{askSw&&askSw!=='busy'&&<div data-ct="menu-ask18-msg" role="status" style={{fontSize:13,lineHeight:1.4,color:'#f0a99f',padding:'6px 11px 0'}}>{askSw}</div>}</>)}{/* SC7: the switch that takes the yes back; turning it on goes through the window, which is where the yes is said */}
             {devOn&&<>{/* #550 TXT-08/09: the Layout readout, the Layout overlay and the New features switches are dev tools (devOn) */}
             <button onClick={()=>setLayoutInfo(v=>!v)} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'7px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:6}}>
               <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Layout readout</span>
@@ -21972,11 +22020,11 @@ function AppMain(){
           const act=_mbr?(<button data-ct="rev-missbril" onClick={()=>playBestLine(_mbr.move,true)} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{...btn('rgba(34,211,238,.18)','#0e7490'),borderStyle:'dashed'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{color:SOFT}}>missed</span>}{sanTx(_mbr.san)}{tick}</button>)
               :_hasBetter?(<button data-ct="rev-best" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine();}} title="Show the best move on the board" style={btn('rgba(29,79,145,.1)','rgba(29,79,145,.5)')}><span style={{color:SOFT}}>Best</span>{sanTx(curAnno.bestSan)}{tick}</button>)
               :_wasBest?(<button data-ct="rev-playout" onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" style={btn(curCls.c+'33',curCls.c)}>Play it out</button>):null;
-          /* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy). batch 18 SC4: on the owner's account only (askOn);
+          /* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy). batch 18 SC7: his own account only until the function answers (askOn);
              for everybody else the row holds the move's own button alone, and where a move has none (a book move, a good one) there is no row, so no empty band is left under the text */
           const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
               {act}
-              {askOn&&<button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>}
+              {askOn&&<button data-ct="rev-ask-open" onClick={askTap} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>}
             </div>):null;
           return(<div ref={gradeRef} data-ct="rev-grade-sheet" role="dialog" aria-label="This move: its grade and why" style={{position:'fixed',left:8,right:8,top:f.top==null?0:f.top,maxHeight:f.room||200,visibility:f.top==null?'hidden':undefined,zIndex:9990,display:'flex',flexDirection:'column',background:MVB_BG,color:INK,borderRadius:16,boxShadow:'0 12px 20px -6px rgba(0,0,0,.6)' /* downward: nothing of it on the board */,padding:'4px 4px '+(pin?(big?10:6):3)+'px 14px',boxSizing:'border-box',textAlign:'left'}}>
             <style>{".ct-onlight.ct-hasmore::after{color:"+BLUE+"}.ct-hasless::after{content:' less \\25B4';font-size:max(12px,.85em);font-weight:800;color:"+BLUE+";white-space:nowrap}"}</style>
@@ -22166,13 +22214,13 @@ function AppMain(){
           {devOn&&showGates&&(curAnno&&curAnno.gate?(()=>{const G=curAnno.gate;return(<div style={{fontSize:'clamp(12px,2.3vw,12.5px)',fontFamily:'monospace',color:'rgba(255,255,255,.85)',background:'rgba(0,0,0,.28)',border:'1px solid rgba(255,255,255,.14)',borderRadius:9,padding:'6px 10px',textAlign:'center'}}>loss {G.loss} · sac {G.sac} · evAfter {G.evAfter} · evBefore {G.evBefore} · cap {G.cap} · {G.ok?'!! passes':'no'}</div>);})():null)}
           {!revFit.head /* #555 B2 one board height: on a tall phone the graph is drawn under the top row (rev-graph-top in _board); under the tall fit it keeps this band, as before */&&revStream&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&(<div key={'band'+(anaMode?1:0)+':'+ply+':'+(engOn?1:0)+(showBest?1:0)} ref={revBandRef} data-to='[data-ct="rev-toolbar"]' /* #550 round 6 (gate 20 TC-R72): measured to the toolbar's own top, so the graph never reaches 4px into it */ data-ink={anaMode?undefined:'1'} /* #550 a21: in analysis too - its row hides the reason, and the room it leaves (81px at 375x761, gate 77) is the graph's, not an empty band */ data-ct="rev-graph-band" style={{position:'relative',width:'100%',height:0,flex:'0 0 0px'}}>{(revBandH-revBandOff)>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{position:'absolute',left:0,top:revBandOff,width:'100%',height:revBandH-revBandOff,display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} base={revBase(review)} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,revBandH-revBandOff-8)/2)):Math.min(84,revBandH-revBandOff-8) /* #554 his q14: half the graph's drawn height, never under 16 */}/></div>)}</div>)}
         </div>
-        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&_whyBub()}
+        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
-          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
-            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',pgn:pgnPublic(review.pgn||'')||'',history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
+          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(ctOffline()){setAskMsg(askErrText(null));return;} /* SC7: told at the tap (WB12), and his question stays in the box */setAskBusy(true);setAskMsg('');
+            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review.pgn),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
               setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}
-            catch(e){setAskMsg(askErrText(e));}
+            catch(e){if(/permission-denied/.test(String((e&&e.code)||''))){setAskYes(false);setAskAge({from:'send'});} /* SC7: the account has no yes (taken back on another phone): the window, with his question still in the box */else setAskMsg(askErrText(e));}
             setAskBusy(false);};
           return <AskWhySheet moveTxt={_mv} qa={_qa} busy={askBusy} msg={askMsg} draft={askDraft} setDraft={setAskDraft} onSend={_send} onClose={()=>setAskOpen(false)}/>;})()}
         {revMoreOpen&&!_q19 /* batch 18 RV64: upright the rest of the text opens inside the why bubble */&&(anaMode?!!anaTxt:(_annoMore||(revFit.lines<3&&_annoWhy)||(showBest&&bestSay&&_annoWhy)))&&(<div data-ct="rev-why-sheet" role="dialog" aria-label="More about this move" onClick={()=>setRevMoreOpen(false)} style={{position:'fixed',left:8,right:8,bottom:'calc(env(safe-area-inset-bottom,0px) + 64px)',zIndex:9990 /* antagonist B, B2: at 320x568 the player bar and the move strip sat over the sheet's first lines. The z-index was never the cause: rev-compact carries a mask-image (its bottom fade), a mask makes a stacking context, and inside one a z-index only orders siblings, so the strip and the player bar painted over the sheet at any value. The sheet now renders OUTSIDE rev-compact, as its sibling. Gate 21 TC-R10s */,maxHeight:'45vh',overflowY:'auto',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'11px 13px',boxShadow:'0 10px 30px rgba(0,0,0,.6)',fontSize:'clamp(14px,3.3vw,15px)',lineHeight:1.45,color:'rgba(255,255,255,.9)'}}><div style={{marginBottom:6}}>{sanTx(anaMode?anaTxt:_annoWhy)}</div>{!anaMode&&_annoMore&&<div style={{color:'rgba(255,255,255,.78)'}}>{sanTx(_annoMore)}</div>}<div style={{marginTop:8,fontSize:'.85em',color:'rgba(255,255,255,.62)'}}>Tap to close.</div></div>)}
