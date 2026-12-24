@@ -12035,7 +12035,7 @@ function AppMain(){
   const tacSetSay=(t,s)=>'All '+TAC_SETS[t].length+' '+TAC_MANY[t]+' are solved. '+(tacSetAfter(s,t)<0?'That was the last of the '+TAC_SETS.length+' sets. ':'');
   const tacSetOpen=(t,from)=>{const s=pzSolvedRef.current;tacFromRef.current={...(from||{}),m:t};
     try{localStorage.setItem(TAC_PLACE,JSON.stringify({...(tacPlaceRead()||{}),t:'motifs',m:t}));}catch(e){}   /* his place in Tactics is the tactic he practises */
-    setMistakeMode(false);setHomeScreen(false);setOpenIdx(null);setPzTrainTier(null);pzPut(tacSetPz(t,tacSetAt(s,t)));setMode('puzzle');setPzView('browse');
+    setMistakeMode(false);setHomeScreen(false);setOpenIdx(null);setPzTrainTier(null);pzKeyOn('');/* as PZ20's way in from the Journey: a set is opened, not reset, so a puzzle finished with its answer shown is a fresh one here */pzPut(tacSetPz(t,tacSetAt(s,t)));setMode('puzzle');setPzView('browse');
     if(tacSetN(s,t)>=TAC_SETS[t].length){setPzSetFin(true);setPuzMsg('\u{1F389} '+tacSetSay(t,s)+'Here they are again, from the first.');}};
   const tacSetBack=()=>{if(tacFromRef.current)tacFromRef.current.go=true;setPzView('roadmap');setMode('learn');setOpenIdx(null);setLearnGroup('tactics');};
   const tacSetFrom=()=>{const b=tacFromRef.current;if(!b||!b.go)return null;tacFromRef.current=null;return b;};
