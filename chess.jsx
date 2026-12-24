@@ -7451,6 +7451,24 @@ function _CIcon({name,size=21,style,k}){
    those are for a game of about 35 moves, so it is that time scaled by the moves of this one. */
 const waitMoves=(h,blackFirst)=>Math.ceil((h+(blackFirst&&h>0?1:0))/2);
 function waitAllTxt(lv,moves){const s=[20,60,180,480][revLevel(lv)]*moves/35;if(s<55)return 'about '+Math.max(10,Math.round(s/10)*10)+' seconds in all';const m=Math.max(1,Math.round(s/60));return 'about '+m+' minute'+(m===1?'':'s')+' in all';}
+/* batch 18 RV78 (jobs/the-first-visit-to-review-says-what-it-does-2026-12-23, the second app audit's B4-06): THE FIRST VISIT TO GAME REVIEW. With no game on the list the page was boxes and icons
+   over an empty half (395 points on his phone, against his rule of 60 on a page that does not scroll) and not one sentence. Until the first game is there three lines stand in that room: what a
+   review shows, and the two ways to a first one. Two of them have the icon they speak of beside them, the magnifier of a finished game's row and the arrow of the name box. The panel reaches down
+   to the tab bar (room, measured again when something above it grows), so nothing above it moves; where there is less room than the lines need, the page scrolls, as it does with games. */
+const REV_FIRST=[['turn','See where your games turned, move by move.'],['review','Play the computer, then tap the magnifier when the game ends.'],['fetch','Or type your Chess.com or Lichess name above.']];
+function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(0);
+  useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
+    const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
+      setRoom(Math.max(0,Math.floor((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10)));};
+    fit();let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{if(ro)ro.disconnect();};},[vw,vh]);
+  const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
+  const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
+    review:<_CIcon name="analyze" size={px}/>,fetch:<svg viewBox="0 0 20 20" width={px} height={px} aria-hidden="true" style={{display:'block'}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>};
+  return(<div ref={ref} data-ct="rev-first" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
+    {REV_FIRST.map(([k,t],i)=>(<div key={k} style={{flex:'1 1 0',display:'flex',alignItems:'center',gap:14,padding:'7px 0',borderTop:i?'1px solid rgba(255,255,255,.08)':'none'}}>
+      <span aria-hidden="true" style={{flexShrink:0,width:s,height:s,borderRadius:Math.round(s*.26),display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(var(--acr),.16)',color:'var(--ac2)'}}>{ic[k]}</span>
+      <span style={{flex:1,minWidth:0,fontSize:'clamp(15.5px,4.4vw,18px)',fontWeight:600,lineHeight:1.35,color:'rgba(255,255,255,.88)'}}>{t}</span></div>))}
+  </div>);}
 /* RV35 (batch 17, B6; jobs/the-review-depth-menu-runs-off-the-bottom-of-the-screen-2026-12-15, his recording LST-2): WHERE THE MENU GOES.
    It opened downward whenever it fitted above the bottom of the WINDOW, so from a card low in the list it ran over the tab bar (and, in the
    Home Screen app, off the screen: Deeper cut, Deepest gone). The floor is now the top of the tab bar when one is drawn below the button
@@ -21152,6 +21170,7 @@ function AppMain(){
                 (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
             </div>
             {pasteHelp&&(<div data-ct="paste-howto" style={{fontSize:'clamp(14.5px,3vw,15.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.6}}>
+              PGN is your game’s moves written as text.{/* RV78: the word is in several places of the app and was explained in none */}<br/>
               <b style={{color:'rgba(255,255,255,.75)'}}>Copying a game from Chess.com or Lichess:</b><br/>
               Open the finished game → tap <b>Share</b> → <b>PGN</b> → copy, then paste it above. The review finds your mistakes, blunders, and the moves you should have played.
             </div>)}
@@ -21163,6 +21182,7 @@ function AppMain(){
               (liveOn). A game one of his accounts plays in opens live like any other since his 19 Nov answer; with LIVE_OWN_GAMES_WAIT on it says its review opens when the game ends (liveReviewWaits). */}
             {liveOn&&!(ccGames&&ccGames.length>0)&&liveSecEl()}{/* batch 14: with no finished games there is no games box, so the section
               sits here as it did; with games it is the top of the games box (below), so it never squeezes that box */}
+            {acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0)&&!(ACCT_UNREAD&&ccAccts.length>0)&&<RevFirst vw={vp.w} vh={vp.h}/>/* RV78 */}
           {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (1), his answer of 18 Nov 2026 ("Own section"): YOUR GAMES IS ITS
               OWN SECTION right under the Import box, not a part of it, so the cards use the full content width. */}
             {ccGames&&ccGames.length>0&&(()=>{const _gs=gameSearch.trim().toLowerCase();const _GS=glStats();
