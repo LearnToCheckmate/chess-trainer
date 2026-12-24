@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 692c5bd..5833307 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4422,3 +4422,3 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
+   if(two&&!ck)return take?[take,'attacks '+rtTwo(V.P(Ot),two[0],two[1])+' at once']:['attacks '+rtTwo(V.P(Ot),two[0],two[1])+' at once'].concat(rest.filter(x=>!/^(?:attacks|pins|backs up|lets|clears the way) /.test(x))).slice(0,2);
+-  if(ck){const rs=getLegal(post),kO=rs.length>0&&rs.every(r=>post.board[r.fr][r.fc].t==='k'),cs=rtCheck(post,mv,M,V),by=cs!=='gives check';
++  if(false){const rs=getLegal(post),kO=rs.length>0&&rs.every(r=>post.board[r.fr][r.fc].t==='k'),cs=rtCheck(post,mv,M,V),by=cs!=='gives check';
+     rest=rest.filter(x=>!/^(?:backs up|lets|clears the way) /.test(x));if(oth)rest=['attacks '+V.P(Ot)+' '+on(oth)].concat(rest.filter(x=>!/^attacks /.test(x)));

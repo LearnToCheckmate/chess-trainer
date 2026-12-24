@@ -103,7 +103,7 @@ const PRE=[
   // #555 B2x: since e96a3dde (his q3 pick A) a mate past five is said with no count - 'It allows a forced mate, starting ...Qf3 with check.' -
   // so the count is optional here; the move is still checked in the position after the ply, as before.
   ['reply: allows a forced mate', /allows a forced mate(?: in \w+)?, starting $/,['after']],      // "It allows a forced mate, starting ...Be5 with check."
-  ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|material): $'),['after']],   // "White wins Black’s pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1."
+  ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|a (?:pawn|piece)|material): $'),['after']],   // "White wins a pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1." (RV82, the second reader: a pawn, and a piece where a knight and a bishop fall for one)
   // RV51 (batch 18, B4): the engine's line says by name what it wins, like for like crossed out
   ['reply: wins one piece for another (W7)', /(?:wins?|could win) a PIECE for a PIECE: $/,['after']],   // "Black wins a rook for a knight: ...Qxe4."
   // RV81 (batch 18, B4): two pieces won for one
@@ -113,6 +113,9 @@ const PRE=[
   ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1 mate."
   ['threat: it threatens', /[Ii]t threatens $/,['threat']],                                     // "It threatens 4.Qxf7 mate, and brings a bishop out."
   ['threat stopped: it stops', /[Ii]t stops $/,['stopped']],                                    // "It stops 4.Qxf7 mate, and attacks White’s queen"
+  // RV82 (batch 18, B4), the second reader: two captures of the same man, or of the same kind of man, set side by side; and what the wrong hand cost
+  ['other try: taking it so was better', /Taking (?:the other PIECE|(?:White|Black)’s PIECE with the (?:other )?(?:PIECE|king)) was better: $/,['before']],   // "Taking White’s rook with the queen was better: 14.Qxf3."
+  ['reply: now it takes', /\. Now $/,['after']],   // "Now ...Bxc3 with check takes White’s bishop."
   ['other try: could take', /could take (?:White|Black)’s PIECE: $/,['before']],               // "Black’s pawn could take White’s pawn: 16...bxa4."
 ].map(([k,re,kinds])=>[k,new RegExp(re.source.replace(/PIECE/g,PIECE)),kinds]);
 const POST=[
