@@ -23,7 +23,7 @@
 //  TC-LS45p the door stands in Discover beside Read chess notation and moves nothing but its own row; the page has India's shelf first, each row its name, its players and year, and its moves; nothing is
 //            cut, nothing under 12 points, each row 44 or more; the file is asked for when the page is opened and not before.
 //  TC-LS45q the game: its name over the board, the question in the white bubble, "Move 1 of 8" over "0 found"; found from the first move to the last, with what is said each time; the board is full size
-//            and does not move once; the bubble keeps its box; the end says how many and why the game is famous.
+//            and does not move once; the bubble keeps its box, and a long reason stands in it whole; the end says how many and why the game is famous.
 //  TC-LS45r a wrong move goes back with its reason and he tries again; a move as good is right, and so is a stronger one, and the game goes on with the move that was played.
 //  TC-LS45s Hint says what is going on, then the drill's own hint; Show me names the move and it does not count as found; Next goes on without him, Next again jumps over the moves between; Previous shows
 //            what he is past; Reset asks again; Flip stays through the moves that follow; moves tapped while the game plays are not taken.
@@ -131,6 +131,11 @@ L.run(async()=>{
    L.say(!out.length&&B.length===N+1,'TC-LS45q '+g+' all eight found, one after the other: each time the move in words and "You found it.", why, what Black did, "Your move again.", and the count goes on',out);
    const okE=await at(/^\u{1F389} You found all 8 moves/u,14000),e=await read();B.push(await board());await b.shot('557-ls45-end-'+g);L.say(okE&&plain(e.msg)===flat(E.greatEndTxt(TOY,'11111111'))&&e.row==='end'&&e.next.off&&e.count==='Move 8 of 8'&&e.kind==='8 found'&&(await men())===taken(W.mv.length),'TC-LS45q '+g+' the end: "'+e.msg+'"',{msg:e.msg,row:e.row,next:e.next});
    L.say(new Set(B).size===1&&!!B[0],'TC-LS45q '+g+' the board did not move once in '+B.length+' readings: '+B[0],[...new Set(B)]);await close('game '+g);}
+
+  // a reason as long as the file allows, on the phone whose bubble holds it only in smaller letters
+  if(PART('q')&&GEOS.includes('w375h667')){const why='This reason is as long as a reason in the file may be, so that the bubble of a shorter phone has to write it smaller to hold every line of it here.';serve=[Object.assign({},TOY,{id:'toy-long',name:'Long words',why:Object.assign({},TOY.why,{[TOY.find[0]]:why})})];
+   await launch('long','w375h667');await discover();await openPage();await openGame('toy-long');await at(ASK(0));const q0=await read();await b.settle(300);await uci(TOY.find[0],60);const ok=await at(/Your move again\.$/,9000);await b.settle(300);const r=await read();await b.shot('557-ls45-long-w375h667');serve=LIST;
+   L.say(ok&&why.length>=140&&why.length<=150&&plain(r.msg).includes(why)&&r.hid<=1&&q0.hid<=1&&J(r.bub)===J(q0.bub)&&!r.words.some(w=>w.fs<12||w.out||w.cut),'TC-LS45q w375h667 a reason of '+why.length+' letters and what Black did stand in the bubble whole, in the same box ('+r.hid+' hidden)',{hid:[q0.hid,r.hid],bub:[q0.bub,r.bub],msg:r.msg});await close('long');}
 
   if(PART('r')){await launch('wrong');await discover();await openPage();await openGame();await at(ASK(0));await b.settle(300);const M0=await men(),x=TOY.find[0],gm=W.at[x],bad=E.uciToMove(gm,'c4f7'),A={sol:[W.sans[x]],reply:[],mine:true},w=E.wrongWhy(gm,bad,A);await b.move('c4','f7',60);const ok=await at(/^\u2717/u),r=await read(),M1=await men();await b.shot('557-ls45-wrong-kunal761');
    L.say(ok&&!!w&&sans(r.msg)===sans('\u2717 '+E.toSAN(gm,bad,E.applyMove(gm.board,bad))+' '+w.text+'. Try again.')&&M0===M1&&r.kind==='0 found','TC-LS45r a wrong move goes back and gets its reason, by the drill\'s rule, and he tries again: "'+r.msg+'"',{msg:r.msg,want:w&&w.text});
