@@ -22124,7 +22124,7 @@ function AppMain(){
         </div>
         {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
-          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
+          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(ctOffline()){setAskMsg(askErrText(null));return;} /* SC7: told at the tap (WB12), and his question stays in the box */setAskBusy(true);setAskMsg('');
             const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review.pgn),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
               setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}

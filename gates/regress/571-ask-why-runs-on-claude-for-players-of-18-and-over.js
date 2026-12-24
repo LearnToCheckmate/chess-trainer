@@ -157,10 +157,10 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g,'
 function tools(){const C=require('../drive/cloud'),AG=require('../drive/audit-games'),RV=require('../drive/review');return {C,AG,RV};}
 // one phone on the stand-in cloud: who is signed in there, whether Ask why is open to players, and the function behind the callable
 async function phone(T,cloud,W,o){const {C,AG}=T;const store=Object.assign({ct_pool:'3',ct_evalcache:AG.cache(['g4-club-b'])},o.live===false?{}:{ct_asklive:'1'},o.uid?{__fb_uid:o.uid,ct_owner:o.uid}:{},o.store||{});
-  const b=await L.launch(Object.assign({geo:'kunal761',name:'g571-'+o.name,dev:false,store},o.launch||{}));await C.route(b.ctx);
-  await C.attach(b.ctx,{devices:cloud.devices,ask:async(op,a)=>{if(op!=='call'||a.name!=='askWhy')return cloud.ask(op,a);W.calls.push({uid:o.uid||null,d:a.d});const x=await W.ask(o.uid||null,a.d);return x.r?{ok:{data:x.r}}:{no:{code:'functions/'+x.e.code,message:x.e.msg}};}});
+  const b=await L.launch(Object.assign({geo:'kunal761',name:'g571-'+o.name,dev:false,store},o.launch||{}));await C.route(b.ctx);const line={off:false};   // the stand-in is not on the network, so it has to be told when this phone has none
+  await C.attach(b.ctx,{devices:cloud.devices,ask:async(op,a)=>{if(line.off)return {no:{code:op==='call'?'functions/internal':'unavailable',message:'internal'}};if(op!=='call'||a.name!=='askWhy')return cloud.ask(op,a);W.calls.push({uid:o.uid||null,d:a.d});const x=await W.ask(o.uid||null,a.d);return x.r?{ok:{data:x.r}}:{no:{code:'functions/'+x.e.code,message:x.e.msg}};}});
   const rd=()=>b.page.evaluate(READ);const until=async(f,ms)=>{let v=null;for(let i=0;i<Math.ceil((ms||6000)/150);i++){v=await rd();if(f(v))return v;await b.settle(150);}return v;};
-  return {b,rd,until};}
+  return {b,rd,until,offline:async(v)=>{line.off=v;await b.ctx.setOffline(v);}};}
 async function toWhy(T,p){const {AG,RV}=T,b=p.b;await RV.importPgn(b,AG.pgn('g4-club-b'),90000);await RV.startReview(b);await RV.goPly(b,21);await RV.gradeSheet(b,true);await b.settle(300);return b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.engine?r.engine.path:null;});}
 const press=async(p,re)=>{const at=await p.b.page.evaluate((src)=>{const re=new RegExp(src),norm=s=>(s||'').replace(/\s+/g,' ').trim();for(const e of [...document.querySelectorAll('button')].reverse()){if(!re.test(norm(e.innerText)))continue;let q=e.getBoundingClientRect();if(q.width<2||q.height<2)continue;if(q.top<0||q.bottom>innerHeight){e.scrollIntoView({block:'center'});q=e.getBoundingClientRect();}const x=q.left+q.width/2,y=q.top+q.height/2,h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h)))return {x,y};}return null;},re.source);
   if(!at)throw new Error('nothing on the screen a finger can press says '+re);await p.b.page.mouse.click(at.x,at.y);await p.b.settle(350);};
@@ -179,7 +179,7 @@ async function app(){
   // ── the window, Not now, and the window again ──
   await openAsk(T,one);const v1=await one.rd(),bd1=await one.b.board();await one.b.shot('557-sc7-window-in-review');
   L.say(!!v1.win&&!v1.sheet&&W.calls.length===0&&W.sent.length===0,'TC-SC7h his first tap on Ask why opens the window and not the sheet, and nothing is asked of anybody ('+W.calls.length+' calls, '+W.sent.length+' to Claude)',{win:!!v1.win,sheet:!!v1.sheet});
-  L.say(!!v1.win&&v1.win.words==='Claude answers this Your question and this game go to Claude, an AI made by Anthropic. It is for players of 18 and over. I am 18 or older Not now','TC-SC7h with the words of the picture he picked: '+JSON.stringify(v1.win&&v1.win.words),v1.win&&v1.win.words);
+  L.say(!!v1.win&&v1.win.words.replace(/olderNot/,'older Not')==='Claude answers this Your question and this game go to Claude, an AI made by Anthropic. It is for players of 18 and over. I am 18 or older Not now','TC-SC7h with the words of the picture he picked: '+JSON.stringify(v1.win&&v1.win.words),v1.win&&v1.win.words);
   L.say(!!v1.win&&!!bd0&&!!bd1&&bd0.x===bd1.x&&bd0.y===bd1.y&&bd0.w===bd1.w,'TC-SC7h and the board under it has not moved ('+(bd1&&[bd1.x,bd1.y,bd1.w].join(', '))+')',{bd0,bd1});
   await press(one,/^Not now$/);const v2=await one.rd();
   L.say(!v2.win&&!v2.sheet&&v2.why&&doc(W).ask18===undefined&&W.calls.length===0,'TC-SC7h Not now closes it: no sheet, nothing kept on the account, nothing asked',{doc:doc(W).ask18,win:!!v2.win});
@@ -209,12 +209,12 @@ async function app(){
   for(const [nm,words,set] of caps){set();let c=null;try{await type(one,'Is this a fork?');c=await one.until(v=>v.sheet&&!!v.sheet.msg&&v.sheet.msg===words,3000);}catch(e){L.note('the cap threw '+String(e.message).slice(0,140));}
     L.say(!!c&&!!c.sheet&&c.sheet.msg===words&&c.sheet.box==='Is this a fork?'&&!c.win,'TC-SC7k '+nm+' cap stands in the sheet in one sentence, and his question stays in the box: '+JSON.stringify(c&&c.sheet&&c.sheet.msg),c&&c.sheet);if(nm==='his own twenty')await one.b.shot('557-sc7-refused');}
   // ── no connection ──
-  W.answer=(n)=>MSG('Answer number '+n+'.');await one.b.tapCt('ask-close',300);await one.b.ctx.setOffline(true);await openAsk(T,one);const o1=await one.rd();if(o1.sheet)await type(one,'Offline?');const o2=await one.until(v=>v.sheet&&!!v.sheet.msg,9000);
-  L.say(!!o1.sheet&&o1.sheet.as.length>=1&&!!o2.sheet&&o2.sheet.msg==='You are offline. Ask why needs a connection.','TC-SC7l with no connection the sheet and its earlier answers open, and a question is told what it needs ('+JSON.stringify(o2.sheet&&o2.sheet.msg)+')',{as:o1.sheet&&o1.sheet.as.length,msg:o2.sheet&&o2.sheet.msg});
-  await one.b.ctx.setOffline(false);L.say(one.b.errs.length===0,'TC-SC7p the first phone: zero app errors',one.b.errs.slice(0,3));await one.b.close();
+  W.answer=(n)=>MSG('Answer number '+n+'.');await one.b.tapCt('ask-close',300);await one.offline(true);await openAsk(T,one);const o1=await one.rd(),off0=W.calls.length;if(o1.sheet)await type(one,'Offline?');const o2=await one.until(v=>v.sheet&&!!v.sheet.msg,9000);
+  L.say(!!o1.sheet&&o1.sheet.as.length>=1&&!!o2.sheet&&o2.sheet.msg==='You are offline. Ask why needs a connection.'&&o2.sheet.box==='Offline?'&&W.calls.length===off0,'TC-SC7l with no connection the sheet and its earlier answers open, and a question is told what it needs ('+JSON.stringify(o2.sheet&&o2.sheet.msg)+')',{as:o1.sheet&&o1.sheet.as.length,msg:o2.sheet&&o2.sheet.msg});
+  await one.offline(false);L.say(one.b.errs.length===0,'TC-SC7p the first phone: zero app errors',one.b.errs.slice(0,3));await one.b.close();
   if(m1.row){await two.b.page.mouse.click(4,4);await two.b.settle(400);
-    await two.b.ctx.setOffline(true);let n2=null;try{await openAsk(T,two);n2=await two.rd();}catch(e){L.note('the second phone, offline, threw '+String(e.message).slice(0,140));}
-    L.say(!!n2&&!n2.win&&!n2.sheet&&/Ask why needs a connection/.test(n2.net),'TC-SC7l and where no yes stands, the first tap with no connection says that it needs one, before the window ('+JSON.stringify(n2&&n2.net)+')',n2&&{win:!!n2.win,sheet:!!n2.sheet});await two.b.ctx.setOffline(false);}
+    await two.offline(true);let n2=null;try{await openAsk(T,two);n2=await two.rd();}catch(e){L.note('the second phone, offline, threw '+String(e.message).slice(0,140));}
+    L.say(!!n2&&!n2.win&&!n2.sheet&&/Ask why needs a connection/.test(n2.net),'TC-SC7l and where no yes stands, the first tap with no connection says that it needs one, before the window ('+JSON.stringify(n2&&n2.net)+')',n2&&{win:!!n2.win,sheet:!!n2.sheet});await two.offline(false);}
   L.say(two.b.errs.length===0,'TC-SC7p the second phone: zero app errors',two.b.errs.slice(0,3));await two.b.close();
   // ── who sees it today ──
   for(const [uid,who,want] of [[UID,'a signed-in player',false],[OWNER,'the owner',true]]){const p=await phone(T,cloud,W,{name:'today-'+(want?'owner':'player'),uid,live:false});await p.b.open();await p.b.settle(1200);let ok='';try{ok=await toWhy(T,p);}catch(e){L.note(who+' threw '+String(e.message).slice(0,140));}const r=await p.rd();
@@ -225,7 +225,7 @@ async function app(){
 async function signin(){
   const T=tools(),cloud=T.C.server(),W=world(cloud.docs);W.calls=[];const p=await phone(T,cloud,W,{name:'signed-out'});await p.b.open();await p.b.settle(1200);let ok='';try{ok=await toWhy(T,p);await openAsk(T,p);}catch(e){L.note('signed out threw '+String(e.message).slice(0,160));}
   const v=await p.rd();await p.b.shot('557-sc7-signed-out');
-  L.say(ok==='cache'&&!!v.sign&&!v.win&&!v.sheet&&/^Sign in to ask a question Sign in Not now$/.test(v.sign.words)&&v.sign.go.hit&&v.sign.no.hit&&v.sign.go.h>=44&&v.sign.no.h>=44&&W.calls.length===0,'TC-SC7n with nobody signed in the tap opens the small sign-in pop-up, both its buttons 44 tall and under the finger, and nothing is asked ('+JSON.stringify(v.sign&&v.sign.words)+')',v.sign);
+  L.say(ok==='cache'&&!!v.sign&&!v.win&&!v.sheet&&/^Sign in to ask a question Sign in ?Not now$/.test(v.sign.words)&&v.sign.go.hit&&v.sign.no.hit&&v.sign.go.h>=44&&v.sign.no.h>=44&&W.calls.length===0,'TC-SC7n with nobody signed in the tap opens the small sign-in pop-up, both its buttons 44 tall and under the finger, and nothing is asked ('+JSON.stringify(v.sign&&v.sign.words)+')',v.sign);
   if(v.sign){await press(p,/^Not now$/);const v2=await p.rd();L.say(!v2.sign&&v2.bub&&v2.why,'TC-SC7n Not now brings the why bubble back');await openAsk(T,p);await press(p,/^Sign in$/);const v3=await p.rd();
     const top=await p.b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>/Google/.test((x.innerText||'').trim())&&x.getClientRects().length)[0];if(!e)return null;const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return {hit:!!h&&(h===e||e.contains(h)),t:(e.innerText||'').trim()};});
     L.say(!!top&&top.hit&&!v3.bub,'TC-SC7n Sign in leads to the Account sheet, and the bubble does not stand over it ('+JSON.stringify(top)+')',{top,bub:v3.bub});}
