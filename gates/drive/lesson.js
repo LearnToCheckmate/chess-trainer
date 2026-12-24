@@ -152,7 +152,7 @@ async function pickLine(b,re,o){
   const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:re}).first();
   await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(500);
   const card=await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-intro"]'));
-  if(card&&!(o&&o.card)){await tapBtn(b,/^Got it, play$/,(o&&o.after)==null?200:o.after);}
+  if(card&&!(o&&o.card)){await tapBtn(b,/^Watch the moves$/ /* HM21: it read 'Got it, play' */,(o&&o.after)==null?200:o.after);}
   return card;
 }
 // 'Got it', pause the autoplay at once, rewind to ply 0

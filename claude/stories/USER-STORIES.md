@@ -4063,7 +4063,7 @@ As somebody new to chess, I understand every word I meet, and a thing I have lea
 ### US-R391 A side line tells me what it is before it plays
 *Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
 As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.
-- The first time I open a side line the lesson's first card comes up for it: the lesson's name and the line's, its introduction, its plan and Got it, play. (TC-LS37b)
+- The first time I open a side line the lesson's first card comes up for it: the lesson's name and the line's, its introduction, its plan and Watch the moves. (TC-LS37b)
 - The card never covers the top row, which says both names; the button is under my finger as the card comes up, and what does not fit scrolls. (TC-LS37c)
 - The line waits behind the card and plays when I press the button. (TC-LS37d)
 - It comes once. After that the More sheet has the introduction, under the line's button. (TC-LS37e, TC-LS37g)
