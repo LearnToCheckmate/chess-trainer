@@ -72,6 +72,14 @@
    "mustFailIn": [
     "the-lock"
    ]
+  },
+  {
+   "name": "the-coach-line-stands-apart",
+   "patch": "breaks/579-the-coach-line-stands-apart.diff",
+   "why": "New game's line about Coach mode starts 2 points to the right of the clock's line under it and is a point larger",
+   "mustFailIn": [
+    "new-game"
+   ]
   }
  ],
  "timeoutSec": 600

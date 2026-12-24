@@ -3,7 +3,7 @@
 // tap box are read at the narrowest named phone (se, 320x568) and on his phone sideways (w812h375) too, where the moves panel's tip and its chip are drawn.
 // INPUT SPACE: three ends of a game - against the computer he gives his queen away and resigns after ten half moves (they are seeded as his kept game, so both launches play the same game), on one
 // device a mate in four half moves, on one device a draw agreed after ten; a game in the middle, as White and as Black (seeded the same way); an online game from its record (a stand-in for
-// the cloud): in the middle at ten half moves, ended by a resignation at ten and at six (six has no row in Your games). NEVER VISITS: a real network, a coach game, a game from a
+// the cloud): running at ten half moves (his phone and sideways), ended by a resignation at ten and at six (six has no row in Your games). NEVER VISITS: a real network, a coach game, a game from a
 // photo (gate 97 taps this row for one), a stored review opened a second time (gate 261), the ways back at other sizes (gate 451).
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so a review runs on the pooled Stockfish path. Nothing is said of what a grade should be: the two doors' reviews are compared.
 // gates/regress/552-after-a-game-every-door-opens-the-same-review.js - AFTER A GAME EVERY DOOR OPENS THE SAME REVIEW. TC-PL17-a..l, US-R367.
@@ -18,12 +18,14 @@
 //  TC-PL17-d in the middle, as White: both names and no result (and no star for one), YOU on White, his mistakes so far kept; both ways back say Back to your game, and one tap gives back the
 //            same position, moves and sides; nothing of it is left in Your games;
 //  TC-PL17-e in the middle, as Black: YOU on Black, and the review's board is drawn from his side;
-//  TC-PL17-f online in the middle: the magnifier beside MOVES opens both names and both ratings, YOU on his side, no result;
+//  TC-PL17-f (kunal761, w812h375; his rule, the orchestrator's answer of Thu 24 Dec 2026, 10:48am ET: no help from the engine while a game with a person runs) an online game that is still running
+//            has no magnifier beside MOVES, and no button on the screen says review, analyze, engine, hint or best move, on the phone he plays on and on a second one that opens the same game;
+//            the moment it is over the magnifier is there with Review in the row, and Copy, whose place is the row's right end, and the board have not moved;
 //  TC-PL17-g online at the end: the button in the row and the magnifier beside MOVES open the same review: names, 1-0, "Them resigned", YOU;
 //  TC-PL17-h online, six half moves (no card in Your games): the result and the ending are said all the same;
 //  TC-PL17-i (kunal761, se, w812h375) the More sheet's row reads Review this game, in the middle and at the end, whole, 12 points or more, 44 tall; before the second half move it is off and a
 //            tap on it does nothing; no row of the sheet says Analyze;
-//  TC-PL17-j (w812h375) the tip under the moves names the row a game has, and a lesson's says Analyze; each is whole;
+//  TC-PL17-j (w812h375) the tip under the moves names the row a game has, a running online game's says when it can be reviewed, and a lesson's says Analyze; each is whole;
 //  TC-PL17-k a lesson's magnifier is still Analyze and opens the free board, not a review;
 //  TC-PL17-l zero app errors in every launch.
 // CONTROL-RECORD: none yet - no control has been run in a browser.
@@ -56,6 +58,7 @@ const STUB=(o)=>{const me={uid:'u-me',name:'Me'},them={uid:'u-them',name:'Them'}
   const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.push({}),30);return ()=>{};},gamePush:async(id,d)=>{setTimeout(()=>V.push(d),20);return true;},mmFind:async()=>true,mmCancel(){},gameLeave(){watch.length=0;}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 const come=async(b,d)=>{await b.page.evaluate((x)=>window.__vc.push(Object.assign({moveAt:Date.now()},x)),d);await b.settle(600);};
+const over={result:'1-0',status:'over',endBy:'resign',resignedBy:'b'};   // the other player resigns
 L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G552_ONLY=resign,mate,draw,middle,online,words,lesson runs some blocks (controls; never the graded run)
   const start=async(geo,name,store,stub)=>{const b=await L.launch({geo,name:'g552-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1'},store||{})});if(stub)await b.page.addInitScript(STUB,stub);return b;};
   const errs=async(b,T,name)=>{L.say(b.errs.length===0,T+'l zero app errors, '+name,b.errs.slice(0,3));await b.close();};
@@ -90,15 +93,29 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
       T+'e as Black, eleven half moves in: "'+(v&&v.players)+'", YOU on '+(v&&v.you.join('+')||'nobody')+', the review\'s board from his side ('+(r.board&&r.board.files)+'), and the game is as it was'+bad,{rev:v,diff:K.diff(r.s0,r.s1)});
     await errs(b,T,'a game in the middle, as '+name);}
   // ---- online ----
+  // his rule: while the game runs nothing on the screen leads to an engine. Read by what the buttons SAY; the page is opened by the game's link both times, which is how a second phone of his joins it.
+  // Sideways the moves are drawn when the game was opened upright and the phone is turned (opened sideways the panel is shut), so w812h375 is his phone turned
+  if(on('online'))for(const geo of ['kunal761','w812h375']){const T=geo+' online: TC-PL17-',r={};
+    const way=(b)=>b.page.evaluate(()=>{const seen=(e)=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';},one=(v)=>Math.round(v*10)/10;const pn=document.querySelector('[data-ct="moves-panel"]');if(!pn)return null;
+      const at=(ct)=>{const e=pn.querySelector('[data-ct="'+ct+'"]');if(!e||!seen(e))return null;const q=e.getBoundingClientRect();return {l:one(q.left),r:one(q.right),t:one(q.top)};};const nm=(e)=>(e.getAttribute('aria-label')||e.innerText||'').replace(/\s+/g,' ').trim();
+      const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((p,q)=>q.width-p.width)[0];const tip=pn.querySelector('[data-ct="moves-tip"]');
+      return {moves:((pn.innerText||'').match(/[a-h][1-8]/g)||[]).length,mag:at('moves-analyze'),copy:at('moves-copy'),tip:tip&&seen(tip)?nm(tip):null,board:bd?[one(bd.left),one(bd.top),one(bd.width)].join():null,
+        ask:[...document.querySelectorAll('button,[role="button"],a')].filter(seen).map(nm).filter(n=>/review|analy[sz]e|engine|hint|best move/i.test(n))};});
+    for(const ph of ['his phone','a second phone']){const b=await start('kunal761','online-'+ph.replace(/ /g,'-')+'-'+geo,{},{}),x=r[ph]={},side=geo==='w812h375';   // the second phone joins by the same link and has nothing of its own kept
+      try{await b.open('index.html?g=ABCDE');await b.settle(900);if(side){await b.page.setViewportSize({width:812,height:375});await b.settle(900);}await come(b,{moves:TEN_SAN});x.run=await way(b);await b.shot('552-online-running-'+geo);await come(b,over);x.over=await way(b);await b.shot('552-online-over-'+geo);}catch(e){x.err=why(e);}
+      const p=x.run,q=x.over;x.ok=!!p&&p.moves===10&&!!p.copy&&!p.mag&&p.ask.length===0&&!!q&&!!q.mag&&!!q.copy&&q.ask.filter(n=>n==='Review this game').length===2&&q.copy.l===p.copy.l&&(side||q.copy.t===p.copy.t)&&q.mag.r<=q.copy.l+0.6&&q.board===p.board;
+      x.say=ph+' ten half moves in ('+(p&&p.moves)+' in the list) '+(p&&p.mag?'A MAGNIFIER':'no magnifier')+' beside MOVES and '+(p&&p.ask.length?'"'+p.ask.join('", "')+'"':'no button')+' that leads to an engine; over, '+(q&&q.mag?'the magnifier':'NO MAGNIFIER')+' left of Copy and "Review this game" on '+(q&&q.ask.length)+' buttons; Copy at '+(p&&p.copy&&p.copy.l)+' and '+(q&&q.copy&&q.copy.l)+', the board at '+(p&&p.board)+' and '+(q&&q.board)+(x.err?' ('+x.err+')':'');
+      await errs(b,T,'an online game that runs, then ends, on '+ph);}
+    const u=r['his phone'],v=r['a second phone'];
+    L.say(u.ok&&v.ok,T+'f no help from the engine while a game with a person runs: on '+u.say+'; on '+v.say,r);
+    if(geo==='w812h375')L.say(!!u.run&&u.run.tip==='You can review this game when it is over.'&&!!u.over&&/^Tap .* to review this game move by move\.$/.test(u.over.tip||''),T+'j the tip under an online game\'s moves: "'+(u.run&&u.run.tip)+'" while it runs, "'+(u.over&&u.over.tip)+'" when it is over',{run:u.run&&u.run.tip,over:u.over&&u.over.tip});}
   if(on('online')){const T='kunal761 online: TC-PL17-',b=await start('kunal761','online',{},{}),r={};
     // each door from the game's own screen: the page is opened again and the record comes again, as it does when he opens the app at his game
-    const over={result:'1-0',status:'over',endBy:'resign',resignedBy:'b'},at=async(end)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});if(end)await come(b,over);};
-    try{await at(false);await b.tapCt('moves-analyze',150);r.mid=await summary(b);await b.shot('552-online-middle');
-      await at(true);await b.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});r.end=await summary(b);await at(true);await b.tapCt('moves-analyze',150);r.chip=await summary(b);await b.shot('552-online-end');
+    const at=async(end)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});if(end)await come(b,over);};
+    try{await at(true);await b.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});r.end=await summary(b);await at(true);await b.tapCt('moves-analyze',150);r.chip=await summary(b);await b.shot('552-online-end');
     }catch(e){r.err=why(e);}
-    const m=r.mid,e=r.end,c=r.chip,bad=r.err?' ('+r.err+')':'';
-    L.say(!!m&&m.players==='Me vs Them'&&m.ended===null&&m.uc==='w'&&m.you.join()==='White'&&m.ratings.join()==='1200,1250'&&m.n===10,T+'f in the middle, by the magnifier beside MOVES: "'+(m&&m.players)+'", ratings '+(m&&m.ratings.join(' and '))+', YOU on '+(m&&m.you.join('+')||'nobody')+', no result'+bad,m);
-    L.say(!!e&&!!c&&e.players==='Me vs Them \u00b7 1-0'&&e.ended==='Them resigned'&&e.uc==='w'&&e.you.join()==='White'&&same(e,c),T+'g at the end the button in the row and the magnifier beside MOVES open the same review: "'+(e&&e.players)+'", "'+(e&&e.ended)+'", YOU on '+(e&&e.you.join('+')||'nobody')+(e&&c&&!same(e,c)?' - UNLIKE: '+unlike(e,c).join('; '):'')+bad,{end:e,chip:c});
+    const e=r.end,c=r.chip,bad=r.err?' ('+r.err+')':'';
+    L.say(!!e&&!!c&&e.players==='Me vs Them \u00b7 1-0'&&e.ended==='Them resigned'&&e.uc==='w'&&e.you.join()==='White'&&e.ratings.join()==='1200,1250'&&same(e,c),T+'g at the end the button in the row and the magnifier beside MOVES open the same review: "'+(e&&e.players)+'", "'+(e&&e.ended)+'", ratings '+(e&&e.ratings.join(' and '))+', YOU on '+(e&&e.you.join('+')||'nobody')+(e&&c&&!same(e,c)?' - UNLIKE: '+unlike(e,c).join('; '):'')+bad,{end:e,chip:c});
     await errs(b,T,'an online game');
     const s=await start('kunal761','online-short',{},{}),q={};
     try{await s.open('index.html?g=ABCDE');await s.settle(900);await come(s,{moves:TEN_SAN.slice(0,6)});await come(s,over);await s.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});q.rev=await summary(s);q.rows=await rows(s);}catch(x){q.err=why(x);}
