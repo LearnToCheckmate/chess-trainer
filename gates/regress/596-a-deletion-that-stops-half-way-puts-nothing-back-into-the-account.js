@@ -36,7 +36,8 @@
 //         page's own and before the sign-in account goes, the page asks our function accountLeftovers and waits ten seconds at the most. In node the page's lines and the function's own
 //         (functions/index.js, gates/drive/server.js) run over one and the same store: (o) the function is there: nothing under his id is left anywhere, and it was asked at its place; (p) not
 //         deployed, refusing, or with nothing to say: the deletion finishes, and the answer says that our server's part is not done; (q) it never answers: ten seconds, then the same; (r) a
-//         deletion that stopped before asks it for nothing. With the app: (s) in all three the deletion finishes, and the sentence he reads is true: his data are deleted, or his progress.
+//         deletion that stopped before asks it for nothing. With the app: (s) in all three the deletion finishes, and the sentence he reads is true: his data are deleted, or his progress. It is read as it is drawn, and
+//         again after the restart: until AC23 it was never drawn at all (it stood in the question's box, which goes with the sign-in; so since #550).
 //         Gate 617 holds the function itself.
 //
 // GEOMETRY: kunal761 (his phone, R19). Nothing here is a matter of size: it is what is written to the account, and what the app says.
@@ -122,6 +123,9 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
   try{new Function(...a.head.concat(Object.keys(F)),a.writer+'\n'+a.claim+'\n'+a.srv+'\n'+a.del)(C,auth,{},{},reauthenticateWithPopup,deleteUser,{},()=>({}),callable,(f,ms)=>window.setTimeout(f,ms),...Object.values(F));}catch(e){bad=String((e&&e.message)||e);}
   const cbs=[],pub=(u)=>u?{uid:u.uid,name:u.displayName,email:u.email,photo:u.photoURL}:null,emit=()=>{const u=pub(auth.currentUser);cbs.forEach(f=>{try{f(u);}catch(e){}});};
   window.__g596={calls,store,bad,emit};
+  /* every answer of a deletion that is drawn, with its time and kept over the reload that follows a finished one: a sentence that stands for a moment is not missed, and one that is never drawn is not taken as read */
+  {let was='';const look=()=>{const e=document.querySelector('[data-ct="acct-delete-msg"]'),r=e&&e.getBoundingClientRect(),t=e&&r.width>1?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():'';if(t===was)return;was=t;let l=[];try{l=JSON.parse(gs('g596said')||'[]');}catch(x){}l.push([t,Date.now()]);ps('g596said',JSON.stringify(l));};
+   const on=()=>{try{new MutationObserver(look).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(x){}};if(document.documentElement)on();else document.addEventListener('DOMContentLoaded',on);}
   const base={ready:true,
     onAuth(cb){cbs.push(cb);setTimeout(()=>{try{cb(pub(auth.currentUser));}catch(e){}},40);return ()=>{};},onGone(cb){if(C.onGone)C.onGone(cb);},onDocGone(cb){if(C.onDocGone)C.onDocGone(cb);},
     load(){calls.push(['load',Date.now()]);return C._load();},save(d){calls.push(['save',Date.now(),Object.keys(d||{}).join('+')]);return C._save(d);},
@@ -299,8 +303,9 @@ L.run(async()=>{
   if(on('server')||on('server-app')){const T='server ',KEPT=SV.kept(UID),mine=(d)=>Object.keys(d).filter(p=>p.includes(UID)||(p.indexOf('games/')!==0&&J(d[p]).includes('"'+UID+'"'))),out=[];
     for(const [way,words,most] of [['there',/^Your account and its data are deleted\.$/,0],['not deployed',/^Your account and your progress are deleted\.$/,13],['slow',/^Your account and your progress are deleted\.$/,13]]){
       const b=await launch('server-'+way.split(' ')[0],{docs:Object.assign({},footprint(),KEPT),left:Object.keys(KEPT),how:{confirm:'ok',last:'ok',server:way}});await pre(b,T+way+': ');
-      const r=await del(b);await drawn(b);await b.settle(600);const d=await DOCS(b),left1=mine(d),who=await signed(b);out.push({way,msg:r.msg,took:r.took,left:left1.length,who,errs:b.errs.slice(0,2),ok:!!r.go&&r.reloaded&&words.test(r.msg||'')&&left1.length===most&&who==='Sign in'&&(way==='slow'?r.took>=9500&&r.took<=16000:r.took<9000)});await b.close();}
-    L.say(out.every(x=>x.ok),T+'TC-AC23s with the app, in all three the account is deleted, he is signed out and the sentence is true: '+out.map(x=>x.way+' "'+x.msg+'" after '+Math.round((x.took||0)/100)/10+' s, '+x.left+' documents of his left').join('; '),out);
+      const r=await del(b);await drawn(b);await b.settle(600);const d=await DOCS(b),left1=mine(d),who=await signed(b),said=(P(await ev(b,()=>sessionStorage.getItem('g596said')))||[]).filter(x=>x[0]&&!/^Deleting your account/.test(x[0])).map(x=>x[0]),again=(await screen(b)||'').includes(said[0]||'(nothing)'),took=(P(await ev(b,()=>sessionStorage.getItem('g596said')))||[]).reduce((n,x)=>/^Deleting your account/.test(x[0])?{a:x[1]}:n&&n.a&&!n.ms&&x[0]?{a:n.a,ms:x[1]-n.a}:n,null);
+      out.push({way,said,again,ms:(took||{}).ms,left:left1.length,who,errs:b.errs.slice(0,2),ok:!!r.go&&r.reloaded&&said.length===1&&words.test(said[0])&&again&&left1.length===most&&who==='Sign in'&&!!took&&(way==='slow'?took.ms>=9500&&took.ms<=16000:took.ms<9000)});await b.close();}
+    L.say(out.every(x=>x.ok),T+'TC-AC23s with the app, in all three the account is deleted, he is signed out, and the sentence he reads is true; it stands in the sheet and again when the app has started anew: '+out.map(x=>x.way+' "'+(x.said.join(' / ')||'NOTHING SAID')+'" after '+Math.round((x.ms||0)/100)/10+' s'+(x.again?'':', NOT SAID AGAIN')+', '+x.left+' documents of his left').join('; '),out);
     L.say(out.every(x=>x.errs.length===0),T+'TC-AC19z zero app errors, all three',out.map(x=>x.errs));}
 
   // ════════ THE CONTROL: the last step succeeds ════════
