@@ -472,10 +472,12 @@
     }
   }
   /* how well 64 squares alternate: each square's ground is the middle of four small patches near its corners (a piece seldom reaches
-     them; a patch of nine samples evens out hatching and grain); the two colours' means apart, against how much each colour varies */
+     them; a patch of nine samples evens out hatching and grain). Every square is held against its neighbours beside and under it, not against the whole board: a
+     glare or a shadow that runs across it makes a dark square here lighter than a light one there, but never than the one beside it. The mean step between
+     neighbours, light less dark, against how much it varies */
   function alternates(b, W, H, h, i0, j0) {
-    var m = [0, 0], q = [0, 0], s4 = [0, 0, 0, 0], off = [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]], outside = 0;
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+    var G = new Float64Array(64), s4 = [0, 0, 0, 0], off = [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]], outside = 0, r, c;
+    for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) {
       for (var k = 0; k < 4; k++) {
         var acc = 0;
         for (var a = -1; a <= 1; a++) for (var e = -1; e <= 1; e++) {
@@ -486,29 +488,34 @@
         s4[k] = acc / 9;
       }
       s4.sort(function (a, z) { return a - z; });
-      var g = (s4[1] + s4[2]) * 0.5, par = (r + c) & 1; m[par] += g; q[par] += g * g;
+      G[r * 8 + c] = (s4[1] + s4[2]) * 0.5;
     }
-    var m0 = m[0] / 32, m1 = m[1] / 32, v0 = q[0] / 32 - m0 * m0, v1 = q[1] / 32 - m1 * m1;
-    return { score: (m0 - m1) * (m0 - m1) / (v0 + v1 + 4), outside: outside / 9 };
+    var m = 0, q = 0, n = 0;
+    for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) for (k = 0; k < 2; k++) {
+      if (k ? r === 7 : c === 7) continue;
+      var d = (G[r * 8 + c] - G[k ? r * 8 + 8 + c : r * 8 + c + 1]) * ((r + c) & 1 ? -1 : 1); m += d; q += d * d; n++;
+    }
+    m /= n; q = q / n - m * m;
+    return { score: m * m / (q + 4), outside: outside / 9 };
   }
   /* THE FRAME'S OWN FIT: the map is fitted again to the 49 places of one frame alone, each time taking for every place the nearest point of any
      strength within a narrower reach. A stray point beyond the board, or a point on a piece, no longer pulls the corners. Returns the map
-     and how many of the 49 places it rests on (0: too few were found, and the map is the one that was given). */
+     and how many of the 49 places it rests on (0: too few were found, and the map is the one that was given), and whole: whether three or more of them lie on each of the frame's four edges. */
   function fitFrame(pts, h, i0, j0, reach, least) {
-    var n = 0;
+    var n = 0, whole = false;
     for (var pass = 0; pass < reach.length; pass++) {
-      var src = [], dst = [];
+      var src = [], dst = [], rim = [0, 0, 0, 0];
       for (var i = 0; i < 7; i++) for (var j = 0; j < 7; j++) {
         var c0 = ap(h, i0 + i, j0 + j), c1 = ap(h, i0 + i + 1, j0 + j), c2 = ap(h, i0 + i, j0 + j + 1);
         var step = Math.min(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]), Math.hypot(c2[0] - c0[0], c2[1] - c0[1])), lim = reach[pass] * step, bd = lim * lim, bm = -1;
         for (var k = 0; k < pts.length; k++) { var ex = pts[k].x - c0[0], ey = pts[k].y - c0[1], ed = ex * ex + ey * ey; if (ed <= bd) { bd = ed; bm = k; } }
-        if (bm >= 0) { src.push([i0 + i, j0 + j]); dst.push([pts[bm].x, pts[bm].y]); }
+        if (bm >= 0) { src.push([i0 + i, j0 + j]); dst.push([pts[bm].x, pts[bm].y]); if (i === 0) rim[0]++; if (i === 6) rim[1]++; if (j === 0) rim[2]++; if (j === 6) rim[3]++; }
       }
       if (src.length < least) break;
       var h2 = fitH(src, dst); if (!h2) break;
-      h = h2; n = src.length;
+      h = h2; n = src.length; whole = Math.min(rim[0], rim[1], rim[2], rim[3]) >= 3;
     }
-    return { h: h, n: n };
+    return { h: h, n: n, whole: whole };
   }
   /* A FRAME PUT NEARLY RIGHT IS PUT RIGHT. The corners a finger set, or the finder's on a small picture, are a few hundredths of the board off; the 49
      crossings inside the board say where it really is. The picture is cut to the frame and made as small as leaves a square about 26 points wide, the
@@ -561,8 +568,9 @@
     var tl = arg(sum, false), br = arg(sum, true), tr = arg(dif, true), bl = arg(dif, false);
     if (new Set([tl, tr, br, bl]).size !== 4) { var ord = [0, 1, 2, 3]; tl = ord[0]; tr = ord[1]; br = ord[2]; bl = ord[3]; }
     var corners = [c4[tl], c4[tr], c4[br], c4[bl]].map(function (p) { return [p[0] * f, p[1] * f]; });
-    var found = best.inside >= 16 && best.score >= 1.5;
-    return { found: found, guess: corners, count: L.count, inside: best.inside, score: best.score, points: cr.pts.length, why: found ? '' : 'weak grid' };
+    /* the squares alternate; or, where glare has bleached them, enough crossings lie in one grid and reach all four edges of the frame, which nothing but a board gives */
+    var found = best.inside >= 16 && best.score >= 1.5 || best.inside >= 24 && fit.whole && best.score >= 0.12;
+    return { found: found, guess: corners, count: L.count, inside: best.inside, score: best.score, whole: fit.whole, points: cr.pts.length, why: found ? '' : 'weak grid' };
   }
   /* a picture softened three times by the mean of 2r+1 points each way, which is close to a round blur; patterns finer than that are gone */
   function soften(g, W, H, r) {
@@ -578,15 +586,24 @@
     }
     return a;
   }
-  /* UP TO THREE TRIES: the picture made about 480 on its long side; that halved, where a pattern of dots or fine lines inside the dark squares has run
-     together into grey and no longer looks like crossings; and the first one softened, for coarse dots and for a faint board under a grainy photo. The later
-     ones are made only when those before found no board or a poor one, and the best of them is taken. */
+  /* the light made even: every point less the mean about it, against how much the points about it differ */
+  function even(g, W, H, r) {
+    var m = soften(g, W, H, r), n = W * H, d = new Float32Array(n), i, o = new Float32Array(n);
+    for (i = 0; i < n; i++) d[i] = Math.abs(g[i] - m[i]);
+    var s = soften(d, W, H, r);
+    for (i = 0; i < n; i++) { var v = 128 + 50 * (g[i] - m[i]) / (s[i] + 2.5); o[i] = v < 0 ? 0 : (v > 255 ? 255 : v); }
+    return o;
+  }
+  /* UP TO FOUR TRIES: the picture made about 480 on its long side; that halved, where a pattern of dots or fine lines inside the dark squares has run
+     together into grey and no longer looks like crossings; the first one softened, for coarse dots and for a faint board under a grainy photo; and its light made
+     even, for a glare or a shadow across the board. The later ones are made only when those before found no board or a poor one, and the best of them is taken. */
   function find(g0, w0, h0) {
     var start = function () { var s = 0.8 * Math.min(w0, h0), x = (w0 - s) / 2, y = (h0 - s) / 2; return [[x, y], [x + s, y], [x + s, y + s], [x, y + s]]; };
     var f = Math.max(1, Math.round(Math.max(w0, h0) / 480)), d = boxDown(g0, w0, h0, f), pick = findAt(d.g, d.w, d.h, f), tries = 1;
     var good = function (r) { return r.found && r.inside >= 40 && r.score >= 4; }, worth = function (r) { return r.found ? r.inside * Math.min(r.score, 40) : 0; };
     if (!good(pick)) { var h = boxDown(d.g, d.w, d.h, 2), b = findAt(h.g, h.w, h.h, f * 2); if (worth(b) > worth(pick)) pick = b; tries = 2; }
     if (!good(pick)) { var c = findAt(soften(d.g, d.w, d.h, 3), d.w, d.h, f); if (worth(c) > worth(pick)) pick = c; tries = 3; }
+    if (!good(pick)) { var e = findAt(even(soften(d.g, d.w, d.h, 1), d.w, d.h, 20), d.w, d.h, f); if (worth(e) > worth(pick)) pick = e; tries = 4; }
     pick.tries = tries; pick.corners = pick.found ? pick.guess : start();
     return pick;
   }
