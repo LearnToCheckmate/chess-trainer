@@ -106,7 +106,7 @@ async function note(b,P,G){
   const a=W.area(m,s0.box),pts=[['the middle',a.cx,a.cy],['its top edge',a.cx,a.t+1],['its foot',a.cx,a.b-1],['its left edge',a.l+1,a.cy],['its right edge',a.r-1,a.cy]];const no=[];let s1=null;
   for(let i=0;i<pts.length;i++){const [n,x,y]=pts[i];await W.press(b,x,y);const s=await W.see(b,A);const q=keep(s,WORD,'a lesson\'s note');if(!q)no.push(n);else{if(!s1)s1=s;await W.press(b,q.box.l+q.box.w*0.4,q.box.b-6);}}   /* a second tap, on the line, brings the note back */
   const out=[['3 above it',a.cx,a.t-3],['3 under it',a.cx,a.b+3],['6 to its right',a.r+6,a.cy],['6 to its left',a.l-6,a.cy]].filter(([n,x,y])=>x>s0.box.l+2&&x<s0.box.r-46&&y>s0.box.t+2&&y<s0.box.b-2);const took=[];
-  for(const [n,x,y] of out){await W.press(b,x,y,220);const s=await W.see(b,A);if(bubOf(s,WORD)){took.push(n);await W.press(b,s.box.l+s.box.w*0.4,s.box.b-6);}}
+  for(const [n,x,y] of out){await W.press(b,x,y);const s=await W.see(b,A);if(bubOf(s,WORD)){took.push(n);await W.press(b,s.box.l+s.box.w*0.4,s.box.b-6);}}
   L.say(no.length===0&&out.length>=2&&took.length===0&&a.b-a.t>=44&&a.r-a.l>=44,P+TC+'g its tap is '+Math.round(a.r-a.l)+' by '+Math.round(a.b-a.t)+': a press in the middle and just inside each edge opens the line'+(no.length?' BUT NOT AT '+no.join(', '):'')+'; '+out.length+' presses just outside it ('+out.map(x=>x[0]).join(', ')+') keep the note'+(took.length?', BUT '+took.join(', ')+' OPENED IT':''),{a,no,took});
   await shot(b,G.k+'-note-back');
   if(!s1){L.say(false,P+TC+'h the line did not open: no white bubble says "'+lineOf(WORD)+'"',{bubs:s0.bubs});return;}
@@ -123,7 +123,7 @@ async function note(b,P,G){
   L.say(!!up&&!!p1&&!!bubOf(p1,WORD)&&!!bubOf(p2,WORD)&&p1.men===p2.men&&p3.men!==p2.men&&!bubOf(p3,WORD)&&p3.says!==s0.says,P+TC+'j a tap on a word never plays a move: on a demo that was playing the line '+(p2&&bubOf(p2,WORD)?'is still up 3.2 seconds later':'IS GONE')+' and the board '+(p1&&p2&&p1.men===p2.men?'waited':'WENT ON')+'; Forward then brings the next note: "'+((p3||{}).says||'').slice(0,50)+'"',{up:!!up,p1:p1&&p1.says,p2:p2&&p2.says,p3:p3&&p3.says});
 }
 // a marked word in a box, brought into view and pressed
-const pressWord=async(b,A,re)=>{const s=await W.see(b,A);const m=(s.marks||[]).find(x=>re.test(x.t)&&x.rs.length);if(!m)return {s,m:null};const a=W.area(m,s.box);await W.press(b,a.cx,a.cy,380);return {s,m,a,o:await W.see(b,A)};};
+const pressWord=async(b,A,re)=>{const s=await W.see(b,A);const m=(s.marks||[]).find(x=>re.test(x.t)&&x.rs.length);if(!m)return {s,m:null};const a=W.area(m,s.box);await W.press(b,a.cx,a.cy);return {s,m,a,o:await W.see(b,A)};};
 const CARD={in:{ct:'lesson-intro'}};
 async function card(b,P,G){
   await b.page.evaluate(()=>localStorage.setItem('ct_tacplace',JSON.stringify({t:'motifs',m:2,s:6})));   // his place: motif 3, idea 7
@@ -159,7 +159,7 @@ const innerH=(G)=>G.k==='app'?812:G.k==='se'?568:G.k==='side'?375:1180;
 async function strategy(b,P,G){
   await b.page.evaluate(()=>localStorage.removeItem('ct_tacplace'));await b.home();await b.tile('Discover');await b.settle(400);await b.tapText(/^Tactics( & strategy)?$/);await b.settle(500);await b.tapText(/^Strategy$/);await b.settle(400);await b.page.locator('button[aria-label^="Idea "]').last().click();await b.settle(400);await b.page.locator('button[aria-label^="11. "]').last().click();await b.settle(700);
   const A={in:{ct:G.phone?'tactics-lesson':'tactics-strat-text'}},WORD='Pawn chain';const r=await pressWord(b,A,/^chain$/i);await shot(b,G.k+'-strategy-line');const q=r.o&&keep(r.o,WORD,'Strategy');const mine=!!q&&!!r.o.box&&(G.phone?same(q.box,r.o.box):!same(q.box,r.o.box));
-  if(q){const x=q.bt[0];await W.press(b,(x.l+x.r)/2,(x.t+x.b)/2,400);}const s=await W.see(b,A);
+  if(q){const x=q.bt[0];await W.press(b,(x.l+x.r)/2,(x.t+x.b)/2);}const s=await W.see(b,A);
   L.say(!!r.m&&(r.s.marks||[]).length>=1&&!!q&&mine&&!bubOf(s,WORD)&&s.says===r.s.says&&same(s.box,r.s.box)&&same(s.board,r.s.board)&&same(r.o.board,r.s.board)&&s.men===r.s.men,P+TC+'o Strategy, idea 11: "'+(r.m?r.m.t:'NO WORD WITH DOTS')+'" opens "'+(q?q.head:'NOTHING')+'" '+(G.phone?'in the lesson\'s own bubble':'in a white bubble over the card')+(q&&!mine?' (NOT SO)':'')+', and the x brings the lesson back; the board '+(r.o&&same(r.o.board,r.s.board)?'does not move':'MOVED'),{marks:(r.s.marks||[]).map(x=>x.t),box:r.s.box,bub:q&&q.box});
 }
 async function take(G,P){

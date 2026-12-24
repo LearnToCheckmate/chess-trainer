@@ -38,5 +38,5 @@ const MANY=(a)=>{const e=[...document.querySelectorAll('[data-ct="'+a.ct+'"]')].
 const see=(b,a)=>b.page.evaluate(SEE,a||{});
 // the 44 by 44 a word has to a finger: centred on it, kept inside the box it lies in (box: {l,t,r,b}); the word may be wider than 44
 const area=(m,box,k)=>{const q=m.rs[k||0];const one=(a,b,lo,hi)=>{const w=Math.max(44,b-a),s=Math.max(lo,Math.min(hi-w,(a+b-w)/2));return [s,s+w];};const [l,r]=one(q[0],q[2],box.l,box.r),[t,b]=one(q[1],q[3],box.t,box.b);return {l,t,r,b,cx:(q[0]+q[2])/2,cy:(q[1]+q[3])/2};};
-const press=async(b,x,y,ms)=>{await b.page.mouse.click(x,y);await b.settle(ms||320);};
+const press=async(b,x,y,ms)=>{await b.page.mouse.click(x,y);await b.settle(ms||460);};   // a person's pace: two taps within 350 ms and 24 points are one double tap to the app, which drops the second when what the first pressed is gone (HM14)
 module.exports={SEE,LINES,MANY,see,area,press};
