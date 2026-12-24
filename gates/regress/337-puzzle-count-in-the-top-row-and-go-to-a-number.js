@@ -45,7 +45,7 @@ const inRow=(e,row)=>!!e&&!!row&&e.y>=row.y-0.5&&e.b<=row.b+0.5&&e.x>=row.x-0.5&
 const NofM=(t)=>{const m=/(?:Puzzle\s+)?(\d+)\s*(?:of|\/)\s*(\d+)/.exec(t||'');return m?{n:+m[1],m:+m[2]}:null;};
 L.run(async()=>{
   for(const geo of GEOS){const b=await L.launch({geo,name:'g990-'+geo});await b.open();let err=null,m=null;
-    try{await Z.states['train'](b);await b.settle(1200);m=await read(b);}catch(e){err=String(e).slice(0,160);}
+    try{await Z.states['train-first'](b);await b.settle(1200);m=await read(b);}catch(e){err=String(e).slice(0,160);}
     L.say(!err&&!!m&&!!m.row&&!!m.board,geo+': TC-R555pt DENOMINATOR Start training reached with the top row and a board',{err});
     if(!m||!m.row){await b.close();continue;}
     const tall=m.vh>=700,wideTxt=m.vw>340;

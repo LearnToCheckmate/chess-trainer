@@ -68,12 +68,12 @@ sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
 sync-coachgames	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coach	code	chess.jsx	case 'ct_coachtargets':	comes down from the account
-sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis	the free looks he used himself (AC20: not the last player's on a shared phone)
+sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis	the free looks he has used himself, not the phone's (AC20)
 sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;	goes up to the account
 sync-names	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-handle	code	index.html	if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});	the username is in the account
 sync-ask18	code	chess.jsx	await netWait(C.save({ask18:yes}));setAskYes(yes);	the yes, and the taking back of it, are saved in the account
-sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()}	goes up to the account
+sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()}	goes up to the account, less what the last player left on a cleared phone (AC20)
 sync-settings	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-codes	code	index.html	const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };	the code is added to the account
 prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	each device reads it when it opens
