@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f99e087e..3dfdad44 100644
+index 3efc8c0f..9e151a08 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19669,5 +19669,5 @@ function AppMain(){
+@@ -19668,5 +19668,5 @@ function AppMain(){
    const anaPartAll=()=>{try{const o=skMap(skRec({r:skObj}))(JSON.parse(localStorage.getItem('ct_anapart')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12 */
    const anaPartGet=(k)=>{const v=anaPartAll()[k];return (v&&v.r)?v.r:{};};
 -  const anaPartPut=(k,rs,w)=>{try{const all=anaPartAll(),old=all[k]||{};const cur=old.r||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={...(w||{}),g:(w&&w.g)||old.g||null,r:cur,at:Date.now()};

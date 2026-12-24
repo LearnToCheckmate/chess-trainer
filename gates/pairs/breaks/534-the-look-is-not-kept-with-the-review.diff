@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f99e087e..3f56695a 100644
+index 3efc8c0f..2329f576 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16118,5 +16118,5 @@ function AppMain(){
+@@ -16129,5 +16129,5 @@ function AppMain(){
                    if(r3&&r3.ok&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}};
                  if(tq.length){if(sl.length)await Promise.all(sl.map(s=>thr((nf)=>sfEvalOn(s,nf,2000,true,_dx))));else await thr((nf)=>_ev1(nf,2000,16,true));}
 -                if(!_anaStop.on){const _h2=evalCacheAll()[_ck]||_hit;evalCacheSet(_ck,{..._h2,ag:_ag,thU});_look={asked:_n,searched:dn,ms:Date.now()-_t0};_eng.looked=_look;}}

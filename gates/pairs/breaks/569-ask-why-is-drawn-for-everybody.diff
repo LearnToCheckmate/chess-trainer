@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f99e087e..24bd763f 100644
+index 3efc8c0f..c7fc8145 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11666,5 +11666,5 @@ function AppMain(){
+@@ -11677,5 +11677,5 @@ function AppMain(){
    const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
    const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
 -  const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no scan card, no Ask why until they are open to players */

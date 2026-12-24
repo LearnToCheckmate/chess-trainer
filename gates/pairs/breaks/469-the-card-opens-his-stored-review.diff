@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f99e087e..13e595e2 100644
+index 3efc8c0f..a4cd9600 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11381,5 +11381,5 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
+@@ -11392,5 +11392,5 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
    /* RV72: a review of the long game that was left part way: 44 of its 104 positions are kept, 22 of its 52 moves */
    const part={gleftpart:{g:'cc:'+rows[6].date+':'+rows[6].white+':'+rows[6].black,n:103,lv:0,b:0,at:1766300000000,r:Object.fromEntries(Array.from({length:44},(_,i)=>[i,{ok:1}]))}};
 -  return Object.assign(o,{ct_ccuser:GAL_ME,ct_anapart:part,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:ev,ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,ct_learnprog:{'London System':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'London System':{learned:true,reps:1,last:galT0-20*GAL_DAY,due:galT0+40*GAL_DAY}},/* LS32: one line learned, not due */

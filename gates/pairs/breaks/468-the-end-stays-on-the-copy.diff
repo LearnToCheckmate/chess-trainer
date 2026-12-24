@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f99e087e..23f1e4a1 100644
+index 3efc8c0f..b8626c73 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11229,5 +11229,5 @@ function galStart(run){if(GAL.on||GAL.run)return;GAL.run=run;const cap={i:0,n:ru
+@@ -11240,5 +11240,5 @@ function galStart(run){if(GAL.on||GAL.run)return;GAL.run=run;const cap={i:0,n:ru
  function galStop(){GAL.run=null;galLog({k:'stop'});try{sessionStorage.setItem('ct_galopen','1');sessionStorage.setItem('ct_gallog',JSON.stringify((window.__ctGalLog||[]).slice(-600)));}catch(e){}
    if(GAL.mem&&GAL.mem.get('ct_galstay')==='1')return;   /* a gate that reads the page after the end */
 -  try{window.location.reload();}catch(e){}}

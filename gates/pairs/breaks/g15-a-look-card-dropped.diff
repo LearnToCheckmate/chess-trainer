@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f99e087e..8b5b8e9e 100644
+index 3efc8c0f..804878a5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11485,11 +11485,4 @@ const GAL_CARDS=[
+@@ -11496,11 +11496,4 @@ const GAL_CARDS=[
      {l:'In a game, More then Analyze: the moves so far, the opening they reached, and Back to your game',fn:async(A)=>{galPut(KEPT_KEY,GAL_KEPT());A.home();await galSleep(400);await galTap('home-kept');await galSleep(700);await galTap('play-more');await galTap('moves-analyze');},on:()=>[galLeaf(/^Ruy L/),galLeaf(/Back to your game$/)],max:60000},
      {l:'Back to your game: the same board and moves, and both clocks as they were',fn:()=>galTap(/Back to your game/),on:()=>[galBoard(),galCt('pbar-top'),galCt('pbar-bottom')]}]},
 -  {id:'LIS',g:'up',jobs:'RV41,RV28,RV19,RV20,RV60,RV24,RV30,SP3,RV48,RV33,RV23,RV27,RV72,RV75',c:'Your games',steps:[
