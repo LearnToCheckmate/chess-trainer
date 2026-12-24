@@ -840,7 +840,9 @@ const ACCT_F='ct_acctfresh';
    without saying so to the account; the next pull brought that one back, which put the next one out, and so on without end, a removal of stored games each time. One rule now, for a
    ninth account followed on one phone and for two phones whose lists add up to more: the names in his own two boxes stay first, then every account he has not marked as someone else's,
    then the ones followed last (equal times: by name, so two phones choose alike). An account in the store but on no list goes before any of them. What is put out is marked as removed
-   at the time it was followed: it stays away on every phone, and following it again brings it back.
+   by the count (followed now, put out one later): it stays away on every phone, and following it again brings it back.
+   AO-11 of the final read: the mark used to say put out one after it was FOLLOWED. For an account followed more than 120 days ago, or before #550 (no time) or brought by his other phone
+   (1), that lay so far back that the same pull threw the mark away (syncMetaPrune): the account left with its games and nobody named it to him, and the two lists could stay unlike.
    who: {box: his own names, mine: ct_acctmine, asked: ct_acctasked, pend: the accounts whose question is still open on this phone}. opt: {keep: the one being stored now, list: the
    list in use}. Answers the ones that go. */
 /* batch 18 AC18 (jobs/his-own-account-stays-in-the-list-on-both-phones-2026-12-23; the final read's ACCOUNT2-5, tried in node): HIS OWN ACCOUNT LEFT THE LIST ON BOTH PHONES. The cut knew two
@@ -1299,7 +1301,7 @@ function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   syncMetaSave(m,raw);}
 // an explicit add or removal of one item (the followed accounts: an account leaves the list only when he removes it, not when a store
 // filters out one whose games have not arrived yet)
-function syncMark(k,id,what){if(!id)return;const m=syncMetaLoad();const S=m.s[k]||(m.s[k]={});const p=S[id]||[0,0];const now=Date.now();S[id]=what==='del'?[+p[0]||0,now]:[now,+p[1]||0];m.t[k]=now;syncMetaSave(m);}
+function syncMark(k,id,what){if(!id)return;const m=syncMetaLoad();const S=m.s[k]||(m.s[k]={});const p=S[id]||[0,0];const now=Date.now();S[id]=what==='del'?[+p[0]||0,now]:[Math.max(now,(+p[1]||0)+2),+p[1]||0];m.t[k]=now;syncMetaSave(m);}   /* followed again counts, also where the clock of the phone that put it out is ahead; not +1, which is another mark (acctBack) */
 function syncMetaMerge(a,b){const out={t:{...a.t},s:{}};Object.keys(b.t).forEach(k=>{out.t[k]=Math.max(+out.t[k]||0,+b.t[k]||0);});
   new Set([...Object.keys(a.s),...Object.keys(b.s)]).forEach(k=>{const A=a.s[k]||{},B=b.s[k]||{};const S={};
     new Set([...Object.keys(A),...Object.keys(B)]).forEach(id=>{const p=A[id]||[0,0],q=B[id]||[0,0];S[id]=[Math.max(+p[0]||0,+q[0]||0),Math.max(+p[1]||0,+q[1]||0)];});out.s[k]=S;});return out;}
@@ -1374,7 +1376,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
-    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
+    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={}),now=Date.now();go.forEach(id=>{const p=M[id]||[0,0],a=Math.max(now,+p[0]||0,+p[1]||0);M[id]=[a,a+1];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut. The mark says followed now and put out one later (AC18, AO-11) */
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
