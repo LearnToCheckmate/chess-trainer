@@ -1,5 +1,7 @@
 # Three questions for Kunal before the stores (B15, WB3 and WB9, Wed 23 Dec 2026)
 
+**ANSWERED on 23 Dec 2026.** (a) 289 A: Report and Block everywhere, the rules once, insults not sent, video calls only with friends (job ON8). (b) and (c) 281 A and 292 A: the phone reads a photo itself (job SC5); Ask why moves to Claude for players who say they are 18 or older (job SC7); until both are built, Photo to board and Ask why are on the developer's own account only (job SC4, built). The text below is the question as it was put.
+
 One choice each. My pick is always A. Minutes are the project's own kind of estimate, not measured.
 Pictures: the real app at 375x761 with the new piece drawn on it, example names only. On branch b18-b15-wb, folder claude/agents/shots/
 

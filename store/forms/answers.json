@@ -7,9 +7,9 @@
  "his": [
   {
    "id": "email",
-   "ask": "Your support email, and the name of the seller. Both stores show them.",
+   "ask": "The support email and the legal name of the company that sells the app. Both stores show them.",
    "pick": "",
-   "where": "app-settings.json, \"email\" and \"seller\"",
+   "where": "app-settings.json, \"email\" and \"seller\". Both stay empty until the address is yours and the company exists; the orchestrator writes them then",
    "covers": [
     "who-we-are",
     "del-ask",
@@ -20,13 +20,11 @@
    ]
   },
   {
-   "id": "age",
-   "ask": "The youngest age the app is meant for.",
-   "pick": "13",
-   "where": "the privacy page, Google's target audience, Apple's age rating",
-   "covers": [
-    "kids"
-   ]
+   "id": "duns",
+   "ask": "The company's D-U-N-S number. Both stores ask an organization for it.",
+   "pick": "",
+   "where": "both store accounts, on the day you open them. Never written in this folder",
+   "covers": []
   },
   {
    "id": "account",
@@ -39,28 +37,53 @@
    "id": "contact",
    "ask": "Your name and a phone number for Apple's reviewers. Only Apple sees them.",
    "pick": "",
-   "where": "App Store Connect, App Review Information",
-   "covers": []
-  },
-  {
-   "id": "billing",
-   "ask": "Is billing on for your Gemini key? A free project shows \"Set up billing\" in Google AI Studio, API keys.",
-   "pick": "Yes",
-   "where": "Google's data safety form. With billing off, photos and questions count as \"shared\"",
+   "where": "App Store Connect, App Review Information. Never written in this folder",
    "covers": []
   },
   {
    "id": "trader",
-   "ask": "Are you a trader in the European Union? The store there shows a trader's address, phone and email.",
-   "pick": "No, as long as nothing is sold",
-   "where": "your account in both stores",
+   "ask": "Google asks every account by 1 February 2027: are you a trader? Only you can say it.",
+   "pick": "",
+   "where": "the Play Console, your account. No answer is filled in here",
+   "covers": []
+  }
+ ],
+ "said": [
+  {
+   "id": "seller",
+   "said": "A company sells the app in both stores.",
+   "when": "296 A, 23 Dec 2026",
+   "so": "Both store accounts are organization accounts.",
+   "covers": []
+  },
+  {
+   "id": "countries",
+   "said": "The United States first. The website stays open to everyone.",
+   "when": "301 A, 23 Dec 2026",
+   "so": "Both stores: the United States only at first. What the European Union and the United Kingdom ask is not needed until a country is added.",
+   "covers": []
+  },
+  {
+   "id": "age",
+   "said": "The youngest age is 13.",
+   "when": "302 A, 23 Dec 2026",
+   "so": "The privacy page, Google's target audience and Apple's age rating.",
+   "covers": [
+    "kids"
+   ]
+  },
+  {
+   "id": "category",
+   "said": "Game, Board on Google Play. Games, Board on Apple, with Education second.",
+   "when": "302 A, 23 Dec 2026",
+   "so": "Both stores' category.",
    "covers": []
   },
   {
    "id": "promise",
-   "ask": "Do you stand by this: you sell no data, and Google and Stripe protect it as well as our page says?",
-   "pick": "Yes",
-   "where": "the privacy page. Apple asks you to confirm the second half",
+   "said": "No ads, and no data is sold. Google and Stripe protect the data as well as our page says.",
+   "when": "302 A, 23 Dec 2026",
+   "so": "The privacy page. Apple asks you to confirm the second half.",
    "covers": [
     "short-ads",
     "svc-none",
@@ -69,10 +92,19 @@
    ]
   },
   {
+   "id": "days",
+   "said": "An account is deleted within 30 days when somebody asks by email.",
+   "when": "302 A, 23 Dec 2026",
+   "so": "The delete page.",
+   "covers": [
+    "d-ask"
+   ]
+  },
+  {
    "id": "leftover",
-   "ask": "Shall Firebase's \"Delete User Data\" clear what a deleted account leaves behind? Both stores ask for it.",
-   "pick": "Yes, before the first store opens",
-   "where": "the Firebase console, about ten clicks, in the sitting after this build is live. Until then you do it by hand when somebody asks",
+   "said": "Firebase's \"Delete User Data\" is switched on in the sitting after the landing, before the first store opens.",
+   "when": "302 A, 23 Dec 2026",
+   "so": "Until then you remove what a deleted account leaves behind by hand when somebody asks. The ten clicks are in claude/agents/wb-b15/console-steps.md.",
    "covers": [
     "cnt-remove",
     "pay-remove",
@@ -81,22 +113,20 @@
    ]
   },
   {
-   "id": "days",
-   "ask": "Within how many days do you delete an account when somebody asks by email?",
-   "pick": "30",
-   "where": "the delete page",
-   "covers": [
-    "d-ask"
-   ]
-  },
-  {
    "id": "chat",
-   "ask": "Report and Block, the yes before Gemini, and Gemini under 18: the three questions of 23 December.",
-   "pick": "",
-   "where": "the answers below that wait for this line",
+   "said": "Report and Block beside the other player's name, the rules once, insults not sent, video calls only with friends.",
+   "when": "289 A, 23 Dec 2026",
+   "so": "Job ON8 builds it. The answers on chat and on what players write change with it.",
    "covers": [
     "q-rude"
    ]
+  },
+  {
+   "id": "ai",
+   "said": "The phone reads a photo itself. Ask why moves to Claude, for players who say they are 18 or older.",
+   "when": "281 A and 292 A, 23 Dec 2026",
+   "so": "Jobs SC5 and SC7 build them. Until then both are on the developer's own account only, and no photo and no question of a player leaves the phone.",
+   "covers": []
   }
  ],
  "sections": [
@@ -340,7 +370,7 @@
       "game-what",
       "game-seen"
      ],
-     "his": [
+     "said": [
       "chat"
      ]
     },
@@ -367,28 +397,25 @@
      "q": "Photos and videos: Photos",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "A photo of a board that a player sends to be read, and the profile photo from Google. The board photo goes to Google's Gemini, which works for us: \"Shared\" stays no only while billing is on for the key.",
+     "detail": "The profile photo that comes from Google with the account. No photo that a player takes leaves the phone: Photo to board is on the developer's own account only.",
      "types": [
       "Photos"
      ],
      "kinds": [
-      "photos",
       "identity",
       "games",
       "quickmatch",
       "tournaments"
      ],
      "privacy": [
-      "scan-what",
-      "scan-where",
-      "scan-long",
       "id-what",
       "game-what",
       "mm-what",
-      "to-what"
+      "to-what",
+      "ai-yours"
      ],
-     "his": [
-      "billing"
+     "said": [
+      "ai"
      ]
     },
     {
@@ -450,7 +477,7 @@
      "q": "App activity: App interactions",
      "a": "Yes",
      "why": "Purposes: App functionality, Personalization.",
-     "detail": "The lessons finished, the days in a row, and how many photos and questions were sent on a day.",
+     "detail": "The lessons finished and the days in a row. A count of the photos an account sent on a day stays from the time players could send them; nothing new is counted.",
      "types": [
       "App interactions"
      ],
@@ -469,22 +496,21 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games, Ask why questions, names of tournaments. Questions go to Google's Gemini, as photos do.",
+     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why is on the developer's own account only.",
      "types": [
       "Other user-generated content"
      ],
      "kinds": [
       "progress",
-      "questions",
       "tournaments"
      ],
      "privacy": [
       "sync-coachgames",
-      "ask-what",
-      "to-what"
+      "to-what",
+      "ai-yours"
      ],
-     "his": [
-      "billing"
+     "said": [
+      "ai"
      ]
     },
     {
@@ -602,7 +628,7 @@
      "id": "gc-access",
      "q": "App access",
      "a": "All or some functionality is restricted",
-     "why": "Most of the app works without signing in. Online play, friends, nearby, tournaments, the board scan and Ask why need a Google account. Give the reviewers' account and the review notes below.",
+     "why": "Most of the app works without signing in. Online play, friends, nearby and tournaments need a Google account. Give the reviewers' account and the review notes below.",
      "privacy": [
       "meet-signedin"
      ],
@@ -646,8 +672,8 @@
      "id": "gc-target",
      "q": "Target audience: age groups",
      "a": "13 to 15, 16 to 17, 18 and over",
-     "why": "A learning app for everyone from 13. With a younger group Google's Families rules would apply.",
-     "detail": "While Gemini is in the app, Google's own terms for it say 18 and over. That is the third of the three questions.",
+     "why": "You said the youngest age is 13. With a younger group Google's Families rules would apply.",
+     "detail": "No player reaches Gemini any more, so Google's 18-and-over rule for it does not bind the app.",
      "privacy": [
       "kids"
      ],
@@ -665,11 +691,10 @@
        "the app asks nobody for an age"
       ]
      ],
-     "his": [
+     "said": [
       "age",
-      "chat"
-     ],
-     "pick": true
+      "ai"
+     ]
     },
     {
      "id": "gc-rate",
@@ -682,7 +707,7 @@
       "near-what",
       "pay-now"
      ],
-     "his": [
+     "said": [
       "chat"
      ],
      "copy": true
@@ -691,7 +716,7 @@
      "id": "gc-cat",
      "q": "Type and category",
      "a": "Game, Board",
-     "why": "My pick. \"Education\" is the other fit.",
+     "why": "What you said.",
      "proof": [
       [
        "code",
@@ -700,7 +725,9 @@
        "what the app says about itself today"
       ]
      ],
-     "pick": true
+     "said": [
+      "category"
+     ]
     },
     {
      "id": "gc-none",
@@ -714,6 +741,78 @@
        "loan|cryptocurrency|newsletter",
        "nothing of the kind"
       ]
+     ]
+    },
+    {
+     "id": "gc-acct",
+     "q": "Developer account type",
+     "a": "Organization",
+     "why": "A company sells the app. Google asks an organization for its D-U-N-S number, and shows its legal name, its legal address, the developer email and phone number and the D-U-N-S number on Google Play, for a free app too.",
+     "proof": [
+      [
+       "page",
+       "https://support.google.com/googleplay/android-developer/answer/13628312",
+       "an organization account needs a D-U-N-S number; Google displays the legal name, D-U-N-S number, legal address, developer email address and developer phone number on Google Play",
+       "read through the search tool on 24 Dec 2026"
+      ]
+     ],
+     "his": [
+      "duns",
+      "email"
+     ],
+     "said": [
+      "seller"
+     ]
+    },
+    {
+     "id": "gc-test",
+     "q": "Testing before the first release: 12 testers for 14 days",
+     "a": "Asked of a personal account only",
+     "why": "Google's page asks it of personal accounts made after 13 November 2023: a closed test with at least 12 testers, opted in for 14 days without a break. Yours is an organization account. A personal account would need it.",
+     "proof": [
+      [
+       "page",
+       "https://support.google.com/googleplay/android-developer/answer/14151465",
+       "personal developer accounts created after November 13, 2023 must run a closed test with a minimum of 12 testers who have been opted in continuously for at least 14 days",
+       "read through the search tool on 24 Dec 2026; the page speaks of personal accounts and does not name organization accounts"
+      ]
+     ],
+     "said": [
+      "seller"
+     ]
+    },
+    {
+     "id": "gc-countries",
+     "q": "Countries / regions",
+     "a": "United States only at first",
+     "why": "What you said. In the Play Console: Production, Countries / regions, add the United States alone. A country can be added later; read its rules first.",
+     "proof": [
+      [
+       "page",
+       "https://support.google.com/googleplay/android-developer/answer/7550024",
+       "on the Countries / regions tab of production you choose the countries to add or remove",
+       "read through the search tool on 24 Dec 2026"
+      ]
+     ],
+     "said": [
+      "countries"
+     ]
+    },
+    {
+     "id": "gc-trader",
+     "q": "Trader status",
+     "a": "Only you can say this",
+     "why": "Google asks every developer account to say whether it is a trader, wherever its apps are offered: accounts that exist by 1 February 2027, new ones when they are made. No answer is filled in here.",
+     "proof": [
+      [
+       "page",
+       "https://support.google.com/googleplay/android-developer/answer/17594752",
+       "existing developer accounts must submit the trader status declaration by February 1, 2027, new accounts when they are created, regardless of where apps are distributed",
+       "read through the search tool on 24 Dec 2026"
+      ]
+     ],
+     "his": [
+      "trader"
      ]
     }
    ]
@@ -924,7 +1023,7 @@
      "privacy": [
       "game-what"
      ],
-     "his": [
+     "said": [
       "chat"
      ]
     },
@@ -933,25 +1032,25 @@
      "q": "User Content: Photos or Videos",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "The profile photo from Google, and a photo of a board that a player sends to be read. We do not keep that one, but Google keeps it for 55 days, which Apple counts.",
+     "detail": "The profile photo from Google. No photo that a player takes leaves the phone: Photo to board is on the developer's own account only.",
      "types": [
       "Photos or Videos"
      ],
      "kinds": [
-      "photos",
       "identity",
       "games",
       "quickmatch",
       "tournaments"
      ],
      "privacy": [
-      "scan-what",
-      "scan-where",
-      "scan-long",
       "id-what",
       "game-what",
       "mm-what",
-      "to-what"
+      "to-what",
+      "ai-yours"
+     ],
+     "said": [
+      "ai"
      ]
     },
     {
@@ -1015,20 +1114,21 @@
      "q": "User Content: Other User Content",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "Ask why questions, names of tournaments, notes on coach games.",
+     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why is on the developer's own account only.",
      "types": [
       "Other User Content"
      ],
      "kinds": [
-      "questions",
       "tournaments",
       "progress"
      ],
      "privacy": [
-      "ask-what",
-      "ask-long",
       "to-what",
-      "sync-coachgames"
+      "sync-coachgames",
+      "ai-yours"
+     ],
+     "said": [
+      "ai"
      ]
     },
     {
@@ -1109,7 +1209,7 @@
      "q": "Usage Data: Product Interaction",
      "a": "Yes",
      "why": "Purposes: App Functionality, Product Personalization.",
-     "detail": "Apple counts a \"saved place in a game\". The app keeps the lessons finished and the last one opened, the days in a row, and how many photos and questions were sent on a day.",
+     "detail": "Apple counts a \"saved place in a game\". The app keeps the lessons finished and the last one opened, and the days in a row. A count of the photos an account sent on a day stays from the time players could send them; nothing new is counted.",
      "types": [
       "Product Interaction"
      ],
@@ -1230,7 +1330,7 @@
       "fr-seen",
       "to-where"
      ],
-     "his": [
+     "said": [
       "chat"
      ]
     },
@@ -1257,7 +1357,7 @@
       "game-what",
       "call-what"
      ],
-     "his": [
+     "said": [
       "chat"
      ]
     },
@@ -1349,15 +1449,14 @@
      "id": "r-cont",
      "q": "Chance-Based Activities: Contests",
      "a": "Frequent",
-     "why": "Rated games and tournaments are always open. Apple then gives the app 13+, which fits the youngest age I propose. With \"Infrequent\" it gives 4+.",
+     "why": "Rated games and tournaments are always open. Apple then gives the app 13+, the youngest age you said. With \"Infrequent\" it gives 4+.",
      "privacy": [
       "to-what",
       "sync-rating"
      ],
-     "his": [
+     "said": [
       "age"
-     ],
-     "pick": true
+     ]
     },
     {
      "id": "r-over",
@@ -1486,7 +1585,7 @@
      "id": "i-cat",
      "q": "Category",
      "a": "Games, Board; second: Education",
-     "why": "My pick.",
+     "why": "What you said.",
      "proof": [
       [
        "code",
@@ -1495,7 +1594,9 @@
        "what the app says about itself today"
       ]
      ],
-     "pick": true
+     "said": [
+      "category"
+     ]
     },
     {
      "id": "i-copy",
@@ -1547,8 +1648,8 @@
     {
      "id": "i-trader",
      "q": "Are you a trader under the EU's Digital Services Act?",
-     "a": "No, as long as nothing is sold",
-     "why": "Only you can say this. Apple shows a trader's address, phone and email in the European Union.",
+     "a": "Not needed while the app is in the United States only",
+     "why": "Apple asks it for the European Union. It comes back on the day a country of the European Union is added, and only you can say it then.",
      "proof": [
       [
        "page",
@@ -1557,10 +1658,53 @@
        "opened on 23 Dec 2026"
       ]
      ],
-     "his": [
-      "trader"
+     "said": [
+      "countries"
+     ]
+    },
+    {
+     "id": "i-acct",
+     "q": "Apple Developer Program: enrolling as",
+     "a": "An organization",
+     "why": "A company sells the app. Apple asks an organization for a D-U-N-S number, a website on the organization's own domain, and a work email on that domain. The organization's name is shown as the seller of the app.",
+     "proof": [
+      [
+       "page",
+       "https://developer.apple.com/programs/enroll/",
+       "Your organization (excluding government entities) must have a D-U-N-S Number so that we can verify your organization's identity, legal entity status, and address.",
+       "opened on 24 Dec 2026"
+      ],
+      [
+       "page",
+       "https://developer.apple.com/programs/enroll/",
+       "Your organization's name will be displayed as the seller name of your apps on the App Store.",
+       "opened on 24 Dec 2026"
+      ]
      ],
-     "pick": true
+     "his": [
+      "duns",
+      "email"
+     ],
+     "said": [
+      "seller"
+     ]
+    },
+    {
+     "id": "i-countries",
+     "q": "App Availability",
+     "a": "Specific Countries or Regions: United States",
+     "why": "What you said. In App Store Connect: Pricing and Availability, App Availability. Apple says it can be changed at any time.",
+     "proof": [
+      [
+       "page",
+       "https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store",
+       "If you choose Specific Countries or Regions, select the countries or regions where you want to make your app available on the App Store.",
+       "opened on 24 Dec 2026"
+      ]
+     ],
+     "said": [
+      "countries"
+     ]
     }
    ]
   },
@@ -1577,7 +1721,7 @@
     {
      "id": "n-notes",
      "q": "Notes for the reviewers (both stores)",
-     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby, Tournaments, scanning a board from a photo, and Ask why in a review.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Start game, As White. It shows a code. On the second: Play, Online, Start game, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- The camera and the microphone are used only in a video call that a player starts or answers. A photo is used only to read a chess position. The rough position is used only for Play nearby, when a player turns it on.\n- A photo of a board and an Ask why question go to Google's Gemini service, which reads them.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
+     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Start game, As White. It shows a code. On the second: Play, Online, Start game, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- The camera and the microphone are used only in a video call that a player starts or answers. The rough position is used only for Play nearby, when a player turns it on.\n- Reading a board from a photo, and Ask why in a review, are switched on for the developer's own account only. You will not see them, with an account or without, and no photo and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
      "why": "Fill in the test account where you paste it, not here. Apple allows 4,000 bytes.",
      "privacy": [
       "short-free",
@@ -1585,7 +1729,8 @@
       "pay-now",
       "svc-none",
       "cho-perm",
-      "scan-where",
+      "ai-owner",
+      "ai-yours",
       "del-how"
      ],
      "proof": [
@@ -1624,7 +1769,6 @@
       "Friends",
       "Play nearby",
       "Tournaments",
-      "Ask why",
       "Online",
       "Start game",
       "As White",
@@ -1638,8 +1782,10 @@
  ],
  "later": [
   "The day Pro goes on sale: \"Purchase History\" becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.",
-  "When you have answered the question on Report and Block: the answers on chat and user-generated content, and the notes, get the new buttons.",
-  "When you have answered the questions on Gemini: the answers on photos and questions name the service that reads them.",
+  "When Report and Block are built (job ON8): the answers on chat and on what players write, and the notes, get the new buttons.",
+  "When the phone reads a photo itself (job SC5): the scan buttons are back for everybody, nothing of a photo leaves the phone, and the notes and the reviewers' page name the part again.",
+  "When Ask why runs on Claude for players who say they are 18 or older (job SC7): \"Other user-generated content\" names the questions and the service that answers them, and the app asks for a yes first.",
+  "The day a country of the European Union or the United Kingdom is added: Apple's trader question comes back, and that country's rules are read first.",
   "When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ."
  ],
  "needs": [
@@ -1667,16 +1813,6 @@
    "Tournaments",
    "tournaments",
    "tourney"
-  ],
-  [
-   "scanning a board",
-   "scan",
-   "scan"
-  ],
-  [
-   "Ask why",
-   "ask-why",
-   ""
   ]
  ],
  "types": {

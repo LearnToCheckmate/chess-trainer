@@ -2,13 +2,14 @@
 // store/forms/draw.js - DRAWS THE PICTURES OF store/forms/reviewers.html FROM THE APP ITSELF: each part that needs an account, for a reviewer who would rather not sign in.
 // [WB9, batch 18 #557, builder seat B15; jobs/the-answers-for-both-stores-forms-2026-12-23]
 //
-//   CT_APP=<bundle> node store/forms/draw.js            all of them, about a minute; ask-why needs the chess engine, so it comes last
-//   CT_APP=<bundle> node store/forms/draw.js friends,scan   some of them
+//   CT_APP=<bundle> node store/forms/draw.js            all seven, under a minute
+//   CT_APP=<bundle> node store/forms/draw.js friends,nearby   some of them
+// batch 18 SC4: scanning a board and Ask why are drawn for the developer's own account alone, so no reviewer can reach them and they have no picture here any more.
 //
 // The real app at 375x761, signed in on a stand-in for the cloud: no live service is asked for anything. Robin, Alex, Sam and Noor are invented, and so is the address.
 'use strict';
-const fs=require('fs'),path=require('path');const G=path.join(__dirname,'..','..','gates');const L=require(path.join(G,'lib'));const P=require(path.join(G,'drive/play')),SC=require(path.join(G,'drive/scan')),RV=require(path.join(G,'drive/review'));
-const OUT=process.env.CT_DRAW_OUT||path.join(__dirname,'pics');const ALL=['online-start','online-game','chat','friends','nearby','tournaments','account','scan','ask-why'];
+const fs=require('fs'),path=require('path');const G=path.join(__dirname,'..','..','gates');const L=require(path.join(G,'lib'));
+const OUT=process.env.CT_DRAW_OUT||path.join(__dirname,'pics');const ALL=['online-start','online-game','chat','friends','nearby','tournaments','account'];
 const WHICH=process.argv[2]?process.argv[2].split(','):ALL;const want=(n)=>WHICH.includes(n);const STORE={ct_pool:'3',ct_welcome:'1',ct_demodone:'1'};
 const STUB=()=>{
   const me={uid:'u-me',name:'Robin',email:'robin@example.test',photo:''};const now=Date.now();
@@ -20,8 +21,7 @@ const STUB=()=>{
     handleMine:async()=>'robin_r',handlesOf:async()=>({'u-alex':'alex_plays','u-sam':'samknight','u-noor':'noor64'}),handleClaim:async(h)=>h,
     nearbyJoin:async()=>true,nearbyLeave:async()=>{},nearbyList(g,cb){return later(cb,[{uid:'u-sam',name:'Sam',geo:g,at:now-36e5},{uid:'u-noor',name:'Noor',geo:g,at:now-864e5}]);},
     tourList(cb){return later(cb,[{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+36e5,status:'upcoming',host:'u-alex',players:[{uid:'u-alex',name:'Alex'},{uid:'u-sam',name:'Sam'},{uid:'u-me',name:'Robin'}]},{id:'t2',name:'Sunday knockout',format:'knockout',tc:{init:600,inc:0},startAt:now+2*864e5,status:'upcoming',host:'u-noor',players:[{uid:'u-noor',name:'Noor'},{uid:'u-alex',name:'Alex'}]}]);},tourWatch(){return ()=>{};},
-    scanBoard(i){return this._scanBoard?this._scanBoard(i):Promise.reject(new Error('cloud-not-ready'));},
-    askWhy:()=>new Promise(r=>setTimeout(()=>r({answer:'The pawn on b5 attacks your bishop, so you have to spend a move on it. Taking the pawn with the knight wins it back and opens the b-file for your rook.'}),300))};
+    };
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
 };
@@ -39,7 +39,4 @@ if(require.main===module)L.run(async()=>{
   if(want('nearby')){const b=await start('nearby');await setup(b);await press(b,/[Nn]earby$/);await b.settle(700);await b.page.fill('input[placeholder="ZIP or postcode"]','10001');await press(b,/^Use$/);await b.settle(800);await shot(b,'nearby');await b.close();}
   if(want('tournaments')){const b=await start('tour');await setup(b);await press(b,/Tournaments$/);await b.settle(900);await shot(b,'tournaments');await b.close();}
   if(want('account')){const b=await start('acct');await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(e)e.click();});await b.settle(700);await shot(b,'account');await b.close();}
-  if(want('scan')){const b=await start('scan');await SC.scan(b,{fen:'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R'});await shot(b,'scan');await b.close();}
-  if(want('ask-why')){const b=await start('ask');await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-ask-open"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);await b.tapCt('rev-ask-open',600);
-    await b.page.fill('[data-ct="ask-input"]','Why was this a mistake?',{timeout:8000});await b.tapCt('ask-send',1200);await shot(b,'ask-why');await b.close();}
 },'store-forms-draw');

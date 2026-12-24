@@ -1,5 +1,7 @@
 # One question for Kunal: the store texts (B15, WB11, Wed 23 Dec 2026)
 
+**ANSWERED on 23 Dec 2026, 297 A: version 1, learn first.** Version 2 stays in store/texts/texts.json as the other. The text below is the question as it was put.
+
 **Question for him**
 Google Play and the App Store show a few lines about the app: a subtitle, a short sentence and a longer text. Here are two versions. Which one do we use?
 
