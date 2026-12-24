@@ -16,7 +16,7 @@
 #
 # WORKS IN GREY. The reader turns a picture grey as its first step (0.299 R + 0.587 G + 0.114 B), and mixing two colours and then
 # taking the grey gives the same number as taking the greys and mixing them, so a colour is given as R,G,B and used as its grey.
-import os, sys, io, json, math
+import os, sys, io, json, math, ctypes
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +29,7 @@ SQ = 32                        # points per square in a straightened board
 PAD = 4                        # points of the neighbours a cut square keeps on each side
 CROP = SQ + 2 * PAD            # 40
 RECT = 8 * SQ + 2 * PAD        # 264: the straightened board with its rim
+FAST = None                    # fast.c, where train.py has compiled it: the same two steps, quicker
 
 def lum(rgb):
     return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255.0
@@ -73,6 +74,9 @@ def rectify(gray, corners):
     a, b, c, d, e, ff, gg, hh = square_to_quad(q / f)
     # four samples in each point of the straightened board
     out = np.zeros((RECT, RECT), np.float32)
+    if FAST is not None:
+        g = np.ascontiguousarray(g, np.float32); q8 = np.array([a, b, c, d, e, ff, gg, hh], np.float64); at = lambda z: z.ctypes.data_as(ctypes.c_void_p); n_ = ctypes.c_long
+        FAST.straighten(at(g), n_(h), n_(w), at(q8), n_(RECT), ctypes.c_double(SQ), ctypes.c_double(PAD), at(out)); return out
     idx = (np.arange(RECT, dtype=np.float64))
     for oy in (0.25, 0.75):
         for ox in (0.25, 0.75):
@@ -133,7 +137,8 @@ def _inside(ink):
     hard = (_maxf(ink, 1) > 0.35)
     im = Image.fromarray(np.where(hard, 255, 0).astype(np.uint8))
     big = Image.new('L', (im.width + 4, im.height + 4), 0); big.paste(im, (2, 2))
-    ImageDraw.floodfill(big, (0, 0), 128)
+    if FAST is not None: big = np.array(big); FAST.outside(big.ctypes.data_as(ctypes.c_void_p), ctypes.c_long(big.shape[1]), ctypes.c_long(big.shape[0]), 128)
+    else: ImageDraw.floodfill(big, (0, 0), 128)
     ext = np.asarray(big)[2:-2, 2:-2] == 128
     return np.maximum(_blur(_minf((~ext).astype(np.float32), 1), 0.6), ink)
 
@@ -331,6 +336,14 @@ def styled(ps, rng, plain=False):
             for c in 'wb':
                 L, A = out[c + p]; pa = _pull(A, ix, iy); pl = _pull(L * A, ix, iy)
                 out[c + p] = (np.where(pa > 1e-3, pl / np.maximum(pa, 1e-3), 0).clip(0, 1).astype(np.float32), pa)
+    if rng.random() < 0.05:   # one set in twenty is drawn in a few big points, as old computers drew them
+        g = int(rng.integers(13, 30)); hard = rng.random() < 0.8; o2 = {}
+        few = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((g, g), Image.BOX), np.float32)
+        big = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((M, M), Image.NEAREST), np.float32)
+        for k, (L, A) in out.items():
+            a = few(A); l = few(L * A) / np.maximum(a, 1e-3)
+            o2[k] = (big(l).clip(0, 1), big((a > 0.5).astype(np.float32) if hard else a).clip(0, 1))
+        out = o2
     r = rng.random()
     if r < 0.10:        # thinner, as a light print or a thin face
         out = {k: (L, _minf(A, 1)) for k, (L, A) in out.items()}

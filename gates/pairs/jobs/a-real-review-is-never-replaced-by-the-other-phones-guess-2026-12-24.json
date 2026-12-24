@@ -42,7 +42,7 @@
   {
    "name": "the-account-is-told-only-what-this-phone-holds",
    "patch": "breaks/600-the-account-is-told-only-what-this-phone-holds.diff",
-   "why": "the backup sends only the reviews this phone holds, so one it has not taken (its store refuses it, or it counts the other player's moves) goes out of the account",
+   "why": "the backup sends only the reviews this phone's own store holds, so one it has not taken (its store refuses it, or it counts the other player's moves) goes out of the account",
    "mustFailIn": [
     "the-rule",
     "a-full-phone"

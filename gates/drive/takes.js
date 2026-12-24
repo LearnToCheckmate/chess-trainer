@@ -8,8 +8,9 @@
 //                             app's own functions (gates/drive/audit-games.js build). The whole of the take too.
 //   3. {pgn, grades, cp}      a table: the grade of every half move ('Book', 'Best', 'Mistake', ...) and the score before the first and after every move, in hundredths of a pawn from White's
 //                             side (a mate as 99000 or -99000). The parts of the game are whole; a reason comes from the board alone, because the engine's lines are not in a table.
-// It prints for each game: the id, his side, the result, how many of that side's Mistakes and Blunders fell in each part of the game (opening/middlegame/endgame), and the take.
-// The three functions, for whoever calls them: E=require('./gates/engine-extract.js'); E.revParts(rv) the part each move was made in (0, 1, 2); E.coachTake(rv) the take as the summary prints it.
+// It prints for each game: the id, his side, the result, how many of that side's Mistakes and Blunders fell in each part of the game (opening/middlegame/endgame), and the take, its parts parted by ' | '
+// (RV85), with a note where the first needs more than the closed box's two lines.
+// The three functions, for whoever calls them: E=require('./gates/engine-extract.js'); E.revParts(rv) the part each move was made in (0, 1, 2); E.takeParts(rv,'') the take as the summary prints it, part by part.
 'use strict';
 const fs=require('fs');const AG=require('./audit-games');
 const GR=/^(Mistake|Blunder)$/;
@@ -26,7 +27,8 @@ function read(E,g){const head=(rv,pgn)=>{rv.headers=Object.assign(E.parsePGNHead
   if(!rv)throw new Error('none of the three forms: review, {pgn, entry} or {pgn, grades, cp}');counts(E,rv);rv.summary.userColor=(g.side==='w'||g.side==='b')?g.side:null;return rv;}
 // {id, side, result, parts:[n, n, n], take} of one game
 function take(E,g,id){const rv=read(E,g),uc=rv.summary.userColor||null,P=E.revParts(rv),n=[0,0,0];rv.analysis.forEach((a,i)=>{if(uc&&E.revMover(rv,i)!==uc)return;if(a&&a.cls&&GR.test(a.cls.label||''))n[P[i]]++;});
-  return {id:g.id||id,side:uc,result:(rv.headers&&rv.headers.Result)||'*',parts:n,take:E.coachTake(rv)};}
+  const T=typeof E.takeParts==='function'?E.takeParts(rv,''):[E.coachTake(rv)];let two='';if(T.length>1)try{const L=require('./lay-lines'),rest=351-2-16-6-(22+L.width('more \u25be',13,true)),k=L.lay(T[0],{px:13,first:rest-L.width("Coach's take",13,true)-6,rest,icons:true,tied:true}).length;if(k>2)two=' ('+k+' LINES)';}catch(e){}   // RV85: the closed box on his phone holds two (the gates' font)
+  return {id:g.id||id,side:uc,result:(rv.headers&&rv.headers.Result)||'*',parts:n,take:T.join(' | ')+two};}
 module.exports={read,take};
 if(require.main===module){const E=require('../engine-extract.js'),files=process.argv.slice(2);if(!files.length){console.error('usage: node gates/drive/takes.js <file.json> [more files] - the head of this file says what goes in');process.exit(2);}
   console.log('chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);let bad=0;

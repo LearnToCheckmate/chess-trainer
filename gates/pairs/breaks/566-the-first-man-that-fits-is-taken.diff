@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0f15535..4bcf831 100644
+index 9f98972e..754c6c4c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5931,5 +5931,5 @@ function gamesLook(r){const id=r.k+'\n'+r.side+'\n'+r.sans.slice(0,16).join(' ')
-        it. A castle, a promotion and a square two such men can reach are read the way loadSANs reads every move. */
-     const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(s);
--    if(m){const t=(m[1]||'p').toLowerCase(),tc=FILES.indexOf(m[2][0]),tr=8-(+m[2][1]);const c=getLegal(g).filter(x=>x.tr===tr&&x.tc===tc&&g.board[x.fr][x.fc].t===t);if(c.length===1)mv=c[0];}
-+    if(m){const t=(m[1]||'p').toLowerCase(),tc=FILES.indexOf(m[2][0]),tr=8-(+m[2][1]);const c=getLegal(g).filter(x=>x.tr===tr&&x.tc===tc&&g.board[x.fr][x.fc].t===t);if(c.length>=1)mv=c[0];}
-     if(!mv){for(const x of getLegal(g)){if(cleanSAN(toSAN(g,x,applyMove(g.board,x)))===s){mv=x;break;}}if(!mv)mv=matchSanLenient(g,r.sans[i]);}
-     if(!mv)break;   // a game that does not start from the opening position, or a move that does not fit: what was played out so far is what the question reads
+@@ -6551,3 +6551,3 @@ function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o
+       else for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===g.turn&&q.t===t)for(const v of pseudoMoves(g,y,x))if(v.tr===tr&&v.tc===tc&&!isInCheck(applyMove(g.board,v),g.turn))c.push(v);}
+-      mv=c.length===1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
++      mv=c.length>=1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
+     else if(castle)mv=getLegal(g).find(x=>x.castle===(castle[1]?'Q':'K'))||null;

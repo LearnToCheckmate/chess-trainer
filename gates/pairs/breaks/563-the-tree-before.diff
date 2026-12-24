@@ -1,12 +1,13 @@
 diff --git a/lessons.js b/lessons.js
+index 45a4b92..95e1287 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -294,3 +294,3 @@
+@@ -294,3 +294,3 @@ const OPENINGS=[
      ],
--    plans:"You've reached the gambit. The big idea: open the f-file, aim the bishop and queen at f2, and attack White's king. Below are White's four tries. Two greedy mistakes you punish, and the two best moves, where White comes out about a pawn better and you have to make trouble. Tap each to watch it all the way through.",
-+    plans:"You've reached the gambit. The big idea: open the f-file, aim the bishop and queen at f2, and attack White's king. Below are White's four tries. Two greedy mistakes you punish, and the two best moves where you still get an easy, aggressive game. Tap each to watch it all the way through.",
+-    plans:"You've reached the gambit. The big idea: open the f-file, aim the bishop and queen at f2, and attack White's king. Below are White's five tries. Three mistakes you punish, and the two best moves, where White comes out about a pawn better and you have to make trouble. Tap each to watch it all the way through.",
++    plans:"You've reached the gambit. The big idea: open the f-file, aim the bishop and queen at f2, and attack White's king. Below are White's five tries. Three mistakes you punish, and the two best moves where you still get an easy, aggressive game. Tap each to watch it all the way through.",
      video:{ id:"Y6-RXOh50_w", title:"The Rousseau Gambit: Every Move is a Trap!", author:"GM Igor Smirnov · Remote Chess Academy", length:"~12 min" },
-@@ -303,16 +303,16 @@
+@@ -303,16 +303,16 @@ const OPENINGS=[
          arrows:{ 6:[["f5","e4"]], 8:[["e4","f3"]], 12:[["d5","c4"]], 14:[["f5","c2"]] } },
 -      { name:"Popular mistake (4.Nc3)", line:["e4","e5","Nf3","Nc6","Bc4","f5","Nc3","fxe4","Bxg8","Rxg8","Nxe4","d5","Ng3","e4"],
 +      { name:"Popular mistake (4.Nc3)", line:["e4","e5","Nf3","Nc6","Bc4","f5","Nc3","fxe4","Bxg8","Rxg8","Nxe4","d5","Ng3","Bd6"],
@@ -32,17 +33,17 @@ diff --git a/lessons.js b/lessons.js
 +        notes:["White opens with the king's pawn, the most popular first move.","Black mirrors and fights for the center: the Open Game.","White develops a knight and hits the e5-pawn.","Black defends e5 and develops.","The Italian bishop, aiming at the soft f7-square. White looks harmless.","The gambit reached. Here White plays solidly.","4.d3, the soundest move, propping up e4.","Develop and add pressure to e4.","White castles.","The reversed King's Gambit setup, bishop eyeing f2.","White develops the other knight.","Solid and equal, but a comfortable, aggressive game for Black: finish developing and play on the f-file."],
 +        plans:"Solid and roughly equal, but very playable: develop, look to play on the f-file with …f4 or piece pressure on f2 and e4, and keep the bishop active on c5.",
          arrows:{ 6:[["f5","e4"]], 10:[["c5","f2"]] } },
-@@ -323,3 +323,3 @@
+@@ -328,3 +328,3 @@ const OPENINGS=[
      notes:["White goes for a quiet queen's-pawn game.","…e5!? The Englund. Black gambits the e-pawn to blow the game open.","White accepts (declining with 2.e3 or 2.d5 just gives an equal game).","Develop and attack the e5-pawn at once.","Defend the extra pawn.","Pile onto e5 and eye the b4-e1 diagonal (the trap is loading).","The natural move, defending e5… but it walks into the trick.","…Qb4+! Check. And fork the b2-pawn and the f4-bishop along the way.","White blocks the check (the only good square).","Black snatches the pawn back; material's even again.","White's accurate move, sidestepping the trap (if White slips with 6.Bc3?? you win on the spot, as the trap shows). Now Black must rescue the loose queen on b2.","Hit the c3-knight, develop, and shelter the queen's escape route.","White attacks the b2-queen down the b-file.","The queen slips out, keeping the b4-bishop's pressure alive.","White harries the queen once more.","The queen reaches safety on a5, still backing the pressure on c3. Black is ready for …Nge7 and …O-O. White stands better (the Englund is dubious), but Black has a real, active game."],
 -    plans:"A pure surprise weapon: you're hoping White plays the natural Bf4 and Bc3 and walks into …Qb4+ and …Bb4. With best play (6.Nc3) White is clearly better, so keep it for blitz. Develop fast (…Nf6, …Bb4, …O-O, …Rb8) and make White prove it.",
 +    plans:"A pure surprise weapon: you're hoping White plays the natural Bf4 and Bc3 and walks into …Qb4+ and …Bb4. With best play (6.Nc3) White is slightly better, so keep it for blitz. Develop fast (…Nf6, …Bb4, …O-O, …Rb8) and make White prove it.",
      video:{ id:"9XombCXacfE", title:"The ICBM Gambit with Black", author:"YouTube Short", length:"<1 min" },
-@@ -337,3 +337,3 @@
+@@ -342,3 +342,3 @@ const OPENINGS=[
      notes:["White heads for a calm queen's-pawn game.","…e5!? The Englund Gambit. Black throws in the e-pawn to blow the game open.","White accepts the pawn.","…Bc5! The Rosen Trap idea: instead of …Nc6, the bishop slashes out toward f2.","Natural development… but White is already skating on thin ice.","…d6! A second pawn offered, to tear open lines straight at the white king.","White grabs it (declining with e3 or Nc3 is far wiser).","…Ne7! A quiet developing move, and the bait. White is tempted to take the knight.","Fatal greed. White wins a knight, but the king is about to pay dearly.","…Bxf2+! The bombshell. It's check, and the king is forced to take.","This is forced, and now the d-file and the e1-d1 squares are wide open.","And Black wins the queen! For a bishop and knight Black has bagged White's queen, and the stranded e7-pawn will fall too. Completely winning."],
 -    plans:"The whole point is to tempt White into grabbing everything. If White takes on e7 (5.dxe7??), …Bxf2+! then …Qxd1 wins the queen. If White does not fall for it you are a pawn or more behind, so keep it for blitz and bullet, where it is a deadly surprise.",
 +    plans:"The whole point is to tempt White into grabbing everything. If White takes on e7 (5.dxe7??), …Bxf2+! then …Qxd1 wins the queen. If White is sensible and declines a pawn earlier, just develop comfortably. You've lost nothing real. A deadly surprise in blitz and bullet.",
-     arrows:{ 2:[["e5","d4"]], 4:[["c5","f2"]], 10:[["f2","e1"],["d8","d1"]], 12:[["d8","d1"]] } },
-@@ -382,7 +382,7 @@
+     arrows:{ 2:[["e5","d4"]], 4:[["c5","f2"]], 10:[["f2","e1"],["d8","d1"]], 12:[["d8","d1"]] },
+@@ -404,7 +404,7 @@ const OPENINGS=[
      vars:[
 -      { name:"Critical (5...Ng6 6.e5)", line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Ng6","e5","Ng8","Bc4","d5","Bxd5","N8e7"],
 -        idea:"The knight retreats to g6; White keeps rolling with e5 and then Bc4, as in the main line. Black's best defense gives a pawn back with …d5 to get his pieces out.",
@@ -55,17 +56,17 @@ diff --git a/lessons.js b/lessons.js
 +        plans:"Use the space to keep Black boxed in: d5, Bc4/Bd3, castle, then storm the kingside. Convert the initiative quickly. If Black consolidates, the extra piece tells.",
 +        arrows:{ 9:[["d4","e5"]], 11:[["e5","f6"]], 13:[["d5","c6"]] } },
        { name:"Greedy knight (5...Nc6)", line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Nc6","d5","Ne5","f4"],
-@@ -396,3 +396,3 @@
+@@ -418,3 +418,3 @@ const OPENINGS=[
      idea:"The 'rocket' gambit, with its famous payoff up front. Gambit the e-pawn; the knight rockets to g5 eyeing f7. If Black plays the natural-looking …h6 to kick it, Nxf7! then Bg6+! drag the king out and win the queen on d8.",
 -    notes:["King's pawn opening.","…d5 strikes the center.","Develop, don't recapture.","…dxe4 grabs the pawn.","The knight eyes f7.","…Nf6 defends e4.","Undermine e4. This sets the trap; 4.Bc4 is the sounder move.","…exd3.","Recapture; now watch Black's natural move.","Kicking the knight looks obvious, but it loses.","Nxf7! The knight crashes in, forking the d8-queen and h8-rook.","The king has to take.","Bg6+!! A second offer lures the king onto g6.","The queen on d8 falls either way.","The d-file is open and White grabs the queen. Winning: a knight and bishop given, but the whole queen (and a bare king) in return."],
 +    notes:["King's pawn opening.","…d5 strikes the center.","Develop, don't recapture.","…dxe4 grabs the pawn.","The knight eyes f7.","…Nf6 defends e4.","Undermine e4.","…exd3.","Recapture; now watch Black's natural move.","Kicking the knight looks obvious, but it loses.","Nxf7! The knight crashes in, forking the d8-queen and h8-rook.","The king has to take.","Bg6+!! A second offer lures the king onto g6.","The queen on d8 falls either way.","The d-file is open and White grabs the queen. Winning: a knight and bishop given, but the whole queen (and a bare king) in return."],
      plans:"Gambit the e-pawn for fast development and play at f7 and h7. If Black kicks the knight with …h6, punish it with Nxf7! and Bg6+! every time. If Black avoids …h6, just develop and press f7. The queen-grab is the bonus, not the whole plan.",
-@@ -402,3 +402,3 @@
+@@ -424,3 +424,3 @@ const OPENINGS=[
          idea:"If Black develops calmly with …Nc6 instead of grabbing with …h6, there's no queen to win. But you still get the fast, easy attacking setup the gambit is built for.",
 -        notes:["King's pawn, the most popular start.","Black strikes the center at once.","Don't recapture: develop (2.exd5 is the sound move; this is the gambit).","Black grabs the pawn.","The rocket! The knight jumps to g5, eyeing f7 and the e4-pawn.","Black defends e4 and develops.","Undermine the extra pawn. (4.Bc4 is the sounder move.)","Black swaps pawns.","Recapture; the bishop rakes at h7 and the knight glares at f7.","Black develops.","Castle. The kingside is developed, but the pawn is NOT back: Black is a clean pawn up and objectively better."],
 +        notes:["King's pawn, the most popular start.","Black strikes the center at once.","Don't recapture: develop (2.exd5 is the sound move; this is the gambit).","Black grabs the pawn.","The rocket! The knight jumps to g5, eyeing f7 and the e4-pawn.","Black defends e4 and develops.","Undermine the extra pawn.","Black swaps pawns.","Recapture; the bishop rakes at h7 and the knight glares at f7.","Black develops.","Castle. The kingside is developed, but the pawn is NOT back: Black is a clean pawn up and objectively better."],
          plans:"You gambited the e-pawn for a lead in development and quick play at f7 and h7. Castle, swing the queen and rooks toward the center, and hunt tactics on the light squares. Objectively Black is better, a clean pawn up; the gambit is a practical surprise, not a sound opening.",
-@@ -576,6 +576,6 @@
+@@ -598,6 +598,6 @@ const OPENINGS=[
    { name:"Fishing Pole Trap", eco:"C65", side:"b", cat:"⚔️ Gambits as Black",
 -    line:["e4","e5","Nf3","Nc6","Bb5","Nf6","O-O","Ng4","h3","h5","hxg4","hxg4","Ne1","Qh4","f3","g3","d3","Qh2#"],
 +    line:["e4","e5","Nf3","Nc6","Bb5","Nf6","O-O","Ng4","h3","h5","hxg4","hxg4","Ne1","Qh4","Qf3","gxf3","Nxf3","Qh1#"],
@@ -75,7 +76,7 @@ diff --git a/lessons.js b/lessons.js
 +    notes:["King's pawn.","The Open Game.","Develop and hit e5.","Defend e5.","The Ruy López.","Develop and hit e4.","White castles.","The fishing pole: the knight lunges at h2, looking greedy.","White questions the knight…","The hook! Black offers the knight to lure hxg4.","White bites. This is the losing mistake (White had to decline with d3 or Re1).","The h-file rips wide open, straight at White's king.","The f3-knight flees the g4-pawn; it was lost either way.","The queen swings to the open h-file, threatening …Qh1#.","It looks like a guard of h1, but White's own g2-pawn is in the way. And it steps right in front of the g4-pawn.","The pawn snaps the queen off, and nothing covers h1. At once, …Qh1# or …Qh2# is mate too.","Recapture, but far too late.","Mate. The rook on the open h-file backs the queen, and White's king is smothered by its own pieces."],
 +    plans:"The trap is hxg4?? hxg4, opening the h-file onto White's king. …Qh4 threatens …Qh1#, and Qf3 is no guard: the g2-pawn is in its way, and …gxf3 takes the queen. If White declines the bait correctly, you've still got an aggressive position. A famous blitz haymaker." },
    { name:"Traxler Counterattack", eco:"C57", side:"b", cat:"⚔️ Gambits as Black",
-@@ -1367,8 +1367,8 @@
+@@ -1406,8 +1406,8 @@ const MORE=[
     plans:"Look for an enemy king flanked by its own rooks or pieces, then find a protected queen or rook to deliver mate on the square between them. It often appears when a king is herded onto a crowded back rank."},
 -  {name:"Swallow's Tail Mate",eco:"Q#",side:"w",cat:"♚ Endgames & Theory",
 +  {name:"Dovetail Mate",eco:"Q#",side:"w",cat:"♚ Endgames & Theory",
@@ -88,7 +89,7 @@ diff --git a/lessons.js b/lessons.js
 +   notes:["The queen slides to d5, defended by the c4-pawn. The king's own pawns on c7 and e7 block the diagonal flights, the queen covers the rest, and it cannot capture: mate."],
 +   plans:"The signature is a king boxed by its own pawns or pieces on the two diagonal squares behind it, with the queen mating in front and defended. Spotting the blocked flight squares is the key."},
    {name:"Ruy Lopez: Steinitz Defense",eco:"C62",side:"w",cat:"1. e4: King's Pawn",
-@@ -1434,5 +1434,5 @@
+@@ -1473,5 +1473,5 @@ const MORE=[
    { name:"Nakhmanson Gambit", eco:"C55", side:"w", cat:"⚔️ Gambits as White",
 -    line:["e4","e5","Nf3","Nc6","Bc4","Nf6","d4","exd4","O-O","Nxe4","Nc3","dxc3","Bxf7+","Kxf7","Qd5+","Ke8","Re1","Be7","Rxe4","d6","Bg5"],
 +    line:["e4","e5","Nf3","Nc6","Bc4","Nf6","d4","exd4","O-O","Nxe4","Nc3","dxc3","Bxf7+","Kxf7","Qd5+","Ke8","Qxe4+"],
@@ -96,7 +97,7 @@ diff --git a/lessons.js b/lessons.js
 -    notes:["Open lines for a classical game.","Meet in the center.","Attack e5 and develop.","Defend e5.","The Italian bishop, aiming at f7.","Counterattack e4; the Two Knights.","Blow the center open.","Black takes the center pawn.","Castle into the open position and prepare to strike.","Black grabs the e-pawn.","The gambit: offer a whole piece to rip the center open with tempo.","Black accepts, winning the knight.","A bishop sacrifice to tear open the king.","The king is forced to take.","Fork the king and the stranded knight.","The king hurries home.","Re1! The rook pins the knight to the king, so there is no hurry to take it. (9.Qxe4+ at once lets Black untangle.)","Black blocks the e-file with the bishop.","Now take the knight. White is a piece down, but Black's king can no longer castle.","Black opens the way for his c8-bishop.","Bg5! It hits the e7-bishop, which the rook pins to the king. About level by the engine, and far easier for White to play."],
 +    notes:["Open lines for a classical game.","Meet in the center.","Attack e5 and develop.","Defend e5.","The Italian bishop, aiming at f7.","Counterattack e4; the Two Knights.","Blow the center open.","Black takes the center pawn.","Castle into the open position and prepare to strike.","Black grabs the e-pawn.","The gambit: offer a whole piece to rip the center open with tempo.","Black accepts, winning the knight.","A bishop sacrifice to tear open the king.","The king is forced to take.","Fork the king and the stranded knight.","The king hurries home.","Regain the knight with check; White has a piece less but a raging initiative against the exposed king. Accurate defense favors Black."],
      plans:"You are a piece down, so do not trade: bring the last rook with Rae1 and keep taking aim at e7 and the king behind it, who cannot castle any more. The pawn on c3 can wait." },
-@@ -1492,8 +1492,2 @@
+@@ -1531,8 +1531,2 @@ const MORE=[
      ] },
 -  { name:"Dovetail Mate (Cozio's Mate)", eco:"Q#", side:"w", cat:"♚ Endgames & Theory",
 -    fen:"1r6/pk6/4Q3/3P4/8/8/8/6K1 w - - 0 1",

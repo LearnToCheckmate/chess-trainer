@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 98b0765..7f2d2fc 100644
+index 95b06a5..9e30b0a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1227,7 +1227,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+@@ -1274,7 +1274,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
  const gsReal=(r)=>!!r&&r.src!=='est';
  const gsJoin=(here,there)=>{const o={...there,...here};let ch=Object.keys(o).length>Object.keys(here).length;
    Object.keys(there).forEach(k=>{const h=here[k],t=there[k];if(h&&!gsReal(h)&&gsReal(t)&&!(h.sd&&t.sd&&h.sd!==t.sd)){o[k]=t;ch=true;}});return ch?o:here;};
@@ -11,3 +11,12 @@ index 98b0765..7f2d2fc 100644
  // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
  const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
  /* WB4 (batch 18, B12; story US-R327; jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23): MOVING TO A NEW ADDRESS KEEPS WHAT HE HAS SAVED. A browser keeps what a site
+@@ -11058,7 +11058,7 @@ function AppMain(){
+            and refresh the in-memory map in the same step. AC21: but a guess made here gives way to the account's real review (gsJoin), the list on the screen
+            shows it at once, and the account keeps every real row it has (gsTold: said before the store is asked, which may be full). */
+         if(k==='ct_gamestats'&&localV!=null){let lo=null,co=null;try{lo=JSON.parse(localV);co=JSON.parse(cloudV);}catch(_e){}
+-          if(lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)&&!Array.isArray(co)){const mg=gsJoin(lo,co);over[k]=JSON.stringify(gsTold(mg,co));
++          if(lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)&&!Array.isArray(co)){const mg=gsJoin(lo,co);over[k]=JSON.stringify(gsTold(lo,co));
+             if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;setGsVer(x=>x+1);}catch(_e){}applied++;}
+             return;}}
+         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here

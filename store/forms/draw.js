@@ -4,12 +4,13 @@
 //
 //   CT_APP=<bundle> node store/forms/draw.js            all seven, under a minute
 //   CT_APP=<bundle> node store/forms/draw.js friends,nearby   some of them
+//   A picture that has not come after a minute stops the command with its name (gates/drive/in-time.js).
 //   DRAW THEM ALL AGAIN ON THE LAST TREE BEFORE THE APP GOES TO A STORE, and look at each: a screen that changed since is wrong here and nothing else says so.
 // batch 18 SC4: scanning a board and Ask why are drawn for the developer's own account alone, so no reviewer can reach them and they have no picture here any more.
 //
 // The real app at 375x761, signed in on a stand-in for the cloud: no live service is asked for anything. Robin, Alex, Sam and Noor are invented, and so is the address.
 'use strict';
-const fs=require('fs'),path=require('path');const G=path.join(__dirname,'..','..','gates');const L=require(path.join(G,'lib'));
+const fs=require('fs'),path=require('path');const G=path.join(__dirname,'..','..','gates');const L=require(path.join(G,'lib')),inTime=require(path.join(G,'drive','in-time'));
 const OUT=process.env.CT_DRAW_OUT||path.join(__dirname,'pics');const ALL=['online-start','online-game','chat','friends','nearby','tournaments','account'];
 const WHICH=process.argv[2]?process.argv[2].split(','):ALL;const want=(n)=>WHICH.includes(n);const STORE={ct_pool:'3',ct_welcome:'1',ct_demodone:'1'};
 const STUB=()=>{
@@ -31,18 +32,18 @@ const STUB=()=>{
 const shot=async(b,name)=>{const cdp=await b.ctx.newCDPSession(b.page);const r=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:84,clip:{x:0,y:0,width:375,height:761,scale:2}});await cdp.detach();fs.mkdirSync(OUT,{recursive:true});const buf=Buffer.from(r.data,'base64');fs.writeFileSync(path.join(OUT,name+'.jpg'),buf);
   const t=await b.page.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').length);L.say(buf.length>20000&&t>50&&!b.errs.length,'WB9-draw '+name+': drawn, '+Math.round(buf.length/1024)+' KB, no page error',b.errs.slice(0,2));};
 const press=(b,re)=>b.page.evaluate((src)=>{const re=new RegExp(src);const e=[...document.querySelectorAll('button')].find(x=>{const q=x.getBoundingClientRect();return re.test(x.innerText.trim())&&q.width>1&&q.height>1;});if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;},re.source);
-const start=async(name,url)=>{const b=await L.launch({geo:'kunal761',name:'wb9-'+name,dev:false,store:STORE});await b.ctx.addInitScript(STUB);await b.open(url);await b.settle(400);return b;};
+const start=async(name,url)=>{inTime(name+'.jpg');const b=await L.launch({geo:'kunal761',name:'wb9-'+name,dev:false,store:STORE});await b.ctx.addInitScript(STUB);await b.open(url);await b.settle(400);return b;};
 const setup=async(b)=>{await b.tile('Play');await b.settle(500);};
 module.exports={ALL};
 if(require.main===module)L.run(async()=>{
-  if(want('online-start')){const b=await start('start');await setup(b);const a=await press(b,/^\W*Online$/);await b.settle(400);const c=await press(b,/^Continue\W*$/);await b.settle(700);const t=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1).map(x=>x.innerText.trim()));
+  if(want('online-start')){const b=await start('online-start');await setup(b);const a=await press(b,/^\W*Online$/);await b.settle(400);const c=await press(b,/^Continue\W*$/);await b.settle(700);const t=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1).map(x=>x.innerText.trim()));
     L.say(a&&c&&['Quick match','As White','As Black','Join'].every(w=>t.some(x=>x.includes(w))),'WB9-draw the way to it: Play, Online, Continue, and there are Quick match, As White, As Black and Join',{a,c,t});await shot(b,'online-start');await b.close();}
-  if(want('online-game')||want('chat')){const b=await start('game','index.html?g=ABCDE');await b.page.waitForSelector('[data-ct="online-talk-open"],[aria-label^="Chat"]',{timeout:20000});await b.settle(700);if(want('online-game'))await shot(b,'online-game');
-    if(want('chat')){await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="online-talk-open"]')||[...document.querySelectorAll('button')].find(x=>/^Chat/.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(600);await shot(b,'chat');}await b.close();}
+  if(want('online-game')||want('chat')){const b=await start(want('online-game')?'online-game':'chat','index.html?g=ABCDE');await b.page.waitForSelector('[data-ct="online-talk-open"],[aria-label^="Chat"]',{timeout:20000});await b.settle(700);if(want('online-game'))await shot(b,'online-game');
+    if(want('chat')){inTime('chat.jpg');await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="online-talk-open"]')||[...document.querySelectorAll('button')].find(x=>/^Chat/.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(600);await shot(b,'chat');}await b.close();}
   if(want('friends')){const b=await start('friends');await setup(b);await press(b,/Friends$/);await b.settle(900);await shot(b,'friends');await b.close();}
   if(want('nearby')){const b=await start('nearby');await setup(b);await press(b,/[Nn]earby$/);await b.settle(700);await b.page.fill('input[placeholder="ZIP or postcode"]','10001');await press(b,/^Use$/);await b.settle(800);await shot(b,'nearby');await b.close();}
-  if(want('tournaments')){const b=await start('tour');await setup(b);await press(b,/Tournaments$/);await b.settle(900);await shot(b,'tournaments');await b.close();}
-  if(want('account')){const b=await start('acct');await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(e)e.click();});await b.settle(700);
+  if(want('tournaments')){const b=await start('tournaments');await setup(b);await press(b,/Tournaments$/);await b.settle(900);await shot(b,'tournaments');await b.close();}
+  if(want('account')){const b=await start('account');await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(e)e.click();});await b.settle(700);
     // the question behind Delete account, not the sheet before it: the sheet's Pro card has the app's name in it, and no picture carries the name (it may change)
     await b.tapCt('acct-delete',600);const n=JSON.parse(fs.readFileSync(path.join(G,'..','app-settings.json'),'utf8')).name;
     // the name as a finger would meet it: Home has it too, behind the sheet, and a picture does not show that

@@ -9,10 +9,11 @@
 // for good, so somebody who has the app would go on seeing the old one under the old address.
 // site/pics/pictures.json keeps, for each picture, its md5, its size, the build and bundle it shows and THE WORDS THAT STOOD ON THE SCREEN, because a test cannot read a
 // picture: gate 517 reads the words. A screen with a real person's name on it is not drawn (showcase.js, said). Run it again after a change to those screens.
+// A picture that has not come after a minute stops the command with its name (gates/drive/in-time.js).
 // The letters are the machine's own (Inter), the nearest here to a phone's; the harness's pinned DejaVu is for measuring.
 'use strict';
 const {end}=require('../gates/drive/drawing');   // before the harness: the machine's own letters, and an end of its own
-const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase');
+const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),inTime=require('../gates/drive/in-time');
 const OUT=path.join(__dirname,'pics'),LIST=path.join(OUT,'pictures.json');
 // h: the points of the screen kept, from its top (812 is the whole screen); w: the picture's own width in pixels; kb: the most it may weigh
 const CUT={review:{h:812,w:560,kb:48},summary:{h:480,w:750,kb:52},puzzle:{h:480,w:750,kb:52},lesson:{h:480,w:750,kb:52},play:{h:480,w:750,kb:52}};
@@ -25,11 +26,11 @@ const stamp=(all)=>{const s=fs.readFileSync(PAGE,'utf8'),t=s.replace(/(pics\/(\w
   fs.mkdirSync(OUT,{recursive:true});const T0=Date.now(),at=()=>Math.round((Date.now()-T0)/1000)+' s';
   let all={};try{all=JSON.parse(fs.readFileSync(LIST,'utf8'));}catch(e){}
   const app=path.resolve(process.env.CT_APP||path.join(L.ROOT,'app.js')),js=fs.readFileSync(app);const build=(/#\d{3,4}(?= - 20\d\d-)/.exec(js.toString('utf8'))||[null])[0],bundle=md5(js).slice(0,12);
-  const b=await L.launch({geo:'w375h812',dpr:2,name:'front-page',dev:false,store:W.STORE});const failed=[];
+  inTime('opening the app');const b=await L.launch({geo:'w375h812',dpr:2,name:'front-page',dev:false,store:W.STORE});const failed=[];
   try{
     await b.open();const enc=await b.ctx.newPage();await enc.goto('about:blank');
     for(const n of want){const c=CUT[n];
-      try{
+      try{inTime(n+'.webp');
         await W.SCREENS[n](b);const words=await W.said(b,n,c.h);   // the words in the part that is kept
         const png=await b.page.screenshot({animations:'disabled',clip:{x:0,y:0,width:375,height:c.h}});
         // drawn at the picture's own size and written as WebP, softer step by step until it is light enough
@@ -45,7 +46,7 @@ const stamp=(all)=>{const s=fs.readFileSync(PAGE,'utf8'),t=s.replace(/(pics\/(\w
       }catch(e){failed.push(n);console.log('NOT DRAWN '+n+': '+String(e&&e.message||e).split('\n')[0].slice(0,300)+'  at '+at());try{await b.shot('front-page-failed-'+n);}catch(x){}}
     }
     if(b.errs.length)console.log('app errors: '+b.errs.slice(0,3).join(' | '));
-  }finally{await b.close();}
+  }finally{await b.close();inTime();}
   if(stamp(all))console.log('site/index.html asks for the new pictures now');
   const sum=Object.keys(CUT).reduce((s,n)=>s+(all[n]?all[n].bytes:0),0),have=Object.keys(CUT).filter(n=>all[n]&&fs.existsSync(path.join(OUT,n+'.webp')));
   console.log('pictures: '+have.length+' of '+Object.keys(CUT).length+' are there, '+Math.round(sum/102.4)/10+' KB together; build '+build+', bundle '+bundle+(failed.length?'; NOT DRAWN in this run: '+failed.join(', '):''));

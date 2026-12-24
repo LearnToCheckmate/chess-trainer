@@ -15,8 +15,9 @@
 // WHAT IT ASSERTS, each line prefixed with its geometry:
 //  TC-R557su1 DENOMINATOR the summary is up: the coach's take, 10 grade rows, the two coach buttons, the Skills panel, the footer.
 //  TC-R557su2 the coach's take comes first: directly under the top row and above the players line, at most 50 tall, its words two lines at most.
-//  TC-R557su3 the more tap: drawn 44 tall when the words run longer than two lines (they do for this game at every size here); tapped, the take
-//             shows every line and reads 'less'; tapped again, two lines.
+//  TC-R557su3 the more tap: drawn 44 tall when there is more to read (there is for this game at every size here); tapped, the take
+//             shows every line and reads 'less'; tapped again, two lines. RE-KEYED RV85 (batch 18): the first part of the take is made to fit the two lines, and what is behind
+//             the tap is the parts after it, so the tap no longer waits for words that run over.
 //  TC-R557su4 the first screen at 375x761: at least SIX grade rows lie whole above the footer (four before his pick; three in this harness).
 //             At 320x568 and 390x844 the count is printed, and the first grade row must be whole above the footer.
 //  TC-R557su5 the two buttons sit just above Skills: below the last grade row, above the Skills panel, the gap to Skills at most 24px, each 44 tall.
@@ -82,7 +83,7 @@ L.run(async()=>{
     }
     L.say(m.coach.t>=m.top.b-0.5&&m.coach.t-m.top.b<=16&&!!m.players&&m.coach.b<=m.players.t+0.5&&m.coach.h<=50&&m.txtH<=2*m.lh+1,P+'TC-R557su2 the coach\'s take comes first: at '+Math.round(m.coach.t)+' under the top row ('+Math.round(m.top.b)+'), above the players line ('+(m.players?Math.round(m.players.t):'-')+'), '+Math.round(m.coach.h)+' tall, its words '+m.txtH+'px (two lines of '+m.lh+')',{coach:m.coach});
     {let o=null,c=null;if(m.more){try{await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^more/}).first().click();await b.settle(400);o=await b.page.evaluate(read);await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^less/}).first().click();await b.settle(400);c=await b.page.evaluate(read);}catch(e){L.note(P+'more: '+String(e).slice(0,100));}}
-      L.say(m.over&&!!m.more&&m.more.h>=44-0.5&&!!o&&o.txtH>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&!!c&&c.txtH<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557su3 the more tap: the words run longer '+m.over+', more drawn '+(m.more?Math.round(m.more.h):'-')+' tall; tapped, '+(o&&o.txtH)+'px reading "'+(o&&o.moreTxt)+'"; again, '+(c&&c.txtH)+'px',{});}
+      L.say(!!m.more&&m.more.h>=44-0.5&&!!o&&o.txtH>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&!!c&&c.txtH<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557su3 the more tap: more drawn '+(m.more?Math.round(m.more.h):'-')+' tall; tapped, '+(o&&o.txtH)+'px reading "'+(o&&o.moreTxt)+'"; again, '+(c&&c.txtH)+'px',{});}
     const whole=m.rows.filter(x=>x.r.t>=0&&x.r.b<=m.foot.t+0.5).length;
     if(!own)wholeRows[geo]=whole;
     else if(wholeRows[geo]!=null)L.say(whole>=wholeRows[geo],P+'TC-RV69g his own game shows as many whole grade rows on the first screen as the pasted one: '+whole+' against '+wholeRows[geo],{whole});

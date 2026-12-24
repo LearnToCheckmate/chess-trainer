@@ -1,0 +1,9 @@
+IDEA 11. Doubled pawns. ONE GOOD DECISION: which piece takes back.
+THE OBVIOUS OTHER PLAN: to take back with the g-pawn: -1.34 against 1.47, because the king has lost the pawn in front of it (Qh4) and two pawns stand on the f-file.
+
+POSITION after [the start]  r2q1rk1/p5pp/2pb4/5p2/3P4/4Rb2/PPB2PPP/R2Q2K1 w - - 0 1  depth 18, 40 moves
+  kept: Qxf3 1.47, Rxf3 1.39   next: gxf3 -1.34   margin 2.73
+  Qxf3 1.47: THE GOAL
+  Rxf3 1.39: THE GOAL
+  slips: gxf3 -1.34 reply Qh4; Bb3+ -3.50 reply Bd5; Qd3 -3.61 reply Bd5; Qe1 -3.71 reply Bd5; Qf1 -3.72 reply Bd5; Qc1 -3.72 reply Bd5; Qb1 -3.92 reply Bd5; Qd2 -4.08 reply Qg5; Re2 -4.91 reply Bxe2; Re8 -5.03 reply Bxd1; h3 -5.24 reply Bxd1; b4 -5.29 reply Bxd1; Ba4 -5.29 reply Bxd1; d5 -5.30 reply Bxd1; Re6 -5.31 reply Bxd1; a3 -5.33 reply Bxd1; Bd3 -5.35 reply Bxd1; Rb3 -5.36 reply Bxd1; Rc3 -5.39 reply Bxd1; b3 -5.43 reply Bxd1; g3 -5.44 reply Bxd1; Re1 -5.48 reply Bxd1; Rc1 -5.50 reply Bxd1; Rb1 -5.51 reply Bxd1; Rd3 -5.52 reply Bxd1; a4 -5.52 reply Bxd1; Kf1 -5.64 reply Bxd1; Kh1 -5.66 reply Bxd1; Qe2 -5.76 reply Bxe2; h4 -5.77 reply Bxd1; Re5 -5.98 reply Bxd1; Be4 -6.17 reply Bxd1; Bxf5 -6.20 reply Bxd1; Ra3 -6.56 reply Bxd1; Re7 -7.06 reply Bxd1; Bb1 -7.23 board: drops the queen (Bxd1); g4 -7.25 reply Bxh2+; Re4 -8.50 reply Bxd1
+TABLE  book:{m:{d1f3:1,e3f3:1},x:'f3d1',o:{g2f3:'d8h4',c2b3:'f3d5',d1d3:'f3d5',d1e1:'f3d5',d1f1:'f3d5',d1c1:'f3d5',d1b1:'f3d5',d1d2:'d8g5',e3e2:'f3e2',d1e2:'f3e2',g2g4:'d6h2'},w:{d8h4:': the pawn in front of your king is gone',f3d5:': the bishop gets away, and your knight is gone for nothing',d8g5:' and threatens mate on g2',f3d1:' and takes the queen'}}

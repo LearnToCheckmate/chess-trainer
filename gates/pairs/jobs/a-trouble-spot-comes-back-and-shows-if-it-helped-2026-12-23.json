@@ -1,0 +1,89 @@
+{
+ "job": "a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23",
+ "about": "DR14 (#557, batch 18 B13; the third screen of the picture on question 293, his answer A at 4:42pm ET on 23 Dec 2026): a trouble spot comes back, and shows if it helped. Gate 568's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games made up in the gate, every figure worked out by hand: with the clock moved on day by day a missed position comes back once, 3 to 7 days later (spotMark, spotQueue, the mistakes drill's own rule); the games after the practice counted apart, each once, a draw said, nothing under three, better only when higher than before (spotSince); what Home says of a spot and of which one (spotSay, spotTell); and a spot that is mended when its last ten games are back at his usual, makes room and does not come back under another name, while one he practices keeps its place until then (spotFind). The screens are in the second file, --page.json.",
+ "gate": "gates/regress/568-a-trouble-spot-comes-back-and-shows-if-it-helped.js",
+ "env": {
+  "CT_G568_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR14[a-f] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (it comes back)",
+   "match": "^TC-DR14a "
+  },
+  {
+   "name": "node (since the practice)",
+   "match": "^TC-DR14b "
+  },
+  {
+   "name": "node (what Home says)",
+   "match": "^TC-DR14[cd] "
+  },
+  {
+   "name": "node (mended, and held)",
+   "match": "^TC-DR14[ef] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-position-comes-back-again-and-again",
+   "patch": "breaks/568-a-position-comes-back-again-and-again.diff",
+   "why": "a position found on its return is written down as missed once more, so it comes back every week",
+   "mustFailIn": [
+    "node (it comes back)"
+   ]
+  },
+  {
+   "name": "a-game-fetched-twice-counts-twice",
+   "patch": "breaks/568-a-game-fetched-twice-counts-twice.diff",
+   "why": "a game that came in twice is counted twice in the games since the practice",
+   "mustFailIn": [
+    "node (since the practice)"
+   ]
+  },
+  {
+   "name": "one-good-game-is-news",
+   "patch": "breaks/568-one-good-game-is-news.diff",
+   "why": "one game after the practice is enough for the line, so a single win reads as help",
+   "mustFailIn": [
+    "node (since the practice)"
+   ]
+  },
+  {
+   "name": "home-names-the-same-spot-again",
+   "patch": "breaks/568-home-names-the-same-spot-again.diff",
+   "why": "Home does not look at what it has said before",
+   "mustFailIn": [
+    "node (what Home says)"
+   ]
+  },
+  {
+   "name": "a-mended-spot-stays-on-the-list",
+   "patch": "breaks/568-a-mended-spot-stays-on-the-list.diff",
+   "why": "a spot whose last ten games are back at his usual keeps its place for its old losses",
+   "mustFailIn": [
+    "node (mended, and held)"
+   ]
+  },
+  {
+   "name": "its-old-losses-take-its-place",
+   "patch": "breaks/568-its-old-losses-take-its-place.diff",
+   "why": "a mended spot's old lost games come up as a spot of their own under another name",
+   "mustFailIn": [
+    "node (mended, and held)"
+   ]
+  },
+  {
+   "name": "the-card-goes-the-day-it-begins-to-help",
+   "patch": "breaks/568-the-card-goes-the-day-it-begins-to-help.diff",
+   "why": "a spot he practices goes from the page as soon as its score comes near his usual, and with it the line that says so",
+   "mustFailIn": [
+    "node (mended, and held)"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}
