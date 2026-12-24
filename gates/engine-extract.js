@@ -63,6 +63,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
   'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
+  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_MAX','spotAtHome','SPOT_LESSONS','spotLessons','spotOpening','spotTally','spotShort','spotName','spotFind',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',

@@ -5938,7 +5938,7 @@ const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.len
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
 const gamesId=(r)=>r.k+'\n'+r.side+'\n'+r.sans.slice(0,16).join(' ');   // what a game played out is kept by: its key, his colour and its first sixteen half-moves
 function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o;
-  const own=[],pos=[],me=r.side==='b'?'b':'w';let g=initGame();
+  const own=[],all=[],me=r.side==='b'?'b':'w';let g=initGame();
   for(let i=0;i<16&&i<r.sans.length;i++){const s=cleanSAN(r.sans[i]);let mv=null;
     /* A move as written names a man and a square: where exactly one legal move of that man goes there, it is the move, and no other move of the position is written out to find
        it. A castle, a promotion and a square two such men can reach are read the way loadSANs reads every move. */
@@ -5948,9 +5948,9 @@ function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o
     if(!mv)break;   // a game that does not start from the opening position, or a move that does not fit: what was played out so far is what the question reads
     g=makeFast(g,mv);   // the light maker: the right to castle is no part of the question (it keeps a side's right when its rook is taken at home)
     if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
-    if(i+1>=4)pos.push(gamesPos(g));   // from the position move 3 is played in to the one after Black's eighth move
+    all.push(gamesPos(g));
   }
-  o={own,pos};GAMES_LOOK.set(id,o);return o;}
+  o={own,all,pos:all.slice(3)};GAMES_LOOK.set(id,o);return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening)
 function gamesAsk(rows,q){q=q||{};
   const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
   for(const r of rows||[]){
@@ -5965,6 +5965,62 @@ function gamesAsk(rows,q){q=q||{};
   return out;}
 // plays out the rows not played out yet, one at the least and for ms milliseconds at the most, and says how many are left: a page calls it between frames until it says 0
 function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of rows||[]){if(!r||GAMES_LOOK.has(gamesId(r)))continue;if(did&&Date.now()-t>=(ms||0)){left++;continue;}gamesLook(r);did++;}return left;}
+/* batch 18 DR12 (jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23; his idea of 4:20pm ET on 23 Dec 2026 on question 293, "we can actually see where they are
+   struggling", his answer A at 4:42pm): HIS TROUBLE SPOTS, FOUND IN HIS OWN GAMES. spotFind(rows,reads) groups the rows of myGameRows two ways and keeps the groups he scores
+   worst in.
+   BY SET-UP, WHATEVER THE ORDER OF MOVES: his opening as the app names it (spotOpening), against ONE move of the other side among its first five.
+   BY EXACT POSITION, from move 3 to move 8 (gamesLook's pos).
+   A SPOT needs six games or more (SPOT_MIN) and a score at least 15 in 100 under what he usually scores with that colour (SPOT_UNDER), or to be a pawn or more behind after
+   move 10 (SPOT_BEHIND, in hundredths of a pawn, from his side) in half of its games; that second reading is the engine's (reads, by a game's key: {e10}), so it can only be
+   met for games that have been read. TWO GROUPS THAT SHARE MORE THAN HALF OF THEIR GAMES ARE ONE, and the stronger is kept: the one further under his usual, then the one of
+   more games, then the exact position before the set-up (it says more), then the earlier position. At most three are shown (SPOT_MAX), worst first.
+   HIS OPENING AS THE APP NAMES IT: the names are the lessons' (the Openings page). With White, a d4 or flank system - the Colle, the London, the Stonewall - is known by where
+   his own men stand when the lesson's name starts, whatever the order of his moves and whatever Black did; the one whose men stood there first is his, and of two at the same
+   move the one with more men. Every other lesson, and every lesson of Black's, is known by the exact position its name starts from, reached in any order (a defence answers
+   what White played; 1.e4 with Nf3 is not the Tennison Gambit). A game no lesson of his side knows keeps the app's name by the order of its moves, else its first two moves.
+   Nothing here searches and nothing is stored: the readings are made and kept by the app (spotRead), and the words of the page are the page's. */
+const SPOT_MIN=6;       // a spot needs six games or more
+const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
+const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
+const SPOT_MAX=3;       // at most three are shown
+const spotAtHome=(m,side)=>{const t=m[0],f=m[1],r=m[2];if(t==='P')return r===(side==='w'?'2':'7');if(r!==(side==='w'?'1':'8'))return false;return (t==='R'&&(f==='a'||f==='h'))||(t==='N'&&(f==='b'||f==='g'))||(t==='B'&&(f==='c'||f==='f'))||(t==='Q'&&f==='d')||(t==='K'&&f==='e');};
+const SPOT_LESSONS=new WeakMap();   // the lessons as the finder reads them, made once for a lesson list
+function spotLessons(openings){const O=openingLessons(openings);let T=SPOT_LESSONS.get(O);if(T)return T;T=[];
+  for(const o of O){const at=OPEN_AT[o.name],side=o.side==='b'?'b':'w';if(!at||at>16||!o.line||o.line.length<at)continue;
+    const L=gamesLook({k:'lesson:'+o.name,side,sans:o.line.slice(0,at)}),mine=side==='w'?Math.ceil(at/2):Math.floor(at/2);
+    if(L.all.length<at||mine<1||!L.own[mine-1])continue;   // a line that does not play out names nothing
+    T.push({name:o.name,side,at,pos:L.all[at-1],own:Object.keys(L.own[mine-1]).filter(m=>!spotAtHome(m,side)),sys:side==='w'&&/^(1\. d4|Flank)/.test(o.cat||'')});}
+  SPOT_LESSONS.set(O,T);return T;}
+function spotOpening(r,openings){const L=gamesLook(r),T=spotLessons(openings);let best=null;
+  for(const l of T){if(l.side!==r.side)continue;
+    if(l.sys){let i=0;while(i<L.own.length&&!l.own.every(m=>L.own[i][m]))i++;if(i<L.own.length&&(!best||!best.l.sys||i<best.i||(i===best.i&&l.own.length>best.l.own.length)))best={l,i};}
+    else if(L.all.indexOf(l.pos)>=0&&(!best||(!best.l.sys&&l.at>best.l.at)))best={l,i:99};}
+  if(best)return best.l.name;if(r.op)return r.op;return r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;}
+const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
+const spotShort=(name)=>String(name||'').replace(/\s*\([^)]*\)/g,'').replace(/ (System|Opening|Game|Defense|Attack)$/,'');   // 'Colle System' is 'Colle' in a spot's name, 'Ruy López (Spanish)' is 'Ruy López'
+/* a spot's name, by rule: 'Colle against g6' for a set-up and a move; 'Englund Gambit, and White takes on e5' where that move takes; for a position, what the other side took on
+   the way, 'Ruy López: takes c6, then e5', or with nothing taken the move it came with, 'Italian: after 3...Bc5' */
+function spotName(c){const op=spotShort(c.op)||'Your games',them=c.side==='w'?'Black':'White';
+  if(c.kind==='reply'){const m=c.reply;if(/^O-O/.test(m))return op+' against early castling';const x=/x([a-h][1-8])/.exec(m);return x?op+', and '+them+' takes on '+x[1]:op+' against '+m;}
+  const r=c.rows[0],n=gamesLook(r).pos.indexOf(c.pos)+4,took=[];for(let i=(c.side==='b'?0:1);i<n;i+=2){const x=/x([a-h][1-8])/.exec(cleanSAN(r.sans[i]));if(x)took.push(x[1]);}
+  if(took.length)return op+': takes '+took.slice(-2).join(', then ');
+  return op+': after '+Math.ceil(n/2)+(n%2?'.':'...')+cleanSAN(r.sans[n-1]);}
+function spotFind(rows,reads,openings){reads=reads||{};const usual={},C=[];let most=0;
+  for(const s of ['w','b']){const A=(rows||[]).filter(r=>r&&r.side===s);usual[s]=spotTally(A);
+    const ops={};for(const r of A){const o=spotOpening(r,openings);if(o)(ops[o]||(ops[o]=[])).push(r);}
+    for(const o of Object.keys(ops)){const by={};for(const r of ops[o])for(const m of new Set(gamesReps(r)))(by[m]||(by[m]=[])).push(r);
+      for(const m of Object.keys(by)){most=Math.max(most,by[m].length);if(by[m].length>=SPOT_MIN)C.push({kind:'reply',side:s,op:o,reply:m,at:0,rows:by[m]});}}
+    const pos={};for(const r of A){const P=gamesLook(r).pos;P.forEach((p,i)=>{if(P.indexOf(p)===i)(pos[p]||(pos[p]={at:i,rows:[]})).rows.push(r);});}
+    for(const p of Object.keys(pos)){const g=pos[p];most=Math.max(most,g.rows.length);if(g.rows.length>=SPOT_MIN){const names={};let op=null;for(const r of g.rows){const o=spotOpening(r,openings);if(o){names[o]=(names[o]||0)+1;if(!op||names[o]>names[op])op=o;}}C.push({kind:'pos',side:s,op,pos:p,at:g.at+4,rows:g.rows});}}}
+  for(const c of C){const t=spotTally(c.rows);c.rows=c.rows.slice().sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));c.keys=c.rows.map(r=>r.k);c.n=t.n;c.w=t.w;c.d=t.d;c.l=t.l;c.score=t.score;c.usual=usual[c.side].score;c.under=c.usual-c.score;
+    c.read=c.rows.filter(r=>reads[r.k]&&typeof reads[r.k].e10==='number').length;c.behind=c.rows.filter(r=>reads[r.k]&&typeof reads[r.k].e10==='number'&&reads[r.k].e10<=-SPOT_BEHIND).length;
+    c.is=c.under>=SPOT_UNDER||c.behind*2>=c.n;c.id=c.side+'|'+(c.kind==='reply'?c.op+'|'+c.reply:c.pos);}
+  C.sort((a,b)=>(b.under-a.under)||(b.n-a.n)||((a.kind==='pos'?0:1)-(b.kind==='pos'?0:1))||(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
+  const one=(a,b)=>{const S=new Set(a.keys);let n=0;for(const k of b.keys)if(S.has(k))n++;return n*2>Math.min(a.n,b.n);};
+  const spots=[];for(const c of C)if(c.is&&!spots.some(k=>one(k,c)))spots.push(c);
+  /* the games to read next: of the groups of six or more, the ones not kept for being one with a spot and the spots themselves, strongest first, each game once */
+  const need=[],seen={};for(const c of C)for(const k of c.keys)if(!seen[k]&&!(reads[k]&&typeof reads[k].e10==='number')){seen[k]=1;need.push(k);}
+  return {n:(rows||[]).length,usual,most,groups:C.length,need,spots:spots.slice(0,SPOT_MAX).map(c=>({id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply||null,pos:c.pos||null,name:spotName(c),n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,read:c.read,behind:c.behind,keys:c.keys}))};}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
