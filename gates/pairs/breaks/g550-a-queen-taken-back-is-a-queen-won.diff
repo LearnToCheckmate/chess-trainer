@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7d31c664..4c8afcde 100644
+index 4251c1b..adb2f05 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2556,5 +2556,5 @@ function replyWhy(g2,r,sc,base,pv,was,took){
-        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
+@@ -2596,3 +2596,3 @@ function replyWhy(g2,r,sc,base,pv,was,took){
         names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
 -    const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
 +    const _tb=0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
      let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
-       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
