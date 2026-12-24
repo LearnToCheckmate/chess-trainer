@@ -11,11 +11,13 @@
 // he plays through a famous game and finds the winner's moves. What he is shown is only worth something when the game is the one that was played and when each sentence is so on the board in front of him.
 //  TC-LS46a the twelve games are there, six a shelf, in their order, and each ends as the record has it: the number of half-moves, the last move, mate or given up, who won, and the last board.
 //  TC-LS46b each score is the same, move for move, in a second source (gates/fixtures/611-great-games-second-source.json, kept as plain moves), and both sources are named in the game's entry.
-//  TC-LS46c the moves to find: 6 to 12 a game, none before the game gets sharp, and no stretch that plays by itself is longer than LONGEST half-moves.
+//  TC-LS46c the moves to find: 6 to 12 a game, none before the game gets sharp, and no stretch that plays by itself is longer than LONGEST half-moves, but for the two named in FAST, where the engine finds every
+//           move as good and nothing can be asked (the screen plays a stretch of more than 12 fast, gate 610).
 //  TC-LS46d what each sentence says of the board is so. The claims stand beside the words in gates/fixtures/611-great-games-claims.json: [the words, one fact or more]. The words must be in the sentence, every fact must
 //           be true on the board (gates/drive/board-facts.js asks it), and EVERY SQUARE AND EVERY MAN A SENTENCE NAMES must be inside such words, with a fact that names that square - so a sentence cannot be
 //           changed without its claim, and a claim cannot be true of another square.
-//  TC-LS46e the engine: each move to find was read to depth 18 and is the best or within NEAR of it, a forced mate being as good as any other; every line that is kept can be played, and a mate in n ends in mate.
+//  TC-LS46e the engine: each move to find was read to depth 18 and is the best or within NEAR of it, a forced mate being as good as any other, but for the one named in FAMOUS, which stands 0.31 under a move that the
+//           file marks as the stronger one; every line that is kept can be played, and a mate in n ends in mate.
 //  TC-LS46f the names: each winner as he or she writes it, British India beside Sultan Khan and nobody else; no flag, no picture, no address on the web; nothing says that a player has to do with this app.
 //  TC-LS46g the voice: the winner is "you" and never called by his color, no sentence before a move writes that move down, and no two sentences are the same.
 //  TC-LS46h the line at the end of each game has its source on the record, and what it says of the board (what was given up) is so on the last board.
@@ -26,7 +28,7 @@
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract.js');const T=require('../great-games.js');const F=require('../drive/board-facts.js')(E);
 const FIX=path.join(__dirname,'..','fixtures'),read=(f)=>JSON.parse(fs.readFileSync(path.join(FIX,f),'utf8')),TWO=read('611-great-games-second-source.json').games,CLAIMS=read('611-great-games-claims.json').games;
 console.log('611-twelve-great-games: MEASURING '+T.FILE+' by the rules of '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
-const GAMES=T.load()||[],no=T.no,LONGEST=17,J=JSON.stringify,bare=(s)=>String(s).replace(/[+#]/g,'');
+const GAMES=T.load()||[],no=T.no,LONGEST=11,FAST={'sultan-khan-1930':53,'gukesh-2024':49},FAMOUS={'anand-2013 45':['Qh4!',35]},J=JSON.stringify,bare=(s)=>String(s).replace(/[+#]/g,'');
 // THE RECORD, written by hand: id, shelf, half-moves, the last move, mate or given up, who won, the last board (White's men in capitals)
 const KNOWN=[
  ['anand-2013','india',46,'Be3','given up','b','2r3k1/pb4p1/4p3/1p3p1q/5Pn1/P1NQb2P/1P4P1/R1B2R1K'],
@@ -58,8 +60,8 @@ L.run(async()=>{
   L.say(!out.length&&Object.keys(TWO).length===KNOWN.length,'TC-LS46b '+Object.keys(TWO).length+' scores of a second source are kept, one a game',out);}
 
  // ── c: the moves to find
- {const row=GAMES.map(G=>{const F0=G.find,gap=Math.max(...F0.map((x,i)=>i?x-F0[i-1]-1:x-G.from),PLAY[G.id].sans.length-1-F0[F0.length-1]);return {id:G.id,n:F0.length,first:F0[0],from:G.from,gap};});
-  L.say(row.length===KNOWN.length&&row.every(r=>r.n>=6&&r.n<=12&&r.from>=16&&r.first-r.from<=4&&r.gap<=LONGEST),'TC-LS46c '+row.reduce((a,r)=>a+r.n,0)+' moves to find, 6 to 12 a game; each game opens past its eighth move and at most four half-moves before the first of them, and plays at most '+LONGEST+' half-moves by itself: '+row.map(r=>r.id.replace(/-\d+$/,'')+' '+r.n+' from '+no(r.from).replace(/\.+$/,'')+' ('+r.gap+')').join(', '),row);}
+ {const row=GAMES.map(G=>{const F0=G.find,gaps=[...F0.map((x,i)=>i?x-F0[i-1]-1:x-G.from),PLAY[G.id].sans.length-1-F0[F0.length-1]];return {id:G.id,n:F0.length,first:F0[0],from:G.from,gap:Math.max(...gaps),gaps};});
+  L.say(row.length===KNOWN.length&&row.every(r=>r.n>=6&&r.n<=12&&r.from>=16&&r.first-r.from<=4&&r.gap<=(FAST[r.id]||LONGEST)&&(!FAST[r.id]||r.gaps.filter(g=>g>LONGEST).length===1)),'TC-LS46c '+row.reduce((a,r)=>a+r.n,0)+' moves to find, 6 to 12 a game; each game opens past its eighth move and at most four half-moves before the first of them, and plays at most '+LONGEST+' half-moves by itself, but for one stretch each of '+Object.keys(FAST).join(' and ')+': '+row.map(r=>r.id.replace(/-\d+$/,'')+' '+r.n+' from '+no(r.from).replace(/\.+$/,'')+' ('+r.gap+')').join(', '),row);}
 
  // ── d: the claims
  {let nS=0,nW=0,nF=0;const SQ=/\b[a-h][1-8]\b/g,MAN=/\b(?:kings?|queens?|rooks?|bishops?|knights?|pawns?|pieces?)\b/gi;const named={sq:0,man:0};
@@ -76,8 +78,8 @@ L.run(async()=>{
  // ── e: the engine's readings
  {const K=T.kept()||{};let lines=0,mates=0;for(const G of GAMES){const P=PLAY[G.id],out=[],cost=[];
    for(const x of G.find){const R=K[T.key(P.at[x])],o=T.okOf(G,P,x,K),name=no(x)+P.sans[x];if(!R||!o){out.push(name+' was not read');continue;}const all=E.getLegal(P.at[x]).length;
-    if(R.d!==T.DEPTH||R.lines.length<Math.min(T.LINES,all))out.push(name+': depth '+R.d+', '+R.lines.length+' lines');if(R.lines.some((l,i)=>i&&l.sc>R.lines[i-1].sc))out.push(name+': the lines are not best first');
-    if(o.played===null||o.loss>T.NEAR)out.push(name+' is '+(o.played===null?'not among the best '+T.LINES:(o.loss/100).toFixed(2)+' under the best'));else cost.push(o.loss);
+    if(!(R.d>=T.DEPTH)||R.lines.length<Math.min(T.LINES,all))out.push(name+': depth '+R.d+', '+R.lines.length+' lines');if(R.lines.some((l,i)=>i&&l.sc>R.lines[i-1].sc))out.push(name+': the lines are not best first');
+    const star=FAMOUS[G.id+' '+x];if(star&&(o.loss<=T.NEAR||!(G.ok[x]||[]).includes(star[0])))out.push(name+' is named as an exception and is none, or '+star[0]+' is not marked as the stronger move');if(o.played===null||o.loss>(star?star[1]:T.NEAR))out.push(name+' is '+(o.played===null?'not among the best '+T.LINES:(o.loss/100).toFixed(2)+' under the best'));else cost.push(o.loss);
     for(const l of R.lines){lines++;let g=P.at[x],k=0,bad='';for(const u of l.pv.split(' ')){const m=E.uciToMove(g,u);if(!m){bad=u;break;}g=E.makeMove(g,m);k++;}if(bad||l.pv.split(' ')[0]!==l.u||T.sq(E.findMoveBySAN(P.at[x],l.san)||{fr:0,fc:0,tr:0,tc:0})!==l.u)out.push(name+': the line of '+l.san+' cannot be played'+(bad?' ('+bad+')':''));
      else if(l.sc>=T.MATE){const n=2*(100000-l.sc)-1;if(n<=8){mates++;if(k!==n||E.getStatus(g)!=='checkmate')out.push(name+': '+l.san+' is read as mate in '+(100000-l.sc)+' and its line ends after '+k+' half-moves, '+E.getStatus(g));}}}}
    L.say(cost.length===G.find.length&&!out.length,'TC-LS46e '+G.id+': '+cost.filter(c=>c===0).length+' of '+G.find.length+' moves to find are the engine\'s best'+(cost.some(c=>c>0)?', the others at most '+(Math.max(...cost)/100).toFixed(2)+' under it':'')+(out.length?'; not so: '+out.slice(0,4).join('; '):''),out);}
