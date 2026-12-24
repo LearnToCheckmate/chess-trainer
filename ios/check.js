@@ -117,6 +117,7 @@ say(!K.server,'the app is inside: no address of a website stands where the app w
 {const B=require(path.join(__dirname,'build-web.js'));let r=null,e='';try{r=B.page(page);}catch(x){e=x.message;}say(!!r,'the website\'s index.html still has the six places ios/build-web.js changes',e);
   let k=[];try{k=B.kept(at('sw.js'));}catch(x){e=x.message;}const must=['index.html','app.js','lessons.js','stockfish-18-lite-single.js','stockfish-18-lite-single.wasm','privacy.html','terms.html','delete-account.html'].filter(f=>!k.includes(f));
   say(k.length>=12&&!must.length,'everything the web app keeps to open and to work without a network is in the app ('+k.length+' files)',e||'not in it: '+none(must));
+  const rd=(/\bREADER_FILE='([\w.-]+)'/.exec(read('chess.jsx')||'')||[])[1];say(!!rd&&k.includes(rd),'the board reader, which the web app fetches at the first photo of a board, is in the app too ('+(rd||'chess.jsx names none')+')',e||'not in it');
   if((k.absent||[]).length)console.log('     the website\'s worker also names '+k.absent.join(', ')+', which this tree does not have yet: it comes in with the page itself');}
 // Google's sign in is on when its number for this app stands in ios/switches.json. Apple's has ONE switch for the website and the apps together, in the website's own page
 // (index.html, appleSignIn), which ios/build-web.js reads [WB8, batch 18].
