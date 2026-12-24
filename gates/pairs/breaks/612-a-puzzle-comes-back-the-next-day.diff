@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7837,7 +7837,7 @@
+@@ -7846,7 +7846,7 @@
     runs (null: it stands), was: his best before this run, gone: he has left the app once, wait: the clock stands and Go on is offered, over: null, or what ended it - time, miss, stop, gone}.
     The clock starts with the first thing he does on the board, a move or Skip. Whatever he does after 0:00 comes too late. Leaving the app stops the clock once; the second time ends the run.
       THE CLOCK is Date.now() and what is handed in, so a test can move it. */

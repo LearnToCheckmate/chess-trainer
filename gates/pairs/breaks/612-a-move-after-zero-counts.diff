@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7848,7 +7848,7 @@
+@@ -7857,7 +7857,7 @@
    if(!r||r.over)return r;
    const hold=(o)=>({...r,left:runLeft(r,now),at:null,...o});
    if(r.wait)return what==='go'?{...r,wait:false,at:now}:what==='stop'?hold({wait:false,over:'stop'}):r;   // still away, or the offer stands: nothing else counts

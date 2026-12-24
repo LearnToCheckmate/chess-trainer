@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7878,7 +7878,7 @@
+@@ -7887,7 +7887,7 @@
     over them by their own measure (room), so the board stands where it stands on Puzzles at every size and text size, and no rule of the screen has to know of the run. The box stands 8 above the board, in
     the room between the top row and it: 108 tall as drawn, less where there is less (80 at 320x568), and one line where there is no more than that (360x512). Sideways it is under the top row, and Skip
     and Stop are over the buttons' first row. */

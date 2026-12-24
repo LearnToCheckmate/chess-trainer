@@ -7825,6 +7825,15 @@ function pzNextInTier(solved,t){const tier=PZ_TIERS[t];for(let i=tier.start;i<ti
    the first since #554 item 117 (his Q27) and #547 item (120), where going round landed a beginner on 890 of 890. */
 function pzNextFrom(solved,t,idx){const tier=t!=null?PZ_TIERS[t]:null,end=tier?tier.end:PZ.length;if(idx+1>=end)return null;for(let i=idx+1;i<end;i++)if(!solved[PZ[i].id])return i;return idx+1;}
 const pzTotalSolved=solved=>Object.keys(solved).filter(id=>!/^t\d+$/.test(id)).length;   /* TS11: a practice set's own position (t and its number) is kept solved with the others, and is no puzzle of the Journey's count */
+// ── Lichess puzzle loading (CORS is open, so a deployed static site can fetch directly) ──
+function uciToMove(game,uci){const fc=FILES.indexOf(uci[0]),fr=8-(+uci[1]),tc=FILES.indexOf(uci[2]),tr=8-(+uci[3]),promo=uci[4];for(const m of getLegal(game)){if(m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc){if(promo){if(m.promo&&m.promo.toLowerCase()===promo.toLowerCase())return m;}else if(!m.promo)return m;}}return null;}
+function lichessReplay(pgn,ply){let g=initGame();const toks=String(pgn||'').trim().split(/\s+/).filter(t=>t&&!/^\d+\.+$/.test(t)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));for(let i=0;i<ply&&i<toks.length;i++){const mv=findMoveBySAN(g,toks[i]);if(!mv)return null;g=makeMove(g,mv);}return g;}
+// position where solution[0] is legal (robust to Lichess initialPly off-by-one)
+/* #475 the inverse of uciToMove, which is what lets a drill record the move the PLAYER actually made
+   rather than the one that happened to be stored. Both antagonists found the same class of defect in the
+   first version, where the restore replayed the STORED uci: on an alt-mate solve the player came back to a
+   DIFFERENT move on the board than the one they had played, with a different sentence under it. */
+function _mvUci(m){if(!m)return null;return FILES[m.fc]+(8-m.fr)+FILES[m.tc]+(8-m.tr)+(m.promo?String(m.promo).toLowerCase():'');}
 /* batch 18 PZ25 (jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24; he said yes to question 312 as drawn, 12:05pm ET Thu 24 Dec 2026; US-R429): THREE MINUTES, THE RUN AS PLAIN FUNCTIONS.
    What a run is stands here and nowhere else: which puzzle comes next, the clock, the misses, the count, what ends it, his best. The screen (search PZ25 in the app) asks these and draws; gate 612 runs
    them in Node.
@@ -7907,15 +7916,6 @@ function RunScreen({r,p,big,room,on,btn}){const ref=useRef(null),[m,setM]=useSta
         :<><button data-ct="run-go" onClick={on.go} style={b(1)}>Go on</button><button data-ct="run-end" onClick={on.stop} style={b(0)}>Stop</button></>}
     </div></div>}</>}
   </div>);}
-// ── Lichess puzzle loading (CORS is open, so a deployed static site can fetch directly) ──
-function uciToMove(game,uci){const fc=FILES.indexOf(uci[0]),fr=8-(+uci[1]),tc=FILES.indexOf(uci[2]),tr=8-(+uci[3]),promo=uci[4];for(const m of getLegal(game)){if(m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc){if(promo){if(m.promo&&m.promo.toLowerCase()===promo.toLowerCase())return m;}else if(!m.promo)return m;}}return null;}
-function lichessReplay(pgn,ply){let g=initGame();const toks=String(pgn||'').trim().split(/\s+/).filter(t=>t&&!/^\d+\.+$/.test(t)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));for(let i=0;i<ply&&i<toks.length;i++){const mv=findMoveBySAN(g,toks[i]);if(!mv)return null;g=makeMove(g,mv);}return g;}
-// position where solution[0] is legal (robust to Lichess initialPly off-by-one)
-/* #475 the inverse of uciToMove, which is what lets a drill record the move the PLAYER actually made
-   rather than the one that happened to be stored. Both antagonists found the same class of defect in the
-   first version, where the restore replayed the STORED uci: on an alt-mate solve the player came back to a
-   DIFFERENT move on the board than the one they had played, with a different sentence under it. */
-function _mvUci(m){if(!m)return null;return FILES[m.fc]+(8-m.fr)+FILES[m.tc]+(8-m.tr)+(m.promo?String(m.promo).toLowerCase():'');}
 /* batch 18 PL10 (jobs/a-game-in-progress-survives-closing-the-app-2026-12-23, his pick of 23 Dec: bug 1 of 11): THE KEPT GAME. One game against the
    computer or in Pass and Play, in progress, kept on this phone as it is played (ct_keptgame) so that closing the app, another screen or a lesson over
    its board never loses it; Home and New game offer it back. keptPack writes the record: the version, whose game it is, the start position when it was
@@ -20402,9 +20402,10 @@ function AppMain(){
      and so is no step. In navRef: at, the step the browser is on; top, the newest it has; own, the step our own go() is on its way to; todo, presses of Back
      still to answer; taps, tapAt and movedAt, his taps, the time of the last one and of the browser's last step. */
   const navPlace=coachOpen?'coach':homeScreen?null
+    :(drillKindRef.current==='run'&&mistakeMode&&(mode==='puzzle'||(mode==='analyze'&&inReview&&review.fromDrill)))?(mode==='puzzle'?'puzzle/drill':'puzzle/drill/ana')   // PZ25: the ones he missed in 3 minutes stand over Puzzles, not over Review
     :mode==='learn'?'learn'+(learnGroup?'/'+learnGroup:'')+(openIdx!==null?'/lesson':'')
-    :mode==='puzzle'?(mistakeMode?(drillKindRef.current==='run'?'puzzle':'analyze')/* PZ25 */+'/drill':pzView==='roadmap'?'puzzle':pzSet?'learn/tactics/play'/* TS11 */:'puzzle/play')
-    :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?(drillKindRef.current==='run'?'puzzle':'analyze')+'/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
+    :mode==='puzzle'?(mistakeMode?'analyze/drill':pzView==='roadmap'?'puzzle':pzSet?'learn/tactics/play'/* TS11 */:'puzzle/play')
+    :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
     :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
   /* AC12, rule 7: the synced values that are on this screen. A board he is at shows the board settings, a list or a plan he is editing shows itself; the menu and the Look sheet show the
      settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
