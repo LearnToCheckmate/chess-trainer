@@ -1,1 +1,1 @@
-{"n":4,"fen":"b7/3k3p/p3p3/1p1pPp2/1P3P2/8/P5PP/N6K w - - 0 1","goal":"knight:d4","depth":18,"max":3,"prefer":["d5d4"],"says":{"":": the pawn stands on your knight\u2019s square now"}}
+{"n": 4, "fen": "4b3/8/p1k1p3/1p1pPp2/1P3P2/8/P5PP/N6K w - - 0 1", "goal": "knight:d4", "depth": 18, "max": 3, "words": {"d5d4": ": the pawn stands on your knight’s square now", "c6d5": ": his king guards the pawn on d4 now", "d4d3": ": the pawn has gone past d4"}}
