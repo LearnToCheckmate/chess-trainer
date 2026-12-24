@@ -111,15 +111,16 @@ function linesBlock(){
   L.say(PACK.length>=800&&found.length>=300&&miss.length===0&&over.length===0&&U.length>=2&&U.every(u=>u.length>=20&&u.length%10===0),'TC-PZ26a DENOMINATOR '+PACK.length+' puzzles, '+found.length+' of them with a clear last move after two moves or more, all in the list ('+miss.length+' missing'+few(miss)+', '+over.length+' too many'+few(over)+'); lines in use by step - '+cnt.join(', '),{found:found.length,have:have.length});
   const w=all.filter(x=>x.err||mine(x.B)!==boardOf(x.H.g));
   L.say(all.length>=100&&w.length===0,'TC-PZ26b the words of every line lead to its position: '+all.length+' lines, '+all.reduce((s,x)=>s+(x.told||[]).length,0)+' moves, played from the words alone on this gate\'s own board ('+w.length+' do not'+few(w.map(x=>at(x)+' '+(x.err||'another board')))+')',w.length);
-  const c=[],y=[];let mates=0,wins=0;for(const x of all){if(!x.H)continue;const [a,b]=x.ask,th=other(x.me),B2=after(x.B,a,b),mate=checks(B2,th).length>0&&!anyMove(B2,th),q=E.headAsk(x.H),last=x.p.sol[x.p.sol.length-1],san=E.toSAN(x.H.g,x.H.m,E.applyMove(x.H.g.board,x.H.m)),clean=(s)=>s.replace(/[+#]/g,'');
+  const c=[],y=[];let mates=0,wins=0,read1=0;for(const x of all){if(!x.H||x.err)continue;read1++;   /* a line whose words are wrong is TC-PZ26b's and has no board to ask */
+      const [a,b]=x.ask,th=other(x.me),B2=after(x.B,a,b),mate=checks(B2,th).length>0&&!anyMove(B2,th),q=E.headAsk(x.H),last=x.p.sol[x.p.sol.length-1],san=E.toSAN(x.H.g,x.H.m,E.applyMove(x.H.g.board,x.H.m)),clean=(s)=>s.replace(/[+#]/g,'');
       if(!legal(x.B,a,b)||clean(san)!==clean(last)){c.push(at(x)+' '+a+b+' is not legal, or is not '+last);continue;}
       if(mate){mates++;if(!/play the mate\.$/.test(q))c.push(at(x)+' asks "'+q+'"');}
       else{wins++;const v=gain(x.B,a,b),t=x.B[b],same=Object.keys(x.B).filter(s=>x.B[s].c===x.me).some(s=>SQ.some(k=>x.B[k]&&!(s===a&&k===b)&&legal(x.B,s,k)&&gain(x.B,s,k)>=v&&!((x.p.also||{})[x.p.sol.length-1]||[]).length)),n=Object.keys(x.B).filter(s=>x.B[s].c===th&&t&&x.B[s].t===t.t).length;
         if(!t||t.t==='p'||v<2||same)c.push(at(x)+' '+a+b+' wins '+v+(same?', and another move as much':''));else if(!q.endsWith('win '+(n>1?'a ':'the ')+NAME[t.t]+'.'))c.push(at(x)+' asks "'+q+'"');}
       if(/^You are Black\. /.test(q)!==(x.me==='b'))c.push(at(x)+' does not say whose side he has: "'+q+'"');
       const s=E.headWhy(x.H,x.H.m);if(!whyTrue(x.B,B2,th,b,mate,s))y.push(at(x)+' "'+s+'"');}
-  L.say(all.length>=100&&mates>=20&&wins>=20&&c.length===0,'TC-PZ26c the move asked for is legal there, is the puzzle\'s last one and is clear: '+mates+' mate, '+wins+' win a piece that no other move wins, and the question asks for that ('+c.length+' do not'+few(c)+')',c.length);
-  L.say(all.length>=100&&y.length===0,'TC-PZ26d the line that says why it works is true of the board after it, on all '+all.length+' ('+y.length+' are not'+few(y)+')',y.length);}
+  L.say(read1===all.length&&all.length>=100&&mates>=20&&wins>=20&&c.length===0,'TC-PZ26c the move asked for is legal there, is the puzzle\'s last one and is clear: '+mates+' mate, '+wins+' win a piece that no other move wins, and the question asks for that ('+c.length+' do not'+few(c)+')',c.length);
+  L.say(read1===all.length&&all.length>=100&&y.length===0,'TC-PZ26d the line that says why it works is true of the board after it, on '+read1+' of '+all.length+' ('+y.length+' are not'+few(y)+')',y.length);}
 
 function wrongBlock(){const all=[].concat(...use()).filter(x=>x.H&&!x.err);const T=[],C=[],N=[],R=[],Q=[];let nt=0,nc=0,nn=0,nr=0,ns=0;
   for(const x of all){const X={B0:x.B0,B:x.B,lost:x.lost,me:x.me,ask:x.ask},own=(s)=>!!x.B[s]&&x.B[s].c===x.me,sq=(o)=>/[a-h][1-8]/.test(o.txt)&&SQ.includes(o.sq);

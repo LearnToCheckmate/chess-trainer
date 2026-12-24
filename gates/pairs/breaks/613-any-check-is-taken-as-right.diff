@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93b7079e..bd9481f3 100644
+index 7b43ef00..f776b8a7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11124,3 +11124,3 @@ function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=ma

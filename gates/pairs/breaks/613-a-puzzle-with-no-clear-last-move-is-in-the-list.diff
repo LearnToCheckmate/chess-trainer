@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93b7079e..9f7fdf1a 100644
+index 7b43ef00..4c388423 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11040,3 +11040,3 @@ const HEAD_TOP=6;     // the last step with enough lines

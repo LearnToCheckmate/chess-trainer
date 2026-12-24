@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93b7079e..e5fe47bf 100644
+index 7b43ef00..1fb04a68 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11056,3 +11056,3 @@ const headKey=(n,id)=>'h'+n+id;   // h2g0: puzzle g0 found at two moves ahead, w

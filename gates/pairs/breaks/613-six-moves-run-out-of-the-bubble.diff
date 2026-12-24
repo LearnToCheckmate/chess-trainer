@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93b7079e..d8d01083 100644
+index 7b43ef00..a3dbf6e5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11183,3 +11183,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo

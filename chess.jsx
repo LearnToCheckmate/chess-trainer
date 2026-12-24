@@ -11078,7 +11078,7 @@ const headTold=(H)=>H.told.map(({g,m})=>(g.turn==='w'?'White: ':'Black: ')+headS
 const headMan=(H,p)=>(p.c===H.me?'your ':'their ')+PNAME[p.t];
 /* THE TWO FACTS A WRONG ANSWER IS MET WITH. headHas: what stands on x now, and that it came there while the moves were said; headGone: a man he sees on x is not there any more, and where it went */
 const headMoved=(H,x)=>!!fsAt(H.g,x)&&H.org[x]!==x;    // a man that came to x while the moves were said
-const headNew=(H,x)=>fsAt(H.g0,H.org[x]).t!==fsAt(H.g,x).t;   // a pawn became it on the way
+const headNew=(H,x)=>{const o=H.org[x],q=fsAt(H.g,x);return !!o&&!!q&&fsAt(H.g0,o).t!==q.t;};   // a pawn became it on the way
 const headNow=(H,x)=>{const s=headMan(H,fsAt(H.g,x));return headNew(H,x)?s.replace(' ',' new '):s;};   // the man on x now, "their new queen"
 const headFrom=(H,x)=>headMoved(H,x)&&!headNew(H,x)?' It came there from '+H.org[x]+'.':'';
 const headHas=(H,x)=>rtCap(headNow(H,x))+' stands on '+x+(!headMoved(H,x)?'.':headNew(H,x)?' now.':' now, not on '+H.org[x]+'.');

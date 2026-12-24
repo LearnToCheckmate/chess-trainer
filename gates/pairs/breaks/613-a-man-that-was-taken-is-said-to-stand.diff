@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93b7079e..e8723cde 100644
+index 7b43ef00..d2c97a38 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11070,3 +11070,3 @@ function headLine(p,n){try{const all=[];p.sol.forEach((s,i)=>{all.push(s);if(i<p
