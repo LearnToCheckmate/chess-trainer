@@ -188,27 +188,31 @@ async function review(g){const b=await open(g,'review');const side=g==='w812h375
 // ── LY34: the strip of moves in Review ──
 // How far over and under the middle of a move does a tap still put THAT move on the board? The tap is a click sent to whatever is on top at the point, in the page, 4 points at a
 // time and then half points. A game of his own from recorded numbers (drive/review ownStore), so no engine is waited for.
+// RE-KEYED [#557 LY40, batch 18 B20; jobs/review-on-ipad-sideways-and-computer-2026-12-23, his A on question 285, 'the moves are written once'; gate 594]: on an iPad held sideways
+// (w1180h820) the one line strip is not drawn and the full list of moves (rev-list-rows) stands in its place, so there the same three lines read the list: its rows are the moves he
+// taps, 44 tall under a finger. The list is brought to the row it reads first, as a finger scrolls it (a row with a sentence under its move is taller than two of the others).
 const TAPS=async([i,away,dys])=>{const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const sc=[...document.querySelectorAll('[data-mstrip]')].find(e=>e.getBoundingClientRect().width>1);const row=sc&&sc.closest('[data-ct="strip-row"]');if(!row)return null;
+  const sc=[...document.querySelectorAll('[data-mstrip],[data-ct="rev-list-rows"]')].find(e=>e.getBoundingClientRect().width>1);const row=sc&&(sc.closest('[data-ct="strip-row"]')||sc);if(!row)return null;
   const mv=()=>[...sc.querySelectorAll('[role="button"]')],now=()=>mv().findIndex(e=>e.getAttribute('data-cur')==='1');const out=[];
-  for(const dy of dys){mv()[away].click();await wait();const q=mv()[i].getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2+dy;const h=document.elementFromPoint(x,y);
+  for(const dy of dys){mv()[away].click();await wait();if(row===sc){const g=sc.getBoundingClientRect(),r=mv()[i].getBoundingClientRect();sc.scrollTop+=(r.top-g.top)-(g.height-r.height)/2;}const q=mv()[i].getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2+dy;const h=document.elementFromPoint(x,y);
     if(!h||!row.contains(h)){out.push(null);continue;}   // the board, a bar or a button is under the point: it is not pressed
     h.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));await wait();out.push(now());}
   return out;};
-const STRIP=()=>{const sc=[...document.querySelectorAll('[data-mstrip]')].find(e=>e.getBoundingClientRect().width>1);if(!sc)return null;const r1=v=>Math.round(v*10)/10;const B=sc.getBoundingClientRect();
+const STRIP=(at)=>{const sc=[...document.querySelectorAll('[data-mstrip],[data-ct="rev-list-rows"]')].find(e=>e.getBoundingClientRect().width>1);if(!sc)return null;const r1=v=>Math.round(v*10)/10;const list=!sc.hasAttribute('data-mstrip');
+  if(list){const c=at==null?sc.querySelector('[data-cur="1"]'):sc.querySelectorAll('[role="button"]')[at];if(c){const q=sc.getBoundingClientRect(),r=c.getBoundingClientRect();sc.scrollTop+=(r.top-q.top)-(q.height-r.height)/2;}}const B=sc.getBoundingClientRect();
   const R0=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
-  return {box:R0(sc),mv:[...sc.querySelectorAll('[role="button"]')].map((e,i)=>({i,n:(e.innerText||'').trim(),cur:e.getAttribute('data-cur')==='1',...R0(e)})).filter(m=>m.l>=B.left+12&&m.r<=B.right-12)};};
-async function strip(g){const b=await L.launch(L.geoOpts(Object.assign({name:'g475-strip-'+g,dev:false,store:R.ownStore({},['wonW'])},SIZES[g])));await b.open();b._ctOwn=['wonW'];
+  return {list,all:sc.querySelectorAll('[role="button"]').length,both:list&&[...document.querySelectorAll('[data-mstrip]')].some(e=>e.getBoundingClientRect().width>1),box:R0(sc),mv:[...sc.querySelectorAll('[role="button"]')].map((e,i)=>({i,n:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,14),cur:e.getAttribute('data-cur')==='1',...R0(e)})).filter(m=>list?m.t>=B.top-0.5&&m.b<=B.bottom+0.5:m.l>=B.left+12&&m.r<=B.right-12)};};
+async function strip(g){const LST=g==='w1180h820',IT=LST?'list':'strip';const b=await L.launch(L.geoOpts(Object.assign({name:'g475-strip-'+g,dev:false,store:R.ownStore({},['wonW'])},SIZES[g])));await b.open();b._ctOwn=['wonW'];
   await guard('34a',g,async()=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,13);await b.settle(700);await boardIs(b,g,'Review at 7.Qb3');
     const m=await b.page.evaluate(STRIP);const cur=m&&m.mv.find(x=>x.cur);
-    L.say(!!m&&m.mv.length>=3&&!!cur&&/b3/.test(cur.n),'TC-LY34a '+g+' DENOMINATOR the moves screen is on 7.Qb3 with '+(m&&m.mv.length)+' whole moves in the strip ('+(m&&m.mv.map(x=>x.n).join(' '))+'), drawn '+(m&&m.box.w)+'x'+(m&&m.box.h),m);if(!m||!cur)return;
-    await b.shot('557-ly34-strip-'+g);const t=m.mv.find(x=>x.i===cur.i+1)||m.mv.find(x=>!x.cur);
+    L.say(!!m&&m.list===LST&&!m.both&&(LST?m.all===33:m.mv.length>=3)&&!!cur&&/b3/.test(cur.n),'TC-LY34a '+g+' DENOMINATOR the moves screen is on 7.Qb3 with '+(LST?(m&&m.all)+' moves in the list and no strip beside it, whole on it now':(m&&m.mv.length)+' whole moves in the strip')+' ('+(m&&m.mv.map(x=>x.n).join(' '))+'), drawn '+(m&&m.box.w)+'x'+(m&&m.box.h),m);if(!m||!cur)return;
+    await b.shot('557-ly34-strip-'+g);const t=LST?(await b.page.evaluate(STRIP,cur.i+1)).mv.find(x=>x.i===cur.i+1):m.mv.find(x=>x.i===cur.i+1)||m.mv.find(x=>!x.cur);if(!t){L.say(false,'TC-LY34b '+g+' no move beside the current one is whole on the '+IT);return;}
     const far=async(dir)=>{const c=await b.page.evaluate(TAPS,[t.i,cur.i,Array.from({length:9},(_,k)=>dir*k*4)]);let n=0;while(n<c.length&&c[n]===t.i)n++;if(!n)return -1;const a=(n-1)*4;const f=await b.page.evaluate(TAPS,[t.i,cur.i,Array.from({length:7},(_,k)=>dir*(a+(k+1)*0.5))]);let k=0;while(k<f.length&&f[k]===t.i)k++;return a+k*0.5;};
-    const up=await far(-1),dn=await far(1),tall=up<0||dn<0?0:up+dn;LISTED.push(['l',g,'the strip, '+t.n,t.w+'x'+t.h,'- x '+tall]);
-    L.say(tall>=WANT,'TC-LY34b '+g+' a move in the strip takes a tap at least 44 tall: '+t.n+' goes on the board from '+up+' above its middle to '+dn+' below it ('+tall+' points; the move is drawn '+t.h+' tall in a strip of '+m.box.h+')',{up,dn,t,box:m.box});
+    const up=await far(-1),dn=await far(1),tall=up<0||dn<0?0:up+dn;LISTED.push(['l',g,'the '+IT+', '+t.n,t.w+'x'+t.h,'- x '+tall]);
+    L.say(tall>=WANT,'TC-LY34b '+g+' a move in the '+IT+' takes a tap at least 44 tall: '+t.n+' goes on the board from '+up+' above its middle to '+dn+' below it ('+tall+' points; the move is drawn '+t.h+' tall in a '+IT+' of '+m.box.h+')',{up,dn,t,box:m.box});
     // real presses: the top and the bottom edge of a 44 tall box, on the moves before and after
-    const got=[];for(const [k,dy] of [[-1,-21.5],[-1,21.5],[1,-21.5],[1,21.5]]){await b.page.evaluate(([i])=>{const sc=[...document.querySelectorAll('[data-mstrip]')].find(e=>e.getBoundingClientRect().width>1);sc.querySelectorAll('[role="button"]')[i].click();},[cur.i]);await b.settle(600);
-      const s=await b.page.evaluate(STRIP);const c=s.mv.find(x=>x.i===cur.i+k);if(!c){got.push('no move '+k);continue;}await b.page.mouse.click((c.l+c.r)/2,(c.t+c.b)/2+dy);await b.settle(450);const a=await b.page.evaluate(STRIP);const q=a&&a.mv.find(x=>x.cur);got.push(q&&q.i===c.i?'ok':(c.n+' at '+dy+' put '+(q?q.n:'another move')+' on the board'));}
+    const got=[];for(const [k,dy] of [[-1,-21.5],[-1,21.5],[1,-21.5],[1,21.5]]){await b.page.evaluate(([i])=>{const sc=[...document.querySelectorAll('[data-mstrip],[data-ct="rev-list-rows"]')].find(e=>e.getBoundingClientRect().width>1);sc.querySelectorAll('[role="button"]')[i].click();},[cur.i]);await b.settle(600);
+      const s=await b.page.evaluate(STRIP,cur.i+k);const c=s.mv.find(x=>x.i===cur.i+k);if(!c){got.push('no move '+k);continue;}await b.page.mouse.click((c.l+c.r)/2,(c.t+c.b)/2+dy);await b.settle(450);const a=await b.page.evaluate(STRIP);const q=a&&a.mv.find(x=>x.cur);got.push(q&&q.i===c.i?'ok':(c.n+' at '+dy+' put '+(q?q.n:'another move')+' on the board'));}
     L.say(got.length===4&&got.every(x=>x==='ok'),'TC-LY34c '+g+' a press of the mouse 21.5 above and 21.5 below the middle of the move before and of the move after puts that move on the board ('+got.join(', ')+')',got);
     await boardIs(b,g,'Review at 7.Qb3');});
   errs(b,g,'the strip of moves');await b.close();}
