@@ -33,6 +33,8 @@
 //  TC-R299   [#553] while a wrong-try line shows, the card box does not fade and no line of it is drawn part in, part out (no faded sliver).
 //            [batch 18, B14, 24 Dec 2026] AND ON THE FRESH CARD, AND ON EVERY STRATEGY CARD, at every size: the reading stood inside the wrong-try reading, so the state he sees first
 //            was never asked, and at 320x520 (the card box 56 tall, its switch 28 and 4, 8 of padding each way) the one line of the task was drawn with its foot cut by the box.
+//            One line more at each size: THE BOARD STANDS WHERE IT STOOD AND AS BIG, the card box too, and inside it the switch and the first line are where they were wherever the box
+//            always held a line - so the room for the line at 320x520 comes out of the box's own padding, and no other phone is touched. The numbers were read on the tree before.
 //  TC-R246e  sideways at 568x320 (one launch, its own line prefix): the card's line on a wrong try moves neither the board nor the buttons.
 //  TC-R246f  [batch 14, the job's remainder "put tacWrongLine into the engine extractor"] the SHIPPED tacWrongLine, run in node through
 //            gates/engine-extract.js, over every legal wrong move of every card (no browser, so no move is skipped): never empty and never
@@ -74,6 +76,8 @@ const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
 const src=fs.readFileSync(APP,'utf8');
 console.log('     bundle: '+APP+'  md5 '+crypto.createHash('md5').update(src).digest('hex').slice(0,12)+'   rules: chess.jsx md5 '+E.SOURCE_MD5);
 const GEOS=(process.env.CT_G175_GEOS||'kunal761,se,w375h667,w320h520').split(',');
+// CT_G175_LOOK_ONLY=1: the cards as they open and no wrong move played - TC-R299's fresh cards, the names, the boards and the claims (a subset, never the whole gate; the proof of the short card uses it)
+const LOOK=process.env.CT_G175_LOOK_ONLY==='1';
 /* #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the Tactics page draws no tab bar now, so at 320x568 the card box
    gained the bar's 56 and every card's wrong-try line fits - TC-R412 and TC-R298's DENOMINATOR, which need a CUT line, read 0 cut lines there
    on every card. They move to 320x520, the shortest named 320-wide phone, where the box is short again; the rest of 320x568 still runs. */
@@ -300,11 +304,11 @@ const readTac=b=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>
   // at 320x520 the fresh card drew its one line of the task with its foot cut by the box]: each line drawn in the card box - its ink, the line's box less the leading - is whole inside
   // the box's window and every clip between it and the box, or wholly outside them. body: the lines UNDER THE SWITCH that are drawn whole (the task, the eyes line): a card
   // that draws none of them is no pass, so a line cannot leave this reading by not being drawn at all.
-  const SLV=(()=>{if(!box)return null;const vTop=br.top+(box.clientTop||0),vBot=vTop+box.clientHeight;let body=0;const head=box.querySelector('[data-ct="tactics-head"]');
+  const SLV=(()=>{if(!box)return null;const vTop=br.top+(box.clientTop||0),vBot=vTop+box.clientHeight;let body=0,first=null;const head=box.querySelector('[data-ct="tactics-head"]'),r1=v=>Math.round(v*10)/10;
     const drawn=[...box.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&getComputedStyle(e).visibility!=='hidden');
     const sliver=[];for(const e of drawn){const rg=document.createRange();rg.selectNodeContents(e);const fs=parseFloat(getComputedStyle(e).fontSize)||14;let ct=vTop,cb=vBot;for(let x=e;x&&x!==box;x=x.parentElement){const c=getComputedStyle(x);if(/hidden|auto|scroll|clip/.test(c.overflowY)){const r=x.getBoundingClientRect();ct=Math.max(ct,r.top);cb=Math.min(cb,r.bottom);}}
-      for(const r of rg.getClientRects()){if(r.width<1)continue;const it=r.top+(r.height-fs)/2,ib=r.bottom-(r.height-fs)/2;const vis=Math.min(ib,cb)-Math.max(it,ct);if(vis>0.5&&it>=ct-0.5&&ib<=cb+0.5&&!(head&&head.contains(e)))body++;if(vis>0.5&&!(it>=ct-0.5&&ib<=cb+0.5))sliver.push((e.textContent||'').slice(0,24)+' '+Math.round(r.top-vTop)+'..'+Math.round(r.bottom-vTop)+' in 0..'+Math.round(cb-vTop));}}
-    return {sliver,body,head:!!head};})();
+      for(const r of rg.getClientRects()){if(r.width<1)continue;const it=r.top+(r.height-fs)/2,ib=r.bottom-(r.height-fs)/2;const vis=Math.min(ib,cb)-Math.max(it,ct);if(vis>0.5&&it>=ct-0.5&&ib<=cb+0.5&&!(head&&head.contains(e))){body++;if(first===null)first=r1(r.top-br.top);}if(vis>0.5&&!(it>=ct-0.5&&ib<=cb+0.5))sliver.push((e.textContent||'').slice(0,24)+' '+Math.round(r.top-vTop)+'..'+Math.round(r.bottom-vTop)+' in 0..'+Math.round(cb-vTop));}}
+    return {sliver,body,head:!!head,at:[head?r1(head.getBoundingClientRect().top-br.top):null,first]};})();   /* at: where the switch and the first whole line under it stand, from the box's top */
   // TC-R298/TC-R299 [re-keyed LY26]: the whole line is in the bubble - drawn whole, or the bubble's text scrolls (by finger) to its last word - over no square of
   // the board; and nothing in the card box under it is drawn part in, part out of the box, nor faded
   const MO=(()=>{if(!box||!w)return null;const bcs=getComputedStyle(box);const vTop=br.top+(box.clientTop||0),vBot=vTop+box.clientHeight;const wq=w.getBoundingClientRect();const bdr=q('[data-ct="tactics-board"]').getBoundingClientRect();
@@ -314,7 +318,7 @@ const readTac=b=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>
   /* #555 B2 job 3 (b), his q4 (152 A): upright the name and 'Motif N of 13' / 'Idea N of 18' are in the top row (tactics-name, tactics-count-txt)
      and the card's header holds the switch and the level chip (tactics-level); sideways the header is as before (name, then 'level · N/13') */
   const nmE=q('[data-ct="tactics-name"]'),cnE=q('[data-ct="tactics-count-txt"]'),lvE=q('[data-ct="tactics-level"]');
-  res({more:MO,sliver:SLV?SLV.sliver:null,bodyWhole:SLV&&SLV.head?SLV.body:0,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
+  res({more:MO,sliver:SLV?SLV.sliver:null,bodyWhole:SLV&&SLV.head?SLV.body:0,inBox:SLV?SLV.at:null,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
     cnt:cnE?tx(cnE).replace(/\s*\u25be\s*$/,'').trim():null,
     parts:kids.slice(1).map(tx),wrong:w?norm(w.textContent):null,wrongIn:MO?((MO.whole||(MO.scrolls&&MO.last))&&!MO.overBoard):null,wrongH:wsc?Math.round(wsc.scrollHeight):null,boxH:wsc?Math.round(wsc.clientHeight):null,
     cells,ans:ans?norm(ans.textContent):null /* RE-KEYED LY26: the answer is one text in the bubble, its first words the head */,hint:tx(hint),
@@ -349,6 +353,7 @@ L.run(async()=>{
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
       /* TC-R299 on the FRESH card [batch 18, B14, 24 Dec 2026]: the state he sees first, with no bubble over the card. It was asked only while a wrong try's line showed */
       L.say(Array.isArray(s.sliver)&&s.bodyWhole>=1&&s.sliver.length===0,g+'TC-R299 '+nm+': on the fresh card no line of the card box is drawn part inside, part outside it (no sliver), and under its switch '+s.bodyWhole+' line(s) of the task are drawn whole',s.sliver);
+      if(LOOK){await b.tapCt('tactics-next',250);continue;}
       if(!L.say(!!key&&san(p,key)===row.san,g+'TC-R246b '+nm+': the stored move is legal and its name is the one the card prints ('+row.san+')',key?san(p,key):'no such legal move')){await b.tapCt('tactics-show',200);await b.tapCt('tactics-next',250);continue;}
       // the hint, read off the screen
       await b.tapCt('tactics-hintbtn',120);s=await readTac(b);const hintShown=s.hint;await b.tapCt('tactics-hintbtn',120);
@@ -429,7 +434,7 @@ L.run(async()=>{
       L.say(s.ans==='\u2713 '+fin.san+', correct! '+row.explain.replace(/\s+/g,' ').trim(),g+'TC-R246a '+nm+': after every wrong try the key move '+row.san+(row.then?' and its follow-up '+fin.san+' are':' is')+' accepted and the explanation on screen is the row\'s',s.ans);
       await b.tapCt('tactics-next',250);
     }
-    if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nScrollAll>0,g+'TC-R298 DENOMINATOR at '+CUT.join('x')+' some wrong-try lines are longer than the room over the board and scroll in their bubble ('+nScrollAll+')',nScrollAll);
+    if(!LOOK&&L.geoIs(geo,CUT[0],CUT[1]))L.say(nScrollAll>0,g+'TC-R298 DENOMINATOR at '+CUT.join('x')+' some wrong-try lines are longer than the room over the board and scroll in their bubble ('+nScrollAll+')',nScrollAll);
     // ── Strategy: every card ──
     /* RE-KEYED batch 18, B14, 24 Dec 2026 [PZ14 with LY26, two jobs that met in this line]: Next is switched off on the last motif (PZ14, his pick A on question 259), so the loop's last tap
        leaves card 13 up with its answer open; and since LY26 the answer is the white bubble OVER THE CARD, the Tactics and Strategy switch under it. The tap on Strategy landed on the bubble, the

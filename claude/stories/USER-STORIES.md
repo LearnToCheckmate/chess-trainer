@@ -3192,6 +3192,7 @@ As a player on a short phone who just tried the wrong move, I read the card's li
 - When the line is longer than the room over the board at its full size (320x568), the bubble takes that room and its words scroll inside it to the last one; it is over no square of the board. (TC-R298)
 - Its close shows the card again; the board, the card and the buttons do not move. (TC-R262, TC-LY26f)
 - While a wrong-try line shows, the card does not fade and nothing in it shows as a part-line. (TC-R299)
+- [Batch 18, B14, 24 Dec 2026] A card as it opens shows whole lines only as well, on Tactics and on Strategy: where a short window leaves its box 56 points (320x520), one line stands whole under the switch with the more tap at its end, and the board gives nothing up for it. (TC-R299)
 - The card's own task shows whole lines only at 320x568, with a more tap that opens all of it in the bubble; the tap's room is kept only on the line it ends (Kunal's pick B on card 80, which TC-R412 read on the wrong-try line until that line left the card). (TC-LY21g3a to d, gate 433)
 
 ### US-R269 On Tactics, Hint shows the hint after a wrong move
