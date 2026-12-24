@@ -590,7 +590,8 @@ async function launch(opts={}){
       const unsub=()=>()=>{};
       const base={ready:true,user:me,onAuth(cb){setTimeout(()=>{try{cb(me);}catch(e){}},30);},
         proWatch(cb){S.proWatchCalls++;setTimeout(()=>{try{cb(true);}catch(e){}},40);return ()=>{};},
-        load:async()=>null,save:async()=>{},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
+        /* AC19 (batch 18): an account whose document was there and is not any more reads as deleted, and the app signs him out. So once the app has saved, the next start of the page finds a document: an empty one, which changes nothing on this device */
+        load:async()=>{try{return sessionStorage.getItem('__ctProDoc')==='1'?{ctProgress:{}}:null;}catch(e){return null;}},save:async(d)=>{try{if(d&&d.ctProgress)sessionStorage.setItem('__ctProDoc','1');}catch(e){}},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
         friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},
         gameWatch:unsub(),nearbyList:unsub(),tourList:unsub(),tourWatch:unsub(),gameLeave(){},mmCancel(){}};
       const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
