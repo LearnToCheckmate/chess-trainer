@@ -62,6 +62,7 @@
 // CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json and its second file, --page.json. The two newest node breaks (what counts from move 2 on, and a free man left standing) were seen red on
 // 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file has run as a whole, and no line of the page has run.
 // CONTROL-RECORD: 10d82c69 2026-12-24 total=57 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G566_ONLY=node how=#557 DR12 (batch 18, B1): breaks/566-the-finder-forgets-the-two-captures.diff - red: TC-DR12l (the Spanish of two captures THROWS); the real code 57 of 57. The page's lines, the three boxes among them (TC-DR12w to y), and their breaks have not run in a browser
+// CONTROL-RECORD: 1bbb0ea9 2026-12-24 total=58 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G566_ONLY=node how=#557 DR12 (batch 18, B37), gates/pairs/breaks/566-an-events-name-makes-it-another-game.diff - red: TC-DR12z in node (5 of 7 games of chess are chess); the real code 58 of 58
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('566-your-trouble-spots-are-found-in-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..');

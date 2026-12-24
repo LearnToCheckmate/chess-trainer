@@ -40,6 +40,7 @@
 // looks where eight had room. On the mended app part v is green, eight of ten.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=33 red=1 scope=env:CT_G608_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json, break a-slip-from-a-pawn-and-a-half: a move that gives away a pawn and a half is called a slip, so he is asked about moves with nothing to see - red: TC-DR18a; the code as it stands 33 of 33 in the same scope
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=33 red=1 scope=env:CT_G608_ONLY=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json, break the-same-order-of-answers-again: a round's order of answers is not held against the ones before it - red: TC-DR18g; the code as it stands 33 of 33 in the same scope
+// CONTROL-RECORD: 1bbb0ea9 2026-12-24 total=5 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G608_ONLY=node,CT_G608_PARTS=g how=#557 DR18 (batch 18, B37), gates/pairs/breaks/608-more-than-a-round-of-missed-ones.diff - red: the last line of TC-DR18g (the deal throws); the real code 5 of 5 in that part
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('608-look-twice-ten-quick-looks: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..'),ONLY=process.env.CT_G608_ONLY||'',PARTS=(process.env.CT_G608_PARTS||'').split(',').filter(Boolean),PART=(k)=>!PARTS.length||PARTS.includes(k);
