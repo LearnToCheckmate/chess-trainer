@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2b0d4f7..01add26 100644
+index 23935961..afa7d853 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20041,3 +20041,3 @@ function AppMain(){
+@@ -20181,7 +20181,7 @@ function AppMain(){
+     roomSet('ct_anapart',JSON.stringify(all));}catch(e){}};
+   const anaPartDrop=(k)=>{try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
    /* what the cards of the three lists say (Your games, the games in progress, Saved coach games): by card and level, read when a list comes up */
 -  const partMarks=useMemo(()=>{const o={};if(!(_glistOn||coachListOpen))return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
 +  const partMarks=useMemo(()=>{const o={};if(o)return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
-   const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');if(obj.away)awayBegin(obj);/* DR16 */repaint();return true;};
+   const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);if(obj.great){/* LS45: the board stays the way round he has it, and what the last card left is put away */setGreatEnd(false);setPzLine(null);setPzPlay(false);setAnim(null);greatRef.current.asked=obj.great.k;}else setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');if(obj.away)awayBegin(obj);/* DR16 */repaint();return true;};
+   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
+      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws

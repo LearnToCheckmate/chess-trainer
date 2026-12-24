@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index ff51886..673cddd 100644
+index 23935961..c339e54f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25245,3 +25245,3 @@ function AppMain(){
-           const _kind=_away?awayLine():_spot?'From your games':drillKindRef.current==='brilliant'?(p&&p.fol?('\u2728 '+p.fol):p&&p.who?'\u2728 Famous games':(vw<=340?'\u2728 Your moves' /* 112 wide at 320: 'Your brilliant moves' would be cut; 'Your' stays, so his cards still read as his (gate 168 TC-R233m) */:'\u2728 Your brilliant moves')):'🔎 Your mistakes';
+@@ -25388,7 +25388,7 @@ function AppMain(){
+           const _hp=drillPosRef.current>0||(_great&&greatEnd),_lineUp=!!(puzSolved&&pzLine&&pzLine.kind==='line'),_stp=()=>{if(_lineUp){setPzPlay(false);setPzOn(null);}};
+           const _done=!!(p&&(puzSolved||puzReveal||!!drillAfter));
+           const _kind=_great?(greatFound(greatRunOf())+' found'):_away?awayLine():_spot?'From your games':drillKindRef.current==='brilliant'?(p&&p.fol?('\u2728 '+p.fol):p&&p.who?'\u2728 Famous games':(vw<=340?'\u2728 Your moves' /* 112 wide at 320: 'Your brilliant moves' would be cut; 'Your' stays, so his cards still read as his (gate 168 TC-R233m) */:'\u2728 Your brilliant moves')):'🔎 Your mistakes';
 -          const _cnt0=((vw<=340&&_dn>=10)?'':_Card+' ')+_di+' of '+_dn;const _kw=(_barEl&&_drill&&!_spot)?(drillKindRef.current==='brilliant'?'Brilliant':'Mistakes'):'';const _kOn=!!_kw&&drKindOn;const _cnt=_kOn?(_kw+' \u00b7 '+_di+' of '+_dn):drCntLvl===0?_cnt0:drCntLvl===1?(_di+' of '+_dn):(_di+'/'+_dn);   /* drCntLvl: the label measured as drawn (#555 B2, gate 178 TC-R248b) */
 +          const _cnt0=((vw<=340&&_dn>=10)?'':_Card+' ')+_di+' of '+_dn;const _kw=(_barEl&&_drill&&!_spot)?(drillKindRef.current==='brilliant'?'Brilliant':'Mistakes'):'';const _kOn=false;const _cnt=_kOn?(_kw+' \u00b7 '+_di+' of '+_dn):drCntLvl===0?_cnt0:drCntLvl===1?(_di+' of '+_dn):(_di+'/'+_dn);   /* drCntLvl: the label measured as drawn (#555 B2, gate 178 TC-R248b) */
-           const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{_dn>1?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_cnt}</span>):_cnt}{(_dn>1&&(drCntLvl<3||_kOn))?' \u25be':''}</span>
+           const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{_many?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_cnt}</span>):_cnt}{(_many&&(drCntLvl<3||_kOn))?' \u25be':''}</span>
+             {_barEl?(<div style={{display:'flex',width:'100%',minWidth:0}}>{_barEl}</div>):(<span data-ct="drill-count-kind" style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{_kind}</span>)}</>);
+           const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};

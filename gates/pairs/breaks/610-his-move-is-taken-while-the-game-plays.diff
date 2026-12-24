@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 23935961..28a5fe96 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17336,7 +17336,7 @@
-       if(pzAtRef.current!=null||drillEndRef.current){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard (PZ20: and of the end card's) */
+@@ -17879,7 +17879,7 @@ function AppMain(){
+       if(curPuzRef.current&&curPuzRef.current.away){awayPlay(g,mv);return;}   /* DR16: a win or an ending played again is no puzzle: every move is played, and the app answers it */
        if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
        const p=curPuzRef.current;const step=puzStepRef.current;
 -      if(!p||step>=p.sol.length||(p.great&&g!==p.pos)/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
