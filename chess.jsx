@@ -6868,7 +6868,7 @@ const _pzPromo=(d)=>'Your pawn on '+rc2sq(d.m.fr,d.m.fc)+' can become a '+(PNAME
    was), and the line names what is left: a mate; the one piece won, with its price where it was taken back on that square; the sum where there is more; a new queen. A first move that attacks two
    things, one of which the next move takes, says so. Where nothing is won by the end, or only a pawn is and the point is another, PZ_END has the last words: written by hand for that puzzle's last
    board and read against the engine. Null where the line does not say (a Lichess puzzle whose gain comes later): then nothing is claimed. */
-const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g656 g803 g834 g853'.split(' ').forEach(k=>{PZ_END[k]='leaves no way to stop the pawn';});Object.assign(PZ_END,{
+const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g656 g803 g853'.split(' ').forEach(k=>{PZ_END[k]='leaves no way to stop the pawn';});Object.assign(PZ_END,{
   g24:'takes the pawn, and Black\'s h-pawn is free to run',g43:'takes the rook back with check, and the rook on d2 falls next',g56:'takes a pawn with check, and the rook joins in on f1',
   g98:'takes a rook back with check, and the d-pawn will cost them the bishop',g100:'gets to the last pawns first',g142:'goes for the pawn on g3, which nothing can guard',
   g150:'goes for the pawn on h4, which nothing can guard',g157:'leaves only kings and pawns, and the f-pawn gets home first',g185:'pins the rook on f2 to the king, and it cannot be saved',
@@ -6891,31 +6891,34 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g623:'helps the h-pawn home, and the rook alone cannot stop it',g625:'checks the king, and the queen behind it on h8 cannot be saved',g630:'attacks the king and the rook on b5 at once',
   g636:'attacks the king and the rook on h7 at once',g637:'blocks the check, and only giving up the queen stops mate',g638:'takes a pawn with check, and the knight on g3 is lost',
   g642:'attacks the queen on h5, the only guard of the knight on f7',g645:'breaks open the king\'s cover, with queen and rook on the g-file',
-  g650:'leaves them to move, and every move gives something up',g666:'takes a second piece for the rook',g669:'checks, and stopping the b-pawn costs them the rook',
-  g671:'stands in front of the d-pawn, and their king must give way',g673:'threatens mate on g7 and attacks the rook on d8',g680:'traps the bishop on g6',
-  g693:'checks, and their king has nowhere safe to go',g696:'takes a rook with check, and the queen on c6 falls next',
+  g650:'leaves them to move, and every move gives something up',g663:'gives the new queen for the rook, and the two rooks and the c-pawn do the rest',g666:'takes a second piece for the rook',
+  g669:'checks, and stopping the b-pawn costs them the rook',g671:'stands in front of the d-pawn, and their king must give way',g673:'threatens mate on g7 and attacks the rook on d8',
+  g680:'traps the bishop on g6',g693:'checks, and their king has nowhere safe to go',g696:'takes a rook with check, and the queen on c6 falls next',
   g706:'takes a pawn with check: both have a new queen, and Black\'s strikes first',g709:'checks the king, and the bishop on c6 falls next',
   g712:'steps out of the check, and stopping mate on g2 costs a piece',g717:'attacks the king and the rook on c7 at once',g724:'takes a second pawn with check, and the rook comes over next',
   g731:'checks, and the bishop on e2 falls next',g734:'checks, and the rook on f7 falls next',g737:'steps out of the check, and only giving up the queen stops mate',
   g741:'checks again, and the rook on e2 falls next',g742:'attacks the queen, and their king is stuck in the middle',g745:'attacks the pinned rook on d2 a second time, and it falls',
   g758:'checks the king, and the knight on c5 falls next',g759:'takes the rook, with the other rook behind the queen on the d-file',
   g762:'takes a bishop for the knight, and if the f-pawn takes back, Qf7 leads to mate',g768:'brings the knight back to safety',
-  g770:'saves the rook, and the knight on d2 still attacks two pieces',g774:'attacks the queen, and the h-pawn opens up their king next',g776:'steps out of the check, and the g-pawn runs home',
-  g778:'shuts their pawns in, and the white king is free to take them',g779:'checks first, and the rook takes the queen on d8 next',g780:'leaves two pawns one step from the last rank',
-  g781:'takes the knight and threatens Rc3, which wins the queen',g786:'trades the queens, and the bishop on e7 falls next',g793:'threatens mate on f2, and stopping it costs a rook',
-  g796:'checks the king, and the rook behind it on c8 falls next',g797:'pushes their king back, and the white king walks in',g799:'joins the attack on a king with no cover',
-  g802:'attacks the knight on f3, and if it moves the queen breaks in on f2',g806:'stands in front of their king, which must give way',
+  g769:'threatens mate on g7, and the bishop has to go back to stop it',g770:'saves the rook, and the knight on d2 still attacks two pieces',
+  g774:'attacks the queen, and the h-pawn opens up their king next',g776:'steps out of the check, and the g-pawn runs home',g778:'shuts their pawns in, and the white king is free to take them',
+  g779:'checks first, and the rook takes the queen on d8 next',g780:'leaves two pawns one step from the last rank',g781:'takes the knight and threatens Rc3, which wins the queen',
+  g786:'trades the queens, and the bishop on e7 falls next',g787:'opens the queen\'s line to the king, and the bishop on g5 falls next',g792:'checks, and the rook on d2 falls next',
+  g793:'threatens mate on f2, and stopping it costs a rook',g796:'checks the king, and the rook behind it on c8 falls next',g797:'pushes their king back, and the white king walks in',
+  g799:'joins the attack on a king with no cover',g802:'attacks the knight on f3, and if it moves the queen breaks in on f2',g806:'stands in front of their king, which must give way',
   g807:'checks, and the knight takes the rook or the queen next',g811:'threatens mate on h7, and stopping it costs a piece',g812:'takes the queen back and attacks the rook on h8',
   g815:'steps out of the check, and their king stays out in the open',g816:'sends the second pawn, and one rook cannot stop both',g818:'attacks the rook, and the e-pawn runs on',
   g819:'takes the second rook with check, and if the queen takes back, Rg1 wins it',g820:'drives the queen off, and the knight on a2 falls next',
   g822:'attacks the rook on f8, which must be given up for the f-pawn',g824:'locks the kingside, and the black king walks over to the c-pawn',
   g825:'leaves two runaway pawns, and one king cannot stop both',g826:'holds the h-pawn, and the a-pawn becomes a queen',g827:'goes for the pawn on h7, and the white pawns get home first',
-  g830:'shuts the queen in, and a rook on b1 wins it next',g832:'makes room for the g- and h-pawns to run',
-  g838:'takes the bishop, and if the queen takes back, Bb4 hits it and the knight behind it',g842:'threatens a new queen and mate on the h-file',
-  g843:'puts three pawns side by side, and the rook and king are tied down',g850:'helps the pawns home, and one rook cannot stop them all',g852:'traps the queen',
+  g830:'shuts the queen in, and next the rook comes to b1 and wins it',g832:'makes room for the g- and h-pawns to run',g834:'puts two pawns side by side, and the king and bishop cannot stop both',
+  g838:'takes the bishop, and if the queen takes back, Bb4 hits it and the knight behind it',g841:'hides from the checks, and the h-pawn becomes a queen as well',
+  g842:'is one step from a queen, with both rooks behind it',g843:'puts three pawns side by side, and the rook and king are tied down',
+  g850:'helps the pawns home, and one rook cannot stop them all',g852:'traps the queen',g854:'takes a second pawn with check, and stopping it costs one of the two queens',
   g858:'guards the c-pawn, and the b-pawn comes up to help it',g860:'goes for the pawns on a5 and b5, which fall one by one',g861:'attacks the queen, with the knight on e7 behind it',
   g862:'takes the f4 square from the king and threatens mate on d3',g863:'stops the f-pawn, and the pawn on g7 keeps their king busy',g867:'brings the rook to the seventh rank, aimed at f7',
-  g868:'attacks the rook on c8 and clears the way for the f-pawn',g873:'attacks the knight on e5 again, with their king in the open'});
+  g868:'attacks the rook on c8 and clears the way for the f-pawn',g873:'attacks the knight on e5 again, with their king in the open',
+  g875:'takes the bishop: both have a queen, and Black has the h-pawn as well'});
 function pzWon(p){
   const nm=(t)=>PNAME[t]||'piece',V=(t)=>SEEVAL[t]||0,clean=(x)=>String(x).replace(/[+#]$/,''),and=(l)=>l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
   const count=(l)=>and(['q','r','b','n','p'].map(t=>[t,l.filter(x=>x===t).length]).filter(x=>x[1]).map(([t,n])=>n===1?'a '+nm(t):(['','','two','three','four','five'][n]||n)+' '+nm(t)+'s'));

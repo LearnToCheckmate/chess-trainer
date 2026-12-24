@@ -12,7 +12,7 @@
 //  TC-PZ23b no solved line ends in "follows" (166 did), and none is the old template.
 //  TC-PZ23c the gain named is the gain on the board, to the pawn: "wins the rook", "for the knight", "That wins a queen and a pawn for a bishop."
 //  TC-PZ23d where the last move makes a queen the line says "the pawn becomes a queen", and nowhere else.
-//  TC-PZ23e a line whose end is written by hand (PZ_END) leaves no gain out: by this gate's count no more than a pawn is won there.
+//  TC-PZ23e a line whose end is written by hand (PZ_END) leaves no gain out: by this gate's count no more than a pawn is won there, or the words name the piece.
 //  TC-PZ23f its first half is true: what the first move takes, that it checks, what it forks, what it gives up, the reply, and "is forced" where there is one legal move.
 //  TC-PZ23g THE HAND WRITTEN ENDS, each by its kind: "no way to stop the pawn" - the pawn becomes a queen against every answer, searched here; a fork by the squares; "traps" - every move of the piece
 //           loses it; a mate by the engine's mate; and every piece named on a square stands there.
@@ -49,9 +49,9 @@ const takes=(g,q)=>{const x=g.board[q[0]][q[1]];if(!x||x.c===g.turn)return 0;let
 // the line played out: w (tactic-rules' walk), the last position, and what each side lost over it. A new queen that stands counts as the pawn it was
 function play(p){const w=T.walk(E,p);if(!w)return null;const g0=w[0].g,me=g0.turn,end=w[w.length-1].g2,last=w[w.length-1].to;const lost=(c)=>{const a=menOf(g0.board,c),b=menOf(end.board,c);const o={};let v=0;for(const t in a)o[t]=a[t]-b[t];if(o.q<0){o.p+=o.q;o.q=0;}for(const t in o)v+=o[t]*VAL[t];return {o,v};};
   // his new queen: the square a pawn of his became one on, followed to the end; null when it was taken, or stands where it can be taken at the end
-  let nq=null;for(const e of w){if(nq&&T.eq(e.from,nq))nq=e.to;if(e.m.promo&&/q/i.test(e.m.promo))nq=e.to;if(nq&&e.r&&T.eq(e.rto,nq))nq=null;}
+  let nq=null,tq=null;for(const e of w){if(nq&&T.eq(e.from,nq))nq=e.to;if(e.m.promo&&/q/i.test(e.m.promo))nq=e.to;if(tq&&T.eq(e.to,tq))tq=null;if(!e.r)break;if(nq&&T.eq(e.rto,nq))nq=null;if(tq&&T.eq(e.rfrom,tq))tq=e.rto;if(e.r.promo&&/q/i.test(e.r.promo))tq=e.rto;}   // tq: theirs
   const his=lost(me),theirs=lost(opp(me));let back=w.mate?0:takes(end,last);if(nq&&T.eq(nq,last)&&back>0){back=back-9+1;nq=null;}
-  return {w,g0,me,end,last,his,theirs,back,net:theirs.v-his.v-back,mate:w.mate,newQueen:!!nq&&!w.mate};}
+  return {w,g0,me,end,last,his,theirs,back,net:theirs.v-his.v-back,mate:w.mate,newQueen:!!nq&&!w.mate,theirQueen:!!tq&&!w.mate};}
 const listOf=(s)=>{const o=[];const N={a:1,two:2,three:3,four:4,five:5};for(const x of s.split(/, | and /)){const m=/^(a|two|three|four|five) (pawn|knight|bishop|rook|queen)s?$/.exec(x);if(!m)return null;for(let i=0;i<N[m[1]];i++)o.push(TYPE[m[2]]);}return o;};
 const worth=(l)=>l.reduce((s,t)=>s+VAL[t],0);
 
@@ -61,7 +61,8 @@ const HEAD=new RegExp('^('+S+')(?: takes the '+P+')?(?: and)?(?: makes a (queen|
 function read(t,p){const ends=E.PZ_END&&E.PZ_END[p.id];let m;
   if((m=new RegExp('^('+S+') is mate\\.$').exec(t)))return {k:'mate',first:m[1],one:true};
   if((m=new RegExp('^('+S+') wins the '+P+'(?: for the '+P+')?(, with check)?\\.$').exec(t)))return {k:'first',first:m[1],W:[m[2]],V:m[3]?[m[3]]:[],check:!!m[4],win:m[2]};
-  if(ends&&t.endsWith(' '+ends+'.')){const h=HEAD.exec(t.slice(0,-(ends.length+2)));if(h)return {k:'end',end:ends,h,first:h[1],tail:h[10]};if(p.sol.length===1&&t===clean(p.sol[0])+' '+ends+'.')return {k:'end',end:ends,first:clean(p.sol[0])};return null;}
+  if(ends&&p.sol.length===1)return t===clean(p.sol[0])+' '+ends+'.'?{k:'end',end:ends,first:clean(p.sol[0])}:null;
+  if(ends&&t.endsWith(' '+ends+'.')){const h=HEAD.exec(t.slice(0,-(ends.length+2)));return h?{k:'end',end:ends,h,first:h[1],tail:h[10]}:null;}
   const h=HEAD.exec(t);if(!h)return null;const tail=h[10],r={h,first:h[1],tail};
   if((m=new RegExp('^, and (?:in the end )?('+S+') is mate\\.$').exec(tail)))return {...r,k:'mate',lastSaid:m[1]};
   if((m=new RegExp('^, and (?:in the end )?('+S+') wins the '+P+'(?: for the '+P+')?\\.$').exec(tail)))return {...r,k:'main',move:m[1],win:m[2],W:[m[2]],V:m[3]?[m[3]]:[]};
@@ -77,7 +78,7 @@ function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
     if(/follows\.?$/.test(t)||/nicely done/.test(t)){fol++;off('b',p.id+' "'+t+'"');continue;}
     const r=read(t,p);if(!r){off('a',p.id+': not a form this gate knows, "'+t+'"');continue;}H[r.k]=(H[r.k]||0)+1;rows.push([p,x,t,r]);}
   /* a new queen of theirs that stands at the end: a sum of pieces would not be the story, so those lines have an end written by hand, a mate, or none */
-  {const theirs=rows.filter(([p,x,t,r])=>!x.mate&&r.k!=='end'&&menOf(x.end.board,opp(x.me)).q>menOf(x.g0.board,opp(x.me)).q);for(const [p,,t] of theirs)off('c',p.id+' "'+t+'": they have a new queen too, and the line does not say so');}
+  {const theirs=rows.filter(([p,x,t,r])=>r.k!=='end'&&x.theirQueen);for(const [p,,t] of theirs)off('c',p.id+' "'+t+'": they have a new queen too, and the line does not say so');}
   L.say(all.length===896&&PACK.length===890&&!(bad.a||[]).length&&Object.keys(FORMS).every(k=>H[k]>0),'TC-PZ23a DENOMINATOR the solved lines of '+all.length+' puzzles (876 of the pack, the 20 positions of the practice sets) are read, each one replayed and each one of the six forms: '+Object.keys(FORMS).map(k=>(H[k]||0)+' '+FORMS[k]).join(', ')+few(bad.a||[]),bad.a);
   L.say(all.length>0&&!(bad.b||[]).length,'TC-PZ23b no solved line ends in "follows" or is the old template ('+fol+' of '+all.length+'; it was 166)'+few(bad.b||[]),(bad.b||[]).slice(0,8));
   let nW=0,nQ=0,nE=0,nH=0;const lastQ=[];
@@ -89,7 +90,7 @@ function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
     // d, a new queen
     const prom=/=Q/.test(p.sol[p.sol.length-1]);if(prom&&!x.mate)lastQ.push(p.id);if(r.k==='queen'){nQ++;if(!x.newQueen)off('d',id+': no new queen stands at the end');}else if(prom&&!x.mate&&x.newQueen)off('d',id+': its last move makes a queen');
     if(r.k==='mate'?(!x.mate||(r.lastSaid&&r.lastSaid!==S0[S0.length-1])):x.mate)off('f',id+': the line '+(x.mate?'ends in mate':'is no mate'));
-    if(r.k==='end'){nE++;if(x.net>1||x.newQueen)off('e',id+': by the board he wins '+(x.newQueen?'a queen':x.net));}
+    if(r.k==='end'){nE++;const named=(/(?:takes|for) (?:the|a) (rook|bishop|knight|queen)\b/.exec(r.end)||[])[1];if((x.net>1&&!named)||(x.newQueen&&!x.theirQueen))off('e',id+': by the board he wins '+(x.newQueen?'a queen':x.net));}
     // f, the first half
     if(r.first!==S0[0])off('f',id+': the first move is '+S0[0]);
     if(r.h){nH++;const h=r.h,c0=T.took(e0),st=E.getStatus(e0.g2),ts=T.targets(e0).map(q=>NM[T.at(e0.b2,q).t]);
@@ -101,7 +102,7 @@ function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
   const say=(k,ok,t)=>L.say(ok&&!(bad[k]||[]).length,'TC-PZ23'+k+' '+t+' ('+((bad[k]||[]).length)+' off)'+few(bad[k]||[]),(bad[k]||[]).slice(0,8));
   say('c',nW>=480,'the gain named is the gain on the board, to the pawn, on '+nW+' lines');
   say('d',nQ>=20&&lastQ.length>=17,'a last move that makes a queen says so ('+lastQ.length+' lines), and "becomes a queen" stands only where one does ('+nQ+')');
-  say('e',nE>=100,'the '+nE+' ends written by hand leave no gain out: a pawn at most is won there by this gate\'s count');
+  say('e',nE>=100,'the '+nE+' ends written by hand leave no gain out: a pawn at most is won there by this gate\'s count, or the piece is named');
   say('f',nH>=800,'the first half of '+nH+' lines is true: what the first move takes, checks, forks and gives up, and the reply');
   ends(rows.filter(x=>x[3].k==='end'));examples();labels();}
 
@@ -114,10 +115,12 @@ const pawnRuns=(x)=>{const till=Date.now()+4000,memo=new Map();try{for(let n=1;n
 // a piece of the side to move has nowhere to go: each of its moves loses it where it lands, or (deep) his next move attacks it there and it has nowhere to go again
 const trapped=(g,q,deep)=>{const p=g.board[q[0]][q[1]];if(!p)return false;const to=(m)=>[m.tr,m.tc];return E.getLegal(g).filter(m=>m.fr===q[0]&&m.fc===q[1]).every(m=>{const x=g.board[m.tr][m.tc],g2=E.makeMove(g,m);if(takes(g2,to(m))-(x?VAL[x.t]:0)>0)return true;
   return !!deep&&E.getLegal(g2).some(n=>{const g3=E.makeMove(g2,n);return T.hits2(g3.board,to(n),to(m))&&takes({...g3,turn:g2.turn},to(m))>0&&trapped(g3,to(m),0);});});};
+// the first moves that mate in n at most, whatever they answer; on: the squares the mating moves of those lines land on
+const mates=(g,n)=>{const o=[];for(const m of E.getLegal(g)){const g2=E.makeMove(g,m),st=E.getStatus(g2);if(st==='checkmate'){o.push(T.sq([m.tr,m.tc]));continue;}if(n<2||st!=='check')continue;const rs=E.getLegal(g2);let all=rs.length>0;const on=[];for(const r of rs){const x=mates(E.makeMove(g2,r),n-1);if(!x.length){all=false;break;}on.push(...x);}if(all)o.push(...on);}return o;};
 // the least his next capture wins, whatever they answer: their own captures count against it, and what his last move took for it
 const next=(x)=>{const best=(q)=>{let b=0;for(const m of E.getLegal(q)){if(m.promo&&!/q/i.test(m.promo))continue;const y=q.board[m.tr][m.tc],cap=(y?VAL[y.t]:m.epCap?1:0)+(m.promo?8:0);if(!cap)continue;const v=cap-takes(E.makeMove(q,m),[m.tr,m.tc]);if(v>b)b=v;}return b;};
   let w=99;for(const m of E.getLegal(x.end)){if(m.promo&&!/q/i.test(m.promo))continue;const y=x.end.board[m.tr][m.tc];w=Math.min(w,best(E.makeMove(x.end,m))-(y?VAL[y.t]:m.epCap?1:0)-(m.promo?8:0));}return w;};
-function ends(R){const bad={g:[],h:[]};let fix={};try{fix=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','551-ends-of-solved-lines.json'),'utf8')).rows;}catch(e){}const n={run:0,fork:0,trap:0,mate:0,falls:0};let read=0;
+function ends(R){const bad={g:[],h:[]};let fix={};try{fix=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','551-ends-of-solved-lines.json'),'utf8')).rows;}catch(e){}const n={run:0,fork:0,trap:0,mate:0,falls:0,iff:0};let read=0;
   for(const [p,x,t,r] of R){const id=p.id+' "'+r.end+'"',b=x.end.board,F=fix[p.id]||{},pv=F.pv||[],lost=opp(x.me),off=(why)=>bad.g.push(id+': '+why),his=pv.filter((_,i)=>i%2===1).slice(0,4),takesOn=(q)=>his.some(m=>new RegExp('x'+q+'(=|$|[+#])').test(m));
     if(/no way to stop the pawn/.test(r.end)){n.run++;if(!pawnRuns(x))off('the pawn can be stopped, or not in four moves');}
     if(/which nothing can guard/.test(r.end)&&!(next(x)>=1))off('it can be guarded');
@@ -126,13 +129,19 @@ function ends(R){const bad={g:[],h:[]};let fix={};try{fix=JSON.parse(fs.readFile
     else for(const m of r.end.matchAll(/(?:attacks|threatens|drives|shuts) the (?:pinned )?(queen|rook|knight|bishop|pawn)(?: on ([a-h][1-8]))?/g)){const [,nm,at]=m;let ok=false;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const y=b[i][j];if(y&&y.c===lost&&NM[y.t]===nm&&(!at||T.sq([i,j])===at)&&T.guards(b,[i,j],x.me).length)ok=true;}if(!ok&&!/^shuts/.test(m[0]))off('nothing attacks the '+nm+(at?' on '+at:''));}
     const tr=/traps the (queen|rook|bishop|knight)(?: on ([a-h][1-8]))?/.exec(r.end);if(tr){n.trap++;let q=tr[2]?sq2(tr[2]):null;if(!q)for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(b[i][j]&&b[i][j].c===lost&&NM[b[i][j].t]===tr[1])q=[i,j];if(!q||!trapped(x.end,q,1))off('it has a safe square');}
     // a mate he threatens: were it his move again, he has one, on the square the words name
-    if(/(?:threatens|stops?|stopping) (?:a new queen and )?mate/.test(r.end)){n.mate++;const on=/mate on (?:the )?([a-h])(-file|[1-8])/.exec(r.end),g2={...x.end,turn:x.me,ep:null},ms=E.getLegal(g2).filter(m=>E.getStatus(E.makeMove(g2,m))==='checkmate');if(!ms.length||(on&&!ms.some(m=>{const q=T.sq([m.tr,m.tc]);return on[2]==='-file'?q[0]===on[1]:q===on[1]+on[2];})))off('no mate is threatened'+(on?' on '+on[1]+on[2]:''));}
+    if(/(?:threatens|stops?|stopping) (?:a new queen and )?mate/.test(r.end)){n.mate++;const on=/mate on ([a-h][1-8])/.exec(r.end),ms=mates({...x.end,turn:x.me,ep:null},2);if(!ms.length||(on&&!ms.includes(on[1])))off('no mate is threatened'+(on?' on '+on[1]:''));}
+    // "if the queen takes back, ...": it does, and what is said then happens
+    const iff=/if the (queen|f-pawn) takes back, (?:the knight on ([a-h][1-8]) falls|([A-Za-z0-9]+) (leads to mate|wins it|hits it and the knight behind it))/.exec(r.end);if(iff){n.iff++;const k=iff[1]==='queen'?'q':'p',mb=E.getLegal(x.end).find(m=>m.tr===x.last[0]&&m.tc===x.last[1]&&b[m.fr][m.fc].t===k),g2=mb&&E.makeMove(x.end,mb),mv=g2&&iff[3]&&E.getLegal(g2).find(m=>clean(E.toSAN(g2,m,E.applyMove(g2.board,m)))===iff[3]),g3=mv&&E.makeMove(g2,mv);
+      if(!g2)off('the '+iff[1]+' cannot take back');else if(iff[2]){if(!(takes(g2,sq2(iff[2]))>=2))off('nothing is won on '+iff[2]+' then');}else if(!g3)off(iff[3]+' cannot be played then');
+      else if(/mate/.test(iff[4])){if(!E.getLegal(g3).every(q=>mates(E.makeMove(g3,q),1).length))off(iff[3]+' does not lead to mate');}
+      else{const Q=[mb.tr,mb.tc];if(!T.hits2(g3.board,[mv.tr,mv.tc],Q))off(iff[3]+' does not hit the queen');else if(/wins/.test(iff[4])){if(!E.getLegal(g3).every(q=>{const y=g3.board[q.tr][q.tc],g4=E.makeMove(g3,q);let v=0;for(const z of E.getLegal(g4)){const c=g4.board[z.tr][z.tc];if(c)v=Math.max(v,VAL[c.t]-takes(E.makeMove(g4,z),[z.tr,z.tc]));}return v-(y?VAL[y.t]:0)>=4;}))off(iff[3]+' does not win the queen');}
+        else{const d=[Math.sign(Q[0]-mv.tr),Math.sign(Q[1]-mv.tc)];let i=Q[0]+d[0],j=Q[1]+d[1];while(i>=0&&i<8&&j>=0&&j<8&&!g3.board[i][j]){i+=d[0];j+=d[1];}if(!(i>=0&&i<8&&j>=0&&j<8&&g3.board[i][j].t==='n'&&g3.board[i][j].c===lost))off('no knight stands behind the queen then');}}}
     // what is said to fall is taken within his next four moves of the engine's line
-    for(const m of r.end.matchAll(/(?:pawn|knight|bishop|rook|queen) (?:behind (?:it|the king) )?on ([a-h][1-8])(?: is lost| falls| cannot be saved| next)/g)){n.falls++;if(!takesOn(m[1]))off('in the engine\'s line nothing is taken on '+m[1]+' ('+pv.slice(0,8).join(' ')+')');}
-    for(const m of r.end.matchAll(/(pawn|knight|bishop|rook|queen|king) (?:behind (?:it|the king) )?on ([a-h][1-8])/g)){const q=sq2(m[2]),y=b[q[0]][q[1]];if(!y||NM[y.t]!==m[1])off('there is no '+m[1]+' on '+m[2]);}
+    if(!iff)for(const m of r.end.matchAll(/(?:pawn|knight|bishop|rook|queen) (?:behind it )?on ([a-h][1-8])(?: is lost| falls| cannot be saved| next)/g)){n.falls++;if(!takesOn(m[1]))off('in the engine\'s line nothing is taken on '+m[1]+' ('+pv.slice(0,8).join(' ')+')');}
+    for(const m of r.end.matchAll(/(pawn|knight|bishop|rook|queen|king) (?:behind it )?on ([a-h][1-8])/g)){const q=sq2(m[2]),y=b[q[0]][q[1]];if(!y||NM[y.t]!==m[1])off('there is no '+m[1]+' on '+m[2]);}
     // the reading is from the side to move, who is the other side: a won board is minus for them. One line claims no more than a draw
     if(!F.fen)bad.h.push(id+': no reading');else if(F.fen!==E.toFEN(x.end).split(' ').slice(0,4).join(' '))bad.h.push(id+': the reading is of another board');else{read++;const draw=/cannot get away from the checks/.test(r.end);if(!(F.k==='mate'?F.v<0:draw?F.v<=100:F.v<=-120))bad.h.push(id+': '+F.k+' '+F.v+' for them');}}
-  L.say(R.length>=100&&n.run>=15&&n.fork>=10&&n.mate>=8&&n.falls>=15&&n.trap>=3&&!bad.g.length,'TC-PZ23g what a hand written end says is on its last board: '+n.run+' pawns nothing stops (each searched to its queen), '+n.fork+' double attacks, '+n.trap+' trapped pieces, '+n.mate+' mates threatened, '+n.falls+' pieces that fall in the engine\'s line, every piece where it is said to stand ('+bad.g.length+' off)'+few(bad.g),bad.g);
+  L.say(R.length>=100&&n.run>=15&&n.fork>=10&&n.mate>=8&&n.falls>=15&&n.trap>=3&&n.iff>=4&&!bad.g.length,'TC-PZ23g what a hand written end says is on its last board: '+n.run+' pawns nothing stops (each searched to its queen), '+n.fork+' double attacks, '+n.trap+' trapped pieces, '+n.mate+' mates threatened, '+n.falls+' pieces that fall in the engine\'s line, '+n.iff+' answers to a piece that takes back, every piece where it is said to stand ('+bad.g.length+' off)'+few(bad.g),bad.g);
   L.say(R.length>=100&&read===R.length&&!bad.h.length,'TC-PZ23h and each of the '+R.length+' last boards is won for him by the engine\'s reading of it, but the one that claims a draw ('+bad.h.length+' off)'+few(bad.h),bad.h);}
 
 function examples(){const by=(fen)=>PACK.find(p=>p.fen&&p.fen.split(' ').slice(0,2).join(' ')===fen);const X=[
