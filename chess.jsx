@@ -6939,9 +6939,12 @@ function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({gam
   return {n,byBucket:B,openings:Object.values(O).map(o=>({...o,score:(o.win+0.5*o.draw)/o.games})).sort((a,b)=>b.games-a.games)};}
 /* YOUR WEAK SPOT, the line over that list (24 Dec 2026, the orchestrator's reading of DR17 over his games: it named an opening of three games while Trouble spots put one of many games first).
    It is the first of his trouble spots now, by its name there and with its own figure, so the two pages say one thing; where he has none, the opening he scores lowest in over WEAK_FEW games
-   or more; where there is none either, null. spots: spotFind's, in its order; op: the opening whose lesson a tap leads to. */
+   or more, if that is under what he usually scores with that colour (usualScore: 'Your weak spot, 77% over 30 games' stood over the one opening he plays with White); where there is none either,
+   null. spots: spotFind's, in its order; op: the opening whose lesson a tap leads to. weakGroup: the same of his games by their first move ('w|e4'), for a player whose openings no lesson knows; ks: the groups the page has. */
 const WEAK_FEW=5;
-const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW).sort((a,b)=>a.score-b.score)[0];
+const usualScore=(P,side)=>{const o={g:0,s:0};for(const k of Object.keys((P&&P.byBucket)||{}))if(k[0]===side){const b=P.byBucket[k];o.g+=b.games;o.s+=b.win+0.5*b.draw;}return o.g?o.s/o.g:0;};
+const weakGroup=(P,ks)=>Object.keys((P&&P.byBucket)||{}).filter(k=>!ks||ks.includes(k)).map(k=>{const b=P.byBucket[k];return {k,side:k[0],games:b.games,score:(b.win+0.5*b.draw)/b.games};}).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0]||null;
+const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0];
   return s?{name:s.name,op:s.op,score:s.score/100,games:s.n}:o?{name:o.name,op:o.name,score:o.score,games:o.games}:null;};
 const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
 const spotMid=(v)=>{const a=v.filter(x=>typeof x==='number').sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};   // the middle one: half are above it and half below
@@ -26506,7 +26509,7 @@ function AppMain(){
           buckets.forEach(b=>{const r=ros&&ros.byBucket[b.side+'|'+b.fk];b.real=r?{games:r.games,score:(r.win+0.5*r.draw)/r.games}:null;});
           let realGap=null;
           if(ros&&ros.weak){const w=ros.weak,i=LIB.findIndex(x=>x.name===w.op);realGap={name:w.name,idx:i>=0?i:LIB.findIndex(x=>x.name.startsWith(w.op+': '))/* 'Stafford Gambit' is the lesson of its trap */,score:w.score,games:w.games,opening:true};}
-          if(!realGap){const cand=buckets.filter(b=>b.real&&b.real.games>=WEAK_FEW).sort((a,b)=>a.real.score-b.real.score);if(cand.length){const w=cand[0];const k=w.side+'|'+w.fk;const ri=LIB.findIndex(o=>o.name===recFor[k]);realGap={lab:w.lab,idx:(ri>=0&&w.idxs.includes(ri))?ri:w.idxs[0],score:w.real.score,games:w.real.games};}}
+          if(!realGap){const wk=ros&&weakGroup(ros,buckets.map(b=>b.side+'|'+b.fk)),w=wk&&buckets.find(b=>b.side+'|'+b.fk===wk.k);if(w){const k=wk.k;const ri=LIB.findIndex(o=>o.name===recFor[k]);realGap={lab:w.lab,idx:(ri>=0&&w.idxs.includes(ri))?ri:w.idxs[0],score:w.real.score,games:w.real.games};}}
           const cta=realGap||gapPick;
           const playedOpenings=ros?ros.openings:[];
           return(<div style={{width:'100%'}}>

@@ -25,7 +25,7 @@
 //   ON THE SCREEN (his phone 375x761 with insets 51,31, and 320x568)
 //   TC-DR17h the page counts 69 of his games: not the ten of a friend's account he follows, nor one set up from a position. The first seven rows of the list are the ones by hand, the king in
 //            the colour he had; nothing is cut.
-//   TC-DR17i the weak spot it names: this player has no trouble spot, so it is the row with the lowest score among those with five games or more.
+//   TC-DR17i the weak spot it names: this player has no trouble spot, so it is the row with the lowest score among those with five games or more, and that is under what he usually scores with that color.
 //   TC-DR17j a tap on a row opens that lesson, and its first card says the same number.
 //   TC-DR17m a game goes under the lesson for the side he had also where the other side chose the opening: with White against the French (its Tarrasch too), the Caro-Kann, the Scandinavian and the Pirc, and with
 //            Black against the London, however White's moves came, the row is "Against the ...", a lesson that plays his color, and its box counts the very games. (Until 24 Dec 2026 the row was the other side's
@@ -127,6 +127,11 @@ function nodeHalf(){
   const one=weak([['S1','w','',G6,'LLLWLLDLLLWL'],['S2','w','',REST,'W'.repeat(24)+'L'.repeat(16)],['S3','b','',SC,'LLL'],['S4','b','',IT,'WLWLWLWLWL']]),two=weak(FAM.concat([['T','b','',SC,'LLL']])),none=weak([['S3','b','',SC,'LLL'],['S5','w','',REST,'LWLW']]);
   L.say(JSON.stringify(one.w)==='["Colle against g6","Colle System",12,21]'&&one.spots[0]==='Colle against g6 12'&&one.low==='Scotch Game 3'&&JSON.stringify(two.w)==='["Rousseau Gambit","Rousseau Gambit",5,20]'&&!two.spots.length&&two.low==='Scotch Game 3'&&none.w===null&&none.low==='Scotch Game 3'&&!weak(FAM).spots.length,
     'TC-DR17l node the weak spot over the list: with trouble spots the first of them, "'+(one.w&&one.w[0])+'", '+(one.w&&one.w[3])+'% over '+(one.w&&one.w[2])+' games (by hand 2 won, 1 drawn, 9 lost of 12), and not the Scotch, none of three; with no trouble spot the lowest score over five games or more, "'+(two.w&&two.w[0])+'", '+(two.w&&two.w[3])+'% over '+(two.w&&two.w[2])+', and again not the Scotch; with three games of one opening and four of another '+(none.w?'"'+none.w[0]+'"':'none'),{one,two,none});
+  // it is a weak one: under what he usually scores with that color. By hand: the Colle is all he plays with White, 23 of 30 = 77 and that is his usual; with Black 19 games, 13 of them won = 68, and the Sicilian at 12 of 15 = 80
+  {const PH='e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7',SI=(FAM.find(f=>f[1]==='b'&&f[2]==='Sicilian Defense')||[])[3],go=(t,fam)=>{const r=rowsOf(fam),p=E.gamesPlayed(r,O),w=E.weakSpot(p,E.spotFind(r,{},O).spots),g=E.weakGroup(p);return t+': '+(w?w.name+' '+Math.round(w.score*100)+' over '+w.games:'none')+', '+(g?g.k+' '+Math.round(g.score*100):'none');};
+   const S=(n,s,m,r)=>[n,s,'',m,r],got=[go('all five won',[S('X1','w',REST,'WWWWW')]),go('one opening with White',[S('X2','w',REST,'W'.repeat(22)+'DDLLLLLL'),S('X3','b',PH,'WLLL')]),go('two good ones',[S('X4','w',REST,'W'.repeat(15)+'LLLLL'),S('X5','b',SI,'W'.repeat(12)+'LLL'),S('X6','b',IT,'WLLL')]),
+     go('a weak one',[S('X7','w',REST,'W'.repeat(15)+'LLLLL'),S('X8','b',SI,'WWLLL'),S('X9','b',IT,'WWWLL')]),go('openings no lesson knows',[S('Y1','w','b4 e5 Bb2 Bxb4 Bxe5 Nf6','WWWWL'),S('Y2','w','e4 b6 Bc4 Bb7 Nc3 e6','LLLLW')])];
+   L.say(JSON.stringify(got)===JSON.stringify(['all five won: none, none','one opening with White: none, none','two good ones: none, none','a weak one: Sicilian Defense 40 over 5, none','openings no lesson knows: none, w|e4 20']),'TC-DR17l node an opening that he scores in as he usually does with that color, or better, is no weak spot; the page says Start here next then ('+got.join('; ')+')',got);}
   return rows;
 }
 const NONE40=[21,6];   // the 40 games of the repository with no name: by the exact order, and now
@@ -155,10 +160,6 @@ async function screenHalf(geo){const T=geo+' ';const b=await L.launch(L.geoOpts(
   L.say(!!r&&!!r.weak&&r.weak.name==='Rousseau Gambit'&&r.weak.n===5&&r.weak.pct===20,'TC-DR17i '+T+'the weak spot is the row with the lowest score of those with five games or more: "'+(r&&r.weak&&r.weak.name)+'", '+(r&&r.weak&&r.weak.pct)+'% over '+(r&&r.weak&&r.weak.n)+' games',r&&r.weak);
   L.say(!err&&cards.length===2&&JSON.stringify(cards[0][1])==='[15,7,2,6]'&&JSON.stringify(cards[1][1])==='[5,1,0,4]','TC-DR17j '+T+'a tap on a row opens its lesson, and the first card says the same: '+cards.map(c=>c[0]+' '+(c[1]||[]).join(' ')).join('; '),{err,cards});
   L.say(b.errs.length===0,'TC-DR17k '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
-
-L.run(async()=>{nodeHalf();
-  if(PARTS.includes('screen'))for(const geo of GEOS)await screenHalf(geo);else L.note('SCOPED: the screen half was left out (CT_G605_PARTS='+PARTS.join(',')+') - TC-DR17h to TC-DR17k did not run');
-},'605-from-your-games-names-an-opening-however-its-moves-came');
 // ── n: a player who meets the other side's openings, seven rows with the longest names there are, and a tap on two of them
 const FOES=[['Against the Scandinavian','w','e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bd2 Bf5','WLLLLLLLL'],['Against the Caro-Kann','w','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6','WWWWDLLL'],['Against the London','b','d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6','WWWWWLL'],['Against the French','w','e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7','WWWLLL'],
   ["Queen's Gambit Declined",'b','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7','WWWLL'],['French: Tarrasch (3.Nd2)','b','e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7 Bd3 c5 c3 Nc6','WWLL'],['Against the Pirc','w','e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3 Nc6','WWL']];
@@ -172,4 +173,8 @@ async function foesHalf(geo){const T=geo+' ';let n=0;const mine=[];for(const [nm
   L.say(got.join('|')===want.join('|')&&r.rows.every(x=>x.h>=44&&x.in&&!x.cut.length),'TC-DR17n '+T+'seven rows, five of them the lesson for the side that meets the opening, each name whole and on the screen: '+got.join('; ')+(r?' ('+r.rows.map(x=>x.h).join(', ')+' tall)':''),{err,got,cut:r&&r.rows.filter(x=>x.cut.length||!x.in)});
   L.say(!err&&cards.length===2&&JSON.stringify(cards.map(c=>c[1]))==='[[9,1,0,8],[7,5,0,2]]','TC-DR17n '+T+'a tap on such a row opens the lesson for his side, and its first card says the same: '+cards.map(c=>c[0]+' '+(c[1]||['no box']).join(' ')).join('; '),{err,cards});
   L.say(b.errs.length===0,'TC-DR17k '+T+'the other side\'s openings: zero app errors',b.errs.slice(0,3));await b.close();}
+
+L.run(async()=>{nodeHalf();
+  if(PARTS.includes('screen'))for(const geo of GEOS)await screenHalf(geo);else L.note('SCOPED: the screen half was left out (CT_G605_PARTS='+PARTS.join(',')+') - TC-DR17h to TC-DR17k did not run');
   if(PARTS.includes('foes'))for(const geo of GEOS)await foesHalf(geo);else L.note('SCOPED: the other side\'s openings on the screen were left out - TC-DR17n did not run');
+},'605-from-your-games-names-an-opening-however-its-moves-came');

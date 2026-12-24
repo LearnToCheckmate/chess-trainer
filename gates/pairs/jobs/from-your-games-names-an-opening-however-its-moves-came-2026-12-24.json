@@ -126,6 +126,14 @@
     "the side that meets the opening",
     "the other side's openings on the screen"
    ]
+  },
+  {
+   "name": "a-good-opening-is-a-weak-spot",
+   "patch": "breaks/605-a-good-opening-is-a-weak-spot.diff",
+   "why": "the lowest score over five games or more is his weak spot whatever it is, so the one opening he plays with White, at 77 in 100, is named as one",
+   "mustFailIn": [
+    "the weak spot"
+   ]
   }
  ],
  "timeoutSec": 900
