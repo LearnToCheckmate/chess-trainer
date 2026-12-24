@@ -314,6 +314,8 @@ cred-classic	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	pub
 cred-merida	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/merida: Armando Hernandez Marroquin, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-chessnut	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/chessnut: Alexis Luengas, Apache 2.0	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-spatial	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/spatial: Maurizio Monge, MIT	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
+cred-licenses	code	licenses.html	<div data-license="gpl-3">	the texts stand on that page; TC-WB3s holds each to the license's own words
+cred-licenses	code	sw.js	'./delete-account.html','./licenses.html'];	the worker keeps it with the other pages
 contact	his	-	the address	from app-settings.json
 d-updated	text	-	-	the day the words were last changed
 d-intro	code	index.html	C._deleteAccount = async function(){	the app does all of it

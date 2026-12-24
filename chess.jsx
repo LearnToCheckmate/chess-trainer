@@ -12775,7 +12775,7 @@ function AppMain(){
     const run=()=>{const g=discGridRef.current;if(!g)return;
       const tb=document.querySelector('[data-ct="tabbar"]');const lim=(tb?tb.getBoundingClientRect().top:(vp.h-56-safeBot))-14;
       const nt=discNoteRef.current;   /* batch 18 HM10: the fifth tile lies under the two rows at its own height, with the same 6 between */
-      const row=padUp?Math.floor((lim+6-g.getBoundingClientRect().top)/PG_Z) /* LY38: the room of the whole grid, in the size it is drawn in; its rows share what is over (space-evenly) */:Math.floor((lim-g.getBoundingClientRect().top-6-(nt?nt.getBoundingClientRect().height+6:0))/2);
+      const row=padUp?Math.floor((lim-g.getBoundingClientRect().top)/PG_Z) /* LY38: the room of the whole grid, in the size it is drawn in; its rows share what is over (space-evenly) */:Math.floor((lim-g.getBoundingClientRect().top-6-(nt?nt.getBoundingClientRect().height+6:0))/2);
       const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);};
     const tick=()=>{run();if(++k<30)id=requestAnimationFrame(tick);};
     run();id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id);
