@@ -7449,7 +7449,7 @@ function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(
   useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
     const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
       setRoom(Math.max(0,Math.floor((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10)));};
-    fit();let ro=null;try{ro=new ResizeObserver(fit);for(const x of col.children)if(x!==el)ro.observe(x);}catch(e){}return()=>{if(ro)ro.disconnect();};},[vw,vh]);
+    fit();let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{if(ro)ro.disconnect();};},[vw,vh]);
   const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
   const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
     review:<_CIcon name="analyze" size={px}/>,fetch:<svg viewBox="0 0 20 20" width={px} height={px} aria-hidden="true" style={{display:'block'}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>};
@@ -21132,9 +21132,9 @@ function AppMain(){
           </div>);})()}
           {/* batch 13, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16: GAMES IN PROGRESS, developer only
               (liveOn). A game one of his accounts plays in opens live like any other since his 19 Nov answer; with LIVE_OWN_GAMES_WAIT on it says its review opens when the game ends (liveReviewWaits). */}
-            {acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0)&&!(ACCT_UNREAD&&ccAccts.length>0)&&<RevFirst vw={vp.w} vh={vp.h}/>/* RV78 */}
             {liveOn&&!(ccGames&&ccGames.length>0)&&liveSecEl()}{/* batch 14: with no finished games there is no games box, so the section
               sits here as it did; with games it is the top of the games box (below), so it never squeezes that box */}
+            {acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0)&&!(ACCT_UNREAD&&ccAccts.length>0)&&<RevFirst vw={vp.w} vh={vp.h}/>/* RV78 */}
           {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (1), his answer of 18 Nov 2026 ("Own section"): YOUR GAMES IS ITS
               OWN SECTION right under the Import box, not a part of it, so the cards use the full content width. */}
             {ccGames&&ccGames.length>0&&(()=>{const _gs=gameSearch.trim().toLowerCase();const _GS=glStats();
