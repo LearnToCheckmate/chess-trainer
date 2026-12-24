@@ -42,7 +42,7 @@
 // CONTROL-RECORD: 42f99ff3 2026-12-24 total=7 red=3 scope=env:CT_G564_ONLY=boards how=gates/pairs/breaks/564-the-part-is-counted-by-the-move-number.diff (chess.jsx ec07ef74c872): the take counts moves again - red: TC-RV84h, i, j
 // CONTROL-RECORD: 42f99ff3 2026-12-24 total=7 red=2 scope=env:CT_G564_ONLY=boards how=gates/pairs/breaks/564-a-part-that-is-over-comes-back.diff (chess.jsx e305c8122969): each board is read by itself - red: both TC-RV84j lines
 // CONTROL-RECORD: b9926b89 2026-12-24 total=13 red=4 scope=env:CT_G564_ONLY=games how=gates/pairs/breaks/564-slips-spread-over-the-game-still-name-a-part.diff (chess.jsx 86281f7c9678): the part with the most slips is named whatever its share - red: TC-RV84b, c, d, f
-// CONTROL-RECORD: b9926b89 2026-12-24 total=13 red=2 scope=env:CT_G564_ONLY=games how=gates/pairs/breaks/564-a-toughest-moment-of-another-part-is-not-said.diff (chess.jsx 538c70d201ab): the endgame named and then a move of the middlegame, without a word - red: TC-RV84e, f
+// The three records above ran the gate as it was before RV85 re-keyed it (the take opened with the part of the game). A fourth break went with the sentence it broke ('came earlier, in the opening').
 // CT_SRC=<path> reads another chess.jsx (the control), through gates/engine-extract.js. CT_G564_ONLY=games or boards runs one half: the 58 takes of the recorded games (a to f,
 //   about ten seconds of grading), or the games set up here from a board (g to j, at once).
 const L=require('../lib');

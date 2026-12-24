@@ -22,10 +22,10 @@
 //  TC-RV85d what it says the move cost is what the recorded engine line shows: the pieces lost and the reply that takes them, the mate allowed and its length, the chance missed, the two pieces
 //           a fork hits, and, where no piece is named, the score before and after in its words. Some take of each kind is read; and so is every other Miss, Mistake and Blunder of both sides in
 //           the 46 games, as a take would say it, because the next game may turn on a move like it.
-//  TC-RV85e the best moment of a game he won: his own move, no slip, and in the recorded scores he is three pawns or more ahead after it and never under a pawn and a half again. A game won on
-//           time from a lost position claims no winning move.
-//  TC-RV85f every count in the second part is right: as many of that side's slips say it on their own screens - the same move of theirs, the same better move, a mate allowed, a fork, a piece
-//           that can be taken - or were made in that part of the game; two or more each time, or nothing is said.
+//  TC-RV85e the best moment of a game he won: his own move, graded Best, Great or Brilliant, and in the recorded scores he is three pawns or more ahead after it and never under a pawn and a half
+//           again; or the slip of theirs that gave it. A game won on time from a lost position claims no winning move.
+//  TC-RV85f every count in the second part is right: as many of that side's slips say it on their own screens - the same move of theirs (and it does what is said of it each time), the same
+//           better move, a mate allowed, a fork, a piece that can be taken - or were made in that part of the game; two or more each time, or nothing is said.
 //  TC-RV85g the third part is one thing to do and goes with the second (a fork: the Fork card), and names only what the app has: a card of Tactics or Strategy, Practice your mistakes with the
 //           number of positions this game put there, a count on the summary.
 //  TC-RV85h no two takes in a row read alike over his 40 games in the order he played them, no advice stands in more than a quarter of them, and the puzzle habit in none.
@@ -33,7 +33,10 @@
 //  ON SCREEN, his phone, 320x568 and sideways: TC-RV85j the closed box shows the first part and nothing of the others; TC-RV85k "more" shows every part on a line of its own, all of them inside
 //  the box, and "less" folds it back; TC-RV85l no move is parted: its number, its piece and its square stand on one line; TC-RV85m at his size every first part of the 58 is whole in that box;
 //  TC-RV85n zero app errors.
-// CT_SRC=<path> reads another chess.jsx in the node lines (the control). CT_G565_NODE_ONLY=1 runs a to i alone.
+// ON THE REAL TREE [24 Dec 2026, B12]: the node lines 29 of 29 on chess.jsx 59ce62cd312e (71 seconds; the 40 reviews are graded here); the screen lines 24 of 24 at his phone and 320x568 in the one
+//   look at the new box (chess.jsx 2fdeb8b8928b, with the audit's long endgame as the pasted game). Not run: his phone sideways, and the pasted game as it is now (g3-club-a, whose take names two moves).
+// NO CONTROL HAS RUN YET: the five breaks of gates/pairs/jobs/coachs-take-leads-with-the-move-that-mattered-2026-12-23.json apply; four are for the node lines and one for the screen lines.
+// CT_SRC=<path> reads another chess.jsx in the node lines (the control). CT_G565_NODE_ONLY=1 runs a to i alone, CT_G565_SCREEN_ONLY=1 j to n; CT_G565_GEOS and CT_G565_GAMES narrow those.
 const fs=require('fs');const L=require('../lib');const E=require('../engine-extract.js');const RV=require('../drive/review');const AG=require('../drive/audit-games');const HG=require('../drive/his-games');
 console.log('565-coachs-take-leads-with-the-move-that-mattered: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (node lines); bundle '+(process.env.CT_APP||'app.js')+' (screen lines)');
 const parts=(rv,uc,les)=>{rv.summary.userColor=uc;return typeof E.takeParts==='function'?E.takeParts(rv,les):typeof E.coachTake==='function'?[E.coachTake(rv)]:['NO takeParts and no coachTake in this source'];};

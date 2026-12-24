@@ -71,11 +71,11 @@ function unit(){
   // e: Coach's take on games from a set-up position. RE-KEYED RV85: the part of the game is said of two slips or more, so the two first White moves are blunders, the second the dearer
   {const take=(fen,moves)=>{const s=setUp(fen,moves);return TAKE({positions:s.G.positions,plies:s.G.plies,plyBase:s.base,headers:{Result:'0-1'},summary:{w:{moves:4,counts:{}},b:{moves:4,counts:{}},userColor:'w',book:0},
       analysis:s.G.plies.map((p,i)=>i===0?row({cls:{label:'Blunder'},loss:120,wdrop:12,evalAfter:-1.2}):i===2?row({cls:{label:'Blunder'},loss:320,wdrop:28,sel:'Blunder',evalBefore:-1.2,evalAfter:-4.4}):row(i>2?{evalBefore:-4.4,evalAfter:-4.4}:{evalBefore:-1.2,evalAfter:-1.2}))});};
-    const ROOK='8/5pk1/6p1/3r4/3P4/4K1P1/5P2/R7 w - - 0 ',END=' turned an even game into a losing one. Both of your blunders came in the endgame. Do one lesson from Endgames, in Discover.';
+    const ROOK='8/5pk1/6p1/3r4/3P4/4K1P1/5P2/R7 w - - 0 ',END=' left you losing. Both of your blunders came in the endgame. Do one lesson from Endgames, in Discover.';
     eq('e','a rook ending set up at move 41',take(ROOK+'41','41. Ra7 Rb5 42. d5 Rxd5 43. Ra4 Rb5 0-1'),'42.d5'+END);
     eq('e','the same from a photo, numbered from 1',take(ROOK+'1','1. Ra7 Rb5 2. d5 Rxd5 3. Ra4 Rb5 0-1'),'2.d5'+END);
-    eq('e','a middlegame from a photo',take('r4rk1/ppp2ppp/2n1bq2/3p4/3P4/2N1PN2/PPQ2PPP/R3K2R w KQ - 0 1','1. O-O Rad8 2. b4 Nxb4 3. Qe2 0-1'),'2.b4 turned an even game into a losing one. Both of your blunders came in the middlegame. Tap the Blunder count below to step through both.');
-    eq('e','a lesson\'s position after 2...Nc6',take('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','3. Bc4 Nf6 4. Ng5 Bc5 5. d3 0-1'),'4.Ng5 turned an even game into a losing one. Both of your blunders came in the opening. Bring your knights and bishops out first, then castle.');}
+    eq('e','a middlegame from a photo',take('r4rk1/ppp2ppp/2n1bq2/3p4/3P4/2N1PN2/PPQ2PPP/R3K2R w KQ - 0 1','1. O-O Rad8 2. b4 Nxb4 3. Qe2 0-1'),'2.b4 left you losing. Both of your blunders came in the middlegame. Tap the Blunder count below to step through both.');
+    eq('e','a lesson\'s position after 2...Nc6',take('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','3. Bc4 Nf6 4. Ng5 Bc5 5. d3 0-1'),'4.Ng5 left you losing. Both of your blunders came in the opening. Bring your knights and bishops out first, then castle.');}
   // f: the drill's words for the engine's line
   {const g=E.fromFEN('4k3/pp1p4/2n5/1B2P3/8/8/8/4K3 b - - 0 20'),g2=E.makeMove(g,E.findMoveBySAN(g,'d5')),pv=['e5d6','a7a6','b5c6','b7c6','e1e2','e8d7'];
     eq('f','20...d5 21.exd6 en passant wins the pawn; the bishop and the knight are a trade',E.replyWhy(g2,E.uciToMove(g2,'e5d6'),{cp:60,mate:null},0.1,pv),'allows exd6, winning a pawn');

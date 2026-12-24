@@ -4713,8 +4713,8 @@ const takeSan=(g,m)=>{try{return rtSay(toSAN(g,m,applyMove(g.board,m))).replace(
 const takeWide=(w)=>{let x=0;for(const c of w.replace(/(^|[^A-Za-z0-9])[KQRBN](?=[a-h]?[1-8]?x?[a-h][1-8])/g,'$1\u25a0'))x+=c==='\u25a0'?13.2:/[ijl.,:'\u2019]/.test(c)?4.1:/[frt]/.test(c)?5.2:/[sckz]/.test(c)?7.2:c==='m'?12.7:c==='w'?10.7:/[A-Z]/.test(c)?9.2:8.3;return x;};
 function takeFits(t){let x=0,n=0;for(const w of String(t).split(' ')){const l=takeWide(w);if(x&&x+4.1+l>(n?254:155)){if(++n>1)return false;x=l;}else x+=(x?4.1:0)+l;}return true;}
 const takePick=(forms)=>{const f=forms.filter(Boolean);return f.find(takeFits)||f[f.length-1]||'';};
-/* one slip with what the review says of it: w the ladder's rung, reply their best move after it as that sentence names it, line0 the first move of the engine's line after it, best the move that was better, T the engine's threat behind it where the sentence is about that reply (says: it calls it a threat; thr: the threat whatever the sentence is about; names: the sentence names the reply), hit what it is of
-   ('mate', 'queen', ... in the sentence's own words), back a capture its sentence says is taken straight back, e0 and e1 the score before and after it from that side; null for any other move */
+/* one slip with what the review says of it: w the ladder's rung, reply their best move after it as that sentence names it, line0 the first move of the engine's line after it, best the move that was better, T the
+   engine's threat behind it where the sentence is about that reply (says: it calls it a threat; thr: the threat whatever the sentence is about; names: the sentence names the reply), hit what it is of ('mate', 'queen', ... in the sentence's own words), back a capture its sentence says is taken straight back, e0 and e1 the score before and after it from that side; null for any other move */
 function takeSlip(rv,i,uc){const a=rv.analysis[i],pl=rv.plies[i],pos=rv.positions[i],post=rv.positions[i+1];if(!a||!pl||!pl.move||!pos||!post)return null;const L=effLabel(a.cls,i,(rv.summary&&rv.summary.book)||0);if(!TOUGH_GRADES.test(L||''))return null;
   const side=pos.turn,sg=side==='w'?1:-1,nx=rv.analysis[i+1],np=rv.plies[i+1],F=a.fx||null,n=revNo(rv,i),hang=/(?:which wins|attacking) (?:your|their|White.s|Black.s|an?) (queen|rook|bishop|knight)\b/;let r=null;
   try{r=rtLadder(a,{pos,ply:pl,next:nx,nextPly:np,nextPos:post,moveNo:n},rtV(uc),L);}catch(e){}r=r||{w:'W8'};
@@ -4744,8 +4744,9 @@ function takeLine(g,ucis,lead,me,got0,gave0,poss){const L=fxLine(g,ucis,16,lead)
 function takeLost(s,V){const F=s.F,took=s.mv.epCap?{t:'p'}:s.pos.board[s.mv.tr][s.mv.tc],my=V.P(s.side);if(s.mv.promo)return null;
   if(!F){const q=s.left&&s.rep&&rc2sq(s.rep.tr,s.rep.tc)===s.left?s.post.board[s.rep.tr][s.rep.tc]:null,v=q&&q.c===s.side?SEEVAL[q.t]||0:0,net=v-(took?SEEVAL[took.t]||0:0);return v&&net>=1&&seeSq(s.post,s.rep.tr,s.rep.tc,s.Ot)===v?{t:takeNames([q.t],took?[took.t]:[],my),v:net,k:0}:null;}
   try{const r=F.after&&F.after.line?takeLine(s.post,F.after.line.ucis,F.lost>=1?0:1,s.Ot,[],took?[took.t]:[],my):null;return r&&r.t?r:null;}catch(e){return null;}}
-/* 1 THE MOVE AND WHAT IT COST, in its forms, the fullest first. The reasons stand in the order the review's own sentence has them (the rung), then what the engine's line shows, then where the
-   move left that side, in words */
+/* 1 THE MOVE AND WHAT IT COST, in its forms, the fullest first. The first of these that is so: a mate they now have; the chance it let go, where the review leads with it (the rung) and their
+   reply hits nothing dearer; a mate they threaten; what the engine's line takes; two pieces forked; the piece their threat hits; else where the move left that side, in words. Read as a coach of
+   players rated 600 to 1200 by a second reader on his 40 games: the line names the thing wherever there is one to name */
 function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm=no(s.n)+takeSan(s.pos,s.mv)+' ',RN=s.reply?(W?('...'+s.reply):((s.n+1)+'.'+s.reply)):'',BN=s.best?(no(s.n)+s.best):'',say=(...f)=>f.filter(Boolean).map(x=>nm+x+'.');
   const my=V.P(s.side),their=V.P(s.Ot),them=V.k?(V.S(s.Ot)==='you'?'you':'them'):V.S(s.Ot),mates=(n)=>n<=FX_MATE_SAY_MAX?('mate in '+fxN(n)):'a forced mate';
   // a mate they now have
@@ -4777,9 +4778,8 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
     b>=(a>=3?1.5:0.5)&&a>=1.5?['gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead']:a>=3?['let a winning game go']:a<=-0.5?['made '+my+' game harder']:b<=-0.5?['gave '+them+' the better game']:a>=0.5?['gave '+my+(a>=1.5?' lead':' edge')+' away']:['cost '+me+' a little'];
   return say(...((s.L==='Miss'||s.w==='W3')&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}
 /* 1, OF A GAME HE WON: his best moment - the move after which he stayed winning to the end (three pawns or more after it, never under a pawn and a half again), a Brilliant one first, then
-   the first graded Best or Great ("won the game" is not said of less), with what it won or what it attacked; else the move that put him ahead for good (a pawn and a half, never under half a pawn again), or the slip of theirs that did; else the slip
-   of theirs the game ended on. '' where the board had not been won: a game
-   won on time from a lost position has no such move */
+   the first graded Best or Great ("won the game" is not said of less), with what it won or what it attacked; else the slip of theirs the game ended on; else the move that put him ahead for good
+   (a pawn and a half, never under half a pawn again), or the slip of theirs that did. '' where the board had not been won: a game won on time from a lost position has no such move */
 function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summary&&rv.summary.book)||0,s=uc==='w'?1:-1,Ot=uc==='w'?'b':'w';if(rv.cut||!N)return '';
     const lab=(i)=>effLabel(an[i].cls,i,bk)||'',nm=(i)=>{const w=revMover(rv,i)==='w',n=revNo(rv,i);return (w?(n+'.'):(n+'...'))+takeSan(rv.positions[i],rv.plies[i].move);};
     const from=(hi,lo)=>{let k=-1;for(let i=N-1;i>=0;i--){const e=an[i]&&an[i].evalAfter;if(typeof e!=='number'||s*e<lo)break;if(revMover(rv,i)===uc&&s*e>=hi)k=i;}const out=[];if(k>=0)for(let i=k;i<N;i++)if(revMover(rv,i)===uc&&!TOUGH_GRADES.test(lab(i)))out.push(i);return out;};
@@ -4822,7 +4822,7 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
 /* 3 ONE THING TO DO, chosen by what the slips had in common. o: k its kind or '' and times how often, cards the positions this game put into Practice your mistakes, grade and n the grade of the move named and how
    many of that grade that side has, les the name of the opening's lesson, own whether it is his own game, best whether the take led with his best moment and not with that slip, lost what the first part says of an opening gone wrong ('mate' it allowed one, 'taken' it lost a piece to a capture), which the advice then follows. A card is called by the name it has on its page (gate 565 looks each one up). With no
    side known there is no advice to a player: the count that steps through those moves (his q9 of 19 Nov 2026: point at the counts, never at a list that is not there) */
-const TAKE_DO={open:'Before each move, look at every check and capture they have.',pass:'Before each move, look at every check and capture you have.',again:'A capture you left may still be there: look again before each move.',take:'Before each move, look at every capture you have.',mate:'Before each move, look at every check they have.',
+const TAKE_DO={open:'Before each move, look at every check and capture they have.',pass:'Before each move, look at every check and capture you have.',again:'A capture you passed over may still be there: look again before each move.',take:'Before each move, look at every capture you have.',mate:'Before each move, look at every check they have.',
   nomate:'When their king is short of squares, look at every check you have.',threat:'Before you move, ask what they could attack next.',taken:'Before each move, look at every capture they have.',greedy:'Before you take, count what can take back.',
   left:'Open \u201cHanging piece\u201d in Tactics: it trains your eye for this.',fork:'Open \u201cFork\u201d in Tactics: it shows what to look for.',back:'Open \u201cBack-rank mate\u201d in Tactics. One step with a pawn gives your king a way out.',
   hitmate:'Open \u201cKing safety first\u201d in Strategy: it shows how to keep mate away.',lead:'Open \u201cTrade pieces when you are ahead\u201d in Strategy: that is how a lead is kept.',castle:'Open \u201cDevelop and castle early\u201d in Strategy: it shows why.',

@@ -42,14 +42,14 @@ const TAKES=[   // [the game, the voice, the take]: RE-KEYED RV85, the whole tak
   ['g5-long-endgame','b','65...f4, a brilliant move, won the game. Tap the Mistake count below to see your one mistake.'],
   ['g4-club-b',null,'11.Qb3 lost a knight for a pawn after ...c4. All three of White’s mistakes and blunders came in the middlegame. Tap the Blunder count below to step through both.'],
   ['g4-club-b','b','19...Bc8, a brilliant move, won the game. Tap the Blunder count below to see your one blunder.'],
-  ['g3-club-a',null,'15...g5 missed 15...Rxa4, winning White’s queen. Four times Black left a piece where it could be taken. Tap the Blunder count below to step through all 3.'],
-  ['g3-club-a','w','27.Ra7 won their knight and the game. Three times you left a piece where it could be taken. Open “Hanging piece” in Tactics: it trains your eye for this.'],
+  ['g3-club-a',null,'15...g5 missed 15...Rxa4, which wins White’s queen. Four times Black left a piece where it could be taken. Tap the Blunder count below to step through all 3.'],
+  ['g3-club-a','w','28.Bxh6 won their knight and the game. Three times you left a piece where it could be taken. Open “Hanging piece” in Tactics: it trains your eye for this.'],
 ];
 const STALE={'':'10.Qe6 was stalemate, and 10.Bc4 was mate in four. ',w:'10.Qe6 was stalemate, and 10.Bc4 was mate in four. ',b:'Saved by stalemate: 10.Qe6 left you no move. '};
 const HIS=[   // his own games: how the take begins, and what it must not name
   ['174109203248',/^16\.\.\.f6 /,/29\.\.\.Rxc2/,'it named 29...Rxc2+, graded Good, with White already 7 up'],
   ['173941014600',/^32\.f4 /,/55\.Kd3/,'it named 55.Kd3, graded Excellent, with Black already 10 up'],
-  ['174163160162',/^(?!22\.\.\.Bd3)\d+\.\.\.\S+ .*(?:won|mate|ahead)/,/22\.\.\.Bd3/,'22...Bd3 allowed a forced mate, White missed it and he won'],
+  ['174163160162',/^(?:Their \d+\.[^.\s]\S* gave you |\d+\.\.\.\S+ .*(?:won|mate|ahead))/,/22\.\.\.Bd3/,'22...Bd3 allowed a forced mate, White missed it and he won; the reviews built here grade no move above Good, so the take names the slip of theirs'],
 ];
 const SLIP=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
 const chance=(cp)=>100/(1+Math.exp(-0.00368208*cp));   // this file's own: Lichess's published curve, the share of the point a score is worth
