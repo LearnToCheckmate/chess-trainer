@@ -47,7 +47,7 @@ function galCloud(){const S={calls:[],cbs:[],me:null,fr:null,frs:[],pr:[false,nu
     load:async()=>null,save:async()=>{},signIn:async()=>null,signOut:async()=>{},idToken:async()=>null,gameList:async()=>[],friendId(){return S.me?S.me.uid:null;},handleMine:async()=>'example_player',handlesOf:async()=>({f1:'rook_lift',f2:'quiet_move'}),
     proWatch(cb){S.prs.push(cb);setTimeout(()=>{try{cb(...S.pr);}catch(e){}},30);return ()=>{};},pro(on){S.pr=on?[true,{runs:true}]:[false,null];S.prs.forEach(cb=>{try{cb(...S.pr);}catch(e){}});},
     friendsWatch(cb){S.frs.push(cb);return later(cb,S.fr);},friends(mem){S.fr=mem?{incoming:[],friends:[],mem}:FR;S.frs.forEach(cb=>later(cb,S.fr));},   /* ON9: 'off' is a line that is down: his lists are not known, his username is */
-    nearbyList(g,cb){return later(cb,[]);},tourList(cb){return later(cb,[]);},tourWatch(id,cb){return later(cb,null);},gameJoin:async()=>({id:'gexample',color:'b'}),gameWatch(id,cb){return later(cb,id==='gmatch'?GAL_MATCH():GAL_ONL());},mmFind:async(tc,cb)=>{setTimeout(()=>{try{cb({id:'gmatch',color:'w'});}catch(e){}},900);return true;},alertsState:async()=>({move:false,ask:false}),gameLeave(){},mmCancel(){}};
+    nearbyList(g,cb){return later(cb,[]);},tourList(cb){return later(cb,[]);},tourWatch(id,cb){return later(cb,null);},gameJoin:async()=>({id:'gexample',color:'b'}),gameWatch(id,cb){return later(cb,id==='gmatch'?GAL_MATCH():GAL_ONL());},mmFind:async(tc,cb)=>{setTimeout(()=>{try{cb({id:'gmatch',color:'w'});}catch(e){}},3600);return true;},alertsState:async()=>({move:false,ask:false}),gameLeave(){},mmCancel(){}};
   return new Proxy(B,{get(t,k){if(k in t)return t[k];if(k==='then'||typeof k==='symbol')return undefined;return ()=>{S.calls.push(String(k));return Promise.resolve(null);};}});}
 /* a recording: the bar first, then the copy, then the app mounted again under the bar; it does not start where the copy could not be put in place */
 function galStart(run){if(GAL.on||GAL.run)return;GAL.run=run;const cap={i:0,n:run.cards.length,id:'START',l:run.start,run:1};GAL.cap=cap;if(GAL.setCap)GAL.setCap(cap);
@@ -74,6 +74,10 @@ async function galTap(f,ms){const e=await galWait(()=>{const v=typeof f==='funct
   const nm=f instanceof RegExp?String(f):(typeof f==='function'?'(found)':f);if(!e){galLog({k:'tap',n:nm,ok:false});return false;}
   if(!galIn(e)){try{e.scrollIntoView({block:'center'});}catch(_){}await galSleep(200);}
   const on=galSee(e)&&!e.disabled;galLog({k:'tap',n:nm,ok:on});e.click();await galSleep(250);return true;}
+/* a tap at the place where a thing stands: a chess word in a text (LS43) is found by where it was tapped, which a bare click does not say */
+async function galTapAt(f,ms){const e=await galWait(()=>f()||null,ms||6000);if(!e){galLog({k:'tap',n:'(word)',ok:false});return false;}
+  if(!galIn(e)){try{e.scrollIntoView({block:'center'});}catch(_){}await galSleep(200);}const q=e.getClientRects()[0]||e.getBoundingClientRect();
+  galLog({k:'tap',n:galTxt(e).slice(0,40),ok:galSee(e)});e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,clientX:q.left+q.width/2,clientY:q.top+q.height/2}));await galSleep(250);return true;}
 /* a move on a board, by the board's own press and lift on two squares */
 async function galMove(from,to,b){const e=b||GAL.api.board();if(!galHas(e)){galLog({k:'tap',n:from+to,ok:false});return false;}
   const tac=e.getAttribute('data-ct')==='tactics-board';const fl=tac?false:GAL.api.flip();const at=(sq)=>{const q=e.getBoundingClientRect(),n=parseFloat((/repeat\(8, ?([\d.]+)px/.exec(e.style.gridTemplateColumns||'')||[])[1])||q.width/8,c='abcdefgh'.indexOf(sq[0]),r=8-(+sq[1]);return {x:q.left+((fl?7-c:c)+0.5)*n,y:q.top+((fl?7-r:r)+0.5)*n,i:r*8+c};};
