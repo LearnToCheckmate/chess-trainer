@@ -8,8 +8,9 @@ the first audit's six; these eight are read on the machine that has them, with t
     node gates/drive/takes.js games.json                                  # the take of every game in the file
     CT_SRC=/path/to/older/chess.jsx node gates/drive/takes.js games.json  # the same games with the take as it was
 
-It prints, a line for each game: the id, his side, the result, how many of his Mistakes and Blunders fell in [the opening/the middlegame/the endgame], and the take.
-For RV84 the middle numbers are the answer: the take names a part when two thirds or more of them stand in it.
+It prints, a line for each game: the id, his side, the result, how many of his Mistakes and Blunders fell in [the opening/the middlegame/the endgame], and the take, its parts parted by " | "
+(RV85), with a note where the first part needs more than the two lines of the closed box on his phone. For RV84 the middle numbers are the answer: where the take says his slips came in one part,
+two thirds or more of them stand in it.
 
 ## What goes in
 
@@ -29,9 +30,26 @@ A game pasted from a set position keeps its `[SetUp "1"]` and `[FEN "..."]` line
     const st = E.pgnStart(pgn), R = E.loadSANs(E.parsePGN(pgn), st.game);    // R.positions, R.plies
     E.revParts({positions: R.positions})                                     // the part each half move was made in: 0 the opening, 1 the middlegame, 2 the endgame
 
-`E.boardPart(position)` reads one board by itself; `E.coachTake(rv)` is the take as the summary prints it (`rv` as in form 1).
+`E.boardPart(position)` reads one board by itself. `E.takeParts(rv, lesson)` is the take as the summary prints it, a list of its parts (`rv` as in form 1; `lesson` the name of the opening's lesson,
+or ''); `E.coachTake(rv)` the same in one string.
+
+## RV85: the three parts, and where each is written (chess.jsx, search "RV85")
+
+1. **The move and what it cost** (`takeCost`, one slip read by `takeSlip`). The slip that cost the most winning chances (`revToughI`). Its reasons are tried in this order: a mate allowed, a mate or a
+   capture passed up where the review's own sentence says so, what the engine's line takes (`takeLine`: held to the end of the line, piece by piece), a fork, a threat, else where the move left that
+   side. Several forms, the fullest first; the first that fits the two lines is said (`takePick`, `takeFits`). Of a game he won it is his best moment (`takeBest`); of a stalemate the move that gave it
+   (`takeStale`).
+2. **What his slips had in common** (`takeCommon`), two times or more or nothing: the same move of theirs left open, the same better move of his passed up, the same kind of loss by the rung of the
+   review's ladder (`rtLadder`, never by its words), or the same part of the game (`revParts`). Of several the one that covers the most of what his slips cost, by winning chances.
+3. **One thing to do** (`takeDo`), chosen by the second.
+
+A table (form 3) has no engine lines, so of what a move cost it can say only what the board shows. The words of the first part are held against recorded engine lines by gate 565, which has 40 of
+his games; for the others, form 1 or 2 is needed.
+
+A second reader, as a coach of players rated 600 to 1200, reads all 40 (the job's close line, point 4): `node gates/drive/his-games.js` prints them in the order he played them.
 
 ## What to look for
 
 - k018 reads the endgame (six pieces at 35.Rf6). k023 reads the endgame (a rook and bishop ending from move 14). A game pasted from move 39 of k111 reads the endgame.
 - k001, k059, k075, k116 and k183: the part the bracket shows two thirds of his slips in, or no part. "Both sides" (side null) counts the opponent's slips too, as the audit's own count did.
+- RV85: the first part names the move and its number, whole in two lines; the count in the second is the number of moves whose own screens say so; no two games in a row are told the same.

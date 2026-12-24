@@ -45,4 +45,4 @@ function review(E,id){const {G,facts}=fx(),g=G[id],e=g.entry,R=E.loadSANs(E.pars
   return {id,pgn:g.pgn,analysis:A,plies:R.plies,positions:R.positions,plyBase:0,headers:{White:g.white,Black:g.black,Result:g.res},summary:S,rec};}
 module.exports={ids,pgn,side,result,review,label,name,DIR};
 if(require.main===module){const E=require('../engine-extract.js'),want=process.argv.slice(2);console.log('chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
-  for(const id of (want.length?want:ids())){const rv=review(E,id);console.log(id+' '+rv.summary.userColor+' '+rv.headers.Result+' | '+E.coachTake(rv));}}
+  for(const id of (want.length?want:ids())){const rv=review(E,id);console.log(id+' '+rv.summary.userColor+' '+rv.headers.Result+' | '+(typeof E.takeParts==='function'?E.takeParts(rv,'').join(' | '):E.coachTake(rv)));}}

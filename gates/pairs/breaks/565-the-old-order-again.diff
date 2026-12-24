@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4646,5 +4646,5 @@
+   let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
+   const todo=takeDo({k:com?com.k:'',cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best});
+-  if(T){const cost=takeCost(T,V);return [stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'',todo].filter(Boolean);}
++  if(T){const cost=takeCost(T,V);return [com?com.t:'',stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),todo].filter(Boolean);}
+   // no Mistake and no Blunder of his
+   if(rv.cut)return [stale||'No mistakes or blunders in the moves that could be read.',go];
