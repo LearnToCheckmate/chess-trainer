@@ -44,7 +44,7 @@ const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
 // Online puzzles with a daily puzzle served from here (gate 72's), so the screen holds its board
 const online=async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({game:{pgn:'e4 e5 Bc4 Nc6 Qh5 Nf6'},puzzle:{id:'g378a',initialPly:5,solution:['h5f7'],rating:900,themes:['mateIn1']}})}));
-  await b.home();await b.tile('Puzzles');await b.settle(700);await Z.tapBtn(b,/Online puzzles/,1200);};
+  await b.home();await b.tile('Puzzles');await b.settle(700);await Z.tapBtn(b,Z.ONLINE,1200);};
 const SCREENS=[
   {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},

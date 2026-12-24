@@ -5,7 +5,8 @@
 //
 // Before #555 the Puzzles home put Free play and Online puzzles at the very bottom of the roadmap, about 1026 below the fold at 375x761, so
 // a player saw neither without scrolling past the whole road. On every phone column, on a fresh store with the page at its top and NOTHING
-// scrolled, the two are found BY THEIR WORDS ('🧩 Free play', '🌐 Online puzzles'), never by a hook this build added:
+// scrolled, the two are found BY THEIR WORDS ('Free play', 'Online'), never by a hook this build added. (Until batch 18 PZ25, his yes to question 312 on 24 Dec 2026, they read '🧩 Free play' and
+// '🌐 Online puzzles'; that job put a third one, 3 minutes, beside them, which gate 612 reads.)
 //   a  both are wholly on the first screen (inside the viewport and above the tab bar), each at least 44 tall
 //   b  they sit side by side under Start training: one row (tops within 1), both below the Start training button's bottom
 //   c  the scenic road is kept: its box (pz-road, since #550) is there with its 8 tier nodes, below the two
@@ -16,7 +17,7 @@ const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
   const btns=[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>0);
-  const fp=btns.find(e=>/^🧩 Free play/.test((e.innerText||'').trim())),on=btns.find(e=>/^🌐 Online puzzles/.test((e.innerText||'').trim()));
+  const fp=btns.find(e=>/^Free play/.test((e.innerText||'').trim())),on=btns.find(e=>/^Online/.test((e.innerText||'').trim()));
   const st=btns.find(e=>/^(Start training|Solve the next puzzle)$/.test((e.innerText||'').trim()));
   const tb=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')).map(d=>d.getBoundingClientRect()).filter(q=>q.height>0).sort((a,c)=>c.top-a.top)[0];
   const road=document.querySelector('[data-ct="pz-road"]');
@@ -33,9 +34,9 @@ L.run(async()=>{
     L.say(m.scrolled===0&&onScr(m.fp)&&onScr(m.on)&&m.fp.h>=44-0.5&&m.on.h>=44-0.5,geo+': TC-R555l16a Free play and Online puzzles are wholly on the first screen with nothing scrolled, each at least 44 tall (Free play '+(m.fp?Math.round(m.fp.y)+'..'+Math.round(m.fp.b)+' h'+Math.round(m.fp.h):'missing')+', Online '+(m.on?Math.round(m.on.y)+'..'+Math.round(m.on.b)+' h'+Math.round(m.on.h):'missing')+', tab bar at '+Math.round(m.tab)+')',{fp:m.fp,on:m.on,tab:m.tab});
     L.say(!!m.fp&&!!m.on&&Math.abs(m.fp.y-m.on.y)<1&&m.fp.y>=m.start.b-0.5&&m.on.y>=m.start.b-0.5&&(m.fp.r<=m.on.x+0.5||m.on.r<=m.fp.x+0.5),geo+': TC-R555l16b they sit side by side in one row under Start training (Start ends '+Math.round(m.start.b)+')',{fp:m.fp,on:m.on,start:m.start});
     L.say(!!m.road&&m.nodes===8&&!!m.fp&&m.road.y>=Math.max(m.fp.b,m.on?m.on.b:0)-0.5,geo+': TC-R555l16c the scenic road is kept, with its 8 tier nodes, below the two ('+m.nodes+' nodes, road top '+(m.road&&Math.round(m.road.y))+')',{road:m.road,nodes:m.nodes});
-    let hdr=null;try{await Z.tapBtn(b,/^🧩 Free play/,900);hdr=await b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));}catch(e){err=String(e).slice(0,160);}
+    let hdr=null;try{await Z.tapBtn(b,Z.FREE,900);hdr=await b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));}catch(e){err=String(e).slice(0,160);}
     L.say(!!hdr&&/Free play/.test(hdr)&&!!(await b.board()),geo+': TC-R555l16d Free play opens the browse screen with a board (its header reads Free play)',{err});
-    let d0=daily,on=false;try{await Z.states['roadmap'](b);await b.settle(400);await Z.tapBtn(b,/^🌐 Online puzzles/,2200);on=await b.page.evaluate(()=>/Lichess/i.test(document.body.innerText||''));}catch(e){err=String(e).slice(0,160);}
+    let d0=daily,on=false;try{await Z.states['roadmap'](b);await b.settle(400);await Z.tapBtn(b,Z.ONLINE,2200);on=await b.page.evaluate(()=>/Lichess/i.test(document.body.innerText||''));}catch(e){err=String(e).slice(0,160);}
     L.say(daily>d0&&on,geo+': TC-R555l16d Online puzzles opens the Lichess view and asks Lichess for the daily puzzle ('+(daily-d0)+' request(s))',{daily:daily-d0,on,err});
     L.say(b.errs.length===0,geo+': TC-R555l16 zero app errors',b.errs.slice(0,3));
     await b.close();}

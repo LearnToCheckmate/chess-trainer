@@ -242,7 +242,7 @@ L.run(async()=>{
   // VISIBLE match, so with the button off screen it clicked a visible ANCESTOR whose text contained the
   // same words: the tap "succeeded", loadDaily was never called, the route handler never fired and the
   // gate timed out waiting for a board. Scroll the control in, assert it is on screen, THEN tap.
-  const ob=c.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();
+  const ob=c.page.locator('button',{hasText:Z.ONLINE}).last();
   await ob.scrollIntoViewIfNeeded();
   const obox=await ob.boundingBox();
   L.say(!!obox&&obox.y>=0&&(obox.y+obox.height)<=c.geo.h,
@@ -353,7 +353,7 @@ L.run(async()=>{
     const left=await n.page.locator('[data-ct="pz-back"]').click({timeout:5000}).then(()=>true).catch(()=>false);await n.settle(900);
     L.say(left,'TC-R69 N0c the drill is left by its Back to Review button',{left});
     await n.tile('Puzzles');await n.settle(1000);
-    const ob=n.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();
+    const ob=n.page.locator('button',{hasText:Z.ONLINE}).last();
     await ob.scrollIntoViewIfNeeded().catch(()=>{});
     const obox=await ob.boundingBox().catch(()=>null);
     L.say(!!obox&&obox.y>=0&&(obox.y+obox.height)<=n.geo.h,'TC-R69 N1 INSTRUMENT: the Online-puzzles control is on screen before it is tapped',obox);
