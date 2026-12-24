@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 874348ab..cb9b0396 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11328,5 +11328,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+     if(!inCopy||onPhone!==null||ls.getItem(k)!==null){try{R.removeItem.call(ls,k);}catch(e){}undo();return false;}
+     /* the cloud: a stand-in that takes every call and sends none, with nobody signed in until a step says so */
+-    const C=GAL.cloud=galCloud();Object.defineProperty(window,'CTCloud',{configurable:true,get(){return C;},set(){}});if(window.CTCloud!==C){undo();return false;}
++    const C=GAL.cloud=galCloud();
+     /* other sites: answered from the examples (galNet) or refused; the app's own files come as they always do */
+     const F=window.fetch;window.fetch=function(u,o){let h='';const s=String((u&&u.url)||u);try{h=new URL(s,window.location.href).origin;}catch(e){}

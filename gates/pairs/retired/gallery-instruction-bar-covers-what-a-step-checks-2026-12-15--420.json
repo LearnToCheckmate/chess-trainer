@@ -1,4 +1,5 @@
 {
+ "retired": "2026-12-23, #557, the lead's answer to seat B7 (QA47: every #556 gallery card is flushed): gate 420 and the bar's fixed places (bp) are gone: the bar finds its own place clear of what a step names (galPlace), sideways too, and gate 468 TC-R557gal-c reads it at every step at 761x375 and 568x320. Its breaks stay in gates/pairs/breaks/ under the same paths.",
  "job": "gallery-instruction-bar-covers-what-a-step-checks-2026-12-15--420",
  "about": "QA38 (batch 18, B1): sideways, the bar stays over the right-hand column, off the board and the row of step buttons, at 761x375 and 568x320 (cards SDW and SRW).",
  "gate": "gates/regress/420-gallery-instruction-bar-clear-of-the-sideways-steps.js",
