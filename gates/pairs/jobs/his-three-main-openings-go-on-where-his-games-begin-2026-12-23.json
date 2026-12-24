@@ -1,0 +1,52 @@
+{
+ "job": "his-three-main-openings-go-on-where-his-games-begin-2026-12-23",
+ "about": "LS40 (#557, batch 18 B11; his answer A on question 286, 23 Dec 2026, part 1; the second app audit's B2-09 and its recheck). Seven side lines more: the Colle against ...g6, against ...Bf5 or ...Bg4, and the e4 push; the Rosen Trap after 3.Bf4, after 3.e4 and after 5.Nc3; the Rousseau after 4.O-O; none of them is a Book move of a review. And a lesson's first card says how his own games in it went, from five games on, with the reply he loses to; its side lines stand on it. Gate 589 reads the lines in Node with the app's own rules and gate 526's readers, the counting over a made-up player whose results are added up by hand and over his 40 games of the repository, every taught move with the app's own engine at depth 18, and the card, the side lines on it and the More sheet on the screen at 375x761 with his insets and at 320x568. NOT covered: his own games (neither they nor the figures over them are in the repository; claude/agents/LS40-557.md has the line that reads them), whether a reason is a good one for a beginner, his own phone.",
+ "gate": "gates/regress/589-three-lessons-go-on-where-his-games-begin.js",
+ "checks": ["^TC-LS40[a-s] "],
+ "build": "auto",
+ "situations": [
+  {"name": "the seven side lines", "match": "^TC-LS40a "},
+  {"name": "legal moves", "match": "^TC-LS40b "},
+  {"name": "notes and boards", "match": "^TC-LS40c "},
+  {"name": "no Book count moves", "match": "^TC-LS40d "},
+  {"name": "the counts by hand", "match": "^TC-LS40[ef] "},
+  {"name": "the reply he loses to", "match": "^TC-LS40g "},
+  {"name": "every taught move by the engine", "match": "^TC-LS40h "},
+  {"name": "the score at each line's end", "match": "^TC-LS40i "},
+  {"name": "on his phone", "match": "^TC-LS40[j-s] kunal761 "},
+  {"name": "on the smallest phone", "match": "^TC-LS40[j-s] se "}
+ ],
+ "breaks": [
+  {
+   "name": "the-lessons-stop-where-they-did",
+   "patch": "breaks/589-the-lessons-stop-where-they-did.diff",
+   "why": "the seven side lines are not there, as before: the Colle and the Rosen Trap have one line each and the Rousseau has nothing against castling",
+   "mustFailIn": ["the seven side lines", "every taught move by the engine", "the score at each line's end", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "the-card-says-nothing-of-his-games",
+   "patch": "breaks/589-the-card-says-nothing-of-his-games.diff",
+   "why": "no lesson finds his games, as before: no box on the first card or in the More sheet, and the card does not come back for a lesson he has opened",
+   "mustFailIn": ["the counts by hand", "the reply he loses to", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "four-games-are-enough",
+   "patch": "breaks/589-four-games-are-enough.diff",
+   "why": "the box comes at four games, where the job says nothing under five: the French and the Queen's Gambit get one",
+   "mustFailIn": ["the counts by hand", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "the-mark-is-gone",
+   "patch": "breaks/589-the-mark-is-gone.diff",
+   "why": "one of the new side lines is not marked noBook, so a game that follows it has more Book moves than before",
+   "mustFailIn": ["the seven side lines", "no Book count moves"]
+  },
+  {
+   "name": "a-taught-move-that-loses-a-knight",
+   "patch": "breaks/589-a-taught-move-that-loses-a-knight.diff",
+   "why": "after 4.O-O the Rousseau ends 8...Rh8, which chases the queen and leaves the knight on g6 to a check, where it taught 8...Kf7; its note is untouched",
+   "mustFailIn": ["every taught move by the engine", "the score at each line's end"]
+  }
+ ],
+ "timeoutSec": 1800
+}

@@ -1,0 +1,9 @@
+diff --git a/lessons.js b/lessons.js
+index cee5f905..4f0f98c1 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -318,3 +318,3 @@ const OPENINGS=[
+         arrows:{ 6:[["f5","e4"]], 10:[["c5","f2"]] } },
+-      { name:"White castles (4.O-O)", noBook:true, line:["e4","e5","Nf3","Nc6","Bc4","f5","O-O","fxe4","Nxe5","Nxe5","Qh5+","Ng6","Bxg8","Rxg8","Qxh7","Kf7"],
++      { name:"White castles (4.O-O)", noBook:true, line:["e4","e5","Nf3","Nc6","Bc4","f5","O-O","fxe4","Nxe5","Nxe5","Qh5+","Ng6","Bxg8","Rxg8","Qxh7","Rh8"],
+         idea:"White castles as if nothing had happened, and e4 falls. If he then grabs e5 and trusts his queen check, one knight move answers everything and you are a piece up.",

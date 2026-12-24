@@ -1,5 +1,5 @@
 diff --git a/lessons.js b/lessons.js
-index 7cde43c..6b7f06e 100644
+index f068d7f..4507286 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -6,3 +6,3 @@ const OPENINGS=[
@@ -22,12 +22,12 @@ index 7cde43c..6b7f06e 100644
 -    plans:"Play almost on autopilot: Bf4, e3, Bd3, c3, Nbd2, O-O, then look for e4 or a kingside attack (Ne5, Qf3, Rfe1). Trade off Black's good bishop when you can, keep the structure solid, and outplay opponents in the middlegame. Reliable and stress-free.",
 +    plans:"Play almost on autopilot: Bf4, e3, Bd3, c3, Nbd2, O-O, then look for e4 or a kingside attack (Ne5, Qf3, Rf-e1). Trade off Black's good bishop when you can, keep the structure solid, and outplay opponents in the middlegame. Reliable and stress-free.",
      arrows:{ 3:[["f4","c7"]] },
-@@ -366,3 +366,3 @@ const OPENINGS=[
+@@ -388,3 +388,3 @@ const OPENINGS=[
      idea:"A gorgeous smothered mate from the Budapest Gambit. Black gambits the e-pawn (2…e5), and if White greedily grabs the b4-bishop with axb4??, Black's knight lands on d3. Smothered mate in the middle of the board.",
 -    notes:["Queen's pawn.","Develop and fight for e4.","White grabs the center.","The Budapest Gambit! Black throws in the e-pawn to rip lines open fast.","White accepts.","The knight chases after the e5-pawn (the 'rocket').","Defending the extra pawn.","Pile onto e5.","Defend e5 again.","Check, dragging a defender to an awkward square.","White blocks with the queen's knight.","A third attacker hits e5 (the trap is loading).","White kicks the b4-bishop, expecting the bishop pair.","Ignore it! The knight grabs e5 and uncovers a threat to d3.","White greedily takes the bishop. Straight into the trap. (Nxe5 had to be tried.)","Checkmate! The king is smothered and the e2-pawn is pinned by the queen, so it can't take. The Kieninger Trap."],
 +    notes:["Queen's pawn.","Develop and fight for e4.","White grabs the center.","The Budapest Gambit! Black throws in the e-pawn to rip lines open fast.","White accepts.","The knight chases after the e5-pawn (the 'rocket').","Defending the extra pawn.","Pile onto e5.","Defend e5 again.","Check, dragging a defender to an awkward square.","White blocks with the queen's knight.","A third attacker hits e5 (the trap is loading).","White kicks the b4-bishop, expecting the bishop pair.","Ignore it! The knight grabs e5 and uncovers a threat to d3.","White greedily takes the bishop. Straight into the trap. (Nxe5 had to be tried.)","Checkmate! The d3-knight smothers the king: it can't move and nothing can capture the knight. The Kieninger Trap."],
      plans:"A famous trap, but the Budapest is a perfectly respectable gambit even when White avoids it. You get active, easy piece play for the pawn. Develop fast and keep an eye on the …Nd3 and …Bb4+ motifs.",
-@@ -377,5 +377,5 @@ const OPENINGS=[
+@@ -399,5 +399,5 @@ const OPENINGS=[
      line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Ng6","e5","Ng8","Bc4"],
 -    idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for a pawn and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
 +    idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for two pawns and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
@@ -35,32 +35,32 @@ index 7cde43c..6b7f06e 100644
 -    plans:"You gave a knight for a center pawn and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
 +    plans:"You gave a knight for two center pawns and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
      arrows:{ 9:[["d4","e5"]], 11:[["e5","f6"]], 13:[["c4","f7"]] },
-@@ -402,3 +402,3 @@ const OPENINGS=[
+@@ -424,3 +424,3 @@ const OPENINGS=[
          idea:"If Black develops calmly with …Nc6 instead of grabbing with …h6, there's no queen to win. But you still get the fast, easy attacking setup the gambit is built for.",
 -        notes:["King's pawn, the most popular start.","Black strikes the center at once.","Don't recapture: develop (2.exd5 is the sound move; this is the gambit).","Black grabs the pawn.","The rocket! The knight jumps to g5, eyeing f7 and the e4-pawn.","Black defends e4 and develops.","Undermine the extra pawn. (4.Bc4 is the sounder move.)","Black swaps pawns.","Recapture; the bishop rakes at h7 and the knight glares at f7.","Black develops.","Castle. The kingside is developed, but the pawn is NOT back: Black is a clean pawn up and objectively better."],
 +        notes:["King's pawn, the most popular start.","Black strikes the center at once.","Don't recapture: develop (2.exd5 is the sound move; this is the gambit).","Black grabs the pawn.","The rocket! The knight jumps to g5, eyeing f7 and the e4-pawn.","Black defends e4 and develops.","Undermine the extra pawn. (4.Bc4 is the sounder move.)","Black gives it back.","Recapture; the bishop rakes at h7 and the knight glares at f7.","Black develops.","Castle. The kingside is developed, but the pawn is NOT back: Black is a clean pawn up and objectively better."],
          plans:"You gambited the e-pawn for a lead in development and quick play at f7 and h7. Castle, swing the queen and rooks toward the center, and hunt tactics on the light squares. Objectively Black is better, a clean pawn up; the gambit is a practical surprise, not a sound opening.",
-@@ -415,3 +415,3 @@ const OPENINGS=[
+@@ -437,3 +437,3 @@ const OPENINGS=[
          idea:"The sharpest test: Black snatches the c3-pawn too (…dxc3), going three pawns up. White ignores it and develops with hammer-blows at f7. And astonishingly the engine rates WHITE better. The pawns mean nothing against the lead in development.",
 -        notes:["King's pawn.","The Open Game.","Hit e5.","Defend e5.","Eye f7.","Giuoco Piano.","b4!? the Evans offer.","Accepted.","Tempo, prepare d4.","Retreat.","d4! open the center.","Black grabs (two pawns up).","Castle.","Black gets greedy and takes a THIRD pawn. Now you invest heavily for the attack.","Qb3! Double-barrelled: with the c4-bishop it piles onto f7, and it also hits b7. Black must drop everything to defend f7.","The one good defense of f7.","e5! Kick the queen and tear the position open with tempo.","The queen steps back but still guards f7.","Scoop the pawn back and keep developing. On the scoreboard you're down two pawns. But every piece is firing and Black is in a tangle. (Engine: about level.)"],
 +        notes:["King's pawn.","The Open Game.","Hit e5.","Defend e5.","Eye f7.","Giuoco Piano.","b4!? the Evans offer.","Accepted.","Tempo, prepare d4.","Retreat.","d4! open the center.","Black grabs (two pawns up).","Castle.","Black gets greedy and takes a THIRD pawn. Now you invest heavily for the attack.","Qb3! Double-barrelled: with the c4-bishop it piles onto f7, and it also hits b7. Black must drop everything to defend f7.","The one good defense of f7.","e5! Kick the queen and tear the position open with tempo.","The queen steps back but still guards f7.","Scoop the pawn back and keep developing. On the scoreboard you're down a pawn or two. But every piece is firing and Black is in a tangle. (Engine: White is actually better.)"],
          plans:"Pour it on: Ba3 to stop …O-O, then Rad1, Ne4 hitting the g6-queen and the d6/f6 squares, and sacrifices on f7. The pawns are irrelevant. Black can barely move. This is the line that made the Evans immortal.",
-@@ -624,3 +624,3 @@ const OPENINGS=[
+@@ -646,3 +646,3 @@ const OPENINGS=[
      idea:"A simple, sound cousin of the Nimzo: with 3.Nf3 stopping the Nimzo, Black checks on b4 anyway and gets an easy game. Very low theory.",
 -    notes:["Queen's pawn.","Flexible control of e4.","Queenside space.","Open lines, prepare …Bb4.","White sidesteps the Nimzo.","The Bogo-Indian. Black checks on b4 all the same.","Block the check.","Keep the bishop-pair option and prepare to castle.","White fianchettoes.","Castle into safety.","Bishop on the long diagonal.","Stake a claim in the center. Easy, equal development."],
 +    notes:["Queen's pawn.","Flexible control of e4.","Queenside space.","Open lines, prepare …Bb4.","White sidesteps the Nimzo.","The Bogo-Indian. Check and pin-style pressure regardless.","Block the check.","Keep the bishop-pair option and prepare to castle.","White fianchettoes.","Castle into safety.","Bishop on the long diagonal.","Stake a claim in the center. Easy, equal development."],
      plans:"Black aims for a comfortable center with …d5 or …d6 and …e5, often trading the dark bishop for the d2-knight. White uses the bishop pair and space. A clean, low-maintenance answer to 1.d4." },
-@@ -629,3 +629,3 @@ const OPENINGS=[
-     idea:"A system you can play on autopilot, like the London but with the bishop inside the chain. Set up d4-e3-Bd3-c3-Nbd2, then strike with e4.",
+@@ -651,3 +651,3 @@ const OPENINGS=[
+     idea:"One set-up you can play against almost anything: pawns on d4, e3 and c3, a knight on f3, a bishop on d3. Castle, then push e4.",
 -    notes:["Queen's pawn.","Black stakes the center.","Develop and control e5.","Mirror.","The Colle. Solid, but it shuts in the c1-bishop for now.","Black builds symmetrically.","Aim the bishop at h7.","Black challenges d4.","Support d4 and complete the triangle.","Develop and pressure d4.","Prepare the e4 break.","Both can castle now. White's whole plan is the e4 push."],
 +    notes:["Queen's pawn.","Black stakes the center.","Develop and control e5.","Mirror.","The Colle. Solid, but it shuts in the c1-bishop for now.","Black builds symmetrically.","Aim the bishop at h7.","Black challenges d4.","Support d4 and complete the triangle.","Develop and pressure d4.","Prepare the e4 break.","Both sides developed. White's whole plan is the e4 push."],
-     plans:"Castle, then play the freeing break e4. After e4 the Bd3 and knights point at Black's king for a kingside attack, the classic Colle. Easy to learn, dangerous if Black is careless." },
-@@ -639,3 +639,3 @@ const OPENINGS=[
+     plans:"Castle, then play the freeing break e4. After e4 the Bd3 and knights point at Black's king for a kingside attack, the classic Colle. Easy to learn, dangerous if Black is careless.",
+@@ -678,3 +678,3 @@ const OPENINGS=[
      idea:"Another low-theory system: Nf3 and Bg5 pin the f6-knight, then build with e3, Bd3, Nbd2 and c3. Flexible and easy to handle.",
 -    notes:["Queen's pawn.","Control e4.","Develop.","Black opens lines for the bishop.","The Torre. Pin the knight and pressure the kingside.","Question the bishop.","Keep the pin.","Black fianchettoes to fight for e4.","Solid; open the bishop.","Eye the long diagonal.","Develop and aim at h7.","Both can castle now. A calm maneuvering system."],
 +    notes:["Queen's pawn.","Control e4.","Develop.","Black opens lines for the bishop.","The Torre. Pin the knight and pressure the kingside.","Question the bishop.","Keep the pin.","Black fianchettoes to fight for e4.","Solid; open the bishop.","Eye the long diagonal.","Develop and aim at h7.","Both sides developed. A calm maneuvering system."],
      plans:"Castle, play c3 and Nbd2, and pick a plan: e4 for the center, or Ne5 and a kingside build-up. Trade the dark bishop for the knight if useful. Reliable and repeatable against almost anything." },
-@@ -949,6 +949,6 @@ const ENDGAMES=[
+@@ -988,6 +988,6 @@ const ENDGAMES=[
      fen:"2kr4/1p1n4/2p5/8/4QB2/8/8/5BK1 w - - 0 1",
 -    idea:"A dazzling two-bishop mating pattern against a queenside-castled king. A queen sacrifice rips open a diagonal, and the two bishops criss-cross to deliver mate. The king smothered by his own pieces.",
 +    idea:"A dazzling two-bishop mating pattern against a queenside-castled king. A queen sacrifice rips open the long diagonal, and the two bishops criss-cross to deliver mate. The king smothered by his own pieces.",
@@ -69,19 +69,19 @@ index 7cde43c..6b7f06e 100644
 -    notes:["The queen sacrifices herself to clear b7 and open the a6-c8 diagonal.","Forced to recapture (every other square is covered).","Mate! The light bishop checks along a6-c8, the dark bishop covers b8 and c7, and the king's own rook and knight block the rest. The classic Boden's Mate, two bishops criss-crossing."] },
 +    notes:["The queen sacrifices herself to blast open the b7-square and the long diagonal.","Forced to recapture (every other square is covered).","Mate! The light bishop checks along a6-c8, the dark bishop covers b8 and c7, and the king's own rook and knight block the rest. The classic Boden's Mate, two bishops criss-crossing."] },
    { name:"Queen vs Pawn (on the 7th)", video:{ id:"Ji8NjJknEjY", title:"Queen vs Pawn Endgames", author:"Hanging Pawns", length:"17 min" }, eco:"Q v P", side:"w", cat:"♚ Endgames & Theory",
-@@ -1273,3 +1273,3 @@ const MORE=[
+@@ -1312,3 +1312,3 @@ const MORE=[
     idea:"White brings out both knights before committing the bishop. If Black sidesteps the Four Knights with …g6, White seizes the center with d4.",
 -   notes:["King's pawn forward.", "Black answers in the center.", "Develop and pressure e5.", "Defend the e5-pawn.", "Develop the second knight, eyeing d5 and e4.", "Black fianchettoes instead of …Nf6.", "Strike the center while Black is uncastled.", "Black captures.", "Recapture, centralizing the knight.", "Complete the fianchetto and prepare to castle."],
 +   notes:["King's pawn forward.", "Black answers in the center.", "Develop and pressure e5.", "Defend the e5-pawn.", "Develop the second knight, eyeing d5 and e4.", "Black fianchettoes instead of …Nf6.", "Strike the center while Black is uncastled.", "Black must capture.", "Recapture, centralizing the knight.", "Complete the fianchetto and prepare to castle."],
     plans:"White enjoys a strong center and easy development (Be2/Be3, O-O). Black castles, plays …Nf6 and …d6, and chips at d4 with …Nxd4 or a later …d5 break."},
-@@ -1278,4 +1278,4 @@ const MORE=[
+@@ -1317,4 +1317,4 @@ const MORE=[
     idea:"Black answers the Italian bishop with the modest …Be7, sidestepping the Evans Gambit and Fried Liver. Solid and safe, if a touch passive.",
 -   notes:["King's pawn forward.", "Black mirrors in the center.", "Develop and pressure e5.", "Defend e5.", "The Italian bishop aims at f7.", "The quiet move, avoiding all the sharp Italian lines.", "White grabs the center.", "Black captures.", "Recapture, centralizing.", "Develop and hit e4, getting on with the game."],
 -   plans:"Black aims for a sturdy …d6, …O-O, …Re8 setup and looks to free the game with …d5 later. White has more space and tries to make it count."},
 +   notes:["King's pawn forward.", "Black mirrors in the center.", "Develop and pressure e5.", "Defend e5.", "The Italian bishop aims at f7.", "The quiet retreat, avoiding all the sharp Italian lines.", "White grabs the center.", "Black captures.", "Recapture, centralizing.", "Develop and hit e4, getting on with the game."],
 +   plans:"Black aims for a sturdy …d6, …O-O, …Re8 setup and looks to free the game with …d5 later. White has more space and tries to make the bishop pair and central majority count."},
    {name:"Sicilian: Classical",eco:"B56",side:"b",cat:"Defenses to 1. e4",
-@@ -1382,3 +1382,3 @@ const MORE=[
+@@ -1421,3 +1421,3 @@ const MORE=[
     notes:["White opens with the queen's pawn.", "Black answers with the Dutch, grabbing kingside space with the f-pawn.", "White fianchettoes, the standard antidote to the Dutch.", "Black develops the knight.", "The bishop takes the long diagonal.", "Black prepares a kingside fianchetto of his own, the Leningrad System.", "White develops the knight.", "Black's bishop reaches g7, raking the long diagonal toward White's center.", "White castles.", "Black castles, reaching the classic Leningrad setup.", "White grabs central space with c4.", "Black supports a future ...e5 break. The Leningrad is the most aggressive Dutch, combining a fianchetto with the bite of ...f5."],
 -   plans:"Black castles, then strikes the center with ...e5 (after ...Nc6 or ...Qe8 to prepare it), or expands on the kingside. White uses the extra central space and the long-diagonal bishop, often probing with d5 or with b4-b5 on the queenside."},
 +   plans:"Black castles, then strikes the center with ...e5 (after ...Nc6 or ...Qe8 to prepare it), or expands on the kingside. White uses the extra central space and the long-diagonal bishop, often probing with d5 or play down the half-open c-file."},

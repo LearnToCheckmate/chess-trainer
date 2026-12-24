@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 20c4ef92..89ebfdb9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6630,3 +6630,3 @@ const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Against the Caro-Kann":2,"Agai
+ const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.name]||OPEN_AT[op.name])||null;
+-function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
++function lessonMet(op,openings){return null;const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
+   if(!LESSON_MET[op.name]&&spotLessons(openings).some(l=>l.name===op.name&&l.sys))return r=>r.side===side&&(spotLesson(r,openings)||{}).name===op.name;
