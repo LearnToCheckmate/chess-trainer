@@ -1,24 +1,24 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 294 files, 12355 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	68389	page	the app's page
-app.js	2447646	ask	the app
-sw.js	10662	ask	the worker: no connection, and a new build whole or not at all
+# 294 files, 12360 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	68774	page	the app's page
+app.js	2451189	ask	the app
+sw.js	11209	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	789	ask	the name and icon on a Home Screen
 icon-192.png	4270	ask	the icon
 icon-512.png	8556	ask	the icon
 apple-touch-icon.png	3976	ask	the icon
 lessons.js	292173	ask	the lessons
 support.html	6811	page	a page of text
-privacy.html	30796	page	a page of text
+privacy.html	31142	page	a page of text
 terms.html	7294	page	a page of text
 refund.html	4469	page	a page of text
-delete-account.html	9074	page	a page of text
+delete-account.html	9244	page	a page of text
 licenses.html	51438	page	a page of text
 great-games.js	29797	ask	the great games, when their page is opened
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
-board-reader-1.js	1014231	year	the board reader, at the first photo
+board-reader-1.js	1014283	year	the board reader, at the first photo
 flags/ad.png	1120	ask	a flag beside a player's name
 flags/ae.png	186	ask	a flag beside a player's name
 flags/af.png	1149	ask	a flag beside a player's name
