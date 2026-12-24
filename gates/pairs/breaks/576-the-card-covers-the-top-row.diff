@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7474a7a9..ece853b2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17267,5 +17267,5 @@ function AppMain(){
+   const _igK=[openIdx,lessonSideLine,vw,vp.h,safeTop,lessonSide?1:0].join('|'),_ig=(introGap&&introGap.k===_igK)?introGap:null;   /* what was measured holds for this line at this size; for another it is measured again, from the middle */
+   useLayoutEffect(()=>{if(!introCard||!_sideVar)return;const c=document.querySelector('[data-ct="lesson-intro"]'),el=document.querySelector('[data-ct="lesson-top"]');if(!c)return;const k=c.getBoundingClientRect(),h=el?el.getBoundingClientRect():null,g=_ig||{k:_igK};
+-    if(!g.t&&!g.r&&h&&h.width>1&&k.left<h.right&&k.right>h.left&&k.top<h.bottom+6&&k.bottom>h.top)setIntroGap({...g,...((lessonSide&&h.left-6-SHEET_EDGE>=300)?{r:Math.round(window.innerWidth-h.left)+6}:{t:Math.round(h.bottom)+6})});
++    if(g.t===0&&!g.r&&h&&h.width>1&&k.left<h.right&&k.right>h.left&&k.top<h.bottom+6&&k.bottom>h.top)setIntroGap({...g,...((lessonSide&&h.left-6-SHEET_EDGE>=300)?{r:Math.round(window.innerWidth-h.left)+6}:{t:Math.round(h.bottom)+6})});
+     else if(!g.o&&c.scrollHeight>c.clientHeight+1)setIntroGap({...g,o:1});});
+   /* batch 18 LY21's gap (the app audit of 23 Dec 2026): the upright count box is a button with the small arrow now (_lessonRow3), and the arrow

@@ -51,7 +51,7 @@ const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha','cc:beta'],
   const mark=await b.page.evaluate(()=>{
     const t=(el)=>el?(el.textContent||'').replace(/\s+/g,' ').trim():null;
     const cnt=document.querySelector('[data-ct="glist-count"]')||
-      [...document.querySelectorAll('span')].find(x=>/^\d+(?: loaded| of \d+)$/.test(t(x)||''));
+      [...document.querySelectorAll('span')].find(x=>/^\d+(?: games?| of \d+)$/.test(t(x)||''));
     const list=document.querySelector('[data-ct="game-row"]');
     const empty=document.querySelector('[data-ct="glist-empty"]');
     const hdr=[...document.querySelectorAll('span')].find(x=>/^Your games/.test(t(x)||''));

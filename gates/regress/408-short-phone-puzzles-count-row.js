@@ -57,12 +57,13 @@ const read=(b)=>b.page.evaluate(()=>{
   const title=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^Puzzles$/.test(x.textContent.trim()))).map(R).filter(q=>q.t<50);
   const root=document.getElementById('root');
   return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous puzzle'),next:by('Next puzzle'),hint:by('Hint')[0]||null,cnt,title};});
+const GO={train:'train-first','train-solved':'first-solved','train-hint':'first-hint','train-fail':'first-fail'}; /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */ /* these states on the rank's first puzzle: the count reads number 1 */
 L.run(async()=>{
   const GEOS=(process.env.CT_G408_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-'&&x!=='short375');   /* short375 names the TC-LY24s7 block only */   /* '-' runs none (Tactics only); CT_G408_TGEOS the same for Tactics */
   for(const geo of GEOS){const base={};
     for(const st of ['train','train-hint','train-fail','train-solved']){const tag=geo+' '+st;
       const b=await L.launch({geo,name:'g408-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
-      try{await Z.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
+      try{await Z.states[GO[st]||st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
       const m=await read(b);
       L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+', '+m.vw+'x'+m.vh+')',m.board);
       if(st==='train'){
@@ -83,7 +84,7 @@ L.run(async()=>{
       await b.close();}}
   if(!process.env.CT_G408_GEOS||process.env.CT_G408_GEOS.split(',').includes('se')){const tag='se text x1.6 train';
     const b=await L.launch({geo:'se',name:'g408-x16',store:{ct_pool:'3'}});await TS.install(b,1.6);await b.open();let ok=true;
-    try{await Z.states['train'](b);await b.settle(2000);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
+    try{await Z.states['train-first'](b);await b.settle(2000);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
     const m=await read(b);const st=await TS.stats(b);
     L.say(ok&&!!m.board&&st.scaled>=10,'TC-LY24s '+tag+' PRECONDITION the puzzle is up and the text scaler reached '+st.scaled+' elements',st);
     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s5 '+tag+' the board stays '+(m.board&&m.board.w)+' of '+m.vw+' wide at '+(m.board&&m.board.t)+' and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
@@ -94,7 +95,7 @@ L.run(async()=>{
      content, and Previous / Next puzzle are in ONE place (the count row or the top row, never both and never neither). */
   if(!process.env.CT_G408_GEOS||process.env.CT_G408_GEOS.split(',').includes('short375')){const tag='short375 train';
     const b=await L.launch({geo:'short375',name:'g408-short375',store:{ct_pool:'3'}});await b.open();let ok=true;
-    try{await Z.states['train'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
+    try{await Z.states['train-first'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
     const m=await read(b);
     const under=m.prev.filter(x=>m.board&&x.t>=m.board.b-0.5).length,top=m.prev.filter(x=>x.b<=50).length;
     L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall ('+m.vw+'x'+m.vh+')',m.board);

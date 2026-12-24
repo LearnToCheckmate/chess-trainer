@@ -1,0 +1,70 @@
+{
+ "job": "novice-opens-with-the-simplest-boards-2026-12-23",
+ "about": "batch 18 #557 B8, PZ24 (the second app audit's B3-11): Novice opens with the eight basic boards written by hand; the other hand written puzzles head the rank they were in; at the same number the shorter puzzle comes first; nobody loses a rank by the new order. Graded: gate 578, its two node blocks over the app's own lines, the road of the first ten puzzles played by hand on his phone and at 320x568, and a phone from before with four ranks reached. NOT covered: which boards are the simplest (the audit's reading), a computer window.",
+ "gate": "gates/regress/578-novice-opens-with-the-simplest-boards.js",
+ "env": {},
+ "checks": [
+  "TC-PZ24[a-m]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-order",
+   "match": "^node: TC-PZ24[a-f] "
+  },
+  {
+   "name": "the-ranks",
+   "match": "^node: TC-PZ24[gh] "
+  },
+  {
+   "name": "his-phone",
+   "match": "^his phone: TC-PZ24[ijkm] "
+  },
+  {
+   "name": "se",
+   "match": "^320x568: "
+  },
+  {
+   "name": "a-phone-from-before",
+   "match": "^his phone: TC-PZ24l "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-hand-written-boards-have-no-place",
+   "patch": "breaks/578-the-hand-written-boards-have-no-place.diff",
+   "why": "the hand written puzzles stand by their number again, so the traps are lost in the middle of their rank and the basic boards come in the order they were typed",
+   "mustFailIn": [
+    "the-order",
+    "his-phone",
+    "se"
+   ]
+  },
+  {
+   "name": "the-longer-puzzle-comes-first",
+   "patch": "breaks/578-the-longer-puzzle-comes-first.diff",
+   "why": "of two puzzles with the same number the longer one is given first, so a beginner meets a mate in 3 before the mates in 1",
+   "mustFailIn": [
+    "the-order"
+   ]
+  },
+  {
+   "name": "a-moved-board-no-longer-counts-where-it-stood",
+   "patch": "breaks/578-a-moved-board-no-longer-counts-where-it-stood.diff",
+   "why": "a puzzle he solved in Adept counts in Novice alone, so a player with exactly ten there loses the rank he had",
+   "mustFailIn": [
+    "the-ranks",
+    "a-phone-from-before"
+   ]
+  },
+  {
+   "name": "a-new-solve-counts-in-the-later-rank-too",
+   "patch": "breaks/578-a-new-solve-counts-in-the-later-rank-too.diff",
+   "why": "the four boards solved in Novice today count in Apprentice and Adept as well, so a new player starts Adept at 3 of 10",
+   "mustFailIn": [
+    "the-ranks"
+   ]
+  }
+ ],
+ "timeoutSec": 420
+}
