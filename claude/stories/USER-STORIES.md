@@ -2495,7 +2495,7 @@ As a player practising my mistakes or my Brilliants on a small phone, I see the 
 *Added #550, item (24), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28 and its folded lead jobs/wrong-move-line-says-why-instead-of-isnt-it-try-again-2026-10-13; Kunal's Desk answer say-why, 13 Oct 2026.*
 As a player who has just played a wrong move, I am told in one short line what the move allows, so the next try is better informed than the last.
 - From the board alone: the reply that mates, the moved piece left en prise, or another piece left en prise, each named with the capture that takes it ("Re7 hangs the rook (Rxe7)"). (TC-R200a)
-- Otherwise from the engine's reply, described by what the board proves after it or by the engine's own score in the drill's band words; the two benchmark positions read differently ("cxb5 allows Bxb5+ and leaves you losing", "Nxd7 allows mate in 2 (Qb8+)"). (TC-R200b, TC-R200d)
+- Otherwise from the engine's reply, described by what the board proves after it or by the engine's own score in the drill's band words; the two benchmark positions read differently ("cxb5 allows Bxb5+ and then you are losing", "Nxd7 allows mate in 2 (Qb8+)"). (TC-R200b, TC-R200d)
 - On Puzzles the line fits its one-line row. (TC-R200c)
 - Where no reason exists the line stays as it was; a miss is never blank. (TC-R200e)
 
@@ -2630,11 +2630,22 @@ As a player on a short phone, the puzzle board fills the width, and a hint, a wr
 - At 320x568 and 375x667 the Puzzles board is the full width. (TC-R216c)
 - The wrong-move note is the white bubble above the board; it stays until its close or the next thing the app says (batch 18 LY26; it was an overlay that faded), and the motif and level live behind the Hint, in its bubble. (TC-R216d)
 
+### US-R407 On an iPad held upright the pages without a board fill the screen
+*Added in batch 18 (#557, builder seats B20 and B7), jobs/ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23 (LY38), his answer A on question 283 of Wed 23 Dec 2026 ("yes, the pages without a board fill an upright iPad"), on the picture the Desk holds for that question. These pages kept their phone size, so half of the iPad stayed empty and the words were small.*
+As a player with an iPad held upright, I see Home, Discover, New game, every list and every sheet as large as the screen lets them be.
+- A page keeps its order and its look and is drawn larger, up to half as large again (New game 60 percent); no word on it is under 14 points. (TC-LY38a, TC-LY38b, TC-LY38f)
+- It uses at least 80 percent of the height of the screen, or everything it has is in view; nothing scrolls that did not scroll before. (TC-LY38c, TC-LY38d)
+- What I read is never wider than 680 points. (TC-LY38e)
+- On Home the streak card and the blue card under it do not touch. (TC-LY38g)
+- Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
+- New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
+- Puzzles' map fills the width. (TC-LY38k)
+- On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
 As a player on a computer, Home looks like the single centred column I like at any window size, and fits the window without scrolling.
 - The four tiles are one 2x2 grid in one column centred on the window. (TC-R217a)
-- The column is at most 660 wide. (TC-R217b)
+- The column is at most 660 wide; on an iPad held upright it is drawn larger, up to the screen less 20 (US-R407). (TC-R217b)
 - Home fits the window height: scaled down to 85 percent, then the compact column, which scales too. (TC-R217c)
 - His phone is unchanged. (TC-R217d)
 - Discover takes the upright layout on a computer window, its tiles filling down to the tab bar (DSK-06). (TC-R217e)
@@ -3203,7 +3214,7 @@ As a player reviewing a game in which none of my moves was graded (every move wa
 ### US-R212 A wrong move's reason names what the reply captures or checks before anything else
 *Added in batch 14 (#553), jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 and jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13. Checker GAP, 15 Nov: "allows Qxg5, a fork" for a queen taking a knight. Amber: flags/amber-553-drill-reply-capture-before-fork.*
 As a player who played a wrong move in the Mistakes drill or on Puzzles, the reason that describes the opponent's reply says what the reply takes, and that it gives check, before it says what else the reply threatens.
-- A reply that takes a knight or more, or trades even, reads "taking your knight, a fork" / "taking your knight with a forking check" / "trading queens, a fork"; a pawn capture keeps its fork wording. (TC-R302)
+- A reply that takes a knight or more, or trades even, reads "taking your knight, a fork" / "taking your knight, a check and a fork" / "trading queens, a fork"; a pawn capture keeps its fork wording. (TC-R302)
 - A reply that gives check with a side-effect clause says "check". (TC-R303)
 - Every capture phrase names the piece really taken, and "check" is said only of a check. (TC-R304)
 - The drill's "lets them ..." line describes a capture, a check, or a capture with check by exactly that, and a quiet reply by "get away" or "guard". (TC-R305)
@@ -3577,6 +3588,17 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
+### US-R365 A wrong move in a puzzle gets its true reason
+*Added in batch 18 (#557, builder seat B4), jobs/a-wrong-move-gets-its-true-reason-2026-12-23 (PZ22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, findings B3-03, B3-04 and B3-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. A fair queen trade was told "hangs the queen"; a bishop was said to hang where taking it allows mate; and a move that lets the win go read only "isn't it. Try again" on the first try.*
+As a player who tries a wrong move in a puzzle, I am told the real reason it fails, the first time.
+- An even trade says so: "Qxg3 only trades queens." It says it only where I stand about level after it; where the trade loses, it says that: "allows the rook on d8 to take back, trading rooks: you are losing". A piece given up for less names what I get for it: "gives up the queen for a rook". A move that has won something is not told it lost it. (TC-PZ22b, TC-PZ22c, TC-PZ22j)
+- When the line names a capture, it is one they would make. Where taking my piece lets me mate, or leaves my answer standing, no piece is said to hang. (TC-PZ22d, TC-PZ22j)
+- When the engine names the reply, a piece taken back is a trade or "taking back", never "winning the queen"; a pawn that becomes a queen is called a new queen; a check that also hits a piece names the piece: "allows Qc7+, a check that also hits your rook on d8". (TC-PZ22e)
+- A move that lets the win go says that, with their best reply and how I stand after it: "Bh6 lets the mate go: after O-O you are clearly worse." (TC-PZ22f, TC-PZ22m)
+- The first wrong move already gets a reason. Only a move that is as good as the answer to within half a pawn still reads "isn't it". (TC-PZ22g)
+- The second try says something new and whose piece it is about: "misses their queen on f6". (TC-PZ22h, TC-PZ22n)
+- Tactics, the lessons and the mistakes drill read the same reasons. (TC-PZ22j, TC-PZ22k)
+- The line is one line or two in the white bubble on my phone. (TC-PZ22l)
 ### US-R364 A hint fits the move it is about
 *Added in batch 18 (#557, builder seat B13), jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23 (PZ21), from the second app audit of 23 Dec 2026 (B3-01, 02, 06, 07, 08, 09, 12 and 13): the hint named the first thing the app met on the board, whatever the answer did. The sentence he agreed to on question 267, "Good. Now finish it: look for the next forcing move.", stood 119 times of 120 before a move that is not forcing; those moves are called what they are since PZ20.*
 As a player who asks for a hint, in Puzzles, in my mistakes, on a famous game or in a game of my own, what I read helps me to the move I am looking for.
@@ -3644,6 +3666,18 @@ As a player, whatever has gone wrong in what the app saved, it opens, and nothin
 - What is good is not touched: not one letter of it changes when the app starts. (TC-HM12f, TC-HM12g, TC-HM12h)
 - A bad value in my account is not taken over the good one on this phone. (TC-HM12k, TC-HM12l)
 - If the app stops at the same screen twice in a row, that screen offers to reset this device's data. It asks first, it is never there the first time, my look and sound settings stay, and signed in my progress comes back from my account. (TC-HM12n, TC-HM12o, TC-HM12p, TC-HM12q, TC-HM12r)
+### US-R328 Every screen fits my Android phone, and Back works
+*Added in batch 18 (#557, builder seat B5), jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23 (WB6), for his order of 19 Dec 2026 (question 217): the website, then Google Play, then the App Store. In Chrome a 640 tall phone leaves the app 512, and 280 when it is held sideways; there a game's button row was cut, Puzzles' rows were off the foot, and a game's board was 304 of 360.*
+As a player on an Android phone, a foldable or a tablet, I see every screen whole, with the board as big as my screen allows, and the phone's Back takes me one step back.
+- On a small, a tall, a wide phone, an open foldable and a tablet, upright and sideways, nothing is cut, covered or off the screen. (TC-WB6a, TC-WB6b)
+- Every word is 12 points or more as it is drawn, and every button takes a tap over 44 points. (TC-WB6c, TC-WB6d)
+- The board takes the full width upright and the full height sideways; where a very short screen has no room for that, the names, the gaps and the counts give way before the board does. (TC-WB6e)
+- Back closes the sheet I opened, then goes back one screen at a time to Home, and then leaves the app. (TC-WB6f, TC-WB6g, TC-WB6h)
+- When I fold or open my phone I am where I was: the same game, lesson, puzzle or review, the same words, the whole board. (TC-WB6n, TC-WB6o, TC-WB6p)
+- An entry of the app's icon can open New game, Puzzles, Review or Discover at once. (TC-WB6i to TC-WB6l)
+- On a short phone Home shows everything without small print: the pawns at the top and the gaps make the room, and the four pictures keep their size. (TC-LY27b)
+- Held sideways, Home and the row of my game in progress stay clear of the camera strip and of the two corner buttons. (TC-R555hs-h)
+
 ### US-R282 The browser's Back goes back one screen
 *Added in batch 18 (#557, builder seat B1), jobs/the-browsers-back-goes-back-one-screen-2026-12-23 (HM16): Kunal's answer B on question 267, 23 Dec 2026, all of the app audit's other fixes; the finding is A1-03. "Each screen and each sheet is a step in the browser's history: Back closes an open sheet, then goes back one screen, and leaves the app only from Home. It matters for the website, for any phone browser and for the Back button and gesture on Android, which come next. Never lose a game in progress on Back: ask first, as Analyze does." Until then Back left the site from wherever he was, a lesson or a sheet included.*
 As a player in a browser, I press Back and I am one screen back, as on any other site, and nothing I was doing is lost.
@@ -3850,6 +3884,16 @@ As a player, signed in or not, I am shown no button that would send a photo or a
 - On the owner's account both are there and work as before. (TC-SC4e)
 - The function that asks Gemini refuses every other account in one plain sentence, before it reads the request, counts it or sends anything, so a call sent past the screen gets nothing. Ask why does not ask Gemini at all since SC7 (US-R386). (TC-SC4a, TC-SC4b)
 - The privacy page says the same: both are on the developer's own account only, and no photo and no question of mine goes to Gemini. (TC-SC4c)
+### US-R395 My phone reads a picture of a board itself, for free, with no connection, and the picture never leaves it
+*Added in batch 18 (#557, builder seat B18), jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23 (SC5), his answer 281 A of Wed 23 Dec 2026 with its picture: "Read on the phone in a second or two, offline, at any age. Screenshots, book diagrams and photos of a screen first, wooden boards later." The reader is a small network of our own (board-reader-1.js), trained on this machine on pictures made by gates/board-reader/make.py from pieces this repository draws itself and from sets anybody may use (gates/board-reader/SETS.tsv names each with its license and its maker). A switch, SCAN_PHONE in chess.jsx, turns it on for everybody; it stays off, and Photo to board stays as US-R384 left it, until the reader meets the bar.*
+As a player, signed in or not, I give the app a screenshot, a printed diagram or a photo of a screen, and I play on from that position.
+- New game has Scan with camera and Upload a photo again, for everybody. Nobody asks me to sign in. (TC-SC5g, TC-SC5q)
+- Find the board shows my picture with a frame on the board. Where the frame is wrong I drag a corner; near its place it goes there by itself. (TC-SC5e, TC-SC5h, TC-SC5l, TC-SC5r)
+- Read the board takes 2 seconds or less on my phone and opens Check the board, with the squares the reader is least sure of marked. (TC-SC5d, TC-SC5i, TC-SC5k, TC-SC5r)
+- The board stands the way my picture shows it. Which side is at the bottom comes from the pieces; where they do not tell, I am asked. (TC-SC5d, TC-SC5i, TC-SC5n)
+- My picture goes nowhere. The app fetches the reader once, at my first scan and not before; after that a scan makes no request and works with no connection. A first scan with no connection tells me so in one line. (TC-SC5a, TC-SC5f, TC-SC5j, TC-SC5o, TC-SC5p)
+- On pieces it has never seen the reader gets at least 99 of 100 squares right on screenshots and 97 on photos of a screen and on printed diagrams; until it does, the switch is off. (TC-SC5b, TC-SC5c)
+- What it cannot read it says plainly: wooden boards cannot be read yet. Then I can set the board up by hand. (TC-SC5m)
 ### US-R386 I can ask why a move was good or bad and get an answer, if I say that I am 18 or older
 *Added in batch 18 (#557, builder seat B15), jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (SC7), his own idea of 3:50pm ET and his answer A to question 292 of Wed 23 Dec 2026, with its picture: Claude in place of Gemini, for players who say they are 18 or older. Built and not open: no player sees Ask why until the function is deployed and has answered (his steps: claude/agents/sc7/his-steps.md). Not done on the day it was built, because no build run may ask Claude: the twenty questions about his stored games, each read against the engine, and what a real question costs. The tool for both is claude/agents/sc7/twenty.js.*
 As a player I ask a question of my own about a move in my review, and I know who answers it and what goes there.
