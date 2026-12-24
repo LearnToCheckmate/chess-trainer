@@ -7666,6 +7666,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="moves-panel"] .scroll>div{font-size:17px!important}',
   /* a game: its row of buttons 4 in from the board's edges, as every row; an online game's too */
   U+'[data-ct="online-actions"]>button,'+U+'[data-ct="online-over-actions"]>button{min-height:'+R+'!important}',
+  U+'[data-ct="play-toolbar"]>div:not([data-ct]){font-size:13px!important}',
   ct('play-toolbar')+'{padding-left:'+PAD_GUT+'px;padding-right:'+PAD_GUT+'px;box-sizing:border-box}',
   /* a lesson: its bubble as wide as the board's rows, its moves line readable */
   ct('lesson-bubble-move')+'{font-size:20px!important}',
