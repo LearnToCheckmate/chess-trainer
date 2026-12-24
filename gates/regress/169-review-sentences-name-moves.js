@@ -243,9 +243,13 @@ L.run(async()=>{
        const f=p13.fit;L.say(!!f&&f.l>=0&&f.r<=f.vw&&(f.sh<=f.ch+0.5||(!!f.clamp&&f.ch<=Math.ceil(f.clamp*f.lh)+1)),G+'TC-R234m the sentence at ply 13 fits its box, or is cut by the line clamp and nothing else ('+(f?f.sh+' in '+f.ch+', clamp '+f.clamp+' x '+f.lh:'none')+')',f);
        if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-forced');
        // the why pill on 1.e4: the words start with the move as it is spelt
-       await RV.goPly(b,1);await b.page.waitForTimeout(300);let pw=null;
-       try{await b.tapCt('rev-playout',200);for(let i=0;i<40&&!pw;i++){await b.page.waitForTimeout(250);pw=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-playwhy"]');return e?(e.innerText||'').trim():null;});}}catch(e){}
-       L.say(!!pw&&/^e4 [a-z]/.test(pw),G+'TC-R234m ply 1, the why pill pressed on 1.e4: its words start "e4", never "E4" - "'+pw+'"',pw);}
+       /* RE-KEYED RV64 (batch 18, B4; jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23, his A on question 274): the why pill is the bubble's Play it out button now, and on his
+          phone (89 of room under the board in a browser tab) it comes after the text, in the part of the bubble that scrolls. This line pressed the middle of the button's box wherever that
+          was (b.tapCt), which there is under the bubble's foot, so nothing was played out and it read null at kunal761 (320x568, where the button stands in view, read the words all along).
+          RV.gradeTap scrolls the bubble as a finger does and presses the button itself. What is read, and what is asked of it, is unchanged; a press that cannot be made is said in the line. */
+       await RV.goPly(b,1);await b.page.waitForTimeout(300);let pw=null,press=null;
+       try{press=(await RV.gradeTap(b,'rev-playout',200)).how;for(let i=0;i<40&&!pw;i++){await b.page.waitForTimeout(250);pw=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-playwhy"]');return e?(e.innerText||'').trim():null;});}}catch(e){press='NOT PRESSED: '+String(e&&e.message||e).slice(0,160);}
+       L.say(!!pw&&/^e4 [a-z]/.test(pw),G+'TC-R234m ply 1, the why pill pressed on 1.e4 ('+press+'): its words start "e4", never "E4" - "'+pw+'"',pw);}
      await b.close();}
     // game 2: the Opera Game
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-o-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,RV.PGN_OPERA,240000);}catch(e){ok=false;}

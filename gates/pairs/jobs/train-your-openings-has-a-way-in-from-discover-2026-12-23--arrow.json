@@ -1,0 +1,38 @@
+{
+ "job": "train-your-openings-has-a-way-in-from-discover-2026-12-23",
+ "about": "LS32, its second part (#557, batch 18 B11; asked by the seat and answered yes on 23 Dec 2026): the Openings trainer's own arrow. Opened from the row at the top of the Openings it leads back to the Openings (it led to Discover, while the browser's Back went to the Openings), and the step the browser holds for the trainer goes with it; opened from the coach's page it leads to Discover, as before. Gate 538, TC-LS32-05, by real taps at 375x761 and at 812x375 with his sideways insets: the arrow, the browser's Back, and at 375x761 the road over Home and the coach's page. NOT covered: the app on an iPhone's Home Screen, which keeps no steps (the arrow reads the same note there).",
+ "gate": "gates/regress/538-train-your-openings-from-discover.js",
+ "env": {"CT_G538_ONLY": "arrow"},
+ "checks": [
+  "^TC-LS32-05 "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "the arrow, his phone", "match": "^TC-LS32-05 375x761 the arrow: "},
+  {"name": "the arrow, sideways", "match": "^TC-LS32-05 812x375 the arrow: "},
+  {"name": "the browser's Back, his phone", "match": "^TC-LS32-05 375x761 the browser's Back: "},
+  {"name": "the browser's Back, sideways", "match": "^TC-LS32-05 812x375 the browser's Back: "},
+  {"name": "from the coach's page", "match": "^TC-LS32-05 375x761 from the coach's page: "}
+ ],
+ "breaks": [
+  {
+   "name": "the-trainers-arrow-leads-to-discover",
+   "patch": "breaks/538-the-trainers-arrow-leads-to-discover.diff",
+   "why": "the tree before the second part: the row does not say where he came from, so the trainer's arrow leads to Discover while the browser's Back leads to the Openings",
+   "mustFailIn": ["the arrow, his phone", "the arrow, sideways"]
+  },
+  {
+   "name": "the-trainers-step-stays-in-the-browser",
+   "patch": "breaks/538-the-trainers-step-stays-in-the-browser.diff",
+   "why": "the arrow shows the Openings but the trainer keeps its step, so the browser's Back from the Openings shows the trainer again",
+   "mustFailIn": ["the arrow, his phone", "the arrow, sideways"]
+  },
+  {
+   "name": "the-coachs-trainer-remembers-the-openings",
+   "patch": "breaks/538-the-coachs-trainer-remembers-the-openings.diff",
+   "why": "where he came from is not forgotten on Home, so the trainer opened from the coach's page after a visit from the Openings has an arrow that leads to the Openings",
+   "mustFailIn": ["from the coach's page"]
+  }
+ ],
+ "timeoutSec": 900
+}

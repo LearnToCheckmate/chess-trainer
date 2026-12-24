@@ -18,6 +18,7 @@
 // Gate 518 runs this file and draws the pages; what a script cannot hold is whether a sentence reads well and whether a proof really proves it.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const A=require('../../gates/app-settings.js');   // which values are his to write is said in one place: the settings' own tool (formerAddress is not one, it is empty until the app has moved)
 const PAGES=['privacy.html','delete-account.html','support.html'],HERE='store/pages/';
 const KINDS=['code','none','page','gate','his','text'];
 const LABELS=['What','Why','Where','How long','To remove it'];
@@ -92,7 +93,7 @@ function run(root){
   say(have!==null&&noLines(have)===noLines(want),'TC-WB3l','the readable copy, store/pages/index.html, says what the table and the list say'+(have===null?'; it is not there':noLines(have)===noLines(want)?'':'; run "node store/pages/check.js write"'));
   return {results:R,sentences:D.S,kinds,hosts:Object.keys(hosts),asks:A,his:D.proof.filter(r=>r.kind==='his')};}
 // what is still Kunal's: the empty values, and the marked gaps on the pages
-function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.json'));}catch(e){return {};}})();const D=load(root);const gaps=[...new Set(D.S.flatMap(s=>[...s.words.matchAll(/\[to be (?:added|confirmed)[^\]]*\]/g)].map(m=>m[0])))];return {empty:Object.keys(S).filter(k=>!S[k]),gaps};}
+function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.json'));}catch(e){return {};}})();const D=load(root);const gaps=[...new Set(D.S.flatMap(s=>[...s.words.matchAll(/\[to be (?:added|confirmed)[^\]]*\]/g)].map(m=>m[0])))];return {empty:A.emptyKeys(S),gaps};}
 // ── THE READABLE COPY ──
 const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const KIND_SAY={code:'The code',none:'Not in the code',page:'The service\'s own page',gate:'A check of ours',his:'Yours to say',text:'Nothing to prove'};
