@@ -20,9 +20,10 @@
 //             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A reader that has not been measured, or is under the bar, does not go in.
 //    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license or under none that can be named (so not Merida: question 310), each is named with its license, its maker and its source, the privacy page's
 //             Credits names each maker, and no maker's file is in the repository.
-//    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
+//    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; one of which it cannot tell stays marked; the side is told
+//             from the pieces.
 //    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side, also with a shadow and a glare across it; corners 2.5 hundredths off are put right; a picture with no board
-//             is said to have none.
+//             is said to have none. Under a thumb the network does not take a square for empty.
 //  W (plain Node, sw.js through gates/drive/worker.js; CT_SW names another copy)
 //    TC-SC5f  the reader's file is asked for neither at the install nor behind it; once the page has asked for it, it is kept, and it is there with no network.
 //  A (the app at his phone, signed out)
@@ -97,6 +98,7 @@ function R(){
   const get=(w,sq)=>C[w.grid[at(sq)]]||'';const kings=w=>Array.from(w.grid).filter(v=>v===6).length;
   L.say(get(two,'d1')==='Q'&&kings(two)===1&&two.sure[at('d1')]<=0.5,'TC-SC5d two white kings become one: the less sure of them takes its next answer and is marked (d1 '+get(two,'d1')+', '+kings(two)+' white king, sure '+two.sure[at('d1')].toFixed(2)+')',{d1:get(two,'d1'),kings:kings(two)});
   L.say(get(pawn,'h8')===' '&&get(third,'e2')==='B','TC-SC5d a pawn on an end row goes and a third rook gives way to the bishop it nearly was (h8 "'+get(pawn,'h8')+'", e2 '+get(third,'e2')+')',{h8:get(pawn,'h8'),e2:get(third,'e2')});
+  {const half={'.':0.5};for(const c of C)if(c.trim())half[c]=0.5/12;const S=['f3','e4','b7','g6','c5','h1','a5','d4','b8','e1'].map(s=>X.whole(chances(MID,{[s]:half})).sure[at(s)]);L.say(S.every(v=>v<0.9),'TC-SC5d a square of which the network cannot tell (half nothing, half any piece) stays marked, whatever the rest of the board says, on all ten squares asked (the surest '+Math.max(...S).toFixed(2)+')',S.map(v=>+v.toFixed(2)));}
   L.say(get(sure,'b1')==='Q','TC-SC5d (must not) a second queen the network is sure of stays, seldom as it is (b1 '+get(sure,'b1')+')',get(sure,'b1'));
   const sd=(pl,turn)=>{const g=Array.from(X.whole(chances(pl)).grid);return X.side(turn?X.turned(g):g).down;};
   L.say(sd(MID)==='w'&&sd(MID,1)==='b'&&sd(START)==='w'&&sd(OPERA,1)==='b'&&sd(END)===null,'TC-SC5d the side at the bottom is told from where the pieces stand, and left open where they do not tell (middlegame '+sd(MID)+', the same turned '+sd(MID,1)+', the first position '+sd(START)+', a rook ending '+sd(END)+')',{mid:sd(MID),turned:sd(MID,1),end:sd(END)});
@@ -109,6 +111,10 @@ function R(){
   L.say(far(rough)>2&&far(r)<=0.6,'TC-SC5e corners set '+far(rough).toFixed(2)+' hundredths off are put right by the squares themselves, to '+far(r).toFixed(2)+' (0.6)',r);
   const cloud=new Float32Array(620*560);for(let y=0;y<560;y++)for(let x=0;x<620;x++)cloud[y*620+x]=128+60*Math.sin(x/71)*Math.cos(y/57)+30*Math.sin((x+y)/39);const n=X.find(cloud,620,560),nr=X.refine(cloud,620,560,q);
   L.say(n.found===false&&n.corners.length===4&&nr===q,'TC-SC5e (must not) in a picture with no board none is found, four corners to start from are given, and a frame laid on it is left alone',{found:n.found,corners:n.corners});
+  // a square under a thumb: nobody can tell what stands there, and the network has to know that. Ovals of a skin's and a glove's greys over a light and a dark square, drawn by arithmetic
+  {const Z=X.CROP,m=(Z-1)/2,ask=(own,tone,rx)=>{const s=new Float32Array(Z*Z);for(let y=0;y<Z;y++)for(let x=0;x<Z;x++){let v=(Math.abs(x-m)<16)===(Math.abs(y-m)<16)?own:1-own;const dx=(x-m-1.5)/(rx*32),dy=(y-m)/((rx+0.04)*32);if(tone&&Math.hypot(dx,dy)<1)v=tone*(1.08-0.24*Math.hypot(dx+0.1,dy+0.2)**2);s[y*Z+x]=v-0.5;}return X._answer(s)[0];};
+   const lids=[];for(const own of [0.05,0.95])for(const tone of [0.15,0.3,0.4,0.5,0.6,0.7,0.8,0.9])for(const rx of [0.52,0.62])lids.push(ask(own,tone,rx));const under=lids.filter(v=>v<0.8).length,bare=[0.05,0.95].map(o=>ask(o,0,1));
+   L.say(under>=24&&bare.every(v=>v>=0.9),'TC-SC5e under a thumb the network does not take a square for empty: its chance for that is under 0.8 on '+under+' of '+lids.length+' ovals over a light and a dark square (24), and '+bare.map(v=>v.toFixed(2)).join(' and ')+' on the two squares with nothing over them (0.9)',{lids:lids.map(v=>+v.toFixed(2)),bare});}
 }
 // ════════ the worker ════════
 async function W(){const D=require('../drive/worker');const w=D.worker(SW,(a)=>D.file('['+a+']',{etag:'"1"'}));await w.install();await w.activate();await w.keep();const before=w.asked.filter(a=>/board-reader/.test(a)),kept0=w.kept().filter(a=>/board-reader/.test(a));
