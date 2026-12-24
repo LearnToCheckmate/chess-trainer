@@ -11,7 +11,7 @@ const WHITE=/^rgb\(245, 243, 238\)$/;
 // same words under the bubble, and that line is the smaller box).
 const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
-  const norm=s=>(s||'').replace(/\s+/g,' ').trim();const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('');
+  const norm=s=>(s||'').replace(/\s+/g,' ').trim();const own=e=>[...e.childNodes].filter(x=>x.nodeType===3||(x.nodeType===1&&x.hasAttribute('data-words'))/* batch 18 LS43: a text with dots under its chess words is one inline box in its element */).map(x=>x.textContent).join('');
   const cross=(p,q)=>!!p&&!!q&&p.l<q.r-0.5&&q.l<p.r-0.5&&p.t<q.b-0.5&&q.t<p.b-0.5;
   const hitOf=(x,y)=>(x>=0&&y>=0&&x<innerWidth&&y<innerHeight)?document.elementFromPoint(x,y):null;
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&shown(d)).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
