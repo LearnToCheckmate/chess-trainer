@@ -111,11 +111,11 @@ look at a game in progress).
 
 | recording item | cards | steps | plays for | seconds a card |
 |---|---|---|---|---|
-| iPhone upright | 19 | 95 | 9 min 26 s | FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 18, MIS 31, MOV 25, SHR 21, WHY 46, GIP 11, LIS 30, SWP 9, ACC 11, TRB 55 |
+| iPhone upright | 19 | 95 | 9 min 26 s | FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 17, MIS 31, MOV 25, SHR 21, WHY 46, GIP 11, LIS 30, SWP 9, ACC 11, TRB 55 |
 | iPhone sideways | 11 | 53 | 4 min 58 s | WEL 18, SRE 26, SWH 19, SLE 36, STA 10, SPU 31, SPL 30, SOU 23, BRX 38, PAS 15, HED 40 |
-| iPad upright | 20 | 100 | 9 min 42 s | PAD 23, FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 18, MIS 31, MOV 25, SHR 21, WHY 46, GIP 11, LIS 30, SWP 9, ACC 11, TRB 55 |
+| iPad upright | 20 | 100 | 9 min 42 s | PAD 23, FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 17, MIS 31, MOV 25, SHR 21, WHY 46, GIP 11, LIS 30, SWP 9, ACC 11, TRB 55 |
 | iPad sideways | 12 | 58 | 5 min 16 s | WID 25, WEL 18, SRE 26, SWH 19, SLE 36, STA 10, SPU 31, SPL 30, SOU 23, BRX 38, PAS 15, HED 40 |
-| the computer screen | 16 | 92 | 8 min 58 s | WID 25, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, MIS 31, MOV 25, SHR 21, WHY 46, LIS 30, ACC 11, TRB 55 |
+| the computer screen | 16 | 92 | 8 min 59 s | WID 25, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, MIS 31, MOV 25, SHR 21, WHY 46, LIS 30, ACC 11, TRB 55 |
 
 Worked out from the holds in the app and the time each step took to come up on the walks of 24 December (headless Chromium, 375x761, 761x375, 820x1180 and
 1180x820); his phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the cards between WAI and it, and the step waits only if it is not done yet.
@@ -182,9 +182,11 @@ bar over the thing, a trace left in his store.
 
 
 
+
+
 ## 4. Which jobs have a place in the set, and which have none yet
 
-Read at b18-int 14029c8d. A job is counted as merged when a commit subject on the merged tree names it; "asks for his look" is read from the job record's close condition
+Read at b18-int 04b23edf. A job is counted as merged when a commit subject on the merged tree names it; "asks for his look" is read from the job record's close condition
 (the words gallery, his look or one-press set). 188 jobs have a card, 29 a hands-on line.
 
 ### 4a. Merged, asks for his look, no card yet (3)
@@ -195,7 +197,7 @@ Read at b18-int 14029c8d. A job is counted as merged when a commit subject on th
 | SC7 | Ask why runs on Claude, for players who say they are 18 or older | no player sees Ask why until its function is deployed and answers; then a hands-on line |
 | WB6 | Every screen fits common Android phones, and Back works | the two sheets of pictures at Android sizes, from its own job; nothing on an iPhone shows it |
 
-### 4b. Merged, no card, and the record does not ask for his look (56)
+### 4b. Merged, no card, and the record does not ask for his look (58)
 
 Their proof is a test. Any of them can be given a step if he is to look at it: say which.
 
@@ -214,6 +216,8 @@ Their proof is a test. Any of them can be given a step if he is to look at it: s
 | AC22 | Turning both alerts off drops this phone's address from the account at once |
 | BR11 | reverse engineer chesscoms brilliant and great rules |
 | DR11 | Older mistake cards of one missed chance become one card |
+| DR17 | from your games names an opening however its moves came |
+| DR18 | look twice ten quick looks |
 | HM3 | the really faint text made readable leaving the board letters and switched off buttons |
 | HM12 | A stored value of the wrong kind cannot stop the app from opening |
 | HM14 | The second tap of a double tap does not fall through to the next screen |
