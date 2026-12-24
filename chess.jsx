@@ -4561,36 +4561,36 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
   const bm=s.a.bestMove,hm=F&&F.best&&F.best.mate&&F.best.mate.side===s.side?F.best.mate.n:0,big=s.e0-s.e1;
   const missed=()=>{if(!BN)return null;if(hm)return hm===1?say('missed '+BN+' mate'):say('missed '+mates(hm)+': '+BN,'missed '+mates(hm));
     const tk=bm.epCap?{t:'p'}:s.pos.board[bm.tr][bm.tc],bl=F&&F.best&&F.best.line;let r=null;if(bl)try{r=takeLine(s.pos,bl.ucis,0,s.side,[],[],their);}catch(e){}else if(tk){const v=(SEEVAL[tk.t]||0)-seeSq(makeMove(s.pos,bm),bm.tr,bm.tc,s.Ot);r=v>=1?{v,t:v===(SEEVAL[tk.t]||0)?takeNames([tk.t],[],their):''}:null;}if(!r)return null;
-    return r.t?say('missed '+BN+', winning '+r.t,'missed '+BN+', winning '+(r.first||r.t),'missed '+BN):s.w==='W3'?say('missed '+BN):null;};
+    const f=!r.t&&bl?rtForkT(makeMove(s.pos,bm).board,bm.tr,bm.tc,s.Ot):[];
+    return r.t?say('missed '+BN+', winning '+r.t,'missed '+BN+', winning '+(r.first||r.t),'missed '+BN):f.length>1?say('missed '+BN+', forking '+RT_PW[f[0].t]+' and '+RT_PW[f[1].t],'missed '+BN+', a fork','missed '+BN):s.w==='W3'?say('missed '+BN):null;};
+  // what the threat behind their reply is of, said where the threat is as large as what the move cost
+  const hits=()=>{if(!RN||!s.T||s.T.mate||!(big<3||s.T.line.net+1.5>=big))return '';const g={...makeMove(s.post,s.rep),turn:s.Ot,ep:null},m=uciToMove(g,s.T.line.ucis[0]),q=m&&g.board[m.tr][m.tc],c=(q&&q.c===s.side)?q.t:(s.T.line.caps.filter(x=>x.side===s.Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0))[0]||{}).t;
+    return c?('allowed '+RN+', which hits '+(c==='p'?'a pawn':(my+' '+RT_PW[c]))):'';};
   if(s.w==='W3'){const t=missed();if(t)return t;}
+  if(RN&&s.T&&s.T.mate)return say('allowed '+RN+', threatening mate','allowed '+RN);
   // what the move lost
-  const L=takeLost(s,V),by=F&&s.line0?(W?('...'+s.line0):((s.n+1)+'.'+s.line0)):RN;if(L&&!(L.v<=1&&big>=3))return say(by&&('lost '+L.t+(L.k===0?' to ':' after ')+by),'lost '+L.t);   // the line it is read from begins with this move
+  const L=takeLost(s,V),by=F&&s.line0?(W?('...'+s.line0):((s.n+1)+'.'+s.line0)):RN;if(L&&!(L.v<=1&&big>=3))return say(by&&('lost '+L.t+(L.k===0?' to ':' after ')+by),hits(),'lost '+L.t);   // by: the line it is read from begins with this move
   // a reply that hits two pieces, or a threat
   if(RN&&s.w==='W4'){const f=rtForkT(makeMove(s.post,s.rep).board,s.rep.tr,s.rep.tc,s.side);if(f.length>1)return say('allowed '+RN+', forking '+RT_PW[f[0].t]+' and '+RT_PW[f[1].t],'allowed '+RN+', a fork');}
-  if(RN&&s.T){if(s.T.mate)return say('allowed '+RN+', threatening mate','allowed '+RN);
-    const g={...makeMove(s.post,s.rep),turn:s.Ot,ep:null},m=uciToMove(g,s.T.line.ucis[0]),q=m&&g.board[m.tr][m.tc],c=(q&&q.c===s.side)?q.t:(s.T.line.caps.filter(x=>x.side===s.Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0))[0]||{}).t;
-    if(c&&big<3)return say('allowed '+RN+', which hits '+(c==='p'?'a pawn':(my+' '+RT_PW[c])),'allowed '+RN);}
-  if(s.w!=='W3'&&big<3){const t=missed();if(t&&t.length>1)return t;}
-  // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three)
-  const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side);
-  if(a<=-1.5)return say('made a hard game harder');
-  if(b<=-3)return a>=3?say('turned a winning game into a losing one','threw a winning game away'):a>=0.5?say('turned a good game into a losing one','left '+me+' losing'):a>-0.5?say('turned an even game into a losing one','left '+me+' losing'):say('left '+me+' losing');
-  if(b>=(a>=3?1.5:0.5)&&a>=1.5)return say('gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead');
-  if(a>=3)return say('let a winning game go');
-  if(a<=-0.5)return say('made '+my+' game harder');
-  if(b<=-0.5)return say('gave '+them+' the better game');
-  return a>=0.5?say('gave '+my+(a>=1.5?' lead':' edge')+' away'):say('cost '+me+' a little');}
-/* 1, OF A GAME HE WON: his best moment - the move after which he stayed winning to the end (three pawns or more after it, never under a pawn and a half again), a Brilliant one first, with what
-   it won; else the move that put him ahead for good (a pawn and a half, never under half a pawn again); else the slip of theirs the game ended on. '' where the board had not been won: a game
+  const h=hits();if(h)return say(h,'allowed '+RN);
+  if(s.w!=='W3'&&(big<3||s.L==='Miss')){const t=missed();if(t&&t.length>1)return t;}
+  // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a Miss, with the chance it let go
+  const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side),L5='left '+me+' losing';
+  const w=a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):
+    b>=(a>=3?1.5:0.5)&&a>=1.5?['gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead']:a>=3?['let a winning game go']:a<=-0.5?['made '+my+' game harder']:b<=-0.5?['gave '+them+' the better game']:a>=0.5?['gave '+my+(a>=1.5?' lead':' edge')+' away']:['cost '+me+' a little'];
+  return say(...(s.L==='Miss'&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}
+/* 1, OF A GAME HE WON: his best moment - the move after which he stayed winning to the end (three pawns or more after it, never under a pawn and a half again), a Brilliant one first, then
+   the first that was more than Good, with what it won; else the move that put him ahead for good (a pawn and a half, never under half a pawn again), or the slip of theirs that did; else the slip
+   of theirs the game ended on. '' where the board had not been won: a game
    won on time from a lost position has no such move */
 function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summary&&rv.summary.book)||0,s=uc==='w'?1:-1,Ot=uc==='w'?'b':'w';if(rv.cut||!N)return '';
     const lab=(i)=>effLabel(an[i].cls,i,bk)||'',nm=(i)=>{const w=revMover(rv,i)==='w',n=revNo(rv,i);return (w?(n+'.'):(n+'...'))+takeSan(rv.positions[i],rv.plies[i].move);};
     const from=(hi,lo)=>{let k=-1;for(let i=N-1;i>=0;i--){const e=an[i]&&an[i].evalAfter;if(typeof e!=='number'||s*e<lo)break;if(revMover(rv,i)===uc&&s*e>=hi)k=i;}const out=[];if(k>=0)for(let i=k;i<N;i++)if(revMover(rv,i)===uc&&!TOUGH_GRADES.test(lab(i)))out.push(i);return out;};
-    const own=from(3,1.5);if(own.length){const br=own.find(i=>lab(i)==='Brilliant'),i=br===undefined?own[0]:br,F=an[i].fx,post=rv.positions[i+1],mv=rv.plies[i].move;if(getStatus(post)==='checkmate')return nm(i)+' was mate.';
+    const own=from(3,1.5);if(own.length){const br=own.find(i=>lab(i)==='Brilliant'),fine=own.find(i=>!/^(Good|Forced|Book)$/.test(lab(i))),i=br!==undefined?br:fine!==undefined?fine:own[0],F=an[i].fx,post=rv.positions[i+1],mv=rv.plies[i].move;if(getStatus(post)==='checkmate')return nm(i)+' was mate.';
       const m=F&&F.after.mate&&F.after.mate.side===uc?F.after.mate.n:0,c0=mv.epCap?{t:'p'}:rv.positions[i].board[mv.tr][mv.tc],w=F&&F.after.line?takeLine(post,F.after.line.ucis,0,uc,c0?[c0.t]:[],[],V.P(Ot)):null,b=br===undefined?'':', a brilliant move,';
       return takePick(m?[nm(i)+b+(m===1?' forced mate on the next move.':m<=FX_MATE_SAY_MAX?(' forced mate in '+fxN(m)+'.'):' forced mate.'),nm(i)+' forced mate.']:[w&&w.t&&w.v>=2?(nm(i)+b+' won '+w.t+' and the game.'):'',nm(i)+b+' won the game.',nm(i)+' won the game.']);}
     const last=an[N-1];if(revMover(rv,N-1)===Ot&&TOUGH_GRADES.test(lab(N-1))&&s*last.evalAfter>=3)return 'Their '+nm(N-1)+' gave you the game.';
-    const on=from(1.5,0.5);return on.length?(nm(on[0])+' put you ahead for good.'):'';}catch(e){return '';}}
+    const on=from(1.5,0.5),i=on[0];if(!on.length)return '';return i>0&&s*an[i].evalBefore>=1.5&&TOUGH_GRADES.test(lab(i-1))?('Their '+nm(i-1)+' gave you the lead for good.'):(nm(i)+' put you ahead for good.');}catch(e){return '';}}
 /* 2 WHAT HIS SLIPS HAD IN COMMON, two times or more: {k, n, i, t} - what kind it is, how many of his slips, their half moves, and the words - or null. Of several the one is said that covers the
    most of what his slips cost (their winning chances, wd), the same move weighing more than a kind and a kind more than a part of the game: two mates allowed with the game long lost say less
    than four pieces left in the opening. */
