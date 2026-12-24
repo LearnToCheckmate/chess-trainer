@@ -35,18 +35,22 @@
 //           (under the bubble's x where the bubble has the room, else at the end of the words, a scroll away on a short phone);
 //           the icon row has no Hint and no Show me yet.
 //  TC-TS12i the turn starts by the x on one idea and by Your turn on the next: the bubble says 'Your turn: ' and the task, the board is the turn's own position, Hint and Show me
-//           stand in the two places left of Flip, where Tactics has its two, and the card's first line is the goal, one whole line.
+//           stand in the two places left of Flip, where Tactics has its two. The bubble stands over the card, as on his picture of question 278: its x closes it, and then the card's first line is the
+//           goal, one whole line on top, and the whole lesson is one tap away.
 //  TC-TS12j the board, Back, the menu, Flip, Previous, Next and the count are the same boxes while reading and while playing, and the page does not scroll.
 //  TC-TS12k the slip found in node, played on the screen: the bubble's words are the judge's own for that move, the bubble points at the square the move went to, and the board is
 //           square for square as it was before it.
 //  TC-TS12l the turn played to its goal on the screen: every reply is on the board within a second of his move; the bubble says the goal is reached and the turn's own words;
-//           Hint and Show me are switched off; the goal line carries the tick.
+//           Hint and Show me are switched off; with that bubble closed by its x the goal line on the card carries the tick, and the lesson is one tap away.
 //  TC-TS12m the finished idea is ticked in the idea list, and the first finish counts as ONE of the day's puzzles; the same turn finished again counts nothing more.
 //  TC-TS12n Hint opens the turn's hint in the bubble with no tail and closes on a second tap; Show me says the move and lights its two squares; a turn finished with a move shown
 //           is not ticked.
 //  TC-TS12o leaving and coming back keeps the place: after two of his moves the page is left by Back and opened again - the same idea, the turn, the same position; so it is after
-//           the next idea and back; the lesson is one tap away and its x brings the turn back as it was.
+//           the next idea and back; the lesson is one tap away and its x brings the turn back as it was. A run narrowed to other ideas reads it on the last of them, with the moves that turn has,
+//           and says in a note when it has none to keep.
 //  TC-TS12p every bubble of the turn is the white bubble, whole, never over the board or a button (the lines of gates/drive/bubble.js), and no type on the page's turn is under 12 points.
+//           Its edge cuts nothing that is drawn; sideways, where the card is two boxes, it covers the first one whole and ends under a whole line of the second, or covers that one whole too: no strip of its
+//           empty frame looks out under it.
 //  TC-TS12t the tablet (820x1180): the card holds the lesson and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
 //           a move, and The idea brings the lesson back.
 //  TC-TS12u [the lead's look at TS11's pictures, 24 Dec 2026] the count box of Tactics ('Motif 1 of 13' over 'Fork') and of Strategy, upright and sideways, read from its painted pixels

@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10692,5 +10692,5 @@
+       el.style.minHeight=min+'px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.min(Math.max(44,fit.room),Math.max(fit.min,keep))+'px';let t=q0.bottom;const ls=mvLines(el.parentElement,el);
+       for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.max(...hit.map(x=>x[1]))+1;}
+-      const n=c.nextElementSibling,ns=n&&getComputedStyle(n),nb=(ns&&ns.visibility!=='hidden'&&parseFloat(ns.borderTopWidth)>0)?n.getBoundingClientRect():null;if(nb&&nb.top<t&&nb.bottom>t&&!ls.some(x=>x[0]>t-0.5&&x[0]<nb.bottom))t=nb.bottom;   /* TS13: nor is a strip of the next box's empty frame left under it (Strategy's card is two boxes sideways) */
++      const n=c.nextElementSibling,ns=n&&getComputedStyle(n),nb=(ns&&ns.visibility!=='hidden'&&parseFloat(ns.borderTopWidth)>0)?n.getBoundingClientRect():null;if(false&&nb&&nb.top<t&&nb.bottom>t&&!ls.some(x=>x[0]>t-0.5&&x[0]<nb.bottom))t=nb.bottom;   /* TS13: nor is a strip of the next box's empty frame left under it (Strategy's card is two boxes sideways) */
+       if(t>q0.bottom)min=Math.ceil(Math.min(room,t-q0.top));}   /* TS5: nor does its foot run through the line under the card ('Tap the piece to move.' beside a wrong try's line with the hint under it) */
+     else if(c){el.style.minHeight='44px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.max(fit.min,Math.min(keep,Math.max(44,fit.room)))+'px';let t=q0.top;const ls=mvLines(c);

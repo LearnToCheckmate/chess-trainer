@@ -23,7 +23,7 @@
 // CONTROL-RECORD: 28ddad1f 2026-12-15 total=8 red=2 scope=trial:d7210ca55a32 how=RV35 the menu kept whole above the tab bar but parted from its button (depthMenuAt's top = the floor less the menu's height, always) - TC-RV35-c red at both geometries (475..697 against the button 466..510; 495..717 against 485..529); TC-RV35-b green
 const L=require('../lib');const R=require('../drive/review');
 const DAY=86400000,D0=1763000000000;
-const ME=['cc','jsmiller1112','Jsmiller1112'];
+const ME=['cc','jfiddler1112','Jfiddler1112'];
 const SHORT='1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 *';
 const mk=(n,opp,wr,tc,white,pgn)=>({src:ME[0],acct:ME[1],white:white?ME[2]:opp,black:white?opp:ME[2],wr,tc,date:D0-n*DAY,pgn:pgn||('[White "'+(white?ME[2]:opp)+'"]\n[Black "'+(white?opp:ME[2])+'"]\n[Result "*"]\n\n'+SHORT)});
 // newest first: 0 the Opera Game (seeded review tally), 1 a short game (Quick, no tally the gate depends on), 2 a 25-character opponent at Deepest,
@@ -32,7 +32,7 @@ const G=[mk(1,'DukeKarlCountIsouard99','win','blitz',true,R.PGN_OPERA),mk(2,'mag
 const gk=g=>g.src+':'+g.date+':'+g.white+':'+g.black;
 const TALLY={[gk(G[0])]:{bril:1,great:5,best:3,grt:2,inacc:0,mist:4,blun:1,src:'review'},[gk(G[2])]:{bril:0,great:0,best:0,grt:0,inacc:0,mist:0,blun:0,src:'review'},[gk(G[3])]:{bril:0,great:4,inacc:0,mist:1,blun:2,src:'review'}};
 const DEPTH={[gk(G[2])]:3,[gk(G[3])]:1};
-const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
 const near=(a,b,t)=>Math.abs(a-b)<=t;
 const read=(b,i)=>b.page.evaluate((i)=>{const rr=e=>{if(!e)return null;const x=e.getBoundingClientRect();return {t:x.top,b:x.bottom,l:x.left,r:x.right,h:x.height};};
   const btn=document.querySelectorAll('[data-ct="game-depth"]')[i];const m=document.querySelector('[data-ct="depth-menu"]');

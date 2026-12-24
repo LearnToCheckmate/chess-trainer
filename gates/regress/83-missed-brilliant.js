@@ -75,12 +75,12 @@ L.run(async()=>{
    const l2=list(2),l1=list(1);
    L.say(l2.length===1&&l2[0]==='23.bxc6>Reb1','TC-R135 C1 rule 2 marks exactly one missed brilliant in the game: '+(l2.join(', ')||'none'));
    L.say(l1.length===0,'TC-R135 C2 rule 1 marks none in the same game on the same numbers: '+(l1.join(', ')||'none'));}
-  // A SECOND REAL GAME, where rule 1 (the app's default today) finds one: Kunal2023 (Black) v highmole13, 173995307022, from
+  // A SECOND REAL GAME, where rule 1 (the app's default today) finds one: Kunal2023 (Black) v highmole13, 807672704861, from
   // gates/missed-brilliant-fixture.json. Both sides are listed here (sfGradePly does not know who the player is; the screen does).
   const MB=JSON.parse(fs.readFileSync(path.join(__dirname,'..','missed-brilliant-fixture.json'),'utf8'));
   {const res=E.loadSANs(E.parsePGN(MB.pgn)),c=MB.cache;
    const list=(rule)=>{const o=[];for(let i=0;i<res.plies.length;i++){const r=E.sfGradePly(res.positions[i],res.plies[i].move,c.evW[i],c.evW[i+1],c.ev2W[i],c.bU[i],c.aU[i],null,rule,true);if(r.mbril)o.push((Math.floor(i/2)+1)+(i%2?'...':'.')+res.plies[i].san+'>'+r.mbril.san);}return o;};
-   L.say(res.plies.length===104&&c.evW.length===105,'TC-R135 C3 DENOMINATOR the 173995307022 game and its cached engine output are all there (plies '+res.plies.length+', evals '+c.evW.length+')');
+   L.say(res.plies.length===104&&c.evW.length===105,'TC-R135 C3 DENOMINATOR the 807672704861 game and its cached engine output are all there (plies '+res.plies.length+', evals '+c.evW.length+')');
    const l1=list(1),l2=list(2);
    L.say(JSON.stringify(l1)===JSON.stringify(MB.expect.rule1),'TC-R135 C4 rule 1 marks exactly '+MB.expect.rule1.join(', ')+' (got '+(l1.join(', ')||'none')+')');
    L.say(JSON.stringify(l2)===JSON.stringify(MB.expect.rule2),'TC-R135 C5 rule 2 marks exactly '+MB.expect.rule2.join(', ')+' (got '+(l2.join(', ')||'none')+')');}
@@ -155,7 +155,7 @@ L.run(async()=>{
    L.say(op&&at&&/23\.\s*bxc6/.test(r.line),'kunal761: TC-R137 W11 PRECONDITION the same game with him as BLACK reaches 23.bxc6');
    L.say(!r.chip&&r.rings===0&&r.strip.length===0,'kunal761: TC-R137 W12 23.bxc6 is the OPPONENT\'s move there, so it carries no mark: the marker is for his own moves (chip '+!!r.chip+', rings '+r.rings+', strip marks '+r.strip.length+')');
    await b.close();}
-  // RULE 1, THE APP'S DEFAULT, AND THE SLOT: 173995307022 with him as Black. 24...Qg4 is a Miss, so with the switch OFF rev-best offers
+  // RULE 1, THE APP'S DEFAULT, AND THE SLOT: 807672704861 with him as Black. 24...Qg4 is a Miss, so with the switch OFF rev-best offers
   // Qxd6 at that ply (the precondition that makes 'takes the slot' a claim that can fail); with it ON the chip offers Qxd6 instead.
   // 46.Rf7+ is also a rule-1 missed brilliant in the node list (C4), and it is the OPPONENT's, so the strip must not mark it.
   {const P=48;   // 24...Qg4 is ply index 47

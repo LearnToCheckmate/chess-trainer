@@ -47,10 +47,10 @@ L.run(async()=>{
      chess.com's 33 kept, 9 extras). The line is asserted by its BEHAVIOUR on both sides of it (A3, A4 below), not by the constant alone. */
   L.say(E.BRIL_A_LINE===E.CLS_BANDS[1][0]&&E.BRIL_A_LINE===3.6754,'TC-R194a H3 BR7 rule A: clause A\'s own line is the top of the Excellent band, 3.6754 (CLS_BANDS[1][0] '+E.CLS_BANDS[1][0]+', BRIL_A_LINE '+E.BRIL_A_LINE+')');
   /* BR7: a review graded before rule A (stamped 14: rule 3 at clause A 8.2096, grades on) is regraded ONCE and the Grading changed sheet
-     lists what rule A takes away. His game 173899498196 (Kunal2023 v braveheron49, 2 Sep 2026) on its recorded numbers
+     lists what rule A takes away. His game 803793286728 (Kunal2023 v braveheron49, 2 Sep 2026) on its recorded numbers
      (gates/fixtures/kunal/kunal-40-evals.json): 21.R1xb6 costs lossWin 4.36 (Good), Brilliant at 8.2096 and not under rule A. */
   {const fs=require('fs'),path=require('path');const P=fs.readFileSync(path.join(__dirname,'../fixtures/kunal/kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(x=>x.trim()).filter(x=>/^\[/.test(x));
-   const KD=JSON.parse(fs.readFileSync(path.join(__dirname,'../fixtures/kunal/kunal-40-evals.json'),'utf8'));const url=Object.keys(KD.games).find(u=>/173899498196$/.test(u));
+   const KD=JSON.parse(fs.readFileSync(path.join(__dirname,'../fixtures/kunal/kunal-40-evals.json'),'utf8'));const url=Object.keys(KD.games).find(u=>/803793286728$/.test(u));
    const KG=url&&KD.games[url];const R=KG&&E.loadSANs(E.parsePGN(P[KG.gi]));
    const r14=R?E.regradeGame(R,KG.entry,'w',undefined,14):null,rNow=R?E.regradeGame(R,KG.entry,'w',undefined,E.GRADE_VER):null;
    const ch=(r)=>r?r.changes.map(c=>c.no+c.side+' '+c.san+' '+c.from+'->'+c.to):null;
@@ -152,9 +152,9 @@ L.run(async()=>{
    L.say(!!kc&&kc.chk===0&&kc.ok===false,'TC-R194g K4 taking a piece that is not the checker but leaving nothing the checker can win: chk 0, not Brilliant',pick(kc));}
 
   // ── F. THE THIRTEEN CHESS.COM BRILLIANTS (the app engine's numbers), ALL STILL BRILLIANT ─────────────────────────────────────
-  /* RE-PINNED BR7 (rule A, Desk 191): 12 of the 13. FT01 17.Bxh7+ (174386847848) costs lossWin 4.86 on the app engine's numbers - Good,
+  /* RE-PINNED BR7 (rule A, Desk 191): 12 of the 13. FT01 17.Bxh7+ (834144112187) costs lossWin 4.86 on the app engine's numbers - Good,
      not Excellent - so rule A drops it; chess.com itself no longer grades it Brilliant (Good on the 10 Nov saved-review reading:
-     claude/agents/brilliant/br1-rules-d-a-c-best-move.txt, "DROPS 174386847848 Kunal2023-Amber_Meadow 17.Bxh7+ [chess.com Good]"), which is
+     claude/agents/brilliant/br1-rules-d-a-c-best-move.txt, "DROPS 834144112187 Kunal2023-Amber_Meadow 17.Bxh7+ [chess.com Good]"), which is
      why BR1's 33 of 33 does not count it. brilliant-fixed-tests.json keeps want:true for it because gate 82 grades it under rule 2. */
   {const T=require('../brilliant-fixed-tests.json').tests;let n=0;const DROP_A={FT01:true};
    for(const t of T){const pos=E.fromFEN(t.fen);const pl=E.getLegal(pos).find(m=>E.cleanSAN(E.toSAN(pos,m,E.applyMove(pos.board,m)))===E.cleanSAN(t.san));
