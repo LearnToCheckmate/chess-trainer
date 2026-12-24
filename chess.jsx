@@ -9905,7 +9905,7 @@ function PracBox({ct,cct,hue,pic,art,name,n,say,faint,shadow,onClick,...rest}){c
     </span>
   </button>);}
 /* the third box's picture, our own: the corner of a board with one square marked */
-const SpotPic=()=>(<svg viewBox="0 0 32 32" width="32" height="32" style={{display:'block'}}><path d="M7 25V0h25v25z" fill="#6f1228"/>{[[0,2],[1,1],[2,0],[2,2],[0,0]].map(([x,y])=>(<rect key={x+'-'+y} x={7+8.4*x} y={25-8.4*(y+1)} width="8.4" height="8.4" fill="#ffe3e6"/>))}<rect x="16.4" y="9.2" width="6.4" height="6.4" rx="1" fill="#ffc933" stroke="#6f1228" strokeWidth="1.4"/></svg>);
+const SpotPic=()=>(<svg viewBox="0 0 32 32" width="32" height="32" style={{display:'block'}}><path d="M5 27V0h27v27z" fill="#7a152d"/>{[[0,0],[2,0],[0,2],[2,2]].map(([x,y])=>(<rect key={x+'-'+y} x={5+9.6*x} y={27-9.6*(y+1)} width="9.6" height="9.6" fill="#f4bcc6"/>))}<rect x="14.6" y="7.8" width="9.6" height="9.6" rx="1.4" fill="#ffc933" stroke="#fff" strokeWidth="1.7"/></svg>);
 const TT_MORE_W=68;   /* TS9: also the room a Strategy lesson's folded line keeps for its own. #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
 /* batch 18 TS7 (jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23, idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12: leaving lost the
