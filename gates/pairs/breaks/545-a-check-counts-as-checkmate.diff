@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 544bb19b..d7e361a5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8295,5 +8295,5 @@ function fsRight(st,g,i){
+ function fsDoes(st,g,m){const h=makeMove(fsWhite(g),m),t=rc2sq(m.tr,m.tc),cap=g.board[m.tr][m.tc],s=getStatus(h);
+   if(st.test==='take')return !!cap;if(st.test==='most'){const w=getLegal(fsWhite(g)).map(x=>g.board[x.tr][x.tc]).filter(Boolean).map(p=>FS_WORTH[p.t]);return !!cap&&FS_WORTH[cap.t]===Math.max(...w);}
+-  if(st.test==='free')return !!cap&&!getLegal(h).some(x=>rc2sq(x.tr,x.tc)===t);if(st.test==='out')return true;if(st.test==='check')return s==='check'||s==='checkmate';if(st.test==='mate')return s==='checkmate';
++  if(st.test==='free')return !!cap&&!getLegal(h).some(x=>rc2sq(x.tr,x.tc)===t);if(st.test==='out')return true;if(st.test==='check')return s==='check'||s==='checkmate';if(st.test==='mate')return s==='check'||s==='checkmate';
+   if(st.test==='castle')return !!m.castle;if(st.test==='passing')return !!m.epCap;return false;}
+ /* the shortest way of one piece to a square while Black stands still: the squares it lands on */
