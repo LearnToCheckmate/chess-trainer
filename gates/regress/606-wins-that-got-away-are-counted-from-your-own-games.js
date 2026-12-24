@@ -45,6 +45,8 @@
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=1 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-win-on-the-clock-got-away.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15h; the real code 47 of 47
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=45 red=8 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-players-he-met-are-counted-by-his-own-numbers.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15i, j, l, q and r
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-light-number-near-the-line-decides.diff over a copy of chess.jsx (CT_SRC) - red: three lines of TC-DR15l
+// CONTROL-RECORD: 83fdf7b1 2026-12-24 total=51 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-small-first-loss-keeps-the-blame.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15c, i and r
+// CONTROL-RECORD: 83fdf7b1 2026-12-24 total=51 red=1 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-last-tenth-of-a-melting-lead-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15c; the real code 51 of 51
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js');
 console.log('606-wins-that-got-away-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G606_ONLY||'';
