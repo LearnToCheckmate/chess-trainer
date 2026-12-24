@@ -1,6 +1,6 @@
 {
  "job": "google-play-project-ready-to-build-2026-12-23",
- "about": "WB5 (batch 18, B16): the project for Google Play is complete by Bubblewrap 1.28.1's own rules, is right for other settings at once, is nowhere in the app, and its steps page reads on a phone. Gate 519's TC-WB5 lines: in node the 35 rules of android/check.js, the trial copy with six other values and the app's own files; in the browser the steps page at his phone 375x761 and at 320x568. NOT COVERED, said rather than implied: that Google's tools build it (the hand-started workflow does that, on GitHub), an Android phone, the Play Console, no laptop width and no skin (the page has its own style).",
+ "about": "WB5 (batch 18, B16): the project for Google Play is complete by Bubblewrap 1.28.1's own rules, is right for other settings at once, is nowhere in the app, and its steps page reads on a phone. Gate 519's TC-WB5 lines: in node the rules of android/check.js, the trial copy with six other values and the app's own files; in the browser the steps page at his phone 375x761 and at 320x568. NOT COVERED, said rather than implied: that Google's tools build it (the hand-started workflow does that, on GitHub), an Android phone, the Play Console, no laptop width and no skin (the page has its own style).",
  "gate": "gates/regress/519-the-google-play-project-is-ready.js",
  "env": {},
  "checks": [
