@@ -631,6 +631,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const u=auth.currentUser; if(!u) throw new Error('signin'); if(_mm) C._mmCancel(); const off={waiting:false};
         const s=_mm={u:u, me:{uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''}, tc:tc||null, skip:Array.isArray(skip)?skip:[], cb:cb, at:0, turn:null, again:false};
         await _mmWas; if(_mm!==s) return off;
+        try{ await there(); }catch(e){ if(_mm===s) _mm=null; throw e; } if(_mm!==s) return off;   /* AO-7, asked here and not at the door: a Cancel in the meantime counts */
         let r; try{ r=await _mmTurn(s); }catch(e){ if(_mm===s) C._mmCancel(); throw e; } if(r) return r; if(_mm!==s) return off;
         const go=function(){ if(_mm===s) _mmTurn(s).catch(function(){ setTimeout(go,3000); }); };
         _mmu=onSnapshot(doc(db,'mm',u.uid), function(q){ const e=q.exists()?q.data():null; if(_mm===s&&e&&e.status==='matched'){ if(s.turn) s.turn.then(go,go); else go(); } }, function(){});
@@ -953,7 +954,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
       /* AO-7: the doors that leave something of his where other players see it, and the one where he pays */
-      ['_gameCreate','_gameJoin','_mmFind','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
+      ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
       /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
          keyed to the uid is removed or scrubbed, and only when all of that succeeded is the Firebase Auth account deleted (a partial
          failure throws, the account stays, and tapping again finishes the job - every step is safe to repeat). What the browser may not

@@ -91,8 +91,15 @@ service cloud.firestore {
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed())
           && (request.resource.data.status != 'waiting' || resource.data.status == 'waiting')
-          && resultStands() && chatOk() && noticeOk()
+          && resultStands() && moveOk() && chatOk() && noticeOk()
           && (!reaches() || !apart(seatUid(resource.data, 'w'), seatUid(resource.data, 'b')));
+      }
+      // batch 18 B44 (the final read's AO-16; gate 582): A MOVE HAS THE FORM OF ONE, as the app writes it (chess.jsx toSAN). Any text could stand there, past the chat's own checks and past a block, and it
+      // reached the other player's list of moves and, once the alerts are on, his lock screen. Whether the move is legal is not looked at here (RESIDUAL below).
+      function moveOk() {
+        let m = request.resource.data.get('moves', []);
+        return !('moves' in changed()) || m.size() == 0
+          || (m is list && m[m.size() - 1] is string && m[m.size() - 1].matches('(O-O(-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|([a-h]x)?[a-h][1-8](=[QRBN])?)[+#]?'));
       }
       // batch 18 (the final read's AO-E and AO-Q; gate 622): A RESULT STANDS. A phone whose line is gone keeps its writes and sends them when the line is back, minutes later, and a phone that has just
       // woken up wrote by the record from before it slept: so a mate went over a loss on time, and a player who had moved long ago lost on time. Once a game has its result nothing takes it away, changes
@@ -131,7 +138,11 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || isPlayerOf(resource.data) || resource.data.status == 'waiting');
       allow list: if false;
       // create: only a code that does not exist yet (a write to an existing code is an UPDATE, so it cannot overwrite someone's game),
-      // with the creator in a seat. Quick match creates the game with BOTH seats filled (the matched opponent in the other).
+      // with the creator in a seat. Quick match creates the game with BOTH seats filled (the matched opponent in the other), and
+      // only a player who is waiting in its queue at that moment may be put there (batch 18 B44, the final read's AO-16): anybody
+      // could make a game with any account in it, whose app and lock screen then showed what the maker wrote.
+      function waits(uid) { return exists(/databases/$(database)/documents/mm/$(uid)) && get(/databases/$(database)/documents/mm/$(uid)).data.get('status', '') == 'waiting'; }
+      function pairedInQueue(d) { return seatUid(d, 'w') == '' || seatUid(d, 'b') == '' || waits(seatUid(d, 'w') == me() ? seatUid(d, 'b') : seatUid(d, 'w')); }
       allow create: if signedIn() && isPlayerOf(request.resource.data)
         && request.resource.data.code == code
         && request.resource.data.status in ['waiting', 'active']
@@ -143,6 +154,7 @@ service cloud.firestore {
         // ON8: not with a player one of the two has blocked, neither in the other seat (Quick match) nor as the friend the game is made for (ON6's invite)
         && (seatUid(request.resource.data, 'w') == '' || seatUid(request.resource.data, 'b') == ''
             || !apart(seatUid(request.resource.data, 'w'), seatUid(request.resource.data, 'b')))
+        && pairedInQueue(request.resource.data)
         && (!('invite' in request.resource.data)
             || (request.resource.data.invite is string && request.resource.data.invite.size() > 0 && !apart(me(), request.resource.data.invite)));
       allow update: if isJoin() || isPlayerUpdate();

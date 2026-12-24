@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index a86ac38..1d820bb 100644
+index 6b0382ba..0ee85eb7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9615,3 +9615,3 @@ function AppMain(){
-   const pasteAcctRef=useRef(null);   /* AC16: his pasted and played games as the account was read to have them: the text, or null */
+@@ -13027,3 +13027,3 @@ function AppMain(){
+   const syncLate=()=>{const late=syncLateRef.current,a=syncAloneRef.current;clearTimeout(late.t);late.t=setTimeout(()=>{if(!syncDirtyRef.current||!syncPulledRef.current||acctHoldRef.current)return;if(a.n>=SYNC_ALONE_MAX){a.owed=true;return;}a.n++;syncDirtyRef.current=false;syncTake();},20000*Math.pow(2,Math.min(4,late.n++)));};
 -  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n&&h.sent>=h.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
 +  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
    const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
-@@ -9628,3 +9628,3 @@ function AppMain(){
-       if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
--      const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
-+      const hn=hintSeqRef.current.n,pzToo=done?C.save({pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
-       Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+@@ -13041,3 +13041,3 @@ function AppMain(){
+       const hn=hintSeqRef.current.n,late=syncLateRef.current;   /* AC13: the last backup before a sign-out takes his puzzles along, and, AC20, the colours, the style and the hint choices; AO-5: every other takes the puzzles along when the account lacks some */
+-      Promise.resolve(C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),...(done?lookForSyncRef.current():null)},syncBaseRef.current))
++      Promise.resolve(C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),},syncBaseRef.current))
+         .then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);clearTimeout(late.t);late.n=late.stale=0;if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}})

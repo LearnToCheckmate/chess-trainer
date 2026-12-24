@@ -366,7 +366,14 @@ test('a block leaves the game the two are in: moves, the clock, a draw offer, re
 });
 test('games: a game begins with no move and no result, and the note after a refused draw is one of the app\'s two', async () => {
   await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', result: '1-0', status: 'active'})));
+  // batch 18 B44 (the final read's AO-16): with somebody else in the other seat only while they wait in Quick match's queue
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
+  await seed((db) => setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'matched', gameId: 'X', t: 1}));
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
+  await seed((db) => setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}));
   await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', moves: ['e4']})));
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', chat: {}})));                        // AO-14: a record in the place of a list has a size too
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', moves: {}})));
   await assertSucceeds(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
   await assertFails(updateDoc(doc(as('u-a'), 'games/N1'), {notice: {for: 'b', msg: 'any words at all', t: 1}}));
   await assertSucceeds(updateDoc(doc(as('u-a'), 'games/N1'), {notice: {for: 'b', msg: 'Rematch declined', t: 1}}));
@@ -374,6 +381,13 @@ test('games: a game begins with no move and no result, and the note after a refu
     await setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}); });
   await assertFails(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'OLD', matchedAt: 1}));   // a finished game is no Quick match
   await assertSucceeds(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'N1', matchedAt: 1}));
+});
+// batch 18 B44, the final read's AO-16 (gate 582): what a move may be. A sentence went in as one, past the chat's checks and past a block
+test('games: a move has the form of a move', async () => {
+  const at = async (moves) => { await seed((db) => setDoc(doc(db, 'games/G1'), game({moves: ['e4', 'e5']}))); return updateDoc(doc(as('u-a'), 'games/G1'), {moves, moveAt: 2, updatedAt: 2}); };
+  for (const m of ['Nf3', 'd4', 'exd6', 'O-O', 'O-O-O+', 'e8=Q#', 'fxg8=N', 'Nbd7', 'R1e2', 'Qh4xe1+', 'Bb5+']) await assertSucceeds(at(['e4', 'e5', m]));
+  for (const m of ['you idiot!!!', 'I know where you live', '', 'e9', 'Qh4 idiot', 5, null, {a: 1}, ['e4']]) await assertFails(at(['e4', 'e5', m]));
+  await assertFails(at({a: 1, b: 2, c: 3}));
 });
 // batch 18, the final read's AO-E and AO-Q (gate 622): a result stands, the moves only get longer, and a loss on time is the loss of the player whose move it is. Every write below is one the app makes, the one
 // that is live today (main 135b2e43) too, which writes blind: from a phone whose line was gone, or that has just woken up

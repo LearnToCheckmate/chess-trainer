@@ -5,7 +5,7 @@
 //   const db=S.memory({'users/u1':{...}});                      // the documents, by their path; or an adapter of the gate's own with the same five doors
 //   const f=S.load(path.join(ROOT,'functions'),db,{value:{ALERTS:'on'},fetch:async(url,o)=>...,fail:(what,path)=>null|{code}});
 //   f.ex.accountLeftovers.fn({auth:{uid},data:{}})              // a callable hands back its handler (fn) and its options (opts), a trigger too; an onRequest function is the handler itself
-//   f.asked  every read and write in order ('get users/u1', 'delete _limits/u1', 'tree customers/u1');  f.logs  what the function logged;  f.err  why it did not load
+//   f.asked  every read and write in order ('get users/u1', 'delete _limits/u1', 'tree customers/u1');  f.logs  what the function logged;  f.pushed  every alert sent, {to, title, body};  f.err  why it did not load
 //
 // NO LIVE SERVICE, no network and no key: firebase-functions and firebase-admin are these stand-ins, and global fetch is the one given here (or refuses). What they do is what our functions use
 // of the two: collection/doc/where/limit, get, set, update, delete, add, getAll with a field mask, runTransaction, recursiveDelete, FieldValue.delete, the push service and verifyIdToken (the
@@ -13,7 +13,7 @@
 const path=require('path'),Module=require('module');
 const cp=(o)=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
 function memory(docs){const D=docs||{};return {docs:D,keys:()=>Object.keys(D),get:(p)=>cp(D[p]),put:(p,v)=>{D[p]=cp(v);},del:(p)=>{delete D[p];}};}
-function load(dir,db,o){o=o||{};const asked=[],logs=[],GONE={__gone:1};let n=0;
+function load(dir,db,o){o=o||{};const asked=[],logs=[],pushed=[],GONE={__gone:1};let n=0;
   const no=(what,p)=>{asked.push(what+' '+p);const c=o.fail&&o.fail(what,p);if(c)throw Object.assign(new Error('the stand-in refuses '+what),{code:c.code||c});};
   const snap=(p,d)=>({id:p.split('/').pop(),exists:d!==undefined,data:()=>cp(d),ref:ref(p)});
   const mix=(old,v)=>{const out=Object.assign({},old);for(const k of Object.keys(v))if(v[k]&&v[k].__gone)delete out[k];else out[k]=v[k];return out;};
@@ -27,7 +27,7 @@ function load(dir,db,o){o=o||{};const asked=[],logs=[],GONE={__gone:1};let n=0;
     recursiveDelete:async(r)=>{no('tree',r.path);db.keys().filter(p=>p===r.path||p.startsWith(r.path+'/')).forEach(p=>db.del(p));},
     runTransaction:async(f)=>{const w=[];const r=await f({get:async(x)=>x.get(),set:(x,v,opt)=>{w.push([x.path,v,opt]);},update:(x,v)=>{w.push([x.path,v,'update']);},delete:(x)=>{w.push([x.path]);}});w.forEach(x=>x.length===1?(no('delete',x[0]),db.del(x[0])):x[2]==='update'?(no('update',x[0]),db.put(x[0],mix(db.get(x[0]),x[1]))):write(...x));return r;}};
   const firestore=()=>fs;firestore.FieldValue={delete:()=>GONE};
-  const admin={apps:[1],initializeApp(){},firestore,auth:()=>({verifyIdToken:async(t)=>({uid:t})}),messaging:()=>({sendEachForMulticast:async(m)=>{asked.push('push '+m.tokens.join(','));return {responses:m.tokens.map(()=>({success:true}))};}})};
+  const admin={apps:[1],initializeApp(){},firestore,auth:()=>({verifyIdToken:async(t)=>({uid:t})}),messaging:()=>({sendEachForMulticast:async(m)=>{asked.push('push '+m.tokens.join(','));pushed.push({to:m.tokens.slice(),title:(m.notification||{}).title,body:(m.notification||{}).body});return {responses:m.tokens.map(()=>({success:true}))};}})};
   class HttpsError extends Error{constructor(c,m){super(m);this.code=c;}}
   const fn=(k)=>(opts,f)=>({opts,fn:f,kind:k}),val=(name,d)=>({value:()=>o.value&&o.value[name]!==undefined?o.value[name]:d}),log=(k)=>(...a)=>{logs.push([k,...a]);};
   const F={onRequest:(opts,f)=>Object.assign(f,{opts}),onCall:fn('call'),onDocumentWritten:fn('written'),onSchedule:fn('clock'),HttpsError,defineSecret:(k)=>val(k,'test-key'),defineString:(k,d)=>val(k,d&&d.default),info:log('info'),warn:log('warn'),error:log('error')};
@@ -37,7 +37,7 @@ function load(dir,db,o){o=o||{};const asked=[],logs=[],GONE={__gone:1};let n=0;
   // the outside world: only what the gate hands in
   const run=async(f)=>{const had=global.fetch;global.fetch=async(url,q)=>{asked.push('fetch '+String(url).split('?')[0]);if(!o.fetch)throw new Error('no network');return o.fetch(String(url),q||{});};try{return await f();}finally{global.fetch=had;}};
   const call=(name,uid,data)=>run(async()=>{const x=ex[name];if(!x)return {e:{code:'not-found',msg:'no such function'}};const at=asked.length;try{return {r:await x.fn({auth:uid===null?undefined:{uid},data}),asked:asked.slice(at)};}catch(e){return {e:{code:e&&e.code,msg:e&&e.message,kind:e instanceof HttpsError},asked:asked.slice(at)};}});
-  return {ex,err,asked,logs,db,run,call,HttpsError};}
+  return {ex,err,asked,logs,pushed,db,run,call,HttpsError};}
 // everything our server keeps under one ID and no player may remove. The endings of the counts are written here, and not read from the list under test
 const EIGHT=['','_scan','_ask','_alerts','_asks','_streak','_review','_review_deepest'];
 const kept=(id)=>Object.assign({['customers/'+id]:{stripeId:'cus_1',email:'x@example.test'},['customers/'+id+'/subscriptions/s1']:{status:'canceled'},['customers/'+id+'/subscriptions/s1/invoices/i1']:{total:99},
