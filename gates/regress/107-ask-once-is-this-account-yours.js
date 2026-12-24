@@ -27,7 +27,7 @@ async function stub(b){
 }
 async function fetchAcct(b,name){
   await b.tile('Review');await b.settle(800);
-  await b.page.locator('input[placeholder="Chess.com username"]').first().fill(name);
+  await b.page.locator('input[placeholder="Username"]').first().fill(name);
   await b.page.locator('button',{hasText:/^Fetch$/}).first().click();
   try{await b.page.locator('[data-ct="acct-chips"]').waitFor({state:'visible',timeout:20000});}catch(e){}
   await b.settle(1500);

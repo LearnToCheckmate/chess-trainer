@@ -221,7 +221,7 @@ function blockI(){
 async function blockJ(){
   for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'imp144-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;try{await R.toList(b);await b.settle(800);}catch(e){ok=false;}
     const m=ok?await b.page.evaluate(()=>{const q=(s)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0?{t:Math.round(r.top*10)/10,h:Math.round(r.height*10)/10,w:Math.round(r.width)}:null;};
-      return {sel:q('select[aria-label="Choose site"]'),inp:q('input[placeholder$="username"]'),fx:q('[data-ct="import-fetch"]')};}):null;
+      return {sel:q('select[aria-label="Choose site"]'),inp:q('input[placeholder="Username"]'),fx:q('[data-ct="import-fetch"]')};}):null;
     const all=m&&m.sel&&m.inp&&m.fx;
     L.say(!!all,'TC-R220j '+geo+' DENOMINATOR the Review list shows its import row: the site picker, the username box and Fetch',m);
     L.say(!!all&&m.sel.h>=43.5&&m.inp.h>=43.5&&m.fx.h>=43.5,'TC-R220j '+geo+' each is at least 44 tall (picker '+(m&&m.sel&&m.sel.h)+', username box '+(m&&m.inp&&m.inp.h)+', Fetch '+(m&&m.fx&&m.fx.h)+')',m);

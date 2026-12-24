@@ -17,7 +17,7 @@ const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
   const btns=[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>0);
   const fp=btns.find(e=>/^🧩 Free play/.test((e.innerText||'').trim())),on=btns.find(e=>/^🌐 Online puzzles/.test((e.innerText||'').trim()));
-  const st=btns.find(e=>/^(Start training|Train next puzzle)$/.test((e.innerText||'').trim()));
+  const st=btns.find(e=>/^(Start training|Solve the next puzzle)$/.test((e.innerText||'').trim()));
   const tb=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')).map(d=>d.getBoundingClientRect()).filter(q=>q.height>0).sort((a,c)=>c.top-a.top)[0];
   const road=document.querySelector('[data-ct="pz-road"]');
   const scrolled=[document.querySelector('#root'),document.scrollingElement].concat([...document.querySelectorAll('div')].filter(d=>/auto|scroll/.test(getComputedStyle(d).overflowY))).filter(Boolean).reduce((m,e)=>Math.max(m,e.scrollTop||0),0);

@@ -87,14 +87,14 @@ const confirmBtn=(b)=>b.page.evaluate((src)=>{const re=new RegExp(src);const s=d
   if(!e)return null;document.querySelectorAll('[data-gate-confirm]').forEach(x=>x.removeAttribute('data-gate-confirm'));e.setAttribute('data-gate-confirm','1');
   return {txt:(e.innerText||'').trim(),dis:!!e.disabled,hook:e.getAttribute('data-ct'),by};},CONFIRM_RE.source);
 async function openRoute(b){ await b.tapCt('rev-more',500); const sheet=await b.texts();
-  const offers=sheet.some(x=>/^Play from here$/.test(x));
-  if(offers) await b.tapText(/^Play from here$/,{wait:900});
+  const offers=sheet.some(x=>/^(Play the computer from here|Play vs Computer)$/.test(x));
+  if(offers) await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
   return offers; }
 // #549 item (12): THE ROW IS FOUND BY WHAT IT SAYS, inside the review's ⋯ sheet, never by the data-ct this build adds
 // (#432: a check keyed to a hook its own build adds cannot see the defect the build removes - on the #548 bundle
 // the hook is absent and a hook-keyed "disabled" check would read null rather than "enabled").
 const pfhRow=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-sheet"]');if(!s)return null;
-  const e=[...s.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Play from here');if(!e)return null;
+  const e=[...s.querySelectorAll('button')].find(x=>/^(Play the computer from here|Play vs Computer)$/.test((x.innerText||'').trim()));if(!e)return null;
   const r=e.getBoundingClientRect();return {dis:!!e.disabled,op:getComputedStyle(e).opacity,x:r.x+r.width/2,y:r.y+r.height/2,h:Math.round(r.height)};});
 // The board as 64 cells read in DOM order, each cell's piece by its image source or glyph. Orientation can differ
 // between Review and Play, so a comparison accepts the snapshot or its reverse; what it may NOT match is a
@@ -126,8 +126,8 @@ async function terminal(b,pgn,kind,tag){
   // full-screen setup sheet to be refused there.
   await b.tapCt('rev-more',500);
   const row=await pfhRow(b);
-  L.say(!!row, tag+': PRECONDITION the ⋯ sheet offers "Play from here" (found by TEXT)', JSON.stringify(row));
-  L.say(!!row&&row.dis===true, tag+': A14 the "Play from here" row is DISABLED at a terminal ply', JSON.stringify(row));
+  L.say(!!row, tag+': PRECONDITION the ⋯ sheet offers "Play the computer from here" (found by TEXT)', JSON.stringify(row));
+  L.say(!!row&&row.dis===true, tag+': A14 the "Play the computer from here" row is DISABLED at a terminal ply', JSON.stringify(row));
   if(row){ await b.page.mouse.click(row.x,row.y); await b.settle(900); }
   const after=await b.page.evaluate(()=>({setup:!!document.querySelector('[data-ct="setup-sheet"]'),root:document.getElementById('root').innerText.replace(/\s+/g,' ')}));
   const stillTerminal=kind==='mate'?/won by checkmate|Checkmate/.test(after.root):/Stalemate\. The game is drawn|Draw ½|Stalemate/.test(after.root);
@@ -181,10 +181,10 @@ async function nonTerminal(b,tag){
   await b.tapCt('rev-more',500);
   const row=await pfhRow(b);
   // C8 [#549 item (12)]: the polarity control for A14. A row disabled everywhere would pass A14 and break the route.
-  L.say(!!row&&row.dis===false&&row.op==='1', tag+': C8 the "Play from here" row is ENABLED at a playable ply', JSON.stringify(row));
-  const offered=(await b.texts()).some(x=>/^Play from here$/.test(x));
-  if(offered) await b.tapText(/^Play from here$/,{wait:900});
-  L.say(offered, tag+': PRECONDITION the ⋯ sheet offers "Play from here"');
+  L.say(!!row&&row.dis===false&&row.op==='1', tag+': C8 the "Play the computer from here" row is ENABLED at a playable ply', JSON.stringify(row));
+  const offered=(await b.texts()).some(x=>/^(Play the computer from here|Play vs Computer)$/.test(x));
+  if(offered) await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
+  L.say(offered, tag+': PRECONDITION the ⋯ sheet offers "Play the computer from here"');
   // C9 [#548 item (122), kept at #549]: the sheet's one exit still reads "Back to review" when Review opened it. Until #549
   // A14 asserted this at a terminal ply; the row refuses there now, so it is asserted where the route still opens the sheet.
   const exitB=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&/^\u2039 (Home|Back to review)$/.test((x.innerText||'').trim());}).map(x=>(x.innerText||'').trim()));
@@ -220,11 +220,11 @@ async function preview(b,tag){
   await b.tapCt('rev-more',350);
   const atTap=await cells(b);
   L.say(!!pre&&!!atTap&&pre.filter(Boolean).length>=30&&!same(pre,atTap), tag+': D1 PRECONDITION at the moment of the tap the board shows the PREVIEW, not the ply', JSON.stringify({prePieces:pre&&pre.filter(Boolean).length,atTapPieces:atTap&&atTap.filter(Boolean).length,differ:!!pre&&!!atTap&&!same(pre,atTap)}));
-  const offered=(await b.texts()).some(x=>/^Play from here$/.test(x));
-  if(offered) await b.tapText(/^Play from here$/,{wait:900});
+  const offered=(await b.texts()).some(x=>/^(Play the computer from here|Play vs Computer)$/.test(x));
+  if(offered) await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
   if(await vis(b,'[data-ct="setup-sheet"]')) await b.tapText(/^Play this position$/,{wait:1600});
   const post=await cells(b);
-  L.say(offered&&same(pre,post), tag+': D2 the game "Play from here" started is the ply he was ON, not the engine\'s preview board', JSON.stringify({offered,post:!!post,equalsPreview:same(atTap,post)}));
+  L.say(offered&&same(pre,post), tag+': D2 the game "Play the computer from here" started is the ply he was ON, not the engine\'s preview board', JSON.stringify({offered,post:!!post,equalsPreview:same(atTap,post)}));
 }
 
 L.run(async()=>{

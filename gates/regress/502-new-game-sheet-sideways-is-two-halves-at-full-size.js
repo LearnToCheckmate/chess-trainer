@@ -116,7 +116,7 @@ async function kept(c){const b=await open(c,'kept');
 
 const PGN='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Anna"]\n[Black "Ben"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0';
 async function review(c){const b=await open(c,'review');
-  await guard(c.at+' from Review TC-LY27k',async()=>{await R.importPgn(b,PGN,120000);await R.startReview(b);await R.goPly(b,3);await b.tapCt('rev-more',500);await b.tapText(/^Play from here$/,{wait:900});
+  await guard(c.at+' from Review TC-LY27k',async()=>{await R.importPgn(b,PGN,120000);await R.startReview(b);await R.goPly(b,3);await b.tapCt('rev-more',500);await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
     await look(b,c,'from Review, Computer:',{right:CPU,scroll:true});await b.shot('557-ly27-new-game-sideways-'+c.geo+'-from-a-review');
     await tap(b,/^Pass & Play$/);await look(b,c,'from Review, Pass and Play:',{right:['Time:'],scroll:true});});
   L.say(b.errs.length===0,c.at+' from Review TC-LY27s zero app errors',b.errs.slice(0,3));await b.close();}

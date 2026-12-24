@@ -28,7 +28,7 @@ L.run(async()=>{
     {const b=await L.launch({geo,name:'g309-tab-'+geo,store:{ct_pool:'3',ct_mymistakes:CARDS}});await b.open();
       if(geo===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
       let ok=true;try{await b.tapCt('tile-ic-analyze');await b.settle(600);await b.tapText(/^Practice your mistakes/);await b.settle(1500);}catch(e){ok=false;}
-      const r=await b.page.evaluate(()=>{const drill=/Mistakes drill/.test(document.body.innerText||'');const tb=document.querySelector('[data-ct="tabbar"]');
+      const r=await b.page.evaluate(()=>{const drill=/Practice your mistakes/.test(document.body.innerText||'');const tb=document.querySelector('[data-ct="tabbar"]');
         const bar=tb?[...tb.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().height>0):[];
         const lab=(e)=>{const s=e.querySelector('span:last-child');return s?(s.innerText||'').trim():'';};
         const lit=bar.filter(e=>{const s=e.querySelector('span:last-child');return s&&getComputedStyle(s).fontWeight==='800';}).map(lab);const bk=[...document.querySelectorAll('button')].find(e=>/^Back/.test(e.getAttribute('aria-label')||'')&&e.getBoundingClientRect().height>0);return {drill,tabs:bar.length,labels:bar.map(lab),lit,back:bk?bk.getAttribute('aria-label'):null};});
