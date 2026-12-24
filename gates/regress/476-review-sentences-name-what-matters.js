@@ -41,7 +41,7 @@ const PINS=[
   ['TC-RV58a',G4,'23...Qb5+','Black’s excellent move. It gives check, but 23...Qd2 was mate at once. Black is winning.',null],
   ['TC-RV58a',G4,'24...Qb4+','Black’s excellent move. It gives check, but 24...Qd2 was mate at once. Black is winning.',null],
   ['TC-RV58b',G2,'5.Qd3','White’s excellent move. It backs up White’s knight on e4.',null],
-  ['TC-RV58b',G4,'21.Qb8','White’s excellent move. It pins Black’s bishop to the queen, and saves White’s bishop on f4. Black is winning.',null],   // it read 'backs up': no guard was added, the pin is what saves it
+  ['TC-RV58b',G4,'21.Qb8','White’s excellent move. Black is winning.',null],   // it read 'backs up': no guard was added. RE-KEYED [batch 18 RV82, the second reader]: the queen on a8 looked at that bishop and the queen behind it already, so the pin is not this move's, and ...exf4 still takes the bishop on f4 for a pawn, so it is not saved
   ['TC-RV58c',G2,'10.Bg5+','The only good move. It is double check, and mate comes next move whatever Black plays.',null],
   ['TC-RV58c',G2,'10.Bg5+','The only good move. It is double check, and mate comes next move whatever your opponent plays.','w'],
   ['TC-RV58c',G2,'9.Qd8+','White gives up the queen on d8. Mate comes within two moves whatever Black plays.',null],

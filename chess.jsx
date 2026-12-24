@@ -2490,7 +2490,7 @@ function moveGist(pos,mv){
     if(!isInCheck(nb,them)&&!isInCheck(pos.board,me)){
       let saved=null,work2=0;
       if(mvVal>=3&&pc.t!=='k'&&isAttacked(pos.board,mv.fr,mv.fc,them)&&seeSq({...pos,turn:them},mv.fr,mv.fc,them)>=3
-         &&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<3)
+         &&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<1)   /* RV82: out of danger is where taking it wins nothing ('32...Rg7 moves your rook out of danger', and a bishop could take it there: the exchange lost) */
         saved={r:58,s:'gets the '+PNAME[pc.t]+' out of danger'};
       for(let r=0;r<8&&work2<5&&!saved;r++)for(let c=0;c<8&&work2<5&&!saved;c++){
         const q=pos.board[r][c]; if(!q||q.c!==me||q.t==='k')continue;
@@ -2500,7 +2500,7 @@ function moveGist(pos,mv){
         work2++;
         if(seeSq({...pos,turn:them},r,c,them)<3)continue;     // it was never actually in danger
         if(!nb[r][c])continue;                                 // still on the board after the move
-        if(seeSq({...g2,turn:them},r,c,them)>=3)continue;      // still in danger, so nothing was saved
+        if(seeSq({...g2,turn:them},r,c,them)>=1)continue;      // still in danger, so nothing was saved (RV82: it asked for 3, and '9...d6 backs up your knight on g4' was said of a knight a pawn takes for a pawn)
         // RV58: 'backs up' is said of a piece that has a guard more than before (rtQuiet's own count); one saved another way (its attacker taken: 16...Bxe5 with the knight on e5
         // hitting d7, or the line blocked) is saved
         const gd=(b)=>{let n=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const z=b[y][x];if(z&&z.c===me&&moveHits(b,y,x,r,c))n++;}return n;};

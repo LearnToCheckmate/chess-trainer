@@ -81,8 +81,9 @@ function unit(){
     eq('f','a rook for a knight',line('6k1/5ppp/4p3/3r4/8/2N5/5PPP/5RK1 w - - 0 25',['c3d5','e6d5','f1d1','g8f8']),'winning the exchange');}
   // g: 18.Rd1 of a made game: ...Qxc3 with check takes the knight and forks king and pawn
   {const g=E.fromFEN('r3k1r1/2p3pp/2ppp3/p3p3/1q6/1PNPB1PP/P1P2P2/R3KR2 w q - 1 18'),G=play(['Rd1','Qxc3+'],g);const o={base:34,a:{loss:130,evalBefore:-2.2,evalAfter:-3.5,bestMove:E.uciToMove(g,'c3e4')},next:{bestMove:E.uciToMove(G.positions[1],'b4c3')},pre:['c3e4','b4b5','e4g5'],post:['b4c3','e1e2','c3c2','d1d2'],cb:-220,ca:-350};
-    eq('g','18.Rd1, a small slip',say(G,0,'Inaccuracy',o),'White’s small slip. Black plays ...Qxc3 with check, taking White’s knight and attacking White’s king on e1 and pawn on c2 at once.');
-    eq('g','his own',say(G,0,'Inaccuracy',{...o,uc:'w'}),'A small slip. Your opponent plays ...Qxc3 with check, taking your knight and attacking your king on e1 and pawn on c2 at once.');}
+    // RE-KEYED [batch 18 RV81, the reason for a slip says what it cost]: the line that takes the knight and then the pawn is said with what it wins; it read 'taking White’s knight and attacking White’s king on e1 and pawn on c2 at once'
+    eq('g','18.Rd1, a small slip',say(G,0,'Inaccuracy',o),'White’s small slip. Black wins a knight and a pawn: ...Qxc3 with check, 19.Ke2 Qxc2 with check.');
+    eq('g','his own',say(G,0,'Inaccuracy',{...o,uc:'w'}),'A small slip. Your opponent wins a knight and a pawn: ...Qxc3 with check, 19.Ke2 Qxc2 with check.');}
   // h: the pawn that gives check, taken en passant
   {const g=E.fromFEN('3r4/3p4/2n5/4P1q1/4K3/r7/8/6k1 b - - 0 30'),G=play(['d5+','exd6'],g);
     L.say(E.getLegal(G.positions[1]).length===1,'TC-RV74h PRECONDITION after 30...d5 White has one legal move, exd6 en passant');
@@ -90,7 +91,7 @@ function unit(){
   // k: what he could have won against what he now loses (RV51 put the loss first whatever the two were worth)
   {const g=E.fromFEN('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19'),G=play(['Bh4','Qh5'],g);const o=(bm)=>({base:36,uc:'w',a:{loss:430,evalBefore:0.6,evalAfter:-3.7,bestMove:E.findMoveBySAN(g,bm)},next:{bestMove:E.findMoveBySAN(G.positions[1],'Qh5')}});
     eq('k','19.Bh4 with 19.Nxg5 on the board, a queen for a knight',say(G,0,'Blunder',o('Nxg5')),'A blunder. Your knight could take their queen: 19.Nxg5.');
-    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: a bishop and a queen now aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
+    /* RE-KEYED [batch 18 RV81]: 'plays ...Qh5', without 'the queen move' */L.say(/^A blunder\. Your opponent plays \.\.\.Qh5: a bishop and a queen now aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
 }
 
 // ── the screen: a review that stops, its words, and what Try again starts from; a set-up game's graph and take; a Black player's old card ───────────────────────────────────
