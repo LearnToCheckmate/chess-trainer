@@ -80,7 +80,7 @@ L.run(async()=>{
    const caps=(b)=>b.page.evaluate((LONG)=>{const o={};for(const k of ['learn','puzzle','analyze','play']){const e=document.querySelector('[data-ct="tile-sub-'+k+'"]');if(!e){o[k]=null;continue;}
        const cs=getComputedStyle(e),bt=e.closest('button'),bcs=getComputedStyle(bt),r=e.getBoundingClientRect();
        const sp=document.createElement('span');sp.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+cs.font+';letter-spacing:'+cs.letterSpacing;sp.textContent=LONG;document.body.appendChild(sp);const lw=sp.getBoundingClientRect().width;sp.remove();
-       o[k]={text:e.textContent,cw:e.clientWidth,sw:e.scrollWidth,h:Math.round(r.height*10)/10,line:parseFloat(cs.fontSize)*1.4,slot:bt.clientWidth-parseFloat(bcs.paddingLeft)-parseFloat(bcs.paddingRight),longW:Math.round(lw*10)/10,
+       o[k]={text:e.textContent,l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10,cw:e.clientWidth,sw:e.scrollWidth,h:Math.round(r.height*10)/10,line:parseFloat(cs.fontSize)*1.4,slot:bt.clientWidth-parseFloat(bcs.paddingLeft)-parseFloat(bcs.paddingRight),longW:Math.round(lw*10)/10,
          onScreen:r.width>1&&r.bottom>0&&r.top<innerHeight,tileH:Math.round(bt.getBoundingClientRect().height*10)/10};}return o;},LONG);
    const whole=(c)=>!!c&&c.sw<=c.cw&&c.h<=c.line+1.5;
    for(const CS of CASES){const {geo,tag}=CS;const WANT={[geo]:CS.want};
@@ -93,7 +93,9 @@ L.run(async()=>{
     L.say(!!d&&d.text===WANT[geo],tag+' TC-R224o TXT-32 Discover\'s caption reads "'+WANT[geo]+'" ('+(WANT[geo]===LONG?'the long words fit, so it names tactics':'the long words do not fit, so the short caption')+'); it reads "'+(d&&d.text)+'"',d);
     L.say(whole(d),tag+' TC-R224o TXT-32 the caption is whole on one line: '+(d&&d.sw)+'px of words in a '+(d&&d.cw)+'px box, '+(d&&d.h)+'px tall (a cut caption paints an ellipsis)',d);
     const others=['puzzle','analyze','play'];
-    L.say(others.every(k=>whole(c[k]))&&others.every(k=>c[k]&&d&&c[k].tileH===d.tileH),tag+' TC-R224o TXT-32 the other three captions are whole too and all four tiles are one height ('+['learn',...others].map(k=>c[k]&&c[k].tileH).join(', ')+'), so the caption cost Home no height',c);
+    /* batch 18 B31, 24 Dec 2026: where even the short words are longer than the tile they reach past it on both sides (FitLine's out), so the line also asks that they stay on the screen and 4 or more from the words beside them */
+    const W=L.GEOS[geo].w,apart=(x,y)=>!!x&&!!y&&x.l>=0&&y.r<=W&&y.l-x.r>=4;
+    L.say(others.every(k=>whole(c[k]))&&others.every(k=>c[k]&&d&&c[k].tileH===d.tileH)&&apart(d,c.puzzle)&&apart(c.analyze,c.play),tag+' TC-R224o TXT-32 the other three captions are whole too, each on the screen and clear of the one beside it ('+[[d,c.puzzle],[c.analyze,c.play]].map(([x,y])=>x&&y?x.l+' to '+x.r+', then '+y.l+' to '+y.r:'missing').join('; ')+'), and all four tiles are one height ('+['learn',...others].map(k=>c[k]&&c[k].tileH).join(', ')+'), so the caption cost Home no height',c);
     /* a new width is measured again, both ways (a caption decided once at the first paint would keep the wrong words after a turn or a resize) */
     const other=L.geoIs(geo,320,568)?{w:375,h:761,want:CS.S===1?LONG:SHORT}:{w:320,h:568,want:SHORT};   /* WB6: at 1x the long words fit at 375 (161 against 164) and not at 320 (136); at x1.25 at neither (201 against 164 at 375). It was LONG at both from #553 to batch 18 */
     await b.page.setViewportSize({width:other.w,height:other.h});await b.settle(700);const c2=await caps(b);
