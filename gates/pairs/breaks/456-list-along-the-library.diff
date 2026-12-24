@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21693,5 +21693,5 @@
+@@ -21716,5 +21716,5 @@
        <button type="button" data-ct="lesson-next-lesson" disabled={_nx<0} aria-label={_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)'} title={_nx>=0?('Next lesson: '+LIB[_nx].name):'This is the last lesson'} onClick={()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}} style={nb(_nx>=0)}>{words&&<span>Next</span>}<NavTri dir="right" size={words?19:22}/></button>
      </div>);})():null;
 -  const _lessonPickEl=(lessonPick&&mode==='learn'&&openIdx!==null&&LIB[openIdx])?(()=>{const _g=groupOf(LIB[openIdx].cat);const _ix=libOrder(_g);const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';

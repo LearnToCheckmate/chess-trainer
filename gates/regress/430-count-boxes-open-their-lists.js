@@ -40,7 +40,8 @@
 //  TC-LY21q zero app errors.
 //  TC-LY21r BOTH, and Tactics' own list [24 Dec 2026, the lead: 'title and x always in sight']: a list opens with the row he is on in its middle, so from about the eighth idea its title and its x were
 //           scrolled off its top. Opened at the last idea and at the last lesson, and Tactics' list scrolled to its foot: the title is whole on the glass, the x is 44 by 44 under its own centre, no row shows
-//           over them, the last row is whole under them, and a tap on the x closes the list.
+//           over them, the last row is whole under them, and a tap on the x closes the list. (On an upright iPad the idea list opened at its top, idea 18 out of sight: the sheet is drawn larger there after
+//           its rows stand. The line was red there on 5389a452, 24 Dec 2026, and the row is brought to the middle after that now.)
 // KNOW ITS LIMIT. The lesson list's own rows are LS12's (gate 398 holds them sideways); a long lesson name there is cut by its ellipsis and
 // that is not read here. The drill's and Puzzles' count boxes are not read here (gates 194 and 337 hold them). Headless DejaVu, not his fonts:
 // the count's fit is measured in a face wider than his phone's. The Home Screen app's own insets (51 above, 31 below) are not run here.
@@ -100,7 +101,7 @@ const HEAD=(a)=>{const r1=v=>Math.round(v*10)/10;const tx=e=>(e.innerText||'').r
   const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let t=null,n;while((n=w.nextNode())){if(/\S/.test(n.data)&&!(x&&x.contains(n))){t=n.parentElement;break;}}
   let title=null;if(t){const g=document.createRange();g.selectNodeContents(t);const z=g.getBoundingClientRect(),y=z.top+z.height/2;title={says:tx(t),t:r1(z.top),b:r1(z.bottom),on:own(t,z.left+2,y)&&own(t,z.right-2,y)};}
   const o=document.elementFromPoint(dr.left+dr.width/2,Math.max(0,dr.top)+6),ob=o&&o.closest('button');const row=[...d.querySelectorAll('button')].find(b=>new RegExp('^'+a.n+'\\s+\\S').test(tx(b)))||null,rq=row&&row.getBoundingClientRect();
-  return {x:q?{l:r1(q.left),t:r1(q.top),w:r1(q.width),h:r1(q.height),on:own(x,q.left+q.width/2,q.top+q.height/2)&&own(x,q.left+4,q.top+4)&&own(x,q.right-4,q.bottom-4)}:null,title,over:ob&&ob!==x&&d.contains(ob)?tx(ob).slice(0,24):'',
+  return {x:q?{l:r1(q.left),t:r1(q.top),w:r1(q.width),h:r1(q.height),on:own(x,q.left+q.width/2,q.top+q.height/2)&&own(x,q.left+q.width*0.1,q.top+q.height*0.1)&&own(x,q.right-q.width*0.1,q.bottom-q.height*0.1)}:null,title,over:ob&&ob!==x&&d.contains(ob)?tx(ob).slice(0,24):'',
     row:rq?{t:r1(rq.top),b:r1(rq.bottom),whole:rq.top>=(q?q.bottom:dr.top)-0.5&&rq.bottom<=Math.min(dr.bottom,innerHeight)+0.5&&own(row,rq.left+rq.width/2,rq.top+3)&&own(row,rq.left+rq.width/2,rq.bottom-3)}:null,box:[r1(dr.top),r1(dr.bottom)],mid:innerWidth/2,scroll:[Math.round(d.scrollTop),d.scrollHeight-d.clientHeight]};};
 // every line of words above the board (the top row's name is among them)
 const ABOVE=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];const bt=g?g.getBoundingClientRect().top:0;

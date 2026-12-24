@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9418,5 +9418,5 @@
+@@ -9427,5 +9427,5 @@
     the row he is on in its middle, so from about the eighth idea its title and its x were off the top: they stand still now and the rows go under them. The 12 over the title is the head's, not the sheet's, so no
     row shows above it; a row brought into view stops clear of it (PICK_UNDER: the 12 and the x's 44). */
 -const PICK_HEAD={display:'flex',alignItems:'center',gap:8,marginBottom:8,position:'sticky',top:0,zIndex:1,paddingTop:12,background:'#10161d'},PICK_PAD='0 14px calc(16px + env(safe-area-inset-bottom,0px))',PICK_UNDER=56;
 +const PICK_HEAD={display:'flex',alignItems:'center',gap:8,marginBottom:8,paddingTop:12,background:'#10161d'},PICK_PAD='0 14px calc(16px + env(safe-area-inset-bottom,0px))',PICK_UNDER=56;
- /* DR13: THE TITLE OF A TROUBLE SPOT is as long as the opening's name. On one line at the titles' 18 where it fits, else down to 15, and where that is still too long on two lines of 14: never cut.
-    Measured before paint; a new name or another width measures again. */
+ /* the row he is on, brought to the middle of its list as it opens - and once more before it is painted, for an upright iPad draws the sheet larger after its rows stand (PadGrow): there the list of ideas opened at
+    its top with idea 18 out of sight */
