@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe23247c..81ba6bf7 100644
+index 654468ea..d3aedc59 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16334,3 +16334,3 @@ function AppMain(){
-     setScanAsk(null); setScanMsg('');
+@@ -16507,3 +16507,3 @@ function AppMain(){
+     setScanMsg('');
 -    setScanCheck({fen0:String(fen).trim(),grid:scanGridOf(fen),flip:!!flip,step:1,turn:null,side:null,sel:null,unsure:unsure||null});   /* batch 18 SC5: unsure - 64 marks in the grid's own order, the squares the phone's reader was least sure of */
 +    setScanCheck({fen0:String(fen).trim(),grid:scanGridOf(fen),flip:!!flip,step:1,turn:null,side:null,sel:null,unsure:null});   /* batch 18 SC5: unsure - 64 marks in the grid's own order, the squares the phone's reader was least sure of */
    };

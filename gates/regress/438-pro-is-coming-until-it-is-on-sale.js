@@ -12,7 +12,7 @@
 // WHAT IT READS: the bundle under test (CT_APP). Everything is found by its WORDS and its place, never by a hook this build added (#432). The Pro card is the
 // nearest drawn box around the words 'Chess Trainer Pro'; the sheet is the fixed layer around it.
 // Every door that opens that sheet with its Pro card is opened: (1) Home's account button; (2) a locked style (Look and feel, Style, Playful); (3) Home's coach
-// line once the free looks are used; (4) signed out only, the scan pop-up's Sign in. At each:
+// line once the free looks are used; (4) signed out only, the small sign-in window's Sign in (Play nearby's; Scan's until batch 18 SC5, when a scan stopped asking for an account). At each:
 //  (a) PRECONDITION the sheet is up and its Pro card is what a finger meets there;
 //  (b) the card says 'Pro is coming.' and 'Nothing to buy yet.', whole, on screen, under its three promises;
 //  (c) no plan button (Monthly, Annual) and no price is anywhere on the screen, and the card holds no button at all;
@@ -75,7 +75,7 @@ const DOORS=[
   {k:'account',say:'Home\'s account button',go:async b=>{await b.home();await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||'')&&x.getBoundingClientRect().width>1);if(x)x.click();});await b.settle(700);}},
   {k:'style',say:'a locked style (Look and feel, Style, Playful)',go:async b=>{await H.states['home-look'](b);await tapWords(b,'^Style','[data-ct="look"] button',600);await tapWords(b,PLAYFUL,'button',700);}},
   {k:'coach',say:'the coach line, its three free looks used',go:async b=>{await b.home();await tapWords(b,'^\\u{1F393} .*(open|PRO)$','button',900);}},
-  {k:'scan',out:true,say:'the scan pop-up\'s Sign in',go:async b=>{await P.states['setup'](b);await b.settle(300);await tapWords(b,'Scan with camera$','button',500);await tapWords(b,'^Sign in$','button',700);}}];
+  {k:'nearby',out:true,say:'the small sign-in window\'s Sign in (Play nearby)',go:async b=>{await P.states['setup'](b);await b.settle(300);await tapWords(b,'Play nearby$','button',500);await tapWords(b,'^Sign in$','button',700);}}];
 L.run(async()=>{
   for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;
     if(!SALE)for(const user of [false,true]){const who=user?'signed in, no Pro':'signed out';const T=cell.tag+' '+who+': ';

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b69eafb0..8ce5c8a8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17367,3 +17367,3 @@ function AppMain(){
+         try{ URL.revokeObjectURL(url); }catch(_){}
+-        if(!playSetupRef.current){ setScanBusy(false); setScanMsg(''); return; }   /* the first scan waits for the reader's file, on a slow line up to half a minute: New game was left meanwhile, and nothing opens over the game or the page he went to */
++        if(false){ setScanBusy(false); setScanMsg(''); return; }   /* the first scan waits for the reader's file, on a slow line up to half a minute: New game was left meanwhile, and nothing opens over the game or the page he went to */
+         const max=1280; let w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;

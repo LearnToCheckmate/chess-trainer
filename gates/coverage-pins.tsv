@@ -140,7 +140,7 @@
 248-coach-plan-opens-from-home	kunal,kunal761,se	store=ct_coachtargets	#554	recorded from #554
 249-gallery-walk-375x812-and-the-gallery-blocks	kunal730,kunal761,se,short375,w375h812,w730h375	default,store=ct_pool,store=ct_pool+ct_schold,store=ct_pool+ct_scmax	#554	recorded from #554
 25-online-clocks	390,kunal730,se	default	#554	recorded from #554
-250-gallery-look-cards-play-to-their-end	kunal761,se	store=ct_acctgames+ct_accts+ct_bril_lib+ct_bril_reset_v1+ct_ccuser+ct_liuser+ct_mybrilliancies+ct_mymistakes+ct_pool	#554	recorded from #554
+250-gallery-look-cards-play-to-their-end	-	-	#554	retired: at #557 (batch 18 QA47, gatemanifest.sh retire, jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20) - the five cards it walked left with the old set, gate 468 walks the new one; no section in a log after it
 252-the-shell-fits-any-phone	w320h548,w375h647,w375h761,w390h797,w412h839,w430h873	screen=320x568+store=ct_pool,screen=375x667+store=ct_pool,screen=375x812+store=ct_pool,screen=390x844+store=ct_pool,screen=412x915+store=ct_pool,screen=430x932+store=ct_pool	#554	recorded from #554
 253-short-boards-full-width-in-the-home-screen-app	w320h548,w375h647,w375h761	screen=320x568+store=ct_pool,screen=375x667+store=ct_pool,screen=375x812+store=ct_pool	#554	recorded from #554
 254-drive-states-the-sweep-missed	kunal761,se	pro+store=ct_skin,store=ct_skin	#554	recorded from #554

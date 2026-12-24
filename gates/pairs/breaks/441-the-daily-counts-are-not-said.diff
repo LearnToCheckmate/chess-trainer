@@ -1,12 +1,12 @@
 diff --git a/privacy.html b/privacy.html
-index ff59e1e6..4366a2e1 100644
+index dc3177ea..4e505ee4 100644
 --- a/privacy.html
 +++ b/privacy.html
-@@ -191,10 +191,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+@@ -226,10 +226,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
  
 -<div class="kind" data-kind="counts" data-store="_limits">
 -<h3>Daily counts</h3>
--<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Now that both are on the developer's own account only, nothing new is counted for you; a count from photos you sent before stays.</p>
+-<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Photos are read on your own device now, and Ask why is on the developer's own account only, so nothing new is counted for you; a count from photos you sent before stays.</p>
 -<p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
 -<p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
 -<p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>

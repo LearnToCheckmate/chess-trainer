@@ -274,12 +274,13 @@ L.run(async () => {
   L.say(src.includes('data-ct="scan-row"'),
     'TC-BS-044 (R-BS-2, G3): the message row is rendered ALWAYS, with its own label, rather than appearing when a message arrives. Measured on the shipped #407 release, the conditional row moved the New Game sheet\'s scroll height from 938 to 966 the moment a scan started.',
     {found: src.includes('data-ct="scan-row"')});
-  L.say(/r\s*&&\s*r\.ok\s*===\s*false/.test(src),
-    'TC-BS-045 (R-BS-1): the client has a branch for an HONEST REFUSAL - a successful call answering {fen:null, ok:false, reason} - so a refusal no longer falls through to the generic message or the catch. The rendering is asserted in the browser by 28-scan-client.js (TC-SC-019..023).',
-    {found: /r\s*&&\s*r\.ok\s*===\s*false/.test(src)});
-  L.say(/unauthenticated\/i\.test\(_code\)/.test(src) || src.includes('/unauthenticated/i.test(_code)'),
-    'TC-BS-043 (R-BS-4): the unauthenticated path tests the error CODE and not only its message. A callable HttpsError delivers its message to the client, not its code word, so the old test forced the server to set its message literally to "unauthenticated" - a string coupling across two files with nothing asserting it',
-    {found: src.includes('/unauthenticated/i.test(_code)')});
+  // RE-KEYED batch 18 SC5 [jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23]: TC-BS-045 (a branch for the service's honest refusal) and TC-BS-043 (its
+  // unauthenticated code) held the client of the outside reading, which left the app: the phone reads a photo itself. What is asserted of it now is that none of
+  // it stands there any more. functions/fen.js and this gate's other lines go with the function, once Kunal has deleted the deployed one (functions/README.md).
+  const left = ['CTCloud.scanBoard', '_scanBoard', 'cloud-not-ready\').test', 'Still reading the board'].filter((w) => src.includes(w));
+  L.say(left.length === 0,
+    'TC-BS-043 and TC-BS-045 [RE-KEYED]: nothing of the client that called scanBoard is left in chess.jsx - no call, no wait of two minutes, no word of a refusal (left: ' + (left.join(', ') || 'none') + ')',
+    {left});
 
   L.note('functions/fen.js is pure: no SDK, no I/O, no network. This whole gate is Node only.');
   L.note('NOT COVERED HERE, and the spec says so too: that Gemini reads a board correctly (no image, no key, no');

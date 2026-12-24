@@ -34,7 +34,7 @@
 // HOW TO RUN A PART: CT_G608_ONLY=node or page; CT_G608_PARTS=a,b,c,d,e,f,g,h,i (node) and p,s,u,v (page; p has q, r and t with it); CT_G608_GEOS=kunal761,se,w375h667,w761h375,w810h1080.
 // KNOW ITS LIMIT: that the looks out of HIS games are right is read over his games by node gates/look-twice.js <his games>.pgn --check and by a second reader, outside the repository: his games are not in it.
 // CONTROLS: gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json and its second file, --page.json. The five node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC), part by part; neither
-// file has run as a whole, and no line of the page has run. (NOW, the page half's reader of the screen, was tried the same day in the builder's own look at 375x761 and 320x568: 47 readings, each as it should be.)
+// file has run as a whole, and no line of the page has run. (NOW, the page half's reader of the screen, was tried the same day in the builder's own look at the five sizes: 121 readings, each as it should be.)
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('608-look-twice-ten-quick-looks: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..'),ONLY=process.env.CT_G608_ONLY||'',PARTS=(process.env.CT_G608_PARTS||'').split(',').filter(Boolean),PART=(k)=>!PARTS.length||PARTS.includes(k);
