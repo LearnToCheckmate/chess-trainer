@@ -13202,12 +13202,16 @@ function AppMain(){
     /* #549 item (66): a set-up game starts from its [FEN] header (pgnStart); only a header that cannot be read is refused, with a
        sentence that names it. #547 refused every set-up game here, because the review could only start from the opening position. */
     const _st=pgnStart(text);
-    if(_st.err){_swGo();setPgnErr(_st.err);if(meta&&meta.key)setCcErr(_st.err);/* #547 antagonist A on (78): from the games list the paste-box error sits below the list, so the tap looked like it did nothing */;return;}
+    /* batch 18 RV75: A GAME OF THE LIST THAT CANNOT BE OPENED SAYS SO OVER THE LIST, IN PLAIN WORDS. Its error went into the Add games box at the top of the page (#547 antagonist A had moved
+       it there from the paste box), out of sight from any card but the first few, so the tap looked like it did nothing; and it told him to mend a header he had never seen. A text he
+       pasted himself still gets the full sentence in its own place. */
+    const _row=!!(meta&&meta.key&&!meta.paste),_no=(plain,full)=>{_swGo();if(_quiet)return;if(_row)toast(plain,'err',6000);else setPgnErr(full);};
+    if(_st.err){_no('This game can\u2019t be reviewed: the app can\u2019t read the position it starts from.',_st.err);return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){_swGo();setPgnErr((sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
+    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
     const res=loadSANs(sans,_st.game);
-    if(res.plies.length===0){_swGo();setPgnErr(res.error||'Could not read any moves.');return;}
+    if(res.plies.length===0){_no('This game can\u2019t be reviewed: the app can\u2019t read its moves.',res.error||'Could not read any moves.');return;}
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
     const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
@@ -14265,7 +14269,7 @@ function AppMain(){
     const ids=(ccAccts||[]).filter(acctCanGrow);if(!ids.length)return;
     /* batch 18 RV75: WHAT HE TAPPED SAYS IT. The error went into the Add games box at the top of the page, 40 cards or more above his finger, so the tap looked like it did nothing.
        The button says it now, and another tap on it tries again. */
-    if(ctOffline()){setOlderErr({u:'',off:true});return;}
+    if(ctOffline()){setOlderErr({u:'',off:true,n:offTry('older')});return;}
     setOlderErr(null);setCcErr('');setCcAuto(false);setCcLoading(true);setOlderBusy(true);
     const _heldN=()=>{const M=acctGamesRef.current||{};return Object.keys(M).reduce((n,k)=>n+((M[k]||[]).length),0);};
     const n0=_heldN();
@@ -14308,7 +14312,7 @@ function AppMain(){
           const rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u,pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});
           await acctStore('li',u,rows,(rows.length>=ACCT_GMAX?'games':'all')+(_pgap?'+gap':''),_gen,true);
         }
-      }catch(e){setOlderErr({u,off:ctOffline()});}   /* #550 ERR-04; RV75: on the button */
+      }catch(e){setOlderErr({u,off:ctOffline(),n:0});}   /* #550 ERR-04; RV75: on the button */
     }
     // the games this tap brought in are SHOWN: the page grows by what was added, so the tap is never answered by a list that
     // looks unchanged. The next visit starts again at one page (the per-visit reset beside item (133)).
@@ -14480,7 +14484,7 @@ function AppMain(){
   /* #547 item (133), jobs/the-review-list-filter-survives-leaving-the-review-screen-2026-10-06: the #476 filter (gFil) and the
      search box (gameSearch) are PER VISIT. Leaving the Review screen used to keep them, so the next visit showed a silently
      narrowed list - the complaint the filter was built to cure. Both are reset together when the app leaves the screen. */
-  useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);},[mode,homeScreen]);
+  useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);setOlderErr(null);},[mode,homeScreen]);
   // batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21), replacing #549 item (103)'s one stale account a
   // launch: EACH TIME Review is opened (mode analyze with Home not over it), the box account(s) are fetched as before on the first opening of a
   // launch, then every listed account not fetched or tried in the last ACCT_COOL_MS is refreshed, one at a time, quietly (no progress line,
@@ -20137,7 +20141,7 @@ function AppMain(){
             const _say=!_list?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
               :ccNote.off?['You are offline','You are offline']:ccNote.all?['Couldn\u2019t check just now','Couldn\u2019t check']
               :['Couldn\u2019t reach '+(ccNote.ids.length===1?ccNote.ids[0].slice(ccNote.ids[0].indexOf(':')+1):(ccNote.ids.length+' accounts')),ccNote.ids.length+' not reached'];
-            const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
+            const _addSub0='From Chess.com or Lichess',_addSub=_addSub0+(_nA>0?(', '+(_nA===1?'1 account':(_nA+' accounts'))):'');   /* HM21, row 62: it said 'Fetch, paste a PGN, your 2 accounts'; the accounts stay named where the line has room (265 of 277 at 375), and it is the first words alone where it has not (FitLine) */
             const _subSt={display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
             const _addTail=!!(ccErr||_progLine||pgnErr||pasteNote||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||acctFull||acctOut.length||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
             const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
@@ -20148,7 +20152,7 @@ function AppMain(){
               <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+(_say?_say[0]:_addSub)} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
                 <span style={{flex:1,minWidth:0}}>
                   <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Add games</span>
-                  {_say?<FitLine ct="add-games-sub" long={_say[0]} short={_say[1]} w={vp.w+':'+_say[0]} style={_subSt}/>:<span data-ct="add-games-sub" style={_subSt}>{_addSub}</span>}
+                  {_say?<FitLine ct="add-games-sub" long={_say[0]} short={_say[1]} w={vp.w+':'+_say[0]} style={_subSt}/>:<FitLine ct="add-games-sub" long={_addSub} short={_addSub0} w={vp.w+':'+_addSub} style={_subSt}/>}
                 </span>
               </button>
               <button data-ct="add-games-fetch" onClick={_rowFetch} disabled={ccLoading} aria-label="Fetch games" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,height:44,minHeight:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'\u2026':(<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>)}</button>
@@ -20834,7 +20838,7 @@ function AppMain(){
                   before its store write is awaited, and loadOlderGames grows gPage only when it returns, so for 100-475ms the list
                   offered "Show N more" over an unchanged list and a tap there added 200 more on top (antagonist A round 6, A1-R6). */}
               {_shown.length>gPage&&!olderBusy&&(<button data-ct="glist-more" onClick={()=>setGPage(p=>p+GLIST_PAGE)} style={{flexShrink:0,minHeight:44,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.22)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{'Show '+Math.min(GLIST_PAGE,_shown.length-gPage)+' more games · '+(_shown.length-gPage).toLocaleString('en-US')+' not shown'}</button>)}
-              {(olderBusy||(_shown.length<=gPage&&ccAccts.some(acctCanGrow)))&&(<button data-ct="glist-older" disabled={ccLoading} aria-busy={olderBusy?'true':'false'} onClick={loadOlderGames} style={{flexShrink:0,minHeight:(olderBusy||olderErr)?60:44/* RV75: room for two lines from his tap on, so the button does not change its height with each word it says */,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px dashed rgba(255,255,255,.28)',color:ccLoading?'rgba(255,255,255,.6)':olderErr?'#ffb86b':'#fff',overflowWrap:'anywhere',fontWeight:700,cursor:ccLoading?'default':'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{olderBusy?(ccProg||'Loading older games…'):olderErr?(olderErr.off?'You are offline. Tap to try again.':'Couldn\u2019t load older games for '+olderErr.u+'. Tap to try again.'):'Load older games'}</button>)}
+              {(olderBusy||(_shown.length<=gPage&&ccAccts.some(acctCanGrow)))&&(<button data-ct="glist-older" disabled={ccLoading} aria-busy={olderBusy?'true':'false'} onClick={loadOlderGames} style={{flexShrink:0,minHeight:(olderBusy||olderErr)?60:44/* RV75: room for two lines from his tap on, so the button does not change its height with each word it says */,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px dashed rgba(255,255,255,.28)',color:ccLoading?'rgba(255,255,255,.6)':olderErr?'#ffb86b':'#fff',overflowWrap:'anywhere',fontWeight:700,cursor:ccLoading?'default':'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{olderBusy?(ccProg||'Loading older games…'):olderErr?(olderErr.off?((olderErr.n?'Still no connection':'You are offline')+'. Tap to try again.'):'Couldn\u2019t load older games for '+olderErr.u+'. Tap to try again.'):'Load older games'}</button>)}
               </div>
               {/* #476 AN EMPTY RESULT NAMES THE FILTER. Without this the screen is a blank list under a
                   header that still reads a count, which is how a filter gets read as an empty archive - the
