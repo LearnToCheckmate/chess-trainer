@@ -17,6 +17,7 @@
 //   'threat Qxh3#'  if the side to move passed, the other side would have this move (the mark # or + must come true)
 //   'line cxb5 Bxb5+'  these moves can be played one after another from there, the marks + and # come true
 //   'after cxb5 Bxb5+ | pin d7'  these moves can be played from there, and then the fact behind the bar is so
+//                   in both, -- is a side that lets its move go: 'after -- Rh3+ | only Qh4'
 //   'check' 'mate' 'free'  the side to move is in check, is mated, is not in check
 //   'men w 5'       White has five men beside his king and pawns ; 'pawns b 3' Black has three pawns
 //   'lost w qrb'    of the first sixteen White has lost at least a queen, a rook and a bishop (letters may repeat)
@@ -33,7 +34,7 @@ module.exports=(E)=>{
  const pinned=(g,s)=>{const p=man(g,s);if(!p||p.t==='k')return false;const k=king(g,p.c),b=E.cloneB(g.board),[r,c]=rc(s);b[r][c]=null;const foe=p.c==='w'?'b':'w',was=onto(g,k,foe),now=onto({...g,board:b},k,foe);return now.some(a=>!was.includes(a));};
  const legal=(g)=>E.getLegal(g),sanOf=(g,m)=>E.makeMove(g,m).history.slice(-1)[0].san,bare=(s)=>s.replace(/[+#]/g,'');
  const pass=(g)=>({...g,turn:g.turn==='w'?'b':'w',ep:null});
- const step=(g,san)=>{const m=E.findMoveBySAN(g,bare(san));if(!m)return {err:san+' is not legal'};const h=E.makeMove(g,m),st=E.getStatus(h),is=st==='checkmate'?'#':st==='check'?'+':'',want=(/[+#]$/.exec(san)||[''])[0];if(want!==is)return {err:san+' '+(is==='#'?'is mate':is==='+'?'is a check':'gives no check')};return {g:h};};
+ const step=(g,san)=>{if(san==='--')return {g:pass(g)};const m=E.findMoveBySAN(g,bare(san));if(!m)return {err:san+' is not legal'};const h=E.makeMove(g,m),st=E.getStatus(h),is=st==='checkmate'?'#':st==='check'?'+':'',want=(/[+#]$/.exec(san)||[''])[0];if(want!==is)return {err:san+' '+(is==='#'?'is mate':is==='+'?'is a check':'gives no check')};return {g:h};};
  const count=(g,c,f)=>all(g,c).filter(s=>f(man(g,s).t)).length;
  const ask=(g,f)=>{let m;
    if((m=/^([a-h][1-8])=([KQRBNPkqrbnp-])$/.exec(f)))return put(man(g,m[1]))===m[2]?'':m[1]+' holds '+put(man(g,m[1]));
