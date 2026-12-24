@@ -1,0 +1,9 @@
+diff --git a/lessons.js b/lessons.js
+index 10027d4a..8c9d70b8 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -5,3 +5,3 @@ const OPENINGS=[
+     line:["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d3","d6"],
+-    idea:"Bring out a knight and a bishop, aim at the pawn that only Black's king guards, and castle early. One of the best first openings to learn.",
++    idea:"Develop quickly, point the bishop at f7, and build a strong center with c3 and d3. One of the best first openings to learn.",
+     notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Defend e5 and develop.","The Italian bishop, aimed at f7. Black's softest square.","Black copies, eyeing f2: the Giuoco Piano.","Prepare d4 for a big center, and give the bishop a retreat.","Develop and hit e4.","Solidly defend e4 (the modern, safe way; the old d4 is sharper).","Black mirrors. Both sides are ready to castle: a calm, rich position, ideal for learning plans."],

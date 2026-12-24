@@ -49,7 +49,7 @@ async function review(b,fx){await RV.toList(b);
   const rows=b.page.locator('[data-ct="game-row"]');await rows.nth(0).scrollIntoViewIfNeeded();await rows.nth(0).click();
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(900);
   return b.page.evaluate(()=>{const rv=window.__ctReview;return {path:rv&&rv.engine&&rv.engine.path,plies:rv&&rv.plies?rv.plies.length:-1};});}
-const HINT_KIND=[[/Stop that first|Move it out|Look after it/,'defense'],[/\bmate\b|ends the game/i,'mate'],[/ at once|also hits/,'fork'],[/safe check/,'check'],[/pin their/,'pin'],[/can be taken|short of defenders|can be attacked/,'material']];
+const HINT_KIND=[[/^You are in check\. (Find|Put)/,'defense'],[/gives check, and the/,'fork'],[/gives check\.$/,'check']/* PZ21 */,[/Stop that first|Move it out|Look after it/,'defense'],[/\bmate\b|ends the game/i,'mate'],[/ at once|also hits/,'fork'],[/safe check/,'check'],[/pin their/,'pin'],[/can be taken|short of defenders|can be attacked/,'material']];
 const hintKind=(h)=>{for(const [re,k] of HINT_KIND)if(re.test(String(h||'')))return k;return null;};
 L.run(async()=>{
   L.note('chess.jsx read through engine-extract: md5 '+E.SOURCE_MD5);

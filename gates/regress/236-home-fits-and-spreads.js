@@ -17,9 +17,11 @@
 //          reached by scrolling Home's own scroller.
 //  TC-R414 at 375x761 (his phone), 375x812 and 390x844, both players: Home does not scroll, the colours and style row is the LAST item and
 //          ends within 2px of the column's foot (the scroller's height less its bottom padding), and every gap between two items is at
-//          least what it was before the change (0 between the pawns, the Today card and the tiles; 16 under New here; 12 above the
+//          least what it was before the change (0 between the pawns, the Today card and the tiles; 8 over and 8 under New here since HM23, 16 under it until then; 12 above the
 //          colours and style row) - and where the free space allows (a returning player at all three, a brand-new player at 375x812 and
 //          390x844), the gaps are within 8px of each other.
+//  TC-HM23 [batch 18 #557, seat B8, jobs/a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24] a brand-new player's Today card and New here card stand apart by 8 points of Home's own
+//          scale or more at every size here, the gap the game's row has above the Today card, and beside each other with 10 between them on his phone held sideways.
 // CONTROL: run against 475be0b8's bundle (trial 594085a5eebf, the tree before this change) the gate reads 24 pass / 12 fail - every
 // TC-R414 foot and evenness line at all three geometries and TC-R413's 320x568 returning-player fit. The pairs job's three breaks are
 // the per-mechanism controls (packed at the top, overflow at 320, the last row pinned to the foot): all CAUGHT at e5435040.
@@ -33,7 +35,7 @@ const L=require('../lib');const fs=require('fs'),path=require('path');
 const SRC=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=SRC.indexOf('const SKINS=[');const keys=[...SRC.slice(a,SRC.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
 const STORES={returning:{ct_demodone:'1'},fresh:{}};
-const BASE={returning:[0,0,0,12],fresh:[0,0,16,0,12]};   // the gaps on 475be0b8, measured (claude/agents notes in the commit)
+const BASE={returning:[0,0,0,12],fresh:[0,8,8,0,12]};   // the gaps on 475be0b8, measured (claude/agents notes in the commit); RE-KEYED batch 18 HM23 (seat B8): the 16 under New here stands 8 over it and 8 under it, so it no longer touches the Today card (it was [0,0,16,0,12])
 const CASES=['kunal761',{w:375,h:812,safe:''},'390','se'];   /* #553 B2 (r19 audit A4d): each case is keyed on its GEOS entry's size, never on a label */
 const read=(b)=>b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');const col=document.querySelector('[data-ct="home-col"]');if(!sc||!col)return null;
   const kids=[...col.children].filter(x=>{const cs=getComputedStyle(x);return cs.position!=='absolute'&&cs.position!=='fixed'&&x.getBoundingClientRect().height>0;});
@@ -50,6 +52,7 @@ L.run(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'236-'+lbl+'-'+who+'-'+skin,store:Object.assign({},STORES[who],sIdx!=null?{ct_skin:sIdx}:{}),dev:false,pro});await b.open();await b.settle(2500);   // the PLAYER's Home: the developer tools add a dev row and the build stamp under the colours and style row
     const m=await read(b);
     L.say(!!m&&m.n===BASE[who].length+1&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+(BASE[who].length+1)+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
+    if(m&&who==='fresh')L.say(m.gaps[1]>=8*m.zoom-0.6,P+'TC-HM23 the Today card and the New here card do not touch: '+m.gaps[1]+' points between them (8 at Home\'s scale of '+m.zoom+' is '+(8*m.zoom).toFixed(1)+')',m.gaps);
     if(m&&SMALL){
       if(who==='returning')L.say(m.scH<=m.scC+1&&m.lookBottom!=null&&m.lookBottom<=m.foot+1,P+'TC-R413 Home fits the screen: no scrolling ('+m.scH+' in '+m.scC+'), the colours and style row ends at '+Math.round(m.lookBottom)+' within the foot '+m.foot+' (scale '+m.zoom+')',m);
       else{const re=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');sc.scrollTop=sc.scrollHeight;return new Promise(r=>setTimeout(()=>{const look=[...document.querySelectorAll('button')].find(x=>/^(Colors & pieces|Look and feel)/.test(x.getAttribute('aria-label')||''));if(!look){r({top:null,bottom:null,vh:innerHeight,missing:true});return;}const q=look.getBoundingClientRect();r({top:q.top,bottom:q.bottom,vh:innerHeight});},300));});   /* #555 B2: a missing look button resolves (and the line below is red) - it threw inside the timer, so the promise never settled and the gate hung to its kill (the 1200 s pairs-break hang) */
@@ -65,4 +68,8 @@ L.run(async()=>{
     }
     L.say(b.errs.length===0,P+'TC-R413 zero app errors',b.errs.slice(0,3));
     await b.close();}}
+  /* HM23: held sideways the two cards stand beside each other */
+  {const b=await L.launch(L.geoOpts({geo:'w812h375',realInsets:'0,21,47,47',name:'236-side-fresh',store:{},dev:false}));await b.open();await b.settle(2000);
+    const g=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="home-today"]'),n=[...document.querySelectorAll('button')].find(x=>/^new here/i.test((x.innerText||'').trim()));if(!t||!n)return null;const a=t.getBoundingClientRect(),c=n.getBoundingClientRect();return {across:Math.round((c.left-a.right)*10)/10,row:Math.abs(a.top-c.top)<1};});
+    L.say(!!g&&g.row&&g.across>=8,'812x375 fresh TC-HM23 held sideways the Today card and the New here card stand beside each other with '+(g&&g.across)+' points between them',g);await b.close();}
 },'236-home-fits-and-spreads');

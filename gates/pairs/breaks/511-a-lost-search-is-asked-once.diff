@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0dd110b5..5f12b4c2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5719,3 +5719,3 @@ async function revLookAgain(res,X,grade,kept,run,own){const ask=revAgainAsk(res,
+    matter which engine gives it, or when). null when none finished it, or when the review was stopped. */
+-async function revAskOn(tries,stopped,wait){for(let a=0;a<tries.length;a++){if(a&&wait)await wait(a);if(stopped&&stopped())return null;let r=null;try{r=await tries[a]();}catch(e){r=null;}if(r&&r.ok)return r;}return null;}
++async function revAskOn(tries,stopped,wait){for(let a=0;a<1;a++){if(a&&wait)await wait(a);if(stopped&&stopped())return null;let r=null;try{r=await tries[a]();}catch(e){r=null;}if(r&&r.ok)return r;}return null;}
+ /* RV73 part 2 (batch 18; his answer A to question 290, Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says

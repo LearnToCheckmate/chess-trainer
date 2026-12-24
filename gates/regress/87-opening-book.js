@@ -49,7 +49,7 @@ const NAMED=(()=>{const s=new Set();let lines=0;for(const f of 'abcde'){for(cons
 const OPENINGS=(()=>{const g={};const prev=global.window;global.window=g;const LJ=path.join(ROOT,'lessons.js');
   try{delete require.cache[require.resolve(LJ)];}catch(e){}try{require(LJ);}finally{global.window=prev;}return (g.CTLESSONS&&g.CTLESSONS.OPENINGS)||[];})();
 const lessonPrefix=(sans)=>{const cl=x=>E.cleanSAN(String(x));const p=sans.map(cl);let best=0;
-  for(const o of OPENINGS){for(const line of [o.bookPlies>0?(o.line||[]).slice(0,o.bookPlies):o.line].concat((o.vars||[]).map(v=>v.line))){if(!line||!line.length)continue;let k=0;const n=Math.min(line.length,p.length);while(k<n&&p[k]===cl(line[k]))k++;if(k>best)best=k;}}
+  for(const o of OPENINGS){for(const line of [o.bookPlies>0?(o.line||[]).slice(0,o.bookPlies):o.line].concat((o.vars||[]).filter(v=>!v.noBook/* LS40, batch 18: a side line marked noBook teaches and is no book */).map(v=>v.line))){if(!line||!line.length)continue;let k=0;const n=Math.min(line.length,p.length);while(k<n&&p[k]===cl(line[k]))k++;if(k>best)best=k;}}
   return best;};
 const tablePrefix=(positions,cap)=>{let last=0;for(let i=1;i<=Math.min(cap,positions.length-1);i++)if(NAMED.set.has(fen3(positions[i])))last=i;return last;};
 const oracle=(sans,positions)=>Math.min(24,Math.max(lessonPrefix(sans),tablePrefix(positions,24)));

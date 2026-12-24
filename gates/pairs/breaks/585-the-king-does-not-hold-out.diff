@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8707,5 +8707,5 @@
+     if(kpkPlies(tb,ng)===255){const hold=rs.filter(r=>r.v===255).map(r=>({...r,k:kpkLook(r.a)}));const rank=(r)=>(r.k.take?0:(T.sq?(r.k.inSq?1:r.k.opp?2:3):(r.k.opp?1:3)))*10+r.d;hold.sort((p,q)=>rank(p)-rank(q));const r=hold[0],k=r.k;
+       return slip(sn(r.a),k.take?' and takes the pawn':(T.sq&&k.inSq)?': its king is inside the pawn\u2019s square now, and with best play it is a draw':k.opp?' and takes the opposition: with best play it is a draw':', and with best play it is a draw');}
+-    rs.sort((p,q)=>q.v-p.v||p.d-q.d);return {ok:true,u,reply:turnUci(rs[0].x),done:false};}
++    rs.sort((p,q)=>p.v-q.v||p.d-q.d);return {ok:true,u,reply:turnUci(rs[0].x),done:false};}
+   const n=turnNode(T,mv),e=n&&n.m?n.m[u]:null;
+   if(e)return e===1?{ok:true,u,reply:null,done:true}:(typeof e==='string')?{ok:true,u,reply:e,done:true}:{ok:true,u,reply:e.r||null,done:!e.m};

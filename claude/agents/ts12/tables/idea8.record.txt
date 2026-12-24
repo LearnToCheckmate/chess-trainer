@@ -1,0 +1,177 @@
+IDEA 8, Passed pawns must be pushed. 7k/8/8/2P5/8/8/8/6K1 w - - 0 1. Goal: Make a queen.
+
+POSITION 1 after the start  7k/8/8/2P5/8/8/8/6K1 w - - 0 1
+  Show me: c6
+  c6 keeps the win, the queen at most 2 more moves away; Black answers Kg8
+  Kf2 keeps the win, the queen at most 3 more moves away; Black answers Kg8
+  Kg2 keeps the win, the queen at most 3 more moves away; Black answers Kg8
+  Kh2 keeps the win, the queen at most 3 more moves away; Black answers Kg8
+  Kf1 keeps the win, the queen at most 3 more moves away; Black answers Kg8
+  Kh1 keeps the win, the queen at most 3 more moves away; Black answers Kg8
+
+POSITION 2 after c6 Kg8  6k1/8/2P5/8/8/8/8/6K1 w - - 0 1
+  Show me: c7
+  c7 keeps the win, the queen at most 1 more moves away; Black answers Kf8
+  Kf2 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kg2 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kh2 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kf1 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kh1 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+
+POSITION 3 after Kf2 Kg8  6k1/8/8/2P5/8/8/5K2/8 w - - 0 1
+  Show me: c6
+  c6 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Ke3: Ke3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke2: Ke2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke1: Ke1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf1: Kf1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 4 after Kg2 Kg8  6k1/8/8/2P5/8/8/6K1/8 w - - 0 1
+  Show me: c6
+  c6 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh3: Kh3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf2: Kf2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh2: Kh2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf1: Kf1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh1: Kh1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 5 after Kh2 Kg8  6k1/8/8/2P5/8/8/7K/8 w - - 0 1
+  Show me: c6
+  c6 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh3: Kh3 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh1: Kh1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 6 after Kf1 Kg8  6k1/8/8/2P5/8/8/8/5K2 w - - 0 1
+  Show me: c6
+  c6 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Ke2: Ke2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf2: Kf2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke1: Ke1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 7 after Kh1 Kg8  6k1/8/8/2P5/8/8/8/7K w - - 0 1
+  Show me: c6
+  c6 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh2: Kh2 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kf8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 8 after c6 Kg8 c7 Kf8  5k2/2P5/8/8/8/8/8/6K1 w - - 0 1
+  Show me: c8=Q+
+  c8=Q+ makes the queen, and nothing takes it
+  Kf2 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  Kg2 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  Kh2 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  Kf1 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  Kh1 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+
+POSITION 9 after c6 Kg8 Kf2 Kf8  5k2/8/2P5/8/8/8/5K2/8 w - - 0 1
+  Show me: c7
+  c7 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  REFUSED Ke3: Ke3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke2: Ke2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke1: Ke1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf1: Kf1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 10 after c6 Kg8 Kg2 Kf8  5k2/8/2P5/8/8/8/6K1/8 w - - 0 1
+  Show me: c7
+  c7 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  REFUSED Kf3: Kf3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh3: Kh3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf2: Kf2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh2: Kh2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf1: Kf1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh1: Kh1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 11 after c6 Kg8 Kh2 Kf8  5k2/8/2P5/8/8/8/7K/8 w - - 0 1
+  Show me: c7
+  c7 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  REFUSED Kg3: Kg3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh3: Kh3 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh1: Kh1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 12 after c6 Kg8 Kf1 Kf8  5k2/8/2P5/8/8/8/8/5K2 w - - 0 1
+  Show me: c7
+  c7 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  REFUSED Ke2: Ke2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf2: Kf2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke1: Ke1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 13 after c6 Kg8 Kh1 Kf8  5k2/8/2P5/8/8/8/8/7K w - - 0 1
+  Show me: c7
+  c7 keeps the win, the queen at most 1 more moves away; Black answers Ke8
+  REFUSED Kg2: Kg2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh2: Kh2 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Ke8: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 14 after c6 Kg8 c7 Kf8 Kf2 Ke8  4k3/2P5/8/8/8/8/5K2/8 w - - 0 1
+  Show me: c8=Q+
+  c8=Q+ makes the queen, and nothing takes it
+  REFUSED Ke3: Ke3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke2: Ke2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke1: Ke1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf1: Kf1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 15 after c6 Kg8 c7 Kf8 Kg2 Ke8  4k3/2P5/8/8/8/8/6K1/8 w - - 0 1
+  Show me: c8=Q+
+  c8=Q+ makes the queen, and nothing takes it
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh3: Kh3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf2: Kf2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh2: Kh2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf1: Kf1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh1: Kh1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 16 after c6 Kg8 c7 Kf8 Kh2 Ke8  4k3/2P5/8/8/8/8/7K/8 w - - 0 1
+  Show me: c8=Q+
+  c8=Q+ makes the queen, and nothing takes it
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh3: Kh3 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh1: Kh1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 17 after c6 Kg8 c7 Kf8 Kf1 Ke8  4k3/2P5/8/8/8/8/8/5K2 w - - 0 1
+  Show me: c8=Q+
+  c8=Q+ makes the queen, and nothing takes it
+  REFUSED Ke2: Ke2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kf2: Kf2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Ke1: Ke1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+POSITION 18 after c6 Kg8 c7 Kf8 Kh1 Ke8  4k3/2P5/8/8/8/8/8/7K w - - 0 1
+  Show me: c8=Q+
+  c8=Q+ makes the queen, and nothing takes it
+  REFUSED Kg2: Kg2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kh2: Kh2 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+  REFUSED Kg1: Kg1 lets it slip. Black plays Kd7: its king is inside the pawn’s square now, and with best play it is a draw. Try again.
+
+18 positions, 33 moves that keep the win, 87 refused.

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f1bffd68..a056d4de 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7788,3 +7788,3 @@ function NotationTrainer({light,dark,land,safeB,guest,layer,onBack,onMenu}){
+   const [tab,setTab]=useState('squares');
+-  useEffect(()=>{if(guest)return;codesMem=true;try{localStorage.setItem(CODES_SEEN,'1');}catch(e){}},[]);
++  useEffect(()=>{},[]);
+   const [vw,setVw]=useState(()=>({w:window.innerWidth||375,h:window.innerHeight||700}));

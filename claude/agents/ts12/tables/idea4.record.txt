@@ -1,0 +1,14 @@
+POSITION after [the start]  4b3/8/p1k1p3/1p1pPp2/1P3P2/8/P5PP/N6K w - - 0 1  depth 18, 9 moves
+  kept: Nc2 2.35, Nb3 1.99   next: g4 0.09   margin 1.90
+  Nc2 2.35, reply d4: on
+POSITION after [Nc2 d4]  4b3/8/p1k1p3/1p2Pp2/1P1p1P2/8/P1N3PP/7K w - - 0 1  depth 18, 12 moves
+  kept: Nxd4+ 1.43   next: g4 -1.77   margin 3.20
+  Nxd4+ 1.43: THE GOAL
+  slips: g4 -1.77 reply Kd5; Kg1 -2.56 reply Kd5; Na1 -3.00 reply d3; Na3 -3.30 reply Kd5; h3 -3.60 reply Kd5; Ne1 -3.85 reply Kd5; g3 -4.01 reply Kd5; a3 -4.25 reply Kd5; h4 -4.46 reply Kd5; a4 -5.84 reply d3; Ne3 -8.00 board: hangs the knight (dxe3)
+  Nb3 1.99, reply d4: on
+POSITION after [Nb3 d4]  4b3/8/p1k1p3/1p2Pp2/1P1p1P2/1N6/P5PP/7K w - - 0 1  depth 18, 13 moves
+  kept: Nxd4+ 1.19   next: g4 0.00   margin 1.19
+  Nxd4+ 1.19: THE GOAL
+  slips: g4 0.00 reply fxg4; Nd2 0.00 reply d3; Kg1 0.00 reply Kd5; g3 0.00 reply Kd5; h4 -0.13 reply Kd5; h3 -0.15 reply Kd5; a3 -1.31 reply Kd5; Nc5 -1.79 reply Kd5; Na5+ -1.81 reply Kd5; Nc1 -2.67 reply Kd5; Na1 -2.85 reply Kd5; a4 -5.82 reply bxa4
+  slips: g4 0.09 reply fxg4; Kg1 0.00 reply d4; h4 0.00 reply d4; h3 -0.01 reply d4; g3 -0.04 reply d4; a3 -1.39 reply d4; a4 -6.44 reply bxa4
+TABLE  book:{m:{a1c2:{r:'d5d4',m:{c2d4:1},x:'c6d5',o:{c2a1:'d4d3',a2a4:'d4d3'},w:{c6d5:': his king guards the pawn on d4 now',d4d3:': the pawn has gone past d4'}},a1b3:{r:'d5d4',m:{b3d4:1},x:'c6d5',o:{g2g4:'f5g4',b3d2:'d4d3',a2a4:'b5a4'},w:{d4d3:': the pawn has gone past d4',c6d5:': his king guards the pawn on d4 now'}}},x:'d5d4',o:{g2g4:'f5g4',a2a4:'b5a4'},w:{d5d4:': the pawn stands on your knight\u2019s square now'}}
