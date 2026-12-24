@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6615,8 +6615,7 @@
+@@ -6617,8 +6617,7 @@
      if(d0){
        const nm=(t)=>PNAME[t]||'piece',clean=(x)=>String(x).replace(/[+#]$/,'');
        const mn=_pzMateIn(p),in0=isInCheck(g0.board,g0.turn),cr0=concreteRead(g0,d0.m),cr=mn&&!in0&&cr0&&cr0.k==='mate2'&&d0.st!=='check'?null:cr0;   /* PZ21: 'There is mate in two.' alone is the task read back */
@@ -11,7 +11,7 @@ diff --git a/chess.jsx b/chess.jsx
        else if(d0.st==='check')hint=(mn?('It is mate in '+mn+'. '):'')+(d0.sac?('A check works here, even though it gives up your '+nm(d0.pc.t)+'.'):'Start with a check.');
        else if(d0.cap)hint='Start by taking the '+nm(d0.cap.t)+'.';
        else if(d0.m.promo)hint=_pzPromo(d0);
-@@ -6656,7 +6655,7 @@
+@@ -6659,7 +6658,7 @@
      const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
      const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
      const last=pzHintAt(p,k-1);

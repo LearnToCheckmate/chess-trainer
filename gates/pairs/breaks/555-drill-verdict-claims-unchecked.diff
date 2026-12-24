@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3500,7 +3500,7 @@
+@@ -3501,7 +3501,7 @@
      const X=D?drillFxRead(pos,bestMv,playedMv,D):null;
      if(X){const bs=bestMv?toSAN(pos,bestMv,applyMove(pos.board,bestMv)).replace(/[+#]$/,''):'';
        if(X.mate&&!(cr&&/^mate[12]$/.test(cr.k)))cr={k:'fxmate',say:bs+(X.mate===1?' is mate.':(X.mate>FX_MATE_SAY_MAX?' starts a forced mate.':(' forces '+fxMateIn(X.mate)+'.')))};

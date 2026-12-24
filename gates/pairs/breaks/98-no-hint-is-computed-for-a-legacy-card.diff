@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3539,7 +3539,7 @@
+@@ -3540,7 +3540,7 @@
     said "Look after it" of a move that does not. A hint somebody wrote by hand is kept (CARD_HINTS knows every line this file has ever written one with). PZ21: every such line is read again,
     not the general ones alone, so what is mended here is mended on the cards he already has. */
  const CARD_HINTS=/^(No tactic to spot here|There is a forcing line here|One move can hit two things|Moving one piece can uncover|A pawn is closer to the end|There is material to be taken|Look for the most forcing or solid option|There is mate in |They threaten |One move sets up a mate threat|There is a safe check|A check works here|You are in check|Look at castling|Move your (pawn|knight|bishop|rook|queen|king): |Their (pawn|knight|bishop|rook|queen) on [a-h][1-8] (can be |is short of )|Your (pawn|knight|bishop|rook|queen|king)( on [a-h][1-8])? (has a check|is under attack|is attacked|can attack|can pin))/;

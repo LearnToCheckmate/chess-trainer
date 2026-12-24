@@ -3340,7 +3340,7 @@ function replyRead(pos,last){
      IN CHECK ONLY THE CHECK MATTERS (_crOut): the hint says he is in check first, and how the best move ends it - the king steps away, a piece goes in between, the piece that gives it is taken.
      42 puzzles start in check and no hint said so; the drill explained a king's step out of check as "looks after the pawn on c7".
      A DANGER IS NAMED ONLY WHERE THE MOVE IS NO CHECK. "They threaten Qxg2 mate. Stop that first." stood over 22 answers that are a check of his own, and who did what it says was told he was wrong.
-     "LOOK AFTER IT" stands only for a quiet move whose piece guards the named one from where it lands. This was PZ19's rule for the puzzles (pzLookOff); the drill and the game read it here too.
+     "LOOK AFTER IT" stands only for a quiet move whose piece guards the named one from where it lands, or stands in the attacker's way. This was PZ19's rule for the puzzles (pzLookOff); the drill and the game read it here too.
      A CHECK BELONGS TO THE PIECE THAT GIVES IT (_checkBy). Where a piece steps aside and the one behind it gives the check, the hint says so: "Your pawn has a check" stood over boards where no pawn has one.
      "SHORT OF DEFENDERS" is said of a piece attacked by more men than guard it. A guarded queen is lost to a smaller piece, whatever guards her, and that is what the hint says then. */
 // the man of `me` that gives check on a board where the other king stands in check: the one that has just landed on r,c, when it does itself; else the one it has uncovered
@@ -3441,8 +3441,9 @@ function concreteRead(pos,mv){
           return {k:'attack',hint:'Their '+P+' can be attacked.',say:san+' attacks the '+P+'.'};}}}
     /* #550 measured on ten of his own cards (his games, the review's Mistake and Blunder grades): 6 of 10 fell to the general line, and four of
        those six were an even trade the best move takes or a guard it puts on an attacked piece. Both are said now, last. */
-    if(!cap&&st2!=='check')for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc)||!moveHits(g2.board,mv.tr,mv.tc,r,c)/* PZ19's rule, PZ21: the move guards it */)continue;
+    if(!cap&&st2!=='check')for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc))continue;
       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them);
+        if(!moveHits(g2.board,mv.tr,mv.tc,r,c)&&!(a&&!moveHits(g2.board,a.r,a.c,r,c)))continue;   /* PZ19's rule, PZ21: the piece that moves guards it, or stands in the attacker's way */
         return {k:'defend',hint:'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked'+(a?(' by the '+nm(a.t)+' on '+rc2sq(a.r,a.c)):'')+'. Look after it.',say:san+' looks after the '+nm(t.t)+' on '+rc2sq(r,c)+'.'};}}
     if(cap&&cap.c===them){const sqC=mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc);
       return {k:'trade',hint:'Their '+nm(cap.t)+' on '+sqC+' can be taken: take it, even though it can be taken back.' /* #553 B3 (Amber: flags/amber-553-puzzle-hints-fit-three-lines): shorter so a puzzle hint carrying it fits the 3 lines a short phone's header draws (g6 at 320) */,say:san+' takes the '+nm(cap.t)+' on '+sqC+'.'};}
@@ -3522,7 +3523,7 @@ function mistakeHint(pos,bestMove,playedMv,D){
        reference game it said "One move can hit two things at once" and pointed at a queen give-away. */
     const shape=whyShape(pos,bestMove,playedMv);
     /* PZ21 (B3-13): the second half says the kind of move the answer is - with only kings and pawns left there is no worst piece - and a check of his own is no quiet move */
-    const pt=((pos.board[bestMove.fr]||[])[bestMove.fc]||{}).t,quiet='No tactic to spot here: '+(pt==='p'?'look for a pawn move.':pt==='k'?'look for a king move.':'look for the move that improves your worst piece.');
+    const pt=((pos.board[bestMove.fr]||[])[bestMove.fc]||{}).t,quiet='No tactic to spot here: '+(pt==='p'?'look for a pawn move.':bestMove.castle?'think about where your king is safe.':pt==='k'?'look for a king move.':'look for the move that improves your worst piece.');
     if(/[+]$/.test(typeof toSAN==='function'?toSAN(pos,bestMove,applyMove(pos.board,bestMove)):''))return 'A check works here'+(seeSq({...makeMove(pos,bestMove),turn:opp(pos.turn)},bestMove.tr,bestMove.tc,opp(pos.turn))>0?', even though it gives up your '+(PNAME[pt]||'piece'):'')+'.';
     if(!shape)return quiet;
     let mo=[];try{mo=moveMotifs(pos,bestMove)||[];}catch(e){mo=[];}
@@ -6607,11 +6608,12 @@ const _pzQuiet=(d)=>{const t={...d.g2,turn:opp(d.g2.turn),ep:null};let m=false;t
 const _pzPromo=(d)=>'Your pawn on '+rc2sq(d.m.fr,d.m.fc)+' can become a '+(PNAME[String(d.m.promo).toLowerCase()]||'queen')+'.';
 function pzText(p){
   if(!p)return {hint:'',explain:''};
-  if(!/^[gt]\d/.test(p.id))return {hint:p.hint,explain:p.explain};
+  const ext=!!p.ext&&/^lichess:/.test(p.id);   /* PZ21: the Daily puzzle and the online packs came with one line for every puzzle, 'Find the strongest forcing line: checks, captures and threats.', quiet answers too; their first hint is read from the position now, as their later ones are (PZ15) */
+  if(!/^[gt]\d/.test(p.id)&&!ext)return {hint:p.hint,explain:p.explain};
   if(_pzTxtC[p.id])return _pzTxtC[p.id];
   let hint=p.hint,explain=p.explain;
   try{
-    const g0=fromFEN(p.fen),d0=_sanDesc(g0,p.sol[0]);
+    const g0=p.fen?fromFEN(p.fen):p.pos,d0=_sanDesc(g0,p.sol[0]);
     if(d0){
       const nm=(t)=>PNAME[t]||'piece',clean=(x)=>String(x).replace(/[+#]$/,'');
       const mn=_pzMateIn(p),in0=isInCheck(g0.board,g0.turn),cr0=concreteRead(g0,d0.m),cr=mn&&!in0&&cr0&&cr0.k==='mate2'&&d0.st!=='check'?null:cr0;   /* PZ21: 'There is mate in two.' alone is the task read back */
@@ -6638,6 +6640,7 @@ function pzText(p){
       if(!attrs.length&&!d0.sac&&explain.indexOf(s0+',')===0)explain=s0+' first'+explain.slice(s0.length);
     }
   }catch(e){hint=p.hint;explain=p.explain;}
+  if(ext)explain=p.explain;
   return (_pzTxtC[p.id]={hint,explain});
 }
 /* batch 18 PZ15 (jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23, the app audit's A4-02; his B on question 267): A HINT IS ABOUT THE MOVE HE IS ASKED FOR NOW. 799 of

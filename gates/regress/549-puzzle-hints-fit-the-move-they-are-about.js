@@ -31,8 +31,8 @@
 //  TC-PZ21n every hint is a sentence this gate knows.
 //  Block 'screen' (the bundle under test, CT_APP): TC-PZ21o the longest first hint of the pack and one of a player in check stand whole in the white bubble, 12 points or more, over no square of the
 //  board, which keeps its place, at his phone and at 320x568; TC-PZ21p zero app errors.
-// KNOW ITS LIMIT: the Daily puzzle and the online packs have a first hint of their own site's kind ("Look for the forcing checks that trap the king.") and are not read here; the drill cards are made
-// the way the review makes them, from the stored depth-16 numbers, and not by a review run in the gate.
+// KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not driven on the screen; 40 puzzles of the pack are handed to the function the way theirs are. The drill cards are
+// made the way the review makes them, from the stored depth-16 numbers, and not by a review run in the gate.
 // CT_G549_BLOCKS=words,screen; CT_G549_PART=<i>/<n>, a slice of the pack (a slice is never the whole gate); CT_G549_GEOS=kunal761,se.
 // CONTROLS: gates/pairs/jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23.json. No control has run yet.
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');
@@ -74,7 +74,7 @@ function wrongWith(h0,f,task,drill){const bad=[],need=(ok,c,why)=>{if(!ok)bad.pu
   else if(is(/^Start with a check\.$/))need(f.check,'b','the answer is no check');
   else if(is(new RegExp('^They threaten (\\S+) mate\\. Stop that first\\.$')))need(!f.check,'c','the answer is a check');
   else if(is(new RegExp('^Your '+PIECE+' on '+SQ+' is under attack from the '+PIECE+' on '+SQ+'\\. Move it out\\.$'))){need(!f.check,'c','the answer is a check');need(at(x[1],x[2],true)&&ix(x[2])===f.F&&at(x[3],x[4],false)&&attacks(f.a,ix(x[4]),ix(x[2])),'c','that is not what is attacked');}
-  else if(is(new RegExp('^Your '+PIECE+' on '+SQ+' is attacked(?: by the '+PIECE+' on '+SQ+')?\\. Look after it\\.$'))){need(!f.check,'c','the answer is a check');need(quiet&&at(x[1],x[2],true)&&attacks(f.b,f.T,ix(x[2])),'c','the answer does not look after it');}
+  else if(is(new RegExp('^Your '+PIECE+' on '+SQ+' is attacked(?: by the '+PIECE+' on '+SQ+')?\\. Look after it\\.$'))){need(!f.check,'c','the answer is a check');need(quiet&&at(x[1],x[2],true)&&(attacks(f.b,f.T,ix(x[2]))||(!!x[4]&&attacks(f.a,ix(x[4]),ix(x[2]))&&!attacks(f.b,ix(x[4]),ix(x[2])))),'c','the answer does not look after it');}   /* it guards it from where it lands, or stands in the attacker's way */
   else if(is(new RegExp('^One move sets up a mate threat on '+SQ+'\\.$')))need(!f.check&&E.getLegal({...f.g2,turn:f.g.turn,ep:null}).some(v=>E.rc2sq(v.tr,v.tc)===x[1]&&E.getStatus(E.makeMove({...f.g2,turn:f.g.turn,ep:null},v))==='checkmate'),'b','no mate is threatened there');
   else if(is(new RegExp('^Your '+PIECE+' can attack the '+PIECE+' on '+SQ+' and the '+PIECE+' on '+SQ+' at once\\.$')))need(!f.check&&x[1]===f.mover&&attacks(f.b,f.T,ix(x[3]))&&attacks(f.b,f.T,ix(x[5])),'b','it does not');
   else if(is(new RegExp('^Your '+PIECE+' can pin their '+PIECE+' on '+SQ+' to the '+PIECE+'\\.$')))need(x[1]===f.mover&&at(x[2],x[3],false)&&attacks(f.b,f.T,ix(x[3])),'b','it does not');
@@ -90,7 +90,7 @@ function wrongWith(h0,f,task,drill){const bad=[],need=(ok,c,why)=>{if(!ok)bad.pu
     if(x[6])need(!byMover&&others.some(i=>NM[f.b[i].toLowerCase()]===x[6]),'e','that is not who gives the mate');need(!new RegExp('\\b'+sq(f.T)+'\\b').test(h),'h','it names the square of the mate');}
   else if(is(new RegExp('^(Your|A new) '+PIECE+' gives the mate( when the piece in front of it moves away)?\\.$'))){need(task>0&&f.mate,'f','the task names no mate, or the answer is none');
     if(x[3])need(!byMover&&others.some(i=>NM[f.b[i].toLowerCase()]===x[2]),'e','that is not who gives the mate');else{need(byMover&&(x[1]==='A new'?f.promo&&x[2]===NM[String(f.m.promo).toLowerCase()]:x[2]===f.mover),'e','that is not who gives the mate');need(likeChecks(f)>=2,'h','it is the only check of that kind');}}
-  else if(drill&&is(/^No tactic to spot here: look for (a pawn move|a king move|the move that improves your worst piece)\.$/)){need(!f.check&&!f.cap,'j','the answer is '+f.S);need((x[1]==='a pawn move')===(f.mover==='pawn')&&(x[1]==='a king move')===(f.mover==='king'),'j','the answer is a '+f.mover+' move');}
+  else if(drill&&is(/^No tactic to spot here: (look for a pawn move|look for a king move|think about where your king is safe|look for the move that improves your worst piece)\.$/)){need(!f.check&&!f.cap,'j','the answer is '+f.S);need(/pawn/.test(x[1])===(f.mover==='pawn')&&/king move/.test(x[1])===(f.mover==='king'&&!f.castle)&&/safe/.test(x[1])===f.castle,'j','the answer is a '+f.mover+' move');}
   else if(drill&&is(/^(There is a forcing line here, and it ends the game|One move can hit two things at once|Moving one piece can uncover another|A pawn is closer to the end than it looks|There is material to be taken here)\.$/)){need(!inChk,'d','he is in check');if(/material/.test(h))need(f.cap,'b','the answer takes nothing');}
   if(!known)bad.push(['n','a sentence this gate does not know']);
   if(f.mate&&!known)need(!new RegExp('\\b'+sq(f.T)+'\\b').test(h),'h','it names the square of the mate');
@@ -111,12 +111,15 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
       if(!(authored&&k===0)){/* a hand-written puzzle's own first hint is its author's */const w=wrongWith(h,f,taskOf(p),false);if(f.mate&&taskOf(p))mate1++;if(/They threaten|under attack|is attacked/.test(h))danger++;if(/ behind it gives check|out of the way|in front of it/.test(h))off++;if(/short of defenders/.test(h))short++;if(/smaller piece/.test(h))small++;if(/no free square/.test(h))stuck++;
         for(const [c,why] of w)put(c,p.id+(k?' move '+(k+1):'')+' ('+p.sol[k]+'): "'+h+'" - '+why);size.push([h.length,p.id,k,h]);}
       g=f.g2;const r=p.reply&&p.reply[k];if(r){const rm=E.findMoveBySAN(g,r);if(!rm){broken.push(p.id+' '+r);break;}g=E.makeMove(g,rm);}}}
-  const C=cards();let dChk=0,dQuiet=0,dPawn=0;for(const c of C){const f=facts(c.g,c.bm,c.S);let h='';try{h=E.mistakeHint(c.g,c.bm,c.pm,null)||'';}catch(e){h='THREW '+e.message;}if(f.inBy.length)dChk++;if(/^No tactic/.test(h)){dQuiet++;if(/pawn move|king move/.test(h))dPawn++;}
+  /* the Daily puzzle and the online packs hand theirs over with a position, an id of their own site and one line for all: the first hint is read from the position too (40 of the pack given that way) */
+  const O=PZ.filter(p=>/^g\d/.test(p.id)&&!taskOf(p)).slice(0,40),offO=[];for(const p of O){const q={pos:E.fromFEN(p.fen),ext:true,id:'lichess:549'+p.id,sol:p.sol,reply:p.reply,goal:p.goal.replace(/:.*/,': win the position'),motif:p.motif,hint:'Find the strongest forcing line: checks, captures and threats.',explain:'Solved!'};let a='',b='';try{a=E.pzHintAt(q,0);b=E.pzHintAt(p,0);}catch(e){a='THREW '+e.message;}if(!a||a!==b||E.pzText(q).explain!=='Solved!')offO.push(p.id+': "'+a+'" and "'+b+'"');}
+  const C=cards();let dChk=0,dQuiet=0,dPawn=0;for(const c of C){const f=facts(c.g,c.bm,c.S);let h='';try{h=E.mistakeHint(c.g,c.bm,c.pm,null)||'';}catch(e){h='THREW '+e.message;}if(f.inBy.length)dChk++;if(/^No tactic/.test(h)){dQuiet++;if(/pawn move|king/.test(h))dPawn++;}
     for(const [k,why] of wrongWith(h,f,0,true))put(k,'drill '+c.at+' ('+c.S+'): "'+h+'" - '+why);}
   const F=E.BRIL_CLASSIC_CARDS||[];const get=(k)=>bad[k]||[],N=first+later+C.length;
   L.say(ALL.length===890&&broken.length===0&&first===PZ.length&&(PART||(later>1100&&inChk>=40&&mate1>=60))&&C.length>=100&&dChk>=4&&F.length===50,'TC-PZ21a DENOMINATOR '+ALL.length+' puzzles'+part+', '+first+' first hints and '+later+' later ones, every line replayed ('+broken.length+' do not'+few(broken)+'); '+inChk+' start in check, '+mate1+' hints stand before a mate in one that the task names; '+C.length+' drill cards from his 40 games, '+dChk+' of them in check; '+F.length+' famous cards',{});
   const line=(c,t)=>L.say(N>0&&get(c).length===0,'TC-PZ21'+c+' '+t+' ('+get(c).length+' of '+N+' do not hold'+few(get(c))+')',{n:get(c).length});
   line('b','no hint promises a check, a capture or a forcing move that the answer is not, and what can be taken is what the answer takes');
+  L.say(O.length>=10&&offO.length===0,'TC-PZ21b an online puzzle gets the same first hint, read from its position ('+(O.length-offO.length)+' of '+O.length+few(offO)+')',{});
   line('c','no danger is named where the answer is a check, and one that is named is there ('+danger+' hints name one)');
   line('d','a player in check is told so first, and by how the answer ends it; nobody else is');
   line('e','every check and every mate is given to the piece that gives it ('+off+' times a piece steps aside and the one behind it gives it)');
