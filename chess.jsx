@@ -12495,11 +12495,13 @@ const GAL_CARDS=[
     {l:'Found: the move in words, why it works, and the answer to it. Then it is your move again',fn:async()=>{await galMove('c3','b5');await galWait(()=>galCt('pz-msg',/Your move again\./),9000);},on:()=>[galCt('pz-msg',/You found it\..*Your move again\./),galBoard()],max:20000},
     {l:'Back leads to the shelves. The row says which move you are at, and you go on there',fn:async()=>{await galTap('pz-back');await galWait(()=>galCt('great-state',/^Move 2 of/),5000);const e=galCt('great-state',/^Move 2 of/);if(e&&!galSee(e)){e.scrollIntoView({block:'center'});await galSleep(250);}},on:()=>[galCt('great-state',/^Move 2 of 8$/)]},
     {l:'The end: how many you found, why the game is famous, and Play it through',fn:async(A)=>{await A.great('anand-2013','1111111011');await galWait(()=>galCt('great-play'),6000);},on:()=>[galCt('pz-msg',/You found 9 of 10\./),galCt('great-play'),galBoard()],max:20000}]},
-  {id:'SEV',g:'sw',w:'spots',jobs:'LS45,DR15,DR16',c:'The new trainings, sideways',steps:[
+  {id:'SEV',g:'sw',w:'spots',jobs:'LS45,DR15,DR16,DR18,PZ26',c:'The new trainings, sideways',steps:[
     {l:'Great games, sideways: the shelves in two columns',fn:async(A)=>{A.learn('great');await galWait(()=>galCt('great-row'),12000);},on:()=>[galCt('great-shelf',/From India/),galCt('great-name'),galCt('great-state',/moves$/)],max:20000},
     {l:'A great game, sideways: the board as tall as the screen, the question beside it',fn:async(A)=>{await A.great('opera-1858','');await galWait(()=>galCt('pz-msg',/What did he play\?/),9000);},on:()=>[galCt('pz-msg',/What did he play\?/),galBoard()],max:20000},
     {l:'Trouble spots, sideways: Wins that got away on top',fn:async(A)=>{A.spots();await galWait(()=>galCt('away-n',/games: /),9000);const p=galCt('spots');if(p)p.scrollTop=0;},on:()=>[galCt('away-name'),galCt('away-n',/games: /),galCt('away-play')],max:20000},
-    {l:'Win them now, sideways: what happened in your game stands beside the board',fn:()=>galTap('away-play',9000),on:()=>[galCt('pz-msg',/You are winning here\./),galBoard()],max:20000}]},
+    {l:'Win them now, sideways: what happened in your game stands beside the board',fn:()=>galTap('away-play',9000),on:()=>[galCt('pz-msg',/You are winning here\./),galBoard()],max:20000},
+    {l:'Look twice, sideways: the question and its two buttons',fn:async(A)=>{await A.twice(['r20','r13','r3','r22','r36','r39','r10','r1','r48','r35']);},on:()=>[galCt('pz-msg',/Did they slip\?/),galCt('twice-slip'),galCt('twice-fine'),galBoard()],max:20000},
+    {l:'In your head, sideways: the moves stand beside the board',fn:async(A)=>{A.puzzles();await galTap('pz-head');},on:()=>[galCt('head-say',/Now play the mate/),galGrid(),galCt('head-row')],max:20000}]},
 
   /* the iPad and the computer have a card of their own, played first in their recordings: what a phone does not have */
   {id:'PAD',g:'pd',w:'all',jobs:'LY37,LY38,LY40',c:'An iPad held upright',steps:[
