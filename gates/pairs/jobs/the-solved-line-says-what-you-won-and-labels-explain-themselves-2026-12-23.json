@@ -1,18 +1,18 @@
 {
  "job": "the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23",
- "about": "PZ23 (#557, batch 18 B1; the second app audit of 23 Dec 2026, findings B3-05 and B3-15), THE WORDS: gate 551 in node over the sentence after a solve for the 876 generated puzzles and the 20 positions of the practice sets, each held to the gate's own count of the board (what each side lost over the line, less what can be taken back on its last square); the 150 ends written by hand against their last boards and the engine's reading of them; the line of every label; the 74 puzzles that were called Winning tactic. The screens are in the file ...--the-screens.",
+ "about": "PZ23 (#557, batch 18 B1; the second app audit of 23 Dec 2026, findings B3-05 and B3-15), THE WORDS: gate 551 in node over the sentence after a solve for the 876 generated puzzles and the 20 positions of the practice sets, each held to the gate's own count of the board (what each side lost over the line, less what can be taken back on its last square; where another piece of his hangs there, to the captures and the engine's line for that board); the 156 ends written by hand against their last boards and the engine's reading of them; the line of every label; the 74 puzzles that were called Winning tactic. The screens are in the file ...--the-screens.",
  "gate": "gates/regress/551-the-solved-line-says-what-you-won.js",
  "env": {
   "CT_G551_BLOCKS": "words"
  },
  "checks": [
-  "^TC-PZ23[a-m] "
+  "^TC-PZ23[a-n] "
  ],
  "build": "never",
  "situations": [
   {
    "name": "the solved lines",
-   "match": "^TC-PZ23[a-i] "
+   "match": "^TC-PZ23[a-in] "
   },
   {
    "name": "the labels",
@@ -32,6 +32,14 @@
    "name": "the-last-capture-is-called-the-gain",
    "patch": "breaks/551-the-last-capture-is-called-the-gain.diff",
    "why": "the last piece taken is named as the gain, whatever was won before it, as the old line did",
+   "mustFailIn": [
+    "the solved lines"
+   ]
+  },
+  {
+   "name": "a-piece-left-hanging-is-not-counted",
+   "patch": "breaks/551-a-piece-left-hanging-is-not-counted.diff",
+   "why": "the gain is read on the square of the last move alone, as before the second reader's look: 'Rxf1 wins the rook' while his knight is taken next, on 23 lines",
    "mustFailIn": [
     "the solved lines"
    ]
