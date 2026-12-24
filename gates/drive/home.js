@@ -18,10 +18,12 @@
 //   home-wave             👋 tapped: the Sign in / account sheet
 //   home-gallery          🎬 tapped: the Preview gallery (dev)
 //   home-feedback         💬 tapped: the feedback sheet
-//   home-daily3-fresh     Daily 3 tapped with nothing done and no last lesson: a new player's first lesson since #557 HM11 (it went to Discover)
+//   home-daily3-fresh     Daily 3 tapped with nothing done and no last lesson: a new player's first opening lesson since #557 HM11 (it went to Discover). Since batch 18 LS31 a
+//                         brand new player's first lesson is First steps, the course; this state says he knows how the pieces move (ct_firststeps k:1), so it is the
+//                         opening lesson it was
 //   home-daily3-lesson    Daily 3 with today's lesson done (ct_daily3 lesson:1): it goes to the puzzle roadmap
 //   home-daily3-continue  Daily 3 with a last lesson (ct_lastlesson 0): the dot reads 'Continue: …' and it opens that lesson
-//   home-newhere          NEW HERE? START HERE tapped: the first opening lesson
+//   home-newhere          NEW HERE? START HERE tapped: the first opening lesson (LS31: with the course marked as known, see home-daily3-fresh; the course itself is gate 545's)
 //   home-coachline        the 🎓 coach line tapped ('open'): the recommended lesson
 //   home-look             Colours & pieces tapped: the Look and feel picker (data-ct look)
 //   home-look-chip        … then colour chip look-th-3 tapped (the preview board recolours)
@@ -41,7 +43,8 @@
 'use strict';
 // ct_theme / ct_pieceSet / ct_depth are reset too: the look-picker states change them and every later state (the
 // Tactics board, the lesson) would otherwise run in that colour set
-const KEYS=['ct_lastlesson','ct_daily3','ct_daily','chesstrainer.progress.v1','ct_train','ct_learnprog','ct_coachtier','ct_streakdismiss','ct_theme','ct_pieceSet','ct_depth'];
+const KEYS=['ct_lastlesson','ct_daily3','ct_daily','chesstrainer.progress.v1','ct_train','ct_learnprog','ct_coachtier','ct_streakdismiss','ct_theme','ct_pieceSet','ct_depth','ct_firststeps' /* LS31: the place in First steps decides what the New here card and Next open */];
+const KNOWS={ct_firststeps:{l:0,s:0,d:[],k:1}};   // LS31: he has said that he knows how the pieces move, so a new player's cards open his first opening, as before the course
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 async function setStore(b,obj){await b.page.evaluate((o)=>{for(const k in o){if(o[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));}},obj);await b.open();}
@@ -91,10 +94,10 @@ S['home-bottom']=async(b)=>{await fresh(b);await scrollHome(b,'end');};
 S['home-wave']=async(b)=>{await fresh(b);await tapTitle(b,'Sign in',600);};
 S['home-gallery']=async(b)=>{await fresh(b);await tapTitle(b,'Preview gallery (dev)',600);};
 S['home-feedback']=async(b)=>{await fresh(b);await tapTitle(b,'Send feedback to Claude',600);};
-S['home-daily3-fresh']=async(b)=>{await fresh(b);await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
+S['home-daily3-fresh']=async(b)=>{await fresh(b,KNOWS);await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
 S['home-daily3-lesson']=async(b)=>{await fresh(b,{ct_daily3:{date:today(),lesson:1,puz:0}});await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
 S['home-daily3-continue']=async(b)=>{await fresh(b,{ct_lastlesson:'0'});await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,1200);};
-S['home-newhere']=async(b)=>{await fresh(b);await tapBtn(b,/^NEW HERE\? START HERE /,1200);};
+S['home-newhere']=async(b)=>{await fresh(b,KNOWS);await tapBtn(b,/^NEW HERE\? START HERE /,1200);};
 S['home-coachline']=async(b)=>{await fresh(b);await tapBtn(b,/^🎓 .* open$/,1200);};
 // the Colours & pieces chip sits below the fold at 375x679 (y 713): scroll the overlay to its end first, lib's tapCt does not scroll
 S['home-look']=async(b)=>{await fresh(b);await scrollHome(b,'end');await b.tapCt('home-look',600);};
