@@ -1,15 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2d2e6d15..1b4b6f9e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16614,5 +16614,5 @@ function AppMain(){
+@@ -17962,5 +17962,5 @@
       _noCoach says the line has no place; then the foot row carries a button that opens the same page by the same rule (openCoach). It takes no height. Kunal's
       pick A on question 306, 24 Dec 2026: only where the line has no room, 44 tall, Home no taller, nothing else moved, and sideways in the same row. */
 -  const _noCoach=hShort||(!!kept&&hSide)||(!hSide&&!hbig&&!!homePh.noCoach);   /* where Home has no room for both, the coach line gives the game's row its place (PL10); and on a screen as low as 512 it gives the first-lesson card its place (WB6) */
 +  const _noCoach=hShort;   /* where Home has no room for both, the coach line gives the game's row its place (PL10); and on a screen as low as 512 it gives the first-lesson card its place (WB6) */
-   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachUsed/* AC20 */<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
-   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
-@@ -16649,5 +16649,5 @@ function AppMain(){
+   const streakRisk=()=>{const y=new Date();y.setDate(y.getDate()-1);return !!(daily&&daily.date===dstr(y)&&(daily.streak||0)>=1&&!streakDismiss);};
+   /* DR14: HOME NAMES A NEW TROUBLE SPOT ONCE, in the coach's line and never over the page: at the first opening of Home after it was found (spotTell), until he leaves Home or taps it; the tap opens the
+@@ -18007,5 +18007,5 @@
    });
    useLayoutEffect(()=>{   /* #553: see homePh */
 -    if(!homeScreen||(hb&&!homeFit.compact&&!hSide)||forcePreviewWide){if(homePh.k)setHomePh({k:'',f:1,full:0,gaps:null,done:false});return;}

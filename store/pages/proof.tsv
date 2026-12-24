@@ -73,6 +73,7 @@ sync-cards	code	chess.jsx	const SK_CARD=skRec({fen:skStr,uci:skStr,label:skStr,w
 sync-spots	code	chess.jsx	'ct_spotwork' /* DR13 */,'ct_pzshown'	in the list of what is synced
 sync-spots	code	chess.jsx	case 'ct_spotwork':	comes down from the account
 sync-spots	code	chess.jsx	p[f]=x.again?{t:x.t,again:x.again}:{t:x.t,ok:1};	the position, whether he found the move, and the day it comes back are what is kept
+sync-spots	code	chess.jsx	if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}	which spots Home has named is kept beside it (DR14)
 sync-followed	code	chess.jsx	case 'ct_followbril':	comes down from the account
 sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
