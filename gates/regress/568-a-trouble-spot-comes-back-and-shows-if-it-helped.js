@@ -20,7 +20,8 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to f use none. p, q and r need none: the readings and the positions are in the store.
 // HOW TO RUN A PART: CT_G568_ONLY=node or page; CT_G568_GEOS=kunal761,se,w812h375; CT_G568_PARTS=p,q,r.
 // KNOW ITS LIMIT: the count on Review's own first page is not read: which door the page gets there is his pick (question 38 of the run, 24 Dec 2026), and until then the page itself says how many are due.
-// CONTROLS: gates/pairs/jobs/a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23.json. No control has run yet.
+// CONTROLS: gates/pairs/jobs/a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23.json and its second file, --page.json. The seven node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC);
+// neither file has run as a whole, and no line of the page has run.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('568-a-trouble-spot-comes-back-and-shows-if-it-helped: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..'),ONLY=process.env.CT_G568_ONLY||'',DAY=864e5;
