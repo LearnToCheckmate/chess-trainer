@@ -5,7 +5,7 @@
 updated	text	-	-	the day the words were last changed; the check compares it with said.tsv
 intro	text	-	-	what the page is; the check holds it to it: every kind of data has its five answers, every address the app talks to is named
 who-we-are	his	-	operator and contact	both come from app-settings.json and are empty until he gives them
-short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return	nothing is saved to an account while nobody is signed in
+short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	nothing is saved to an account while nobody is signed in
 short-account	code	chess.jsx	C.save({ctProgress:prog})	the progress is saved to the account
 short-account	code	index.html	C._save    = async function(d){ const u=auth.currentUser; if(!u) return;	only for a signed-in player
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
@@ -23,7 +23,7 @@ dev-what	code	chess.jsx	const CC_CACHE_KEY='ct_country';	the countries of player
 dev-what	code	chess.jsx	const PASTE_K='ct_pasted'	pasted games
 dev-what	code	chess.jsx	const KEPT_KEY='ct_keptgame'	the game in progress
 dev-why	code	chess.jsx	function keptLoad(){	read back when the app opens; every record above has its own such reader
-dev-where	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return	no save without an account
+dev-where	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	no save without an account
 dev-where	code	chess.jsx	const LOG_ENDPOINT = "";	no report is sent to us
 dev-where	code	chess.jsx	const FB_CLOUD_SEND = false;	a feedback note is not sent
 dev-long	none	chess.jsx index.html sw.js	storage.persist	the app never asks the browser to keep it for good, so the browser may clear it
@@ -33,10 +33,10 @@ dev-remove	code	chess.jsx	<span>Remove my data from this device. Recommended on 
 acct-choice	code	index.html	const provider = new GoogleAuthProvider();	Google is the only way to sign in
 acct-choice	code	chess.jsx	if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}	the first account on a device takes over what is there
 id-what	code	index.html	onAuthStateChanged(auth, function(u){ C._emit(u ? {uid:u.uid, name:u.displayName, email:u.email, photo:u.photoURL} : null); });	the four things the app gets
-id-why	code	chess.jsx	if(own&&own!==u.uid){	knowing whose device it is
-id-why	code	index.html	data[color==='b'?'b':'w']=me; return data; });	name and photo go into the game
+id-why	code	chess.jsx	if(own&&(own!==u.uid||docSeen('gone'))){	knowing whose device it is
+id-why	code	index.html	data[color==='b'?'b':'w']=me;	name and photo go into the game
 id-where	code	index.html	const auth = getAuth(app);	Firebase Authentication
-id-seen	code	index.html	data[color==='b'?'b':'w']=me; return data; });	the opponent gets name and photo
+id-seen	code	index.html	data[color==='b'?'b':'w']=me;	the opponent gets name and photo
 id-seen	code	index.html	names[req.from]=req.fromName||'Player'; names[u.uid]=(u.displayName||'Player');	a friend gets the name
 id-seen	code	index.html	uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now()	players nearby get the name
 id-seen	code	chess.jsx	{cloudUser.email&&<div style=	the email in the Account sheet
@@ -72,21 +72,22 @@ sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)
 sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;	goes up to the account
 sync-names	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-handle	code	index.html	if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});	the username is in the account
-sync-settings	code	chess.jsx	const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs()});	goes up to the account (the line as it stands since AC17)
+sync-settings	code	chess.jsx	p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});	goes up to the account
 sync-settings	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
-sync-codes	code	index.html	const remember=async function(){ try{ await setDoc(doc(db,'users',u.uid), {games:arrayUnion(code)	the code is added to the account
-prog-why	code	chess.jsx	C.load().then(d=>{if(dead)return;	each device reads it when it opens
-prog-where	code	index.html	await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };	one document under the user ID
+sync-codes	code	index.html	const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };	the code is added to the account
+prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	each device reads it when it opens
+prog-where	code	index.html	const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);	one document under the user ID, the one way every save goes (AC15)
 prog-seen	code	firestore.rules	match /users/{uid} {\n      allow get: if signedIn() && me() == uid;	only its owner may read it
 prog-seen	code	firestore.rules	hand in the Firebase console (which bypasses these rules)	whoever runs the project can open it there
-prog-long	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)); });	deleted with the account
+prog-long	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-long	code	chess.jsx	try{if(C)await C.signOut();}catch(e){}	signing out deletes nothing in the account
-prog-remove	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)); });	deleted with the account
+prog-remove	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-remove	code	chess.jsx	It is removed on your other devices too.	what the app says when an account is removed in Review
 nosync	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6e	checks that none of these is sent to the account
 only-imported	code	chess.jsx	ACCT_IDB='ct', ACCT_IDB_OS='acctgames'	kept in the browser's database
 only-imported	code	chess.jsx	const acctRefreshAll=(skip,opt)=>{	fetched again from the two sites
 only-pasted	code	chess.jsx	const PASTE_K='ct_pasted'	kept on the device
+only-pasted	code	chess.jsx	const k=pasteKeep(text,headers,res,_st.fen||'',_cut,undefined,{via:'play'	a game played here whose review was ended part way is kept in the same place (RV72)
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
@@ -94,6 +95,10 @@ only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',J
 only-askwhy	code	chess.jsx	const scanOn=devOn,askOn=devOn;	the app draws both for the account with the developer's mark and for no other
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
+alerts-later	code	chess.jsx	const ALERTS_DEFAULT=false;	not switched on: no page, no row in the menu
+alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]);	turned on, the phone's address goes into the account's own list
+alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list. Turning an alert off stops it at once and takes the address out of that alert's list only, so the page does not say that turning off removes it
+alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
 meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it
 meet-signedin	code	index.html	C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');	so does an online game
 game-what	code	index.html	const data={code:cd,status:'waiting',moves:[],result:null,chat:[],tc:tc||null,	the record of a game
@@ -104,7 +109,7 @@ game-where	code	index.html	await setDoc(doc(db,'games',code), build(code)); retu
 game-seen	code	firestore.rules	allow get: if signedIn() && (resource == null || isPlayerOf(resource.data) || resource.data.status == 'waiting');	the two players, and anyone with the code while it waits
 game-seen	code	firestore.rules	allow list: if false;	nobody can list the games
 game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a game with moves cannot be deleted by either player
-game-remove	code	index.html	upd[seat]={uid:uid,name:'Deleted player',photo:''};	the name and photo
+game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name and photo
 game-remove	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
 mm-what	code	index.html	{uid:u.uid,name:me.name,photo:me.photo,tc:tc||null,status:'waiting',t:Date.now()});	the entry in the list
@@ -165,7 +170,7 @@ call-why	code	chess.jsx	<video ref={vcRemoteRef}	the opponent's picture
 call-ip	code	chess.jsx	const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];	the STUN servers
 call-ip	code	chess.jsx	pc.onicecandidate=(ev)=>{if(ev.candidate){vcCandsRef.current.push(	the addresses are sent to the other side
 call-where	code	index.html	if(nc) ps.push(setDoc(doc(db,'games',id,'call','signal'), c, {mergeFields:Object.keys(c)}));	the call record of the game
-call-where	code	firestore.rules	allow read, delete: if isPlayerOf(game());	the two players
+call-where	code	firestore.rules	allow read, delete: if isPlayerOf(game()) && mine();	the two players; mine() is about one line of the alerts, which only its writer reads
 call-long	code	chess.jsx	const d={rtc:{from:cloudUser.uid,id:sess,offer:{type:offer.type,sdp:offer.sdp},answer:null,hangup:null,ts:Date.now()}};	the next call writes over it
 call-long	code	chess.jsx	C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid})}).catch(()=>{});}};	hanging up only marks it
 call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
@@ -205,7 +210,7 @@ pay-what	code	index.html	if(d.error){ done=true;	a payment is made on the page S
 pay-what	code	index.html	else if(d.url){ done=true; try{unsub();}catch(e){} resolve(); window.location.assign(d.url); }	Stripe's own page takes the card
 pay-what	code	index.html	const s1=onSnapshot(collection(db,'customers',u.uid,'subscriptions')	whether it is active
 pay-what	code	index.html	const s2=onSnapshot(doc(db,'ownerGrants',u.uid)	the note when we gave it
-pay-why	code	index.html	cb(subActive===true||granted===true);	Pro is on for either
+pay-why	code	index.html	cb(subActive===true||granted===true, sub);	Pro is on for either
 pay-why	code	index.html	C._proPortal = async function(){	Manage subscription
 pay-where	code	firestore.rules	match /customers/{uid} {\n      allow read: if signedIn() && me() == uid;	only its owner
 pay-long	page	https://github.com/invertase/stripe-firebase-extensions/blob/next/firestore-stripe-payments/POSTINSTALL.md	The extension will not delete any data from Cloud Firestore.	opened on 23 Dec 2026
@@ -235,7 +240,8 @@ svc-gemini	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC
 svc-protect	his	-	the terms of Firebase and Stripe protect the data at least as well as this page	Apple asks him to confirm this (guideline 5.1.1(i)); his answer 302 A of 23 Dec 2026 stands by it. What it rests on: Google's Firebase Data Processing and Security Terms and Stripe's own terms. Gemini is no longer named: no player's data goes to it (batch 18 SC4). GitHub, Google Fonts, Chess.com, Lichess and YouTube have no contract with him, so the page promises nothing for them
 svc-none	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 svc-none	none	chess.jsx index.html sw.js	document.cookie	no cookies of its own
-svc-none	code	chess.jsx	const SRV_REVIEW_DEFAULT=false;	the only thing that would send a notification is switched off
+svc-none	code	chess.jsx	const SRV_REVIEW_DEFAULT=false;	the notification that a review is ready is switched off
+svc-none	code	chess.jsx	const ALERTS_DEFAULT=false;	and so are the alerts (ON6)
 svc-none	code	index.html	const CT_VAPID_KEY='';	and has no key
 svc-none	code	sw.js	stockfish-18-lite-single.wasm	the engine is a file of the app
 svc-none	his	-	we do not sell your data	a promise of the operator
@@ -245,7 +251,7 @@ sec-rules	code	firestore.rules	match /users/{uid} {\n      allow get: if signedI
 sec-rules	code	firestore.rules	function isPlayerOf(d) { return signedIn()	games and calls
 out-all	code	chess.jsx	checked={outWipe}	the tick, on when the question opens
 out-all	code	chess.jsx	data-ct="acct-signout-gone"	the app names what is lost (AC13)
-out-all	code	chess.jsx	if(own&&own!==u.uid){	another account on the same device
+out-all	code	chess.jsx	if(own&&(own!==u.uid||docSeen('gone'))){	another account on the same device
 del-how	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home
 del-how	code	chess.jsx	data-ct="acct-delete"	Delete account
 del-ask	his	-	the address	from app-settings.json
@@ -254,6 +260,14 @@ cho-perm	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'
 cho-rights	his	-	he answers such letters	the law gives these rights; the page only says how to use them
 kids	his	-	the minimum age, and that he removes a child's account	his answer 302 A of 23 Dec 2026: the youngest age is 13
 changes	text	-	-	the check holds it: the date on the page is never older than the last change of its words
+cred-engine	code	stockfish-18-lite-single.js	 * License: GPLv3	the engine file's own header
+cred-engine	code	stockfish-18-lite-single.js	 * https://github.com/nmrugg/stockfish.js	and where it comes from
+cred-engine	page	https://github.com/official-stockfish/Stockfish	distributed under the GNU General Public License version 3; whoever passes it on includes the license and a pointer to the source code	opened on 24 Dec 2026
+cred-pieces	code	chess.jsx	const PIECE_SETS={classic:PIECE_IMG,merida:PIECE_MERIDA,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIAL};	the four drawn styles; the fifth, Symbol, is letters of the phone's own font
+cred-classic	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/cburnett: Colin M.L. Burnett, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
+cred-merida	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/merida: Armando Hernandez Marroquin, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
+cred-chessnut	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/chessnut: Alexis Luengas, Apache 2.0	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
+cred-spatial	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/spatial: Maurizio Monge, MIT	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 contact	his	-	the address	from app-settings.json
 d-updated	text	-	-	the day the words were last changed
 d-intro	code	index.html	C._deleteAccount = async function(){	the app does all of it
@@ -261,15 +275,18 @@ d-intro	code	chess.jsx	data-ct="acct-delete-go"	the button
 d-draft	text	-	-	goes when the last gap is filled
 d-open	code	app-settings.json	"address": "https://	the app is a website, so any browser opens it
 d-account	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home, beside the menu
-d-pro	code	chess.jsx	⚙ Manage subscription</button>	the button
-d-pro	code	chess.jsx	You have Pro. Open Manage subscription and cancel it first so you are not charged again.	the app says so too
+d-pro	code	chess.jsx	data-ct="acct-delete-manage" onClick={openPortal}	the button, in the question itself (AC14)
+d-pro	code	chess.jsx	Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.	the app says so too
+d-pro	code	chess.jsx	const doDeleteAccount=async()=>{if(subRuns||subWait)return;	while it runs a tap on Delete my account does nothing, and the button is off
 d-tap	code	chess.jsx	data-ct="acct-delete"	Delete account
 d-tap	code	chess.jsx	>Delete my account</button>	Delete my account
 d-google	code	index.html	try{ await reauthenticateWithPopup(u, provider); }	Google asks first
 d-google	code	index.html	if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;	closed: nothing is deleted
+d-again	code	chess.jsx	Nothing was deleted: Google could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.	the app's own words (AC19)
+d-again	code	index.html	fresh=isFinite(t)&&age>-60000&&age<4*60*1000;	a sign-in under four minutes old is enough, so signing in again first is what helps
 d-atonce	code	chess.jsx	setDelMsg('Your account and its data are deleted.');	the words
 d-atonce	code	chess.jsx	It cannot be undone. Google will ask you to confirm it is you.	the app says so before
-d-progress	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)); });	the whole document of the account
+d-progress	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	the whole document of the account
 d-queue	code	index.html	await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });	Quick match
 d-queue	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	Play nearby
 d-friends	code	index.html	await step('friendReqs from', function(){	sent
@@ -280,12 +297,13 @@ d-tournaments	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); retur
 d-tournaments	code	index.html	ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}));	joined
 d-invites	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	invites
 d-invites	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	call details
-d-games	code	index.html	upd[seat]={uid:uid,name:'Deleted player',photo:''};	name and photo
+d-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	name and photo
 d-games	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	messages
 d-signin	code	index.html	try{ await deleteUser(u); }catch(e)	last, and only when the rest is done
 d-device	code	chess.jsx	setTimeout(async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}},1200);	the device is cleared
 d-device	code	chess.jsx	const CT_WIPE_KEEP=new Set([	the settings that stay
-k-games	code	index.html	upd[seat]={uid:uid,name:'Deleted player',photo:''};	the name they show
+k-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name they show
+k-games	code	index.html	upd[seat].uid=uid; await updateDoc(ref, upd); }	where the database rules that are live refuse a seat without its user ID, the ID stays beside the new name (AC14); older deletions left it too
 k-games	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a played game is never deleted
 k-counts	none	index.html chess.jsx	_limits	nothing deletes them
 k-counts	his	-	we remove them when asked	he does it by hand until a helper does
@@ -297,11 +315,14 @@ k-google	page	https://firebase.google.com/support/privacy	180 days for a deleted
 k-google	page	https://ai.google.dev/gemini-api/docs/usage-policies	55 days	read through the search tool on 23 Dec 2026
 k-others	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	their statistics name each game by its two players
 k-devices	code	chess.jsx	function ctDeviceWipeKeys(){	the clearing is done on the device it runs on
+k-devices	code	chess.jsx	s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.	what the app says there, once it has read that the account is gone (AC15)
+k-devices	code	chess.jsx	data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});	the button in the Account sheet, there where the app itself found the account's document gone. Where Google's sign-in code drops the account first, at the start of the app, the sheet has only Sign in, so the page names the browser's own way too
 p-device	code	chess.jsx	data-ct="acct-signout"	Sign out
 p-device	code	chess.jsx	<span>Remove my data from this device. Recommended on a shared phone.</span>	the tick
 p-accounts	code	chess.jsx	aria-label="Manage accounts"	the gear
 p-accounts	code	chess.jsx	<button data-ct="acct-rm"	Remove
-p-pasted	code	chess.jsx	aria-label="Remove this pasted game"	the cross
+p-pasted	code	chess.jsx	aria-label={g.via==='play'?'Remove this game':'Remove this pasted game'}	the cross
+p-pasted	code	chess.jsx	['game-remove-yes','Remove'	the card then asks: Keep or Remove
 p-friend	code	chess.jsx	aria-label="Remove friend"	the cross
 p-nearby	code	chess.jsx	onClick={nearbyLeave}	Stop
 d-ask	his	-	the address, the number of days, and that he does it	the address from app-settings.json; the days are his answer 302 A of 23 Dec 2026: within 30 days

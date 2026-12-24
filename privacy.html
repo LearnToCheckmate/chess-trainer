@@ -113,12 +113,17 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="nosync">These are not in your account. They stay on this device, also when you are signed in:</p>
 <ul data-list="device">
 <li data-device="acctgames" data-s="only-imported">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
-<li data-device="ct_pasted" data-s="only-pasted">The games you paste into Review. The app cannot fetch these again.</li>
+<li data-device="ct_pasted" data-s="only-pasted">The games you paste into Review, and a game you played here if you ended its review part way. The app cannot fetch these again.</li>
 <li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
 <li data-device="ct_evalcache ct_anapart ct_acctwait" data-s="only-reviews">Your game reviews (the engine's work, move by move).</li>
 <li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
 <li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul>
+</div>
+
+<div class="kind">
+<h3>Alerts</h3>
+<p data-store="pushTokens" data-s="alerts-later">Alerts on your phone (a friend has moved, a friend challenges you) are not switched on yet. Once they are and you turn one on, the address that alerts reach your phone by is kept in your account until you sign out on that phone or delete your account.</p>
 </div>
 
 <h2>When you play or meet other people</h2>
@@ -245,6 +250,16 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <h2>Changes to this policy</h2>
 <p data-s="changes">When this policy changes, the date at the top of the page changes with it.</p>
+
+<h2>Credits</h2>
+<p data-s="cred-engine">The chess engine in the app is <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a>, by the Stockfish developers, in its form for browsers, <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>. Both are free software under the <a href="https://github.com/official-stockfish/Stockfish/blob/master/Copying.txt">GNU General Public License, version 3</a>. The two names lead to their source code.</p>
+<p data-s="cred-pieces">Four styles of pieces in the app were drawn by other people, who let everybody use them:</p>
+<ul>
+<li data-s="cred-classic"><b>Classic:</b> Colin M.L. Burnett. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
+<li data-s="cred-merida"><b>Merida:</b> Armando Hernandez Marroquin. License: <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GNU General Public License, version 2 or later</a>.</li>
+<li data-s="cred-chessnut"><b>Chessnut:</b> Alexis Luengas. License: <a href="https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt">Apache License 2.0</a>.</li>
+<li data-s="cred-spatial"><b>Spatial:</b> Maurizio Monge. License: <a href="https://github.com/maurimo/chess-art/blob/main/LICENSE">MIT License</a>.</li>
+</ul>
 
 <h2>Contact</h2>
 <p data-s="contact">Questions about your data or this policy? Write to us: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>. The <a href="./support.html">Support</a> page has answers to common questions.</p>

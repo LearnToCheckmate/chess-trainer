@@ -7,42 +7,76 @@
  ],
  "build": "auto",
  "situations": [
-  { "name": "the-table", "match": "^TC-WB3[a-l] " },
-  { "name": "kunal761", "match": "^TC-WB3[m-r] kunal761 " },
-  { "name": "se", "match": "^TC-WB3[m-r] se " },
-  { "name": "w812h375", "match": "^TC-WB3[m-r] w812h375 " },
-  { "name": "w1280h800", "match": "^TC-WB3[m-r] w1280h800 " }
+  {
+   "name": "the-table",
+   "match": "^TC-WB3[a-l] "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-WB3[m-r] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-WB3[m-r] se "
+  },
+  {
+   "name": "w812h375",
+   "match": "^TC-WB3[m-r] w812h375 "
+  },
+  {
+   "name": "w1280h800",
+   "match": "^TC-WB3[m-r] w1280h800 "
+  }
  ],
  "breaks": [
   {
    "name": "a-sentence-changed-and-nobody-read-its-proof",
    "patch": "breaks/518-a-sentence-changed-and-nobody-read-its-proof.diff",
    "why": "somebody writes that a photo is kept for a day; the proof beside the sentence still says it is not kept",
-   "mustFailIn": ["the-table"]
+   "mustFailIn": [
+    "the-table"
+   ]
   },
   {
    "name": "deleting-an-account-leaves-the-chat",
    "patch": "breaks/518-deleting-an-account-leaves-the-chat.diff",
    "why": "a later build stops removing a player's messages when the account goes, and the pages still say they go",
-   "mustFailIn": ["the-table"]
+   "mustFailIn": [
+    "the-table"
+   ]
   },
   {
    "name": "the-app-asks-an-address-the-page-does-not-name",
    "patch": "breaks/518-the-app-asks-an-address-the-page-does-not-name.diff",
    "why": "a later build sends something to a new service and nobody tells the privacy page",
-   "mustFailIn": ["the-table"]
+   "mustFailIn": [
+    "the-table"
+   ]
+  },
+  {
+   "name": "the-alerts-are-switched-on-and-the-page-says-they-are-not",
+   "patch": "breaks/518-the-alerts-are-switched-on-and-the-page-says-they-are-not.diff",
+   "why": "the day the alerts are switched on (ON6), the privacy page still says that they are not and that the app sends no notifications",
+   "mustFailIn": [
+    "the-table"
+   ]
   },
   {
    "name": "a-line-that-does-not-wrap",
    "patch": "breaks/518-a-line-that-does-not-wrap.diff",
    "why": "the delete page scrolls sideways on a phone",
-   "mustFailIn": ["kunal761", "se"]
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
   },
   {
    "name": "the-pages-are-not-kept-for-offline",
    "patch": "breaks/518-the-pages-are-not-kept-for-offline.diff",
    "why": "the worker no longer stores the pages, so with no network they do not open",
-   "mustFailIn": ["kunal761"]
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ]
 }
