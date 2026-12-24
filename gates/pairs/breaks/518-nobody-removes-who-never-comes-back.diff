@@ -1,0 +1,8 @@
+diff --git a/functions/index.js b/functions/index.js
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -582,3 +582,3 @@
+     for (let round = 0; round < 50; round++) {
+-      const q = await _fs().collection("nearby").where("at", "<=", old).limit(200).get();
++      const q = await _fs().collection("nearby").where("at", "<=", 0).limit(200).get();
+       const done = await Promise.allSettled(q.docs.map((d) => d.ref.delete({lastUpdateTime: d.updateTime})));
