@@ -2618,11 +2618,22 @@ As a player on a short phone, the puzzle board fills the width, and a hint, a wr
 - At 320x568 and 375x667 the Puzzles board is the full width. (TC-R216c)
 - The wrong-move note is the white bubble above the board; it stays until its close or the next thing the app says (batch 18 LY26; it was an overlay that faded), and the motif and level live behind the Hint, in its bubble. (TC-R216d)
 
+### US-R407 On an iPad held upright the pages without a board fill the screen
+*Added in batch 18 (#557, builder seats B20 and B7), jobs/ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23 (LY38), his answer A on question 283 of Wed 23 Dec 2026 ("yes, the pages without a board fill an upright iPad"), on the picture the Desk holds for that question. These pages kept their phone size, so half of the iPad stayed empty and the words were small.*
+As a player with an iPad held upright, I see Home, Discover, New game, every list and every sheet as large as the screen lets them be.
+- A page keeps its order and its look and is drawn larger, up to half as large again (New game 60 percent); no word on it is under 14 points. (TC-LY38a, TC-LY38b, TC-LY38f)
+- It uses at least 80 percent of the height of the screen, or everything it has is in view; nothing scrolls that did not scroll before. (TC-LY38c, TC-LY38d)
+- What I read is never wider than 680 points. (TC-LY38e)
+- On Home the streak card and the blue card under it do not touch. (TC-LY38g)
+- Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
+- New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
+- Puzzles' map fills the width. (TC-LY38k)
+- On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
 As a player on a computer, Home looks like the single centred column I like at any window size, and fits the window without scrolling.
 - The four tiles are one 2x2 grid in one column centred on the window. (TC-R217a)
-- The column is at most 660 wide. (TC-R217b)
+- The column is at most 660 wide; on an iPad held upright it is drawn larger, up to the screen less 20 (US-R407). (TC-R217b)
 - Home fits the window height: scaled down to 85 percent, then the compact column, which scales too. (TC-R217c)
 - His phone is unchanged. (TC-R217d)
 - Discover takes the upright layout on a computer window, its tiles filling down to the tab bar (DSK-06). (TC-R217e)
