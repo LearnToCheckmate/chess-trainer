@@ -1,0 +1,70 @@
+{
+ "job": "the-app-works-offline-and-says-what-needs-a-connection-2026-12-23--one-set",
+ "about": "WB12, the one set (batch 18, B12; the lead's order of 23 Dec 2026 on the landing: a new page with the old app, or the reverse, must open everything or not happen at all): the page, app.js and lessons.js of a build are handed out together. sw.js decides once, when the app is opened - the new three if all are whole within 3 s, else the kept three, and the new ones at the next open. Graded by gate 161's TC-WB12p to s, which run the real sw.js in node (gates/drive/worker.js, the one stand-in gates 490 and 513 read it through too): each of the three files late in turn, the lessons asked for after the new build is whole with the worker awake and with the worker stopped in between, a set that never came whole, two openings at once, and the first run behind the worker he has now. The defect itself, each file decided for itself, is the gate's control record (the worker of b60a8ba4: 18 of 29 red). NOT COVERED, said rather than implied: a real browser's worker and its timing (gates 490 and 513 open the app with the real worker and no network; a new build over a slow line is not driven there), Safari, the very first open after the landing while the worker he has now still answers (each file for itself, as that worker does), two tabs of one phone on two builds, and a phone with no room whose worker is stopped between the page and its files.",
+ "gate": "gates/regress/161-sw-slow-line-serves-cache.js",
+ "checks": [
+  "^TC-WB12[pqrs] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "one file late",
+   "match": "^TC-WB12p "
+  },
+  {
+   "name": "asked for after the new build is whole",
+   "match": "^TC-WB12q "
+  },
+  {
+   "name": "a set that never came whole, and two openings at once",
+   "match": "^TC-WB12r "
+  },
+  {
+   "name": "behind the worker before this one",
+   "match": "^TC-WB12s "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-new-file-is-put-into-the-set-in-use",
+   "patch": "breaks/161-a-new-file-is-put-into-the-set-in-use.diff",
+   "why": "the defect itself in one line: each file of a new build is stored into the set in use as it comes in, so on a slow line the page of one build stands beside the app of another",
+   "mustFailIn": [
+    "one file late"
+   ]
+  },
+  {
+   "name": "a-file-asked-for-later-is-of-the-newest-build",
+   "patch": "breaks/161-a-file-asked-for-later-is-of-the-newest-build.diff",
+   "why": "what a page asks for later comes from the newest whole build, not from the page's own: lessons of the new build under the old app",
+   "mustFailIn": [
+    "asked for after the new build is whole"
+   ]
+  },
+  {
+   "name": "a-set-that-is-not-whole-is-handed-out",
+   "patch": "breaks/161-a-set-that-is-not-whole-is-handed-out.diff",
+   "why": "a set the line broke off counts as whole, so the app opens on a page whose files are not there",
+   "mustFailIn": [
+    "a set that never came whole, and two openings at once"
+   ]
+  },
+  {
+   "name": "two-openings-ask-the-server-twice",
+   "patch": "breaks/161-two-openings-ask-the-server-twice.diff",
+   "why": "two pages opened together each ask the server for the whole app",
+   "mustFailIn": [
+    "a set that never came whole, and two openings at once"
+   ]
+  },
+  {
+   "name": "the-old-workers-copies-of-the-app-stay",
+   "patch": "breaks/161-the-old-workers-copies-of-the-app-stay.diff",
+   "why": "the four copies the worker before kept file by file stay on the phone for ever beside the set",
+   "mustFailIn": [
+    "behind the worker before this one"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

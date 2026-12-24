@@ -3206,6 +3206,15 @@ As a player whose game is still going, or has just ended, the grade of its last 
 - A review made on the server says the same. (TC-RV73f)
 - It takes no time to speak of: of my 42 reviewed games two ask for one search each; of the moves of a game in progress 1 in 60 leaves one reply and 1 in 20 is such a slip, one search of about three seconds on my phone. (measured, claude/agents/RV52-forced-reply-557.md)
 
+*Its second half, batch 18 (#557, seat B6), his answer A to question 290 on Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what changed. The final read of the batch, RW4: 42...Qg3+ of one of his own games was still a Mistake in the review his phone kept, Excellent in a new review of the same game, and its drill card stayed.*
+As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
+- The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
+- Only a milder grade comes of it: no move reads worse than before. (TC-RV73l, TC-RV73n)
+- One line on the summary says what changed, my own move first: "Looked again: 42...Qg3+ is Excellent, not a Mistake." Two moves are named, more are counted, and where nothing changed there is no line. (TC-RV73j, TC-RV73n)
+- The counts on the summary and the game's stored counts follow, and the saved card of a move that is no slip any more leaves my mistakes drill; a card whose move is still a Mistake takes its new grade and words and keeps its place in the drill. (TC-RV73k, TC-RV73o)
+- It happens once. The answers are kept with the review, the next opening searches nothing, and a review whose numbers ask nothing is left exactly as it is. A look I walk away from is made the next time. (TC-RV73i, TC-RV73p)
+- Not for a game in progress, whose review is searched again as it grows.
+
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
 As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.
@@ -3506,6 +3515,7 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 - Fetching games, friends, online games, a scan and signing in each say in one line that they need a connection, with Try again. Nothing waits for ever, also when the phone shows a signal and nothing comes through. (TC-WB12)
 - Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
 - A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
+- The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. (TC-WB12p-s) *Added by the lead's order of 23 Dec 2026 on the landing.*
 ### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
 *Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
 As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
@@ -3777,6 +3787,7 @@ As a player who plays on Chess.com and looks at my games here, I find my games, 
 - The download button on the Add games row fetches, and the row stays as it is. (TC-RV70h, TC-RV70i)
 - My accounts keep their order while they are refreshed. (TC-RV70j)
 - A game I open far down the list and close leaves me where I was. (TC-RV70k)
+- A row I opened in Add games is folded when I come back, and the game I was reading further down still stands where I left it, from Home and from another tab. (TC-RV57c)
 
 ### US-R389 My own account stays on the list on both my phones
 *Added in batch 18 (#557, builder seat B1), jobs/his-own-account-stays-in-the-list-on-both-phones-2026-12-23 (AC18), from the final read of the batch (finding ACCOUNT2-5, tried in node). When my two phones' lists added up to more than eight, the rule that keeps eight knew two kinds of account, marked as someone else's or not. On a phone whose box held a friend's name my own account stood with the friends I had not been asked about, and being followed first it was the one put out, also when I had said it is mine. The mark then took it off my other phone too, with its games, though its name stood in the box there.*

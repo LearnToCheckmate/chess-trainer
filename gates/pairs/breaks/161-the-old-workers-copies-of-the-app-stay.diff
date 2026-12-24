@@ -1,0 +1,8 @@
+diff --git a/sw.js b/sw.js
+index 68cad2cf..ddb0f3bc 100644
+--- a/sw.js
++++ b/sw.js
+@@ -108,3 +108,2 @@ self.addEventListener('activate', (e) => {
+       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.startsWith(SETS)).map((k) => caches.delete(k))))
+-      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET).map((u) => c.delete(u))))   // the worker before this one kept the app here, file by file
+       .catch(() => {}).then(() => self.clients.claim())
