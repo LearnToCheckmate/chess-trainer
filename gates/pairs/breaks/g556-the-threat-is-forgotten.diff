@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 50d428b..ca8bd5e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4428,3 +4428,3 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
+     return what&&!oth?[cs+', and '+what]:[cs].concat(rest).slice(0,2);}
+-  const _r=F&&F.after.line.ucis[0],T=ctx.prev&&ctx.prev.fx&&!(_r&&_r.slice(2,4)===rtSq(mv.tr,mv.tc)&&seeSq(post,mv.tr,mv.tc,Ot)>=1)?fxThreatSay(ctx.prev.fx,pos,mv,num,V):null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
++  const _r=F&&F.after.line.ucis[0],T=ctx.prev&&ctx.prev.fx&&!(_r&&_r.slice(2,4)===rtSq(mv.tr,mv.tc)&&seeSq(post,mv.tr,mv.tc,Ot)>=1)?null:null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
+   /* the slip before says '...Qe3, attacking your knight on d3' where that explains the threat (rtNewHit), and so does the move itself */

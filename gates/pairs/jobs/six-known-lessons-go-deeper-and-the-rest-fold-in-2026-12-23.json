@@ -1,0 +1,58 @@
+{
+ "job": "six-known-lessons-go-deeper-and-the-rest-fold-in-2026-12-23",
+ "about": "LS42 (#557, batch 18 B9; his answer A on question 286, 23 Dec 2026, part 3; the second app audit's B2-14 and its recheck; the lead's word of 24 Dec 2026 on two of the 21). Seven lessons that repeated another go four to six moves past the point where it stops: the Najdorf, the Dragon, the Berlin, the Exchange Ruy López, the French Advance, the Two Knights and the Falkbeer. Fourteen are a line of the lesson that had their moves; LIB_FOLDED says which, and the days, the trainer's marks, the place, the last lesson, the coach's plan, the filter and a game's way to its lesson read it. Gate 590 reads in Node, with the app's own functions, the library and its counts, the lines, no repeat, the table, the notes against their boards (gate 526's readers), an account that learned each of the 21, the last lesson's 173 numbers, the places, the filter and the Book count, and the app's own engine's readings at depth 18 (gates/fixtures/590-engine-depth-18.json, made on 24 Dec 2026; a taught move without one is red) of every taught move of the seven and of the Ruy López's line and of each line's end; and on the screen at 375x761 with his insets and at 320x568 the three pages, the filter, the seven lines to their end, and the account on a phone. NOT covered: whether a reason is a good one for a beginner (a second reader's), his own phone.",
+ "gate": "gates/regress/590-seven-lessons-go-deeper-and-fourteen-are-a-line-of-their-parent.js",
+ "checks": ["^TC-LS42[a-r] "],
+ "build": "auto",
+ "situations": [
+  {"name": "159 lessons", "match": "^TC-LS42a "},
+  {"name": "seven go deeper", "match": "^TC-LS42b "},
+  {"name": "no lesson repeats another", "match": "^TC-LS42c "},
+  {"name": "fourteen are lines", "match": "^TC-LS42d "},
+  {"name": "notes and boards", "match": "^TC-LS42[ef] "},
+  {"name": "names and move orders", "match": "^TC-LS42g "},
+  {"name": "the account that learned each", "match": "^TC-LS42[hi] "},
+  {"name": "the last lesson", "match": "^TC-LS42j "},
+  {"name": "the place in a lesson", "match": "^TC-LS42k "},
+  {"name": "the old name in the filter", "match": "^TC-LS42l "},
+  {"name": "the Book count", "match": "^TC-LS42m "},
+  {"name": "every taught move by the engine", "match": "^TC-LS42n "},
+  {"name": "the pages on the screen", "match": "^TC-LS42o "},
+  {"name": "the filter on his phone", "match": "^TC-LS42p "},
+  {"name": "the seven on the screen", "match": "^TC-LS42q "},
+  {"name": "the account on his phone", "match": "^TC-LS42r kunal761 account"}
+ ],
+ "breaks": [
+  {
+   "name": "the-tree-before",
+   "patch": "breaks/590-the-tree-before.diff",
+   "why": "the library as it was: the fourteen are lessons of their own again and the seven stop where the other lesson stops, so 21 lessons only repeat another",
+   "mustFailIn": ["159 lessons", "seven go deeper", "no lesson repeats another", "names and move orders", "the pages on the screen"]
+  },
+  {
+   "name": "the-days-stay-under-the-old-name",
+   "patch": "breaks/590-the-days-stay-under-the-old-name.diff",
+   "why": "the re-keying of the days does not read the table: what was learned as French: Winawer is on no line of the French Defense",
+   "mustFailIn": ["the account that learned each", "the account on his phone"]
+  },
+  {
+   "name": "the-last-lesson-is-another-one",
+   "patch": "breaks/590-the-last-lesson-is-another-one.diff",
+   "why": "the stored number of the last lesson is not moved, so Continue opens another lesson than the one he left",
+   "mustFailIn": ["the last lesson", "the account on his phone"]
+  },
+  {
+   "name": "the-filter-forgets-the-old-names",
+   "patch": "breaks/590-the-filter-forgets-the-old-names.diff",
+   "why": "the filter looks at names and ideas only: Winawer finds nothing",
+   "mustFailIn": ["the old name in the filter", "the filter on his phone"]
+  },
+  {
+   "name": "a-taught-move-that-loses-a-piece",
+   "patch": "breaks/590-a-taught-move-that-loses-a-piece.diff",
+   "why": "the Najdorf's last move takes the pawn on g4 with the knight, a natural move that loses the knight to the f-pawn, where it taught 11...b5",
+   "mustFailIn": ["every taught move by the engine"]
+  }
+ ],
+ "timeoutSec": 1800
+}

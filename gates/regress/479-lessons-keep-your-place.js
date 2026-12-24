@@ -155,7 +155,7 @@ async function lines(){const b=await L.launch({geo:'kunal761',name:'g479-lines',
   const T=A+'Italian Game, Two Knights Defense: ';
   try{await D.openLesson(b,'Openings',/^Italian Game$/);await D.startDemoPaused(b);await D.toEnd(b);await D.pickLine(b,/Two Knights Defense$/,{after:100});/* LS37: its first card is closed by its button */if(await PLAYING(b)==='\u23F8')await D.tapBtn(b,/^Play or pause$/,150);
     await D.toEnd(b);await D.tapBtn(b,/^(\u270B Now I'll try it|Now I'll try it)$/,700);for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4']]){await b.move(f,t,1200);await b.settle(400);}s=await see(b);await restart(b);await cont(b);r=await see(b);await b.move('f3','g5',1200);await b.settle(500);after=await note(b);own=String(v.notes[6]||'').trim();}catch(e){err=short(e);}
-  const lc=own?own.charAt(0).toLowerCase()+own.slice(1).replace(/\.$/,''):'?';
+  const lc=own?(/^(?:Black|White)\b/.test(own)?own:own.charAt(0).toLowerCase()+own.slice(1)).replace(/\.$/,''):'?';   /* RE-KEYED batch 18 B8: after the colon a note goes on in small letters, but Black and White are names and keep their capital (LS33, noteOn) */
   say(!err&&!!s&&/^4 of 6 /.test(s.note)&&sameSee(s,r)&&after.includes(lc)&&/^5 of 6 \u00b7 \u2713 Ng5, correct/.test(after),T+'TC-LS18k three moves into practice, '+tell(s)+'; Continue after a restart '+tell(r)+'; then 4.Ng5 is praised with that line\'s words: "'+after.slice(0,110)+'"',{err,want:lc});
   // l: the king answers for himself
   const Q=A+'Queen Mate: the Box Method: ';err=null;s=r=null;let lit=null,n2='';const box=library().find(o=>o.name==='Queen Mate: the Box Method');

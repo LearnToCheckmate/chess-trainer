@@ -71,8 +71,10 @@ L.run(async()=>{
       because FitLine measured before the scale landed. Measured on the fix (trial a017c3eaa6ec), the room at every phone width: se 162,
       w360 186, kunal 184, short375 194, kunal761 164, 390 171 - the long words fit at all of them at 1x. So THE SHORT BRANCH IS DRIVEN BY
       LARGER TEXT: case 'se125' is se with every text x1.25 (gates/drive/textscale.js, as gate 241), where the long words are 201.3 px
-      against 162 and the short caption must show. Its lines are the same TC-R224o caption lines; the puzzle-row lines run at 1x only. */
-   const CASES=[{tag:'kunal761',geo:'kunal761',S:1,want:LONG},{tag:'se',geo:'se',S:1,want:LONG},{tag:'se125',geo:'se',S:1.25,want:SHORT}];
+      against 162 and the short caption must show. Its lines are the same TC-R224o caption lines; the puzzle-row lines run at 1x only.
+      AND BACK TO SHORT [batch 18 WB6, #557 B5]: Home is not scaled at 320x568 any more (every word is drawn at the size it says), so the caption's room there is its own 136 again, short of the 161.2 of
+      long words, and se reads the short ones at 1x too. The long branch is held by kunal761 and by se turned to 375 wide. */
+   const CASES=[{tag:'kunal761',geo:'kunal761',S:1,want:LONG},{tag:'se',geo:'se',S:1,want:SHORT},{tag:'se125',geo:'se',S:1.25,want:SHORT}];
    const TS=require('../drive/textscale');
    const caps=(b)=>b.page.evaluate((LONG)=>{const o={};for(const k of ['learn','puzzle','analyze','play']){const e=document.querySelector('[data-ct="tile-sub-'+k+'"]');if(!e){o[k]=null;continue;}
        const cs=getComputedStyle(e),bt=e.closest('button'),bcs=getComputedStyle(bt),r=e.getBoundingClientRect();
@@ -92,7 +94,7 @@ L.run(async()=>{
     const others=['puzzle','analyze','play'];
     L.say(others.every(k=>whole(c[k]))&&others.every(k=>c[k]&&d&&c[k].tileH===d.tileH),tag+' TC-R224o TXT-32 the other three captions are whole too and all four tiles are one height ('+['learn',...others].map(k=>c[k]&&c[k].tileH).join(', ')+'), so the caption cost Home no height',c);
     /* a new width is measured again, both ways (a caption decided once at the first paint would keep the wrong words after a turn or a resize) */
-    const other=L.geoIs(geo,320,568)?{w:375,h:761,want:CS.S===1?LONG:SHORT}:{w:320,h:568,want:LONG};   /* #553: at 1x the long words fit at both widths now; at x1.25 at neither (201 against 164 at 375) */
+    const other=L.geoIs(geo,320,568)?{w:375,h:761,want:CS.S===1?LONG:SHORT}:{w:320,h:568,want:SHORT};   /* WB6: at 1x the long words fit at 375 (161 against 164) and not at 320 (136); at x1.25 at neither (201 against 164 at 375). It was LONG at both from #553 to batch 18 */
     await b.page.setViewportSize({width:other.w,height:other.h});await b.settle(700);const c2=await caps(b);
     await b.page.setViewportSize({width:L.GEOS[geo].w,height:L.GEOS[geo].h});await b.settle(700);const c3=await caps(b);
     L.say(!!c2.learn&&c2.learn.text===other.want&&whole(c2.learn)&&!!c3.learn&&c3.learn.text===WANT[geo]&&whole(c3.learn),tag+' TC-R224o TXT-32 the caption follows the width: at '+other.w+' wide it reads "'+(c2.learn&&c2.learn.text)+'", and back at '+L.GEOS[geo].w+' "'+(c3.learn&&c3.learn.text)+'", whole both times',{c2:c2.learn,c3:c3.learn});
@@ -121,7 +123,7 @@ L.run(async()=>{
      that live in states this gate does not render (the drill header, the Coach line, the locked-style line, the analysing line, the
      Journey back, the rank unlock) are read from the bundle: each old wording gone AND its replacement present, so a bundle that lost
      the line entirely cannot pass. */
-  const TXT=[['TXT-21 the mistakes drill is named as its button is' /* RE-KEYED batch 18 HM21 (rows 57 and 58 of the word table): the page is titled with the words on the button that opens it, and its count box says Your mistakes; it was the other way round (Mistakes drill kept, Your mistakes gone) */,['Mistakes drill','slipped on in your games'],['Your mistakes','Practice your mistakes: ']],
+  const TXT=[['TXT-21 the mistakes drill is named as its button is' /* RE-KEYED batch 18 HM21 (rows 57 and 58 of the word table): the page is titled with the words on the button that opens it, and its count box says Your mistakes; it was the other way round (Mistakes drill kept, Your mistakes gone) */,['Mistakes drill','slipped on in your games'],['Your mistakes','Practice mistakes: ']],
     ['TXT-22 brilliant move in sentences, Brilliant only as the grade',['Missed Brilliants','a Brilliant was on the board','Brilliancies'],['Missed brilliant moves','a brilliant move was on the board','Brilliant moves']],
     ['TXT-23 one spelling (colors) and Style for the sets',['Board colours','Colours &','are Pro skins','is a Pro skin'],['Board colors','Look and feel','are Pro styles','is a Pro style']]   /* #555 AUD-H06: Home's look button reads Look and feel (was Colors & pieces) */,
     ['TXT-27 Journey for the screen, rank for the ladder',['Back to Roadmap','tap any tier','next puzzle tier'],['Back to Journey','All ranks unlocked','next puzzle rank']],

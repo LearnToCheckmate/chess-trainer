@@ -52,9 +52,9 @@ async function scaled(w,h,sc,opts){
   if(opts.frac)L.say(Math.abs(vp.root-Math.round(vp.root))>0.1,tag+': TC-R219 PRECONDITION 100dvh is fractional here (#root '+vp.root+' against clientHeight '+vp.ch+') - the condition MOV-01 needs',vp);
   else L.note(tag+': #root '+vp.root+', clientHeight '+vp.ch+' (whole-number viewport; read as a size)');
   if(!(await openReview(b,tag))){await b.close();return;}
-  const graph=await b.page.evaluate(()=>!!document.querySelector('[data-ct="eval-graph"]'));
+  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});const graph=gr.on||(gr.slot!=null&&gr.slot<24);   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
   const s0=await sample(b,400);const w0=s0[s0.length-1];
-  L.say(w0>100&&graph,tag+': TC-R219 PRECONDITION the board is found ('+w0+') and the eval graph is on',{w0,graph});
+  L.say(w0>100&&graph,tag+': TC-R219 PRECONDITION the board is found ('+w0+') and the eval graph is on'+(gr.on?'':', or has no room ('+gr.slot+' over the board, 24 needed)'),{w0,gr});
   let prev=w0,all=[];
   for(let i=0;i<(opts.taps||2);i++){
     const p0=await curPly(b);const pr=sample(b,3000);await b.page.waitForTimeout(30);
@@ -86,13 +86,13 @@ async function sideways(geo){
   const dc=a.cnt&&c.cnt?Math.max(Math.abs(a.cnt.l-c.cnt.l),Math.abs(a.cnt.w-c.cnt.w)):99;
   L.say(dc<0.5,tag+': TC-R219d the counter itself keeps its box ('+JSON.stringify(a.cnt)+' -> '+JSON.stringify(c.cnt)+')',{a:a.cnt,c:c.cnt});
   const rd=()=>b.page.evaluate(()=>{const g=(k)=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:Math.round(r.top*100)/100,h:Math.round(r.height*100)/100};};
-    return {why:g('rev-why')||g('rev-compact') /* #557 RV42 (take 4): sideways the explanation is in its bubble (opened on a tap) and the band that holds its place is rev-compact - the move and the three best moves; it is what must keep one height */,graph:g('eval-graph'),strip:g('strip-row'),cmp:!!document.querySelector('[data-ct="rev-cmp"]')};});
+    return {why:g('rev-why')||g('rev-compact') /* #557 RV42 (take 4): sideways the explanation is in its bubble (opened on a tap) and the band that holds its place is rev-compact - the move and the three best moves; it is what must keep one height */,graph:g('eval-graph'),strip:g('strip-row')||g('rev-list') /* RE-KEYED [#557 LY40, batch 18 B20; jobs/review-on-ipad-sideways-and-computer-2026-12-23, his A on question 285: the moves are written once]: in a computer's window 600 tall or taller the one line strip is not drawn and the full list stands in its place under the graph, so it is the list's top that must not move there; on a phone held sideways it is the strip, as before */,cmp:!!document.querySelector('[data-ct="rev-cmp"]')};});
   const rows=[];for(const n of [0,1,2,3,4,5,6]){await R.goPly(b,n);await b.settle(400);rows.push({n,...(await rd())});}
   const k=(f)=>[...new Set(rows.map(f))];
   const wh=k(r=>r.why&&r.why.h),gt=k(r=>r.graph&&r.graph.t),st=k(r=>r.strip&&r.strip.t);
   L.note(tag+': comparison strip rendered at plies '+rows.filter(r=>r.cmp).map(r=>r.n).join(',')+' of 0..6');
   L.say(rows.every(r=>r.why)&&wh.length===1,tag+': TC-R219e the explanation box keeps one height at plies 0..6 (heights '+wh.join('/')+')',rows.map(r=>[r.n,r.why&&r.why.h]));
-  L.say(rows.every(r=>r.strip)&&st.length===1&&(gt.length===1),tag+': TC-R219e and the eval graph and the move strip under it do not move (graph tops '+gt.join('/')+', strip tops '+st.join('/')+')',rows);
+  L.say(rows.every(r=>r.strip)&&st.length===1&&(gt.length===1),tag+': TC-R219e and the eval graph and the moves under it (the strip; in a computer\'s window the full list) do not move (graph tops '+gt.join('/')+', tops of the moves '+st.join('/')+')',rows);
   L.say(b.errs.length===0,tag+': TC-R219 zero app errors',b.errs.slice(0,3));await b.close();
 }
 // (C) MOV-05: the sideways lesson in practice - Flip, Hints and Try again keep their place after the first correct move

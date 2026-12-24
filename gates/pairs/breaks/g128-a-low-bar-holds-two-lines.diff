@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 417ed89a..c8097a67 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13773,7 +13773,7 @@ function AppMain(){
+      LY37: barAt.h IS THE ONE NUMBER THAT SAYS HOW TALL A PLAYER'S BAR IS (46 stands for 46 and more); what the bar holds and how large its picture is follow from it. padBar and the floors beside it in pBar only
+      ask for a height. */
+   const [barAt,setBarAt]=useState({h:46,w:0}),barLow=barAt.w;
+-  useLayoutEffect(()=>{if(mode!=='play'&&!inReview)return;const e=document.querySelector('[data-ct="pbar-bottom"]'),h=e?Math.min(46,e.offsetHeight):0;if(!h)return;const w=h<40?e.clientWidth:0;if(h!==barAt.h||w!==barAt.w)setBarAt({h,w});});
++  useLayoutEffect(()=>{if(mode!=='play'&&!inReview)return;const e=document.querySelector('[data-ct="pbar-bottom"]'),h=e?Math.min(46,e.offsetHeight):0;if(!h)return;const w=0;if(h!==barAt.h||w!==barAt.w)setBarAt({h,w});});
+   /* #550 formatting audit FMT-A-08/B-05 (Kunal's pick 12 Nov): TWO GUTTERS. A page with no board keeps its content 12 from each screen edge on a
+      phone upright (the Discover lists, Puzzles and the Review list sat 3.8 in, Home 18, the gallery and Play setup 16, the summary 18 and 14);
+      board screens keep the board edge to edge and their rows 4 in. _npG is that page width (gate 139 TC-R215n). FMT-A-09 with it: Home's

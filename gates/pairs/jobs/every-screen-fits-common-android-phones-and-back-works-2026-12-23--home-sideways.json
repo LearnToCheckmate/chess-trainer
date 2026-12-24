@@ -1,0 +1,34 @@
+{
+ "job": "every-screen-fits-common-android-phones-and-back-works-2026-12-23",
+ "about": "WB6, the lead's note of 23 Dec 2026: held sideways on a phone with side strips, the row of the game in progress ran under the account button beside its clock, because the row was placed from the window's edge and the button from the strip's. Gate 329 reads it on his phone's size with its real edges (812x375, 47 at each side) and on 667x375 without any.",
+ "gate": "gates/regress/329-home-sideways-one-screen.js",
+ "checks": [
+  "TC-R555hs-[b-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his-phone-with-its-strips",
+   "env": {
+    "CT_G329_GEOS": "w812h375"
+   }
+  },
+  {
+   "name": "667x375-no-strips",
+   "env": {
+    "CT_G329_GEOS": "w667h375"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "home-runs-into-the-strips",
+   "patch": "breaks/329-home-runs-into-the-strips.diff",
+   "why": "Home sideways keeps 12 from the window's edges whatever the strips are, so the row and its clock end under the account button and the cards begin in the left strip",
+   "mustFailIn": [
+    "his-phone-with-its-strips"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

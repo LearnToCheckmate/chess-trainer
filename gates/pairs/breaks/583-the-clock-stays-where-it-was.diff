@@ -1,9 +1,9 @@
 diff --git a/index.html b/index.html
-index cf4794b..ac95036 100644
+index db146473..9704875c 100644
 --- a/index.html
 +++ b/index.html
-@@ -840,3 +840,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -842,3 +842,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
--        const moved=!!(me.on&&me.on.streak)&&me.off!==_aOff();   /* ON7: under another clock than when it was last written: at once, not once a day */
-+        const moved=false;   /* ON7: under another clock than when it was last written: at once, not once a day */
+-        let moved=false; if(me.on&&me.on.streak) try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)), d=sn.exists()?(sn.data()||{}):{}; moved=_aLists(d).streak.indexOf(me.tok)>=0&&d.off!==_aOff(); }catch(e){}   /* ON7: the account has another clock than this phone's: at once, not once a day */
++        let moved=false; if(false) try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)), d=sn.exists()?(sn.data()||{}):{}; moved=_aLists(d).streak.indexOf(me.tok)>=0&&d.off!==_aOff(); }catch(e){}   /* ON7: the account has another clock than this phone's: at once, not once a day */
          if(!_aAny(me.on)||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;

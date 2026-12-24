@@ -82,6 +82,12 @@
 // unreachable the gate goes red rather than scrolling around the defect.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib.js');const Z=require('../drive/puzzles');
+// ── TWO BLOCKS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 425 s: some forty browsers one
+// after another, nearly all of it fixed settles with the machine idle. Each block goes on gates/drive/stage.js now, two wide, in the order they always ran in, each
+// browser with its own store, through the same steps and settles; a block that walks its sizes itself still does. Block H, which asks the tree's own functions and opens
+// no browser, stays where it was. No line reads two blocks together. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+// (The stage is made before the line below wraps L.launch, so a browser opened through that wrapper is still known to the block that opened it.)
+const ST=require('../drive/stage')(L,{width:2});
 /* #550 a41: the Home pass re-grades every stored card that carries no win-chance grade and drops those that are no longer a Blunder or
    Mistake - so this gate's fixture cards (each a real position whose 'played' move may still leave the side winning) were thinned out
    before the drill opened ("1 of 3" where 5 were seeded). The re-grade is gate 134's subject; here every seeded card is marked as already
@@ -99,7 +105,7 @@ const rows=(label)=>FENS.map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:17
 // #550 item (21): every brilliant store here seeds ct_bril_lib '0', so the tile starts the drill on all its cards as these arms
 // expect; with the library on, a store of two kinds opens the chooser instead (gate 118 covers that).
 const DRILLS=[
-  {k:'mistakes',   enter:/find the move you missed/,        store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'},                                 counter:/Your mistakes|Practice your mistakes/},
+  {k:'mistakes',   enter:/find the move you missed/,        store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'},                                 counter:/Your mistakes|Practice mistakes/},
   {k:'brilliant',  enter:/can you spot them again\?/,       store:{ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'},      counter:/Your brilliant moves/},
 ];
 const GS=[{n:'kunal761',g:L.GEOS.kunal761},{n:'320x568',g:L.GEOS.se}];
@@ -162,6 +168,7 @@ async function tap(b,ct,wait){const r=await reach(b,ct);if(!r.hit)return r;
   await b.page.mouse.click(r.cx,r.cy);await b.page.waitForTimeout(wait==null?600:wait);return r;}
 
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   // #553 B2 [jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04]: CT_G72_ONLY=M runs block M (TC-R181) alone,
   // for the pairs grader; CT_G72_M_GEOS lists block M's geometries as GEOS names or WxH (default L.TA7, THE DRILL SEVEN, as before).
   // batch 18 #557 B14 (PZ13): CT_G72_ONLY=I runs block I (TC-R97, the brilliant drill's hint and the board's taps) alone, the same way.
@@ -171,7 +178,7 @@ L.run(async()=>{
   if(G72!=='D'){   /* blocks A to C, which a block D only run skips (their names are their own: BAD and PLAYABLE are read inside block B alone) */
   L.note('GEOMETRIES: '+GS.map(x=>x.n).join(', ')+'   [R19 settled 375x761 as the device; TC-R47 says 375x730 and that is the figure R19 corrects]');
   L.note('INPUTS: '+DRILLS.length+' drills x '+GS.length+' geometries, queue of '+N+' cards each');
-  for(const d of DRILLS){
+  for(const d of DRILLS)ST.play('A '+d.k,async()=>{
     for(const G of GS){
       const tag=d.k+' @ '+G.n;
       const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-prev-'+d.k+'-'+G.n,store:d.store});
@@ -269,6 +276,7 @@ L.run(async()=>{
       await b.close();
     }
   }
+  );
 
   /* ===== BLOCK B: THE INPUT CLASS THAT WAS MISSING, AND IT IS WHY BLOCK A COULD NOT SEE THE VETO =====
      Block A seeds five rows that are ALL playable, so `the raw queue index` and `the position among the
@@ -290,6 +298,7 @@ L.run(async()=>{
     {fen:'4k3/8/8/8/8/4Q3/8/4K3 w - - 0 1', uci:'e3e7',      label:'Blunder', played:'Kd1', ts:9005, why:'row 5 position is illegal (black already in check)', hint:'h'},
   ];
   const PLAYABLE=2;
+  ST.play('B unplayable rows',async()=>{
   for(const G of GS){
     const tag='unplayable-rows @ '+G.n;
     const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-prev-bad-'+G.n,store:{ct_mymistakes:BAD,ct_pool:'3'}});
@@ -332,6 +341,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R47 B12 '+tag+' no console errors over the unplayable-row walk',{errs:b.errs.slice(0,2)});
     await b.close();
   }
+  });
   // ════════ BLOCK C - TC-R80 (US-R75), #547 item (110): THE BRILLIANCY CARD SPENDS ITS SPACE ON THE BOARD ════════
   // Kunal, 23 Sep: the top box "is the same text everywhere in all of those brilliancies" and the praise line says what
   // "everybody knows". Measured at 375x730 on the pre-fix bundle: the goal box 107px ('... you found a brilliant move here.
@@ -341,6 +351,7 @@ L.run(async()=>{
   // PRE is the board width MEASURED on the pre-fix bundle (5b66d2fb6147, HEAD~1 of the (110) commit) at the same geometry and
   // card. A full-column-width test is right at 375x730, where the board is width-bound, and WRONG at 320x568, where it is
   // height-bound (216 of 320 after the fix) - which is the first draft's mistake, caught by its own run on the fixed bundle.
+  ST.play('C the brilliancy card',async()=>{
   for(const G of [{n:'375x730',g:{w:375,h:730,safe:''},PRE:355},{n:'320x568',g:L.GEOS.se,PRE:192}]){
     const tag='brilliancy card @ '+G.n;
     const CR=[{fen:FENS[0],uci:UCIS[0],label:'Brilliant',ts:1791000000000,last:null,why:'You gave up a piece and it still worked (card 1).'},
@@ -382,6 +393,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R80 C9 '+tag+' no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
   }
+  });
   }   /* end of blocks A to C */
   // ════════ BLOCK D - TC-R81 (US-R76), #547 item (111): THE DRILL'S EVALUATION BAR ════════
   // jobs/eval-bar-on-the-drill-board-2026-09-23. Lives here, not in gate 36, because this gate already seeds and walks the
@@ -392,6 +404,7 @@ L.run(async()=>{
   // where the mistakes drill's bar read -6.4 -> -9.9 with White winning): D6 - the BLACK card reads MINUS and its light part, White's share, is
   // under half. Until then D6 held the mover's own count ('BLACK a queen up ALSO reads positive'), #547 item (111)'s rule. The absence lines
   // (D1, D5, D7) count any element whose name starts 'Evaluation' ('Evaluation for you' then, 'Evaluation from White's side' now).
+  ST.play('D the evaluation bar',async()=>{
   for(const G of [{n:'375x730',g:{w:375,h:730,safe:''}},{n:'320x568',g:L.GEOS.se}]){
     const tag='drill eval bar @ '+G.n;
     const DR=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Brilliant',ts:1791000000000,last:null,why:'White card.'},
@@ -431,9 +444,11 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R81 D8 '+tag+' no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
   }
+  });
   if(G72!=='D'){   /* blocks E to L, which a block D only run skips */
   // ════════ BLOCK E - TC-R92 (US-R94), #547 item (147): THE END OF THE DRILL IS A STATE, NOT AN EXIT ════════
   // Pre-fix Next from the last card left the drill (pz-top null, no board, the Review landing). Two mistakes, both solved, then Next.
+  ST.play('E the end of the drill',async()=>
   {const ER=[{fen:FENS[0],uci:UCIS[0],label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'w1'},{fen:FENS[1],uci:UCIS[1],label:'Blunder',played:'Kd1',ts:1791000001000,last:null,why:'w2'}];
    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-end',store:{ct_mymistakes:ER,ct_pool:'3'}});await b.open();
    let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);
@@ -447,10 +462,12 @@ L.run(async()=>{
      let again=true;try{await b.page.click('[data-ct="drill-end-again"]');await b.settle(1000);}catch(e){again=false;}
      const q2=await idx(b);L.say(again&&!!q2&&q2.i===1,'TC-R92 Go again returns to card 1',{counter:q2});}
    await b.close();}
+  );
   // ════════ BLOCK F - TC-R96 (US-R98), #547 item (164): TWO SMALL TRUTHS ON THE DRILL CARD ════════
   // One card whose entry carries NO `played` (the app's own guard says the field can be missing). Pre-fix the goal read
   // 'White to move — you played here, a blunder.' with the word gone. And the '✓ solved before' chip must not appear on the FIRST
   // solve of a card never seen: pre-fix it was gated on the very map the solve writes. Both located by text, not by a new hook.
+  ST.play('F two small truths',async()=>
   {const FR=[{fen:FENS[2],uci:UCIS[2],label:'Blunder',ts:1791000000000,last:null,why:'f1'}];
    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-truths',store:{ct_mymistakes:FR,ct_pool:'3'}});await b.open();
    let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);}catch(e){ok=false;}
@@ -467,10 +484,12 @@ L.run(async()=>{
      if(L.say(mv&&solved,'TC-R96 PRECONDITION the card was solved (a verdict is on the card)',{mv,solved})){
        L.say(!g1.chip,'TC-R96 TRIPWIRE (as above) after the FIRST solve of a drill card there is still no "solved before" chip',g1);}}
    await b.close();}
+  );
   // ════════ BLOCK G - TC-R96 (US-R98), #547 item (164)(1) on the path where the chip actually lies: a LICHESS puzzle ════════
   // Block F's chip lines cannot fail on a drill card (since #460 a drill solve writes nothing to the solved map - measured: both
   // bundles PASS there). The defect lives on Lichess puzzles, where the solve writes the very map the chip read. Stub the daily
   // puzzle with a one-move mate never seen (empty store), solve it, and the chip must stay absent.
+  ST.play('G a Lichess puzzle',async()=>
   {const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-truths-lichess',store:{ct_pool:'3'}});
    await b.ctx.route(/lichess\.org\/api\/puzzle/,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({game:{pgn:'e4 e5 Bc4 Nc6 Qh5 Nf6'},puzzle:{id:'r96aa',initialPly:5,solution:['h5f7'],rating:900,themes:['mateIn1']}})}));
    await b.open();
@@ -486,6 +505,7 @@ L.run(async()=>{
      if(L.say(mv&&solved,'TC-R96 PRECONDITION the Lichess puzzle was solved (a verdict is on the card)',{mv,solved})){
        L.say(!c0&&!c1,'TC-R96 the FIRST solve of a Lichess puzzle never seen renders no "solved before" chip, before or after the solve (pre-fix: in the DOM at top 205, hidden behind the verdict)',{before:c0,after:c1});}}
    await b.close();}
+  );
   // ════════ BLOCK H - TC-R96 (US-R98), #547 item (164)(3): THE HINT ON AN EN-PASSANT BEST MOVE ════════
   // A UNIT block over the TREE's chess.jsx, NOT the bundle under test (the bundle's names are not addressable): the engine
   // functions up to explainAnno are pure, so they are transformed with esbuild and called. An en-passant capture lands on an EMPTY
@@ -511,7 +531,7 @@ L.run(async()=>{
   // so it wraps to a different number of lines card by card and the board below moved (162.5 -> 153.5 -> 162.5 measured by the
   // auditor). Three cards whose goals differ in length - a short played move and grade, a long one, the short again - and the board
   // top read on each. The board is found the only way there is (the widest repeat(8,...) grid); the goal card by its text.
-  for(const G2 of [{n:'375x730',g:{w:375,h:730,safe:''}},{n:'320x568',g:{w:320,h:568,safe:''}}]){
+  for(const G2 of [{n:'375x730',g:{w:375,h:730,safe:''}},{n:'320x568',g:{w:320,h:568,safe:''}}])ST.play('TC-R102 '+G2.n,async()=>{
     // MEASURED ON MAIN c7f6a1228e43 at 375x730 with exactly these three: goal heights 36 / 54 / 54 and board tops 153.5 / 162.5 /
     // 162.5 - the auditor's 9px, reproduced. A card with no `played` reads 'your move here was a blunder' and wraps one line shorter.
     const VR=[{fen:FENS[0],uci:UCIS[0],label:'Blunder',played:'',ts:1791000000000,last:null,why:'w1'},
@@ -530,6 +550,7 @@ L.run(async()=>{
     L.say(seen.length===3&&seen.every(x=>x.top!=null&&Math.abs(x.top-seen[0].top)<0.6),'TC-R102 '+tag+' the board top is the same on all three cards ('+seen.map(x=>x.top).join(' / ')+') - the goal card reserves its height',{seen});
     await b.close();
   }
+  );
 
   // TC-R106 [#548 item (109); jobs/analyze-this-position-from-the-drill-2026-09-23, Kunal's 'analyse (Let Review analyse it)' on
   // questions/B8B-DRILL-POSITION]: FROM A SOLVED CARD HE TAKES OVER THE BOARD AND COMES BACK TO THE SAME CARD. The entry is found by its
@@ -537,7 +558,7 @@ L.run(async()=>{
   // button is absent, and A1 is red for THAT, not for a missing selector). The position is read from the PAINTED BOARD, never the
   // store: analysis opens on exactly the card's start, a move for EACH side changes it, Reset puts the start back, and the way back
   // lands on the same card number out of the same total, still solved.
-  for(const G of GS){
+  for(const G of GS)ST.play('TC-R106 '+G.n,async()=>{
     const tag='mistakes @ '+G.n;
     const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-analyse-'+G.n,store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
@@ -581,9 +602,11 @@ L.run(async()=>{
     L.say(left&&!!bs.verdict&&!bs.asking,'TC-R106 A8 '+tag+' and that card is still SOLVED, not asked again',{verdict:bs.verdict,asking:bs.asking});
     await b.close();
   }
+  );
   // TC-R106 A9 [#548 round-2 antagonist A veto]: THE ANALYSIS BOARD NUMBERS ITS LINES FROM THE CARD'S MOVE, NOT FROM 1. Every fixture above
   // is a White card at move 1, which is why A4's shape check could not see that a FEN-built position read '1.' on every card. This one is
   // BLACK to move at move 20 (the card's own `no`), so a line from move 1 reads '1...' and a right one '20...' - in the row AND the reading.
+  ST.play('TC-R106 A9',async()=>
   {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-analyse-no20',store:{ct_mymistakes:[{fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',no:20,uci:'b7b2',label:'Blunder',played:'Kd8',ts:1791000000000,last:null,why:'the queen comes down',hint:'look down the file'}],ct_pool:'3'}});
    await b.open();await b.tile('Review');await b.settle(700);let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});}catch(e){ok=false;}
    if(ok){await b.move('b7','b2',900);await b.settle(1200);}
@@ -595,10 +618,12 @@ L.run(async()=>{
    let rd=null;if(row){await b.page.click('[data-ct="rev-engline"]').catch(()=>{});await b.settle(600);rd=await b.page.evaluate(()=>{const m=document.querySelector('[data-ct="rev-engwhy-move"]');return m?(m.innerText||'').replace(/\s+/g,' ').trim():null;});}
    L.say(!!rd&&/^20(\.|…)/.test(rd),'TC-R106 A9b and the plain-words reading opens on 20 too ("'+(rd||'').slice(0,24)+'")',{reading:rd});
    await b.close();}
+  );
   // TC-R106 A9c/A9d/A10 [#548 final-read antagonist A vetoes]. A9 seeds only a MISTAKE card that carries `no`, which is why two routes stayed
   // wrong under it: a BRILLIANT card (captured with no `no` until the fix) and any card stored before #548 (no `no`, and its FEN always says
   // move 1). A9c: such a legacy card prints the line with NO move numbers - never a wrong '1...'. A9d: a brilliant card at move 20 reads 20.
   // A10: leaving the drill board by ⋯ -> New game must not carry the analysis board into the next game - it did (rev-row1 Undo/Exit on a fresh import).
+  ST.play('TC-R106 A9c to A10',async()=>
   {const R72=require('../drive/review');
    const card={fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',uci:'b7b2',ts:1791000000000,last:null,why:'the queen comes down',hint:'look down the file'};
    const openAna=async(store,enter)=>{const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-analyse-'+Object.keys(store)[0],store:Object.assign({ct_pool:'3'},store)});
@@ -622,10 +647,12 @@ L.run(async()=>{
     const rn=(row.match(/(?:^|\s)(\d+)\.+\s*[KQRBNOa-h]/)||[])[1];
     L.say(rn==='20','TC-R106 A9d the brilliancies drill numbers its analysis line from the card\'s STORED move too - it pins the drill path; the capture now writing `no` for a brilliant is not asserted here ("'+row.slice(0,40)+'")',{first:rn});
     await b.close();}}
+  );
   // ════════ BLOCK J - TC-R108 (US-R100), #549 item (15), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 ════════
   // Kunal's default (questions/B8-SMALL-DEFAULTS (2)): a full mistakes list drops ones already PRACTISED first, then the oldest. #548 made
   // drillGo stamp practisedAt, but the FIRST card of every session is opened by startMistakes through loadExternal and was never stamped,
   // and the 150 cap ran only on the review merge, so a store arriving over it was kept whole. Both are read from the STORE, not the screen.
+  ST.play('TC-R108 the stamp',async()=>
   {const J=FENS[0];
    const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-stamp',store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}});
    await b.open();await b.tile('Review');await b.settle(700);let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});}catch(e){ok=false;}
@@ -638,11 +665,13 @@ L.run(async()=>{
    L.say(others.length===N-1,'TC-R108 A3pre the other '+(N-1)+' rows are in the store to be read',{n:others.length});
    L.say(others.length===N-1&&others.every(x=>!x.practisedAt),'TC-R108 A3 and NO card the drill has not yet served is stamped - the instrument can say no, and the stamp is not sprayed over the queue',{stamped:others.filter(x=>x.practisedAt).map(x=>x.fen)});
    await b.close();}
+  );
   // #555 B2x: SINCE f62a2d8d (his q25 C) EACH MISTAKE TYPE KEEPS ITS OWN CAP (MISTAKE_TYPE_CAP, 300 in all), and the app types an untyped card
   // a few at a time after it draws (typeMistakes(prev,3) every 60ms), re-capping each time - so 310 untyped rows of ONE position became one type
   // over its cap while this block read the store, and A4/A5 read 284 rows with 0 practised left on the #555 bundle c8766586b794 (a race, not the
   // load cap). The rows are seeded as the app stores a card whose type cannot be read (typeV 1, type null, see typeMistakes): no type cap counts
   // them and none is re-typed, so the 300 load cap is again the only thing that binds, as this block asks. A bundle before f62a2d8d ignores the fields.
+  ST.play('TC-R108 the cap',async()=>
   {const mk=i=>({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 '+(i+1),uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w'+i,hint:'h'+i,typeV:1,type:null,...(i>=10&&i<20?{practisedAt:1791000000000}:{})});
    const CAP=300;const seed=Array.from({length:CAP+10},(_,i)=>mk(i));   // newest first: index CAP+9 is the oldest; ten practised rows at 10..19. #554 B2 item 91: his answer moved the cap from 150 to 300
    const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-cap-on-load',store:{ct_mymistakes:seed,ct_pool:'3'}});
@@ -653,11 +682,13 @@ L.run(async()=>{
    L.say(Array.isArray(st)&&st.length===CAP&&st.every(x=>!x.practisedAt),'TC-R108 A5 the ten it dropped are the ten PRACTISED rows',{practisedLeft:Array.isArray(st)?st.filter(x=>x.practisedAt).length:null});
    L.say(Array.isArray(st)&&st.some(x=>x.fen===seed[CAP+9].fen)&&st.some(x=>x.fen===seed[0].fen),'TC-R108 A6 the oldest unpractised row and the newest both survive',{oldest:seed[CAP+9].fen});
    await b.close();}
+  );
   // ════════ BLOCK K - TC-R177 (US-R100), #550 item (13), the same job's folded (a) and (b) ════════
   // Kunal's 'Use your defaults' (questions/B8-SMALL-DEFAULTS) as the batch 10 brief reads it: count only the rows the drill can play,
   // delete nothing, and say why when none can. A row is unplayable when puzzleFromMistake refuses it (no king, an illegal move).
+  ST.play('TC-R177',async()=>
   {const BADROW=(i)=>({fen:'8/8/8/8/8/8/8/'+(i?'7K':'K7')+' w - - 0 1',uci:'a1a2',label:'Blunder',played:'Kd1',ts:1790000000000-i,last:null,why:'x',hint:'x'});
-   const cardSub=async(b)=>b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/Practice your mistakes/.test(e.innerText||''));return x?(x.innerText||'').replace(/\s+/g,' ').trim():null;});
+   const cardSub=async(b)=>b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/Practice mistakes/.test(e.innerText||''));return x?(x.innerText||'').replace(/\s+/g,' ').trim():null;});
    {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-playable-count',store:{ct_mymistakes:[...rows('Blunder'),BADROW(0),BADROW(1)],ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(800);const t=await cardSub(b);
     L.say(!!t,'TC-R177 A1 PRECONDITION the Practice your mistakes card is on the Review screen for a store of '+(N+2)+' rows, 2 of them unplayable',{t});
@@ -666,19 +697,20 @@ L.run(async()=>{
    {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-none-playable',store:{ct_mymistakes:[BADROW(0),BADROW(1)],ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(800);const t=await cardSub(b);
     L.say(!!t&&/None of your 2 saved positions can be played yet/.test(t),'TC-R177 A2 with nothing playable the card says so, with the count it holds, instead of offering a drill it cannot serve',{t});
-    let tapped=true;try{await b.tapText(/^Practice your mistakes/,{wait:600});}catch(e){tapped=false;}
+    let tapped=true;try{await b.tapText(/^Practice mistakes/,{wait:600});}catch(e){tapped=false;}
     const toast=await b.page.evaluate(()=>[...document.querySelectorAll('div')].map(d=>(d.innerText||'').trim()).find(x=>/^None of your 2 saved positions can be played:/.test(x))||null);
     const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'null');}catch(e){return null;}});
-    const inDrill=await b.page.evaluate(()=>/Your mistakes|Practice your mistakes/.test(document.body.innerText||''));
+    const inDrill=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-top"]');return !!e&&e.getBoundingClientRect().height>1;}/* RE-KEYED batch 18 DR12: the box on Review and the page it opens have one name (HM21), so the page is told by its own top row */);
     L.say(tapped&&!!toast&&/kept, not deleted/.test(toast),'TC-R177 A3 a tap says why nothing can be played (a legal position and a legal better move) and that the rows are kept',{tapped,toast});
     L.say(Array.isArray(st)&&st.length===2&&!inDrill,'TC-R177 A4 and nothing is deleted or served: the store still holds both rows and no drill opened',{stored:st&&st.length,inDrill});
     await b.close();}
   }
+  );
   // ════════ BLOCK L - TC-R178 (US-R114), #550 item (22), jobs/the-brilliant-moves-drill-jumps-to-a-number-from-its-counter-2026-11-11 ════════
   // Kunal, 11 Nov: "a way to jump to a specific number so we don't have to hit next next next". Both drills, at his phone and the
   // smallest: tap the counter (found by its TEXT 'i of N' inside pz-top, never by a hook this build adds), choose the last number in
   // the chooser (found as a button whose whole text is that number), and the drill is on that card; Prev then steps back one.
-  for(const D of DRILLS)for(const geo of ['kunal761','se']){
+  for(const D of DRILLS)for(const geo of ['kunal761','se'])ST.play('TC-R178 '+D.k+' '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'drill-jump-'+D.k+'-'+geo,store:D.store});await b.open();await b.tile('Review');await b.settle(700);
    let ok=true;try{await b.tapText(D.enter,{wait:1800});}catch(e){ok=false;}await b.settle(800);
    const p0=ok?await idx(b):null;const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h+' '+D.k;
@@ -697,6 +729,7 @@ L.run(async()=>{
     L.say(!!nb&&pv&&!!p2&&p2.i===N-1,tag+': TC-R178 Prev then steps back to card '+(N-1)+' (read '+(p2&&p2.i)+')',{pv,p2});
    }
    await b.close();}
+  );
   }   /* end of blocks E to L */
   } /* end of the blocks a one-block run skips */
   // ════════ BLOCK I - TC-R97 (US-R12), #547, final antagonist B's VETO (B1): THE HINT MAY NOT TAKE THE BOARD'S TAPS ════════
@@ -721,7 +754,7 @@ L.run(async()=>{
        return {n:tops.length,last:!!lr&&lr.bottom<=v.bottom+1&&lr.top>=v.top-1&&lr.top>=0&&lr.bottom<=innerHeight+1};};
      const rest=rows();let far=rest.last;if(!far&&sc){sc.scrollTop=sc.scrollHeight;far=rows().last;sc.scrollTop=0;}
      const q=bx.getBoundingClientRect();return {words:(h.innerText||'').replace(/\s+/g,' ').trim(),lines:rest.n,lost,rest:rest.last,far,scrolls:!!sc,pan,bubble:!!h.closest('[role=dialog]'),box:[q.left,q.top,q.right,q.bottom].map(v=>Math.round(v*10)/10),board:[gr.left,gr.top,gr.right,gr.bottom].map(v=>Math.round(v*10)/10)};};
-   for(const [w,h] of [[320,568],[375,568],[375,730]]){const tag=w+'x'+h;
+   for(const [w,h] of [[320,568],[375,568],[375,730]])ST.play('I '+w+'x'+h,async()=>{const tag=w+'x'+h;
      const b=await L.launch({geo:L.geoKey({w,h,safe:''}),name:'drill-hint-board-'+tag,store:{ct_mybrilliancies:BR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();
      let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);/* #550 item (66): the drill's Hint is an icon under 430 wide, so it is tapped by its accessible name */await b.page.locator('button[aria-label="Hint"]:visible').first().click({timeout:3000});await b.page.waitForTimeout(700);}catch(e){ok=false;}
      const r=ok?await b.page.evaluate(HINT):null;
@@ -731,7 +764,9 @@ L.run(async()=>{
        let mv=true;try{await b.move('d1','d8',900);await b.settle(1500);}catch(e){mv=false;}
        const still=await b.page.evaluate(HINT);
        L.say(mv&&!still,'TC-R97 '+tag+' and the back-rank answer d1-d8, tapped at the square centres, SOLVES - the hint is gone (pre-fix at 320x568 it stayed up after two tries)',{mv,hintStillUp:!!still});}
-     await b.close();}}
+     await b.close();}
+   );
+   }
   /* ===== BLOCK M, TC-R181 [#550 item (54); jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04] =====
      The job's case, which no gate wrote: at REST, with #root not scrolled, EVERY button in the drill's bottom area (the pz-bottom
      container plus Prev and Next, wherever they sit: Hint, Show move, Reset, Prev, Next, and Analyse after a solve) hit-tests to
@@ -745,7 +780,7 @@ L.run(async()=>{
       return {t:((e.innerText||e.getAttribute('aria-label')||'')+'').replace(/\s+/g,' ').trim().slice(0,24),self:!!(h&&(h===e||e.contains(h))),
         under:h&&!(h===e||e.contains(h))?((h.closest('[data-ct]')||h).getAttribute('data-ct')||h.tagName):null,cy:Math.round((r.top+r.height/2)*10)/10};});
     return {scrollTop:root?root.scrollTop:null,vh:innerHeight,btns:out};});
-  for(const d of ((G72==='I'||G72==='D')?[]:DRILLS)){
+  for(const d of ((G72==='I'||G72==='D')?[]:DRILLS))ST.play('M '+d.k,async()=>{
     for(const g0 of (process.env.CT_G72_M_GEOS?process.env.CT_G72_M_GEOS.split(','):L.TA7)){
       const gm=/^(\d+)x(\d+)$/.exec(g0),g=gm?{w:+gm[1],h:+gm[2],safe:''}:g0;
       const tag=d.k+' @ '+(gm?g0:L.GEOS[g0].label);
@@ -765,6 +800,8 @@ L.run(async()=>{
       }
       await b.close();}
   }
+  );
+  await ST.all();
 },'72-drill-prev');
 // SELECTOR-OPENED: drill-end reading=presence round 4: B11 and TC-R92 read its words
 // SELECTOR-OPENED: drill-end-again reading=nav round 4: a failed tap leaves the counter, and Go again's line is red

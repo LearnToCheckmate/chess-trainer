@@ -1,0 +1,92 @@
+{
+ "job": "strategy-your-turn-the-last-six-ideas-2026-12-23--the-judge",
+ "about": "Batch 18 TS14, gate 587 in node: the last six turns' starts, their tables and their sentences, read out of the shipped source - each turn played to its goal along the line Show me plays and along another good one, one slip refused with a sentence whose named reply is legal, every position of a turn walked, what the sentences say of the board recomputed on the board, the claims of the turn's own words - and the repository's Stockfish asked whether the moves that keep the goal are its best by a clear margin, whether the goal is gone after a slip and its reply, and whether the other side's answers give nothing away. NOT covered here: the screen (the job file without --the-judge).",
+ "gate": "gates/regress/587-strategy-ends-with-your-turn-the-last-six.js",
+ "checks": [
+  "TC-TS14[a-g]"
+ ],
+ "env": {
+  "CT_G587_BLOCKS": "rows,engine"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the center, the judge",
+   "match": "^the judge: idea 1 "
+  },
+  {
+   "name": "the bishop pair, the judge",
+   "match": "^the judge: idea 5 "
+  },
+  {
+   "name": "doubled pawns, the judge",
+   "match": "^the judge: idea 11 "
+  },
+  {
+   "name": "the knight on the rim, the judge",
+   "match": "^the judge: idea 12 "
+  },
+  {
+   "name": "good and bad bishops, the judge",
+   "match": "^the judge: idea 14 "
+  },
+  {
+   "name": "space, the judge",
+   "match": "^the judge: idea 15 "
+  },
+  {
+   "name": "the center, the engine",
+   "match": "^the engine: idea 1 "
+  },
+  {
+   "name": "the bishop pair, the engine",
+   "match": "^the engine: idea 5 "
+  },
+  {
+   "name": "doubled pawns, the engine",
+   "match": "^the engine: idea 11 "
+  },
+  {
+   "name": "the knight on the rim, the engine",
+   "match": "^the engine: idea 12 "
+  },
+  {
+   "name": "good and bad bishops, the engine",
+   "match": "^the engine: idea 14 "
+  },
+  {
+   "name": "space, the engine",
+   "match": "^the engine: idea 15 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "one-order-of-the-bishops-alone-is-taken",
+   "patch": "breaks/587-one-order-of-the-bishops-alone-is-taken.diff",
+   "why": "the second good order (the other bishop first) is refused, though the engine holds it as good as the first",
+   "mustFailIn": [
+    "the bishop pair, the judge",
+    "the bishop pair, the engine"
+   ]
+  },
+  {
+   "name": "the-push-hits-the-knight-alone",
+   "patch": "breaks/587-the-push-hits-the-knight-alone.diff",
+   "why": "the center's start with the black bishop back on e7: the push hits one piece, so the idea does not win there and its words are not true",
+   "mustFailIn": [
+    "the center, the judge",
+    "the center, the engine"
+   ]
+  },
+  {
+   "name": "taking-back-with-the-pawn-is-called-right",
+   "patch": "breaks/587-taking-back-with-the-pawn-is-called-right.diff",
+   "why": "the g-pawn may take back and the turn says the goal is reached, though two pawns stand on the f-file",
+   "mustFailIn": [
+    "doubled pawns, the judge",
+    "doubled pawns, the engine"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

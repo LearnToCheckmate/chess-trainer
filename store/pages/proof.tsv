@@ -70,6 +70,10 @@ sync-stats	code	chess.jsx	if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync
 sync-stats	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	each game is named by its date and the two players
 sync-cards	code	chess.jsx	case 'ct_mymistakes':	comes down from the account
 sync-cards	code	chess.jsx	const SK_CARD=skRec({fen:skStr,uci:skStr,label:skStr,why:skStr	position, move and sentence
+sync-spots	code	chess.jsx	'ct_spotwork' /* DR13 */,'ct_pzshown'	in the list of what is synced
+sync-spots	code	chess.jsx	case 'ct_spotwork':	comes down from the account
+sync-spots	code	chess.jsx	p[f]=x.again?{t:x.t,again:x.again}:{t:x.t,ok:1};	the position, whether he found the move, and the day it comes back are what is kept
+sync-spots	code	chess.jsx	if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}	which spots Home has named is kept beside it (DR14)
 sync-followed	code	chess.jsx	case 'ct_followbril':	comes down from the account
 sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
@@ -119,8 +123,9 @@ alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].conc
 alerts-later	code	index.html	if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),	with the last switch turned off the address goes out of the account (AC22)
 alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list
 alerts-later	code	chess.jsx	{k:'streak',t:'Keep your streak',s:'One in the evening, if today is empty'}	the third kind (ON7)
-alerts-later	code	index.html	if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();	how far the clock is from UTC, only while a phone has the evening alert on
-alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven; the next change of a switch leaves it out
+alerts-later	code	index.html	if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();	how far the clock is from UTC, only while a phone has the evening alert on
+alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven
+alerts-later	code	index.html	if(typeof was.here==='number') o.here=was.here; }	and that stays only while a phone has the evening alert on: it goes with the last one
 alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
 meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it
 meet-signedin	code	index.html	C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');	so does an online game
@@ -333,9 +338,8 @@ changes	text	-	-	the check holds it: the date on the page is never older than th
 cred-engine	code	stockfish-18-lite-single.js	 * License: GPLv3	the engine file's own header
 cred-engine	code	stockfish-18-lite-single.js	 * https://github.com/nmrugg/stockfish.js	and where it comes from
 cred-engine	page	https://github.com/official-stockfish/Stockfish	distributed under the GNU General Public License version 3; whoever passes it on includes the license and a pointer to the source code	opened on 24 Dec 2026
-cred-pieces	code	chess.jsx	const PIECE_SETS={classic:PIECE_IMG,merida:PIECE_MERIDA,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIAL};	the four drawn styles; the fifth, Symbol, is letters of the phone's own font
+cred-pieces	code	chess.jsx	const PIECE_SETS={classic:PIECE_IMG,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIAL};	the three drawn styles; the fourth, Symbol, is letters of the phone's own font
 cred-classic	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/cburnett: Colin M.L. Burnett, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
-cred-merida	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/merida: Armando Hernandez Marroquin, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-chessnut	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/chessnut: Alexis Luengas, Apache 2.0	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-spatial	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/spatial: Maurizio Monge, MIT	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-reader	code	gates/board-reader/make.py	MAKES THE PICTURES THE BOARD READER LEARNS FROM AND IS MEASURED ON.	every picture is made on our own machine by this script

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index f9821f23..afa4889f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24073,5 +24073,5 @@ function AppMain(){
+           </button>)}
+         </div>);})()}
+-      {!revStream&&!revSideSlot&&!(padSide&&_revListOn) /* LY40: the full list has them */&&_stripEl()}{/* batch 18 RV42: at 568x320 the strip is in the slot above (rev-side-slot) */}
++      {!revStream&&!revSideSlot&&!(false&&padSide&&_revListOn) /* LY40: the full list has them */&&_stripEl()}{/* batch 18 RV42: at 568x320 the strip is in the slot above (rev-side-slot) */}
+ 
+         </>);

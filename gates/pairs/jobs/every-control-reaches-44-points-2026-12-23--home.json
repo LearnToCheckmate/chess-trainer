@@ -1,0 +1,39 @@
+{
+ "job": "every-control-reaches-44-points-2026-12-23--home",
+ "about": "batch 18 #557 B8: Home's coach line on an iPad and a computer, drawn 44 tall with nothing else moved (the orchestrator's look at the finished screens, 24 Dec 2026). Gate 475's Home block at 820x1180, 1180x820 and 1280x800. At 820x1180 Home is drawn at 1.19, so the line was over 44 there already and the break does not show.",
+ "gate": "gates/regress/475-every-control-reaches-44-points.js",
+ "checks": [
+  "^TC-LY31"
+ ],
+ "build": "auto",
+ "env": {
+  "CT_G475_BLOCKS": "home",
+  "CT_G475_GEOS": "w820h1180,w1180h820,w1280h800"
+ },
+ "situations": [
+  {
+   "name": "w1180h820",
+   "match": "^TC-LY31[a-n]? w1180h820 "
+  },
+  {
+   "name": "w1280h800",
+   "match": "^TC-LY31[a-n]? w1280h800 "
+  },
+  {
+   "name": "w820h1180",
+   "match": "^TC-LY31[a-n]? w820h1180 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-coach-line-is-39-again",
+   "patch": "breaks/475-the-coach-line-is-39-again.diff",
+   "why": "the line is drawn at its own 39 again, tapped 44",
+   "mustFailIn": [
+    "w1180h820",
+    "w1280h800"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

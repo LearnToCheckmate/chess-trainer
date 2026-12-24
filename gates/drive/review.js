@@ -79,9 +79,10 @@ const vis=(b,sel)=>b.page.locator(sel).last().isVisible().catch(()=>false);
 const onSummary=(b)=>vis(b,'[data-ct="rev-summary"]');
 // batch 18 RV42 (his Desk 232 B): at 568x320 sideways the moves strip and the graph share one slot (rev-side-slot), the graph by default, so the
 // moves screen there is told by the slot as well as by the strip.
-async function inMoves(b){return ((await vis(b,'[data-ct="strip-row"]'))||(await vis(b,'[data-ct="rev-side-slot"]')))&&!(await onSummary(b));}
+// batch 18 LY40 (his A on question 285, 'the moves are written once'): on an iPad held sideways and a computer the full list (rev-list) stands in the strip's place, so there the list is the sign
+async function inMoves(b){return ((await vis(b,'[data-ct="strip-row"]'))||(await vis(b,'[data-ct="rev-side-slot"]'))||(await vis(b,'[data-ct="rev-list-rows"]')))&&!(await onSummary(b));}
 // RV41 (#557, batch 18): with games stored, the PGN box is folded into the Add games row, so the list is the box OR that row
-async function onList(b){return ((await vis(b,'textarea'))||(await vis(b,'[data-ct="add-games-toggle"]')))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'));}
+async function onList(b){return ((await vis(b,'textarea'))||(await vis(b,'[data-ct="add-games-toggle"]')))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'))&&!(await vis(b,'[data-ct="rev-list-rows"]'));}
 // RV41: open the Add games row when it is folded (with games stored it starts folded), so the PGN box, the import row and the account chips are on screen
 async function openAdd(b){if(await vis(b,'textarea'))return false;const t=b.page.locator('[data-ct="add-games-toggle"]');if(await t.count()===0)return false;if((await t.first().getAttribute('aria-expanded'))==='true')return false;await t.first().click();await b.settle(400);return true;}
 // the Review list from anywhere (summary -> Back to games; move screen -> back arrow, then Back to games)
@@ -109,8 +110,13 @@ async function toList(b){
 // ONE BROWSER LEFT OUT [batch 18 QA3]: a launched browser with b._ctFreshAnalysis set true is never seeded and its analysis is not
 // kept, whatever the switch says - for a gate that drives two browsers at once (gates/drive/stage.js, width 2), where the
 // process-wide switch cannot be turned off for one launch without turning it off for the launch beside it.
+// TWO BROWSERS AT ONCE, ONE GAME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23]: where a gate drives two
+// browsers at once and both import the same game before either has its analysis, nothing was shared: both analysed it, side by side, each at half
+// the speed. The second one now waits for the first one's import to end and is seeded with it, as it would have been one after the other. A game
+// is waited for only while an import of it is running (_shareBusy); if that import fails or its analysis is not kept, the second analyses from
+// nothing. A gate that drives one browser at a time never waits.
 const _crypto=require('crypto'),_fs=require('fs'),_path=require('path');
-const _shareDir=_path.join(__dirname,'..','logs','analysis-cache');const _shareMem=new Map();let _shareOn=false;
+const _shareDir=_path.join(__dirname,'..','logs','analysis-cache');const _shareMem=new Map(),_shareBusy=new Map();let _shareOn=false;
 function shareAnalysis(on){_shareOn=on!==false;}
 async function _shareKey(b,pgn){const st=await b.page.evaluate(()=>({pool:localStorage.getItem('ct_pool'),det:localStorage.getItem('ct_engdet'),gd:localStorage.getItem('ct_gdepth')}));
   return (b.bundleMd5||'nobundle').slice(0,12)+'-'+_crypto.createHash('sha1').update(JSON.stringify([pgn,st.pool,st.det,st.gd])).digest('hex').slice(0,16);}
@@ -119,15 +125,20 @@ function _sharePut(k,v){_shareMem.set(k,v);try{_fs.mkdirSync(_shareDir,{recursiv
 // paste a PGN and analyse it; waits for the summary (a cached game takes seconds, a fresh one 20-60 s)
 // operaBlack(name) [#553 B2, gate 26 TC-INV-04c at kunal730]: the reference game's Black name as PASTED, for a gate that needs the
 // Review player bar's name to run past its box at a width where 'DukeKarlCountIsouard99' fits. The game, its moves and its
-// 'opera' identity are unchanged; null restores the default. Only gate 26 sets it, for one geometry.
+// 'opera' identity are unchanged; null restores the default. Gate 315 calls it. Gate 26 walks two sizes at once since batch
+// 18 QA50, so it sets the name on the browser instead (b._ctOperaBlack, null for the default), which importPgn reads before this switch.
 let _operaBlack=null;
 function operaBlack(name){_operaBlack=name||null;}
 async function importPgn(b,pgn,timeout){
   await toList(b);
   const isOpera=pgn===PGN_OPERA;
-  if(isOpera&&_operaBlack)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_operaBlack+'"]');
-  let sk=null,seeded=false,before=null;
-  if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
+  const _ob=b._ctOperaBlack!==undefined?b._ctOperaBlack:_operaBlack;   // [batch 18 QA50] a browser's own name first, for a gate that walks two sizes at once (gate 26); operaBlack() is the process's
+  if(isOpera&&_ob)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_ob+'"]');
+  let sk=null,seeded=false,before=null,free=null;
+  try{
+  if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);
+    if(_shareBusy.has(sk)){const t=Date.now();while(_shareBusy.has(sk))await _shareBusy.get(sk);console.log('     shared analysis: waited '+Math.round((Date.now()-t)/1000)+' s for the same game, which another browser of this gate was analysing');}
+    const v=_shareGet(sk);if(!v)_shareBusy.set(sk,new Promise(r=>{free=()=>{_shareBusy.delete(sk);r();};}));
     before=await b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{});}catch(e){return [];}});
     if(v&&!before.includes(v.key)){seeded=await b.page.evaluate((v)=>{try{const all=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};all[v.key]=Object.assign({},v.entry,{at:Date.now()});localStorage.setItem('ct_evalcache',JSON.stringify(all));return true;}catch(e){return false;}},v);}}
   await openAdd(b);
@@ -141,6 +152,7 @@ async function importPgn(b,pgn,timeout){
     if(seeded)console.log('     shared analysis: '+b._ctReview+' seeded from '+sk+' -> engine path '+r.path);
     else if(r.path!=='cache'&&r.entry&&r.entry.det===1&&r.entry.evW&&r.entry.evW.length===r.plies+1){_sharePut(sk,{key:r.nk[0],entry:r.entry});console.log('     shared analysis: '+b._ctReview+' analysed from nothing (engine path '+r.path+') and kept as '+sk);}
     else console.log('     shared analysis: '+b._ctReview+' analysed (engine path '+r.path+'), NOT kept - not one complete fresh pass');}
+  }finally{if(free)free();}
 }
 // the summary of `which` ('opera'|'corner') on screen, importing when it is not the current review
 // Back out of the moves, as a player goes: on a phone held sideways a long sentence's bubble grows up over the top row for as long as it is open (batch 18 RV42, his
@@ -154,7 +166,7 @@ async function ensureReview(b,which){
   if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}await tapBack(b);await b.settle(400);}return;}
   await importPgn(b,which==='corner'?PGN_CORNER:PGN_OPERA);
 }
-async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
+async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"],[data-ct="rev-list-rows"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
 // #550 a21: the streamlined review's toolbar is Back, Analyze, Key move, Forward - First move and Last move live in the more sheet
 // (data-ct rev-sheet-nav). A visible titled button is tapped where there is one; otherwise the sheet is opened and its button tapped.
 // batch 18 RV61: First at the start and Last at the last move are switched off (disabled), and a click waits for a disabled button until it times out: the position asked for is the one on
@@ -184,9 +196,13 @@ const REOPEN_AFTER_SUMMARY=()=>{try{let want=localStorage.getItem('ct_revgrade')
 const slotShow=async(b,want)=>{const r=await b.page.evaluate((w)=>{const s=document.querySelector('[data-ct="rev-side-slot"]');if(!s||s.getAttribute('data-show')===w)return false;const k=s.querySelector('[data-ct="rev-side-slot-switch"]');if(!k)return false;k.click();return true;},want);if(r)await b.settle(300);return r;};
 async function goPly(b,n){
   const _flip=await slotShow(b,'moves');
-  const N=await b.page.evaluate(()=>document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length);
+  // LY40: with no strip on the page (an iPad held sideways, a computer) the moves are the rows of the list, all of them or only the key ones; the count is the review's own
+  const S=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"]');return {strip:document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length,plies:c?(+c.getAttribute('data-plies')||0):0,list:!!document.querySelector('[data-ct="rev-list-rows"]')};});
+  const N=S.strip||(S.list?S.plies:0);
   if(n<=0){await navTap(b,'First move');}
   else if(n>=N){await navTap(b,'Last move');}
+  else if(!S.strip&&S.list){const all=await b.page.evaluate((i)=>!!document.querySelector('[data-ct="rev-list-row"][data-ply="'+i+'"]'),n);if(!all){await b.page.click('[data-ct="rev-list-all"]');await b.settle(500);}
+    await b.page.evaluate((i)=>document.querySelector('[data-ct="rev-list-row"][data-ply="'+i+'"]').click(),n);}
   else{await b.page.evaluate((i)=>{const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');s[i-1].click();},n);}
   await b.settle(700);if(_flip)await slotShow(b,'graph');if(_keepGrade)await gradeSheet(b,true);return N;
 }

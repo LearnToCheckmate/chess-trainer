@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3de8f79..27a2029 100644
+index 58ba351..0a8d3e1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17162,3 +17162,3 @@ function AppMain(){
-   const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
--  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
-+  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);selectOpening(idx);
+@@ -17599,3 +17599,3 @@ function AppMain(){
+   const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
+-  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
++  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);selectOpening(idx);
      if(st.learn){if(st.v)pickVariation(st.v);return;}

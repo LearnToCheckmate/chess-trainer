@@ -27,11 +27,19 @@
 // CT_G599_ONLY=node,never,his,new,kept,looks,back,hint,guest takes some of the parts. In the no-browser tool a page that loads itself again needs the tool's reload helper.
 // KNOW ITS LIMIT: the account is a stand-in, not Firestore. A phone that an older build cleared carries no note of what was left: its look and its count of looks go into the next account once more, as
 // before. What went into an account on an older build cannot be told from his own choice and stays there.
+// CONTROL-RECORD: 1f296771 2026-12-24 total=12 red=4 scope=env:CT_G599_ONLY=never,his,trial:f3b2a24e8d87 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-next-account-takes-what-was-left: TC-AC20d, e, f and g red (the last player's six settings are in the next one's account and on his own phone); the tree itself 12/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=6 red=2 scope=env:CT_G599_ONLY=new,trial:df6f778bd89c how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): the same break: TC-AC20h and i red; the tree itself 6/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=8 red=1 scope=env:CT_G599_ONLY=never,trial:b646beffdcfc how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break his-accounts-own-does-not-take-its-place: TC-AC20e red (the last player's settings are still here); the tree itself 8/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=6 red=3 scope=env:CT_G599_ONLY=new,trial:72f58bdac231 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-hint-choices-stay-on-the-phone: TC-AC20c, h and i red; the tree itself 6/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=6 red=2 scope=env:CT_G599_ONLY=looks,trial:1d2af49d03f2 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-phones-looks-are-charged-to-him: TC-AC20k and l red (his account holds the last player's 3); the tree itself 6/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=3 red=1 scope=env:CT_G599_ONLY=hint,trial:7f2f790dea1a how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break a-hint-choice-is-lost-at-sign-out: TC-AC20o red (nothing is asked, and the choice is nowhere); the tree itself 3/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=4 red=1 scope=env:CT_G599_ONLY=kept,trial:630e75810a93 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-next-account-takes-what-was-left: TC-AC20j red; the tree itself 4/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=5 red=1 scope=env:CT_G599_ONLY=his,trial:70cb65c9d321 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break his-accounts-own-does-not-take-its-place: TC-AC20g red (four of the last player's settings are here); the tree itself 5/0
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G599_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SRC=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx');
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=Date.now()-30*864e5;
 // what player A chose: every value differs from what a fresh phone has, and from what B has
-const LOOK={ct_sound:'0',ct_pieceSet:'merida',ct_hideEval:'1',ct_evalgraph:'0',ct_depth:'1',ct_coachstyle:'owl'},FRESH={ct_sound:'1',ct_pieceSet:'classic',ct_hideEval:'0',ct_evalgraph:'1',ct_depth:'0',ct_coachstyle:'comb'};
+const LOOK={ct_sound:'0',ct_pieceSet:'spatial',ct_hideEval:'1',ct_evalgraph:'0',ct_depth:'1',ct_coachstyle:'owl'},FRESH={ct_sound:'1',ct_pieceSet:'classic',ct_hideEval:'0',ct_evalgraph:'1',ct_depth:'0',ct_coachstyle:'comb'};
 const A_THEME=4,A_SKIN=2,HINT='Italian Game',SIX=Object.keys(LOOK),times=(ks,t)=>Object.fromEntries(ks.map(k=>[k,t]));
 const BASE={ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_regrade550:{at:1,before:0,after:0,dropped:0},ct_libmig549:'1',ct_libmig550:'1',ct_welcome:'skip',ct_demodone:'1'};
 const lpA={'Scotch Game':{learned:true,days:['2026-11-20'],bseq:1}},lpB={'Vienna Game':{learned:true,days:['2026-12-20'],bseq:1}};

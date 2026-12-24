@@ -16,6 +16,11 @@
 // The definitions below are copied from gate 26 unchanged. ROWS, widthOf, ALL_GEOS and GEOS stay in gate 26 too (its walk reads them),
 // so a change to one of those is made in both files; ICON_PIN_EXTRA and ICON_PIN_BOTS moved here and live only here.
 const L=require('../lib');
+// ── TWO SIZES AT A TIME, THE FRAME READER ALONE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 497 s. The
+// unswept states (TC-INV-03b) and the ply walk (TC-INV-09/10) are driven at two sizes at once on gates/drive/stage.js now, through the same steps and settles, and the ply
+// walk's game is analysed once and shared (drive/review.js shareAnalysis). TC-R239 samples every animation frame for seconds, so each of its sizes still runs alone, after the
+// others, and still on an analysis of its own (b._ctFreshAnalysis), as it always did. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one size at a time.
+const ST=require('../drive/stage')(L,{width:2});
 const R=require('../drive/review');
 const P=require('../drive/play');
 const PZ=require('../drive/puzzles');
@@ -230,6 +235,7 @@ const ALL_GEOS=['se','kunal730','short375'];
 const GEOS=process.env.CT_INV_GEOS?process.env.CT_INV_GEOS.split(','):ALL_GEOS;
 
 L.run(async()=>{
+  await L.serve();R.shareAnalysis();const alone=[];   // two first launches at once would each start the bundle's server; `alone`: the frame reader, driven after the others
   if(process.env.CT_INV_GEOS) L.note('!! CT_INV_GEOS='+process.env.CT_INV_GEOS+' - GEOMETRY-NARROWED RUN, NOT full coverage. '+GEOS.length+' of '+ALL_GEOS.length+' geometries.');
   // CT_INV_ONLY=band runs ONLY the TC-R239 block at the foot of this run (the grading machine's pair for
   // jobs/gate-26-goes-red-at-ply-31-...-2026-11-18 uses it, about a minute a geometry). Opt-in, printed loudly, never set by gates.sh, and
@@ -253,7 +259,7 @@ L.run(async()=>{
     const EXTRA=[['play-setup',P.states['setup']],['home-newhere',H.states['home-newhere']],['feedback-home',M.states['feedback-home']],
                  ['menu-discover',M.states['menu-discover']],['menu-coach',async(b)=>{await M.states['menu-discover'](b);await M.openCoach(b);}] /* #550 build-menu-one-screen: the Coach look portraits open in place under their row near the TOP of the sheet, so menu-bottom (scrolled to the end) no longer has them on screen */,['menu-bottom',M.states['menu-bottom']],['menu-look',M.states['menu-look']],
                  ['pz-roadmap',PZ.states['roadmap']],['setup-bots',P.states['setup-bots']]];
-    for(const g of GEOS){
+    for(const g of GEOS)ST.play('TC-INV-03b '+g,async()=>{
       const set={}; const reached=[]; const menuRows=[]; const bots={};
       for(const [name,go] of EXTRA){
         const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv3b-'+name+'-'+g})); await b.open();
@@ -297,7 +303,7 @@ L.run(async()=>{
       // to 19.5 of ink grows its box to ~33.5. So the row is pinned, both measures, exactly (moves either way is red), like the hair row; whether
       // the bubble should paint taller is the question in this repair's reply. Measured on the head 6e02e303 (trial 0075dfcc49e3) at se,
       // kunal730 and short375, in menu-discover and menu-coach.
-      const SHARE='Share '+require('../app-settings').appName() /* WB1 (batch 18): from app-settings.json */, SHARE_SIG='Send feedback|'+SHARE, SHARE_BOX={[SHARE]:24.5,'Send feedback':25.9}, SHARE_INK={[SHARE]:19.5,'Send feedback':15.1};
+      const SHARE='Share the app' /* RE-KEYED batch 18 B8 (the orchestrator, 24 Dec 2026): the row says what it does beside its icon, and the name of the app is not in it; the icon is the same size */, SHARE_SIG='Send feedback|'+SHARE, SHARE_BOX={[SHARE]:24.5,'Send feedback':25.9}, SHARE_INK={[SHARE]:19.5,'Send feedback':15.1};
       if(L.say(menuRows.length>=2, g+': TC-INV-02g PRECONDITION the menu sheet\'s states gave invariant 2 at least two control rows to measure ('+menuRows.length+': '+menuRows.map(x=>x.state+' '+x.r.sig).join(' ; ')+')',{rows:menuRows.map(x=>({state:x.state,sig:x.r.sig}))})){
         const sharePin=menuRows.filter(x=>x.r.sig===SHARE_SIG), shareMoved=[];
         for(const {state,r} of sharePin) for(const k of r.kids){ if(Math.abs(k.gh-SHARE_BOX[k.lab])>0.6||typeof k.ink!=='number'||Math.abs(k.ink-SHARE_INK[k.lab])>0.6) shareMoved.push({state,lab:k.lab,box:k.gh,ink:k.ink,wantBox:SHARE_BOX[k.lab],wantInk:SHARE_INK[k.lab]}); }
@@ -317,6 +323,7 @@ L.run(async()=>{
         L.say(hairSeen>=1&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x) and its painted ink still reads exactly the pinned 35 / 33.75 / 31.56 / 34.38 / 37.5 within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
       }
     }
+    );
   }
   // TC-INV-09 [#548 item (82); jobs/gate-26-rev-best-ply30-pin-covers-one-ply-of-a-class-that-cuts-at-plies-12-20-and-30-2026-10-12].
   // THE rev-best PIN IS A CLASS, NOT ONE PLY. antagonist-b-422 measured the best-move pill cut at EVERY ply that carries it at
@@ -328,7 +335,7 @@ L.run(async()=>{
   // pin alone could never report. 375x730 is clean at all three (acceptance C) and is asserted here, not excluded.
   {
     const BEST_PLIES=[12,20,30];
-    for(const g of GEOS){
+    for(const g of GEOS)ST.play('TC-INV-09 '+g,async()=>{
       const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-revbest-'+g}));await b.open();
       const seen=[],hitWalk=[];let drove=true;
       try{
@@ -384,6 +391,7 @@ L.run(async()=>{
       }
       await b.close();
     }
+    );
   }
   if(!process.env.CT_INV_GEOS){
     const unpinnedX=ALL_GEOS.filter(g=>!ICON_PIN_EXTRA[L.GEOS[g].w]);
@@ -432,8 +440,8 @@ L.run(async()=>{
     // kunal761 has spare reason lines too, so the hold is exercised on two geometries again. se and short375 stay walked (must pass).
     // CT_INV_GEOS still narrows it, as everywhere in this gate.
     const BAND_GEOS=process.env.CT_INV_GEOS?GEOS:[...ALL_GEOS,'kunal761'];
-    for(const g of BAND_GEOS){
-      const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-band-'+g}));await b.open();
+    for(const g of BAND_GEOS)alone.push(async()=>{
+      const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-band-'+g}));b._ctFreshAnalysis=true;await b.open();
       try{
         await R.states['moves-ply0'](b);
         /* #554 B3 landing fallout (culprit 65bdd101, q19 C; the way B4 re-keyed gate 169 at eec1b57b): on an upright phone the move's reason
@@ -511,7 +519,9 @@ L.run(async()=>{
       }catch(e){L.say(false,g+' TC-R239 the band walk drove to its end',String(e.message||e));}
       await b.close();
     }
+    );
   }
+  await ST.all();for(const block of alone)await block();
 },'247-invariants-unswept-states-every-ply-and-the-band');
 // THE SPLIT'S COUNT, for the landing's assertcount record: 629 gate assertions, the same lines before and after, split 518 + 111, plus
 // one TC-SUITE-233 font-pin PASS per gate process. So the PASS total goes 630 -> 519 + 112 = 631. Proved line for line, not by total:

@@ -59,6 +59,11 @@
 // CONTROL-RECORD: 7f51411a 2026-12-11 total=13 red=1 scope=env:CT_G239_FROM=g239fix2.json how=(CT_SRC chess.jsx with both uncounted forced-mate clauses naming Kxa8 in place of the engine line's first move, md5 7595c79b5bc6; the dump from the fixed tree's trial 5720f2465493) #555 B2x, the re-keyed rows' own control: TC-R422 'every allowance row is met' red, naming exactly the two re-keyed rows (reply: allows a forced mate, line: threatening mate in N) - the rows are met only by the real sentences, not by any move after the words; the app's own sentence check refuses the illegal move before it is said (no legality red), so no quoted move is illegal in either run; the real source on the same dump 13/0 and the full gate on the fixed trial 14/0, where c8766586b794 read 12/2 under the old rows (6 of 5188 'not legal': the uncounted form matched no row)
 // CT_G239_GAMES=n runs the first n games only and SAYS so (controls); gates.sh never sets it. CT_G239_DUMP=<file> writes the reviews read.
 const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');
+// ── TWO BROWSERS, EVERY OTHER GAME EACH [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 573 s, 556 of it
+// the 40 reviews opened one after another: each stored review is re-checked on open, the lines around each slip searched to a fixed depth, so what they say does not depend on
+// how busy the machine is. The games are dealt to two browsers on gates/drive/stage.js now and put back in their own order before anything is asked of them. No L.say line and
+// no wait is changed. CT_STAGE_SERIAL=1 runs the two halves one after the other.
+const ST=require('../drive/stage')(L,{width:2});
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PGN=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8');
@@ -103,7 +108,7 @@ const PRE=[
   // #555 B2x: since e96a3dde (his q3 pick A) a mate past five is said with no count - 'It allows a forced mate, starting ...Qf3 with check.' -
   // so the count is optional here; the move is still checked in the position after the ply, as before.
   ['reply: allows a forced mate', /allows a forced mate(?: in \w+)?, starting $/,['after']],      // "It allows a forced mate, starting ...Be5 with check."
-  ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|material): $'),['after']],   // "White wins Black’s pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1."
+  ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|a (?:pawn|piece)|material): $'),['after']],   // "White wins a pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1." (RV82, the second reader: a pawn, and a piece where a knight and a bishop fall for one)
   // RV51 (batch 18, B4): the engine's line says by name what it wins, like for like crossed out
   ['reply: wins one piece for another (W7)', /(?:wins?|could win) a PIECE for a PIECE: $/,['after']],   // "Black wins a rook for a knight: ...Qxe4."
   // RV81 (batch 18, B4): two pieces won for one
@@ -113,6 +118,9 @@ const PRE=[
   ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1 mate."
   ['threat: it threatens', /[Ii]t threatens $/,['threat']],                                     // "It threatens 4.Qxf7 mate, and brings a bishop out."
   ['threat stopped: it stops', /[Ii]t stops $/,['stopped']],                                    // "It stops 4.Qxf7 mate, and attacks White’s queen"
+  // RV82 (batch 18, B4), the second reader: two captures of the same man, or of the same kind of man, set side by side; and what the wrong hand cost
+  ['other try: taking it so was better', /Taking (?:the other PIECE|(?:White|Black)’s PIECE with the (?:other )?(?:PIECE|king)) was better: $/,['before']],   // "Taking White’s rook with the queen was better: 14.Qxf3."
+  ['reply: now it takes', /\. Now $/,['after']],   // "Now ...Bxc3 with check takes White’s bishop."
   ['other try: could take', /could take (?:White|Black)’s PIECE: $/,['before']],               // "Black’s pawn could take White’s pawn: 16...bxa4."
 ].map(([k,re,kinds])=>[k,new RegExp(re.source.replace(/PIECE/g,PIECE)),kinds]);
 const POST=[
@@ -195,9 +203,10 @@ L.run(async()=>{
   if(NG<GAMES.length)L.note('CT_G239_GAMES='+NG+': the first '+NG+' of '+GAMES.length+' games only - a control or a probe, never the suite');
   const FROM=process.env.CT_G239_FROM;   // a dump of a previous run: the node half alone, no browser - a probe, never the suite, and SAID
   if(FROM)L.note('CT_G239_FROM='+FROM+': the reviews are READ FROM A DUMP, not from the bundle - the sentence and count lines only, never the suite');
-  const b=FROM?null:await L.launch({geo:'kunal761',name:'g239',store:{ct_pool:'3'}});if(b)await b.open();
-  const got=FROM?JSON.parse(fs.readFileSync(FROM,'utf8')).filter(x=>x.gi<NG):[];const t0=Date.now();
-  for(let gi=0;gi<NG&&!FROM;gi++){const g=GAMES[gi],link=tag(g,'Link'),fx=REC.games[link];
+  if(!FROM)await L.serve();   // two first launches at once would each start the bundle's server
+  const got=FROM?JSON.parse(fs.readFileSync(FROM,'utf8')).filter(x=>x.gi<NG):[];const t0=Date.now();const errs=[];
+  if(!FROM)for(const half of [0,1])ST.play(half?'games 2, 4, 6 ...':'games 1, 3, 5 ...',async()=>{const b=await L.launch({geo:'kunal761',name:'g239-'+half,store:{ct_pool:'3'}});await b.open();
+   for(let gi=half;gi<NG;gi+=2){const g=GAMES[gi],link=tag(g,'Link'),fx=REC.games[link];
     if(!fx){if(!(REC.unrecorded||{})[link])got.push({gi,link,err:'no recorded entry'});continue;}
     try{
       await b.page.evaluate(([k,e])=>{localStorage.setItem('ct_evalcache',JSON.stringify({[k]:Object.assign({},e,{at:Date.now()})}));},[fx.key,fx.entry]);
@@ -205,9 +214,9 @@ L.run(async()=>{
       const rv=await L.readReview(b.page);got.push({gi,link,fx,rv});
     }catch(e){got.push({gi,link,fx,err:String(e).slice(0,200)});if(/has been closed/.test(String(e)))break;}
   }
+   errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));await b.close();});
+  await ST.all();got.sort((x,y)=>x.gi-y.gi);   // in their own order again, as one browser walked them
   const secs=Math.round((Date.now()-t0)/1000);
-  const errs=b?b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)):[];
-  if(b)await b.close();
   if(process.env.CT_G239_DUMP)fs.writeFileSync(process.env.CT_G239_DUMP,JSON.stringify(got));
   const UNREC=Object.keys(REC.unrecorded||{}),inRange=GAMES.slice(0,NG).map(g=>tag(g,'Link'));
   const missing=inRange.filter(l=>!REC.games[l]),expectN=inRange.length-missing.length;

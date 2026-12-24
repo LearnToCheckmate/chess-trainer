@@ -1,12 +1,12 @@
 {
  "job": "ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23",
- "about": "LY37 (batch 18, B20; his A on question 282, 'yes, one rule for every screen with a board on an upright iPad'): on an upright iPad lessons, practice, Tactics, Strategy, Puzzles, the mistakes drill, games, Pass & Play, an online game, Review and its analysis board keep one rule - the rows under the board as wide as the board and 52 tall (44 at the least), the card or the white bubble as wide as the board and resting on it, one board at one height, 17 to 20 points for what he reads, one ink for the letters and one size for the pieces, Review with its own top row. Gate 591's TC-LY37 lines on fifteen screens at 820x1180, and on his phone (375x761) that none of it is on the page. The gate itself also runs 768x1024, 834x1194, 1024x1366, 820x1180 from the Home Screen icon and 320x568. NOT COVERED: First steps and the notation page (gates 544, 545, 474), the Lichess page, the split view of two apps.",
+ "about": "LY37 (batch 18, B20; his A on question 282, 'yes, one rule for every screen with a board on an upright iPad'): on an upright iPad lessons, practice, Tactics, Strategy, Puzzles, the mistakes drill, games, Pass & Play, an online game, Review and its analysis board keep one rule - the rows under the board as wide as the board and 52 tall (44 at the least), the card or the white bubble as wide as the board and resting on it, one board at one height, 17 to 20 points for what he reads, one ink for the letters and one size for the pieces, Review with its own top row. While the app says something the task card stands over its bubble (o). Gate 591's TC-LY37 lines on fifteen screens at 820x1180, and on his phone (375x761) that none of it is on the page. The gate itself also runs 768x1024, 834x1194, 1024x1366, 820x1180 from the Home Screen icon and 320x568. NOT COVERED: First steps and the notation page (gates 544, 545, 474), the Lichess page, the split view of two apps.",
  "gate": "gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js",
  "env": {
   "CT_G591_GEOS": "w820h1180,kunal761"
  },
  "checks": [
-  "TC-LY37"
+  "TC-LY37[a-ko] "
  ],
  "build": "auto",
  "situations": [
@@ -50,6 +50,14 @@
    "why": "every upright screen counts as an iPad, so his phone gets the taller rows, the wider card and the larger words",
    "mustFailIn": [
     "his phone 375x761"
+   ]
+  },
+  {
+   "name": "a-hint-lies-on-the-task",
+   "patch": "breaks/591-a-hint-lies-on-the-task.diff",
+   "why": "while the app says something the task card stays on the board's edge, so the white bubble of a hint or of the solved line lies on it, with the room over the card empty (as B3 saw it in the store's pictures, 24 Dec 2026)",
+   "mustFailIn": [
+    "an upright iPad 820x1180"
    ]
   }
  ],

@@ -54,7 +54,7 @@
      "h": true
     },
     {
-     "t": "• 173 lessons on openings, gambits and endgames",
+     "t": "• 159 lessons on openings, gambits and endgames",
      "c": [
       "lessons"
      ]
@@ -81,7 +81,7 @@
      ]
     },
     {
-     "t": "• Practice your mistakes: the positions you got wrong come back as exercises",
+     "t": "• Practice mistakes: the positions you got wrong come back as exercises",
      "c": [
       "drill"
      ]
@@ -228,7 +228,7 @@
      "h": true
     },
     {
-     "t": "• Practice your mistakes: the positions you got wrong come back as exercises",
+     "t": "• Practice mistakes: the positions you got wrong come back as exercises",
      "c": [
       "drill"
      ]
@@ -241,7 +241,7 @@
      ]
     },
     {
-     "t": "• 173 lessons on openings, gambits and endgames: watch first, then play the moves yourself",
+     "t": "• 159 lessons on openings, gambits and endgames: watch first, then play the moves yourself",
      "c": [
       "lessons",
       "watch"
@@ -322,19 +322,19 @@
  "claims": [
   {
    "id": "lessons",
-   "say": "173 lessons on openings, gambits and endgames",
+   "say": "159 lessons on openings, gambits and endgames",
    "screen": "Discover",
    "see": {
     "at": "discover",
     "words": [
-     "166 lessons",
+     "159 lessons",
      "Openings",
      "Gambits & Traps",
      "Endgames"
     ]
    },
    "count": {
-    "n": 173,
+    "n": 159,
     "of": "lessons"
    },
    "proof": [
@@ -604,19 +604,19 @@
   {
    "id": "drill",
    "say": "The positions a player got wrong come back as exercises",
-   "screen": "Review, Practice your mistakes",
+   "screen": "Review, Practice mistakes",
    "see": {
     "at": "drill",
     "words": [
-     "Practice your mistakes",
-     "1 due today"
+     "Practice mistakes",
+     "1 due"
     ]
    },
    "proof": [
     [
      "code",
      "chess.jsx",
-     "text:'Practice your mistakes: '",
+     "text:'Practice mistakes: '",
      "the Coach leads there too"
     ]
    ]

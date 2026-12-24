@@ -1,0 +1,130 @@
+{
+ "job": "the-reason-for-a-good-move-says-what-it-does-2026-12-23",
+ "about": "RV82 (#557, batch 18 B4; the second app audit's B1-03, B1-06, B1-07, B1-08 and B1-10). Gate 556, node only: the sentence of every Best, Excellent, Good and Great move of his 40 recorded games, read as his own and as his opponent's, each clause judged by gates/explain-truth.js goodMoves, its own reading of the board, the recorded engine lines and the recorded threat; and the audit's 28 named good moves. NOT COVERED: the sentences on a screen, whether the reason given is the best one (the job's close asks a second reader for 60), the audit's own 31 games (not in the repository).",
+ "gate": "gates/regress/556-the-reason-for-a-good-move-says-what-it-does.js",
+ "checks": [
+  "TC-RV82[a-l] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "has-to-move",
+   "match": "^TC-RV82b "
+  },
+  {
+   "name": "forks",
+   "match": "^TC-RV82c "
+  },
+  {
+   "name": "checks",
+   "match": "^TC-RV82d "
+  },
+  {
+   "name": "what-it-takes-and-the-line",
+   "match": "^TC-RV82e "
+  },
+  {
+   "name": "the-point-named-before",
+   "match": "^TC-RV82f "
+  },
+  {
+   "name": "no-filler",
+   "match": "^TC-RV82g "
+  },
+  {
+   "name": "opening-words",
+   "match": "^TC-RV82h "
+  },
+  {
+   "name": "grades",
+   "match": "^TC-RV82i "
+  },
+  {
+   "name": "fits",
+   "match": "^TC-RV82j "
+  },
+  {
+   "name": "every-clause-read",
+   "match": "^TC-RV82k "
+  },
+  {
+   "name": "the-audits-moves",
+   "match": "^TC-RV82l "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-fork-is-only-an-attack",
+   "patch": "breaks/g556-a-fork-is-only-an-attack.diff",
+   "why": "a move that attacks two men at once and wins one of them is said to attack or to give check, and the word fork stands nowhere (22.Ne5 with check of the audit's k183)",
+   "mustFailIn": [
+    "forks"
+   ]
+  },
+  {
+   "name": "every-attacked-piece-has-to-move",
+   "patch": "breaks/g556-every-attacked-piece-has-to-move.diff",
+   "why": "'so it has to move' is said of every piece a cheaper one attacks, of a queen whose king is in check and of one the best answer leaves standing, as before the job",
+   "mustFailIn": [
+    "has-to-move"
+   ]
+  },
+  {
+   "name": "a-check-is-not-named",
+   "patch": "breaks/g556-a-check-is-not-named.diff",
+   "why": "a check is not called one, and the move's small side effect stands in its place ('It backs up White's pawn on h3' over 22.Qh8 with check)",
+   "mustFailIn": [
+    "checks"
+   ]
+  },
+  {
+   "name": "the-line-stands-before-what-the-move-does",
+   "patch": "breaks/g556-the-line-stands-before-what-the-move-does.diff",
+   "why": "a Great move that takes the queen reads 'The only good move. If 41.exf4, a5.' again: the line in place of what the move does, whatever it ends in",
+   "mustFailIn": [
+    "what-it-takes-and-the-line"
+   ]
+  },
+  {
+   "name": "the-queen-is-let-out-first",
+   "patch": "breaks/g556-the-queen-is-let-out-first.diff",
+   "why": "1.e4 'lets White's d1 queen out' again, and the bishop that comes out with it is not named",
+   "mustFailIn": [
+    "no-filler"
+   ]
+  },
+  {
+   "name": "the-only-good-move-beside-another",
+   "patch": "breaks/g556-the-only-good-move-beside-another.diff",
+   "why": "'The only good move' is said unless the second choice is three pawns ahead, so it stands beside one that is clearly better all the same",
+   "mustFailIn": [
+    "opening-words"
+   ]
+  },
+  {
+   "name": "the-threat-is-forgotten",
+   "patch": "breaks/g556-the-threat-is-forgotten.diff",
+   "why": "the sentence on the slip names what the reply threatens, the reply is played, and its own sentence leaves it out (22.Rh4 of the audit's k127, which traps the queen)",
+   "mustFailIn": [
+    "the-point-named-before"
+   ]
+  },
+  {
+   "name": "the-guard-is-credited-to-the-wrong-man",
+   "patch": "breaks/g556-the-guard-is-credited-to-the-wrong-man.diff",
+   "why": "19.f3 'backs up your pawn on g2' though the queen on d2 is what guards it (the second reader's 50)",
+   "mustFailIn": [
+    "no-filler"
+   ]
+  },
+  {
+   "name": "a-piece-still-lost-is-called-saved",
+   "patch": "breaks/g556-a-piece-still-lost-is-called-saved.diff",
+   "why": "a piece counts as saved, or out of danger, while taking it still wins a minor piece for a pawn or the exchange: '9...d6 backs up your knight on g4', which a pawn takes for a pawn, and '32...Rg7 moves your rook out of danger', where a bishop can take it",
+   "mustFailIn": [
+    "no-filler"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

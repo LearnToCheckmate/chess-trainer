@@ -1,5 +1,5 @@
 'use strict';
-// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366, all fifteen screens - the first of them also from its Home Screen
+// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366 - and the 13-inch one, 1032x1376, all fifteen screens; the first of them also with Tactics' hint up, and from its Home Screen
 // icon (real insets 24 and 20, nine screens), and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change (six screens).
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: a lesson in its demo, in practice and done; Tactics and Strategy at their first card, a motif solved; Puzzles in training, with a hint, solved and after a wrong move, and free play;
@@ -8,7 +8,7 @@
 //   gates 544, 545 and 474), a coach game, a game with a clock against the computer, larger system text, the split view of two apps, iOS Safari's own fonts.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; the review is recorded (gates/fixtures/opera-review-cache.json); the game against the computer is played by the app's own engine and no
 // assertion reads what it answered.
-// gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js - LY37. TC-LY37a..k. US-R406.
+// gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js - LY37. TC-LY37a..o. US-R406.
 //
 // WHY [batch 18, jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23; Kunal's answer A on question 282, 4:11pm ET Wed 23 Dec 2026, 'yes, one rule for every screen with a board on
 // an upright iPad', on the picture the Desk holds for that question]: every screen with a board had its own widths and a phone's words on an iPad - Puzzles' card and rows 440 wide under a board of
@@ -17,23 +17,33 @@
 //   b  the rows under the board are as wide as the board: the first button starts 4 in from its left edge and the last ends 4 in from its right, on every row
 //   c  every row is 52 tall, or as tall as the screen has room for under that board (to the point), never under 44, and nothing of it is under the foot of the screen
 //   d  the card or the bubble is as wide as the board and rests on its top edge (or on the row that belongs to the board there: a lesson's moves line, the evaluation bar)
-//   e  the board stands in one place at one size on every screen: the screen's width, or the most its height allows, and starts at one height
+//   e  the board has one size on every screen, the page's whole width, and starts at 226 from its top; on the shortest iPads (768x1024, 810x1080), where that cannot be, it starts as low as the
+//      rows of 44 under it let it, and a game's two player bars give the points that are missing to its width
 //   f  what he reads is 17 points or more (20 at most), every other word on the page 13 or more
 //   g  a player's name stands in the middle of its bar
-//   h  the board's letters have one ink on every board, and the pieces one size
+//   h  the board's letters have one ink on every board, and the pieces one size (the pieces on a phone too: 24 Dec 2026, Tactics and Strategy drew them 37 in a square of 46.9)
 //   i  Review has its own top row - Back, the title, More, the menu - and its sentence in the white bubble
 //   j  on a phone nothing of it is on the page: no mark, no sheet, rows of 44, the card and the board where they were
 //   k  zero app errors
+//   o  [the lead, from B3's store pictures, Thu 24 Dec 2026: a hint's bubble lay on the task while the room over the card stood empty] while the app says something in the white bubble the card stands
+//      under the top row, so what he was asked can still be read: a puzzle's hint and a hint in Tactics on every upright iPad, and a puzzle's solved line, which is taller, where the board is at 226
+//      (on 768x1024 and 810x1080 the board has most of that room, so a long message may still lie on the task there); the board is where it was, to the point
+//   m  [the 13-inch iPad's endless draw, found by B3 on Thu 24 Dec 2026: Puzzles at 1032x1376 redrew for ever and the page hung] NO BROWSER: the one sum that shares the free room between the
+//      board's place and the rows (roomShare, read out of chess.jsx) over every page from 700 to 1500 tall, one row and two, from five starts each: at rest in 3 steps at the most, never over
+//      the page, the board at its place before a row grows. Its DENOMINATOR is the pair of rules it replaced, run over the same pages: they never rest in thousands of them
+//   n  each of the fifteen screens, opened once, taken through seven upright iPads and each of them turned (gates/drive/settle.js): it answers, stands still, needs no stop, and no frame takes
+//      more than 12 steps; and upright the board is the page's whole width. CT_G591_REST=0 leaves it out, CT_G591_REST=1 runs m and n alone
 // THE INSTRUMENT. The board is the widest grid of eight columns; a row is the buttons under the board that share one top; the card is the box with an edge or a ground of its own that ends next above
 // the board and holds its words. Buttons are found by their names, never by a hook this job added.
 // CT_G591_GEOS, CT_G591_SCREENS narrow a run (a part, never the suite); CT_G591_KEEP=<folder> keeps a picture and the readings of every screen, and CT_G591_FROM=<folder> runs the checks
 // alone over readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
 const fs=require('fs'),path=require('path');
+const REST=require('../drive/settle');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase');
-const PADS=['w820h1180','w768h1024','w834h1194','w1024h1366','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
+const PADS=['w820h1180','w768h1024','w834h1194','w1024h1366','w1032h1376','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
 const GEOS=(process.env.CT_G591_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G591_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G591_KEEP||'',FROM=process.env.CT_G591_FROM||'',TAG=process.env.CT_G591_TAG||'';
-// on a phone (nothing of it is there) six of the fifteen are enough, from the Home Screen icon the nine of different kinds
-const FEW=['demo','tactics','train','cpu','review','reviewwhy'],MORE=['demo','tactics','strategy','train','mistakes','cpu','review','reviewwhy','analysis'];
+// on a phone (nothing of it is there) seven of the fifteen are enough, from the Home Screen icon the nine of different kinds
+const FEW=['demo','tactics','strategy','train','cpu','review','reviewwhy'],MORE=['demo','tactics','strategy','train','mistakes','cpu','review','reviewwhy','analysis'];
 const GUT=4,ROW=52,CARD=8.5;const r1=(v)=>Math.round(v*10)/10;
 // a live online game, White's side his, two moves played: the page's own cloud, stood in for (as gate 547's)
 const STUB=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam'};const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5','Nf3','Nc6'],chat:[],tc:{init:600,inc:0,label:'10 min'},moveAt:Date.now(),w:me,b:them,clk:{w:600000,b:600000}};
@@ -64,10 +74,11 @@ const SCREENS={
   demo:{open:async b=>{await D.states['demo-m4'](b);},rows:[/^Forward a move$/,/^Next lesson/],card:'words',line:/^1\./},
   practice:{open:async b=>{await D.states['practice-m0'](b);},from:'demo',then:async b=>{await D.tapBtn(b,TRY,600);},rows:[/^More for this lesson$/,/^Next lesson/]},
   tactics:{open:async b=>{await D.states['tactics'](b);},rows:[/^Show answer$/,/^Next motif$/]},
+  tacticshint:{at:['w820h1180'],open:async b=>{await D.states['tactics'](b);await Z.tapBtn(b,/^Hint$/,600);},from:'tactics',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show answer$/,/^Next motif$/],said:'tactics-hint',task:'tactics-task'},
   strategy:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});},from:'tactics',then:async b=>{await b.tapText(/^Strategy$/,{wait:600});},rows:[/^Flip$/,/^Next idea$/]},
   train:{open:async b=>{await Z.states['train'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
-  hint:{open:async b=>{await Z.states['train-hint'](b);},from:'train',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show move$/,/^Next puzzle$/]},
-  solved:{open:async b=>{await Z.states['train-solved'](b);},from:'hint',then:async b=>{await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);},rows:[/^Reset$/,/^Next puzzle$/]},
+  hint:{open:async b=>{await Z.states['train-hint'](b);},from:'train',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show move$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card',always:true},
+  solved:{open:async b=>{await Z.states['train-solved'](b);},from:'hint',then:async b=>{await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);},rows:[/^Reset$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card'},
   free:{open:async b=>{await Z.states['free-play'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
   mistakes:{store:SC.STORE,open:async b=>{await SC.SCREENS.mistakes(b);},rows:[/^Show move$|^Show$/,/^Next card$/]},
   cpu:{open:async b=>{await P.states['cpu-4ply'](b);},rows:[/^Forward$/],bars:true},
@@ -75,7 +86,7 @@ const SCREENS={
   online:{store:{ct_bril_reset_v1:'1'},url:'index.html?g=ABCDE',stub:true,open:async b=>{await b.settle(900);},rows:[/^Flip/],bars:true},
   review:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);},rows:[/^Next move$/],bars:true,review:true},
   reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await WHY(b);},from:'review',then:async b=>{await WHY(b);},rows:[/^Next move$/],review:true,bubble:true},
-  analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/Exit analysis/],review:true,ana:true},
+  analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/^Back to the game$/],bars:true,review:true,ana:true},
 };
 const WHY=async b=>{R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);};
 const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
@@ -98,26 +109,52 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
   if(!S.bars){   // the card or the bubble the eye meets: a box that is on top at its own middle. A lesson has its moves line between the card and the board, Review the evaluation bar
     const les=n==='demo'||n==='practice',K=o.box.filter(x=>x.top&&x.words&&x.b<=bd.t+0.5&&x.r-x.l>=(bd.r-bd.l)*0.4&&(!les||x.rad>=8)).sort((a,z)=>les?(z.b-z.t)-(a.b-a.t):(z.b-a.b)||((z.b-z.t)-(a.b-a.t)))[0],gap=K?r1(bd.t-K.b):null,most2=les||S.review?48:CARD;
     L.say(!!K&&Math.abs(K.l-bd.l-GUT)<=1&&Math.abs(bd.r-K.r-GUT)<=1&&gap>=0&&gap<=most2,T+'d the card is as wide as the board and rests on it: '+(K?[K.l,K.t,K.r,K.b].join(',')+', '+gap+' over it ("'+K.words.slice(0,40)+'")':'no card found'),o.box.filter(x=>x.words&&x.top).slice(0,6));}
+  // o: the task's words end above the bubble
+  if(S.said&&(S.always||bd.t>=226-1.5)){const B=o.box.find(x=>x.ct===S.said),K=o.txt.filter(x=>x.ct===S.task&&!x.btn&&/\p{L}{3}/u.test(x.t));
+    L.say(!!B&&K.length>0&&K.every(x=>x.b<=B.t+0.5)&&bd.t-B.b<=CARD,T+'o the task is read over what the app says: '+(K[0]?'"'+K[0].t.slice(0,40)+'" ends at '+Math.max(...K.map(x=>x.b)):'no task found')+', the bubble starts at '+(B?B.t+' and ends '+r1(bd.t-B.b)+' over the board':'nothing: it is not there'),o.box.slice(0,6));}
   // f: what he reads, and every label
   const say=o.txt.filter(x=>!x.btn&&x.b<=bd.t+1&&x.t0>=46&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)&&x.t.length>=18&&!/^(Tactics|Strategy|Easy)$/.test(x.t)),small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
   if(!S.bars)L.say(say.length>0&&say.every(x=>x.fs>=15)&&say.some(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=4&&!small.length,T+'f no word on the page is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
   if(S.bars)L.say(o.names.length===2&&o.names.every(x=>Math.abs(x.bar-x.name)<=1.5),T+'g the names stand in the middle of their bars: '+o.names.map(x=>x.t+' '+x.name+' of '+x.bar).join('; '),o.names);
-  if(S.review){const hd=o.btn.filter(x=>x.t<(real?26+48:50)),has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
+  if(S.ana){const e=o.txt.filter(x=>/^rev-engline(-moves|-over)?$/.test(x.ct)),q=o.txt.find(x=>x.ct==='rev-engline-label');L.say(!!q&&e.every(x=>x.fs>=17),T+'f the engine\'s best line is 17 points beside its name ('+(q?q.fs:'missing')+'): '+e.map(x=>x.t+' '+x.fs).join(', '),e.concat(q||[]));}
+  if(S.review){const hd=o.btn.filter(x=>(x.t+x.b)/2<(real?26+48:50)) /* by its middle: the taps of the graph's marks reach up into the row */,has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
   L.say(o.over<=1&&errs.length===0,T+'k nothing scrolls and no app error',{over:o.over,errs:errs.slice(0,3)});}
 // the lines about every screen of one iPad together
-function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=Math.max(...W.map(x=>x[1])),t=W.map(x=>x[2]);
-  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&Math.max(...t)-Math.min(...t)<=1.5,geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, starting at '+Math.min(...t)+(Math.max(...t)-Math.min(...t)>0.5?' to '+Math.max(...t):''),W);
-  const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]),pc=up.filter(k=>out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
+function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=up.length?out[up[0]].vw:0,t=W.map(x=>x[2]);
+  // the board is the page's whole width everywhere, and starts at 226; higher only where the page is too short for that: then nothing is left under its rows, which are at their 44
+  const under=(k)=>{const o=out[k],u=o.btn.filter(x=>x.top&&x.t>=o.board.b-0.5);return {free:r1(o.vh-o.safeB-Math.max(...u.map(x=>x.b))),row:r1(Math.max(...u.map(x=>x.b-x.t)))};},high=W.filter(x=>x[2]<226-1.5).map(x=>[x[0],x[2],under(x[0])]);
+  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&t.every(v=>v<=226+1.5)&&high.every(x=>x[2].row<=45.5&&x[2].free<=15),geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, the whole page; it starts at 226 on '+(up.length-high.length)+' of them'+(high.length?', higher where the page has no room left: '+high.map(x=>x[0]+' '+x[1]).join(', '):''),{W,high});
+  const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]);
   L.say(ink.length>1&&new Set(ink.map(x=>x[1])).size===1&&ink[0][1].length>0,geo+': TC-LY37h the board\'s letters have one ink on every board: '+[...new Set(ink.map(x=>x[1]))].join(' AND '),ink);
-  L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.03,geo+': TC-LY37h the pieces have one size: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
+  pieces(geo,out);}
+function pieces(geo,out){const pc=Object.keys(out).filter(k=>out[k]&&out[k].board&&out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
+  L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.03,geo+': TC-LY37h the pieces have one size on '+pc.length+' boards: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
 module.exports={READ,SCREENS,STUB,own,walk,GUT,ROW};
-if(require.main===module)L.run(async()=>{const names=Object.keys(SCREENS).filter(k=>!ONLY.length||ONLY.includes(k));if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G591_*: '+GEOS.join(',')+' '+names.join(',')+' - a part, never the suite');
+// ── m: the sum itself, no browser ──
+function sum(){const T='TC-LY37m ';const src=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8'),pick=(re)=>{const m=re.exec(src);return m?m[0]:null;};
+  const f=pick(/const roomShare=[^\n]*\n/),at=pick(/const BOARD_AT=\d+/),row=pick(/PAD_ROW=\d+/),used=(src.match(/roomShare\(/g)||[]).length;if(!L.say(!!f&&!!at&&!!row&&used>=2,T+'DENOMINATOR the sum is in chess.jsx and the fits use it ('+used+' uses)',{f:!!f,at,row}))return;
+  const T0=+at.split('=')[1],R0=+row.split('=')[1];const share=new Function('PAD_ROW','BOARD_AT',f+'return roomShare;')(R0,T0);let n=0,worst=0,old=0;const bad=[];
+  for(const k of [0,1,2])for(let H=700;H<=1500;H+=3)for(const W of [600,744,768,810,820,834,1024,1032])for(const fr of [0,0.3,0.5]){if(H<=W||H>=W*1.6)continue;
+    // a page: top0 is the board's top with nothing above it, fix what stands under the board with rows of 44, room what is then free. What is over is read off scrollHeight, in whole points
+    const top0=149+fr,fix=22+44*Math.max(1,k)+(k===2?0:20),room=H-top0-Math.min(W,H-top0-fix)-fix;const spare=(s,r)=>{const v=room-s-k*(r-44);return v<0?(Math.round(-v)>0.5?-Math.round(-v):0):v;};
+    for(const [s0,r0] of [[0,44],[0,52],[50,44],[90,52],[12.5,47]]){n++;let s=s0,r=k?r0:44,i=0;for(;i<30;i++){const g=share(s,T0-top0-s,spare(s,r),r,k),q=Math.abs(g.slot-s)>=0.5?g.slot:s;if(q===s&&g.row===r)break;s=q;r=g.row;}
+      worst=Math.max(worst,i);const left=room-s-k*(r-44);if(i>=30||left<-0.51||r<44||r>R0||(r>44&&top0+s<T0-0.5)||(k&&left>=k&&r<R0&&top0+s>=T0-0.5))bad.push({rows:k,H,W,start:s0+'/'+r0,end:s+'/'+r,left:Math.round(left*10)/10,steps:i});
+      if(k){let a=s0,b=r0,j=0;for(;j<30;j++){const e=spare(a,b),w=Math.max(0,Math.floor(Math.min(T0-top0,a+e)*2)/2),h=Math.max(44,Math.min(R0,b+Math.floor((e+0.01)/k))),q=Math.abs(w-a)>=0.5?w:a;if(q===a&&h===b)break;a=q;b=h;}if(j>=30)old++;}}}
+  L.say(old>1000,T+'DENOMINATOR the two rules of before, each off the same reading, never come to rest in '+old+' of these '+n+' pages');
+  L.say(n>20000&&!bad.length&&worst<=3,T+'one sum for the board\'s place and the rows: at rest after '+worst+' steps at the most on all '+n+' pages, never over the page, the rows taller than 44 only once the board stands at '+T0,bad.slice(0,5));}
+// ── n: every screen, through the sizes, both ways round ──
+async function rest(names){const sizes=REST.turns(REST.SIZES);let g=0;for(const n of names){const s=SCREENS[n];const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g591-rest-'+n,dev:false,store:Object.assign({ct_pool:'3'},s.own?own():(s.store||{}))}));if(s.stub)await b.page.addInitScript(typeof s.stub==='function'?s.stub:STUB,s.arg);
+    const o=await REST.late((async()=>{await b.open(s.url);b._ctReview=null;await s.open(b);await b.settle(700);})(),90000);const bad=[];let most=0,seen=0;
+    if(o.late||o.e)bad.push('it did not open: '+(o.e||'no answer in 90 s'));else for(const [w,h] of sizes){const r=await REST.atRest(b,w,h);seen++;most=Math.max(most,r.most||0);if(!r.ok)bad.push(w+'x'+h+': '+r.why);if(r.dead)break;if(h>w&&!(r.board&&Math.abs(r.board[2]-w)<=1))bad.push(w+'x'+h+': the board is '+(r.board?r.board[2]:'not there')+' wide');}
+    if(L.say(!bad.length&&seen===sizes.length&&!b.errs.length,'TC-LY37n '+n+': at rest at all '+sizes.length+' sizes, '+most+' steps in one frame at the most, the board the page\'s whole width on every upright one'+(bad.length?' - '+bad.slice(0,3).join(' | '):''),{bad,errs:b.errs.slice(0,3)}))g++;await REST.late(b.close(),4000);}
+  return g;}
+if(require.main===module)L.run(async()=>{const RST=process.env.CT_G591_REST||'';if(!FROM&&RST!=='0'&&(!ONLY.length||RST==='1')){sum();if(!process.env.CT_G591_GEOS||RST==='1')await rest(Object.keys(SCREENS).filter(k=>!SCREENS[k].at&&(!ONLY.length||ONLY.includes(k))));if(RST==='1')return;}const names=Object.keys(SCREENS).filter(k=>!ONLY.length||ONLY.includes(k));if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G591_*: '+GEOS.join(',')+' '+names.join(',')+' - a part, never the suite');
   if(FROM)L.note('CT_G591_FROM: the checks alone, over readings kept in '+FROM+' - no browser, never the suite');
   for(const geo of GEOS){const phone=PHONES.includes(geo),real=/r$/.test(geo),out={};
     if(FROM)for(const n of names){let o=null;try{o=JSON.parse(fs.readFileSync(path.join(FROM,TAG+geo+'-'+n+'.json'),'utf8'));}catch(e){L.note(geo+' '+n+': no reading kept');continue;}one(geo,n,o,null,[],out);}
-    else await walk(SCREENS,names.filter(n=>!((phone&&!FEW.includes(n))||(real&&!MORE.includes(n)))),{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g591'},async(b,n,err)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    else await walk(SCREENS,names.filter(n=>!((phone&&!FEW.includes(n))||(real&&!MORE.includes(n))||(SCREENS[n].at&&!SCREENS[n].at.includes(geo)))),{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g591'},async(b,n,err)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
       if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
       one(geo,n,o,err,b.errs,out);});
-    if(!phone)all(geo,out);}
+    if(!phone)all(geo,out);else pieces(geo,out);}
 },'G591');

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index f9821f23..5463b28f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16830,5 +16830,5 @@ function AppMain(){
+   useLayoutEffect(()=>{const el=sideBubRef.current;if(!el){if(sideBubFit)setSideBubFit(null);return;}try{const wrap=el.parentElement,bd=boardRef.current;if(!wrap||!bd)return;
+     const W=wrap.getBoundingClientRect(),B=bd.getBoundingClientRect();const row=+el.getAttribute('data-row');const tipY=B.top+(row+0.5)*(B.height/8)-W.top;
+-    if(el.getAttribute('data-slot')==='1'){const h0=el.offsetHeight,tip0=Math.max(8,Math.min(h0-8,tipY)),anc0=Math.max(26,Math.min(h0-26,tipY)),f0=sideBubFit;   /* LY40: it stands in its own place; only the tail is measured */
++    if(el.getAttribute('data-slot')==='1'){const h0=el.offsetHeight,tip0=tipY,anc0=Math.max(26,Math.min(h0-26,tipY)),f0=sideBubFit;   /* LY40: it stands in its own place; only the tail is measured */
+       if(!f0||f0.top!==0||Math.abs(f0.tip-tip0)>=0.5||Math.abs(f0.anc-anc0)>=0.5||f0.max!==REV_BUB_H)setSideBubFit({top:0,max:REV_BUB_H,tip:tip0,anc:anc0,h:h0});
+       const t0=sideBubTxtRef.current,more0=!!t0&&t0.scrollHeight>t0.clientHeight+1&&t0.scrollTop+t0.clientHeight<t0.scrollHeight-1;if(more0!==sideBubMore)setSideBubMore(more0);return;}

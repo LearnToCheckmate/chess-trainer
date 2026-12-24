@@ -1,14 +1,14 @@
 diff --git a/index.html b/index.html
-index cf4794b..e7d3c20 100644
+index db14647..f9eb6dd 100644
 --- a/index.html
 +++ b/index.html
-@@ -821,3 +821,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -823,3 +823,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        C._alertsState=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok) return A_OFF();
 -        if(me.due) return _aTell(u.uid,me);   /* AC22: the phone's own word is newer than the account's */
 +        if(me.due) return Object.assign({},me.on,{later:true});
          if(!_aPerm()) return A_OFF();   /* the permission was taken back in the phone's settings: nothing reaches it, so nothing reads as on */
-@@ -838,3 +838,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-         const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now(),off:_aOff()}); await _aOwner(u.uid); return s1; };
+@@ -840,3 +840,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now()}); await _aOwner(u.uid); return s1; };
 -      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(u&&me&&me.uid===u.uid&&me.tok&&me.due) return !(await _aTell(u.uid,me)).later;   /* AC22 */
 +      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(false) return !(await _aTell(u.uid,me)).later;   /* AC22 */
          if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
