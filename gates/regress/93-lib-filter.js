@@ -15,9 +15,9 @@
 //      text (lower-cased, accents folded). The texts are chosen so that one holds exactly one row, one holds several, and one holds
 //      none (which must also show [data-ct=lib-filter-none]); the 1 / several / 0 shape is itself asserted on the unfiltered set, so
 //      a text that stops meaning what it was chosen for goes red instead of quietly testing something else.
-//  (c) the list header [data-ct=lib-group-n] reads the row count unfiltered and 'shown of total' filtered (Endgames is one
-//      section with no label, so this is its count, and its section-count lines are not asserted at all rather than passed over
-//      an empty set - antagonist A round 1, A7); every section count [data-ct=lib-sec-n] equals the rows under it, unfiltered and filtered, and so does each group header's
+//  (c) the list header [data-ct=lib-group-n] reads the row count unfiltered and 'shown of total' filtered (Endgames has three
+//      sections since batch 18 LS38 and its section counts are read like the others'; it was one section with no label, and those
+//      lines were not asserted there rather than passed over an empty set - antagonist A round 1, A7); every section count [data-ct=lib-sec-n] equals the rows under it, unfiltered and filtered, and so does each group header's
 //      count where it has one; after Back and re-entry the box is empty and the full list is back.
 // CONTROL-RECORD: 09bc4bd 2026-11-11 total=23 red=16 scope=trial:3ab724514641 how=#550 item (77): origin/main's bundle (no filter box, no counts) - the box, every section-count and header-count line red, and the gate stops typing; the unfiltered DENOMINATORS green
 // CONTROL-RECORD: 09bc4bd 2026-11-11 total=97 red=6 scope=trial:e97b154ce4fa how=#550 item (77): libHit matching the NAME only (the idea line dropped) - 'sicilian' 16 of 18, 'gambit' 45 of 47 and 'king' 3 of 19 red at both geometries; the counts stay green because they agree with whatever is shown
@@ -27,7 +27,7 @@ const L=require('../lib');const H=require('../drive/home');
 const LISTS=[
   {state:'discover-openings',tile:/^(?:🚀 )?Openings \d/,name:'Openings',one:'catalan',several:'sicilian',none:'zqxv',accent:'reti'},
   {state:'discover-gambits',tile:/^(?:⚔️ )?Gambits(?: & Traps)? \d/,name:'Gambits',one:null,several:'gambit',none:'zqxv'},
-  {state:'discover-endgames',tile:/^(?:👑 )?Endgames \d/,name:'Endgames',secs:false,one:null,several:'king',none:'zqxv'},
+  {state:'discover-endgames',tile:/^(?:👑 )?Endgames \d/,name:'Endgames',one:null,several:'king',none:'zqxv'},
 ];
 const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 
