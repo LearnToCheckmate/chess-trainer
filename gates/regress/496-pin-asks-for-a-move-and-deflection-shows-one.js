@@ -20,7 +20,9 @@
 //  TC-TS8g on the screen the Pin card's task is there in full: every line of it drawn inside the card, or - where the card is one line tall - all of it in the bubble its more tap opens.
 //  TC-TS8h so is the Deflection card's, over its own position, square by square.
 //  TC-TS8i a rook move that keeps the pin is told why it is not the one: 'Not Rg3.' and the card's own line.
-//  TC-TS8j the Deflection card is played through: the rook, the queen's capture by itself, the mate, and the bubble's explanation.
+//  TC-TS8j the Deflection card is played through: the rook, the queen's capture by itself, the mate, and the bubble's explanation, word for word. [24 Dec 2026, its red at all three sizes on de8e6a38:
+//          since TS11 a solved card's bubble ends with the button of its practice set ('Practice 10 deflections', his picture on question 276) where the screen has no room for it under the count row,
+//          and this line held the button's words to be the explanation's. The app is as he picked it; the explanation is read without the words of a button now, and what follows it may only be that button.]
 //  TC-TS8k zero app errors.
 // CT_G496_GEOS=kunal761,se,side-ins and CT_G496_BLOCKS=cards,engine,screen narrow a run (a subset is never the whole gate); CT_G496_SHOTS=<dir> also writes a picture of each card.
 // CONTROL-RECORD: c3d44714 2026-12-24 total=22 red=5 scope=trial:153daf263674 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pin-asks-for-a-move-and-deflection-shows-one-2026-12-23.json, break the-pin-card-asks-why: the Pin card's task is the question again ('The black knight is stuck. Why?'), which no move answers - red: TC-TS8b, TC-TS8c, TC-TS8g; the real code (bundle 65e7ae537ee1) 22 of 22 in the same run
@@ -85,7 +87,8 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g496-'+G.k);let
   L.say(!err&&full(r.pt,HIS_PIN),P+'TC-TS8g the Pin card\'s task is on screen in full: '+how(r.pt)+(err?' ('+err+')':''),r.pt);
   L.say(!!r.ct&&full(r.ct,C.idea||'')&&fits(r.pics,C.fen||'')==='',P+'TC-TS8h the Deflection card\'s task is on screen in full: '+how(r.ct)+', over its own position'+(fits(r.pics,C.fen||'')?' - NOT: '+fits(r.pics,C.fen||''):''),r.ct);
   L.say(u(r.w)==='Not Rg3. '+A.miss,P+'TC-TS8i Rg3 on the Pin card is told why it is not the move: "'+u(r.w)+'"',{want:A.miss});
-  L.say(u(r.g)==='✓ '+C.san+', good! '+(C.then&&C.then.ask)&&u(r.e)==='✓ '+(C.then&&C.then.san)+', correct! '+String(C.explain).replace(/\s+/g,' ').trim(),P+'TC-TS8j Deflection played through: "'+u(r.g)+'", then "'+String(u(r.e)).slice(0,80)+'..."',{e:u(r.e)});
+  const said=r.e&&r.e.bub?r.e.bub.said:null,after=said!=null?u(r.e).slice(said.length).trim():null;
+  L.say(u(r.g)==='✓ '+C.san+', good! '+(C.then&&C.then.ask)&&said==='✓ '+(C.then&&C.then.san)+', correct! '+String(C.explain).replace(/\s+/g,' ').trim()&&u(r.e).startsWith(said)&&/^(Practice \d+ deflections ?›?)?$/.test(after),P+'TC-TS8j Deflection played through: "'+u(r.g)+'", then "'+String(said).slice(0,80)+'...", the explanation word for word'+(after?', and under it the button "'+after+'"':''),{e:u(r.e)});
   L.say(b.errs.length===0,P+'TC-TS8k zero app errors',b.errs.slice(0,3));await b.close();};
 
 L.run(async()=>{const on=(k)=>!ONLYB.length||ONLYB.includes(k);
