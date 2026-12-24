@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 652c6587..024c025c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4051,5 +4051,5 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal
+       const gone5=ans5?(ans5.tr===rep.tr&&ans5.tc===rep.tc):F.after.line.ucis[0]!==fxU(rep);   // where the sheet's line starts with another reply, its answer to this one is not known, and the board is asked
+       if(!tm||(gone5&&tm.fr===rep.tr&&tm.fc===rep.tc&&seeSq(g3,rep.tr,rep.tc,M)>=1))return null;
+-      const T1=(rNum+1)+(Ot==='b'?'...':'.')+rtSay(T.line.sans[0]);
++      const T1=(rNum+2)+(Ot==='b'?'...':'.')+rtSay(T.line.sans[0]);
+       if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
+         return {T1,n,mate:run&&n<=FX_MATE_SAY_MAX?('mate: '+run):(fxMateIn(n)+', starting '+T1)};}   /* #555 B2 q3: past five, 'a forced mate' with no count and no run */
