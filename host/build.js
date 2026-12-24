@@ -86,18 +86,18 @@ function make(o){o=o||{};const root=o.root||ROOT,set=o.set||A.read(path.join(roo
     else if(/\.js$/.test(x.file)&&!/^stockfish-/.test(x.file))b=program(x.file,S.js(src()));
     else b=text[x.from]!==undefined?text[x.from]:fs.readFileSync(path.join(root,x.from));
     b=Buffer.from(b);files.push({file:x.file,keep:x.keep,why:x.why,size:b.length,b});}
-  return {files,set,on,build:(W.BUILD.exec(app.toString('utf8'))||['no build number'])[0]};}
+  return {files:point(files,'/'),set,on,build:(W.BUILD.exec(app.toString('utf8'))||['no build number'])[0]};}
 // the 404 page leads back to the app, and it can be shown at any address, so its way back is a whole path: / at the new place, /chess-trainer/ at the former one
-const point=(files,at)=>files.map(x=>x.file==='404.html'?Object.assign({},x,{b:Buffer.from(x.b.toString('utf8').replace(/href="[^"]*" data-way-back/,()=>'href="'+at+'"'))}):x);
+const point=(files,at)=>files.map(x=>{if(x.file!=='404.html')return x;const b=Buffer.from(x.b.toString('utf8').replace(/href="[^"]*" data-way-back/,()=>'href="'+at+'" data-way-back'));return Object.assign({},x,{b,size:b.length});});
 function put(dir,files){for(const x of files){const p=path.join(dir,x.file);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,x.b);}}
 
 // the folder for the host
 function build(o){const m=make(o);if(m.on&&pathOf(m.set.address)!=='/')stop('Cloudflare serves this folder at the root of its address, and app-settings.json has a path behind it: '+m.set.address);
-  fs.rmSync(o.out,{recursive:true,force:true});m.files=point(m.files,'/');put(o.out,m.files);return m;}
+  fs.rmSync(o.out,{recursive:true,force:true});put(o.out,m.files);return m;}
 
 // ── THE FORMER ADDRESS: a small public repository with the finished app and nothing else ──
 // It is the account's own one, <account>.github.io, and the app stands in the folder the former address names; GitHub serves that folder once the project's own page is down, so no
-// repository has to be renamed (claude/agents/wb15/NOTES.md). The same files as at the new place, so the same build at both, without the three that are for the other host and the front page.
+// repository has to be renamed (claude/agents/wb15/the-day-it-goes-on.md). The same files as at the new place, so the same build at both, without the three that are for the other host and the front page.
 const NOT_OLD=/^(_headers|\.well-known\/|site\/|404\.html$)/;
 function oldFiles(m){if(!m.on)stop('the app has not moved: "formerAddress" in app-settings.json is empty, so the former address has nothing to say yet');
   const at=pathOf(m.set.formerAddress),dir=at.slice(1);return point(m.files.filter(x=>x.file==='404.html'),at).concat([{file:'.nojekyll',b:Buffer.alloc(0),size:0,why:'GitHub: serve the files as they are'}],m.files.filter(x=>!NOT_OLD.test(x.file)).map(x=>Object.assign({},x,{file:dir+x.file})));}
@@ -110,7 +110,7 @@ function old(o){const m=make(o),files=oldFiles(m),host=new URL(m.set.formerAddre
     for(const f of there)fs.rmSync(path.join(dir,f),{force:true});put(dir,files);git('add','-A','-f');
     const now=git('ls-files').split('\n').filter(Boolean).sort(),want=files.map(x=>x.file).sort();if(JSON.stringify(now)!==JSON.stringify(want))stop('what would be sent is not the list: '+now.filter(f=>!want.includes(f)).concat(want.filter(f=>!now.includes(f))).slice(0,5).join(', '));
     if(!git('status','--porcelain').trim())return Object.assign(m,{old:files,sent:false,repo});
-    git('commit','--quiet','-m','The app, build '+m.build);git('push','--quiet','origin','HEAD');return Object.assign(m,{old:files,sent:true,repo,sha:git('rev-parse','HEAD').trim()});
+    git('commit','--quiet','-m','The app, build '+m.build);git('push','--quiet','origin','HEAD:main');return Object.assign(m,{old:files,sent:true,repo,sha:git('rev-parse','HEAD').trim()});
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}}
 
 module.exports={ROOT,LIST,make,build,old,oldFiles,wanted,headers,readList,writeList,compare,moved,seenAt,put,PAGE,YEAR};

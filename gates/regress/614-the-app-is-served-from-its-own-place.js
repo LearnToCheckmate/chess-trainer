@@ -43,7 +43,7 @@
 //   to seat B7 (24 Dec 2026, 1:30pm ET). TC-WB15d names them and lets them stand while the switch is off; with it on it does not.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
 const L=require('../lib'),A=require('../app-settings'),H=require('../drive/place'),SWD=require('../drive/worker'),MS=require('../drive/moved-store');
-const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=(process.env.CT_G614_ONLY||'').split(',').filter(Boolean),want=(k)=>!ONLY.length||ONLY.includes(k);
+const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=(process.env.CT_G614_ONLY||'').split(',').filter(Boolean),want=(k)=>!ONLY.length||ONLY.includes(k),GEOS=(process.env.CT_G614_GEOS||'kunal761,se').split(',');
 const HOST=path.resolve(process.env.CT_G614_HOST||path.join(ROOT,'host')),STEPS=path.resolve(process.env.CT_G614_STEPS||path.join(HOST,'steps.html'));
 const J=JSON.stringify,read=(f)=>fs.readFileSync(path.join(ROOT,f),'utf8'),one=(e)=>String(e&&(e.stderr||e.message)||e).split('\n').filter(Boolean)[0].slice(0,220),some=(l,n)=>l.slice(0,n||5).join(', ')+(l.length>(n||5)?' and '+(l.length-(n||5))+' more':'')||'none';
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'ct614-'));process.on('exit',()=>{try{fs.rmSync(TMP,{recursive:true,force:true});}catch(e){}});
@@ -220,9 +220,91 @@ function says(T){const files=ours(),pub=[],addr=[],raw=new RegExp('raw\\.githubu
   L.say(files.length>500&&!pub.length,T+'TC-WB15m (must not) none of '+files.length+' files of the app, its pages, its tests and its records says that the code is open to everybody (says it: '+some(pub,4)+')',pub.slice(0,20));
   L.say(files.length>500&&!addr.length,T+'TC-WB15m (must not) and none reads a file of ours by its address at GitHub, which only he can open from then on (reads one: '+some(addr)+')',addr);}
 
+// ── ON A PHONE ──────────────────────────────────────────────────────────────────────────────────────────────────
+// one step of a block: where it stops - a button that is not there, a page that does not open - that is a red line of its own, and the steps after it still run
+const part=async(T,f)=>{try{await f();}catch(e){L.say(false,T+'this step stopped: '+one(e));}};
+const NET=/ERR_INTERNET_DISCONNECTED|Failed to fetch|Load failed/,errsOk=(b,T)=>{const e=b.errs.filter(x=>!NET.test(x));L.say(!e.length,T+'TC-WB15s zero app errors',e.slice(0,3));};
+// a phone whose app is the one at this address and not the harness's own. Its first page is watched by the harness; watch() does it for any other
+async function phone(url,tag,o){const b=await L.launch({geo:'kunal761',name:'g614-'+tag,dev:false,...(o||{}),store:{ct_pool:'3',...((o&&o.store)||{})}});b.url=url;
+  b.open=async(p)=>{await b.page.goto(url+(p||''),{waitUntil:'domcontentloaded'});await MS.up(b.page);await b.settle(700);return b;};return b;}
+const watch=(b,p)=>{p.on('pageerror',e=>b.errs.push('PAGEERROR '+String(e).slice(0,300)));return p;};
+const said=(p)=>p.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').trim());
+const sheet=(p,ct)=>p.evaluate((ct)=>{const e=document.querySelector('[data-ct="'+ct+'"]');return e?{st:e.getAttribute('data-st'),t:e.innerText.replace(/\s+/g,' ').trim()}:null;},ct);
+// the worker of a page: whether it answers for this page, and the files it keeps, by their place at this address
+const worker=(p)=>p.evaluate(async()=>{const n=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())n.push(new URL(r.url).pathname);return {ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),n};}).catch(()=>({ctl:false,n:[]}));
+const settled=(p,at,files)=>MS.until(45000,async()=>{const w=await worker(p);return w.ctl&&files.every(f=>w.n.includes(at+f))?w:null;});
+const CORE=['index.html','app.js','lessons.js'],KEPT=CORE.concat(['manifest.webmanifest','icon-192.png','stockfish-18-lite-single.js','stockfish-18-lite-single.wasm','support.html','privacy.html','terms.html','refund.html','delete-account.html','licenses.html']);
+
+// ── n, o. the app out of the folder, with the host's own rules ──
+async function app(){const T='kunal761 app: ',dir=path.join(TMP,'app');B.build({out:dir,app:APP,accept:true});const srv=await H.serve(H.cloudflare(dir)),PL=require('../drive/play'),b=await phone(srv.url+'/','app');
+  await part(T+'TC-WB15n ',async()=>{await b.open();const w=await settled(b.page,'/',KEPT),miss=KEPT.filter(f=>!((w&&w.n)||[]).includes('/'+f)),asked=srv.seen.length;await b.open();
+    const nav=await b.page.evaluate(()=>{const e=performance.getEntriesByType('navigation')[0];return {by:Math.round(e.workerStart),sentOn:e.redirectCount};}),t=await said(b.page);
+    L.say(!!w&&nav.by>0&&/Discover/.test(t)&&/Puzzles/.test(t),T+'TC-WB15n the app opens out of the folder, its worker keeps '+(w?w.n.length:'not all its')+' files, and the second opening is the worker\'s ('+(srv.seen.length-asked)+' requests to the host)'+(w?'':': missing '+some(miss)),{miss,nav,home:t.slice(0,120)});});
+  await part(T+'TC-WB15n ',async()=>{await b.ctx.setOffline(true);await b.open();const t=await said(b.page);L.say(/Discover/.test(t)&&/Puzzles/.test(t),T+'TC-WB15n with no connection the app opens',t.slice(0,120));
+    await PL.states['cpu-viktor-1e4'](b);const ms=await PL.waitPlies(b,2,30000);await b.settle(400);const st=((await PL.status(b))||{}).txt||'',all=st+' '+await said(b.page);L.say(!/The chess engine did not start|No chess engine|reduced strength/i.test(all),T+'TC-WB15n and Stockfish, out of the worker\'s store, answers a move in '+Math.round(ms/100)/10+' s',st.slice(0,120));});
+  await part(T+'TC-WB15n ',async()=>{const got=[];const p=watch(b,await b.ctx.newPage());for(const f of KEPT.filter(f=>/\.html$/.test(f)&&f!=='index.html'))for(const a of [f,f.replace('.html','')]){let r;try{await p.goto(srv.url+'/'+a,{waitUntil:'domcontentloaded',timeout:8000});r=await p.title();}catch(e){r=one(e);}const want_=(/<title[^>]*>([^<]*)</.exec(read(f))||[])[1].replace(/&amp;/g,'&');if(r!==want_)got.push(a+': '+r);}await p.close();
+    L.say(!got.length,T+'TC-WB15n and each page of text opens, by its name and by the address the host shows (not: '+some(got,3)+')',got);await b.ctx.setOffline(false);});
+  await part(T+'TC-WB15o ',async()=>{await b.ctx.setOffline(false);const dB=path.join(TMP,'app-b');fs.cpSync(dir,dB,{recursive:true});fs.appendFileSync(path.join(dB,'app.js'),'\n;window.__b614="B";');fs.appendFileSync(path.join(dB,'index.html'),'\n<!--B-->');srv.at=H.cloudflare(dB);
+    let n=0,v='';while(v!=='B'&&n<2){n++;await b.open();v=await b.page.evaluate(()=>window.__b614||'');await b.settle(900);}L.say(v==='B',T+'TC-WB15o another build is put into the folder: the app shows it at '+(v==='B'?(n===1?'the next opening':'the opening after the next, the line being slow'):'neither of the next two openings'),n);});
+  errsOk(b,T);await b.close();await part('kunal761 sign in: ',()=>signIn(srv));await srv.close();}
+
+// ── p. signing in: Google's four files and Google's window are answered here, the page and the app are ours. The window has to reach the page that opened it, which a header of the host could stop ──
+const IN={'firebase-app.js':'export function initializeApp(c){window.__614={pop:0,told:0,at:c.authDomain};return {options:c};}','firebase-functions.js':'export function getFunctions(){return {};} export function httpsCallable(){return async function(){return {data:null};};}',
+  'firebase-auth.js':'const U={uid:"u-614",displayName:"Sam Rivers",email:"sam.rivers@example.test",photoURL:null,providerData:[{providerId:"google.com"}],getIdToken(){return Promise.resolve("t");}},S=[],A={currentUser:null,authStateReady(){return Promise.resolve();}};export function getAuth(){return A;}'
+    +'export class GoogleAuthProvider{setCustomParameters(){}} export class OAuthProvider{addScope(){} setCustomParameters(){}} export function signInWithPopup(){return new Promise((ok,no)=>{const w=window.open("https://"+window.__614.at+"/__/auth/handler?provider=google","_blank","width=500,height=600");if(!w)return no({code:"auth/popup-blocked"});window.__614.pop++;'
+    +'const on=(e)=>{if(e.source!==w||!e.data||e.data.ct614!=="in")return;removeEventListener("message",on);clearInterval(t);window.__614.told++;A.currentUser=U;S.forEach(f=>f(U));ok({user:U});};addEventListener("message",on);const t=setInterval(()=>{if(w.closed){clearInterval(t);no({code:"auth/popup-closed-by-user"});}},250);});}'
+    +'export function signInWithRedirect(){window.__614.sent=1;return new Promise(()=>{});} export async function getRedirectResult(){return null;} export function onAuthStateChanged(a,cb){S.push(cb);setTimeout(()=>cb(A.currentUser),0);return ()=>{};} export async function signOut(){A.currentUser=null;S.forEach(f=>f(null));}'
+    +'export async function reauthenticateWithPopup(){} export async function linkWithPopup(){} export async function deleteUser(){}',
+  'firebase-firestore.js':'const D=new Map(),J=(...p)=>p.join("/"),sn=(p)=>({id:p.split("/").pop(),ref:{path:p},exists(){return D.has(p);},data(){return D.get(p);},metadata:{fromCache:false}}),none={docs:[],empty:true,size:0,forEach(){},metadata:{fromCache:false}};export function getFirestore(){return {};} export function doc(a,...p){return {path:J(...p)};} export function collection(a,...p){return {path:J(...p),coll:true};}'
+    +'export function query(c){return c;} export function where(){return {};} export function orderBy(){return {};} export function limit(){return {};} export function arrayUnion(){return [];} export function arrayRemove(){return [];} export async function getDoc(r){return sn(r.path);} export async function getDocs(){return none;} export async function setDoc(r,d){D.set(r.path,Object.assign({},D.get(r.path),d));}'
+    +'export async function updateDoc(r,d){return setDoc(r,d);} export async function deleteDoc(r){D.delete(r.path);} export async function addDoc(){return {id:"a1"};} export async function runTransaction(){return null;} export function onSnapshot(t,cb){setTimeout(()=>{try{cb(t.coll?none:sn(t.path));}catch(e){}},0);return ()=>{};}'};
+async function signIn(srv){const T='kunal761 sign in: ',b=await phone(srv.url+'/','sign-in'),win=[];
+  await b.ctx.route(u=>/^https:\/\/www\.gstatic\.com\/firebasejs\//.test(u.href),r=>{const f=new URL(r.request().url()).pathname.split('/').pop();return IN[f]?r.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:IN[f]}):r.abort();});
+  await b.ctx.route(u=>/\.firebaseapp\.com$/.test(u.hostname),r=>{win.push(r.request().url());return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Google</title><script>if(window.opener){window.opener.postMessage({ct614:"in"},"*");setTimeout(()=>window.close(),400);}else document.title="nobody opened this";</script>'});});
+  await part(T+'TC-WB15p ',async()=>{await b.open();await b.page.locator('button[title="Sign in"],button[title="Account"]').first().click({timeout:9000});await b.settle(500);const g=b.page.locator('button',{hasText:/Sign in with Google\s*$/}).last();await MS.until(9000,()=>g.isEnabled());await g.click({timeout:6000});
+    const r=await MS.until(9000,async()=>{const x=await b.page.evaluate(()=>window.__614);return x&&x.told?x:null;})||await b.page.evaluate(()=>window.__614),t=await MS.until(6000,async()=>{const x=await said(b.page);return /Sam Rivers/.test(x)?x:null;});
+    L.say(!!r&&r.pop===1&&r.told===1&&!r.sent&&!!t&&win.length>=1,T+'TC-WB15p Sign in with Google opens Google\'s window ('+(win[0]||'none').split('?')[0]+'), it can reach the app that opened it, and the app is signed in as '+(t?'Sam Rivers':'nobody'),{r,win});});
+  errsOk(b,T);await b.close();}
+
+// ── q. THE HAND OVER between the two addresses, each under its own host's rules, with the worker of each ──
+async function move(){const T='kunal761 move: ',nobody=()=>({status:503,headers:{},body:Buffer.alloc(0)}),sn=await H.serve(nobody),so=await H.serve(nobody),fold=V.formerFolder||new URL(S.address).pathname.replace(/\//g,''),set={...S,address:sn.url+'/',formerAddress:so.url+'/'+fold+'/'};
+  const js=MS.moved(fs.readFileSync(APP,'utf8'),set.address,set.formerAddress),app=path.join(TMP,'q.js');if(!js){L.say(false,T+'TC-WB15q PRECONDITION the bundle has a former address in its settings line',null);return;}fs.writeFileSync(app,js);
+  const dn=path.join(TMP,'q-new'),dold=path.join(TMP,'q-old');B.build({out:dn,app,set,accept:true});B.old({out:dold,app,set,accept:true});sn.at=H.cloudflare(dn);so.at=H.github({'':dold});
+  const M=MS.made(),nG=Object.values(M.games).reduce((n,a)=>n+a.length,0),at=async(b,u,o)=>{const p=watch(b,await b.ctx.newPage());await p.goto(u+'nothing-here');if(o)await MS.fill(p,o);return p;};   // a page of that address with no app on it: its 404 page
+  const all=async(p,was)=>{const got=await MS.dump(p);return {n:Object.keys(MS.strip(was.keys)).length,lost:MS.lost(MS.strip(was.keys),MS.strip(got.keys)),games:Object.keys(was.games).filter(k=>got.games[k]!==was.games[k]),got};};
+  const started=(p)=>MS.until(30000,()=>p.evaluate(()=>{const r=document.getElementById('root');return !!r&&r.children.length>0&&!document.getElementById('boot')&&!document.querySelector('[data-ct="move-in"]')&&!!localStorage.getItem('ct_movedin');}));
+  const b=await phone(set.formerAddress,'move',{welcome:true,engDet:false});
+  await part(T+'TC-WB15q ',async()=>{
+    // both were opened before, so both have their worker; nothing was done at the new one
+    await b.open();const w1=await settled(b.page,'/'+fold+'/',CORE);const n0=watch(b,await b.ctx.newPage());await n0.goto(set.address,{waitUntil:'domcontentloaded'});await MS.up(n0);const w2=await settled(n0,'/',CORE);await n0.close();
+    await b.page.goto(set.formerAddress+'nothing-here');await MS.fill(b.page,{clear:1,keys:M.keys,games:M.games});await b.open();const s=await MS.until(9000,()=>sheet(b.page,'move-out')),was=await MS.dump(b.page);
+    L.say(!!w1&&!!w2&&!!s&&s.st==='offer'&&s.t.includes(new URL(set.address).host),T+'TC-WB15q the app at the former address, out of its own worker, says that it has a new home, and names it',s&&s.t.slice(0,120));
+    const come=b.ctx.waitForEvent('page',{timeout:12000}).then(p=>p,()=>null);await b.page.locator('[data-ct="move-out-go"]').click({timeout:6000});const p=await come;if(!p)throw new Error('the tap opened no page in 12 s');watch(b,p);const up=await started(p);await b.settle(900);const r=await all(p,was),t=await said(p);
+    L.say(!!up&&r.n>=70&&nG>=1000&&!r.lost.length&&!r.games.length&&/\b41\b/.test(t),T+'TC-WB15q one tap: the app at the new address starts with all '+r.n+' values and '+nG+' games, and shows the streak of 41 (lost: '+some(r.lost.concat(r.games))+')',{lost:MS.show(r.lost,was.keys,r.got.keys),t:t.slice(0,160)});
+    const o=await MS.dump(b.page),d=MS.diff(MS.strip(was.keys),MS.strip(o.keys)).concat(MS.diff(was.games,o.games)),end=await MS.until(5000,async()=>{const x=await sheet(b.page,'move-out');return x&&x.st==='done'?x:null;});L.say(!d.length&&!!end,T+'TC-WB15q (must not) the former address loses nothing, and says that the progress has moved',{d});
+    await p.goto(set.address,{waitUntil:'domcontentloaded'});await MS.up(p);await b.settle(700);const again=await all(p,was),w3=await worker(p);L.say(w3.ctl&&!again.lost.length&&!again.games.length,T+'TC-WB15q and its second opening, out of its worker, has it all still',MS.show(again.lost,was.keys,again.got.keys));await p.close();});
+  errsOk(b,T);await b.close();
+  await part(T+'TC-WB15q ',async()=>{const c=await phone(set.formerAddress,'icon',{welcome:true,engDet:false});await c.ctx.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get:()=>true});}catch(e){}navigator.canShare=()=>true;navigator.share=async(d)=>{const f=d.files[0];window.__file={name:f.name,text:await f.text()};};});
+    await (await at(c,set.formerAddress,{keys:M.keys,games:M.games})).close();await c.open();const s=await MS.until(9000,()=>sheet(c.page,'move-out')),was=await MS.dump(c.page);await c.settle(1200);await c.page.locator('[data-ct="move-out-save"]').click({timeout:6000});const f=await MS.until(9000,()=>c.page.evaluate(()=>window.__file));errsOk(c,T+'the icon: ');await c.close();
+    const d=await phone(set.address,'new-icon',{welcome:true,engDet:false});await d.open();await d.page.locator('[data-ct="welcome-bring"]').click({timeout:9000});await MS.until(9000,()=>sheet(d.page,'move-in'));await d.page.locator('[data-ct="move-in-file"]').setInputFiles({name:f.name,mimeType:'text/plain',buffer:Buffer.from(f.text,'utf8')});
+    const up=await started(d.page);await d.settle(900);const r=await all(d.page,was);L.say(!!s&&s.st==='icon'&&!!up&&!r.lost.length&&!r.games.length,T+'TC-WB15q from an icon on the Home Screen, by the file ('+Math.round(f.text.length/1000)+' thousand letters): the new icon starts with all '+r.n+' values and every game (lost: '+some(r.lost.concat(r.games))+')',MS.show(r.lost,was.keys,r.got.keys));errsOk(d,T+'the new icon: ');await d.close();});
+  await sn.close();await so.close();}
+
+// ── r. the page of steps, and the page for an address that is not there ──
+async function pages(){const PP=require('../drive/plain-page'),dir=path.join(TMP,'pages');B.build({out:dir,app:APP,accept:true});const srv=await H.serve(H.cloudflare(dir));
+  for(const geo of GEOS)await part(geo+' pages: ',async()=>{const T=geo+' pages: ',b=await L.launch({geo,name:'g614-pages',dev:false});
+    const read1=async(p)=>{const r=await PP.read(p);r.low=await p.evaluate(()=>[...document.querySelectorAll('a.btn,a[data-way-back],button')].filter(e=>e.getBoundingClientRect().height<43.5).map(e=>e.textContent.trim()));return r;},ok=(r)=>r.sw<=r.vw+0.5&&!r.out.length&&!r.cut.length&&!r.small.length&&!r.marks.length&&!r.low.length;
+    const p=await PP.open(b,'host/steps.html'),r=await read1(p),n=await p.evaluate(()=>document.querySelectorAll('section.step').length);await p.screenshot({path:path.join(process.env.CT_SHOTDIR||os.tmpdir(),'557-WB15-steps-'+geo+'.png'),fullPage:true}).catch(()=>{});
+    L.say(n===8&&ok(r),T+'TC-WB15r the page with its '+n+' steps fits: nothing runs off the side, no word is cut or under 14 points ('+r.words+' words, '+r.h+' tall)',{out:r.out,cut:r.cut,small:r.small,marks:r.marks,low:r.low});await p.close();
+    const q=watch(b,await b.ctx.newPage());const a=await q.goto(srv.url+'/a/page/that/is/not/here',{waitUntil:'load'}),e=await read1(q),box=await q.evaluate(()=>{const x=document.querySelector('a'),r=x.getBoundingClientRect();return {h:Math.round(r.height),in:r.top>=0&&r.bottom<=innerHeight,to:x.getAttribute('href')};});await q.screenshot({path:path.join(process.env.CT_SHOTDIR||os.tmpdir(),'557-WB15-404-'+geo+'.png')}).catch(()=>{});
+    L.say(a.status()===404&&ok(e)&&/This page is not here/.test(e.text)&&box.h>=44&&box.in,T+'TC-WB15r an address that is not there: the page says so, whole, and its one button to the app is '+box.h+' tall',{e:{out:e.out,small:e.small},box});
+    await q.locator('a').first().click();await MS.up(q);L.say(/Discover/.test(await said(q)),T+'TC-WB15r and that button opens the app',null);await q.close();errsOk(b,T);await b.close();});
+  await srv.close();}
+
 L.run(async()=>{
   if(ONLY.length)L.note('614 NARROWED by CT_G614_ONLY='+ONLY.join(',')+': the other blocks did not run');
   if(want('node'))await node();
-  if(ONLY.length&&ONLY.every(k=>k==='node'))return;
-  await require('../drive/place-browser')({L,A,H,B,MS,S,V,APP,TMP,ROOT,HOST,STEPS,want,trial,one,some,text});
+  if(want('app'))await part('kunal761 app: ',app);
+  if(want('move'))await part('kunal761 move: ',move);
+  if(want('pages'))await part('pages: ',pages);
 },'614-the-app-is-served-from-its-own-place');

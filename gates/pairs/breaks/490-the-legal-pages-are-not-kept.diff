@@ -1,9 +1,9 @@
 diff --git a/sw.js b/sw.js
-index 6d89976..badec52 100644
+index 1454aad..5562cc5 100644
 --- a/sw.js
 +++ b/sw.js
 @@ -26,3 +26,3 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm
  // asked for again (keepPages), so a kept page is never older than the app beside it.
 -const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
 +const PAGES = [];
- const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {});
+ // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
