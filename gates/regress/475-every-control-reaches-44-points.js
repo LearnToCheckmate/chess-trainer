@@ -38,7 +38,7 @@
 //  TC-LY31k THE BOARD IS WHERE IT WAS AND AS BIG: its place and size in every state above that has one, against the tree before; and no text of a control named here is cut
 //           or under 12 points.
 // KNOW ITS LIMIT: Chromium's hit test and a mouse, not a finger; an iPhone's own handle for a slider is not driven (the handle here is the app's, 44 by 44 on every browser).
-// CT_G475_BLOCKS=<home,setup,coach,review,strip,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate); CT_G475_LIST=1 prints the list only.
+// CT_G475_BLOCKS=<home,setup,coach,review,strip,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate).
 // SELECTOR-OPENED: more-sheet reading=presence the sheet More opens; missing, the coach lines read no note
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=8 scope=trial:705444f19c36 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break the-slider-is-16-tall-again: the audit's A2-08 put back: the Strength slider answers a finger over 16 points, and a press 18 above or below its line does nothing - red: TC-LY31c; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=8 scope=trial:25ce7c1f21b0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break only-the-move-itself-opens-its-note: the audit's A2-11 put back: in a Coach mode game only the letters of a move open its note, 16 points tall, and the rest of the moves row does nothing - red: TC-LY31d; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
