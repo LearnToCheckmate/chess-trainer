@@ -12869,7 +12869,7 @@ function AppMain(){
   const [libQ,setLibQ]=useState('');   // #550 item (77): the Openings/Gambits/Endgames filter box (orchestratorRuling_2026_11_07); cleared whenever the group changes
   useEffect(()=>{setLibQ('');},[learnGroup]);
   const _libRows=()=>libGroups(learnGroup,op=>libHit(op,libQ)||!!libOld(op,libQ),op=>libGuest(op,libQ,learnGroup));   // LS42: the sections of the list with what the filter box leaves of them
-  const [discRowH,setDiscRowH]=useState(0);const discGridRef=useRef(null);const discNoteRef=useRef(null);   // #548 item (135): the Discover tiles' row height, measured so the four tiles fill the screen
+  const [discRowH,setDiscRowH]=useState(0),[discRest,setDiscRest]=useState(0);const discGridRef=useRef(null);const discNoteRef=useRef(null);   // #548 item (135): the Discover tiles' row height, measured so the four tiles fill the screen
   const [trainerDemo,setTrainerDemo]=useState(false);
   useEffect(()=>{if(learnGroup!=='tactics')setTrainerDemo(false);},[learnGroup]);
   const skEff=(SKINS[skin]&&SKINS[skin].pro&&!isPro)?CLASSIC_IDX:skin;
@@ -15473,7 +15473,10 @@ function AppMain(){
       const tb=document.querySelector('[data-ct="tabbar"]');const lim=(tb?tb.getBoundingClientRect().top:(vp.h-56-safeBot))-14;
       const nt=discNoteRef.current;   /* batch 18 HM10: the fifth tile lies under the two rows at its own height, with the same 6 between */
       const row=padUp?Math.floor((lim-g.getBoundingClientRect().top)/PG_Z) /* LY38: the room of the whole grid, in the size it is drawn in; its rows share what is over (space-evenly) */:Math.floor((lim-g.getBoundingClientRect().top-6-(nt?nt.getBoundingClientRect().height+6:0))/2);
-      const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);};
+      const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);
+      /* LY38, 24 Dec 2026 (the orchestrator, gate 592 h at 768x1024): what stands in the grid beside its four pictures was a number, 250, and Great games made the small row taller than it: its last line ran
+         10 under the tab bar's edge. It is read off the page now: the words under both rows of pictures and the whole small row. offsetHeight: the pictures pop in, and that is no size of theirs */
+      if(padUp&&nt&&g.children.length>4){const c=g.children,own=(t)=>t.offsetHeight-t.firstElementChild.offsetHeight,q=Math.max(own(c[0]),own(c[1]))+Math.max(own(c[2]),own(c[3]))+nt.offsetHeight;setDiscRest(r=>Math.abs(q-r)>1?q:r);}};
     const tick=()=>{run();if(++k<30)id=requestAnimationFrame(tick);};
     run();id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id);
   },[mode,openIdx,learnGroup,wide,vp.h,vp.w,safeBot]);
@@ -15487,7 +15490,7 @@ function AppMain(){
      painted 119x117.4. It was already 119x118.7 before q23 (6c3d9ef4, caption min 11 -> 12px, line 14.3 -> 15.6), inside
      the gate's 1px; e5435040 moves none of it. short375 painted 119x116.4. The box now takes its width from its height
      (aspectRatio 1), so a shrunk icon stays square; where nothing overruns (every other named geometry) it reads as before. */
-  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-250)/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
+  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
   /* LS31: sideways the six tiles stand in one row beside the tab rail. Five of 84 fitted the 476 points a 568 wide phone has there and six do not (the sixth stood under the rail, seen
      at 568x320), so there the icon is what a sixth of the row leaves, 63; from 624 wide on it is the 76 it was. */
   const _railW=Math.min(620,vp.w-TAB_RAIL_W-30);   /* LS45: a page of tiles or rows beside the tab rail: an 812 wide phone has 650 between its island and the rail */
