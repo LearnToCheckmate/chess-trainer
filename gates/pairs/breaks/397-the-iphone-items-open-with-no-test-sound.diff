@@ -1,9 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 874348ab..4419f414 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14000,5 +14000,5 @@
-           clearCapTimer();setRecCap({i:0,n:N,id:'START',l:IT.start});
-           /* QA47: the iPhone items open with the test sound, after the opening frame and before the first card: the line, three notes at once and again 3.5 s later, held 8 s */
--          if(IT.snd)setTimeout(()=>{_glog({k:'sound',g});setRecCap({i:0,n:N,id:'SOUND',l:_SOUNDLINE});try{playTestSound();}catch(e){}setTimeout(()=>{try{playTestSound();}catch(e){}},3500/_gx());setTimeout(go,8000/_gx());},4000/_gx());
-+          if(false&&IT.snd)setTimeout(()=>{_glog({k:'sound',g});setRecCap({i:0,n:N,id:'SOUND',l:_SOUNDLINE});try{playTestSound();}catch(e){}setTimeout(()=>{try{playTestSound();}catch(e){}},3500/_gx());setTimeout(go,8000/_gx());},4000/_gx());
-           else setTimeout(go,4000/_gx());
-         };
+@@ -11410,5 +11410,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
+ async function galRunner(run){const N=run.cards.length,X=GAL.x;const cap=(o)=>{const c=Object.assign({n:N,run:1},o);GAL.cap=c;if(GAL.setCap)GAL.setCap(c);};const gone=()=>GAL.run!==run;
+   await galWait(()=>GAL.api,8000);await galSleep(4000/X);if(gone())return;
+-  if(run.snd){galLog({k:'sound',g:run.k});cap({i:0,id:'SOUND',l:GAL_SOUND});try{playTestSound();}catch(e){}setTimeout(()=>{try{if(!gone())playTestSound();}catch(e){}},3500/X);await galSleep(8000/X);}
++  if(false){galLog({k:'sound',g:run.k});cap({i:0,id:'SOUND',l:GAL_SOUND});try{playTestSound();}catch(e){}setTimeout(()=>{try{if(!gone())playTestSound();}catch(e){}},3500/X);await galSleep(8000/X);}
+   for(let i=0;i<N;i++){const c=run.cards[i];if(gone())return;
+     if(c.world!==GAL.world){GAL.world=c.world;const s=galSeed(c.world);GAL.mem.forEach((v,k)=>{if(GAL_LOOK.indexOf(k)<0&&!(k in s))GAL.mem.delete(k);});Object.keys(s).forEach(k=>GAL.mem.set(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k])));galGames();GAL.api=null;GAL.remount();await galWait(()=>GAL.api,8000);await galSleep(400);}   /* another example world: the copy is filled again and the app mounted on it */

@@ -1,0 +1,30 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--108",
+ "about": "QA49 (batch 18, B17), the control record of gate 108: HM10 and LS31 gave Discover two more tiles and moved its lines, so its records no longer stood. The break is the state its first record was taken on: the Medieval set has no pictures of its own.",
+ "gate": "gates/regress/108-medieval-discover-icons.js",
+ "checks": [
+  "TC-LS-061a"
+ ],
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^kunal761 Medieval"
+  },
+  {
+   "name": "the smallest phone",
+   "match": "^se Medieval"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "medieval-has-no-pictures-of-its-own",
+   "patch": "breaks/qa49-108-medieval-has-no-pictures-of-its-own.diff",
+   "why": "in the Medieval set every tile of Discover shows its emoji",
+   "mustFailIn": [
+    "his phone",
+    "the smallest phone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

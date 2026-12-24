@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--141",
+ "about": "QA49 (batch 18, B17), the control record of gate 141: LY38 moved its line about the column's width, so its records no longer stood. The break is the width the page had before DSK-01: a column of up to 1000.",
+ "gate": "gates/regress/141-home-one-column-every-width.js",
+ "checks": [
+  "TC-R217b the column is at most"
+ ],
+ "situations": [
+  {
+   "name": "a computer's window",
+   "match": "^1920x970: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "homes-column-is-1000-wide-again",
+   "patch": "breaks/qa49-141-homes-column-is-1000-wide-again.diff",
+   "why": "Home's one column may be 1000 wide on a computer, where the page's column is 660",
+   "mustFailIn": [
+    "a computer's window"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
