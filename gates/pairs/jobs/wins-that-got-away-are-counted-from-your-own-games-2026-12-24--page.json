@@ -1,13 +1,13 @@
 {
  "job": "wins-that-got-away-are-counted-from-your-own-games-2026-12-24",
- "about": "DR15 (#557, batch 18 B22), THE CARD Wins that got away on top of Trouble spots, in a browser, over the made-up player of gates/drive/whole-games.js: its words and its bar, the lists behind its six numbers, a game that opens on its slip, the place kept while games are still being read, each game read once, and a review that stops the reading. The rule and the words are in the first file. Neither break has been seen red yet: no test ran in a browser before the last job of the batch was built.",
+ "about": "DR15 (#557, batch 18 B22), THE CARD Wins that got away on top of Trouble spots, in a browser, over the made-up player of gates/drive/whole-games.js: its words and its bar, the lists behind its six numbers, a game that opens on its slip, the place kept while games are still being read, each game read once, and a review that stops the reading. The rule and the words are in the first file. Neither break has been seen red yet: no test ran in a browser before the last job of the batch was built. And Back over the list (z, part b, B37).",
  "gate": "gates/regress/606-wins-that-got-away-are-counted-from-your-own-games.js",
  "env": {
   "CT_G606_ONLY": "page",
-  "CT_G606_PARTS": "t,v"
+  "CT_G606_PARTS": "t,b,v"
  },
  "checks": [
-  "^TC-DR15[t-w] "
+  "^TC-DR15[t-wz] "
  ],
  "build": "auto",
  "situations": [
@@ -18,6 +18,10 @@
   {
    "name": "while games are being read",
    "match": "^TC-DR15[vw] "
+  },
+  {
+   "name": "Back over the list",
+   "match": "^TC-DR15z "
   }
  ],
  "breaks": [
@@ -35,6 +39,14 @@
    "why": "the card has the height of its words at that moment, so the spots under it move down when its numbers come",
    "mustFailIn": [
     "while games are being read"
+   ]
+  },
+  {
+   "name": "back-closes-the-page-under-the-list",
+   "patch": "breaks/606-back-closes-the-page-under-the-list.diff",
+   "why": "the phone's Back does not know the list of games, so it closes the page under it and he stands on Review's list",
+   "mustFailIn": [
+    "Back over the list"
    ]
   }
  ]
