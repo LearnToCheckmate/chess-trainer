@@ -6,7 +6,11 @@ Runtime: Node.js 24 (`engines.node` in `package.json`), since batch 18 AC24, job
 Node 24 until 30 April 2028 and takes a deploy with it until 31 October 2028. For Node 22 the two days are 30 April and 31 October 2027, and Node 20 is gone since 30 October
 2026: a deploy on it stops with "Runtime Node.js 20 was decommissioned". (The days as Google's own deploy tool has them, firebase-tools 16.0.1.) So before April 2028 name the next
 one here and in `package.json`, and run the tests that run our functions under it first: gates 27, 126, 131, 348, 356, 358, 424, 447, 534, 569, 571, 582, 583, 596 and 617, their
-parts without a browser. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
+parts without a browser, and gate 357. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
+
+Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, and the first step of a deploy, the
+function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. What nobody has tried is
+the deploy itself: that is his.
 
 ## Before any deploy
 
