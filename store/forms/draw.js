@@ -42,5 +42,9 @@ if(require.main===module)L.run(async()=>{
   if(want('tournaments')){const b=await start('tour');await setup(b);await press(b,/Tournaments$/);await b.settle(900);await shot(b,'tournaments');await b.close();}
   if(want('account')){const b=await start('acct');await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(e)e.click();});await b.settle(700);
     // the question behind Delete account, not the sheet before it: the sheet's Pro card has the app's name in it, and no picture carries the name (it may change)
-    await b.tapCt('acct-delete',600);const t=await b.page.evaluate(()=>document.body.innerText),n=JSON.parse(fs.readFileSync(path.join(G,'..','app-settings.json'),'utf8')).name;L.say(/Delete my account/.test(t)&&!t.includes(n),'WB9-draw the way to it: Account, Delete account, and the name of the app is nowhere on it',t.slice(0,300));await shot(b,'account');await b.close();}
+    await b.tapCt('acct-delete',600);const n=JSON.parse(fs.readFileSync(path.join(G,'..','app-settings.json'),'utf8')).name;
+    // the name as a finger would meet it: Home has it too, behind the sheet, and a picture does not show that
+    const t=await b.page.evaluate((n)=>{const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode())){if(!x.data.includes(n))continue;const r=document.createRange();r.selectNodeContents(x);const q=r.getBoundingClientRect(),p=x.parentElement;if(q.width<2||q.bottom<0||q.top>innerHeight)continue;
+      const h=document.elementFromPoint(q.left+q.width/2,Math.max(0,q.top+q.height/2));if(h&&(h===p||h.contains(p)||p.contains(h)))out.push(x.data);}return {seen:out,ask:!!document.querySelector('[data-ct="acct-delete-go"]')};},n);
+    L.say(t.ask&&!t.seen.length,'WB9-draw the way to it: Account, Delete account, and the name of the app is nowhere to be seen on it',t);await shot(b,'account');await b.close();}
 },'store-forms-draw');
