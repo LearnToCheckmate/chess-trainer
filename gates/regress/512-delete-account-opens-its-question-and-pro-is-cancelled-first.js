@@ -20,6 +20,7 @@
 // CT_G512_ONLY=menu,sub,bridge,page,words takes some of the parts; CT_G512_SHOT=<path prefix> takes the pictures: the question without Pro, with a running and with a cancelled
 // subscription, upright and sideways.
 // KNOW ITS LIMIT: Stripe and Firestore are stand-ins: that a cancelled subscription carries cancel_at_period_end or cancel_at is Stripe's own documentation, not seen here.
+// CONTROL-RECORD: b9aed5f5 2026-12-24 total=1 red=1 scope=env:CT_G512_ONLY=bridge,CT_INDEX=index.html@e9751780 how=#557 AC14 (batch 18, B2), THE PAGE BEFORE (index.html md5 09972c0865c6), in node: the bridge says Pro or not and never whether he will be charged again (h); this tree's page 1 of 1
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G512_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SHOT=process.env.CT_G512_SHOT||'';
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html');

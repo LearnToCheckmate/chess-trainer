@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 57ac25f..a4931e1 100644
+index 9708bec..bd216c3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7496,3 +7496,3 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
-   if(!m)return miss?('Not legal. '+miss):'';
+@@ -7941,3 +7941,3 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
+   if(!m)return miss?('That piece cannot move there. '+miss):'';
 -  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=wrongWhy(pos,m);
 +  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=null;
      if(w)return s+' '+w.text+'. Try again.';

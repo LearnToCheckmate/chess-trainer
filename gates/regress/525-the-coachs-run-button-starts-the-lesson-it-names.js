@@ -41,13 +41,16 @@ const arm=(T,e)=>L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice
 const tapWord=async(b,src,wait)=>{const at=await b.page.evaluate(async(src)=>{const re=new RegExp(src,'iu');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(!el)return null;el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200));const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},src);if(!at)throw new Error('no button that reads '+src);await b.page.mouse.click(at.x,at.y);await b.settle(wait||900);};
 // Home's two doors to the coach, by their words: the coach line, and the Coach button in the foot row, which stands where the line has given its place
 const LINE='^\\u{1F393} .* open$',DOOR='^\\u{1F393}\\s*Coach$';
-const run=async(b,door)=>{await tapWord(b,door||LINE,1300);await tapWord(b,'MASTERY PLAN',900);await tapWord(b,'^Run$',900);if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,500);await b.settle(500);};
+const run=async(b,door)=>{await tapWord(b,door||LINE,1300);await tapWord(b,'MASTERY PLAN',900);await tapWord(b,'^Practice$',900);if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,500);await b.settle(500);};
 const see=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().height>1);const t=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=q('[data-ct="lesson-moves-line"]');return {name:t(q('[data-ct="lesson-name"]')),moves:m?(m.textContent||'').replace(/\s+/g,''):'',practice:!!q('[data-ct="lesson-try-again"]'),demo:!!q('[data-ct="lesson-try"]')};});
 const days=(b,k)=>b.page.evaluate((k)=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}')[k];return p&&p.days?p.days.length:0;}catch(e){return -1;}},k);
 // his moves of a line, in order, each as two squares
 const his=(o,line)=>{let g=o.fen?E.fromFEN(o.fen):E.initGame();const out=[],at=(f,r)=>'abcdefgh'[f]+(8-r);for(const s of line){const m=E.findMoveBySAN(g,s);if(g.turn===o.side)out.push([at(m.fc,m.fr),at(m.tc,m.tr)]);g=E.makeMove(g,m);}return out;};
 const playOn=async(b,mv)=>{let n='';for(const [f,t] of mv){await b.move(f,t,1200);n=(await D.noteText(b))||'';if(/Complete!/.test(n))break;}return n;};
-const start=async(name,store)=>{const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store}));await b.open();await b.settle(900);await H.fresh(b,store.ct_learnprog?{ct_learnprog:JSON.stringify(store.ct_learnprog)}:null);return b;};   // fresh clears what decides Home's cards, the days learned among them, so they are handed to it again
+/* HM22 (batch 18, B8): the plan's button shows the moves first for a line that has never been open (Learn, gate 579's); every line here is about practice, so each lesson on his plan has been
+   opened on this phone before, and its other lines have shown their first card */
+const start=async(name,store)=>{const T=store.ct_coachtargets||[];if(T.length)store=Object.assign({ct_lessonplace:Object.fromEntries(T.map(n=>[n,{}])),ct_lineintro:Object.fromEntries([].concat(...T.map(n=>(op(n).vars||[]).map(v=>[n+'\u00A7'+v.name,1]))))},store);
+  const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store}));await b.open();await b.settle(900);await H.fresh(b,store.ct_learnprog?{ct_learnprog:JSON.stringify(store.ct_learnprog)}:null);return b;};   // fresh clears what decides Home's cards, the days learned among them, so they are handed to it again
 
 async function black(){const o=op('Caro-Kann Defense'),T='TC-LS27-01 '+N+'the Caro-Kann Defense: ';const b=await start('black',{ct_coachtargets:[o.name]});
   try{
@@ -84,8 +87,7 @@ const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice
 async function words(what){const kr=what==='mate',o=op(kr?'King & Rook Mate':'Italian Game'),side=kr?o.fails[0]:(o.vars||[]).find(v=>/^Two Knights/.test(v.name)),T='TC-LS27-0'+(kr?5:6)+' '+N+(kr?'King & Rook Mate, practised after "What goes wrong": ':'the Italian Game, left in its Two Knights line, then Run: ');
   const b=await start('words-'+what,kr?{}:{ct_coachtargets:[o.name]});const got=[];
   try{
-    await D.openLesson(b,kr?'Endgames':'Openings',new RegExp('^'+o.name+'$'));if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);await D.tapBtn(b,/^More for this lesson$/,500);
-    const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:side.name.replace(/ \(.*/,'')}).first();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(1500);
+    await D.openLesson(b,kr?'Endgames':'Openings',new RegExp('^'+o.name+'$'));if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,300);await D.pickLine(b,side.name.replace(/ \(.*/,''),{after:1500});await b.settle(1000);   /* LS37: a side line's first card is closed by its button, then its demo plays */
     const shown=flat(await D.noteText(b)),on=side.notes.some(s=>shown.includes(flat(s).slice(0,24))&&!o.notes.some(q=>flat(q).slice(0,24)===flat(s).slice(0,24)))||(await see(b)).name!==o.name;
     if(kr){await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);await D.ready(b);}else{await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(300);await b.home();await b.settle(300);await run(b);}
     const s=await see(b);L.say(on&&s.practice&&!s.demo&&s.name===o.name,T+'DENOMINATOR the other line was on the screen, and the lesson\'s own line is practised',{shown:shown.slice(0,70),title:s.name});
@@ -98,13 +100,12 @@ async function words(what){const kr=what==='mate',o=op(kr?'King & Rook Mate':'It
 // ── LS33 ──
 async function capital(){const o=op('Scotch Gambit'),v=o.vars.find(x=>/^Two-pawn/.test(x.name)),T='TC-LS33-02 '+N+'the Scotch Gambit, Two-pawn punch: ',b=await start('capital',{}),got={};
   try{
-    await D.openLesson(b,'Gambits',/^Scotch Gambit$/);if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);await D.tapBtn(b,/^More for this lesson$/,500);
-    const e=b.page.locator('[data-ct="lesson-sheet-lines"] button',{hasText:'Two-pawn punch'}).first();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(700);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);
+    await D.openLesson(b,'Gambits',/^Scotch Gambit$/);if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,300);await D.pickLine(b,'Two-pawn punch',{after:700});await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);
     const mv=his(o,v.line),mine=v.line.filter((_,i)=>i%2===0);
     for(let k=0;k<mv.length-1;k++){if(mine[k]==='Bxf7+'){for(const [f,t] of [['a2','a3'],['h2','h3'],['b2','b3']])await b.move(f,t,700);got.book=flat(await D.noteText(b));}await b.move(mv[k][0],mv[k][1],1400);got[mine[k]]=flat(await D.noteText(b));}
     L.say((got['Bc4']||'').includes('✓ Bc4, correct: Scotch Gambit, eyeing f7.'),T+'a name keeps its capital',{note:got['Bc4']});
     L.say((got['Bxf7+']||'').includes('✓ Bxf7+, correct: Bxf7+! Not the slow Nxc3'),T+'a move keeps its capital',{note:(got['Bxf7+']||'').slice(0,90)});
-    L.say(/The book move is Bxf7\+: Bxf7\+! Not the slow/.test(got.book||''),T+'and after "The book move is" too',{note:(got.book||'').slice(0,110)});
+    L.say(/The move here is Bxf7\+: Bxf7\+! Not the slow/.test(got.book||''),T+'and after "The move here is" too',{note:(got.book||'').slice(0,110)});
     L.say((got['d4']||'').includes('✓ d4, correct: d4! strike the center.')&&/✓ Qh5\+, correct: another check first/.test(got['Qh5+']||''),T+'a pawn\'s move and a plain word go on small',{d4:got['d4'],Qh5:got['Qh5+']});
   }catch(e){arm(T,e);}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}

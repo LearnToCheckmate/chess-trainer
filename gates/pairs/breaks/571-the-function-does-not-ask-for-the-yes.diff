@@ -1,0 +1,11 @@
+diff --git a/functions/index.js b/functions/index.js
+index 552aa3c8..65f314f6 100644
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -399,5 +399,5 @@ exports.askWhy = onCall(
+       throw new HttpsError("internal", ASK_SAY.busy);
+     }
+-    if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);   // the app opens its window on this code
++    if (false) throw new HttpsError("permission-denied", ASK_SAY.yes);   // the app opens its window on this code
+     const a = ASK.cleanAsk(req.data);
+     if (a.err) throw new HttpsError("invalid-argument", a.err);

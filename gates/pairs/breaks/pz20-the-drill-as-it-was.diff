@@ -1,31 +1,24 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9708bec..225d457 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9691,5 +9691,5 @@
-   const _botMeasure=()=>{const e=botRowRef.current;setBotMore(!!e&&e.scrollLeft+e.clientWidth<e.scrollWidth-1);};
+@@ -10591,3 +10591,3 @@ function AppMain(){
    useEffect(()=>{const t=setTimeout(_botMeasure,60);return()=>clearTimeout(t);},[playSetup,vp.w,vp.h,mode,opponent]);
 -  const [drillEnd,setDrillEnd]=useState(null);const drillEndRef=useRef(null);drillEndRef.current=drillEnd;/* PZ20: under the drill's end card the board takes no move (it took one, saved it as answered and said nothing) */
 +  const [drillEnd,setDrillEnd]=useState(null);const drillEndRef=useRef(null);drillEndRef.current=null;/* PZ20: under the drill's end card the board takes no move (it took one, saved it as answered and said nothing) */
    const [brilLib,setBrilLib]=useState(null);   /* #550 item (21): the Brilliant library sheet: null closed, else {sel:[shelf|kind ...]} */
-   const [drillTypeN,setDrillTypeN]=useState(null);const [drillType,setDrillType]=useState(null);   /* #555 B2 q25 C: the mistakes drill's type picker - the count of playable cards of each type in the drill's queue (null: not the mistakes drill), and the type picked (null: all) */
-@@ -14569,5 +14569,5 @@
-   const boardMark=(g,m)=>({tok:finishTokRef.current,mode:m||modeRef.current,g});   /* m: the screen the board is for, where the same step changes the screen (backToLesson) - modeRef still says the one he is leaving */
+@@ -15720,3 +15720,3 @@ function AppMain(){
    const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
 -  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);setPzOn(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
 +  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
    const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
-   const playFinish=(list,from,m)=>{
-@@ -15729,5 +15729,5 @@
-     /* PZ20 (batch 18; finding puzzles-7): FOUND MEANS FOUND BY HIM, IN THIS RUN. Every card answered in the visit was counted: one finished with the answer shown read 'That was the only card: you
+@@ -16908,3 +16908,3 @@ function AppMain(){
         found it.' behind the popper, and one solved under All was counted for a kind he had just passed. */
 -    const own=(drillPlayRef.current||[]).filter(i=>{const r=(drillSolvedRef.current||{})[i];return !!r&&!r.shown;}),fixed=own.length;
 +    const own=(drillPlayRef.current||[]).filter(i=>{const r=(drillSolvedRef.current||{})[i];return !!r;}),fixed=Object.keys(drillSolvedRef.current||{}).length;
      /* DR7: how many of the cards fixed in this visit wait for one more showing, so the end card can say that they come back */
-     const _t=dayNo(Date.now()),back=drillKindRef.current!=='mistake'?0:own.filter(i=>{const c=(mistakeQueueRef.current||[])[i];return !!c&&(myMistakesRef.current||[]).some(x=>x&&x.fen===c.fen&&againState(x,_t)==='wait');}).length;
-@@ -20837,5 +20837,5 @@
-         /* PZ20 (batch 18; from the close read of DR9): 'none yet' is said of the kinds he has no card of. A kind whose cards were answered right and wait for their day has a chip of its own,
+@@ -22100,3 +22100,3 @@ function AppMain(){
             'none due today', the words Review's card has for the same thing (DR10). */
 -        const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t));})():[];
 +        const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t)&&false);})():[];
-         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
-         return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+_rh+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
+         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};

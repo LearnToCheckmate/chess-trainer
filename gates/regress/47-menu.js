@@ -296,7 +296,7 @@ if(blk('N'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568'],['shor
       return {found:true,on:q.top>=-0.5&&q.bottom<=innerHeight+0.5,hit:!!h&&(h===el||el.contains(h)||h.contains(el))};},w);
     if(!r||!r.found)miss.push(w);else if(!r.on||!r.hit)off.push(w);}
   L.say(miss.length===0&&off.length===0,tag+': TC-MN-054b it fits by MOVING rows, not by losing them: sign-in, Look and feel, Coach look, Evaluation bar, Sound, Share, the legal links and the More settings foot are all on the sheet, on screen at rest and hit-testable',{miss,off});
-  const gone=await b.page.evaluate(()=>{const t=(document.querySelector('[data-ct="menu-sheet"]')||{}).innerText||'';return ['Board colors','SKIN','Cell depth','Piece style'].filter(w=>t.indexOf(w)>=0);});
+  const gone=await b.page.evaluate(()=>{const t=(document.querySelector('[data-ct="menu-sheet"]')||{}).innerText||'';return ['Board colors','SKIN','Raised squares','Piece style'].filter(w=>t.indexOf(w)>=0);});
   L.say(gone.length===0,tag+': TC-MN-054c the four rows the mockup moves to Look and feel - board colours, the skin cards, cell depth and piece style - are not on the menu sheet (one home for each)',{gone});
   L.say(b.errs.length===0,tag+': TC-MN-054 zero app errors',b.errs.slice(0,2));
   await b.close();
@@ -430,10 +430,10 @@ if(blk('C')){
 if(blk('C')){
   const b=await L.launch({geo:'kunal730',name:'mn-c-depth'});await b.open();
   await b.tapCt('home-menu',700);await CTTAP(b,'menu-look',700);
-  const row=()=>b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Cell depth/.test((e.innerText||'').trim()));if(!x)return null;const l=(x.innerText||'').trim().split('\n').map(y=>y.trim()).filter(Boolean);return l[l.length-1];});
-  const tapD=()=>b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Cell depth/.test((e.innerText||'').trim()));if(x)x.click();return !!x;});
+  const row=()=>b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Raised squares/.test((e.innerText||'').trim()));if(!x)return null;const l=(x.innerText||'').trim().split('\n').map(y=>y.trim()).filter(Boolean);return l[l.length-1];});
+  const tapD=()=>b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Raised squares/.test((e.innerText||'').trim()));if(x)x.click();return !!x;});
   const r0=await row();await tapD();await b.settle(300);const r1=await row(),l1=await LS(b,'ct_depth');await tapD();await b.settle(300);const r2=await row(),l2=await LS(b,'ct_depth');
-  L.say(r0==='OFF'&&r1==='ON'&&l1==='1'&&r2==='OFF'&&l2==='0','375x730: TC-MN-013 "Cell depth & texture" on the Look screen reads OFF at its default, one tap makes it ON and writes ct_depth=1, a second tap puts both back',{row:[r0,r1,r2],ls:[l1,l2]});
+  L.say(r0==='OFF'&&r1==='ON'&&l1==='1'&&r2==='OFF'&&l2==='0','375x730: TC-MN-013 "Raised squares & texture" on the Look screen reads OFF at its default, one tap makes it ON and writes ct_depth=1, a second tap puts both back',{row:[r0,r1,r2],ls:[l1,l2]});
   await b.close();
 }
 
@@ -867,7 +867,7 @@ if(blk('S')){
    for(const g of [L.GEOS.kunal730,{w:320,h:568,safe:''}]){
     const b=await L.launch({geo:L.geoKey(g),name:'menu-owl-'+g.w});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
-    const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Side part|Receding|Balding|Combed back|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('svg'),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
+    const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Side part|Short back|Smooth top|Combed back|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('svg'),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
     const tag=g.w+'x'+g.h;
     L.say(ok&&looks.length===5&&looks.some(x=>x.t==='Owl'),tag+': TC-MN-049 the Coach look picker offers five looks, Owl among them',looks.map(x=>x.t));
     L.say(looks.length===5&&looks.every(x=>x.svg&&x.l>=0&&x.r<=x.vw),tag+': TC-MN-049 every look is a drawing inside its button and inside the screen\'s width',looks);
@@ -886,7 +886,7 @@ if(blk('S')){
   // reads ct_coachstyle back; then the five tiles' svgs (found by their labels, not a hook) must be the SAME size and pairwise DIFFERENT.
   // Size and theme are held fixed; the look is the only thing varied. Reviving the Home card is NOT this job (mustNotDo: no new place).
   if(blk('O')){const MD=require('../drive/menu');
-   const LOOKS=[['side','Side part'],['recede','Receding'],['bald','Balding'],['comb','Combed back'],['owl','Owl']];
+   const LOOKS=[['side','Side part'],['recede','Short back'],['bald','Smooth top'],['comb','Combed back'],['owl','Owl']];
    const b=await L.launch({geo:'kunal761',name:'menu-owl-reload'});await b.open();
    for(const [k,t] of LOOKS){let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(400);const tl=b.page.locator('button',{hasText:new RegExp('^'+t+'$')}).first();
@@ -908,7 +908,7 @@ if(blk('S')){
   // label) lies inside the menu sheet's own box horizontally, no two overlap, no label is cut (its scrollWidth fits its clientWidth),
   // each tile is at least 40 by 40 CSS px (the floor gate 30 holds the piece chips to), and no tile sits alone on a later row.
   if(blk('O2')){const MD=require('../drive/menu');
-   const NAMES=['Side part','Receding','Balding','Combed back','Owl'];
+   const NAMES=['Side part','Short back','Smooth top','Combed back','Owl'];
    for(const geo of ['se','kunal','390']){
     const b=await L.launch({geo:L.geoKey(geo),name:'menu-owl-'+geo});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}

@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6270,3 +6270,3 @@
+ const _pzHead=(p)=>{const i=PZ_HEAD.indexOf(p.id);return i<0?PZ_HEAD.length:i;};
+-const PZ=PZ_CUR.concat(PZ_GEN).sort((a,b)=>(PZ_RANK[a.id]-PZ_RANK[b.id])||(_pzHead(a)-_pzHead(b))||(a.rating-b.rating)||(a.sol.length-b.sol.length));
++const PZ=PZ_CUR.concat(PZ_GEN).sort((a,b)=>(PZ_RANK[a.id]-PZ_RANK[b.id])||(_pzHead(a)-_pzHead(b))||(a.rating-b.rating)||(b.sol.length-a.sol.length));
+ /* #550 docs/hint-audit-2026-11-12 HEX-T-04 and HEX-T-05 (jobs/puzzles-hints-and-explanations-concrete-2026-11-12): two templates covered all

@@ -1,0 +1,64 @@
+{
+ "job": "one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23",
+ "about": "batch 18 #557 B8, HM21 (the second app audit's word table of 120 rows; his answer A to question 291, 23 Dec 2026): gate 559's bundle, pages, lesson, puzzle and drill blocks. Graded: for each of 32 groups of rows the old wordings are out of the bundle and the new ones in it; the three legal pages; and on the screens of a lesson, of Puzzles and of the mistakes drill, at 375x761 and 320x568, the new words are up, whole and on their one line, and none of the old ones is painted. NOT covered here: Home, Review, Play, the menu and the sideways walks (the gate runs them; the words there are in the same table), the coach's page (the file beside this one, --the-coach), the drill's finish after Show move (--the-drills-finish, gate 509), and how the words read to him.",
+ "gate": "gates/regress/559-one-name-for-one-thing-and-words-a-newcomer-knows.js",
+ "env": {
+  "CT_G559_BLOCKS": "bundle,pages,learn,puzzles,drill"
+ },
+ "checks": [
+  "TC-HM21[a-l]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-bundle",
+   "match": "^TC-HM21a "
+  },
+  {
+   "name": "the-pages",
+   "match": "^TC-HM21b "
+  },
+  {
+   "name": "a-lesson",
+   "match": "(lesson|practice|Openings once)"
+  },
+  {
+   "name": "a-puzzle",
+   "match": "(a puzzle|Puzzles page|first puzzle's count box)"
+  },
+  {
+   "name": "the-drill",
+   "match": "the mistakes drill: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-hint-costs-the-day-again",
+   "patch": "breaks/559-a-hint-costs-the-day-again.diff",
+   "why": "the first line of a lesson's practice says again that using the bulb means this run won't bank a day - the words nobody had explained",
+   "mustFailIn": [
+    "the-bundle",
+    "a-lesson"
+   ]
+  },
+  {
+   "name": "the-600-stands-alone-again",
+   "patch": "breaks/559-the-600-stands-alone-again.diff",
+   "why": "the puzzle's own number stands in the count box with no word for it, and reads as the player's rating",
+   "mustFailIn": [
+    "the-bundle",
+    "a-puzzle"
+   ]
+  },
+  {
+   "name": "the-drill-has-its-old-title",
+   "patch": "breaks/559-the-drill-has-its-old-title.diff",
+   "why": "Practice your mistakes opens a page titled Mistakes drill again, one thing with two names",
+   "mustFailIn": [
+    "the-bundle",
+    "the-drill"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

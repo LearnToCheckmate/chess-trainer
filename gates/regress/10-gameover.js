@@ -69,7 +69,7 @@ L.run(async()=>{
     // 375@120.5). 'demo' is set only by the dev gallery (setOpponent('demo'), one call), so no player sees the card's layout and the pin is
     // the one a player gets. The cause is asserted here, so a board that moves for any other reason does not pass as this one.
     // #555: the 103.7 above is history - the one board height (WANT_TOP) puts this board at 191.5 at 375x679; the fold is still asserted, as the route.
-    if(L.geoIs(geo,375,679))L.say(/vs Human/.test(chrome||''),geo+': the top row names the opponent ("vs Human"), the Pass & Play fold (BSA-P-36) this game is played in, not the dev card\'s \'demo\' layout ('+chrome+')',{chrome});
+    if(L.geoIs(geo,375,679))L.say(/Pass & Play/.test(chrome||''),geo+': the top row names the game ("Pass & Play"), the Pass & Play fold (BSA-P-36) this game is played in, not the dev card\'s \'demo\' layout ('+chrome+')',{chrome});
     L.say(row.includes('Review')&&row.includes('Rematch')&&!row.includes('Resign'),geo+': row reads Review · Rematch, no Resign',row.join(' | '));
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close();

@@ -57,7 +57,7 @@ L.run(async()=>{
   if(G.g==='w568h320'&&k==='puzzle')continue;   /* KNOW ITS LIMIT: overflowed before this change */
   const tag=G.g+(G.ins?'+'+G.ins:'')+' '+k;
   const b=await L.launch({geo:G.g,realInsets:G.ins,name:'g400-'+G.g+'-'+k,store:Object.assign({ct_pool:'3'},k==='drill'?{ct_mymistakes:rows('Blunder',3)}:{})});await b.open();let ok=true;
-  try{if(k==='drill')await drillGo(b);else await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
+  try{if(k==='drill')await drillGo(b);else await Z.states['train-first'](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
   const m=await b.page.evaluate((k)=>{const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
     const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none')return false;}const q=e.getBoundingClientRect();return q.width>1&&q.height>1;};
     const ins=(side)=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:env(safe-area-inset-'+side+',0px);height:1px;visibility:hidden;pointer-events:none';document.body.appendChild(d);const v=d.getBoundingClientRect().width;d.remove();return v;};

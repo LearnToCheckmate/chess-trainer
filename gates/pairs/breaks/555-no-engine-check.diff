@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..acab68e 100644
+index 3ff71c9..9b065e4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3441,3 +3441,3 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
+@@ -3854,3 +3854,3 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
    const plain=(f,F1)=>{const G=F1||F,p=G?fxPlain(ctx,V,G,f):null;if(!p)return null;let k=null;try{k=ladderClaimCheck(a,ctx,p);if(k.ok)k=ladderEngineCheck(a,ctx,p,G);}catch(e){k={ok:false};}return k&&k.ok?p:null;};
 -  const chk=(q)=>{let k=null;try{k=ladderClaimCheck(a,ctx,q);}catch(e){k={ok:false,why:['the check threw']};}if(k.ok&&F){try{k=ladderEngineCheck(a,ctx,q,F);}catch(e){k={ok:false,why:['the engine check threw']};}}return k;};
 +  const chk=(q)=>{let k=null;try{k=ladderClaimCheck(a,ctx,q);}catch(e){k={ok:false,why:['the check threw']};}return k;};
-   const missed=()=>{const t=rtLadder0(a,ctx,V,L,'take');return t&&t.w==='W3'&&chk(t).ok?t:null;};   // RV51: what the better move took, when no rung and no engine line says what this one lost
+   const chk2=(q)=>{try{return ladderClaimCheck(a,ctx,q).ok;}catch(e){return false;}};   // RV81: a line counted past the sheet's settling point is checked on the board; its count is fxQuiet's own

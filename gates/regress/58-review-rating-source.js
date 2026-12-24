@@ -53,16 +53,16 @@ const HDR={w:'1523',b:'1487'};        // the Elo headers PGN_OPERA and PGN_CORNE
 // estimated" is allowed and "The rating above is approximate" is not. The corpus below holds every string the job
 // measured, both ways, so a later loosening is caught in node before any browser starts.
 const EST_WORDS=/\b(rough(ly)?|estimat\w*|approximat\w*|unofficial|not official|guess\w*|ballpark)\b/i;
-const noteSaysPgn=(t)=>/\bPGN\b/.test(t);
+const noteSaysPgn=(t)=>/\bfrom the game itself\b/.test(t);   /* RE-KEYED batch 18 HM21, row 76 of the word table: the note names its source as 'the game itself' - PGN was never explained to a player. The predicate keeps its name. */
 const noteEstimatesRating=(t)=>t.split(/(?<=[.!?])\s+/).some(x=>EST_WORDS.test(x)&&/\brating|\bElo\b|shown above|includes the/i.test(x))
   ||(/\brating/i.test(t)&&/\b(these|they|both)\s+are\s+(rough|estimat|approximat)/i.test(t));
 const NOTE_CORPUS=[
-  ['Accuracy is estimated from how much each move changed your chances of winning. The ratings are the ones recorded in the game\u2019s PGN.',true],
+  ['Accuracy is estimated from how much each move changed your chances of winning. The ratings come from the game itself.',true],
   ['Accuracy and rating are rough estimates from average centipawn loss, not official ratings',false],
   ['Accuracy and rating are rough estimates. They are not official ratings.',false],
   ['These are rough estimates from average centipawn loss. That includes the rating shown above.',false],
   ['The rating above is approximate and unofficial.',false],
-  ['The ratings are approximate. They come from the game\u2019s PGN.',false],
+  ['The ratings are approximate. They come from the game itself.',false],
   ['',false],
 ];
 

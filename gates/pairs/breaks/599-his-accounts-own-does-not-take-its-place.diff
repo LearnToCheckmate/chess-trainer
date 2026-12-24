@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 094f230..89f81f6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9500,7 +9500,7 @@ function AppMain(){
+       let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
+       syncQuietRef.current=true;
+       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
+-        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const had=syncGet(k),localV=SYNC_LOOK.indexOf(k)>=0&&had!==cloudV&&leftHere(k,had,lm.t[k])?null:had;   /* AC17: this phone's value is what its store refused, where it refused one */   /* AC20: what the last player left here is no value of this one's: his account's own takes its place */
++        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=syncGet(k);   /* AC17: this phone's value is what its store refused, where it refused one */   /* AC20: what the last player left here is no value of this one's: his account's own takes its place */
+         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
+         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
+            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
