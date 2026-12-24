@@ -150,7 +150,9 @@ console.log('\n--- #548 item (114): the engine line in plain words (explainLine,
   {const OP='1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8#';
    const res=M.loadSANs(M.parsePGN(OP));const r=M.explainLine(M.toFEN(res.positions[24]),['d1d7','f6d7','g5e7','f8e7'],4,13);
    eq(r.length&&r[0].san,'13.Rxd7','the Opera ply-24 line is read from 13.Rxd7');
-   eq(r.length&&r[0].why,'takes the knight on d7','13.Rxd7 says what it TAKES (it read "chases the queen off e7")');
+   /* RE-KEYED [batch 18 QA49, #557]: RV49 made a capture lead its sentence and put the price in it where they can take back at a profit, so this move says what it takes
+      and what it costs - the same words gate 21's TC-R113 holds for Rxe4 dxe4. It read 'takes the knight on d7' (#548 to #556), and 'chases the queen off e7' before that. */
+   eq(r.length&&r[0].why,'gives up the rook for the knight','13.Rxd7 says what it TAKES, and what it gives for it (it read "chases the queen off e7")');
    eq(r.some(x=>/^chases/.test(x.why||'')),false,'no move in that line is said to chase a piece');}
   eq(M.evalWords(-0.78),'Black is better by about three quarters of a pawn','evalWords row 1 (-0.78)');
   eq(M.evalWords(-1.33),'Black is better by about a pawn and a quarter','evalWords row 2 (-1.33)');

@@ -58,7 +58,7 @@ const tapWords=async(b,src,wait)=>{const h=await b.page.evaluate(src=>{const re=
 const goHome=async b=>{const h=await b.page.evaluate(()=>{for(const x of document.querySelectorAll('button[aria-label="Home"]')){const q=x.getBoundingClientRect();if(q.width<2)continue;const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(at&&(at===x||x.contains(at)))return {x:q.left+q.width/2,y:q.top+q.height/2};}return null;});
   if(!h)return false;await b.page.mouse.click(h.x,h.y);await b.settle(700);return true;};
 // Discover's tiles: the four by their labels and the fifth
-const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;const NAMES=['Openings','Gambits','Endgames','Tactics & strategy','Read chess notation'];
+const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;const NAMES=['Openings','Gambits & Traps','Endgames','Tactics & strategy','Read chess notation'];
   const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1;};const out={tiles:[],vw:innerWidth,vh:innerHeight};
   for(const nm of NAMES){const lab=[...document.querySelectorAll('button div')].find(e=>e.children.length===0&&vis(e)&&norm(e.textContent)===nm);const t=lab&&lab.closest('button');if(!t){out.tiles.push(null);continue;}
     const q=t.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);

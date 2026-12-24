@@ -1,0 +1,30 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--18",
+ "about": "QA49 (batch 18, B17), the control record of gate 18: DR7 reworded one of its lines, so its records no longer stood. The break is the defect the gate was written for: a solve in either drill counted as a Lichess puzzle solved.",
+ "gate": "gates/regress/18-drill-credit-provenance.js",
+ "checks": [
+  "TC-R42 [AB]"
+ ],
+ "situations": [
+  {
+   "name": "brilliant-drill",
+   "match": "^TC-R42 A"
+  },
+  {
+   "name": "mistakes-drill",
+   "match": "^TC-R42 B"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-drill-solve-counts-as-a-lichess-solve",
+   "patch": "breaks/qa49-18-a-drill-solve-counts-as-a-lichess-solve.diff",
+   "why": "the solve of a drill card goes to the Lichess count, streak and experience as a real Lichess puzzle does",
+   "mustFailIn": [
+    "brilliant-drill",
+    "mistakes-drill"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

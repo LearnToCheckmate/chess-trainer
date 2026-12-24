@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..48a3f89 100644
+index 7751c0c..8d608a9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8349,3 +8349,3 @@ function AppMain(){
-     syncLastPullRef.current=Date.now();
+@@ -8618,3 +8618,3 @@ function AppMain(){
+     syncLastPullRef.current=Date.now();syncAgainRef.current=null;
 -    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
 +    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=d&&d.ctProgress;   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
-       const raw=rawSet;
+       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
