@@ -198,6 +198,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameChat:function(id,m){ return this._gameChat ? this._gameChat(id,m) : Promise.resolve(); },
       gameLeave:function(){ return this._gameLeave ? this._gameLeave() : undefined; },
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
+      gameLast:function(){ return this._gameLast ? this._gameLast() : Promise.resolve([]); },
       mmFind:function(tc,cb,skip){ return this._mmFind ? this._mmFind(tc,cb,skip) : this._late('_mmFind',[tc,cb,skip]); },   /* ON8: skip - the accounts he has blocked, never paired with */
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
       proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false,null), this._lateWatch('_proWatch',[cb])); },
@@ -468,10 +469,19 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const upd={status:'active',updatedAt:Date.now(),moveAt:Date.now()}; if(_jlive)upd.clk={w:_jtc.init*1000,b:_jtc.init*1000};
         upd[free]=me; try{ await updateDoc(ref,upd); }catch(e){ if(e&&e.code==='permission-denied') throw new Error('refused'); throw e; }
         await remember(); return {id:code,color:free}; };
-      C._gameList = async function(){ const u=auth.currentUser; if(!u) return [];
-        let codes=[]; try{ const snap=await getDoc(doc(db,'users',u.uid)); const d=snap.exists()?snap.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice(-40):[]; }catch(e){ return []; }
-        const out=[]; for(let i=0;i<codes.length;i++){ try{ const s=await getDoc(doc(db,'games',codes[i])); if(s.exists()){ const g=s.data(); g.id=codes[i]; out.push(g); } }catch(e){} }
+      /* AO-10 (the final read of batch 18; gate 622): A LIST THAT COULD NOT BE READ IS NOT AN EMPTY ONE. It answered [] when the line was gone, and the app then drew nothing, not even the button that asks
+         again. A failed reading is refused now, and it is the server that is asked (AC17). The games are read side by side; one that is not his any more is left out.
+         _gameLast: the last two games that have come into his list: is there one he was in when the app was closed? The list is the one the app's own reading of the account has just brought, so it costs two
+         readings an opening, and none for a player who has no games. */
+      const _gamesOf = async function(codes){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        const got=await Promise.all(codes.map(function(c){ return ask(doc(db,'games',c)).then(function(s){ if(!s.exists()) return null; const g=s.data(); g.id=c; return g; }, function(e){ if(e&&e.code==='permission-denied') return null; throw e; }); }));
+        return got.filter(Boolean); };
+      const _codesOf = function(d){ return d&&Array.isArray(d.games) ? d.games.filter(function(c){ return typeof c==='string'&&!!c; }) : []; };
+      C._gameList = async function(){ const u=auth.currentUser; if(!u) return []; const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesOf(snap.exists()?snap.data():null).slice(-40));
         out.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); }); return out; };
+      let _last=null; const _loadIt=C._load; C._load = async function(){ const d=await _loadIt(), u=auth.currentUser; _last=u&&d ? {uid:u.uid, codes:_codesOf(d).slice(-2)} : null; return d; };
+      C._gameLast = async function(){ const u=auth.currentUser; return u&&_last&&_last.uid===u.uid ? (await _gamesOf(_last.codes)).reverse() : []; };
       /* #550 SEC-05: VIDEO CALL SIGNALLING IS NOT IN THE GAME DOCUMENT ANY MORE. The offer, the answer and both sides' ICE candidates carry
          the players' IP addresses; they now live in games/{code}/call/signal, which firestore.rules lets only the two seated players read
          or write. The app is unchanged: gamePush routes rtc / rtcC_w / rtcC_b there, and gameWatch merges that document back into the

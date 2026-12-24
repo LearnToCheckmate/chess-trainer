@@ -180,6 +180,15 @@ const onlineAt=(og)=>({n:(og.moves||[]).length,g:og.rematches||0});   // the pos
 const REMATCH_MS=5*60000;
 const onlineAsks=(og,now)=>og.rematchBy&&now-(og.updatedAt||now)<REMATCH_MS?og.rematchBy:null;   // the color that asks for another game, or null
 const onlineCounts=(og)=>(og.moves||[]).length>1;
+/* AO-10 (the final read): THE WAY BACK INTO A GAME THE APP WAS CLOSED IN. The online game lived in the page alone: opened again, Home had not a word of it while its clock ran, and one that had ended meanwhile was
+   counted in his rating only if he found it in the list, so whoever closed the app in a lost game kept his points. Once an opening, signed in, the last two games of his list are looked at (index.html
+   _gameLast): the one that is running on a clock, else an invite of his that still waits, else one that ended in the last week and is not counted yet (done: ct_rated). The app listens to it again, wherever he is,
+   and what it had says the rest: his move comes with the card of PZ18, and an end is told in a line (onlineEndSay). */
+const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)),rated=(s)=>!!s&&typeof s.rating==='number';
+  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&age(g)<3600000)||all.find(g=>g.result!=null&&age(g)<7*864e5&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
+  return g?{id:g.id,color:me(g)}:null;};
+// an online game that ended while its board was not in front of him
+const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};
 function onlineTakeBack(C,og,me,there,again){if(!C||!C.gameBack||!og||!(og.status==='waiting'||og.result!=null&&og.rematchBy===me))return;let n=0;
   const go=()=>{Promise.resolve(C.gameBack(og.id)).then(r=>{if(r==='on')there(og.id,me);},e=>{if(e&&e.code==='unavailable'&&n++<240)setTimeout(go,again||5000);});};go();}
 // one move as the fields of the record: the move, the time of the tap, both clocks (left: his own, before the seconds a move adds), and the end where it ends the game
@@ -14537,6 +14546,7 @@ function AppMain(){
   const _onNew=_onAway&&onNew===onlineGame.id&&!(_onN&&_onLive),_onCall=_onNew||(_onLive&&_onMine&&onLater!==_onKey&&!(onPreRef.current&&onPreRef.current.k===onlineRatedKey(onlineGame)));
   const _onDone=()=>{setOnNew('');setOnLater(_onKey);};   // Later: this move, or this match, has been told
   useEffect(()=>{if(_onFront&&onNew)setOnNew('');},[_onFront,onNew]);
+  const onEndRef=useRef('');useEffect(()=>{const og=onlineGame;if(!og||og.result==null||!myColor)return;const k=onlineRatedKey(og);if(onEndRef.current===k)return;onEndRef.current=k;if(!_onFront)toast(onlineEndSay(og,myColor),'info',6000);},[onlineGame,myColor,_onFront]);   /* AO-10: once; in front of him the card says it */
   /* PL16: he may do something else while an opponent is looked for, so he is told that the search goes on, once a search */
   const mmSaidRef=useRef(false);useEffect(()=>{if(!mmSearching)mmSaidRef.current=false;else if(!_onFront&&!mmSaidRef.current){mmSaidRef.current=true;toast('Still looking for an opponent. A card tells you when one is found.');}},[mmSearching,_onFront]);
   /* RV72 (seen by B7, 23 Dec): A SHEET STANDS ABOVE THE CARD (the sheets' layers are 9990 and up, the card's is 520), so a review that ended while Go to a puzzle was open put its card under the
@@ -19125,7 +19135,7 @@ function AppMain(){
     setOnlineInfo('Game created. Send '+((p&&p.name)||'them')+' your invite code to start.');
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
-  const mmOffRef=useRef(false),onlineEndSearch=()=>{mmOffRef.current=true;if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place. mmOffRef: one that was quicker than this is given up (onlineQuickMatch)
+  const mmOffRef=useRef(false),onlineEndSearch=()=>{mmOffRef.current=true;onBackRef.current='own';if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place. mmOffRef: one that was quicker than this is given up (onlineQuickMatch)
   /* the record of his online game, each time this phone hears it: read by his hand in the game first (onlineHand: whose clock starts when), then put on the screen */
   const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color,window.CTCloud);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
@@ -19151,14 +19161,19 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
       if(mmOffRef.current){C.gamePush(m.id,{result:m.color==='w'?'0-1':'1-0',status:'over',endBy:'resign',resignedBy:m.color}).catch(()=>{});return;}   /* AO-8: he is in a game with a friend: nobody waits for him in this one (no move in it, so it is not rated) */
       setOnlineErr('');setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
-  const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
+  const [myGamesBad,setMyGamesBad]=useState(false);   // AO-10: the list could not be read. That is not 'no games': the panel says so and asks again at a tap
+  const refreshMyGames=async()=>{const C=window.CTCloud;setMyGamesBad(false);if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGamesBad(true);}setMyGamesLoading(false);};
+  /* AO-10: see onlineBack. Once an opening and an account, after the account has been read (what another phone of his has counted is known by then), and never over a game he joins or begins himself ('own') */
+  const onBackRef=useRef('');useEffect(()=>{const C=window.CTCloud,uid=cloudUser&&cloudUser.uid;if(!uid||!syncPulled||!C||!C.gameLast||pendingJoin||ctOffline()||onBackRef.current===uid||onBackRef.current==='own')return;onBackRef.current=uid;
+    Promise.resolve(C.gameLast()).then(gs=>{let done=[];try{done=JSON.parse(localStorage.getItem('ct_rated')||'[]');}catch(e){}const b=onlineBack(gs,uid,Date.now(),Array.isArray(done)?done:[]),me=cloudUserRef.current;
+      if(!b||onBackRef.current!==uid||onlineGameRef.current||!me||me.uid!==uid)return;setMyColor(b.color);onlineWatch(b.id,b.color);},()=>{if(onBackRef.current===uid)onBackRef.current='';});},[cloudUser,syncPulled,netOn,pendingJoin]);
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
@@ -25860,9 +25875,10 @@ function AppMain(){
             <button onClick={()=>onlineJoin()} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>Join</button>
           </div>
           {onlineErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{onlineErr}</div>}
-          {(myGamesLoading||(myGames&&myGames.length>0))&&(<div style={{marginTop:4}}>
+          {(myGamesLoading||myGamesBad||(myGames&&myGames.length>0))&&(<div style={{marginTop:4}}>
             <div style={{...lbl,marginBottom:6}}>Your online games</div>
-            {myGamesLoading&&!myGames&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
+            {myGamesLoading&&!(myGames&&myGames.length)&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
+            {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}
             <div style={{display:'flex',flexDirection:'column',gap:6}}>
               {(myGames||[]).slice(0,8).map(g=>{
                 const myC=(g.w&&g.w.uid===cloudUser.uid)?'w':'b';
@@ -25887,7 +25903,7 @@ function AppMain(){
                 </button>);
               })}
             </div>
-            <button onClick={refreshMyGames} style={{marginTop:7,alignSelf:'flex-start',padding:'8px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,minHeight:38}}>↻ Refresh</button>
+            <button onClick={refreshMyGames} style={{marginTop:7,alignSelf:'flex-start',padding:'8px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,minHeight:38}}>{myGamesBad?'↻ Try again':'↻ Refresh'}</button>
           </div>)}
         </div>);
         const oppData=myColor==='w'?og.b:og.w;

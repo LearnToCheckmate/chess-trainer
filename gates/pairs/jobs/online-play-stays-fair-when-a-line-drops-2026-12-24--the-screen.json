@@ -65,6 +65,14 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "a-closed-app-forgets-its-game",
+   "patch": "breaks/622-a-closed-app-forgets-its-game.diff",
+   "why": "chess.jsx: opened again the app does not look for the game he was in, as it was: his clock runs and Home has not a word of it",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600

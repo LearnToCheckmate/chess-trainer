@@ -111,6 +111,14 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "a-list-that-failed-is-empty",
+   "patch": "breaks/622-a-list-that-failed-is-empty.diff",
+   "why": "index.html: a list of games that could not be read is answered as an empty one, as it was: the panel shows nothing",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300
