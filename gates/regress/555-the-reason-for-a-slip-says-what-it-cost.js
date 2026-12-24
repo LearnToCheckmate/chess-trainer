@@ -46,7 +46,7 @@ L.run(async()=>{
   L.note('source: chess.jsx '+E.SOURCE_MD5+(process.env.CT_SRC?' (CT_SRC '+process.env.CT_SRC+')':''));
   const P=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
   const D=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-evals.json'),'utf8')),F=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts;
-  const GR=JSON.parse(fs.readFileSync(path.join(FX,'rv81-grades.json'),'utf8'));
+  let GR=null;try{GR=JSON.parse(fs.readFileSync(path.join(FX,'rv81-grades.json'),'utf8'));}catch(x){}   // the record of the tree before the job; without it line h is red, it is never skipped
   const urls=Object.keys(D.games);const [GA,GB]=PART?PART.split('-').map(Number):[0,urls.length];
   if(PART)L.note('555 NARROWED by CT_G555_GAMES='+PART+': games '+GA+' to '+(GB-1)+' of '+urls.length+' only - this run cannot stand for the gate');
   const rows=[],grades=[];let plies=0;
@@ -137,7 +137,8 @@ L.run(async()=>{
     L.say(bad.length===0,'TC-RV81g what the sentence says the move took is what it took, and what it says the reply takes is what the reply takes ('+bad.length+' wrong)',bad.slice(0,5));}
 
   // h: no grade changes
-  {const diff=grades.filter(g=>{const w=GR.games[g.gi];return !w||w.n!==g.n||w.md5!==g.md5;});
+  if(!GR)L.say(false,'TC-RV81h no grade changes: gates/fixtures/kunal/rv81-grades.json, the grades recorded from the tree before this job, is not there, so nothing was compared');
+  else{const diff=grades.filter(g=>{const w=GR.games[g.gi];return !w||w.n!==g.n||w.md5!==g.md5;});
     L.say(grades.length>0&&diff.length===0,'TC-RV81h no grade changes: the grade of every move of '+grades.length+' games is the grade recorded from the tree before this job (chess.jsx '+GR.src+')',diff.slice(0,4));}
 
   // i: every sentence fits
