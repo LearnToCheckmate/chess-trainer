@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4527,5 +4527,5 @@
+      answer and the same side to move; `near` turns a pair away before the chess check: his move and one reply put at most one piece of each side on a new square, two where a side
+      castles. A full store of them loads as fast as a numbered one. */
+-  const mvOf=(c)=>(c&&c.no!=null&&isFinite(+c.no))?+c.no:null;
++  const mvOf=(c)=>{if(c&&c.no!=null&&isFinite(+c.no))return +c.no;const f=c&&c.fen?String(c.fen).split(' '):[];const n=+f[5];return isFinite(n)&&f.length>=6?n:null;};
+   const sideOf=(c)=>{const f=c&&c.fen?String(c.fen).split(' '):[];return f[1]||'';};
+   const byKey=new Map(),put=(k,j)=>{const v=byKey.get(k);if(v)v.push(j);else byKey.set(k,[j]);};

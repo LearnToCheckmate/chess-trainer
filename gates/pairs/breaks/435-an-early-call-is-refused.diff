@@ -1,10 +1,8 @@
 diff --git a/index.html b/index.html
-index 6a9a96cc..bbbd0ddb 100644
+index 60d28e4..964890f 100644
 --- a/index.html
 +++ b/index.html
-@@ -625,4 +625,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-     }
+@@ -644,2 +644,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
      window.CTCloud._when = function(){
 +      if (!ran) return Promise.reject(new Error('cloud-not-ready'));
        if (ran) return Promise.resolve();
-       return new Promise(function(ok, no){

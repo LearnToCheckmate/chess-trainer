@@ -1,16 +1,16 @@
 diff --git a/chess.jsx b/chess.jsx
-index 12836856..fe70bebd 100644
+index fa49c82d..e602332d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -957,3 +957,3 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
+@@ -937,3 +937,3 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
  // device's progress belongs to, so a DIFFERENT account signing in later starts clean instead of absorbing it (see the onAuth handler).
 -const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
 +const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_bot','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
  const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
-@@ -11213,6 +11213,6 @@ function AppMain(){
-      nothing is cleared until he has answered. */
--  const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){setOutBusy(true);const ok=await syncFlush(6000);setOutBusy(false);if(!ok){setOutFail(true);return;}}
-+  const signOutTap=async()=>{if(outBusy)return;if(outWipe<0){setOutBusy(true);const ok=await syncFlush(6000);setOutBusy(false);if(!ok){setOutFail(true);return;}}
+@@ -11271,6 +11271,6 @@ function AppMain(){
+      nothing is cleared until he has answered. Closed while it is still sending, the sheet takes the sign-out back. */
+-  const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
++  const signOutTap=async()=>{if(outBusy)return;if(outWipe<0){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
      setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:outWipe});};
    const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
 -    try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */

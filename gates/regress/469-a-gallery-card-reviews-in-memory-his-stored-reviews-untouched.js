@@ -28,7 +28,7 @@ const CARD='WAI',WAIT='WAI-1',N=103,GAMEMOVES='1. e4 e5 2. Bc4 f5 3. exf5 Nc6 4.
 const STORED=(()=>{const R=E.loadSANs(E.parsePGN(GAMEMOVES)),P=R.plies;let h=5381;const t=P.map(p=>p.san).join(' ')+'|sf18c';for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;
   const sq=(r,c)=>'abcdefgh'[c]+(8-r),u=P.map(p=>sq(p.move.fr,p.move.fc)+sq(p.move.tr,p.move.tc)+(p.move.promo?String(p.move.promo).toLowerCase():''));const nil=(n)=>new Array(n).fill(null);
   return {n:P.length,key:'g'+h.toString(36)+'-'+P.length,en:{evW:new Array(P.length+1).fill(20),ev2W:nil(P.length+1),bU:u,aU:nil(P.length),pvU:nil(P.length+1),thU:{},det:1,at:1766400000000}};})();
-const NATIVE=()=>{const P=Storage.prototype;if(!window.__nat)window.__nat={get:P.getItem,key:P.key,len:Object.getOwnPropertyDescriptor(P,'length').get};};
+const NATIVE=()=>{const P=Storage.prototype;if(!window.__nat)window.__nat={get:P.getItem,set:P.setItem,key:P.key,len:Object.getOwnPropertyDescriptor(P,'length').get};};
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(400);};
 // the game opened by hand: the list of games, the PGN box, Analyze. Says whether a waiting line was seen and how the review was made
 const byHand=async(b)=>{await R.toList(b);await R.openAdd(b);
@@ -55,12 +55,13 @@ L.run(async()=>{
     if(block==='A'){const h=await byHand(b);
       L.say(h.cached&&h.path==='cache'&&h.plies===N&&h.wait===0,T+'TC-R557qa36a PRECONDITION opened by hand, the game comes up from the stored review with no wait (path '+h.path+', '+h.plies+' plies, waiting line seen '+h.wait+' times)',h);
       await b.home();
-      const f=await b.page.evaluate(()=>{const all=JSON.parse(localStorage.getItem('ct_evalcache'));const one=Object.values(all)[0];
+      const f=await b.page.evaluate(()=>{const put=(k,v)=>window.__nat.set.call(localStorage,k,v);   // the browser's own write, kept before the app wraps it: since RV71 any write of the app's makes room on a full phone by letting the oldest reviews go, so a store filled through it ends with no review at all
+        const all=JSON.parse(localStorage.getItem('ct_evalcache'));const one=Object.values(all)[0];
         const pad=(n)=>{const o=Object.assign({},all);for(let i=0;i<n;i++)o['gother'+i+'-103']=Object.assign({},one,{at:1});return JSON.stringify(o);};
-        let lo=0,hi=2400;while(lo<hi){const mid=(lo+hi+1)>>1;let ok=true;try{localStorage.setItem('ct_evalcache',pad(mid));}catch(e){ok=false;}if(ok)lo=mid;else hi=mid-1;}
-        localStorage.setItem('ct_evalcache',pad(lo));let buf='';for(let st=4096;st>=16;){let ok=true;try{localStorage.setItem('ct_g469fill',buf+'x'.repeat(st));}catch(e){ok=false;}if(ok)buf+='x'.repeat(st);else st>>=1;}
-        localStorage.setItem('ct_g469fill',buf.slice(1500));let refused=false;try{localStorage.setItem('ct_g469try','y'.repeat(2000));localStorage.removeItem('ct_g469try');}catch(e){refused=true;}
-        return {reviews:lo+1,refused};});
+        let lo=0,hi=2400;while(lo<hi){const mid=(lo+hi+1)>>1;let ok=true;try{put('ct_evalcache',pad(mid));}catch(e){ok=false;}if(ok)lo=mid;else hi=mid-1;}
+        put('ct_evalcache',pad(lo));let buf='';for(let st=4096;st>=16;){let ok=true;try{put('ct_g469fill',buf+'x'.repeat(st));}catch(e){ok=false;}if(ok)buf+='x'.repeat(st);else st>>=1;}
+        put('ct_g469fill',buf.slice(1500));let refused=false;try{put('ct_g469try','y'.repeat(2000));localStorage.removeItem('ct_g469try');}catch(e){refused=true;}
+        return {reviews:Object.keys(JSON.parse(localStorage.getItem('ct_evalcache'))).length,refused};});
       L.say(f.refused&&f.reviews>100,T+'TC-R557qa36a PRECONDITION the store is full: it holds '+f.reviews+' reviews and refuses 2000 characters more',f);}
     // the card, pressed as a one-card recording
     const press=async()=>{await openGallery(b);const s=await b.page.evaluate(SNAP);await b.page.evaluate(()=>{window.__ctReview=null;});await b.page.locator('[data-ct="gal-rec-up"]').click();return s;};
