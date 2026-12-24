@@ -2,21 +2,29 @@
 // [batch 18 #557, seat B3; jobs/a-front-page-for-the-website-2026-12-23 and jobs/store-pictures-made-by-script-2026-12-23]
 // Each entry of SCREENS takes a launched and opened `b` (gates/lib.js) and leaves the app on one finished screen, reached the way a player reaches it.
 //
-// THE EXAMPLE GAME IS MADE UP, AND SO ARE ITS PLAYERS. GAME is an Italian Game with the oldest trap of the lessons in it: on move 6 White leaves the queen to be taken, and
-// when Black takes it White mates in two more moves. Robin and Sam are nobody. NO REAL PERSON'S NAME IS IN A PICTURE: said(b) reads everything on the screen and refuses a
-// name from REAL (famous players, and the people some openings are named after), an address or an @name. That is why the game goes 2...Nc6 and 3...d6: by 2...d6 the same
-// trap stands in an opening that carries a person's name, and the review's summary prints the opening's name. (The picture of question 298 was drawn that way; the look he
-// picked is the page's, not the game's.)
+// THE EXAMPLE GAME IS MADE UP, AND SO ARE ITS PLAYERS. GAME is the oldest trap of the lessons: on move 5 White leaves the queen to be taken, and when Black takes it White
+// mates in two more moves. It is the game of the picture he picked look A from (question 298). Robin and Sam are nobody. NO REAL PERSON IS IN A PICTURE: said(b) reads the
+// words a person sees on the screen and refuses a player's name from REAL, an address or an @name.
+// AN OPENING'S NAME IS A WORD OF CHESS, NOT A PERSON IN THE PICTURE [the lead's ruling of 24 Dec 2026: the rules are about the app's name as pixels and about his own
+// address and phone number; the picture he picked says "Philidor Defense"]. So the names the app itself gives openings (its book and its lessons, read out of chess.jsx)
+// are taken out of the words before the check: "Philidor Defense" under a game passes, a player called Philidor does not.
 'use strict';
-const R=require('./review'),LS=require('./lesson'),Z=require('./puzzles'),P=require('./play');
-const GAME='[Event "Example game"]\n[White "Robin"]\n[Black "Sam"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 4. Nc3 Bg4 5. h3 Bh5 6. Nxe5 Bxd1 7. Bxf7+ Ke7 8. Nd5# 1-0';
-const GAME_PLIES=15,THE_MOVE=11;   // 6.Nxe5 is the eleventh move played: the queen is left to be taken
+const fs=require('fs'),path=require('path');const R=require('./review'),LS=require('./lesson'),Z=require('./puzzles'),P=require('./play');
+const GAME='[Event "Example game"]\n[White "Robin"]\n[Black "Sam"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0';
+const GAME_PLIES=13,THE_MOVE=9;   // 5.Nxe5 is the ninth move played: the queen is left to be taken
 // a player who has been here before, with nothing of anybody's in it.
-// One missed move to practice: Sam's sixth move of GAME, which takes the queen and is mated; taking the knight was right.
-const MISSED=[{fen:'r2qkbnr/ppp2ppp/2np4/4N2b/2B1P3/2N4P/PPPP1PP1/R1BQK2R b KQkq - 0 6',uci:'c6e5',label:'Blunder',played:'Bxd1',ts:1791000000000,last:null,why:'Taking the queen allows mate in two.',hint:'The knight on e5 can be taken.',wc:{g:'Blunder',drop:60},type:'mate',typeV:2}];
+// One missed move to practice: Sam's fifth move of GAME, which takes the queen and is mated; taking the knight was right.
+const MISSED=[{fen:'rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5',uci:'d6e5',label:'Blunder',played:'Bxd1',ts:1791000000000,last:null,why:'Taking the queen allows mate in two.',hint:'The knight on e5 can be taken.',wc:{g:'Blunder',drop:60},type:'mate',typeV:2}];
 const STORE={ct_pool:'3',ct_demodone:'1',ct_lastlesson:'0',ct_mymistakes:MISSED};
 const ROAD={solved:Object.fromEntries(Array.from({length:12},(_,i)=>['g'+i,1])),streak:4,streakAt:Date.now(),best:6,xp:240,online:0,onlineIds:{}};
 const REAL=/\b(Morphy|Anderssen|Steinitz|Lasker|Capablanca|Alekhine|Euwe|Botvinnik|Smyslov|Tal|Petrosian|Spassky|Fischer|Karpov|Kasparov|Kramnik|Anand|Carlsen|Ding|Gukesh|Nakamura|Caruana|Polgar|Philidor|Ruy|L[oó]pez|R[eé]ti|Nimzowitsch|Najdorf|Marshall|Pirc|Petroff|Caro|Kann|Evans|Greco|Damiano|Lucena|Vancura|L[eé]gal|Boden|Stamma|Bird|Budapest|Benko|Benoni|Alapin|Rubinstein|Tarrasch|Chigorin|Zukertort|Larsen|Blackburne|Staunton|Stafford|Cochrane|Schliemann|Smith|Morra|Traxler|Lange|G[oö]ring|Albin|Jerome|Rousseau|Ponziani|Tennison|Blumenfeld|Gr[uü]nfeld|Englund|Grob|Horwitz|Barnes|Winawer|Colle|Torre|Trompowsky|Veresov|Richter|Rauzer|Sveshnikov|Kalashnikov|Taimanov|Paulsen|Owen|Mieses|Sokolsky|Polugaevsky|Kunal|Jsmiller|DukeKarl)\b|@|https?:/i;
+// the names the app gives openings: its book (BOOK_NAMES), its opening lessons (OPEN_AT) and the lessons it names beside them (RELATED), the longest first
+const OPENINGS=(()=>{try{const s=fs.readFileSync(path.join(__dirname,'..','..','chess.jsx'),'utf8'),names=new Set();
+  const b=/const BOOK_NAMES="([^"]*)"/.exec(s);if(b)for(const n of b[1].split('|'))if(n){names.add(n);for(const part of n.split(/ · |: /))names.add(part);}
+  for(const re of [/const OPEN_AT=(\{[^}]*\})/,/const RELATED=(\{[^;]*?\});/]){const m=re.exec(s);if(m){const o=JSON.parse(m[1]);for(const k of Object.keys(o)){names.add(k);for(const part of k.split(/ · |: /))names.add(part);if(Array.isArray(o[k]))o[k].forEach(x=>names.add(x));}}}
+  return [...names].filter(n=>n.length>3).sort((a,b)=>b.length-a.length);}catch(e){return [];}})();
+// the first real person's name in a text, when there is one: a match of REAL once the openings' names are out
+const realIn=(t)=>{let x=String(t||'');for(const n of OPENINGS)x=x.split(n).join(' ');return REAL.exec(x);};
 // THE WORDS A PERSON SEES, on one line: every piece of text whose middle is on the screen (down to `h` points from the top when h is given) and is the topmost thing there. The
 // app keeps several screens mounted at once (CLAUDE.md), so the page's whole text would also hold the list under an open lesson, with every opening's name in it, and a
 // picture does not show that. Throws when one of the words is a real person's.
@@ -26,7 +34,7 @@ const PAINTED=(h)=>{const out=[],H=Math.min(innerHeight,h||innerHeight),w=docume
     for(const r of g.getClientRects()){if(r.width<1||r.height<1)continue;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>=innerWidth||y>=H)continue;const e=document.elementFromPoint(x,y);if(e&&(e===p||p.contains(e)||e.contains(p))){seen=true;break;}}
     if(seen)out.push(t);}
   return out.join(' ');};
-async function said(b,what,h){const t=await b.page.evaluate(PAINTED,h||0);const m=REAL.exec(t);if(m)throw new Error(what+': "'+m[0]+'" is on the screen: "'+t.slice(Math.max(0,m.index-30),m.index+40)+'"');return t;}
+async function said(b,what,h){const t=await b.page.evaluate(PAINTED,h||0);const m=realIn(t);if(m)throw new Error(what+': "'+m[0]+'" is on the screen: "'+t.slice(Math.max(0,m.index-30),m.index+40)+'"');return t;}
 // the example game reviewed: on its summary (ply null) or on one of its moves
 async function review(b,ply){
   if(b._ctReview!=='showcase'){R.shareAnalysis(true);await R.importPgn(b,GAME,120000);b._ctReview='showcase';}
@@ -43,4 +51,4 @@ const SCREENS={
   mistakes:async(b)=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1300);},
   road:async(b)=>{await b.page.evaluate((r)=>localStorage.setItem('chesstrainer.progress.v1',JSON.stringify(r)),ROAD);await b.open();await b.tile('Puzzles');await b.settle(900);},   // twelve solved: the first rank done, the second under way
 };
-module.exports={GAME,GAME_PLIES,THE_MOVE,MISSED,STORE,REAL,SCREENS,PAINTED,said,review};
+module.exports={GAME,GAME_PLIES,THE_MOVE,MISSED,STORE,REAL,OPENINGS,realIn,SCREENS,PAINTED,said,review};

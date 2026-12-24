@@ -10,7 +10,8 @@
 //  TC-WB2b it asks nobody else for anything: no address of another site, no script at all, no style file, no letters from elsewhere.
 //  TC-WB2c DENOMINATOR the page shows four pictures or more, each is there, and the page with everything it shows weighs under 400 KB.
 //  TC-WB2d the pictures are the app's own, made by site/pictures.js: each file is the one pics/pictures.json was written with, it is as wide and tall as the page says, and the
-//          words that stood on those screens name the example players and no real person. (A test cannot read a picture, so it reads the words the script saw on the screen.)
+//          words that stood on those screens name the example players and no real person. (A test cannot read a picture, so it reads the words the script saw on the screen.
+//          An opening's name is a word of chess and not a person: gates/drive/showcase.js, realIn.)
 //  TC-WB2e what the page says in numbers is what the app says: the puzzles it counts, the two minutes of a first lesson.
 //  TC-WB2p the headline and the first sentence are his words of question 297, letter for letter, in the tab too; and the review of your own games comes right after them.
 // ON A PHONE (375x812), AN IPAD UPRIGHT (820x1180) AND A COMPUTER (1440x900):
@@ -65,7 +66,7 @@ function theFiles(){
     const b=fs.readFileSync(at(p.src)),s=webpSize(b);if(crypto.createHash('md5').update(b).digest('hex')!==e.md5)bad.push(n+' is not the file the script wrote');
     if(!s||!p.w||!p.h||s.w!==p.w||s.h!==p.h)bad.push(n+' is '+(s?s.w+' by '+s.h:'not a WebP picture')+' and the page says '+p.w+' by '+p.h);
     if(p.alt.length<=10)bad.push(n+' has no words for somebody who cannot see it');
-    const m=W.REAL.exec(e.words||'');if(m)bad.push(n+' shows "'+m[0]+'"');if(!(e.words||'').trim())bad.push(n+' has no words in the list');if(/\bRobin\b/.test(e.words)&&/\bSam\b/.test(e.words))players++;builds.add(e.build+' '+e.bundle);}
+    const m=W.realIn(e.words);if(m)bad.push(n+' shows "'+m[0]+'"');if(!(e.words||'').trim())bad.push(n+' has no words in the list');if(/\bRobin\b/.test(e.words)&&/\bSam\b/.test(e.words))players++;builds.add(e.build+' '+e.bundle);}
   L.say(!bad.length&&players>=2&&pics.length>gone.length,'TC-WB2d the pictures are the app\'s own, as the script wrote them, as large as the page says, with the example players ('+players+' of '+pics.length+' show Robin and Sam) and no real person'+(bad.length?': '+bad.slice(0,4).join('; '):''),bad);
   if(builds.size)L.note('the pictures show '+[...builds].join(', ')+' (the build and bundle they were drawn from). Draw them again after a change to those screens: node site/pictures.js');
   const t=plain(code),js=from[from.length-1][1];const n=(/\b(\d[\d,]*) puzzles/.exec(t)||[])[1],app=(/(\d+) tactical puzzles/.exec(js)||[])[1];const two=/takes two minutes/i.test(t);
