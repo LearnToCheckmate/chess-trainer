@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7995,7 +7995,7 @@
+@@ -8001,7 +8001,7 @@
      out.push({r,c,C,t:q.t,w:(own?6:0)+t/3+(lookGot(g0,mv)?-4:0)});}
    return out.sort((x,y)=>y.w-x.w);}
  /* why it is none: what it costs to take the man (B, of lookBait). d is the move that takes back, or mates; mine: the move, and so d, is his own. null as well where they can win something anywhere else */

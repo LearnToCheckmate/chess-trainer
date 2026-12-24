@@ -10,7 +10,7 @@ The same out of his own games (the games are reviewed first, about a minute or t
     node gates/look-twice.js <his games>.pgn --keep <a file> --check
 
 
-chess.jsx 37b3352c3dc0. Made here from the app's own lessons and from games its engine played on from them; nobody's game.
+chess.jsx ae7e514826ad. Made here from the app's own lessons and from games its engine played on from them; nobody's game.
 
 ### 1. Did they slip (r0)
 He is White, at the bottom. White is in capitals.
