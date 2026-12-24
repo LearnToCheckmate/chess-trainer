@@ -15,7 +15,7 @@ index f07c5ba..d5553ea 100644
        case 'ct_sound':setSoundOn(v!=='0');break;
 -      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
 +      case 'ct_bot':if(v)setMyBot(v);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
-       case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
+       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
 @@ -9398,3 +9399,3 @@ function AppMain(){
          if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=syncGet(k);   /* AC17: this phone's value is what its store refused, where it refused one */
 -        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */

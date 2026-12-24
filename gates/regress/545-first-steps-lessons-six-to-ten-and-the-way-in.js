@@ -1,14 +1,14 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here. The king of lesson 10 answers from the app's own table of the ending (chess.jsx mateTable), the same on
 // every device, and this gate's moves come from the gates' own table (gates/lone-king-table.js); ct_pool '3' keeps the review's workers off.
-// gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js - FIRST STEPS, LESSONS 6 TO 10, AND THE WAY IN FOR A BRAND NEW PLAYER. TC-LS31a..w, US-R359.
+// gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js - FIRST STEPS, LESSONS 6 TO 10, AND THE WAY IN FOR A BRAND NEW PLAYER. TC-LS31a..x, US-R359.
 //
 // WHY [#557 batch 18 B9, LS31; jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23; his pick A on question 277, Wed 23 Dec 2026]: the other five lessons of the course -
 // taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen against the app's own
 // replies - and the way in: for a brand new player only (the blue New here card's own rule) the card on Home opens First steps, the Today card's Next opens the lesson the course is
 // on, one small line on lesson 1 ("I know how the pieces move") goes to his first opening, and after lesson 10 the Italian Game is next. For everybody else nothing on Home changes.
 // A player who told the welcome that he plays ("I play sometimes", "I'm a strong player") was promised an opening there and keeps today's card (this seat's reading of "brand new").
-// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); the words as they were approved
+// WHAT IT READS: the bundle under test (CT_APP); the app's move rules out of chess.jsx (gates/engine-extract.js); the course's words and positions out of lessons.js (window.CTFIRST); the words as they were approved
 // (claude/agents/first-steps/first-steps.md); the gates' own table of king and queen against king. gates/drive/first-steps.js says how a step is walked and how lesson 10 is played.
 // GEOMETRY: the walk at the sizes gate 544 names (his phone kunal761, 375x667, 320x568, an iPad upright 820x1180, sideways 812x375 with his insets and 568x320); the way in on his
 // phone, at 320x568 and on his phone held sideways.
@@ -32,7 +32,9 @@
 //  (u) "I play sometimes" and "I'm a strong player" keep today's card and their own first lesson;
 //  (v) with any progress saved (a solved puzzle, a mistake card, a learned line, a walkthrough watched, a day banked) Home has no New here card and reads the same box by
 //      box whether the course was never opened, is half done or was skipped; HM19 still holds: with one solved puzzle and no lesson started Next opens the first lesson;
-//  (w) zero app errors.
+//  (w) zero app errors;
+//  (x) on his phone, the card tapped BEFORE the lessons file is here (the course's words are in lessons.js since 24 Dec 2026; this gate holds the file back on a context of its own, as gate
+//      434 does): the screen says Loading the lessons, the course is not drawn and nothing breaks; when the file comes the course opens on lesson 1 by itself.
 // CT_G545_CELLS=<a,b> runs some sizes; CT_G545_ONLY=node|walk|wayin runs a part (a subset is never the whole gate). CT_G545_SHOT=<path prefix> takes pictures.
 // CONTROLS: gates/pairs/jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23.json.
 // KNOW ITS LIMIT: see gates/drive/first-steps.js. "Home is the same as before this job" is read here as: the same whatever the course's place is; the tree before is the pairs' side.
@@ -126,6 +128,19 @@ L.run(async()=>{
         // HM19 holds: one solved puzzle, no lesson started
         await reset(Object.assign({ct_welcome:'new',ct_firststeps:{l:3,s:1,d:[0,1,2]}},SAVED[0][1]));{const h=await LOOK(b);let a=null;if(h.today){await tap(h.today);a=await LOOK(b);}
           L.say(!h.nh&&!!a&&a.name==='Italian Game'&&!a.course&&!a.discover,TC+'v '+T+'HM19 holds: with one solved puzzle, no lesson started and the course half done, Next opens '+(a?where(a):'nothing')+' (the first lesson, not the course and not Discover)',{a:a&&where(a)});}}
-      L.say(b.errs.length===0,TC+'w '+T+'zero app errors on the way in',b.errs.slice(0,3));await b.close();}
+      L.say(b.errs.length===0,TC+'w '+T+'zero app errors on the way in',b.errs.slice(0,3));await b.close();
+      // x: the card tapped before the lessons file is here. The file is held on this launch's own context; no service worker, so the one request held is the app's own (gate 434's way)
+      if(cell.way==='all'){const b2=await L.launch(Object.assign({},base,{name:'g545x-'+cell.tag,store:{ct_pool:'3',ct_welcome:'new'}}));const net={hold:true,held:[],n:0};
+        await b2.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});
+        await b2.ctx.route(/\/lessons\.js(\?.*)?$/,async(r)=>{net.n++;if(net.hold)await new Promise(ok=>net.held.push(ok));await r.continue().catch(()=>{});});
+        await b2.open();await b2.settle(900);const WAIT=()=>b2.page.evaluate(()=>{const w=document.querySelector('[data-ct="lessons-wait"]'),bd=document.querySelector('[data-ct="fs-board"]');const up=e=>!!e&&e.getBoundingClientRect().width>1;
+          return {wait:up(w),state:w?w.getAttribute('data-state'):null,text:w?(w.innerText||'').replace(/\s+/g,' ').trim():'',board:up(bd),loaded:!!window.__ctLessonsLoaded};});
+        const h=await LOOK(b2),w0=await WAIT();let w1=null,w2=null,a=null,r=null;
+        L.say(says(h.nh,CARD)&&!w0.loaded&&!w0.wait&&net.n>=1,TC+'x '+T+'DENOMINATOR with the lessons file held back ('+net.n+' request out, not answered) Home is up with the card for a brand new player, and nothing says Loading yet',{nh:h.nh&&h.nh.lines,w0,n:net.n});
+        if(h.nh){await b2.page.mouse.click(h.nh.x,h.nh.y);await b2.settle(1200);w1=await WAIT();
+          net.hold=false;net.held.splice(0).forEach(f=>f());await b2.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).catch(()=>{});await b2.settle(900);w2=await WAIT();a=await LOOK(b2);r=await F.READ(b2);}
+        L.say(!!w1&&w1.wait&&/Loading the lessons/.test(w1.text)&&!w1.board&&!w1.loaded,TC+'x '+T+'a tap on the card before the lessons file is here: the screen says "'+(w1?w1.text.slice(0,40):'')+'" and the course is not drawn',{w1});
+        L.say(!!w2&&w2.loaded&&!w2.wait&&w2.board&&!!a&&a.course&&!!r&&r.head===F.E.FSTEPS[0].steps[0].head&&/^Lesson 1 of 10/.test(r.navTxt||''),TC+'x '+T+'when the file comes the course opens by itself on lesson 1 ("'+(r?r.head:'')+'", "'+(r?r.navTxt:'')+'")',{w2,head:r&&r.head});
+        L.say(b2.errs.length===0,TC+'x '+T+'zero app errors with the file late',b2.errs.slice(0,3));await b2.close();}}
   }
 },'545-first-steps-lessons-six-to-ten-and-the-way-in');

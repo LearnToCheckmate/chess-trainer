@@ -1,0 +1,34 @@
+{
+ "job": "the-store-texts-2026-12-23",
+ "about": "batch 18 #557 B15, WB11: the two versions of the store texts fit both stores' limits, every line names its claims and every claim has a proof that holds, the numbers are counted from the app's own data, Chess.com and Lichess are named only where the app reads a player's games from them, the stores' rules for such texts are kept, and so are those for the line over each picture (TC-WB11a..g, i, store/texts/check.js, run by gate 522), and each claim is seen on the screen it names, signed out at kunal761 (TC-WB11h). NOT covered: the three claims that name no screen (no ads, the engine on the device, offline: the privacy page's proofs and gate 513 hold them); which of the two versions is the better one, which is Kunal's to say.",
+ "gate": "gates/regress/522-the-store-answers-and-texts-are-true.js",
+ "env": { "CT_G522_ONLY": "table,claims" },
+ "checks": [
+  "^TC-WB11[a-i] "
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "the-texts", "match": "^TC-WB11[a-gi] " },
+  { "name": "the-screens", "match": "^TC-WB11h " }
+ ],
+ "breaks": [
+  {
+   "name": "an-old-number-in-the-text",
+   "patch": "breaks/522-an-old-number-in-the-text.diff",
+   "why": "the text says 150 lessons and the app has 166",
+   "mustFailIn": ["the-texts"]
+  },
+  {
+   "name": "chess-com-in-the-short-description",
+   "patch": "breaks/522-chess-com-in-the-short-description.diff",
+   "why": "the short description names Chess.com, which he and the stores do not want there",
+   "mustFailIn": ["the-texts"]
+  },
+  {
+   "name": "the-lessons-do-not-arrive",
+   "patch": "breaks/522-the-lessons-do-not-arrive.diff",
+   "why": "a later build loses the lesson library, and the text still promises 166 lessons and a line to watch",
+   "mustFailIn": ["the-texts", "the-screens"]
+  }
+ ]
+}
