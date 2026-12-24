@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index c0f172dc..ff195bf1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24343,3 +24343,3 @@ function AppMain(){
+            It stands left of Copy, which keeps the row's right end, so nothing moves when it comes; while the game runs whose move it is has the room. Pass and Play and the computer keep theirs (PL12). */
+-        const _rvNo=mode==='play'&&opponent==='online'&&!(onlineGame&&onlineGame.result);
++        const _rvNo=false;
+         const _noteTap=(mode==='play'&&coachLive&&boardGame.history.length>0)?(e)=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,[role=button]'))return;
