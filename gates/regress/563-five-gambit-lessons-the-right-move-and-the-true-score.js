@@ -1,0 +1,93 @@
+'use strict';
+// THE ENGINE BRANCH: node only, no browser. No engine is searched here: the rules of the game are the app's own (engine-extract), and that is all these lines need.
+// gates/regress/563-five-gambit-lessons-the-right-move-and-the-true-score.js - LS36. TC-LS36-01..TC-LS36-06. FIVE GAMBIT LESSONS TEACH THE RIGHT MOVE, AND TWO MATES HAVE THE NAMES OF WHAT THEY SHOW.
+//
+// WHY [batch 18, jobs/five-gambit-lessons-teach-the-right-move-and-the-true-score-2026-12-23; the second app audit of 23 Dec 2026, findings B2-01, B2-02, B2-03 and
+// B2-08, each checked by a second agent; docs/app-audit-2-lessons]. The Fishing Pole Trap took a queen with mate in one on the board (the only one of the lesson
+// lines that passed over a mate), and its last notes gave a reason that was not true. The Nakhmanson, the Halloween's side line and the Rousseau's 4.Nc3 line each
+// taught a move that threw the attack away; the Rousseau's 4.d4 plan told the player to castle short where that is not legal; and the lesson named Dovetail Mate
+// showed the swallow's tail. What changed: the Fishing Pole ends 8.f3 g3! and mate; the Nakhmanson plays 9.Re1 Be7 10.Rxe4 d6 11.Bg5; the Halloween's side line
+// plays 7.Bc4 d5 8.Bxd5 N8e7; the Rousseau's 4.Nc3 line ends 7...e4; the cards and notes say who is ahead; the old mate lesson is named Swallow's Tail Mate, and
+// a true Dovetail stands beside it.
+//
+//   TC-LS36-01  DENOMINATOR every line of the library replays, and the lessons this job names are there with the lines it changed.
+//   TC-LS36-02  NO TAUGHT MOVE PASSES OVER A MATE IN ONE: in every line (a lesson's own and its side lines), where the learner's side can mate at once, the move the
+//               lesson teaches is a mate.
+//   TC-LS36-03  THE FISHING POLE: after 8.f3 g3 White has 20 moves, and Black mates in one after every one of them; the line plays one and mates.
+//   TC-LS36-04  THE TWO MATES SHOW THE MATE THEY NAME. Swallow's Tail: the queen mates from the square straight next to the king, and the king's own men stand on
+//               the two squares diagonally behind it. Dovetail: the queen mates from a square diagonally next to the king, and its own men stand on the two
+//               squares straight beside and behind it, away from her. Each first card gives the other name that belongs to it (the gueridon; Cozio's).
+//   TC-LS36-05  THE CASTLING THE ROUSSEAU'S 4.d4 PLAN TELLS: at the end of that line Black may not castle short (and could, without White's c4-bishop), and
+//               still has the right to castle long; the plan and the last note say long, and neither says short.
+//   TC-LS36-06  WHAT WAS SAVED STAYS WITH ITS LESSON (the app's own re-keying, taken out of chess.jsx): days, the trainer's count and the coach's list under
+//               "Dovetail Mate" follow the lesson to its new name; what is saved for the new Dovetail stays its own; no lesson has a name the re-keying moves away
+//               from; the lessons that were there keep their places in the library, the new one is the last; on the Endgames page it stands right after the
+//               Swallow's Tail; and the four lines whose moves changed keep their names, which is what their days are kept under.
+// WHAT IT DOES NOT READ, said plainly: who is ahead and by how much. The cards and notes this job changed give scores ("about a pawn better", "clearly better",
+// "about level"); the job wants the engine at depth 18 to agree with each to half a pawn, and no taught move of the five to lose more than 0.8 unsaid. That
+// reading needs the engine; it is in the job's record (claude/agents/LS36-557.md) with its numbers, and its lines are added to this gate with their fixture when
+// the run has been made. CT_LESSONS names another lessons.js and CT_SRC another chess.jsx (controls).
+const L=require('../lib');const E=require('../engine-extract.js');const path=require('path'),fs=require('fs');
+const LESSONS=path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js')),JSX=path.resolve(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'));
+const C=(()=>{const w={};new Function('window',fs.readFileSync(LESSONS,'utf8'))(w);return w.CTLESSONS;})();const LIB=[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);
+const SRC=fs.readFileSync(JSX,'utf8');const opp=(c)=>c==='w'?'b':'w';const sq=(r,c)=>'abcdefgh'[c]+(8-r);
+const lesson=(n)=>LIB.find(o=>o.name===n)||null;const lineOf=(o,v)=>!o?null:v?((o.vars||[]).find(x=>x.name===v)||null):o;
+// a line replayed: the position before each move, the move, and the position at the end. bad: the first move that cannot be played
+const replay=(o,x)=>{let g=(x.fen||o.fen)?E.fromFEN(x.fen||o.fen):E.initGame();const P=[],M=[];let bad=null;for(const s of (x.line||[])){const m=E.findMoveBySAN(g,s);if(!m){bad=s;break;}P.push(g);M.push(m);g=E.makeMove(g,m);}return {P,M,end:g,bad};};
+const isMate=(g)=>E.isInCheck(g.board,g.turn)&&E.getStatus(g)==='checkmate';const mates=(g)=>E.getLegal(g).filter(m=>isMate(E.makeMove(g,m)));
+const san=(g,m)=>E.toSAN(g,m,E.applyMove(g.board,m));
+
+// ── every line, replayed once ──
+const ALL=[];let unplayable=[];
+for(const o of LIB)for(const x of [o].concat(o.vars||[])){if(!Array.isArray(x.line))continue;const r=replay(o,x);if(r.bad)unplayable.push(o.name+(x===o?'':' > '+x.name)+': '+r.bad);ALL.push({o,x,r,name:o.name+(x===o?'':' > '+x.name)});}
+// ── TC-LS36-02: a mate in one that the lesson's side has and the lesson does not play ──
+const PASSED=[];let taught=0,withMate=0;
+for(const a of ALL)a.r.P.forEach((g,i)=>{if(g.turn!==a.o.side)return;taught++;const m=mates(g);if(!m.length)return;withMate++;if(!isMate(E.makeMove(g,a.r.M[i])))PASSED.push(a.name+', move '+(i+1)+' '+a.x.line[i]+' (mate was '+m.map(v=>san(g,v)).join(' or ')+')');});
+// ── TC-LS36-03: the Fishing Pole after ...g3 ──
+const FP=(()=>{const o=lesson('Fishing Pole Trap');if(!o)return null;const r=replay(o,o),k=o.line.indexOf('g3');if(k<0||r.bad)return {line:o.line.join(' '),k};const g=E.makeMove(r.P[k],r.M[k]);   // White to move
+  const replies=E.getLegal(g).map(m=>({m:san(g,m),mate:mates(E.makeMove(g,m)).length}));return {k,before:o.line.slice(k-1,k+1).join(' '),n:replies.length,holes:replies.filter(x=>!x.mate).map(x=>x.m),end:isMate(r.end),last:o.line[o.line.length-1],line:o.line.join(' ')};})();
+// ── TC-LS36-04: the shape of a queen's mate ──
+// the queen that mates and the mated king; front: she stands straight next to him; diag: diagonally next to him. The two squares named are the ones behind him, seen from her.
+const shape=(o)=>{if(!o||!o.fen)return null;const r=replay(o,o);if(r.bad||!isMate(r.end))return {mate:false};const g=r.end,k=E.findKing(g.board,g.turn),m=r.M[r.M.length-1],q=g.board[m.tr][m.tc],kr=k[0],kc=k[1],dr=m.tr-kr,dc=m.tc-kc;
+  const own=(rr,cc)=>rr>=0&&rr<8&&cc>=0&&cc<8&&!!g.board[rr][cc]&&g.board[rr][cc].c===g.turn?sq(rr,cc):null;
+  const next=Math.abs(dr)<=1&&Math.abs(dc)<=1,front=next&&(dr===0)!==(dc===0),diag=next&&dr!==0&&dc!==0;
+  const behind=front?(dr!==0?[own(kr-dr,kc-1),own(kr-dr,kc+1)]:[own(kr-1,kc-dc),own(kr+1,kc-dc)]):diag?[own(kr-dr,kc),own(kr,kc-dc)]:[];
+  return {mate:true,queen:!!q&&q.t==='q',king:sq(kr,kc),at:sq(m.tr,m.tc),front,diag,behind};};
+const SW=lesson("Swallow's Tail Mate"),DV=LIB.find(o=>/^Dovetail Mate\b/.test(o.name))||null,sw=shape(SW),dv=shape(DV);
+// ── TC-LS36-05: the end of the Rousseau's 4.d4 line ──
+const R4=(()=>{const o=lesson('Rousseau Gambit'),x=lineOf(o,"Stockfish's best (4.d4)");if(!x)return null;const r=replay(o,x);if(r.bad)return null;const g={...r.end,turn:'b',ep:null};
+  const short=(h)=>E.getLegal(h).some(m=>h.board[m.fr][m.fc].t==='k'&&m.tc-m.fc===2);const b=E.cloneB(g.board);let bishop=null;for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const p=b[rr][cc];if(p&&p.c==='w'&&p.t==='b'&&sq(rr,cc)==='c4'){bishop='c4';b[rr][cc]=null;}}
+  return {short:short(g),withoutBishop:short({...g,board:b}),bishop,longRight:!!(g.castling&&g.castling.bQ),plans:String(x.plans||''),note:String((x.notes||[])[x.line.length-1]||'')};})();
+// ── TC-LS36-06: the app's own re-keying and page order, as chess.jsx has them ──
+const APP=(()=>{try{const a=SRC.indexOf('const LIB_RENAMED='),b=SRC.indexOf('const shiftLastLesson=',a),g0=SRC.indexOf('const groupOf='),g1=SRC.indexOf('const _libOrd=',g0);if(a<0||b<0||g0<0||g1<0)return null;
+  const M=new Function('LIB',SRC.slice(a,b)+';return {migLearnProg,migTrain,migSlate,LIB_RENAMED};')(LIB),G=new Function('LIB',SRC.slice(g0,g1)+';return {libGroups};')(LIB);return {...M,...G};}catch(e){return {err:String(e&&e.message||e)};}})();
+const KEPT=[['Fishing Pole Trap',null],['Nakhmanson Gambit',null],['Halloween Gambit','Critical (5...Ng6 6.e5)'],['Rousseau Gambit','Popular mistake (4.Nc3)']];
+// the places the lessons had in the library before this job (LIB indexes, which ct_lastlesson stores): three pins and the count
+const PLACE=[["Swallow's Tail Mate",148],['Queen Mate: the Box Method',165],['Nakhmanson Gambit',161],['Fishing Pole Trap',47]];
+
+module.exports={ALL,PASSED,FP,shape,R4};
+if(require.main===module)L.run(async()=>{
+  L.note('lessons from '+path.relative(process.cwd(),LESSONS)+', the app from '+path.relative(process.cwd(),JSX));
+  const named=['Rousseau Gambit','Englund Gambit','Englund Gambit: Rosen Trap','Fishing Pole Trap','Nakhmanson Gambit','Halloween Gambit','Tennison Gambit',"Swallow's Tail Mate"].filter(n=>!lesson(n));
+  L.say(ALL.length>=220&&!unplayable.length&&!named.length&&!!DV&&KEPT.every(([n,v])=>!!lineOf(lesson(n),v)),'TC-LS36-01 node DENOMINATOR '+ALL.length+' lines of '+LIB.length+' lessons replay, and the lessons and lines this job changed are there'+(unplayable.length?' - NOT: '+unplayable.slice(0,4).join('; '):'')+(named.length?' - missing: '+named.join(', '):''),{unplayable:unplayable.slice(0,10),missing:named});
+  L.say(taught>=1000&&withMate>=20,'TC-LS36-02 node DENOMINATOR '+taught+' moves are taught to the learner\'s side, and at '+withMate+' of them that side has a mate in one',{taught,withMate});
+  L.say(!PASSED.length,'TC-LS36-02 node NO TAUGHT MOVE PASSES OVER A MATE IN ONE: at each of the '+withMate+' the lesson plays a mate'+(PASSED.length?' - NOT '+PASSED.length+': '+PASSED.slice(0,5).join('; '):''),PASSED.slice(0,20));
+  L.say(!!FP&&FP.before==='f3 g3'&&FP.n===20&&!FP.holes.length,'TC-LS36-03 node THE FISHING POLE: after 8.f3 g3 White has '+(FP&&FP.n)+' moves and Black mates in one after every one'+(FP&&FP.holes&&FP.holes.length?' - NOT after '+FP.holes.join(', '):''),FP);
+  L.say(!!FP&&FP.end&&/#$/.test(FP.last||''),'TC-LS36-03 node and the line plays one of them and mates ('+(FP&&FP.last)+')',FP&&{line:FP.line});
+  L.say(!!sw&&sw.mate&&sw.queen&&sw.front&&sw.behind.length===2&&sw.behind.every(Boolean),'TC-LS36-04 node SWALLOW\'S TAIL: the queen mates from the square straight next to the king, and his own men stand on the two squares diagonally behind him',sw);
+  L.say(!!dv&&dv.mate&&dv.queen&&dv.diag&&dv.behind.length===2&&dv.behind.every(Boolean),'TC-LS36-04 node DOVETAIL: the queen mates from a square diagonally next to the king, and his own men stand on the two squares straight beside and behind him',dv);
+  L.say(!!SW&&!!DV&&/gu[e\u00e9]ridon/i.test(SW.idea||'')&&!/Cozio/i.test(SW.idea||'')&&/Cozio/i.test(DV.idea||'')&&!/gu[e\u00e9]ridon/i.test(DV.idea||''),'TC-LS36-04 node each first card gives its own other name: the gueridon for the swallow\'s tail, Cozio\'s for the dovetail',{swallow:SW&&String(SW.idea).slice(0,60),dovetail:DV&&String(DV.idea).slice(0,60)});
+  L.say(!!R4&&!R4.short&&R4.bishop==='c4'&&R4.withoutBishop&&R4.longRight,'TC-LS36-05 node THE ROUSSEAU\'S 4.d4 LINE at its end: Black may not castle short, could without White\'s c4-bishop, and still has the right to castle long',R4&&{short:R4.short,withoutBishop:R4.withoutBishop,longRight:R4.longRight});
+  const shortWords=/(?:\u2026|\.\.\.)?\s?(?:0-0|O-O)(?!-)|castle (?:short|kingside)\b/i,says=(t)=>/castle long\b/i.test(t)&&!shortWords.test(t.replace(/cannot castle short/gi,''));
+  L.say(!!R4&&says(R4.plans)&&says(R4.note),'TC-LS36-05 node its plan and its last note tell him to castle long, and neither tells him to castle short',R4&&{plans:R4.plans.slice(0,160),note:R4.note});
+  const ok=!!APP&&!APP.err;L.say(ok,'TC-LS36-06 node DENOMINATOR chess.jsx has the re-keying of renamed lessons and the pages\' order, and they run on this library',APP&&APP.err);
+  if(ok){const day={learned:true,days:['2026-12-01']},mine={learned:true,days:['2026-12-24']},P=APP.migLearnProg({'Dovetail Mate':day,[DV?DV.name:'-']:mine,'Italian Game':day}),T=APP.migTrain({'Dovetail Mate':{learned:true,reps:2,last:1,due:2}}),S=APP.migSlate(['Dovetail Mate','Italian Game']);
+    L.say(!P['Dovetail Mate']&&!!P["Swallow's Tail Mate"]&&P["Swallow's Tail Mate"].days.join()==='2026-12-01'&&!!T["Swallow's Tail Mate"]&&T["Swallow's Tail Mate"].reps===2&&!T['Dovetail Mate']&&S.join('|')==="Swallow's Tail Mate|Italian Game",'TC-LS36-06 node the days, the trainer\'s count and the coach\'s list saved under "Dovetail Mate" follow the lesson to "Swallow\'s Tail Mate"',{prog:Object.keys(P),train:Object.keys(T),slate:S});
+    L.say(!!DV&&!!P[DV.name]&&P[DV.name].days.join()==='2026-12-24'&&P['Italian Game'].days.join()==='2026-12-01','TC-LS36-06 node what is saved for the new Dovetail lesson, and for any other, stays its own',{dovetail:DV&&P[DV.name]});
+    const moved=LIB.filter(o=>APP.LIB_RENAMED[o.name]).map(o=>o.name);L.say(!moved.length,'TC-LS36-06 node no lesson has a name the re-keying moves away from'+(moved.length?' - NOT: '+moved.join(', '):''),moved);
+    const eg=[];APP.libGroups('endgames').forEach(g=>g.subs.forEach(s=>eg.push(...s.idxs)));const i=eg.findIndex(j=>LIB[j].name==="Swallow's Tail Mate");
+    L.say(i>=0&&!!DV&&LIB[eg[i+1]]===DV&&eg.length===LIB.filter(o=>/endgame/i.test(o.cat)).length,'TC-LS36-06 node on the Endgames page the Dovetail stands right after the Swallow\'s Tail, and every endgame lesson is on the page once ('+eg.length+')',{around:eg.slice(Math.max(0,i-1),i+3).map(j=>LIB[j].name)});}
+  const off=PLACE.filter(([n,i])=>!LIB[i]||LIB[i].name!==n).map(([n,i])=>n+' is not at '+i);
+  L.say(!off.length&&!!DV&&LIB[LIB.length-1]===DV,'TC-LS36-06 node the lessons that were there keep their places in the library, and the new one is the last ('+(LIB.length-1)+')'+(off.length?' - NOT: '+off.join('; '):''),{off,last:LIB[LIB.length-1].name});
+  L.say(KEPT.every(([n,v])=>!!lineOf(lesson(n),v)),'TC-LS36-06 node the four lines whose moves changed keep their names, which their days are kept under',KEPT.map(([n,v])=>n+(v?' > '+v:'')));
+},'563-five-gambit-lessons-the-right-move-and-the-true-score');
