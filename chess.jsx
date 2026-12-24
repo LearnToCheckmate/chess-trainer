@@ -6837,7 +6837,7 @@ const SPOT_NODES=300000;   // and never more than this many positions
 const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
 const SPOT_FEW=4;          // and reads so many games,
 const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
-const SPOT_LONG=20;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
+const SPOT_LONG=15;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
