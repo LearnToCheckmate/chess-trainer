@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 094f230..2bd4a98 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9302,7 +9302,7 @@ function AppMain(){
+   /* batch 18 AC20 (ACCOUNT3-7): THE FREE LOOKS AT THE COACH ARE COUNTED PER ACCOUNT. coachFree is this phone's count and outlives a clearing, so a cleared phone still hands nobody three more; 1.5 s
+      after a sign-in it was sent to whichever account that was, whose number only grows (firestore.rules): the next player on a shared phone had none left, here or on his own phone. coachBefore is what
+      had been used here when the last player's data was cleared; the looks taken since are this player's, and are what his account is told and is asked for. Signed out, the phone's count holds. */
+-  const coachBeforeRef=useRef(null);if(coachBeforeRef.current===null)coachBeforeRef.current=Math.max(0,parseInt(leftRead().ct_coachfree,10)||0);
++  const coachBeforeRef=useRef(null);if(coachBeforeRef.current===null)coachBeforeRef.current=0;
+   const coachHis=Math.max(0,coachFree-coachBeforeRef.current),coachUsed=ownerHere()?coachHis:coachFree;
+   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
+   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
