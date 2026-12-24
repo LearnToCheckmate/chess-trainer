@@ -512,7 +512,8 @@ const SUBS=['Openings & endgames','890 puzzles, easy to hard','Learn from your o
 // (FitLine, 30c2950b/95a1c0c6) se reads the long caption too - every geometry this gate walks does. The short caption's branch is held by gate 148
 // TC-R224o at se with text x1.25 (201.3 px of long words against 162). Was: se kept the short caption (SUBS).
 // AND AGAIN WITH A FIX [batch 18 WB6]: Home is not scaled at 320x568 any more, so the tile's inner width there is its own 136 again and se reads the short caption (as before Q13).
-const SUBS_AT=(geo)=>[geo==='se'?SUBS[0]:'Openings, tactics, endgames',...SUBS.slice(1)];
+// Since HM21 Puzzles and Review have a long and a short caption too: 142.4 and 155.6 of text against those 136, so se reads the short ones of all three.
+const SUBS_AT=(geo)=>geo==='se'?[SUBS[0],'890 puzzles','Review your games',SUBS[3]]:['Openings, tactics, endgames',...SUBS.slice(1)];
 // #366 y3b, per glyph, identical at every width. RE-PINNED at #550 item (68): Classic (the default skin) has its own four emoji again
 // (📖 🧩 📈 👑, its pre-#366 set) instead of Playful's (🔭 🧩 🔍 ♟️, which read 1, 1, 0.99, 1.11); measured on trial t12 (f0477c0d12aa)
 // at all four widths: 📖 1.06, 🧩 1, 📈 0.99, 👑 0.99.
