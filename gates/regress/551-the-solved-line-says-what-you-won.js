@@ -10,7 +10,9 @@
 // OF THE BOARD: the men of the first position against the men of the last, less what can be taken back on the last square, by a few lines here and in gates/tactic-rules.js - never by the function that wrote it.
 //  TC-PZ23a DENOMINATOR: 876 and 20 lines, each replayed to its end; every sentence is one of the seven forms this gate knows.
 //  TC-PZ23b no solved line ends in "follows" (166 did), and none is the old template.
-//  TC-PZ23c the gain named is the gain on the board, to the pawn: "wins the rook", "for the knight", "That wins a queen and a pawn for a bishop."
+//  TC-PZ23c the gain named is the gain on the board, to the pawn: "wins the rook", "for the knight", "That wins a queen and a pawn for a bishop." (Read on the last square alone, so n is beside it.)
+//  TC-PZ23n and where ANOTHER piece of his hangs on that board, not the one that moved last, the sum counts it: held to the engine's line for the board (the fixture's `next`), whose captures come to
+//           that sum and leave him no less by his fourth move there; a last board with such a piece and no reading is red. [the second reader, 24 Dec 2026: 21 lines said "wins the rook" where his knight is taken next]
 //  TC-PZ23d where the last move makes a queen the line says "the pawn becomes a queen", and nowhere else.
 //  TC-PZ23e a line whose end is written by hand (PZ_END) leaves no gain out: by this gate's count no more than a pawn is won there, or the words name the piece.
 //  TC-PZ23f its first half is true: what the first move takes, that it checks, what it forks, what it gives up, the reply, and "is forced" where there is one legal move.
@@ -49,12 +51,15 @@ const NM=T.NAME,VAL={p:1,n:3,b:3,r:5,q:9,k:0},TYPE=Object.fromEntries(Object.ent
 const menOf=(b,c)=>{const o={p:0,n:0,b:0,r:0,q:0};for(const r of b)for(const p of r)if(p&&p.c===c&&p.t!=='k')o[p.t]++;return o;};
 // what the side to move wins by taking on one square, both sides taking back there as long as it pays
 const takes=(g,q)=>{const x=g.board[q[0]][q[1]];if(!x||x.c===g.turn)return 0;let best=0;for(const m of E.getLegal(g)){if(m.tr!==q[0]||m.tc!==q[1]||(m.promo&&!/q/i.test(m.promo)))continue;const v=VAL[x.t]+(m.promo?8:0)-takes(E.makeMove(g,m),q);if(v>best)best=v;}return best;};
+// what the captures anywhere on the board win for the side to move, each side free to stop: the last piece moved is not the only one that can hang
+const loose=(g,a,b,d)=>{let best=0;if(best>=b||d<=0)return best;if(best>a)a=best;const C=[];for(const m of E.getLegal(g)){if(m.promo&&!/q/i.test(m.promo))continue;const y=g.board[m.tr][m.tc],v=(y?VAL[y.t]:m.epCap?1:0)+(m.promo?8:0);if(v>0)C.push([v,m]);}C.sort((x,y)=>y[0]-x[0]);
+  for(const [v,m] of C){const z=v-loose(E.makeMove(g,m),v-b,v-a,d-1);if(z>best)best=z;if(z>a)a=z;if(a>=b)break;}return best;};
 // the line played out: w (tactic-rules' walk), the last position, and what each side lost over it. A new queen that stands counts as the pawn it was
-function play(p){const w=T.walk(E,p);if(!w)return null;const g0=w[0].g,me=g0.turn,end=w[w.length-1].g2,last=w[w.length-1].to;const lost=(c)=>{const a=menOf(g0.board,c),b=menOf(end.board,c);const o={};let v=0;for(const t in a)o[t]=a[t]-b[t];if(o.q<0){o.p+=o.q;o.q=0;}for(const t in o)v+=o[t]*VAL[t];return {o,v};};
+function play(p){const w=T.walk(E,p);if(!w)return null;const g0=w[0].g,me=g0.turn,end=w[w.length-1].g2,last=w[w.length-1].to;const lost=(c,at)=>{const a=menOf(g0.board,c),b=menOf((at||end).board,c);const o={};let v=0;for(const t in a)o[t]=a[t]-b[t];if(o.q<0){o.p+=o.q;o.q=0;}for(const t in o)v+=o[t]*VAL[t];return {o,v};};
   // his new queen: the square a pawn of his became one on, followed to the end; null when it was taken, or stands where it can be taken at the end
   let nq=null,tq=null;for(const e of w){if(nq&&T.eq(e.from,nq))nq=e.to;if(e.m.promo&&/q/i.test(e.m.promo))nq=e.to;if(tq&&T.eq(e.to,tq))tq=null;if(!e.r)break;if(nq&&T.eq(e.rto,nq))nq=null;if(tq&&T.eq(e.rfrom,tq))tq=e.rto;if(e.r.promo&&/q/i.test(e.r.promo))tq=e.rto;}   // tq: theirs
   const his=lost(me),theirs=lost(opp(me));let back=w.mate?0:takes(end,last);if(nq&&T.eq(nq,last)&&back>0){back=back-9+1;nq=null;}
-  return {w,g0,me,end,last,his,theirs,back,net:theirs.v-his.v-back,mate:w.mate,newQueen:!!nq&&!w.mate,theirQueen:!!tq&&!w.mate};}
+  return {w,g0,me,end,last,his,theirs,lost:(at,c)=>lost(c,at),back,net:theirs.v-his.v-back,mate:w.mate,newQueen:!!nq&&!w.mate,theirQueen:!!tq&&!w.mate};}
 const listOf=(s)=>{const o=[];const N={a:1,two:2,three:3,four:4,five:5};for(const x of s.split(/, | and /)){const m=/^(a|two|three|four|five) (pawn|knight|bishop|rook|queen)s?$/.exec(x);if(!m)return null;for(let i=0;i<N[m[1]];i++)o.push(TYPE[m[2]]);}return o;};
 const worth=(l)=>l.reduce((s,t)=>s+VAL[t],0);
 
@@ -84,10 +89,14 @@ function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
   {const theirs=rows.filter(([p,x,t,r])=>r.k!=='end'&&x.theirQueen);for(const [p,,t] of theirs)off('c',p.id+' "'+t+'": they have a new queen too, and the line does not say so');}
   L.say(all.length===896&&PACK.length===890&&!(bad.a||[]).length&&Object.keys(FORMS).every(k=>H[k]>0),'TC-PZ23a DENOMINATOR the solved lines of '+all.length+' puzzles (876 of the pack, the 20 positions of the practice sets) are read, each one replayed and each one of the six forms: '+Object.keys(FORMS).map(k=>(H[k]||0)+' '+FORMS[k]).join(', ')+few(bad.a||[]),bad.a);
   L.say(all.length>0&&!(bad.b||[]).length,'TC-PZ23b no solved line ends in "follows" or is the old template ('+fol+' of '+all.length+'; it was 166)'+few(bad.b||[]),(bad.b||[]).slice(0,8));
-  let nW=0,nQ=0,nE=0,nH=0;const lastQ=[];
+  let nW=0,nL=0,nQ=0,nE=0,nH=0;const lastQ=[],NEXT=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','551-ends-of-solved-lines.json'),'utf8')).next||{};}catch(e){return {};}})();
   for(const [p,x,t,r] of rows){const w=x.w,id=p.id+' "'+t+'"',e0=w[0],S0=w.map(e=>clean(e.san));
-    // c, the gain
-    if(r.W){nW++;const W=r.list?r.W:r.W.map(n=>n==='new queen'?'p':TYPE[n]),V=r.list?r.V:r.V.map(n=>n==='new queen'?'p':TYPE[n]);if(worth(W)-worth(V)!==x.net)off('c',id+': by the board he wins '+x.net+', it says '+(worth(W)-worth(V)));
+    // c, the gain; n, where another piece of his hangs on the last board: the sum is one the engine's line for that board comes to, and by his fourth move there he has that much at least
+    const hang=r.W?loose(x.end,-99,99,7)-x.back:0,F=NEXT[p.id];if(r.W&&(hang>=2||F)){nL++;const W=r.list?r.W:r.W.map(n=>n==='new queen'?'p':TYPE[n]),V=r.list?r.V:r.V.map(n=>n==='new queen'?'p':TYPE[n]),say=worth(W)-worth(V);
+      if(!F){off('n',id+': '+hang+' pawns\' worth can be taken back at once, and no reading of that board says what comes of it');continue;}if(F.fen!==E.toFEN(x.end).split(' ').slice(0,4).join(' ')){off('n',id+': the reading is of another board');continue;}
+      let q=x.end,at=say===x.net,has=x.net;const in1=(l,o)=>{const c={...o};return l.every(y=>c[y]-->0);};for(let k=0;k<F.pv.length&&k<8;k++){const m=E.getLegal(q).find(z=>E.toSAN(q,z,E.applyMove(q.board,z))===F.pv[k]);if(!m)break;q=E.makeMove(q,m);const h=x.lost(q,x.me),t=x.lost(q,opp(x.me)),v=t.v-h.v;if(v===say&&in1(W,t.o)&&in1(V,h.o))at=true;if(k%2)has=v;}
+      if(!at||has<say)off('n',id+': '+(has<say?'by his fourth move in the engine\'s line he is '+has+' up, it says '+say:'the engine\'s line does not come to '+say)+' ('+F.pv.slice(0,8).join(' ')+')');}
+    else if(r.W){nW++;const W=r.list?r.W:r.W.map(n=>n==='new queen'?'p':TYPE[n]),V=r.list?r.V:r.V.map(n=>n==='new queen'?'p':TYPE[n]);if(worth(W)-worth(V)!==x.net)off('c',id+': by the board he wins '+x.net+', it says '+(worth(W)-worth(V)));
       const theirs={...x.theirs.o};for(const y of W)if(!(theirs[y]-->0)){off('c',id+': no '+NM[y]+' was taken');break;}
       if(r.move&&!w.some((q,i)=>clean(q.san)===r.move&&(i>0||w.length===1)&&T.took(q)&&(NM[T.took(q).t]===(r.win==='new queen'?'queen':r.win))))off('c',id+': '+r.move+' does not take a '+r.win);}
     // d, a new queen
@@ -103,7 +112,8 @@ function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
       if(h[6]&&!(NM[T.mover(e0).t]===h[6]&&e0.r&&T.eq(e0.rto,e0.to)))off('f',id+': the '+h[6]+' is not taken');
       if(h[8]){if(h[8]!==clean(p.reply[0]))off('f',id+': the reply is '+p.reply[0]);if((h[9]==='forced')!==(E.getLegal(e0.g2).length===1))off('f',id+': there '+(E.getLegal(e0.g2).length===1?'is one':'are more')+' legal replies');}}}
   const say=(k,ok,t)=>L.say(ok&&!(bad[k]||[]).length,'TC-PZ23'+k+' '+t+' ('+((bad[k]||[]).length)+' off)'+few(bad[k]||[]),(bad[k]||[]).slice(0,8));
-  say('c',nW>=470,'the gain named is the gain on the board, to the pawn, on '+nW+' lines');
+  say('c',nW>=440,'the gain named is the gain on the board, to the pawn, on '+nW+' lines');
+  say('n',nL>=30&&Object.keys(NEXT).every(id=>rows.some(([p,,,r])=>p.id===id&&r.W)),'where a piece of his hangs elsewhere on the last board the sum counts it, or the engine\'s line keeps it: '+nL+' boards, each with its reading');
   say('d',nQ>=20&&lastQ.length>=17,'a last move that makes a queen says so ('+lastQ.length+' lines), and "becomes a queen" stands only where one does ('+nQ+')');
   say('e',nE>=100,'the '+nE+' ends written by hand leave no gain out: a pawn at most is won there by this gate\'s count, or the piece is named');
   say('f',nH>=780,'the first half of '+nH+' lines is true: what the first move takes, checks, forks and gives up, and the reply');

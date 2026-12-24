@@ -6,13 +6,13 @@
   "CT_G551_BLOCKS": "words"
  },
  "checks": [
-  "^TC-PZ23[a-m] "
+  "^TC-PZ23[a-n] "
  ],
  "build": "never",
  "situations": [
   {
    "name": "the solved lines",
-   "match": "^TC-PZ23[a-i] "
+   "match": "^TC-PZ23[a-in] "
   },
   {
    "name": "the labels",
@@ -32,6 +32,14 @@
    "name": "the-last-capture-is-called-the-gain",
    "patch": "breaks/551-the-last-capture-is-called-the-gain.diff",
    "why": "the last piece taken is named as the gain, whatever was won before it, as the old line did",
+   "mustFailIn": [
+    "the solved lines"
+   ]
+  },
+  {
+   "name": "a-piece-left-hanging-is-not-counted",
+   "patch": "breaks/551-a-piece-left-hanging-is-not-counted.diff",
+   "why": "the gain is read on the square of the last move alone, as before the second reader's look: 'Rxf1 wins the rook' while his knight is taken next, on 21 lines",
    "mustFailIn": [
     "the solved lines"
    ]

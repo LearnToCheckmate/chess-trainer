@@ -122,8 +122,8 @@ const ROWS=[
      Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
      read here is the six. Was the six plus the two triangles as one size. */
   ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,'kunal761'],
-  /* RE-KEYED batch 18 B8 (the orchestrator's look at the finished screens, 24 Dec 2026): the menu's Share says Share the app beside its icon, as every other row of the menu has words; the developer's Feedback stays an icon in a small box of its own. */
-  ['menu-share',b=>M.states['menu-discover'](b),[['Share the app'],['Send feedback','Feedback']],{words:{'Share the app':'Share the app'}}],
+  /* RE-KEYED batch 18 B8 (the orchestrator's look at the finished screens, 24 Dec 2026): the menu's Share says Share the app beside its icon, as every other row of the menu has words, and the developer's Feedback beside it says Feedback. */
+  ['menu-share',b=>M.states['menu-discover'](b),[['Share the app'],['Send feedback','Feedback']],{words:{'Share the app':'Share the app','Send feedback':'Feedback'}}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
 const ONLY=(process.env.CT_G172_ONLY||'').split(',').filter(Boolean);
