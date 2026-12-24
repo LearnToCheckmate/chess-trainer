@@ -404,6 +404,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       const seen = function(uid){ if(seenDoc===uid) return true; try{ return localStorage.getItem('ct_docseen')===uid; }catch(e){ return false; } };
       const coded = function(c,w){ const e=new Error(w); e.code=c; return e; };
       const told = function(e){ if(e&&e.code==='not-found'&&C._goneCb){ try{ C._goneCb(); }catch(e2){} } };
+      /* AO-7 of the final read: is his account still there? Asked of the server before this page writes anything under his ID that other players see (the doors are named below, after the last of them). A second
+         device that is open when he deletes the account on the first goes on being signed in for up to an hour, and what it wrote then stayed for good: with the sign-in account gone nobody can remove
+         it. No answer, or an account this phone has never seen, changes nothing. */
+      const there = async function(){ const u=auth.currentUser; if(!u||!seen(u.uid)) return; let s=null; const ref=doc(db,'users',u.uid);
+        try{ s=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref)); }catch(e){ return; }
+        if(!s.exists()&&!(s.metadata&&s.metadata.fromCache)){ const e=coded('not-found','The account is gone.'); told(e); throw e; } };
       /* the list of his games. This write only ever adds a code, so it may wait in the page until its line is back */
       const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);
         if(!seen(u.uid)){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
@@ -794,6 +800,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         return runTransaction(db, async function(tx){
           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+          if(!us.exists()&&seen(uid)) throw coded('not-found','The account is gone.');   /* AO-7: the claim made the document again, and the username with it, on an iPad that was open when he deleted the account on his phone: Friends asks which username is his, hears none and claims one */
           if(auto&&_hOk(old)&&old!==h){ const ks=await tx.get(doc(db,'usernames',old)); if(ks.exists()&&(ks.data()||{}).uid===uid) return old; }
           const hs=await tx.get(href); const mine=hs.exists()&&(hs.data()||{}).uid===uid;
           if(hs.exists()&&!mine) throw new Error('taken');
@@ -801,7 +808,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(!mine) tx.set(href,{uid:uid,at:Date.now()});
           if(oref) tx.delete(oref);                                   /* the rename frees the old username in the same transaction */
           if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});
-          return h; }); };
+          return h; }).catch(function(e){ told(e); throw e; }); };
       C._handleResolve=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid');
         const s=await getDoc(doc(db,'usernames',h)); const d=s.exists()?(s.data()||{}):null; return (d&&typeof d.uid==='string'&&d.uid)?{uid:d.uid,handle:h}:null; };
       C._handlesOf=async function(uids){ const u=auth.currentUser; if(!u) throw new Error('signin'); const ids=[]; (Array.isArray(uids)?uids:[]).forEach(function(x){ if(typeof x==='string'&&x&&ids.indexOf(x)<0) ids.push(x); });
@@ -863,6 +870,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
       function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
+        if(!sn.exists()&&!L.tokens.length) return L;   /* AO-7: nothing to take out: a second phone that signs out after the account was deleted must not make this document again */
         const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
           if(typeof was.here==='number') o.here=was.here; }   /* the open app's word stays when a clock or another switch is written: it was said for tonight. Both go with the last phone that has the streak on */
         tx.set(ref,o); return L; }); }
@@ -892,6 +900,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           me=Object.assign({},me,{on:Object.assign(A_OFF(),me.on||{}),due:1}); me.on[kind]=false; _aKeep(me); if(!_aAny(me.on)) await _aOwner('off'); return _aTell(u.uid,me); }
         if(!CT_VAPID_KEY) throw new Error('nokey');
         if(!_aPerm()) throw new Error('perm');
+        await there();   /* AO-7 */
         const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
         const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
         const gone=(me&&me.due)?A_KINDS.filter(function(k){ return k!==kind&&!(me.on&&me.on[k]); }):[];   /* AC22: a kind turned off here that the account has not heard of goes with this write */
@@ -919,6 +928,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
+      /* AO-7: the doors that leave something of his where other players see it, and the one where he pays */
+      ['_gameCreate','_gameJoin','_mmFind','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
       /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
          keyed to the uid is removed or scrubbed, and only when all of that succeeded is the Firebase Auth account deleted (a partial
          failure throws, the account stays, and tapping again finishes the job - every step is safe to repeat). What the browser may not
