@@ -31,6 +31,11 @@
 //  m  zero app errors on k and l.
 // THE AUDIT'S 'GREAT': by the audited build's own grader (c33dda82) on this game's numbers 18...Bb7+ is Brilliant, and it turns Great only when the last position reads +1.1 or more for White,
 // which no finished Quick search says (it says 0.0, White has a perpetual check to walk into). The move before it, 17...Ba6+, is Great. Its +2.9 after 15.Kb5 is the live bar's.
+// CONTROLS, the node lines (CT_SRC, the tree with one change; 9 lines in all): the analysis engine is not asked whether it lives - f and h red on it; a lost search is asked once - i red. What no
+// engine finished is forgotten: only k and l can see it. The tree before (b18-int 03dc83e0): f and h red on the analysis engine, and i and j, whose functions it does not have. The browser
+// blocks paths and lost have not run yet (batch 18 builds first), so no trial-bundle control is recorded.
+// CONTROL-RECORD: 75500ab8 2026-12-24 total=9 red=2 scope=env:CT_G511_GEOS=node how=the break 511-the-analysis-engine-is-not-asked-whether-it-lives (gates/pairs/breaks) in CT_SRC: TC-RV68f and TC-RV68h red on the analysis engine
+// CONTROL-RECORD: 75500ab8 2026-12-24 total=9 red=1 scope=env:CT_G511_GEOS=node how=the break 511-a-lost-search-is-asked-once (gates/pairs/breaks) in CT_SRC: TC-RV68i red
 // KNOW ITS LIMIT: one build of the engine. A new Stockfish file changes the numbers, on every phone alike. The slow phone is a made-up engine on a made-up clock (gates/drive/slowphone.js).
 const fs=require('fs'),path=require('path');const L=require('../lib');const R=require('../drive/review');
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','445-a-forced-reply-and-a-big-slip.json'),'utf8')).audit,Q=FX.levels.find(l=>l.lv===0);
