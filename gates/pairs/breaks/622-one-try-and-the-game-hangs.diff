@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8258ca7..45de4dd 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -246,5 +246,5 @@ function onlineHand(clock,noLine){
+       const side=turn(K.n),fell=!K.over&&onlineClocked(og)&&t-K.had-(side===K.me?mine(og):og.clk[side]||0)>=FLAG_GRACE_MS;
+       const d=K.over||(fell?Object.assign(onlineFlagEnd(posOf(og).board,side),{autoEnded:true}):null);
+-      if(d){wait=t+30000;const then=()=>{wait=now()+5000;};Promise.resolve(C.gamePush(og.id,d,onlineAt(og))).then(then,then);}
++      if(d){wait=Infinity;const then=()=>{};Promise.resolve(C.gamePush(og.id,d,onlineAt(og))).then(then,then);}
+       return false;}};
+   return H;}

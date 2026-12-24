@@ -1,8 +1,8 @@
 {
  "job": "the-coachs-run-button-starts-the-lesson-it-names-2026-12-23",
- "about": "LS27 (batch 18; the final read of 23 Dec 2026): Run in the coach's Mastery plan starts practice of the lesson it names. A Black opening never got White's first move and took none, a lesson whose main line is learned threw and showed its walkthrough, and from a game in progress the lesson was not on the screen and its start position took the game's place. Gate 525 taps Home's coach line, the plan and Run on the Caro-Kann Defense, on the Italian Game with its main line learned and with nothing learned, plays each line to its end, and does it from a game in progress on two Homes, each first read for the door it shows: a returning player's, where the coach line is beside the game's row, and a new player's, where the row has taken the coach line's place and the Coach button stands in the bottom row (Kunal's pick A on question 306, 24 Dec 2026). NOT COVERED: every other size, and his own phone.",
+ "about": "LS27 (batch 18; the final read of 23 Dec 2026): Run in the coach's Mastery plan starts practice of the lesson it names. A Black opening never got White's first move and took none, a lesson whose main line is learned threw and showed its walkthrough, and from a game in progress the lesson was not on the screen and its start position took the game's place. Gate 525 taps Home's coach line, the plan and Run on the Caro-Kann Defense, on the Italian Game with its main line learned and with nothing learned, plays each line to its end, and does it from a game in progress on two Homes, each first read for the door it shows: a returning player's, where the coach line is beside the game's row, and a new player's, where the row has taken the coach line's place and the Coach button stands in the bottom row (Kunal's pick A on question 306, 24 Dec 2026). The last read of 24 Dec 2026 (lessons-1) found the same fault in the two rows under the plan, Continue where you left off and Coach's pick, and that a move tried on the lesson's board went to his online opponent: selectOpening goes to the lesson itself now, whoever calls it, and onlineMove sends a move only from the game's own board. The rows are tapped from Puzzles, from Review, from a game against the computer, from a set-up game that has not begun and from an online game. NOT COVERED: every other size, and his own phone.",
  "gate": "gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js",
- "checks": ["^TC-LS27-0[1-6] "],
+ "checks": ["^TC-LS27-0[1-8] "],
  "build": "auto",
  "situations": [
   {"name": "a Black opening", "match": "^TC-LS27-01 "},
@@ -11,11 +11,18 @@
   {"name": "from a game in progress", "match": "^TC-LS27-04 \\S+ from a game in progress: "},
   {"name": "from a new player's game in progress", "match": "^TC-LS27-04 \\S+ from a game in progress, a new player: "},
   {"name": "a mate lesson after What goes wrong", "match": "^TC-LS27-05 "},
-  {"name": "a lesson left in another line", "match": "^TC-LS27-06 "}
+  {"name": "a lesson left in another line", "match": "^TC-LS27-06 "},
+  {"name": "the coach's rows from Puzzles", "match": "^TC-LS27-07 \\S+ the coach's page, opened from Puzzles: "},
+  {"name": "the coach's rows from Review", "match": "^TC-LS27-07 \\S+ the coach's page, opened from Review: "},
+  {"name": "the coach's rows from a game against the computer", "match": "^TC-LS27-07 \\S+ the coach's page, opened from a game against the computer: "},
+  {"name": "the coach's rows from a set-up game not begun", "match": "^TC-LS27-07 \\S+ the coach's page, opened from a game from a set-up position, not begun: "},
+  {"name": "the coach's rows from an online game", "match": "^TC-LS27-07 \\S+ the coach's page, opened from an online game: "},
+  {"name": "another board in front of his online game", "match": "^TC-LS27-08 "}
  ],
  "breaks": [
   {"name": "the-lesson-is-read-too-soon", "patch": "breaks/525-the-lesson-is-read-too-soon.diff", "why": "the tree before: the lesson he opens is known only at the next drawing, so what starts it in the same step reads none", "mustFailIn": ["a Black opening", "the main line learned"]},
-  {"name": "run-stays-on-the-game", "patch": "breaks/525-run-stays-on-the-game.diff", "why": "the tree before: Run does not go to the lessons, so from a game the lesson is not on the screen and its board takes the game's place", "mustFailIn": ["from a game in progress", "from a new player's game in progress"]},
+  {"name": "run-stays-on-the-game", "patch": "breaks/525-run-stays-on-the-game.diff", "why": "the tree before: opening a lesson does not go to the lessons, so by Run, Continue where you left off and Coach's pick he stays where he was, and from a game the lesson's board takes the game's place", "mustFailIn": ["from a game in progress", "from a new player's game in progress", "the coach's rows from Puzzles", "the coach's rows from Review", "the coach's rows from a game against the computer", "the coach's rows from a set-up game not begun", "the coach's rows from an online game"]},
+  {"name": "a-move-on-another-board-is-sent", "patch": "breaks/525-a-move-on-another-board-is-sent.diff", "why": "the tree before: a move made on a board that is not the online game's goes to his opponent when it is legal in the game too, and so does one he set ahead there", "mustFailIn": ["another board in front of his online game"]},
   {"name": "the-words-stay-behind", "patch": "breaks/525-the-words-stay-behind.diff", "why": "the tree before: a practice keeps the notes of the line shown last, so a right move is answered with a sentence about another move", "mustFailIn": ["a mate lesson after What goes wrong", "a lesson left in another line"]},
   {"name": "the-coach-has-no-door-where-its-line-gave-way", "patch": "breaks/525-the-coach-has-no-door-where-its-line-gave-way.diff", "why": "the tree before (c3d44714): where the game's row takes the coach line's place Home has no way to the coach's page, so from a new player's Home with a game in progress his plan and Run cannot be reached at all", "mustFailIn": ["from a new player's game in progress"]}
  ],

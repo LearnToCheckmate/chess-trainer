@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8258ca7..095fae7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -213,5 +213,5 @@ function onlineHand(clock,noLine){
+       const slept=t-K.awake>ONLINE_ASLEEP_MS?K.awake:(K.hole&&t-K.hole[1]<FLAG_GRACE_MS?K.hole[0]:null);
+       // how long the server has had this position: its own word (hadAt); else, of a game opened just now, or after this phone slept or had no line, what the time of the tap says
+-      const late=og.hadAt!=null?ago(og.hadAt):!K.awake?ago(og.moveAt):slept!=null?Math.min(ago(slept),ago(og.moveAt)):0;
++      const late=ago(og.moveAt);
+       // the first he is shown of a game that began while this page slept
+       const first=!on&&n<2&&!!K.awake&&turn(n)===me&&late>ONLINE_LATE_MS&&og.result==null&&onlineClocked(og);
+@@ -230,5 +230,5 @@ function onlineHand(clock,noLine){
+     // my move, or the first position of a rematch, goes out
+     send(C,og,push){const t=now(),n=len(push),was=K,k={...K,g:push.rematches!=null?push.rematches:(og.rematches||0),n,left:n&&push.clk?push.clk[K.me]:null,gone:n?K.gone:0,sent:t,had:null,from:t,over:undefined,done:false};
+-      k.at=push.moveAt=t+Math.max(0,K.ahead);K=k;
++      k.at=push.moveAt=t;K=k;
+       return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
+           if(K===k)K={...k,sent:null,had:a,gone:k.gone+give,left};
