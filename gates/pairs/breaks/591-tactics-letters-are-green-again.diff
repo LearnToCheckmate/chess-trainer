@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index cad2444..348e8bf 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8773,3 +8773,3 @@ const padSidePage=()=>typeof window!=='undefined'&&window.innerHeight>=600&&wind
+ const padPage=()=>typeof window!=='undefined'&&isPadUp(window.innerWidth,window.innerHeight),padRowOf=(left)=>Math.max(44,Math.min(PAD_ROW,44+Math.floor(left/2)));
+-const letterInk=(lt,light,dark,pad)=>pad?(lt?dark:light):(lt?'#6b8460':'#d4dccd');
++const letterInk=(lt,light,dark,pad)=>(lt?'#6b8460':'#d4dccd');
+ const pageBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8) /* the column's own 8 under the rows, as TacticsTrainer's fit since LY33's red (no tab bar on a page with a board, so no 6 over one) */,cr=TOP_SZ+6,cap=Math.max(176,Math.min(w,R-TT_BELOW.phone-cr));

@@ -1,16 +1,16 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..58a3c14 100644
+index d20deaa..fff3272 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7814,3 +7814,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -9071,3 +9071,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
      const _cover=()=>{const i=ideaRef.current;return land?(i&&i.parentElement):i;};   /* the task card the bubble stands over */
 -    const showAns=()=>{if(!doneM){if(leg===1)setLeg(2);setShown(true);setSel(null);}setWrong(false);setGoOpen(false);setAnsHide(false);};   /* on a finished card it opens the answer again */
 +    const showAns=()=>{if(!doneM){if(leg===1)setLeg(2);setShown(true);setSel(null);}setGoOpen(false);setAnsHide(false);};   /* on a finished card it opens the answer again */
      /* batch 18 TS5 (jobs/a-tactics-hint-shows-after-a-wrong-move-2026-12-23, the audit's A6-01: 'after a wrong move a tap on Hint puts the hint in place of the
-@@ -7827,4 +7827,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
-     const _mvB=(side)=>{if(tab!=='motifs')return _lesB(side);
--      if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+K.san+', correct!'):('Answer: '+K.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={K.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
+@@ -9102,4 +9102,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+     const _mvB=(side)=>{if(tab!=='motifs')return play?_tuB(side):_lesB(side);   /* TS12: while it is his turn, the turn's bubble */
+-      if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+K.san+', correct!'):('Answer: '+K.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={K.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover} foot={(side||!pracRow)?pracEl:null}>{sanTx(cur.explain,true)}</MvBubble>);
 -      if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body&&!showHint} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>{setAnsHide(true);setShowHint(false);}} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}{showHint&&<>{' '}<MvHint words={K.hint} under/></>}</MvBubble>);}
-+      if(doneM&&!ansHide&&!wrong)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+K.san+', correct!'):('Answer: '+K.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={K.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
++      if(doneM&&!ansHide&&!wrong)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+K.san+', correct!'):('Answer: '+K.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={K.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover} foot={(side||!pracRow)?pracEl:null}>{sanTx(cur.explain,true)}</MvBubble>);
 +      if(wrong&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body&&!showHint} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>{setAnsHide(true);setShowHint(false);}} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}{showHint&&<>{' '}<MvHint words={K.hint} under/></>}</MvBubble>);}
        if(showHint&&!doneM)return(<MvBubble key="hint" ct="tactics-hint" label="Hint" closeLabel="Close the hint" onClose={()=>setShowHint(false)} side={side} z={6} topAt={_topAt} botAt={_botAt} cover={_cover}><MvHint words={K.hint}/></MvBubble>);

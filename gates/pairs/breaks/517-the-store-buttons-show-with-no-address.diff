@@ -1,0 +1,9 @@
+diff --git a/site/index.html b/site/index.html
+index 45a5b80..73f5207 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -36,3 +36,3 @@ p{margin-top:12px;color:var(--soft);max-width:36em}.lead{font-size:18px;margin-t
+ .small{font-size:15px;margin-top:14px}
+-.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.stores a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1.5px solid #6d8fb0;border-radius:999px;color:#f3f7fb;font-weight:700;font-size:16px;text-decoration:none}.stores a:not([href]){display:none}
++.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.stores a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1.5px solid #6d8fb0;border-radius:999px;color:#f3f7fb;font-weight:700;font-size:16px;text-decoration:none}
+ .stage{position:relative;height:430px}

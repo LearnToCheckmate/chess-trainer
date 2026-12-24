@@ -468,9 +468,9 @@ const M={
   // RE-PINNED [#553 B2, gate 141 TC-R217d: the build stamp's phone margin 7 -> 2 so his phone's Home is at scale 1 again]: se's column is
   // 4px shorter (sh 661, travel 93; was 665/97) and its build stamp 4.9 higher (630.2; was 635.1); kunal730 scales a little less (about
   // 0.951; was 0.944), so its cards sit 0.7-3.9px lower and up to 1.9 taller; measured on trial c3f8bb7f3750 (src 8198df6ae6ab).
-  se      :{colW:296,sh:661,travel:93,intro:{y:12,h:79.9},today:{y:91.9,h:71.9},newhere:{y:163.7,h:85.4},
+  se      :{colW:296,sh:661,travel:93,intro:{y:12,h:79.9},today:{y:91.9,h:71.9},newhere:{y:170.5,h:85.4} /* RE-KEYED batch 18 HM23 (seat B8): 8 points of Home's scale under the Today card; it touched it (163.7). Nothing else moved: the 16 over the tiles is 8 now */,
             tiles:{y:262.8,h:267.4},coach:{y:530.2,h:44},look:{y:584.3,h:37.4},devrow:{y:584.3},build:{y:630.2}},
-  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:89.4},today:{y:101.4,h:79.7},newhere:{y:181.1,h:93.1},
+  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:89.4},today:{y:101.4,h:79.7},newhere:{y:188.7,h:93.1} /* HM23: it was 181.1, as above */,
             tiles:{y:289.5,h:303.3},coach:{y:592.8,h:44},look:{y:648.2,h:44},devrow:{y:648.2},build:{y:694.1}},
   '390'   :{colW:366,sh:844,travel:0,  intro:{y:12,h:94},today:{y:124.5,h:84},newhere:{y:227,h:100},
             tiles:{y:345.5,h:321},coach:{y:685,h:44},look:{y:747.5,h:44},devrow:{y:747.5},build:{y:810}},

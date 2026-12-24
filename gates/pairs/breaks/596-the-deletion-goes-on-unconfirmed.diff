@@ -1,13 +1,9 @@
 diff --git a/index.html b/index.html
-index 463422ad..786a1f03 100644
+index 2fa1a87..e1e1903 100644
 --- a/index.html
 +++ b/index.html
-@@ -637,7 +637,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-         try{ await reauthenticateWithPopup(u, provider); }
-         catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
+@@ -798,3 +798,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
 -          if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
 +          if(false){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
          const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
-         let codes=[]; await step('users read', async function(){ const s=await getDoc(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
-         for(let i=0;i<codes.length;i++){ const code=String(codes[i]); await step('game '+code, async function(){

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b2ffba5d..50ba5673 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -758,3 +758,3 @@ const LI_SLACK_MS=36*3600*1000,LI_WHOLE_MS=7*86400000,LI_WHOLE_DAILY_MS=86400000
+ function liSince(rows,bound,fresh,now){
+-  if(!rows||!rows.length||String(bound||'').indexOf('+gap')>=0)return 0;
++  if(true)return 0;
+   const full=(fresh&&+fresh.full)||0,daily=rows.some(g=>!!g&&/^correspondence$/i.test(String(g.tc||'')));

@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38cec4f..efaf0ee 100644
+index 9b8754c..da6bf6d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20849,3 +20849,3 @@ function AppMain(){
+@@ -21375,3 +21375,3 @@ function AppMain(){
        {/* #555 B2 SPD-06's second half: kept, hidden, while another tab is up (glKept); display:contents leaves the layout as it was */}
 -      {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:_glistOn?'contents':'none'}}><GlistFreeze frozen={glFrozen} render={()=>(
 +      {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:'contents'}}><GlistFreeze frozen={glFrozen} render={()=>(
-         <div data-side={revSide?'1':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginLeft:RS_L,marginRight:RS_R+TOP_SZ+6}:null) /* LY36 */}}>
+         <div data-pg={padUp?'flow':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
