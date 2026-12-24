@@ -7581,7 +7581,7 @@ const LET_DOOR='Look twice: ten quick looks';
 const letCard=(t)=>!t?'few':t.n>=LET_MIN?'on':t.read<t.of&&t.n+t.of-t.read>=LET_MIN?'reading':'few';
 const letPicks=(t)=>[['all','All',t.n],['won','Won',t.w],['drawn','Drawn',t.d],['lost','Lost',t.l]].filter(x=>x[2]>0);
 const letIs=(pick,r,x)=>!!x&&(pick==='all'||pick===awayRes(r));
-const letSay=(t)=>{const A=[[t.free,'a piece that nothing guarded'],[t.mate,'a mate in three or less'],[t.shape,'a fork, a pin or the like']].filter(x=>x[0]>0).map(x=>x[1]+' in '+x[0]);return 'One move of yours, and the other side could win something at once, whether they saw it or not: '+A.join(', ')+'.';};
+const letSay=(t)=>{const A=[[t.free,'a piece that nothing guarded'],[t.mate,'a mate in three or less'],[t.shape,'a fork, a pin or the like']].filter(x=>x[0]>0).map(x=>x[1]+' in '+x[0]);return 'In each of these a move of yours let the other side win something at once, whether they saw it or not: '+A.join(', ')+'.';};
 const letWhat=(g,mv,g1,k,line,mate)=>{const m=uciToMove(g1,line[0]),took=lookGot(g,mv);return k==='free'?'a '+PNAME[g1.board[m.tr][m.tc].t]+' for '+(took?'a '+PNAME[took.t]:'nothing'):k==='mate'?(mate>1?'mate in '+(mate===2?'two':'three'):'mate'):{fork:'a fork',double:'a double attack',pin:'a pin',skewer:'a skewer',discovered:'a discovered attack'}[k];};
 function letGame(x){const [i,k,,u,line,mate,fen]=x.reduce((a,b)=>b[2]>a[2]?b:a),g=fromFEN(spotFen(fen)),mv=uciToMove(g,u),g1=makeMove(g,mv),n=x.length-1;
   return {at:i+1,say:halfNo(i)+spotSan(g,mv)+' let through '+spotSan(g1,uciToMove(g1,line[0]))+', '+letWhat(g,mv,g1,k,line,mate)+'.'+(n?' '+(n===1?'One':n===2?'Two':n)+' more in this game.':'')};}
