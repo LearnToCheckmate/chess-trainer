@@ -257,7 +257,7 @@ async function screen(){const Z=require('../drive/puzzles');const {READ,same,pt,
 const DAILY={game:{pgn:'e4 e5 Nf3 f6 Nxe5 fxe5'},puzzle:{id:'g551a',initialPly:5,solution:['d1h5','g7g6','h5e5','d8e7','e5h8'],rating:1200,themes:['fork','short']}};
 async function daily(){const {READ,tapName,tapClose,launch,until}=require('../drive/bubble');const G={k:'kunal761',geo:'kunal761'},P=G.k+' daily: ',b=await launch(G,'g551-daily'),r={};let err=null;const say='Fork: '+E.PZ_LABEL.Fork;
   await b.ctx.route(/lichess\.org\/api\/puzzle\/daily/,q=>q.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
-  try{await b.open();await b.tile('Puzzles');await b.settle(900);const o=b.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();await o.scrollIntoViewIfNeeded();await o.click();await until(b,'White to move: win the position',15000);await b.settle(700);
+  try{await b.open();await b.tile('Puzzles');await b.settle(900);const o=b.page.locator('button',{hasText:Z.ONLINE}).last();await o.scrollIntoViewIfNeeded();await o.click();await until(b,'White to move: win the position',15000);await b.settle(700);
     r.chip=await b.page.evaluate(CHIP,'Fork');if(r.chip){await b.page.mouse.click(r.chip.x,r.chip.y);await b.settle(500);r.lab=await b.page.evaluate(READ,{says:'^Fork: ',dialog:true});await tapClose(b,r.lab);await b.settle(300);}
     for(const [f,t] of [['d1','h5'],['h5','e5'],['e5','h8']]){await b.move(f,t,0);await b.settle(1300);}await until(b,'\u{1F389} ',5000);await b.settle(900);r.sol=await b.page.evaluate(READ,{says:'^\u{1F389} ',dialog:true});await b.shot('557-pz23-daily');
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}

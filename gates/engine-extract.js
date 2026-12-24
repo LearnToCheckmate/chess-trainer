@@ -115,6 +115,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
+  'runBestTidy','runBestOf','runMissTxt',
   // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
   'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 LS42 (gate 590): the lessons that are a line of another now, and everything that finds a lesson by a name or a number an older build stored (no apostrophe here, gate 79 X1)
