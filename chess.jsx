@@ -19189,7 +19189,7 @@ function AppMain(){
           {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
         :isHint?(<MvHint words={hintWords(puzMsg)}/>)
         :isLab?(pzLab&&<PzLabelLine {...pzLab} first/>)
-        :trio?(<>{curPuz.ask.lines.map((t,i)=>t?(<div key={i} data-ct={'pz-ask-'+i} style={i===1?{margin:curPuz.ask.low?'2px 0':'5px 0',...(curPuz.ask.low?null:{fontSize:16,lineHeight:'21px'}),fontWeight:800,color:MVB_INK.info}:undefined}>{t}{' '}</div>):null)}</>)/* DR20: a plain line, a bold one, a plain one */
+        :trio?(<>{curPuz.ask.lines.map((t,i)=>t?(<div key={i} data-ct={'pz-ask-'+i} style={i===1?{margin:curPuz.ask.low?'2px 0':'5px 0',...(curPuz.ask.low?null:{fontSize:'1.1em',lineHeight:1.31}/* 16 on 21 on a phone, and as much larger than its neighbours on an iPad */),fontWeight:800,color:MVB_INK.info}:undefined}>{t}{' '}</div>):null)}</>)/* DR20: a plain line, a bold one, a plain one */
         :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
     </MvBubble>);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
