@@ -19,6 +19,9 @@
 // upright nor sideways (LS12 said so and kept it; walked with the app's own lines over 1.8 million window sizes and turns, it was never drawn, and one of the two live feet always was):
 //  TC-LY35c the demo's end and the first practice move, the note tapped: the note stays in its bubble and nothing on the screen reads 'Close' (the sheet's button).
 //  TC-LY35d there, one foot: one button named 'More for this lesson'.
+// AND THE LAST TWO OF HOME [LY35, third part, B13; gate 49's TC-HM-009 had them as built and never rendered]: the YOUR COACH card and the CONTINUE card, made on every drawing of Home and put in none
+// of its layouts since #550's one Today card (the coach's line and the card's own 'Continue: <lesson>' say what they said):
+//  TC-LY35e Home with a lesson to go on with: reached (the Today card says Continue: Italian Game, the coach's line is there), and in Home's own layer no line reads just 'Your coach' or 'Continue'.
 // Every line names the size; zero app errors per size. CT_G410_GEOS narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 3a1bb17f 2026-12-21 total=37 red=14 scope=trial:0041d5425876 how=THE FOUR PIECES RESTORED (the tree before, 135b2e43's chess.jsx, with false&& turned to true&& on the captured-pieces strip, the clock row, the key-moments rows and the second lesson-plans placement): TC-LY28a x2 (clock row's king tags), b x2 (strip), c x2 (the '15... Nxd7 - blunder - better: Qxd7' row), d x4 (a second plan box upright, two at 812x375 and 568x320 sideways) at their sizes; every precondition and the Puzzles lines green; the final tree (trial 4fab3c31d32a) 37/0. A second control, the Pro screen switched on (trial c3eb0b55de91, kunal761): 2 pass 12 fail
 const L=require('../lib');const P=require('../drive/play');const R=require('../drive/review');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
@@ -38,8 +41,12 @@ const READ=()=>{const tags=[];for(const e of document.querySelectorAll('#root *'
     dots:[...document.querySelectorAll('button')].filter(e=>e.getAttribute('aria-label')==='More for this lesson'&&e.getBoundingClientRect().width>1).length,
     houses:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();if(!/\u{1F3E0}/u.test(e.textContent||'')||!(r.width>1&&r.height>1))return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));}).map(e=>(e.getAttribute('aria-label')||'?')+'@'+Math.round(e.getBoundingClientRect().left)+','+Math.round(e.getBoundingClientRect().top)),
     road:/Start training|Free play/.test(txt),pro:/Puzzles is a Pro feature|Unlock 890 tactical puzzles/.test(txt)};};
+// Home with a lesson opened and left: its Today card, its coach's line, and the lines of its own layer that read just what a card's heading read
+const HOMECARDS=()=>{const tx=e=>(e.textContent||'').replace(/\s+/g,' ').trim();const on=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
+  const c=[...document.querySelectorAll('button')].find(e=>/Today [0-3] of 3/.test(tx(e))&&on(e));let y=c;while(y&&getComputedStyle(y).position!=='fixed')y=y.parentElement;const all=y?[...y.querySelectorAll('*')].filter(e=>!e.children.length&&on(e)).map(tx):[];
+  return {today:c?tx(c).slice(0,60):null,line:!!y&&/Your coach: today.s plan/.test(tx(y)),heads:all.filter(t=>/^(your coach|continue)$/i.test(t))};};
 // LY35's own states: practice with Hints on, and Home as the app opens
-const OWN={states:{'practice-hints':async b=>{await D.states['practice-m0'](b);await b.settle(500);await D.tapBtn(b,/^Hints$/,500);},'home':async b=>{await b.home();}}};
+const OWN={states:{'home-lesson':async b=>{await b.page.evaluate(()=>{localStorage.setItem('ct_lastlesson','0');localStorage.setItem('ct_lastlessonname','Italian Game');});await b.open();await b.home();},'practice-hints':async b=>{await D.states['practice-m0'](b);await b.settle(500);await D.tapBtn(b,/^Hints$/,500);},'home':async b=>{await b.home();}}};
 // a tap in the middle of the note's bubble, which used to open the sheet
 const tapNote=async b=>{const q=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>/^(Note on|Lesson note)/.test(e.getAttribute('aria-label')||''));if(!d)return null;const r=d.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});if(!q)return false;await b.page.mouse.click(q.x,q.y);await b.settle(500);return true;};
 L.run(async()=>{
@@ -67,6 +74,9 @@ L.run(async()=>{
       if(SIDE(geo))L.say(!!d.r&&d.r.houses.length===0,P0+'TC-LY35b '+st+': no house on a sideways lesson ('+((d.r&&d.r.houses.join(' '))||'none')+')',d.r&&d.r.houses);await b.close();}
     {const h=await step('h',OWN,'practice-hints',READ);
       L.say(!!h.r&&h.r.board&&h.r.note===1&&h.r.more===0,P0+'TC-LY35a practice with Hints on: the note is open in its bubble ('+(h.r&&h.r.note)+') and nothing on the screen reads "more \u25be" ('+(h.r&&h.r.more)+')'+(h.err?' ('+h.err+')':''),h.r&&{note:h.r.note,more:h.r.more});await b.close();}
+    {const k=await step('k',OWN,'home-lesson',HOMECARDS);
+      L.say(!!k.r&&/Continue: Italian Game/.test(k.r.today||'')&&k.r.line,P0+'TC-LY35e PRECONDITION Home is up with a lesson to go on with: "'+(k.r&&k.r.today)+'", the coach\'s line '+(k.r&&k.r.line?'there':'NOT there')+(k.err?' ('+k.err+')':''),k.r);
+      L.say(!!k.r&&!!k.r.today&&k.r.heads.length===0,P0+'TC-LY35e no YOUR COACH card and no CONTINUE card on Home ('+((k.r&&k.r.heads.join(', '))||'none')+')',k.r&&k.r.heads);await b.close();}
     if(SIDE(geo)){
       {const h=await step('o',OWN,'home',READ);L.say(!!h.r&&/Discover/.test(h.r.txt)&&/Puzzles/.test(h.r.txt)&&h.r.houses.length===0,P0+'TC-LY35b Home is up and has no house beside its menu ('+((h.r&&h.r.houses.join(' '))||'none')+')'+(h.err?' ('+h.err+')':''),h.r&&h.r.houses);await b.close();}
       {const g=await step('g',P,'cpu-1e4',READ);L.say(!!g.r&&g.r.board&&g.r.houses.length===1&&/^Home@/.test(g.r.houses[0]),P0+'TC-LY35b a game is up and its one house is Home, in its own top row ('+((g.r&&g.r.houses.join(' '))||'none')+')'+(g.err?' ('+g.err+')':''),g.r&&g.r.houses);await b.close();}}

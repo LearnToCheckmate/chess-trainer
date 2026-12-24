@@ -8,15 +8,17 @@
 // are read by no line here), a game that ends on time, a coach game, a phone whose storage is full (pasteSave's own loop, gate 528).
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so a review runs on the pooled Stockfish path; the computer opponent is Pip, whose moves the app's own engine makes; what
 // is read of an engine is only how many positions a kept review asked of it, and that a card shows the counts its own review shows.
-// gates/regress/561-games-played-here-are-kept-in-your-games.js - THE GAMES HE PLAYS HERE ARE KEPT IN YOUR GAMES. TC-RV79-a..p, US-R376.
+// gates/regress/561-games-played-here-are-kept-in-your-games.js - THE GAMES HE PLAYS HERE ARE KEPT IN YOUR GAMES. TC-RV79-a..q, US-R376.
 //
 // WHY [batch 18 RV79; jobs/games-played-here-are-kept-in-reviews-list-2026-12-23, the second app audit's lead B4-lead-1, 23 Dec 2026]: a game played here against the computer or on
 // one device was not kept. After Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.
 //  TC-RV79-a (node) the row of a finished game: ten half moves or more, with its names, its result, his side and the day it ended; none for nine half moves, for a game with no result
 //            and for a text that cannot be read;
 //  TC-RV79-b (node) the list keeps the newest 30 played here and 200 pasted, each kind to its own number: the 31st played pushes out the oldest played and no pasted one;
-//  TC-RV79-c (node) an online game's text from its record: both names, the ratings, the result and how it ended; seen again it is the row it has; its text pasted is that row still;
+//  TC-RV79-c (node) an online game's text from its record: both names, the ratings, the result and how it ended (a draw on time says whose clock ran out); seen again it is the row it has; its text pasted is that row still;
 //  TC-RV79-d (node) THE STORE'S SIZE, read on the record: 30 games of 200 half moves in ct_pasted;
+//  TC-RV79-q (node) ONE GAME IS ONE ROW beside RV72: the row a stopped review made of a game still going on gives way to the finished game's; one of another line or against another
+//            player stays; stopped at the last move it is the same row; and such a row takes no place of the 30;
 //  TC-RV79-e a game against the computer, resigned after five moves a side: it is one row at once, played here, with Pip's name, his side and the result;
 //  TC-RV79-f Review from the game's last screen is that row's review (its key, You on his side), and after Back to games the card says Played here, names Pip, says LOST, the day,
 //            and carries the review's own counts;
@@ -89,14 +91,23 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(kh.length===E.HERE_MAX&&E.HERE_MAX===30&&kp.length===200&&!kh.some(r=>r.id==='h30')&&kh.some(r=>r.id==='h29')&&cap.out.length===1&&cap.out[0].id==='p200',T+'b of 31 played and 201 pasted the list keeps '+kh.length+' and '+kp.length+': the oldest played is gone, no pasted one for it, and the one pasted game that found no room is named ('+cap.out.map(r=>r.id).join()+')',{keep:cap.keep.length,out:cap.out.map(r=>r.id)});
     const og={id:'g1',w:{name:'Me',rating:1200},b:{name:'Them',rating:1250},moves:TEN_SAN,result:'1-0',status:'over',endBy:'resign',resignedBy:'b'},ot=E.onlinePgn(og),orow=E.hereRow(ot,'o','w',T0);
     const again=E.pasteAdd([orow],E.hereRow(ot,'o','w',T0+5)),st=E.pgnStart(ot),res=E.loadSANs(E.parsePGN(ot),st.game),pasted=E.pasteRow(ot,E.parsePGNHeaders(ot),res,'',null,T0+9),both=E.pasteAdd([orow],pasted);
-    L.say(/\[White "Me"\]\n\[Black "Them"\]\n\[WhiteElo "1200"\]\n\[BlackElo "1250"\]\n\[Result "1-0"\]\n\[CTEnded "Them resigned"\]\n\n1\. e4 e5 .* 5\. d3 d6 1-0$/.test(ot)&&!!orow&&orow.here==='o'&&orow.white==='Me'&&orow.black==='Them'&&again.length===1&&again[0].id===orow.id&&both.length===1&&both[0].here==='o'&&both[0].day===orow.day&&both[0].id===orow.id,
-      T+'c an online record gives its own text (both names, both ratings, 1-0, "Them resigned"); seen again it is the row it has ('+again.length+'), and its text pasted is that row still, played here, with its day ('+both.length+', '+(both[0]&&both[0].here)+', '+(both[0]&&both[0].day)+')',{text:ot.split('\n').slice(0,6)});
+    const flag=(k)=>(/\[CTEnded "([^"]*)"\]/.exec(E.onlinePgn({...og,result:'1/2-1/2',endBy:'time',clk:k}))||[])[1];   // PL11: a draw on time, and whose clock it was
+    L.say(/\[White "Me"\]\n\[Black "Them"\]\n\[WhiteElo "1200"\]\n\[BlackElo "1250"\]\n\[Result "1-0"\]\n\[CTEnded "Them resigned"\]\n\n1\. e4 e5 .* 5\. d3 d6 1-0$/.test(ot)&&!!orow&&orow.here==='o'&&orow.white==='Me'&&orow.black==='Them'&&again.length===1&&again[0].id===orow.id&&both.length===1&&both[0].here==='o'&&both[0].day===orow.day&&both[0].id===orow.id
+        &&/^Draw: Them ran out of time, but Me had /.test(flag({w:9000,b:0})||'')&&/^Draw: Me ran out of time, but Them had /.test(flag({w:0,b:9000})||''),
+      T+'c an online record gives its own text (both names, both ratings, 1-0, "Them resigned"); seen again it is the row it has ('+again.length+'), and its text pasted is that row still, played here, with its day ('+both.length+', '+(both[0]&&both[0].here)+', '+(both[0]&&both[0].day)+'); a draw on time says whose ("'+flag({w:9000,b:0})+'")',{text:ot.split('\n').slice(0,6)});
     // 30 long games: 200 half moves each, played out by the app's own move code
     const long=[];let rnd=12345;const nx=()=>{rnd=(rnd*1103515245+12345)&0x7fffffff;return rnd;};
     for(let g=0;g<30;g++){let pos=E.initGame();const sans=[];while(sans.length<200){const lg=E.getLegal(pos);if(!lg.length)break;const m=lg[nx()%lg.length];sans.push(E.toSAN(pos,m,E.applyMove(pos.board,m)));pos=E.makeMove(pos,m);}
       const r=E.hereRow(text('You','Pip','1/2-1/2',E.pgnMovesFrom(sans,null,null).text),'c',g%2?'b':'w',T0+g);if(r)long.push(r);}
     const size=JSON.stringify(E.pasteCap(long).keep).length,plies=long.reduce((a,r)=>a+r.mv.split(' ').length,0);
     L.say(long.length===30&&plies>=30*150&&size<200000,T+'d THE STORE: '+long.length+' games played here of '+Math.round(plies/Math.max(1,long.length))+' half moves on average are '+size+' characters in ct_pasted ('+Math.round(size/Math.max(1,long.length))+' a game), under 200000',{games:long.length,plies,size});
+  }
+  if(on('node')){const T='node: TC-RV79-',T0=1798000000000;   // beside RV72's row of a review that was stopped (via) while the game was still going on
+    const fin=E.hereRow(text('You','Pip','0-1',TEN),'c','w',T0+9),part=(id,mv,b)=>{const tx=text('You',b||'Pip','*',mv),st=E.pgnStart(tx),res=E.loadSANs(E.parsePGN(tx),st.game);return {...E.pasteRow(tx,E.parsePGNHeaders(tx),res,'',null,T0),via:'play',here:'c',uc:'w',tag:id};};
+    const P=[part('its own first moves','1. e4 e5 2. Nf3 Nc6 3. Bc4'),part('another line','1. e4 e5 2. Nf3 Nc6 3. Bb5'),part('another player','1. e4 e5 2. Nf3 Nc6 3. Bc4','Rook')],left=E.pasteAdd(E.hereTake(P,fin),fin);
+    const same=E.pasteAdd(E.hereTake([part('stopped at the last move',TEN)],fin),fin);const many=E.pasteCap([...P,...Array.from({length:31},(_,i)=>({...fin,id:'h'+i}))]).keep;
+    L.say(!!fin&&P.every(x=>x.mv.split(' ').length===5&&!x.res)&&left.length===3&&left[0].res==='0-1'&&!left[0].via&&left.slice(1).map(x=>x.tag).join()==='another line,another player'&&same.length===1&&same[0].res==='0-1'&&!same[0].via&&same[0].here==='c'&&many.filter(x=>x.via).length===3&&many.filter(x=>!x.via).length===30,
+      T+'q a review stopped after five half moves left a row; the game ends and has one row, the finished one ('+left.length+' rows: '+left.map(x=>x.tag||'the finished game').join(', ')+'); stopped at the last move it is the same row ('+same.length+', '+(same[0]&&same[0].res)+'); and beside 31 finished games all '+many.filter(x=>x.via).length+' such rows are kept with '+many.filter(x=>!x.via).length+' finished ones',{left:left.map(x=>x.id)});
   }
   // ---- a game against the computer ----
   if(on('cpu')){const T='kunal761: TC-RV79-';const b=await start('kunal761','cpu');const r={};

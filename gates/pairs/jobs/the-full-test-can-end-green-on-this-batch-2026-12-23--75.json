@@ -1,0 +1,26 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--75",
+ "about": "QA49 (batch 18, B17): gate 75 (the fit loop gives the board back: a passing piece of content must not cost board for the rest of the visit) had no proof job; it stands on fifteen control records, the newest of them re-pins of the gate's own blocks. The break is its newest control on the app, made a patch: the lesson's fit wake never watches the moves panel (the record 42635194 of 1 Dec, 'the ratchet's release removed': A9 THE BOARD COMES BACK red at two cells and D8, D9b and D9 at three, 11 red of 236). The whole gate is graded; the checked lines are A9's and D8's, and a red at any cell counts, because the cells have been keyed again since. NOT COVERED: the phone game's and Review's boards coming back (D15, D16), the small overflow (D17, D18) and the wake count (D14) have their records and no break here - the growth branch that record bd4ecb7 took out is no longer what brings the Review board back (6705de0d of 21 Nov put a branch before it), so that record cannot be made a break without a run; a phone's speed; his look.",
+ "gate": "gates/regress/75-fit-loop-one-way-ratchet.js",
+ "checks": [
+  "TC-R64 A9 .* THE BOARD COMES BACK",
+  "TC-R64 D8 .* THE BOARD COMES BACK WITHIN THE OBSERVED WINDOW"
+ ],
+ "situations": [
+  {
+   "name": "all",
+   "match": "."
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-lessons-fit-wake-never-watches",
+   "patch": "breaks/qa49-75-the-lessons-fit-wake-never-watches.diff",
+   "why": "the lesson's moves panel is never watched, so when a passing piece of content leaves, nothing wakes the fit and the board stays as small as it was made",
+   "mustFailIn": [
+    "all"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
