@@ -1,18 +1,27 @@
 {
  "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--16",
- "about": "QA49 (batch 18, B17), the control record of gate 16: PL14 moved the resignation it reads to after his first move, so its records no longer stood. The break is a resignation whose result card gives another reason.",
+ "about": "QA49 (batch 18, B17), the control record of gate 16: PL14 moved the resignation it reads to after his first move, so its records no longer stood. The break is a resignation whose result card gives another reason. B31 (24 Dec 2026, the check round): two breaks more, taken from the jobs that own them, for the lines re-keyed there - a trap's name given four half-moves in (PL13), and his own moves in the book said of the whole game over a table that scores the other side (RV85). The blocks A, B, J, K and the resigned game's Review are graded (CT_16_ONLY).",
  "gate": "gates/regress/16-cpu-result-line.js",
+ "env": {
+  "CT_16_ONLY": "A,B,J,K,TC-PL-063 resign"
+ },
  "checks": [
-  "resigning as White after his first move puts the result CARD up"
+  "resigning as White after his first move puts the result CARD up",
+  "^[JK]4a .* the slot carries the OPENING NAME",
+  "TC-PL-063 \\(resign\\) the coach does not call the resigned game"
  ],
  "situations": [
   {
    "name": "375x730",
-   "match": "^A1a "
+   "match": "^(A1a|J4a) "
   },
   {
    "name": "320x568",
-   "match": "^B1a "
+   "match": "^(B1a|K4a|se: TC-PL-063)"
+  },
+  {
+   "name": "375x761",
+   "match": "^kunal761: TC-PL-063"
   }
  ],
  "breaks": [
@@ -24,7 +33,25 @@
     "375x730",
     "320x568"
    ]
+  },
+  {
+   "name": "a-trap-is-named-before-it-is-reached",
+   "patch": "breaks/pl13-a-lesson-names-a-game-four-moves-in.diff",
+   "why": "the slot over the board reads \"Scholar's Mate\" from four half-moves in, whatever is played next (the audit's A2-04); one move before the mate the game is a Bishop's Opening",
+   "mustFailIn": [
+    "375x730",
+    "320x568"
+   ]
+  },
+  {
+   "name": "his-moves-in-the-book-said-of-the-game",
+   "patch": "breaks/565-his-moves-in-the-book-said-of-the-game.diff",
+   "why": "the take of the resigned game says 'the game never left the opening book' over a table that gives Black an accuracy",
+   "mustFailIn": [
+    "375x761",
+    "320x568"
+   ]
   }
  ],
- "timeoutSec": 2400
+ "timeoutSec": 900
 }
