@@ -7,6 +7,8 @@
 // WHAT GOES IN. The list is the service worker's own: every file the installed web app keeps to open and to work without a network is in the app, and
 // nothing else. That is what its install stores (the app, the lessons, the icons) and what it stores behind that (the engine, the pages of text). A file
 // of the second kind that the tree does not have yet is left out and named, as the worker itself goes on without it; one of the first kind stops this.
+// One file more: the board reader (chess.jsx READER_FILE), which the web app fetches only at the first photo of a board and keeps from then on. In the
+// phone's app nothing is fetched, so it is inside from the start. [SC5, batch 18, B18]
 // app.js, lessons.js, the engine, the pages of text and the icons are copied as they are, byte for byte. index.html is the website's with six changes,
 // and each of them must find its place or this stops:
 //   1. ios/shell/shell.js is the first script: links, pages and sign in take the phone's own ways from there on.
@@ -43,7 +45,8 @@ function lists(swFile){let got=[[],[]];try{got=JSON.parse(cp.execFileSync(proces
 // every file of the two lists that this tree has; the ones of the second list it does not have are in kept.absent
 function kept(swFile){const l=lists(swFile),root=path.dirname(swFile),has=(f)=>fs.existsSync(path.join(root,f)),gone=l.first.filter(f=>!has(f));
   if(gone.length)stop('the web app cannot open without '+gone.join(', ')+', and the tree does not have '+(gone.length>1?'them':'it'));
-  const all=l.first.concat(l.later.filter(has));all.absent=l.later.filter(f=>!has(f));return all;}
+  const src=has('chess.jsx')?fs.readFileSync(path.join(root,'chess.jsx'),'utf8'):'',asked=[(/\bREADER_FILE='([\w.-]+)'/.exec(src)||[])[1]].filter(f=>f&&!l.first.concat(l.later).includes(f));
+  const all=l.first.concat(l.later.filter(has),asked.filter(has));all.absent=l.later.concat(asked).filter(f=>!has(f));return all;}
 const BUILD=/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET[^"'\\]{0,24}/;
 const GSTATIC=/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-([a-z-]+)\.js/g;
 
