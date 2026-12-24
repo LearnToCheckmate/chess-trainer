@@ -95,7 +95,7 @@ Brilliant comes or goes in his 42 games at Quick, so BR10's kept and extra count
 ## A review he already has
 
 Step 1 needs no engine, so a stored review shows it the next time it is opened (grade version 18). Step 2 does: a stored review keeps the grades it had, and nothing starts the second look at the
-same depth. Whether it should is Kunal's question (RV73, claude/agents/shots/557-q-looked-again-375x761.png).
+same depth. Whether it should is Kunal's question (RV73, claude/agents/shots/557-q-looked-again-375x761.png; his account's name in it is covered by a bar).
 
 ## The server, and a second review
 
