@@ -136,6 +136,9 @@ del-ask	e736fd7ed5	2026-12-23
 cho-perm	397f1fc267	2026-12-23
 cho-rights	eccdb65e26	2026-12-23
 kids	de70303c1e	2026-12-24
+kids-store	02644cf1bb	2026-12-24
+kids-use	2d28eaa8b3	2026-12-24
+kids-kept	6af09724e8	2026-12-24
 changes	0a7629a2ff	2026-12-23
 cred-engine	6ac70b6b86	2026-12-24
 cred-pieces	abbf4dac3b	2026-12-24

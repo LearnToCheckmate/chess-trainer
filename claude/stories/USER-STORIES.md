@@ -4253,6 +4253,15 @@ As a player who learns the endgames one after the other, I go from the easy mate
 - The seven gambits' first cards and More sheets have a plan of one or two sentences. (TC-LS38a, TC-LS38g)
 - A plan says only what its board shows. (TC-LS38h)
 
+### US-R387 Where my state asks for it, the store app knows my age group, and keeps it to itself
+- Some US states make the app stores tell an app the age group of its user. The Android app and the iPhone app ask their store first whether such a rule holds for me. Where none does, nothing is asked and nothing changes; on the website it never comes. (TC-WB13b, TC-WB13c, TC-WB13h)
+- If I am under 13, or a parent has not said yes, or the store does not know my age where it has to, I have no account there: the menu, the Account sheet, the small window and Play online say why in plain words and what to do. Lessons, puzzles and games against the computer go on. (TC-WB13f, TC-WB13g)
+- If I am signed in when that comes, I am signed out and told where the reason stands; what I did stays on my phone. (TC-WB13i)
+- Under 18 there is no Ask why; all else is as it was. (TC-WB13j)
+- My age group is in the open app and nowhere else: not saved, not sent, not in a log. The privacy page says so. (TC-WB13d, TC-WB13e)
+- With no network, or a store that gives no answer, the app opens as always. (TC-WB13b, TC-WB13c)
+- Both apps have this part switched off until they are made for the stores. (TC-WB13e)
+
 ### US-R417 No screen of mine stops because the app uses a name that is not there
 *Added in batch 18 (#557, builder seat B5), the lead's order of 24 Dec 2026. The box "We have a new home" (WB4) used the name of a shadow that was defined inside another part of the app. The bundler built it without a word, no test had opened the box in a browser, and showing it would have stopped the whole app on the day of the move to the new address.*
 As a player I open any box or screen, also one that is shown for the first time, and the app does not stop.

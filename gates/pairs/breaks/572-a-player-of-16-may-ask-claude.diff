@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 96734d48..2d7db645 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10207,5 +10207,5 @@ function AppMain(){
+   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
+   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+-  const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;
++  const scanOn=devOn,askOn=(devOn||ASK_LIVE);
+   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
+   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
