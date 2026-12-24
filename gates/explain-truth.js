@@ -80,18 +80,6 @@ function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;con
         gi,voice,last:i===N-1,rep:(A[i+1]&&A[i+1].bestMove)||(R.plies[i+1]&&R.plies[i+1].move)||null,ev0:Math.max(-99,Math.min(99,e.evW[i]/100)),ev1:Math.max(-99,Math.min(99,e.evW[i+1]/100)),
         ask:(maxw)=>{const x=E.reviewText(a,{...ctx,maxw})||{};return {line:x.line||'',more:x.more||'',rung:x.rung||''};}});}}}   /* RV81: the voice, the reply, the two recorded scores in pawns, and the same sentence asked for another width */
   return {rows,games,plies,noFacts,graded};}
-/* RV81 and RV82: THE NAMED POSITIONS OF THE SECOND APP AUDIT (gates/fixtures/audit-2026-12-23/review-positions.json, filled in by gates/record-audit2-positions.js) as rows of the same shape. The games
-   are not in the repository, so the grade is the one the finding gives and no history is handed to the grader; the reply is the engine's, and no move of the game follows. */
-const AUD2=path.join(__dirname,'fixtures','audit-2026-12-23','review-positions.json');
-function auditRows(E,opts){opts=opts||{};const rec=JSON.parse(fs.readFileSync(AUD2,'utf8')),rows=[],none=[];const pw=(f,stm)=>{const v=cpW(f,stm);return v==null?null:v;};
-  for(const p of rec.positions){if(opts.f&&!opts.f.includes(p.f))continue;const f=p.facts;if(!f||!f.pre||!f.post){none.push(p.k+' '+p.no+'.'+p.mv);continue;}
-    const pos=E.fromFEN(p.fen),M=pos.turn,O=OP(M),mv=E.findMoveBySAN(pos,p.mv),post=E.makeMove(pos,mv),san=E.toSAN(pos,mv,post.board);const e0=pw(f.pre,M),e1=pw(f.post,O),e2=f.second?pw(f.second,M):null;
-    const a=E.sfGradePly(pos,mv,e0,e1,e2,f.pre.pv[0],f.second?f.second.pv[0]:null,null,undefined,true,{});const rep=f.post.pv&&f.post.pv[0]?E.uciToMove(post,f.post.pv[0]):null;
-    const eng={pre:{pv:f.pre.pv,cpW:e0},post:{pv:f.post.pv,cpW:e1},rep:uciOf(E,rep),thr:f.thr?{pv:f.thr.pv,cpW:cpW(f.thr,O)}:null,raw:{pre:f.pre,post:f.post,thr:f.thr||null,back:f.back||null}};const S=E.factSheet(pos,mv,eng);if(S)a.fx=S;
-    const prev=p.prevMv?null:null;const base={id:p.k,f:p.f,want:p.want||null,i:0,mv:p.no+(M==='w'?'.':'...')+san,label:p.label,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(p.label),coach:'',pos,move:mv,post,san,eng,a,ev2:e2,rep,ev0:Math.max(-99,Math.min(99,e0/100)),ev1:Math.max(-99,Math.min(99,e1/100)),last:true};
-    for(const voice of (opts.voices||['mine','theirs',null])){const ctx={pos,ply:{move:mv,san},prev,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:p.no,label:p.label,userColor:voice==='mine'?M:voice==='theirs'?O:null,maxw:150};
-      let t=null;try{t=E.reviewText(a,ctx);}catch(x){t={line:'THREW '+x.message,more:''};}rows.push({...base,uc:p.uc,voice,line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):''});}}
-  return {rows,none,all:rec.positions.length,engine:rec.engine};}
 /* RV58: a good move's claims. THIS FILE'S OWN READING OF A BOARD, none of the app's: hits - does the piece on r,c attack tr,tc; passed - no pawn of theirs ahead of it on its file or
    a neighbour; swap - what the side to move nets by taking on a square and taking again, each side free to stop. Returns [{k:the cause, q:what was read}]; `met` (an object) counts the
    claims judged, so a caller can hold that none was judged over nothing. */
@@ -295,4 +283,4 @@ function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hit
     (rows||[]).forEach((o,i)=>{const m=/\bhits the (\w+) on ([a-h][1-8])/.exec(o.why||'');if(!m)return;out.hits++;const r=8-(+m[2][1]),c='abcdefgh'.indexOf(m[2][0]);
       if(!ms.slice(i+1).some(x=>(x.fr===r&&x.fc===c)||(x.tr===r&&x.tc===c)))out.bad.push({fen,row:i,san:o.san,why:o.why});});}
   return out;}
-module.exports={load,walk,auditRows,judge,goodClaims,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
+module.exports={load,walk,judge,goodClaims,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};

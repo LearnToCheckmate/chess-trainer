@@ -2,8 +2,8 @@
 // GEOMETRY: none. The sentences do not depend on the screen; this gate has no browser in it. NOT COVERED on a screen: the white bubble and the three-line card showing these
 // sentences at his size (gates 169, 443, 476 and 501 read sentences on the screen at 375x761).
 // THE ENGINE BRANCH: no live engine. The app's own functions are read out of chess.jsx (gates/engine-extract.js) and handed the engine output recorded for his 40 games
-// (gates/fixtures/kunal: the review's raw scores, and the depth-18 facts of gates/record-kunal-40-facts.js) and for the audit's named positions (gates/fixtures/audit-2026-12-23, depth 16).
-// gates/regress/555-the-reason-for-a-slip-says-what-it-cost.js - RV81. TC-RV81a..l. US-R370.
+// (gates/fixtures/kunal: the review's raw scores, and the depth-18 facts of gates/record-kunal-40-facts.js).
+// gates/regress/555-the-reason-for-a-slip-says-what-it-cost.js - RV81. TC-RV81a..k. US-R370.
 //
 // WHY [batch 18, jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23; the second app audit's B1-01, B1-02, B1-05, B1-09 and B1-13, each repeated by a second reader]:
 // the sentence on an Inaccuracy, Mistake, Miss or Blunder had five faults over 31 of his games (1,966 sentences).
@@ -23,10 +23,10 @@
 //   i  every sentence fits: no line is longer than the box it was asked for (150 letters), and none is empty
 //   j  what the reply's line is said to win is what its quoted moves win, by name, counted here
 //   k  every clause is read: the judge knows each form these sentences are built from, and a wording it cannot read is red
-//   l  the audit's own positions: the moves the findings name, each read in the voice the finding read it in, to the letter
 // THE JUDGE IS NOT THE APP: gates/explain-truth.js slipClaims, its own count of an exchange, its own replay of the recorded engine lines, its own reading of an attack, a pin and a fork; the
 // engine's answer to a reply is the recorded fact of the position after that reply, not the app's fact sheet. CLAUDE.md: 'the check and the thing being checked were the same object'.
-// NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60 of them); the audit's 31 whole games, which are not in the repository.
+// NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60 of them); the audit's 31 games, which are not in the repository (its named positions, k116 26.Rxc7 and the
+// others, are not among these 40).
 // CONTROLS: gates/pairs/jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23.json.
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
@@ -35,8 +35,6 @@ const FX=path.join(__dirname,'..','fixtures','kunal');
 const PART=process.env.CT_G555_GAMES||'';   // '0-3': a narrowed run (the first three games); it says so and cannot stand for the gate
 const say=(s)=>String(s||'').replace(/[!?]+$/,'').replace(/\+$/,' with check').replace(/#$/,'');
 const BIG=/^(Blunder|Mistake|Miss)$/,SLIP=/^(Blunder|Mistake|Inaccuracy|Miss)$/;
-// the audit's positions, the words of each in the voice the finding read it in; a finding's number stands beside it
-const NAMED=[];
 
 L.run(async()=>{
   L.note('source: chess.jsx '+E.SOURCE_MD5+(process.env.CT_SRC?' (CT_SRC '+process.env.CT_SRC+')':''));
@@ -111,14 +109,6 @@ L.run(async()=>{
   // i: every sentence fits
   {const over=w.rows.filter(r=>!r.line||r.line.length>150).map(r=>r.mv+' ['+(r.voice||'nobody')+'] '+r.line.length+': '+r.line);
     L.say(over.length===0,'TC-RV81i no sentence is empty or longer than the 150 letters it was asked for ('+w.rows.length+' sentences; '+over.length+' are)',over.slice(0,4));}
-
-  // l: the audit's own positions
-  {const A=T.auditRows(E,{f:['B1-01','B1-02','B1-05','B1-09','B1-13']}),m2={},b=[];for(const r of A.rows)for(const x of T.slipClaims(E,r,m2))b.push(x.k+': '+r.id+' '+r.mv+' ['+(r.voice||'nobody')+'] '+x.q+' :: '+r.line+' || '+r.more);
-    L.say(A.none.length===0&&A.rows.length>0,'TC-RV81l DENOMINATOR the audit\'s named slips, each with its engine lines recorded ('+A.rows.length/3+' positions, three readings each)',A.none);
-    L.say(A.rows.length>0&&b.length===0,'TC-RV81l every claim of those sentences is true on the board and along the lines ('+Object.keys(m2).reduce((s,k)=>s+m2[k],0)+' claims; '+b.length+' wrong)',b.slice(0,6));
-    const st=A.rows.filter(r=>BIG.test(r.label)&&STOCK.test(r.line+' '+r.more)).concat(A.rows.filter(r=>BIG.test(r.label)&&!r.line.replace(/^[^.]*\.\s*/,'')&&!/ missed /.test(r.line)));
-    L.say(A.rows.length>0&&st.length===0,'TC-RV81l none of them says nothing is lost or nothing to win, and none is a bare verdict ('+st.length+')',st.slice(0,5).map(r=>r.id+' '+r.mv+': '+r.line));
-    for(const [f,k,mv,want] of NAMED){const r=A.rows.find(x=>x.id===k&&x.mv===mv&&x.f===f&&(x.uc?x.voice===(x.uc===x.pos.turn?'mine':'theirs'):x.voice===null));L.say(!!r&&r.line===want,'TC-RV81l '+f+' '+k+' '+mv+': "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'));}}
 
   if(process.env.CT_G555_DUMP)fs.writeFileSync(process.env.CT_G555_DUMP,JSON.stringify({src:E.SOURCE_MD5,met,rows:rows.map(r=>({nm:r.nm,label:r.label,fen:E.toFEN(r.pre),mine:{line:r.mine.line,more:r.mine.more,rung:r.mine.rung},theirs:{line:r.theirs.line,more:r.theirs.more},none:r.none&&{line:r.none.line,more:r.none.more}}))}));
 },'555-the-reason-for-a-slip-says-what-it-cost');

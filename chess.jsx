@@ -3575,6 +3575,10 @@ function rtQuiet(pre,mv,V){const out=[];try{const M=pre.turn,Ot=M==='w'?'b':'w',
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=pre.board[r][c];if(!q||q.c!==M||'brq'.indexOf(q.t)<0||(r===mv.fr&&c===mv.fc))continue;
     const b0=cnt(pre,r,c),b1=cnt(A,r,c);if(b0<=1&&b1>=b0+2){out.push('lets '+V.P(M)+' '+rtSq(r,c)+' '+RT_PW[q.t]+' out');break;}}
 }catch(e){}return out;}
+/* RV81: ONE SENTENCE ASKS concreteRead THE SAME QUESTION UP TO SIX TIMES (the ladder, the better move, a quicker mate; all of it again for the narrower box), and a mate in two is searched each time: 70 ms for
+   a step of a review in the build container, 380 at the slowest. The answer is kept with the position it is about. */
+const _crKept=new WeakMap();
+function rtConcrete(pos,mv){if(!pos||!mv)return null;let m=_crKept.get(pos);if(!m){m={};_crKept.set(pos,m);}const k=[mv.fr,mv.fc,mv.tr,mv.tc,mv.promo||''].join();if(!(k in m))m[k]=concreteRead(pos,mv);return m[k];}
 /* batch 13, docs/hint-audit-2026-11-12 HEX-R-02 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): a good move whose point the two
    positions prove said nothing about it (12...Ne4 out of the e5 pawn's attack read 'The best move.' and no more; 25.Qg3, which threatens
    Qxg7 mate, read only what it backed up). Three readings, each taken from concreteRead's own board tests and worded for the Review line:
@@ -3582,7 +3586,7 @@ function rtQuiet(pre,mv,V){const out=[];try{const M=pre.turn,Ot=M==='w'?'b':'w',
    that was not there before. Nothing is said when either side is in check (an exchange count means nothing there, moveGist's own rule). */
 function rtRead(pre,mv,num,V){const out=[];try{if(!pre||!mv)return out;const M=pre.turn,Ot=M==='w'?'b':'w';
   if(isInCheck(pre.board,M))return out;const post=makeMove(pre,mv);if(!post||isInCheck(post.board,Ot))return out;
-  const cr=concreteRead(pre,mv);if(!cr||!cr.say)return out;let m;
+  const cr=rtConcrete(pre,mv);if(!cr||!cr.say)return out;let m;
   if(cr.k==='threat'&&(m=/ stops (\S+) mate\.$/.exec(cr.say)))out.push('stops '+(Ot==='b'?'...':((num+1)+'.'))+m[1]+' mate');
   else if(cr.k==='matethreat'&&(m=/ threatens (\S+) mate\.$/.exec(cr.say)))out.push('threatens '+(num+1)+(M==='w'?'.':'...')+m[1]+' mate');
   else if(cr.k==='save'&&(m=/ moves the (\w+) out of the attack from the (\w+) on ([a-h][1-8])\.$/.exec(cr.say)))out.push('moves '+V.P(M)+' '+m[1]+' away from '+V.P(Ot)+' '+m[2]+' on '+m[3]);
@@ -3632,7 +3636,7 @@ function rtLadder0(a,ctx,V,L,w8only){
     if(R0){const st1='It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.';   /* RV81 (the audit's B1-09): the run of a mate in five is 144 letters with its verdict and was dropped whole, so the worst blunders read 'A blunder.'; the short form stands in its place and the run waits behind the tap */
       return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):st1,...(run?{short:st1}:null),engine:true};}}
   // W1
-  if(rep&&!F){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
+  if(rep&&!F){let cr=null;try{cr=rtConcrete(post,rep);}catch(e){}
     if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
     if(cr&&cr.k==='mate2'){let run='';try{const g3=makeMove(post,rep),rs=getLegal(g3);if(rs.length===1){const g4=makeMove(g3,rs[0]);const mm=getLegal(g4).find(m=>getStatus(makeMove(g4,m))==='checkmate');
         if(mm)run=rtRun([toSAN(post,rep,applyMove(post.board,rep)),toSAN(g3,rs[0],applyMove(g3.board,rs[0])),toSAN(g4,mm,applyMove(g4.board,mm))],Ot,rNum,true)+' mate';}}catch(e){}
@@ -3641,7 +3645,7 @@ function rtLadder0(a,ctx,V,L,w8only){
   if(F&&F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M)&&F.best.u){const bm0=uciToMove(pre,F.best.u);if(bm0){const n=F.best.mate.n,BN0=rtN(pre,bm0,num,false);
     return {w:'W3',t:n===1?(rtCap(V.S(M))+' missed checkmate: '+BN0+' was mate.'):(rtCap(V.S(M))+' missed '+(n>FX_MATE_SAY_MAX?'a forced mate':('a mate in '+fxN(n)))+' that starts '+BN0+'.'),usedBest:fxU(a.bestMove)===F.best.u,engine:true};}}
   // W3
-  let take3=null;const bm=a.bestMove;if(bm){let cb=null;try{cb=concreteRead(pre,bm);}catch(e){}const BN=rtN(pre,bm,num,false);
+  let take3=null;const bm=a.bestMove;if(bm){let cb=null;try{cb=rtConcrete(pre,bm);}catch(e){}const BN=rtN(pre,bm,num,false);
     if(!F&&cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
     if(!F&&cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
     if(cb&&cb.k==='take'){const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];if(pc&&tk&&!(small&&(SEEVAL[tk.t]||0)>=3))
@@ -4047,12 +4051,12 @@ function reviewText0(a,ctx){
   if(_dbl)did=['is double check'].concat(did).slice(0,2);
   const big=(x)=>/^is double check$|^(?:takes the \w+ and )?makes a new |^wins (?:(?:a|two|your|their|White’s|Black’s) )?(?:queen|rook|bishop|knight)s?\b/.test(x||''),lead0=did.find(big)||did.find(isPP)||(_ck?'gives check':'');
   const _mEv=(v)=>typeof v==='number'&&(M==='w'?v:-v)>=99;   // the score is a mate for the mover (used only without the engine's sheet: a review graded by the built-in engine, or one cached before the sheet)
-  const mateIn=(()=>{const F=a.fx;if(F)return (F.after.mate&&F.after.mate.side===M)?F.after.mate.n:0;if(!_mEv(a.evalAfter)||!ctx.pos||!_mv0)return 0;const cr=concreteRead(ctx.pos,_mv0);return cr&&cr.k==='mate2'?1:0;})();
+  const mateIn=(()=>{const F=a.fx;if(F)return (F.after.mate&&F.after.mate.side===M)?F.after.mate.n:0;if(!_mEv(a.evalAfter)||!ctx.pos||!_mv0)return 0;const cr=rtConcrete(ctx.pos,_mv0);return cr&&cr.k==='mate2'?1:0;})();
   const mateS=(mateIn>=1&&mateIn<=FX_MATE_SAY_MAX)?((x)=>(lead0?(it(lead0)+', and '):'')+(lead0?x:rtCap(x))+'.')('mate comes '+(mateIn===1?'next move':('within '+fxN(mateIn)+' moves'))+' whatever '+V.S(Ot)+(V.S(Ot)==='you'?' play':' plays')):'';
   const quick=(()=>{if(!ctx.pos||!_mv0||!/^(Best|Excellent|Good|Great|Brilliant)$/.test(L))return '';try{const F=a.fx;let bm=null;
       if(F)bm=(F.best.mate&&F.best.mate.side===M&&F.best.mate.n<=2&&F.best.u)?uciToMove(ctx.pos,F.best.u):null;else if(_mEv(a.evalBefore))bm=_mateInOne(ctx.pos)||a.bestMove||null;
       if(!bm||(bm.fr===_mv0.fr&&bm.fc===_mv0.fc&&bm.tr===_mv0.tr&&bm.tc===_mv0.tc&&(bm.promo||'')===(_mv0.promo||'')))return '';
-      const cr=concreteRead(ctx.pos,bm),n=cr&&cr.k==='mate1'?1:cr&&cr.k==='mate2'?2:0;if(!n||(n===2&&mateIn===1))return '';   // a mate in two against a move that mates next move: just as quick
+      const cr=rtConcrete(ctx.pos,bm),n=cr&&cr.k==='mate1'?1:cr&&cr.k==='mate2'?2:0;if(!n||(n===2&&mateIn===1))return '';   // a mate in two against a move that mates next move: just as quick
       return rtN(ctx.pos,bm,num,false)+' was mate '+(n===1?'at once':'in two');}catch(e){return '';}})();
   const quickS=(head)=>{const l=did.find(x=>/^(?:wins|takes|trades|gives up|starts a trade|makes a new) /.test(x))||(_ck?(_dbl?'is double check':'gives check'):'')||did.find(isPP)||'';return l?[head,it(l)+', but '+quick+'.']:[head.replace(/\.$/,'')+', but '+quick+'.'];};
   const itDid=did.length?(it(did[0])+(did[1]?((_xt?' and ':', and ')+((isPP(did[0])&&!isPP(did[1]))?'it ':'')+did[1]):'')+_xt+'.'):'';
@@ -4071,7 +4075,7 @@ function reviewText0(a,ctx){
        answered by a mate in one, concreteRead's own test) - it does not wait for the refutation search, and it does not change when that
        search lands. 16.Qb8+ read 'You give up the queen on b8.' and nothing more for as long as the search took. With one legal reply the
        line is written out; with several, 'It forces mate in two.' */
-    {let mt='';try{const mv0=ctx.ply&&ctx.ply.move,cr=(ctx.pos&&mv0)?concreteRead(ctx.pos,mv0):null;
+    {let mt='';try{const mv0=ctx.ply&&ctx.ply.move,cr=(ctx.pos&&mv0)?rtConcrete(ctx.pos,mv0):null;
         if(cr&&cr.k==='mate2'){const g2=makeMove(ctx.pos,mv0),rs=getLegal(g2);mt='It forces mate in two.';
           if(rs.length===1){const g3=makeMove(g2,rs[0]);const mm=getLegal(g3).find(x=>getStatus(makeMove(g3,x))==='checkmate');
             if(mm)mt='It is mate in two: '+rtRun([toSAN(ctx.pos,mv0,applyMove(ctx.pos.board,mv0)),toSAN(g2,rs[0],applyMove(g2.board,rs[0])),toSAN(g3,mm,applyMove(g3.board,mm))],M,num,false)+' mate.';}}}catch(e){mt='';}
@@ -4124,7 +4128,7 @@ function reviewText0(a,ctx){
        it wins (48 of 61 Misses in the audit's games). The better move is named first with what the board and the engine's line show of it: a fork that wins something, or what it wins, a capture missed
        among them (the capture played, compared, comes after it); a mate missed opens with its own words. An opponent's Miss that gave the whole lead away says so. */
     const eM=typeof a.evalAfter==='number'?(M==='w'?a.evalAfter:-a.evalAfter):0,eB=typeof a.evalBefore==='number'?(M==='w'?a.evalBefore:-a.evalBefore):0;
-    if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]+(a.bestMove.promo?(' and makes a new '+(PNAME[a.bestMove.promo]||'queen')):'')):'';}}catch(e){}   /* RV50 */
+    if(bmN&&!r.usedBest){let why='';try{const cb=rtConcrete(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]+(a.bestMove.promo?(' and makes a new '+(PNAME[a.bestMove.promo]||'queen')):'')):'';}}catch(e){}   /* RV50 */
       if(!why&&ctx.pos&&a.bestMove){try{const gb=gistInContext((moveGist(ctx.pos,a.bestMove)||{}).did,ctx.pos,a.bestMove,ctx.prev,null);const g0=gb[0];
         const _hit=(x)=>String(x||'').replace(/^chases the (\w+) off /,'hits the $1 on ');   /* RV81: an attack on a dearer piece is a reason too ('13.Nd4 was better: it attacks Black's queen on c6'); whether that piece must move is not claimed of a move nobody played */
         const playedHas=(G.did||[]).some(x=>_hit(x).split(' ')[0]===_hit(g0).split(' ')[0]);   // H2 in its plain form: a reason the played move has too explains nothing
