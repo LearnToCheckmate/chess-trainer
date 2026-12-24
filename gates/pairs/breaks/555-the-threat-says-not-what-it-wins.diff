@@ -1,9 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3ff71c9..1e230bf 100644
+index b0167467..af236338 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3826,3 +3826,3 @@ function rtLadder0(a,ctx,V,L,w8only){
-         const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,n5=fxNames(T.line,Ot,V.P(M)),m5=/^a (\w+) for a (\w+)$/.exec(n5);
--        if(T.line.net>=1)wc=x5?((T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+V.P(M)+' '+RT_PW[x5.t])):
-+        if(false)wc=x5?((T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+V.P(M)+' '+RT_PW[x5.t])):
-           (', which wins '+n5);
+@@ -4007,5 +4007,5 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal
+       const pawnOr=(t)=>t==='p'?'a pawn':(V.P(M)+' '+RT_PW[t]);
+       const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,n5=fxNames(T.line,Ot,V.P(M)),m5=/^a (\w+) for a (\w+)$/.exec(n5);
+-      return {T1,net:T.line.net,wc:!(T.line.net>=1)?'':x5?((T.line.net>=v5-1)?(', which wins '+pawnOr(x5.t)+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+pawnOr(x5.t))):
++      return {T1,net:T.line.net,wc:true?'':x5?((T.line.net>=v5-1)?(', which wins '+pawnOr(x5.t)+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+pawnOr(x5.t))):
+           (', which wins '+n5)};}catch(e){return null;}}
+ // RV82: the dearest man of M (no pawn, no king) that the reply's own piece attacks from where it lands, did not attack from where it stood, and could win there if M passed; null when there is none
