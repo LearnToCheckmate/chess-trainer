@@ -62,7 +62,7 @@
 // CONTROL-RECORD: 5f459196 2026-12-23 total=41 red=2 scope=trial:350dcec18c3b how=#557 the lead, THE TREE BEFORE (5f459196's chess.jsx, landRev not listed by the effect that asks for the cards), CT_G379_GEOS=w761h375,w568h320: TC-RV42s red at both (pending, '...' in all three cards), every other line green
 const L=require('../lib');const R=require('../drive/review');R.shareAnalysis&&R.shareAnalysis();
 const GEOS=(process.env.CT_G379_GEOS||'w761h375,w667h375,w568h320,w730h375i,kunal761').split(',');
-const BOARD0={w761h375:{x:3,y:0,w:374.95},w667h375:{x:3,y:0,w:374.95},w730h375i:{x:3,y:0,w:374.95},w568h320:{x:3,y:0,w:276},kunal761:{x:-0.02,y:225.5,w:375.03}};
+const BOARD0={w761h375:{x:3,y:0,w:374.95},w667h375:{x:3,y:0,w:374.95},w730h375i:{x:3,y:0,w:374.95},w568h320:{x:3,y:0,w:320 /* LY41 (batch 18, B5): was 276 */},kunal761:{x:-0.02,y:225.5,w:375.03}};
 const UP0={pbarBottom:{t:603,h:46},cards:655,row1:703};   // kunal761 on the tree before (4f83af987f8b)
 const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();if(q.width<1&&q.height<1)return null;return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];

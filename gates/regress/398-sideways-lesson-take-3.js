@@ -49,7 +49,7 @@ const INS='0,21,47,47';   // a notched iPhone held sideways: top 0, bottom 21, l
 const CELL=s=>{const m=/^(\w+)\+ins$/.exec(s);return m?{geo:m[1],ins:INS}:{geo:s,ins:''};};
 const UPRIGHT=process.env.CT_G398_NO_UP?[]:['kunal761'];
 // the board as the tree before (85fb27eb, trial 33c52566ddd6) measured it, [left, top, width], the same in demo and practice
-const BOARD={w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,21,278],w844h390:[3,0,390],w812h375:[3,0,375],'w812h375+ins':[50,0,375] /* the 47 left inset and the root's 3: b6eb08c4, trial 7988c501ed7a */,w1280h720:null};
+const BOARD={w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,0,320] /* LY41 (batch 18, B5): was 278 at 21 */,w844h390:[3,0,390],w812h375:[3,0,375],'w812h375+ins':[50,0,375] /* the 47 left inset and the root's 3: b6eb08c4, trial 7988c501ed7a */,w1280h720:null};
 // upright at kunal761 (demo-m4): board, lesson-top, lesson-count-row, lesson-bubble, lesson-footer as [l,t,r,b]. RE-PINNED [#557 B6, the merge onto
 // the run branch]: LS14 (gate 387, jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20)
 // moved the count row and the foot into the column under the board and the bubble up on purpose; these are the run branch head's own rectangles

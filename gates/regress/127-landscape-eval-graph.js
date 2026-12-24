@@ -26,7 +26,7 @@
 const L=require('../lib');
 const P=require('../drive/play'),R=require('../drive/review');
 const GEOS=[[761,375],[730,375],[667,375]];
-const BOARD=(k,w,h)=>k==='review'?h:Math.min(h,w-340);   /* antagonist A F1: the game's rail keeps 340 so six 44pt buttons fit */   // #550 a38 (his rule, the board as big as the screen allows): the full height; a sideways game's rail keeps 300, so at 667 it is 347. Before a38: 344 and 216
+const BOARD=(k,w,h)=>h;   /* LY41 (batch 18, B5): the whole height in a game too; it was min(h, w-340) */   /* antagonist A F1: the game's rail keeps 340 so six 44pt buttons fit */   // #550 a38 (his rule, the board as big as the screen allows): the full height; a sideways game's rail keeps 300, so at 667 it is 347. Before a38: 344 and 216
 const read=(b)=>b.page.evaluate(()=>{const rail=document.querySelector('.ctside');if(!rail)return null;const rr=rail.getBoundingClientRect();
   const svgs=[...rail.querySelectorAll('svg')].filter(s=>s.querySelector('line[stroke-dasharray="4 3"]')&&s.getBoundingClientRect().width>0);
   const g=svgs[0]||null;const gq=g&&g.getBoundingClientRect();const line=g&&[...g.querySelectorAll('path')].find(p=>p.getAttribute('fill')==='none');

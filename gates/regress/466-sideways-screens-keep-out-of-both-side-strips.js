@@ -22,7 +22,7 @@
 //  TC-LY30b no button's box is in a strip     TC-LY30c no line of text is in a strip   (Lessons: the demo's first move, its end, and practice; Tactics:
 //           all 13 motifs; Strategy: all 18 ideas; the Review summary at rest and scrolled to its end)
 //  TC-LY30d the board is where it was and as big: its left edge 3 inside the left inset, its top 0 and as wide as the window is tall
-//           (568x320: a lesson's 278 at 3, 21; Tactics' 312 at 3, 0) - the numbers of gates 429 and 431 before the change. RE-KEYED batch 18 TS11 (B14, 24 Dec 2026;
+//           (568x320 too since batch 18 LY41, B5: a lesson's was 278 at 3, 21 and Tactics' 312 at 3, 0) - the numbers of gates 429 and 431 before the change. RE-KEYED batch 18 TS11 (B14, 24 Dec 2026;
 //           gate 543 TC-TS11q): Tactics' and Strategy's stood at the inset itself, 3 to the left of every other board sideways; they stand with the others now
 //  TC-LY30e the lesson's row by its foot's measured width: seven buttons from 360, six from 310 (Back a move, Now I'll try it, Play or pause, More for
 //           this lesson, Flip board, Forward a move), else five; each 44 tall and at least 44 wide; Analyze this line is in the More sheet exactly when
@@ -93,7 +93,7 @@ async function lesson(b,c){const ms=[],F=[];let err=null,sh=null;const names=['t
     await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);await b.settle(500);ms.push(await read(b,c));F.push(await b.page.evaluate(FOOT));}catch(e){err=short(e);}
   const T=c.n+' Lessons: ';const f=F[0];
   say(!err&&ms.length===3&&F.every(x=>x.foot&&x.row.length>=5&&x.crow.length===3),T+'TC-LY30a the Italian Game was read at its demo\'s first move, at its end and in practice, each with the board and both rows',{err});if(!ms.length||!f||!f.foot)return;
-  strips(T,c,ms,i=>names[i]);board(T,ms,c.geo==='w568h320'?[3,21,278]:[c.l+3,0,375]);
+  strips(T,c,ms,i=>names[i]);board(T,ms,c.geo==='w568h320'?[3,0,320]:[c.l+3,0,375]);
   const fw=f.foot.w,want=fw>=360?SEVEN:(fw>=310?SIX:FIVE),got=f.row.map(x=>x.a),all=F.flatMap(x=>[...x.row,...x.crow]);
   say(JSON.stringify(got)===JSON.stringify(want)&&all.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5)&&!!sh&&sh.flip&&sh.analyze===!got.includes('Analyze this line')&&(!c.his||(got.length===6&&Math.abs(fw-322)<=1)),
     T+'TC-LY30e the foot is '+fw+' wide, so the row has '+want.length+' buttons ['+got.join(', ')+'], '+f.row.map(x=>x.w).join(', ')+' wide; the More sheet '+(sh&&sh.analyze?'carries':'does not carry')+' Analyze this line; every button of the two rows is 44 tall and at least 44 wide (the narrowest '+Math.min(...all.map(x=>x.w))+')',{got,want,sh});
@@ -106,7 +106,7 @@ async function tactics(b,c){for(const [name,n,next,re] of [['Tactics',13,'Next m
       for(let k=0;k<n;k++){ms.push(await read(b,c));K.push(await b.page.evaluate(COL));if(k<n-1){await b.page.evaluate((nx)=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')===nx&&x.getBoundingClientRect().width>1);if(e)e.click();},next);await b.settle(260);}}}catch(e){err=short(e);}
     const inOrder=K.filter((k,i)=>{const m=re.exec(k.cnt);return m&&+m[1]===i+1;}).length,k0=K[0];
     say(!err&&inOrder===n&&!!k0.bar&&k0.crow.length===3,T+'TC-LY30a all '+n+' were read in order ('+inOrder+'), each with the board beside its column',{err,cnt:K.map(k=>k.cnt).slice(0,3)});if(!ms.length||!k0||!k0.bar)continue;
-    strips(T,c,ms,i=>(name==='Tactics'?'motif ':'idea ')+(i+1));board(T,ms,c.geo==='w568h320'?[3,0,312]:[c.l+3,0,375]);
+    strips(T,c,ms,i=>(name==='Tactics'?'motif ':'idea ')+(i+1));board(T,ms,c.geo==='w568h320'?[3,0,320]:[c.l+3,0,375]);
     const end=(c.geo==='w568h320'?568:c.geo==='w667h375'?667:812)-c.r-8,cw=k0.bar.w,p=k0.crow[0],x=k0.crow[2],words=cw>=330;
     say(Math.abs(k0.bar.r-end)<=0.6&&!!p&&!!x&&p.words===(words?'Previous':'')&&x.words===(words?'Next':'')&&[p,x].every(q=>Math.abs(q.h-44)<=0.5&&q.w>=43.5),T+'TC-LY30g the column is '+cw+' wide and ends at '+k0.bar.r+' (8 before '+(c.r?'the strip':'the window\'s edge')+': '+end+'), so Previous and Next show '+(words?'their words':'their triangles alone')+': "'+(p&&p.words)+'" and "'+(x&&x.words)+'", '+(p&&p.w)+' and '+(x&&x.w)+' wide',{bar:k0.bar,p,x});}}
 
