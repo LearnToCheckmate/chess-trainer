@@ -3568,7 +3568,7 @@ As a player reading the review of a move I played well, I am told the main thing
 - "So it has to move" is said only of a piece that really has to: not in check, not pinned, and moved by the best answer. (TC-RV82b)
 - A check is called a check, with what it does: "It gives check, and their king has to go to e7." (TC-RV82d)
 - What the move takes comes first, also in a Great move, and "If they take, ..." follows only when that line ends in a capture, a check or mate. (TC-RV82e)
-- When the sentence on the slip before named what this move threatens, the move itself says it too: "It threatens 23.Rxh3, which wins their queen." (TC-RV82f)
+- When the sentence on the slip before named what this move threatens or attacks, the move itself says it too: "It threatens 23.Rxh3, which wins their queen.", "It attacks your queen on d3 and knight on f3 at once". A swap on two squares is called one: "It takes their queen in return." (TC-RV82f, TC-RV82l)
 - No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. With nothing to say, the sentence stops after the verdict. (TC-RV82g)
 - "The only good move" is said when it is the only one; else "The best move by far" or "A great move". (TC-RV82h)
 - My grades stay as they were. (TC-RV82i)
