@@ -341,3 +341,4 @@
 453	452	raise	2026-12-24	557	build__1797783639411	B15: SC4 Photo to board and Ask why reach Gemini from the owner's account only (gate 569; not run in a browser)	-	4111fcfb4c3a
 454	453	raise	2026-12-24	557	build__1797783639411	B5: LS34 a lesson's note shows whole on his phone (the bubble grows to under the top row, closes its lines up, a longer note gets more; gate 558)	-	83d537793324
 455	454	raise	2026-12-24	557	build__1797783639411	B12: WB4 moving to a new address keeps saved progress (gate 514: node lines 13 of 13; no browser run)	-	c2ff9abbb701
+456	455	raise	2026-12-24	557	build__1797783639411	B20: RV80 share a move or a whole review as a picture (gate 584: its Node lines 19 of 19; not run in a browser yet)	-	458d2c8c9003

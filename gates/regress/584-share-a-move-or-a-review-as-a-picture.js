@@ -43,6 +43,7 @@
 // added (#432). The share list is a stand-in for navigator.share that keeps what it was handed and whether the tap that asked was still being handled.
 // KNOW ITS LIMIT: the stand-in is not a phone. Whether iOS shows the address beside the picture, and whether Safari still counts the tap after the picture is drawn, is
 // read on his phone only (the picture is made and handed over before the handler returns, which is what (e) holds).
+// CONTROL-RECORD: 1c8ab606 2026-12-24 total=19 red=16 scope=env:CT_G584_ONLY=node how=batch 18 RV80, the Node lines against the break 584-the-foot-line-is-small (the foot line drawn at 28 px; chess.jsx 4787e530d11a read through CT_SRC): every model's line red ("Review your own games, free" is 28 px, under 34.6); the precondition, the name line and the result line green. THE TREE BEFORE (2f2179ff's chess.jsx 820083f11f47 by CT_SRC) has no drawing: the precondition red, 1 of 1, and nothing after it runs. The lines that need a browser have had no control run yet: the pairs file's five breaks are theirs.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),zlib=require('zlib');
 const L=require('../lib');const RV=require('../drive/review');const AG=require('../drive/audit-games');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),SRC=process.env.CT_SRC||path.join(ROOT,'chess.jsx');
