@@ -1,0 +1,4 @@
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');const fs=require('fs');
+const lines=fs.readFileSync(W+'chess.jsx','utf8').split('\n');const i0=lines.findIndex(l=>l.startsWith('const PUZZLES=[')),j0=lines.findIndex(l=>l.startsWith('const PZ=PZ_CUR.concat('));const PZ=Function(lines.slice(i0,j0+1).join('\n')+';return PZ;')();
+console.log(PZ.length,Object.keys(E).filter(k=>/pz/i.test(k)).join(' '));let n=0;const re=new RegExp(process.argv[2]||'^(Skewer|Pin)$');
+for(const p of PZ){const l=E.pzLabelOf(p);if(!l||!re.test(l.name))continue;const x=E.pzWon(p);if(!x||p.sol.length!==2||x.length>+(process.argv[3]||80))continue;console.log(p.id,l.name,'tac',l.tac,'|',p.sol.join(' '),'/',p.reply.join(' '),'|',x,'|',p.fen||'');if(++n>40)break;}

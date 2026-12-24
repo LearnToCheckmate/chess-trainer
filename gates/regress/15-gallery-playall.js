@@ -283,7 +283,7 @@ const STATE_CARDS=[{id:'k10',hold:13000},{id:'k8',hold:8000},{id:3,hold:7000},{i
   {id:'A-06',hold:7000}];
 /* RE-PINNED batch 18 QA47, MEASURED on the walk at 375x761 (see claude/agents/qa47-cards-557.md): the captions under which a board is laid out - the
    step's own, or the one still mounted under a list or a sheet (this app keeps several screens mounted). */
-const EXPECT_BOARD=['FST-1','FST-2','FST-3','FST-4','LES-1','LES-2','LES-3','WAI-1','LSL-2','LSL-3','LSL-4','LSL-5','LSL-6','LSL-11','WRD-1','WRD-2','WRD-3','WRD-4','KEP-2','KEP-3','KEP-4','KEP-5','TAC-1','TAC-2','TAC-3','TAC-4','TAC-5','TAC-6','TAC-7','TAC-8','TAC-9','PUZ-1','PUZ-2','PUZ-3','PUZ-4','PUZ-5','PUZ-6','PUZ-7','RDY-1','RDY-2','RDY-3','MIS-2','MIS-3','MIS-4','MIS-5','MOV-1','MOV-2','MOV-3','MOV-4','SHR-1','SHR-2','SHR-3','WHY-1','WHY-2','WHY-3','WHY-4','WHY-5','WHY-6','GIP-1','GIP-2','SWP-1','SWP-2'];
+const EXPECT_BOARD=['FST-1','FST-2','FST-3','FST-4','LES-1','LES-2','LES-3','WAI-1','LSL-2','LSL-3','LSL-4','LSL-5','LSL-6','LSL-11','WRD-1','WRD-2','WRD-3','WRD-4','KEP-2','KEP-3','KEP-4','KEP-5','KEP-6','TAC-1','TAC-2','TAC-3','TAC-4','TAC-5','TAC-6','TAC-7','TAC-8','TAC-9','TAC-10','PUZ-1','PUZ-2','PUZ-3','PUZ-4','PUZ-5','PUZ-6','PUZ-7','PUZ-8','RDY-1','RDY-2','RDY-3','MIS-2','MIS-3','MIS-4','MIS-5','MOV-1','MOV-2','MOV-3','MOV-4','SHR-1','SHR-2','SHR-3','WHY-1','WHY-2','WHY-3','WHY-4','WHY-5','WHY-6','GIP-1','GIP-2','SWP-1','SWP-2','TRB-5','TRB-6','TRB-7','TRB-8','TRB-9'];
 /* THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (#553): a card gets one only if this gate run with it OFF
    (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that check for that card, on a screen where the page legitimately
    scrolls or the board legitimately changes size; the run is named in the reason. The lookup is by the card id read out of the caption. */
@@ -292,7 +292,7 @@ const WALK_EXCUSE={
   LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 670, LSL-8 571, LSL-9 625 over at 375x761 on the card walk of 24 Dec 2026)'},
   MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1086, MIS-6 1086 over at 375x761 on the card walk of 24 Dec 2026)'},
   LIS:{scroll:'the list of your games is longer than a phone and scrolls (LIS-1 1086, LIS-2 826, LIS-3 1677, LIS-4 500, LIS-6 829 over at 375x761 on the card walk of 24 Dec 2026)'},
-  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-1 9364, TRB-2 9364 over at 375x761 on the card walk of 24 Dec 2026)'}
+  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-2 9364, TRB-3 9364, TRB-4 9364 over at 375x761 on the card walk of 24 Dec 2026)'}
 };
 const NO_EXCUSE=(process.env.CT_G15_NO_EXCUSE||'').split(',').map(x=>x.trim()).filter(Boolean);
 const capId=(cap)=>{const m=/\s\d+\/\d+\s\u00b7\s([A-Z][A-Z0-9]*)(?:-\d+)?\s/.exec(String(cap||''));return m?m[1]:null;};   // the caption is '🎬 #553 · 3/5 · AUD · 375x679 ...'
