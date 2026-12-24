@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index e016fc06..ef9ef352 100644
+index b1cf064f..326fbd88 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9190,5 +9190,5 @@ function linkSum(t){let r=0x3FFFF;for(const c of t){r^=LINK_ABC.indexOf(c)<<12;f
+@@ -9198,5 +9198,5 @@ function linkOpen(s){s=String(s||'');if(s.length<6||s.length>LINK_MAX||s[0]!==LI
  const linkSq=(r,c)=>(7-r)*8+c;
  const linkKey=(m)=>(linkSq(m.fr,m.fc)*64+linkSq(m.tr,m.tc))*5+'qrbn'.indexOf(m.promo||'-')+1;
 -const linkMoves=(g)=>{const by=new Map();for(const m of getLegal(g))by.set(linkKey(m),m);return [...by.keys()].sort((a,b)=>a-b).map(k=>by.get(k));};

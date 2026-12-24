@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index e016fc06..e8f72b08 100644
+index b1cf064f..ff6fa922 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9208,5 +9208,5 @@ function linkWrite(G){try{const P=G.positions,N=G.plies.length,q=Math.max(0,Math
-    version or no game. The check is asked first, so a link of any length is refused before a move of it is played. */
- function linkRead(s){try{s=String(s||'');if(s.length<9||s.length>LINK_MAX||s[0]!==LINK_V||!/^[\w-]+$/.test(s))return null;
--  const t=s.slice(4),B=t.slice(0,-1);if(linkSum(LINK_V+t)!==s.slice(1,4))return null;
-+  const t=s.slice(4),B=t.slice(0,-1);
-   let i=0;const bad=()=>{throw new Error('link');},one=()=>i<B.length?LINK_ABC.indexOf(B[i++]):bad(),two=()=>one()*64+one();
-   const h=one(),ply=two();if(h>31)return null;let start=null,fen='',plyBase=0,names=null;
+@@ -9195,5 +9195,5 @@ function linkSum(t){let r=0x3FFFF;for(const c of t){r^=LINK_ABC.indexOf(c)<<12;f
+ const linkSeal=(kind,t)=>t.length+5>LINK_MAX?'':LINK_V+kind+linkSum(LINK_V+kind+t)+t;
+ function linkOpen(s){s=String(s||'');if(s.length<6||s.length>LINK_MAX||s[0]!==LINK_V||!/^[\w-]+$/.test(s))return null;const kind=s[1],t=s.slice(5);
+-  if(linkSum(LINK_V+kind+t)!==s.slice(2,5))return null;return {kind,t};}
++  return {kind,t};}
+ const linkSq=(r,c)=>(7-r)*8+c;
+ const linkKey=(m)=>(linkSq(m.fr,m.fc)*64+linkSq(m.tr,m.tc))*5+'qrbn'.indexOf(m.promo||'-')+1;

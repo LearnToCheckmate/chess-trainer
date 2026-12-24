@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index e016fc06..0a6bbb96 100644
+index b1cf064f..9ec56b82 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9229,5 +9229,5 @@ const linkPgn=(G)=>{const nm=(s,d)=>'"'+(linkClean(s)||d)+'"',m=pgnMovesFrom(G.p
+@@ -9236,5 +9236,5 @@ const linkPgn=(G)=>{const nm=(s,d)=>'"'+(linkClean(s)||d)+'"',m=pgnMovesFrom(G.p
     broke the page could not break it twice. */
  let _linkIn=null;
 -const linkGrab=()=>{try{const m=/^#g=([\w-]*)/.exec(window.location.hash);if(!m)return false;_linkIn=m[1];try{window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);}catch(e){}return true;}catch(e){return false;}};
