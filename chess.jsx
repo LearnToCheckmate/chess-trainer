@@ -11006,7 +11006,7 @@ const headOk=(H,m)=>{if(m.fr===H.m.fr&&m.fc===H.m.fc&&m.tr===H.m.tr&&m.tc===H.m.
 /* why it works, one line, true of the board after it */
 function headWhy(H,m){const g2=makeMove(H.g,m),t=rc2sq(m.tr,m.tc),p=g2.board[m.tr][m.tc],them=opp(H.me);
   if(getStatus(g2)==='checkmate'){const by=fsHit(g2,H.me,fsKing(g2,them));return by.length>1?'Two pieces give check at once, and the king has no square.':'The '+PNAME[fsAt(g2,by[0]).t]+' on '+by[0]+' cannot be taken and the king has no square.';}
-  const x=H.g.board[m.tr][m.tc],by=getLegal(g2).some(o=>o.tr===m.tr&&o.tc===m.tc);
+  const x=H.g.board[m.tr][m.tc],by=getLegal(g2).some(o=>o.tr===m.tr&&o.tc===m.tc);if(!x)return 'It is as good as '+headSay(H.g,H.m).replace(/, check$/,'')+'.';   // a move the puzzle calls as good
   return by?'If they take back, you have won a '+PNAME[x.t]+' for a '+PNAME[p.t]+'.':'Nothing can take your '+PNAME[p.t]+' on '+t+'.';}
 /* where the board stands upright: as on Puzzles (BOARD_AT, the screen's width), but with one row under it, so a short phone has the other row's room for the words - at 320 by 568 six lines over a board of
    the full width */
@@ -11019,19 +11019,22 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
   const [i,setI]=useState(()=>Math.max(0,fresh(n,L))),[pick,setPick]=useState(false);
   const p=L[i]||L[0],H=useMemo(()=>headLine(p,n),[p,n]),told=useMemo(()=>headTold(H),[H]);
   /* st: ask, he follows the moves and answers; look, Show me plays them; run, he was right and the board plays them and his own; done. at: how many moves the board has played; sel, to: the squares he tapped;
-     bad: what the bubble says to a wrong tap; looked, lit: Show me was used, and used again (the answer's two squares); m: his right move; news: what the solve is worth */
+     bad: what the bubble says to a wrong tap; looked, lit: Show me was used, and used again (the answer's two squares); m: his right move; news: the last line after a solve, how far he is */
   const F0={st:'ask',at:0,sel:null,to:null,bad:null,looked:false,lit:false,m:null,news:''};
   const [X,setX]=useState(F0),R=useRef(X);R.current=X;const put=(o)=>{R.current={...R.current,...o};setX(R.current);};
+  const upTo=useRef(0);   // the step that has just opened: Next leads to it
   const tRef=useRef(0),later=(f,ms)=>{clearTimeout(tRef.current);tRef.current=setTimeout(f,ms);};useEffect(()=>()=>clearTimeout(tRef.current),[]);
   const go=(k,j)=>{clearTimeout(tRef.current);R.current=F0;setX(F0);setPick(false);if(k!==n)setN(k);setI(j);};
-  const step=(k)=>go(k,Math.max(0,fresh(k,headList(k,PZ))));
-  const next=()=>{if(R.current.news==='open'){step(n+1);return;}const j=fresh(n,L,i+1);go(n,j>=0?j:i+1<L.length?i+1:Math.max(0,fresh(n,L)));};   /* the next one he has not found; when a step has just opened, its first */
+  const step=(k)=>{upTo.current=0;go(k,Math.max(0,fresh(k,headList(k,PZ))));};
+  const next=()=>{if(upTo.current>n){step(upTo.current);return;}const j=fresh(n,L,i+1);go(n,j>=0?j:i+1<L.length?i+1:Math.max(0,fresh(n,L)));};   /* the next one he has not found; when a step has just opened, its first */
   const men=(at)=>at>n?makeMove(H.g,R.current.m||X.m):at===n?H.g:H.told[at].g,lastOf=(at)=>at>n?X.m:at>0?H.told[at-1].m:null;
   const play=(to,then)=>{const f=()=>{const at=R.current.at;if(at>=to){then();return;}const g=men(at),m=at<n?H.told[at].m:R.current.m,h=makeMove(g,m);put({at:at+1});
       playSfx(isInCheck(h.board,h.turn)?'check':m.castle?'castle':m.promo?'promote':(g.board[m.tr][m.tc]||m.epCap)?'capture':'move');later(f,HEAD_MS);};later(f,300);};
   const show=()=>{const Y=R.current;if(Y.st!=='ask'||Y.to)return;if(Y.looked){put({lit:true,sel:null,bad:null});return;}put({st:'look',looked:true,sel:null,bad:null});play(n,()=>put({st:'ask'}));};
   const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!Y.looked&&!had[k],c=headFound(had,n)+(new1?1:0);
-    const news=new1&&c===HEAD_TEN&&n<HEAD_TOP?'open':Y.looked?'looked':n<HEAD_TOP&&c<HEAD_TEN?String(c):'';
+    const up=n<HEAD_TOP?HEAD_WORD[n+1].toLowerCase()+' moves ahead':'',opens=new1&&c===HEAD_TEN&&!!up,left=!!up&&c<HEAD_TEN,last=i%HEAD_TEN===HEAD_TEN-1;if(opens)upTo.current=n+1;
+    const news=opens?'Ten right: '+up+' is open.':Y.looked?(left?'You had a look, so it does not count toward the ten.':'You had a look, so this one comes again.'):left?(last?'Ten played. ':'')+'After ten right: '+up+'. You have '+c+'.'
+      :last?'Ten played, '+(L.slice(i-HEAD_TEN+1,i).filter(q=>had[headKey(n,q.id)]).length+1)+' of them right without a look.':'';
     put({st:'run',m,sel:null,to:null,bad:null,lit:false,news});if(guest){if(new1)setOwn(o=>({...o,[k]:1}));}else if(onSolve)onSolve(n,p.id,Y.looked,Y.lit);
     play(n+1,()=>{put({st:'done'});if(!R.current.looked)playSfx('solved');});};
   const tap=(s)=>{const Y=R.current;if(Y.st!=='ask'||Y.to||!H)return;const q=fsAt(H.g,s),mine=!!q&&q.c===H.me;
@@ -11058,16 +11061,16 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
     </div>);});
   const board=(x)=>(<div ref={bRef} data-ct="head-board" data-at={X.at} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
   /* the words. While he follows the moves they stay on the page, and the last line is the question, the move he is making, or what was wrong */
-  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land&&!pad,stay=(colW<350?'The board stays. ':'The board stays as it is. ')+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
+  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay=(colW<350?'The board stays. ':'The board stays as it is. ')+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
   const foot=X.bad?(<div data-ct="head-bad" style={{fontWeight:600,color:MVB_INK.bad}}>{X.bad.txt}</div>):(<div data-ct="head-ask" style={blue}>{X.to?'Your move: from '+X.sel+' to '+X.to:X.sel?'Your move: from '+X.sel+' to \u2026':X.lit?'The move is '+headSay(H.g,H.m).replace(/, check(mate)?$/,'')+'.':headAsk(H)}</div>);
   const list=told.map((t,k)=>(<div key={k} data-ct="head-move" style={{fontWeight:700,...(moving&&X.at===k+1?{color:MVB_INK.info}:null)}}>{t}</div>));
-  const news=X.news==='open'?'Ten right: '+HEAD_WORD[n+1].toLowerCase()+' moves ahead is open.':X.news==='looked'?'You had a look, so it does not count toward the ten.':X.news?'After ten right: '+HEAD_WORD[n+1].toLowerCase()+' moves ahead. You have '+X.news+'.':'';
-  const seen=X.st==='done'?(<><div data-ct="head-why">{'This is how the board looks now. '+headWhy(H,X.m)}</div>{news&&<div data-ct="head-news" style={{color:'#55565e',marginTop:4}}>{news}</div>}</>)
+  const seen=X.st==='done'?(<><div data-ct="head-why">{'This is how the board looks now. '+headWhy(H,X.m)}</div>{X.news&&<div data-ct="head-news" style={{color:'#55565e',marginTop:4}}>{X.news}</div>}</>)
     :(X.st==='ask'&&X.looked)?(<><div>This is how the board looks now.</div>{foot}</>)
-    :(<div style={{display:'flex',flexDirection:'column',gap:n<4&&!X.bad?4:0,...(long?{fontSize:13,lineHeight:'15.5px'}:null)}}>{!X.bad&&n<5&&X.st!=='run'&&<div data-ct="head-stay">{stay}</div>}<div>{list}</div>{X.st==='ask'&&foot}</div>);
-  const mate=X.m&&getStatus(makeMove(H.g,X.m))==='checkmate',head=(X.st==='run'||X.st==='done')?(mate?'Right, checkmate.':'Right, you win the '+PNAME[H.g.board[X.m.tr][X.m.tc].t]+'.'):null;
+    :(<div style={{display:'flex',flexDirection:'column',gap:n<4&&!X.bad?4:0,...long}}>{X.bad?foot:n<5&&X.st!=='run'&&<div data-ct="head-stay">{stay}</div>}<div>{list}</div>{X.st==='ask'&&!X.bad&&foot}</div>);
+  const mate=X.m&&getStatus(makeMove(H.g,X.m))==='checkmate',won=X.m&&H.g.board[X.m.tr][X.m.tc],head=(X.st==='run'||X.st==='done')?(mate?'Right, checkmate.':won?'Right, you win the '+PNAME[won.t]+'.':'Right.'):null;
   const topAt=()=>{const u=upRef.current,b=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="head-bar"]');return b?b.getBoundingClientRect().bottom+2:null;},botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="head-foot"]');return f?f.getBoundingClientRect().top-2:null;};
-  const bubble=(side)=>(<MvBubble key={n+':'+i+':'+X.st} ct="head-say" label="In your head" bare small={n===4} ink="ok" head={head} side={side} z={6} topAt={side?undefined:topAt} botAt={botAt}><div role="status">{seen}</div></MvBubble>);
+  const bubble=(side)=>(<MvBubble key={n+':'+i+':'+X.st} ct="head-say" label="In your head" bare small={n===4||colW<350} ink="ok" head={head} side={side} z={6} topAt={side?undefined:topAt} botAt={botAt}>{seen}</MvBubble>);
+  const aloud=(<div role="status" aria-live="polite" style={SR_ONLY}>{X.bad?X.bad.txt:head||''}</div>);   /* the answer for a screen reader; the bubble itself is drawn anew each time */
   const word=(t)=>(<span data-navword="1" style={{fontSize:colW<330?13.5:15,fontWeight:800,lineHeight:1,whiteSpace:'nowrap'}}>{t}</span>),many=top>2;
   const count=(<><span data-ct="head-count-txt" style={{fontSize:pad?17:16,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{(i%HEAD_TEN+1)+' of '+HEAD_TEN}{many&&<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span>}</span><span data-ct="head-count-step" style={{fontSize:pad?13:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{n+' moves ahead'}</span></>);
   const box={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,overflow:'hidden',padding:'0 4px',margin:0,border:'none',fontFamily:'inherit',color:'#fff',boxSizing:'border-box'};
@@ -11080,11 +11083,11 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
       {Array.from({length:HEAD_TOP-1},(_,j)=>j+2).map(k=>{const on=k<=top,c=headFound(had,k);return(<button key={k} data-ct="head-pick-row" data-on={k===n?'1':undefined} disabled={!on} onClick={()=>step(k)} aria-label={HEAD_WORD[k]+' moves ahead, '+(on?c+' right':'closed')} style={{display:'flex',alignItems:'center',gap:8,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:k===n?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:k===n?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:on?'#fff':'rgba(255,255,255,.62)',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:on?'pointer':'default',textAlign:'left'}}>
         <span style={{flex:1,minWidth:0}}>{HEAD_WORD[k]+' moves ahead'}</span><span style={{flexShrink:0,fontSize:13,fontWeight:600,color:'rgba(255,255,255,.62)'}}>{on?c+' right':'after ten right at '+HEAD_WORD[k-1].toLowerCase()}</span></button>);})}</div></div>):null;
   const font={fontFamily:"'Segoe UI',system-ui,sans-serif"},bar=(x)=>(<div data-ct="head-bar" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,boxSizing:'border-box',flexShrink:0,...x}}><TopBack ct="head-back" label="Back to Puzzles" onClick={onBack}/><div data-ct="top-title" style={TOP_TITLE}>In your head</div><TopMenu ct="head-menu" onClick={onMenu}/></div>);
-  if(land)return(<div ref={landRef} data-ct="head-land" style={{width:'100%',...font,display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr) auto',columnGap:12,height:LB}}>{pickEl}
+  if(land)return(<div ref={landRef} data-ct="head-land" style={{width:'100%',position:'relative',...font,display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr) auto',columnGap:12,height:LB}}>{pickEl}{aloud}
       {bar({gridColumn:2,minWidth:0,marginBottom:6})}{board({gridColumn:1,gridRow:'1 / -1',alignSelf:'start'})}
       <div ref={belowRef} data-ct="head-below" style={{gridColumn:2,gridRow:2,minWidth:0,minHeight:0,position:'relative'}}>{bubble(true)}</div>
       <div data-ct="head-foot" style={{gridColumn:2,gridRow:3,minWidth:0,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>{row}</div></div>);
-  return(<div style={{width:'100%',...font}}>{pickEl}
+  return(<div style={{width:'100%',position:'relative',...font}}>{pickEl}{aloud}
     {bar({padding:'0 '+TOP_EDGE+'px',width:'100vw',marginLeft:'calc(50% - 50vw)'})}
     <div ref={upRef} data-ct="head-above" style={{height:pb.up,marginTop:6}}/>
     <div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}><div style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{bubble(false)}</div>{board()}</div>

@@ -3742,6 +3742,18 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 - Whatever I had solved is still solved, and the rank I had is still mine. (TC-PZ24g, TC-PZ24k, TC-PZ24l)
 - For a new player each puzzle counts in the rank it stands in, and in no other. (TC-PZ24f, TC-PZ24h)
 - The tenth solve opens the next rank, as before. (TC-PZ24j)
+### US-R430 In your head: I follow moves I do not see and play the next one
+*Added in batch 18 (#557, builder seat B28), jobs/see-the-board-in-your-head-2026-12-24 (PZ26), from question 313 with its picture and Kunal's answer of 12:07pm ET, 24 Dec 2026: "yes, as drawn". Seeing two moves ahead is what most games turn on, and nothing in the app trained it.*
+As a player who can solve puzzles on a board, I learn to see the board when the pieces have moved in my head only.
+- A row "In your head" stands on the Puzzles page, under the tiles, once I have solved twenty puzzles. Until then I do not see it. (TC-PZ26l)
+- The board stands still. The white bubble says the moves in words, one a line - "White: rook e1 to e8, check", "Black: rook f7 to f8" - and asks: "Now play the mate." The board keeps its full size and the bubble never covers it. (TC-PZ26b, TC-PZ26m, TC-PZ26n, TC-PZ26o)
+- I tap the square the piece stands on now, also where the board shows nothing, and then the square it goes to. Both are framed, and nothing on the board changes until I have answered. (TC-PZ26p)
+- When I am right the moves run on the board and one line says why it works: "The rook on f8 cannot be taken and the king has no square." (TC-PZ26d, TC-PZ26q)
+- When I am wrong the bubble names the square I have wrong and what stands there now - "Nothing stands on e1 now: your rook went to e8." - and the moves stay where I can read them. Every such sentence is true of the board I should have in my head. (TC-PZ26e, TC-PZ26f, TC-PZ26g, TC-PZ26h, TC-PZ26r)
+- Show me plays the moves, once; then I play mine on the board I see. A line I looked at does not count toward the ten. Pressed again, it lights the two squares of the answer. (TC-PZ26s)
+- It begins two moves ahead. Ten right without a look open three, and so on up to six; the count box then lets me choose. A step I have opened is open on my other phone as well. (TC-PZ26i, TC-PZ26k, TC-PZ26t, TC-PZ26u)
+- Ten a set, and every move I am asked for is clear: it mates, or it wins a piece and is the one move that does. The lines are the app's own puzzles. (TC-PZ26a, TC-PZ26c)
+- A line I find is one of the two puzzles of my day, once a day. It gives no points and moves no rank. (TC-PZ26j, TC-PZ26v)
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
 As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.

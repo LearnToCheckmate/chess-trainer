@@ -3454,6 +3454,27 @@ controls are the breaks of gates/pairs/jobs/the-solved-line-says-what-you-won-an
 | TC-PZ23m | US-R366 | Gate 551, IN NODE: 74 of the 123 puzzles called "Winning tactic" have the label their board shows, each held to a rule of the gate's own; 49 keep it. |
 | TC-PZ23o-r | US-R366 | Gate 551 at 375x761, 320x568 and sideways: (o) a tap on the label opens its line in the white bubble, over no square of the board, which keeps its place; the tap area is 44 and the close puts it away; (p) after the solve the line stands under the solved line and can be read to its end; (q) the button "Learn about forks", and after the solve the underlined name, open Tactics at that card, and its arrow and the browser's Back lead to the puzzle as he left it; (r) at 320x568, where the card has no labels, the line is there after the solve. |
 | TC-PZ23s, TC-PZ23z | US-R366 | Gate 551: (s) the Daily puzzle's label has the tap, and its solved line says what was won before its Lichess rating; (z) zero app errors. |
+## Registered at batch 18 from the gate's own source - in your head: the moves come in words
+
+PZ26, jobs/see-the-board-in-your-head-2026-12-24 (question 313, "yes, as drawn", 12:07pm ET, 24 Dec 2026). Gate 613 holds every sentence to a board of its own, played from the words alone. Its controls are the breaks of
+gates/pairs/jobs/see-the-board-in-your-head-2026-12-24.json (in node) and ...--the-page.json (the page). THE PAGE'S LINES (TC-PZ26l to z) ARE WRITTEN AND HAVE NOT RUN.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-PZ26a | US-R430 | Gate 613, IN NODE: the list of puzzles whose last move is clear (it mates, or it wins a piece of which two points or more stay won and no other capture wins as much) is what the rule finds over the whole library, none missing and none too many; how many lines each step has in use, twenty or more at every step, in whole tens. |
+| TC-PZ26b | US-R430 | Gate 613, IN NODE, every line in use at every step: the moves played FROM THE WORDS ALONE on the gate's own board lead to the position the answer is judged on; the man named stands on the first square and can go to the second; "takes" is said where it takes and "check" where it is check, and nowhere else. |
+| TC-PZ26c | US-R430 | Gate 613, IN NODE: the move asked for is legal in that position, is the puzzle's last and is clear by the gate's own count, and the question asks for what it does ("Now play the mate.", "Now win a rook."), with "You are Black." where he plays Black. |
+| TC-PZ26d | US-R430 | Gate 613, IN NODE: the line that says why it works is true of the board after it: the man that mates cannot be taken and the king has no square; nothing can take his piece, or what he has won for it. |
+| TC-PZ26e-h | US-R430 | Gate 613, IN NODE, over every line in use: (e) the first tap on each of the 64 squares, (f) every man of his to every square it cannot go to, (g) every legal move that is not the one: what the bubble says is true of the board he should have in his head, and only the right moves are taken as right; (h) each sentence names a square. |
+| TC-PZ26i | US-R430 | Gate 613, IN NODE: two moves ahead is open from the start, the next step opens at ten right without a look and not at nine, one step at a time, up to six. |
+| TC-PZ26j | US-R430 | Gate 613, IN NODE: the marks stand with the solved puzzles and the Journey's count is the same with them and without. |
+| TC-PZ26k | US-R430 | Gate 613, IN NODE: what two phones found is put together by the account's rule for solved puzzles and on moving to a new address, so a step open on one is open on both. |
+| TC-PZ26l-n | US-R430 | Gate 613 at 375x761, 320x568, 375x667, sideways and on an upright iPad: (l) the row is on the Puzzles page from twenty solved puzzles on and not at nineteen, and opens the page; (m) the board is full and whole, the bubble lies on none of its squares, one row of three boxes under it, nothing scrolls; (n) the bubble says the line's own moves, one a line, and asks. |
+| TC-PZ26o | US-R430 | Gate 613 at the same sizes: at four moves ahead six lines, and at six moves ahead seven, stand in the bubble with nothing to scroll and the board where it was. |
+| TC-PZ26p-q | US-R430 | Gate 613: (p) a tap on a square that is empty on the board and full in his head frames it, and the men on the board are the same until he has answered; (q) then the moves run, the board stands as after his move, the bubble says it is right and why; Again and Next. |
+| TC-PZ26r-s | US-R430 | Gate 613: (r) a wrong first tap and a wrong move each name a square, with the moves still there; (s) Show me plays the moves, a right answer after it does not count toward the ten, and pressed again it lights the answer. |
+| TC-PZ26t-u | US-R430 | Gate 613: (t) the tenth right opens three moves ahead, a new start of the app stands there, and the count box lists the steps; (u) on a phone that was never used, signed in to an account with ten right, three moves ahead is open. |
+| TC-PZ26v-z | US-R430 | Gate 613: (v) a line found is one of the day's two puzzles, once a day, and moves no points, streak or count; (w) the arrow and the browser's Back lead to the Puzzles page; (z) zero app errors. |
 ## Registered at batch 18 from the gate's own source - Novice opens with the simplest boards
 
 PZ24, jobs/novice-opens-with-the-simplest-boards-2026-12-23 (the second app audit, finding B3-11). Its controls are the app before the change, on the two parts that need no browser, and the four breaks of
