@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6589,7 +6589,7 @@
+@@ -6594,7 +6594,7 @@
  const spotHis=(cp,side)=>Math.max(-1000,Math.min(1000,side==='b'?-cp:cp));   // a number from White's side as his, a mate as ten pawns
  const spotNear=(v,side)=>!!v.alt&&typeof v.cp2==='number'&&spotHis(v.cp,side)-spotHis(v.cp2,side)<=SPOT_NEAR;   // the second move is as good
- function spotDeal(rows,reads,openings,had){const R=(rows||[]).slice(0,SPOT_READ),P=new Map(),by={};
--  for(const r of R)for(const q of (reads[r.k]&&reads[r.k].m)||[]){if(!q[5]||q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;(by[q[3]]||(by[q[3]]=new Set())).add(r.k);
+ function spotDeal(rows,reads,openings,had,c){const R=(rows||[]).slice(0,SPOT_READ),P=new Map(),by={};
+-  for(const r of R)for(const q of (reads[r.k]&&reads[r.k].m)||[]){if(!q[5]||!spotMisses(r,q,c,openings))continue;(by[q[3]]||(by[q[3]]=new Set())).add(r.k);
 +  for(const r of R)for(const q of (reads[r.k]&&reads[r.k].m)||[]){if(!q[5]||spotOwn(r,q[0],openings))continue;(by[q[3]]||(by[q[3]]=new Set())).add(r.k);
      let p=P.get(q[5]);if(!p)P.set(q[5],p={fen:q[5],san:q[3],loss:0,at:[]});p.loss=Math.max(p.loss,q[2]);if(!p.at.some(x=>x[0]===r.k))p.at.push([r.k,q[0],r.at]);}
    const old=(p)=>had&&had(p.fen)?1:0,A=[...P.values()].sort((a,b)=>(old(a)-old(b))||(b.at.length-a.at.length)||(by[b.san].size-by[a.san].size)||(b.loss-a.loss)||(a.fen<b.fen?-1:1)),out=[],n={},g={};

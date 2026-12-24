@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16066,7 +16066,7 @@
+@@ -16071,7 +16071,7 @@
            // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
            if(!isMate){const _fl=finishLine(ng,4);
              if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl,ng);}
