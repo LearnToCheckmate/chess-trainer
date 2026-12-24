@@ -61,8 +61,10 @@ service cloud.firestore {
           && request.resource.data.status == 'active'
           && !apart(me(), seatUid(resource.data, 'w')) && !apart(me(), seatUid(resource.data, 'b'));   // ON8 (the empty seat is nobody, and nobody has blocked anybody)
       }
-      // chat: append-only, one message at a time, written under the writer's own uid; a player may also REMOVE lines (account deletion
-      // scrubs its own chat). The writer's uid is checked; the name beside it is the writer's own client's word, length-limited.
+      // chat: append-only, one message at a time, written under the writer's own uid. The writer's uid is checked; the name beside it is the writer's own client's word, length-limited. Lines come
+      // out in one way only: whoever deletes the account takes their own along, in the write that leaves "Deleted player" in their seat. AO-18 (the final read of batch 18): any write that only made the
+      // list shorter was taken, so either player could take out the other's messages, or their own insults a second later, and what a report says could not be looked up. A rule cannot look at each line that
+      // goes, so a changed client may still take the other's along - as "Deleted player", which its seat then stays (stays).
       function chatOk() {
         let o = resource.data.get('chat', []);
         let n = request.resource.data.get('chat', []);
@@ -71,8 +73,10 @@ service cloud.firestore {
           || (n is list && n.size() <= 500
               && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
                    && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
-               || (added.size() == 0 && n.size() < o.size())));
+               || (added.size() == 0 && n.size() < o.size() && (leaves('w') || leaves('b')))));
       }
+      function leaves(s) { return seatUid(resource.data, s) == me() && request.resource.data[s].get('name', '') == 'Deleted player'; }
+      function stays(s) { return !renames(s) || !(resource.data.get(s, null) is map) || resource.data[s].get('name', '') != 'Deleted player'; }
       // a seat keeps its player. One exception (batch 18 AC14): whoever deletes the account takes the user ID out of their OWN seat of a
       // started game. The seat then reads "Deleted player" and is nobody's; it cannot be filled again (isJoin wants a waiting game).
       function keepsSeat(s) {
@@ -103,7 +107,7 @@ service cloud.firestore {
       // chosen and the creation time never change, a started game never goes back to waiting, and chat follows chatOk.
       function isPlayerUpdate() {
         return isPlayerOf(resource.data)
-          && keepsSeat('w') && keepsSeat('b')
+          && keepsSeat('w') && keepsSeat('b') && stays('w') && stays('b')
           && (!('w' in changed()) || seatUid(resource.data, 'w') == me())
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed()) && !('tc' in changed())
@@ -298,7 +302,7 @@ service cloud.firestore {
     // ── reports/{reporter}_{day}_{1 to 5} (ON8, batch 18): A PLAYER REPORTS ANOTHER. It goes where the feedback notes go - this database, read by Kunal in the
     // Firebase console (Firestore > reports), which these rules do not stop - and nobody else can read, change or delete one, not even its sender.
     // {by, byName, who, whoName, why, code, said, at, build, status}: who reports, whom, what is wrong ('words', 'hate', 'name' or 'other'), the game's code
-    // ('' from the Friends list), its last messages as text (the game itself, games/{code}, has them as they were written), when, the app's build, 'open'.
+    // ('' from the Friends list), its last messages as text (the game itself, games/{code}, has them as they were written, for as long as both accounts are there), when, the app's build, 'open'.
     // ONE ACCOUNT CANNOT FLOOD IT: the document's name is the sender, the day (UTC, as this server has it: 2026-12-24, 2027-1-5) and a number from 1 to 5,
     // and a name that is taken cannot be written again. So five a day, whatever a changed client does.
     match /reports/{id} {

@@ -94,6 +94,16 @@ test('games: chat is append-only under your own uid', async () => {
   await assertSucceeds(updateDoc(doc(as('u-a'), 'games/G1'), {chat: arrayUnion({uid: 'u-a', name: 'A', text: 'hi', t: 1})}));
   await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {chat: arrayUnion({uid: 'u-b', name: 'B', text: 'I resign', t: 2})}));
   await assertFails(updateDoc(doc(as('u-x'), 'games/G1'), {chat: arrayUnion({uid: 'u-x', name: 'X', text: 'spam', t: 3})}));
+  // AO-18 (batch 18, the final read): no line comes out, neither the other's nor one's own, but with the seat, when the account is deleted; and "Deleted player" is not given another name again
+  const a1 = {uid: 'u-a', name: 'A', text: 'hi', t: 1}, b1 = {uid: 'u-b', name: 'B', text: 'you idiot', t: 2};
+  for (const gone of [{uid: 'u-b', name: 'Deleted player', photo: ''}, {uid: '', name: 'Deleted player', photo: ''}]) {   // as the live app leaves its seat, and as this one does
+    await seed((db) => setDoc(doc(db, 'games/G1'), game({chat: [a1, b1]})));
+    for (const chat of [[a1], [b1], []]) await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {chat}));
+    await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {chat: [a1], b: {uid: 'u-b', name: 'Bert', photo: ''}}));
+    await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {chat: [a1], b: gone}));                                   // the other player's seat
+    await assertSucceeds(updateDoc(doc(as('u-b'), 'games/G1'), {chat: [a1], b: gone, updatedAt: 3}));
+    await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {b: {uid: 'u-b', name: 'B', photo: ''}}));
+  }
 });
 test('games: seats cannot be swapped and a player may rewrite only their own seat', async () => {
   await seed((db) => setDoc(doc(db, 'games/G1'), game()));

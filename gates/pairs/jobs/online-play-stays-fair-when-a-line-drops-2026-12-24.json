@@ -143,6 +143,14 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "a-line-comes-out-of-the-chat",
+   "patch": "breaks/622-a-line-comes-out-of-the-chat.diff",
+   "why": "firestore.rules: any write that only makes the chat shorter is taken, as it was: a player takes his insults out a second after he sent them, or the other's messages",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300

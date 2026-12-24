@@ -44,6 +44,7 @@
 //                 one that is counted is not brought up again; the list of his games is refused, not empty, where it cannot be read
 //        TC-PL18ae WHAT ANOTHER APP HAS WRITTEN: the rules refuse a record, a number or a sentence in the place of a name, a move, a result, a clock or a tournament's status, and take every write of the two apps; in
 //                 a game that has such a thing in it already the other can still resign; and what the page hands on is of the kinds the app takes, with as many moves as the record has
+//        TC-PL18ag THE CHAT STAYS AS IT WAS WRITTEN: neither player can take a line out, the other's or his own; a deleted account takes its own along, and leaves "Deleted player" in its seat
 //        TC-PL18l the invite is sent from another app and the friend is in before he is back: his clock starts when his phone shows him the game, on both phones, whichever side he has
 //        TC-PL18j beside the older app: a whole game either way round; a late move of the new one does not cost the old one his clock; an old phone whose clock is 5 seconds ahead loses them once, not every move
 //        TC-PL18k ... and by the rules an old phone that wakes up, or mates too late, changes nothing
@@ -58,8 +59,10 @@
 //        TC-PL18ac his games cannot be read: "Your games could not be loaded." and Try again, which brings them
 //        TC-PL18ad the app opened again: on Home the card says that it is his move in the game he was in, and Go to the game puts it up; one that has ended meanwhile is told in a line, whole on the screen, and is
 //                 counted in his rating
+//        TC-PL18af (once, at the first size; the alerts on by their switch) one game over days is open and he taps the alert of another with as many moves: that one's board stands under its names, and his move
+//                 goes into it; a premove he had set in the first is not played in the second
 //        TC-PL18s zero app errors
-// ENV: CT_G622_ONLY=node,screen runs one block (a narrowed run says so and is never the whole gate), CT_G622_GEO=<size> one size of block screen, CT_G622_SHOT=<path> keeps its pictures. CT_SRC=<file> the chess.jsx, CT_INDEX=<file> the index.html, CT_RULES=<file> the rules of block node;
+// ENV: CT_G622_ONLY=node,screen,tapped (tapped: TC-PL18af alone) runs one block (a narrowed run says so and is never the whole gate), CT_G622_GEO=<size> one size of block screen, CT_G622_SHOT=<path> keeps its pictures. CT_SRC=<file> the chess.jsx, CT_INDEX=<file> the index.html, CT_RULES=<file> the rules of block node;
 // block screen's control is the bundle (CT_APP).
 if(process.env.CT_SRC)process.env.CT_EXTRACT_ALLOW_STALE='1';
 const L=require('../lib'),fs=require('fs'),path=require('path'),B=require('../drive/bridge'),R=require('../drive/rules'),E=require('../engine-extract.js');
@@ -243,6 +246,13 @@ async function node(){const T='node ';
       WANT='string string undefined; liststringstringstring; liststringstringnumber; objectundefinedundefined; null; undefined; undefined; undefined; null; undefined';let ran='';try{const H=E.onlineHand(()=>at);H.hear(Object.assign({},og,{id:ID}),'b');H.look(P.C,Object.assign({},og,{id:ID}),()=>E.initGame());E.onlineBack(ls,vi,at,[]);E.onlineEndSay(og,'b');ran='yes';}catch(e){ran=String(e.message);}
     if(kinds(og)!==WANT||kinds(ls.find(x=>x.id===ID))!==WANT||ls.length!==2||J((ls.find(x=>x.id==='GOOD1')||{}).chat)!=='[]'||t(og.rtc)!=='null'||t(og.rtcC_w)!=='list'||J((ts||[]).map(x=>x.id).sort())!=='["bad3","ok"]'||ran!=='yes')bad.push(['handed on',kinds(og),ls.map(kinds),t(og&&og.rtc),(ts||[]).map(x=>x.id),ran]);
     L.say(!bad.length,T+'TC-PL18ae what another app has written: the rules refuse '+(no.length+5+1+6)+' writes of the wrong kind ('+(went.length+mk.length+(join?1:0)+tour.length)+' went through) and take the '+16+' the apps make ('+(yes.length?'refused: '+yes.join(', '):'none refused')+'); in a game that has a record as a name the other can still resign ('+still+'); and the page hands on texts, lists and numbers, three moves for the three of the record, and leaves out two of four tournaments',bad.slice(0,5));}
+  // (ag) the chat stays as it was written
+  {const bad=[],out=[],W1={uid:WU.uid,name:'Kunal',text:'hi',t:1},B1={uid:BU.uid,name:'Sam',text:'you idiot',t:2},w=await world({docs:{['users/'+BU.uid]:{games:[ID],ctProgress:{ct_elo:'800'}}},doc:{chat:[]}}),texts=()=>w.G().chat.map(c=>c.text).join(' | ')||'nothing',k=w.K.P.sdk,up=(d)=>soon(k.updateDoc(k.doc({},'games',ID),d).then(()=>'taken',e=>'refused '+e.code));
+    await w.W.P.C.gameChat(ID,W1);await w.K.P.C.gameChat(ID,B1);await B.settle(12);const both=texts(),own=await up({chat:[W1]}),his=await up({chat:[B1]}),all=await up({chat:[]}),name=await up({chat:[W1],b:{uid:BU.uid,name:'Bert',photo:''}});
+    if(both!=='hi | you idiot'||texts()!==both||[own,his,all,name].some(r=>r!=='refused permission-denied'))bad.push(['taken out',both,own,his,all,name,texts()]);
+    const r=await soon(w.K.P.C.deleteAccount().then(x=>x&&x.ok?'done':J(x),e=>'refused '+(e.code||e.message)));await B.settle(40);await B.sleep(30);const after=texts(),seat=w.G().b,back=await up({b:{uid:BU.uid,name:'Bert',photo:''}});if(after!=='hi'||seat.name!=='Deleted player'||seat.uid!==''||!/^refused/.test(back))bad.push(['deleted',r,after,seat,back]);
+    out.push('two messages ("'+both+'"): his own out: '+own+', the other\'s: '+his+', with a new name: '+name+'; he deletes his account: "'+after+'" is left, and his seat reads "'+seat.name+'"');
+    L.say(!bad.length,T+'TC-PL18ag no line comes out of a game\'s chat but with the account that wrote it ('+out.join('; ')+')',bad);}
   // (l) the invite goes out from another app
   {const out=[],bad=[];for(const host of ['w','b'])for(const oldFriend of [false,true]){const fr=host==='w'?'b':'w',HU=host==='w'?WU:BU,FU=host==='w'?BU:WU,w=await world({doc:{status:'waiting',moves:[],clk:{w:60000,b:60000},tc:{kind:'live',label:'1 min',init:60,inc:0},[fr]:null},[fr]:{late:true,old:oldFriend}}),H0=host==='w'?w.W:w.K,F0=host==='w'?w.K:w.W;
       await w.tick(5);await w.sleep(H0);await w.tick(3);await F0.join();await B.settle(12);if(host==='b'){await w.tick(2);F0.tap('e4');await B.settle(16);}await w.tick(40);await w.wake(H0);const mine=H0.left(host);await w.tick(2);const seen=F0.left(host);await w.tick(38);H0.tap(host==='w'?'e4':'e5');await B.settle(16);await w.tick(2);const g=w.G();
@@ -275,6 +285,17 @@ const LOOK=(b)=>b.page.evaluate(()=>{const txt=(e)=>e?(e.innerText||e.textConten
   const lost=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^You lost$/.test((d.innerText||d.textContent||'').trim())&&d.getBoundingClientRect().height>0);
   return {his:clk('pbar-bottom'),other:clk('pbar-top'),info:i?txt(i).replace(/\s*\u2715$/,''):null,box:r?{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),fs:parseFloat(getComputedStyle(i).fontSize),cut:i.scrollWidth>i.clientWidth+1||i.scrollHeight>i.clientHeight+1}:null,card:lost?txt(lost)+' '+txt(lost.nextElementSibling):null,vw:innerWidth,vh:innerHeight};});
 const PIECE=(b,sq)=>b.page.evaluate((sq)=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return !!g.children[(8-(+sq[1]))*8+'abcdefgh'.indexOf(sq[0])].querySelector('img');},sq);
+// two games over days, both his as White; what a tap on an alert says to the open app (gates/regress/582 has the whole of the alerts)
+const TWO=(moves)=>{const me={uid:'u-me',name:'Robin',photo:''},now=Date.now(),g=(code,opp,m)=>({code,status:'active',moves:m,result:null,chat:[],tc:{kind:'corr',days:3,label:'3 days'},clk:null,createdAt:now-9e6,updatedAt:now-6e4,moveAt:now-6e4,w:me,b:{uid:'u-'+opp,name:opp,photo:''}}),GS={AAAAA:g('AAAAA','Sam',moves[0]),BBBBB:g('BBBBB','Ann',moves[1])};let cur=null;window.__two=[];
+  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async(c)=>({id:c,color:'w'}),gameWatch(id,cb){cur=id;setTimeout(()=>{if(cur===id)cb(JSON.parse(JSON.stringify(GS[id])));},40);return ()=>{};},gameLeave(){cur=null;},gamePush:async(id,d)=>{window.__two.push([id,d.moves&&d.moves.join(' ')]);return true;},gameLate:async()=>true,alertsState:async()=>({move:true,ask:true,streak:false})};
+  const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
+  try{const t=new EventTarget();t.ready=new Promise(()=>{});t.register=async()=>({});Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:t});}catch(e){}};
+async function tapped(geo){const {standIn}=require('../drive/stand-in-account'),T='screen '+geo+' ',bad=[],out=[];
+  for(const [what,moves,pre] of [['his move in both',[['e4','e5','Nf3','Nc6'],['d4','d5','c4','e6']],false],['their move in both, and a premove in the first',[['e4','e5','Nf3'],['d4','d5','c4']],true]]){const b=await L.launch({geo,name:'g622-tap-'+geo,store:{ct_alertson:'1'}});await standIn(b.ctx,TWO,moves);
+    try{await b.open('index.html?g=AAAAA');await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).catch(()=>{});await b.settle(600);const a=[await PIECE(b,'e4'),await PIECE(b,'d4')];if(pre)await b.move('b1','c3',400);
+      await b.page.evaluate(()=>{navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{kind:'alert',open:'move',code:'BBBBB'}}));});await b.settle(1500);const s=await b.page.evaluate(()=>{const t=(document.body.innerText||'');return {ann:/\bAnn\b/.test(t),sam:/\bSam\b/.test(t)};}),z=[await PIECE(b,'e4'),await PIECE(b,'d4'),await PIECE(b,'c4'),await PIECE(b,'b1')];if(!pre)await b.move('b1','c3',600);const sent=await b.page.evaluate(()=>window.__two);
+      const want=pre?'[]':'[["BBBBB","d4 d5 c4 e6 Nc3"]]';out.push(what+': the second\'s board ('+(z[1]&&z[2]&&!z[0]?'yes':'NO')+'), sent '+J(sent));if(!(a[0]&&!a[1]&&s.ann&&!s.sam&&!z[0]&&z[1]&&z[2]&&z[3]&&J(sent)===want&&!b.errs.length))bad.push([what,a,s,z,sent,b.errs.slice(0,2)]);}catch(e){bad.push([what,String(e&&e.message||e).split('\n')[0].slice(0,200)]);}await b.close();}
+  L.say(!bad.length,T+'TC-PL18af from one game over days to another with as many moves, by its alert: '+out.join('; '),bad);}
 async function screen(geo){const {standIn}=require('../drive/stand-in-account'),b=await L.launch({geo,name:'g622-'+geo,store:{}});await standIn(b.ctx,CLOUD);const T='screen '+geo+' ';const V=(f,a)=>b.page.evaluate(([f,a])=>{window.__on622[f](a);},[f,a]);
   const whole=(x)=>!!x&&x.box&&x.box.l>=0&&x.box.r<=x.vw&&x.box.t>=0&&x.box.b<=x.vh&&x.box.fs>=12&&!x.box.cut,box=(x)=>x&&x.box?x.box.l+' to '+x.box.r+' of '+x.vw+', letters of '+x.box.fs+(x.box.cut?', CUT':''):'nothing there';
   try{await b.open('index.html?g=ABCDE');const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);await b.settle(300);const a=await LOOK(b);
@@ -305,6 +326,7 @@ async function screen(geo){const {standIn}=require('../drive/stand-in-account'),
   L.say(b.errs.length===0,T+'TC-PL18s zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();}
 L.run(async()=>{
   if(on('node'))await node();
-  if(on('screen'))for(const g of (process.env.CT_G622_GEO||'kunal761,se').split(','))await screen(g);
+  if(on('screen')){const geos=(process.env.CT_G622_GEO||'kunal761,se').split(',');for(const g of geos)await screen(g);}
+  if(on('screen')||on('tapped'))await tapped((process.env.CT_G622_GEO||'kunal761').split(',')[0]);
   if(ONLY.length)L.note('NARROWED to '+ONLY.join(', ')+' (CT_G622_ONLY): not the whole gate');
 },'622-online-play-stays-fair-when-a-line-drops');
