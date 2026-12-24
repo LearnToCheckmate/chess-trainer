@@ -1,9 +1,0 @@
-diff --git a/chess.jsx b/chess.jsx
-index cad2444..7e5dcda 100644
---- a/chess.jsx
-+++ b/chess.jsx
-@@ -20396,3 +20396,3 @@ function AppMain(){
- 
--          <div className={_setSd?'scroll':undefined} style={{..._sg(1),..._sdAt(1,scanOn?_sdR:_sdR+' / span 3' /* batch 18 SC4: sideways, with no scan card under them, the six tiles have the left half down to its foot (no empty band beside Start game) */,{marginTop:8,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateRows:'16px minmax(56px,1fr) minmax(56px,1fr)',rowGap:_sdG,maxHeight:272}),...(((_sw2&&vp.h<420&&opponent==='online')||(_psN&&!botPick&&opponent!=='human'))?{gridRow:'span 2'}:null) /* #554 B2 AUD-R22: sideways on a phone the online sheet's Time row sits beside the opponent tiles, not under them (the online column had three rows to the tiles' one) */}}>
-+          <div className={_setSd?'scroll':undefined} style={{..._sg(1),..._sdAt(1,_sdR /* batch 18 SC4: sideways, with no scan card under them, the six tiles have the left half down to its foot (no empty band beside Start game) */,{marginTop:8,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateRows:'16px minmax(56px,1fr) minmax(56px,1fr)',rowGap:_sdG,maxHeight:272}),...(((_sw2&&vp.h<420&&opponent==='online')||(_psN&&!botPick&&opponent!=='human'))?{gridRow:'span 2'}:null) /* #554 B2 AUD-R22: sideways on a phone the online sheet's Time row sits beside the opponent tiles, not under them (the online column had three rows to the tiles' one) */}}>
-             <div style={{...SEC_LABEL,marginBottom:_setSd?0:8,...(_setSd?{lineHeight:'16px'}:null)}}>Opponent</div>
