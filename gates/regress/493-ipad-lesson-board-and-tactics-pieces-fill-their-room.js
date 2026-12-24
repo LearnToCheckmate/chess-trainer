@@ -26,8 +26,10 @@
 //  TC-LY33i (upright phones) Tactics' board stands where Puzzles' stands on the same screen (within 1): 226 on his phone, and 138 at 320x568, where the height decides (it was
 //           132 against Puzzles' 138). DENOMINATOR: both boards were read. On an iPad from its icon Puzzles' own board is not at Tactics' height yet (807 wide at 243: its top
 //           block keeps 207 under the inset) - that is the job for one rule on an upright iPad (LY37), so this pair is read on phones.
-//  TC-LY33f (tablets and the computer window) on Tactics and on Strategy every piece is 90 percent of its square or more and inside it.
-//  TC-LY33g (phones) nothing changed: the pieces are 37 on both tabs and the lesson's board is the screen's width.
+//  TC-LY33f (every size) on Tactics and on Strategy a piece is the size it is on every other board: its square drawn 1.06, centred on it. [Batch 18 B14, 24 Dec 2026: the orchestrator laid the finished
+//           screens beside the pictures Kunal approved - a piece was 37 wide in a square of 46.9 on his phone, where every other board draws it 49.7. The line held 90 percent and more on tablets, and
+//           37 on phones, and asked that a piece keep inside its square; a square drawn 1.06 stands 1.4 over each edge there, as on Puzzles.]
+//  TC-LY33g (upright phones) those are Puzzles' own pieces on the same screen, to the tenth of a point; the lesson's board is the screen's width.
 //  TC-LY33h zero app errors.
 // Geometries: w820h1180 (his finding's iPad, in the browser), w820h1180r (the same iPad from its Home Screen icon: real insets 24 and 20), w700h1000 (a smaller
 // tablet, so a size written down for one iPad is caught), w1180h820 and w1360h900 (the pieces, on the job's other two screens), and the phones kunal761, se
@@ -44,7 +46,7 @@ const read=()=>{const f=(x)=>Math.round(x*100)/100;const vis=(e)=>{const r=e.get
   const b=g.getBoundingClientRect(),R=document.getElementById('root');
   // the squares are the grid's cells that are an eighth of it; a piece is the picture in one
   const cells=[...g.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-b.width/8)<1&&Math.abs(r.height-b.width/8)<1&&e.parentElement&&Math.abs(e.parentElement.getBoundingClientRect().width-b.width)<3;}).slice(0,64);
-  const pcs=[];for(const c of cells){const q=c.getBoundingClientRect();for(const p of c.querySelectorAll('img,svg')){if(!vis(p))continue;const r=p.getBoundingClientRect();if(r.width<q.width*0.25)continue;pcs.push({w:f(r.width),h:f(r.height),part:f(Math.max(r.width,r.height)/q.width),in:r.left>=q.left-0.5&&r.right<=q.right+0.5&&r.top>=q.top-0.5&&r.bottom<=q.bottom+0.5});break;}}
+  const pcs=[];for(const c of cells){const q=c.getBoundingClientRect();for(const p of c.querySelectorAll('img,svg')){if(!vis(p))continue;const r=p.getBoundingClientRect();if(r.width<q.width*0.25)continue;pcs.push({w:f(r.width),h:f(r.height),part:Math.round(Math.max(r.width,r.height)/q.width*1000)/1000,off:f(Math.max(Math.abs(r.left+r.right-q.left-q.right),Math.abs(r.top+r.bottom-q.top-q.bottom))/2)});break;}}
   const nm=(e)=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.innerText||'').replace(/\s+/g,' ').trim();
   const btn=[...document.querySelectorAll('button')].filter(vis).map(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {n:nm(e).slice(0,40),l:f(r.left),t:f(r.top),r:f(r.right),b:f(r.bottom),h:f(r.height),owns:!!h&&(h===e||e.contains(h))};});
   // the words that stand over the board: the lesson's note (its bubble or its box), found by the text node that carries the move or 'Your move'
@@ -62,10 +64,11 @@ L.run(async()=>{
     try{await D.states.tactics(b);await b.settle(700);tac=await b.page.evaluate(read);await shot('tactics');await b.tapText(/^Strategy$/,{wait:700});str=await b.page.evaluate(read);}catch(e){L.note(P+'Tactics: '+String(e.message||e).slice(0,140));}
     if(PIECES.includes(geo)){const T=[['Tactics',tac],['Strategy',str]];
       for(const [n,m] of T){const p=m?m.pcs:[];
-        if(!phone)L.say(!!m&&m.cells===64&&p.length>=3&&p.every(x=>x.part>=0.9&&x.in),P+'TC-LY33f on '+n+' every piece fills its square: '+p.length+' pieces, '+span(p)+' of a square of '+(m?Math.round(m.board.w/8*10)/10:'-')+(p.every(x=>x.in)?'':', NOT all inside it'),{board:m&&m.board,pcs:p.slice(0,4)});
-        else L.say(!!m&&m.cells===64&&p.length>=3&&p.every(x=>Math.abs(x.w-37)<=0.5&&x.in),P+'TC-LY33g on '+n+' the pieces are the 37 they were: '+p.length+' pieces, '+(p.length?Math.min(...p.map(x=>x.w))+' to '+Math.max(...p.map(x=>x.w)):'none')+' in a square of '+(m?Math.round(m.board.w/8*10)/10:'-'),{board:m&&m.board,pcs:p.slice(0,4)});}}
+        L.say(!!m&&m.cells===64&&p.length>=3&&p.every(x=>Math.abs(x.part-1.06)<=0.01&&x.off<=0.5),P+'TC-LY33f on '+n+' a piece is its square drawn 1.06, as on every board: '+p.length+' pieces, '+span(p)+' of a square of '+(m?Math.round(m.board.w/8*10)/10:'-')+(p.every(x=>x.off<=0.5)?'':', NOT all centred on it'),{board:m&&m.board,pcs:p.slice(0,4)});}}
     if(phone&&!real){let pz=null;try{await Z.states.train(b);await b.settle(700);pz=await b.page.evaluate(read);}catch(e){L.note(P+'Puzzles: '+String(e.message||e).slice(0,140));}
       const tb=tac&&tac.board,pb=pz&&pz.board;
+      {const wd=(m)=>m&&m.pcs.length>=3?[Math.min(...m.pcs.map(x=>x.w)),Math.max(...m.pcs.map(x=>x.w))]:null,a=wd(tac),s=wd(str),z=wd(pz);
+        L.say(!!a&&!!s&&!!z&&[a,s].every(v=>Math.abs(v[0]-z[0])<=0.1&&Math.abs(v[1]-z[1])<=0.1),P+'TC-LY33g the pieces of Tactics and Strategy are as wide as Puzzles\' on the same screen: '+[a,s,z].map(v=>v?v.join(' to '):'NOT READ').join(', '),{tactics:a,strategy:s,puzzles:z});}
       L.say(!!tb&&!!pb&&tac.cells===64&&pz.cells===64,P+'TC-LY33i DENOMINATOR Tactics\' board and Puzzles\' were both read: '+(tb?tb.w+' at '+tb.t:'none')+' and '+(pb?pb.w+' at '+pb.t:'none'),{tactics:tb,puzzles:pb});
       L.say(!!tb&&!!pb&&Math.abs(tb.t-pb.t)<=1&&Math.abs(tb.w-pb.w)<=1&&Math.abs(tb.l-pb.l)<=1,P+'TC-LY33i Tactics\' board stands where Puzzles\' stands on the same screen: '+(tb?tb.w+' at '+tb.t:'-')+' against '+(pb?pb.w+' at '+pb.t:'-'),{tactics:tb,puzzles:pb});}
     if(LESSON.includes(geo)){const S={};

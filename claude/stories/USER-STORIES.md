@@ -3259,6 +3259,7 @@ As a player on a short phone who just tried the wrong move, I read the card's li
 - While a wrong-try line shows, the card does not fade and nothing in it shows as a part-line. (TC-R299)
 - [Batch 18, B14, 24 Dec 2026] A card as it opens shows whole lines only as well, on Tactics and on Strategy: where a short window leaves its box 56 points (320x520), one line stands whole under the switch with the more tap at its end, and the board gives nothing up for it. (TC-R299)
 - The card's own task shows whole lines only at 320x568, with a more tap that opens all of it in the bubble; the tap's room is kept only on the line it ends (Kunal's pick B on card 80, which TC-R412 read on the wrong-try line until that line left the card). (TC-LY21g3a to d, gate 433)
+- The count box under the board has all the room the words Previous and Next leave it, the same on every motif and idea, so a Strategy idea's title stands on one line under its count wherever it fits: 8 of 18 in this computer's wide letters at his size, about 14 of 18 in his phone's own. The longest keep two lines; no title is cut, none is under 12 points, and no word beside it goes for it. (Batch 18 B14, 24 Dec 2026, the orchestrator's look at the finished screens.) (TC-R555j3h, gate 346)
 
 ### US-R269 On Tactics, Hint shows the hint after a wrong move
 *Added in batch 18 (#557, builder seat B14), jobs/a-tactics-hint-shows-after-a-wrong-move-2026-12-23 (TS5), one of the app audit's plain bugs (A6-01): "After a wrong move a tap on Hint puts the hint in place of the wrong-move line. Today the button lights and nothing shows until a piece is tapped, on all 13 motifs."*
@@ -4105,8 +4106,8 @@ As a player on an iPad, a lesson's board is as big as the screen allows, and the
 - Upright, the lesson's board is the screen's width, as Tactics' is, with both rows under it whole on the screen and no scrolling, in the browser and from the Home Screen icon. (TC-LY33b, TC-LY33c, TC-LY33e)
 - Going from a lesson to Tactics the board does not jump: the two start at one height, and on a phone Tactics' board starts where Puzzles' does. (TC-LY33e, TC-LY33i)
 - It stays the same size in the same place from the demo to the end of practice. (TC-LY33d)
-- On Tactics and Strategy a piece fills at least nine tenths of its square, upright, sideways and on a computer. (TC-LY33f)
-- On phones nothing changes. (TC-LY33g)
+- On Tactics and Strategy a piece has the size it has on every other board, its square drawn 1.06, on every device. Batch 18 B14, 24 Dec 2026: the orchestrator laid the finished screens beside the pictures Kunal approved, and on his phone the pieces were 37 wide in a square of 46.9, where Puzzles, lessons, games and Review draw them 49.7. The turns and First steps follow the same rule. (TC-LY33f, TC-LY37h, TC-TS12i, TC-LS30)
+- On a phone they are as wide as Puzzles' on the same screen, and the lesson's board is the screen's width as it was. (TC-LY33g)
 
 ### US-R245 In lesson practice a right move's line starts with my place in the lesson
 *Added #553 B3, jobs/lesson-practice-small-defects-2026-11-13, his pick A on Desk card 83 (run-answers orchestrator-B14-Q10-2026-11-24).*
