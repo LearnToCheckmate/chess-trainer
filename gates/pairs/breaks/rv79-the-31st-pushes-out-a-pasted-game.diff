@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index e9299a3e..e891f642 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1287,5 +1287,5 @@ function hereRow(pgn,how,uc,at){try{const st=pgnStart(pgn);if(st.err)return null
+     return {...r,day:hereDay(t),here:(how==='p'||how==='o')?how:'c',...((uc==='w'||uc==='b')?{uc}:null)};}catch(e){return null;}}
+ /* the list as it is kept, newest first as it is given: PASTE_MAX pasted games and HERE_MAX played here. out: the pasted ones that found no room (they are named, RV71) */
+-function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(r&&r.here){if(h<HERE_MAX){h++;keep.push(r);}}else if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
++function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
+ /* an online game's own text, from its record: both names, the ratings it holds, its result, and how it ended in the words a game's last screen gives its review (playedPgn) */
+ function onlinePgn(og){try{const q=(x)=>String(x||'').replace(/["\\]/g,''),W=(og.w&&og.w.name)||'White',B=(og.b&&og.b.name)||'Black',r=/^(?:1-0|0-1|1\/2-1\/2)$/.test(og.result||'')?og.result:'*';

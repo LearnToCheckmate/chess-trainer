@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index e9299a3e..02abc2ad 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13027,5 +13027,5 @@ function AppMain(){
+      is left as its row stands. */
+   const hereOnRef=useRef(null);
+-  useEffect(()=>{const og=onlineGame;if(!og||!og.result||(myColor!=='w'&&myColor!=='b'))return;const k=onlineRatedKey(og),S=hereOnRef.current||(hereOnRef.current=new Set());if(S.has(k))return;S.add(k);hereKeep(hereRow(onlinePgn(og),'o',myColor),true);},[onlineGame,myColor]);
++  useEffect(()=>{const og=onlineGame;if(!og||!og.result||(myColor!=='w'&&myColor!=='b'))return;const k=onlineRatedKey(og),S=hereOnRef.current||(hereOnRef.current=new Set());S.add(k);hereKeep(hereRow(onlinePgn(og),'o',myColor),true);},[onlineGame,myColor]);
+   /* batch 13 coach mode: a saved coach game opens in Review exactly as a just-played one does - the same PGN, notes and all */
+   const openCoachSaved=(r)=>{if(!r||!r.pgn)return;setCoachListOpen(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');setPgnText(pgnPublic(r.pgn));importGame(r.pgn,{userColor:r.uc||'w'});};
