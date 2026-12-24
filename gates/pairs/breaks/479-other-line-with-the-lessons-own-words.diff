@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5d7f021..85bed1f 100644
+index 58ba351e..4df9da67 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11776,3 +11776,2 @@ function AppMain(){
+@@ -13793,3 +13793,2 @@ function AppMain(){
      if(at){setDemoPlaying(false);setLearnLine(at.line);setLearnLabel(at.label);
--      if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);}
+-      if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);setLearnVideo(at.src.video||op.video||null);}
        if(at.p==='d')setDemoPly(at.k);

@@ -74,7 +74,7 @@ function node(){
   L.say(miss.length===0&&wrong.length===0,TC+'a (node) the test for a move code finds all '+codes.length+' of a list of codes and none in '+plain.length+' plain phrases',{miss,wrong});
   const w={};let err=null;try{new Function('window',fs.readFileSync(LES,'utf8'))(w);}catch(e){err=String(e).slice(0,120);}const C=w.CTLESSONS||{};const all=[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);
   const got=BEST.map(n=>all.find(o=>o.name===n)),lost=BEST.filter((n,i)=>!got[i]);
-  L.say(all.length>=160&&lost.length===0,TC+'b (node) DENOMINATOR the '+BEST.length+' best known lessons are found by name among the '+all.length+' of '+path.relative(ROOT,LES),{lost,err});
+  L.say(all.length>=150 /* LS42 (batch 18, B9): 159 lessons, where there were 173 */&&lost.length===0,TC+'b (node) DENOMINATOR the '+BEST.length+' best known lessons are found by name among the '+all.length+' of '+path.relative(ROOT,LES),{lost,err});
   const have=got.filter(Boolean),bad=have.map(o=>({n:o.name,c:(String(o.idea||'').match(new RegExp(CODE.source,'g'))||[])})).filter(x=>x.c.length),empty=have.filter(o=>String(o.idea||'').length<60).map(o=>o.name);
   L.say(have.length===BEST.length&&empty.length===0&&bad.length===0,TC+'b (node) no first paragraph of the '+BEST.length+' holds a move code'+(bad.length?': '+bad.map(x=>x.n+' ('+x.c.join(' ')+')').join('; '):''),{bad,empty});
   const none=have.filter(o=>!CODE.test(String(o.plans||''))).map(o=>o.name);

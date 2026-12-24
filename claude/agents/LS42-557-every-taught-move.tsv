@@ -1,0 +1,75 @@
+lesson	taught move	its reading	the engine's best	its reading	the difference
+Najdorf Sicilian	1...c5	-0.32	e6	-0.35	0.00
+Najdorf Sicilian	2...d6	-0.48	Nc6	-0.44	0.04
+Najdorf Sicilian	3...cxd4	-0.39	Nf6	-0.36	0.03
+Najdorf Sicilian	4...Nf6	-0.45	Nf6	-0.45	0.00
+Najdorf Sicilian	5...a6	-0.44	a6	-0.44	0.00
+Najdorf Sicilian	6...e5	-0.40	e5	-0.40	0.00
+Najdorf Sicilian	7...Be6	-0.38	Be6	-0.38	0.00
+Najdorf Sicilian	8...Be7	-0.42	Be7	-0.42	0.00
+Najdorf Sicilian	9...O-O	-0.44	O-O	-0.44	0.00
+Najdorf Sicilian	10...Nbd7	-0.57	b5	-0.54	0.03
+Najdorf Sicilian	11...b5	-0.45	b5	-0.45	0.00
+Sicilian Dragon	5...g6	-0.71	a6	-0.44	0.27
+Sicilian Dragon	6...Bg7	-0.62	Nc6	-0.57	0.05
+Sicilian Dragon	7...O-O	-0.68	h5	-0.63	0.05
+Sicilian Dragon	8...Nc6	-0.83	Nc6	-0.83	0.00
+Sicilian Dragon	9...Bd7	-0.71	Nxd4	-0.48	0.23
+Sicilian Dragon	10...Rc8	-0.58	Rb8	-0.53	0.05
+Sicilian Dragon	11...Ne5	-0.82	Nxd4	-0.46	0.36
+Berlin Defense	1.e4	0.33	d4	0.33	0.00
+Berlin Defense	2.Nf3	0.33	Nf3	0.33	0.00
+Berlin Defense	3.Bb5	0.42	d4	0.44	0.02
+Berlin Defense	4.O-O	0.40	O-O	0.40	0.00
+Berlin Defense	5.d4	0.29	Re1	0.45	0.16
+Berlin Defense	6.Bxc6	0.11	dxe5	0.19	0.08
+Berlin Defense	7.dxe5	0.06	dxe5	0.06	0.00
+Berlin Defense	8.Qxd8+	0.07	Qxd8+	0.07	0.00
+Berlin Defense	9.Nc3	0.22	Nc3	0.22	0.00
+Berlin Defense	10.h3	0.14	h3	0.14	0.00
+Berlin Defense	11.Bf4	0.11	Ne2	0.20	0.09
+Berlin Defense	12.Rad1	0.12	Rad1	0.12	0.00
+Exchange Ruy López	4.Bxc6	0.02	Ba4	0.49	0.47
+Exchange Ruy López	5.O-O	-0.04	O-O	-0.04	0.00
+Exchange Ruy López	6.d4	0.14	d4	0.14	0.00
+Exchange Ruy López	7.Nxd4	0.25	Nxd4	0.25	0.00
+Exchange Ruy López	8.Nb3	0.00	Ne2	0.02	0.02
+Exchange Ruy López	9.Rxd1	0.18	Rxd1	0.18	0.00
+Exchange Ruy López	10.f3	0.14	f3	0.14	0.00
+Exchange Ruy López	11.Be3	-0.10	Bf4	-0.04	0.06
+French: Advance	1...e6	-0.35	e6	-0.35	0.00
+French: Advance	2...d5	-0.41	d5	-0.41	0.00
+French: Advance	3...c5	-0.28	c5	-0.28	0.00
+French: Advance	4...Nc6	-0.41	Nc6	-0.41	0.00
+French: Advance	5...Qb6	-0.30	Qb6	-0.30	0.00
+French: Advance	6...cxd4	-0.32	cxd4	-0.32	0.00
+French: Advance	7...Nh6	-0.29	Nge7	-0.27	0.02
+French: Advance	8...Nf5	0.00	Nf5	0.00	0.00
+French: Advance	9...Qa5+	0.00	Qa5+	0.00	0.00
+French: Advance	10...Bb4	0.20	Bb4	0.20	0.00
+French: Advance	11...b5	-0.19	Bxc3+	0.05	0.24
+Two Knights Defense	1...e5	-0.40	e6	-0.35	0.05
+Two Knights Defense	2...Nc6	-0.32	Nc6	-0.32	0.00
+Two Knights Defense	3...Nf6	-0.23	Nf6	-0.23	0.00
+Two Knights Defense	4...d5	-0.04	d5	-0.04	0.00
+Two Knights Defense	5...Na5	-0.09	Na5	-0.09	0.00
+Two Knights Defense	6...c6	-0.01	c6	-0.01	0.00
+Two Knights Defense	7...bxc6	-0.30	bxc6	-0.30	0.00
+Two Knights Defense	8...h6	0.16	h6	0.16	0.00
+Two Knights Defense	9...e4	0.18	e4	0.18	0.00
+Two Knights Defense	10...Bd6	0.00	Bc5	0.03	0.03
+Two Knights Defense	11...exd3	-0.04	exd3	-0.04	0.00
+Two Knights Defense	12...Qc7	-0.23	O-O	-0.04	0.19
+Falkbeer Counter-Gambit	2...d5	0.38	exf4	0.61	0.23
+Falkbeer Counter-Gambit	3...e4	-0.51	exf4	0.28	0.79
+Falkbeer Counter-Gambit	4...Nf6	-0.33	Nf6	-0.33	0.00
+Falkbeer Counter-Gambit	5...Nxe4	-0.36	Nxe4	-0.36	0.00
+Falkbeer Counter-Gambit	6...Bc5	-0.26	Bc5	-0.26	0.00
+Falkbeer Counter-Gambit	7...Bf5	-0.50	Bf5	-0.50	0.00
+Falkbeer Counter-Gambit	8...Qe7	-0.61	Qe7	-0.61	0.00
+Ruy López (Spanish)	4.Ba4	0.49	Ba4	0.49	0.00
+Ruy López (Spanish)	5.O-O	0.38	O-O	0.38	0.00
+Ruy López (Spanish)	6.Re1	0.45	Re1	0.45	0.00
+Ruy López (Spanish)	7.Bb3	0.46	Bb3	0.46	0.00
+Ruy López (Spanish)	8.c3	0.50	c3	0.50	0.00
+Ruy López (Spanish)	9.h3	0.47	h3	0.47	0.00

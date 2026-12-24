@@ -2082,6 +2082,15 @@ As a player who has learned one opening, I find a simple, sound lesson for the r
 - Every move I am taught is the engine's best or within half a pawn of it, and where a card says who stands better the engine agrees. (TC-LS41h, TC-LS41i)
 - None of the six only repeats another lesson. (TC-LS41f)
 - I can watch each one and practice it: the taught move is taken and another is refused. (TC-LS41o, TC-LS41p)
+### US-R405 No lesson only repeats another, and nothing I learned is lost
+*Added in batch 18 (#557, builder seat B9), jobs/six-known-lessons-go-deeper-and-the-rest-fold-in-2026-12-23 (LS42). His answer A on question 286, 23 Dec 2026, part 3 of its picture; the second app audit's finding B2-14 and its recheck. 21 lessons played only moves that another lesson plays. The lead settled two of them on 24 Dec 2026: the Falkbeer Counter-Gambit, Black's only answer to the King's Gambit, stays and goes deeper as a seventh, and Ruy Lopez: Closed went into White's own Ruy López. Every reading is in claude/agents/LS42-557.md.*
+As a player who opens a new lesson, I get moves I do not know yet, and what I learned before is still mine.
+- The Najdorf, the Dragon, the Berlin, the Exchange Ruy López, the French Advance, the Two Knights and the Falkbeer go four to six moves past the point where the other lesson stops, each with a plan from there. (TC-LS42)
+- No lesson's moves are all in one other lesson: fourteen lessons are a side line, or the main line, of the lesson that already had them. The library has 159 lessons: 88 openings, 49 gambits, 22 endgames, and every page, tile and "Lesson N of M" counts them. (TC-LS42)
+- The clean runs I had on any of the 21 are there: under the lesson's own name, or on the line it is now, together with the runs I had on that line. So are the trainer's marks, my place in the lesson, Home's Continue and my coach's plan, on this phone and through my account from an older one. (TC-LS42)
+- I type the old name in the list's filter and find it: the lesson's row says which of its lines it is, and opens the lesson on that line. (TC-LS42)
+- Every move I am taught is the engine's best or within half a pawn of it, and what a note says is what the board shows. One move is a real gift, the Falkbeer's 3...e4, which is that opening; its plan says that White is a little better. (TC-LS42)
+- The Book moves of my old reviews do not change. (TC-LS42)
 ### US-R344 A lesson I come back to agrees with itself, and what I play right counts
 *Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
 As a player practising a lesson over more than one day, I can trust what it says and what it counts.
