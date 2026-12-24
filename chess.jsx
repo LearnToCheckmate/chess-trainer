@@ -20549,6 +20549,8 @@ function AppMain(){
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
   const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
+  /* an online game of his with a running clock, looked away from between two moves: the engine keeps out of its way until it is over (the final read, 24 Dec 2026). A game by days goes on for days, so it is none */
+  const clockOnRef=useRef(false);clockOnRef.current=opponent==='online'&&!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
   /* a finished review that waits for him (he put its card off with Later) is closed, as the way back to the list does it (resetReview; the game's row opens it again): it stood over the page, so Home's
      line "Practice it" led to that review instead (the final read, 24 Dec 2026) */
   const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}if(review)resetReview();setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
@@ -20562,7 +20564,7 @@ function AppMain(){
     let first=true;return async(f,i,deep)=>{const q=f.split(' ').slice(0,4).join(' ')+(deep?'|deep':'')/* DR15: a number near a line, asked for again as deep as a review */,S=spotSeenRef.current;if(S.has(q))return S.get(q);if(!(await ensureAna())||!alive())return null;
       spotGoRef.current=true;const v=await sfEval1(f,0,deep?SPOT_DEEP:SPOT_DEPTH,first,deep?SPOT_NODES*10:SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
-  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
       if(!acctLoadedRef.current){await acctReady();await rest(60);}   // right after the app is opened his games are not off the phone's store yet: an empty list would forget the spots kept. When they come this starts anew
       if(!page){if(dead||!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
