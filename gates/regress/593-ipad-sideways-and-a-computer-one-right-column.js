@@ -105,7 +105,7 @@ function one(geo,n,o,err,errs,out){const T=geo+' '+n+': TC-LY39',phone=PHONES.in
   // e
   if(PUZ.test(n)){const wd=o.btn.filter(x=>/^(\S+ )?(Hint|Show|Show move|Reset|Retry|Undo)$|Prev\b|^Next \u203a$/.test(x.w));L.say(up.length>=4&&up.every(x=>!/\p{L}/u.test(x.w))&&wd.length===0,T+'e no word button is left: the icon row ('+up.map(x=>x.n).join(', ')+') says nothing in words, and no button says Hint, Show, Reset or Prev'+(wd.length?' - FOUND '+wd.map(x=>x.w).join(', '):''),wd);}
   // f
-  const say=K&&!ONEROW.test(n)?o.txt.filter(x=>x.on&&!x.btn&&x.t0>=K.t-1&&x.b<=K.b+1&&x.t.length>=16&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)):[],small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
+  const inK=K&&!ONEROW.test(n)?o.txt.filter(x=>x.on&&!x.btn&&x.t0>=K.t-1&&x.b<=K.b+1):[],whole=inK.filter(x=>x.t.length>=16&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)),say=whole.length?whole:inK.filter(x=>/\p{L}{3}/u.test(x.t))/* 'Re8 checks, Rf8 is forced, and Rxf8 is mate.': the moves with their icons cut a sentence into short pieces */,small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
   if(!ONEROW.test(n))L.say(say.length>0&&say.every(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=3&&!small.length,T+'f no word of the column is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
   if(ONEROW.test(n))L.say(o.names.length===2&&o.names.every(x=>!!x&&x.w>0&&x.sw<=x.w+1&&x.fs>=14),T+'o each player\'s name is whole in its bar: '+o.names.map(x=>x?'"'+x.t+'" '+x.sw+' in '+x.w+' at '+x.fs:'none').join(', '),o.names);
