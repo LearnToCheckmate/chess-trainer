@@ -1,0 +1,63 @@
+{
+ "job": "ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23",
+ "about": "LY38 (batch 18, B20's lines and B7's test; his A on question 283, 'yes, the pages without a board fill an upright iPad', on that question's picture): on an upright iPad Home, Discover, New game, the lists, Puzzles' journey, Review's list and summary, Your coach, the menu and every sheet keep their order and their look and are drawn larger, up to 1.5 times (New game 1.6) and 680 points wide, never so large that a page scrolls that did not. Gate 592's TC-LY38 lines on twenty pages at 820x1180 and 768x1024 (the shortest iPad), and on his phone (375x761) that none of it is on the page. The gate itself also runs 1024x1366, 820x1180 from the Home Screen icon and 320x568. NOT COVERED: Friends, Play nearby, Tournaments and Alerts (the rule finds them as it finds every full page; only a signed-in player reaches the first three), Welcome, the split view of two apps, iOS Safari's own zoom.",
+ "gate": "gates/regress/592-ipad-upright-the-pages-without-a-board-fill-the-screen.js",
+ "env": {
+  "CT_G592_GEOS": "w820h1180,w768h1024,kunal761"
+ },
+ "checks": [
+  "TC-LY38"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "an upright iPad 820x1180",
+   "match": "^w820h1180[ :]"
+  },
+  {
+   "name": "the shortest iPad 768x1024",
+   "match": "^w768h1024[ :]"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761[ :]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-pages-keep-their-phone-size",
+   "patch": "breaks/592-the-pages-keep-their-phone-size.diff",
+   "why": "nothing is drawn larger: the pages stand at their phone size again, half of the iPad empty and words of 12 points",
+   "mustFailIn": [
+    "an upright iPad 820x1180",
+    "the shortest iPad 768x1024"
+   ]
+  },
+  {
+   "name": "a-page-grows-past-its-screen",
+   "patch": "breaks/592-a-page-grows-past-its-screen.diff",
+   "why": "the room is no longer asked: every page grows to its full size and those that had just enough room scroll, Review's list among them",
+   "mustFailIn": [
+    "an upright iPad 820x1180",
+    "the shortest iPad 768x1024"
+   ]
+  },
+  {
+   "name": "discovers-pictures-keep-their-phone-size",
+   "patch": "breaks/592-discovers-pictures-keep-their-phone-size.diff",
+   "why": "Discover's words grow and its four pictures stay at the 160 points they have today",
+   "mustFailIn": [
+    "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "a-phone-holds-the-rule",
+   "patch": "breaks/592-a-phone-holds-the-rule.diff",
+   "why": "the part that makes the pages larger is on every screen, his phone's too",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}
