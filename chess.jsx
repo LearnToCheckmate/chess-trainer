@@ -1449,8 +1449,8 @@ function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]
 /* batch 18 AC16 (jobs/his-pasted-games-are-kept-in-the-account-2026-12-23; question q27, answer A; US-R356): THE GAMES HE PASTED AND PLAYED HERE ARE IN HIS ACCOUNT. They were on the one phone, and Sign out
    with 'Remove my data' ended them. ct_pasted is a synced value now (SYNC_KEYS), merged row by row with a mark for each one he takes off (SYNC_SETS), by pasteMerge and not by the common rule:
    ONE GAME IS ONE ROW on every phone. A row's own id is this phone's (two games with the same moves under other names are X and X~2, in the order they came), so its name in the account is its moves and
-     both names (pasteSyncId), and an arriving row takes a free id here. Of two rows for one game this phone's stands, with the later time; one with no counts takes the other's (AC21's rule: a review
-     is never replaced by none), one that was read only part of the way takes the whole text, and one that a stopped review made is a finished game's when the other is (RV72, RV79).
+     both names (pasteSyncId), and an arriving row takes a free id here. Of two rows for one game the later one stands on both phones; the counts of the review made here stay, and none takes the other's
+     (AC21's rule); one that was read only part of the way takes the whole text, and one that a stopped review made is a finished game's when the other is (RV72, RV79).
    WHAT GOES UP (pasteForSync): the newest PASTE_ACCT pasted games and every game played here that the list keeps (HERE_MAX): the first cannot be fetched again, so twenty games against the computer must not
      push them out. The older pasted ones stay on this phone, and Review's list says so. MEASURED on his own 40 games: a row is 2.7 KB, 4.9 at most, a review 8 KB (132 bytes a half move). So the
      rows are about 90 KB; a review goes with its row, the newest game's first, while they take PASTE_REV_ROOM together, about 25 of them. The whole account has room for 900 KB: near it the reviews
@@ -1462,8 +1462,8 @@ const pasteSyncId=(r)=>'pg:'+String(r.id).split('~')[0]+'|'+pasteId([r.white,r.b
 const pasteFull=(rows,x)=>{const h=pasteKind(x);return rows.filter(r=>pasteKind(r)===h).length>=(h?HERE_MAX:PASTE_MAX);};
 const pasteByAge=(a,b)=>(+b.at||0)-(+a.at||0);
 const pasteTold=(rows)=>{let p=0;return pasteCap((rows||[]).slice().sort(pasteByAge)).keep.filter(r=>pasteKind(r)||p++<PASTE_ACCT);};
-const pasteJoin=(l,x)=>{const o={...l};if((+x.at||0)>(+l.at||0))o.at=x.at;if(!l.st&&x.st)o.st=x.st;if(l.cut&&!x.cut){o.pgn=x.pgn;delete o.cut;}if(!o.res&&x.res)o.res=x.res;if(l.via&&!x.via)delete o.via;
-  if(x.here&&!l.here){o.here=x.here;if(x.uc)o.uc=x.uc;if(x.day)o.day=x.day;}return o;};
+const pasteJoin=(l,x)=>{const a=(+x.at||0)>(+l.at||0)?x:l,b=a===x?l:x,o={...a,id:l.id},st=l.st||x.st;if(st)o.st=st;if(a.cut&&!b.cut){o.pgn=b.pgn;delete o.cut;}if(!o.res&&b.res)o.res=b.res;if(a.via&&!b.via)delete o.via;
+  if(b.here&&!a.here){o.here=b.here;if(b.uc)o.uc=b.uc;if(b.day)o.day=b.day;}return o;};
 function pasteMerge(L,C,S){const by=new Map(),ids=new Set();[L,C].forEach((a,from)=>(a||[]).forEach(row=>{if(!row||!row.id||typeof row.pgn!=='string')return;const {rv,...r}=row,id=pasteSyncId(r);if(!syncAlive(S,id))return;
     const l=by.get(id);if(l){if(from)by.set(id,pasteJoin(l,r));return;}let q=r.id,n=1;if(from)while(ids.has(q))q=String(r.id).split('~')[0]+'~'+(++n);ids.add(q);by.set(id,q===r.id?r:{...r,id:q});}));
   return pasteCap([...by.values()].sort(pasteByAge)).keep;}
@@ -9621,7 +9621,7 @@ function AppMain(){
       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       /* AC16: his pasted and played games as the account is told them, with their reviews while there is room; near the account's limit without them, before anything else is cut */
-      if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,evalCacheAll());if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
+      if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,over&&over.ct_pasted!==undefined?null:evalCacheAll());/* after a pull the reviews are beside the rows already */if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
