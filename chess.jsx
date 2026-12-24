@@ -1061,6 +1061,7 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
 const NAV_LIVE={v:null};
 let _startOver=null;
 function ctStartOver(wipe){if(_startOver)return _startOver;try{window.__ctStartAgain=true;}catch(e){}
+  try{window.sessionStorage.removeItem('ct_linktab');}catch(e){}   /* RV86: a friend's game that was up is not opened again (LINK_TAB) */
   const v=NAV_LIVE.v;if(v){clearTimeout(v.t);v.t=0;}if(!wipe)storeFreeze();
   _startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}catch(e){storeFreeze();}
     for(const end=Date.now()+300;v&&v.own!==null&&Date.now()<end;)await new Promise(ok=>setTimeout(ok,10));
@@ -9106,12 +9107,18 @@ function linkRead(s){try{s=String(s||'');if(s.length<9||s.length>LINK_MAX||s[0]!
 const linkPgn=(G)=>{const nm=(s,d)=>'"'+(linkClean(s)||d)+'"',m=pgnMovesFrom(G.plies.map(p=>p.san),G.fen||null);
   return '[White '+nm(G.names&&G.names.w,'White')+']\n[Black '+nm(G.names&&G.names.b,'Black')+']\n[Result "'+G.result+'"]\n'+m.tags+'\n'+m.text+' '+G.result;};
 /* THE GAME IS TAKEN OUT OF THE ADDRESS AT ONCE, before anything else of the app reads the address or writes it (as the word of ?open= is). So no request, no error report and no sign-in or
-   payment page that is told where to come back to can carry it, and neither a reload nor Back opens it a second time. What an app has set behind the letters (a full stop, a bracket, a mark
-   of its own) is left out. linkGrab says whether the address held a game, linkTake hands its letters over once. */
+   payment page that is told where to come back to can carry it, and Back never opens it a second time. What an app has set behind the letters (a full stop, a bracket, a mark
+   of its own) is left out. linkGrab says whether the address held a game, linkTake hands its letters over once.
+   A PAGE THAT IS LOADED AGAIN KEEPS THE GAME: an iPhone does that by itself when he comes back from the chat. While the game is up the tab holds its letters (linkHold: sessionStorage, which ends with
+   the tab and is no part of his store), and only a reload or a step of the browser asks for them, never an address that is opened anew. They are taken out before they are read, so a game that
+   broke the page could not break it twice. */
 let _linkIn=null;
 const linkGrab=()=>{try{const m=/^#g=([\w-]*)/.exec(window.location.hash);if(!m)return false;_linkIn=m[1];try{window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);}catch(e){}return true;}catch(e){return false;}};
 const linkTake=()=>{const t=_linkIn;_linkIn=null;return t;};
-linkGrab();
+const LINK_TAB='ct_linktab';
+const linkHold=(t)=>{try{if(t)window.sessionStorage.setItem(LINK_TAB,t);else window.sessionStorage.removeItem(LINK_TAB);}catch(e){}};
+const linkAgain=()=>{try{const t=window.sessionStorage.getItem(LINK_TAB),n=t&&performance.getEntriesByType('navigation')[0];linkHold(null);if(n&&n.type!=='navigate')_linkIn=t;}catch(e){}};
+if(linkGrab())linkHold(null);else linkAgain();
 const LINK_BAD='This\u00a0link\u00a0is\u00a0cut\u00a0or\u00a0damaged.' /* one line: a notice breaks at half the screen's width */,LINK_GO='Review the whole game',LINK_SENT='The link that goes with it opens this game.';
 const LINK_ROWS=230;   // the rows of the friend's upright screen beside the board and the bubble's room, in points: the bars at 46, the bar over the board, the moves, the buttons and the gaps (revFit)
 const LINK_BUB=80,LINK_BUB_PAD=62,LINK_TALL=118;   // the bubble's room there: four lines of 13 on 17, or three of 14.5 on 19, and its edges; on an iPad two of 18 on 25; and no more than its head and four lines of 14.5 on a tall phone, where the rest stays free over the buttons as in his own Review
@@ -21245,14 +21252,14 @@ function AppMain(){
      Review the whole game makes it a game of his: it is then a pasted game in every way (RV57), run on this phone.
      It opens at the start of the app and in an app that is open already, when its tab is sent to a link (linkCame): then the browser has put a step of its own on top, which becomes the app's
      newest step (NAV_ON), or it would read as a press of Back and close what he had open. A board where his clock is running is not left for it, as for an alert (ON6). */
-  const linkDrop=()=>{const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&typeof u.flip==='boolean')setFlip(u.flip);if(u&&u.mode)setMode(u.mode);if(u&&u.ready)setRevReady(u.ready);return u;};
+  const linkDrop=()=>{linkHold(null);const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&typeof u.flip==='boolean')setFlip(u.flip);if(u&&u.mode)setMode(u.mode);if(u&&u.ready)setRevReady(u.ready);return u;};
   const linkShow=(t)=>{const og=onlineGameRef.current;
     if((runRef.current&&runRef.current.at!==null)||(mode==='play'&&!homeScreen&&opponent==='online'&&og&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk)){toast('Your clock is running. Tap the link again when it has stopped.');return;}
     const G=linkRead(t);for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
     if(!G){toast(LINK_BAD,'err',6000);if(linkUp)linkDrop();else if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
     const u=drillAnaRef.current||{review,reviewView,ply,flip};anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);
     drillAnaRef.current={link:1,review:u.review,reviewView:u.reviewView,ply:u.ply,flip:typeof u.flip==='boolean'?u.flip:flip,ready:u.ready,mode:linkUp?u.mode:mode};
-    setRevAuto(false);setShowBest(false);setBestLineBoard(null);setRevLineSel(null);const R=linkReview(G);setReview(R);setReviewView('moves');setPly(R.fromLink.at);setFlip(G.turned);setHomeScreen(false);setMode('analyze');};
+    setRevAuto(false);setShowBest(false);setBestLineBoard(null);setRevLineSel(null);const R=linkReview(G);R.fromLink.t=t;setReview(R);setReviewView('moves');setPly(R.fromLink.at);setFlip(G.turned);setHomeScreen(false);setMode('analyze');};
   const linkShowRef=useRef(null);linkShowRef.current=linkShow;
   useLayoutEffect(()=>{const t=linkTake();if(t!==null)linkShowRef.current(t);
     const f=()=>linkCameRef.current();window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f);},[]);
@@ -21261,7 +21268,8 @@ function AppMain(){
     linkShowRef.current(linkTake());return true;};
   /* he left it by another door (the menu, a tab): what Review had is back, and the game is gone from it */
   useEffect(()=>{if(review&&review.fromLink&&(mode!=='analyze'||homeScreen)){linkDrop();if(mode!=='analyze')setMode(mode);}},[mode,homeScreen]);
-  const linkRun=()=>{const R=review;if(!linkUp)return;const d=drillAnaRef.current;if(d){d.review=null;d.mode=null;}dropAnaBoard();importGame(R.pgn,{paste:true});};
+  useEffect(()=>{if(!linkUp)return;const w=review.fromLink.t,t=setTimeout(()=>linkHold(w),1200);return()=>clearTimeout(t);},[linkUp,linkUp&&review.fromLink.t]);   /* once the screen has stood for a moment */
+  const linkRun=()=>{const R=review;if(!linkUp)return;linkHold(null);const d=drillAnaRef.current;if(d){d.review=null;d.mode=null;}dropAnaBoard();importGame(R.pgn,{paste:true});};
   useEffect(()=>{if(!linkUp||anaMode||!review.fromLink.ply||review.fromLink.read)return;const rv=review,P=rv.positions,i=rv.fromLink.ply-1;if(!LINK_SLIP.test(rv.analysis[i].cls.label))return;let off=false;
     (async()=>{try{if(!(await ensureAna())||off)return;const ask=(g)=>sfEval1(toFEN(g),2000,16,true),over=!getLegal(P[i+1]).length,r0=await ask(P[i]);if(off||!r0||!r0.ok)return;const r1=over?null:await ask(P[i+1]);if(off||(!over&&(!r1||!r1.ok)))return;
       let thr=null;const rp=r1&&r1.bestmove?uciToMove(P[i+1],r1.bestmove):null;if(rp){const g3=makeMove(P[i+1],rp);if(!isInCheck(g3.board,g3.turn)){const g4={...g3,turn:opp(g3.turn),ep:null},r3=getLegal(g4).length?await ask(g4):null;if(off)return;
@@ -25389,7 +25397,7 @@ function AppMain(){
         const _thin=!!(revStream&&revFit.thin);   const _whyRow=_whyPend&&!_whyCorner;   /* #554 item 106: the graph button's place - the bottom row at 364 and up, the box's corner under it */   /* #553 card 74: the toolbar's small-phone form, 32 tall (icons only; the analysis row keeps its words at 32, so the board does not move between the two) */
         const _atStart=ply<=0,_atEnd=!review||ply>=review.plies.length;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
         const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */
-        const _cntLow=landRev&&sideW<264&&review.plies.length>99;   /* RV86: '16/103' beside four buttons in the column of 250 (667x375) left them 42 wide */
+        const _cntLow=landRev&&sideW<282&&review.plies.length>99;   /* RV86: '16/103' beside four buttons in the column of 250 (667x375) left them 42 wide */
         const _count=(<span data-ct="rev-count" style={{flex:'0 0 auto',alignSelf:'center',width:(2*String(review.plies.length).length+1)*(_cntLow?0.95:1)+'ch',letterSpacing:_cntLow?'-.03em':undefined,textAlign:'right',whiteSpace:'nowrap',fontSize:_cntLow?12:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>);   /* sideways only: the move counter at the row's end */
         const _row1=(
           <div data-ct="rev-row1" style={{display:'flex',gap:6,alignItems:'stretch'}}>
