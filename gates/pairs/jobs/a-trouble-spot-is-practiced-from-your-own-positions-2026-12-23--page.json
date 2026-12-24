@@ -7,7 +7,7 @@
   "CT_G567_GEOS": "kunal761,se,w812h375"
  },
  "checks": [
-  "^TC-DR13[p-y] "
+  "^TC-DR13[p-z] "
  ],
  "build": "auto",
  "situations": [
@@ -50,6 +50,10 @@
   {
    "name": "no engine to ask",
    "match": "^TC-DR13y "
+  },
+  {
+   "name": "left after a wrong move",
+   "match": "^TC-DR13z "
   }
  ],
  "breaks": [
@@ -108,6 +112,14 @@
    "why": "a move that nobody could judge is called wrong and the position is kept as missed",
    "mustFailIn": [
     "no engine to ask"
+   ]
+  },
+  {
+   "name": "leaving-forgets-the-wrong-move",
+   "patch": "breaks/567-leaving-forgets-the-wrong-move.diff",
+   "why": "a wrong move is forgotten when he leaves the practice and comes back, so the position counts as found at the first try",
+   "mustFailIn": [
+    "left after a wrong move"
    ]
   }
  ],

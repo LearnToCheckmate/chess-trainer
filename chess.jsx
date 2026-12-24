@@ -20622,7 +20622,7 @@ function AppMain(){
        spotJudge     ANY MOVE WITHIN 0.3 OF THE BEST IS RIGHT (SPOT_NEAR). The best and a second one as good are on the card, and where nothing else is as good it says so (only); any other move is looked at
                      by the engine, to the same depth, while it stands on the board, and then doMove plays it again, known. Where the engine does not answer, three times over, there is no verdict: the move goes back with the words the
                      wins have for it (TRY_MUTE), and nothing counts as missed. (It was called wrong, and the position was kept as missed.)
-       spotSolved    writes what he did (spotMark). Missed: a wrong move on the way, or the answer shown.
+       spotSolved    writes what he did (spotMark). Missed: a wrong move on the way, or the answer shown; both count until the position is solved, also where he has left the practice in between.
      The page stays open behind it, so its Back leads there. */
   const spotWorkRef=useRef(null),spotDeepRef=useRef(new Map()),spotMissRef=useRef(new Set()),spotRunRef=useRef(null),spotWork=()=>spotWorkRef.current||(spotWorkRef.current=spotWorkLoad());
   const spotDeep=async(fen)=>{const k=fen.split(' ').slice(0,4).join(' '),M=spotDeepRef.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
@@ -20631,10 +20631,10 @@ function AppMain(){
   const spotSet=(id)=>{const K=spotKept(),P=K.p[id],of=(a)=>a.map(f=>K.c[f]).filter(Boolean);return P?{made:P.made,cards:of(P.cards),back:of(P.back)}:null;};
   const spotsDue=(id)=>{const P=spotSet(id),Q=P&&spotQueue(P,spotWork().s[id],Date.now());return Q&&Q.k==='due'?Q.cards.length:0;};   // DR14: how many positions of the spot are back today
   const startSpot=(id)=>{const s=((spotS&&spotS.spots)||[]).find(x=>x.id===id),P=spotSet(id);if(!s||!P)return;const Q=spotQueue(P,spotWork().s[id],Date.now()),q=Q.cards.map((c,i)=>({c,done:Q.done[i]})).filter(x=>spotWalk(x.c));if(!q.length)return;
-    spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
+    spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};drillPlayRef.current=q.map((_,i)=>i);
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,spot:{id,name:s.name}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
     setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
-  const spotAgain=()=>{const R=spotRunRef.current,P=R&&spotKept().p[R.id];spotMissRef.current=new Set();if(P&&R.k!=='due'){P.made=Date.now();spotSave(spotKept());}};   // all of them once more; the ones whose day has come are no set of their own
+  const spotAgain=()=>{const R=spotRunRef.current,P=R&&spotKept().p[R.id];if(P)P.cards.forEach(f=>spotMissRef.current.delete(f));if(P&&R.k!=='due'){P.made=Date.now();spotSave(spotKept());}};   // all of them once more; the ones whose day has come are no set of their own
   const puzzleFromSpot=(m)=>{try{const g=fromFEN(m.fen),u=spotWalk(m),mv=u&&uciToMove(g,u[0]),o=mv&&_lichessObj(g,u,0,null,['mix'],'mine:'+m.fen);if(!o)return null;const I=spotIdea(g,mv,m.last),l=m.last?String(m.last[0]):'',on=/\bon ([a-h])([1-8])\b/.exec(I.fact),n=m.at.length,day=n<2&&m.at[0][2]>0?glDay(m.at[0][2]):'',low=vp.h>vp.w&&vp.h-vp.w<285/* the bubble's room upright is the height less the board's width less 177: 71 at 320x568, 115 at 375x667, and the whole question takes up to 110 */,q=(low?spotAskLow:spotAskTxt)(m,I.fact);
     return {...o,spot:m.spot,mine:true,brill:false,url:null,motif:null,level:null,cardNo:m.no,also:m.also.map(a=>a.slice()),only:m.only,not:[],cps:m.cps,from:m.from,idea:I,hint:cardHint({uci:u[0]},g),explain:spotWon({sol:o.sol,idea:I},o.sol[0],0),
       goal:(g.turn==='w'?'White':'Black')+' to move'+(vp.h>=740?'. Find the move you missed in '+(n>1?n+' of your games.':day?'your game of '+day+'.':'your game.'):''),
@@ -20644,7 +20644,7 @@ function AppMain(){
     (async()=>{let v=null;for(let n=0;n<3&&!v;n++){v=await spotDeep(toFEN(ng));if(!boardStill(on))return;}if(!v){setGame(g);setLastMv(was);setDrillAfter(null);setPzSaySq(null);setPuzMsg(TRY_MUTE);repaint();return;}
       if(spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);})().catch(()=>{});return true;};
   const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
-  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
+  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotMissRef.current.delete(c.pos4);spotWorkSave(W);};
   /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */
   const winsAway=()=>awayList(hisNew(),spotKept().w),levelEndings=()=>endList(hisNew(),spotKept().w);
   /* THEIR TWO CARDS on the page Trouble spots, of one make: Wins that got away stands on top (the picture on question 308), Level endings at the foot (question 317), each with the blue edge of the
@@ -20687,7 +20687,7 @@ function AppMain(){
        puzzleFromFast  the card as the drill plays it: DR13's, with a question of three lines and a task of its own. */
   const fastWork=()=>(spotWork().s.fast||{p:{}}).p,fastQ=()=>fastDeal(fastList(hisNew(),spotKept().t),spotKept().p.fast,fastWork(),Date.now()),fastDue=()=>{const w=fastWork(),t=dayNo(Date.now());if(!Object.keys(w).some(f=>againState(w[f],t)==='back')||fastCard(fastTally(hisNew(),spotKept().t,()=>false))!=='on')return 0;const Q=fastQ();return Q.k==='due'?Q.cards.length:0;};   // awayDue's rule
   const openFast=()=>{const K=spotKept(),Q=fastQ(),q=Q.cards.map((e,i)=>({c:fastPut(e),done:Q.done[i]})).filter(x=>x.c);if(!q.length)return;if(Q.deal){K.p.fast={made:Date.now(),cards:Q.cards.map(e=>e.fen),back:[]};spotSave(K);}
-    spotRunRef.current={id:'fast',k:Q.k};drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
+    spotRunRef.current={id:'fast',k:Q.k};drillKindRef.current='spot';drillSolvedRef.current={};drillPlayRef.current=q.map((_,i)=>i);
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,fast:true,spot:{id:'fast',name:FAST_NAME}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
     setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
   useEffect(()=>{if(harnessDev)window.__ctFast=openFast;});   // the practice without its door, for the gates
@@ -20716,15 +20716,17 @@ function AppMain(){
                     did it and why, and awayRetry goes back to the board before it.
        awayFacts    what the last sentence needs besides: the start and the slip of his own game, looked at to TRY_DEEP while he thinks, and never while the app does.
      The page stays open behind it, so its Back leads there. */
-  const awayRef=useRef(null),awayOn=(T)=>awayRef.current===T&&modeRef.current==='puzzle'&&curPuzRef.current===T.p,awaySeen=useRef(new Map()),awayListRef=useRef([]);const [awayNow,setAwayNow]=useState(null);   // the try under way; what the engine said of a position; the list it was dealt from; what the screen shows of the try
+  const awayRef=useRef(null),awayOn=(T)=>awayRef.current===T&&modeRef.current==='puzzle'&&curPuzRef.current===T.p,awaySeen=useRef(new Map()),awayTries=useRef(new Map()),awayListRef=useRef([]);const [awayNow,setAwayNow]=useState(null);   // the try under way; what the engine said of a position; the list it was dealt from; what the screen shows of the try
   const awayLook=async(fen,deep)=>{const k=tryKey(fen)+(deep?' deep':''),M=awaySeen.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
     spotGoRef.current=true;const v=await sfEval1(fen,0,deep?TRY_DEEP:TRY_DEPTH,true,deep?undefined:TRY_NODES);spotGoRef.current=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
     const o={w:v.mate!=null?(v.mate>0?100000:-100000)-Math.round(v.mate)*100:v.cp,best:v.bestmove,pv:v.pv||[]};if(M.size>600)M.clear();M.set(k,o);return o;};
+  /* a try he has moved in counts as one, wherever he goes from it: Reset, Next and Previous, or out of the practice and in again. Until it is won (awayStop) the next one of that position is a second try */
+  const awayLeave=(T)=>{if(!T||T.told)return;const n=T.again+(T.P.some((g,i)=>i>0&&g.turn!==T.side)?1:0);if(n)awayTries.current.set(T.k,n);};
   const awayWork=(id)=>(spotWork().s[id]||{p:{}}).p,awayId=(k)=>k==='endings'?'endings':'wins',awayNo=(k,id)=>((spotKept().p[id]||{}).back||[]).includes(k),awayDeal=(list,id)=>tryDeal(list,id,spotKept().p[id],awayWork(id),Date.now(),(k)=>awayNo(k,id));   // awayNo: a closer look found no win in it, or an ending that was not level (awayTell)
   const awayDoor=(list,kind)=>tryDoor(awayDeal(list,awayId(kind)),awayId(kind));
   const openAway=(list,kind)=>{const id=awayId(kind),K=spotKept(),Q=awayDeal(list,id);awayListRef.current=list;if(!Q.cards.length){toast(tryNone(Q,id));return;}
     if(Q.deal){K.p[id]={made:Q.made||Date.now(),cards:Q.keys,back:(K.p[id]||{}).back||[]};spotSave(K);}
-    spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
+    spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayLeave(awayRef.current);awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
     mistakeQueueRef.current=Q.cards.map((e,i)=>({away:id,e,fen:spotFen(e.fen),pos4:Q.keys[i],no:Math.floor(e.ply/2)+1}));Q.done.forEach((d,i)=>{if(d)drillSolvedRef.current[i]={away:1};});
     setDrillTypeN(null);setDrillType(null);setMenuOpen(false);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Q.at);};
   /* DR14's rule: how many of both are back today, THE VERY CARDS THE TWO BUTTONS DEAL (awayDeal), and none where the card with its button does not stand. It counted every reading ever kept, so a win from an
@@ -20738,7 +20740,7 @@ function AppMain(){
   const awaySaid=(y,sq)=>{const T=awayRef.current,txt=[y.head,y.a,y.b,y.c,y.z].filter(Boolean).join(' ');setAwayNow({say:{...y,txt},busy:!!(T&&T.busy),end:(T&&T.end)||null,arrows:y.arrows||null});setPuzMsg(txt);setPzSaySq(sq||null);setPzHintMsg('');setPzBubOff(false);};
   const awayLow=()=>vp.h>vp.w&&vp.h-vp.w<285;   // the bubble holds three lines (spotAskLow's rule)
   const awayLast=(g)=>{const h=g.history||[];return h.length?h[h.length-1].move:null;};
-  const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p,T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:same?was.again+(was.P.length>1&&!was.told?1:0):0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
+  const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p;awayLeave(was);const T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:awayTries.current.get(p.k)||0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
     setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));
     if(T.busy){const on=boardMark(p.pos,'puzzle');setTimeout(()=>{if(awayRef.current===T&&T.busy&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
   const awayPlay=(g,mv)=>{const T=awayRef.current;UI.current={sel:null,tgts:[],drag:null,dragging:false};if(!T||T.busy||T.end||g.turn!==T.side||g!==T.P[T.P.length-1]){repaint();return;}
@@ -20751,7 +20753,7 @@ function AppMain(){
     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
     if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
-    T.told=true;const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
+    T.told=true;awayTries.current.delete(T.k);const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
     if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,T.again>0||shown,T.kind);spotWorkSave(W);}
     drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};
     if(T.kind==='endings'){T.wait=true;setTimeout(()=>{T.wait=false;if(awayOn(T))awayTell(T);},2200);}/* his own last board stays a moment before the one that slipped */awayTell(T);awayFacts(T);};

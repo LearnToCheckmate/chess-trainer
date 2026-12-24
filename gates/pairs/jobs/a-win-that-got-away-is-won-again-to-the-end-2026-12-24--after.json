@@ -1,19 +1,23 @@
 {
  "job": "a-win-that-got-away-is-won-again-to-the-end-2026-12-24",
- "about": "DR16 (#557, batch 18, B37), WHAT THE FINAL READ OF 24 DEC 2026 FOUND AROUND THE PRACTICE, in a browser over the made-up player of gates/drive/whole-games.js: what is due is what the two buttons deal and nothing else (z).",
+ "about": "DR16 (#557, batch 18, B37), WHAT THE FINAL READ OF 24 DEC 2026 FOUND AROUND THE PRACTICE, in a browser over the made-up player of gates/drive/whole-games.js: what is due is what the two buttons deal and nothing else (z). And a try that was lost is remembered wherever he goes from it (n).",
  "gate": "gates/regress/607-a-win-that-got-away-is-won-again-to-the-end.js",
  "env": {
   "CT_G607_ONLY": "page",
-  "CT_G607_PARTS": "d"
+  "CT_G607_PARTS": "d,n"
  },
  "checks": [
-  "^TC-DR16z "
+  "^TC-DR16[zn] "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "what is due",
    "match": "^TC-DR16z "
+  },
+  {
+   "name": "a lost try",
+   "match": "^TC-DR16n "
   }
  ],
  "breaks": [
@@ -23,6 +27,14 @@
    "why": "every win he ever practiced counts as due on its day, also one of a game that is gone or one a closer look has taken out, so Review says 1 due and no button has it",
    "mustFailIn": [
     "what is due"
+   ]
+  },
+  {
+   "name": "a-lost-try-is-forgotten-by-next",
+   "patch": "breaks/607-a-lost-try-is-forgotten-by-next.diff",
+   "why": "a win that was thrown away and then won counts as won at the first try when he went Next and Previous, or left, in between",
+   "mustFailIn": [
+    "a lost try"
    ]
   }
  ]

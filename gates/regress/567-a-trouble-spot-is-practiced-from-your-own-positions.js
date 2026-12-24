@@ -33,9 +33,10 @@
 //            Until 24 Dec 2026 one lost search ended the whole reading for as long as the page was open.
 //   TC-DR13y with no engine to answer there is no verdict: a move the card does not know, as good as the best, goes back with "The chess engine did not answer" and nothing is missed; the best move found then is
 //            found at the first try. Until 24 Dec 2026 it was called wrong and kept as missed.
+//   TC-DR13z a wrong move is not forgotten by leaving: Back, in again, and found then, the position is kept to come back. (Until 24 Dec 2026 it was kept as found at the first try.)
 //   TC-DR13w zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to j use no engine (d's is a table). p, q, r and u need none (the cards are stored). s, t and v run the app's own analysis engine, the single one (sfAna).
-// HOW TO RUN A PART: CT_G567_ONLY=node or page; CT_G567_GEOS=kunal761,se,w812h375; CT_G567_PARTS=p,s,t,u,v,x,y (p has q and r with it).
+// HOW TO RUN A PART: CT_G567_ONLY=node or page; CT_G567_GEOS=kunal761,se,w812h375; CT_G567_PARTS=p,s,t,u,v,x,y (p has q and r with it, u has z).
 // KNOW ITS LIMIT: that the positions, the answers and the sentences of HIS three spots are right is read over his full games by gates/trouble-spots.js --engine --practice and by a second reader, outside the
 // repository: his games are not in it.
 // CONTROLS: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json and its second file, --page.json. The twelve node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file
@@ -244,6 +245,8 @@ L.run(async()=>{
    L.say(p.page&&p.doors[0].door==='Practice this / 1 of 8 done'&&p.doors[1].door==='Practice this / 8 positions','TC-DR13u Back leads to the page, and the door says how far he is: "'+p.doors.map(d=>d.door).join('", "')+'"',p.doors);
    const q=await enter(0);L.say(q.count.replace(/ \u25be$/,'')==='Position 2 of 8'&&(q.msg||'').startsWith(ASK[1]),'TC-DR13u and it goes on at the second position: "'+q.count+'"',{msg:q.msg});await b.settle(450);await b.tapCt('drill-prev',700);const v=await read();L.say(v.count.replace(/ \u25be$/,'')==='Position 1 of 8'&&v.msg==='\u2713 '+DONE[0],'TC-DR13u the first is there to look back at, solved: "'+v.msg+'"',{});
    await b.open();await b.tile('Review');await b.settle(600);const p2=await openPage(),q2=await enter(0);L.say(p2.doors[0].door==='Practice this / 1 of 8 done'&&q2.count.replace(/ \u25be$/,'')==='Position 2 of 8','TC-DR13u closed and opened again, the app still goes on at the second position ("'+p2.doors[0].door+'", "'+q2.count+'")',{});await close('leave');
+   {const c=A[0];await launch({},'left');await openPage();await enter(0);await uci('d3h7',60);const x=await at(/^\u2717/u);await b.settle(400);await b.tapCt('pz-back',700);await enter(0);await solve(c);const z=await read(),W=(E.spotWorkTidy(JSON.parse(z.work||'null')).s[SPOTS[0].id]||{p:{}}).p[c.fen];
+    L.say(x&&/^\u{1F389} /u.test(z.msg||'')&&!!W&&!W.ok&&!!W.again,'TC-DR13z a wrong move, Back, and found when he is in again: missed all the same, so it comes back',{msg:z.msg,W});await close('left');}
    // the end: seven are done, one of them missed; the last is missed too and then found
    const T1=Date.now()-6e4,cs=A.map(x=>x.fen),d=E.dayNo(Date.now()),p7={};cs.slice(0,7).forEach((f,i)=>{p7[f]=i===2?{t:T1+1,again:{at:T1+1,day:d,due:d+4}}:{t:T1+1,ok:1};});await launch({ct_spots:{v:1,g:kept,c:cards,p:{[SPOTS[0].id]:{made:T1,cards:cs,back:[]}}},ct_spotwork:{s:{[SPOTS[0].id]:{at:T1,p:p7}},said:{}}},'end');
    const pe=await openPage(),qe=await enter(0),c=A[7],g=E.fromFEN(c.fen+' 0 1'),bad=E.getLegal(g).map(m=>({u:E._mvUci(m),w:E.wrongWhy(g,m),s:E.toSAN(g,m,E.applyMove(g.board,m))})).find(x=>x.w&&!/^O-O|=/.test(x.s));await uci(bad.u,60);await at(/^\u2717/u);await b.settle(450);await solve(c);await b.tapCt('drill-next',700);const e=await read();await b.shot('557-dr13-end-kunal761');
