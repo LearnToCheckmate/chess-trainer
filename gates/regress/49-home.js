@@ -339,7 +339,8 @@ const HSPILL=(b)=>b.page.evaluate(()=>{
 
 // The three blocks this screen's source builds and never paints. Each is looked for by a mark that belongs to
 // IT and to nothing else on the screen, because the coach line carries wording close to two of them:
-//   _risk      the banner with the 30px 🔥, the "<n>-day streak at risk" heading and its own ✕ Dismiss button
+//   _risk      the banner with the 30px 🔥, the "<n>-day streak at risk" heading and its own ✕ Dismiss button. OUT OF THE CODE since batch 18 HM20: it was assigned and read nowhere.
+//              Its three marks are still looked for, so it cannot come back unseen beside the coach line that says it (TC-HM-045).
 //   _coach     the "YOUR COACH" card with the Coach avatar and the PRO 🔒 pill
 //   _continue  the card headed "CONTINUE" with the last lesson's name and a ›
 const DEAD=(b)=>b.page.evaluate(()=>{
@@ -354,7 +355,8 @@ const DEAD=(b)=>b.page.evaluate(()=>{
 
 // #550 jobs/build-home-one-today-card: THE 1/5 STRIP LEAVES HOME. It is looked for two ways, so a strip that loses its title, or a
 // title-less re-wording of it, is still seen: its title "Today's progress", and its WORDS anywhere in the overlay - a number over the
-// five-a-day goal ('2/5') or an XP figure. Those two numbers stay on the Puzzles roadmap header (TC-HM-047), never on Home.
+// five-a-day goal ('2/5') or an XP figure. XP stays on the Puzzles roadmap header (TC-HM-047), never on Home; the five-a-day goal stood there too
+// until batch 18 PZ16 (his answer A to question 270, one daily goal), which took it off every screen (gate 499).
 const STREAK=(b)=>b.page.evaluate(()=>{
   const r1=(n)=>Math.round(n*10)/10;
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
@@ -388,9 +390,9 @@ const DAILY3=(b)=>b.page.evaluate(()=>{
     labels:dots.map(s=>s.nextElementSibling?(s.nextElementSibling.innerText||'').trim():null)};});
 
 // The coach line: one row of exactly three spans - the glyph, the message, and the affordance word. Asserted as
-// a shape plus the affordance, not as a pinned sentence: the message is the coach's recommendation and depends
-// on the lesson library, so pinning it would turn this red for a library edit that is not a regression. What IS
-// pinned is that a fresh store gets the new-user recommendation and not the "Your coach is ready" fallback.
+// a shape plus the affordance; its words are a line of their own (TC-HM-035). RE-KEYED [batch 18 HM18, jobs/homes-coach-line-says-what-it-opens-2026-12-23]:
+// the line says what it opens, "Your coach: today's plan", on every store and at every strength. Until then it was the coach's recommendation of the day,
+// which came from the lesson library, so only its new-user form was pinned.
 const COACHLINE=(b)=>b.page.evaluate(()=>{
   const r1=(n)=>Math.round(n*10)/10;
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
@@ -516,8 +518,8 @@ const SUBS_AT=(geo)=>[geo==='se'?SUBS[0]:'Openings, tactics, endgames',...SUBS.s
 // 1.11 at all four widths (se, kunal730, 390, 430) on trial t4 (d249426cfb0c) - the value Playful's same pawn read at #550, re-measured here
 // rather than carried. The other three are unchanged.
 const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'};
-// The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether the recommendation survived was a question
-// about the WIDTH. Measured with the fresh-store recommendation, "New to chess? Lock in the endgame basics":
+// The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether its words survived was a question
+// about the WIDTH. Measured with the fresh-store recommendation it carried until HM18, "New to chess? Lock in the endgame basics":
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
 const CLIP={se:{clipped:false},kunal730:{clipped:false}};   // #553: at se Home is scaled to 0.85, so the sentence now fits (257 of 257); re-pinned with the fit
 // #550 AUD-H01: on a phone the 🎬/💬 pair sits INSIDE the look row (one 44pt row), so it is no longer a card of its own in the column
@@ -583,7 +585,7 @@ const blkA=async(geo)=>{
   // --- TC-HM-009: the three blocks the source builds and never paints. RECORDED, NOT ENDORSED.
   const dead=await DEAD(b);
   L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss&&!dead.yourCoach&&!dead.continueCard,
-    geo+': TC-HM-009 RECORDED, NOT ENDORSED - the streak-at-risk banner, the "YOUR COACH" card and the "CONTINUE" card are built by this screen and never rendered. All three are assigned inside the Home IIFE (chess.jsx:4325 _risk, 4362 _coach, 4371 _continue) and neither of the two returns below them mentions one: the portrait return is {_streak}{_daily3}{_newhere}{_tiles}{_coachline} and the landscape return is the same five in two columns - whose own comment at chess.jsx:3914 says "Continue/streak left". The comment is true of an intention, not of the build. NEEDS-KUNAL HM-K1/K2/K3',dead);
+    geo+': TC-HM-009 RECORDED, NOT ENDORSED - the "YOUR COACH" card and the "CONTINUE" card are built by this screen and never rendered (the streak-at-risk banner was the third; it is out of the code since batch 18 HM20, and stays absent here). They are assigned inside the Home IIFE (_coach, _continue) and neither of the two returns below them mentions one: the portrait return is {_streak}{_daily3}{_newhere}{_tiles}{_coachline} and the landscape return is the same five in two columns - whose own comment at chess.jsx:3914 says "Continue/streak left". The comment is true of an intention, not of the build. NEEDS-KUNAL HM-K1/K2/K3',dead);
 
   // --- TC-HM-010: the Discover screen is live underneath. Both halves of the hit test.
   const hams=await b.page.evaluate(()=>{
@@ -763,16 +765,16 @@ const blkE=async(geo)=>{
       geo+': TC-HM-033 and its third line is "bonus · any one keeps your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
     const c=await COACHLINE(b);
     L.say(!!c&&near(c.h,W.coach.h)&&c.spans.length===3&&c.spans[0]==='🎓'&&c.spans[2]==='open',
-      geo+': TC-HM-034 the coach line is one '+W.coach.h+'px row of exactly three spans - the glyph, the message, and the word that says it is tappable. Asserted as a shape with a pinned affordance rather than as a pinned sentence: the message is the coach\'s recommendation and moves with the lesson library',c);
-    L.say(!!c&&/^New to chess\?/.test(c.spans[1]||''),
-      geo+': TC-HM-035 and with nothing learned it is the new-user recommendation rather than the "Your coach is ready" fallback - measured "'+(c&&c.spans[1])+'"',c&&c.spans[1]);
+      geo+': TC-HM-034 the coach line is one '+W.coach.h+'px row of exactly three spans - the glyph, the message, and the word that says it is tappable. Asserted as a shape with a pinned affordance; its words are the next line\'s',c);
+    L.say(!!c&&c.spans[1]==='Your coach: today\'s plan',
+      geo+': TC-HM-035 and it says what it opens, "Your coach: today\'s plan" (batch 18 HM18; it named a lesson and opened the coach) - measured "'+(c&&c.spans[1])+'"',c&&c.spans[1]);
     // TC-HM-036: the first run of this gate asserted "not clipped" at every width and went RED at 320x568 on a
     // correct build. It was not the gate that was wrong. Measured, and now pinned per geometry.
     const clipped=!!c&&c.sw>c.cw+1;
     L.say(clipped===CLIP[geo].clipped,
       geo+': TC-HM-036 '+(CLIP[geo].clipped
         ?('DEFECT, RECORDED NOT ENDORSED - the coach\'s recommendation IS CLIPPED at this width: '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, so '+((c&&c.sw)-(c&&c.cw))+'px of it is behind an ellipsis. The middle span is nowrap + textOverflow:ellipsis (chess.jsx:4339) and the row is fixed at 39 tall, so it cannot wrap out of trouble. The only coaching a new user is offered on this screen arrives cut in half on a 320-wide phone. HM-K5')
-        :('the recommendation fits at this width - '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, which is exactly '+((c&&c.cw)-(c&&c.sw))+'px of slack. Pinned BOTH ways round on purpose: at 320x568 the same sentence overflows by 47px, so this assertion is the tripwire on both the defect and on any message long enough to push this width over too')),
+        :('its words fit at this width - '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, which is exactly '+((c&&c.cw)-(c&&c.sw))+'px of slack. Pinned BOTH ways round on purpose: at 320x568 the same sentence overflows by 47px, so this assertion is the tripwire on both the defect and on any message long enough to push this width over too')),
       {sw:c&&c.sw,cw:c&&c.cw,clipped,want:CLIP[geo],msg:c&&c.spans[1]});
     await b.close();
   }
@@ -863,7 +865,7 @@ const blkE=async(geo)=>{
     await b.close();
   }
 
-  // --- TC-HM-045: the at-risk wording, and the dead banner that should have carried it.
+  // --- TC-HM-045: the at-risk wording. TC-HM-046: and no banner beside it (it was built and never drawn; batch 18 HM20 took it out).
   {
     const b=await launch({geo,name:'home-e-risk-'+geo,
       store:{ct_daily:{date:YDAY,streak:6,count:3},
@@ -873,7 +875,7 @@ const blkE=async(geo)=>{
     L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Streak at risk - do a lesson or puzzle today'&&c.spans[2]==='dismiss',
       geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Streak at risk - do a lesson or puzzle today" (#550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
     L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss,
-      geo+': TC-HM-046 and even in the state it was written for, the full at-risk BANNER stays absent - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button. A 39px line of text is carrying what the source builds a 30px-🔥 card for. RECORDED, NOT ENDORSED (HM-K1)',dead);
+      geo+': TC-HM-046 the coach line is the only warning: the full at-risk banner, out of the code since batch 18 HM20 (nothing ever drew it), is absent in the state it was written for - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button',dead);
     await b.close();
   }
 }
@@ -885,13 +887,14 @@ if(blk('E'))for(const geo of ['se','kunal730'])ST.play('E '+geo,()=>blkE(geo));
 const blkF047=async()=>{
   // #550 jobs/build-home-one-today-card: the strip that this tap used to be on has left Home. What it carried - XP and the five-a-day goal -
   // stays on the Puzzles roadmap header, and the Today card with its lesson done is what takes the player there.
+  // RE-KEYED [batch 18 PZ16, his question 270 answer A]: the header carries XP and Home's own day - '4-day streak 1 of 3' - where the five-a-day goal ('2 / 5') stood.
   const b=await launch({geo:'kunal730',name:'home-f-streaktap',store:{ct_daily:{date:TODAY,streak:4,count:2},ct_daily3:{date:TODAY,lesson:1,puz:0},
     'chesstrainer.progress.v1':{solved:{g0:1,g1:1},streak:2,best:3,xp:120,online:0,onlineIds:{}}}});
   await b.open();await SEEDED(b);
   const tapped=await TAP(b,/^🔥 .*\bToday 1 of 3\b/,1400);
   const txt=await rootText(b);
-  L.say(tapped&&!await homeUp(b)&&/4-day streak 2 \/ 5/.test(txt)&&/⭐ 120 XP/.test(txt),
-    '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries what left Home: "⭐ 120 XP" and the five-a-day goal "4-day streak 2 / 5"',{tapped,txt:txt.slice(0,140)});
+  L.say(tapped&&!await homeUp(b)&&/📅 Today · 4-day streak 1 of 3/.test(txt)&&/⭐ 120 XP/.test(txt),
+    '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries "⭐ 120 XP" and the same day as the card, "Today · 4-day streak 1 of 3"',{tapped,txt:txt.slice(0,140)});
   await b.close();
 }
 if(blk('F'))ST.play('F TC-HM-047',blkF047);
@@ -1255,7 +1258,7 @@ const WHERE=(b)=>b.page.evaluate(()=>{
   return {home:!!ov,homeCoversMiddle:!!(ov&&mid&&ov.contains(mid)),
     lesson:q('[data-ct="lesson-note"]'),
     learn:/What do you want to learn\?/.test(t),
-    puzzle:/Puzzle goal|Daily goal/.test(t)&&/Rank/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal' */
+    puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/Rank/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today' */
     review:/Review any game, from anywhere|Analyze game/.test(t)||q('[data-ct="rev-row1"]'),   /* batch 13 (Q25 B): the heading line is cut */
     play:q('[data-ct="setup-sheet"]')||q('[data-ct="play-home"]'),
     look:q('[data-ct="look"]'),

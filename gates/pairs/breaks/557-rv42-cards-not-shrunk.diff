@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..8ab46bb 100644
+index 095929b..f9bbcac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13993,3 +13993,3 @@ function AppMain(){
+@@ -14147,3 +14147,3 @@ function AppMain(){
        const nat=w(f,12.5)+w(sc,12);if(nat>avail&&avail>0)need=Math.min(need,avail/nat);}
 -    const v=Math.max(0.6,Math.floor(need*100)/100);if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
 +    const v=1;if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
-   /* batch 18 RV61 (jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23; the app audit's A3-12; his rule: long text scrolls inside, the board is never covered):
+   /* batch 18 RV64 (jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; his A on question 274, Wed 23 Dec 2026), on RV61's measures (his rule: long text scrolls inside,

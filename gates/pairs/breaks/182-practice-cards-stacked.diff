@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..0b6fc0c 100644
+index 24d6e6f..8e58f90 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18304,3 +18304,3 @@ function AppMain(){
+@@ -18510,3 +18510,3 @@ function AppMain(){
                of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
--          {(mkDue.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-+          {(mkDue.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',flexDirection:'column',gap:8,alignItems:'stretch'}}>
-           {mkDue.length>0&&(<button data-ct="mistakes-tile" onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
+-          {(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
++          {(<div data-ct="practice-row" style={{display:'flex',flexDirection:'column',gap:8,alignItems:'stretch'}}>
+           {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */

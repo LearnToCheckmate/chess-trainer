@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 078488e..e242317 100644
+index f403f02..a80f106 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5064,7 +5064,7 @@ function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
- const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts as won, so ten and a mate are one score
- /* step 2: is the score of position p doubtful (the rule above)? The two free moves beside it, or null. Two doubtful scores are never next to each other */
- function revDoubt(X,p){if(!(p>0&&p<X.N)||X.F[p]||!(Math.abs(X.ev[p])<90000))return null;let j=p-1;while(j>=0&&X.F[j])j--;if(j<0)return null;
--  const l=revTen(X.ev[j]),r=revTen(X.ev[p+1]),s=l>0?1:-1,m=Math.min(s*l,s*r);return m>=REV_AHEAD&&m-s*revTen(X.ev[p])>=REV_ALONE?[j,p]:null;}
-+  const l=revTen(X.ev[j]),r=revTen(X.ev[p+1]),s=l>0?1:-1,m=Math.min(s*l,s*r);return null;}
+@@ -5089,7 +5089,7 @@ const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts
+ /* step 2: is the score of position p doubtful (the rule above)? The two free moves beside it (at the game's end the one before it), or null. Two doubtful scores are never next to each
+    other, but for the last position and the one before it */
+ function revDoubt(X,p){const end=p===X.N;if(!(p>0&&p<=X.N)||(end?X.over:X.F[p])||!(Math.abs(X.ev[p])<90000))return null;let j=p-1;while(j>=0&&X.F[j])j--;if(j<0)return null;
+-  const l=revTen(X.ev[j]),s=l>0?1:-1,m=end?s*l:Math.min(s*l,s*revTen(X.ev[p+1]));return m>=REV_AHEAD&&m-s*revTen(X.ev[p])>=REV_ALONE?(end?[j]:[j,p]):null;}
++  const l=revTen(X.ev[j]),s=l>0?1:-1,m=end?s*l:Math.min(s*l,s*revTen(X.ev[p+1]));return null;}
  /* what it asks, on the first search's numbers (X=revPairs without a second look, grade(i) its grade of ply i): p the positions, i the slips beside them */
- function revAgainAsk(res,X,grade){const i=[],p=[];for(let q=1;q<X.N;q++){const bad=(revDoubt(X,q)||[]).filter(k=>{let g=null;try{g=grade(k);}catch(e){g=null;}return revSev(g)>0&&(g.loss||0)>=REV_AGAIN;});if(bad.length){p.push(q);i.push(...bad);}}
+ function revAgainAsk(res,X,grade){const i=[],p=[];for(let q=1;q<=X.N;q++){const bad=(revDoubt(X,q)||[]).filter(k=>{let g=null;try{g=grade(k);}catch(e){g=null;}return revSev(g)>0&&(g.loss||0)>=REV_AGAIN;});if(bad.length){p.push(q);i.push(...bad);}}
    return {i,p};}

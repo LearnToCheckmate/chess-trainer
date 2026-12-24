@@ -1,4 +1,4 @@
-// Chess Trainer feedback relay (Firebase Functions v2).
+// The app's feedback relay (Firebase Functions v2).
 // Receives feedback (and JS error) reports POSTed by the app's postReport()
 // and appends them to FEEDBACK-INBOX.md in the GitHub repo, so Claude can read
 // them at the start of every build run with no manual pasting.
@@ -46,7 +46,10 @@ const APP_REPO = "LearnToCheckmate/chess-trainer";   // the PUBLIC app repositor
 const FILE = "FEEDBACK-INBOX.md";
 const BRANCH = "main";
 const RELAY_PER_DAY = 20;
-const ORIGINS = ["https://learntocheckmate.github.io"];   // [PLACEHOLDER: add the custom domain here if the app gets one]
+// WB1 (batch 18): the app's address is app-settings.json's, at the root of the repository. gates/app-settings.js writes the next line from it on every build: never change it
+// here, and never type the address anywhere else in this folder (gate 516).
+const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","seller":"","email":"","package":""};   // app-settings.json
+const ORIGINS = [new URL(APP_SET.address).origin];   // where the app is served from; while it moves to a new address (WB4), the old one belongs in this list too
 
 // one line, no markdown structure, capped
 function flat(v, n) {
@@ -399,7 +402,7 @@ const reviewStore = {
     const tokens = (d.exists && Array.isArray(d.data().tokens)) ? d.data().tokens.slice(0, 10) : [];
     if (!tokens.length) return;
     const r = await admin.messaging().sendEachForMulticast({tokens, notification: {title: m.title, body: m.body}, data: {kind: "review-ready", jobId: m.jobId},
-      webpush: {fcmOptions: {link: "https://learntocheckmate.github.io/chess-trainer/?review=" + encodeURIComponent(m.jobId)}}});
+      webpush: {fcmOptions: {link: APP_SET.address + "?review=" + encodeURIComponent(m.jobId)}}});
     const dead = []; r.responses.forEach((x, i) => { if (!x.success) dead.push(tokens[i]); });
     if (dead.length) await ref.set({tokens: tokens.filter((t) => !dead.includes(t))}, {merge: true});
   },

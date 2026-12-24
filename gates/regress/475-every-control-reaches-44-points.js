@@ -22,6 +22,9 @@
 //  TC-LY31d COACH MODE: the moves row is one target at least 44 tall: a tap anywhere on it opens Note on a move, a tap on a move opens it on THAT move, and
 //           the board has not moved. (Sideways the evaluation graph stands in its place, and with the graph switched off the row is there: both are read.)
 //  TC-LY31e REVIEW, sideways and on the iPad: the move's name and the pill beside it; the three best moves under them keep their own 44.
+//  TC-LY34a..c THE STRIP OF MOVES in Review, on an iPad both ways round, sideways and on his phone: how far over and under a move a tap still puts THAT move on the board (44 or more),
+//           and a press of the mouse at both edges of a 44 tall box on the moves beside the current one. LY34 was filed from this gate's own list, which knew only the move's box and
+//           said 36 on an iPad and 42 sideways; the strip's two clear bands (#555, gate 325) hand a tap on to the move, and a finger has 47 and 53. The app did not change.
 //  TC-LY31f A LESSON'S MORE SHEET: each line under 'How does White reply?', and none covers another's.
 //  TC-LY31g TACTICS AND STRATEGY: the two tabs, on both tabs (28 drawn; the line holds what they reach).
 //  TC-LY31h THE LEARNED CARD: Keep going.
@@ -32,21 +35,25 @@
 //  TC-LY31k THE BOARD IS WHERE IT WAS AND AS BIG: its place and size in every state above that has one, against the tree before; and no text of a control named here is cut
 //           or under 12 points.
 // KNOW ITS LIMIT: Chromium's hit test and a mouse, not a finger; an iPhone's own handle for a slider is not driven (the handle here is the app's, 44 by 44 on every browser).
-// CT_G475_BLOCKS=<home,setup,coach,review,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate); CT_G475_LIST=1 prints the list only.
+// CT_G475_BLOCKS=<home,setup,coach,review,strip,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate); CT_G475_LIST=1 prints the list only.
 // SELECTOR-OPENED: more-sheet reading=presence the sheet More opens; missing, the coach lines read no note
 const L=require('../lib');const H=require('../drive/home');const P=require('../drive/play');const D=require('../drive/lesson');const R=require('../drive/review');const {foldLesson}=require('../drive/bubble');
 const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
-const BLOCKS=pick('CT_G475_BLOCKS',['home','setup','coach','review','lesson','legal','people']);
-const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};
+const BLOCKS=pick('CT_G475_BLOCKS',['home','setup','coach','review','strip','lesson','legal','people']);
+const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1180h820:{geo:'w1180h820'},w1280h800:{geo:'w1280h800'}};
 const GEOS=pick('CT_G475_GEOS',Object.keys(SIZES));
 const at=(...g)=>g.filter(x=>GEOS.includes(x));
 const WANT=43.5;   // 44 less the half point the walk steps by
 
 // the board of each state on the tree before (b18-int 9e571623, bundle 4d7d0f2db1ce), by size: left, top, width - read by this gate's own first run, 23 Dec 2026
 const BOARD_WAS={
+  // his phone and 320x568: read by the whole gate on the combined tree 33ed3208 (bundle 5bce47720adb), 23 Dec 2026
+  kunal761:{'a Coach mode game':[0,226,375],'Review at 7.Qb3':[0,225.5,375],'the Italian Game':[0,225.9,375],Tactics:[0,226,375]},
+  se:{'a Coach mode game':[0,125,320],'Review at 7.Qb3':[0,58,320],'the Italian Game':[0,144.1,320],Tactics:[0,132,320]},
   w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[47,0,375]},
   'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
-  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]}};
+  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
+  w1180h820:{'Review at 7.Qb3':[3,0,820]}};   // this one read at b8-pz19 6d0141a0, bundle d970bc6b2d95
 
 // ── reads, in the page ──
 // each target: k its name in the lines; q a list of selectors; re the words (its text or its label) when a selector is not enough; nth which of several
@@ -87,7 +94,7 @@ const CENSUS=()=>__ctDrawn.small(43.5);
 async function census(b,tag){const c=await b.page.evaluate(CENSUS);for(const x of c.small)LISTED.push(['ALL',tag,(x.ct?'['+x.ct+'] ':'')+x.n,x.d,x.r]);const id=x=>(x.ct?'['+x.ct+'] ':'')+x.n;
   const stay=c.small.filter(x=>STAY.some(s=>s.re.test(id(x)))),bad=c.small.filter(x=>!stay.includes(x));
   L.say(c.n>=2&&bad.length===0,'TC-LY31m '+tag+': every control on the screen a finger can meet ('+c.n+') takes a tap over 44 points both ways'+(stay.length?', but the '+stay.length+' this gate names with a reason ('+[...new Set(stay.map(x=>x.n+' '+x.r))].slice(0,6).join('; ')+')':'')+(bad.length?' - NOT '+bad.slice(0,8).map(x=>id(x)+' '+x.r).join('; '):''),bad.slice(0,12));}
-const guard=async(id,tag,f)=>{try{await f();return true;}catch(e){L.say(false,'TC-LY31'+id+' '+tag+' DENOMINATOR the screen is up ('+String(e&&e.message||e).split('\n')[0].slice(0,160)+')');return false;}};
+const guard=async(id,tag,f)=>{try{await f();return true;}catch(e){L.say(false,'TC-LY'+(/^3/.test(id)?id:'31'+id)+' '+tag+' DENOMINATOR the screen is up ('+String(e&&e.message||e).split('\n')[0].slice(0,160)+')');return false;}};
 const open=async(g,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({name:'g475-'+name+'-'+g,dev:false,store:{ct_pool:'3'}},SIZES[g],o||{})));if(o&&o.init)await b.ctx.addInitScript(o.init);await b.open();return b;};
 const errs=(b,tag,what)=>L.say(b.errs.length===0,'TC-LY31 '+tag+' '+what+': zero app errors',b.errs.slice(0,3));
 
@@ -166,6 +173,34 @@ async function review(g){const b=await open(g,'review');const side=g==='w812h375
     await b.shot('557-ly31-review-'+g);await boardIs(b,g,'Review at 7.Qb3');});
   errs(b,g,'Review');await b.close();}
 
+// ── LY34: the strip of moves in Review ──
+// How far over and under the middle of a move does a tap still put THAT move on the board? The tap is a click sent to whatever is on top at the point, in the page, 4 points at a
+// time and then half points. A game of his own from recorded numbers (drive/review ownStore), so no engine is waited for.
+const TAPS=async([i,away,dys])=>{const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const sc=[...document.querySelectorAll('[data-mstrip]')].find(e=>e.getBoundingClientRect().width>1);const row=sc&&sc.closest('[data-ct="strip-row"]');if(!row)return null;
+  const mv=()=>[...sc.querySelectorAll('[role="button"]')],now=()=>mv().findIndex(e=>e.getAttribute('data-cur')==='1');const out=[];
+  for(const dy of dys){mv()[away].click();await wait();const q=mv()[i].getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2+dy;const h=document.elementFromPoint(x,y);
+    if(!h||!row.contains(h)){out.push(null);continue;}   // the board, a bar or a button is under the point: it is not pressed
+    h.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));await wait();out.push(now());}
+  return out;};
+const STRIP=()=>{const sc=[...document.querySelectorAll('[data-mstrip]')].find(e=>e.getBoundingClientRect().width>1);if(!sc)return null;const r1=v=>Math.round(v*10)/10;const B=sc.getBoundingClientRect();
+  const R0=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
+  return {box:R0(sc),mv:[...sc.querySelectorAll('[role="button"]')].map((e,i)=>({i,n:(e.innerText||'').trim(),cur:e.getAttribute('data-cur')==='1',...R0(e)})).filter(m=>m.l>=B.left+12&&m.r<=B.right-12)};};
+async function strip(g){const b=await L.launch(L.geoOpts(Object.assign({name:'g475-strip-'+g,dev:false,store:R.ownStore({},['wonW'])},SIZES[g])));await b.open();b._ctOwn=['wonW'];
+  await guard('34a',g,async()=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,13);await b.settle(700);await boardIs(b,g,'Review at 7.Qb3');
+    const m=await b.page.evaluate(STRIP);const cur=m&&m.mv.find(x=>x.cur);
+    L.say(!!m&&m.mv.length>=3&&!!cur&&/b3/.test(cur.n),'TC-LY34a '+g+' DENOMINATOR the moves screen is on 7.Qb3 with '+(m&&m.mv.length)+' whole moves in the strip ('+(m&&m.mv.map(x=>x.n).join(' '))+'), drawn '+(m&&m.box.w)+'x'+(m&&m.box.h),m);if(!m||!cur)return;
+    await b.shot('557-ly34-strip-'+g);const t=m.mv.find(x=>x.i===cur.i+1)||m.mv.find(x=>!x.cur);
+    const far=async(dir)=>{const c=await b.page.evaluate(TAPS,[t.i,cur.i,Array.from({length:9},(_,k)=>dir*k*4)]);let n=0;while(n<c.length&&c[n]===t.i)n++;if(!n)return -1;const a=(n-1)*4;const f=await b.page.evaluate(TAPS,[t.i,cur.i,Array.from({length:7},(_,k)=>dir*(a+(k+1)*0.5))]);let k=0;while(k<f.length&&f[k]===t.i)k++;return a+k*0.5;};
+    const up=await far(-1),dn=await far(1),tall=up<0||dn<0?0:up+dn;LISTED.push(['l',g,'the strip, '+t.n,t.w+'x'+t.h,'- x '+tall]);
+    L.say(tall>=WANT,'TC-LY34b '+g+' a move in the strip takes a tap at least 44 tall: '+t.n+' goes on the board from '+up+' above its middle to '+dn+' below it ('+tall+' points; the move is drawn '+t.h+' tall in a strip of '+m.box.h+')',{up,dn,t,box:m.box});
+    // real presses: the top and the bottom edge of a 44 tall box, on the moves before and after
+    const got=[];for(const [k,dy] of [[-1,-21.5],[-1,21.5],[1,-21.5],[1,21.5]]){await b.page.evaluate(([i])=>{const sc=[...document.querySelectorAll('[data-mstrip]')].find(e=>e.getBoundingClientRect().width>1);sc.querySelectorAll('[role="button"]')[i].click();},[cur.i]);await b.settle(600);
+      const s=await b.page.evaluate(STRIP);const c=s.mv.find(x=>x.i===cur.i+k);if(!c){got.push('no move '+k);continue;}await b.page.mouse.click((c.l+c.r)/2,(c.t+c.b)/2+dy);await b.settle(450);const a=await b.page.evaluate(STRIP);const q=a&&a.mv.find(x=>x.cur);got.push(q&&q.i===c.i?'ok':(c.n+' at '+dy+' put '+(q?q.n:'another move')+' on the board'));}
+    L.say(got.length===4&&got.every(x=>x==='ok'),'TC-LY34c '+g+' a press of the mouse 21.5 above and 21.5 below the middle of the move before and of the move after puts that move on the board ('+got.join(', ')+')',got);
+    await boardIs(b,g,'Review at 7.Qb3');});
+  errs(b,g,'the strip of moves');await b.close();}
+
 // ── lessons ──
 async function lesson(g){const b=await open(g,'lesson');
   await guard('f',g,async()=>{await D.openLesson(b,'Openings',0);await D.startDemoPaused(b);await boardIs(b,g,'the Italian Game');await D.tapBtn(b,/^More for this lesson$/,500);
@@ -221,6 +256,7 @@ L.run(async()=>{
   if(BLOCKS.includes('setup'))for(const g of at('kunal761','se','w812h375','w820h1180'))await setup(g);
   if(BLOCKS.includes('coach'))for(const g of at('kunal761','se','w812h375','w820h1180')){await coach(g);if(g==='w812h375')await coach(g,true);}
   if(BLOCKS.includes('review'))for(const g of at('kunal761','se','w812h375','w820h1180'))await review(g);
+  if(BLOCKS.includes('strip'))for(const g of at('w820h1180','w1180h820','w812h375','kunal761'))await strip(g);
   if(BLOCKS.includes('lesson'))for(const g of at('kunal761','se','w812h375','w820h1180'))await lesson(g);
   if(BLOCKS.includes('legal'))for(const g of at('kunal761','se','w812h375','w820h1180'))await legal(g);
   if(BLOCKS.includes('people'))for(const g of at('kunal761','se','w812h375','w820h1180'))await people(g);

@@ -1,0 +1,104 @@
+{
+ "job": "the-account-sync-comes-to-rest-and-never-changes-a-game-in-front-of-him-2026-12-23",
+ "about": "batch 18 #557 B2, AC12 (the run's final read, and the play and account reader's PA2 to PA6, PA9 and PA10): since AC11 every change is sent, a send pulls first, and a pull could change what is stored here, so the app went round for ever with nobody touching it (a ninth followed account, Brilliants that only offered a trade, a lesson name of an older build), and a pull that landed in a game changed its opponent. The app is opened signed in to a stand-in account on six pairs of stores that differ in every synced value, and left alone: it comes to rest within one push and one pull, asks for each new account once, phone and account hold the same, nothing the pull brought counts as a change made here; of ten followed accounts eight stay, his own first; values that could not be read at the start come back; a list that empties is a removal; at most four backups start without a touch and the one that waits goes up at the next opening. Then what is in front of him: a kept game on a slow line, his own strength, the board settings that wait, the app to the back and again; a drill; the Accounts sheet; the username box he empties (TC-AC12a..y, gate 498). NOT covered: Firestore itself; an older app beside this one (claude/agents/ACCOUNT-MERGE-RULES.md has the tries).",
+ "gate": "gates/regress/498-progress-is-backed-up-after-every-open.js",
+ "env": {
+  "CT_G498_ONLY": "rest,game,drill,list"
+ },
+ "checks": [
+  "^TC-AC12[a-y] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a-new-phone",
+   "match": "^TC-AC12[b-d] a new phone and a full account: "
+  },
+  {
+   "name": "an-empty-account",
+   "match": "^TC-AC12[b-k] a full phone and an empty account: "
+  },
+  {
+   "name": "the-account-changed-later",
+   "match": "^TC-AC12[b-h] both full, the account changed later: "
+  },
+  {
+   "name": "this-phone-changed-later",
+   "match": "^TC-AC12[b-f] both full, this phone changed later: "
+  },
+  {
+   "name": "neither-ever-timed",
+   "match": "^TC-AC12[b-d] both full, neither ever timed: "
+  },
+  {
+   "name": "values-it-cannot-read",
+   "match": "^TC-AC12[b-g] a phone with four values it cannot read: "
+  },
+  {
+   "name": "a-game",
+   "match": "^TC-AC12[l-qst] "
+  },
+  {
+   "name": "a-drill",
+   "match": "^TC-AC12[uv] "
+  },
+  {
+   "name": "a-list",
+   "match": "^TC-AC12[wxy] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-account-goes-round-for-ever",
+   "patch": "breaks/498-the-account-goes-round-for-ever.diff",
+   "why": "what arrives is stored as it came and tidied on the screen, the merged list of accounts is not cut and the one put out is not marked, and nothing stops a loop",
+   "mustFailIn": [
+    "a-new-phone",
+    "an-empty-account",
+    "the-account-changed-later",
+    "this-phone-changed-later"
+   ]
+  },
+  {
+   "name": "what-he-took-away-comes-back",
+   "patch": "breaks/498-what-he-took-away-comes-back.diff",
+   "why": "a list that empties in one write is not a removal, what could not be read keeps its time, no opponent is a key taken out of the store, and an emptied username box is filled again",
+   "mustFailIn": [
+    "an-empty-account",
+    "this-phone-changed-later",
+    "values-it-cannot-read",
+    "a-game",
+    "a-list"
+   ]
+  },
+  {
+   "name": "the-account-and-the-game-write-over-each-other",
+   "patch": "breaks/498-the-account-and-the-game-write-over-each-other.diff",
+   "why": "a pull sets the level and the opponent of the game on the board, and going back to a kept game writes its own over what he set",
+   "mustFailIn": [
+    "a-game"
+   ]
+  },
+  {
+   "name": "nothing-waits-for-him",
+   "patch": "breaks/498-nothing-waits-for-him.diff",
+   "why": "a pull changes the board settings in the middle of a game and of a drill, and the rows of the Accounts sheet while he is in it",
+   "mustFailIn": [
+    "a-game",
+    "a-drill",
+    "a-list"
+   ]
+  },
+  {
+   "name": "what-waits-is-never-taken",
+   "patch": "breaks/498-what-waits-is-never-taken.diff",
+   "why": "what waited while he was at a board or in a sheet is not taken when he leaves it, nor when the app has been to the back",
+   "mustFailIn": [
+    "a-game",
+    "a-drill",
+    "a-list"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

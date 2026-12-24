@@ -1,0 +1,55 @@
+{
+ "job": "his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23",
+ "about": "Batch 18 B1, RV70. Gate 527 blocks A (a ninth account at three sizes), B (coming back to the app, a review closed, a check that failed) and E (his place below row 40). NOT COVERED HERE: the row's download button, the order of the accounts, two phones with more than eight and the rule in Node (gate 527 blocks C, D, F and N, which the suite runs).",
+ "gate": "gates/regress/527-his-own-account-stays-and-new-games-come-when-he-comes-back.js",
+ "env": {
+  "CT_G527_ONLY": "A,B,E"
+ },
+ "checks": [
+  "TC-RV70-[a-gk] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "sideways",
+   "match": "^812x375 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-ninth-takes-one-off",
+   "patch": "breaks/527-a-ninth-takes-one-off.diff",
+   "why": "a ninth name is fetched and one of the eight goes for it, without a word",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "sideways"
+   ]
+  },
+  {
+   "name": "nothing-is-asked-when-he-comes-back",
+   "patch": "breaks/527-nothing-is-asked-when-he-comes-back.diff",
+   "why": "he comes back to the app with the list open and the game he has just played is not asked for",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "forty-rows-whatever-his-place",
+   "patch": "breaks/527-forty-rows-whatever-his-place.diff",
+   "why": "a game opened at row 90 and closed leaves the list at row 40",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
