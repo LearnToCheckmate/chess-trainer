@@ -565,3 +565,4 @@
 611-twelve-great-games-and-what-their-sentences-say.js	required	557	2026-12-24	build__1797783639411	GEOMETRY: none. Node only, no browser: the games, their sentences and the readings are d	LS45, LS46 (batch 18): gates 610 and 611, the great games
 608-look-twice-ten-quick-looks.js	required	557	2026-12-24	build__1797783639411	gates/regress/608-look-twice-ten-quick-looks.js - LOOK TWICE: TEN QUICK LOOKS, DID THEY 	DR18 (batch 18): gate 608, Look twice
 612-three-minutes-how-many-puzzles.js	required	557	2026-12-24	build__1797783639411	gates/regress/612-three-minutes-how-many-puzzles.js - THREE MINUTES: HOW MANY PUZZLES CA	PZ25 (batch 18): gate 612, three minutes
+616-moves-made-too-fast-are-counted-and-practiced.js	required	557	2026-12-24	build__1797783639411	gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js - THE CLOCK IN YOUR G	DR20 (batch 18): gate 616, moves made too fast
