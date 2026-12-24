@@ -1,0 +1,8 @@
+diff --git a/lessons.js b/lessons.js
+--- a/lessons.js
++++ b/lessons.js
+@@ -1339,3 +1339,3 @@
+    notes:["King's pawn forward.", "Black mirrors.", "The King's Gambit: rip open the f-file.", "Black grabs the pawn.", "Develop the bishop first, hitting f7 and inviting …Qh4+.", "Black frees with the central break.", "Win the pawn back; the bishop is active in the center.", "Develop and challenge the bishop.", "Develop and defend e4.", "Hit the knight and develop; the fight is sharp and roughly balanced."],
+-   plans:"White accepts a king on f1 if checked and plays for the half-open f-file, d4 and rapid development against f7. Black returns the f4-pawn at the right moment, castles and uses the better structure to blunt the attack."},
++   plans:"White accepts a king on f1 if checked and plays for the open f-file, d4 and rapid development against f7. Black returns the f4-pawn at the right moment, castles and uses the better structure to blunt the attack."},
+   {name:"King's Gambit: Cunningham",eco:"C35",side:"w",cat:"⚔️ Gambits as White",
