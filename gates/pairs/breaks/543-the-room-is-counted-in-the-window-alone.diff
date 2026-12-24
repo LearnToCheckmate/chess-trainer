@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 927ff93..a0675f8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8157,5 +8157,5 @@
-         /* TS11: the room left under the count row, down to the home bar's strip and the page's own 8. From the Home Screen icon the app paints his whole screen (812) while the window still says 761
+@@ -8916,3 +8916,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
             (index.html's __ctFullH): those 51 are at the foot, under the rows, so they count here - 70 there against 19 in a browser tab. The board's own sums do not need them. */
--        setFootH(Math.max(0,maxUp-_u+((window.__ctFullH>0)?Math.max(0,Math.round(window.__ctFullH-window.innerHeight)):0)));setBelowH(0);return;}
-+        setFootH(Math.max(0,maxUp-_u));setBelowH(0);return;}
+-        setFootH(Math.max(0,maxUp-_u-2*(_rh-44)+((window.__ctFullH>0)?Math.max(0,Math.round(window.__ctFullH-window.innerHeight)):0)));setBelowH(0);return;}
++        setFootH(Math.max(0,maxUp-_u-2*(_rh-44)));setBelowH(0);return;}
        setBelowH(av2-c2-10);};   // at the 176 floor the area gives way, never the tab bar: it keeps status and buttons, and the text box shrinks
-     /* #550 item (99) [jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, #549 antagonist B's
