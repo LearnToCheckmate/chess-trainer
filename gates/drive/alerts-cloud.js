@@ -13,8 +13,9 @@
 //   in the page: window.__fs.put(path, doc) / .del(path) - a write made with the rules off, as another phone or the console makes it; watchers are told.
 // THE FIRESTORE is documents in memory, with real transactions (every write of one is checked first and nothing is applied unless all pass). THE RULES IT KNOWS, written from
 // firestore.rules, are the two the alerts write under; every other collection is allowed (its rules are another gate's):
-//   pushTokens/{uid}                 only its owner reads, writes or deletes it; nobody lists; a write holds only tokenKeys, `tokens` a list of at most 10, `move` and `ask`
-//                                    (when there) lists of at most 10.
+//   pushTokens/{uid}                 only its owner reads, writes or deletes it; nobody lists; a write holds only tokenKeys, `tokens` a list of at most 10, `move`, `ask` and
+//                                    `streak` (when there) lists of at most 10, `off` (when there) a whole number from -720 to 840, `here` (when there) a number.
+//                                    [`streak`, `off` and `here`: ON7, #557 batch 18, B6; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23]
 //   games/{code}/call/here_<uid>     only that player reads, writes or deletes it.
 // WHAT IT DOES NOT PROVE: that Firestore evaluates firestore.rules the way this models them (the emulator's job: rules-test/firestore.rules.test.js, not run in the build
 // sandbox), or anything about FCM itself.
@@ -27,12 +28,13 @@ const FS_SRC=[
 "const LOG=[],TXS=[],DENIED=[],READS=[];let TX=0,AUTO=0;const subs=new Set();",
 "const idOf=(p)=>p.split('/').pop();const ME=()=>{try{return window.__auth&&window.__auth.currentUser?window.__auth.currentUser.uid:null;}catch(e){return null;}};",
 "function refuse(op,p,why){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';e.name='FirebaseError';DENIED.push({op:op,path:p,why:why});return e;}",
-"const KEYS=CFG.tokenKeys||['tokens','move','ask','at'];",
+"const KEYS=CFG.tokenKeys||['tokens','move','ask','streak','off','here','at'];",
 "function rule(op,p,next){const seg=p.split('/');",
 "  if(seg[0]==='pushTokens'){if(op==='list')throw refuse(op,p,'nobody lists pushTokens');if(!ME()||seg[1]!==ME())throw refuse(op,p,'not the owner');",
 "    if(op==='create'||op==='update'){const bad=Object.keys(next||{}).filter(k=>KEYS.indexOf(k)<0);if(bad.length)throw refuse(op,p,'a key the rules do not allow: '+bad.join(','));",
 "      if(!Array.isArray(next.tokens)||next.tokens.length>10)throw refuse(op,p,'tokens is not a list of at most 10');",
-"      for(const k of KEYS){if(k==='tokens'||k==='at'||!(k in next))continue;if(Array.isArray(next[k])&&next[k].length>10)throw refuse(op,p,k+' holds more than 10');if((k==='move'||k==='ask')&&!Array.isArray(next[k]))throw refuse(op,p,k+' is not a list');}}",
+"      for(const k of ['move','ask','streak']){if(!(k in next))continue;if(!Array.isArray(next[k]))throw refuse(op,p,k+' is not a list');if(next[k].length>10)throw refuse(op,p,k+' holds more than 10');}",
+"      if('off' in next&&!(Number.isInteger(next.off)&&next.off>=-720&&next.off<=840))throw refuse(op,p,'off is not the distance of a clock from UTC');if('here' in next&&typeof next.here!=='number')throw refuse(op,p,'here is not a time');}",
 "    return;}",
 "  if(seg[0]==='games'&&seg[2]==='call'&&/^here_/.test(seg[3]||'')){if(!ME()||seg[3]!=='here_'+ME())throw refuse(op,p,'another player\\'s word');return;}}",
 "function merged(cur,data,merge){const base=(merge&&cur)?clone(cur):{};for(const k of Object.keys(data||{})){const v=data[k];",

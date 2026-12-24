@@ -1,0 +1,84 @@
+{
+ "job": "strategy-your-turn-the-first-five-ideas-2026-12-23--the-judge",
+ "about": "Batch 18 TS12, gate 585 in node: the five turns' starts, the judge that takes or refuses each move and the sentences it says, read out of the shipped source - each turn played to its goal along the line Show me plays and along another good one, one slip refused with a sentence whose named reply is legal, every position of a turn walked, what the sentences say of the board recomputed on the board, the claims of the turn's own words - and the repository's Stockfish asked whether the moves that keep the goal are its best by a clear margin, whether the goal is gone after a slip and its reply, and whether the other side's answers give nothing away. NOT covered here: the screen (the job file without --the-judge).",
+ "gate": "gates/regress/585-strategy-ends-with-your-turn.js",
+ "checks": [
+  "TC-TS12[a-g]"
+ ],
+ "env": {
+  "CT_G585_BLOCKS": "rows,engine"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "passed pawns, the judge",
+   "match": "^the judge: idea 8 "
+  },
+  {
+   "name": "open files, the judge",
+   "match": "^the judge: idea 3 "
+  },
+  {
+   "name": "knight outposts, the judge",
+   "match": "^the judge: idea 4 "
+  },
+  {
+   "name": "the opposition, the judge",
+   "match": "^the judge: idea 16 "
+  },
+  {
+   "name": "trading when ahead, the judge",
+   "match": "^the judge: idea 9 "
+  },
+  {
+   "name": "passed pawns, the engine",
+   "match": "^the engine: idea 8 "
+  },
+  {
+   "name": "open files, the engine",
+   "match": "^the engine: idea 3 "
+  },
+  {
+   "name": "knight outposts, the engine",
+   "match": "^the engine: idea 4 "
+  },
+  {
+   "name": "the opposition, the engine",
+   "match": "^the engine: idea 16 "
+  },
+  {
+   "name": "trading when ahead, the engine",
+   "match": "^the engine: idea 9 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "only-the-apps-own-trade-is-taken",
+   "patch": "breaks/585-only-the-apps-own-trade-is-taken.diff",
+   "why": "the second good way to trade (the rooks first, then the queens) is refused, though the engine holds it as good as the first",
+   "mustFailIn": [
+    "trading when ahead, the judge",
+    "trading when ahead, the engine"
+   ]
+  },
+  {
+   "name": "a-start-where-the-king-is-near-enough",
+   "patch": "breaks/585-a-start-where-the-king-is-near-enough.diff",
+   "why": "the passed pawn's start with the black king on e8, inside the pawn's square: the idea does not win there and its words are not true",
+   "mustFailIn": [
+    "passed pawns, the judge",
+    "passed pawns, the engine"
+   ]
+  },
+  {
+   "name": "the-king-does-not-hold-out",
+   "patch": "breaks/585-the-king-does-not-hold-out.diff",
+   "why": "the black king answers with the move that loses soonest, not the one that holds out longest",
+   "mustFailIn": [
+    "passed pawns, the judge",
+    "the opposition, the judge"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

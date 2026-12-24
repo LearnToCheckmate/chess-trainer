@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index 0a837f06..68dfd307 100644
+--- a/index.html
++++ b/index.html
+@@ -688,3 +688,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+          the worker shows nothing addressed to an account that is not signed in here. DELETING THE ACCOUNT deletes the document (_deleteAccount below). */
+-      const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
++      const A_KINDS=['move','ask'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
+       const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */

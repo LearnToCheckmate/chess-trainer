@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4fc300a2..650cbbfd 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16275,3 +16275,3 @@ function AppMain(){
+       for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
+-      if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
++      if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();return;}
+     if(open!=='move'&&open!=='ask')return;

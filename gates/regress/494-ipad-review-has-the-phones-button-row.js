@@ -20,7 +20,8 @@
 //  TC-RV63d (iPads) each does what it says: Last and First go to the ends, Previous and Next one move, the star to the next key moment, Flip turns the board,
 //           and Analyze opens the analysis board, whose Exit comes back to the same move.
 //  TC-RV63e (iPads) Auto-play is not in the row; the More sheet has it, 44 or more, and it plays the moves on.
-//  TC-RV63f (iPads) the board stands where it stood before this change and at the size it had (BOARD, measured on the tree before, bundle d4ead72499e2).
+//  TC-RV63f (iPads) the board stands where it stood before this change and at the size it had (BOARD, measured on the tree before, bundle d4ead72499e2; upright since LY37 where every
+//           board stands, 226, as his A on question 282 has it: gate 591).
 //  TC-RV63g (the rest) nothing else changed: on his phone upright the row is the same seven; on his phone sideways it is First, Previous, Next, Last with the
 //           round Analyze and the star in the More sheet, and so it is on a small iPad held sideways (1080x810), whose column of 250 cannot hold seven at 44.
 //  TC-RV63h zero app errors.
@@ -39,7 +40,8 @@ const SEVEN=/^w(820h1180|1180h820)r?$/,FOUR=/^(w1080h810|w812h375r)$/;
 const INS={w820h1180r:'24,20',w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const KEY=/^Next key moment \(\d+\)$/;const ROW=[/^First move$/,/^Previous move$/,KEY,/^Analyze this position$/,/^Flip board$/,/^Next move$/,/^Last move$/];const ROW4=[/^First move$/,/^Previous move$/,/^Next move$/,/^Last move$/];
 // the board before this change, left, top and width, measured on bundle d4ead72499e2 (b18-int d40deac3) on 23 Dec 2026, the same game at the same move
-const BOARD={w820h1180:[0,78,820],w1180h820:[3,0,820],w820h1180r:[2,96,816],w1180h820r:[3,24,776]};
+// RE-KEYED batch 18 LY37 (B20; his A on question 282, 'yes, one rule for every screen with a board on an upright iPad'; gate 591): upright it was 78 and, from the icon, 816 wide at 96
+const BOARD={w820h1180:[0,226,820],w1180h820:[3,0,820],w820h1180r:[0,226,820],w1180h820r:[3,24,776]};
 const read=()=>{const f=(x)=>Math.round(x*100)/100;const nm=(e)=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.innerText||'').replace(/\s+/g,' ').trim();
   const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>1&&getComputedStyle(d).visibility!=='hidden').sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const b=g&&g.getBoundingClientRect();

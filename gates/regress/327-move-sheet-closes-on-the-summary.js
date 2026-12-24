@@ -5,7 +5,7 @@
 // after he went back to it, because the flag that opens it was only reset when the ply or the review changed.
 // WHAT IT READS: the bundle under test (CT_APP) AFTER interaction. Opera Game imported, Start review, stepped to the first ply whose sentence opens
 // the sheet on a tap (found by trying plies, so the PRECONDITION is the sheet being visible), then the back arrow to the summary: no rev-why-sheet
-// may be in the DOM and the summary must be visible. Geometries: kunal761, 320x568, 761x375, 820x1180 (CT_951_GEOS picks).
+// may be in the DOM and the summary must be visible. Geometries: kunal761, 320x568, 761x375, 820x1180, 750x1522 (CT_951_GEOS picks).
 // RE-KEYED [#557 batch 18, B8; found by the orchestrator's run on e831ccd6]: ON A PHONE HELD SIDEWAYS NO SUCH SHEET OPENS ANY MORE. Since RV42 (his Desk 231 A, take 4) the move's
 // sentence stands whole in a bubble at the move (rev-side-bubble), open at every move until its x is tapped, and the sentence box the sheet opened from is not drawn there. So at
 // 761x375 the PRECONDITION tried sixteen moves for a sheet that cannot open and read -1 (its `ok` says only that the game was imported). What the defect was about is unchanged:
@@ -14,13 +14,15 @@
 // is part of the page the summary covers, so for it TC-951d asks what is on top where it stood. Either one missing is red (the pairs break the-move-words-never-open).
 // RE-KEYED [#557 batch 18, B4, RV64, his A on question 274]: THE DARK SHEET WITH "Tap to close." IS A TABLET'S NOW (820x1180, added here), whose sentence stands in the column under the
 // board. On an upright phone the rest of the text opens under the sentence inside the white bubble (rev-why-sheet inside rev-grade-sheet): TC-951b asks for it there (GEO.holds 'rest').
+// RE-KEYED [#557 batch 18, B20, LY37, his A on question 282]: AN UPRIGHT IPAD HAS THE WHITE BUBBLE TOO, over its board (gate 591), so at 820x1180 the rest of the text opens under the sentence
+// inside it as on a phone. The dark sheet is drawn on a page that wide which is no iPad by its shape (a phone whose page is shown at half its size, 750x1522): TC-951b..d read it there.
 // CONTROL: the tree before the fix (chess.jsx with reviewView out of the effect's dependency list) reds the after-summary assertions.
 // CONTROL-RECORD: 11ea95a4 2026-12-08 total=19 red=3 scope=trial:3bcfdd285290 how=(run at a545fd5e) #555 B3, the tree before the fix (a545fd5e's chess.jsx, no reviewView in the sheet's reset effect): TC-951d red at kunal761 (sheet 359px wide over the summary), 320x568 (304) and 761x375 (745); TC-951e passes there because the open sheet covers the grade sheet
 // CONTROL-RECORD: 11ea95a4 2026-12-08 total=19 red=2 scope=trial:308ee741761b how=(run at a545fd5e) #555 B3, the first fix only (the move sheet closes, the grade sheet does not): TC-951e red at kunal761 and 320x568, where the grade sheet stays painted over the summary
 'use strict';
 const L=require('../lib');
 const R=require('../drive/review');
-const GEO={kunal761:{geo:'kunal761',tag:'kunal761',holds:'rest'},se:{geo:'se',tag:'320x568',holds:'rest'},land:{geo:{w:761,h:375,safe:'',label:'761x375'},tag:'761x375',holds:'bubble'},tab:{geo:'w820h1180',tag:'820x1180',holds:'sheet'}};
+const GEO={kunal761:{geo:'kunal761',tag:'kunal761',holds:'rest'},se:{geo:'se',tag:'320x568',holds:'rest'},land:{geo:{w:761,h:375,safe:'',label:'761x375'},tag:'761x375',holds:'bubble'},pad:{geo:'w820h1180',tag:'820x1180',holds:'rest'},tab:{geo:'w750h1522',tag:'750x1522',holds:'sheet'}};
 const LONG_PLY=30;   // 15...Nxd7, "It allows mate in two: 16.Qb8 with check, ...": the longest sentence of the game's slips
 // the sideways bubble as painted: its words, its own way to hide them, and where it stands
 const bubble=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-side-bubble"]')].find(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(x).visibility!=='hidden';});if(!e)return null;
@@ -63,4 +65,4 @@ async function one(G){
   L.say(b.errs.length===0,tag+' TC-951f : no console errors',{errs:b.errs.slice(0,2)});
   await b.close();
 }
-L.run(async()=>{const geos=(process.env.CT_951_GEOS||'kunal761,se,land,tab').split(',');for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);await one(G);}},'327-move-sheet-closes-on-the-summary');
+L.run(async()=>{const geos=(process.env.CT_951_GEOS||'kunal761,se,land,pad,tab').split(',');for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);await one(G);}},'327-move-sheet-closes-on-the-summary');

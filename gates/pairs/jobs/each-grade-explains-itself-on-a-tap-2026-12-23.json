@@ -1,0 +1,71 @@
+{
+ "job": "each-grade-explains-itself-on-a-tap-2026-12-23",
+ "about": "batch 18 #557 B8, RV77 (the second app audit's B4-01): on a review's summary a tap on a grade's name opens one plain line in the white bubble, Best with Forced's line under it; in the games list a small ? opens the four marks of a card. Graded: gate 553, the lines against the functions that give the grades (the bands walked in tenths, Great, Miss, the mate rule, Forced), all ten names at six sizes, the four ways a line goes, the squares of 44, nothing moved, a count's own tap, and the ? with four games and with ten at his size and 320x568. NOT covered: whether the lines are the plainest there could be (his eye).",
+ "gate": "gates/regress/553-each-grade-explains-itself-on-a-tap.js",
+ "env": {},
+ "checks": [
+  "TC-RV77[a-m]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-lines-are-true",
+   "match": "^node: TC-RV77[a-g] "
+  },
+  {
+   "name": "the-names",
+   "match": "TC-RV77h "
+  },
+  {
+   "name": "the-reach",
+   "match": "TC-RV77i "
+  },
+  {
+   "name": "nothing-moves",
+   "match": "TC-RV77j "
+  },
+  {
+   "name": "a-count",
+   "match": "TC-RV77k "
+  },
+  {
+   "name": "the-four-marks",
+   "match": "TC-RV77l "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "blunder-says-half-the-chances",
+   "patch": "breaks/553-blunder-says-half-the-chances.diff",
+   "why": "the line for Blunder says half of the chances, and the app calls a move that from a quarter on",
+   "mustFailIn": [
+    "the-lines-are-true"
+   ]
+  },
+  {
+   "name": "a-name-says-nothing",
+   "patch": "breaks/553-a-name-says-nothing.diff",
+   "why": "a tap on a grade's name does nothing, as before",
+   "mustFailIn": [
+    "the-names"
+   ]
+  },
+  {
+   "name": "the-line-pushes-the-rows-down",
+   "patch": "breaks/553-the-line-pushes-the-rows-down.diff",
+   "why": "the summary's rows go down while a line is open, so the next name is not where the finger expects it",
+   "mustFailIn": [
+    "nothing-moves"
+   ]
+  },
+  {
+   "name": "the-marks-have-no-question-mark",
+   "patch": "breaks/553-the-marks-have-no-question-mark.diff",
+   "why": "the games list has no ? and its four marks are explained nowhere",
+   "mustFailIn": [
+    "the-four-marks"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
