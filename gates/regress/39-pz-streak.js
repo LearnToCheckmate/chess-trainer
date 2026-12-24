@@ -104,7 +104,7 @@ L.run(async()=>{
     const filledW=await fillWords(b);const cnt=await countBox(b);const SHORT=isSE(geo);
     /* PZ13: one count. The fill ('1 / 890 \u00b7 rating 600', his answer 'Streak' of #381) stood in for the counters a hint displaced; they are not displaced now */
     L.say(filled===null&&filledW===0,geo+': no second count stands under the task with the hint up (by the old hook, and by its words: '+filledW+')',{filled,filledW});
-    L.say(!!cnt&&cnt.n===1&&cnt.d>=100&&(SHORT||(cnt.rating>=400&&cnt.rating<=3200&&cnt.streak===null)),geo+': the one count, under the buttons, names the puzzle with the hint up - a real place N of D'+(SHORT?' (at 320 wide the rating yields first)':' and the rating, never a streak of zero')+' ("'+(cnt&&cnt.t)+'")',cnt);
+    L.say(!!cnt&&cnt.n===Z.place('g0').n&&cnt.d>=100&&(SHORT||(cnt.rating>=400&&cnt.rating<=3200&&cnt.streak===null)),geo+': the one count, under the buttons, names the puzzle with the hint up - a real place N of D'+(SHORT?' (at 320 wide the rating yields first)':' and the rating, never a streak of zero')+' ("'+(cnt&&cnt.t)+'")',cnt);
     L.say(!!before.board&&!!afterHint.board&&Math.abs(before.board.w-afterHint.board.w)<0.6&&Math.abs(before.board.top-afterHint.board.top)<0.6,
           geo+': the board does not move when the hint appears (w '+(before.board&&before.board.w)+' -> '+(afterHint.board&&afterHint.board.w)+', top '+(before.board&&before.board.top)+' -> '+(afterHint.board&&afterHint.board.top)+')');
     // #384 (derived test-lane item 6): the board-movement assertion nearby compares two MEASURED values and
@@ -448,14 +448,12 @@ L.run(async()=>{
   for(const geo of ['kunal761','kunal730','se']){
     const b=await L.launch({geo:L.geoKey(geo),name:'pz-rankup-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,lay=null,m2=null,vh=null,gone=null;
     try{await Z.seedSolved(b,Z.FIRST9);await Z.startTraining(b);await b.settle(500);m0=await b.metrics();
-      const goal=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||''):'';});
-      if(!/mate in 2/.test(goal))throw new Error('expected PZ[9], got '+goal.replace(/\s+/g,' ').slice(0,80));
-      await b.move('d5','d8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('d1','d8',0);await b.settle(1600);
+      await Z.tenth(b);   /* RE-KEYED batch 18 PZ24: the first puzzle left is the ladder, one move; it was PZ[9], g9 */
       m1=await b.metrics();lay=await pzLayer(b);
       if(lay&&lay.fixed){await Z.tapBtn(b,Z.RANK_STAY,800);}
       await b.settle(600);m2=await b.metrics();gone=await pzLayer(b);vh=await pzVerdictHit(b);
     }catch(e){ok=false;L.note(geo+': TC-PZ-RANKUP drive threw: '+String(e.message).slice(0,120));}
-    L.say(ok&&!!m0&&!!m0.board&&!!lay&&lay.fixed&&lay.cover,geo+': TC-PZ-RANKUP PRECONDITION the unsolved PZ[9] card was measured and the 10th solve raised the full-screen RANK UP layer',{board0:m0&&m0.board,lay});
+    L.say(ok&&!!m0&&!!m0.board&&!!lay&&lay.fixed&&lay.cover,geo+': TC-PZ-RANKUP PRECONDITION the unsolved card was measured and the 10th solve raised the full-screen RANK UP layer',{board0:m0&&m0.board,lay});
     L.say(!!lay&&lay.ct==='pz-celebrate',geo+': TC-PZ-RANKUP the rank-up layer carries data-ct="pz-celebrate", so a gate can name it',lay);
     const same=(a,c)=>!!a&&!!c&&!!a.board&&!!c.board&&Math.abs(a.board.top-c.board.top)<0.6&&Math.abs(a.board.left-c.board.left)<0.6&&Math.abs(a.board.w-c.board.w)<0.6;
     L.say(same(m0,m1),geo+': TC-PZ-RANKUP the board under the rank-up layer has the unsolved card\'s rect (top, left, width) - celebrating does not move it',{before:m0&&m0.board,under:m1&&m1.board});

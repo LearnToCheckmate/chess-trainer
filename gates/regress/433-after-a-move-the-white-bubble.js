@@ -145,7 +145,7 @@ const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await LAUNCH(G,'g433-p
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show move$/).length===1;
   const miss=unsaid({'the wrong move\'s line':w,'the first right move\'s line':r,'the solve\'s line':s,'Show move\'s line':v});
   L.say(up&&!!w&&!!r&&!!s&&!!v&&miss.length===0&&!err,P+'TC-LY26a PRECONDITION the puzzle is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the two right moves and Show move were taken, and the words of each are on screen'+(miss.length?' - NOT ON SCREEN: '+miss.join(', '):'')+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task,miss});
-  if(up&&w&&r&&s&&v){const need=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?1 of \d+/];
+  if(up&&w&&r&&s&&v){const need=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?\d+ of \d+/];   /* RE-KEYED batch 18 PZ24: this puzzle is number 15 of Novice now, it was the first */
     const GG=Object.assign({},G,{need}),G2=Object.assign({},G,{need:need.slice(0,8)});
     bubble(P,'after a wrong move (Re7)',w,m0,e7,GG,/^✗ Re7 /);closed(P,'after a wrong move (Re7)',wc,m0);
     bubble(P,'after the first right move (Re8+)',r,m0,e8,GG,/^✓ Re8\+: good! Now finish it\.$/);

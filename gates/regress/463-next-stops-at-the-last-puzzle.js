@@ -118,7 +118,7 @@ L.run(async()=>{
   if(BLOCKS.includes('tactics'))for(const geo of TG){const g=geo+': ';
     const b=await L.launch(L.geoOpts({geo,name:'b463-tac-'+geo,store:{ct_pool:'3'}}));await b.open();let e='';const has=async(n)=>b.page.evaluate(BTN,n);const cells=async()=>{const r=await b.page.evaluate(CELLS);return r&&r.at.join(',');};
     try{
-      await Z.states['train'](b);const ref=await has('Previous puzzle');   // the look Puzzles gives Previous on puzzle 1, at this size
+      await Z.states['train-first'](b);const ref=await has('Previous puzzle');   // the look Puzzles gives Previous on puzzle 1, at this size
       await D.states['tactics'](b);await b.settle(500);
       for(const [set,w,m] of [['Tactics','motif',13],['Strategy','idea',18]]){
         if(set==='Strategy'){await b.tapText(/^Strategy$/);await b.settle(600);}

@@ -156,7 +156,7 @@ const puzzles=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'a puzzle after Show move',async(b)=>{await Z.states['train-show'](b);},['The two squares are lit.'],[]);}
   await walk('kunal761','the Puzzles page with one rank reached',async(b)=>{await Z.states['roadmap-rank1'](b);},['Solve the next puzzle','1 of 8 ranks reached'],['Solve the next puzzle']);
   for(const geo of ['kunal761','se']){const tag=GEO[geo]+', the first puzzle\'s count box: ';let b=null,err='',m=null;   // TC-HM21l
-    try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-count-'+geo,store:{ct_pool:'3'}}));await Z.states['train'](b);await b.settle(500);
+    try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-count-'+geo,store:{ct_pool:'3'}}));await Z.states['train-first'](b);await b.settle(500);
       m=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('span,div')].filter(x=>/Novice 0\/10/.test(x.innerText||'')&&x.getBoundingClientRect().height>1).sort((p,q)=>(p.innerText||'').length-(q.innerText||'').length||p.getBoundingClientRect().width-q.getBoundingClientRect().width)[0];if(!e)return null;
         const box=e.parentElement,q=e.getBoundingClientRect(),o=box.getBoundingClientRect();return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),sw:e.scrollWidth,cw:e.clientWidth,h:+q.height.toFixed(1),l:+(q.left-o.left).toFixed(1),r:+(o.right-q.right).toFixed(1),bw:+o.width.toFixed(1),all:(box.innerText||'').replace(/\s+/g,' ').trim()};});}
     catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
