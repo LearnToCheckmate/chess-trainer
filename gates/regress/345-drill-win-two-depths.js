@@ -30,7 +30,7 @@ const FX=path.join(__dirname,'..','fixtures','kunal');
 const GAME=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).find(g=>/183973696270/.test(g));
 const FACTS=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts;
 const key=(f)=>f.split(' ').slice(0,4).join(' ');
-const WIN=/\b(?:wins (?:the|a|material)|forks|short of defenders)\b/;
+const WIN=/\b(?:wins (?:the|a|material)|forks|short of defenders|with a smaller piece|by a smaller piece)\b/;   /* RE-KEYED batch 18 PZ21: a guarded piece is won by a smaller one, and the card says that (it said 'short of defenders' of a queen with guards) */
 L.run(async()=>{
   const pos=E.loadSANs(E.parsePGN(GAME)).positions;const p=pos[26];
   const best=E.uciToMove(p,'f3d4'),pm=E.findMoveBySAN(p,'Qc1');
@@ -47,7 +47,7 @@ L.run(async()=>{
   L.say(!!a.D&&a.D.w2===0,'TC-R555q7a the card from the fact sheet with the depth-18 line as the second search carries w2 0',a.D);
   L.say(/^Nd4 attacks the queen on c6\.$/.test(a.v)&&!WIN.test(a.v+' '+a.h+' '+a.why)&&/queen on c6/.test(a.h),'TC-R555q7a 14.Nd4 names the threat without the win: verdict "'+a.v+'", hint "'+a.h+'", why "'+a.why+'"');
   const b=card(E.drillFx(sheet(REV)));
-  L.say(!!b.D&&b.D.w2===1&&/short of defenders/.test(b.v),'TC-R555q7b with a second search that agrees (w2 '+(b.D&&b.D.w2)+') the win is named: "'+b.v+'"');
+  L.say(!!b.D&&b.D.w2===1&&WIN.test(b.v)&&/queen on c6/.test(b.v),'TC-R555q7b with a second search that agrees (w2 '+(b.D&&b.D.w2)+') the win is named: "'+b.v+'"');
   const c=card(E.drillFx(sheet(null)));
   L.say(!!c.D&&c.D.w2===undefined&&a.v===c.v&&!WIN.test(c.v+' '+c.h),'TC-R555q7c with no second search (no w2) the card says the threat: "'+c.v+'"');
   // over his 40 games

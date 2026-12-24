@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3523,7 +3523,7 @@
+        reference game it said "One move can hit two things at once" and pointed at a queen give-away. */
+     const shape=whyShape(pos,bestMove,playedMv);
+     /* PZ21 (B3-13): the second half says the kind of move the answer is - with only kings and pawns left there is no worst piece - and a check of his own is no quiet move */
+-    const pt=((pos.board[bestMove.fr]||[])[bestMove.fc]||{}).t,quiet='No tactic to spot here: '+(pt==='p'?'look for a pawn move.':bestMove.castle?'think about where your king is safe.':pt==='k'?'look for a king move.':'look for the move that improves your worst piece.');
++    const pt=((pos.board[bestMove.fr]||[])[bestMove.fc]||{}).t,quiet='No tactic to spot here: '+('look for the move that improves your worst piece.');
+     if(/[+]$/.test(typeof toSAN==='function'?toSAN(pos,bestMove,applyMove(pos.board,bestMove)):''))return 'A check works here'+(seeSq({...makeMove(pos,bestMove),turn:opp(pos.turn)},bestMove.tr,bestMove.tc,opp(pos.turn))>0?', even though it gives up your '+(PNAME[pt]||'piece'):'')+'.';
+     if(!shape)return quiet;
+     let mo=[];try{mo=moveMotifs(pos,bestMove)||[];}catch(e){mo=[];}

@@ -22,7 +22,8 @@
 //  TC-PZ20d "threatens mate" is said exactly where passing the turn would allow a mate in one.
 //  TC-PZ20e every other first and second hint names what its answer is: the check, the piece taken, the pawn that becomes a queen, the way out of check, the mate; and every piece it names stands
 //           on the square it says.
-//  TC-PZ20f 320x568: the first hint of a "Mate in 2" puzzle begins with its name; the second, after the right first move, is "There is mate in one." and nothing before it.
+//  TC-PZ20f 320x568: the first hint of a "Mate in 2" puzzle begins with its name; the second, after the right first move, is "Their king on g1 can still go to f1 or h1. Look for a check that takes
+//           those squares away." and nothing before it (RE-KEYED batch 18 PZ21; it was "There is mate in one.").
 //  TC-PZ20g HIS PHONE: Show move, Next, Previous, then the shown moves: "Finished with the answer shown", no step of the rank.
 //  TC-PZ20h after that finish, Back to Journey and Train next puzzle open the same puzzle, and solved by himself it counts (gate 500 comes back to it by Next and Previous).
 //  TC-PZ20i the drill, one card, Show move and then the move, Next: "That was the only card: not this time.", no popper, no green.
@@ -57,8 +58,8 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
         if(/^(It is mate in \d+\. )?Start with a check\.|starts with a check|safe check|has a check|A check works here/.test(h)&&!check)bad='the answer is no check';
         if((x=/taking the (\w+)|Now take the (\w+)|Their (\w+) on [a-h][1-8] can be taken/.exec(h))&&(!cap||took!==(x[1]||x[2]||x[3])))bad='the answer takes '+(took||'nothing');
         if((x=/Your pawn on ([a-h][1-8]) can become a (\w+)/.exec(h))&&!(promo&&ix(x[1])===F))bad='the answer is no new '+x[2];
-        if(/You are in check/.test(h)&&(!inChk||cap||/king/.test(h)!==(mover==='king')))bad=inChk?'the way out is '+S:'he is not in check';
-        if(/mate in one/.test(h)!==mate&&(mate||/mate in one/.test(h))&&!(mate&&!/mate/.test(h)))bad='the mate it names is not the answer\'s';
+        if(/You are in check/.test(h)&&(!inChk||(/can be taken/.test(h)?!cap:/right way out/.test(h)?false:cap||/king/.test(h)!==(mover==='king'))))bad=inChk?'the way out is '+S:'he is not in check';
+        if(!mate&&/mate in one|gives the mate|way out is mate|^Their king on /.test(h))bad='the mate it names is not the answer\'s';   /* RE-KEYED batch 18 PZ21: a mate in one that the task names has other words now, and gate 549 holds them to the board */
         if(bad)kind.push(at+' - '+bad);}
       g=g2;const r=p.reply&&p.reply[k];if(r){const rm=E.findMoveBySAN(g,r);if(!rm){broken.push(p.id+' '+r);break;}g=E.makeMove(g,rm);}}}
   L.say(ALL.length===890&&first===PZ.length&&later>1100/n*0.8&&(PART||later>1100)&&broken.length===0,'every puzzle: TC-PZ20a DENOMINATOR '+ALL.length+' puzzles'+(PART?' (part '+PART[0]+' read)':'')+', '+first+' first hints and '+later+' later ones read, every line replayed ('+broken.length+' do not'+few(broken)+')',{first,later});
@@ -84,7 +85,7 @@ async function short(){const PZ=pack();
   const i=PZ.findIndex(p=>/^Mate in 2$/.test(p.motif||'')&&p.sol.length===2&&p.reply&&p.reply.length>=1),p=PZ[i];
   await run('se','the second hint',null,async(b)=>{await Z.states['train'](b);await b.settle(400);await goto(b,i+1);await Z.tapBtn(b,/^(💡 Hint|Hint)$/,500);const h1=await said(b);
     const g=E.fromFEN(p.fen),m=E.findMoveBySAN(g,p.sol[0]);await b.move(E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc),0);await Z.waitMsg(b,/^✓/,3500);await b.settle(1100);await Z.tapBtn(b,/^(💡 Hint|Hint)$/,500);const h2=await said(b);await b.shot('557-pz20-second-hint-se');
-    L.say(new RegExp('^💡 '+p.motif+' · \\w+: ').test(h1)&&h2==='💡 There is mate in one.','320x568: TC-PZ20f puzzle '+(i+1)+', '+p.sol.join(' ')+': the first hint begins with its name, "'+h1.slice(0,90)+'"; the second is "'+h2+'"',{h1,h2});});}
+    L.say(new RegExp('^💡 '+p.motif+' · \\w+: ').test(h1)&&h2==='💡 '+E.pzHintAt(p,1)&&/^Their king on g1 can still go to f1 or h1\./.test(E.pzHintAt(p,1)),'320x568: TC-PZ20f puzzle '+(i+1)+', '+p.sol.join(' ')+': the first hint begins with its name, "'+h1.slice(0,90)+'"; the second is "'+h2+'"',{h1,h2});});}
 
 const playIt=async(b)=>{await b.move('b6','b8',0);   /* the first puzzle: Rb8 mate, the ladder. RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23); it was Re8+ Rf8 Rxf8 mate */
   const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,4000);await b.settle(500);return w?w.text:'';};

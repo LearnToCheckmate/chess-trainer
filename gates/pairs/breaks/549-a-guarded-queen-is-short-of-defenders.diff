@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3436,7 +3436,7 @@
+     if(safe){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g2.board[r][c];if(!t||t.c!==them||t.t==='k'||t.t==='p')continue;
+       if(moveHits(g2.board,mv.tr,mv.tc,r,c)&&!moveHits(pos.board,mv.fr,mv.fc,r,c)&&seeSq({...g2,turn:me,ep:null},r,c,me)>0)
+         {const P=nm(t.t)+' on '+rc2sq(r,c),A=_bearing(g2.board,r,c,me),G=_bearing(g2.board,r,c,them);   /* PZ21: attacked by more men than guard it, or by a smaller one */
+-          if(A.n>G.n)return {k:'attack',hint:'Their '+P+' is short of defenders. Attack it.',say:san+' attacks the '+P+', which is short of defenders.'};
++          if(true)return {k:'attack',hint:'Their '+P+' is short of defenders. Attack it.',say:san+' attacks the '+P+', which is short of defenders.'};
+           if((SEEVAL[pc.t]||0)<(SEEVAL[t.t]||0))return {k:'attack',hint:'Their '+P+' can be attacked by a smaller piece.',say:san+' attacks the '+P+' with a smaller piece.'};
+           return {k:'attack',hint:'Their '+P+' can be attacked.',say:san+' attacks the '+P+'.'};}}}
+     /* #550 measured on ten of his own cards (his games, the review's Mistake and Blunder grades): 6 of 10 fell to the general line, and four of
