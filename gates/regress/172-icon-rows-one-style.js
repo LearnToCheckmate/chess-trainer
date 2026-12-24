@@ -152,6 +152,7 @@ const isStep=m=>m.shapes.some(x=>x.tag==='polygon'&&x.fill==='rgb(255, 255, 255)
 const isNav=m=>m.shapes.some(x=>x.tag==='polygon'&&_none(x.fill)&&x.stroke==='rgb(255, 255, 255)')&&m.shapes.some(x=>x.tag==='rect'&&!_none(x.fill))&&!m.shapes.some(x=>x.tag==='polyline'||(x.tag==='polygon'&&!_none(x.fill)))&&!_blue(m);
 const inRole=(m,list)=>!!list&&list.some(x=>x.endsWith('*')?m.name.startsWith(x.slice(0,-1)):m.name===x);
 L.run(async()=>{
+  if(!require('../drive/switch-names')(L,'CT_G172_ONLY',ROWS.map(r=>r[0])))return;   // a name it does not have ends the test red, in one sentence
   await L.serve();   // two first launches at once would each start the bundle's server
   // ONE LAUNCH PER SCREEN STATE [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: rows that enter the SAME
   // state (the same entry step and the same seeded store, e.g. puzzle-short and puzzle-short-top, drill and drill-top, lesson-top and
