@@ -75,6 +75,16 @@
 //     TC-ON10p zero app errors.
 // ENV: CT_G598_ONLY=n,a runs one block (a narrowed run says so and is never the whole gate). CT_INDEX=<file> is the index.html block n runs,
 // CT_RULES=<file> the rules file TC-ON10q reads; block a's control is the bundle (CT_APP).
+// THE CONTROLS, 24 Dec 2026. Block n in Node, on this file as it stands at 520be6cd. Between them every line of the block but the DENOMINATORs, TC-ON10l
+// (must still), TC-ON10q (the rules' text) and TC-ON10r has gone red; TC-ON10r (the pair's names held by somebody else) has nothing to be red on in the
+// tree before, whose documents had no such names: its control is the fallback taken away, below.
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=18 scope=env:CT_G598_ONLY=n,CT_INDEX=index.html@57d37e2f how=THE INDEX.HTML BEFORE (b18-int's at 57d37e2f, md5 a458d2a33120, given as CT_INDEX), block n in Node: the two TC-ON10b lines of the reader's case (each has the other twice, two documents, and after the first Accept the other is still asked), both TC-ON10c, d (a second request written across the first), both e, f (two documents), both g (the Add took memory's empty answer and landed when the line was back; "already" said from memory), h, i, j, k, both s, t and m (the rules were never asked to refuse anything)
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=8 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-an-accept-does-not-look how=the pairs break an-accept-does-not-look applied to index.html (the Accept as it was): both b, both c, both e, j and k red
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=2 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-a-request-takes-memorys-answer how=the pairs break a-request-takes-memorys-answer applied: both TC-ON10g red (the Add waits for the line and lands)
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=1 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-a-request-crosses-the-one-that-waits how=the pairs break a-request-crosses-the-one-that-waits applied: TC-ON10d red
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=3 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-the-list-shows-every-document how=the pairs break the-list-shows-every-document applied: TC-ON10h, k and the first s red
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=2 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-remove-takes-the-row-alone how=the pairs break remove-takes-the-row-alone applied: TC-ON10i and the second s red
+// CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=1 scope=env:CT_G598_ONLY=n,CT_INDEX=b920499a5c43 how=THE FALLBACK TAKEN AWAY (a write that is refused where nothing of the pair is found is not tried again under a new name; index.html edited by hand): TC-ON10r red (Kunal reads "already pending" and Peter is never asked)
 const L=require('../lib');
 const B=require('../drive/bridge');
 const fs=require('fs'),path=require('path');
