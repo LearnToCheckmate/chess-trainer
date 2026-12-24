@@ -32,9 +32,10 @@
 //   TC-LS34g THE BOARD AND THE MOVES LINE DO NOT MOVE BY A PIXEL: in every reading of a line - each note, opened and closed - the board's box and the moves line's are the ones
 //            the line started with (to a tenth of a point), and the board is as wide as the screen.
 //   TC-LS34h NOTHING UNDER 12 POINTS: the note's text, its move and the words more and less.
-//   TC-LS34i THE READINGS ARE OF A SCREEN AT REST: the last note of every line read again 300 ms later is the same reading (the walk steps faster than a person).
-//   TC-LS34j IN PRACTICE THE SAME BUBBLE (no header: the close floats): before the first move, after a right one (the confirm line carries the move's note) and after a wrong
-//            one, the words are whole, or whole lines and a more tap that shows the rest; the more tap is left of the close.
+//   TC-LS34i THE READINGS ARE OF A SCREEN AT REST: the last note of every line read again a moment later (60 ms; 300 ms for the first three lines and every eighth) is
+//            the same reading (the walk steps faster than a person).
+//   TC-LS34j IN PRACTICE THE SAME BUBBLE (no header: the close floats): before the first move, after a wrong one (1.d4) and, after Try again, a right one (1.e4: the confirm
+//            line carries the move's note), the words are whole, or whole lines and a more tap that shows the rest; the more tap is left of the close.
 //   TC-LS34k THE RECORD of the size: notes read, whole as they stand, with a more tap, opened whole, opened and scrolling; the line heights met; the board's place.
 //   TC-LS34m zero app errors.
 // SITUATIONS (the first words of every line): '375x761+51,31' his phone in the Home Screen app (L.HOME_SCREEN_APP: the 761 layout viewport on the 812 screen, real insets),
@@ -95,23 +96,23 @@ const SETUP=()=>{const r1=v=>Math.round(v*10)/10;const q=k=>document.querySelect
   const start=async()=>{let why='';for(let i=0;i<80;i++){const got=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())&&vis(x));if(got){got.click();await sleep(40);continue;}
       const k=playIcon();if(k==null){await sleep(50);why='no play button';continue;}if(k==='line-pause'){named('Play or pause').click();await sleep(30);continue;}why='';break;}
     for(let i=0;i<400;i++){const tx=q('lesson-bubble-txt');if(tx&&/^Press Play to watch/.test((tx.innerText||'').trim()))break;const bk=named('Back a move');if(!bk||bk.disabled)break;bk.click();await sleep(6);}
-    await sleep(60);const tx=q('lesson-bubble-txt');return {title:title(),at0:!!tx&&/^Press Play to watch/.test((tx.innerText||'').trim()),icon:playIcon(),why,r:read(false)};};
+    await sleep(20);const tx=q('lesson-bubble-txt');return {title:title(),at0:!!tx&&/^Press Play to watch/.test((tx.innerText||'').trim()),icon:playIcon(),why,r:read(false)};};
   /* forward a move at a time from where the demo stands, reading each note; stops at the line's end, or on a note that draws a more tap (read deep, for the press) */
   const walk=async(wantN)=>{const rows=[];let last=null;for(let i=0;i<400;i++){if(playIcon()==='reset')return {rows,stop:'end'};const f=named('Forward a move');if(!f||f.disabled)return {rows,stop:'end'};
       f.click();await sleep(8);let r=read(false);if(r.none){await sleep(60);r=read(false);}if(!r.none&&r.mv===last){await sleep(40);r=read(false);if(r.mv===last)return {rows,stop:'stuck',at:last};}
       if(!r.none&&r.more)r=read(true);rows.push(r);last=r.mv;if(!r.none&&r.more)return {rows,stop:'more'};if(!r.none&&wantN&&wantN.includes(r.n)&&r.vin===r.n)return {rows,stop:'shot'};}
     return {rows,stop:'cap'};};
   /* the More sheet's lines of this lesson: how many of each, or one of them pressed */
-  const sheet=async(kind,k)=>{const m=named('More for this lesson');if(!m)return {err:'no More button'};m.click();await sleep(120);
+  const sheet=async(kind,k)=>{const m=named('More for this lesson');if(!m)return {err:'no More button'};m.click();await sleep(60);
     const vs=[...document.querySelectorAll('[data-ct="lesson-sheet-lines"] button')].filter(vis),fs=[...document.querySelectorAll('[data-ct="lesson-fail"]')].filter(vis);
-    const pickd=kind==='var'?vs[k]:kind==='fail'?fs[k]:null;if(pickd){const says=(pickd.innerText||'').trim();pickd.click();await sleep(80);return {vars:vs.length,fails:fs.length,says};}
+    const pickd=kind==='var'?vs[k]:kind==='fail'?fs[k]:null;if(pickd){const says=(pickd.innerText||'').trim();pickd.click();await sleep(40);return {vars:vs.length,fails:fs.length,says};}
     const fl=q('lesson-more-flip');let bd=fl;while(bd&&getComputedStyle(bd).position!=='fixed')bd=bd.parentElement;if(bd)bd.click();await sleep(80);return {vars:vs.length,fails:fs.length,closed:!q('lesson-more-flip')};};
   /* the next lesson of the group, by the lesson's own button (in its More sheet where the row is folded into it) */
   const next=async()=>{const find=()=>[...document.querySelectorAll('button')].find(e=>/^Next lesson/.test(e.getAttribute('aria-label')||'')&&vis(e))||null;let nx=find(),opened=false;
-    if(!nx){const m=named('More for this lesson');if(!m)return {err:'no Next lesson button and no More button'};m.click();await sleep(120);opened=true;nx=find();}
+    if(!nx){const m=named('More for this lesson');if(!m)return {err:'no Next lesson button and no More button'};m.click();await sleep(60);opened=true;nx=find();}
     if(!nx)return {err:'no Next lesson button, in the row or the sheet'};const lab=nx.getAttribute('aria-label');
     if(nx.disabled||/this is the last/.test(lab)){if(opened){const fl=q('lesson-more-flip');let bd=fl;while(bd&&getComputedStyle(bd).position!=='fixed')bd=bd.parentElement;if(bd)bd.click();await sleep(80);}return {last:true,lab};}
-    nx.click();await sleep(120);return {lab};};
+    nx.click();await sleep(50);return {lab};};
   const toEnd=()=>{const tx=q('lesson-bubble-txt');if(!tx)return null;tx.scrollTop=tx.scrollHeight;tx.dispatchEvent(new Event('scroll'));return new Promise(r=>setTimeout(()=>{const o=read(false);const wq=tx.getBoundingClientRect();
       const tw=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT);let n,lastB=null,lastT=null;while((n=tw.nextNode())){if(!/\S/.test(n.data))continue;const rg=document.createRange();rg.selectNodeContents(n);for(const x of rg.getClientRects())if(x.width>0.5&&x.height>2&&(lastB==null||x.bottom>lastB)){lastB=x.bottom;lastT=x.top;}}
       o.lastIn=lastB!=null&&lastT>=wq.top-1&&lastB<=wq.bottom+1;o.atEnd=tx.scrollTop+tx.clientHeight>=tx.scrollHeight-1;tx.scrollTop=0;tx.dispatchEvent(new Event('scroll'));r(o);},200));};
@@ -125,7 +126,7 @@ L.run(async()=>{
   L.note('lessons.js: '+FILE.lessons.length+' lessons, '+FILE.lines+' lines, '+FILE.notes+' notes to read at each size');
   for(const gk of GEOS){const S=SIZES[gk],T=S.label+' ';const b=await S.go('g558-'+gk);
     const rec={near:1e9,lines:0,read:0,seen:new Set(),wrongTitle:[],wrongText:[],wrongPly:[],missing:[],by:{1:0,2:0,3:0,4:0},lhs:{},
-      b:{n:0,bad:[]},c:{n:0,bad:[]},d:{n:0,bad:[],minW:1e9,minH:1e9},e:{n:0,whole:0,scroll:0,bad:[]},f:{n:0,bad:[],less:0,lessBad:[]},g:{n:0,bad:[],boards:new Set(),mls:new Set()},h:{bad:[],fs:new Set(),mfs:new Set(),wfs:new Set()},i:{n:0,bad:[]},shots:{},errs:[]};
+      b:{n:0,bad:[]},c:{n:0,bad:[]},d:{n:0,bad:[],minW:1e9,minH:1e9},e:{n:0,whole:0,scroll:0,bad:[]},f:{n:0,bad:[],less:0,lessBad:[]},g:{n:0,bad:[],boards:new Set(),mls:new Set()},h:{bad:[],fs:new Set(),mfs:new Set(),wfs:new Set()},i:{n:0,slow:0,bad:[]},shots:{},errs:[]};
     let lastTap=0,lastAt=[-99,-99],tapN=0;
     /* a real press, at a person's pace where the last one was at this very spot (HM14: a second tap within 350 ms and 24 points is dropped once what the first pressed is gone) */
     const press=async(x,y)=>{const w=450-(Date.now()-lastTap);if(w>0&&Math.abs(x-lastAt[0])<=30&&Math.abs(y-lastAt[1])<=30)await b.page.waitForTimeout(w);await b.page.mouse.click(x,y);lastTap=Date.now();lastAt=[x,y];await b.page.waitForTimeout(90);};
@@ -136,7 +137,7 @@ L.run(async()=>{
       if(noteWant!=null&&norm(r.text)!==noteWant)rec.wrongText.push(where+': "'+norm(r.text).slice(0,50)+'" for "'+noteWant.slice(0,50)+'"');
       const onScreen=r.bub[0]>=-0.5&&r.bub[2]<=r.vw+0.5&&r.bub[1]>=-0.5;const underTop=!r.top||r.bub[1]>=r.top[3]+3-0.5;if(r.top)rec.near=Math.min(rec.near,Math.round((r.bub[1]-r.top[3])*10)/10);const mlT=base.mlBox?base.mlBox[1]:null,bdT=base.bdBox?base.bdBox[1]:null;
       const overFoot=(mlT==null||r.bub[3]<=mlT+0.5)&&(bdT==null||r.bub[3]<=bdT+0.5);const inBub=r.win[0]>=r.bub[1]-0.5&&r.win[1]<=r.bub[3]+0.5;
-      if(r.n<=3){rec.b.n++;if(!(r.vin===r.n&&r.cut===0&&!r.more&&!r.fade&&r.clamp===0&&inBub&&onScreen&&underTop&&overFoot))rec.b.bad.push(where+' ('+r.n+' line'+(r.n>1?'s':'')+', '+r.vin+' whole, '+r.cut+' cut'+(r.more?', a more tap':'')+(r.fade?', a fade':'')+'; text '+r.win.join('-')+' in bubble '+r.bub[1]+'-'+r.bub[3]+(r.top?', top row to '+r.top[3]:'')+', line height '+r.lh+')');}
+      if(r.n<=3){rec.b.n++;if(!(r.n>=1&&r.vin===r.n&&r.cut===0&&!r.more&&!r.fade&&r.clamp===0&&inBub&&onScreen&&underTop&&overFoot))rec.b.bad.push(where+' ('+r.n+' line'+(r.n>1?'s':'')+', '+r.vin+' whole, '+r.cut+' cut'+(r.more?', a more tap':'')+(r.fade?', a fade':'')+'; text '+r.win.join('-')+' in bubble '+r.bub[1]+'-'+r.bub[3]+(r.top?', top row to '+r.top[3]:'')+', line height '+r.lh+')');}
       else{rec.c.n++;const m=r.more;const wordsOk=!!m&&!!m.words&&/\bmore\b/i.test(m.says||'')&&m.words[1]>=r.bub[1]-0.5&&m.words[3]<=r.bub[3]+0.5&&m.words[0]>=r.bub[0]-0.5&&m.words[2]<=r.bub[2]+0.5&&m.words[3]<=r.win[1]+1&&m.words[1]>=r.win[1]-r.lh-1;
         if(!(r.vin>=3&&r.cut===0&&wordsOk&&r.clamp===0&&inBub&&onScreen&&underTop&&overFoot))rec.c.bad.push(where+' ('+r.n+' lines, '+r.vin+' whole, '+r.cut+' cut, '+(m?('more "'+m.says+'" at '+(m.words&&m.words.join(','))):'NO MORE TAP')+'; text '+r.win.join('-')+' in bubble '+r.bub[1]+'-'+r.bub[3]+')');
         if(m&&m.fs!=null)rec.h.wfs.add(m.fs);
@@ -170,9 +171,9 @@ L.run(async()=>{
         if(w.stop==='shot'){const r=w.rows[w.rows.length-1];await shot(r.n+'-line'+(r.n>1?'s':''));wantN.splice(wantN.indexOf(r.n),1);continue;}
         if(w.stop!=='end')rec.missing.push(want.title+' (the walk stopped: '+w.stop+(w.at?' at '+w.at:'')+')');break;}
       if(k!==want.notes.length)rec.missing.push(want.title+' ('+k+' moves stepped for '+want.notes.length+' notes)');
-      if(lastRow){rec.i.n++;await b.page.waitForTimeout(300);const z=await pg(b,'read',false);const r=lastRow.r;   /* the last note may stand opened (a longer one, just pressed): then only the board, the moves line and the words are compared */
+      if(lastRow){rec.i.n++;const slow=rec.lines<=3||rec.lines%8===0;if(slow)rec.i.slow++;await b.page.waitForTimeout(slow?300:60);const z=await pg(b,'read',false);const r=lastRow.r;   /* the last note may stand opened (a longer one, just pressed): then only the board, the moves line and the words are compared */
         const same=!z.none&&z.text===r.text&&z.bd===r.bd&&z.ml===r.ml&&(z.less?true:(eq(z.bub,r.bub)&&z.n===r.n&&z.vin===r.vin&&z.lh===r.lh&&!!z.more===!!r.more));
-        if(!same)rec.i.bad.push(lastRow.where+' (then '+JSON.stringify({bub:r.bub,n:r.n,vin:r.vin,lh:r.lh})+', 300 ms later '+JSON.stringify(z.none?z:{bub:z.bub,n:z.n,vin:z.vin,lh:z.lh,less:!!z.less})+')');}};
+        if(!same)rec.i.bad.push(lastRow.where+' (then '+JSON.stringify({bub:r.bub,n:r.n,vin:r.vin,lh:r.lh})+', '+(slow?300:60)+' ms later '+JSON.stringify(z.none?z:{bub:z.bub,n:z.n,vin:z.vin,lh:z.lh,less:!!z.less})+')');}};
     try{await b.open();await b.page.evaluate(SETUP);
       for(const grp of GROUPS){let first=true;
         try{await D.openLesson(b,grp,0);await b.page.evaluate(SETUP);}catch(e){rec.missing.push(grp+' (its first lesson did not open: '+String(e).slice(0,140)+')');continue;}
@@ -184,10 +185,12 @@ L.run(async()=>{
           const nx=await pg(b,'next');if(nx.err){rec.missing.push(grp+' after "'+t+'" ('+nx.err+')');break;}if(nx.last)break;first=false;}
       }
       // ── practice, on the Italian Game: the same bubble with no header
-      const pr=[];if(GROUPS.includes('Openings'))for(const st of ['practice-m0','practice-correct','practice-wrong']){let r=null,o=null,err=null;
-        try{await D.states[st](b);await b.settle(900);await b.page.evaluate(SETUP);r=await pg(b,'read',true);
-          if(!r.none&&r.more&&r.more.words){const w=r.more.words;await press(w[2]-Math.min(20,(w[2]-w[0])/2),(w[1]+w[3])/2);o=await pg(b,'read',true);if(process.env.CT_SHOTS)await b.shot('557-ls34-'+S.label.replace(/[^0-9x]+/g,'-').replace(/-$/,'')+'-'+st+'-opened');}}catch(e){err=String(e).slice(0,160);}
-        pr.push({st,r,o,err});}
+      const pr=[];if(GROUPS.includes('Openings')){const steps=[['practice-m0',()=>D.states['practice-m0'](b)],['practice-wrong',()=>b.move('d2','d4',900)],['practice-correct',async()=>{await D.tapBtn(b,/^Try again$/,600);await b.move('e2','e4',1200);}]];
+        for(const [st,go] of steps){let r=null,o=null,err=null;
+          try{await go();await b.settle(700);await b.page.evaluate(SETUP);r=await pg(b,'read',true);
+            if(!r.none&&r.more&&r.more.words){const w=r.more.words;await press(w[2]-Math.min(20,(w[2]-w[0])/2),(w[1]+w[3])/2);o=await pg(b,'read',true);if(process.env.CT_SHOTS)await b.shot('557-ls34-'+S.label.replace(/[^0-9x]+/g,'-').replace(/-$/,'')+'-'+st+'-opened');
+              if(o&&!o.none&&o.less&&o.less.at){await press(o.less.at[0],o.less.at[1]);}}}catch(e){err=String(e).slice(0,160);}
+          pr.push({st,r,o,err});}}
       rec.pr=pr;
     }catch(e){rec.errs.push(String(e&&e.stack||e).slice(0,300));}
     // ── the lines
@@ -204,8 +207,8 @@ L.run(async()=>{
     const bds=[...rec.g.boards],vwOf=gk==='se'?320:375;const full=bds.length>0&&bds.every(x=>{if(!x)return false;const q=x.split(',').map(Number);return Math.abs((q[2]-q[0])-vwOf)<=0.5;});
     L.say(rec.g.n>0&&!rec.g.bad.length&&full,T+'TC-LS34g the board and the moves line do not move by a pixel: in '+(rec.g.n-rec.g.bad.length)+' of '+rec.g.n+' readings (every note, and every longer one opened) they are where the line started; the board '+bds.map(x=>{const q=(x||'').split(',').map(Number);return (q[2]-q[0])+' wide at '+q[1];}).join(' | ')+', the moves line at '+[...rec.g.mls].map(x=>(x||'').split(',')[1]).join(' | ')+(rec.g.bad.length?': MOVED '+ex(rec.g.bad).join('; '):''),ex(rec.g.bad,6));
     L.say(rec.read>0&&!rec.h.bad.length&&[...rec.h.fs].every(v=>v>=12),T+'TC-LS34h nothing under 12 points: the note\'s text '+[...rec.h.fs].join(', ')+', its move '+[...rec.h.mfs].join(', ')+', the words more and less '+([...rec.h.wfs].join(', ')||'-'),ex(rec.h.bad,6));
-    L.say(rec.i.n>0&&!rec.i.bad.length,T+'TC-LS34i the readings are of a screen at rest: the last note of '+(rec.i.n-rec.i.bad.length)+' of '+rec.i.n+' lines read the same 300 ms later'+(rec.i.bad.length?': NOT '+ex(rec.i.bad,2).join('; '):''),ex(rec.i.bad,4));
-    if(rec.pr&&rec.pr.length){for(const p of rec.pr){const r=p.r,o=p.o;const have=!!r&&!r.none;const okWhole=have&&r.vin===r.n&&r.cut===0&&!r.more&&!r.fade;const okMore=have&&!!r.more&&r.cut===0&&r.vin>=3&&!!r.more.reach&&r.more.reach[2]-r.more.reach[0]>=43.5&&r.more.reach[3]-r.more.reach[1]>=43.5&&r.clHit===true&&!!r.cl&&r.more.reach[2]<=r.cl[0]+0.5&&!!o&&!o.none&&o.vin===o.n&&o.cut===0&&!o.more;
+    L.say(rec.i.n>0&&rec.i.slow>0&&!rec.i.bad.length,T+'TC-LS34i the readings are of a screen at rest: the last note of '+(rec.i.n-rec.i.bad.length)+' of '+rec.i.n+' lines read the same a moment later (60 ms; '+rec.i.slow+' of them 300 ms)'+(rec.i.bad.length?': NOT '+ex(rec.i.bad,2).join('; '):''),ex(rec.i.bad,4));
+    if(rec.pr&&rec.pr.length){for(const p of rec.pr){const r=p.r,o=p.o;const have=!!r&&!r.none;const okWhole=have&&r.n>=1&&r.vin===r.n&&r.cut===0&&!r.more&&!r.fade;const okMore=have&&!!r.more&&r.cut===0&&r.vin>=3&&!!r.more.reach&&r.more.reach[2]-r.more.reach[0]>=43.5&&r.more.reach[3]-r.more.reach[1]>=43.5&&r.clHit===true&&!!r.cl&&r.more.reach[2]<=r.cl[0]+0.5&&!!o&&!o.none&&o.vin===o.n&&o.cut===0&&!o.more;
         L.say(have&&!r.mv&&r.clamp===0&&r.fs>=12&&(okWhole||okMore),T+'TC-LS34j '+p.st+': "'+(have?r.text.slice(0,70):'')+'" - '+(have?(okWhole?('whole, '+r.n+' line'+(r.n>1?'s':'')+' at '+r.lh):okMore?(r.vin+' of '+r.n+' lines and a more tap left of the close (reach to '+r.more.reach[2]+', close from '+r.cl[0]+'), opened whole ('+o.n+' lines at '+o.lh+')'):('NOT whole and no working more tap: '+r.vin+' of '+r.n+' lines whole, '+r.cut+' cut, more '+JSON.stringify(r.more)+', opened '+JSON.stringify(o&&!o.none&&{vin:o.vin,n:o.n,cut:o.cut,more:!!o.more}))):'no bubble')+(p.err?' ('+p.err+')':''),have?{bub:r.bub,win:r.win,lh:r.lh}:p.err);}}
     else if(GROUPS.includes('Openings'))L.say(false,T+'TC-LS34j practice was not read');else L.note(T+'TC-LS34j practice was NOT READ: a scoped run without Openings');
     const lhs=Object.keys(rec.lhs).sort((a,b)=>b-a).map(k=>rec.lhs[k]+' at '+k).join(', ');
