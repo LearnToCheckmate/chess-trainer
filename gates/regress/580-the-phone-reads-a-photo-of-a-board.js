@@ -17,8 +17,8 @@
 //    TC-SC5a  the file is 2,000,000 bytes or less, holds no word a request is made with, and reads a picture in a place that has none of them (no window, no fetch).
 //    TC-SC5b  figures.json is the measurement of this very file (its md5), on the sets SETS.tsv keeps apart and none of those it was trained on; and the switch is on only where they meet the
 //             bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed diagrams.
-//    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license but the app's own four, each is named with its license, its maker and its source, and no maker's file
-//             is in the repository.
+//    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license but the app's own four, each is named with its license, its maker and its source, the privacy page's
+//             Credits names each maker, and no maker's file is in the repository.
 //    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
 //    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side; corners 2.5 hundredths off are put right; a picture with no board
 //             is said to have none.
@@ -76,6 +76,9 @@ function R(){
   const own=/^the app ships it|^this repository's own/,copyleft=/\bA?GPL|\bLGPL|\bSA\b|share.?alike|copyleft/i;const trained=sets.filter(s=>learned.includes(s.id));
   const bad=trained.filter(s=>copyleft.test(s.license)&&!own.test(s.license)&&!/also GPLv2\+ with the font exception/.test(s.license)).map(s=>s.id+' ('+s.license+')'),bare=trained.filter(s=>!s.license||!s.maker||!s.source).map(s=>s.id);
   L.say(trained.length===learned.length&&learned.length>=20&&bad.length===0&&bare.length===0,'TC-SC5c each of the '+learned.length+' sets it was trained on stands in SETS.tsv with its license, maker and source, and none is under a share-alike or copyleft license but the app\'s own (against the rule: '+(bad.join('; ')||'none')+'; without one of the three: '+(bare.join(', ')||'none')+')',{bad,bare});
+  const page=fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8'),credits=page.slice(page.indexOf('<h2>Credits'),page.indexOf('<h2>Contact')).replace(/<!--[\s\S]*?-->|<[^>]*>/g,' '),STOP=/^(the|and|fonts?|team|project|authors|inc|contributors|icons|symbols|line|material)$/i;
+  const named=s=>s.maker.split(/[^\p{L}\p{N}.]+/u).filter(w=>w.length>=4&&!STOP.test(w)).some(w=>credits.includes(w)),unnamed=trained.filter(s=>!own.test(s.license)&&!named(s)).map(s=>s.id+' ('+s.maker+')');
+  L.say(credits.length>300&&trained.some(s=>!own.test(s.license))&&unnamed.length===0,'TC-SC5c the privacy page\'s Credits names the maker of each of them ('+(unnamed.join('; ')||'none is missing')+')',unnamed);
   const files=fs.readdirSync(BR).filter(f=>/\.(svg|png|jpe?g|ttf|otf|woff2?|npz|gray)$/i.test(f));
   L.say(files.length===0,'TC-SC5c no maker\'s piece, picture or font file stands in gates/board-reader ('+(files.join(', ')||'none')+')',files);
   // TC-SC5d: the board as a whole, on chances written here
