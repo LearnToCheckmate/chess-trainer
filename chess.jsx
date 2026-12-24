@@ -10688,6 +10688,18 @@ function AppMain(){
      place: recorded while it is up, put back when it comes up again (before paint), and #root goes back to the top for the screen that
      replaces it, as it was when the list could not scroll. */
   const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0),glDimsRef=useRef(null);   /* RV70: the list's height and how many rows it was, read with his place */
+  /* batch 18, B10 (gate 448 TC-RV57-n, Thu 24 Dec 2026): HIS PLACE GOES WITH WHAT THE APP FOLDS ABOVE THE LIST. A row he opened in Add games is folded again when he leaves
+     Review (RV70), and the list came back at the same scroll of the page (#553, SP3): with the box above it shorter, every card stood higher by what the fold took, the card he
+     was reading too (measured at 375x761 on bundle 4d40ebb7b586: the box 205 open and 46 folded, and 700 down the list every card came back 159 higher, with or without a new
+     game). The Add games box's height is read with his place (glAddHRef), and when the list comes up again his place is moved by what that box has lost or gained since
+     (glSettle), before the first frame is painted: from Home, from a tab, from a screen that took the list away. A list kept behind a tab draws the fold a moment after its first
+     frames back (GlistFreeze), so it is settled once more there. Measured on the same bundle: Chromium holds the card by itself at that moment (the page's scroll goes 700 to 541);
+     with that switched off (overflow-anchor none, a browser that has no such holding) the card jumped the 159 three frames after the return. Only below the top of the page (as
+     glAtTop): at the top a box that folds lets the list come up, as it does when he folds it himself. */
+  const addBoxRef=useRef(null),glAddHRef=useRef(null);
+  const glSettle=()=>{const root=document.getElementById('root'),e=addBoxRef.current;if(!root||!e||!e.isConnected)return;const h=e.getBoundingClientRect().height,was=glAddHRef.current;if(!(h>0))return;glAddHRef.current=h;
+    if(was>0&&Math.abs(h-was)>0.5&&glistPlaceRef.current>2){root.scrollTop=Math.max(0,glistPlaceRef.current+(h-was));glistPlaceRef.current=root.scrollTop;}};
+  useLayoutEffect(()=>{if(!glTab&&glistUp)glSettle();},[glTab]);   /* the first frame after a kept list is let go: what changed behind the tab is drawn in it */
   /* #554 B4 AUD-L20: Online puzzles opens at the top of the page. The Online button sits below the fold on the roadmap, so #root arrived
      scrolled (65 at 320x568) and, with the column now holding the board's slot while the puzzle loads, stayed scrolled - the header and the
      board 65 higher than the same screen reached with the page at rest. */
@@ -10727,7 +10739,7 @@ function AppMain(){
   useLayoutEffect(()=>{if(glNew>0)glSeatRef.current();});
   useEffect(()=>{if(glWaitRef.current)glPut(glWaitRef.current);},[gFil,gameSearch]);   /* a search or a filter he sets looks through every game held, the ones that were waiting too: the list changes at his tap either way */
   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
-    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
+    root.scrollTop=glistPlaceRef.current||0;glSettle();const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};const _ab=addBoxRef.current,_ah=_ab&&_ab.isConnected?_ab.getBoundingClientRect().height:0;if(_ah>0)glAddHRef.current=_ah;/* the Add games box as it stands with this place (glSettle) */}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
       if(glBtnRef.current)glSeatRef.current();if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});
     /* SP3: is a finger (or the mouse button) down. Its tap arrives just after it lifts, so what waited for it goes in a moment later */
     const dn=(e)=>{if(e&&e.type==='mousedown'&&e.target===root)return;/* the page's own scroll bar, which gives no mouseup */glDownRef.current=true;},up=(e)=>{if(e&&e.touches&&e.touches.length)return;glDownRef.current=false;if(glWaitRef.current){clearTimeout(glLiftRef.current);glLiftRef.current=setTimeout(glLand,350);}};
@@ -19071,7 +19083,7 @@ function AppMain(){
             const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
             const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){if(ccAccts.length)acctRefreshAsked();else setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them; RV70: with the row as it is - it opened the whole panel, and his list went down by it */
             return(
-          <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
+          <div ref={addBoxRef} style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
             <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
               <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+(_say?_say[0]:_addSub)} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
                 <span style={{flex:1,minWidth:0}}>
