@@ -9127,11 +9127,12 @@ function linkReview(G){const z={},P=G.positions,N=G.plies.length,cls=G.ply?linkC
   return {positions:P,plies:G.plies,headers:{White:(G.names&&G.names.w)||'White',Black:(G.names&&G.names.b)||'Black',Result:G.result},analysis,counts:z,openingName:nm,summary:null,skills:null,
     pgn:linkPgn(G),plyBase:G.plyBase,startFen:G.fen,engine:null,meta:null,coach:null,fromLink:{ply:cls?G.ply:0,at:G.ply,read:null}};}
 /* THE MOVE'S SENTENCE, in the lines the review has (reviewText) and under the grade of the link, from what the board itself shows: until the engine has read the move neither its score nor a
-   better move is spoken of. R is the line that answers a sacrifice (sacRun), as in a review. A slip's reason is the engine's to give: read holds its answer (linkAsk), and then the line is whole. */
+   better move is spoken of. R is the line that answers a sacrifice (sacRun), as in a review. A SLIP'S REASON IS THE ENGINE'S TO GIVE: the reply that was played is not the best one for that, so
+   until read holds the engine's answer (linkFacts) the line names the slip and no more. */
 function linkSay(rv,R,due,maxw){const L=rv.fromLink,i=L.ply-1;if(i<0){const r=shareResult(rv).words,o=rv.openingName&&rv.openingName.name;return [r,o].filter(Boolean).map(x=>x+'.').join(' ');}
-  const a=L.read?{...rv.analysis[i],...L.read.a}:{...rv.analysis[i],evalAfter:0,evalBefore:0,altEv:0};
+  const a=L.read?{...rv.analysis[i],...L.read.a}:{...rv.analysis[i],evalAfter:0,evalBefore:0,altEv:0},np=(L.read||!LINK_SLIP.test(a.cls.label))?rv.plies[i+1]:null;
   try{const r=reviewText(a,{mover:revMover(rv,i)==='w'?'White':'Black',label:a.cls.label,moveNo:revNo(rv,i),opening:openingAt(rv.openingName,i+1),userColor:null,pos:rv.positions[i],ply:rv.plies[i],prev:revPrev(rv,i),
-      next:L.read?{bestMove:L.read.reply}:null,nextPly:rv.plies[i+1],nextPos:rv.positions[i+1],refute:R||null,refuteDue:!!due,maxw});return (r&&r.line)||'';}catch(e){return '';}}
+      next:L.read?{bestMove:L.read.reply}:null,nextPly:np,nextPos:rv.positions[i+1],refute:R||null,refuteDue:!!due,maxw});return (r&&r.line)||'';}catch(e){return '';}}
 /* the engine's own reading of that one move, as a review makes it: r0 and r1 are its answers (sfEval1) for the board before the move and after it, thr what the reply to it threatens. The grade
    stays the link's. */
 function linkFacts(rv,r0,r1,thr){const i=rv.fromLink.ply-1,P=rv.positions,mv=rv.plies[i].move,x=revStoreOf(P[i],r0),y=revStoreOf(P[i+1],r1),a=sfGradePly(P[i],mv,x.cpW,y.cpW,x.cp2W,x.bm,x.alt,null,undefined,false,null);
@@ -17827,7 +17828,7 @@ function AppMain(){
      arrives later from the engine), worked out once per review for the key moments only. */
   const _dskRevList=wide&&vp.h>=600;
   const revListNotes=useMemo(()=>{if(!_dskRevList||!review||!review.analysis||!review.plies)return null;const _bk=(review.summary&&review.summary.book)||0;const out={};
-    for(const p of keyPlies){const i=p-1;const a=review.analysis[i];if(!a)continue;let t='';
+    for(const p of keyPlies){const i=p-1;const a=review.analysis[i];if(!a)continue;let t='';if(review.fromLink){out[i]=linkSay(review,null,false,WHY_MAXW);continue;}/* RV86 */
       try{const r=reviewText(a,{mover:revMover(review,i)==='w'?'White':'Black',label:effLabel(a.cls,i,_bk),moveNo:Math.floor((revBase(review)+i)/2)+1,opening:openingAt(review.openingName,i+1),userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[i],ply:review.plies[i],prev:revPrev(review,i),next:review.analysis[i+1],nextPly:review.plies[i+1],nextPos:review.positions&&review.positions[i+1],refute:null,refuteDue:false,maxw:WHY_MAXW});t=(r&&r.line)||'';}catch(e){t='';}
       out[i]=t;}
     return out;},[_dskRevList,review,keyPlies]);
@@ -20524,7 +20525,7 @@ function AppMain(){
   },[pzLow,pzView,wide,vp.w,vp.h,pzStackH,pzFold,SQ,puzSolved,curPuz,boardTrim]);
   useEffect(()=>{try{localStorage.setItem('ct_feedback',JSON.stringify(fbMap));}catch{}},[fbMap]);
   const sendLessonFb=(name,v)=>setFbMap(m=>({...m,[name]:v}));
-  const fbCtx=()=>{const d=diagRef.current||{};const op=(d.openIdx!=null&&LIB[d.openIdx])?LIB[d.openIdx].name:null;let parts=['build='+((BUILD_INFO||'?').split(' ')[0]),'screen='+(d.screen||d.mode||'?')];const _inLesson=d.mode==='learn'&&d.screen==='learn';/* #554 (the feedback decision of 27 Nov): on Home over a lesson left open the note read 'phase=demo · step=0'; the lesson, its phase and its step go only where he is IN the lesson */if(op&&_inLesson)parts.push('lesson='+op);if(_inLesson){if(d.phase)parts.push('phase='+d.phase);parts.push('step='+openStepRef.current);}try{const h=(boardGame&&boardGame.history)||[];if(h.length)parts.push('moves='+h.map(x=>x.san).join(' '));}catch(e){}return parts.join(' · ');};
+  const fbCtx=()=>{const d=diagRef.current||{};const op=(d.openIdx!=null&&LIB[d.openIdx])?LIB[d.openIdx].name:null;let parts=['build='+((BUILD_INFO||'?').split(' ')[0]),'screen='+(d.screen||d.mode||'?')];const _inLesson=d.mode==='learn'&&d.screen==='learn';/* #554 (the feedback decision of 27 Nov): on Home over a lesson left open the note read 'phase=demo · step=0'; the lesson, its phase and its step go only where he is IN the lesson */if(op&&_inLesson)parts.push('lesson='+op);if(_inLesson){if(d.phase)parts.push('phase='+d.phase);parts.push('step='+openStepRef.current);}try{const h=(boardGame&&boardGame.history)||[];if(h.length&&!linkUp /* RV86: a friend's game goes to nobody, in a note neither */)parts.push('moves='+h.map(x=>x.san).join(' '));}catch(e){}return parts.join(' · ');};
    /* #554: Share sends the note and the picture together through the phone's share sheet (Messages, Mail, Files, the Claude app), so they
       reach the orchestrator as one message. Kept beside Copy, which still copies the text alone. A device that cannot share a file does not
       show the button. */
@@ -21395,8 +21396,8 @@ function AppMain(){
      picture; 'You' is a name for nobody but him, so his side is left without one. The moves' letters are made when the sheet opens, so the tap that shares waits for nothing. */
   const linkBodyRef=useRef(null);const _linkBody=()=>{const c=linkBodyRef.current;if(c&&c.rv===review)return c.t;const t=linkBody(review);linkBodyRef.current={rv:review,t};return t;};
   useEffect(()=>{if(!shareOpen||!review||!review.plies)return;const t=setTimeout(()=>{try{_linkBody();}catch(e){}},0);return()=>clearTimeout(t);},[shareOpen,review]);
-  const shareUrl=(kind,names)=>{const H=review.headers||{},nm=(x)=>(!x||x==='You'||x==='White'||x==='Black')?'':String(x),one=kind==='move';let t='';
-    try{t=linkWrite({positions:review.positions,plies:review.plies,body:_linkBody(),set:!!review.startFen,no:revNo(review,0),result:H.Result,ply:one?ply:0,grade:one?curCls.label:'',turned:!!flip,names:names?{w:nm(H.White),b:nm(H.Black)}:null});}catch(e){t='';}
+  const shareUrl=(kind,names)=>{const H=review.headers||{},nm=(x)=>(!x||x==='You'||x==='White'||x==='Black')?'':String(x),one=kind==='move',nw=nm(H.White),nb=nm(H.Black);let t='';
+    try{t=linkWrite({positions:review.positions,plies:review.plies,body:_linkBody(),set:!!review.startFen,no:revNo(review,0),result:H.Result,ply:one?ply:0,grade:one?curCls.label:'',turned:!!flip,names:names&&(nw||nb)?{w:nw,b:nb}:null});}catch(e){t='';}
     return APP_SET.address+(t?'#g='+t:'');};
   const shareFiles=useMemo(()=>{try{return typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&!!navigator.canShare({files:[new File([new Uint8Array(1)],'a.png',{type:'image/png'})]});}catch(e){return false;}},[shareOpen]);   /* no link goes with a picture that can only be saved, and the sheet does not say so there */
   const shareGo=(kind)=>{if(!shareCan[kind])return;setShareNote('');let M=null,file=null;const k=shareKit(pieceSet),kit={imgs:k.imgs,glyphs:!!fallback||k.glyphs,logo:_shareLogo.im};

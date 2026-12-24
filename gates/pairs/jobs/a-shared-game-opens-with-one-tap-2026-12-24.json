@@ -1,0 +1,66 @@
+{
+ "job": "a-shared-game-opens-with-one-tap-2026-12-24",
+ "about": "RV86 (batch 18, B32; his A on question 319, 'yes, as drawn'): the link that goes with a shared picture is the app's address, '#g=' and the game in letters, and it opens the game at the move that was sent on Review's own moves screen, with the badge of the link's grade, 'A friend sent you this move.' with the move's sentence in the white bubble, and Review the whole game. Gate 618's TC-RV86 lines: in Node, every game of the repository and 200 made up there and back, each letter held to the move's place worked out on its own, ten links of 24 Dec 2026 kept as they went out, and links cut, changed, empty, of another version, 20,000 letters long or no game refused; in the browser what the share list is handed with one move and with the whole review, names on and off, as White and as Black; the friend's board square by square against the sender's, the badge, the sentence, the button, the arrows, five sizes, every request off the wire, a damaged link, a game, a drill and a lesson under way, and the review it runs.",
+ "gate": "gates/regress/618-a-shared-game-opens-with-one-tap.js",
+ "env": {
+  "CT_G618_ONLY": "node,sheet,friend,bad,over"
+ },
+ "checks": [
+  "TC-RV86"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^node TC-RV86"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV86"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-moves-are-not-sorted",
+   "patch": "breaks/618-the-moves-are-not-sorted.diff",
+   "why": "a move's letter is its place in the order the app happens to list its moves in, so the next change to the rules' code opens every link that was ever sent as another game",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "the-check-is-not-asked",
+   "patch": "breaks/618-the-check-is-not-asked.diff",
+   "why": "the three letters of the check are never compared, so a link that was cut or changed opens as another game, and nothing says so",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-names-always-go",
+   "patch": "breaks/618-the-names-always-go.diff",
+   "why": "both players' names are in every link, whatever the switch Add names says",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-address-keeps-the-game",
+   "patch": "breaks/618-the-address-keeps-the-game.diff",
+   "why": "the game stays in the address after it has been read, so a sign-in, a payment page or an error report that names the address carries it, and Back or a reload opens it again",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "what-he-had-is-not-put-back",
+   "patch": "breaks/618-what-he-had-is-not-put-back.diff",
+   "why": "Back from a friend's game leaves the board the friend's way round and the app on Review's screen under Home, so the game he was playing comes back turned",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
