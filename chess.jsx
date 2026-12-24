@@ -10114,7 +10114,7 @@ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatW
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
    picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
-   a set it has never seen, are named with 0.65 and more, the pieces of real boards with 0.42 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
+   the sets it has never seen, are named with 0.70 and more, the pieces of real boards with 0.39 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
 const SCAN_SURE=0.9,SCAN_KNOWN=0.6;
