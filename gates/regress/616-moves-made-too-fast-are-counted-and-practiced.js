@@ -43,6 +43,10 @@
 // SIZES: his phone (375x761), 320x568, 375x667, sideways (812x375 with its real insets) and an iPad upright (820x1180); s, u, v and y at his phone.
 // Alone: CT_G616_ONLY=node or page; CT_G616_PARTS=r,s,t,u,v,w,x,y; CT_G616_GEOS=kunal761,se,w375h667,w812h375,w820h1180. A whole page half is longer than 140 seconds: one part at a time in the short line.
 // THE PAGE HALF HAS NOT RUN YET [24 Dec 2026]: no test runs in a browser before the last job of the day is built. Its screens were looked at once, with a script of the seat's own.
+// CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=5 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-the-dearest-move-is-the-one-that-lost-most-pawns.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20j, k
+// CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=1 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-a-forced-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20j; the real code 51 of 51
+// CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=3 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-the-move-is-named-on-a-light-number.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20k
+// CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=1 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-half-a-minute-is-rounded-away.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20m
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/fast-games.js');const WG=require('../drive/whole-games.js');   // WG: the player of gate 606, whose games fill the rest of the page (r, s)
 console.log('616-moves-made-too-fast-are-counted-and-practiced: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
@@ -124,8 +128,8 @@ L.run(async()=>{
    const T=E.clkTimes(D.pgn('legal'),13),t0=await read('legal',{T:{...T,took:T.took.map((x,i)=>i===9?null:x)}});L.say(t0.v===0,'TC-DR20k a game whose dearest move has no time is read and counts for nothing',{v:t0.v});}
 
   // ── l: the count
-  const X=P.X,T=E.fastTally(P.rows,X,()=>{throw new Error('asked about a game that was read');}),W=D.WANT,some=(ks)=>Object.fromEntries(ks.map(n=>[D.key(n),X[D.key(n)]]));
-  {L.say(T.of===W.of&&T.read===W.of&&T.took===W.took&&T.left===W.left&&T.fast===W.fast&&j(T.each)==='[300,0]','TC-DR20l seven lost games, '+T.took+' seconds and '+T.left+' seconds left in the middle, six of the seven made too fast, all of five minutes: '+j(T),{want:W});
+  let ask0=0;const X=P.X,T=E.fastTally(P.rows,X,()=>{ask0++;return true;}),W=D.WANT,some=(ks)=>Object.fromEntries(ks.map(n=>[D.key(n),X[D.key(n)]]));
+  {L.say(ask0===0&&T.of===W.of&&T.read===W.of&&T.took===W.took&&T.left===W.left&&T.fast===W.fast&&j(T.each)==='[300,0]','TC-DR20l seven lost games, '+T.took+' seconds and '+T.left+' seconds left in the middle, six of the seven made too fast, all of five minutes; of the games that are read, and of the one he won, nobody asks whether they have times ('+ask0+'): '+j(T),{want:W});
    const before=Object.fromEntries(D.LOST.map(n=>[n,X[D.key(n)][3]]));L.say(j(before)===j(W.before),'TC-DR20l the clock before each of the seven moves, by hand',{before});
    const half=E.fastTally(P.rows,some(['legal','englund','fool','petroff']),(r)=>r.k===D.key('caro')||r.k===D.key('won'));L.say(half.of===5&&half.read===4&&Math.abs(half.took-4.15)<0.01&&Math.abs(half.left-250.3)<0.01,'TC-DR20l with four read and one more that can have times, four of five; the middle of an even number is between the two ('+half.took+' and '+half.left+'); a won game is never asked about',half);
    const back=JSON.parse(j(X)),bad=[[1,2,3],X[D.key('legal')].slice(0,11),X[D.key('legal')].map((x,i)=>i===2?null:x),X[D.key('legal')].map((x,i)=>i===8?7:x),1,'x',null,{}];
