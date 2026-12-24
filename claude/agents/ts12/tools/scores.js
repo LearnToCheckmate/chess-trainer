@@ -1,5 +1,5 @@
 'use strict';
-// node batch.js <depth> <file of FENs, one a line; '#' starts a remark> [kpk] : every legal move of each position with the engine's score for the side to move (the best 9 printed),
+// node scores.js <depth> <file of FENs, one a line; '#' starts a remark> [kpk] : every legal move of each position with the engine's score for the side to move (the best 9 printed),
 // and with 'kpk' the app's king-and-pawn table against the engine on ten textbook positions and thirty drawn from the table. One engine, one thread; each line is written as it comes.
 const fs=require('fs');const SF=require('./sf');const E=require(SF.ROOT+'/gates/engine-extract');
 const san=(g,u)=>{const m=E.uciToMove(g,u);return m?E.makeMove(g,m).history.slice(-1)[0].san:u;};
