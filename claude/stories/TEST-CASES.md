@@ -3352,7 +3352,7 @@ the day's edge is his midnight. Its controls are the breaks of gates/pairs/jobs/
 
 ## Registered at batch 18 from the gate's own source - Show me plays in sight and leaves nothing behind (gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js)
 
-RV76 (batch 18, B4). Story US-R354, jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23. Gate 83's game of 3 Nov 2026 from its recorded review, with the engine's two lines round 23.bxc6 added as a
+RV76 (batch 18, B4). Story US-R354, jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23. Gate 83's game from its recorded review, with the engine's two lines round 23.bxc6 added as a
 review keeps them. Pairs: gates/pairs/jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23.json.
 
 | id | story | what it asserts |

@@ -1,4 +1,4 @@
-# BR11 dec19.js | chess.jsx 90b6edc098ae | position before 24...Qc1+: rr5k/p5bp/6p1/Q1PN1p2/P2P4/2N1P3/Rp1q1PPP/1R4K1 b - - 0 24
+# BR11 game43.js | chess.jsx 90b6edc098ae | position before 24...Qc1+: rr5k/p5bp/6p1/Q1PN1p2/P2P4/2N1P3/Rp1q1PPP/1R4K1 b - - 0 24
 
 ## 24...Qc1+ - chess.com: Great
   bench Quick   today (A) Brilliant | picked rule Brilliant | with the queen test Great | with both tests Great | mover +5.34 > +5.23, best other move -2.25, gave up 0% (first choice) | gate: sacrifice yes, given 9, could already be won where it stood for 0, exchange on its square played out loses 0

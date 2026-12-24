@@ -6,7 +6,7 @@
 //       own unrounded inputs, so every candidate rule is a plain predicate over what the shipped gate computed (no copy of the gate);
 //   (2) clause E gets a switch (globalThis.__CC) that turns it into BR1's rule C ("a piece that could be won where it stood never counts").
 // With __OK left at the shipped expression and __CC off the patched source grades exactly as the shipped one (the report's reproduction rows).
-// usage: node h.js            -> writes out/recs.json (his games' candidates at depths 16/18/20/22, the 28 famous games at 16, the 19 Dec trio)
+// usage: node h.js            -> writes out/recs.json (his games' candidates at depths 16/18/20/22, the 28 famous games at 16, the three moves of game 43)
 // env:   BR11_W (worktree), BR11_CACHE (folder holding eng18.json, eng20.json, eng22.json), BR11_OUT (output file)
 //        BR11_SRC: WHICH ENGINE NUMBERS. 'harness' (default): one position at a time, table cleared before each, Hash 16 - the repo's stored
 //          depth-16 numbers and BR10's depth 18/20/22 caches, what every table of q14, BR1 and BR7 was measured on.
@@ -116,7 +116,7 @@ if(SRC==='harness'){const CE=JSON.parse(fs.readFileSync(W+'/gates/fixtures/brill
     const run=(sw)=>{REC=null;setSw(sw);const a=E.sfGradePly(R.positions[i],R.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,false,h);setSw(null);return {a,rec:REC};};
     const b0=run(null);const a=b0.a,x=b0.rec;if(!x)continue;const sv=variants(!!x.isSac3,(sw)=>run(sw).rec);const sgn=R.positions[i].turn==='w'?1:-1;const bf=x.isSac3?boardFacts(R.positions[i],R.plies[i].move,x):{};
     out.C.push({id:g.id,i,name:RR.name(i),label:a.cls.label,ok:a.cls.label==='Brilliant',isSac3:!!x.isSac3,isSac3C:sv.C,sv,LS:bf.LS,tfb:bf.tfb,mot:bf.mot,arm:x.arm,gT:x.gT,gSq:x.gSq,loss:x.loss,cap:x.cap,lossWin:x.lossWin,evA:x.evAfter,evB:x.evBefore,evN:x.evNext,gapWin:x.gapWin===Infinity?null:x.gapWin,originPre:x.originPre,matDiff:sgn*(mat(R.positions[i],'w')-mat(R.positions[i],'b'))});}}}
-// the 19 Dec game's three moves (not in the 196): numbers from scratchpad b6/br10b.out, [before, after, second line, best move], White frame
+// game 43's three moves (a later game, not in the 196): numbers from scratchpad b6/br10b.out, [before, after, second line, best move], White frame
 {const QF='rr5k/p5bp/6p1/Q1PN1p2/P2P4/2N1P3/Rp1q1PPP/1R4K1 b - - 0 24',QS='Qc1+ Nd1 Qxb1 Nc3 Qxa2 Nxa2'.split(' ');
  const bySan=(g,s2)=>{for(const mv of E.getLegal(g)){if(E.cleanSAN(E.toSAN(g,mv,E.applyMove(g.board,mv)))===E.cleanSAN(s2))return mv;}return null;};
  const qpos=[E.fromFEN(QF)],qpl=[];for(const s2 of QS){const m=bySan(qpos[qpos.length-1],s2);qpl.push(m);qpos.push(E.makeMove(qpos[qpos.length-1],m));}

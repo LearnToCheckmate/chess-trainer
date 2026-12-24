@@ -18,7 +18,7 @@ A game goes by a number here ("game 7" is the 7th of the 42 reviewed games, in t
 - **APP**: searched the way a real review searches (64 MB, table cleared every 4 positions). Two sets: this job's search of every position of the 42 reviewed games at Quick (**APP-42**; 2,906 positions), and seat B4's 51 moves at Quick and Deep (**APP-51**). On the 49 moves both hold, 48 agree number for number and the 49th differs only because APP-42 also takes the app's second look where a mate begins; no verdict differs. APP-42 also equals, number for number, the cache the real app wrote in the browser for the one game both have.
 - BENCH and APP disagree on moves near a line (B4's finding), so no cell mixes them. The command and cache behind every figure are at the end.
 
-What we hold: chess.com's grade of every move in 42 of his games (2,864 moves, read 10 Nov: 33 Brilliant, 104 Great) and the 19 Dec pair. chess.com's own engine numbers are in nothing we hold. Its article (support.chess.com 8572705) could not be opened from this machine, so its wording is taken as the job record quotes it.
+What we hold: chess.com's grade of every move in 42 of his games (2,864 moves, read 10 Nov: 33 Brilliant, 104 Great) and two moves of one later game, game 43 here. chess.com's own engine numbers are in nothing we hold. Its article (support.chess.com 8572705) could not be opened from this machine, so its wording is taken as the job record quotes it.
 
 ## 1. chess.com's rule, clause by clause
 
@@ -29,7 +29,7 @@ Each clause is tagged *published*, *inferred* (with the number of cases) or *not
 1. "A good piece sacrifice." *Published.* What it counts as a sacrifice is *inferred from his games*:
    - A piece put or left where it can be taken counts even when the engine would not take it: in 23 of its 33 Brilliants the engine's best reply leaves the piece alone (BENCH Quick; 19 or 20 at the deeper levels).
    - It does not count when the move itself sets up taking as much or more in return, so the gift is a trade or cannot be accepted (4 cases here: 15.b5, 30.Qf6+, 18...Bd5, 20...Ra8; a fifth, 16.exf4, was fixed at #554 for the queen only). None of the 33 breaks this.
-   - It does not count when a queen comes straight back on the same square and the mover ends level or ahead: queen for two rooks, queen retaken by a pawn that queens (2 cases, both graded Great: 24...Qxf1+ and 19 Dec's 24...Qc1+). For a rook it does count (1 case: 15...Rxf7, a rook for a knight and a bishop, Brilliant).
+   - It does not count when a queen comes straight back on the same square and the mover ends level or ahead: queen for two rooks, queen retaken by a pawn that queens (2 cases, both graded Great: 24...Qxf1+ and game 43's 24...Qc1+). For a rook it does count (1 case: 15...Rxf7, a rook for a knight and a bishop, Brilliant).
 2. "Always the best or nearly best move." *Published.* How near is *inferred*: at Quick its 33 give up at most 3.4% of winning chances on BENCH numbers and 5.15% on APP numbers (19.Nf1 both times); 25 of the 33 are the engine's first choice. chess.com's own line is *not determinable*. Which of our depths its grades match is *not determinable*: the three extras it grades Inaccuracy give up 0 to 3.4 on the Quick numbers that let them through and 3.9 to 7.9 at our deeper levels, yet over all 113 candidate moves that have a chess.com band no depth fits better than another (same band on 69 / 72 / 72 / 68, BENCH).
 3. "Not in a bad position after." *Published.* *Inferred, thin (2 cases)*: the two extras where the mover stays 0.7 to 0.9 pawns worse (15.Qf6, 17...Bxh3) are Excellent and Best on chess.com; the lowest of its 33 is 25.Bxg6 at -0.55. Our floor is -1.0.
 4. "Not completely winning even without the move." *Published.* In his games it is *not a plain evaluation line*: 33.Reg6+ is Brilliant although the engine's other move wins by 8.6 pawns at Quick, 17 at Deep and mates at Deepest; 26...Qxa2 is Brilliant with +5.4 to +5.9 available otherwise; 29.c6 with +5.0 to +6.9. How chess.com decides it is *not determinable from what we hold*.
@@ -103,7 +103,7 @@ So: five are not sacrifices (1 to 5), three are not nearly best on a deeper look
 
 **Should a move that only offers a trade stop being Brilliant?**
 
-Five of the nine moves we call Brilliant and chess.com does not are not sacrifices: the piece you leave or put where it can be taken comes straight back. 15.b5 in game 15 (chess.com Best): the knight cannot be taken, because b5 uncovers your bishop on his queen. 18...Bd5 and 20...Ra8 in game 36 (Best, Excellent): you leave a rook and take a rook. 30.Qf6+ in game 32 (Excellent): he takes your knight, you take his bishop. 24...Qxf1+ in game 27 (Great): queen for two rooks, and mate. The same test settles 19 Dec's 24...Qc1+, which chess.com grades Great and we grade Brilliant: after Rxc1 your pawn retakes and queens.
+Five of the nine moves we call Brilliant and chess.com does not are not sacrifices: the piece you leave or put where it can be taken comes straight back. 15.b5 in game 15 (chess.com Best): the knight cannot be taken, because b5 uncovers your bishop on his queen. 18...Bd5 and 20...Ra8 in game 36 (Best, Excellent): you leave a rook and take a rook. 30.Qf6+ in game 32 (Excellent): he takes your knight, you take his bishop. 24...Qxf1+ in game 27 (Great): queen for two rooks, and mate. The same test settles 24...Qc1+ in game 43, which chess.com grades Great and we grade Brilliant: after Rxc1 your pawn retakes and queens.
 
 Two tests, both read off the board only, so the answer is the same at every review depth:
 
@@ -155,7 +155,7 @@ What T1 costs: two Brilliants in the famous games (Nezhmetdinov 24.f4 and Petros
 
 **Deeper levels, where the caches reach.** The bench caches hold deeper numbers only around Brilliant candidates: 25 of chess.com's 104 Greats have them at all four levels, 79 have none. On those 25 the Great test passes 19 / 19 / 19 / 19 at Quick / Deep / Deeper / Deepest, and the answer changes with depth on none of them (BENCH). Three of the ones that fail are plain recaptures chess.com grades Great (25...Qxf6, 43.Bxf4, 38.Bxf2). Searching the other 79 at three more depths was not started.
 
-**19 Dec, 24...Qc1+ (chess.com Great, although the rook on b1 can take the queen).**
+**Game 43, 24...Qc1+ (chess.com Great, although the rook on b1 can take the queen).**
 
 - Today, and under the picked rule: Brilliant at every level (bench, four levels; app, Quick and Deep). The gate sees the queen put where the rook takes it and counts it as given. It is the engine's first choice, and without it Black is losing (-2.0 to -2.3), so every other test passes.
 - What the gate does not count: after Rxc1 the b2 pawn retakes and queens with check. Black has a queen again and has won a rook. Played out with the new queen counted, the exchange on c1 loses Black nothing.
@@ -190,10 +190,10 @@ Scripts and outputs are in `claude/agents/brilliant/br11/`. They read the grader
 **Numbers read**
 
 - BENCH: `claude/agents/brilliant/555-step7-engine.json` (Quick; md5 6db47aa9adb4, 1,209 positions) and BR10's `br11/cache/eng18.json`, `eng20.json`, `eng22.json` (md5 877f0320db31, cf51d698f530, e29e79c52716; 457 positions each). All 161 candidate moves of the 42 reviewed games have numbers at all four levels.
-- APP-51: `br11/cache/b4-cap.json` (seat B4; md5 d611738d5764, 5d37616be2e0 with the games by number). The 19 Dec moves in it were searched as a six-move fragment, so their table groups are not the real game's.
+- APP-51: `br11/cache/b4-cap.json` (seat B4; md5 d611738d5764, 5d37616be2e0 with the games by number). The moves of game 43 in it were searched as a six-move fragment, so their table groups are not the real game's.
 - APP-42: `br11/out/app16.jsonl` (md5 6ae07d87030a as it was searched, baecc765bc4e since the games in it go by number, `ids.js`; 742 table groups, 2,906 positions, 47 second looks where a mate begins), written by `node search-app.js out/app16.jsonl`: the engine set up and driven by chess.jsx's own review constants and functions, one process.
 - chess.com's grades and the games: the tracker's collection `docs` holds both, his 42 saved reviews of 2026-11-10 (as `reviews.json`) and his reviewed games since 2026-09-01 (one PGN a game in `pgns/`). They are not in the repo: put both in the scripts' folder, or name a folder in `BR11_DATA`.
-- 19 Dec's three moves on the bench: seat B6's BR10 file `br10b.out`, typed into `h.js`.
+- Game 43's three moves on the bench: seat B6's BR10 file `br10b.out`, typed into `h.js`.
 
 **Commands, run in `claude/agents/brilliant/br11/`, and what each one backs.** What they print names his games and is not kept. Kept in `out/` are the tables of totals, each under `totals-` and the name below, and the engine's numbers.
 
@@ -203,5 +203,5 @@ Scripts and outputs are in `claude/agents/brilliant/br11/`. They read the grader
 - `node eleven.js` -> `out/eleven.txt`: section 3.
 - `node facts33.js H` and `B4` -> `out/facts33-H.txt`, `out/facts33-B4.txt`: section 1.
 - `node grade-app.js`, then `node great.js names` -> `out/great.txt`, `node great-md.js` -> `out/great-section.txt` and `node early.js` -> `out/brilliant-quick-app-42.txt`: section 5 and the APP Quick column (`bash finish.sh` runs them all).
-- `node dec19.js` -> `out/dec19.txt`; `node rating.js games` -> `out/rating.txt`; `node rv34.js` -> `out/rv34.txt`: sections 5, 6 and 7. `node depthfit.js H` -> `out/depthfit-H.txt`: which depth fits chess.com's bands. `node index42.js` -> `out/index42.txt`: RV34's distance on the 42 games. `node great-deeper.js` -> `out/great-deeper.txt`: Great at the deeper levels.
+- `node game43.js` -> `out/game43.txt`; `node rating.js games` -> `out/rating.txt`; `node rv34.js` -> `out/rv34.txt`: sections 5, 6 and 7. `node depthfit.js H` -> `out/depthfit-H.txt`: which depth fits chess.com's bands. `node index42.js` -> `out/index42.txt`: RV34's distance on the 42 games. `node great-deeper.js` -> `out/great-deeper.txt`: Great at the deeper levels.
 - `node check-app.js` -> `out/app-vs-browser-fixture.txt`: the APP-42 search equals the review cache the real app wrote in Chromium for the one game both hold (game 18: 86 evaluations, 85 best moves and 85 second lines, none differ).
