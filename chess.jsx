@@ -396,6 +396,18 @@ const repCount=(hist,g)=>{const k=stageKey(g.board);return hist.filter(x=>x.turn
 const REP_WARN=' This position has come up before: a third time is a draw by repetition.',REP_DRAW=', and this position has now come up three times: a draw by repetition.';
 function stageKey(board){let k='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];k+=p?(p.c==='w'?p.t.toUpperCase():p.t):'.';}return k;}
 const mateLbl=(m)=>(Math.abs(m)<1?(m>0?'1-0':'0-1'):((m>0?'M':'-M')+Math.abs(m)));
+/* RV47 (batch 18; Desk 243 B, 21 Dec 2026: every score is written from White's side; the orchestrator's red of 23 Dec on his game k050, where the mistakes
+   drill's bar read -6.4 -> -9.9 with White winning): THE DRILL'S ADVANTAGE BAR IS WRITTEN FROM WHITE'S SIDE, as the Review bar is. e is a reading from
+   White's side (sfEval / sfDone: cp in hundredths of a pawn, or mate through mateW), or null while it is searched. drillBarVal: the pawns the fill is drawn
+   from (a mate is 10 for the side that mates); drillBarLbl: what is written - '+6.4', '-M3', and with the mate on the board '#' for White, '-#' for Black.
+   Until now both were counted from the side to move on the card (#547 item (111): 'the sign convention is the player's'), so on a card he played as Black
+   every number had the other sign. Pure, so gate 414 runs the shipped functions. */
+const drillBarVal=(e)=>e?(e.mate!=null?(e.mate>0?10:-10):e.cp/100):null;
+const drillBarLbl=(e)=>{if(!e)return '\u2026';if(e.mate!=null)return Math.abs(e.mate)<1?(e.mate>0?'#':'-#'):mateLbl(e.mate);const v=drillBarVal(e);return ((v>0)?'+':'')+Math.max(-9.9,Math.min(9.9,v)).toFixed(1);};
+/* RV47, the same rule in the Brilliant drill's play-on line: when his move off the line loses and the reply is no mate, the line names the reply and the
+   engine's score. It read '+2.3 for Black' (the replying side's own count) when he plays White; now the number is White's: '-2.3'. With White replying the
+   number already was White's and the words are unchanged. vMine: the score from HIS side in hundredths (pzPlayOn's res.mine.v), me: his colour. */
+const playOnRateTxt=(O,rs,vMine,me)=>{const w=(me==='w'?1:-1)*vMine;return O+' answers '+rs+', and the engine rates the position '+(w>=0?'+':'')+(w/100).toFixed(1)+(O==='White'?' for White':'')+'.';};
 const PST={
   p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
   n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
@@ -15798,7 +15810,7 @@ function AppMain(){
       if(rm){const rs=toSAN(ng,rm,applyMove(ng.board,rm)).replace(/[+#]$/,'');const after=makeMove(ng,rm);
         if(getStatus(after)==='checkmate')why=O+' mates with '+rs+'.';
         else if(res.mine.v<=-99000)why=O+' has a forced mate, starting '+rs+'.';
-        else why=O+' answers '+rs+', and the engine rates the position '+((-res.mine.v)>=0?'+':'')+((-res.mine.v)/100).toFixed(1)+' for '+O+'.';}}catch(e){why='';}
+        else why=playOnRateTxt(O,rs,res.mine.v,me);   /* RV47: the number from White's side (it was the replying side's: '+2.3 for Black') */}}catch(e){why='';}
     const gaveCheck=isInCheck(ng.board,ng.turn);let allChecks=true,n=0;for(let j=ii+1;j<c.plies.length;j+=2){n++;if(!/[+#]$/.test(c.plies[j].san))allChecks=false;}
     const must=(!gaveCheck&&n>=2&&allChecks)?' Every move here must be a check.':'';
     const lead=myNo+(gaveCheck?' loses.':' gives no check, and it loses.');
@@ -20819,19 +20831,23 @@ function AppMain(){
               (Kunal's pick 'Before and after', 19 Nov): still hidden while he thinks; after ANY move he plays on the card, right or wrong,
               it reads '<before> \u2192 <after>' from his side - the fill is the value after, and a dark tick marks where it was. Show move
               with no move played shows the card's single value, as before. Same box, same row, so nothing on the page moves. */}
-          {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _ps=(p.side==='b')?-1:1;
-            const _val=(e)=>e?(e.mate!=null?(e.mate*_ps>0?10:-10):_ps*e.cp/100):null;
-            const _lbl=(e)=>{if(!e)return '\u2026';if(e.mate!=null){const m=_ps*e.mate;return Math.abs(m)<1?(m>0?'#':'-#'):mateLbl(m);}const v=_val(e);return ((v>0)?'+':'')+Math.max(-9.9,Math.min(9.9,v)).toFixed(1);};
+          {/* RV47 (batch 18; Desk 243 B; the orchestrator's red on his game k050): the bar's NUMBERS are written from White's side, as every score in the
+              app is, and its light part is White's share, as on the Review bar - on White's end of the bar, which is the left with White at the bottom
+              of the board and the right with Black there (the bar's colours follow the board; Flip turns them, never a number). The tick and the
+              number keep their rule: the tick where the light part ended before his move, the number on the side that is ahead. WAS (#547 item (111),
+              #553): number and fill from the side to move on the card, so on a card he played as Black a won position for White read minus. */}
+          {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
+            const _val=drillBarVal,_lbl=drillBarLbl;
             const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
             const _cur=_two?_aE:_bE;const _v=_val(_cur),_vb=_val(_bE);
             const _t=_two?(_lbl(_bE)+' \u2192 '+_lbl(_aE)):_lbl(_bE);
             const _fr=(v)=>v==null?0.5:Math.max(0.03,Math.min(0.97,0.5+v/12));const fr=_fr(_v);
-            const _lt=(_v==null||_v>=0);
-            return(<div data-ct="drill-eval" aria-label={'Evaluation for you: '+(_two?(_lbl(_bE)+' before your move, '+_lbl(_aE)+' after it'):_t)} style={{flex:1,minWidth:_two?72:56 /* #553: the two values' chip is 66 at most ('-M10\u2192-M10' less so), so the counter beside it yields first */,height:17,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)'}}>
-              <div data-ct="drill-eval-fill" style={{position:'absolute',top:0,bottom:0,left:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
+            const _wAhead=(_v==null||_v>=0),_lt=(_wAhead===_wb);   /* RV47: the number sits on the side that is ahead, as the Review bar's does */
+            return(<div data-ct="drill-eval" aria-label={'Evaluation from White\'s side: '+(_two?(_lbl(_bE)+' before your move, '+_lbl(_aE)+' after it'):_t)} style={{flex:1,minWidth:_two?72:56 /* #553: the two values' chip is 66 at most ('-M10\u2192-M10' less so), so the counter beside it yields first */,height:17,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)'}}>
+              <div data-ct="drill-eval-fill" style={{position:'absolute',top:0,bottom:0,[_wb?'left':'right']:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
               <div style={{position:'absolute',top:0,bottom:0,left:'50%',width:1,background:'rgba(0,0,0,.35)'}}/>
-              {_two&&_vb!=null&&(<div data-ct="drill-eval-was" aria-hidden="true" style={{position:'absolute',top:0,bottom:0,left:'calc('+(_fr(_vb)*100)+'% - 1px)',width:2,background:'#e0a33a',zIndex:1}}/>)}
-              <div data-ct="drill-eval-num" style={_two?{position:'absolute',top:1,bottom:1,[_lt?'left':'right']:2 /* on the side the fill leaves clear when he is worse, as the single value does, so the fill still shows */,display:'flex',alignItems:'center',gap:1,whiteSpace:'nowrap',padding:'0 2px',borderRadius:4,background:'rgba(20,20,26,.82)',fontSize:12 /* HM1 (batch 17, B4), q23 part 2b: was 11; padding 2 and spacing -0.4 (were 3 and -0.2) give back what 12px takes, so the two values still fit the 72px bar at 320 wide and 125% text (gate 185 TC-R267e) */,letterSpacing:-0.4,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:'#f2f2f2',zIndex:2,pointerEvents:'none'}/* the two values sit on their own dark chip, so they read the same whatever the fill reaches under them */:{position:'absolute',top:0,bottom:0,[_lt?'left':'right']:6,display:'flex',alignItems:'center',fontSize:12,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:_lt?'#141414':'#f2f2f2',zIndex:2,pointerEvents:'none'}}>{_two?(<><span data-ct="drill-eval-before">{_lbl(_bE)}</span><span aria-hidden="true">{'\u2192'}</span><span data-ct="drill-eval-after">{_lbl(_aE)}</span></>):_t}</div>
+              {_two&&_vb!=null&&(<div data-ct="drill-eval-was" aria-hidden="true" style={{position:'absolute',top:0,bottom:0,[_wb?'left':'right']:'calc('+(_fr(_vb)*100)+'% - 1px)',width:2,background:'#e0a33a',zIndex:1}}/>)}
+              <div data-ct="drill-eval-num" style={_two?{position:'absolute',top:1,bottom:1,[_lt?'left':'right']:2 /* on the side that is ahead, as the single value is (RV47; was: the side the fill leaves clear when he is worse) */,display:'flex',alignItems:'center',gap:1,whiteSpace:'nowrap',padding:'0 2px',borderRadius:4,background:'rgba(20,20,26,.82)',fontSize:12 /* HM1 (batch 17, B4), q23 part 2b: was 11; padding 2 and spacing -0.4 (were 3 and -0.2) give back what 12px takes, so the two values still fit the 72px bar at 320 wide and 125% text (gate 185 TC-R267e) */,letterSpacing:-0.4,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:'#f2f2f2',zIndex:2,pointerEvents:'none'}/* the two values sit on their own dark chip, so they read the same whatever the fill reaches under them */:{position:'absolute',top:0,bottom:0,[_lt?'left':'right']:6,display:'flex',alignItems:'center',fontSize:12,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:_wAhead?'#141414':'#f2f2f2' /* RV47: dark on White's light part, light on Black's dark part */,zIndex:2,pointerEvents:'none'}}>{_two?(<><span data-ct="drill-eval-before">{_lbl(_bE)}</span><span aria-hidden="true">{'\u2192'}</span><span data-ct="drill-eval-after">{_lbl(_aE)}</span></>):_t}</div>
             </div>);})();
           /* #550 item (22), jobs/the-brilliant-moves-drill-jumps-to-a-number-from-its-counter-2026-11-11 (Kunal, 11 Nov: "a way to jump to a
               specific number so we don't have to hit next next next 50 times"): in a drill of two or more cards the counter is a button that
