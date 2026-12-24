@@ -16,6 +16,8 @@
 //   mate-length           'mate in N' where the engine's mate is not in N
 //   wins-not-won          'wins / could win' material, or a piece that 'can be taken' (a ladder rung), where the engine's line after the move does not net 1 or more
 //   gist-wins-not-won     'It wins the X' (the move's own gist) where the move plus the engine's reply line nets the mover less than 1
+//   slip-<claim>          (RV81, batch 18) a clause of a slip's sentence about the better move, the best reply, a threat or the standing that the board, the recorded lines or the recorded scores do not
+//                         bear out, or that this file cannot read (slipClaims lists the claims)
 // and of a move that is no slip (goodClaims, RV58, batch 18 B4), each with its own reading of the board (hits, passed, swap below) beside the engine's facts:
 //   mate-next-unsaid        the engine shows the mover mating within five moves after the move, and the sentence says no mate
 //   mate-next-not-engine    'mate comes next move / within N moves' where the engine's mate for the mover is not in N
@@ -127,7 +129,8 @@ function whole(E,w){const z=w[w.length-1];return z&&z.x&&swap(E,z.g,z.m.tr,z.m.t
 function lineWins(E,g,ucis,lead,gave0){const w=plays(E,g,ucis),a=tally(w,settles(w,lead),g.turn,gave0),b=tally(w,whole(E,w),g.turn,gave0);return {w,a,b,net:Math.min(a.net,b.net)};}
 // 'their knight', 'two pawns', 'a knight and a pawn', 'a rook for a knight' -> the pieces won and given; null for 'material'
 const bagOf=(t)=>{const o=[];for(const x of String(t).split(/, | and /)){const m=/^(?:(?:your|their|White’s|Black’s)|(an?|two|three)) (pawn|knight|bishop|rook|queen)s?$/.exec(x.trim());if(!m)return null;for(let i=0;i<({two:2,three:3}[m[1]]||1);i++)o.push(PT[m[2]]);}return o.sort().join('');};
-function wonAs(t,W){if(!(W.net>=1))return 'both counts of the line do not leave a pawn (settled '+W.a.net+', whole '+W.b.net+')';if(t==='material')return '';const [x,y]=String(t).split(' for '),got=bagOf(x),gave=y?bagOf(y):'';if(got===null||gave===null)return 'cannot read "'+t+'"';
+// loose: the older engine-line form ('White wins material: 24.Qxb7 ...') may stay vague where the whole line wins far more than the moves it quotes; the audit's B1-02 asks every other claim for the piece
+function wonAs(t,W,loose){if(!(W.net>=1))return 'both counts of the line do not leave a pawn (settled '+W.a.net+', whole '+W.b.net+')';if(t==='material')return loose||W.a.promo||W.b.promo||W.a.got.length>2||W.a.gave.length>2?'':'says material where the count can name it: '+(W.a.got||'-')+' for '+(W.a.gave||'-');const [x,y]=String(t).split(' for '),got=bagOf(x),gave=y?bagOf(y):'';if(got===null||gave===null)return 'cannot read "'+t+'"';
   const q=(c)=>(c.got===got&&c.gave===gave)||(got==='q'&&!gave&&!c.gave&&/^p{0,2}q$/.test(c.got));return q(W.a)||q(W.b)?'':'counted '+(W.a.got||'-')+' for '+(W.a.gave||'-')+' where it settles, '+(W.b.got||'-')+' for '+(W.b.gave||'-')+' at its end';}
 const RAY={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};RAY.q=RAY.b.concat(RAY.r);
 const PN='(pawn|knight|bishop|rook|queen)',PO='(?:your|their|White’s|Black’s)';
@@ -195,7 +198,7 @@ function slipClaims(E,row,met){const out=[],M=row.pos.turn,O=OP(M),raw=row.eng&&
   // what the reply's line wins, with its moves
   if((q=/(?:^|\. )(?:You|Your opponent|White|Black) (?:wins?|could win) ([^.:,]+)(?:: ((?:(?:\d+\.+|\.\.\.)?[KQRBNa-hO][^\s.:]*(?: with check,?)? ?)+)|, starting ((?:\d+\.+|\.\.\.)[^\s,:]+?)(?: with check)?)\.(?= |$)/.exec(line))){n(q[2]?'line-wins':'line-starts');
     if(q[2]){let cur=row.post;const us=[];let wrong='';for(const w of q[2].replace(/ with check,?/g,'').replace(/,/g,'').trim().split(/\s+/)){const x=E.getLegal(cur).find(z=>sayOf(cur,z)===san(w));if(!x){wrong=w;break;}us.push(uciOf(E,x));cur=E.makeMove(cur,x);}
-      const w=wrong?null:plays(E,row.post,us),t=w&&tally(w,w.length,O,c0?[c0]:[]);if(wrong)bad('line-wins',wrong+' is not a move there');else{const z=wonAs(q[1],{a:t,b:t,net:t.net});if(z)bad('line-wins','"'+q[1]+'" in '+q[2]+': '+z);}
+      const w=wrong?null:plays(E,row.post,us),t=w&&tally(w,w.length,O,c0?[c0]:[]);if(wrong)bad('line-wins',wrong+' is not a move there');else{const z=wonAs(q[1],{a:t,b:t,net:t.net},true);if(z)bad('line-wins','"'+q[1]+'" in '+q[2]+': '+z);}
       if(!wrong&&raw.post&&raw.post.pv&&us[0]!==raw.post.pv[0])bad('line-wins','the run does not start as the engine\'s line does');}
     else if(!raw.post||!raw.post.pv||san(q[3])!==sayOf(row.post,E.uciToMove(row.post,raw.post.pv[0])))bad('line-starts','starts '+q[3]+', the engine\'s line does not');}
   // the capture played beside the capture missed
@@ -224,7 +227,9 @@ function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const 
       else{const got=String(th[1]).replace(/^\d+\.+|^\.\.\./,'');if(got!==want)out.push('threat-not-engine');else if(thr.mate>0&&!/threatening mate|threatens mate/.test(t))out.push('threat-mate-unsaid');
         else if(!(thr.mate>0)&&gain<150)out.push('threat-too-small');}
       break;}
-    if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b| and a\b)|can be taken for nothing|can be taken by the |can be taken straight back|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(row.line+' '+row.more)&&!/threaten/.test(row.line)){
+    // RV81: what the BETTER move wins is said now ('Black missed 12...Bb4, which wins two pawns.', '21.Rxd5 was better: it wins Black's pawn.'); it is no loss of the move played, and slipClaims judges it
+    const lostTxt=(row.line+' '+row.more).replace(/ missed (?:\d+\.+)[^\s,:]+(?: with check)?[,:.][^.]*\.?/g,' ').replace(/ was better: it [^.]*\./g,' ').replace(/Better for them was [^:]+: it [^.]*\./g,' ').replace(/(^|\s)It [^.]*\./g,(x)=>/^\s?It allows /.test(x)?x:' ');
+    if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b| and a\b)|can be taken for nothing|can be taken by the |can be taken straight back|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(lostTxt)&&!/threaten/.test(row.line)){
       const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
       const L=lineNet(E,row.post,post.pv);let won=L.mate||L.net-v>=1;
       /* RV51 (batch 18, B4): a fork answered by a quiet move and a piece the line takes a move later (11.Qb3 c4 12.Qb7 cxd3) lose material past the point this count stops at. They
@@ -235,6 +240,7 @@ function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const 
       // the line, with one quiet move more allowed, nets a pawn or more (gate 443 TC-RV51i replays the quoted moves and counts what they win, by name)
       if(!won&&/(?:could win|wins?) [^.:]+: (?:\d+\.|\.\.\.)/.test(row.line)){const L1=lineNet(E,row.post,post.pv,1);won=L1.mate||L1.net-v>=1;}
       if(!won&&!(post.mate>0))out.push('wins-not-won');}
+    for(const x of slipClaims(E,row))out.push('slip-'+x.k);   // RV81
   }
   const gw=/\bIt wins (?:the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/.exec(row.line);
   if(gw){const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);

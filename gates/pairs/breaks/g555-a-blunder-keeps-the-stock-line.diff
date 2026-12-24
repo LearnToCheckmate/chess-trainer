@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6e73b960..8be7e21e 100644
+index 3ff71c92..09b3cb0f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4097,5 +4097,5 @@ function reviewText0(a,ctx){
+@@ -4270,5 +4270,5 @@ function reviewText0(a,ctx){
           what it goes for - what it takes, a piece it pins, a piece it attacks that can then be won - and then what the slip came to: the count of the board where the engine's line ends with the
           mover behind, or the standing in words. A small slip keeps the old words. Each form is tried whole and the first that fits the box is said. */
 -      const big=L!=='Inaccuracy',rep8=(ctx.next&&ctx.next.bestMove)||(ctx.nextPly&&ctx.nextPly.move)||null;

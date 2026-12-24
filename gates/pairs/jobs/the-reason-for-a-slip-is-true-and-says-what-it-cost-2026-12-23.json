@@ -1,9 +1,9 @@
 {
  "job": "the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23",
- "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move, as his opponent's and as nobody's, judged by the gate's own reading of the board and the recorded engine facts. NOT COVERED: the sentences on a screen, the chess of each new sentence beyond the claims the gate reads (the job's close asks a second reader for 60), the audit's own 31 games (not in the repository).",
+ "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move and as his opponent's (the three larger grades as nobody's too), each clause judged by gates/explain-truth.js slipClaims, its own reading of the board and of the recorded engine lines. NOT COVERED: the sentences on a screen, whether the reason given is the best one (the job's close asks a second reader for 60), the audit's own 31 games (not in the repository).",
  "gate": "gates/regress/555-the-reason-for-a-slip-says-what-it-cost.js",
  "checks": [
-  "TC-RV81[a-i] "
+  "TC-RV81[a-k] "
  ],
  "build": "auto",
  "situations": [
@@ -28,16 +28,24 @@
    "match": "^TC-RV81f "
   },
   {
-   "name": "two-captures",
-   "match": "^TC-RV81g "
-  },
-  {
    "name": "grades",
    "match": "^TC-RV81h "
   },
   {
    "name": "fits",
    "match": "^TC-RV81i "
+  },
+  {
+   "name": "two-captures",
+   "match": "^TC-RV81g "
+  },
+  {
+   "name": "what-a-line-wins",
+   "match": "^TC-RV81j "
+  },
+  {
+   "name": "every-clause-read",
+   "match": "^TC-RV81k "
   }
  ],
  "breaks": [
@@ -72,6 +80,30 @@
    "why": "a mate's run and an engine line have no short form, so in a box too narrow for them the reason is dropped and the verdict stands alone",
    "mustFailIn": [
     "no-bare-verdict"
+   ]
+  },
+  {
+   "name": "what-a-line-wins-is-not-crossed-out",
+   "patch": "breaks/g555-what-a-line-wins-is-not-crossed-out.diff",
+   "why": "the pieces a line takes are not set against the pieces it gives, so a bishop that takes a knight and is taken back reads as a win of 'material' (game 2, 12...Bc4: 'You missed 12...Bb4, which wins material', where the line wins two pawns)",
+   "mustFailIn": [
+    "a-miss-and-steadier"
+   ]
+  },
+  {
+   "name": "a-line-is-counted-only-where-it-settles",
+   "patch": "breaks/g555-a-line-is-counted-only-where-it-settles.diff",
+   "why": "a line is counted to where it settles and no further, so a pawn that is taken back five moves on is said to be won (game 13, 5.Bd3: '5.Qe2 was better: it wins their pawn')",
+   "mustFailIn": [
+    "a-miss-and-steadier"
+   ]
+  },
+  {
+   "name": "a-trade-reads-as-a-piece-lost",
+   "patch": "breaks/g555-a-trade-reads-as-a-piece-lost.diff",
+   "why": "the engine's answer to the reply is not looked at, so a trade reads as a piece lost (game 2, 20...Rg1+: 'Your opponent's best reply is the rook move 21.Rxg1: it takes your rook', and ...Qxg1 takes back)",
+   "mustFailIn": [
+    "the-best-reply"
    ]
   }
  ],

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6e73b960..85598fd5 100644
+index 3ff71c92..a4c5ca76 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3675,5 +3675,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -3815,5 +3815,5 @@ function rtLadder0(a,ctx,V,L,w8only){
           games really traps her) the sentence stands. */
        const ans5=(F.after.line.ucis[0]===fxU(rep)&&F.after.line.ucis[1])?uciToMove(g3,F.after.line.ucis[1]):null;
 -      const gone5=!!(tm&&ans5&&ans5.tr===rep.tr&&ans5.tc===rep.tc&&tm.fr===rep.tr&&tm.fc===rep.tc&&rtLostQ(F,post)<1);
