@@ -5,7 +5,7 @@
 // winning and did not win is put back on the board one step before the slip, and he plays it to the end against the app. The bubble says what happened then, what it took now, and which move threw it away.
 //
 // WHAT IT READS. The node lines (a to k) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY POSITION HERE IS MADE UP, and what a line
-// expects was worked out by hand on its board; the engine's words over three of them (ENG) were recorded from the app's own engine to depth 18, 18 and 16. The page lines (p to y) drive the app in a browser.
+// expects was worked out by hand on its board; the engine's words over three of them (ENG) were recorded from the app's own engine to depth 18, 18 and 16. The page lines (p to x) drive the app in a browser.
 //   TC-DR16a DENOMINATOR the made-up games play out, and the job's own numbers are the app's.
 //   TC-DR16b won: mate whatever the numbers say; a queen more than he began with from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
 //   TC-DR16c lost again: under a pawn ahead, and a pawn is not under it.
@@ -29,7 +29,7 @@
 //   TC-DR16w zero app errors in every session.
 //   TC-DR16x the button of the card on Trouble spots opens it, over the made-up player of gates/drive/whole-games.js, and Back leads there again; a win whose day has come is counted on Review, on the page
 //            and on the button, and asked alone.
-//   TC-DR16y Hint and Show tapped in the first second, while the engine still looks deep at the board of the question (its answers and its times made up here): they wait for that look and ask nothing twice;
+//   TC-DR16y (a page line too) Hint and Show tapped in the first second, while the engine still looks deep at the board of the question (its answers and its times made up here): they wait for that look and ask nothing twice;
 //            one that takes too long gives way to a look of their own, and nowhere does the bubble say that the engine did not answer.
 // Parts of the page half: CT_G607_PARTS=p,s,t,u,h,v,d (p holds q and r, h is y, d is x); sizes: CT_G607_GEOS. The driving is in gates/drive/play-again.js. NOT COVERED: how long the engine needs on his phone (400,000 positions a move at the most: TRY_NODES).
 // THE CONTROLS: the seven breaks of the job's proof file, each seen red on 24 Dec 2026, and of the three of --page.json the one for a tap in the first second (part h); the other two have not been seen red.
