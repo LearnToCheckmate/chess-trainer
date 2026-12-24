@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d06dff4d..cdf60d5a 100644
+index fd8338f..0ab0457 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11003,5 +11003,5 @@ function AppMain(){
-     try{await askSay(true);const up=!!askAgeRef.current;setAskAge(null);if(up&&w.from==='why')setAskOpen(true);}catch(e){setAskAge(q=>q?{...q,busy:0,msg:ASK_NOT_KEPT}:q);}};
+@@ -11169,3 +11169,3 @@ function AppMain(){
    const askSwitch=async()=>{if(askSw==='busy')return;setAskSw('');if(needNet('ask',()=>{}))return;const y=askYesRef.current;if(y===null){setAskSw('Your account has not answered yet. Try again in a moment.');return;}if(!y){setAskAge({from:'menu'});return;}
 -    setAskSw('busy');try{await askSay(false);setAskSw('');}catch(e){setAskSw(ASK_NOT_KEPT);}};
 +    setAskSw('busy');try{setAskYes(false);setAskSw('');}catch(e){setAskSw(ASK_NOT_KEPT);}};
-   useEffect(()=>{if(!cloudUser){setAskAge(null);setAskSw('');}},[cloudUser]);   // signed out: the yes is an account's
-   const [askLog,setAskLog]=useState(()=>{try{const o=JSON.parse(localStorage.getItem('ct_askwhy')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}});
+   useEffect(()=>{if(!cloudUser)setAskAge(null);if(!cloudUser||!menuOpen)setAskSw(s=>s==='busy'?s:'');},[cloudUser,menuOpen]);   // signed out: the yes is an account's; and what stood under the switch is not there when the menu is opened again
