@@ -100,7 +100,7 @@ L.run(async()=>{
 
   // g: the capture played beside the capture missed; j: what the reply's line wins
   claim('TC-RV81g','where the move played took something and a capture was missed, the two are set side by side as they are on the board',['two-captures'],'two-captures');
-  claim('TC-RV81g','where both captures take the same man, or men of the same kind, the better one is said in one line, and what the wrong one cost',['two-of-a-kind'],'two-of-a-kind');
+  claim('TC-RV81g','where both captures take the same man, or men of the same kind, the better one is said in one line, and what the wrong one cost',['two-of-a-kind','what-the-wrong-hand-cost'],'two-of-a-kind','what-the-wrong-hand-cost');
   claim('TC-RV81j','what the reply\'s line is said to win is what its quoted moves win, piece by piece, and the run starts as the engine\'s line does',['line-wins'],'line-wins','line-starts');
   // k: every clause is read
   {const b=bad('unread');L.say(b.length===0&&Object.keys(met).length>0,'TC-RV81k every clause is one the judge can read ('+Object.keys(met).reduce((s,k)=>s+met[k],0)+' claims read over '+w.rows.length+' sentences; '+b.length+' clauses it cannot read)',b.slice(0,8));}
