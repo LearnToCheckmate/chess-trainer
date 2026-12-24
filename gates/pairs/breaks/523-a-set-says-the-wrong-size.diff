@@ -1,0 +1,10 @@
+diff --git a/store/sizes.json b/store/sizes.json
+--- a/store/sizes.json
++++ b/store/sizes.json
+@@ -17,5 +17,5 @@
+     { "id": "iphone-large", "store": "apple", "name": "iPhone (Dynamic Island, large)", "px": [1320, 2868], "css": [440, 956], "dpr": 3, "device": "phone" },
+     { "id": "ipad", "store": "apple", "name": "iPad 13-inch", "px": [2064, 2752], "css": [1032, 1376], "dpr": 2, "device": "tablet" },
+-    { "id": "android", "store": "google", "name": "Android phone", "px": [1080, 1920], "css": [360, 640], "dpr": 3, "device": "phone" },
++    { "id": "android", "store": "google", "name": "Android phone", "px": [1080, 1900], "css": [360, 640], "dpr": 3, "device": "phone" },
+     { "id": "tablet-small", "store": "google", "name": "7-inch tablet", "px": [1200, 1920], "css": [600, 960], "dpr": 2, "device": "tablet" },
+     { "id": "tablet-large", "store": "google", "name": "10-inch tablet", "px": [1600, 2560], "css": [800, 1280], "dpr": 2, "device": "tablet" },

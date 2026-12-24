@@ -46,7 +46,7 @@ const ONLYG=(process.env.CT_G437_GEOS||'').split(',').filter(Boolean),ONLYS=(pro
 const shot=shots(process.env.CT_G437_SHOTS||'');
 const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* the top row and the counts, by what they say: the title is the element whose own words are the screen's name; a count is any drawn text 'N of M' or 'N / M' with M at
-   least 100 (the tier's or the pack's size; '0/10' is the rank's progress), a rating any drawn 'rating N' - the bubble's own text is not read */
+   least 100 (the tier's or the pack's size; '0/10' is the rank's progress), a rating any drawn 'level N' ('rating N' until HM21) - the bubble's own text is not read */
 const TOPREAD=(title)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('').replace(/\s+/g,' ').trim();
@@ -54,7 +54,7 @@ const TOPREAD=(title)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{const q=e.ge
   const t=[...document.querySelectorAll('div,span,h1,h2')].find(e=>own(e)===title&&shown(e));
   const counts=[],ratings=[];const w=document.createTreeWalker(document.getElementById('root'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentElement;if(!p||!shown(p)||p.closest('[role=dialog]'))continue;const s=p.textContent.replace(/\s+/g,' ').trim();
     const m=/(\d+)\s*(?:\/|of)\s*(\d+)/.exec(n.data)||(/^\d+$/.test(n.data.trim())?/(\d+)\s*(?:\/|of)\s*(\d+)/.exec(s):null);if(m&&+m[2]>=100){const k=m[0].replace(/\s+/g,' ');if(!counts.some(c=>c.e===p)){counts.push({e:p,k,at:Math.round(p.getBoundingClientRect().top)});}}
-    if(/rating \d/.test(n.data))ratings.push(n.data.trim());}
+    if(/(rating|level) \d/.test(n.data))ratings.push(n.data.trim());}
   return {title:t?{...R(t),hit:hit(t)}:null,counts:counts.map(c=>c.k+' @'+c.at),ratings};};
 const PZTASK='(White to move: mate in 2|Solved)$';
 const HINT1='There is mate in two, and it starts with a check\\.';   /* the first training puzzle's own hint; a short upright phone writes its motif and level before it (#550 a42) */

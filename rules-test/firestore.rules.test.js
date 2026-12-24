@@ -41,6 +41,16 @@ test('users: owner only; coachfree only grows', async () => {
 });
 
 // ── users.dev (#550 wording check, "Only you"): set only in the console; no client write may create or change it
+// SC7 (batch 18, #557): the yes before the first Ask why question is the player's own to give and to take back, on his own document alone. functions/index.js askWhy reads it there.
+test('users: a player says he is 18 or older, and takes it back', async () => {
+  await seed((db) => setDoc(doc(db, 'users/u-g'), {handle: 'g', coachfree: 1}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: true}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: false}));
+  await assertSucceeds(setDoc(doc(as('u-new18'), 'users/u-new18'), {ask18: true}, {merge: true}));
+  await assertFails(updateDoc(doc(as('u-other'), 'users/u-g'), {ask18: true}));
+  await assertFails(updateDoc(doc(as(null), 'users/u-g'), {ask18: true}));
+});
+
 test('users: a client can never set or change dev', async () => {
   await assertFails(setDoc(doc(as('u-n'), 'users/u-n'), {dev: true}));
   await assertSucceeds(setDoc(doc(as('u-n'), 'users/u-n'), {ctProgress: {}}, {merge: true}));
@@ -354,5 +364,18 @@ test('pushTokens: the alert kinds are the owner\'s own, in the app\'s shape', as
   await assertFails(getDoc(doc(as('u-b'), 'pushTokens/u-a')));                                                   // or reads where they go
   await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {move: 't1'})));              // a kind that is not a list
   await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {ask: Array.from({length: 11}, (_, i) => 't' + i)})));   // 11
-  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {streak: ['t1']})));          // a kind these rules do not know
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {later: ['t1']})));           // a kind these rules do not know
+});
+// ── ON7 (batch 18): the third kind, `streak`, with `off` (his phone's clock, minutes east of UTC) and `here` (when the app was last in front of him). Written, not run here
+// (no emulator); gate 583 TC-ON7-09 checks the rules TEXT and its stand-in store applies the same rules to the app's own writes.
+test('pushTokens: the streak switch, his clock and the open app are the owner\'s own, in the app\'s shape', async () => {
+  const ok = {tokens: ['t1', 't2'], move: [], ask: [], streak: ['t1'], off: -300, at: 1};
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), ok));
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'pushTokens/u-a'), {here: 1798060000000}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: ['t1'], move: [], ask: [], streak: [], at: 2}));   // turned off: his clock goes with it
+  await assertFails(setDoc(doc(as('u-b'), 'pushTokens/u-a'), ok));                                                          // another player turns it on for him
+  await assertFails(updateDoc(doc(as('u-b'), 'pushTokens/u-a'), {here: 1798060000000}));                                    // or keeps his alert away
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {streak: 't1'})));                       // not a list
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {off: 900})));                           // no clock stands there
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {off: 'America/New_York'})));
 });

@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index b3e38135..e24694b7 100644
+--- a/index.html
++++ b/index.html
+@@ -665,5 +665,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; throw e; }
+         /* WB8: Apple's token is taken back before the account goes. Where that fails nothing is held up: the account is deleted and the app says where he removes it himself. */
+-        let appleLeft=false; if(byApple){ try{ await A.takeBack(confirmed); }catch(e){ appleLeft=true; } }
++        let appleLeft=false;
+         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }
+         return {ok:true, appleLeft:appleLeft};

@@ -158,6 +158,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   <script>
     window.CTCloud = {
       ready:false, user:null, _cbs:[], issue:null, _icbs:[],
+      /* #557 WB8 (batch 18, B16; jobs/sign-in-with-apple-beside-google-2026-12-23, story US-R334): SIGN IN WITH APPLE, BESIDE GOOGLE'S. ONE SWITCH, AND IT IS OFF.
+         While appleSignIn is false no screen offers it and none of its code below runs. It goes on for the website and both store apps together, because
+         an account made with Apple on one device has to open on every other: in the sitting where his account at Apple exists, Apple is set up as a way to
+         sign in, and Apple's own logo file stands beside the icons (siwa-logo-black.svg; ios/steps.html says each of these, gate 521 refuses the switch
+         without the file). */
+      appleSignIn:false,
       /* #557 SP4 part C (jobs/spd-04-code-split-the-app-bundle-2026-12-15; claude/agents/SP4-split-design-557.md section 10): THE FIREBASE FILES
          COME AFTER HOME (the script below starts them), so a call can be made before they have run. It WAITS for them: _late starts them if
          nothing has yet and makes the call when they have run; it answers 'cloud-not-ready', as it always did, only when they cannot be loaded.
@@ -171,7 +177,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       onSignInIssue:function(cb){ this._icbs.push(cb); if(this.issue){ try{cb(this.issue);}catch(e){} } },
       _signInIssue:function(e){ this.issue=e; this._icbs.forEach(function(cb){ try{cb(e);}catch(x){} }); },
       _emit:function(u){ this.user=u; this.ready=true; this._cbs.forEach(function(cb){ try{cb(u);}catch(e){} }); },
+      /* WB8: the name or the ways to sign in of the account changed while he stayed signed in. Not _emit: that is a sign in, and the app pulls the account again on each. */
+      _pcbs:[], onProfile:function(cb){ this._pcbs.push(cb); }, _profile:function(u){ this.user=u; this._pcbs.forEach(function(cb){ try{cb(u);}catch(e){} }); },
       signIn:function(){ var C=this; if(C._signIn) return C._signIn(); if(!C._sip){ var done=function(){ C._sip=null; }; C._sip=C._late('_signIn',[]); C._sip.then(done,done); } return C._sip; },   /* one sign-in however many taps while the files come: a second pop-up would cancel the first */
+      signInApple:function(){ var C=this; if(C._signInApple) return C._signInApple(); if(!C._sipA){ var done=function(){ C._sipA=null; }; C._sipA=C._late('_signInApple',[]); C._sipA.then(done,done); } return C._sipA; },   /* WB8: as signIn, by Apple's way */
+      link:function(kind){ return this._link ? this._link(kind) : this._late('_link',[kind]); },   /* WB8: the other way to sign in ('apple' or 'google') is added to the account that is signed in */
       signOut:function(){ return this._signOut ? this._signOut() : Promise.resolve(); },
       load:function(){ return this._load ? this._load() : Promise.resolve(null); },
       save:function(d){ return this._save ? this._save(d) : Promise.resolve(); },
@@ -217,7 +227,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       reviewWatch:function(id,cb){ return this._reviewWatch ? this._reviewWatch(id,cb) : this._lateWatch('_reviewWatch',[id,cb]); },
       pushEnable:function(){ return this._pushEnable ? this._pushEnable() : Promise.resolve(false); },
       /* ON6 (#557 batch 18, NOT LIVE - chess.jsx shows the Alerts page only with ALERTS on; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23,
-         his answer A to question 279): THIS PHONE'S ALERTS. alertsState: {move, ask} - which kinds this phone is sent, by the account's own document.
+         his answer A to question 279): THIS PHONE'S ALERTS. alertsState: {move, ask, streak} - which kinds this phone is sent, by the account's own document.
          alertsSet(kind, on): turns one kind on or off FOR THIS PHONE and answers the new state; on, it needs the permission already given (the app asks,
          in the tap itself) and rejects 'perm', 'nokey' (no Web Push key in this file yet), 'signin' or what the cloud said. alertsFresh: once a day, for
          a phone that has a kind on, checks its address with the push service is still the one the account holds. gameHere(id, n) and gameAway(id): this
@@ -226,6 +236,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       alertsState:function(){ return this._alertsState ? this._alertsState() : this._late('_alertsState',[]); },
       alertsSet:function(k,on){ return this._alertsSet ? this._alertsSet(k,on) : this._late('_alertsSet',[k,on]); },
       alertsFresh:function(){ return this._alertsFresh ? this._alertsFresh() : this._late('_alertsFresh',[]); },
+      alertsHere:function(){ return this._alertsHere ? this._alertsHere() : Promise.resolve(false); },   /* ON7: the app is in front of him towards half past seven in the evening; a phone without the streak switch says nothing */
       gameHere:function(id,n){ return this._gameHere ? this._gameHere(id,n) : Promise.resolve(); },
       gameAway:function(id){ return this._gameAway ? this._gameAway(id) : Promise.resolve(); },
       nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : this._late('_nearbyJoin',[geo,name]); },
@@ -286,6 +297,13 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       try{ getDoc(doc(db,'_warm','ping')).catch(function(){}); }catch(e){}
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
+      /* WB8: Apple's way in. Nothing of it is made until it is asked for: the switch is off, and a page that never offers it never touches it.
+         waiting: a sign in the service refused because that email already has an account by the other way; it is added to that account once he is in it. */
+      const APPLE = 'apple.com'; let appleP = null, waiting = null;
+      function apple(){ if (!appleP) { appleP = new authMod.OAuthProvider(APPLE); appleP.addScope('email'); appleP.addScope('name'); } return appleP; }
+      const ways = function(u){ return ((u && u.providerData) || []).map(function(p){ return p.providerId; }); };
+      const who = function(u){ return u ? {uid:u.uid, name:u.displayName, email:u.email, photo:u.photoURL, ways:ways(u)} : null; };
+      const again = function(){ if (auth.currentUser) C._profile(who(auth.currentUser)); };   // the name or the ways to sign in changed while he stayed signed in
       const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       /* batch 13 (jobs/sign-in-with-google-does-nothing-from-the-ipad-home-screen-icon-2026-11-18): an app opened from the Home Screen
          icon signs in by REDIRECT first, as it has since June (the path his iPhone takes). What was missing is the way back: the
@@ -299,16 +317,16 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       let leftByRedirect = false;
       try { const t = +(localStorage.getItem(RKEY) || 0); localStorage.removeItem(RKEY); leftByRedirect = t > 0 && (Date.now() - t) < 30*60*1000; } catch(e) {}
       C._signInVia = standalone ? 'redirect' : 'popup';
-      function _redirect(){ try { localStorage.setItem(RKEY, String(Date.now())); } catch(e) {} return signInWithRedirect(auth, provider); }
+      function _redirect(p){ try { localStorage.setItem(RKEY, String(Date.now())); } catch(e) {} return signInWithRedirect(auth, p || provider); }
       function _afterRedirect(err){ popupNext = true; C._signInVia = 'popup'; C._signInIssue(err); }
       getRedirectResult(auth).then(function(r){
         if (r && r.user) return;
         if (!leftByRedirect) return;
         return Promise.resolve(auth.authStateReady ? auth.authStateReady() : null).then(function(){ if (!auth.currentUser) _afterRedirect({code:'ct/redirect-came-back-empty'}); });
       }).catch(function(err){ if (leftByRedirect) _afterRedirect(err); });
-      C._signIn  = function(){
-        if (standalone && !popupNext) { return _redirect(); }
-        return signInWithPopup(auth, provider).catch(function(err){
+      function _signInBy(p){
+        if (standalone && !popupNext) { return _redirect(p); }
+        return signInWithPopup(auth, p).catch(function(err){
           var c = err && err.code;
           if (popupNext) {
             /* the redirect already failed on this device: going round it again would change nothing, so the reason is said instead */
@@ -316,10 +334,42 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
             throw err;
           }
           if (c==='auth/popup-blocked' || c==='auth/operation-not-supported-in-this-environment' || c==='auth/cancelled-popup-request' || c==='auth/popup-closed-by-user') {
-            return _redirect();
+            return _redirect(p);
           }
           throw err;
         });
+      }
+      C._signIn  = function(){ return C.appleSignIn === true ? _both(provider, 'google') : _signInBy(provider); };
+      /* WB8: ONE PERSON, BOTH WAYS. Signing in by one way with an email that already has an account by the other is refused by the service
+         (auth/account-exists-with-different-credential) unless it joins the two by itself. The refused sign in is kept (waiting), the app says which
+         button opens the account, and once he is in it the kept one is added to it: from then on both buttons open the same account. Apple gives
+         the name at the first sign in only; the page tells the app again afterwards, so a name that arrived with it is shown at once. */
+      function _both(p, kind){
+        return _signInBy(p).then(function(r){
+          const u = auth.currentUser, w = waiting; waiting = null;
+          const done = function(){ again(); return r; };
+          if (u && w && w.kind !== kind && w.cred) return authMod.linkWithCredential(u, w.cred).then(done, done);
+          return done();
+        }, function(err){
+          if (err && err.code === 'auth/account-exists-with-different-credential') {
+            let cred = null; try { cred = (kind === 'apple' ? authMod.OAuthProvider : GoogleAuthProvider).credentialFromError(err); } catch(e) {}
+            waiting = {kind:kind, cred:cred};
+            throw {code:'ct/account-by-the-other-way', other:(kind === 'apple' ? 'google' : 'apple')};
+          }
+          throw err;
+        });
+      }
+      C._signInApple = function(){ return _both(apple(), 'apple'); };
+      C._link = function(kind){
+        const u = auth.currentUser; if (!u) return Promise.reject(new Error('signin'));
+        return authMod.linkWithPopup(u, kind === 'apple' ? apple() : provider).then(function(r){ again(); return r; });
+      };
+      /* what the account sheet needs to delete an account that signs in with Apple: Apple confirms it is him, and its token is taken back (Apple asks that of every app
+         that offers its sign in and lets an account be deleted). The token is the one of that confirmation. */
+      C._apple = {
+        has:function(u){ return ways(u).indexOf(APPLE) >= 0; },
+        provider:apple,
+        takeBack:function(r){ let t = null; try { const c = authMod.OAuthProvider.credentialFromResult(r); t = (c && c.accessToken) || null; } catch(e) {} return authMod.revokeAccessToken(auth, t); }
       };
       C._signOut = function(){ return signOut(auth); };
       C._idToken = function(){ const u=auth.currentUser; return u ? u.getIdToken() : Promise.resolve(null); };   // #550 SEC-10: the feedback relay's only credential
@@ -673,8 +723,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(!t.includes(tok)) await setDoc(ref,{tokens:[tok].concat(t).slice(0,10),at:Date.now()},{merge:true});   /* ON6: merged, so the alert kinds this account's phones turned on (move, ask) stay */
           return true; }catch(e){ return false; } };
       // ---- Alerts (ON6, #557 batch 18, NOT LIVE; functions/alerts.js sends them, sw.js shows them) ----
-      /* pushTokens/{uid} = {tokens, move, ask, at}: `tokens` every phone of the account that asked for any notification, `move` and `ask` the phones that
-         turned that alert ON - so two phones of one account each have their own switches, and a phone is sent a kind only by its own. A phone's address
+      /* pushTokens/{uid} = {tokens, move, ask, streak, at}: `tokens` every phone of the account that asked for any notification, `move`, `ask` and (ON7) `streak` the phones that
+         turned that alert ON - so two phones of one account each have their own switches, and a phone is sent a kind only by its own. ON7: WHILE ANY PHONE HAS THE STREAK
+         SWITCH ON the document also says `off`, how many minutes east of UTC the clock of the phone that wrote it is (a phone that has it on; another phone's change leaves it as it is): the function that runs every quarter of an hour finds by it
+         the accounts where it is half past seven in the evening, and reads nobody else's. It is written again when that phone is opened under another clock (alertsFresh: a
+         journey, the clocks going forward or back), and `here` is written when the app is in front of him towards that hour (alertsHere). A phone's address
          is its FCM token, kept here in ct_alerts with the account it belongs to and the last state the account's document gave ({uid, tok, on}): the
          page shows that at once and the document's answer when it comes. EVERY CHANGE IS ONE TRANSACTION on the account's document (two phones may
          change it at the same moment), and the whole document is written in the shape firestore.rules allows.
@@ -682,7 +735,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          its alerts are on at this phone, '' once it has signed out. A SIGN-OUT ENDS THIS PHONE'S ALERTS three ways, so that one that cannot be done
          (no connection) does not leave them coming: the phone's address comes off the account, the push service is told to forget the address, and
          the worker shows nothing addressed to an account that is not signed in here. DELETING THE ACCOUNT deletes the document (_deleteAccount below). */
-      const A_KINDS=['move','ask'], A_ALL=['tokens','move','ask'], A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false}; };
+      const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
+      const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */
       const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };
       function _aLocal(){ try{ const o=JSON.parse(localStorage.getItem(A_KEY)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
       function _aKeep(o){ try{ if(o) localStorage.setItem(A_KEY,JSON.stringify(o)); else localStorage.removeItem(A_KEY); }catch(e){} }
@@ -695,9 +749,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(fresh){ try{ await x.M.deleteToken(x.m); }catch(e){} }
         const tok=await x.M.getToken(x.m,{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) throw new Error('notoken'); return tok; }
       const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
-      function _aWrite(uid,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const L=_aLists(sn.exists()?sn.data():null); fn(L);
+      function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
-        tx.set(ref,{tokens:L.tokens,move:L.move,ask:L.ask,at:Date.now()}); return L; }); }
+        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
+        tx.set(ref,o); return L; }); }
       const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };
       const _aPerm=function(){ try{ return typeof Notification!=='undefined'&&Notification.permission==='granted'; }catch(e){ return false; } };
       C._alertsReady=function(){ return !!CT_VAPID_KEY; };
@@ -708,22 +763,25 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._alertsSet=async function(kind,on){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(A_KINDS.indexOf(kind)<0) throw new Error('kind');
         let me=_aLocal(); if(me&&me.uid!==u.uid) me=null;
         if(!on){ if(!me||!me.tok) return A_OFF();
-          const L0=await _aWrite(u.uid,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
+          const L0=await _aWrite(u.uid,me.tok,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
         if(!CT_VAPID_KEY) throw new Error('nokey');
         if(!_aPerm()) throw new Error('perm');
         const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
         const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
-        const L1=await _aWrite(u.uid,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
+        const L1=await _aWrite(u.uid,tok,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
           L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
-        const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now()}); await _aOwner(u.uid); return s1; };
+        const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now(),off:_aOff()}); await _aOwner(u.uid); return s1; };
       C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
-        if(!(me.on&&(me.on.move||me.on.ask))||Date.now()-(me.chk||0)<86400000) return false;
+        const moved=!!(me.on&&me.on.streak)&&me.off!==_aOff();   /* ON7: under another clock than when it was last written: at once, not once a day */
+        if(!(me.on&&A_KINDS.some(function(k){ return me.on[k]; }))||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;
         const tok=await _aToken(false); await _aOwner(u.uid);
-        if(tok===me.tok){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
-        const L=await _aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now()}); return true; };
+        if(tok===me.tok&&!moved){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
+        const L=await _aWrite(u.uid,tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now(),off:_aOff()}); return true; };
+      C._alertsHere=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.on||!me.on.streak) return false;
+        try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }catch(e){ return false; } };
       function _alertsForget(){ _aKeep(null); return _aOwnerNow().then(function(own){ return own===null?null:_aOwner(''); }); }
       function _alertsEnd(){ const u=auth.currentUser; const me=_aLocal(); const jobs=[_alertsForget()];
-        if(u&&me&&me.uid===u.uid&&me.tok){ jobs.push(_aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));
+        if(u&&me&&me.uid===u.uid&&me.tok){ jobs.push(_aWrite(u.uid,me.tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));
           jobs.push(_aMsg().then(function(x){ return x.M.deleteToken(x.m); }).catch(function(){})); }
         return Promise.race([Promise.all(jobs),new Promise(function(r){ setTimeout(r,3000); })]).catch(function(){}); }   /* it never holds a sign-out up for more than 3 s */
       { const _so=C._signOut; C._signOut=function(){ return _alertsEnd().then(_so,_so); }; }
@@ -743,7 +801,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            sheet with no line or a failed sign-in) the deletion went on all the same: every document was removed, and then the sign-in account could not be, because the sign-in was
            older than the five minutes the service allows. Now it goes on without the window only when the sign-in is under four minutes old (the token's own auth time), which the
            last step accepts; otherwise nothing is deleted and the app says how to get there (sign out, sign in again, delete within a few minutes). */
-        try{ await reauthenticateWithPopup(u, provider); }
+        const A=C._apple, byApple=!!(A&&A.has(u)); let confirmed=null;   /* WB8: an account that signs in with Apple confirms with Apple */
+        try{ confirmed=await reauthenticateWithPopup(u, byApple ? A.provider() : provider); }
         catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
           let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
           if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
@@ -780,10 +839,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         await step('checkout_sessions', function(){ return delAll(collection(db,'customers',uid,'checkout_sessions')); });
         if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
         if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; throw e; }
+        /* WB8: Apple's token is taken back before the account goes. Where that fails nothing is held up: the account is deleted and the app says where he removes it himself. */
+        let appleLeft=false; if(byApple){ try{ await A.takeBack(confirmed); }catch(e){ appleLeft=true; } }
         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }
-        return {ok:true};
+        return {ok:true, appleLeft:appleLeft};
       };
-      onAuthStateChanged(auth, function(u){ C._emit(u ? {uid:u.uid, name:u.displayName, email:u.email, photo:u.photoURL} : null); });
+      onAuthStateChanged(auth, function(u){ C._emit(who(u)); });
     } catch(e) {
       console.error('Firebase init failed', e);
       C._emit(null);

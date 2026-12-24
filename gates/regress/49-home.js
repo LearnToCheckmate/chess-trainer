@@ -473,7 +473,7 @@ const M={
   // 0.85). Measured on trial 8e854ef48419 at both sizes, a fresh store, the developer tools on.
   se      :{colW:296,sh:568,travel:0, intro:{y:12,h:46.1},today:{y:58.1,h:70},newhere:{y:128.1,h:84},
             tiles:{y:220.1,h:217.1},coach:{y:437.3,h:44},look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
-  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:86.2},today:{y:98.2,h:81.7},newhere:{y:179.9,h:97.4},
+  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:86.2},today:{y:98.2,h:81.7},newhere:{y:187.9,h:97.4} /* HM23 (seat B8): 8 of the 16 under the card stand above it */,
             tiles:{y:291.9,h:302.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},
   '390'   :{colW:366,sh:844,travel:0,  intro:{y:12,h:94},today:{y:124.5,h:84},newhere:{y:227,h:100},
             tiles:{y:345.5,h:321},coach:{y:685,h:44},look:{y:747.5,h:44},devrow:{y:747.5},build:{y:810}},

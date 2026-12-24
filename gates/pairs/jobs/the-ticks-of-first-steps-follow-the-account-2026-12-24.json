@@ -1,0 +1,58 @@
+{
+ "job": "the-ticks-of-first-steps-follow-the-account-2026-12-24",
+ "about": "batch 18 #557 B9, LS44: the place in First steps and the lessons finished there follow the account as the ticks in Tactics do since AC13 - two phones join without losing a finished lesson, the place is the one of the phone used last, a phone where the course was only opened moves nobody's place, Sign out clears them and signing in brings them back (TC-LS44a..m, gate 603). Graded in node on the app's own merge and in a browser with a stand-in account. The privacy page's lists are gate 441's and store/pages/check.js's. NOT covered: a real Firestore; a phone on an older build, which neither sends nor takes them.",
+ "gate": "gates/regress/603-the-ticks-of-first-steps-follow-the-account.js",
+ "checks": [
+  "^TC-LS44[a-m] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "env": {
+    "CT_G603_ONLY": "node"
+   }
+  },
+  {
+   "name": "two",
+   "env": {
+    "CT_G603_ONLY": "two"
+   }
+  },
+  {
+   "name": "out",
+   "env": {
+    "CT_G603_ONLY": "out"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-ticks-stay-on-the-phone",
+   "patch": "breaks/603-the-ticks-stay-on-the-phone.diff",
+   "why": "the defect itself: the course is not among what the account keeps, so his second phone starts at lesson 1 and Sign out loses everything",
+   "mustFailIn": [
+    "node",
+    "two",
+    "out"
+   ]
+  },
+  {
+   "name": "the-later-phone-takes-it-whole",
+   "patch": "breaks/603-the-later-phone-takes-it-whole.diff",
+   "why": "of two phones the later one's record stands whole: a lesson finished only on the other one is lost",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-course-only-opened-moves-his-place",
+   "patch": "breaks/603-a-course-only-opened-moves-his-place.diff",
+   "why": "a new phone that has only opened the course counts as having changed it, and what the page writes then stands over the place he had reached",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

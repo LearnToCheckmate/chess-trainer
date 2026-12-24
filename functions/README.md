@@ -6,18 +6,35 @@ Runtime: Node.js 22 (`engines.node` in `package.json`). Node.js 20 was decommiss
 deploy on it stops with "Runtime Node.js 20 was decommissioned". Node.js 22 is deprecated on 2027-04-30 (decommissioned
 2028-10-31), so before April 2027 move `engines.node` to 24 and check that gate 126 is still green.
 
-## Gemini serves the owner's account only (scanBoard, askWhy) - batch 18 SC4
+## Gemini serves the owner's account only (scanBoard) - batch 18 SC4
 
 jobs/gemini-serves-the-owners-account-only-2026-12-23 (his answers 281 A and 292 A, 23 Dec 2026). Google's terms do not allow Gemini in an
-app that people under 18 are likely to use, so the two functions that call it answer ONE account: the one whose own document `users/{uid}`
+app that people under 18 are likely to use, so the function that calls it answers ONE account: the one whose own document `users/{uid}`
 carries `dev: true` (set by hand in the Firebase console; `firestore.rules` refuses every client write of it). Every other account is
 refused in one plain sentence before anything is read, counted or sent (`isOwner` in `index.js`; gate 569). The app draws the scan buttons
-and Ask why for that account alone.
+for that account alone. (`askWhy` was the second function that called Gemini. It asks Claude now: the next part.)
 
 - Deploy: `firebase deploy --only functions:scanBoard`. Until that deploy the live function still answers every signed-in account.
-- `askWhy` is NOT deployed and has no deploy step: it moves to Claude for players who say they are 18 or older (job SC7), and nothing for
-  Ask why goes into the deploy steps before that is built and his key exists. If it is live, delete it.
 - His steps for the console sitting: `claude/agents/sc4/his-steps.md`.
+
+## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
+
+jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (his answer A to question 292, 23 Dec 2026). Review's Ask why sends one question
+about a move to Claude Haiku 5.5, for players who say they are 18 or older. Files:
+
+- `askwhy.js` - what is accepted, what is sent (the game without names, clock times and notes), how Claude's reply is read, what a question
+  cost, and when the month's money is spent. No Firebase in it, so gates 348 and 571 run it in plain Node.
+- `index.js` `askWhy` - in this order: signed in; the player's yes (`users/{uid}.ask18` is exactly true); the request can be used; 20 questions a day
+  for one player; 200 a day for the whole app (`ASK_PER_DAY_ALL`); the one call. Each refusal is one plain sentence (`ASK_SAY`).
+- In the app: the window before the first question, the switch under More settings, and the flag `ASK_LIVE_DEFAULT` (chess.jsx, false).
+
+To deploy (Kunal, about 15 minutes, step by step in `claude/agents/sc7/his-steps.md`):
+
+1. His account, its credit, its monthly limit and a key at `platform.claude.com`; the key's scope is the Default workspace.
+2. `firebase functions:secrets:set ANTHROPIC_API_KEY`, then `firebase deploy --only functions:askWhy`.
+3. One real question on his phone; the function's log says what it cost, in numbers alone.
+4. The twenty questions about his own games: `claude/agents/sc7/twenty.js`.
+5. Then the next build opens it to players: `claude/agents/sc7/the-day-it-opens.md`.
 
 ## Server reviews (reviewQueue, reviewStop, reviewRun) - NOT LIVE
 
@@ -54,15 +71,19 @@ To deploy (Kunal, after his OK on cost and cap):
    (`REVIEW_DEEPEST_PER_DAY`, its own counter `<uid>_review_deepest` in `_limits`; a refused Deepest costs none of the ten); at most 6 legs
    of 8 minutes per review; games over 400 half-moves refused; `maxInstances: 10` on `reviewRun`. Gate 356 TC-R555sr4, sr10 and sr11.
 
-## Alerts (alertGame, alertRequest) - NOT LIVE
+## Alerts (alertGame, alertRequest, alertStreak) - NOT LIVE
 
 ON6, #557 batch 18, jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23 (his answer A to question 279, Wed 23 Dec 2026). "Your move" when a
 friend moves in a game over days, "<name> challenges you" for a game a friend made for you, and one for a friend request, each only to the phones that
-turned that kind on. Off until Kunal has done the steps below. Files:
+turned that kind on. ON7, jobs/an-evening-alert-that-keeps-your-streak-2026-12-23 (the same answer): "Keep your streak" / "Day 12. One puzzle keeps it
+going.", once, at half past seven in the evening by the player's own clock, only when a day streak of two days or more ends that night. Off until Kunal
+has done the steps below. Files:
 
 - `alerts.js` - who is sent an alert, its words and the daily caps (60 alerts to one account, 20 challenges and requests caused by one account, 20,000
-  for the whole project). It talks to the cloud through a store, so gate 582 runs it with stand-ins and never asks a real push service.
-- `index.js` - `alertGame` (every write of `games/{code}`) and `alertRequest` (a new `friendReqs/{id}`), both behind the parameter `ALERTS`, which is `off`.
+  for the whole project, one streak alert to one account in one of its days). It talks to the cloud through a store, so gates 582 and 583 run it with
+  stand-ins and never ask a real push service.
+- `index.js` - `alertGame` (every write of `games/{code}`), `alertRequest` (a new `friendReqs/{id}`) and `alertStreak` (every quarter of an hour, by Cloud
+  Scheduler), all behind the parameter `ALERTS`, which is `off`.
 - In the app: the Alerts page and the flag `ALERTS_DEFAULT` (chess.jsx, false), the bridge and `CT_VAPID_KEY` (index.html), and what a push shows (sw.js).
 - What works on which phone, the calls a month and the words nobody picked: `claude/agents/ON6-alerts-557.md`.
 
@@ -76,12 +97,16 @@ His steps, about 5 minutes, in the one console sitting after the landing (OP16):
 3. **Publish the rules**: `firebase deploy --only firestore:rules`, as the sitting already does. The alerts need the `pushTokens` block and the
    `here_` line of the `call` block.
 4. **Switch the functions on and deploy them.** In the folder `functions/` make a file named `.env.` followed by the project's ID (the ID is `projectId` in
-   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest`. Anything other than `on` is off: nothing is read and
+   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest,functions:alertStreak`. Anything other than `on` is off: nothing is read and
    nothing is sent. (A parameter that has a default is not asked for at the deploy, so it has to stand in that file. This is how the Firebase
    documentation described it when last read; the page could not be opened from the build machine on 23 Dec 2026. If the deploy does ask, type `on`.)
+   The first deploy of `alertStreak` switches on Google's Cloud Scheduler for the project; if the tool asks whether it may, the answer is yes. That one
+   timer is free (three a month are, as last read), and the console shows it under Cloud Scheduler.
 5. **Say that it is done.** The next build sets `ALERTS_DEFAULT` to true, and the Alerts button appears in the menu beside Sign out. Until then no
    screen names the alerts.
 6. **Try it once.** On the iPhone the app has to be on the Home Screen (Share, Add to Home Screen) and opened from there: Menu, Alerts, turn on
    "A friend has moved", Allow. From a second account on another phone, move in a game over days against yours: "Your move" comes; a tap opens the game.
+   For the streak, turn on "Keep your streak" on a day your streak is two or more, do nothing the next day and close the app: at half past seven in the
+   evening "Keep your streak" comes with the number Home shows, and a tap opens Home.
 
 Nothing is charged for sending. What it adds to the functions' and the database's counts is in the note named above.

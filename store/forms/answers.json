@@ -125,7 +125,7 @@
    "id": "ai",
    "said": "The phone reads a photo itself. Ask why moves to Claude, for players who say they are 18 or older.",
    "when": "281 A and 292 A, 23 Dec 2026",
-   "so": "Jobs SC5 and SC7 build them. Until then both are on the developer's own account only, and no photo and no question of a player leaves the phone.",
+   "so": "Ask why on Claude is built (job SC7) and not open: you make the account and the key at Anthropic, deploy one function and try one question. Job SC5 builds the photo part. Until then both are on the developer's own account only, and no photo and no question of a player leaves the phone.",
    "covers": []
   }
  ],
@@ -496,7 +496,7 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why is on the developer's own account only.",
+     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other user-generated content"
      ],
@@ -507,7 +507,8 @@
      "privacy": [
       "sync-coachgames",
       "to-what",
-      "ai-yours"
+      "ai-yours",
+      "ask-shut"
      ],
      "said": [
       "ai"
@@ -591,6 +592,18 @@
        "chess.jsx index.html",
        "AdvertisingId|getInstallations|firebase-installations|navigator.usb",
        "no ID of a device is made or read"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "const ALERTS_DEFAULT=false;",
+       "the alerts, which would keep the phone's own address in the account, are not switched on (ON6)"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "const SRV_REVIEW_DEFAULT=false;",
+       "nor is the notification that a review is ready, which would keep the same address"
       ]
      ]
     }
@@ -1114,7 +1127,7 @@
      "q": "User Content: Other User Content",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why is on the developer's own account only.",
+     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other User Content"
      ],
@@ -1125,7 +1138,8 @@
      "privacy": [
       "to-what",
       "sync-coachgames",
-      "ai-yours"
+      "ai-yours",
+      "ask-shut"
      ],
      "said": [
       "ai"
@@ -1186,6 +1200,18 @@
        "chess.jsx index.html",
        "AdvertisingId|identifierForVendor|firebase-installations",
        "no ID of a device is made or read"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "const ALERTS_DEFAULT=false;",
+       "the alerts, which would keep the phone's own address in the account, are not switched on (ON6)"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "const SRV_REVIEW_DEFAULT=false;",
+       "nor is the notification that a review is ready, which would keep the same address"
       ]
      ]
     },
@@ -1559,7 +1585,7 @@
      "q": "Content Rights: does the app contain third-party content?",
      "a": "Yes, and I have the rights to it",
      "why": "Puzzles from the Lichess database, which is free for everyone (CC0), and YouTube's own player for lesson videos.",
-     "detail": "The chess engine is Stockfish, under the GPL 3 licence. Still missing: a page of ours that names the licences of the engine and of the piece sets. Have that page before you say yes here.",
+     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and four drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {address}licenses.html has each license word for word.",
      "proof": [
       [
        "code",
@@ -1577,8 +1603,16 @@
        "code",
        "stockfish-18-lite-single.js",
        " * License: GPLv3",
-       "the chess engine, whose file names its licence and its source"
+       "the chess engine, whose file names its license and its source"
       ]
+     ],
+     "privacy": [
+      "cred-engine",
+      "cred-pieces",
+      "cred-classic",
+      "cred-merida",
+      "cred-chessnut",
+      "cred-spatial"
      ]
     },
     {
@@ -1784,7 +1818,9 @@
   "The day Pro goes on sale: \"Purchase History\" becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.",
   "When Report and Block are built (job ON8): the answers on chat and on what players write, and the notes, get the new buttons.",
   "When the phone reads a photo itself (job SC5): the scan buttons are back for everybody, nothing of a photo leaves the phone, and the notes and the reviewers' page name the part again.",
-  "When Ask why runs on Claude for players who say they are 18 or older (job SC7): \"Other user-generated content\" names the questions and the service that answers them, and the app asks for a yes first.",
+  "The day Ask why opens (job SC7: Claude, made by Anthropic, for players who say they are 18 or older): \"Other user-generated content\" and \"Other User Content\" then name the questions too, for App functionality, linked to the account; Apple's privacy answers and the reviewers' page say that Claude answers them and that the app asks for a yes first; Google's form for apps that show AI-made text gets a Yes. The lines to change stand in claude/agents/sc7/the-day-it-opens.md, and the checks are red until they are changed.",
+  "The day alerts are switched on (job ON6): an address of the phone itself is then kept in the account. Apple counts a \"device-level ID\" as Device ID, and Google asks about \"Device or other IDs\", so both become Yes, for App functionality. The privacy page's line on alerts changes the same day.",
+  "The day Sign in with Apple goes on (job WB8): a name and an email then come from Google or from Apple, and Apple may give an address made for this app alone. The photo still comes from Google. No answer changes, only what stands beside it, and the notes for the reviewers name both buttons. The lines to change stand in claude/agents/wb8/the-day-it-goes-on.md, and the check of the pages is red until they are changed.",
   "The day a country of the European Union or the United Kingdom is added: Apple's trader question comes back, and that country's rules are read first.",
   "When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ."
  ],

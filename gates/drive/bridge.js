@@ -31,6 +31,10 @@
 // A DELETE of a document that is not there is asked too, with cur null (the rules' own `resource` is null then), so a rule that reads the
 // document refuses it: two phones that delete the same document are one delete and one refusal.
 // With no rules given everything is allowed. Two writes of one new document made in the same moment are a create and then an UPDATE.
+// A PHONE THAT CAN SHOW ALERTS, AND ITS CLOCK [ON7, B6]: phone(S, user, {push:{tok:'<its address>', perm:'granted'}, key:'<a stand-in Web Push key>', ls:{name:value}}) has a
+// messaging module that hands out that address (P.msg: what it was asked, how often it was told to forget it), a Notification with that permission, a worker that is ready and a
+// cache; key is put where index.html's own is empty. P.zone(minutes): its clock stands so many minutes east of UTC; P.at(ms): what that clock reads, or null for the
+// machine's. P.ls: its store. Without push it has none of these, as before.
 // WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
 // machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
 // {wait:ms} to phone() to hold one).
@@ -98,22 +102,29 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     signOut:async()=>{auth.currentUser=null;auth._cbs.forEach(c=>c(null));},onAuthStateChanged:(a,cb)=>{auth._cbs.push(cb);setImmediate(()=>cb(auth.currentUser));return ()=>{};},
     reauthenticateWithPopup:async()=>{if(opt.reauth)return opt.reauth();},deleteUser:async(u)=>{if(opt.deleteUser)return opt.deleteUser(u);auth.currentUser=null;auth._cbs.forEach(c=>c(null));}};
   const mods={app:{initializeApp:(o)=>({options:o})},auth:authMod,firestore:storeMod,functions:{getFunctions:()=>({}),httpsCallable:()=>async()=>({data:null})}};
-  const file=opt.index||path.join(__dirname,'..','..','index.html');const html=fs.readFileSync(file,'utf8');
+  const push=opt.push||null,msg={tok:push?push.tok:null,calls:[],deleted:0};let zone=null,at=null;
+  if(push)mods.messaging={getMessaging:()=>({}),isSupported:async()=>true,getToken:async(m,o)=>{msg.calls.push({key:(o&&o.vapidKey)||'',worker:!!(o&&o.serviceWorkerRegistration)});return msg.tok;},deleteToken:async()=>{msg.deleted++;msg.tok=push.tok+'-again'+msg.deleted;return true;}};
+  const file=opt.index||path.join(__dirname,'..','..','index.html');let html=fs.readFileSync(file,'utf8');
+  if(opt.key){const h=html;html=h.replace("const CT_VAPID_KEY='';",()=>"const CT_VAPID_KEY="+JSON.stringify(opt.key)+";");if(html===h)throw new Error('bridge.js: index.html no longer has its empty Web Push key in "const CT_VAPID_KEY=\'\';"');}
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
   const s1=scripts.find(s=>/window\.CTCloud = \{/.test(s)),s2=scripts.find(s=>/function cloudRun\(/.test(s));
   if(!s1||!s2)throw new Error('bridge.js: the bridge\'s two scripts were not found in '+file);
-  const ls=new Map([['ct_owner',who]]);   // an account on this phone: the page asks for the SDK's files at once
+  const ls=new Map([['ct_owner',who]].concat(Object.entries(opt.ls||{})));   // an account on this phone: the page asks for the SDK's files at once
   const win={addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:false}),navigator:{onLine:true,standalone:false},location:{search:'',href:'http://app.test/',assign(){}}};
   const box={window:win,document:{addEventListener(){},getElementById(){return null;},hidden:false,visibilityState:'visible'},navigator:win.navigator,location:win.location,console:{error(){},log(){},warn(){}},
     setTimeout,clearTimeout,setInterval,clearInterval,AbortController,requestAnimationFrame:(f)=>setTimeout(f,0),
     crypto:{getRandomValues:(a)=>require('crypto').randomFillSync(a)},localStorage:{getItem:(k)=>ls.has(k)?ls.get(k):null,setItem:(k,v)=>{ls.set(k,String(v));},removeItem:(k)=>{ls.delete(k);}},
     fetch:async()=>({ok:true,status:200,arrayBuffer:async()=>new ArrayBuffer(0)}),
     __imp:async(u)=>{const m=/firebase-([a-z]+)\.js/.exec(String(u));return (m&&mods[m[1]])||{};}};
-  win.localStorage=box.localStorage;vm.createContext(box);vm.runInContext(s1,box,{filename:'index.html (the facade)'});
+  if(push){const kept=new Map();box.Notification={permission:push.perm||'granted'};box.Response=Response;win.navigator.serviceWorker={ready:Promise.resolve({standin:true})};
+    box.caches={open:async(n)=>({put:async(k,v)=>{kept.set(n+' '+k,await v.text());},match:async(k)=>kept.has(n+' '+k)?new Response(kept.get(n+' '+k)):undefined})};msg.kept=kept;}
+  win.localStorage=box.localStorage;vm.createContext(box);
+  vm.runInContext('(z,t)=>{const o=Date.prototype.getTimezoneOffset,n=Date.now;Date.prototype.getTimezoneOffset=function(){const v=z();return v===null?o.call(this):-v;};Date.now=()=>{const v=t();return v===null?n():v;};}',box)(()=>zone,()=>at);
+vm.runInContext(s1,box,{filename:'index.html (the facade)'});
   if(!/\bimport\(/.test(s2))throw new Error('bridge.js: cloudRun\'s script imports nothing - the page loads the SDK another way now, and this driver does not follow it');
   vm.runInContext(s2.replace(/\bimport\(/g,'__imp('),box,{filename:'index.html (cloudRun)'});
   const C=box.window.CTCloud;await C._when();
-  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,
+  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,msg,ls,zone(m){zone=m;return P;},at(ms){at=ms;return P;},
     line(v){if(v===undefined)return line;if(['up','mem','dead'].indexOf(v)<0)throw new Error('bridge.js: a line is up, mem or dead');const was=line;line=v;
       if(v==='up'&&was!=='up'){for(const go of queue.splice(0))go();P._heard();}return was;},
     // the server changed, or this phone's line came back: a listener speaks when its documents are not what it last told (and never for a line that is not up)

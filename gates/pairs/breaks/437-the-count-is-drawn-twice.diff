@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 81a86718..4eba0ee1 100644
+index 927ff93..883212a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22238,5 +22238,5 @@ function AppMain(){
-             LY26, and while a hint was up the count and the rating a second time ('1 / 890'), which went with PZ13 (his question 258: 'the count box already names the
+@@ -22812,3 +22812,3 @@ function AppMain(){
              puzzle and its rating'). It keeps its height, so the board does not move; the bubble stands over it. */}
--        {!_pzS&&!pzSideLow&&(<div data-ct="pz-verdict-box" aria-hidden="true" style={{width:'100%',height:((!wide||vp.h<820)?30:74) /* batch 18 WB6: 74 on an upright tablet left its board 783 of 800; nothing stands in this box (see above), and the room above the board keeps the board where it was wherever it was whole */,marginTop:8}}/>)}
-+        {!_pzS&&!pzSideLow&&(<div data-ct="pz-verdict-box" style={{textAlign:'center',width:'100%',height:((!wide||vp.h<820)?30:74) /* batch 18 WB6: 74 on an upright tablet left its board 783 of 800; nothing stands in this box (see above), and the room above the board keeps the board where it was wherever it was whole */,marginTop:8}}>{/^\u{1F4A1}/u.test(puzMsg||'')&&(<div style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}>{(puzIdx+1)+' / '+PZ.length+' \u00b7 rating '+p.rating}</div>)}</div>)}
+-        {!_pzS&&!padUp&&(<div data-ct="pz-verdict-box" aria-hidden="true" style={{width:'100%',height:(vp.h<820?30:74),marginTop:8}}/>)}
++        {!_pzS&&!padUp&&(<div data-ct="pz-verdict-box" style={{width:'100%',height:(vp.h<820?30:74),marginTop:8,textAlign:'center'}}>{/^\u{1F4A1}/u.test(puzMsg||'')&&(<div style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}>{(puzIdx+1)+' / '+PZ.length+' \u00b7 rating '+p.rating}</div>)}</div>)}
          </div>
-       </div>);})()}

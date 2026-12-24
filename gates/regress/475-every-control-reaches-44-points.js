@@ -56,7 +56,7 @@ const BOARD_WAS={
   se:{'a Coach mode game':[0,125,320],'Review at 7.Qb3':[0,58,320],'the Italian Game':[0,144.1,320],Tactics:[0,138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit kept over a tab bar that is no longer drawn; its board stands where Puzzles' does at this size, 138 (trial d5f5acdcce2e) */},
   w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[50,0,375] /* RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): 47 until Tactics' board stood 3 inside the left strip as the other three do */},
   'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
-  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
+  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,226,820] /* RE-KEYED batch 18 LY37 (B20; his A on question 282, gate 591): 78 until Review on an upright iPad took its own top row and its board the place every other board has */,'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
   w1180h820:{'Review at 7.Qb3':[3,0,820]}};   // this one read at b8-pz19 6d0141a0, bundle d970bc6b2d95
 
 // ── reads, in the page ──
