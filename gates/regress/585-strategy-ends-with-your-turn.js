@@ -100,7 +100,31 @@ const goalOf=(n,T)=>{if(GOAL[n])return GOAL[n];const m=/knight to ([a-h][1-8])/.
 /* a sentence's claim about the turn's position: [which words, the claim's own words, the predicate over (the start, the turn, its number)] */
 const mainEnd=(T)=>{const ln=playLine(T,false);return ln.done?E.turnAt(T,ln.mv):null;};
 const pushes=(T)=>{let mv=[];for(let i=0;i<8;i++){const {g,acc}=judgeAll(T,mv);const j=acc.find(x=>{const [r,c]=rc(x.u);return g.board[r][c].t==='p';});if(!j)return false;if(j.done)return true;mv=[...mv,j.u,j.reply];}return false;};
+const ends=(T)=>whole(T).goals.map(mv=>E.turnAt(T,mv));   /* every position in which the turn reaches its goal */
+const bearsN=(a,b)=>{const x=Math.abs(a.r-b.r),y=Math.abs(a.c-b.c);return (x===1&&y===2)||(x===2&&y===1);};
+/* a line piece bears on a square: the row, the file or the diagonal between them is empty */
+const bearsL=(g,a,b,diag)=>{const dr=Math.sign(b.r-a.r),dc=Math.sign(b.c-a.c);const line=a.r===b.r||a.c===b.c;if(diag?Math.abs(a.r-b.r)!==Math.abs(a.c-b.c):!line)return false;if(a.r===b.r&&a.c===b.c)return false;for(let r=a.r+dr,c=a.c+dc;r!==b.r||c!==b.c;r+=dr,c+=dc)if(g.board[r][c])return false;return true;};
+const at=(s)=>{const [r,c]=rc(s);return {r,c};};const is=(g,s,c,t)=>{const [r,k]=rc(s);const p=g.board[r][k];return !!p&&p.c===c&&p.t===t;};
+/* no black pawn can ever attack the square (its two neighbour files hold none that could still walk to the rank above it) */
+const never=(g,s)=>{const q=at(s);return !find(g,'b','p').some(p=>{if(Math.abs(p.c-q.c)!==1||p.r>q.r-1)return false;for(let r=p.r+1;r<=q.r-1;r++)if(g.board[r][p.c]&&g.board[r][p.c].c==='w'&&g.board[r][p.c].t==='p')return false;return true;});};
 const CLAIMS={
+ 3:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/No pawn stands on the c-file/,(g)=>!g.board.some(r=>r[2]&&r[2].t==='p')],
+    ['say',/Put a rook on it/,(g,T)=>{const a=judgeAll(T,[]).acc;return a.length>0&&a.every(x=>{const [r,c]=rc(x.u);return g.board[r][c].t==='r'&&x.u[2]==='c';});}],
+    ['say',/before Black has brought his pieces out/,(g)=>is(g,'a8','b','r')&&is(g,'b8','b','n')&&is(g,'h8','b','r')&&find(g,'b','k')[0].r===0],
+    ['hint',/Either rook can go to c1/,(g,T)=>{const a=judgeAll(T,[]).acc.map(x=>x.u);return ['a1c1','f1c1'].every(u=>a.includes(u))&&a.length===2;}],
+    ['hint',/The next stop is c7/,(g,T)=>ends(T).every(e=>is(e,'c7','w','r'))],
+    ['won',/Your rook stands on the seventh rank/,(g,T)=>ends(T).every(GOAL[3])],['won',/attacks the pawn on b7 from the side/,(g,T)=>ends(T).every(e=>is(e,'b7','b','p')&&is(e,'c7','w','r')&&bearsL(e,at('c7'),at('b7'),false))]],
+ 4:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black wants to push his d-pawn to d4/,(g)=>is(g,'d5','b','p')&&E.getLegal(asBlack(g)).some(m=>E.turnUci(m)==='d5d4')],
+    ['say',/let his bishop out/,(g)=>{const b=find(g,'b','b')[0],n=(x)=>E.getLegal(asBlack(x)).filter(m=>m.fr===b.r&&m.fc===b.c).length;const g1=E.makeMove(asBlack(g),E.uciToMove(asBlack(g),'d5d4'));return n(g1)>n(g);}],
+    ['say',/no black pawn can ever chase it away there/,(g,T)=>never(g,'d4')&&ends(T).every(e=>never(e,'d4'))],
+    ['hint',/needs two jumps to reach d4/,(g)=>{const n=find(g,'w','n')[0],d=at('d4');if(bearsN(n,d))return false;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bearsN(n,{r,c})&&bearsN({r,c},d))return true;return false;}],
+    ['hint',/After the first it must already guard that square/,(g,T)=>{const a=judgeAll(T,[]).acc,n=find(g,'w','n')[0];return a.length>0&&a.every(x=>{const [r,c]=rc(x.u);return r===n.r&&c===n.c&&bearsN(at(x.u.slice(2,4)),at('d4'));});}],
+    ['won',/Your knight stands on d4/,(g,T)=>ends(T).every(e=>is(e,'d4','w','n'))],['won',/attacks the pawns on b5, e6 and f5/,(g,T)=>ends(T).every(e=>['b5','e6','f5'].every(q=>is(e,q,'b','p')&&bearsN(at('d4'),at(q))))]],
+ 9:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/You are a knight ahead/,(g)=>material(g)===3&&find(g,'w','n').length===1&&find(g,'b','n').length===0],
+    ['say',/Black is about to give mate on g2 or h1/,(g)=>{const b=asBlack(g);const to=E.getLegal(b).filter(m=>E.getStatus(E.makeMove(b,m))==='checkmate').map(m=>sq(m.tr,m.tc)).sort();return to.join(' ')==='g2 h1';}],
+    ['say',/Trade the queens, and the attack is gone/,(g,T)=>ends(T).every(e=>{const b=asBlack(e);return !E.getLegal(b).some(m=>E.getStatus(E.makeMove(b,m))==='checkmate');})],
+    ['hint',/look at each other along the third rank/,(g)=>{const a=find(g,'w','q')[0],b=find(g,'b','q')[0];return a.r===5&&b.r===5;}],['hint',/Nothing stands between them/,(g)=>bearsL(g,find(g,'w','q')[0],find(g,'b','q')[0],false)],
+    ['won',/The queens are off/,(g,T)=>ends(T).every(GOAL[9])],['won',/You are still a knight ahead/,(g,T)=>ends(T).every(e=>material(e)===3)]],
  8:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/The black king is outside the pawn\u2019s square/,(g)=>inSquare(g)===false],['say',/so it cannot catch the pawn/,(g,T)=>pushes(T)],
     ['hint',/A king outside its square cannot catch it/,(g,T)=>inSquare(g)===false&&pushes(T)],['hint',/each move you spend elsewhere lets that king come a step nearer/,(g,T)=>{const a=judgeAll(T,[]).acc.find(x=>g.board[rc(x.u)[0]][rc(x.u)[1]].t==='k');if(!a)return false;const k0=find(g,'b','k')[0],p=find(g,'w','p')[0],k1=find(E.turnAt(T,[a.u,a.reply]),'b','k')[0];return cheb(k1,{r:0,c:p.c})===cheb(k0,{r:0,c:p.c})-1;}],
     ['won',/The pawn is a queen/,(g,T)=>{const e=mainEnd(T);return !!e&&find(e,'w','q').length===1&&find(e,'w','p').length===0;}],['won',/the black king was too far away to stop it/,(g,T)=>{const e=mainEnd(T);return !!e&&!E.getLegal(e).some(m=>e.board[m.tr][m.tc]);}]],
