@@ -226,9 +226,11 @@ function toSAN(game,move,nb){const piece=game.board[move.fr][move.fc];const tgt=
   // #358 SAN has always rendered checkmate as '+'. It is wrong notation, and it quietly broke #357:
   // a mate reached through the engine's own best move (bestSan, which comes from here) read as an
   // ordinary check, so "Nxb8 Rd8# is mate" degraded to "Nxb8 Rd8+ follows" on exactly the lines
-  // that most needed the word. Stale castling or ep rights on the probe can only ADD an escape,
-  // so this can under-report mate but never invent one.
-  let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c)}).length===0;}catch(e){}}
+  // that most needed the word.
+  // batch 18 (B12, 24 Dec 2026): the probe kept the square behind the LAST move's two-square pawn step, so after 1.f3 e5 2.Nc3 Nc6 3.g4 White's h pawn could "take" on g3 and
+  // Black's mate was written Qh4+ on every line, beside Qh4# in the move list; and a two-square step that checks left no square of its own, so g4+ that only a capture in passing
+  // answers read as mate. The probe has the square THIS move leaves, so a move that mates is written with # wherever it is written, and makeMove asks no second time.
+  let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c),ep:piece.t==='p'&&Math.abs(move.tr-move.fr)===2?[(move.fr+move.tr)/2,move.fc]:null}).length===0;}catch(e){}}
   let san='';if(move.castle)san=move.castle==='K'?'O-O':'O-O-O';   // batch 18 PL14: and a castle that gives check or mate has its + or # like any other move (it had none)
   else if(piece.t==='p'){if(isCap)san=FILES[move.fc]+'x';san+=tgt;if(move.promo)san+='='+move.promo.toUpperCase();}else{san=piece.t.toUpperCase()+disambig(game,move);if(isCap)san+='x';san+=tgt;}san+=chk?(_mate?'#':'+'):'';return san;}
 function makeMove(game,move){
@@ -239,8 +241,7 @@ function makeMove(game,move){
   if(move.tr===7&&move.tc===7)ca.wK=false;if(move.tr===7&&move.tc===0)ca.wQ=false;if(move.tr===0&&move.tc===7)ca.bK=false;if(move.tr===0&&move.tc===0)ca.bQ=false;
   const nextTurn=opp(game.turn);const newEP=move.dp?[move.fr+dir,move.fc]:null;
   const next={board:nb,turn:nextTurn,castling:ca,ep:newEP,history:game.history};
-  let san=toSAN(game,move,nb);
-  const nL=getLegal(next);if(isInCheck(nb,nextTurn)&&nL.length===0)san=san.replace(/\+$/,'#');
+  const san=toSAN(game,move,nb);
   return{...next,history:[...game.history,{san,move}]};
 }
 function getStatus(game){const l=getLegal(game);const chk=isInCheck(game.board,game.turn);if(l.length===0)return chk?'checkmate':'stalemate';return chk?'check':'playing';}
@@ -4052,13 +4053,13 @@ function rtLadder0(a,ctx,V,L,w8only){
   // W1, from the engine: the move allows a forced mate of ANY length (its line when the line reaches it)
   if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
     const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
-    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};
+    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+'.',engine:true};   /* the sentence ends with the move: it read 'Black mates at once: ...Qh4 mate.' */
     const run=(n<=FX_MATE_SAY_MAX&&L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';   /* q3: over five, no count and no run */
     if(R0){const st1='It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.';   /* RV81 (the audit's B1-09): the run of a mate in five is 144 letters with its verdict and was dropped whole, so the worst blunders read 'A blunder.'; the short form stands in its place and the run waits behind the tap */
       return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):st1,...(run?{short:st1}:null),engine:true};}}
   // W1
   if(rep&&!F){let cr=null;try{cr=rtConcrete(post,rep);}catch(e){}
-    if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
+    if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+'.'};
     if(cr&&cr.k==='mate2'){let run='';try{const g3=makeMove(post,rep),rs=getLegal(g3);if(rs.length===1){const g4=makeMove(g3,rs[0]);const mm=getLegal(g4).find(m=>getStatus(makeMove(g4,m))==='checkmate');
         if(mm)run=rtRun([toSAN(post,rep,applyMove(post.board,rep)),toSAN(g3,rs[0],applyMove(g3.board,rs[0])),toSAN(g4,mm,applyMove(g4.board,mm))],Ot,rNum,true)+' mate';}}catch(e){}
       return {w:'W1',t:'It allows mate in two: '+(run||RN)+'.'};}}
@@ -4205,7 +4206,7 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
   const engR=!!(r.engine&&a&&a.fx);   // an engine rung quotes the engine's move, which need not be the review's stored reply
   for(const t of texts){
     if(r.w==='W1'&&engR){
-      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
+      if((m=/ at once: (\S+(?: with check)?)\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
       else if((m=/^It allows mate in (\w+): (.+)\.$/.exec(t))){const e=replay(post,runOf(m[2]));if(!e)return no('W1 mate line does not replay');if(!mate1(e))return no('W1 mate line does not end in mate');
         if(runOf(m[2]).length!==2*(MATE_WORDS[m[1]]||+m[1])-1)return no('W1 mate line is not mate in '+m[1]);}
       else if((m=/^It allows a forced mate(?: in \w+)?, starting (\S+(?: with check)?)\.$/.exec(t))){if(!legalAt(post,m[1]))return no('W1 starts with '+m[1]+', not a legal move');}
@@ -4217,7 +4218,7 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
       else return no('W3 sentence not read: '+t);}
     else if(r.w==='W7'){const q=/(?:: |, starting )(.+)\.$/.exec(t);if(!q)return no('W7 quotes no line');if(!replay(post,runOf(q[1])))return no('W7 line does not replay from the position after the move');}
     else if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
-      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
+      if((m=/ at once: (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
       else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
         if(!isMv(post,rep,ms[0]))return no('W1 mate in two starts '+ms[0]+', not the reply');if(!forced2(g3))return no('W1 says '+ms[0]+' forces mate in two and it does not');
         if(ms.length===3){let g=g3;for(const s of ms.slice(1)){const x=getLegal(g).find(z=>say(g,z)===s);if(!x)return no('W1 mate line move '+s+' is not legal');g=makeMove(g,x);}if(!mate1(g))return no('W1 mate line does not end in mate');}}
@@ -4348,7 +4349,7 @@ const fxThreatReal=(T)=>!!(T&&T.u&&T.line&&T.line.sans.length&&(T.mate||(typeof 
 /* THE ONE ENGINE CHECK for a ladder rung (the board check, ladderClaimCheck, runs first): the sentence must be no smaller than the sheet. */
 function ladderEngineCheck(a,ctx,r,F){const why=[];const no=(s)=>{why.push(s);return {ok:false,why};};
   try{if(!r||!r.t)return {ok:true,why};if(!F)return {ok:true,why,unchecked:true};const M=F.M,Ot=F.Ot;
-  const all=[r.t].concat(r.short?[r.short]:[]).join(' ');const saysMate=/\bmate\b/.test(all);
+  const all=[r.t].concat(r.short?[r.short]:[]).join(' ');const saysMate=/\bmates?\b/.test(all);
   const allowsMate=F.after.mate&&F.after.mate.side===Ot,missedMate=F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M);
   if(allowsMate&&!saysMate)return no('the engine shows mate in '+F.after.mate.n+' after the move and the sentence does not say mate');
   if(missedMate&&!allowsMate&&!saysMate)return no('the mover had mate in '+F.best.mate.n+' and the sentence does not say mate');
@@ -4882,7 +4883,7 @@ function takeStale(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N]
 /* the three parts of a review's take, the second left out where there is nothing to say; [] for a review with no moves. les: the name of the opening's lesson, or '' */
 function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [];const Q=rv.summary||{},uc=(Q.userColor==='w'||Q.userColor==='b')?Q.userColor:null,V=rtV(uc),bk=Q.book||0,ended=String((rv.headers&&rv.headers.CTEnded)||'');
   const lab=(i)=>effLabel(an[i]&&an[i].cls,i,bk),n=(c)=>an.filter((a,i)=>a&&revMover(rv,i)===c&&lab(i)!=='Book').length,win=revWinner(rv),won=!!uc&&win===uc,lost=!!uc&&!!win&&win!==uc,go='Start the review to step through the game.';
-  const stale=takeStale(rv,uc);if(!stale&&(uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
+  const stale=takeStale(rv,uc),told=n('w')+n('b');if(!stale&&(uc?n(uc):told)===0)return [told?'Your moves are all from the opening book so far.' /* the table beside it scores the other side: after 1.e4 Nc6 2.Nf3 Nf6 it gave Black 71 percent and an Inaccuracy under 'the game never left the opening book' */:rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
   const who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
     S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
   /* the positions this game put into Practice mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */

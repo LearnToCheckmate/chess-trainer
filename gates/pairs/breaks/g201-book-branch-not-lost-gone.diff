@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4842,5 +4842,5 @@
+@@ -4864,5 +4864,5 @@
  function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [];const Q=rv.summary||{},uc=(Q.userColor==='w'||Q.userColor==='b')?Q.userColor:null,V=rtV(uc),bk=Q.book||0,ended=String((rv.headers&&rv.headers.CTEnded)||'');
    const lab=(i)=>effLabel(an[i]&&an[i].cls,i,bk),n=(c)=>an.filter((a,i)=>a&&revMover(rv,i)===c&&lab(i)!=='Book').length,win=revWinner(rv),won=!!uc&&win===uc,lost=!!uc&&!!win&&win!==uc,go='Start the review to step through the game.';
--  const stale=takeStale(rv,uc);if(!stale&&(uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
-+  const stale=takeStale(rv,uc);if(!stale&&(uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',lost?go:'Solid, accurate game throughout.'];
+-  const stale=takeStale(rv,uc),told=n('w')+n('b');if(!stale&&(uc?n(uc):told)===0)return [told?'Your moves are all from the opening book so far.' /* the table beside it scores the other side: after 1.e4 Nc6 2.Nf3 Nf6 it gave Black 71 percent and an Inaccuracy under 'the game never left the opening book' */:rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
++  const stale=takeStale(rv,uc),told=n('w')+n('b');if(!stale&&(uc?n(uc):told)===0)return [told?'Your moves are all from the opening book so far.' /* the table beside it scores the other side: after 1.e4 Nc6 2.Nf3 Nf6 it gave Black 71 percent and an Inaccuracy under 'the game never left the opening book' */:rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',lost?go:'Solid, accurate game throughout.'];
    const who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
      S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
