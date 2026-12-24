@@ -25,7 +25,7 @@
 //  TC-PL13-o a game set up inside an opening has that position's name from its first move, one set up before an opening gets its name when it comes to it, and one
 //            set up far from any has none, over the board and read whole;
 //  TC-PL13-h one move's words name the opening only from the move that reached it ("An opening move." at 2.Nf3, "(Petroff (Russian) Defense)" at 2...Nf6);
-//  TC-PL13-i the Train page's counts go by the lesson whose name the game's own moves reached: none for 3.Be2.
+//  TC-PL13-i the Train page's counts go by the lesson the game reached for his side (gameLesson; re-keyed at DR17, batch 18 B11: it went by the exact order of the moves): none for 3.Be2.
 //  on the screen:
 //  TC-PL13-j Pass and Play, the audit's two games: the line after every half-move, at four sizes; it is whole, at least 12 points, and the board never moves;
 //  TC-PL13-k the longest name of all, reached on the board, is whole, and every name the line can show fits it at that size (upright on two lines at most);
@@ -105,8 +105,8 @@ L.run(async()=>{const ONLY=process.env.CT_G486_ONLY||'';const on=(k)=>!ONLY||ONL
     const g=read(LINES[0][0]),nm=nameOf(g,6);const say=(i)=>{const a={cls:{label:'Book'},gist:E.moveGist(g.pos[i],g.mv[i]),motifs:[]};return (E.reviewText(a,{label:'Book',userColor:null,opening:E.openingAt(nm,i+1),pos:g.pos[i],ply:{move:g.mv[i],san:g.sans[i]},nextPos:g.pos[i+1],moveNo:Math.floor(i/2)+1,maxw:150})||{}).line||'';};
     const w=[0,1,2,3,4,5].map(say);L.say(w.slice(0,3).every(s=>/^An opening move\./.test(s))&&/^An opening move \(Petroff \(Russian\) Defense\)\./.test(w[3])&&/^An opening move \(Four Knights Game\)\./.test(w[5]),T+'-h a move\'s words name the opening from the move that reached it: '+w.map((s,i)=>nth(g.sans,i+1)+' "'+s.split('. ')[0].replace(/\.$/,'')+'"').join(', '),w);
     // i: the Train page's counts
-    const by=LINES.map(x=>E.openingByMoves(read(x[0]).sans,O)),own=O.filter(o=>{const x=E.openingByMoves(o.line,O);return !(x===o.name||(E.OPEN_AT[x]||0)>=E.OPEN_AT[o.name]);}).map(o=>o.name);
-    L.say(by.join('|')===[PET,null,'Italian Game',"King's Indian Defense"].join('|')&&own.length===0,T+'-i the Train page counts a game under the lesson its moves reached: '+LINES.map((x,i)=>x[0]+' = '+by[i]).join('; ')+'; every lesson\'s own line under its own name or a later one',{by,own});
+    const under=(m,side)=>{const l=E.gameLesson(E.gamesRow({pgn:m,date:1},'i:'+side+m,side,'win',O),O);return l?l.name:null;},by=LINES.map(x=>under(x[0],'w')),pet=under(LINES[0][0],'b');
+    L.say(by.join('|')===['Four Knights Game',null,'Italian Game',"King's Indian Defense"].join('|')&&pet===PET,T+'-i the Train page counts a game under the lesson it reached for his side: with White '+LINES.map((x,i)=>x[0]+' = '+by[i]).join('; ')+'; the first of them with Black = '+pet,{by,pet});
   }
   // -- the line above the board --
   const NAMES=[...new Set(E.BOOK_NAMES.concat(O.map(o=>o.name)).map(base).filter(Boolean))];
@@ -144,6 +144,6 @@ L.run(async()=>{const ONLY=process.env.CT_G486_ONLY||'';const on=(k)=>!ONLY||ONL
     const b=await L.launch({geo:'kunal761',name:'g486-train',store:{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_acctasked:{'cc:anna':1},ct_accts:['cc:anna'],ct_acctgames:{'cc:anna':G}}});await b.open();let r=null;
     try{await b.home();await b.settle(400);await b.page.locator('button',{hasText:/^\u{1F393}/u}).first().click({timeout:4000});await b.settle(800);await b.tapText(/^Train your openings$/);await b.settle(1500);
       r=await b.page.evaluate(()=>{const t=(document.body.innerText||'').replace(/\s+/g,' ');const a=t.search(/From your games/i),z=t.search(/Good openings to start with/i);return {n:(/Based on (\d+) of your games/.exec(t)||[])[1]||null,mine:a>=0?t.slice(a,z>a?z:a+300):null};});}catch(e){L.note(T+' train: '+String(e&&e.message||e).slice(0,200));}
-    L.say(!!r&&r.n==='3'&&!!r.mine&&r.mine.includes(PET)&&/Italian Game/.test(r.mine)&&!/Stafford|Halloween/.test(r.mine),T+'-n the Train page, over a Petrov, a 3.Be2 game and an Italian, lists the Petrov and the Italian: "'+(r&&r.mine&&r.mine.slice(0,160))+'"',r);
+    L.say(!!r&&r.n==='3'&&!!r.mine&&/Four Knights Game/.test(r.mine)&&/Italian Game/.test(r.mine)&&!r.mine.includes(PET)&&!/Stafford|Halloween/.test(r.mine),T+'-n the Train page, over a Petrov that became a Four Knights, a 3.Be2 game and an Italian, all with White, lists the Four Knights and the Italian: "'+(r&&r.mine&&r.mine.slice(0,160))+'"',r);
     L.say(b.errs.length===0,T+'-n zero app errors on the Train page',b.errs.slice(0,3));await b.close();}
 },'486');

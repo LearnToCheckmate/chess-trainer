@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9f98972e..b9e1aee6 100644
+index 177eb83..939af76 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6538,3 +6538,3 @@ function pgnSans(pgn,max){
- function gamesRow(g,k,side,res,openings){const sans=pgnSans(g&&g.pgn,40);return {k,side,res,at:+(g&&g.date)||0,sans,op:sans.length?(openingByMoves(sans,openings)||null):null};}
+@@ -6763,3 +6763,3 @@ function pgnSans(pgn,max){
+ function gamesRow(g,k,side,res,openings){return {k,side,res,at:+(g&&g.date)||0,sans:pgnSans(g&&g.pgn,40),get op(){const l=gameLesson(this,openings);return l?l.name:null;}};}
 -const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
 +const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0];};   // a position as the question compares it: the board and the side to move
  const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
