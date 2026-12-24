@@ -23,16 +23,19 @@ group's games, how far it is under his usual, and the cost the order goes by.
 
 ## Which function gives which figure
 
-| his figure (question 293) | function | how it is asked |
+| what question 293 shows him | function | how it is asked |
 |---|---|---|
-| Colle against an early g6: 20 games, 3 won, 1 drawn, 16 lost | `gamesAsk(rows, q)` | `q = {side:'w', has:['Pd4','Pe3','Nf3'], reply:'g6'}` |
+| his Colle against an early g6: games, won, drawn, lost | `gamesAsk(rows, q)` | `q = {side:'w', has:['Pd4','Pe3','Nf3'], reply:'g6'}` |
 | the same, as the page counts it | `spotFind(rows, reads, OPENINGS)`, its group `w\|reply\|Colle System\|g6` | the same men, and no other lesson's set-up before them |
-| level or better before move 11 in 17 of 20 | `spotSlip(group.rows, reads, OPENINGS).ok` of `.of` | `reads[k] = await spotRead(row, true, ask)` for each game |
-| +0.75 after move 10, 0.68 behind after move 20 | the same answer's `.a` and `.b` (the middle game, hundredths of a pawn, his side) | the same |
-| h3 missed 8 times in 6 games, five with the bishop on g4 | the same answer's `.miss`: `{san, times, games, on, ons}` | the same |
-| Black, 3.Bb5, White takes c6 and then e5: 7 games, 1 won, 6 lost | `spotFind`, its group `b\|takes\|Ruy López (Spanish)\|c6,e5` | two captures in that order among White's first eight moves; no single position and no single early move holds all seven, so `gamesAsk` has no question for it |
-| 1.d4 e5 2.dxe5: 23 games, 8 won, 1 drawn, 14 lost | `gamesAsk(rows, q)`, two answers added | `q = {side:'b', op:'Englund Gambit', reply:'dxe5'}` and the same with `op:'Englund Gambit: Rosen Trap'` (the lesson of the trap names those games) |
-| 1.46 behind after move 10 | `spotSlip(...).a` of the group `b\|reply\|Englund Gambit\|dxe5` | as above |
+| level or better after move 10, in how many of them | `spotSlip(group.rows, reads, OPENINGS)`: `.ok` of `.of` | `reads[k] = await spotRead(row, true, ask)` for each game |
+| where he stands after move 10 and after move 20 | the same answer's `.a` and `.b` (the middle game, hundredths of a pawn, his side) | the same |
+| h3 missed, how often, in how many games, and with the bishop on g4 | the same answer's `.miss`: `{san, times, loss, games, on, ons}` | a miss counts from 0.7 of a pawn up, and the move whose misses cost him most leads |
+| as Black against 3.Bb5, where White takes on c6 and then on e5 | `spotFind`, its group `b\|takes\|Ruy López (Spanish)\|c6,e5` | two captures in that order among White's first eight moves; no single position and no single early move holds them all, so `gamesAsk` has no question for it |
+| 1.d4 e5 2.dxe5 | `gamesAsk(rows, q)`, two answers added | `q = {side:'b', op:'Englund Gambit', reply:'dxe5'}` and the same with `op:'Englund Gambit: Rosen Trap'` (the lesson of the trap names those games) |
+| where he stands there after move 10 | `spotSlip(...).a` of the group `b\|reply\|Englund Gambit\|dxe5` | as above |
+
+His own numbers are not written here: they are his, and this repository is public. The orchestrator ran the lines over his full set on 24 Dec 2026 and keeps the
+answer on its side. Two rules below come from that reading: a whole repertoire is no spot, and a miss counts from 0.7 of a pawn up.
 
 `ask(fen, i)` answers `{cp, best}` for the position after half-move `i`: hundredths of a pawn from White's side and the best move
 as the engine writes it. In the app it is the game's stored review, or else a light search (`SPOT_DEPTH`, `SPOT_NODES`); in the
@@ -75,7 +78,14 @@ Over the 40 games of the repository it prints `rows 40`, `0 games`, `fewer than 
   usual with that color, or stands a pawn or more behind after move 10 in half of them.
 - Groups that share more than half of the smaller one's games are one spot; the stronger one stands. Strength is what the group
   costs him against his usual, in 100, times the square root of its games.
+- A group of more than a quarter of his games with that color is his repertoire and no spot; it would hide the line inside it. Up to
+  twelve games a group counts all the same, or nobody with fewer than 24 games of a color would ever see a spot.
+- A whole opening gives way to the one thing the other side does in it that costs him nearly as much, when the games left over are
+  not in the same trouble.
 - At most three are shown, the one furthest under his usual first.
-- The numbers are `SPOT_MIN`, `SPOT_UNDER`, `SPOT_BEHIND`, `SPOT_MAX` in `chess.jsx`, each on its own line.
+- The move the line names is the best move whose misses cost him most pawns together, of those he missed by 0.7 of a pawn or more in
+  three games or more. The line says "The move you miss most is" when no other was missed in more games, and "The miss that costs
+  you most is" when one was.
+- The numbers are `SPOT_MIN`, `SPOT_UNDER`, `SPOT_BEHIND`, `SPOT_BIG`, `SPOT_MAX` and `SPOT_MISS` in `chess.jsx`, each on its own line.
 
 `gamesAsk` counts and has no threshold in it. LS40's first card of an opening asks the same function.

@@ -6353,8 +6353,10 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
      pos    an exact position from move 3 to move 8 (gamesLook's pos).
    A SPOT needs six games or more (SPOT_MIN) and a score at least 15 in 100 under what he usually scores with that colour (SPOT_UNDER), or to be a pawn or more behind after move 10
    (SPOT_BEHIND, from his side) in half of its games, read by the engine (reads, by a game's key; the newest SPOT_READ of a larger group stand for it).
+   MORE THAN A QUARTER OF HIS GAMES WITH THAT COLOR IS NO SPOT but his repertoire, and it would hide the line inside it that goes wrong (all his 1.e4 e5 games as Black stood where one
+   line of the Spanish belonged; the orchestrator's reading of 24 Dec). Up to SPOT_BIG games a group counts all the same: a player with thirty games has no smaller ones.
    TWO GROUPS THAT SHARE MORE THAN HALF OF THE GAMES OF THE SMALLER ONE ARE ONE, and the stronger is kept: strength is what the group costs him against the usual, in 100, times the
-   square root of its games, so twenty games at 18 in 100 stand over eight at 6. For a group found by its positions the cost is the winning chance it has given away after move 10. Of a
+   square root of its games, so twenty games at 20 in 100 stand over eight at 5. For a group found by its positions the cost is the winning chance it has given away after move 10. Of a
    pawn move and the piece move that goes with it (...g6 and ...Bg7) the pawn move names the spot. The strongest three are shown (SPOT_MAX), the one furthest under his usual first.
    HIS OPENING AS THE APP NAMES IT: the names are the lessons' (the Openings page). With White a d4 system without c4 - the Colle, the London, the Torre, the Stonewall, the
    Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. Every other game is called by
@@ -6363,6 +6365,7 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
 const SPOT_MIN=6;       // a spot needs six games or more
 const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
 const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
+const SPOT_BIG=12;      // a group of more games than this and more than a quarter of those with that color is his whole repertoire, and no spot
 const SPOT_MAX=3;       // at most three are shown
 const SPOT_READ=24;     // of a group with more games than this, the newest so many are read
 const SPOT_MEN={'Stonewall Attack':['Pd4','Pe3','Pf4']};   // the lesson's name starts at 3.Bd3, where a Colle can stand too: f4 is what makes it a Stonewall
@@ -6413,7 +6416,7 @@ function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups
   for(const s of ['w','b'])usual[s]=spotTally((rows||[]).filter(r=>r&&r.side===s));
   for(const c of G){c.rows.sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));Object.assign(c,spotTally(c.rows));c.usual=usual[c.side].score;c.under=c.usual-c.score;
     const R=c.rows.slice(0,SPOT_READ).map(r=>reads[r.k]),v=R.filter(num).map(x=>x.a);c.read=R.filter(Boolean).length;c.mid=spotMid(v);c.behind=v.filter(x=>x<=-SPOT_BEHIND).length;
-    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.under>=SPOT_UNDER||c.back;c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
+    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.n<=Math.max(SPOT_BIG,usual[c.side].n/4)&&(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
   G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));
   const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
   /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
@@ -6456,22 +6459,25 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
     if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
   return {a,b:his(e),m};}
 /* what the readings of a spot's games say together: a and b, the middle of the games after move 10 and after move 20; ok, how many were level or better after move 10; miss, the best move
-   he missed in most games when that is three or more (a move that made it his opening is no miss, spotOwn): {san, times, games (their keys), at [[key, half-move]], on, the man it goes for in more than half of those} */
+   whose misses cost him most pawns together, of those he missed in three games or more; a miss counts from SPOT_MISS up, 0.7 of a pawn (one of 0.3 to 0.5 teaches him nothing; the
+   orchestrator's reading of 24 Dec), and a move that made it his opening is none (spotOwn): {san, times, loss, games (their keys), at [[key, half-move]], on, the man it goes for in more
+   than half of those, most, whether no other move was missed in more games} */
 const SPOT_LEVEL=50;    // under half a pawn is level
+const SPOT_MISS=70;     // and a move is missed when the one he played is this much worse
 function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-  for(const r of A)for(const q of reads[r.k].m){if(spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
-  const miss=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.games.length-x.games.length)||(y.times-x.times)||(y.loss-x.loss)||(x.san<y.san?-1:1))[0]||null;
-  if(miss){const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
+  for(const r of A)for(const q of reads[r.k].m){if(q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+  const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
+  if(miss){miss.most=!all.some(o=>o.games.length>miss.games.length);const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
   const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
 const spotCount=(s)=>s.n+(s.n===1?' game: ':' games: ')+[[s.w,'won'],[s.d,'drawn'],[s.l,'lost']].filter(x=>x[0]>0).map(x=>x.join(' ')).join(', ');   // '7 games: 1 won, 6 lost'
 const SPOT_MAN={N:'knight',B:'bishop',R:'rook',Q:'queen'};
 const spotPawns=(v)=>v<75?'half a pawn':v<125?'a pawn':v<175?'a pawn and a half':v<225?'two pawns':v<275?'two and a half pawns':'three pawns or more';
 const spotWhen=(on)=>on?', when the '+SPOT_MAN[on[0]]+' sits on '+on.slice(1):'';
-/* the one line that says where a spot slips, out of spotSlip's figures: behind after 10 moves; fine after 10 and behind after 20; and the move most often missed. '' until every game it
+/* the one line that says where a spot slips, out of spotSlip's figures: behind after 10 moves; fine after 10 and behind after 20; and the move whose misses cost most. '' until every game it
    speaks for has been read */
 function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(v)=>v<=-SPOT_LEVEL?-1:v>=SPOT_LEVEL?1:0,x=w(s.a),y=w(s.b===null?s.a:s.b),W=['level','ahead'];
   const t=x<0?'After 10 moves you are '+spotPawns(-s.a)+' behind.':(x?'Ahead':'Level')+' after 10 moves'+(y<0?', behind after 20.':(y===x?' and after 20.':', '+W[y]+' after 20.'));
-  return t+(s.miss?' The move you miss most is '+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
+  return t+(s.miss?(s.miss.most===false?' The miss that costs you most is ':' The move you miss most is ')+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
 /* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
    again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
    when what is kept of a game changes. */
@@ -23799,7 +23805,7 @@ function AppMain(){
           <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="spot-games-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{s.name}</span><button data-ct="spot-games-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
           <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
             <div data-ct="spot-games-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:8}}>{spotCount(s)+', with '+(s.side==='w'?'White':'Black')+'. You score '+Math.round(s.score)+' in 100 here and '+Math.round(s.usual)+' in 100 with '+(s.side==='w'?'White':'Black')+' over all.'+(K.read&&K.read===K.of?' '+(K.of<s.n?'Of the newest '+K.of+' you':'You')+' were level or better after 10 moves in '+K.ok+(K.of<s.n?'':' of '+K.of)+'.'+(K.miss?' You missed '+K.miss.san+' in '+K.miss.games.length+' of them.':''):'')}</div>
-            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
+            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san&&q[2]>=SPOT_MISS).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
               <button key={r.k} data-ct="spot-game" data-k={r.k} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
                 <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>
                 <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:14.5,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{((g&&gameInfo(g).opp)||'Game')+(r.at?' \u00b7 '+glDay(r.at):'')}</span>
