@@ -1,16 +1,16 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8258ca7..2289660 100644
+index cdd26b8..b2df753 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -217,5 +217,5 @@ function onlineHand(clock,noLine){
+@@ -236,5 +236,5 @@ function onlineHand(clock,noLine){
        const first=!on&&n<2&&!!K.awake&&turn(n)===me&&late>ONLINE_LATE_MS&&og.result==null&&onlineClocked(og);
        // a page that opens a running game has nothing of the 15 seconds left: closing the app and opening it again brings no time
 -      const gone=on?K.gone:K.awake||(!n&&late<ONLINE_ASLEEP_MS)?0:FLAG_GRACE_MS,give=!first&&turn(n)===me?Math.min(late,FLAG_GRACE_MS-gone):0,had=first?t:t-late;
 +      const gone=on?K.gone:K.awake||(!n&&late<ONLINE_ASLEEP_MS)?0:FLAG_GRACE_MS,give=!first&&turn(n)===me?late:0,had=first?t:t-late;
        const ahead=n&&turn(n-1)!==me&&og.moveAt?Math.max(K.ahead,og.moveAt-t):K.ahead;
        K={...K,g,n,ahead,gone:gone+give,left:on?K.left:null,sent:null,had,from:had+give,at:og.moveAt,over:undefined,done:og.result!=null,awake:t,hole:null};
-@@ -231,5 +231,5 @@ function onlineHand(clock,noLine){
-     send(C,og,push){const t=now(),n=len(push),was=K,k={...K,g:push.rematches!=null?push.rematches:(og.rematches||0),n,left:n&&push.clk?push.clk[K.me]:null,gone:n?K.gone:0,sent:t,had:null,from:t,over:undefined,done:false};
+@@ -250,5 +250,5 @@ function onlineHand(clock,noLine){
+     send(C,og,push){const t=now(),was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
        k.at=push.moveAt=t+Math.max(0,K.ahead);K=k;
 -      return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
 +      return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:long,left=k.left==null?null:Math.max(1,k.left-(long-give));
