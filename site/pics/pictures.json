@@ -1,14 +1,14 @@
 {
  "summary": {
   "file": "pics/summary.webp",
-  "md5": "64f6a2d2c005f156e3879e31b1a6f74b",
-  "bytes": 28548,
+  "md5": "2c5c3e04e44ebc5bd2776477f393b4b7",
+  "bytes": 32274,
   "w": 750,
   "h": 960,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "0c04784de8a7",
-  "words": "Game review ☰ Coach's take Most trouble came in the opening. The toughest moment was 5... xd1. It allows mate in two: 6. xf7 with check, more ▾ Robin vs Sam · 1-0 📖 Philidor Defense White 97.6 % Accuracy Black 44.7 % Accuracy White Black Brilliant 1 0 Great 2 0 Best 0 0"
+  "bundle": "42bded435c6c",
+  "words": "Game review ☰ Coach's take Most trouble came in the opening. The toughest moment was 5... xd1. It allows mate in two: 6. xf7 with check, e7 7. d5 mate. less ▴ Robin vs Sam · 1-0 📖 Philidor Defense White 97.6 % Accuracy Black 44.7 % Accuracy White Black Brilliant 1 0 Great 2 0"
  },
  "review": {
   "file": "pics/review.webp",
@@ -18,7 +18,7 @@
   "h": 1213,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "0c04784de8a7",
+  "bundle": "42bded435c6c",
   "words": "Game review ⋯ ☰ . c3 g6 ?! 5 . xe5 !! xd1 ?? 6 . why ♚ Sam 6 5 4 3 b f g ♔ Robin + 1 Black's best 3 1 dxe5 +1.7 2 Be6 +1.9 3 d5 +2.8"
  },
  "puzzle": {
@@ -29,7 +29,7 @@
   "h": 960,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "51364caadc82",
+  "bundle": "42bded435c6c",
   "words": "8 6 5 4 3 Puzzles ☰ 🎯 White to move: mate in 2 Back-rank mate Easy"
  },
  "lesson": {
@@ -40,7 +40,7 @@
   "h": 960,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "51364caadc82",
+  "bundle": "42bded435c6c",
   "words": "Italian Game ☰ 3. Bc4 The Italian bishop, aimed at f7. Black's softest square. 3 . c4 : The Italian bishop, aimed at f7. Black's softest square. e5 2 . f3 c6 3 . c4 c5 4 . c3 f6 5 . 6 5 4 3"
  },
  "play": {
@@ -51,7 +51,7 @@
   "h": 960,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "51364caadc82",
+  "bundle": "42bded435c6c",
   "words": "🏠 Play The knight on f6 attacks your pawn on e4. ☰ +1.1 Pip 500 6 5 4 3 MOVES 1 . e4 c6 2 . f3 f6"
  }
 }
