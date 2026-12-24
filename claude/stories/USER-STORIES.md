@@ -2051,6 +2051,8 @@ As a player with a Mastery plan, I tap Practice beside a lesson and practise it 
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
 - From a game in progress the lesson opens too, and the game is still there afterwards: by the coach line where Home has room for it beside the game's row, by the bottom row's Coach button where it has not (Kunal's pick A on question 306, 24 Dec 2026: only there, 44 tall, Home no taller, nothing else moved, and held sideways in the same row). (TC-LS27-04)
 - The words after my right moves are those of the line I am playing, whatever line of the lesson I looked at before. (TC-LS27-05, TC-LS27-06)
+- "Continue where you left off" and "Coach's pick" on the coach's page open their lesson from wherever I was, and a game in progress is untouched by it. *(batch 18, B42: the last read of 24 Dec 2026; the fault was live.)* (TC-LS27-07)
+- A move I make on any other board never goes to my online opponent. (TC-LS27-08)
 ### US-R339 Every word of a lesson note is true on the board beside it
 *Added in batch 18 (#557, builder seat B11), jobs/older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23. LS28: found by the lessons reader of the final read, 23 Dec 2026, and by reading all the notes with their lines after it.*
 As a player learning an opening, what the note says is what I see on the board.
@@ -4948,3 +4950,22 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+
+### US-R438 An online game is decided on the board, not by a phone line
+*Added in batch 18 (#557, builder seat B34), jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, from the second part of the batch's final read (read2/out/account-online.md, tried there with the app's own bridge on a store in memory). The live app has all of these faults. A move waits in the phone until its line is back, and both phones counted the other's clock from the moment it was tapped: a player lost on time to a move he had not seen. A phone that woke up read the game from before it slept and wrote that the other had lost on time, though he had moved long ago. A mate played with no line went over the loss on time that stood.*
+As a player of an online game with a clock, I win or lose it by what we play.
+- My clock starts when my phone shows me the move, and the other player's when his move, or mine, has reached the server. That our phones' clocks differ by some seconds costs neither of us time. (TC-PL18b, TC-PL18g)
+- When my line drops, or my phone sleeps, it is my own time: 15 seconds of it in a whole game are given, the rest comes off my clock. So nobody gains more than 15 seconds by pulling the line. (TC-PL18b, TC-PL18e, TC-PL18h)
+- When I have moved and lock my phone, nothing is written over the other player's answer when I am back. (TC-PL18e)
+- When the other player really has gone, the game ends 15 seconds after his clock is empty, also when I slept or had no line meanwhile. (TC-PL18f)
+- A result stands. A move or a mate that arrives after it changes nothing, on neither phone, and I am told "Your move came too late. The game was over." (TC-PL18c, TC-PL18r) A mate that is back in time counts. (TC-PL18d)
+- While my move has no line the app says "No connection. Your move is sent when it is back.", and the other player's clock stands still. (TC-PL18q)
+- I send an invite from another app and my friend is in before I am back: my clock starts when I see the game. (TC-PL18l)
+- What I offer and leave does not begin without me: Cancel takes an invite back, Leave takes a rematch back, also when my line comes back later; where my friend was quicker I am shown the game. (TC-PL18m, TC-PL18n, TC-PL18u)
+- What I offered and then closed the app on ends by itself: a rematch after five minutes, an invite to a game with a clock after an hour ("No game found with code ..."). An invite to a game over days stays. A rematch is taken up only while it is still offered, and only with a line. (TC-PL18m, TC-PL18n, TC-PL18i)
+- A game in which one of us never made a move leaves both ratings as they are. (TC-PL18n, TC-PL18t)
+- Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
+- "Start tournament now" starts it, and every player who joined reads the same pairings; it had never started one. (TC-PL18v) What a tournament does after that is not built: see NOT BUILT below.
+- WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
+- NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
+- NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.

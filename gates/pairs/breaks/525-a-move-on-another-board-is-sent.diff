@@ -1,0 +1,21 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2c7f19b9..fdce728d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16601,7 +16601,7 @@ function AppMain(){
+     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
+     {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+     const pre=onPreRef.current,mine=pre&&pre.k===onlineRatedKey(onlineGame)?pre.pm:null,over=!!onlineGame.result||onlineGame.status!=='active';
+-    const legal=(pm)=>pm.on&&hist.length&&pm.on!==boardOf(hist[hist.length-1])?null/* made on another board: never sent (onlineMove's own rule) */:getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
++    const legal=(pm)=>getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+     if(!front){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
+       if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);if(pmv){setOnLater(onlineRatedKey(onlineGame)+':'+moves.length);onlineMove(pmv);}else repaint();}   /* answered: no card for this move; else the card comes */
+       return;}
+@@ -18787,7 +18787,6 @@ function AppMain(){
+       if(!ok||auth.turn!==myColorRef.current){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+       /* A MOVE MADE ON ANOTHER BOARD IS NEVER SENT (batch 18, B42; the final read's lessons-1): when the board in front of him is not this game's, whatever put it there, the game's own is put
+          back and he plays his move on that. e2 to e4 tried on a lesson's board was a legal move of his game too, and went to his opponent. */
+-      if(front&&boardOf(from)!==boardOf(auth)){setGame(auth);setLastMv(last);setPlayHist(hist);setFlip(myColorRef.current==='b');setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+       const authMv=getLegal(auth).find(x=>x.fr===mv.fr&&x.fc===mv.fc&&x.tr===mv.tr&&x.tc===mv.tc&&(x.promo||null)===(mv.promo||null));
+       if(!authMv){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+       onHand.hear(og,myColorRef.current);if(onHand.busy(og)){still();return;}
