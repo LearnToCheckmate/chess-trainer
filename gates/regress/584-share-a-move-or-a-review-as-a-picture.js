@@ -18,7 +18,7 @@
 // the phone: Review's More sheet has Share a picture beside Copy PGN, and it opens a sheet with Share this move, Share the whole review and a switch Add names.
 //   a  IN NODE, the drawing's own layout over made-up extremes: no text outside the picture, none under 36 pixels (12 points on a 375 point screen), none over another, the
 //      board whole and clear of the words; the name at the foot is the model's
-//   b  the row: Share a picture stands in More beside Copy PGN, 44 or more tall, its words on one line, and More does not scroll on his phone
+//   b  the row: Share a picture stands in More beside Copy PGN, 44 or more tall, its words on one line, and More does not scroll on his phone, on the narrowest (320x568) or in a computer's window
 //   c  the sheet: both buttons, the switch and the cross, each 44 or more and taking its tap, every word 12 or more and none cut, inside the screen; the board does not move
 //   d  Add names is off every time the sheet opens
 //   e  the phone's share list is given ONE PNG file of 1080 by 1350, inside the tap, with the app's name, its address and the grade and the move in words
@@ -209,7 +209,7 @@ L.run(async()=>{
   const store=(x)=>RV.ownStore(Object.assign({ct_evalcache:Object.assign({},RV.ownCache(),AG.cache(['g4-club-b']))},x||{}));
   for(const cn of V){const c=CELLS[cn];if(!c)throw new Error('no size '+cn);const P=cn+' TC-RV80';
     const b=await L.launch({geo:c.geo,store:store(),name:'g584-'+cn});await b.ctx.addInitScript(INIT);let heard=0;b.page.on('request',()=>{heard++;});await b.open();
-    const scr=()=>b.page.evaluate(SCREEN);RV.keepGradeOpen(!!c.full);
+    const scr=()=>b.page.evaluate(SCREEN);RV.keepGradeOpen(!!c.full);const look=async(tag)=>{if(process.env.CT_G584_KEEP){try{fs.mkdirSync(process.env.CT_G584_KEEP,{recursive:true});await b.page.screenshot({path:path.join(process.env.CT_G584_KEEP,cn+'-'+tag+'.png')});}catch(e){}}};   // a look at a sheet, only when the pictures are asked for
     let own=null;try{own=await RV.openOwn(b,'wonW',{as:'opera'});}catch(e){L.note(P+' '+String(e).slice(0,160));}
     const sum=await b.page.evaluate(()=>{const r=window.__ctReview,S=r&&r.summary;const a=(k)=>{const e=[...document.querySelectorAll('[data-ct="rev-acc-'+k+'"]')].find(x=>x.getBoundingClientRect().width>0);return e?(e.innerText||'').replace(/\s+/g,'').trim():null;};
       return r?{w:r.headers&&r.headers.White,b:r.headers&&r.headers.Black,res:r.headers&&r.headers.Result,open:r.openingName&&r.openingName.name,accW:a('w'),accB:a('b'),cw:S&&S.w&&S.w.counts,cb:S&&S.b&&S.b.counts,last:r.plies.length?r.plies[r.plies.length-1].san:null,path:r.engine&&r.engine.path,ev:r.analysis.map(x=>x.evalAfter)}:null;});
@@ -217,14 +217,17 @@ L.run(async()=>{
     await RV.startReview(b).catch(e=>L.note(P+' '+String(e).slice(0,140)));await RV.goPly(b,31);await b.settle(500);const s0=await scr();
     // ── b: the row ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     await b.tapCt('rev-more',500).catch(e=>L.note(P+' '+String(e).slice(0,120)));const m=await b.page.evaluate(MORE),row=m&&m.rows.find(x=>x.t==='Share a picture'),cp0=m&&m.rows.find(x=>/^(Copy PGN|Copied)$/.test(x.t));
+    await look('more-sheet');
     L.say(!!m&&!!cp0,P+'b DENOMINATOR Review\'s More sheet is open and holds Copy PGN ('+(m?m.rows.length+' rows, '+m.sh+' in '+m.ch:'no sheet')+')',m&&m.rows.map(x=>x.t));
     const beside=!!row&&!!cp0&&Math.abs(row.y-cp0.y)<=0.5&&Math.abs(row.h-cp0.h)<=0.5&&row.x>cp0.x;
     if(c.full){const one=m?m.rows.filter(x=>/^(Flip board|New game)$/.test(x.t)).map(x=>x.h):[];
       L.say(!!row&&beside&&row.h>=44&&row.w>=44&&row.sw<=row.cw+1&&one.length>0&&Math.abs(row.h-Math.min(...one))<=0.5&&m.sh<=m.ch+1&&m.bottom<=m.vh+0.5,P+'b Share a picture stands beside Copy PGN on one line ('+(row?row.w+' by '+row.h+' at '+row.x+','+row.y:'no such row')+'; Copy PGN '+(cp0?cp0.w+' by '+cp0.h+' at '+cp0.x+','+cp0.y:'-')+'), its words on one line like every other row ('+one.join(' and ')+' tall), and the sheet does not scroll: '+(m?m.sh+' in '+m.ch:'-'),row);}
-    else L.say(!!row&&row.h>=44&&row.w>=44&&row.sw<=row.cw+1&&row.x>=0&&row.x+row.w<=m.vw+0.5,P+'b Share a picture stands in More, '+(row?row.w+' by '+row.h:'not there')+(beside?', beside Copy PGN':', a cell of its own after Copy PGN')+' (the sheet '+(m?m.sh+' in '+m.ch:'-')+')',row);
+    else{const its=m?m.rows.filter(x=>/^((Show|Hide) best move|Analyze|Engine line|Play from here|Flip board|Copy PGN|Copied|Share a picture|Eval bar|Menu and settings|New game)/.test(x.t)):[],low=its.filter(x=>!(x.h>=44)||x.sw>x.cw+1),fits=cn==='w761h375'||(!!m&&m.sh<=m.ch+1);   // sideways the sheet scrolled before this row came (gate 38 reads its reach there); on the narrowest phone and in a computer's window it fits
+      L.say(!!row&&row.h>=44&&row.w>=44&&row.sw<=row.cw+1&&row.x>=0&&row.x+row.w<=m.vw+0.5&&its.length===9&&!low.length&&fits,P+'b Share a picture stands in More, '+(row?row.w+' by '+row.h:'not there')+(beside?', beside Copy PGN':', a cell of its own after Copy PGN')+'; each of the '+its.length+' rows is 44 or more tall ('+[...new Set(its.map(x=>x.h))].join(', ')+') with its words inside it, and the sheet '+(cn==='w761h375'?'is '+(m?m.sh+' in '+m.ch:'-')+' here':'does not scroll: '+(m?m.sh+' in '+m.ch:'-')),{row,low});}
     await b.page.mouse.click(8,8).catch(()=>{});await b.settle(450);
     // ── c: the sheet ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     const up=await openSheet(b),sh=up?await b.page.evaluate(SHEET):null,s1=await scr();const btn=(re)=>sh&&sh.btn.find(x=>re.test(x.t));
+    await look('share-sheet');
     const bm=btn(/^Share this move$/),br=btn(/^Share the whole review$/),bn=btn(/^Add names$/),bx=sh&&sh.btn.find(x=>x.al==='Close'),all=[bm,br,bn,bx];
     const small=sh?sh.txt.filter(x=>!(x.fs>=12)):[],cut=sh?sh.txt.filter(x=>x.sw>x.cw+1||x.l<sh.l-0.5||x.r>sh.r+0.5||x.t0<sh.t-0.5||x.b>sh.b+0.5):[];
     L.say(!!sh&&all.every(x=>!!x&&x.h>=44&&x.w>=44&&x.hit&&x.l>=sh.l-0.5&&x.r<=sh.r+0.5&&x.t0>=sh.t-0.5&&x.b<=sh.b+0.5)&&!bm.off&&!br.off&&bn.role==='switch'&&sh.names==='false'&&!sh.more&&!sh.note,P+'c a tap on the row closes More and opens the sheet: Share this move ('+(bm?bm.w+' by '+bm.h:'-')+'), Share the whole review ('+(br?br.w+' by '+br.h:'-')+'), the switch Add names ('+(bn?bn.w+' by '+bn.h:'-')+', '+(sh&&sh.names==='false'?'off':'not off')+') and the cross ('+(bx?bx.w+' by '+bx.h:'-')+'), each taking its tap',sh&&sh.btn);
