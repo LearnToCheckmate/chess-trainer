@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17160,3 +17160,3 @@
+      way to Mastered (Practice). Opened: the lesson's place on this phone (LS18), a side line's first card (LS37). */
+-  const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
++  const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:false};};
+   const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);

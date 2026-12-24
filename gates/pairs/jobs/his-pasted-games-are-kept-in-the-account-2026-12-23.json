@@ -1,0 +1,80 @@
+{
+ "job": "his-pasted-games-are-kept-in-the-account-2026-12-23",
+ "about": "batch 18 #557 B2, AC16 (question q27, the orchestrator's answer A; US-R356): a game he pasted into Review, and since RV79 a game he played here, was on the one phone it came from, and Sign out with 'Remove my data' ended it. ct_pasted is a synced value now: one game is one row on every phone (pasteMerge), one he takes off is gone on all of them, the newest 20 pasted and the last 30 played here go up with their reviews while there is room (pasteForSync), and near the account's limit the reviews stay on the phone first and his lessons and cards never give way. Your games and the Sign out sheet name the older pasted ones, which stay on the device. ONE THING THESE LINES CANNOT SHOW: Firestore itself with two phones; the account is a stand-in that merges name by name as it does.",
+ "gate": "gates/regress/542-his-pasted-games-are-kept-in-the-account.js",
+ "checks": [
+  "^(node |two |out |many |full )TC-AC16[a-o] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-rules",
+   "match": "^node TC-AC16[a-d] "
+  },
+  {
+   "name": "two-phones",
+   "match": "^two "
+  },
+  {
+   "name": "signed-out-and-in-again",
+   "match": "^out "
+  },
+  {
+   "name": "more-than-the-account-keeps",
+   "match": "^many "
+  },
+  {
+   "name": "a-full-account",
+   "match": "^full "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "his-pasted-games-stay-on-one-phone",
+   "patch": "breaks/542-his-pasted-games-stay-on-one-phone.diff",
+   "why": "his pasted and played games are no synced value, as before: they are on the phone they came from and gone after Sign out",
+   "mustFailIn": [
+    "two-phones",
+    "signed-out-and-in-again",
+    "more-than-the-account-keeps",
+    "a-full-account"
+   ]
+  },
+  {
+   "name": "a-removed-game-comes-back",
+   "patch": "breaks/542-a-removed-game-comes-back.diff",
+   "why": "the merge does not look at the mark of a game he took off, so the other phone's copy puts it back",
+   "mustFailIn": [
+    "the-rules",
+    "two-phones"
+   ]
+  },
+  {
+   "name": "the-review-stays-behind",
+   "patch": "breaks/542-the-review-stays-behind.diff",
+   "why": "the games go up without their reviews, so the other phone has to make them again",
+   "mustFailIn": [
+    "the-rules",
+    "signed-out-and-in-again",
+    "more-than-the-account-keeps"
+   ]
+  },
+  {
+   "name": "the-games-push-out-the-lessons",
+   "patch": "breaks/542-the-games-push-out-the-lessons.diff",
+   "why": "near the account's limit nothing of these games gives way, so the backup is too large and nothing of his is sent",
+   "mustFailIn": [
+    "a-full-account"
+   ]
+  },
+  {
+   "name": "nobody-says-which-games-stay",
+   "patch": "breaks/542-nobody-says-which-games-stay.diff",
+   "why": "neither Your games nor the Sign out sheet says that the older pasted games are on this device only",
+   "mustFailIn": [
+    "more-than-the-account-keeps"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
