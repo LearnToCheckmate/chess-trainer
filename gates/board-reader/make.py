@@ -336,6 +336,14 @@ def styled(ps, rng, plain=False):
             for c in 'wb':
                 L, A = out[c + p]; pa = _pull(A, ix, iy); pl = _pull(L * A, ix, iy)
                 out[c + p] = (np.where(pa > 1e-3, pl / np.maximum(pa, 1e-3), 0).clip(0, 1).astype(np.float32), pa)
+    if rng.random() < 0.05:   # one set in twenty is drawn in a few big points, as old computers drew them
+        g = int(rng.integers(13, 30)); hard = rng.random() < 0.8; o2 = {}
+        few = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((g, g), Image.BOX), np.float32)
+        big = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((M, M), Image.NEAREST), np.float32)
+        for k, (L, A) in out.items():
+            a = few(A); l = few(L * A) / np.maximum(a, 1e-3)
+            o2[k] = (big(l).clip(0, 1), big((a > 0.5).astype(np.float32) if hard else a).clip(0, 1))
+        out = o2
     r = rng.random()
     if r < 0.10:        # thinner, as a light print or a thin face
         out = {k: (L, _minf(A, 1)) for k, (L, A) in out.items()}
