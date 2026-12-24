@@ -1600,7 +1600,7 @@
      "q": "Content Rights: does the app contain third-party content?",
      "a": "Yes, and I have the rights to it",
      "why": "Puzzles from the Lichess database, which is free for everyone (CC0), and YouTube's own player for lesson videos.",
-     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and four drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code.",
+     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and four drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {address}licenses.html has each license word for word.",
      "proof": [
       [
        "code",

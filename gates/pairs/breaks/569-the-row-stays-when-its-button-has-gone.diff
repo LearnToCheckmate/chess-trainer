@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d06dff4..4c23f89 100644
+index 927ff93..4ea64d2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21728,3 +21728,3 @@ function AppMain(){
+@@ -22133,3 +22133,3 @@ function AppMain(){
               for everybody else the row holds the move's own button alone, and where a move has none (a book move, a good one) there is no row, so no empty band is left under the text */
--          const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
-+          const foot=true?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
+-          const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,...(over?{marginLeft:'auto',minWidth:0}:{marginTop:big?8:6}),...(pin?{paddingRight:10}:null)}}>
++          const foot=true?(<div style={{flex:'0 0 auto',display:'flex',gap:8,...(over?{marginLeft:'auto',minWidth:0}:{marginTop:big?8:6}),...(pin?{paddingRight:10}:null)}}>
                {act}

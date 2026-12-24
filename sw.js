@@ -22,9 +22,9 @@ const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./ap
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
 // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
 const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
-// #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the five pages of text open with no network. Behind a new build they are
+// #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the pages of text open with no network. Behind a new build they are
 // asked for again (keepPages), so a kept page is never older than the app beside it.
-const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html'];
+const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time

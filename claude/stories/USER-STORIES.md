@@ -2610,6 +2610,18 @@ As a player in a game over days, I hear that it is my move without opening the a
 - A switch turned off, a sign-out and a deleted account each end the alerts on this phone, and my other phone keeps its own switches. An alert for an account that has signed out of this phone is not shown on it. (TC-ON6-12, TC-ON6-19, TC-ON6-20, TC-ON6-22)
 - Nobody else can read or change where my alerts go, or say for me that my screen is open. (TC-ON6-14)
 - Nobody can flood me: one account is sent at most 60 alerts a day and causes at most 20 challenges and requests a day, a phone the push service no longer knows is dropped, and with the server's switch off nothing is read or sent. (TC-ON6-08, TC-ON6-09, TC-ON6-10)
+
+### US-R398 On an evening when today is still empty, the app tells me once that my streak would end
+*Added in batch 18 (#557, builder seat B6), jobs/an-evening-alert-that-keeps-your-streak-2026-12-23 (ON7), the third kind of his answer A to question 279 on the Desk (3:43pm ET, Wed 23 Dec 2026) and the third row of its picture. NOT LIVE: it stands on US-R397 and is switched off with it (chess.jsx ALERTS_DEFAULT false, the functions' ALERTS parameter 'off'). His steps are in functions/README.md under "Alerts"; how it finds whose evening it is, the calls a month and what it cannot know are in claude/agents/ON6-alerts-557.md, section 6.*
+As a player who keeps a day streak, I do not lose it on an evening when I forgot, and I am not spoken to on any other.
+- With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
+- The number is the one Home shows. (TC-ON7-17)
+- None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
+- None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
+- A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)
+- The switch is the third row of the Alerts page, "Keep your streak / One in the evening, if today is empty", off until I turn it on; each of my phones has its own. (TC-ON7-09, TC-ON7-15)
+- Nobody else can turn it on for me, move my clock or keep the alert from me; nobody's streak is told on a phone that has signed out; and with the server's switch off nothing is read or sent. (TC-ON7-07, TC-ON7-08, TC-ON7-11, TC-ON7-12, TC-ON7-13, TC-ON7-14)
 ### US-R148 A message appearing or going moves nothing, and the short phones' puzzle board is full width
 *Added #550, run-answers build__1794388896663-a42; Kunal, 12 Nov: "We can do the overlays ... make sure the board is maximized and there are no jumps on the page."*
 As a player on a short phone, the puzzle board fills the width, and a hint, a wrong-move note or the explanation after a solve never moves anything on the page.
@@ -3445,6 +3457,18 @@ As a player looking at a review, I can send the move I am on, or the whole revie
 - At the foot is the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
 - Where a browser cannot share a file the picture is saved instead, and one line says so. If the share list does not open, one line says so and my next tap saves the picture; if I close the list myself, nothing happens. (TC-RV80m)
 - With the symbol pieces the picture's board is drawn in those signs, and the picture is the same one at every screen size, upright or sideways. (TC-RV80o, TC-RV80q)
+### US-R406 On an iPad held upright every screen with a board looks the same
+*Added in batch 18 (#557, builder seat B20), jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23 (LY37), his answer A on question 282 of Wed 23 Dec 2026 ("yes, one rule for every screen with a board on an upright iPad"), on the picture the Desk holds for that question. Each screen had its own widths: Puzzles' card and buttons were 440 wide under a board of 820, Tactics' task stood at the top of an empty box, and Review had Back and More in the opponent's bar and its board at 78, where every other board starts at 226.*
+As a player with an iPad held upright, I find the board, the card and the buttons in the same place on every screen.
+- Lessons and practice, Tactics, Strategy, Puzzles, the mistakes and Brilliant drills, games, Pass & Play, online games, Review and its analysis board all follow it, on every iPad from the smallest to the largest. (TC-LY37a)
+- The buttons under the board are as wide as the board and 52 tall; where a smaller iPad has less room they are as tall as it leaves them, never under 44, and the last row is whole over the foot of the screen. (TC-LY37b, TC-LY37c)
+- The task card or the white bubble is as wide as the board and rests on it. (TC-LY37d)
+- The board starts at one height and has one size on all of them, as large as the screen lets it be, and nothing scrolls. (TC-LY37e, TC-LY37k)
+- What I read is 17 to 20 points; every other word is 13 or more. (TC-LY37f)
+- In a game the names stand in the middle of their bars. (TC-LY37g)
+- The board's letters have one color and its pieces one size everywhere. (TC-LY37h)
+- Review has its own top row, with Back, its title, More and the menu, and its sentence opens in the white bubble over the board. (TC-LY37i)
+- On my phone nothing changes. (TC-LY37j)
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
 As a player reading a review, what it says is true also in the rare positions.
@@ -4133,6 +4157,7 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - The pages read well on my phone, on a small one, sideways and on a laptop, and after one visit they open with no connection. (TC-WB3m, TC-WB3n, TC-WB3o, TC-WB3p, TC-WB3q, TC-WB3r)
 - What only the owner can give, his address first of all, is a marked gap; nobody makes one up. (TC-WB3k)
 - The privacy page says who made the chess engine and the four drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
+- The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
 
 ### US-R335 The stores get true answers, and texts that say only what the app does

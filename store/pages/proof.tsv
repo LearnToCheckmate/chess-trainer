@@ -115,8 +115,11 @@ only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
 alerts-later	code	chess.jsx	const ALERTS_DEFAULT=false;	not switched on: no page, no row in the menu
 alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]);	turned on, the phone's address goes into the account's own list
-alerts-later	code	index.html	if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),	with the second switch turned off the address goes out of the account (AC22)
-alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list. Turning an alert off stops it at once and takes the address out of that alert's list only, so the page does not say that turning off removes it
+alerts-later	code	index.html	if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),	with the last switch turned off the address goes out of the account (AC22)
+alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list
+alerts-later	code	chess.jsx	{k:'streak',t:'Keep your streak',s:'One in the evening, if today is empty'}	the third kind (ON7)
+alerts-later	code	index.html	if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();	how far the clock is from UTC, only while a phone has the evening alert on
+alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven; the next change of a switch leaves it out
 alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
 meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it
 meet-signedin	code	index.html	C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');	so does an online game
@@ -326,6 +329,8 @@ cred-classic	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	pub
 cred-merida	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/merida: Armando Hernandez Marroquin, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-chessnut	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/chessnut: Alexis Luengas, Apache 2.0	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-spatial	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/spatial: Maurizio Monge, MIT	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
+cred-licenses	code	licenses.html	<div data-license="gpl-3">	the texts stand on that page; TC-WB3s holds each to the license's own words
+cred-licenses	code	sw.js	'./delete-account.html','./licenses.html'];	the worker keeps it with the other pages
 contact	his	-	the address	from app-settings.json
 d-updated	text	-	-	the day the words were last changed
 d-intro	code	index.html	C._deleteAccount = async function(){	the app does all of it
