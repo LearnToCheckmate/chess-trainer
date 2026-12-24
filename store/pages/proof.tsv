@@ -8,6 +8,7 @@ who-we-are	his	-	operator and contact	both come from app-settings.json and are e
 short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	nothing is saved to an account while nobody is signed in
 short-account	code	chess.jsx	C.save({ctProgress:prog})	the progress is saved to the account
 short-account	code	index.html	C._save    = async function(d){ const u=auth.currentUser; if(!u) return;	only for a signed-in player
+short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
 short-ai	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
@@ -32,7 +33,10 @@ dev-remove	code	chess.jsx	tx.objectStore(ACCT_IDB_OS).clear()	and the fetched ga
 dev-remove	code	chess.jsx	<span>Remove my data from this device. Recommended on a shared phone.</span>	the words beside the tick
 acct-choice	code	index.html	const provider = new GoogleAuthProvider();	Google is the only way to sign in
 acct-choice	code	chess.jsx	if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}	the first account on a device takes over what is there
-id-what	code	index.html	onAuthStateChanged(auth, function(u){ C._emit(u ? {uid:u.uid, name:u.displayName, email:u.email, photo:u.photoURL} : null); });	the four things the app gets
+acct-choice	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
+id-what	code	index.html	onAuthStateChanged(auth, function(u){ C._emit(who(u)); });	what the app gets at a sign-in is the line below
+id-what	code	index.html	const who = function(u){ return u ? {uid:u.uid, name:u.displayName, email:u.email, photo:u.photoURL, ways:ways(u)} : null; };	the four things, and by which button he signs in
+id-what	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 id-why	code	chess.jsx	if(own&&(own!==u.uid||docSeen('gone'))){	knowing whose device it is
 id-why	code	index.html	data[color==='b'?'b':'w']=me;	name and photo go into the game
 id-where	code	index.html	const auth = getAuth(app);	Firebase Authentication
@@ -40,7 +44,7 @@ id-seen	code	index.html	data[color==='b'?'b':'w']=me;	the opponent gets name and
 id-seen	code	index.html	names[req.from]=req.fromName||'Player'; names[u.uid]=(u.displayName||'Player');	a friend gets the name
 id-seen	code	index.html	uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now()	players nearby get the name
 id-seen	code	chess.jsx	{cloudUser.email&&<div style=	the email in the Account sheet
-id-seen	code	chess.jsx	{cloudUser.email}{cloudUser.email?' · ':''}	and in the menu
+id-seen	code	chess.jsx	{emailLine(cloudUser.email)}{cloudUser.email?' · ':''}	and in the menu
 id-seen	none	functions/index.js firestore.rules	.email	no server code and no rule reads it
 id-long	code	index.html	try{ await deleteUser(u); }catch(e)	the sign-in account is deleted
 id-long	page	https://firebase.google.com/support/privacy	Firebase Authentication keeps logged IP addresses for a few weeks; other sign-in data until the user is deleted, then it is removed from live and backup systems within 180 days	read through the search tool on 23 Dec 2026
@@ -49,6 +53,8 @@ prog-what	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	the list itself
 prog-what	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6b	compares this list with the app, both ways
 sync-lessons	code	chess.jsx	case 'ct_learnprog':	comes down from the account
 sync-lessons	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
+sync-lessons	code	chess.jsx	'ct_lessonfin','ct_firststeps' /* LS44 */	the place in First steps and the lessons finished there are in the list of what is synced
+sync-lessons	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify(q))	the lesson, the step and the lessons he finished are what is kept
 sync-daily	code	chess.jsx	case 'ct_daily3':	comes down from the account
 sync-daily	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-puzzles	code	chess.jsx	try{C.save({pz:pzForSync()});}catch(e){}	goes up to the account (the line as it stands since AC17)
@@ -98,8 +104,6 @@ only-imported	code	chess.jsx	const acctRefreshAll=(skip,opt)=>{	fetched again fr
 only-pasted	code	chess.jsx	const PASTE_K='ct_pasted'	kept on the device
 only-pasted	code	chess.jsx	data-ct="paste-acct"	the app says above the list how many are on this device only
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
-only-firststeps	code	chess.jsx	const FS_PLACE='ct_firststeps'	kept on the device; it is not in SYNC_KEYS (gate 441 holds that)
-only-firststeps	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify({l:li,s:si,d:done	the lesson, the step and the lessons he finished
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
@@ -310,17 +314,21 @@ d-intro	code	chess.jsx	data-ct="acct-delete-go"	the button
 d-draft	text	-	-	goes when the last gap is filled
 d-open	code	app-settings.json	"address": "https://	the app is a website, so any browser opens it
 d-account	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home, beside the menu
+d-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 d-pro	code	chess.jsx	data-ct="acct-delete-manage" onClick={openPortal}	the button, in the question itself (AC14)
 d-pro	code	chess.jsx	Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.	the app says so too
 d-pro	code	chess.jsx	const doDeleteAccount=async()=>{if(subRuns||subWait)return;	while it runs a tap on Delete my account does nothing, and the button is off
 d-tap	code	chess.jsx	data-ct="acct-delete"	Delete account
 d-tap	code	chess.jsx	>Delete my account</button>	Delete my account
-d-google	code	index.html	try{ await reauthenticateWithPopup(u, provider); }	Google asks first
+d-google	code	index.html	try{ confirmed=await reauthenticateWithPopup(u, byApple ? A.provider() : provider); }	the confirmation comes first: Google's, for an account that signs in with Google
 d-google	code	index.html	if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;	closed: nothing is deleted
-d-again	code	chess.jsx	Nothing was deleted: Google could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.	the app's own words (AC19)
+d-google	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
+d-again	code	chess.jsx	'Nothing was deleted: '+by+' could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'	the app's own words (AC19)
+d-again	code	chess.jsx	const acctBy=(u)=>((u&&u.ways)||[]).indexOf('apple.com')>=0?'Apple':'Google';	who is named in them: Google, for an account that signs in with Google
 d-again	code	index.html	fresh=isFinite(t)&&age>-60000&&age<4*60*1000;	a sign-in under four minutes old is enough, so signing in again first is what helps
-d-atonce	code	chess.jsx	setDelMsg('Your account and its data are deleted.');	the words
-d-atonce	code	chess.jsx	It cannot be undone. Google will ask you to confirm it is you.	the app says so before
+d-again	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
+d-atonce	code	chess.jsx	setDelMsg('Your account and its data are deleted.'+(gone&&gone.appleLeft?	the words; a line about Apple follows only for an account opened with Apple
+d-atonce	code	chess.jsx	It cannot be undone. {acctBy(cloudUser)} will ask you to confirm it is you.	the app says so before
 d-progress	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	the whole document of the account
 d-queue	code	index.html	await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });	Quick match
 d-queue	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	Play nearby
@@ -380,6 +388,7 @@ q-account	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	what ask
 q-account	code	index.html	gameCreate:function(c,tc,meta)	an online game is made in the account
 q-progress	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button
 q-progress	code	chess.jsx	if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}	the first sign-in takes over what is on the device
+q-progress	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 q-import	code	chess.jsx	>Add games</span>	the row
 q-import	code	chess.jsx	aria-label="Choose site"	the site
 q-import	code	chess.jsx	data-ct="add-games-fetch"	the download button

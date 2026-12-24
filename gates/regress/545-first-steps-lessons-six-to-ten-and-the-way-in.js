@@ -41,7 +41,7 @@
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const TC='TC-LS31',FROM=6,TO=10,STEPS=22;
-const CELLS=[{tag:'kunal761',all:true,roomy:true,way:'all'},{tag:'w375h667',roomy:true},{tag:'se',way:'new'},{tag:'w820h1180',roomy:true},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true,way:'new'},{tag:'w568h320'}];
+const CELLS=[{tag:'kunal761',all:true,roomy:true,way:'all'},{tag:'w375h667',roomy:true},{tag:'se',way:'new'},{tag:'w820h1180',roomy:true,type:[18,25] /* batch 18 LY37 (B20; his A on question 282, gate 591): what he reads on an upright iPad is 17 to 20 points */},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true,way:'new'},{tag:'w568h320'}];
 const ONLY=(process.env.CT_G545_CELLS||'').split(',').filter(Boolean),PART=process.env.CT_G545_ONLY||'',SHOT=process.env.CT_G545_SHOT||'';
 const CARD=['New here? Start here','First steps: how the pieces move \u2192','Ten short lessons, two minutes each. You move the pieces yourself from the first tap.'];
 const OLD=['New here? Start here','Learn your first opening \u2192','Two minutes, move by move. Then play it yourself from memory.'];
@@ -71,8 +71,8 @@ L.run(async()=>{
       const pic=SHOT?(n)=>b.page.screenshot({path:SHOT+'-'+cell.tag+'-'+n+'.png'}):null;
       const tac=await F.tacticsBoard(b);await F.openCourse(b);let r=await F.READ(b);
       L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(r.navTxt||''),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
-      if(r.board){const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,ins,D:N.D,pic,play:F.play});
-        F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 6 to 10',roomy:!!cell.roomy});
+      if(r.board){const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,type:cell.type,ins,D:N.D,pic,play:F.play});
+        F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 6 to 10',roomy:!!cell.roomy,type:cell.type});
         L.say(W.playN>=(cell.all?12:8)&&W.play.length===0,TC+'p '+T+'lesson 10 is won against the app\'s own king: a queen put where the king takes it'+(cell.all?' and a move that leaves it no move are':' is')+' refused and taken back, a slower winning move is kept, every answer of the king is legal and holds out as long as any could, and the count is the table\'s ('+W.playN+' readings)'+(W.play.length?' - '+W.play.length+' wrong':''),W.play.slice(0,8));
         const e=W.lastEnd;let it=null;if(e&&e.go&&e.go.txt==='Italian Game \u203a'){await F.tapCt(b,'fs-go',1500);it=await LOOK(b);}
         L.say(!!e&&e.words===F.E.FSTEPS[9].end&&!!it&&it.name==='Italian Game'&&!it.course,TC+'q '+T+'the end of lesson 10 says "'+(e?e.words:'')+'", and its button opens '+(it?(it.name||'no lesson'):'nothing'),{end:e&&e.words,go:e&&e.go,name:it&&it.name});}

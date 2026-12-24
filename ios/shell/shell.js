@@ -8,8 +8,10 @@
       terms) opens in a sheet here, from the copy inside the app, so it reads with no network too.
    3. An address the app gives out (Share, an invite link) is the website's: whoever gets it may not have the app.
    4. A lesson's YouTube video plays in the browser sheet: YouTube's player takes no page that is not on a website (its error 153).
-   5. Signing in goes through the phone's own sheet. While a switch is off the app says that sign in is not available, as it does wherever it is not.
-   6. Where a US state asks for it, the page is given the age group Apple shares (WB13). Off while "ageRange" is false. */
+   5. Signing in goes through the phone's own sheet, Google's and Apple's. While both are off the app says that sign in is not available, as it does
+      wherever it is not. Google's is on when its number for this app stands in ios/switches.json. Apple's has ONE switch for the website and the
+      apps together, appleSignIn in the website's index.html; ios/build-web.js reads it from there and writes it into CTShellSwitch. [WB8]
+   6. Where a US state asks for it, the page is given the age group Apple shares. Off while "ageRange" in ios/switches.json is false. [WB13] */
 (function(){ 'use strict';
   if(window.CTShell)return;
   var SW=window.CTShellSwitch||{},phone=function(){var c=window.Capacitor;return (c&&c.Plugins&&c.Plugins.Shell)||null;};
@@ -75,7 +77,7 @@
   function on(kind){return kind==='google'?!!SW.googleClientId:kind==='apple'?SW.appleSignIn===true:false;}
   /* asked by the page where it gets ready to fetch Google's files, before the app starts: with no way to sign in there is no account, no sync and no
      online game. The account is taken away here, the page asks for none of Google's files, and the app says itself that sign in is not available. */
-  function cloudOn(){if(on('google')||on('apple'))return true;try{delete window.CTCloud;}catch(e){}window.CTCloud=undefined;return false;}
+  function cloudOn(){if(on('google')||on('apple')){try{window.CTCloud.appleSignIn=on('apple');}catch(e){}return true;}try{delete window.CTCloud;}catch(e){}window.CTCloud=undefined;return false;}
   // 6. the age group Apple shares, where a law makes an app read it: handed to the page as it comes, kept nowhere here
   function age(){var p=phone();return SW.ageRange===true&&p&&p.age?Promise.resolve(p.age()):Promise.resolve(null);}
   window.CTShell={app:'ios',open:go,page:page,closePage:closePage,signIn:signIn,signInOn:on,cloudOn:cloudOn,age:age};

@@ -20,7 +20,9 @@
 //   TC-LS37g after a reload, still no card; a phone that will not keep it shows a line's card once in the sitting.
 //   TC-LS37h the lesson's own first card is as it was: its own words, in the middle of the screen, on a first visit; a line that shows what goes wrong opens no card.
 //   TC-LS37i come back to a side line whose card he has not seen (its place was kept by an older build): the card comes once, over the place he left.
-//   TC-LS37k ROOM FOR ONE MORE LINE under the button (LS39 puts "New to these codes? Two minutes here" there): at his phone's size the tallest of the 49 cards has 56 points and more to spare.
+//   TC-LS37k ROOM FOR ONE MORE LINE under the button. RE-KEYED at LS39 (batch 18 B9, jobs/read-chess-notation-explains-three-more-signs-2026-12-23), which put the line there, "New to these codes? Two minutes
+//            here", on every card with a move code on it until the notation page has been opened once: it read the 56 points to spare; now it reads that the line is on the cards and that the tallest of
+//            them, line and all, still needs no scrolling at his phone's size.
 //   TC-LS37m zero app errors.
 // SITUATIONS (the first words of every line): '375x761+51,31' his phone in the Home Screen app (L.HOME_SCREEN_APP) and '812x375 sideways' the same phone held sideways with its real insets,
 // both over all 49; '320x568', '568x320 sideways', '820x1180' (a tablet upright) and '1280x800' (a computer window) over the four with the most to say.
@@ -42,6 +44,7 @@ const LIB=(()=>{const had=global.window;global.window={};const f=path.resolve(pr
   return ['OPENINGS','ENDGAMES','MORE'].flatMap(k=>C[k]||[]);})();
 const groupOf=(cat)=>/gambit/i.test(cat)?'Gambits':/endgame/i.test(cat)?'Endgames':'Openings';   /* chess.jsx groupOf */
 const SIDE=LIB.flatMap(o=>(o.vars||[]).map((v,k)=>({o:o.name,group:groupOf(o.cat||''),k,n:o.vars.length,v:v.name,title:o.name+': '+v.name,idea:norm(v.idea),plan:norm(v.plans)})));
+const CODE=/\b[a-h][1-8]\b|\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|\b[a-h]x[a-h][1-8]|\bO-O\b/;   // a square, a move or castling on a card (LS39: such a card has the line under its button)
 const MOST=[...SIDE].sort((a,b)=>(b.title.length+b.idea.length+b.plan.length)-(a.title.length+a.idea.length+a.plan.length));
 
 // ── the page's side: the card that holds the button, the sheet, and the app's own buttons
@@ -62,7 +65,7 @@ const SETUP=()=>{const r1=v=>Math.round(v*10)/10;const norm=s=>String(s==null?''
     let end=true;if(c.scrollHeight>c.clientHeight+1){const s=c.scrollTop;c.scrollTop=c.scrollHeight;const kids=[...c.children],last=kids[kids.indexOf(b)-1];end=!!last&&last.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+0.5&&hits(b);c.scrollTop=s;}
     /* what the card would need with nothing scrolling inside it, and the room it may take (its own cap) */
     const need=r1(cr.height+(c.scrollHeight-c.clientHeight)),cap=parseFloat(cs.maxHeight);
-    return {words,box:box(c),h:r1(cr.height),need,cap:isFinite(cap)?r1(cap):null,top:box(top),over:r1(over),btn:[r1(br.width),r1(br.height)],hit,inNow,end,fs,small,out,scr,scroll:c.scrollHeight-c.clientHeight,vh:innerHeight,vw:innerWidth,related:/Related lessons/.test(words)};};
+    return {words,box:box(c),h:r1(cr.height),need,cap:isFinite(cap)?r1(cap):null,top:box(top),over:r1(over),btn:[r1(br.width),r1(br.height)],hit,inNow,end,fs,small,out,scr,scroll:c.scrollHeight-c.clientHeight,vh:innerHeight,vw:innerWidth,related:/Related lessons/.test(words),codes:/New to these codes\?/.test(words)};};
   const shut=async()=>{const b=got();if(!b)return false;b.click();await sleep(50);return !got();};
   const ply=()=>{const t=[...document.querySelectorAll('[data-ct="lesson-moves-line"],[data-ct="lesson-note"],[data-ct="lesson-bubble-move"],[data-ct="lesson-note-line"]')].filter(vis).map(e=>norm(e.innerText)).join(' | ');const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&vis(d)).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
     const men=g?[...g.children].slice(0,64).map((k,i)=>{const im=k.querySelector('img');return im?i+':'+(im.getAttribute('src')||'').slice(-24):'';}).filter(Boolean).join(' '):'';return t+' # '+men;};
@@ -114,7 +117,7 @@ async function size(gk){const S=SIZES[gk],T=S.label+' ';const want=(ONLYN?MOST.s
       }catch(e){rec.miss.push(name+' ('+String(e&&e.message||e).split('\n')[0].slice(0,160)+')');}}
   }catch(e){rec.errs.push(String(e&&e.stack||e).slice(0,300));}
   function judge(x,r){rec.seen++;const c=r.card;const why=saysAll(c,x);if(why)rec.words.push(x.title+' ('+why+(c?': "'+c.words.slice(0,70)+'"':'')+')');if(!c)return;if(r.title!=null&&r.title!==x.title)rec.names.push('"'+r.title+'" for "'+x.title+'"');
-    rec.hs.push({t:x.title,h:c.h,need:c.need,cap:c.cap});if(c.over>0||c.box[0]<-0.5||c.box[1]<-0.5||c.box[2]>c.vw+0.5||c.box[3]>c.vh+0.5)rec.place.push(x.title+' (card '+c.box.join(',')+', top row '+(c.top&&c.top.join(','))+(c.over>0?', OVER THE TOP ROW':'')+')');
+    rec.hs.push({t:x.title,h:c.h,need:c.need,cap:c.cap,codes:c.codes,has:CODE.test(x.idea+' '+x.plan)});if(c.over>0||c.box[0]<-0.5||c.box[1]<-0.5||c.box[2]>c.vw+0.5||c.box[3]>c.vh+0.5)rec.place.push(x.title+' (card '+c.box.join(',')+', top row '+(c.top&&c.top.join(','))+(c.over>0?', OVER THE TOP ROW':'')+')');
     if(!(c.hit&&c.inNow&&c.end&&c.btn[1]>=43.5))rec.noBtn.push(x.title+' (button '+c.btn.join(' by ')+', under the finger '+c.hit+', inside the card '+c.inNow+', the last line over it '+c.end+')');if(c.scroll>1)rec.scr.push(x.title+' ('+c.scroll+')');
     if(c.small.length||c.out.length||c.scr.length)rec.small.push(x.title+' (small: '+c.small.join(', ')+'; out at the side: '+c.out.join(', ')+'; cut in a box of their own: '+c.scr.join(', ')+')');}
   function sheet(x,r){const s=r.says||'';if(!s.includes(x.idea))rec.sheet.push(x.title+(s?' ("'+s.slice(-70)+'")':' (no box)'));if(!/Other ways this can go/.test(s)||/How does White reply|another of White/.test(s)||(r.head!=null&&(!/Other ways this can go/.test(r.head)||/How does White reply|another of White/.test(r.head))))rec.head.push(x.o+' ("'+(r.head||s).slice(0,60)+'")');}
@@ -126,7 +129,7 @@ async function size(gk){const S=SIZES[gk],T=S.label+' ';const want=(ONLYN?MOST.s
   L.say(rec.seen===N&&N>0&&!rec.again.length&&!rec.sheet.length,T+'TC-LS37e the second time no card comes ('+(N-rec.again.length)+' of '+N+'), and the More sheet has the introduction, word for word ('+(N-rec.sheet.length)+' of '+N+')'+(rec.again.length?': CAME AGAIN '+ex(rec.again).join('; '):'')+(rec.sheet.length?': NOT IN THE SHEET '+ex(rec.sheet).join('; '):''),{again:ex(rec.again,6),sheet:ex(rec.sheet,6)});
   L.say(rec.seen===N&&N>0&&!rec.head.length,T+'TC-LS37f the heading over the lines is "Other ways this can go", with a line on the board and without'+(rec.head.length?': NOT '+ex([...new Set(rec.head)]).join('; '):''),ex([...new Set(rec.head)],6));
   L.say(rec.own.length>0&&!rec.ownBad.length,T+'TC-LS37h the lesson\'s own first card still comes on a first visit, with the lesson\'s words: '+(rec.own.length-rec.ownBad.length)+' of '+rec.own.length+(rec.ownBad.length?': NOT '+ex(rec.ownBad).join('; '):''),ex(rec.ownBad,6));
-  if(gk==='app')L.say(!!tall&&tall.cap!=null&&tall.need+56<=tall.cap,T+'TC-LS37k there is room for one more line under the button: the tallest of the '+rec.hs.length+' cards, '+(tall?'"'+tall.t+'", is '+tall.need+' tall, '+Math.round((tall.need+52)*10)/10+' with a line of 44 and 8 of air, and may take '+tall.cap:'none was read'),tall);
+  if(gk==='app')L.say(!!tall&&tall.cap!=null&&rec.hs.some(x=>x.has)&&rec.hs.every(x=>x.codes===x.has)&&tall.need<=tall.cap,T+'TC-LS37k the line under the button ("New to these codes? Two minutes here", LS39) is on '+rec.hs.filter(x=>x.codes).length+' of the '+rec.hs.length+' cards, the '+rec.hs.filter(x=>x.has).length+' with a move code on them, and the tallest of them, line and all, needs no scrolling: '+(tall?'"'+tall.t+'" is '+tall.need+' tall and may take '+tall.cap:'none was read'),tall);
   else if(tall)L.note(T+'the tallest card: "'+tall.t+'", '+tall.need+' tall in '+tall.cap);
   if(gk==='app'){ /* a reload: what has been shown stays shown; a line that shows what goes wrong opens no card */
     let r=null,e1=null;try{const x=want[0];await b.page.reload();await b.settle(1200);await b.page.evaluate(SETUP);await D.openLesson(b,x.group,new RegExp('^'+esc(x.o)+'$'));await b.page.evaluate(SETUP);await pg(b,'shut');const came=await D.pickLine(b,new RegExp(esc(x.v)+'$'),{card:true});const t=await pg(b,'title');r={came,t,want:x.title};if(came)await pg(b,'shut');}catch(e){e1=String(e&&e.message||e).slice(0,160);}
