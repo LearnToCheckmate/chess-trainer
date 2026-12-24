@@ -64,7 +64,7 @@ const BUB=()=>{const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&
   const toast=[...document.querySelectorAll('[data-ct="toast"]')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' | ');
   // which squares are taken, from the top left as they are drawn: enough to tell one card's position from another's
   const G=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>40).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
-  return {title:t('top-title'),count:t('drill-count-txt'),msg:t('pz-msg'),end:t('drill-end'),toast,men:G?[...G.children].slice(0,64).map(x=>x.querySelector('img,svg,[data-piece]')||/[\u2654-\u265f]/.test(x.textContent)?1:0).join(''):''};};
+  return {title:t('top-title'),count:t('drill-count-txt').replace(/ \u25be$/,'')/* the mark that it opens */,msg:t('pz-msg'),end:t('drill-end'),toast,men:G?[...G.children].slice(0,64).map(x=>x.querySelector('img,svg,[data-piece]')||/[\u2654-\u265f]/.test(x.textContent)?1:0).join(''):''};};
 const menOf=(fen,flip)=>{const g=E.fromFEN(fen),s=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)s.push(g.board[r][c]?1:0);return (flip?s.reverse():s).join('');};
 // the page's clock is the machine's plus an offset, kept over a reload (gate 500's)
 const CLOCK=()=>{const D=window.Date;let off=0;try{off=+localStorage.getItem('gate623_clock')||0;}catch(e){}

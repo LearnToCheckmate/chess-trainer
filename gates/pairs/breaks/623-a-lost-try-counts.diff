@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20736,8 +20736,8 @@
+     await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));if(off())return;const ng=makeMove(g,rm);T.P.push(ng);T.S.push(s);T.V.push(null);T.busy=false;setGame(ng);setLastMv(rm);end=tryEnd(T.P,T.S,T.side,T.kind);if(end&&(i>0||end.k==='held')){awayStop(T,end);return;}   /* he has not moved yet: no move of his can have lost it */
+     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
+   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
+-    if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
+-    dayStep(T.kind);   /* HM24: a win taken, or an ending held */
++    dayStep(T.kind);if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
++   /* HM24: a win taken, or an ending held */
+     T.told=true;const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
+     if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,T.again>0||shown,T.kind);spotWorkSave(W);}
+     drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};

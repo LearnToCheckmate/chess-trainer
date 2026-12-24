@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20833,7 +20833,7 @@
+     const said=greatSaid(G,W,x,'next'),g=W.at[x+1];greatKeep(k,said,true);greatMark(k,false);pzShownRef.current=true;pzShownSpend();setPuzReveal(false);setPzHintMsg('');setPzBubOff(false);
+     UI.current={sel:null,tgts:[],drag:null,dragging:false};setGame(g);setLastMv(W.mv[x]);greatGlide(g,W.mv[x]);setPuzStep(1);setPuzSolved(true);setPuzMsg(said);repaint();greatOn(k,said,x+1,g);};
+   const greatPrev=()=>{const R=greatRef.current;if(!R)return;const k=greatEnd?R.G.find.length-1:drillPosRef.current-1;if(k>=0)drillGo(k);};
+-  const greatFinish=()=>{const {G,W}=greatRef.current,n=G.find.length,e=W.mv.length;drillGo(n-1);setGame(W.at[e]);setLastMv(W.mv[e-1]);setGreatEnd(true);setPuzMsg(greatEndTxt(G,greatRunOf()));
++  const greatFinish=()=>{const {G,W}=greatRef.current,n=G.find.length,e=W.mv.length;drillGo(n-1);setGame(W.at[e]);setLastMv(W.mv[e-1]);setGreatEnd(true);dayStep('great');setPuzMsg(greatEndTxt(G,greatRunOf()));
+     setPzLine({key:'great',no:1,i:null,last:null,kind:'line',chk:{ok:true,start:W.at[0],plies:W.mv.map((mv,i)=>({san:W.sans[i],mv,turn:W.at[i].turn,g:W.at[i+1]})),n:null,lead:0,kind:'line'}});};
+   const greatAgain=()=>{const {G}=greatRef.current,K=greatWork(),w=K[G.id];if(w){K[G.id]={...w,t:Date.now(),f:''};greatWorkSave(K);}drillSolvedRef.current={};pzKeyOn('');greatStart();};
+   const greatLeave=()=>{setPzPlay(false);setAnim(null);setMistakeMode(false);setCurPuz(null);setPzView('roadmap');setMode('learn');setOpenIdx(null);setLearnGroup('great');};

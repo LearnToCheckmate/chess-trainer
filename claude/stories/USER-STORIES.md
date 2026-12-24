@@ -4926,3 +4926,13 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+### US-R439 My drills and the new trainings count for the day and the streak
+*Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*
+As a player who spends an evening on my own mistakes, I have done something for the day, and my streak goes on.
+- Five cards of Practice mistakes, of Brilliant moves, of Practice them slowly or of a trouble spot's practice are one of the day's three on Home; so are one win taken in Win them now, one level ending held in Play them again and one great game read to its end. (TC-HM24d, TC-HM24e, TC-HM24g, TC-HM24h)
+- A card counts when I have answered it, right or wrong, and one card answered twice is one card. I can leave after three and do the other two later the same day. (TC-HM24d, TC-HM24e)
+- Each of these counts once a day. The goal stays three, and a lesson and two puzzles are a whole day as before. (TC-HM24f, TC-HM24k)
+- My streak goes on after a day with only drills, and no alert comes that evening. (TC-HM24i, TC-HM24j)
+- Home and the coach name everything that counts: a lesson, a puzzle or a drill. (TC-HM24l)
+- What I did on my other phone and in another tab today counts with it: three cards there and two here are five. (TC-HM24a, TC-HM24n, TC-HM24o)
+- The day is the one my phone shows when I answer, also in an app I left open over midnight. (TC-HM24m)
