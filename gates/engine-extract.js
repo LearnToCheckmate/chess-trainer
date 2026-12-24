@@ -143,6 +143,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'STRAT','STRAT_TURN','turnOf','turnUci','turnAt','turnNode','kpkTable','KPK','kpkNow','kpkMen','kpkPlies','kpkLook','turnJudge','turnShow','turnKept',
   // batch 18 LS43 (gate 560): the list of chess words and the reader that finds them in a text, so the gate reads every use the app marks (no apostrophe here, gate 79 X1)
   'CHESS_WORDS','WORD_RE','wordSeen','wordMarks',
+  // batch 18 DR15 and DR19 (gates 606 and 609): what a whole game says of a win that got away and of a level ending, the counts and the lists of both (no apostrophe here, gate 79 X1)
+  'AWAY_LEAD','AWAY_RUN','AWAY_HOLD','AWAY_MIN','AWAY_GONE','END_SIDE','END_BOTH','END_LEVEL','END_MIN','AWAY_STOP','wholeKeep','awayTimed','awayCost','endMen','endFrom','wholeRead','awayRes','awayNew','awayTally','awayList','endTally','endList',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone'];
 

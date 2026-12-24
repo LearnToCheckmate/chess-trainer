@@ -7128,7 +7128,7 @@ const SPOT_V=1;
 const SPOT_CARD=(()=>{const c=skRec({fen:skStr,uci:skStr,missed:skNum,at:skList((x)=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='number'?x:SK_BAD),sol:skList(skStr),reply:skList(skStr),from:skList(skNum),also:skList(skList(skStr)),cps:skList(skNum)},['fen','uci','missed','at','sol','reply','from','also','only','cps']);
   return (x)=>{const r=x===0||x===1||x===2||x===3/* left for last: spotPoor */?x:c(x);return typeof r==='number'||(r!==SK_BAD&&r.at.length>0&&r.sol.length>0&&r.reply.length===r.sol.length-1&&r.from.length===r.reply.length&&[r.also,r.only,r.cps].every(a=>a.length===r.sol.length))?r:SK_BAD;};})();   // a card with a list cut short is no card
 const spotLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_K)||'null');}catch(e){}if(!o||o.v!==SPOT_V)o={};const m=(f,x)=>{const r=skMap(f)(x);return r===SK_BAD?{}:{...r};};
-  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p),f:Array.isArray(o.f)?o.f.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.say==='string'):[],n:String(o.n||''),...(o.o?{o:1}:null)};};
+  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p),w:m(wholeKeep,o.w)/* DR15: what wholeRead answered, by a game's key */,f:Array.isArray(o.f)?o.f.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.say==='string'):[],n:String(o.n||''),...(o.o?{o:1}:null)};};
 const spotKnown=(K)=>!!K.o||Object.keys(K.g).length>0;   // he has opened the page: only then does the engine read for it in the background
 const spotSave=(K)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,...K}));}catch(e){}};
 /* a card played through: the moves of both sides as the engine writes them, or null where one of them is no move of its board */
@@ -7152,6 +7152,69 @@ const SPOT_WAIT=8000;      // and the engine's reading starts when he has been t
 const SPOT_FEW=4;          // and reads so many games,
 const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 const SPOT_LONG=15;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
+/* batch 18 DR15 (jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24; US-R423; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308) and the first half of DR19
+   (jobs/level-endings-are-played-again-2026-12-24; US-R426; question 317, his yes at 12:53pm): WHAT A WHOLE GAME SAYS OF A WIN AND OF AN ENDING. Pure from here to endList; the engine only through a
+   function the caller hands in (ask, as spotRead's).
+   WINNING is the side that the engine has AWAY_LEAD or more ahead for AWAY_RUN half-moves in a row. The game counts for that side from there on, and it GOT AWAY where that side did not win it in the
+   end; a win on the clock is a win. THE SLIP is that side's own move that let it go: made after that, from a position worth AWAY_HOLD or more, to one worth less, and of several the one that cost
+   most of its winning chances (winPct: from ten pawns ahead to five is no slip, from three to nothing is one). Where the win was still on the board when the game ended there is no such move, and how
+   says what it was:
+     'slip'   a move: played, best the engine's move there, lead what the position was worth before it, after what was left of it. That is the lower of the next two readings: where the engine sees it
+              only when the other side has answered, it was still this move that did it;
+     'clock'  that side's time ran out;
+     'end'    the game stopped there another way: it was given up or left, a draw was agreed, or the same position came a third time.
+   AN ENDING begins at the first position where no side has more than END_SIDE in pieces (queen 9, rook 5, bishop and knight 3; pawns do not count) and both together have END_BOTH or less. It is LEVEL
+   where the engine has no side END_LEVEL ahead. Its slips are the two moves of his after that which cost most, by the same measure: SPOT_MISS or more, made while he was not lost yet (AWAY_LEAD
+   behind), and none that left him winning all the same (SPOT_OUT).
+   wholeRead(sans,side,res,timed,ask) reads ONE game and answers what is kept of it, for both jobs at once, so that no game is read twice (null: the engine gave no answer, and nothing is kept):
+     n   its half-moves;
+     h   his side of the wins, o the other side's: 0, or [c], the half-move by which it had stood for three; where it got away [c, how, the half-move before which it slipped, lead, after, the best
+         move there, the move played ('' at the end of a game), the position without its move counters];
+     e   the ending: 0 where the game came to none, or [its first half-move, what the engine says there from White's side]; where it is level with two more, the position and his slips: [half-move,
+         the move played, the best move, what it was worth to him before and after, the position].
+   IT ASKS FOR A THIRD OF THE POSITIONS WHERE NOTHING HAPPENS: of three half-moves in a row one is always a multiple of three, so only where such a one is over the line are its neighbours asked for.
+   Every position after that is asked for only where that side did not win, and in an ending only where it began level and he did not win it. */
+const AWAY_LEAD=300;    // so far ahead, in hundredths of a pawn,
+const AWAY_RUN=3;       // for so many half-moves in a row: that side was winning
+const AWAY_HOLD=200;    // a win slips from a position worth this much or more; with this much left at the end it was still there
+const AWAY_MIN=10;      // the card needs so many such games,
+const AWAY_GONE=3;      // and so many of them that got away
+const END_SIDE=13;      // an ending: no side has more in pieces than this,
+const END_BOTH=20;      // and both together no more than this
+const END_LEVEL=200;    // level: no side so far ahead
+const END_MIN=5;        // the card needs so many level endings
+const AWAY_STOP={};     // the engine did not answer: the whole reading stops
+const wholeKeep=(x)=>{const num=(...a)=>a.every(v=>typeof v==='number'&&isFinite(v)),str=(...a)=>a.every(v=>typeof v==='string'),slip=(q)=>Array.isArray(q)&&q.length===6&&num(q[0],q[3],q[4])&&str(q[1],q[2],q[5]),   // a reading out of the store: whole as it was written, or read again
+  win=(q)=>q===0||(Array.isArray(q)&&num(q[0])&&(q.length===1||(q.length===8&&/^(slip|clock|end)$/.test(q[1])&&num(q[2],q[3],q[4])&&str(q[5],q[6],q[7])))),end=(q)=>q===0||(Array.isArray(q)&&num(q[0],q[1])&&(q.length===2||(q.length===4&&str(q[2])&&Array.isArray(q[3])&&q[3].every(slip))));
+  return x&&typeof x==='object'&&num(x.n)&&win(x.h)&&win(x.o)&&end(x.e)?x:SK_BAD;};
+const awayTimed=(pgn)=>/\[\s*(?:Termination|CTEnded)\s+"[^"]*(?:on time|timeout vs|time forfeit|ran out of time)/i.test(pgn||'');   // did the clock end it: Chess.com's words, Lichess's, and those of a game played here
+const awayCost=(was,is)=>winPct(was)-winPct(is);   // what a move cost, in winning chances
+const endMen=(g)=>{const n={w:0,b:0};for(const row of g.board)for(const q of row)if(q)n[q.c]+=SPOT_WORTH[q.t.toUpperCase()]||0;return n;};
+const endFrom=(P)=>P.findIndex(g=>{const n=endMen(g);return n.w<=END_SIDE&&n.b<=END_SIDE&&n.w+n.b<=END_BOTH;});
+async function wholeRead(sans,side,res,timed,ask){const R=loadSANs(sans),N=R.plies.length,P=R.positions,got={},he=side==='b'?'b':'w',out={n:N,h:0,o:0,e:0};if(!N||!R.ok)return out;
+  const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};
+  const has=async(i,s)=>spotHis((await at(i)).cp,s),pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
+  const won=async(s)=>{for(let k=0;k<=N;k+=AWAY_RUN){if(await has(k,s)<AWAY_LEAD)continue;let a=k,b=k;while(a>0&&k-a<AWAY_RUN-1&&await has(a-1,s)>=AWAY_LEAD)a--;while(b<N&&b-a<AWAY_RUN-1&&await has(b+1,s)>=AWAY_LEAD)b++;if(b-a>=AWAY_RUN-1)return a+AWAY_RUN-1;}return -1;};
+  const gone=async(s,c)=>{const z=await has(N,s),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
+    if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it
+    let x=null;for(const i of own(s,c-1)){const a=await has(i,s);if(a<AWAY_HOLD)continue;const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x.a,x.l)))x={i,a,l};}
+    return row('slip',x.i,x.a,x.l);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
+  try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
+    const e=endFrom(P);if(e>=0){const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
+      if(res!=='win')for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}
+      out.e.push(pos(e),S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2));}}
+  }catch(x){if(x===AWAY_STOP)return null;throw x;}
+  return out;}
+/* THE COUNTS AND THE LISTS, out of the rows of his games (myGameRows') and what was read of them (W: a game's key -> wholeRead's answer). awayTally: his side {n, w, d, l, clock: lost or drawn on the
+   clock with the win still there}, them the other side's {n, w}, of how many games were asked for and read of them. awayList, the wins that got away, and endList, all the level endings, newest first in
+   the shape the practice plays (openAway): fen is a position, he to move; a lead and an after in pawns, from his side. */
+const awayRes=(r)=>r.res==='win'?'won':r.res==='draw'?'drawn':'lost';
+const awayNew=(rows)=>(rows||[]).filter(Boolean).sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));
+function awayTally(rows,W){const o={n:0,w:0,d:0,l:0,clock:0,them:{n:0,w:0},of:0,read:0};for(const r of rows||[]){if(!r)continue;o.of++;const x=W[r.k];if(!x)continue;o.read++;
+    if(x.h){o.n++;if(r.res==='win')o.w++;else{if(r.res==='draw')o.d++;else o.l++;if(x.h[1]==='clock')o.clock++;}}if(x.o){o.them.n++;if(r.res==='loss')o.them.w++;}}return o;}
+const awayList=(rows,W)=>awayNew(rows).filter(r=>r.res!=='win'&&W[r.k]&&W[r.k].h&&W[r.k].h.length>1).map(r=>{const [c,how,ply,lead,after,best,played,fen]=W[r.k].h;return {gid:r.k,date:r.at,side:r.side,from:c,ply,fen:spotFen(fen),played,how,lead:lead/100,after:how==='clock'?null:after/100,best:best||null,res:awayRes(r)};});
+function endTally(rows,W){const o={n:0,w:0,d:0,l:0,all:0,of:0,read:0};for(const r of rows||[]){if(!r)continue;o.of++;const x=W[r.k];if(!x)continue;o.read++;if(!x.e)continue;o.all++;if(x.e.length<4)continue;o.n++;if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}return o;}
+const endList=(rows,W)=>awayNew(rows).filter(r=>W[r.k]&&W[r.k].e&&W[r.k].e.length>3).map(r=>{const [ply,cp,fen,slips]=W[r.k].e;return {gid:r.k,date:r.at,side:r.side,ply,fen:spotFen(fen),lead:spotHis(cp,r.side)/100,res:awayRes(r),slips:slips.map(([i,san,best,was,is,f])=>({ply:i,san,best:best||null,lead:was/100,after:is/100,fen:spotFen(f)}))};});
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -19186,6 +19249,8 @@ function AppMain(){
     spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
   const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
   const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
+  /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */
+  const wholeRows=()=>awayNew(myGameRows()).slice(0,SPOT_GAMES),winsAway=()=>awayList(wholeRows(),spotKept().w),levelEndings=()=>endList(wholeRows(),spotKept().w);
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
   const realOpeningStats=useMemo(()=>{
     const _all=glWaitRef.current||ccGames;

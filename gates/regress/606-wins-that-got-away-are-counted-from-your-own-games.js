@@ -1,0 +1,119 @@
+'use strict';
+// gates/regress/606-wins-that-got-away-are-counted-from-your-own-games.js - WINS THAT GOT AWAY ARE COUNTED FROM YOUR OWN GAMES. TC-DR15a..z, US-R423.
+//
+// WHY [#557 DR15, batch 18 B22; jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308]: a card on the page
+// Trouble spots counts the games he was winning and what became of them, sets it beside what the players he met made of theirs, and every number on it opens to the games behind it.
+//
+// WHAT IT READS. The node lines (a to n) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY GAME AND EVERY NUMBER OF THE ENGINE'S
+// IS MADE UP HERE, and what a line expects was worked out by hand from them: his own games are not in this repository and no figure over them is.
+//   TC-DR15a DENOMINATOR the made-up games read to their end with the app's own reader.
+//   TC-DR15b winning is three pawns ahead for three half-moves in a row: two are not enough, nor is 2.99; wherever the three stand; a mate counts; at the very end of the game too.
+//   TC-DR15c the slip: his own move, after that, from two pawns ahead or more to less, the one that cost most of the winning chances. Not the bigger drop that still left him winning, not the bigger drop
+//            from a position that was no longer winning, not the other side's move.
+//   TC-DR15d the same with Black.
+//   TC-DR15e his time ran out while he was still ahead: the clock, with the position he had to move in. Ahead no more, it is the move.
+//   TC-DR15f the win was still there and the game stopped another way: given up, a draw agreed, the same position three times - 'end', never a move that did nothing wrong.
+//   TC-DR15g a stalemate is the slip that made it.
+//   TC-DR15h a game won in the end never counts as got away, and a win on the clock is a win.
+//   TC-DR15i the other side is counted the same way in the same games.
+//   TC-DR15j the counts and the hundredths, over twelve made-up games of every kind.
+//   TC-DR15k the list the practice plays: the shape, newest first, the lead and what was left in pawns from his side, the words lost and drawn.
+//   TC-DR15l what the engine is asked: a third of the positions of a game where nothing happens, no position twice, and nothing is kept of a game where it did not answer.
+//   TC-DR15m what is kept goes through the store and comes back; one that is not whole is read again.
+//   TC-DR15n which words of a game's text say that the clock ended it.
+const L=require('../lib');const E=require('../engine-extract.js');
+console.log('606-wins-that-got-away-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
+const ONLY=process.env.CT_G606_ONLY||'';
+// ── three made-up games. colle: 30 half-moves, nothing traded off; stale: White takes everything and leaves Black no move (a well-known joke game); short: 12 half-moves
+const G={
+ colle:'1. d4 d5 2. Nf3 Nf6 3. e3 e6 4. Bd3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. O-O O-O 8. dxc5 Bxc5 9. e4 Qc7 10. Qe2 Bd6 11. Re1 Ng4 12. h3 Nge5 13. Nxe5 Bxe5 14. exd5 exd5 15. Nf3 f6',
+ stale:'1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6',
+ short:'1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+',
+};
+const S={},R={};for(const k of Object.keys(G)){S[k]=E.pgnSans(G[k]);R[k]=E.loadSANs(S[k]);}
+const fen4=(k,i)=>E.toFEN(R[k].positions[i]).split(' ').slice(0,4).join(' ');
+// numbers from White's side: the ones named, and between them the last one named
+const line=(k,at)=>{const a=[];let v=0;for(let i=0;i<=R[k].plies.length;i++){if(at[i]!==undefined)v=at[i];a.push(v);}return a;};
+const read=async(k,side,res,timed,at,o)=>{o=o||{};const cp=line(k,at),asked=[];const v=await E.wholeRead(S[k],side,res,timed,async(f,i)=>{asked.push(i);if(o.stop!==undefined&&asked.length>o.stop)return null;return {cp:cp[i],best:i<R[k].plies.length?'a'+(i%8+1)+'b'+(i%8+1):null};});return {v,asked};};
+const j=(x)=>JSON.stringify(x);
+
+L.run(async()=>{
+ if(ONLY!=='page'){
+  L.say(Object.keys(G).every(k=>R[k].ok&&R[k].plies.length===S[k].length)&&S.colle.length===30&&S.stale.length===19&&S.short.length===12,'TC-DR15a DENOMINATOR the three made-up games read to their end: '+Object.keys(G).map(k=>k+' '+R[k].plies.length+' half-moves of '+S[k].length).join(', '),{});
+  L.say(E.AWAY_LEAD===300&&E.AWAY_RUN===3&&E.AWAY_HOLD===200&&E.AWAY_MIN===10&&E.AWAY_GONE===3,'TC-DR15a the job\'s own numbers: '+E.AWAY_LEAD+' ahead for '+E.AWAY_RUN+' half-moves in a row, a slip from '+E.AWAY_HOLD+' or more, a card from '+E.AWAY_MIN+' games with '+E.AWAY_GONE+' that got away',{});
+
+  // ── b: three in a row
+  {const two=await read('colle','w','loss',false,{12:310,14:290,15:330,17:299,18:500,20:0}),a=[];
+   for(const k of [12,13,14,15])a.push((await read('colle','w','win',false,{[k]:300,[k+3]:299})).v.h);
+   L.say(!!two.v&&two.v.h===0&&two.v.o===0,'TC-DR15b two half-moves at 3.0 or more are not enough, three times over in one game: '+(two.v?j(two.v.h):'nothing read')+' (0 by hand)',{});
+   L.say(j(a)==='[[14],[15],[16],[17]]','TC-DR15b exactly 3.0 for exactly three half-moves counts wherever the three begin, from half-move 12, 13, 14 and 15: it had stood for three at '+a.map(x=>x&&x[0]).join(', ')+' (14, 15, 16, 17)',{a});
+   const m=await read('colle','w','win',false,{28:99900}),last=await read('colle','w','win',false,{29:900}),first=await read('colle','w','win',false,{3:290,9:310,12:0,20:400});
+   L.say(j(m.v.h)==='[30]'&&last.v.h===0&&j(first.v.h)==='[11]','TC-DR15b a mate that is on counts as ahead (the last three half-moves: '+j(m.v.h)+'), the last two do not ('+j(last.v.h)+'), and of two such stretches the first one counts ('+j(first.v.h)+', by hand 11)',{});}
+
+  // ── c: the slip, with White: 3.1 to 3.4 at 12 to 15, a mate at 16 that he misses (still 5.0), 3.8 at 18 thrown away to 0.4, 2.5 at 22 to 1.0, and at 26 the last ten pawns from 1.5
+  {const at={12:310,13:320,14:330,15:340,16:99900,17:500,18:380,19:40,22:250,23:100,26:150,27:-900,30:-900},x=await read('colle','w','loss',false,at),h=x.v&&x.v.h;
+   L.say(!!h&&h[0]===14&&h[1]==='slip'&&h[2]===18&&h[3]===380&&h[4]===40,'TC-DR15c the slip is his tenth move, half-move 18, from 3.8 ahead to 0.4: read '+j(h&&h.slice(0,5))+'. It is not the mate missed before it (ten pawns to five, still winning), nor the ten pawns lost at half-move 26 (from 1.5, no longer winning)',{h});
+   L.say(!!h&&h[6]==='Qe2'&&h[7]===fen4('colle',18)&&/ w /.test(h[7]+' ')&&h[5]==='a3b3','TC-DR15c with it are kept the move he played ('+(h&&h[6])+'), the engine\'s ('+(h&&h[5])+') and the position he had to move in ("'+(h&&h[7])+'")',{});
+   const y=await read('colle','w','loss',false,{12:310,18:320,19:310,20:300,21:170,30:-600}),z=await read('colle','w','loss',false,{12:310,16:150,30:-600}),z1=await read('colle','w','loss',false,{13:310,16:0,30:-600});
+   L.say(j(y.v.h.slice(0,5))==='[14,"slip",20,300,170]','TC-DR15c a lead that goes slowly slipped where it went under two pawns: '+j(y.v.h.slice(0,5))+' (by hand half-move 20, 3.0 to 1.7)',{});
+   L.say(j(z.v.h.slice(0,5))==='[14,"slip",14,310,150]'&&j(z1.v.h.slice(0,5))==='[15,"slip",14,310,0]','TC-DR15c where the engine sees it only after the other side\'s answer, the move that did it is his own before that: '+j(z.v.h.slice(0,5))+' and, right at the third half-move, '+j(z1.v.h.slice(0,5))+' (by hand 3.1 to 1.5 and 3.1 to nothing, both half-move 14)',{});}
+
+  // ── d: with Black, the same numbers turned round, one half-move later
+  {const at={13:-310,16:-330,17:-380,18:-380,19:-380,20:-40,30:900},x=await read('colle','b','loss',false,at),h=x.v.h;
+   L.say(j(h.slice(0,5))==='[15,"slip",19,380,40]'&&h[6]===E.cleanSAN(S.colle[19])&&/ b /.test(h[7]+' '),'TC-DR15d with Black the lead is written from his side: '+j(h.slice(0,5))+', he played '+h[6],{h});}
+
+  // ── e: the clock
+  {const c=await read('colle','w','loss',true,{12:400,29:520}),d=await read('colle','w','loss',true,{12:400,20:350,21:150}),n=await read('colle','w','loss',false,{12:400,29:520}),q=await read('colle','w','draw',true,{12:400});
+   L.say(j(c.v.h.slice(0,5))==='[14,"clock",30,520,520]'&&c.v.h[6]===''&&c.v.h[7]===fen4('colle',30),'TC-DR15e his time ran out at 5.2 ahead: the clock, in the last position of the game, where it was his move ('+j(c.v.h.slice(0,5))+'), and no move is named',{h:c.v.h});
+   L.say(j(d.v.h.slice(0,5))==='[14,"slip",20,350,150]','TC-DR15e his time ran out at 1.5 ahead: the win had gone before, by a move ('+j(d.v.h.slice(0,5))+')',{});
+   L.say(n.v.h[1]==='end'&&q.v.h[1]==='clock','TC-DR15e the same end with no word of the clock in the game\'s text is no clock ("'+n.v.h[1]+'"), and a draw because his time ran out is one ("'+q.v.h[1]+'")',{});}
+
+  // ── f: the game stopped another way, with the win still there
+  {const a=await read('colle','b','draw',false,{13:-400,30:-380}),b=await read('colle','w','loss',false,{12:400,30:450});
+   L.say(j(a.v.h.slice(0,5))==='[15,"end",29,400,380]'&&a.v.h[6]===E.cleanSAN(S.colle[29]),'TC-DR15f a draw while he was 3.8 ahead (agreed, or the same position three times): "end", at his last move, '+j(a.v.h.slice(0,7)),{});
+   L.say(j(b.v.h.slice(0,5))==='[14,"end",30,450,450]'&&b.v.h[6]==='','TC-DR15f given up at 4.5 ahead on his own move: "end", in the last position, no move named: '+j(b.v.h.slice(0,5)),{});}
+
+  // ── g: stalemate
+  {const a=await read('stale','w','draw',false,{4:200,6:700,8:900,12:99900,19:99900}),h=a.v.h;
+   L.say(j(h.slice(0,5))==='[8,"slip",18,1000,0]'&&h[6]==='Qe6'&&!a.asked.includes(19),'TC-DR15g White is mating and leaves Black no move: the slip is Qe6, ten pawns to nothing ('+j(h.slice(0,5))+'); the engine is not asked about the last position ('+(a.asked.includes(19)?'it was':'it was not')+')',{h});}
+
+  // ── h: won in the end
+  {const w=await read('colle','w','win',false,{12:400,16:-500,24:700}),t=await read('colle','w','win',true,{12:400,20:-600});
+   L.say(j(w.v.h)==='[14]'&&j(t.v.h)==='[14]','TC-DR15h thrown away and won all the same, and won on the clock from a lost position: a win each time, with no slip ('+j(w.v.h)+', '+j(t.v.h)+')',{});}
+
+  // ── i: the other side
+  {const a=await read('colle','w','win',false,{12:-400,17:-420,18:200,22:600}),b=await read('colle','w','loss',false,{12:-400}),c=await read('colle','w','loss',false,{6:400,12:-100,15:-500});
+   L.say(a.v.h&&j(a.v.h)==='[24]'&&a.v.o&&j(a.v.o.slice(0,5))==='[14,"slip",17,420,-200]','TC-DR15i he was lost, the other side let it go at half-move 17 and he won: his side '+j(a.v.h)+', theirs '+j(a.v.o.slice(0,5)),{});
+   L.say(b.v.h===0&&j(b.v.o)==='[14]','TC-DR15i the other side was winning and won: his side '+j(b.v.h)+', theirs '+j(b.v.o),{});
+   L.say(j(c.v.h&&c.v.h.slice(0,2))==='[8,"slip"]'&&j(c.v.o)==='[17]','TC-DR15i both were winning in one game: his side '+j(c.v.h.slice(0,2))+', theirs '+j(c.v.o),{});}
+
+  // ── j, k: the counts and the list, over twelve made-up games
+  {const up={12:400},down={12:400,18:380,19:-300},they={12:-400},K=[['g01','w','win',up,0],['g02','b','win',{13:-400},0],['g03','w','loss',down,0],['g04','w','loss',{12:400,29:520},1],['g05','b','loss',{13:-400,19:-350,20:200},0],['g06','w','draw',down,0],['g07','w','loss',they,0],['g08','b','win',{12:400,20:-600},0],['g09','w','draw',{},0],['g10','w','win',{},0],['g11','w','win',up,1],['g12','w','loss',{},0]];
+   const rows=K.map((x,i)=>({k:x[0],side:x[1],res:x[2],at:1000*(i+1),sans:[],op:null})),W={};for(const [k,s,r,at,t] of K)W[k]=(await read('colle',s,r,!!t,at)).v;
+   const t=E.awayTally(rows,W),A=E.awayList(rows.slice().reverse(),W);
+   L.say(t.n===8&&t.w===4&&t.d===1&&t.l===3&&t.clock===1&&t.of===12&&t.read===12,'TC-DR15j twelve made-up games, eight of them winning for him: '+t.n+' games, '+t.w+' won, '+t.d+' drawn, '+t.l+' lost, '+t.clock+' on the clock (by hand 8, 4, 1, 3 and 1: g01 g02 g08 g11 won, g06 drawn, g03 g04 g05 lost, g04 on the clock)',{t});
+   L.say(t.them.n===4&&t.them.w===2,'TC-DR15j the players he met were winning in '+t.them.n+' of the twelve and won '+t.them.w+' (by hand 4 and 2: after his slip in g03, which he lost, and in g06, drawn; in g07 from the start; in g08, which he turned round)',{t});
+   const cut=E.awayTally(rows,{g03:W.g03,g01:W.g01});L.say(cut.n===2&&cut.read===2&&cut.of===12,'TC-DR15j games not read yet are counted as asked for and not as read: '+cut.n+' games, '+cut.read+' of '+cut.of+' read',{});
+   L.say(A.map(x=>x.gid).join()==='g06,g05,g04,g03','TC-DR15k the wins that got away, the newest first whatever the order of the rows: '+A.map(x=>x.gid).join(', '),{A});
+   const x=A.find(y=>y.gid==='g03'),c=A.find(y=>y.gid==='g04'),b=A.find(y=>y.gid==='g05'),d=A.find(y=>y.gid==='g06');
+   L.say(!!x&&x.date===3000&&x.side==='w'&&x.ply===18&&x.fen===fen4('colle',18)+' 0 1'&&x.played==='Qe2'&&x.how==='slip'&&x.lead===3.8&&x.after===-3&&x.best==='a3b3'&&x.res==='lost'&&E.getLegal(E.fromFEN(x.fen)).length>0,'TC-DR15k one of them, whole: '+j(x),{x});
+   L.say(!!c&&c.how==='clock'&&c.played===''&&c.after===null&&c.best===null&&c.res==='lost'&&c.lead===5.2&&!!d&&d.res==='drawn'&&!!b&&b.side==='b'&&b.lead===3.5&&b.after===-2,'TC-DR15k on the clock no move is named and nothing was left after it; a draw says drawn; with Black the lead is his ('+j({c:[c.how,c.played,c.after,c.lead],d:d.res,b:[b.side,b.lead,b.after]})+')',{});}
+
+  // ── l: what the engine is asked
+  {const q=await read('colle','w','draw',false,{}),w=await read('colle','w','win',false,{12:400}),l=await read('colle','w','loss',false,{12:400,18:380,19:-300}),no=await read('colle','w','loss',false,{12:400,18:380,19:-300},{stop:6});
+   const once=(a)=>new Set(a).size===a.length;
+   L.say(q.asked.length===11&&once(q.asked)&&once(w.asked)&&once(l.asked)&&w.asked.length<=14&&l.asked.length<31,'TC-DR15l of the 31 positions of a quiet game the engine is asked for '+q.asked.length+' (by hand 11, every third), of a won one for '+w.asked.length+', of one that got away for '+l.asked.length+', and for none of them twice',{q:q.asked,w:w.asked});
+   L.say(no.v===null,'TC-DR15l the engine stops after six answers: nothing is kept of the game ('+j(no.v)+')',{});
+   const z=await E.wholeRead([],'w','win',false,async()=>({cp:0})),half=await E.wholeRead(['e4','e5','Ke5'],'w','win',false,async()=>({cp:900}));L.say(!!z&&z.n===0&&z.h===0&&z.e===0&&!!half&&half.h===0,'TC-DR15l a game with no moves, and one whose moves stop fitting the board, have nothing to count and are not asked for again: '+j(z)+', '+j(half),{});}
+
+  // ── m: through the store and back
+  {const v=(await read('colle','w','loss',false,{12:400,18:380,19:-300})).v,back=JSON.parse(JSON.stringify(v));
+   const ok=(x)=>E.wholeKeep(x)===x,bad=[{...back,h:back.h.slice(0,5)},{...back,h:[14,'slept',...back.h.slice(2)]},{...back,o:'0'},{h:0,o:0,e:0},null,{...back,e:[26,10,'x']}];
+   L.say(ok(back)&&j(back)===j(v)&&ok({n:0,h:0,o:0,e:0})&&bad.every(x=>!ok(x)),'TC-DR15m a reading comes back out of the store as it went in, and one that is cut short, has a word of its own or no length is not taken ('+bad.filter(x=>!ok(x)).length+' of '+bad.length+' refused)',{});
+   L.say(j(v).length<200,'TC-DR15m what is kept of a game that got away is '+j(v).length+' letters long (under 200), and of a quiet one '+j((await read('colle','w','draw',false,{})).v).length,{});}
+
+  // ── n: the clock's words
+  {const T=(s)=>E.awayTimed('[White "a"]\n[Termination "'+s+'"]\n\n1. e4 e5'),yes=['sam_rivers won on time','Time forfeit','Game drawn by timeout vs insufficient material'],no=['sam_rivers won by resignation','Normal','timeoutking won by checkmate','sam_rivers won - game abandoned','Game drawn by repetition'];
+   L.say(yes.every(T)&&!no.some(T)&&E.awayTimed('[CTEnded "You ran out of time"]')&&!E.awayTimed('')&&!E.awayTimed('1. e4 {I had no time, lost on time} e5'),'TC-DR15n the clock ended it: "'+yes.join('", "')+'", "You ran out of time"; and not: "'+no.join('", "')+'", nor what a note between the moves says',{});}
+ }
+});
