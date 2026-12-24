@@ -56,6 +56,12 @@ const R=require('../drive/review');
 const K=require('../drive/kept');
 const path=require('path');const fs=require('fs');
 const E=require('../engine-extract');
+// ── TWO ARMS AT A TIME, THE TIMED ONES ALONE [batch 18 QA51, #557] ── this gate read 417 s when it last ran: some twenty browsers one after another, much of it fixed settles
+// with the machine idle. The arms that read a settled screen, or a wait this gate holds and lets go itself, go on gates/drive/stage.js now, two wide, through the same steps and
+// settles: 02, 05, 06, 07, the mate of 08, 09, the two held tables of 10, and 11. The others run one after another when the stage is empty (`alone`): the arms that read every
+// frame (01 and 04) and the ones that tap at a moment they must catch (03, tapped in the half second before the answer; 08, while the king thinks; the seven of 10). No L.say
+// line and no wait is changed. CT_STAGE_SERIAL=1 drives one arm at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});const alone=[];
 const SIZE={kunal761:{geo:'kunal761',n:'375x761'},se:{geo:'se',n:'320x568'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47',n:'812x375 sideways'},w568h320:{geo:'w568h320',n:'568x320 sideways'},w1280h800:{geo:'w1280h800',n:'1280x800'}};
 const GEOS=(process.env.CT_G489_GEOS||'kunal761,se,w812h375,w568h320,w1280h800').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G489_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
@@ -232,7 +238,7 @@ const queen=()=>{const w={};new Function('window',fs.readFileSync(process.env.CT
 const lastOf=(op,n)=>{let g=E.fromFEN(op.fen),m=null;for(const s of op.line.slice(0,n)){m=E.findMoveBySAN(g,s);g=E.makeMove(g,m);}const at=(f,r)=>'abcdefgh'[f]+(8-r);return [at(m.fc,m.fr),at(m.tc,m.tr)];};
 async function ownKing(){
   const op=queen(),N=op.line.length;
-  {const T='TC-LS19-08 '+SIZE[FULL].n+' King and Queen Mate, tapped while the king is thinking: ';const b=await start(FULL,'king');await b.open();
+  alone.push(async()=>{const T='TC-LS19-08 '+SIZE[FULL].n+' King and Queen Mate, tapped while the king is thinking: ';const b=await start(FULL,'king');await b.open();
   try{
     await demoAt(b,'Endgames',KQ,0);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);const s0=await K.seen(b);const [f,t]=lastOf(op,1);
     await b.tapSq(f);const c=await b.sqCenter(t);await b.page.mouse.click(c.x,c.y);
@@ -244,8 +250,8 @@ async function ownKing(){
     await b.move(f,t,900);const n5=await K.until(b,12000,async()=>{const n=await D.noteText(b);return /the king answers/.test(n||'')?n:null;});await b.settle(700);await D.tapAnalyze(b);await boardUp(b,6000);const a2=await at(b);
     L.say(!!n5&&a2.moves.length===2,T+'where his move is taken and answered, once',{note:(n5||'').slice(0,80),moves:a2.moves});
   }catch(e){arm(T,e);}
-  errs(b,T);await b.close();}
-  {const T='TC-LS19-08 '+SIZE[FULL].n+' King and Queen Mate, a run that ended in mate: ';
+  errs(b,T);await b.close();});
+  ST.play('08 the mate',async()=>{const T='TC-LS19-08 '+SIZE[FULL].n+' King and Queen Mate, a run that ended in mate: ';
   const b=await start(FULL,'king-mate',{store:{ct_lessonplace:JSON.stringify({[op.name]:{p:'p',v:'',k:N-1,s:op.line.slice(0,-1),msg:'',h:0,m:0,b:0,f:{K:1,hint:null,stage:1}}})}});await b.open();
   const closed=()=>b.page.evaluate(()=>!document.querySelector('[data-ct="lesson-finish-close"]'));
   try{
@@ -257,7 +263,7 @@ async function ownKing(){
     await D.tapAnalyze(b);await boardUp(b,6000);await b.settle(500);const a=await at(b),s1=await K.seen(b);await goBack(b);await lessonUp(b);await b.settle(500);const s2=await K.seen(b),n2=await D.noteText(b),shut=await closed();
     L.say(a.moves.length===N&&sq(s1)===sq(s0)&&sq(s2)===sq(s0)&&n2===n0&&shut,T+'the board has all its moves, and back it is still mate, with the same note and its card closed',{moves:a.moves.length,of:N,note:(n2||'').slice(0,80),cardClosed:shut,diff:K.diff(s0,s2)});
   }catch(e){arm(T,e);}
-  errs(b,T);await b.close();}
+  errs(b,T);await b.close();});
 }
 
 // ── 10 and 11 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -279,7 +285,7 @@ const tapWhen=(b,when)=>b.page.evaluate((when)=>{const sig=()=>{const g=[...docu
     if((typeof when==='number'?W.saw.length-1===when:w.includes(when))&&e&&!e.disabled){W.tapped=1;W.note=w.slice(0,60);e.click();return;}if(Date.now()-t0<9000)setTimeout(look,10);};look();},when);
 async function waits(){
   const RR=/^Two-Rook Checkmate$/,rr=lesson(RR),SAY='\u2713 Rh5+: the king answers Kc6.';
-  for(const late of [false,true]){const T='TC-LS19-10 '+SIZE[FULL].n+' the Two-Rook Checkmate two moves in, the king ready '+(late?'after':'before')+' he is back: ';
+  for(const late of [false,true])ST.play('10 the king ready '+(late?'after':'before'),async()=>{const T='TC-LS19-10 '+SIZE[FULL].n+' the Two-Rook Checkmate two moves in, the king ready '+(late?'after':'before')+' he is back: ';
     const b=await start(FULL,'wait-'+(late?'after':'before'),{store:{ct_lessonplace:JSON.stringify({[rr.name]:{p:'p',v:'',k:2,s:rr.line.slice(0,2),msg:SAY,h:0,m:0,b:0,f:{K:null,hint:null,stage:0}}})}});await b.ctx.addInitScript(HOLD);await b.ctx.addInitScript(()=>{window.__hold.table=1;});await b.open();
     try{
       await D.openLesson(b,'Endgames',RR,{keep:true});await b.settle(500);const n0=await D.noteText(b),s0=await K.seen(b),kept=await b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem('ct_lessonplace'))[k].msg;}catch(e){return null;}},rr.name);await D.tapAnalyze(b);const a=await boardUp(b,6000);let n1=null;
@@ -292,8 +298,9 @@ async function waits(){
       const [f,t]=squares(rr,3);await b.move(f,t,900);const n3=await answered(b,SAY);
       L.say(!!n3,T+'his next move is taken and answered',{move:f+t,note:(n3||await D.noteText(b)||'').slice(0,80)});
     }catch(e){arm(T,e);}
-    errs(b,T);await b.close();}
+    errs(b,T);await b.close();});
   // and every other wait of every kind of run where the king answers for himself (a line with the book's answers has its own two: TC-LS19-03 and 11)
+  alone.push(async()=>{
   const b=await start(FULL,'waits');await b.ctx.addInitScript(HOLD);await b.open();
   for(const [what,re,his,when] of RUNS){const op=lesson(re),T='TC-LS19-10 '+SIZE[FULL].n+' '+op.name+', tapped while '+what+': ';
     try{
@@ -306,6 +313,7 @@ async function waits(){
       await b.move(next[0],next[1],900);const n4=await answered(b,'its box grows');L.say(!!n4,T+'his next move is taken and answered',{move:next.join(''),note:(n4||await D.noteText(b)||'').slice(0,80)});
     }catch(e){arm(T,e);}}
   errs(b,'TC-LS19-10 '+SIZE[FULL].n+' the other waits: ');await b.close();
+  });
 }
 async function finishes(){
   const TX=/^Traxler Counterattack$/,tx=lesson(TX),N=tx.line.length,place=JSON.stringify({[tx.name]:{p:'p',v:'',k:N-1,msg:'',h:0,m:0,b:1}});
@@ -313,7 +321,7 @@ async function finishes(){
   const toEnd=async(b)=>{await D.openLesson(b,'Gambits',TX,{keep:true});await b.settle(400);await b.page.evaluate(()=>{window.__hold.finish=1;});let g=E.initGame(),m=null;for(const x of tx.line){m=E.findMoveBySAN(g,x);g=E.makeMove(g,m);}const sq=(f,r)=>'abcdefgh'[f]+(8-r);
     await b.move(sq(m.fc,m.fr),sq(m.tc,m.tr),900);const n=await D.noteText(b);if(await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"]');return !!e&&e.dataset.kind!=='bank';}))await b.tapText(/^Keep going$/,{wait:500});if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-finish-close"]')))await b.tapCt('lesson-finish-close',500);return n;};
   const held=(b)=>b.page.evaluate(()=>window.__hold.f.length);
-  {const T='TC-LS19-11 '+SIZE[FULL].n+' the Traxler Counterattack, its finish still to play: ';const b=await start(FULL,'finish',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
+  ST.play('11 the finish',async()=>{const T='TC-LS19-11 '+SIZE[FULL].n+' the Traxler Counterattack, its finish still to play: ';const b=await start(FULL,'finish',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
   try{
     const n0=await toEnd(b),h=await held(b);await b.settle(3000);const s0=await K.seen(b);await D.tapAnalyze(b);const a=await boardUp(b,6000),s1=await K.seen(b);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const a1=await at(b),s2=await K.seen(b);
     L.say(/Complete!.*Watch how it finishes/.test(n0||'')&&h>0&&!!a&&a.moves.length===N,T+'DENOMINATOR the line is played, its finish is due, and the board has its '+N+' moves',{note:(n0||'').slice(0,90),held:h,moves:a&&a.moves.length});
@@ -321,17 +329,17 @@ async function finishes(){
     await goBack(b);await lessonUp(b);const on=await K.until(b,6000,async()=>sq(await K.seen(b))!==sq(s0));await b.settle(3000);await D.tapAnalyze(b);await boardUp(b,6000);await b.settle(400);const a2=await at(b);
     L.say(!!on&&a2.moves.length>N&&/#$/.test(a2.moves[a2.moves.length-1]||''),T+'back at the lesson the finish goes on to the mate',{went:!!on,last:a2.moves.slice(N-1)});
   }catch(e){arm(T,e);}
-  errs(b,T);await b.close();}
+  errs(b,T);await b.close();});
   // a puzzle's finish is played out the same way (#358; the puzzle is gate 375's, g56 of the first rank (number 57 until batch 18 PZ24): Rxe6, and after the answer Qxg6+)
   const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.locator('[data-ct="pz-go-num"]').first().fill(String(require('../drive/puzzles').place('g56').n));await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
-  for(const [what,go] of [['the Traxler Counterattack',async(b)=>{const n=await toEnd(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);return /Watch how it finishes/.test(n||'');}],['a puzzle solved two moves before mate',async(b)=>{const w=await puzzle(b);await b.tapCt('pz-back',300);/* the Journey, where the tab bar has Home */return /Next puzzle|Solved|solved|Nicely|nicely|mate/.test(w);}]]){
+  for(const [what,go] of [['the Traxler Counterattack',async(b)=>{const n=await toEnd(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);return /Watch how it finishes/.test(n||'');}],['a puzzle solved two moves before mate',async(b)=>{const w=await puzzle(b);await b.tapCt('pz-back',300);/* the Journey, where the tab bar has Home */return /Next puzzle|Solved|solved|Nicely|nicely|mate/.test(w);}]])ST.play('11 '+what,async()=>{
     const T='TC-LS19-11 '+SIZE[FULL].n+' '+what+', its finish still to play, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
   try{
     await K.clockGame(b,{pp:1});for(const [f,t] of [['e2','e4'],['c7','c5'],['g1','f3']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);const done=await go(b),h=await held(b);await b.page.evaluate(()=>{window.__stay=1;});/* from here on: the driver may load the page on its way to the puzzle */await b.home();await b.settle(400);await K.tapRow(b,700);const g1=await K.seen(b),stay=await b.page.evaluate(()=>window.__stay===1);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const g2=await K.seen(b);await b.move('d7','d6',500);const k=await K.rec(b);
     L.say(done&&h>0&&stay&&K.same(g0,g1),T+'DENOMINATOR the finish is due, and Home gives his game back, the page never loaded again',{done,held:h,stay,diff:K.diff(g0,g1)});
     L.say(K.same(g0,g2)&&!!k&&k.mv&&k.mv.length===4,T+'the finish does not touch it, and his next move is the fourth',{diff:K.diff(g0,g2),moves:k&&k.mv&&k.mv.length});
   }catch(e){arm(T,e);}
-  errs(b,T);await b.close();}
+  errs(b,T);await b.close();});
 }
 
 // ── 09 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -348,15 +356,19 @@ async function listBehind(){
 }
 
 L.run(async()=>{
-  if(runs('demo'))for(const g of GEOS)await walkthrough(g);
-  if(runs('practice')){await practice();await finished();}
-  if(runs('answer'))await beforeTheAnswer();
-  if(runs('endgame'))await endgame();
-  if(runs('door'))await otherDoor();
-  if(runs('behind'))await behind();
-  if(runs('drill'))await drillCard();
+  await L.serve();   // two first launches at once would each start the bundle's server
+  // each of these puts its arms in line: on the stage, or behind it in `alone`
+  if(runs('demo'))for(const g of GEOS)alone.push(()=>walkthrough(g));
+  if(runs('practice')){ST.play('02 practice',practice);ST.play('02 finished',finished);}
+  if(runs('answer'))alone.push(beforeTheAnswer);
+  if(runs('endgame'))alone.push(endgame);
+  if(runs('door'))ST.play('05 the other door',otherDoor);
+  if(runs('behind'))ST.play('06 a review behind',behind);
+  if(runs('drill'))ST.play('07 the drill card',drillCard);
   if(runs('king'))await ownKing();
-  if(runs('list'))await listBehind();
+  if(runs('list'))ST.play('09 the list behind',listBehind);
   if(runs('waits'))await waits();
   if(runs('finish'))await finishes();
+  await ST.all();
+  for(const arms of alone)await arms();   // one browser on the machine, in the order they always ran in
 },'489-a-lesson-analysis-opens-at-its-move-and-goes-back');
