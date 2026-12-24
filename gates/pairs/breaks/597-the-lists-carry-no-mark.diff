@@ -1,13 +1,9 @@
 diff --git a/index.html b/index.html
-index 4ae2bb75..f4e8b379 100644
+index 4a14e48..f1fa5d3 100644
 --- a/index.html
 +++ b/index.html
-@@ -502,7 +502,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-       C._friendsWatch=function(cb){
-         const u=auth.currentUser; if(!u){ if(typeof cb==='function') cb({incoming:[],friends:[]}); return function(){}; }
-         let inc=[],fri=[], kI=false,kF=false, sI=false,sF=false, gone=false, timer=0;
--        const emit=function(){ if(gone||typeof cb!=='function') return; const o={incoming:inc.slice(),friends:fri.slice()}; if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
-+        const emit=function(){ if(gone||typeof cb!=='function') return; const o={incoming:inc.slice(),friends:fri.slice()}; cb(o); };
+@@ -573,3 +573,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           return {friends:fr, incoming:inc.filter(function(x){ if(by[x.from]||at[x.from]!==undefined) return false; by[x.from]=1; return true; })}; };
+-        const emit=function(){ if(gone||typeof cb!=='function') return; const o=once(); if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
++        const emit=function(){ if(gone||typeof cb!=='function') return; const o=once(); cb(o); };
          const qI=query(collection(db,'friendReqs'),where('to','==',u.uid)), qF=query(collection(db,'friends'),where('users','array-contains',u.uid));
-         const mem=function(sn){ return !!(sn&&sn.metadata&&sn.metadata.fromCache===true); };
-         const readI=function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); if(mem(sn)) sI=true; else kI=true; };

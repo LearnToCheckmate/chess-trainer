@@ -1,0 +1,37 @@
+{
+ "job": "two-friends-who-both-tap-accept-are-friends-once-2026-12-23--the-app",
+ "about": "ON10 (#557, batch 18 B1; the final read's ACCOUNT3-3), THE APP'S HALF: block a of gate 598 (CT_G598_ONLY=a), the app with a stand-in account in the bridge's place (window.CTCloud) at 375x761. A username typed and Add sends one request and says it was sent; when the bridge answers that it accepted that player's own waiting request the sheet says so; two taps on Add half a second apart, while the first is on its way, send one request and the sheet does not say that one is already pending. NOT COVERED: the bridge itself (the first file) and the rest of the Friends sheet (gate 428).",
+ "gate": "gates/regress/598-two-friends-who-both-tap-accept-are-friends-once.js",
+ "env": {
+  "CT_G598_ONLY": "a"
+ },
+ "checks": [
+  "TC-ON10"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 TC-ON10"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sheet-says-sent-for-an-accept",
+   "patch": "breaks/598-the-sheet-says-sent-for-an-accept.diff",
+   "why": "the sheet does not read the bridge's answer: it says \"Request sent. They need to accept it.\" when the two are friends already",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-second-tap-on-add-goes",
+   "patch": "breaks/598-a-second-tap-on-add-goes.diff",
+   "why": "a second tap on Add while the first is on its way asks again, and the sheet ends on \"You already have a pending request to them.\" for the player's first request",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

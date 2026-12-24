@@ -1,13 +1,9 @@
 diff --git a/index.html b/index.html
-index 4ae2bb75..501a5f3b 100644
+index 4a14e48..a58c9eb 100644
 --- a/index.html
 +++ b/index.html
-@@ -507,7 +507,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-         const mem=function(sn){ return !!(sn&&sn.metadata&&sn.metadata.fromCache===true); };
-         const readI=function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); if(mem(sn)) sI=true; else kI=true; };
-         const readF=function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); if(mem(sn)) sF=true; else kF=true; };
+@@ -578,3 +578,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         const readF=function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); _frSeen=fri; if(mem(sn)) sF=true; else kF=true; };
 -        const _frAsk=function(){ if(gone||(kI&&kF)){ if(timer){ clearTimeout(timer); timer=0; } return; } if(timer) return;
 +        const _frAsk=function(){ if(true){ if(timer){ clearTimeout(timer); timer=0; } return; } if(timer) return;
            timer=setTimeout(async function(){ timer=0; if(gone||(kI&&kF)) return; let got=false;
-             try{ if(!kI){ const sn=await getDocs(qI); if(!gone&&!mem(sn)){ readI(sn); got=true; } } if(!gone&&!kF){ const sn=await getDocs(qF); if(!gone&&!mem(sn)){ readF(sn); got=true; } } }catch(e){}
-             if(gone) return; if(got) emit(); _frAsk(); }, 3000); };
