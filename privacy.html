@@ -68,7 +68,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li><strong>Not synced.</strong> These stay on this device:
 <ul data-list="device">
 <li data-device="acctgames">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
-<li data-device="ct_pasted">The games you paste into Review. The app cannot fetch these again.</li>
+<li data-device="ct_pasted">The games you paste into Review, and the last 30 games you finish here: against the computer, in Pass &amp; Play or online. The app cannot fetch these again.</li>
 <li data-device="ct_keptgame">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
 <li data-device="ct_evalcache ct_anapart ct_acctwait">Your game reviews (the engine's work, move by move).</li>
 <li data-device="ct_askwhy">The questions you ask with Ask why in a review, and the answers.</li>
@@ -112,7 +112,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p>Cloud data is protected by database access rules: your synced progress is readable only by you, a game only by its two players, and a call only by the two players in it. No method of storage or transmission is perfectly secure.</p>
 
 <h2>Signing out on a shared device</h2>
-<p>When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and game reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The games you pasted and the game you are in the middle of are only on the device too, and once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
+<p>When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and game reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The games you pasted and the game you are in the middle of are only on the device too, and so are the games you finished here; once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
 
 <h2>Deleting your account</h2>
 <p>In the app, open <strong>Account</strong> and tap <strong>Delete account</strong>. After Google confirms it is you, the app deletes your synced data, your Quick match and Play nearby entries, your friend requests and friendships, your username, the tournaments you host and your entries in others, the call records of your games and any game invites nobody has accepted; it replaces your name and photo with "Deleted player" and removes your chat lines in your other games (the moves and results stay for your opponents); then it deletes your sign-in account, and clears the device. If you have Pro, cancel it first in Manage subscription. Stripe keeps billing records it must keep by law. See <a href="./delete-account.html">Delete account</a>. You can also ask us at <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>

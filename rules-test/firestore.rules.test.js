@@ -163,6 +163,20 @@ test('friends: requests under your own uid; a friendship only from a pending req
   await assertSucceeds(getDocs(query(collection(as('u-a'), 'friends'), where('users', 'array-contains', 'u-a'))));
   await assertFails(getDocs(query(collection(as('u-x'), 'friends'), where('users', 'array-contains', 'u-a'))));
 });
+// ON10 (batch 18, jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23): the app names a pair's one friendship by the two IDs and a request by its sender and its receiver,
+// and leans on these refusals: the second of two writes that cross is an update, which nobody may make. Written, NOT RUN here (no emulator); gate 598 drives index.html's own bridge
+// against a function that models these two blocks, and its TC-ON10q checks the rules TEXT.
+test('friends: two Accepts that cross make one friendship; a request is not sent twice; each end may clear a request', async () => {
+  const F = (from, me) => ({users: [from, me], names: {[from]: from === 'u-a' ? 'A' : 'B', [me]: me === 'u-a' ? 'A' : 'B'}, at: 1, req: from + '_' + me});
+  await assertSucceeds(setDoc(doc(as('u-a'), 'friendReqs/u-a_u-b'), {from: 'u-a', fromName: 'A', to: 'u-b', status: 'pending', at: 1}));
+  await assertFails(setDoc(doc(as('u-a'), 'friendReqs/u-a_u-b'), {from: 'u-a', fromName: 'A', to: 'u-b', status: 'pending', at: 2}));   // a second tap
+  await assertSucceeds(setDoc(doc(as('u-b'), 'friendReqs/u-b_u-a'), {from: 'u-b', fromName: 'B', to: 'u-a', status: 'pending', at: 1}));
+  await assertSucceeds(setDoc(doc(as('u-b'), 'friends/u-a_u-b'), F('u-a', 'u-b')));                                                     // B accepts A's request
+  await assertFails(setDoc(doc(as('u-a'), 'friends/u-a_u-b'), F('u-b', 'u-a')));                                                        // A accepts B's in the same moment
+  await assertSucceeds(deleteDoc(doc(as('u-b'), 'friendReqs/u-a_u-b')));                                                                // each request is cleared by either end
+  await assertSucceeds(deleteDoc(doc(as('u-b'), 'friendReqs/u-b_u-a')));
+  await assertFails(deleteDoc(doc(as('u-a'), 'friendReqs/u-b_u-a')));                                                                   // gone already: refused, and the app passes over it
+});
 
 // ── usernames (ON4, batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the @username a friend is added by.
 // usernames/{handle} = {uid, at}; the id is the username, 3 to 20 of a-z, 0-9 and underscore. Written, NOT RUN here (no emulator in the
