@@ -1,0 +1,297 @@
+# host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
+# Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
+# 294 files, 12284 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	68703	page	the app's page
+app.js	2374192	ask	the app
+sw.js	10662	ask	the worker: no connection, and a new build whole or not at all
+manifest.webmanifest	789	ask	the name and icon on a Home Screen
+icon-192.png	4270	ask	the icon
+icon-512.png	8556	ask	the icon
+apple-touch-icon.png	3976	ask	the icon
+lessons.js	292173	ask	the lessons
+support.html	6811	page	a page of text
+privacy.html	30795	page	a page of text
+terms.html	7294	page	a page of text
+refund.html	4469	page	a page of text
+delete-account.html	9074	page	a page of text
+licenses.html	51438	page	a page of text
+great-games.js	29790	ask	the great games, when their page is opened
+stockfish-18-lite-single.js	20670	year	the engine
+stockfish-18-lite-single.wasm	7295411	year	the engine
+board-reader-1.js	1014291	year	the board reader, at the first photo
+flags/ad.png	1120	ask	a flag beside a player's name
+flags/ae.png	186	ask	a flag beside a player's name
+flags/af.png	1149	ask	a flag beside a player's name
+flags/ag.png	1311	ask	a flag beside a player's name
+flags/ai.png	1807	ask	a flag beside a player's name
+flags/al.png	1105	ask	a flag beside a player's name
+flags/am.png	169	ask	a flag beside a player's name
+flags/ao.png	942	ask	a flag beside a player's name
+flags/aq.png	1068	ask	a flag beside a player's name
+flags/ar.png	625	ask	a flag beside a player's name
+flags/as.png	1743	ask	a flag beside a player's name
+flags/at.png	167	ask	a flag beside a player's name
+flags/au.png	1976	ask	a flag beside a player's name
+flags/aw.png	654	ask	a flag beside a player's name
+flags/ax.png	307	ask	a flag beside a player's name
+flags/az.png	685	ask	a flag beside a player's name
+flags/ba.png	1518	ask	a flag beside a player's name
+flags/bb.png	693	ask	a flag beside a player's name
+flags/bd.png	805	ask	a flag beside a player's name
+flags/be.png	170	ask	a flag beside a player's name
+flags/bf.png	755	ask	a flag beside a player's name
+flags/bg.png	169	ask	a flag beside a player's name
+flags/bh.png	291	ask	a flag beside a player's name
+flags/bi.png	1721	ask	a flag beside a player's name
+flags/bj.png	197	ask	a flag beside a player's name
+flags/bl.png	163	ask	a flag beside a player's name
+flags/bm.png	2171	ask	a flag beside a player's name
+flags/bn.png	2070	ask	a flag beside a player's name
+flags/bo.png	734	ask	a flag beside a player's name
+flags/bq.png	171	ask	a flag beside a player's name
+flags/br.png	2176	ask	a flag beside a player's name
+flags/bs.png	845	ask	a flag beside a player's name
+flags/bt.png	2390	ask	a flag beside a player's name
+flags/bv.png	302	ask	a flag beside a player's name
+flags/bw.png	175	ask	a flag beside a player's name
+flags/by.png	1566	ask	a flag beside a player's name
+flags/bz.png	3288	ask	a flag beside a player's name
+flags/ca.png	840	ask	a flag beside a player's name
+flags/cc.png	1128	ask	a flag beside a player's name
+flags/cd.png	965	ask	a flag beside a player's name
+flags/cf.png	486	ask	a flag beside a player's name
+flags/cg.png	317	ask	a flag beside a player's name
+flags/ch.png	275	ask	a flag beside a player's name
+flags/ci.png	172	ask	a flag beside a player's name
+flags/ck.png	2136	ask	a flag beside a player's name
+flags/cl.png	471	ask	a flag beside a player's name
+flags/cm.png	412	ask	a flag beside a player's name
+flags/cn.png	711	ask	a flag beside a player's name
+flags/co.png	182	ask	a flag beside a player's name
+flags/cp.png	163	ask	a flag beside a player's name
+flags/cr.png	190	ask	a flag beside a player's name
+flags/cu.png	1081	ask	a flag beside a player's name
+flags/cv.png	991	ask	a flag beside a player's name
+flags/cw.png	549	ask	a flag beside a player's name
+flags/cx.png	1382	ask	a flag beside a player's name
+flags/cy.png	1184	ask	a flag beside a player's name
+flags/cz.png	428	ask	a flag beside a player's name
+flags/de.png	161	ask	a flag beside a player's name
+flags/dg.png	4717	ask	a flag beside a player's name
+flags/dj.png	580	ask	a flag beside a player's name
+flags/dk.png	232	ask	a flag beside a player's name
+flags/dm.png	1473	ask	a flag beside a player's name
+flags/do.png	557	ask	a flag beside a player's name
+flags/dz.png	940	ask	a flag beside a player's name
+flags/ec.png	2629	ask	a flag beside a player's name
+flags/ee.png	166	ask	a flag beside a player's name
+flags/eg.png	634	ask	a flag beside a player's name
+flags/eh.png	927	ask	a flag beside a player's name
+flags/er.png	2023	ask	a flag beside a player's name
+flags/es.png	1009	ask	a flag beside a player's name
+flags/et.png	1137	ask	a flag beside a player's name
+flags/eu.png	941	ask	a flag beside a player's name
+flags/fi.png	245	ask	a flag beside a player's name
+flags/fj.png	2111	ask	a flag beside a player's name
+flags/fk.png	2634	ask	a flag beside a player's name
+flags/fm.png	883	ask	a flag beside a player's name
+flags/fo.png	340	ask	a flag beside a player's name
+flags/fr.png	163	ask	a flag beside a player's name
+flags/ga.png	167	ask	a flag beside a player's name
+flags/gb.png	2240	ask	a flag beside a player's name
+flags/gd.png	1842	ask	a flag beside a player's name
+flags/ge.png	488	ask	a flag beside a player's name
+flags/gf.png	163	ask	a flag beside a player's name
+flags/gg.png	572	ask	a flag beside a player's name
+flags/gh.png	497	ask	a flag beside a player's name
+flags/gi.png	1700	ask	a flag beside a player's name
+flags/gl.png	790	ask	a flag beside a player's name
+flags/gm.png	190	ask	a flag beside a player's name
+flags/gn.png	159	ask	a flag beside a player's name
+flags/gp.png	163	ask	a flag beside a player's name
+flags/gq.png	928	ask	a flag beside a player's name
+flags/gr.png	207	ask	a flag beside a player's name
+flags/gs.png	3175	ask	a flag beside a player's name
+flags/gt.png	900	ask	a flag beside a player's name
+flags/gu.png	1898	ask	a flag beside a player's name
+flags/gw.png	535	ask	a flag beside a player's name
+flags/gy.png	1950	ask	a flag beside a player's name
+flags/hk.png	1325	ask	a flag beside a player's name
+flags/hm.png	1976	ask	a flag beside a player's name
+flags/hn.png	501	ask	a flag beside a player's name
+flags/hr.png	1180	ask	a flag beside a player's name
+flags/ht.png	738	ask	a flag beside a player's name
+flags/hu.png	168	ask	a flag beside a player's name
+flags/ic.png	166	ask	a flag beside a player's name
+flags/id.png	169	ask	a flag beside a player's name
+flags/ie.png	165	ask	a flag beside a player's name
+flags/il.png	939	ask	a flag beside a player's name
+flags/im.png	1709	ask	a flag beside a player's name
+flags/in.png	635	ask	a flag beside a player's name
+flags/io.png	4717	ask	a flag beside a player's name
+flags/iq.png	599	ask	a flag beside a player's name
+flags/ir.png	1615	ask	a flag beside a player's name
+flags/is.png	266	ask	a flag beside a player's name
+flags/it.png	170	ask	a flag beside a player's name
+flags/je.png	1917	ask	a flag beside a player's name
+flags/jm.png	970	ask	a flag beside a player's name
+flags/jo.png	502	ask	a flag beside a player's name
+flags/jp.png	710	ask	a flag beside a player's name
+flags/ke.png	1133	ask	a flag beside a player's name
+flags/kg.png	1175	ask	a flag beside a player's name
+flags/kh.png	1230	ask	a flag beside a player's name
+flags/ki.png	2596	ask	a flag beside a player's name
+flags/km.png	1264	ask	a flag beside a player's name
+flags/kn.png	1498	ask	a flag beside a player's name
+flags/kp.png	893	ask	a flag beside a player's name
+flags/kr.png	2257	ask	a flag beside a player's name
+flags/kw.png	388	ask	a flag beside a player's name
+flags/ky.png	2943	ask	a flag beside a player's name
+flags/kz.png	2241	ask	a flag beside a player's name
+flags/la.png	626	ask	a flag beside a player's name
+flags/lb.png	1240	ask	a flag beside a player's name
+flags/lc.png	1020	ask	a flag beside a player's name
+flags/li.png	757	ask	a flag beside a player's name
+flags/lk.png	1637	ask	a flag beside a player's name
+flags/lr.png	591	ask	a flag beside a player's name
+flags/ls.png	647	ask	a flag beside a player's name
+flags/lt.png	177	ask	a flag beside a player's name
+flags/lu.png	169	ask	a flag beside a player's name
+flags/lv.png	164	ask	a flag beside a player's name
+flags/ly.png	577	ask	a flag beside a player's name
+flags/ma.png	531	ask	a flag beside a player's name
+flags/mc.png	171	ask	a flag beside a player's name
+flags/md.png	2014	ask	a flag beside a player's name
+flags/me.png	1814	ask	a flag beside a player's name
+flags/mf.png	163	ask	a flag beside a player's name
+flags/mg.png	180	ask	a flag beside a player's name
+flags/mh.png	2306	ask	a flag beside a player's name
+flags/mk.png	1659	ask	a flag beside a player's name
+flags/ml.png	171	ask	a flag beside a player's name
+flags/mm.png	928	ask	a flag beside a player's name
+flags/mn.png	911	ask	a flag beside a player's name
+flags/mo.png	1217	ask	a flag beside a player's name
+flags/mp.png	3102	ask	a flag beside a player's name
+flags/mq.png	456	ask	a flag beside a player's name
+flags/mr.png	993	ask	a flag beside a player's name
+flags/ms.png	2100	ask	a flag beside a player's name
+flags/mt.png	746	ask	a flag beside a player's name
+flags/mu.png	201	ask	a flag beside a player's name
+flags/mv.png	611	ask	a flag beside a player's name
+flags/mw.png	957	ask	a flag beside a player's name
+flags/mx.png	800	ask	a flag beside a player's name
+flags/my.png	1035	ask	a flag beside a player's name
+flags/mz.png	1006	ask	a flag beside a player's name
+flags/na.png	1665	ask	a flag beside a player's name
+flags/nc.png	1425	ask	a flag beside a player's name
+flags/ne.png	443	ask	a flag beside a player's name
+flags/nf.png	1339	ask	a flag beside a player's name
+flags/ng.png	169	ask	a flag beside a player's name
+flags/ni.png	674	ask	a flag beside a player's name
+flags/nl.png	171	ask	a flag beside a player's name
+flags/no.png	347	ask	a flag beside a player's name
+flags/np.png	1616	ask	a flag beside a player's name
+flags/nr.png	733	ask	a flag beside a player's name
+flags/nu.png	1635	ask	a flag beside a player's name
+flags/nz.png	1648	ask	a flag beside a player's name
+flags/om.png	638	ask	a flag beside a player's name
+flags/pa.png	743	ask	a flag beside a player's name
+flags/pc.png	1496	ask	a flag beside a player's name
+flags/pe.png	168	ask	a flag beside a player's name
+flags/pf.png	1367	ask	a flag beside a player's name
+flags/pg.png	1448	ask	a flag beside a player's name
+flags/ph.png	1457	ask	a flag beside a player's name
+flags/pk.png	792	ask	a flag beside a player's name
+flags/pl.png	171	ask	a flag beside a player's name
+flags/pm.png	163	ask	a flag beside a player's name
+flags/pn.png	2937	ask	a flag beside a player's name
+flags/pr.png	1013	ask	a flag beside a player's name
+flags/ps.png	427	ask	a flag beside a player's name
+flags/pt.png	1220	ask	a flag beside a player's name
+flags/pw.png	722	ask	a flag beside a player's name
+flags/py.png	615	ask	a flag beside a player's name
+flags/qa.png	275	ask	a flag beside a player's name
+flags/re.png	163	ask	a flag beside a player's name
+flags/ro.png	172	ask	a flag beside a player's name
+flags/rs.png	1720	ask	a flag beside a player's name
+flags/ru.png	169	ask	a flag beside a player's name
+flags/rw.png	721	ask	a flag beside a player's name
+flags/sa.png	1577	ask	a flag beside a player's name
+flags/sb.png	1337	ask	a flag beside a player's name
+flags/sc.png	741	ask	a flag beside a player's name
+flags/sd.png	514	ask	a flag beside a player's name
+flags/se.png	190	ask	a flag beside a player's name
+flags/sg.png	781	ask	a flag beside a player's name
+flags/sh.png	2240	ask	a flag beside a player's name
+flags/si.png	701	ask	a flag beside a player's name
+flags/sj.png	346	ask	a flag beside a player's name
+flags/sk.png	991	ask	a flag beside a player's name
+flags/sl.png	164	ask	a flag beside a player's name
+flags/sm.png	1820	ask	a flag beside a player's name
+flags/sn.png	572	ask	a flag beside a player's name
+flags/so.png	587	ask	a flag beside a player's name
+flags/sr.png	545	ask	a flag beside a player's name
+flags/ss.png	1152	ask	a flag beside a player's name
+flags/st.png	847	ask	a flag beside a player's name
+flags/sv.png	698	ask	a flag beside a player's name
+flags/sx.png	1326	ask	a flag beside a player's name
+flags/sy.png	597	ask	a flag beside a player's name
+flags/sz.png	1761	ask	a flag beside a player's name
+flags/tc.png	2311	ask	a flag beside a player's name
+flags/td.png	176	ask	a flag beside a player's name
+flags/tf.png	1062	ask	a flag beside a player's name
+flags/tg.png	533	ask	a flag beside a player's name
+flags/th.png	209	ask	a flag beside a player's name
+flags/tj.png	764	ask	a flag beside a player's name
+flags/tk.png	1095	ask	a flag beside a player's name
+flags/tl.png	1314	ask	a flag beside a player's name
+flags/tm.png	2122	ask	a flag beside a player's name
+flags/tn.png	1182	ask	a flag beside a player's name
+flags/to.png	312	ask	a flag beside a player's name
+flags/tr.png	1017	ask	a flag beside a player's name
+flags/tt.png	1592	ask	a flag beside a player's name
+flags/tv.png	2206	ask	a flag beside a player's name
+flags/tw.png	826	ask	a flag beside a player's name
+flags/tz.png	1038	ask	a flag beside a player's name
+flags/ua.png	170	ask	a flag beside a player's name
+flags/ug.png	795	ask	a flag beside a player's name
+flags/um.png	1687	ask	a flag beside a player's name
+flags/un.png	1585	ask	a flag beside a player's name
+flags/us.png	1687	ask	a flag beside a player's name
+flags/uy.png	1084	ask	a flag beside a player's name
+flags/uz.png	714	ask	a flag beside a player's name
+flags/va.png	1111	ask	a flag beside a player's name
+flags/vc.png	737	ask	a flag beside a player's name
+flags/ve.png	680	ask	a flag beside a player's name
+flags/vg.png	2731	ask	a flag beside a player's name
+flags/vi.png	3209	ask	a flag beside a player's name
+flags/vn.png	706	ask	a flag beside a player's name
+flags/vu.png	1754	ask	a flag beside a player's name
+flags/wf.png	163	ask	a flag beside a player's name
+flags/ws.png	711	ask	a flag beside a player's name
+flags/xk.png	1280	ask	a flag beside a player's name
+flags/ye.png	174	ask	a flag beside a player's name
+flags/yt.png	163	ask	a flag beside a player's name
+flags/za.png	1605	ask	a flag beside a player's name
+flags/zm.png	675	ask	a flag beside a player's name
+flags/zw.png	1317	ask	a flag beside a player's name
+flags/gb-eng.png	196	ask	a flag beside a player's name
+flags/gb-sct.png	984	ask	a flag beside a player's name
+flags/gb-wls.png	3416	ask	a flag beside a player's name
+og-card.png	268692	ask	the picture a shared link shows
+site/index.html	10433	page	the front page
+site/pics/review.webp	44176	year	a picture of the front page
+site/pics/summary.webp	32274	year	a picture of the front page
+site/pics/puzzle.webp	19466	year	a picture of the front page
+site/pics/lesson.webp	34914	year	a picture of the front page
+site/pics/play.webp	28444	year	a picture of the front page
+store/forms/reviewers.html	4680	page	a page for the stores' reviewers, who have its address
+store/forms/pics/online-start.jpg	127078	ask	a picture on it
+store/forms/pics/online-game.jpg	118816	ask	a picture on it
+store/forms/pics/chat.jpg	104685	ask	a picture on it
+store/forms/pics/friends.jpg	80399	ask	a picture on it
+store/forms/pics/nearby.jpg	50111	ask	a picture on it
+store/forms/pics/tournaments.jpg	50483	ask	a picture on it
+store/forms/pics/account.jpg	105525	ask	a picture on it
+404.html	1063	page	for an address that is not there
+_headers	1753	-	for the host: how long each file may be kept

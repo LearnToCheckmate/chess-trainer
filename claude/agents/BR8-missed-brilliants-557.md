@@ -2,7 +2,7 @@
 
 Job `show-where-a-brilliant-move-was-available-and-the-player-did-not-play-it-2026-10-11` (batch 18, seat B6, build #557). Measurement and a drafted question only: nothing in the app changes here.
 
-A game goes by a number here ("game 7" is the 7th of the 42 reviewed games, in the order of their chess.com numbers), with no names and no dates. The lists game by game and the raw outputs are not kept in the public repository; section 8 says how to make them again.
+A game goes by a number here ("game 7" is the 7th of the 42 reviewed games, in the order of their chess.com numbers), with no names and no dates. The lists game by game and the raw outputs are not kept in the repository; section 8 says how to make them again.
 
 ## In short
 

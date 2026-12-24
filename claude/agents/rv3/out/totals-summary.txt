@@ -81,4 +81,4 @@ RV3 summary tables. Command: node tables.js (claude/agents/rv3). Inputs: reading
 
 9. THE REPO'S COPY OF THE PANELS (gates/fixtures/chesscom-panels.json, 32 rows): readAt is the time of the counts it carries on 22 rows, another reading's time on 10, no match 0 (out/fixture-check.txt).
 10. GAMES WHOSE LATEST PANEL SHOWS A BLUNDER COUNT DIFFERENT FROM THE 10 NOV MOVE-BY-MOVE READING: 11 of the 18 read again since, 15 sides
-(totals only: the lines game by game are not kept in the public repository)
+(totals only: the lines game by game are not kept in the repository)

@@ -1,0 +1,78 @@
+{
+ "job": "the-app-is-served-from-its-own-place-and-the-code-goes-private-2026-12-24",
+ "about": "WB15 (batch 18, B29): the app is served out of one folder that holds only what a phone loads, by Cloudflare at an address of his own; the repository goes private and a small public one keeps today's address alive. All of it off until app-settings.json has the new address. Gate 614's TC-WB15 lines: in node the folder itself (made by the four fields of the steps page, against the list host/files.tsv; nothing of his in it, read by a search; the same programs without our remarks), what the host answers by Cloudflare's own rules (gates/drive/place.js), the worker over those answers, signing in, the switch on in a trial, the small repository and the command that fills it, the steps page, and the words nothing may say. On his phone 375x761: the app out of the folder, with no connection, a new build, Google's window, and the hand over between the two hosts with their workers, from a browser and from a Home Screen; the steps page and the 404 page there and at 320x568. NOT IN THIS FILE, said rather than implied: Cloudflare, GitHub, Firebase and Google themselves, Safari, a real icon. THE PAGE SITUATIONS HAVE NOT BEEN RUN BY THEIR SEAT (no test ran in a browser before the last job of the batch was built, 24 Dec): which of them each break reddens is the old seat's reading of the code; the node situation was tried, break by break.",
+ "gate": "gates/regress/614-the-app-is-served-from-its-own-place.js",
+ "env": {},
+ "checks": [
+  "TC-WB15"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the folder in node",
+   "match": "^node: .*TC-WB15"
+  },
+  {
+   "name": "the app out of the folder",
+   "match": "^kunal761 (app|sign in): .*TC-WB15"
+  },
+  {
+   "name": "the hand over between the two hosts",
+   "match": "^kunal761 move: .*TC-WB15"
+  },
+  {
+   "name": "the two pages on his phone 375x761",
+   "match": "^kunal761 pages: .*TC-WB15"
+  },
+  {
+   "name": "the two pages at 320x568",
+   "match": "^se pages: .*TC-WB15"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-worker-keeps-what-was-sent-on",
+   "patch": "breaks/614-the-worker-keeps-what-was-sent-on.diff",
+   "why": "the host sends /index.html on to /, the worker keeps that answer as it came, and a browser opens no page from it: from the second opening on the app does not open",
+   "mustFailIn": [
+    "the folder in node",
+    "the app out of the folder"
+   ]
+  },
+  {
+   "name": "our-remarks-go-along",
+   "patch": "breaks/614-our-remarks-go-along.diff",
+   "why": "the pages go to the host with what we wrote beside their lines: jobs, tests, his words",
+   "mustFailIn": [
+    "the folder in node"
+   ]
+  },
+  {
+   "name": "a-file-nobody-has-looked-at-gets-in",
+   "patch": "breaks/614-a-file-nobody-has-looked-at-gets-in.diff",
+   "why": "whatever a list of the worker names goes to the host, on the list or not",
+   "mustFailIn": [
+    "the folder in node"
+   ]
+  },
+  {
+   "name": "a-header-parts-the-two-windows",
+   "patch": "breaks/614-a-header-parts-the-two-windows.diff",
+   "why": "a header that is often advised cuts the new page off from the old one that hands the progress over, and Google's window from the app: nobody can sign in and nothing comes along",
+   "mustFailIn": [
+    "the folder in node",
+    "the app out of the folder",
+    "the hand over between the two hosts"
+   ]
+  },
+  {
+   "name": "the-project-is-closed-before-the-small-one-is-there",
+   "patch": "breaks/614-the-project-is-closed-before-the-small-one-is-there.diff",
+   "why": "the steps have him close the project first, so today's address answers nobody until the small one is made",
+   "mustFailIn": [
+    "the folder in node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -2,7 +2,7 @@
 
 Job `reverse-engineer-chesscoms-brilliant-and-great-rules-2026-12-19` (batch 18, seat B6, build #557). Measurement and write-up only: nothing in the app's grading changes here. A change to the rule goes to the Desk for his pick first.
 
-A game goes by a number here ("game 7" is the 7th of the 42 reviewed games, in the order of their chess.com numbers), with no names and no dates. The raw lists, move by move, are not kept in the public repository; the tables of totals and the engine's numbers are (Sources).
+A game goes by a number here ("game 7" is the 7th of the 42 reviewed games, in the order of their chess.com numbers), with no names and no dates. The raw lists, move by move, are not kept in the repository; the tables of totals and the engine's numbers are (Sources).
 
 ## In short
 

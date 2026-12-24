@@ -130,7 +130,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Under <b>Website URLs</b> give the website's address, and this return address: https://chess-trainer-d3664.firebaseapp.com/__/auth/handler</li>
 <li>Open <b>Keys</b>, tap the plus, tick <b>Sign in with Apple</b> and choose the same app. Download the key. That works only once. Keep it in your password manager.</li>
 <li>At console.firebase.google.com open <b>Authentication</b>, then <b>Sign-in method</b>, and switch on <b>Apple</b>. Type the Services ID, your team ID, the key's ID and the key itself.</li>
-<li>Never put the key in a file of the project. The project is public.</li>
+<li>Never put the key in a file of the project or in a chat. Nobody else may have it.</li>
 <li>Download Apple's own logo for its button: at developer.apple.com/design/resources, under Sign in with Apple, the logo files. Apple allows no other logo there, and nobody may draw one.</li>
 <li>Give Claude the black logo for a button with a title, as an SVG file. It goes beside the app's icons under the name siwa-logo-black.svg.</li>
 <li>Tell Claude. Claude then switches both ways to sign in on.</li>
@@ -139,12 +139,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>8</i>Have it signed and uploaded</h3>
 <div class="chips"><span>You, then Claude</span><span class="cost">Free</span><span>15 minutes of yours</span></div>
 <ul>
-<li>GitHub's free Mac can do this. It needs a key from you. You set the signing keys yourself, at the store sitting.</li>
+<li>GitHub's free Mac can do this. For a private project it is free for about 190 minutes a month. It needs a key from you. You set the signing keys yourself, at the store sitting.</li>
 <li>In App Store Connect open <b>Users and Access</b>, then <b>Integrations</b>. The first time you ask for access, and Apple looks at that.</li>
 <li>Tap <b>Generate API Key</b> and choose the role Claude names.</li>
 <li>Download the key. That works only once. Keep it in your password manager.</li>
 <li>On github.com put it where Claude shows you, under <b>Settings</b>, <b>Secrets</b>. Nobody can read it there.</li>
-<li>Never put the key in a file of the project. The project is public.</li>
+<li>Never put the key in a file of the project or in a chat. Nobody else may have it.</li>
 <li>This part is not written yet. It can only be tried once the account is there.</li>
 </ul></section>
 

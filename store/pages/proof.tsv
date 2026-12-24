@@ -291,6 +291,8 @@ svc-ip	page	https://docs.github.com/en/pages/getting-started-with-github-pages/w
 svc-ip	page	https://developers.google.com/fonts/faq/privacy	each request carries the IP address, the page and the browser	read through the search tool on 23 Dec 2026
 svc-github	page	https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages	a visitor's IP address is logged and stored for security purposes	read through the search tool on 23 Dec 2026
 svc-github	code	app-settings.json	"address": "https://	where the app is served
+svc-github	code	gates/app-settings.js	servedBy:(S)=>{const git=(a)=>	the sentence names the hosts of the addresses in app-settings.json: GitHub's today, Cloudflare's and GitHub's once the app has moved (WB15)
+svc-github	page	https://developers.cloudflare.com/waf/analytics/security-analytics/	to filter events by source IP address, select the Source IP field	once the app has moved: Cloudflare keeps the requests with the visitor's address up to 31 days, on every plan but its largest; read in its source text on github.com on 24 Dec 2026
 svc-firebase	code	index.html	const app = initializeApp(cfg);	Firebase is what the app signs in with and keeps an account in
 svc-firebase	code	index.html	setTimeout(cloudStart, 1200);	asked for each time the app opens
 svc-firebase	code	index.html	const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard'	our server

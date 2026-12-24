@@ -27,7 +27,7 @@
 //   TC-DR17j a tap on a row opens that lesson, and its first card says the same number.
 //   TC-DR17k zero app errors.
 // SWITCHES: CT_G605_PARTS=node,screen (both by default; the node half always runs); CT_G605_GEOS=kunal761,se; CT_SHOTS=<dir> writes pictures.
-// KNOW ITS LIMIT: Kunal's own games are not here, nor any figure over them (the repository is public): `node gates/trouble-spots.js <his games>.pgn --openings` prints the list for whoever holds
+// KNOW ITS LIMIT: Kunal's own games are not here, nor any figure over them: `node gates/trouble-spots.js <his games>.pgn --openings` prints the list for whoever holds
 // the file. The times are this machine's.
 // NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026). The page was looked at once at both sizes: the list, the weak spot and a card as written here.
 // CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=4 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-by-the-exact-order-of-the-moves.diff, THE LIST AS IT WAS - red: TC-DR17c, d and both of e; with the one name 9 of 9 in the same run
