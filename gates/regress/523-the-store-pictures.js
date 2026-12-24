@@ -15,8 +15,8 @@
 //           would measure in the wrong letters and not say so.
 //  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
 //           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
-// THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives the lines while WB11's file is not in the tree; without either, e and f
-// are red with the reason and the icons and the banner, which need no line, are made and read all the same):
+// THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives other lines than WB11's store/words.json; without any, e and f are red with
+// the reason and the icons and the banner, which need no line, are made and read all the same):
 //  TC-WB10e DENOMINATOR an Android phone's puzzle and lesson: the command ends with 0 and writes two pictures of 1080 by 1920, JPEG, each with its line, the words of its
 //           screen, today's name and the build in the list.
 //  TC-WB10f an iPad's puzzle: 2064 by 2752.
