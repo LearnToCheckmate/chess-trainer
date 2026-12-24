@@ -42,9 +42,9 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p class="lead">The App Review Guidelines, as Apple had them on 16 October 2026. Only the ones that matter for this app. Read on Apple's own page on 23 December 2026 and held against build #557 of the app.</p>
 
 <div class="sum">
-<b>Missing</b><span>4. They have to be done before the app is sent in.</span>
+<b>Missing</b><span>3. They have to be done before the app is sent in.</span>
 <b>Yours</b><span>7. They need your word, or a form you fill in.</span>
-<b>Met</b><span>20.</span>
+<b>Met</b><span>21.</span>
 </div>
 
 <h2>Missing</h2>
@@ -57,9 +57,6 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="rule no"><h3><b>2.1</b> Everything finished</h3>
 <p class="small">Apple asks: No gaps, no words that only hold a place.</p>
 <p>The legal pages still have gaps in [brackets], and the menu calls them drafts. They close with your seller name and your email.</p></section>
-<section class="rule no"><h3><b>5.2</b> Only what you may use</h3>
-<p class="small">Apple asks: You need the right to everything in the app.</p>
-<p>The chess engine is Stockfish. It is free under a licence, the GPL version 3, that wants the licence and the way to its source code to come with every copy. The privacy page, inside the app, says so now and leads to both. A copy of the licence itself is not inside the app yet. Claude adds it.</p></section>
 
 <h2>Yours</h2>
 <section class="rule"><h3><b>1.2</b> Video calls with strangers</h3>
@@ -128,6 +125,9 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>Your answer: nobody under 13. The privacy page says so.</p></section>
 <section class="rule"><h3><b>5.1.5</b> Your place</h3>
 <p>Only while Play nearby is on, and only to about 11 km.</p></section>
+<section class="rule"><h3><b>5.2</b> Only what you may use</h3>
+<p class="small">Apple asks: You need the right to everything in the app.</p>
+<p>The chess engine is Stockfish, free under the GPL version 3. Four styles of pieces, the flags and three small parts of the program are other people's too, all free to use. The privacy page names the engine's and the pieces' makers. The Licenses page has every licence word for word, inside the app.</p></section>
 
 <h2>Where this comes from</h2>
 <ul class="src small">
