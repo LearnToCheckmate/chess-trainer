@@ -34,6 +34,7 @@
 //            new game is first and the pasted ones are still there, once each;
 //  TC-RV57-o his account then brings one of the pasted games itself: it is one card, the account's, and the other pasted one is still there;
 //  TC-RV57-m (node) which pastes are one game, what is kept of a text, and the dates; and zero app errors in every launch.
+// CONTROL-RECORD: 1ddcbae9 2026-12-24 total=16 red=1 scope=trial:04fc80a67e12 how=RV57 (#557), the red on TC-RV57-e, seat B6: the phone block (CT_G448_ONLY=kunal761) on a trial bundle of this tree with the break rv57-a-kept-review-asks-its-engine-again of the pairs file (opening a kept review sends its last position to a review engine once more; the path still reads cache) - red: TC-RV57-e, which reads 1 position of the game asked of the review's engines; its PRECONDITION line and the other 14 pass. The real code (bundle b35b8009a6cd), the whole gate: 50 of 51, TC-RV57-e green with 0 and 0, TC-RV57-n red (seat B10's line)
 const L=require('../lib');const R=require('../drive/review');
 const HD='[Event "Typo"]\n[White "Anna"]\n[Black "Boris"]\n[Result "1-0"]\n[Date "2026.11.30"]\n\n';
 const PLAYED=HD+'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 12. Bc2 Re8 13. Nf1 Bf8 14. Ng3 g6 15. a4 c5 16. d5 c4 17. Bg5 h6 18. Be3 Nc5 19. Qd2 h5 20. Bg5 Be7 21. Ra3 Rb8 22. axb5 axb5 23. Rea1 Bc8 24. R1a2 Nfd7 25. Bh6 Bf8 1-0';   // the audit's a3-03, with a date
