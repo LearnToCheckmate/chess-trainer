@@ -11024,8 +11024,9 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const tuSay=(msg)=>setTu(p=>p?{...p,msg}:p);
   const tuTap=(r,c)=>{if(!tu||tu.done||tu.wait)return;const g=turnAt(T,tu.mv);if(!g)return;const p=g.board[r][c],mine=!!p&&p.c===g.turn;
     if(!tu.sel){if(mine)setTu({...tu,sel:[r,c],msg:(tu.msg&&tu.msg.k==='slip')?null:tu.msg});return;}
-    if(mine){setTu({...tu,sel:(tu.sel[0]===r&&tu.sel[1]===c)?null:[r,c]});return;}
-    const ms=getLegal(g).filter(m=>m.fr===tu.sel[0]&&m.fc===tu.sel[1]&&m.tr===r&&m.tc===c),m=ms.find(x=>x.promo==='q')||ms[0];   /* a pawn on its last step is a queen: the goal says so */
+    const own=getLegal(g).filter(m=>m.fr===tu.sel[0]&&m.fc===tu.sel[1]),cas=mine?matchTarget(own.filter(m=>m.castle),r,c):null;   /* the final read of batch 18 (puzzles-tactics-8): the king tapped on his own rook castles, as on the main board; it only picked the rook up */
+    if(mine&&!cas){setTu({...tu,sel:(tu.sel[0]===r&&tu.sel[1]===c)?null:[r,c]});return;}
+    const ms=cas?[cas]:own.filter(m=>m.tr===r&&m.tc===c),m=ms.find(x=>x.promo==='q')||ms[0];   /* a pawn on its last step is a queen: the goal says so */
     if(!m){setTu({...tu,sel:null});return;}
     const j=turnJudge(T,T.kpk?kpkNow():null,tu.mv,m);
     if(!j.ok){setTu({...tu,sel:null,show:null,msg:{k:'slip',head:j.head,body:j.body,to:j.to}});return;}
