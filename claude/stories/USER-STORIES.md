@@ -3046,6 +3046,7 @@ As a player on any phone from 320 to 430 points wide, with my text size anywhere
 - No text or control overlaps another, and no text or pill sits hard against its neighbour. (TC-R248a)
 - No text is cut off without an ellipsis, and no placeholder or chosen option is wider than its field. (TC-R248b)
 - No text or control spills out of its box or off the edge of the screen. (TC-R248c)
+- *Batch 18 WB6:* at 125% my phone is 300 points wide and a small one 256, and there the words that did not fit take a second line instead of running out: the line under a lesson's first card, the menu's five coaches (three over two), its eval bar's three words and Share beside Feedback, Review's box for a username (the site stands above it), its games count and a player's rating in the summary. The summary's way back says Games there, and in Review's top bar the pieces taken give way before the rating is cut. (TC-R248a, b, c)
 - Nothing scrolls sideways. (TC-R248d)
 - The board fills the width of the screen on every board screen. (TC-R248e)
 - In the drills at a larger text size the board keeps the screen's width: it is given back the room the row above it had taken, and where there is none the rows give way - the mistake's task folds to one line with its more tap, then on the shortest phone the card count goes into the top row. (TC-R248e at the drill's 32 cells; batch 18 LY24)
