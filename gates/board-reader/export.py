@@ -2,6 +2,8 @@
 # gates/board-reader/export.py - SC5 (batch 18, B18). Builds board-reader-1.js, the one file the app loads at the first scan, from
 # gates/board-reader/reader.src.js and a trained state of train.py.
 #   python3 -I gates/board-reader/export.py <work> <state.npz> [--out board-reader-1.js] [--parity <file.json>]
+# ONCE A READER HAS BEEN ON THE WEBSITE ITS NAME IS TAKEN: phones keep the file (sw.js; the host's own list says a year), so a changed reader takes the next number, board-reader-2.js, here,
+# in chess.jsx (READER_FILE) and in host/files.tsv. Gate 580 (TC-SC5a) is red for a file that differs from the one origin/main has under the same name.
 # What it does to the weights: batch norm is folded into each layer (its running mean and spread become part of the weights and the
 # offset), and every weight is stored as ONE BYTE with one scale for each output of a layer (the largest weight of that output is 127).
 # It also writes the table of places the reader uses to read the 64 squares as one board and to tell which side is at the bottom (how often

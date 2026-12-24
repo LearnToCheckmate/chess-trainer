@@ -30,6 +30,10 @@
   {
    "name": "the screens",
    "match": "^(kunal761|se|w812h375|w1280h800) TC-SC5r "
+  },
+  {
+   "name": "what nobody can tell",
+   "match": "^TC-SC5d a square of which the network cannot tell"
   }
  ],
  "breaks": [
@@ -80,6 +84,14 @@
    "why": "the first scan waits for the reader's file; the player left New game meanwhile, and the frame screen opens over the page or the game he went to",
    "mustFailIn": [
     "no connection"
+   ]
+  },
+  {
+   "name": "a-square-nobody-can-tell-is-sure",
+   "patch": "breaks/580-a-square-nobody-can-tell-is-sure.diff",
+   "why": "a square of which the network says half nothing, half any piece is taken for empty and not marked, because the rest of the board has no better name for it: a knight under a thumb was read so",
+   "mustFailIn": [
+    "what nobody can tell"
    ]
   }
  ]
