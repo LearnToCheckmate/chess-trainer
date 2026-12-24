@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f07c5ba8..d1fcb4f4 100644
+index 6e0bdf6..34d5adb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12217,7 +12217,7 @@ function AppMain(){
-         /* AC19: ...AND TO ONE LIFE OF THAT ACCOUNT. What a deleted account left on this device (ct_docseen 'gone': he was signed out and told) is not carried into the account that signs
-            in next, also when it is the same sign-in account - a deletion that stopped before Google's last step leaves that standing, and signing in again would have put all his
+@@ -15292,3 +15292,3 @@ function AppMain(){
             progress and his linked names back into the account he had deleted. The Account sheet says so beside the sign-in button. */
--        if(own&&(own!==u.uid||docSeen('gone'))){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
-+        if(own&&own!==u.uid){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
+-        if(own&&(own!==u.uid||docSeen('gone'))){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctStartOver({set:{ct_owner:u.uid}});return;}
++        if(own&&own!==u.uid){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctStartOver({set:{ct_owner:u.uid}});return;}
          if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}}
-       cloudTopRef.current=null;lookAtRef.current=u?{theme:syncRef.current.theme,skin:syncRef.current.skin}:null;   /* AC17: nothing of this account's has been taken in yet on this sign-in */
-       setCloudUser(u);

@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/517-the-front-page.js - THE WEBSITE'S FRONT PAGE SAYS WHAT HE PICKED, OPENS THE APP, AND IS LIGHT, QUIET AND READABLE. TC-WB2a..q.
+// gates/regress/517-the-front-page.js - THE WEBSITE'S FRONT PAGE SAYS WHAT HE PICKED, OPENS THE APP, AND IS LIGHT, QUIET AND READABLE. TC-WB2a..r.
 //
 // WHY [batch 18 #557 B3, WB2; jobs/a-front-page-for-the-website-2026-12-23; his question 217 (the website first), his answer 298 A (look A: dark, the app in front) and
 // 297 A (the words the stores show: "Learn chess. Understand why."); US-R330]: a stranger who gets the address meets this page before the app. It lives in site/, nothing in
@@ -28,6 +28,7 @@
 // ONCE, on the phone:
 //  TC-WB2l every link answers; Privacy, Terms, Support and Delete account are among them.
 //  TC-WB2o the page asked its own address only.
+//  TC-WB2r on the smallest phone (320x568) the phone in front stands whole between the two sides, and the headline too. (Until 24 Dec its left edge stood 7 points outside.)
 //  TC-WB2n on a slow phone line (1.6 Mbit/s, 150 ms, a processor four times slower: gate 370's line) the largest thing on the first screen is drawn in under a second, in the
 //          best of three opens - the machine is shared, and the line is what is measured.
 //  TC-WB2m Open the app opens the app, on Home.
@@ -121,6 +122,9 @@ L.run(async()=>{
         await p.addInitScript(()=>{window.__lcp=0;window.__lcpWhat='';try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__lcp=e.startTime;window.__lcpWhat=(e.element?e.element.tagName.toLowerCase():'')+(e.url?' '+e.url.split('/').pop():'');}}).observe({type:'largest-contentful-paint',buffered:true});}catch(e){}});await p.goto(url,{waitUntil:'load'});await p.waitForTimeout(500);
         slow.push(await p.evaluate(()=>({first:Math.round((performance.getEntriesByName('first-contentful-paint')[0]||{startTime:-1}).startTime),lcp:Math.round(window.__lcp),what:window.__lcpWhat,load:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)})));await p.close();}
       const best=Math.min(...slow.map(s=>s.lcp));L.say(best>0&&best<1000,'TC-WB2n on a slow phone line the largest thing on the first screen ('+(slow[0].what||'?')+') is drawn in '+best+' ms, under a second (three opens: '+slow.map(s=>s.first+' first, '+s.lcp+' largest').join('; ')+')',slow);
+      {await b.page.setViewportSize({width:320,height:568});await b.settle(200);const n=await b.page.evaluate(LOOK),f=await b.page.evaluate(()=>{const e=document.querySelector('.phone'),r=e?e.getBoundingClientRect():{left:-1,right:1e9};return {l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10};});await b.shot('557-wb2-320x568');
+       L.say(f.l>=0&&f.r<=n.vw&&n.sw<=n.cw+0.5&&!!n.h1&&n.h1.l>=0&&n.h1.r<=n.vw,'TC-WB2r on the smallest phone (320x568) the phone in front stands whole, from '+f.l+' to '+f.r+' of '+n.vw+', and the headline too',{f,sw:n.sw,h1:n.h1});
+       await b.page.setViewportSize({width:375,height:812});await b.settle(200);}
       errs=b.errs.slice();await b.page.evaluate(()=>{const a=[...document.querySelectorAll('a')].find(a=>/^Open the app$/.test(a.textContent.trim()));a.click();});const ok=await b.page.waitForFunction(()=>{const r=document.getElementById('root');return !!(r&&r.children.length&&!document.getElementById('boot'));},null,{timeout:30000}).then(()=>true).catch(()=>false);
       L.say(ok&&(await b.onHome()),'TC-WB2m Open the app opens the app, on Home',{url:b.page.url()});}
     L.say(errs.length===0,'TC-WB2k '+S+' zero page errors',errs.slice(0,3));await b.close();}

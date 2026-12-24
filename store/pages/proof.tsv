@@ -405,7 +405,8 @@ d-invites	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signa
 d-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	name and photo
 d-games	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	messages
 d-signin	code	index.html	try{ await deleteUser(u); }catch(e)	last, and only when the rest is done
-d-device	code	chess.jsx	setTimeout(async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}},1200);	the device is cleared
+d-device	code	chess.jsx	setTimeout(()=>ctStartOver({}),1200);	the device is cleared
+d-device	code	chess.jsx	_startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}	the clearing it calls, and then the page again
 d-device	code	chess.jsx	const CT_WIPE_KEEP=new Set([	the settings that stay
 k-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name they show
 k-games	code	index.html	upd[seat].uid=uid; await updateDoc(ref, upd); }	where the database rules that are live refuse a seat without its user ID, the ID stays beside the new name (AC14); older deletions left it too
@@ -425,7 +426,7 @@ k-reports	code	firestore.rules	&& shortStr(request.resource.data.build, 60) && r
 k-reports	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
 k-devices	code	chess.jsx	function ctDeviceWipeKeys(){	the clearing is done on the device it runs on
 k-devices	code	chess.jsx	s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.	what the app says there, once it has read that the account is gone (AC15)
-k-devices	code	chess.jsx	data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});	the button in the Account sheet, there where the app itself found the account's document gone. Where Google's sign-in code drops the account first, at the start of the app, the sheet has only Sign in, so the page names the browser's own way too
+k-devices	code	chess.jsx	data-ct="acct-left-remove" onClick={()=>{ctStartOver({});}}	the button in the Account sheet, there where the app itself found the account's document gone. Where Google's sign-in code drops the account first, at the start of the app, the sheet has only Sign in, so the page names the browser's own way too
 p-device	code	chess.jsx	data-ct="acct-signout"	Sign out
 p-device	code	chess.jsx	<span>Remove my data from this device. Recommended on a shared phone.</span>	the tick
 p-accounts	code	chess.jsx	aria-label="Manage accounts"	the gear
