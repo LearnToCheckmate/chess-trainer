@@ -32,6 +32,8 @@
 // KNOW ITS LIMIT: shortName ("Chess") is an ordinary word and cannot be searched for, so only its one place (the manifest) is read; a name that is an ordinary chess word (a "Zugzwang")
 // would be found in lessons and puzzles, so such a name is not searched for either and the run says so - the first name and the address always are. The trial is built from the tree this gate
 // stands in, not from CT_APP; the bundle under test is held by (e) and (f). The stores' own project files carry their values by <file>.tpl and are read by (c) and (f) when they are there.
+// The look with TODAY's values against the tree before the job is not a line of this gate: it was compared once, claude/agents/shots/557-wb1-same-before-and-after.txt.
+// CONTROL-RECORD: ec3d60d5 2026-12-24 total=7 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds (a new address in app-settings.json and nothing else) on this tree, with the bundle built before it (05ab46e9f4c7): TC-WB1c, TC-WB1d and TC-WB1e red (four files, the picture's page and the bundle still say the old address), the other four lines green. The lines that need a browser and the two other breaks are the pairs run's.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const A=require('../app-settings');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
