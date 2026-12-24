@@ -133,7 +133,8 @@ L.run(async()=>{
       four:async(l)=>{had.add(await which());await ok(l);await next();had.add(await which());await no([]);await b.settle(300);await no([]);await b.settle(300);await ok(l);await next();had.add(await which());await no(l);await next();had.add(await which());await no(l);if(had.size!==4||had.has(-1))l.push({t:'the four boards were not four: '+[...had],ok:false});},
       same:async(l)=>{for(let i=0;i<9&&!had.has(await which());i++)await next();if(!had.has(await which())){l.push({t:'no old card was dealt',ok:false});return;}await no(l);},
       fifth:async(l)=>{for(let i=0;i<9&&had.has(await which());i++)await next();const w=await which();if(w<0||had.has(w)){l.push({t:'no new card was dealt',ok:false});return;}had.add(w);await ok(l);},
-      more:async(l)=>{await no(l);await next();await ok(l);}});}
+      // two cards he has not answered today: an old one is no news, so only a new one can show whether a second round counts
+      more:async(l)=>{for(let k=0;k<2;k++){for(let i=0;i<9&&had.has(await which());i++)await next();const w=await which();if(w<0||had.has(w)){l.push({t:'no new card was dealt',ok:false});return;}had.add(w);await (k?ok:no)(l);if(!k)await next();}}});}
 
   // ── Brilliant moves: the famous ones, which everybody has ──
   if(can('brilliant')){await open('brilliant');const C=E.BRIL_CLASSIC_CARDS,sol=(i)=>[C[i].uci.slice(0,2),C[i].uci.slice(2,4)],not=(i)=>{const g=E.fromFEN(C[i].fen);return other(C[i].fen,[E.toSAN(g,E.uciToMove(g,C[i].uci),E.applyMove(g.board,E.uciToMove(g,C[i].uci)))]);};
@@ -188,7 +189,7 @@ L.run(async()=>{
   if(can('great')){await open('great');const w='A great game';try{const rec0=(await store()).rec;let id='';
       const page=async()=>{await b.home();await b.tile('Discover');await b.page.locator('[data-ct="disc-great"]').waitFor({state:'visible',timeout:20000});await b.settle(500);await b.tapCt('disc-great',500);await b.page.locator('[data-ct="great-row"]').first().waitFor({state:'visible',timeout:15000});await b.settle(400);};
       const enter=async(i)=>{await page();const r=b.page.locator('[data-ct="great-row"]').nth(i||0);if(!i)id=await r.getAttribute('data-id');await r.scrollIntoViewIfNeeded();await r.click();await b.page.locator('[data-ct="pz-msg"]').waitFor({state:'visible',timeout:9000});await b.settle(500);return bub();};
-      const cnt=async()=>{const m=/^Move (\d+) of (\d+)/.exec((await bub()).count)||[];return [+m[1]||0,+m[2]||0];},END=/You found|famous|found none/i;
+      const cnt=async()=>{const m=/^(?:Move )?(\d+) of (\d+)/.exec((await bub()).count)||[];/* a narrow phone has no room for the word */return [+m[1]||0,+m[2]||0];},END=/You found|famous|found none/i;
       // Next until the count box says move k (or the game has ended)
       const to=async(k)=>{for(let i=0;i<60;i++){const [n,of]=await cnt();const e=await at(()=>!!document.querySelector('[data-ct="great-play"]'));if(e||(k&&n>=k))return {n,of,end:e};await next();}return {n:-1,of:0,end:false};};
       const q=await enter(0),[,of]=await cnt(),x=await to(of),h0=await home(),s0=await store();
@@ -213,7 +214,7 @@ L.run(async()=>{
     await open('words',{});const w='The words';
     try{const h=await home(),c12=(f)=>!!f&&f.fs>=12-0.01&&!f.out;
       L.say(!!h&&(h.subFit===null||(/^A lesson, puzzle or drill counts( for your streak| today)?$/.test(h.sub)&&c12(h.subFit)&&h.subFit.lines===1)),P+w+': TC-HM24l under the three dots: "'+(h?h.sub:'')+'", '+(h&&h.subFit?h.subFit.lines+' line of '+h.subFit.fs+' points, '+h.subFit.w+' wide in '+h.subFit.room:'the line gives its place on this screen'),h&&h.subFit);
-      L.say(!!h&&h.warn&&h.line==='Keep your streak: a lesson, puzzle or drill today'&&c12(h.lineFit)&&h.lineFit.lines<=2,P+w+': TC-HM24l the warning: "'+(h?h.line:'')+'", '+(h&&h.lineFit?h.lineFit.lines+' line(s) of '+h.lineFit.fs+' points':''),h&&h.lineFit);
+      L.say(!!h&&(geo==='w568h320'&&!h.line/* so low a screen gives the coach's line no place (_noCoach, WB6) */?!h.lineFit:h.warn&&h.line==='Keep your streak: a lesson, puzzle or drill today'&&c12(h.lineFit)&&h.lineFit.lines<=2),P+w+': TC-HM24l the warning: "'+(h?h.line:'')+'", '+(h&&h.lineFit?h.lineFit.lines+' line(s) of '+h.lineFit.fs+' points':'this screen is too low for the line, as before'),h&&h.lineFit);
       const plan=async(l,p)=>{await at(([d,l,p])=>{localStorage.setItem('ct_daily3',JSON.stringify({date:d,lesson:l,puz:p}));localStorage.setItem('ct_daily',JSON.stringify({date:d,count:1,streak:4}));localStorage.setItem('ct_coachfree','0');},[day(0),l,p]);await b.open();await b.home();await b.settle(300);
         const q=await at(()=>{const x=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1);if(!x)return null;x.scrollIntoView({block:'nearest'});const r=x.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});if(!q)return null;await b.page.mouse.click(q.x,q.y);await b.settle(900);
         return at(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),e=[...document.querySelectorAll('div,span')].filter(x=>/^Today \d of 3: /.test(norm(x.textContent))&&x.getBoundingClientRect().width>1).sort((a,b)=>a.textContent.length-b.textContent.length||a.querySelectorAll('*').length-b.querySelectorAll('*').length)[0];if(!e)return null;
