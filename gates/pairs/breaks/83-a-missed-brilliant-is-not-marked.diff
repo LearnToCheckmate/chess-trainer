@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 534a1638..6085adc4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5845,3 +5845,3 @@ function missedBrilliant(pos,bestMv,evAfterW,evBeforeW,evNextW,rule,hist){
+    brilliant-moves drill practises EVERY position where he had one, clear or not. ct_missed_bril='0' turns both off. */
+-const MISSED_BRIL_DEFAULT=true;
++const MISSED_BRIL_DEFAULT=false;
+ const MISS_CLEAR=50;

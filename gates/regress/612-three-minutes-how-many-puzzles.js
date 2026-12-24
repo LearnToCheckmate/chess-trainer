@@ -23,7 +23,7 @@
 //   TC-PZ25k every task is one short line, a side to move and "find the best move" or a mate in 1, 2 or 3; the mate is the number of moves the puzzle has.
 //   TC-PZ25l the box over the board holds its words in every room it can have, 34 to 134 tall and 312 to 1000 wide (228 where it is 97 tall or more: a small phone sideways): the longest task on one line, or on
 //            two where the box is narrow or no more than a line is free, all lines inside its height, the clock, the marks and the count beside each other, nothing under 12 points. Widths in the widest
-//            face a phone may draw it in (DejaVu Sans, measured).
+//            face a phone may draw it in (DejaVu Sans, measured). In the rooms the box has on an iPad and a computer the task is 17 points or more and no word under 13, as on every screen there (LY37, LY39).
 //   TC-PZ25m the head of the Puzzles card (the second part of the job, 24 Dec 2026: at 375 its title broke inside the count, at 320 a dot stood on a line of its own): laid by the app's own rule, pzHeadFit, for
 //            every rank and none to 890 solved, 190 to 640 wide inside, every line stays in its place, the count is never broken, a dot stands only between two words of a line, and the head is never taller
 //            than the one before it.
@@ -118,7 +118,10 @@ function node(){
      const k=lines(s.f,row?inner-clock-dots-count-3*s.s:inner),tall=row?2+k*s.f*1.15:2+2*s.y+k*s.f*1.25+s.c+s.l*1.25,wide=row?0:clock+Math.max(dots,3.4302*s.l)+Math.max(count,3.2524*s.l)+2*s.s;
      if(k>s.lines||tall>h||wide>inner||Math.min(s.f,s.l,s.c,s.n)<12)bad.push(w+' by '+h+(big?' (iPad)':'')+': '+s.k+', the task on '+k+' lines, '+Math.round(tall)+' tall, '+Math.round(wide)+' of '+inner+' wide');}
    const his=R.runForm(367,108,false),se=R.runForm(312,80,false),pad=R.runForm(812,134,true);
-   L.say(rooms>100000&&!bad.length&&['big','tall','low','row'].every(k=>kinds[k]>0)&&his.k==='tall'&&his.f===16&&his.lines===1&&se.k==='low'&&se.lines===1&&pad.k==='big'&&pad.f===20,'node: TC-PZ25l the box holds its words in '+rooms+' rooms from 228 by 97 and from 312 by 34 up to 1000 by 134 ('+bad.length+' do not'+few(bad)+'): the longest task is '+his.f+' points on his phone, '+se.f+' at 320 by 568 and '+pad.f+' on an iPad, each on one line',{kinds,bad:bad.length});}
+   L.say(rooms>100000&&!bad.length&&['big','tall','low','row'].every(k=>kinds[k]>0)&&his.k==='tall'&&his.f===16&&his.lines===1&&se.k==='low'&&se.lines===1&&pad.k==='big'&&pad.f===20,'node: TC-PZ25l the box holds its words in '+rooms+' rooms from 228 by 97 and from 312 by 34 up to 1000 by 134 ('+bad.length+' do not'+few(bad)+'): the longest task is '+his.f+' points on his phone, '+se.f+' at 320 by 568 and '+pad.f+' on an iPad, each on one line',{kinds,bad:bad.length});
+   /* the rooms the box has on the iPads and on a computer, 820x1180, 768x1024, 1180x820, 1366x1024, 1024x768 and 1440x900: the iPads' own rule (LY37, LY39; gates 591 and 593 read it on the glass) */
+   const pads=[[812,134],[756,84],[340,134],[325,134],[236,134],[520,134]].map(([w,h])=>({w,h,...R.runForm(w,h,true)}));
+   L.say(pads.every(q=>q.k!=='row'&&q.f>=17&&q.f<=20&&q.l>=13),'node: TC-PZ25l on an iPad and a computer the task is 17 points or more and no word of the box under 13, in the six rooms it has there: '+pads.map(q=>q.w+' by '+q.h+': '+q.f+' and '+q.l+(q.lines>1?', on two lines':'')).join('; '),pads);}
   // ── m: the head of the Puzzles card. Its words by their widths (ems of DejaVu Sans bold), laid as the app's rule says, against the same words as the browser broke them before 24 Dec 2026
   {const EM={Novice:3.79,Apprentice:6.181,Student:4.494,Adept:3.362,Skilled:3.808,Expert:3.693,Master:3.915,Grandmaster:7.378,puzzles:4.208,Journey:4.306,'complete!':5.671,of:1.122,ranks:3.14,reached:4.545,solved:3.671,points:3.531,'\u00b7':0.38,'\u2b50':1.3,best:2.163},wd=(t,f)=>t.split(' ').reduce((a,x)=>a+(EM[x]===undefined?x.length*0.696:EM[x])*f,0)+0.348*f*(t.split(' ').length-1);
    const fill=(l,room)=>{let n=1,x=0;for(const [w,gap] of l){if(x&&x+gap+w>room){n++;x=w;}else x+=(x?gap:0)+w;}return n;},bad=[],kinds={};let laid=0;

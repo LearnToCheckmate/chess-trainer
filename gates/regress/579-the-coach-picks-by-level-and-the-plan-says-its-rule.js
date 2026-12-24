@@ -68,13 +68,19 @@ const start=async(geo,name)=>{const b=await L.launch(L.geoOpts({geo,dev:false,na
 // the phone at a moment: what is learned (the days by the lines' keys), which lessons were opened, which other lines have shown their first card, the plan's lessons, the strength
 const put=async(b,s)=>{const o={ct_coachfree:'0',ct_learnprog:JSON.stringify(Object.fromEntries(Object.entries(s.days||{}).map(([k,d])=>[k,{learned:true,days:d,bseq:1}]))),ct_lessonplace:JSON.stringify(Object.fromEntries((s.opened||[]).map(n=>[n,{}]))),ct_lineintro:JSON.stringify(Object.fromEntries((s.seen||[]).map(k=>[k,1]))),ct_coachtargets:JSON.stringify(s.slate||[]),ct_elo:String(s.elo||1200)};
   await H.fresh(b,Object.assign(o,s.more||{}));};
-const toCoach=async(b)=>{await b.home();await b.settle(200);await H.tapBtn(b,/^\u{1F393} .* open$/u,1100);};
-const toPlan=async(b)=>{await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,700);};
-const see=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().height>1),t=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=q('[data-ct="lesson-moves-line"]');return {name:t(q('[data-ct="lesson-name"]')),card:t(q('[data-ct="lesson-intro"]')).slice(0,160),moves:m?(m.textContent||'').replace(/\s+/g,''):'',practice:!!q('[data-ct="lesson-try-again"]'),demo:!!q('[data-ct="lesson-try"]')};});
+// Home's door to the coach: the line where Home has room for it, else the Coach button in the foot row (LS27: at 320x568 a new player's Home); gates/drive/home.js finds the one that is there, by its words
+const door=async(b,wait)=>{const d=await H.coachDoor(b);if(!(d.line||d.button))throw new Error('Home has no door to the coach');await b.page.mouse.click(d.x+d.w/2,d.y+d.h/2);await b.settle(wait);return d;};
+const toCoach=async(b)=>{await b.home();await b.settle(200);await door(b,1100);};
+// the plan's card stays open once it was opened, also when he comes back from a lesson: a second tap would close it
+const planOpen=(b)=>b.page.evaluate(()=>{const mp=[...document.querySelectorAll('button')].find(x=>/MASTERY PLAN/i.test(x.innerText||'')&&x.getBoundingClientRect().width>1);return !!mp&&/Pick any \d lessons/.test(mp.parentElement.innerText||'');});
+const toPlan=async(b)=>{await toCoach(b);if(!(await planOpen(b)))await H.tapBtn(b,/MASTERY PLAN/i,700);};
+const see=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().height>1),t=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=q('[data-ct="lesson-moves-line"]');return {name:t(q('[data-ct="lesson-name"]')),card:t(q('[data-ct="lesson-intro"]')) /* whole: its button stands at its end */,moves:m?(m.textContent||'').replace(/\s+/g,''):'',practice:!!q('[data-ct="lesson-try-again"]'),demo:!!q('[data-ct="lesson-try"]')};});
 // his moves of a line, in order, each as two squares
 const his=(o,line)=>{let g=o.fen?E.fromFEN(o.fen):E.initGame();const out=[],at=(f,r)=>'abcdefgh'[f]+(8-r);for(const s of line){const m=E.findMoveBySAN(g,s);if(g.turn===o.side)out.push([at(m.fc,m.fr),at(m.tc,m.tr)]);g=E.makeMove(g,m);}return out;};
 const playOn=async(b,mv)=>{let n='';for(const [f,t] of mv){await b.move(f,t,1200);n=(await D.noteText(b))||'';if(/Complete!/.test(n))break;}return n;};
-const leave=async(b)=>{if(await b.page.locator('button[aria-label="Close lesson"]').count())await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(400);};
+// out of a lesson, by a finger: its first card lies over the top row while it is up, so it is answered first
+const leave=async(b)=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())&&x.getBoundingClientRect().height>1);if(g)g.click();});await b.settle(500);
+  const x=b.page.locator('button[aria-label="Close lesson"]:visible');if(await x.count())await x.first().click({timeout:6000});await b.settle(400);};
 
 const keys=(n)=>[n].concat((op(n).vars||[]).map(v=>n+'\u00A7'+v.name));
 // WHAT THE PLAN MUST SAY, from the lines themselves: the head line, and per lesson its words and its button
@@ -88,7 +94,7 @@ const readPlan=(b)=>b.page.evaluate((names)=>{const tx=(e)=>(e.innerText||'').re
   const rows=names.map(n=>{const nm=[...card.querySelectorAll('span')].find(e=>e.children.length===0&&(e.textContent||'').trim()===n);if(!nm)return {n};const words=nm.nextElementSibling,row=nm.parentElement.parentElement,bs=[...row.querySelectorAll('button')],go=bs.find(x=>/^(Learn|Practice|Run)$/.test(tx(x)));const q=row.getBoundingClientRect();
     const ink=(e)=>{const g=document.createRange();g.selectNodeContents(e);return Math.max(...[...g.getClientRects()].map(z=>z.right));};
     return {n,words:words?tx(words):'',button:go?tx(go):'',bs:bs.map(x=>{const z=x.getBoundingClientRect();return [r1(z.width),r1(z.height)];}),end:r1(Math.max(ink(nm),words?ink(words):0)),from:bs.length?r1(Math.min(...bs.map(x=>x.getBoundingClientRect().left))):null,right:r1(q.right),h:r1(q.height)};});
-  const h=[...mp.querySelectorAll('span')].map(tx).find(t=>/learned at this level/.test(t))||'';
+  const h=[...mp.querySelectorAll('span')].map(tx).filter(t=>/learned at this level/.test(t)).sort((a,c)=>a.length-c.length)[0]||'';   // the line itself: the piece round it holds 'MASTERY PLAN, LEVEL 1' as well
   return {head:h,rows,cut,level:[...card.querySelectorAll('div')].some(e=>e.children.length===0&&/Level 1 complete!$/.test(tx(e))),next:[...card.querySelectorAll('button')].some(x=>/^Start Level 2/.test(tx(x)))};},FIVE);
 
 async function pick(){const T='his phone: ',b=await start('kunal761','pick'),out=[];
@@ -112,12 +118,13 @@ const STEPS=[
   ['all fifteen',{opened:FIVE,seen:all15,days:day1(all15)}]];
 async function steps(geo){const T=NAME[geo]+': ',b=await start(geo,'steps'),rowMax=geo==='se'?72:60;let k=0;
   for(const [say,s] of STEPS){k++;const S=Object.assign({slate:FIVE},s),want=model(S);
-    try{await put(b,S);await toPlan(b);const got=await readPlan(b);if(k===1||k===2||k===7)await b.shot('557-hm22-plan-'+k+'-'+geo);
+    try{await put(b,S);await toPlan(b);const got=await readPlan(b);if(k===6){await b.page.evaluate(n=>{const e=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&(x.textContent||'').trim()===n&&x.getBoundingClientRect().width>1);if(e)e.scrollIntoView({block:'center'});},FIVE[4]);await b.settle(300);}   // the plan's last row, its tallest, stands under the first screen
+      if(k===1||k===2||k===6||k===7)await b.shot('557-hm22-plan-'+k+'-'+geo);
       const off=[];if(!got)off.push('no plan');else{if(got.head!==want.head)off.push('the head line reads "'+got.head+'" and not "'+want.head+'"');want.rows.forEach((w,i)=>{const g=got.rows[i]||{};if(g.words!==w.words)off.push(w.n+' reads "'+g.words+'" and not "'+w.words+'"');if(g.button!==w.button)off.push(w.n+' has '+(g.button?'the button '+g.button:'no button')+' and not '+(w.button||'none'));});
         if(got.level!==want.level||got.next!==want.level)off.push('Level 1 complete is '+(got.level?'':'not ')+'there');}
       L.say(!!got&&off.length===0,T+'TC-HM22f step '+k+', '+say+': "'+want.head+'", '+want.rows[0].n+' "'+want.rows[0].words+'" '+(want.rows[0].button||'no button')+(want.level?', and Level 1 complete':'')+few(off),off);
       if(got){const w=got.rows.filter(r=>r.h>rowMax+0.5).map(r=>r.n+' is '+r.h+' tall'),t=got.rows.filter(r=>r.from!=null&&r.end>r.from+0.5).map(r=>r.n+' ends at '+r.end+', its button starts at '+r.from),s1=[].concat(...got.rows.map(r=>(r.bs||[]).filter(x=>x[0]<43.5||x[1]<43.5).map(x=>r.n+' '+x.join('x'))));
-        L.say(got.cut.length===0&&w.length===0&&t.length===0&&s1.length===0,T+'TC-HM22g step '+k+': no words cut, none under a button, buttons 44 or more, rows up to '+Math.max(...got.rows.map(r=>r.h||0))+' of '+rowMax+few(got.cut.concat(w,t,s1)),{cut:got.cut,w,t,s1});}
+        L.say(got.cut.length===0&&w.length===0&&t.length===0&&s1.length===0,T+'TC-HM22g step '+k+': no words cut, none under a button, buttons 44 or more, rows up to '+Math.max(...got.rows.map(r=>r.h||0))+' of '+rowMax+few(got.cut.concat(w,t,s1)),{cut:got.cut,w,t,s1,rows:got.rows.map(r=>[r.n,r.h,'words end at '+r.end,'buttons from '+r.from])});}
     }catch(e){arm(T+'TC-HM22f step '+k+', '+say+': ',e);}}
   L.say(k===7&&b.errs.length===0,T+'TC-HM22z the plan: zero app errors',b.errs.slice(0,3));await b.close();}
 
@@ -146,7 +153,7 @@ async function choose(){const T='his phone: ',b=await start('kunal761','choose')
   }catch(e){arm(T+'TC-HM22j ',e);}
   L.say(b.errs.length===0,T+'TC-HM22z the lessons picked for him: zero app errors',b.errs.slice(0,3));await b.close();}
 async function lock(geo){const T=NAME[geo]+': ',b=await start(geo,'lock');
-  try{await put(b,{more:{ct_coachfree:'3'}});await b.home();await b.settle(300);await H.tapBtn(b,/^\u{1F393} .* (open|PRO)$/u,1000);
+  try{await put(b,{more:{ct_coachfree:'3'}});await b.home();await b.settle(300);await door(b,1000);
     const w=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-why"]');if(!e)return null;const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),l:Math.round(r.left),r:Math.round(r.right),top:Math.round(r.top),b:Math.round(r.bottom),pt:parseFloat(getComputedStyle(e).fontSize),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,hit:!!h&&(h===e||e.contains(h)),vw:innerWidth,vh:innerHeight};});await b.shot('557-hm22-lock-'+geo);
     L.say(!!w&&/^You have used your 3 free looks at your coach\u2019s plan\. It is part of Pro\b/.test(w.t)&&/ Coach mode in New game and your reviews stay free\.$/.test(w.t),T+'TC-HM22k the lock says what is locked and what stays free: "'+(w?w.t:'nothing')+'"',w);
     if(w)L.say(!w.cut&&w.hit&&w.pt>=12&&w.l>=0&&w.r<=w.vw&&w.top>=0&&w.b<=w.vh,T+'TC-HM22k it is whole, on the screen and '+w.pt+' points (from '+w.top+' to '+w.b+' of '+w.vh+')',w);
@@ -157,9 +164,10 @@ async function setup(geo,live){const T=NAME[geo]+(live?', with a game in progres
     const s=await b.page.evaluate(()=>{const sh=document.querySelector('[data-ct="setup-sheet"]'),sw=document.querySelector('[data-ct="setup-coach"]');if(!sh||!sw)return null;const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=(x)=>Math.round(x*10)/10;
       const e=[...sh.querySelectorAll('div,span')].find(x=>x.children.length===0&&/^Notes, hints /.test(tx(x))&&x.getBoundingClientRect().height>1),q=sw.getBoundingClientRect(),r=e&&e.getBoundingClientRect();
       const ck=[...sh.querySelectorAll('div,span')].find(x=>x.children.length===0&&/^3\+1 means /.test(tx(x))&&x.getBoundingClientRect().height>1),kr=ck&&ck.getBoundingClientRect();
-      const rows=[...sh.children].filter(c=>c.getAttribute('data-ct')!=='setup-build'&&c.getBoundingClientRect().height>0),off=rows.filter(c=>c.getBoundingClientRect().bottom>innerHeight+0.5).map(c=>tx(c).slice(0,30));
+      const flat=(e)=>[].concat(...[...e.children].map(c=>getComputedStyle(c).display==='contents'?flat(c):[c]));   // LY27: on a phone held sideways the right half (Play as, Coach mode, the clock) stands in a wrapper that draws no box of its own, so what is in it is read
+      const rows=flat(sh).filter(c=>c.getAttribute('data-ct')!=='setup-build'&&c.getBoundingClientRect().height>0),off=rows.filter(c=>c.getBoundingClientRect().bottom>innerHeight+0.5).map(c=>tx(c).slice(0,30));
       const st=document.querySelector('[data-ct="setup-start"]'),z=st&&st.getBoundingClientRect(),h=z&&document.elementFromPoint(z.left+z.width/2,z.top+z.height/2);
-      return {clock:ck?{l:r1(kr.left),pt:parseFloat(getComputedStyle(ck).fontSize)}:null,t:e?tx(e):'',line:e?{l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),pt:parseFloat(getComputedStyle(e).fontSize),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}:null,sw:{b:r1(q.bottom),h:r1(q.height)},say:sw.getAttribute('aria-label')||'',rows:rows.length,off,resume:rows.some(c=>/^Resume your game/.test(tx(c)))||/Resume your game/.test(tx(sh)),start:!!h&&(h===st||st.contains(h)),scroll:sh.parentElement.scrollTop,vw:innerWidth};});
+      return {clock:ck?{l:r1(kr.left),pt:parseFloat(getComputedStyle(ck).fontSize)}:null,t:e?tx(e):'',line:e?{l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),pt:parseFloat(getComputedStyle(e).fontSize),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}:null,sw:{b:r1(q.bottom),h:r1(q.height)},say:sw.getAttribute('aria-label')||'',rows:rows.length,rowNames:rows.map(c=>tx(c).slice(0,24)),off,resume:rows.some(c=>/^Resume your game/.test(tx(c)))||/Resume your game/.test(tx(sh)),start:!!h&&(h===st||st.contains(h)),scroll:sh.parentElement.scrollTop,vw:innerWidth};});
     await b.shot('557-hm22-setup-'+geo+(live?'-live':''));
     if(room)L.say(!!s&&(s.t===LONG||s.t===SHORT)&&!!s.line&&!s.line.cut&&s.line.pt>=12&&s.line.t>=s.sw.b-0.5&&s.line.t<=s.sw.b+8&&s.line.l>=0&&s.line.r<=s.vw+0.5&&(!live||s.resume),T+'TC-HM22l under the Coach mode switch New game says "'+(s&&s.t)+'", whole, '+(s&&s.line&&s.line.pt)+' points',s);
     if(room&&geo==='kunal761')L.say(!!s&&!!s.line&&!!s.clock&&Math.abs(s.line.l-s.clock.l)<=0.5&&s.line.pt===s.clock.pt,T+'TC-HM22l it starts where the clock\'s line under it starts, in the same size ('+(s&&s.line?s.line.l+', '+s.line.pt+' points':'none')+' and '+(s&&s.clock?s.clock.l+', '+s.clock.pt:'none')+')',s);

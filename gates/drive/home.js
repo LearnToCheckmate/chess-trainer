@@ -140,7 +140,7 @@ S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapAria(b,/^
 // player does not have (it is their account then), so it is a signed-out state like menu.js's menu-signin: sweep.js reports its Playful runs
 // (the Pro stand-in, signed in) as N/A instead of a locator timeout.
 const signedOut=['home-wave','home-style'];   // home-style taps a Pro style (Look and feel -> Style; the Style chip until #555) as a player WITHOUT Pro (the account sheet's upgrade message); for the Pro stand-in the chip switches the skin, so it is N/A there too
-module.exports={signedOut,states:S,fresh,setStore,coachDoor,COACH_LINE,COACH_DOOR,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
+module.exports={signedOut,states:S,fresh,KNOWS,setStore,coachDoor,COACH_LINE,COACH_DOOR,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
   notes:'Home is a fixed overlay (zIndex 500, overflowY auto) over Discover: measure its scroll with overlay(b), not lib over(). '+
         'The 🎬/💬 buttons are fixed zIndex 9997 and exist only while Home is up; 👋 is button[title="Sign in"]. Discover is reached by the Discover tile; '+
         'its lists scroll the document (scrollBox/scrollTo). States reset ct_lastlesson/ct_daily3/puzzle progress so the card set is deterministic.'};
