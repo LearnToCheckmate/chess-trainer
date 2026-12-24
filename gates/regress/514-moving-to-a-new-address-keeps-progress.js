@@ -142,7 +142,7 @@ function settings(){const d=fs.mkdtempSync(path.join(os.tmpdir(),'ct514-'));proc
   L.say(r[0]===null&&r[1]===now.address&&r[2]===null&&r[3]===null,'node: TC-WB4a a new address that says nothing about the old one is refused, naming it ('+r[1]+'); one that names it, or says none, is not',r);
   L.note('today: address '+now.address+', former address '+(now.formerAddress||'none yet: nobody is asked to move'));}
 
-L.run(async()=>{
+L.run(async()=>{const known=require('../drive/switch-names');if(!known(L,'CT_G514_ONLY',['S','J','N','T','V','B','F','G'])||!known(L,'CT_G514_GEOS',Object.keys(L.GEOS)))return;   // a name it does not have ends the test red, in one sentence
   if(want('S'))settings();
   const M=made();if(want('J'))join(M);
   if(ONLY.length&&ONLY.every(k=>k==='S'||k==='J')){L.note('514 NARROWED by CT_G514_ONLY='+ONLY.join(',')+': the node lines only - no page was opened and no bundle read');return;}

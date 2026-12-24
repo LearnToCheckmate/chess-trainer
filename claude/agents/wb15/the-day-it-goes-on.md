@@ -7,7 +7,7 @@ Batch 18, #557, builder seat B29, 24 Dec 2026. HIS steps are the page `host/step
 
 | what | where | made by |
 |---|---|---|
-| the folder for the host, 293 files, 12 MB | `host/www` (not in git) | `node host/build.js`; Cloudflare runs the same line in the folder `host` |
+| the folder for the host, 294 files, 12 MB | `host/www` (not in git) | `node host/build.js`; Cloudflare runs the same line in the folder `host` |
 | the list of its files, with sizes | `host/files.tsv` | every real build writes the sizes; a new name only `node host/build.js accept`, by somebody who has looked |
 | what the host is told | `_headers` in that folder | `host/build.js`, which says why each line is there |
 | the files of the small public repository | sent, never kept here | `node host/build.js old` |
@@ -74,7 +74,7 @@ backlog, the process log, the gate logs. `telemetry/README.md` says that an open
 How long: the pages and the app are asked for every time (the worker does the keeping), the engine, the reader and the front page's pictures for a year. The pages of text also say that no program may run in
 them, so Cloudflare's own counter could not run there even if somebody switched it on.
 
-ITS LIMITS, free plan: 500 builds a month (one for each landing, none for a branch once his step 3 is done), 20,000 files, 25 MB a file; ours are 293 and 7 MB. A build that stops, because a file is not on the
+ITS LIMITS, free plan: 500 builds a month (one for each landing, none for a branch once his step 3 is done), 20,000 files, 25 MB a file; ours are 294 and 7 MB. A build that stops, because a file is not on the
 list, changes nothing: Cloudflare goes on serving the folder it has, and its page of the project shows the maker's last line.
 
 CLOUDFLARE'S OWN PROGRAM AGREES WITH OUR STAND-IN. `compare-with-cloudflare.js` in this folder gave the folder and 328 requests to the program Cloudflare publishes (github.com/cloudflare/workers-sdk, wrangler

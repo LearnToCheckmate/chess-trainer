@@ -306,7 +306,7 @@ async function pages(){const PP=require('../drive/plain-page'),dir=path.join(TMP
     await q.locator('a').first().click();await MS.up(q);L.say(/Discover/.test(await said(q)),T+'TC-WB15r and that button opens the app',null);await q.close();errsOk(b,T);await b.close();});
   await srv.close();}
 
-L.run(async()=>{
+L.run(async()=>{const known=require('../drive/switch-names');if(!known(L,'CT_G614_ONLY',['node','app','move','pages'])||!known(L,'CT_G614_GEOS',Object.keys(L.GEOS)))return;   // a name it does not have ends the test red, in one sentence
   if(ONLY.length)L.note('614 NARROWED by CT_G614_ONLY='+ONLY.join(',')+': the other blocks did not run');
   if(want('node'))await node();
   if(want('app'))await part('kunal761 app: ',app);
