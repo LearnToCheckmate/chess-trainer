@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..4b61c2d 100644
+index ef91675..62c7c7f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20359,3 +20359,3 @@ function AppMain(){
-                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved} onClick={()=>pzSayHint(pzHintAt(p,puzStep))}><RowIcon name="hint"/></RowBtn>
--                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
-+                <RowBtn ct="drill-show" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
+@@ -21247,3 +21247,3 @@ function AppMain(){
+                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved||!!drillEnd} onClick={()=>pzSayHint(pzHintAt(p,puzStep))}><RowIcon name="hint"/></RowBtn>
+-                <RowBtn ct="drill-show" label="Show move" dis={puzSolved||!!drillEnd} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
++                <RowBtn ct="drill-show" dis={puzSolved||!!drillEnd} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
                  <RowBtn ct="drill-reset" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>

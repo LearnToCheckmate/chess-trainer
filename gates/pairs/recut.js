@@ -14,6 +14,7 @@
 // HOW EACH PIECE IS FOUND, in this order; the report says which:
 //   line      the lines the break removes stand in the file as they were, once (or once beside the same neighbours)
 //   words     the line has been edited since: the break's change inside the line is found by the words on both sides of it, in one place only
+//             (every change of one line in the SAME line of the file as it stood, or the break is left for a person: one line's change is never written into two)
 //   between   a break that only adds lines: the line before and the line after it still stand together, or one of them stands once
 // Anything else reads BY HAND. `words` changes the text the patch removes (the line is new), never the change itself; read those before you trust them.
 // AFTER IT: node gates/pairs/run-pairs.js --apply-check must read OK, and each re-cut break is graded again by its job's own run.
@@ -78,20 +79,35 @@ function place(cur,g){
     if(hit.length)return {fail:'the removed line stands in '+hit.length+' places with the same neighbours'};
     // the line was edited since: every change inside it, by the words on both sides
     if(g.out.length!==g.inn.length)return {fail:'the removed line is not in the file any more, and the break changes the number of lines'};
-    const done=[];const save=cur.slice();
+    // [batch 18 QA49, 24 Dec] ONE REMOVED LINE IS ONE LINE OF THE FILE. Each change inside it is looked for in the file AS IT STOOD, not as an earlier change of the same
+    // line had left it, and all of them must be found in the same line; then they are made there together. Before this each change was looked for on its own in the file as
+    // the change before it had left it: the first one took its text out of the right line, so the second one's left side (cut from the old line) was only to be found in a
+    // sister line that still carried it, and one line's change was written into two lines - a patch that applies and is no program (413-show-says-only-squares at 9dd1c17a:
+    // the drill's Show button and the plain Show button under it carry the same call). Two lines of one break are never put into the same line of the file either.
+    const done=[];const save=cur.slice();const taken=new Set();
+    const back=(why)=>{for(let q=0;q<save.length;q++)cur[q]=save[q];cur.length=save.length;return {fail:why};};
     for(let k=0;k<g.out.length;k++){if(g.out[k]===g.inn[k])continue;
-      for(const e of words(g.out[k],g.inn[k])){
-        let ok=null;const r=g.out[k];
+      const r=g.out[k];const ed=[];
+      for(const e of words(r,g.inn[k])){
+        let ok=null;
         for(const n of [120,80,60,45,34,26,20,15])if(!ok)for(const [x,y] of [[n,n],[n,0],[0,n]]){
           if((x===0||y===0)&&n<26)continue;
           const b=r.slice(Math.max(0,e.i-x),e.i),a=r.slice(e.i+e.old.length,e.i+e.old.length+y);const s=b+e.old+a;if(s.length<12)continue;
           if(!e.old&&(x===0||y===0))continue;   // an insertion needs both sides
-          const at=[];for(let q=0;q<cur.length;q++){const c=count(cur[q],s);if(c)at.push([q,c]);if(at.length>1)break;}
-          if(at.length===1&&at[0][1]===1){ok={q:at[0][0],s,t:b+e.now+a};break;}
+          const at=[];for(let q=0;q<save.length;q++){const c=count(save[q],s);if(c)at.push([q,c]);if(at.length>1)break;}
+          if(at.length===1&&at[0][1]===1){ok={q:at[0][0],p:save[at[0][0]].indexOf(s)+b.length,n:e.old.length,t:e.now};break;}
         }
-        if(!ok){for(let q=0;q<save.length;q++)cur[q]=save[q];cur.length=save.length;return {fail:'the change "'+e.old.slice(0,40)+'" to "'+e.now.slice(0,40)+'" is not found in one place'};}
-        cur[ok.q]=cur[ok.q].split(ok.s).join(ok.t);done.push(ok.q+1);
-      }}
+        if(!ok)return back('the change "'+e.old.slice(0,40)+'" to "'+e.now.slice(0,40)+'" is not found in one place');
+        ed.push(ok);
+      }
+      if(!ed.length)continue;
+      const qs=[...new Set(ed.map(x=>x.q))];
+      if(qs.length>1)return back('the '+ed.length+' changes of one line are found in '+qs.length+' different lines of the file ('+qs.map(q=>q+1).join(', ')+'): one line\'s change is never written into two');
+      if(taken.has(qs[0]))return back('two lines of the break are found in the same line of the file ('+(qs[0]+1)+')');
+      taken.add(qs[0]);ed.sort((x,y)=>y.p-x.p);
+      for(let i=0;i+1<ed.length;i++)if(ed[i+1].p+ed[i+1].n>ed[i].p)return back('two changes of one line are found over each other in line '+(qs[0]+1));
+      let t=save[qs[0]];for(const x of ed)t=t.slice(0,x.p)+x.t+t.slice(x.p+x.n);cur[qs[0]]=t;done.push(qs[0]+1);
+    }
     return {how:'words',at:done[0]};
   }
   const b=g.before[g.before.length-1],a=g.after[0];
@@ -136,14 +152,23 @@ function run(root,opt){
 function selftest(){
   const T=fs.mkdtempSync(path.join(os.tmpdir(),'recut-self-'));let ok=0,bad=0;const say=(c,t)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+t);};
   try{const w=(p,t)=>{fs.mkdirSync(path.dirname(path.join(T,p)),{recursive:true});fs.writeFileSync(path.join(T,p),t);};
-    const base=['const top=1;','function a(){ return big(3, "left", true); }','// a note that stands before the size','const size=(vw<=340?12.5:13.5), tone="dark", wide=vw>360;','let k=0;','k=k+1;','let m=0;','k=k+1;','done();',''];
+    // [batch 18 QA49] two lines that each have a sister line carrying the same call (a row's button and the plain button under it): the break changes the first of each in TWO places
+    const A0='<Row ct="show" dis={done} onClick={()=>{reveal(true);shown.current=true;say(p);msg(\'Play \'+((p.brill&&step===0)?tell(p,p.pos,p.sol[0]):(p.sol[step]+\': squares highlighted.\')));/* a card says what the move does */}}><Icon name="show"/></Row>';
+    const B0='<button disabled={!p} onClick={()=>{reveal(true);shown.current=true;say(p);msg(\'Play \'+((p.brill&&step===0)?tell(p,p.pos,p.sol[0]):(p.sol[step]+\': squares highlighted.\')));}} style={plain}>Show move</button>';
+    const C0='<Tab ct="hint" onPress={()=>{open(1);note(\'Try \'+((q.deep&&turn===0)?hintFor(q,q.pos,q.line[0]):(q.line[turn]+\': a square is lit.\')));/* the tab says what to look at */}}/>';
+    const D0='<a href="#" onPress={()=>{open(1);note(\'Try \'+((q.deep&&turn===0)?hintFor(q,q.pos,q.line[0]):(q.line[turn]+\': the square is lit.\')));}}>Hint</a>';
+    const A1=A0.replace('dis={done}','dis={done||!!end}');   // the later merge edits the row's button, far from the break's two changes
+    const C1='<Tab ct="hint" onPress={()=>{open(1);note((\'Try \'+(pick(q,turn)+\': a square is lit.\')));/* the tab says what to look at */}}/>';   // and rewrites the tab's call: the break's first change is not in it any more
+    const cutTwo=(l,a,z)=>l.replace(a,'').replace(z+'))',z);   // the break: the choice goes, the plain words stay
+    const base=['const top=1;','function a(){ return big(3, "left", true); }','// a note that stands before the size','const size=(vw<=340?12.5:13.5), tone="dark", wide=vw>360;','let k=0;','k=k+1;','let m=0;','k=k+1;','done();',A0,B0,C0,D0,''];
     sh(['init','-q'],T);w('app.js',base.join('\n'));sh(['add','-A'],T);sh(['-c','user.name=t','-c','user.email=t@t','-c','commit.gpgsign=false','commit','-q','-m','base'],T);
     const mk=(name,f)=>{w('app.js',f(base.slice()).join('\n'));const d=sh(['diff','-U1'],T).stdout;sh(['checkout','--','app.js'],T);w('gates/pairs/breaks/'+name+'.diff',d);};
     mk('line',b=>{b[1]=b[1].replace('"left"','"right"');return b;});mk('words',b=>{b[3]=b[3].replace('12.5','11');return b;});mk('add',b=>{b.splice(3,0,'return;');return b;});
     mk('twice',b=>{b[7]='k=k+2;';return b;});mk('gone',b=>{b[8]='undone();';return b;});
-    w('gates/pairs/jobs/j.json',JSON.stringify({job:'j',breaks:['line','words','add','twice','gone'].map(n=>({name:n,patch:'breaks/'+n+'.diff'}))}));
+    mk('both',b=>{b[9]=cutTwo(b[9],'((p.brill&&step===0)?tell(p,p.pos,p.sol[0]):(',"highlighted.'");return b;});mk('apart',b=>{b[11]=cutTwo(b[11],'((q.deep&&turn===0)?hintFor(q,q.pos,q.line[0]):(',"lit.'");return b;});
+    w('gates/pairs/jobs/j.json',JSON.stringify({job:'j',breaks:['line','words','add','twice','gone','both','apart'].map(n=>({name:n,patch:'breaks/'+n+'.diff'}))}));
     // the later merge: lines moved down, a neighbour changed, the mutated line itself edited, one line gone
-    const now=['const top=1;','const more=2;','const evenMore=3;','function a(){ return big(3, "left", true); }','// a note that stands before the size','const size=(vw<=340?12.5:13.5), tone="light", wide=vw>380;','let kk=0;','k=k+1;','let mm=0;','k=k+1;','finished();',''];
+    const now=['const top=1;','const more=2;','const evenMore=3;','function a(){ return big(3, "left", true); }','// a note that stands before the size','const size=(vw<=340?12.5:13.5), tone="light", wide=vw>380;','let kk=0;','k=k+1;','let mm=0;','k=k+1;','finished();',A1,B0,C1,D0,''];
     w('app.js',now.join('\n'));sh(['add','app.js'],T);sh(['-c','user.name=t','-c','user.email=t@t','-c','commit.gpgsign=false','commit','-q','-m','merge'],T);
     const log=console.log;const out=[];console.log=s=>out.push(s);let r;try{r=run(T,{write:true});}finally{console.log=log;}
     const after=n=>{const p=path.join(T,'gates/pairs/breaks/'+n+'.diff');const a=sh(['apply','--whitespace=nowarn',p],T);const t=fs.readFileSync(path.join(T,'app.js'),'utf8').split('\n');sh(['checkout','--','app.js'],T);return a.status===0?t:null;};
@@ -153,7 +178,10 @@ function selftest(){
     say(!!d&&d[5]==='return;'&&d[4]==='// a note that stands before the size'&&d.length===now.length+1,'an added line goes in after the same neighbour');
     say(out.some(s=>/^BY HAND twice/.test(s)),'a line that stands twice with changed neighbours is left for a person  ['+(out.find(s=>/twice/.test(s))||'not named')+']');
     say(out.some(s=>/^BY HAND gone/.test(s)),'a line that is gone is left for a person  ['+(out.find(s=>/gone/.test(s))||'not named')+']');
-    say(r.stale===5&&r.cut===3&&r.hand===2,'the counts say so: 5 stale, 3 re-cut, 2 by hand  ['+JSON.stringify([r.stale,r.cut,r.hand])+']');
+    const bo=after('both');const want=cutTwo(A1,'((p.brill&&step===0)?tell(p,p.pos,p.sol[0]):(',"highlighted.'");
+    say(want!==A1&&!!bo&&bo[11]===want&&bo[12]===B0,'two changes of one edited line are both made in that line, and its sister line that carries the same call is left as it is  ['+(bo?(bo[11]===want?'the line is right':'the line is NOT the break\'s')+(bo[12]===B0?'':', and the SISTER LINE WAS CHANGED'):'the new patch does not apply')+']');
+    say(out.some(s=>/^BY HAND apart.*different lines/.test(s)),'changes of one line that are only to be found in two different lines are left for a person  ['+(out.find(s=>/apart/.test(s))||'not named')+']');
+    say(r.stale===7&&r.cut===4&&r.hand===3,'the counts say so: 7 stale, 4 re-cut, 3 by hand  ['+JSON.stringify([r.stale,r.cut,r.hand])+']');
   }finally{fs.rmSync(T,{recursive:true,force:true});}
   console.log('SELFTEST '+(bad?'RED':'OK')+': '+ok+' pass, '+bad+' fail');return bad?1:0;
 }

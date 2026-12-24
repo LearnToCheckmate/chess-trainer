@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8b5f05d6..033fec7f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8705,5 +8705,5 @@ function AppMain(){
+      the trainer's own arrow leads back to the Openings, as the browser's Back already did. Forgotten when another list or Discover is shown and when he is on Home, so the trainer opened from the coach's page
+      (which is reached from Home only) has the arrow that leads to Discover, as before; kept while he looks at another tab and comes back. */
+-  const trainFromRef=useRef(null);useEffect(()=>{if(learnGroup!=='train'||homeScreen)trainFromRef.current=null;},[learnGroup,homeScreen]);
++  const trainFromRef=useRef(null);useEffect(()=>{if(learnGroup!=='train')trainFromRef.current=null;},[learnGroup,homeScreen]);
+   const [libOpen,setLibOpen]=useState({});   /* #555 B2 AUD-L08 (his answer 'collapse' on B10-OPENING-LISTS): which list sections are open, keyed group|head|section; every section starts closed */
+   const [libQ,setLibQ]=useState('');   // #550 item (77): the Openings/Gambits/Endgames filter box (orchestratorRuling_2026_11_07); cleared whenever the group changes

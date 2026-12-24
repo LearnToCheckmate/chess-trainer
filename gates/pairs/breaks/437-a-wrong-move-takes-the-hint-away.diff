@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..4a5678d 100644
+index ef91675..93cab05 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13326,7 +13326,7 @@ function AppMain(){
-   const pzShowSay=(p)=>{let m=null;try{const H=pzHistRef.current;const g=(pzAtRef.current!=null&&H.length)?H[H.length-1].g:game;m=findMoveBySAN(g,p.sol[puzStep]);}catch(e){m=null;}setPzSaySq(m?[m.tr,m.tc]:null);setPzBubOff(false);};   /* Show move names the next move: the tail points at the square it goes to */
-   const pzSayHint=(h)=>{const m='\u{1F4A1} '+h;setPzHintMsg(m);setPuzMsg(m);setPzSaySq(null);setPzBubOff(false);};   /* PZ13: every Hint button, Puzzles' and the drills' - the hint in the bubble, about no move, in place of whatever it holds */
+@@ -15546,3 +15546,3 @@ function AppMain(){
    const _pzSay=(side)=>{if(!_pzSayOn)return null;
 -    const isHint=/^\u{1F4A1}/u.test(puzMsg),under=puzMsg[0]==='\u2717'&&!puzSolved?pzHintMsg:'';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
 +    const isHint=/^\u{1F4A1}/u.test(puzMsg),under='';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
      const hintWords=(m)=>String(m).replace(/^\u{1F4A1}\s*/u,'');
-     const q=(ct)=>()=>{const t=pzTopRef.current;return t?t.querySelector('[data-ct="'+ct+'"]'):null;};
-     const line=!!(pzLine&&pzLine.i!=null&&puzSolved);   /* the mate or the brilliant line on the board: the bubble holds the line, its tail at the move on the board */

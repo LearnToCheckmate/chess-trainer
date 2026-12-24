@@ -80,6 +80,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'rtSay','revMover','revToughI',
   // batch 14, jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12: the line a wrong try on a Tactics card shows, so gate 175 TC-R246f runs the shipped function over every legal wrong move in node and TC-R246g holds the screen to it (no apostrophe here, gate 79 X1)
   'tacWrongLine',
+  // batch 18 LS30 and LS31 (gates 544 and 545): First steps - its positions and words, and the rules its right squares, its fewest moves and its lines for a wrong tap come from (no apostrophe here, gate 79 X1)
+  'FS_START','FSTEPS','FS_PLACE','fsGame','fsWhite','fsAt','fsMoves','FS_SQ','fsLine','fsMen','fsKing','fsHit','fsRight','fsDoes','fsWay','fsBetween','fsLight','fsWhy','FS_NOT','fsTapSay','fsMoveSay','fsDoneSay','fsPlaceRead','fsOpenAt','fsOn',
   // batch 14, jobs/brilliancy-library-and-motif-coverage-2026-09-23: the account merge, so gate 181 TC-R250l runs the shipped rule for the followed players store (no apostrophe here, gate 79 X1)
   'SYNC_SETS','syncItemId','syncAlive','syncMetaRead','syncMetaMerge','syncIsDefault','SYNC_PREF_DEFAULT','RATING_START','COACH_KEEP','capMistakes','MISTAKES_CAP','MISTAKE_TYPE_CAP','syncMerge',
   // #555 B2 job 38 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01): the type every saved mistake card carries, so gate 990-mistake-types runs the shipped function over real cards (no apostrophe here, gate 79 X1)
@@ -108,7 +110,13 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
   'mateLbl','drillBarVal','drillBarLbl','playOnRateTxt',
   // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
-  'acctBack','acctsKeepOwn','acctOutNames'];
+  'acctBack','acctsKeepOwn','acctOutNames',
+  // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
+  '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
+  // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
+  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
+  'sacKeyOf'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,
