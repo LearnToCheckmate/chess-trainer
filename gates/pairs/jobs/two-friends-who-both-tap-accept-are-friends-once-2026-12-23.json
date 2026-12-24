@@ -1,0 +1,61 @@
+{
+ "job": "two-friends-who-both-tap-accept-are-friends-once-2026-12-23",
+ "about": "ON10 (#557, batch 18 B1; the final read's ACCOUNT3-3): two friends who both tap Accept are friends once, and a request is sent once. THIS FILE GRADES BLOCK n of gate 598 (CT_G598_ONLY=n): index.html's own two scripts, the bridge, run in Node by gates/drive/bridge.js, a phone each for Kunal, Peter and others on one store kept in memory, which asks the friendReqs and friends rules (written out as a function from firestore.rules) before every write. Two requests that crossed, Accept in either order and in the same moment; his own two phones; an Add for a player whose request is waiting; both Add in the same moment; a second Add on its way; an Add on a line that answers from memory; a friend held twice, Remove and the next Accept; two requests from one sender, Accept and Decline; a request the old Accept left between two friends; the pair's names held by a third player. The breaks change index.html only, so no bundle is built. The app's one sentence and its double tap are the second file's (--the-app). NOT COVERED: that Firestore evaluates firestore.rules as the function models them (rules-test/firestore.rules.test.js has the emulator cases, not run in the build sandbox), and two real phones, which are his to try (the story says how).",
+ "gate": "gates/regress/598-two-friends-who-both-tap-accept-are-friends-once.js",
+ "env": {
+  "CT_G598_ONLY": "n"
+ },
+ "checks": [
+  "TC-ON10"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-ON10[a-mq-t] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "an-accept-does-not-look",
+   "patch": "breaks/598-an-accept-does-not-look.diff",
+   "why": "the Accept as it was: it writes a friendship under a new name without looking for one and clears only the request it answers - both tap Accept and each has the other twice, and the other is still asked after the first",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-request-takes-memorys-answer",
+   "patch": "breaks/598-a-request-takes-memorys-answer.diff",
+   "why": "a request's checks take the SDK's memory for the account's answer: on a line that has dropped the lists look empty, and the request is sent a second time when the line is back",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-request-crosses-the-one-that-waits",
+   "patch": "breaks/598-a-request-crosses-the-one-that-waits.diff",
+   "why": "an Add for a player whose request is waiting sends a second request across it instead of accepting it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-list-shows-every-document",
+   "patch": "breaks/598-the-list-shows-every-document.diff",
+   "why": "the lists show one row a document again: a friend held twice shows twice, a sender who asked twice shows twice, and a request left between two friends is shown",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "remove-takes-the-row-alone",
+   "patch": "breaks/598-remove-takes-the-row-alone.diff",
+   "why": "Remove deletes the one document behind the row: the friend held twice comes back, and a request left between the two shows as soon as the friendship is gone",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}
