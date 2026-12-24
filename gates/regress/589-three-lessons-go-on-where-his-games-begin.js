@@ -42,6 +42,10 @@
 //   CT_G589_LINES=<words> reads only the side lines whose lesson and name match, in the engine half (a scoped run says so and is never the whole of it). CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: depth 18 in node, one thread; the box is read in this machine's font; that his own games give the picture's numbers is read outside the repository.
 // NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026).
+// CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=4 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), THE LESSONS AS THEY WERE (gates/pairs/breaks/589-the-lessons-stop-where-they-did.diff: the seven side lines taken out) - red: TC-LS40a to d; with them in, 8 of 8 in the same run
+// CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=3 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), the app finds no games for any lesson, as before - red: TC-LS40e, f and one of g
+// CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=2 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), a box from four games on - red: TC-LS40e (the French and the Queen's Gambit get one) and f
+// CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=2 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), one side line without the mark noBook - red: TC-LS40a and d (its game has more Book moves)
 const L=require('../lib');const E=require('../engine-extract');const D=require('../drive/lesson');
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const ROOT=path.join(__dirname,'..','..');const SRC=path.resolve(process.env.CT_LESSONS||path.join(ROOT,'lessons.js'));
