@@ -4434,6 +4434,16 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
   if(T&&!seen5&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
     const th='threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc));return (take?[take]:stops).concat([th],take?[]:rest.filter(x=>!soft(x)&&stops.indexOf(x)<0)).slice(0,2);}
   return did;}catch(e){return did;}}
+/* RV82, the second reader of its sentences (24 Dec 2026). (1) 'backs up' is said of the man that moved: 19.f3 'backs up your pawn on g2', and it is the queen on d2 that guards it now, along the row the
+   pawn left. With the board beside him he looks for the guard, so the sentence names it: 'lets your queen guard your pawn on g2'. */
+function rtGuard(ctx,V,did){try{const mv=ctx.ply&&ctx.ply.move,b0=ctx.pos&&ctx.pos.board,b1=ctx.nextPos&&ctx.nextPos.board;if(!mv||!b0||!b1)return did;const M=ctx.pos.turn;
+  return did.map(x=>{const m=/^backs up (\S+ \w+ on ([a-h])([1-8]))$/.exec(x);if(!m)return x;const r=8-(+m[3]),c=FILES.indexOf(m[2]);if(moveHits(b1,mv.tr,mv.tc,r,c))return x;let g=null;
+    for(let y=0;y<8;y++)for(let z=0;z<8;z++){const p=b1[y][z];if(!p||p.c!==M||p.t==='k'||(y===mv.tr&&z===mv.tc)||!moveHits(b1,y,z,r,c)||(b0[y][z]&&b0[y][z].c===M&&moveHits(b0,y,z,r,c)))continue;if(!g||(SEEVAL[p.t]||0)<(SEEVAL[g.t]||0))g=p;}
+    return g?('lets '+V.P(M)+' '+RT_PW[g.t]+' guard '+m[1]):'';}).filter(Boolean);}catch(e){return did;}}
+/* (2) and (3): with nothing else to say, a move that answers a check says that, and a knight that comes to one of the four middle squares and cannot be won there is said to stand in the center, as a pawn is. */
+function rtLast(ctx,V){try{const mv=ctx.ply&&ctx.ply.move,pos=ctx.pos,post=ctx.nextPos;if(!mv||mv.promo||!pos||!post)return [];const M=pos.turn,Ot=M==='w'?'b':'w',pc=pos.board[mv.fr][mv.fc];if(!pc||pos.board[mv.tr][mv.tc]||mv.epCap)return [];
+  if(isInCheck(pos.board,M))return [pc.t==='k'?('takes '+V.P(M)+' king out of check'):'blocks the check'];
+  if(pc.t==='n'&&(mv.tr===3||mv.tr===4)&&(mv.tc===3||mv.tc===4)&&!(seeSq(post,mv.tr,mv.tc,Ot)>=1))return ['puts a knight in the center'];}catch(e){}return [];}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */
 // the line leaves room for its 'more' chip (about 14 characters) when there is more to show
@@ -4502,7 +4512,7 @@ function reviewText0(a,ctx){
       const cr=rtConcrete(ctx.pos,bm),n=cr&&cr.k==='mate1'?1:cr&&cr.k==='mate2'?2:0;if(!n||(n===2&&mateIn===1))return '';   // a mate in two against a move that mates next move: just as quick
       return rtN(ctx.pos,bm,num,false)+' was mate '+(n===1?'at once':'in two');}catch(e){return '';}})();
   const quickS=(head)=>{const l=did.find(x=>/^(?:wins|takes|trades|gives up|starts a trade|makes a new) /.test(x))||(_dbl?'is double check':_ckS)||did.find(isPP)||'';return l?[head,it(l)+', but '+quick+'.']:[head.replace(/\.$/,'')+', but '+quick+'.'];};
-  if(!_dbl&&/^(?:Best|Excellent|Good|Great|Book)$/.test(L)){did=rtPoint(ctx,a,V,did,num,_xt);if(did.tailDone)_xt='';}   // RV82: a fork that wins, a check, a threat - said first; the mate sentences above keep the lead they found
+  if(!_dbl&&/^(?:Best|Excellent|Good|Great|Book)$/.test(L)){did=rtGuard(ctx,V,did);did=rtPoint(ctx,a,V,did,num,_xt);if(did.tailDone)_xt='';if(!did.length)did=rtLast(ctx,V);}   // RV82: a fork that wins, a check, a threat - said first; the mate sentences above keep the lead they found
   /* RV82: '...Rb1 pins White's queen to the king, and attacks White's queen on c1' names one queen twice: the attack goes where the man attacked is the man pinned */
   if(_mv0&&ctx.nextPos&&did.length>1){const pi=did.findIndex(x=>/^pins /.test(x)),k=pi>=0?/^pins \S+ (\w+) to /.exec(did[pi])[1]:'',ai=did.findIndex(x=>new RegExp('^attacks \\S+ '+k+' on [a-h][1-8]$').test(x));
     if(k&&ai>=0){const sq=did[ai].slice(-2),r=8-(+sq[1]),c=FILES.indexOf(sq[0]),dr=Math.sign(r-_mv0.tr),dc=Math.sign(c-_mv0.tc);let y=r+dr,x=c+dc;while(inB(y,x)&&!ctx.nextPos.board[y][x]){y+=dr;x+=dc;}
@@ -4590,7 +4600,7 @@ function reviewText0(a,ctx){
         const _hit=(x)=>String(x||'').replace(/^chases the (\w+) off /,'hits the $1 on ');   /* RV81: an attack on a dearer piece is a reason too ('13.Nd4 was better: it attacks Black's queen on c6'); whether that piece must move is not claimed of a move nobody played */
         const playedHas=(G.did||[]).some(x=>_hit(x).split(' ')[0]===_hit(g0).split(' ')[0]);   // H2 in its plain form: a reason the played move has too explains nothing
         const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|pushes a passed|makes a new|gets the|defends the|saves the|hits the|pins the)/.test(_hit(g0));   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
-        if(quiet&&!playedHas)why='it '+rtGist(_hit(g0),makeMove(ctx.pos,a.bestMove),M,V);
+        if(quiet&&!playedHas){const p1=makeMove(ctx.pos,a.bestMove),w1=rtGuard({ply:{move:a.bestMove},pos:ctx.pos,nextPos:p1},V,[rtGist(_hit(g0),p1,M,V)])[0];if(w1)why='it '+w1;}
         }catch(e){}}
       /* RV81 (the audit's B1-05): NEVER 'STEADIER' FOR A MOVE THAT WINS SOMETHING. 37.Qh6 with check won the queen and was 'the steadier move'. What the better move wins along the engine's own
          line is its reason; with nothing to name, a move worth a pawn and a half or more is 'better', and 'steadier' is kept for the small ones. */
