@@ -1,0 +1,20 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -25049,7 +25049,7 @@
+               the page has nothing to scroll. It opened under them, and the page went up to it with the board: 54 at 375x761, 73 at 320x568. Sideways each part has its own row (LY36), and there
+               these two boxes are none. */}
+           <div style={revSide?{display:'contents'}:{width:'100%',display:'grid',gridTemplateColumns:'minmax(0,1fr)'}}>
+-          {!_asked&&<div style={revSide?{display:'contents'}:{gridArea:'1 / 1',display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(anaStopAsk?{visibility:'hidden'}:null)}}>
++          {!_asked&&<div style={revSide?{display:'contents'}:{gridArea:'1 / 1',display:'flex',flexDirection:'column',alignItems:'center',gap:_gp}}>
+           {_pz&&<div data-ct="ana-suggest" style={{..._c2(5),width:'100%',display:'flex',flexDirection:'column',gap:4}}>
+             <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
+             <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'6px 8px 6px 12px'}}>
+@@ -25062,7 +25062,7 @@
+           </div>}
+           <button data-ct="ana-stop" aria-label="Stop the review" onClick={()=>setAnaStopAsk(true)} style={{..._c2(1,{justifySelf:'start'}),minHeight:44,padding:revSide?'0 14px 0 4px':'0 18px',borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.82)',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:6}}>{_xI}Stop</button>
+           </div>}
+-          {anaStopAsk&&<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{...(revSide?_c2(4):{gridArea:'1 / 1',justifyContent:'center'}),width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
++          {anaStopAsk&&<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{...(revSide?_c2(4):{gridArea:'2 / 1',justifyContent:'center'}),width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
+             <div style={{fontSize:'clamp(13.5px,3.4vw,14px)',color:'#fff',fontWeight:700,lineHeight:1.35,textAlign:'center'}}>Stop this review? The moves checked so far are kept, so starting it again picks up here.</div>
+             <div style={{display:'flex',gap:8}}>
+               <button data-ct="ana-stop-yes" onClick={()=>{const _k=_ofKept(anaMetaRef.current);stopReview();if(_k)resumeKept();}} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Stop review</button>
