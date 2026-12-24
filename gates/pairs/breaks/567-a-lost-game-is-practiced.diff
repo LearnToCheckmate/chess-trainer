@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6995,7 +6995,7 @@
+ const SPOT_ONE=2;        // and at most so many are from one game
+ const SPOT_DEEP=16;      // the engine has looked this deep at every position he is asked about
+ const SPOT_REPLIES=4;    // and the game goes on for up to so many moves of the other side
+-const SPOT_LOST=250;     // a game where even the best move leaves him so far behind, in hundredths of a pawn, was lost anyway
++const SPOT_LOST=99999;     // a game where even the best move leaves him so far behind, in hundredths of a pawn, was lost anyway
+ const spotFen=(f)=>String(f).split(' ').length<6?f+' 0 1':String(f);
+ const spotSan=(g,mv)=>cleanSAN(toSAN(g,mv,applyMove(g.board,mv)));
+ const spotHis=(cp,side)=>Math.max(-1000,Math.min(1000,side==='b'?-cp:cp));   // a number from White's side as his, a mate as ten pawns

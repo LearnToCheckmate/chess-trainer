@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 177eb833..0b9927ae 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6880,3 +6880,3 @@ function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({gam
+   for(const r of rows||[]){if(!r||!r.sans.length)continue;n++;const b=r.side+'|'+gamesFirst(r.sans[0]);add(B[b]||(B[b]=none()),r);
+-    const l=gameLesson(r,openings),k=l&&r.side+'|'+l.name;if(l)add(O[k]||(O[k]={name:l.name,side:r.side,...none()}),r);}
++    const l=(()=>{const q=r.sans.slice(0,24).map(cleanSAN);let b=null,x=0;for(const o of openingLessons(openings)){const at=OPEN_AT[o.name]||0;if(at<=x||q.length<at)continue;let m=0;while(m<at&&q[m]===cleanSAN(o.line[m]))m++;if(m===at){b={name:o.name};x=at;}}return b;})(),k=l&&r.side+'|'+l.name;if(l)add(O[k]||(O[k]={name:l.name,side:r.side,...none()}),r);}
+   return {n,byBucket:B,openings:Object.values(O).map(o=>({...o,score:(o.win+0.5*o.draw)/o.games})).sort((a,b)=>b.games-a.games)};}
