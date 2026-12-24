@@ -3648,6 +3648,17 @@ As a player who asks for a hint, in Puzzles, in my mistakes, on a famous game or
 - In my mistakes, a quiet answer is a pawn move, a king move or a better place for my worst piece, and the hint says which. Cards I saved long ago get the new words too. (TC-PZ21j, TC-PZ21l)
 - On a famous game or a followed player's card nobody has found anything yet: "There is something better than saving it." (TC-PZ21k)
 - No check or capture is promised where the answer is none. (TC-PZ21b)
+### US-R366 The solved line says what I won, and each label says what it means
+*Added in batch 18 (#557, builder seat B1), jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23 (PZ23), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, findings B3-05 and B3-15, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. 166 of the 876 sentences after a solve ended in "... follows", 17 of them on a new queen, and in others the gain in the middle was left out: a queen won, and the line spoke of a bishop. 41 labels stood over the puzzles, and nothing said what one means.*
+As a player who has just solved a puzzle, I read why it worked, and what the idea on its label is called and means.
+- The line names what I won: "Ne2 forks the king and the queen, Kh2 is the reply, and Nxc3 wins the queen.", with its price where it had one: "... wins the queen for the knight." Where it is more than one piece the line adds them up: "That wins a queen and a pawn for a bishop." (TC-PZ23c, TC-PZ23f)
+- When my pawn becomes a queen, it says so. (TC-PZ23d)
+- When nothing is won on the board yet, it says why the last move is good: "a4 leaves no way to stop the pawn." No line ends in "follows". (TC-PZ23b, TC-PZ23e, TC-PZ23g, TC-PZ23h, TC-PZ23i)
+- Under it stands the label with one plain line: "Pin: A piece cannot leave, because the king or a bigger piece stands behind it." The seven lines I had agreed to in the Brilliant library are the same here. The fourteen puzzles written by hand explain their idea themselves. (TC-PZ23j, TC-PZ23k, TC-PZ23p, TC-PZ23r)
+- Before I have solved it, a tap on the label opens that line in the white bubble. It says what the word means and not which move it is, and the bubble never covers the board. (TC-PZ23j, TC-PZ23o)
+- Where one of the 13 tactics teaches the idea, a button there ("Learn about forks") opens its card, and after the solve a tap on the underlined name does. Back brings me to my puzzle as I left it. (TC-PZ23l, TC-PZ23q)
+- "Winning tactic" stands only where the board shows no better name: 74 of those 123 puzzles have a truer one, such as Passed pawn, Hanging piece or Extra attacker. "Quiet move" is "Calm move" here too, as in my mistakes. (TC-PZ23m)
+- The Daily puzzle and the online ones say what I won as well, where their moves show it. (TC-PZ23s)
 ### US-R393 The first puzzles I get are the simplest boards
 *Added in batch 18 (#557, builder seat B8), jobs/novice-opens-with-the-simplest-boards-2026-12-23 (PZ24), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, finding B3-11, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Ten solves open the next rank, and the 14 puzzles written by hand stood at 96 to 723 of 890, so a player on the road never met one.*
 As a player new to puzzles, I start with the basic pictures every other puzzle builds on, each with a hint and an explanation somebody wrote for it.
