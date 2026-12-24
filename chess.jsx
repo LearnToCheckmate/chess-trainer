@@ -4760,7 +4760,7 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
     return {v:r.v,f:say(...w.map(x=>'missed '+BN+x),'missed '+BN),named:w.length>0};})();
   // what the engine's threat behind their reply is of, said where that piece is worth about what the move cost
   const H=(()=>{const T=s.thr;if(!RN||!T||T.mate)return null;const g={...makeMove(s.post,s.rep),turn:s.Ot,ep:null},m=uciToMove(g,T.line.ucis[0]),q=m&&g.board[m.tr][m.tc],c=(q&&q.c===s.side)?q.t:(T.line.caps.filter(x=>x.side===s.Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0))[0]||{}).t,v=SEEVAL[c]||0;
-    return v&&v+1.5>=big?{v,t:'allowed '+RN+', which hits '+(c==='p'?'a pawn':(my+' '+RT_PW[c]))}:null;})();
+    const f=rtForkT(g.board,s.rep.tr,s.rep.tc,s.side).filter(x=>x.t!=='p');return v&&v+1.5>=big?{v,t:'allowed '+RN+', which hits '+(c==='p'?'a pawn':(f.length>1&&f.slice(0,2).some(x=>x.t===c))?two(f):(my+' '+RT_PW[c]))}:null;})();
   if((s.w==='W3'||(s.L==='Miss'&&!/^W[24]$/.test(s.w)))&&M&&M.named&&!(H&&H.v>M.v))return M.f;   // a chance missed leads with the chance, unless a man is lost at once or their reply hits a dearer one
   if(RN&&s.thr&&s.thr.mate){const e=/([a-h][1-8])(?:=[QRBN])?#$/.exec(s.thr.line.sans[s.thr.line.sans.length-1]||'');return say('allowed '+RN+', threatening mate'+(e?(' on '+e[1]):''),'allowed '+RN+', threatening mate','allowed '+RN);}
   // what the move lost. by: the line it is read from begins with this move; ', and the win': he was winning, and what he lost on the board is the least of it
@@ -4819,16 +4819,16 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
     if(n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x),bl=bad.filter(s=>s.L==='Blunder').length,what=!bl?'mistakes':bl===bad.length?'blunders':'mistakes and blunders';   /* by the names the grades have on the summary */
       add('part'+p,n[p],rtCap((all&&bad.length===2)?(bl===1?(my+' mistake and '+(V.k?(my+' '):'')+'blunder both'):('both of '+my+' '+what)):all?('all '+N(bad.length)+' of '+my+' '+what):(N(n[p].length)+' of '+my+' '+N(bad.length)+' '+what))+' came in '+PART_NAME[p]+'.',0.5);}}
   return C.sort((x,y)=>y.w-x.w)[0]||null;}
-/* 3 ONE THING TO DO, chosen by what the slips had in common. o: k its kind or '', cards the positions this game put into Practice your mistakes, grade and n the grade of the move named and how
+/* 3 ONE THING TO DO, chosen by what the slips had in common. o: k its kind or '' and times how often, cards the positions this game put into Practice your mistakes, grade and n the grade of the move named and how
    many of that grade that side has, les the name of the opening's lesson, own whether it is his own game, best whether the take led with his best moment and not with that slip, lost what the first part says of an opening gone wrong ('mate' it allowed one, 'taken' it lost a piece to a capture), which the advice then follows. A card is called by the name it has on its page (gate 565 looks each one up). With no
    side known there is no advice to a player: the count that steps through those moves (his q9 of 19 Nov 2026: point at the counts, never at a list that is not there) */
-const TAKE_DO={open:'Before each move, look at every check and capture they have.',pass:'Before each move, look at every check and capture you have.',take:'Before each move, look at every capture you have.',mate:'Before each move, look at every check they have.',
+const TAKE_DO={open:'Before each move, look at every check and capture they have.',pass:'Before each move, look at every check and capture you have.',again:'A capture you left may still be there: look again before each move.',take:'Before each move, look at every capture you have.',mate:'Before each move, look at every check they have.',
   nomate:'When their king is short of squares, look at every check you have.',threat:'Before you move, ask what they could attack next.',taken:'Before each move, look at every capture they have.',greedy:'Before you take, count what can take back.',
   left:'Open \u201cHanging piece\u201d in Tactics: it trains your eye for this.',fork:'Open \u201cFork\u201d in Tactics: it shows what to look for.',back:'Open \u201cBack-rank mate\u201d in Tactics. One step with a pawn gives your king a way out.',
   hitmate:'Open \u201cKing safety first\u201d in Strategy: it shows how to keep mate away.',lead:'Open \u201cTrade pieces when you are ahead\u201d in Strategy: that is how a lead is kept.',castle:'Open \u201cDevelop and castle early\u201d in Strategy: it shows why.',
   part2:'Do one lesson from Endgames, in Discover.'};
 function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):o.best?('see your one '+o.grade.toLowerCase()):'see the better move on the board')+'.'):'Start the review to step through the game.';
-  if(!o.own)return tap;if(TAKE_DO[o.k])return TAKE_DO[o.k];{const h=/^(?:open)?hit([a-z]+)$/.exec(o.k);if(h)return 'Before you move, ask what could attack your '+h[1]+' next.';}if(o.k==='part0')return o.lost?TAKE_DO[o.lost]:o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
+  if(!o.own)return tap;if(o.k==='pass'&&o.times>=3)return TAKE_DO.again;if(TAKE_DO[o.k])return TAKE_DO[o.k];{const h=/^(?:open)?hit([a-z]+)$/.exec(o.k);if(h)return 'Before you move, ask what could attack your '+h[1]+' next.';}if(o.k==='part0')return o.lost?TAKE_DO[o.lost]:o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
   return o.cards>=3?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}
 /* a game that ended in stalemate (RV53, RV85): the move that gave it, and the mate or the win it let go; for the player who had no move left, that it saved him */
 function takeStale(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N];if(i<0||!last||getStatus(last)!=='stalemate')return '';
@@ -4847,7 +4847,7 @@ function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [
   /* the positions this game put into Practice your mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
   let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
   const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale?takePick(cost):'';   // c1: the first part, where it is that slip
-  const todo=takeDo({k:com?com.k:'',cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best,lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ lost .* to /.test(c1)?'taken':''});
+  const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best,lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ lost .* to /.test(c1)?'taken':''});
   if(T)return [stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'',todo].filter(Boolean);
   // no Mistake and no Blunder of his
   if(rv.cut)return [stale||'No mistakes or blunders in the moves that could be read.',go];

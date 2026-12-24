@@ -35,10 +35,11 @@ or ''); `E.coachTake(rv)` the same in one string.
 
 ## RV85: the three parts, and where each is written (chess.jsx, search "RV85")
 
-1. **The move and what it cost** (`takeCost`, one slip read by `takeSlip`). The slip that cost the most winning chances (`revToughI`). Its reasons are tried in this order: a mate allowed, a mate or a
-   capture passed up where the review's own sentence says so, what the engine's line takes (`takeLine`: held to the end of the line, piece by piece), a fork, a threat, else where the move left that
-   side. Several forms, the fullest first; the first that fits the two lines is said (`takePick`, `takeFits`). Of a game he won it is his best moment (`takeBest`); of a stalemate the move that gave it
-   (`takeStale`).
+1. **The move and what it cost** (`takeCost`, one slip read by `takeSlip`). The slip that cost the most winning chances (`revToughI`). Its reasons are tried in this order: a mate allowed; the chance
+   it let go (a mate, what the better move wins, a fork) where the review leads with it and their reply hits nothing dearer; a mate threatened; what the engine's line takes (`takeLine`: held to the
+   end of the line, piece by piece); a fork; what their threat hits; a reply that attacks two pieces; else where the move left that side, by the review's own bands. Several forms, the fullest first;
+   the first that fits the two lines is said (`takePick`, `takeFits`). Of a game he won it is his best moment (`takeBest`: Brilliant, else the first Best or Great move after which he stayed winning);
+   of a stalemate the move that gave it (`takeStale`).
 2. **What his slips had in common** (`takeCommon`), two times or more or nothing: the same move of theirs left open, the same better move of his passed up, the same kind of loss by the rung of the
    review's ladder (`rtLadder`, never by its words), or the same part of the game (`revParts`). Of several the one that covers the most of what his slips cost, by winning chances.
 3. **One thing to do** (`takeDo`), chosen by the second.
@@ -46,7 +47,9 @@ or ''); `E.coachTake(rv)` the same in one string.
 A table (form 3) has no engine lines, so of what a move cost it can say only what the board shows. The words of the first part are held against recorded engine lines by gate 565, which has 40 of
 his games; for the others, form 1 or 2 is needed.
 
-A second reader, as a coach of players rated 600 to 1200, reads all 40 (the job's close line, point 4): `node gates/drive/his-games.js` prints them in the order he played them.
+The second reader (seat B8), as a coach of players rated 600 to 1200, has read all 40 and the pasted, stalemate and made ones (the job's close line, point 4), and his seven points are in: a threat
+comes after his move and not before it, a move left open says what it hits, the first line names the thing, "won the game" is said of a Best, Great or Brilliant move only, and in an opening gone
+wrong the third line follows the first. `node gates/drive/his-games.js` prints the 40 in the order he played them.
 
 ## What to look for
 
