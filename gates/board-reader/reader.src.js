@@ -92,39 +92,37 @@
     for (var i = 0; i < DATA.layers.length; i++) {
       var d = DATA.layers[i], o = { kind: d.kind };
       if (d.kind === 'conv' || d.kind === 'dense') {
-        var n = d.n, co = d.out, w = new Float32Array(n * co);
-        for (var c = 0; c < co; c++) { var sc = d.scale[c]; for (var t = 0; t < n; t++) w[c * n + t] = raw[at++] * sc; }
-        o.w = w; o.bias = new Float32Array(d.bias); o.n = n; o.out = co; o.k = d.k; o.s = d.s;
+        var n = d.n, co = d.out, w = new Float64Array(n * co);      /* laid out by what goes in, then by what comes out (see conv) */
+        for (var c = 0; c < co; c++) { var sc = d.scale[c]; for (var t = 0; t < n; t++) w[t * co + c] = raw[at++] * sc; }
+        o.w = w; o.bias = new Float64Array(d.bias); o.n = n; o.out = co; o.k = d.k; o.s = d.s;
       }
       L.push(o);
     }
     if (at !== raw.length) throw new Error('board reader: the weights do not fit their layers');
     NET = L; return L;
   }
+  /* ONE LAYER OF WINDOWS. More than half of what a layer gives is nothing (all that is below zero), so the sums are taken by what goes in: a value that
+     is nothing is passed over, every other is added to all answers of its window at once. That is twice as fast as one answer after another. */
   function conv(inp, H, W, C, l) {
-    var k = l.k, s = l.s, p = k >> 1, Ho = Math.floor((H + 2 * p - k) / s) + 1, Wo = Math.floor((W + 2 * p - k) / s) + 1, n = l.n, co = l.out;
-    var out = new Float32Array(Ho * Wo * co), patch = new Float32Array(n), w = l.w, bias = l.bias;
+    var k = l.k, s = l.s, p = k >> 1, Ho = Math.floor((H + 2 * p - k) / s) + 1, Wo = Math.floor((W + 2 * p - k) / s) + 1, co = l.out;
+    var out = new Float64Array(Ho * Wo * co), acc = new Float64Array(co), w = l.w, bias = l.bias, q;
     for (var oy = 0; oy < Ho; oy++) for (var ox = 0; ox < Wo; ox++) {
-      var t = 0;
+      for (q = 0; q < co; q++) acc[q] = bias[q];
       for (var dy = 0; dy < k; dy++) {
-        var y = oy * s + dy - p;
+        var y = oy * s + dy - p; if (y < 0 || y >= H) continue;
         for (var dx = 0; dx < k; dx++) {
-          var x = ox * s + dx - p;
-          if (y < 0 || y >= H || x < 0 || x >= W) { for (var z = 0; z < C; z++) patch[t++] = 0; }
-          else { var at = (y * W + x) * C; for (var c = 0; c < C; c++) patch[t++] = inp[at + c]; }
+          var x = ox * s + dx - p; if (x < 0 || x >= W) continue;
+          var at = (y * W + x) * C, wa = (dy * k + dx) * C * co;
+          for (var c = 0; c < C; c++, wa += co) { var v = inp[at + c]; if (v !== 0) for (q = 0; q < co; q++) acc[q] += v * w[wa + q]; }
         }
       }
       var o = (oy * Wo + ox) * co;
-      for (var q = 0; q < co; q++) {
-        var acc = bias[q], wa = q * n;
-        for (var u = 0; u < n; u++) acc += patch[u] * w[wa + u];
-        out[o + q] = acc > 0 ? acc : 0;
-      }
+      for (q = 0; q < co; q++) out[o + q] = acc[q] > 0 ? acc[q] : 0;
     }
     return { v: out, H: Ho, W: Wo, C: co };
   }
   function pool(inp, H, W, C) {
-    var Ho = H >> 1, Wo = W >> 1, out = new Float32Array(Ho * Wo * C);
+    var Ho = H >> 1, Wo = W >> 1, out = new Float64Array(Ho * Wo * C);
     for (var y = 0; y < Ho; y++) for (var x = 0; x < Wo; x++) for (var c = 0; c < C; c++) {
       var a = inp[((2 * y) * W + 2 * x) * C + c], b = inp[((2 * y) * W + 2 * x + 1) * C + c], d = inp[((2 * y + 1) * W + 2 * x) * C + c], e = inp[((2 * y + 1) * W + 2 * x + 1) * C + c];
       out[(y * Wo + x) * C + c] = Math.max(Math.max(a, b), Math.max(d, e));
@@ -133,15 +131,16 @@
   }
   /* one cut square (CROP x CROP, levels -0.2..1.2) to its 13 chances */
   function answer(sq) {
-    var L = net(), cur = { v: new Float32Array(CROP * CROP), H: CROP, W: CROP, C: 1 }, i;
+    var L = net(), cur = { v: new Float64Array(CROP * CROP), H: CROP, W: CROP, C: 1 }, i;
     for (i = 0; i < sq.length; i++) cur.v[i] = sq[i] - 0.5;
     for (i = 0; i < L.length; i++) {
       var l = L[i];
       if (l.kind === 'conv') cur = conv(cur.v, cur.H, cur.W, cur.C, l);
       else if (l.kind === 'pool') cur = pool(cur.v, cur.H, cur.W, cur.C);
       else {
-        var o = new Float32Array(l.out), mx = -1e30, sum = 0;
-        for (var c = 0; c < l.out; c++) { var acc = l.bias[c], wa = c * l.n; for (var t = 0; t < l.n; t++) acc += cur.v[t] * l.w[wa + t]; o[c] = acc; if (acc > mx) mx = acc; }
+        var o = new Float64Array(l.bias), mx = -1e30, sum = 0, c;
+        for (var t = 0; t < l.n; t++) { var v = cur.v[t]; if (v !== 0) for (c = 0; c < l.out; c++) o[c] += v * l.w[t * l.out + c]; }
+        for (c = 0; c < l.out; c++) if (o[c] > mx) mx = o[c];
         for (c = 0; c < l.out; c++) { o[c] = Math.exp(o[c] - mx); sum += o[c]; }
         for (c = 0; c < l.out; c++) o[c] /= sum;
         return o;
