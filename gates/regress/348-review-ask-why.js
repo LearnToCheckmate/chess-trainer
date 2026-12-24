@@ -43,7 +43,10 @@ L.run(async()=>{
   Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f}) /* #555 B2 job 51: index.js defines reviewRun on a Firestore write */,
     HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:()=>({value:()=>''}),info(){},warn(){},error(){}};
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),
-      firestore:()=>({collection:()=>({doc:(id)=>({id})}),runTransaction:async f=>f({get:async(ref)=>({exists:lim.has(ref.id),data:()=>lim.get(ref.id)||{}}),set(ref,v){lim.set(ref.id,Object.assign({},lim.get(ref.id)||{},v));}})})};
+      // batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23): askWhy answers for the owner's account only and reads users/{uid} for it,
+      // so every account this half calls with is an owner here (its document carries dev true) and the lines below read the function as the owner
+      // meets it, the count for each account apart as before. Who is refused, and that nothing is counted or sent for them, is gate 569's.
+      firestore:()=>({collection:(c)=>({doc:(id)=>({id,get:async()=>({exists:c==='users',data:()=>(c==='users'?{dev:true}:{})})})}),runTransaction:async f=>f({get:async(ref)=>({exists:lim.has(ref.id),data:()=>lim.get(ref.id)||{}}),set(ref,v){lim.set(ref.id,Object.assign({},lim.get(ref.id)||{},v));}})})};
     return orig.call(this,r,...a);};
   try{delete require.cache[require.resolve(FN)];ex=require(FN);}catch(e){L.note('functions/index.js did not load: '+e.message);}finally{Module._load=orig;}
   H=ex&&ex.askWhy&&ex.askWhy.fn;

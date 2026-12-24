@@ -1,0 +1,75 @@
+{
+ "job": "an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23",
+ "about": "batch 18 #557 B2, AC17 (the final read's ACCOUNT2-1 and ACCOUNT2-2, and the sync's side of gate 500's TC-PZ17i): (1) index.html read the account with getDoc, which on a line that carries nothing answers from its cache with only the fields of a save that waits to go up; the app took that for the whole account, skipped the merge and queued the phone's whole old copy over the account's. (2) On a full phone a signed-in player's change was thrown away by the store's wrap before it was timed, counted or sent. (3) His solved puzzles came down at sign-in only. Gate 573 serves the real index.html, its four Firebase files answered by stand-ins whose store is a model of the SDK's cache and queue: 'load' is index.html's own two lines over the model in node; 'dead' the line dead from the start; 'drop' the line dropping with the app open, a save waiting and a backup reading; 'off' no connection at all and back; 'full' a full store signed in, with Sign out; 'words' what a full phone says, whole at three sizes; 'solved' a second phone that solved a puzzle today (TC-AC17a..z). NOT covered: the SDK itself (the model was held against its source and against a run of its own files in a browser, claude/agents/AC17-offline-start-557.md), Firebase Auth on a dead line, Safari, an older app on the other phone.",
+ "gate": "gates/regress/573-an-offline-start-never-writes-the-phones-old-copy-over-the-account.js",
+ "checks": [
+  "TC-AC17[a-z] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "load",
+   "match": "^index\\.html, the read of the account alone \\(node\\): "
+  },
+  {
+   "name": "dead",
+   "match": "^dead line at the start: "
+  },
+  {
+   "name": "drop",
+   "match": "^the line drops with the app open: "
+  },
+  {
+   "name": "off",
+   "match": "^no connection at all: "
+  },
+  {
+   "name": "full",
+   "match": "^a full phone, signed in: "
+  },
+  {
+   "name": "words",
+   "match": " a full phone's words: "
+  },
+  {
+   "name": "solved",
+   "match": "^a second phone: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-cache-answer-is-taken-for-the-account",
+   "patch": "breaks/573-the-cache-answer-is-taken-for-the-account.diff",
+   "why": "index.html reads the account with getDoc again and takes whatever comes, so on a dead line with a save waiting the cache's few fields are the account, and the phone's whole copy is queued over it",
+   "mustFailIn": [
+    "load",
+    "drop"
+   ]
+  },
+  {
+   "name": "the-board-colours-go-up-before-the-account-is-read",
+   "patch": "breaks/573-the-board-colours-go-up-before-the-account-is-read.diff",
+   "why": "the board colours are saved 0.8 s after sign-in without waiting for the pull, so on a dead line a save waits before anything has come down, and the phone's old colours replace the account's when the line is back",
+   "mustFailIn": [
+    "dead"
+   ]
+  },
+  {
+   "name": "a-change-the-full-store-refuses-is-not-counted",
+   "patch": "breaks/573-a-change-the-full-store-refuses-is-not-counted.diff",
+   "why": "the store's wrap throws at once when the store is full, as before: the change is not kept, timed, counted or sent, and Sign out clears the phone as if all of it were in the account",
+   "mustFailIn": [
+    "full"
+   ]
+  },
+  {
+   "name": "his-puzzles-come-down-at-sign-in-only",
+   "patch": "breaks/573-his-puzzles-come-down-at-sign-in-only.diff",
+   "why": "the pull no longer takes his solved puzzles in, so a puzzle his other phone solved today is counted today here and not solved here, and this phone's older XP goes up over the account's",
+   "mustFailIn": [
+    "solved"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

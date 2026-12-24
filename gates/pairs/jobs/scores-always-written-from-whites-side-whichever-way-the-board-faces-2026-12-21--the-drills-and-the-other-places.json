@@ -1,0 +1,27 @@
+{
+ "job": "scores-always-written-from-whites-side-whichever-way-the-board-faces-2026-12-21--the-drills-and-the-other-places",
+ "about": "RV47, the red of 23 Dec 2026 (the orchestrator's recheck on his game k050: the mistakes drill's bar read -6.4 to -9.9 where White wins) and the read of every place that writes a score. THIS FILE GRADES THE OTHER BLOCKS of gate 414 (CT_G414_ONLY=node,drill,playon,wide,play): the shipped label and play-on functions in node; the mistakes drill and the Brilliant drill on a card with Black to move at kunal761 and sideways (numbers, Flip, the light part, the name, the card's sentence against its bar); the Brilliant drill's play-on line on the screen; the move list's column and the comparison strip on a computer at 1440x900; the best three and the engine's view of a kept coach game from a photo. The review block is the first file's. NOT COVERED: the drills' bar on a White card (gates 185 and 72 hold it), the developer's rule readout (the mover's count, behind the developer switch), a lesson or a puzzle (they write no score). THE DRILL'S BAR IS SEAT B8'S FROM 24 DEC (PZ20 changes the same lines): its break here is cut again when PZ20 lands.",
+ "gate": "gates/regress/414-scores-from-whites-side-whichever-way-the-board-faces.js",
+ "env": {"CT_G414_ONLY": "node,drill,playon,wide,play"},
+ "checks": ["TC-RV47"],
+ "build": "always",
+ "situations": [
+  {"name": "node", "match": "^node: "},
+  {"name": "drills-kunal761", "match": "^kunal761: (mistakes|brilliant) drill: "},
+  {"name": "drills-sideways", "match": "^sideways: (mistakes|brilliant) drill: "},
+  {"name": "play-on", "match": "^kunal761: play-on: "},
+  {"name": "computer", "match": "^1440x900: "},
+  {"name": "play", "match": "^kunal761: play: "}
+ ],
+ "breaks": [
+  {"name": "the-drill-bar-counts-from-the-mover", "patch": "breaks/414-the-drill-bar-counts-from-the-mover.diff",
+   "why": "the drills' bar counts from the side to move on the card again (#547 item (111), the red itself): on a card he played as Black a position White wins reads minus, and the light part is his own share", "mustFailIn": ["drills-kunal761", "drills-sideways"]},
+  {"name": "the-play-on-line-counts-for-the-replying-side", "patch": "breaks/414-the-play-on-line-counts-for-the-replying-side.diff",
+   "why": "the play-on line writes the replying side's own count again: '+2.3 for Black' where White is 2.3 down", "mustFailIn": ["node", "play-on"]},
+  {"name": "the-column-turns-with-the-board", "patch": "breaks/414-the-column-turns-with-the-board.diff",
+   "why": "the move list's column counts from the side at the bottom: flipped, every score of the Opera Game's last sixteen moves reads minus", "mustFailIn": ["computer"]},
+  {"name": "the-best-three-count-from-the-mover", "patch": "breaks/414-the-best-three-count-from-the-mover.diff",
+   "why": "the best three of a game from a photo count from the side to move: with Black to move and White a queen up they read minus", "mustFailIn": ["play"]}
+ ],
+ "timeoutSec": 1500
+}

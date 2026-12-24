@@ -257,7 +257,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
     function cloudRun(appMod, authMod, storeMod, fnMod){
     const { initializeApp } = appMod;
     const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } = authMod;
-    const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } = storeMod;
+    const { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } = storeMod;
     const { getFunctions, httpsCallable } = fnMod;
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
@@ -362,7 +362,16 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           try{ const st=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");   /* loaded only when a note is sent, so the app's load and sign-in never wait on it */
             await st.uploadBytes(st.ref(st.getStorage(app),p),file,{contentType:file.type}); path=p; }catch(e){ path=null; } }
         await setDoc(doc(db,'feedback',id),C.fbDoc(u.uid,d,path)); return id; };
-      C._load    = async function(){ const u=auth.currentUser; if(!u) return null; const snap=await getDoc(doc(db,'users',u.uid)); return snap.exists()?snap.data():null; };
+      /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): THE ACCOUNT IS READ FROM
+         THE SERVER, NEVER FROM THIS DEVICE'S OWN CACHE. getDoc on a line that carries nothing refuses only while nothing waits to go up. With one small save
+         waiting (the board colours, a solved puzzle) it ANSWERS, from the cache, with that save's fields and no others. The app took that for the whole account:
+         no progress in it, so nothing to merge, and it sent this device's whole older copy, which replaced the account's when the line came back. Now an answer
+         that did not come from the server is a failed read, as a dead line with nothing waiting always was: the app holds every save and asks again (chess.jsx,
+         the pull). getDocFromServer refuses by itself; the second test is for a build of the files that has no such call. Gate 573. */
+      C._load    = async function(){ const u=auth.currentUser; if(!u) return null; const ref=doc(db,'users',u.uid);
+        const snap=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref));
+        if(snap.metadata && snap.metadata.fromCache){ const e=new Error('The account was not read: the answer came from this device, not from the server.'); e.code='unavailable'; throw e; }
+        return snap.exists()?snap.data():null; };
       C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };
       let _gu=null;
       /* #550 SEC-04: game codes come from crypto.getRandomValues, not Math.random, and creating a game can never overwrite one -

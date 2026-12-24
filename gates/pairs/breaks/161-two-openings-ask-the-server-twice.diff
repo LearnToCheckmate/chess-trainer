@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index 68cad2cf..2c21101c 100644
+--- a/sw.js
++++ b/sw.js
+@@ -74,3 +74,3 @@ async function newer(use) {
+ }
+-const ask = (use) => asking || (asking = newer(use).catch(() => 'none').then((r) => { asking = null; return r; }));   // one question at a time, also when two pages open together
++const ask = (use) => (asking = newer(use).catch(() => 'none').then((r) => { asking = null; return r; }));   // one question at a time, also when two pages open together
+ // one file of the set in use; undefined where nothing whole is kept

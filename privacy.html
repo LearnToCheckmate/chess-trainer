@@ -34,7 +34,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h1>Privacy Policy</h1>
 <div class="upd">Last updated: <span class="ph">[to be added: publication date]</span></div>
 
-<p>This policy says what <span data-app="name">Chess Trainer</span> ("we", "us", the "app") keeps on your device, what it stores in the cloud, who else sees it, and which outside services your device talks to. It describes what the app actually does.</p>
+<p data-app-in="name=Chess Trainer">This policy says what Chess Trainer ("we", "us", the "app") keeps on your device, what it stores in the cloud, who else sees it, and which outside services your device talks to. It describes what the app actually does.</p>
 
 <div class="note">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.<br>Operator: <span class="ph" data-app="seller" data-gap="[to be added: operator name or company]">[to be added: operator name or company]</span> · Contact: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span></div>
 
@@ -61,7 +61,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-sync="ct_coachgames">Your coach games, with their notes.</li>
 <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree">Your Coach: its look, the lessons you are aiming for, your tier, and how many free looks you have used.</li>
 <li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
-<li data-sync="handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
+<li data-sync="handle" data-app-in="name=Chess Trainer">Your Chess Trainer username, the @name friends add you by.</li>
 <li data-sync="theme skin ct_pieceSet ct_depth ct_hideEval ct_evalgraph ct_sound hintprefs">Settings: board colors, style, piece set, board depth, the evaluation bar and graph, sound, and hint preferences.</li>
 <li data-sync="games">The codes of your online games.</li>
 </ul></li>
@@ -74,7 +74,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-device="ct_askwhy">The questions you ask with Ask why in a review, and the answers.</li>
 <li data-device="ct_feedback_notes ct_feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul></li>
-<li data-store="_limits"><strong>Daily counts.</strong> Our server keeps, under your user ID, how many board photos and Ask why questions you sent each day, for the daily limits. It keeps no photo and no question. The counts are not removed when you delete your account.</li>
+<li data-store="_limits"><strong>Daily counts.</strong> Our server counts, under the user ID, the board photos and Ask why questions an account sends each day, for the daily limits, and keeps no photo and no question. Now that both are for the developer's own account only (see below), nothing new is counted for you. Counts from photos you sent before that are not removed when you delete your account.</li>
 <li data-store="customers"><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>
 </ul>
 
@@ -90,11 +90,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h2>Video calls (optional)</h2>
 <p>A call uses your camera and microphone only after you start or accept it. The call connects your device <strong>directly</strong> to your opponent's, which means each of you can see the other's internet (IP) address. Google's public STUN servers help the two devices find each other. The connection details are stored in a call record that only the two players can read. Calls are not recorded.</p>
 
-<h2>Photo to board (optional)</h2>
-<p>If you photograph a board, the photo is sent to our server function and to Google's Gemini service to read the position. The photo is not stored; our server's log keeps the position that was read.</p>
-
-<h2>Ask why (optional)</h2>
-<p>If you ask a question about a move in a review, the question goes to our server function and to Google's Gemini service with the position, the record of that game (its moves and the two players' names) and your last questions about it, and the answer comes back to your device. We do not store the question or the answer; they are kept on your device.</p>
+<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the app draws the scan buttons and Ask why for the developer's
+     own account alone, and the two server functions refuse every other account (functions/index.js isOwner). Gate 569 TC-SC4c reads the sentences below. -->
+<h2>Photo to board and Ask why</h2>
+<p>Photo to board (reading a position from a photo) and Ask why (a question about a move in a review) are switched on for the developer's own account only. No photo and no question of yours goes to Google's Gemini service, which reads them for the developer's own account alone.</p>
 
 <h2>Outside services your device contacts</h2>
 <ul>
@@ -103,7 +102,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li><strong>Stripe</strong>, when you open checkout or manage your subscription.</li>
 <li><strong>Chess.com and Lichess</strong> (api.chess.com, lichess.org), only when you import games, look up opponents' countries in a review, or load Lichess puzzles. The usernames you enter are sent to them.</li>
 <li><strong>YouTube</strong> (youtube-nocookie.com), only when you open a lesson video.</li>
-<li><strong>Google STUN servers</strong> and your opponent's device, during a video call; <strong>Google Gemini</strong>, for photo to board and Ask why.</li>
+<li><strong>Google STUN servers</strong> and your opponent's device, during a video call.</li>
+<li><strong>Google Gemini</strong>, asked by our server for Photo to board and Ask why, on the developer's own account only.</li>
 <li>Our <strong>website host</strong> (GitHub Pages), which serves the app.</li>
 </ul>
 <p>The chess engine (Stockfish) runs entirely on your device. There is no analytics and no advertising, and we do not sell personal information. Diagnostics are sent only if you choose to copy and share them yourself.</p>
@@ -128,7 +128,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p>Questions about this policy? Email <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>
 
 <nav class="legal"><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
-<footer>© 2026 <span data-app="name">Chess Trainer</span>. All rights reserved.</footer>
+<footer data-app-in="name=Chess Trainer">© 2026 Chess Trainer. All rights reserved.</footer>
 </div>
 </body>
 </html>

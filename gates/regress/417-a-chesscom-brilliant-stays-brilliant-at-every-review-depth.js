@@ -75,7 +75,7 @@ const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','417-bri
 const LEVELS=[{n:'Quick',d:16},{n:'Deep',d:18},{n:'Deeper',d:20},{n:'Deepest',d:22}];
 const LBL=[...L.GRADES,'Forced'];
 // the review cache entry of game g at level lv, as importGame stores one; q: 'kept' adds the Quick numbers of each named move as a deeper review keeps them
-const entryOf=(g,lv,q)=>{const d=g.depth[String(LEVELS[lv].d)],N=g.plies;const e={evW:d.evW,ev2W:d.ev2W,bU:d.bU,aU:new Array(N).fill(null),pvU:new Array(N+1).fill(null),thU:{},det:1,at:1766400000000};
+const entryOf=(g,lv,q)=>{const d=g.depth[String(LEVELS[lv].d)],N=g.plies;const e={evW:d.evW,ev2W:d.ev2W,bU:d.bU,aU:new Array(N).fill(null),pvU:new Array(N+1).fill(null),thU:{},det:1,at:1766400000000,ag:{i:[],p:{}} /* batch 18 RV73 part 2: as importGame stores one now, with its second look (here one that kept no answer) - an entry without it would be looked at behind the open review, with the engine, which TC-BR417h holds this gate free of */};
   if(q==='kept'){const Q=g.depth['16'];e.q16={};for(const c of g.cands)e.q16[c.i]=[Q.evW[c.i],Q.evW[c.i+1],Q.bU[c.i]];}return e;};
 const keyOf=(g,lv)=>lv>0?(g.key+'-d'+LEVELS[lv].d):g.key;
 const cacheOf=(ids,lv,mode,set)=>{const o={};for(const g of set){if(ids.indexOf(g.id)<0)continue;if(lv===0||mode==='quick')o[g.key]=entryOf(g,0);if(lv>0)o[keyOf(g,lv)]=entryOf(g,lv,mode==='kept'?'kept':null);}return o;};

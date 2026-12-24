@@ -1,9 +1,11 @@
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-//   VISITS: the Opera Game and one bench game (claude/agents/bench/pgn/184024052818.pgn), at kunal761, kunal730, 320x568, short375 and
-//   375x667, pool 3, with the
+//   VISITS: the Opera Game and one bench game (claude/agents/bench/pgn/184024052818.pgn), at kunal761, kunal730, 320x568, short375,
+//   375x667 and (block 'band') 820x1180, pool 3, with the
 //   engine's failure modes this gate forces itself.
 //   NEVER VISITS: a failure on the single-worker path (pool 1), a game longer than the bench game, a failure while the board is flipped or
-//   on the analysis board, the 38 other games of his corpus.
+//   on the analysis board, the 38 other games of his corpus. THE THREE ROWS (best line, sentence, engine line) are read twice since
+//   RV64 (batch 18): on a phone (375x730) in the white bubble, which is as tall as what it holds, and at 820x1180 in the band with the
+//   RESERVED height (_whyH), which a tablet and a computer still draw (block 'band'); a computer's wide window is not visited.
 // regress/22-engline-recovery.js  #389, flag uat387-engine-wasm-trap-ply25 (headless UAT lane, P2).
 //
 // THE DEFECT, measured on #387 before a line was changed. Stepping the Opera Game review with the engine
@@ -64,7 +66,7 @@ const L=require('../lib');
 // THE SHARED ANALYSIS (batch 13, TC-R105 and TC-R116) is one process-wide switch, so it is set once before the stage and not turned on and off
 // inside a block that now runs beside others; block P's review carries _ctFreshAnalysis, so its analysis is still made from nothing, and the
 // switch is off before block Q. The blocks that paste a game by hand (the trap plies, R, S, T, TC-R83) never used it.
-// CT_G22_BLOCKS=<names> runs only those blocks (trap,R3,R1,S,T,116,P,105,83s,83c,Q), for controls; gates.sh never sets it.
+// CT_G22_BLOCKS=<names> runs only those blocks (trap,band,R3,R1,S,T,116,P,105,83s,83c,Q), for controls; gates.sh never sets it.
 // CT_STAGE_SERIAL=1 drives the blocks one at a time.
 const ST=require('../drive/stage')(L,{width:2});
 const ONLY22=(process.env.CT_G22_BLOCKS||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -191,7 +193,15 @@ L.run(async()=>{
   })();
   L.say(!!negPly,'COMPANION: found a ply whose verdict is negative AND carries a best-move chip - without one the three-row state cannot be entered and everything below would be vacuous',negPly);
   if(negPly){
-    await b.tapText(/^best/,{wait:900}).catch(async()=>{await b.page.locator('[data-ct="rev-best"]').first().click({timeout:5000}).catch(()=>{});});
+    /* RE-KEYED RV64 (batch 18, B4; jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23, his A on question 274): THE BEST MOVE IS A BUTTON OF THE WHITE BUBBLE, 'Best Qf6', under
+       the sentence. This block found it by its word, tapText(/^best/), and since RV64 the one thing on the screen that starts with a small 'best' is the label of the three line cards
+       ('best 3', there since #555), whose middle lies under the bubble. Measured at 375x730 on the tree with RV64 (trial 4d40ebb7b586): the tap landed on the bubble's engine line, nothing
+       threw, so the fall-back to the hook never ran, rev-best was never pressed and rev-bestline never came - the companion line below read ["rev-why-txt","rev-engline"] and the two
+       THREE-ROW lines with it. The button is pressed by its hook now, as a finger does it (drive/review.js gradeTap: where it stands, or after the bubble's own scroller brings it up), and a
+       press that cannot be made is noted and leaves the companion red. THE THREE LINES ARE UNCHANGED. What they read is the same three rows in the bubble's part that scrolls: on that
+       tree rev-bestline 15, rev-why-txt 44 and rev-engline 20 in a rev-why of 83 with two gaps of 2, no row shorter than its content. The band with the RESERVED height (_whyH), which the
+       first two paragraphs above are about, is drawn off the phone only since #554's q19 C (a tablet, a computer): block 'band' below reads the same three rows there. */
+    await require('../drive/review').gradeTap(b,'rev-best',900).catch((e)=>{L.note('     THREE-ROW: rev-best was not pressed - '+String(e&&e.message||e).slice(0,200));});
     await b.settle(2500);
     const fit3=await b.page.evaluate(()=>{
       const p=document.querySelector('[data-ct="rev-why"]'); if(!p)return null;
@@ -323,6 +333,36 @@ L.run(async()=>{
      It also drives ct_pool 3 only. B measured pool 1 working, so that is declared coverage and not a claim.
      [R18, #545 item (94)] NO LONGER: the arm below runs at ct_pool 3 and again at ct_pool 1.
   */
+  /* THE BAND WITH THE RESERVED HEIGHT, READ WHERE IT STILL IS [batch 18, B4, with the RV64 re-key in the trap block]. The trap block's first paragraphs are about a fixed height (_whyH),
+     the sum of its rows' declared heights. A phone has drawn those rows in a sheet since #554's q19 C and draws them in the white bubble since RV64, which is as tall as what it holds:
+     there the THREE-ROW lines cannot go red for the reservation any more. The band itself is still drawn on a tablet and a computer, and until now nothing read its three rows there.
+     So they are read once more at 820x1180, by the route the trap block had before RV64 (the chip's own word, 'best'; the hook if that presses nothing). Measured on the tree with RV64
+     (trial 4d40ebb7b586): the band is 91, its style height, and holds rev-bestline 16.5, rev-why-txt 51 and rev-engline 20 with no gap between them, no row shorter than its content. */
+  const blockBand=async()=>{const T='BAND 820x1180: ';
+    const tb=await L.launch({geo:'w820h1180',name:'engline-band',store:{ct_pool:'3'}});await tb.open();
+    const fitOf=()=>tb.page.evaluate(()=>{const p=document.querySelector('[data-ct="rev-why"]');if(!p)return null;const pr=p.getBoundingClientRect(),cs=getComputedStyle(p);const gap=parseFloat(cs.rowGap||cs.gap||'0')||0;
+      const kids=[...p.children].map(c=>{const r=c.getBoundingClientRect();return {ct:c.getAttribute('data-ct'),h:+r.height.toFixed(1),over:+(r.bottom-pr.bottom).toFixed(1),squeeze:+(c.scrollHeight-c.clientHeight).toFixed(1)};});
+      const need=kids.reduce((a,k)=>a+k.h,0)+gap*Math.max(0,kids.length-1);
+      return {ph:+pr.height.toFixed(1),gap,kids,need:+need.toFixed(1),deficit:+(need-pr.height).toFixed(1),reserved:p.style.height||null,inBubble:!!p.closest('[data-ct="rev-grade-sheet"]')};});
+    try{
+      await tb.tile('Review');await tb.page.locator('textarea').first().fill(PGN);await tb.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
+      await tb.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await tb.settle(600);
+      await tb.tapText(/^Start review/,{wait:900});await tb.tapText(/^⋯$/,{wait:500}).catch(()=>{});await tb.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await tb.settle(1200);
+      await fwd(tb,18);await tb.settle(1500);
+      let neg=null;for(let k=0;k<20&&!neg;k++){const ml=await tb.rect('[data-ct="rev-move-line"]'),chip=await tb.rect('[data-ct="rev-best"]');
+        if(ml&&/Blunder|Mistake|Inaccuracy|Miss|\?/.test(ml.text)&&chip)neg={text:ml.text.replace(/\s+/g,' ').slice(0,60)};
+        else{await tb.page.locator('[aria-label="Previous move"], [title="Previous move"]').first().click({timeout:5000});await tb.settle(350);}}
+      const two=await fitOf();
+      L.say(!!neg&&!!two&&/^\d+px$/.test(two.reserved||'')&&!two.inBubble&&two.kids.some(k=>k.ct==='rev-engline'),T+'DENOMINATOR a slip with a best-move chip is on the board ('+(neg&&neg.text)+'), and the rows stand in the band with a reserved height ('+(two&&two.reserved)+'), in no bubble, the engine\'s line among them',{neg,two});
+      if(neg&&two){
+        await tb.tapText(/^best/,{wait:900}).catch(async()=>{await require('../drive/review').gradeTap(tb,'rev-best',900).catch(()=>{});});await tb.settle(2500);
+        const f=await fitOf();const has3=!!f&&f.kids.some(k=>k.ct==='rev-bestline');
+        L.say(has3&&/^\d+px$/.test(f.reserved||'')&&parseFloat(f.reserved)>parseFloat(two.reserved),T+'COMPANION: rev-bestline is present and the reservation grew for it ('+two.reserved+' to '+(f&&f.reserved)+') - the three-row state of the band',f&&f.kids.map(k=>k.ct));
+        L.say(has3&&f.deficit<=0.5,T+'THREE-ROW: the band is tall enough for its three rows and its gaps ('+(f&&f.need)+' in '+(f&&f.ph)+')',f);
+        L.say(has3&&f.kids.every(k=>k.over<=0.5),T+'THREE-ROW: and no row paints past the band\'s bottom edge',f&&f.kids);
+        L.say(has3&&f.kids.every(k=>k.squeeze<=0.5),T+'THREE-ROW: and no row is rendered shorter than its own content',f&&f.kids);}
+    }catch(e){L.say(false,T+'the block stopped: '+String(e&&e.message||e).slice(0,200));}
+    await tb.close();};
   const blockR=async(POOL,tag)=>{
     const fs=require('fs');
     const KPGN=fs.readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
@@ -765,6 +805,7 @@ L.run(async()=>{
   if(blk22('R1'))ST.play('R pool 1',()=>blockR('1','R [ct_pool=1] '));
   if(blk22('R3'))ST.play('R pool 3',()=>blockR('3','R '));
   if(blk22('trap'))ST.play('the trap plies',async()=>{await blockTrap();trapErrs();trapNote();});
+  if(blk22('band'))ST.play('the band at 820x1180',blockBand);
   if(blk22('S'))ST.play('S TC-R115',blockS);
   if(blk22('T'))ST.play('T TC-R117',blockT);
   if(blk22('116'))ST.play('TC-R116',block116);
