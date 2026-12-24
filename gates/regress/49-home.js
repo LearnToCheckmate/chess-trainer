@@ -694,7 +694,7 @@ if(blk('C'))for(const geo of GEOS)ST.play('C '+geo,()=>blkC(geo));
 const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
-    ['puzzle', /0 of 8 ranks reached · 0 solved/,                    'the puzzle roadmap'],
+    ['puzzle', /0 of 8 ranks reached(?: ·)? 0 solved/,                'the puzzle roadmap'],   // batch 18 PZ25: a dot stands only between two words of one line
     ['analyze',/Review any game, from anywhere|Analyze game/,'Game review'],   // batch 13 (Q25 B): the list's heading line is cut; its Analyze game button (an icon, its name in its text) is on both trees
     ['play',   null,                                        'the New Game setup sheet'],
   ];

@@ -51,7 +51,7 @@ new step is written for it; the lead decides whether it still needs a look.
 A step holds until everything its words name is on the screen, then 3 to 7 seconds, as long as its words take to read once; while it is on its way the bar says "Next: ...". It plays on an
 example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), so his own are neither read nor written. The words below are the app's own.
 
-### iPhone upright (19 cards, 96 steps)
+### iPhone upright (26 cards, 134 steps)
 
 | card | steps, in the words on the bar | jobs |
 |---|---|---|
@@ -74,22 +74,30 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | SWP Your games still being played | 1. A game still being played opens at its last move; the dots say it is 1 of 3 2. A finger across the board goes to the next one, 2 of 3 | RV46 RV37 |
 | ACC Your account | 1. Delete account, from the menu: the question opens at once, and with a subscription it leads you to cancel first 2. A phone with no storage left says so, and that your progress still goes to your account | AC14 AC17 |
 | TRB Trouble spots, and your own games on a lesson’s card | 1. Home names a new trouble spot once: an opening where your own games go wrong most 2. Over your games are three boxes. The third, Trouble spots, says how many positions are due today 3. Where your games go worst: your results, the move you miss most, and in green, how it went since you practiced 4. A tap on one shows the games behind it, and each opens its review 5. Practice this: a position from your own games. The question says how often you missed the right move there 6. The right move: the other side answers as in your own games, and you play on 7. At the end: how many you found. One you miss comes back once, some days later 8. A lesson’s first card says how your own games with it went, and which answer gives you the most trouble 9. Train your openings: From your games has a row for each opening, with your color, how many games and your score 10. A trap goes on where the other side does not fall for it: here the line When White plays 3.e4, with its own card | DR12 DR13 DR14 LS40 DR17 |
+| WIN Wins that got away, and winning one now | 1. On top of Trouble spots: the games you stood three pawns ahead in, and how often the players you meet win theirs 2. A tap opens the games behind the numbers. Under Lost each says which move let the win go, with the score before and after it 3. A game opens at that very move: a pawn was taken, and mate in two was missed 4. Win them now: the board before that move, against the app, to the end 5. The same move again: it stops you there, says what the move did, and offers Try again 6. Try again: the check, the app’s one answer, and mate. Then the bubble says what it took | DR15 DR16 |
+| FAS Moves made too fast | 1. A game you lost: under the coach’s take, in gold, how long that move took and how much time was left 2. The same line ends the bubble of that very move 3. On Trouble spots they have a card: how long the move took that cost each lost game, and the time you still had 4. Practice them slowly: the same board, no clock, checks and captures first | DR20 |
+| END Level endings, played again | 1. At the foot of the same page: the endings that began level, and how many of them you lost 2. Play them again: the board as the ending began. A draw is good, a win is better 3. A move that loses it stops the ending there, says why, and offers Try again 4. Held: a draw is enough here. Then it shows where your game slipped: red your move, green the better one | DR19 |
+| LKT Look twice: did they slip, and is my move safe | 1. Puzzles has a new row, Look twice: ten quick looks, a few seconds each 2. The other side just moved, and the move is marked. Did they slip? 3. Right, it was one. Now you play the move that makes use of it 4. The answer is one sentence, and you can check it on the board 5. The other kind: an arrow shows the move you want. Is it safe? 6. Wrong: a sentence and an arrow say why. This look comes back 7. The end of a round. The ones you missed come first in the next | DR18 |
+| TMN Three minutes: how many puzzles can you solve | 1. Puzzles has a third small tile, 3 minutes, with your best under it 2. The clock stands while you look, and starts with your first move 3. Solved: the next comes at once. Skip or a wrong move is a red mark 4. Three marks, 0:00 or Stop end it, and you see your number 5. The ones you missed open on the drill’s screen, with hints and with no clock | PZ25 |
+| MND In your head: see the board when the pieces have moved | 1. Puzzles has a new row, In your head. It is there once you have solved twenty puzzles 2. The board stands still: two moves come in words, and you play the next one 3. A tap where the rook stood before: the bubble names the square you forgot 4. From e8, empty on the board, to f8. The moves run, and a line says why 5. Show me plays the moves for you. That one does not count toward the ten | PZ26 |
+| GRT Great games: you find the winner’s moves | 1. Discover has a new door, Great games. The three small doors stand in one row now 2. Twelve famous games on two shelves, India’s first. Each row says how many moves there are to find 3. You play the winner. One sentence says what is going on, then it asks for the move that was played 4. A wrong move goes back, and the bubble says why 5. Found: the move in words, why it works, and the answer to it. Then it is your move again 6. Back leads to the shelves. The row says which move you are at, and you go on there 7. The end: how many you found, why the game is famous, and Play it through | LS45 LS46 |
 
-### iPhone sideways (11 cards, 53 steps)
+### iPhone sideways (12 cards, 60 steps)
 
 | card | steps, in the words on the bar | jobs |
 |---|---|---|
-| WEL The first screen and Home, sideways | 1. What a new player sees first, sideways: the title and all four buttons, whole 2. Home, sideways: each tile’s words are whole 3. Look and feel, sideways: the board beside the choices, so a pick shows on it at once. Merida is gone from the pieces 4. Home, sideways, with a game in progress: Coach is one tap away, in the row at the foot | HM13 LY32 LS27 LY41 |
+| WEL The first screen and Home, sideways | 1. What a new player sees first, sideways: the title and all four buttons, whole 2. Home, sideways: each tile’s words are whole 3. Look and feel, sideways: a pick shows on the board beside it. One piece set has left; the four that stay are free to use 4. Home, sideways, with a game in progress: Coach is one tap away, in the row at the foot | HM13 LY32 LS27 LY41 |
 | SRE A review, sideways | 1. Sideways, while a review runs: the board as tall as the screen, the count and Stop beside it, and one menu button 2. The summary: the coach’s take on top, then one table for both players 3. A tap on a count opens the first of those moves; the arrow beside the move goes to the next one 4. The move screen: the reason in a bubble at the move, then the three best moves and the buttons 5. Your games, sideways: the list is as wide as the screen, and no name is cut | RV45 RV43 RV42 RV40 RV56 LY5 LY10 LY30 LY36 |
 | SWH Brilliant or not | 1. The queen given up on b8, with mate to follow: Brilliant in a Quick review 2. The same move in a Deepest review: still Brilliant 3. A bishop that only offers a trade is a good move, not a brilliant one 4. b6+ is the only move that holds the draw. It was called a slip; now it has the ! of a great move | BR10 BR14 RV52 |
 | SLE A lesson, sideways | 1. A lesson sideways: the board as tall as the screen, the note in a bubble, the buttons at the foot 2. Practice sideways: the same places 3. A lesson learned: its card goes by itself after 3 seconds, and one row of move buttons stays 4. A side line says its name in the title, and Main line, in the place of the count, goes back 5. Rook & Knight Mate: the king picks its own replies, and a winning move that is not the book’s is kept | LS12 LS9 LS17 LS22 LS26 LY12 LY30 |
 | STA Tactics and Strategy, sideways | 1. Tactics sideways: one line at the top, the task in its card, the buttons at the foot 2. Strategy sideways: the lesson whole in its bubble; on the first idea Previous is faded, it does not go round | TS9 TS3 TS1 PZ14 LY30 |
 | SPU Puzzles and the drill, sideways | 1. One goal for the day on every screen: Puzzles counts Today, of 3, as Home does 2. A puzzle sideways: the buttons, then Previous and Next. Next is faded: it is the last of its rank 3. Its hint opens in a bubble beside the board 4. Show move, then play it: the finish is blue, not the green of a solve, and it does not count toward your rank 5. Your online opponent moves while you are at a puzzle: a card over the board says it is your move 6. The mistakes drill, sideways: its buttons and its count stand in the same places | PZ16 PZ18 PZ19 LY25 PZ13 PZ14 LY26 LY12 |
 | SPL A game, sideways | 1. New game sideways is two halves at full size: who you play, and how 2. A game sideways: the board as tall as the screen, both players and clocks beside it 3. Checkmate: the result over the middle of the board, and Review and Rematch in the row 4. A game you play here is kept in your games, marked Played here, with your side and the result 5. Its card opens the same review as the button after the game: both names, the result, YOU on your side | PL9 PL7 LY1 LY27 RV79 PL17 |
-| SOU Signed out | 1. New game has no Scan with camera for a player any more: no photo leaves the phone 2. Signed out, Friends opens a small pop-up that says why to sign in 3. Coach, on Home, opens today’s plan: the day’s count is Home’s, and it says which free look this is 4. A locked style says why first: Pro is coming, and there is nothing to buy yet 5. That sheet scrolled to its end: its title and its close stay where they are | SC4 AC8 PZ16 HM10 AC7 AC9 |
+| SOU Signed out | 1. New game has Scan with camera and Upload a photo for everybody, signed out too: the phone reads the picture itself 2. Signed out, Friends opens a small pop-up that says why to sign in 3. Coach, on Home, opens today’s plan: the day’s count is Home’s, and it says which free look this is 4. A locked style says why first: Pro is coming, and there is nothing to buy yet 5. That sheet scrolled to its end: its title and its close stay where they are | SC5 AC8 PZ16 HM10 AC7 AC9 |
 | BRX Your brilliant moves | 1. Your brilliant move, played for you: marked on its square, and the bubble says what kind it is 2. The round Play button plays its line out on the board 3. A weak move after it is named, with why, and the arrow takes you back 4. Show move explains the move, not only its squares 5. A queen sacrifice you missed on three moves in a row is one card, not three, and it says so | BR2 BR3 BR6 BR7 BR9 BR12 BR13 BR15 |
 | PAS A game you paste | 1. A pasted game with a mistyped move says where the reading stopped, above the accuracy 2. A game full of notes inside notes is read move for move 3. Pasted games stay in your list, marked Pasted, each with its own remove button | RV54 RV55 RV57 |
 | HED One header on every screen | 1. Friends while the line is down: it does not say you have none, and your username stays yours 2. Friends: the way back at the left, the title, the menu at the right; your short name for others to add you by 3. Play nearby: the same header 4. Tournaments: the same header 5. The Coach: the same header 6. Achievements: the same header 7. Alerts, not open to players yet: a friend’s move, a friend’s request, and your streak in the evening. All are off at first 8. Online puzzles: the same header, with its own title 9. The three dots beside a friend: Remove friend, Report and Block | LY24 LY3 ON4 HM7 ON9 ON6 PZ20 ON7 ON8 |
+| SEV The new trainings, sideways | 1. Great games, sideways: the shelves in two columns 2. A great game, sideways: the board as tall as the screen, the question beside it 3. Trouble spots, sideways: Wins that got away on top 4. Win them now, sideways: what happened in your game stands beside the board 5. Look twice, sideways: the question and its two buttons 6. In your head, sideways: the moves stand beside the board 7. Three minutes, sideways: the task, the clock and your count beside the board | LS45 DR15 DR16 DR18 PZ26 PZ25 |
 
 ### iPad upright, played first there (1 card, 5 steps)
 
@@ -111,11 +119,11 @@ look at a game in progress).
 
 | recording item | cards | steps | plays for | seconds a card |
 |---|---|---|---|---|
-| iPhone upright | 19 | 96 | 9 min 41 s | FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 17, MIS 32, MOV 25, SHR 21, WHY 54, GIP 11, LIS 30, SWP 9, ACC 11, TRB 62 |
-| iPhone sideways | 11 | 53 | 4 min 57 s | WEL 18, SRE 25, SWH 18, SLE 36, STA 10, SPU 31, SPL 30, SOU 23, BRX 38, PAS 15, HED 40 |
-| iPad upright | 20 | 101 | 9 min 57 s | PAD 23, FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 17, MIS 32, MOV 25, SHR 21, WHY 54, GIP 11, LIS 30, SWP 9, ACC 11, TRB 62 |
-| iPad sideways | 12 | 58 | 5 min 16 s | WID 25, WEL 18, SRE 25, SWH 18, SLE 36, STA 10, SPU 31, SPL 30, SOU 23, BRX 38, PAS 15, HED 40 |
-| the computer screen | 16 | 93 | 9 min 14 s | WID 25, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, MIS 32, MOV 25, SHR 21, WHY 54, LIS 30, ACC 11, TRB 62 |
+| iPhone upright | 26 | 134 | 12 min 55 s | FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 17, MIS 32, MOV 25, SHR 21, WHY 54, GIP 11, LIS 30, SWP 9, ACC 11, TRB 61, WIN 36, FAS 20, END 23, LKT 29, TMN 22, MND 28, GRT 36 |
+| iPhone sideways | 12 | 60 | 5 min 32 s | WEL 18, SRE 25, SWH 18, SLE 36, STA 10, SPU 31, SPL 30, SOU 24, BRX 38, PAS 15, HED 40, SEV 32 |
+| iPad upright | 27 | 139 | 13 min 11 s | PAD 23, FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, RDY 17, MIS 32, MOV 25, SHR 21, WHY 54, GIP 11, LIS 30, SWP 9, ACC 11, TRB 61, WIN 36, FAS 20, END 23, LKT 29, TMN 22, MND 28, GRT 36 |
+| iPad sideways | 13 | 65 | 5 min 51 s | WID 25, WEL 18, SRE 25, SWH 18, SLE 36, STA 10, SPU 31, SPL 30, SOU 24, BRX 38, PAS 15, HED 40, SEV 32 |
+| the computer screen | 23 | 131 | 12 min 28 s | WID 25, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, MIS 32, MOV 25, SHR 21, WHY 54, LIS 30, ACC 11, TRB 61, WIN 36, FAS 20, END 23, LKT 29, TMN 22, MND 28, GRT 36 |
 
 Worked out from the holds in the app and the time each step took to come up on the walks of 24 December (headless Chromium, 375x761, 761x375, 820x1180 and
 1180x820); his phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the cards between WAI and it, and the step waits only if it is not done yet.
@@ -127,8 +135,8 @@ screen, the app raised no error, and the picture was looked at.
 
 | size | which cards | |
 |---|---|---|
-| 375x761, his phone upright | all 19 cards, 96 steps | TAC, PUZ, RDY, MIS, LSL, WAI, WHY, LIS and TRB on the afternoon's trees, the others on the morning's |
-| 761x375, his phone sideways | all 11 cards, 53 steps | WEL, HED, BRX, SWH and SRE on the afternoon's trees, the others on the morning's |
+| 375x761, his phone upright | all 26 cards, 134 steps | TRB, WIN, FAS, END, LKT, TMN, MND and GRT on the evening's trees; TAC, PUZ, RDY, MIS, LSL, WAI, WHY and LIS on the afternoon's, the others on the morning's |
+| 761x375, his phone sideways | all 12 cards, 60 steps | SEV and SOU on the evening's trees; WEL, HED, BRX, SWH and SRE on the afternoon's, the others on the morning's |
 | 820x1180, an iPad upright | PAD, 5 steps | the phone's cards on the iPad: not walked |
 | 1180x820, an iPad sideways | WID, 5 steps | the phone's cards on the iPad: not walked |
 | 1440x900, the computer | nothing | |
@@ -138,6 +146,9 @@ RDY was read with its long game cut at move 34 (68 of 103 half-moves), so that t
 same steps with its own selectors, and his own storage before and after.
 
 The games are nobody's (his word of 24 December): the Opera Game and two more famous old ones, opening lines, and made-up games. `claude/agents/qa47/made/` says how each was made.
+The evening's cards play on 29 made-up games beside the 75 of the trouble spots: the app's own engine played both sides with weaker picks, and the app's own readers read them
+(which wins got away, which endings stood level, which move cost a lost game most), so what a card says of a game is what the app itself would say. The twelve great games are the
+app's own, with the names they are known by.
 
 ## 3. The gates that went with the cards, and the line that takes each assertion over
 
@@ -175,8 +186,9 @@ strict. 468 is `gates/regress/468-gallery-cards-play-on-an-example-copy.js`; its
 | 393 | TC-R557qa47h the app plays the brilliant move, the line says its own step, a weak move is marked ?? | 468 gal-b BRX-1, BRX-2, BRX-3 |
 | 377 | TC-R556qa44e each iPhone item plays every card to its last step and RECORDING COMPLETE | 468 gal-d, on both phones, at the cards' own pace (377 ran them 25 times faster and could not see an unfinished one) |
 
-SC3's own look (signed out, Scan with camera opens the small sign-in pop-up) left the set on 24 Dec: since SC4 no player has a scan button, so no player can
-meet that pop-up. SOU-1 shows New game without the scan card (SC4), and the pop-up is shown where a player still meets it, on Friends (SOU-2, AC8).
+SC3's own look (signed out, Scan with camera opens the small sign-in pop-up) left the set on 24 Dec: a scan asks nobody to sign in any more. For a day no player had
+a scan button at all (SC4); since SC5 the phone reads the picture itself, so SOU-1 shows New game with the two scan buttons, signed out. The pop-up is shown where a
+player still meets it, on Friends (SOU-2, AC8). His three pictures for SC5 are a hands-on line, HND-SCN.
 
 Their pairs jobs are in `gates/pairs/retired/` with the date and the reason. Gate 468's own breaks cover what theirs proved: a step that shows nothing, the
 bar over the thing, a trace left in his store.
@@ -188,20 +200,20 @@ bar over the thing, a trace left in his store.
 
 
 
+
 ## 4. Which jobs have a place in the set, and which have none yet
 
-Read at b18-int 5d1ab4f3. A job is counted as merged when a commit subject on the merged tree names it; "asks for his look" is read from the job record's close condition
-(the words gallery, his look or one-press set). 189 jobs have a card, 29 a hands-on line.
+Read at b18-int 9ffdc153. A job is counted as merged when a commit subject on the merged tree names it; "asks for his look" is read from the job record's close condition
+(the words gallery, his look or one-press set). 198 jobs have a card, 30 a hands-on line.
 
-### 4a. Merged, asks for his look, no card yet (3)
+### 4a. Merged, asks for his look, no card yet (2)
 
 | job | what it is | where its look will stand |
 |---|---|---|
-| SC5 | The phone reads a photo of a board itself, with no outside service | switched off until the reader meets its bar; then a hands-on line, with three photos of his own |
 | SC7 | Ask why runs on Claude, for players who say they are 18 or older | no player sees Ask why until its function is deployed and answers; then a hands-on line |
 | WB6 | Every screen fits common Android phones, and Back works | the two sheets of pictures at Android sizes, from its own job; nothing on an iPhone shows it |
 
-### 4b. Merged, no card, and the record does not ask for his look (59)
+### 4b. Merged, no card, and the record does not ask for his look (57)
 
 Their proof is a test. Any of them can be given a step if he is to look at it: say which.
 
@@ -220,9 +232,6 @@ Their proof is a test. Any of them can be given a step if he is to look at it: s
 | AC22 | Turning both alerts off drops this phone's address from the account at once |
 | BR11 | reverse engineer chesscoms brilliant and great rules |
 | DR11 | Older mistake cards of one missed chance become one card |
-| DR15 | wins that got away are counted from your own games |
-| DR18 | look twice ten quick looks |
-| DR19 | level endings are played again |
 | HM3 | the really faint text made readable leaving the board letters and switched off buttons |
 | HM12 | A stored value of the wrong kind cannot stop the app from opening |
 | HM14 | The second tap of a double tap does not fall through to the next screen |
@@ -266,10 +275,11 @@ Their proof is a test. Any of them can be given a step if he is to look at it: s
 | RV83 | A line in a review never comes from the game before |
 | RV84 | Coach's take reads the part of the game off the board |
 | SC3 | signed out scan opens a small sign in pop up |
+| SC4 | Photo to board and Ask why: Gemini serves the owner's account only |
 
-### 4c. Merged, nothing of the app to look at (33)
+### 4c. Merged, nothing of the app to look at (35)
 
-QA3, QA4, QA7, QA8, QA11, QA13, QA17, QA18, QA24, QA27, QA33, QA38, QA45, QA46, QA47, QA48, QA49, QA50, QA51, SP4, WB1, WB2, WB3, WB4, WB5, WB6, WB7, WB8, WB9, WB10, WB11, WB12, WB13 (tests, measurements, the settings file, the pages for the stores).
+QA3, QA4, QA7, QA8, QA11, QA13, QA17, QA18, QA24, QA27, QA33, QA38, QA45, QA46, QA47, QA48, QA49, QA50, QA51, QA52, SP4, WB1, WB2, WB3, WB4, WB5, WB6, WB7, WB8, WB9, WB10, WB11, WB12, WB13, WB15 (tests, measurements, the settings file, the pages for the stores).
 
 ### 4d. Not merged yet, and the record asks for his look (1)
 

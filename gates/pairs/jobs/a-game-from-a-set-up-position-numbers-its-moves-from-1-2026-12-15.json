@@ -1,6 +1,6 @@
 {
  "job": "a-game-from-a-set-up-position-numbers-its-moves-from-1-2026-12-15",
- "about": "PL8: a game from a set-up position is numbered from that position's move (scan, gallery PLY-3, Review's Play from here on a game ply and on the analysis board). Gate 371 runs at kunal761 only (the numbering is text, not geometry). Not covered: a drill card with no known move number, which starts at 1.",
+ "about": "PL8: a game from a set-up position is numbered from that position's move (a scan with Black to move, a kept game set up at move 3, Review's Play from here on a game ply and on the analysis board). Gate 371 runs at kunal761 only (the numbering is text, not geometry). Not covered: a drill card with no known move number, which starts at 1.",
  "gate": "gates/regress/371-play-moves-numbered-from-the-set-up-position.js",
  "checks": ["TC-PL8-"],
  "situations": [ {"name": "kunal761", "env": {}} ],

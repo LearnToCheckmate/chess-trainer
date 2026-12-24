@@ -1,0 +1,32 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--27",
+ "about": "QA49 (batch 18, B17), the control record of gate 27: SC5 took the outside reading of a photo out of the app and turned two of the gate's lines round (nothing of its client is left), so its record of 14 Nov 2026 no longer stood. One break puts the call back into the app, the other is that record's own: the check that refuses two kings side by side is gone from functions/fen.js. The gate runs in Node only.",
+ "gate": "gates/regress/27-scan-fen.js",
+ "checks": [
+  "^TC-BS-"
+ ],
+ "situations": [
+  {
+   "name": "node"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-outside-reader-is-asked-again",
+   "patch": "breaks/27-the-outside-reader-is-asked-again.diff",
+   "why": "Scan with camera sends the photo to the outside service again, which was to leave the app",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-kings-may-stand-side-by-side",
+   "patch": "breaks/27-the-kings-may-stand-side-by-side.diff",
+   "why": "a misread board with the two kings on neighbouring squares is taken as a position",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

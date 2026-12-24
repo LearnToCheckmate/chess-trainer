@@ -1,8 +1,8 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine, no browser and no bundle is used here; ct_pool plays no part. It reads the repository's own text files.
-// gates/regress/615-every-player-in-a-game-file-is-invented.js - NOBODY HE PLAYED AGAINST IS NAMED IN THE PUBLIC REPOSITORY. TC-QA52a..g, US-R432.
+// gates/regress/615-every-player-in-a-game-file-is-invented.js - NOBODY HE PLAYED AGAINST IS NAMED IN THE REPOSITORY. TC-QA52a..g, US-R432.
 //
-// WHY [#557 batch 18 B19, QA52; jobs/names-of-other-players-leave-the-repository-2026-12-24; Kunal's answer A to question 315, 24 Dec 2026]: the repository is public, and since September it held his games
+// WHY [#557 batch 18 B19, QA52; jobs/names-of-other-players-leave-the-repository-2026-12-24; Kunal's answer A to question 315, 24 Dec 2026]: since September the repository held his games
 // with the account names of the people he played. They are invented names now, the same one in every file. This test keeps it so: a game that comes in with another name in its header is refused.
 // THE RULE: gates/fixtures/invented-names.txt lists every name a game's header may hold (made up for his games, his own accounts, the tests' own players, the bots, the players of famous games).
 //   A name that is not on it is reported by file, line and length, NEVER written out: this test's own log is kept in the repository too.

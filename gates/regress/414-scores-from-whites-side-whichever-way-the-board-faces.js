@@ -45,7 +45,8 @@
 //     Kxh7, and the engine rates the position -8.1.')
 //   Review, the engine line's number (rev-engline)          White's                                                     -o
 //   Review on a computer or iPad, the move list's column    White's: +1.3, mate, -mate                                  -p
-//     (rev-list-eval) and the comparison strip (rev-cmp)
+//     (rev-list-eval), the three line cards over it and
+//     the bar's number (the comparison strip, rev-cmp, is gone: RV42 and LY40 gave its place to the cards)
 //   a coach game, the engine's view (coach-engine-txt)      White's: 'Engine: -1.3. Best move: Nf6.'                    -q
 //   a game from a photo, the best three (scan-best)         White's: +0.4, -M2, and # or -# from the app's own search   -q
 //   the developer's rule readout (loss, sac, evAfter,       the MOVER's, as the Brilliant rule's own fields are; behind  not a score for the player
@@ -73,13 +74,16 @@
 //            side is named after it (kunal761);
 //  TC-RV47-o the engine line's own number (the row the why chip's bubble holds on an upright phone), in the two games of (a): plus at White's edge,
 //            -M at Black's mate, the same flipped. Where a size draws no engine line row the line is not run there, and says so in a note;
-//  TC-RV47-p on a computer (1440x900), the Opera Game at ply 18: the move list's column and the comparison strip. From 9...b5 to the mate White is
+//  TC-RV47-p on a computer (1440x900), the Opera Game at ply 18: the move list's column, the three best moves' scores and the bar's number, where they stand since LY40's one right
+//            column. (The line read the comparison strip under the explanation until then, and was red three times on 1f646492, 24 Dec 2026, because that strip is no longer drawn: the
+//            test's own fault, the scores on the screen were right.) From 9...b5 to the mate White is
 //            better after every move, Black's as well as his own, so every score of the column reads plus and the last two 'mate' (a count from
 //            the mover's side, or from the side at the bottom, would read minus on Black's rows or after Flip); Flip changes no number;
 //  TC-RV47-q a kept coach game from a photo, White a queen up and Black, his side, to move with Black at the bottom (kunal761): each of the best
 //            three under the board and the engine's view ('Engine: N. Best move: ...') read plus; Flip changes no number of the three.
 // CONTROL-RECORD: b5e38902 2026-12-22 total=16 red=7 scope=trial:0f8073709d91 how=THE TREE BEFORE (the old flip restored: povTxt, _revPov and EvalGraph pov back, chess.jsx with 002a27b8's change reversed): flipped, the cards read -3.0 -1.3 -0.4, the bar and bubble -3.0, the short game's mate reads M1 and the graph mark moved 16.97 -> 34.53 with the dark fill at the bottom: TC-RV47-b, -c, -d, -e red at kunal761 and -b, -c, -d at sideways. The fix (trial 850144f560e0) 16/0
 // CONTROL-RECORD: 9e6725a6 2026-12-24 total=30 red=15 scope=env:CT_G414_ONLY=drill,playon,trial:f9d1fe952562 how=THE TREE BEFORE the second mend (c3d44714's chess.jsx: the drills' bar counted from the mover and the play-on line for the replying side), the drills and the play-on line only: TC-RV47-i, -k and -l red in both drills at kunal761 and sideways (the mistakes card, White a queen up, read -6.0 -> -5.8 with the light part on the left whichever way the board faced and the name 'Evaluation for you'), TC-RV47-m red in the Brilliant drill at both sizes (the sentence -9.0 beside a bar reading +9.9) and TC-RV47-n red ('+4.7 for Black' where White is a queen down); -h, -j and -f green. The mend (trial 46f3fbe4cefe, 67138eb3) 30/0. TC-RV47-g is node only: 0 of 2 on that source (CT_SRC, 'no such function in this source'), 2/0 on the mend. TC-RV47-o, -p and -q were never wrong in the app; their controls are the three breaks of gates/pairs/jobs/scores-always-written-from-whites-side-whichever-way-the-board-faces-2026-12-21*.json
+// NOT RUN IN A BROWSER SINCE: TC-RV47-p's three lines, put right on 24 Dec 2026 to read the best moves' cards and the bar. The rest of the gate was green on 1f646492 (54).
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');const K=require('../drive/kept');const P=require('../drive/play');
 // CT_G414_ONLY=<blocks> narrows a run to some of: node, review, drill, playon, wide, play (a narrowed run is never the whole gate, and says so in its first line)
 const ONLY=(process.env.CT_G414_ONLY||'').split(',').filter(Boolean);const on=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
@@ -132,10 +136,13 @@ const NUM=(t)=>{if(t==null)return null;const m=String(t).match(/^([+-]?)(\d+(?:\
 const LNUM=(t)=>{const x=String(t==null?'':t).trim();return x==='mate'?100:x==='-mate'?-100:NUM(x);};
 // the engine line's own number, the first thing in its row (on an upright phone the row is in the bubble that the why chip opens)
 async function engNum(b,ms){let t=null;const t0=Date.now();while(Date.now()-t0<(ms||20000)){t=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-engline"]')].find(x=>x.getBoundingClientRect().width>0);const n=e&&e.querySelector('b');return n?(n.innerText||'').trim():null;});if(NUM(t)!=null)break;await b.page.waitForTimeout(400);}return t;}
-// a computer's Review: every row of the move list (its move and its column) and the comparison strip under the explanation
-const wideRead=(b)=>b.page.evaluate(()=>{const rows=[...document.querySelectorAll('[data-ct="rev-list-row"]')].map(el=>({ply:+el.getAttribute('data-ply'),ev:((el.querySelector('[data-ct="rev-list-eval"]')||{}).textContent||'').trim()}));
-  const c=document.querySelector('[data-ct="rev-cmp"]');const cmp=c?[...c.children].map(x=>({san:((x.children[0]||{}).textContent||'').trim(),ev:((x.children[1]||{}).textContent||'').trim()})):null;
-  const bar=document.querySelector('[data-ct="eval-bar-num"]');return {rows,cmp,bar:bar?(bar.innerText||'').trim():null,count:((document.querySelector('[data-ct="rev-count"]')||{}).textContent||'').trim()};});
+// a computer's Review: every row of the move list (its place in the game, its column, whether it is the move he is on), the three best moves over the list and the bar's number
+const wideRead=(b)=>b.page.evaluate(()=>{const on=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};
+  const rows=[...document.querySelectorAll('[data-ct="rev-list-row"]')].map(el=>({ply:+el.getAttribute('data-ply'),ev:((el.querySelector('[data-ct="rev-list-eval"]')||{}).textContent||'').trim(),cur:el.getAttribute('data-cur')==='1'}));
+  const cards=[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(on).map(e=>({san:((e.querySelector('[data-ct="rev-line-first"]')||{}).innerText||'').trim(),ev:((e.querySelector('[data-ct="rev-line-score"]')||{}).innerText||'').trim()}));
+  const bar=[...document.querySelectorAll('[data-ct="eval-bar-num"]')].find(on);return {rows,at:rows.filter(x=>x.cur).map(x=>x.ply),cards,bar:bar?(bar.innerText||'').trim():null};});
+// the three best moves are asked of the engine at the move he is on: read until all three have a score and two reads in a row agree
+async function wideSettled(b){let r=null,last='',same=0;const t0=Date.now();while(Date.now()-t0<25000){r=await wideRead(b);const k=JSON.stringify([r.cards,r.bar]);if(r.cards.length===3&&r.cards.every(x=>NUM(x.ev)!=null)&&NUM(r.bar)!=null&&k===last){if(++same>=1)return r;}else same=0;last=k;await b.page.waitForTimeout(400);}return r;}
 // the best three of a game from a photo, and the coach game's engine card (found by its words)
 const bestRead=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="scan-best"]');if(!e)return null;const r=e.getBoundingClientRect();
   return {wait:e.getAttribute('data-wait'),src:e.getAttribute('data-src'),on:r.width>0&&r.height>0,ev:[...e.querySelectorAll('[data-ct="scan-best-ev"]')].map(x=>(x.innerText||'').trim()),san:[...e.querySelectorAll('[data-ct="scan-best-move"]')].map(x=>x.getAttribute('data-san')||'')};});
@@ -221,15 +228,15 @@ L.run(async()=>{
     L.say(ok&&!!s0&&/^1 of 14: 11\u2026Kxh7\.$/.test(s0.say||'')&&!!m,T+'TC-RV47-n DENOMINATOR the Lasker card stepped to 11...Kxh7 ("'+(s0&&s0.say)+'"), he castles, and the line names Black\'s answer and the engine\'s number: "'+(s1&&s1.on)+'"',{s0,s1});
     L.say(!!m&&NUM(m[2].replace('\u2212','-'))<=-2&&!m[3],T+'TC-RV47-n the number is White\'s: a queen down for a pawn, White reads MINUS (-2 or under) and no side is named after it: '+(m?m[2]+(m[3]||''):'(no number)'),m&&[m[1],m[2],m[3]||'']);
     L.say(b.errs.length===0,T+'TC-RV47-f zero app errors',b.errs.slice(0,3));await b.close();}
-  // ── WIDE: Review on a computer (1440x900): the move list's column and the comparison strip, the Opera Game at ply 18, as it opens and flipped ──
+  // ── WIDE: Review on a computer (1440x900): the move list's column, the three best moves over it and the bar, the Opera Game at ply 18, as it opens and flipped ──
   if(on('wide')){const T='1440x900: ';const b=await L.launch({geo:L.geoKey({w:1440,h:900,safe:'',label:'1440x900'}),name:'g414-wide',store:{ct_pool:'3'}});await b.open();let u=null,f=null;
-    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,18);await b.settle(1500);u=await wideRead(b);await flipBoard(b);await b.settle(600);f=await wideRead(b);}catch(e){L.note(T+'drive: '+String(e).slice(0,200));}
-    const late=(r)=>r?r.rows.filter(x=>x.ply>=18):[];const evs=(r)=>r?r.rows.map(x=>x.ev):[];const cm=(r)=>r&&r.cmp?r.cmp.map(x=>x.ev):[];
-    L.say(!!u&&!!f&&u.rows.length===33&&u.rows.every(x=>LNUM(x.ev)!=null)&&late(u).length===16&&cm(u).length>=2&&cm(u).every(x=>LNUM(x)!=null)&&/^18\/33$/.test(u.count),
-      T+'TC-RV47-p DENOMINATOR the move list shows the 33 moves each with a score in its column, and the comparison strip two or more, at ply 18 ('+(u&&u.count)+'): the column from 9...b5 on '+JSON.stringify(late(u).map(x=>x.ev))+', the strip '+JSON.stringify(u&&u.cmp),{rows:u&&u.rows.length,cmp:u&&u.cmp});
-    L.say(!!u&&late(u).length===16&&late(u).every(x=>LNUM(x.ev)>0)&&late(u).slice(-2).every(x=>x.ev==='mate')&&cm(u).length>=2&&cm(u).every(x=>LNUM(x)>0),
-      T+'TC-RV47-p the column and the strip are White\'s: from 9...b5 to the mate White is better after every move, Black\'s as well as his own, so every score reads plus and the last two read mate, never -mate; the strip reads plus for the move played and the engine\'s',{col:late(u).map(x=>x.ev),strip:cm(u)});
-    L.say(!!u&&!!f&&evs(u).length===33&&evs(u).join('|')===evs(f).join('|')&&cm(u).length>=2&&cm(u).join('|')===cm(f).join('|')&&u.bar===f.bar,T+'TC-RV47-p Flip changes no number in the column, the strip or the bar ('+(u&&u.bar)+' -> '+(f&&f.bar)+')',{u:u&&u.cmp,f:f&&f.cmp});
+    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,18);await b.settle(1500);u=await wideSettled(b);await flipBoard(b);await b.settle(600);f=await wideSettled(b);}catch(e){L.note(T+'drive: '+String(e).slice(0,200));}
+    const late=(r)=>r?r.rows.filter(x=>x.ply>=18):[];const evs=(r)=>r?r.rows.map(x=>x.ev):[];const cs=(r)=>r?r.cards.map(x=>x.ev):[],three=(r)=>cs(r).length===3&&cs(r).every(x=>NUM(x)!=null),best=(r)=>r?r.cards.map(x=>x.san+' '+x.ev).join(', '):'-';
+    L.say(!!u&&!!f&&u.rows.length===33&&u.rows.every(x=>LNUM(x.ev)!=null)&&late(u).length===16&&u.at.join()==='18'&&three(u)&&three(f)&&NUM(u.bar)!=null&&NUM(f.bar)!=null,
+      T+'TC-RV47-p DENOMINATOR the move list shows the 33 moves each with a score in its column, ply '+(u&&u.at.join())+' marked, and over it stand three best moves with a score each, and the bar with one: the column from 9...b5 on '+JSON.stringify(late(u).map(x=>x.ev))+', the three '+best(u)+', the bar '+(u&&u.bar),{rows:u&&u.rows.length,cards:u&&u.cards,flipped:f&&f.cards});
+    L.say(!!u&&late(u).length===16&&late(u).every(x=>LNUM(x.ev)>0)&&late(u).slice(-2).every(x=>x.ev==='mate')&&three(u)&&cs(u).every(x=>NUM(x)>0)&&NUM(u.bar)>0,
+      T+'TC-RV47-p the column, the three best moves and the bar are White\'s: from 9...b5 to the mate White is better after every move, Black\'s as well as his own, so every score reads plus and the last two read mate, never -mate; the three moves White can play ('+best(u)+') and the bar ('+(u&&u.bar)+') read plus',{col:late(u).map(x=>x.ev),cards:u&&u.cards});
+    L.say(!!u&&!!f&&evs(u).length===33&&evs(u).join('|')===evs(f).join('|')&&three(u)&&cs(u).join('|')===cs(f).join('|')&&NUM(u.bar)!=null&&u.bar===f.bar,T+'TC-RV47-p Flip changes no number in the column, the three best moves ('+cs(u).join(' ')+' -> '+cs(f).join(' ')+') or the bar ('+(u&&u.bar)+' -> '+(f&&f.bar)+')',{u:u&&u.cards,f:f&&f.cards});
     L.say(b.errs.length===0,T+'TC-RV47-f zero app errors',b.errs.slice(0,3));await b.close();}
   // ── PLAY: a kept coach game from a photo, he is Black to move and White is a queen up: the best three under the board and the engine's view ──
   if(on('play')){const T='kunal761: play: ';const FEN='6k1/5ppp/8/8/8/8/5PPP/3Q2K1 b - - 0 1';

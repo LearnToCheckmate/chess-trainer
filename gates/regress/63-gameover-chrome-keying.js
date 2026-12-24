@@ -325,8 +325,7 @@ L.run(async()=>{
         the sheet BEFORE the scan (it was chosen after the scan landed there), and White, PRE_MATE's side to move, moves next and is the player. */
      await P.states['setup'](b);await b.settle(200);
      await require('../drive/play').selectTime(b,'1 min');   // #550 q44: the time control is one dropdown
-     {const SC=require('../drive/scan');await SC.signIn(b);await b.settle(250);await SC.stub(b,[{ok:true,fen:PRE_MATE}]);
-      await b.page.locator('input[type=file]').nth(1).setInputFiles({name:'board.png',mimeType:'image/png',buffer:png8()});await b.settle(1200);
+     {const SC=require('../drive/scan');await SC.signIn(b);await b.settle(250);await SC.stub(b,{fen:PRE_MATE});await SC.feed(b);await b.settle(300);   // RE-KEYED batch 18 SC5: the phone reads the picture itself (gates/drive/scan.js)
       await SC.next(b);await SC.answer(b,'turn','White');await SC.answer(b,'side','White');const st=await SC.start(b,'Play');if(st!=='ok')throw new Error('the scan route did not start a game: '+st);await b.settle(1600);}
      live=await cpuChromeOf(b);
      /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the result is only the card over the board (it fades after about 3 seconds, as

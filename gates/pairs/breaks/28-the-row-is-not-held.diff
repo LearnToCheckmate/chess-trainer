@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 654468ea..66a1ded5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20492,3 +20492,3 @@ function AppMain(){
+                 watches (idle -> reading) and grows once on the transition that ends the interaction. */}
+-            <div data-ct="scan-row" style={{marginTop:_sw2?8:4,minHeight:21,display:'flex',alignItems:'flex-start',gap:8}}>
++            <div data-ct="scan-row" style={{marginTop:_sw2?8:4,minHeight:0,display:'flex',alignItems:'flex-start',gap:8}}>
+               {scanBusy&&<span data-ct="scan-busy" aria-label="Reading the board" style={{width:14,height:14,marginTop:3,flexShrink:0,borderRadius:'50%',border:'2px solid rgba(255,255,255,.25)',borderTopColor:'var(--ac2)',animation:'ctScanSpin .8s linear infinite'}}/>}
