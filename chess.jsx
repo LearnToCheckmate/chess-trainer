@@ -2038,9 +2038,9 @@ function drillEndTxt(d,tight){const br=d.kind==='brilliant',got=d.fixed>0,v=br?'
 /* batch 18 DR10 (jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23): PRACTICE YOUR MISTAKES IS ALWAYS ON REVIEW. What its card says when the drill has nothing to
    deal, null when it has: [the short line painted under the name, the whole line a tap says]. list: every saved card; due: how many are not waiting for their day; play: how many of
    those the drill can put on a board; had: whether cards were saved here before and have left. */
-function mistakesIdle(list,due,play,had,today){if(play>0)return null;if(due>0)return ['None ready yet',null];   /* saved, but none with a legal position and a legal better move: the tap keeps the drill's own words for it */
-  if(list.length>0){const n=Math.min(...list.map(c=>+(c&&c.again&&c.again.due)||0).filter(x=>x>today))-today;return ['None due today','Nothing is due today. The next one comes back '+(n===1?'tomorrow':n<=AGAIN_MAX+1?('in '+n+' days'):'soon')+'.'];}
-  return had?['All fixed','All fixed. Review another game to add more.']:['None yet','Review a game and the moves you missed land here.'];}
+function mistakesIdle(list,due,play,had,today){if(play>0)return null;if(due>0)return ['none yet',null];   /* saved, but none with a legal position and a legal better move: the tap keeps the drill's own words for it */
+  if(list.length>0){const n=Math.min(...list.map(c=>+(c&&c.again&&c.again.due)||0).filter(x=>x>today))-today;return ['none due','Nothing is due today. The next one comes back '+(n===1?'tomorrow':n<=AGAIN_MAX+1?('in '+n+' days'):'soon')+'.'];}
+  return had?['all fixed','All fixed. Review another game to add more.']:['none yet','Review a game and the moves you missed land here.'];}
 function capMistakes(list,cap){
   if(!Array.isArray(list))return list;
   const fixed=(c)=>!!(c&&c.again&&+c.again.due>0);   /* DR7: a card he has answered right once (it used to leave the list there) gives way before one he has not */
@@ -6850,7 +6850,8 @@ const spotSave=(g)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,g}
 const SPOT_GAMES=500;      // the newest so many games are looked at: what he played before them says little about now
 const SPOT_DEPTH=12;       // the light search: this deep,
 const SPOT_NODES=300000;   // and never more than this many positions
-const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
+const SPOT_SOON=400;       // on Review's list the spots are counted this long after it is up,
+const SPOT_WAIT=8000;      // and the engine's reading starts when he has been there this long more,
 const SPOT_FEW=4;          // and reads so many games,
 const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
@@ -9735,6 +9736,23 @@ function MvHint({words,under}){return(<div data-ct="mvb-hint" style={{display:'f
    was drawn; a drill card's is no button. */
 const PzLabel=({p,onClick,style})=>pzLabelOf(p)?(<button type="button" data-ct="pz-label" className="ct-hit44" aria-label={p.motif+': what it means'} onClick={onClick} style={{...style,margin:0,fontFamily:'inherit',lineHeight:'inherit',textAlign:'left',cursor:'pointer'}}>{p.motif}</button>):(<span style={style}>{p.motif}</span>);
 function PzLabelLine({name,say,tac,first,onLearn}){const b={fontWeight:800,color:'#0b6478'},c=/:/.test(name)?'. ':': ';return(<div data-ct="pz-label-line" style={{marginTop:first?0:6}}>{(tac>=0&&!first)?(<><button type="button" data-ct="pz-learn" className="ct-hit44" aria-label={name+': learn about '+TAC_MANY[tac]} onClick={(e)=>{e.stopPropagation();onLearn(tac);}} style={{...b,padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',fontSize:'inherit',lineHeight:'inherit',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer'}}>{name}</button><span style={b}>{c}</span></>):(<span style={b}>{name+c}</span>)}<span>{say}</span></div>);}
+/* batch 18 DR12, his answer to question 309 (11:40am ET, Thu 24 Dec 2026): "B, and you can remove the word your because it's there in all 3 boxes, and that will give you some space for a
+   picture or something, or maybe just make the boxes smaller." ONE OF THE THREE BOXES OVER REVIEW'S GAMES: Practice mistakes, Brilliant moves, Trouble spots. A picture 32 square, the name
+   (13.5 on 14.5, two lines on a phone, one where the box is wide enough) and one short count at 12: 54 tall with two lines, 46 with one, where the two boxes before were 62 and 46. The count
+   has its line whether it is known or not, so nothing under the row moves when it comes. The whole box is the button; say is for a screen reader. pic: the room is there for the picture
+   (rowPic); without it the name keeps its two lines. */
+const PB_HUE={mistakes:['240,162,78','#f7c98b','linear-gradient(150deg,#f59e0b,#b45309)','rgba(180,83,9,.4)'],brilliant:['34,211,238','#94e6f5','linear-gradient(150deg,#22d3ee,#0e7490)','rgba(14,116,144,.4)'],spots:['238,96,112','#f9b3bc','linear-gradient(150deg,#ee6a78,#9f1f38)','rgba(159,31,56,.4)']};
+function PracBox({ct,cct,hue,pic,art,name,n,say,faint,shadow,onClick,...rest}){const [c,ink,tile,sh]=PB_HUE[hue];return(
+  <button type="button" data-ct={ct} {...rest} onClick={onClick} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:6,margin:0,padding:pic?'4.5px 2px 4.5px 5px':'4.5px 2px 4.5px 9px',borderRadius:14,background:faint?'rgba('+c+',.05)':'linear-gradient(135deg,rgba('+c+',.2),rgba('+c+',.06))',border:'1px solid rgba('+c+','+(faint?.24:.45)+')',color:faint?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:faint?'none':shadow}}>
+    {pic&&<span aria-hidden="true" data-ct="prac-pic" style={{flexShrink:0,width:32,height:32,borderRadius:9,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,background:tile,boxShadow:'0 4px 12px '+sh,...(faint?{opacity:.45,boxShadow:'none'}:null)}}>{art}</span>}
+    <span style={{flex:1,minWidth:0}}>
+      <span style={{display:'block',fontSize:13.5,fontWeight:700,lineHeight:'14.5px'}}>{name}</span>
+      <span data-ct={cct} style={{display:'block',height:14,fontSize:12,fontWeight:700,lineHeight:'14px',color:ink,opacity:faint?.75:1,whiteSpace:'nowrap'}}>{n}</span>
+      {say&&<span style={SR_ONLY}>{' '+say}</span>}
+    </span>
+  </button>);}
+/* the third box's picture, our own: the corner of a board with one square marked */
+const SpotPic=()=>(<svg viewBox="0 0 32 32" width="32" height="32" style={{display:'block'}}><path d="M7 25V0h25v25z" fill="#6f1228"/>{[[0,2],[1,1],[2,0],[2,2],[0,0]].map(([x,y])=>(<rect key={x+'-'+y} x={7+8.4*x} y={25-8.4*(y+1)} width="8.4" height="8.4" fill="#ffe3e6"/>))}<rect x="16.4" y="9.2" width="6.4" height="6.4" rx="1" fill="#ffc933" stroke="#6f1228" strokeWidth="1.4"/></svg>);
 const TT_MORE_W=68;   /* TS9: also the room a Strategy lesson's folded line keeps for its own. #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
 /* batch 18 TS7 (jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23, idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12: leaving lost the
@@ -12726,19 +12744,15 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_mybrilliancies',JSON.stringify(myBrilliant));}catch{}},[myBrilliant]);
   useEffect(()=>{try{if(!followBril.length&&localStorage.getItem(FOLLOW_BRIL_K)==null)return;localStorage.setItem(FOLLOW_BRIL_K,JSON.stringify(followBril));}catch(e){}},[followBril]);   /* batch 13 q4: nothing is written until there is something to keep */
   const followShown=()=>BRIL_LIB?(followBril||[]).filter(c=>c&&c.acct&&c.fen&&c.uci&&ccAccts.indexOf(c.acct)>=0&&acctMine[c.acct]===false&&!brilTradeCard(c)/* BR14 */):[];   /* batch 13 q4: only accounts still followed and still marked not his */
-  /* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile, shown for EVERYONE on Review (brilTileOn). With none of his own it reads
-     "Famous brilliant moves"; when his games list is up, that tile sits as one compact row (no second line) at the top of the games box
-     (a 36px icon, so the row is 46px: still a full tap target), so the fixed Review page (gate 164) keeps its games box. With a card of his own it is the tile it always was, where it always was. */
+  /* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile, shown for EVERYONE on Review (brilTileOn). With none of his own it counts the famous ones ("50 famous") and opens the
+     library on that shelf. */
   const brilTileOn=()=>myBrilliant.length>0||(BRIL_LIB&&(BRIL_CLASSIC_CARDS.length>0||followShown().length>0));
-  const brilTileEl=(compact)=>(<button data-ct="bril-tile" onClick={()=>{if(!myBrilliant.length){setBrilLib({sel:[]});return;}const _ks=new Set((myBrilliant||[]).filter(Boolean).map(c=>(c.missed?'m':'p')+brilKind(c)));if(BRIL_LIB&&(_ks.size>1||BRIL_CLASSIC_CARDS.length>0||followShown().length>0))setBrilLib({sel:[]});else startBrilliant();/* batch 13: with the famous-games shelf there is always something to choose */}}/* #550 item (21): the library opens when there is a choice to make - two or more kinds or shelves; with one, the drill starts as before */ data-compact={compact?'1':undefined} style={{display:'flex',alignItems:'center',gap:compact?10:12,width:'100%',flexShrink:0,...(compact?{flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',position:'relative'}:{}),padding:compact?(pairSq?'4px 10px 4px 4px':'4px 10px'):'13px 14px',borderRadius:14,background:'linear-gradient(135deg,rgba(34,211,238,.2),rgba(34,211,238,.06))',border:'1px solid rgba(34,211,238,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
-            {(!compact||pairSq)&&<span aria-hidden="true" style={{flexShrink:0,width:compact?36:44,height:compact?36:44,borderRadius:compact?10:12,display:'flex',alignItems:'center',justifyContent:'center',fontSize:compact?18:22,background:'linear-gradient(150deg,#22d3ee,#0e7490)',boxShadow:'0 4px 12px rgba(14,116,144,.4)'}}>✨</span>}
-            <span style={{flex:1,minWidth:0}}>
-              <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:compact?1.2:undefined}}>{myBrilliant.length>0?'Your brilliant moves':'Famous brilliant moves'}</span>
-              {/* batch 13 (Q25 B, FB-03): the compact card, one of the two practice cards side by side, shows no description line; its words stay for a screen reader */}
-              {<span style={compact?SR_ONLY:{display:'block',fontSize:'clamp(14.5px,3.3vw,16.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.4}}>{compact?' ':''}{!myBrilliant.length?(()=>{const nf=followShown().length,nc=BRIL_CLASSIC_CARDS.length;return [nc>0?(nc+' from famous games'):'',nf>0?(nf+' from players you follow'):'','can you find them?'].filter(Boolean).join(' · ');})()/* batch 13 q2 */:(()=>{const nm=myBrilliant.filter(x=>x&&x.missed).length,nf=myBrilliant.length-nm;return (nf>0?(nf+' brilliant move'+(nf>1?'s':'')+' you found'):'')+(nf>0&&nm>0?' · ':'')+(nm>0?(nm+' you missed'):'')+' · can you spot them again?';})()/* #550 items (18) and (21): the missed ones are counted apart */}</span>}
-            </span>
-            {!compact&&<span style={{flexShrink:0,fontSize:20,color:'#22d3ee'}}>›</span>}
-          </button>);
+  const brilTileOpen=()=>{if(!myBrilliant.length){setBrilLib({sel:[]});return;}const _ks=new Set((myBrilliant||[]).filter(Boolean).map(c=>(c.missed?'m':'p')+brilKind(c)));if(BRIL_LIB&&(_ks.size>1||BRIL_CLASSIC_CARDS.length>0||followShown().length>0))setBrilLib({sel:[]});else startBrilliant();/* batch 13: with the famous-games shelf there is always something to choose */};   /* #550 item (21): the library opens when there is a choice to make - two or more kinds or shelves; with one, the drill starts as before */
+  /* DR12: one of the three boxes now (PracBox). Its count: the ones he found, or with none of those the ones he missed; with no card of his own the famous ones he can start on. The sentence
+     for a screen reader is the one the tile always had: #550 items (18) and (21), the missed ones counted apart; batch 13 q2, the famous games and the players he follows */
+  const brilTileEl=()=>{const nm=myBrilliant.filter(x=>x&&x.missed).length,nf=myBrilliant.length-nm,fol=followShown().length,nc=BRIL_LIB?BRIL_CLASSIC_CARDS.length:0;
+    return(<PracBox ct="bril-tile" cct="bril-count" data-compact="1" hue="brilliant" pic={rowPic} art="\u2728" shadow={SHADOW_BOX} onClick={brilTileOpen} name="Brilliant moves" n={nf>0?nf+' found':nm>0?nm+' missed':(nc||fol)+' famous'}
+      say={!myBrilliant.length?[nc>0?(nc+' from famous games'):'',fol>0?(fol+' from players you follow'):'','can you find them?'].filter(Boolean).join(' \u00b7 '):(nf>0?(nf+' brilliant move'+(nf>1?'s':'')+' you found'):'')+(nf>0&&nm>0?' \u00b7 ':'')+(nm>0?(nm+' you missed'):'')+' \u00b7 can you spot them again?'}/>);};
   // One-time reset (per Kunal): drop pre-#59 saved brilliancies so they rebuild with the stricter detector as games are reviewed.
   useEffect(()=>{try{if(!localStorage.getItem('ct_bril_reset_v1')){localStorage.setItem('ct_bril_reset_v1','1');setMyBrilliant([]);}}catch(e){}},[]);
   const pzOSolvedRef=useRef(pzOSolved); pzOSolvedRef.current=pzOSolved;
@@ -13444,7 +13458,7 @@ function AppMain(){
      cards, the Puzzles card and the Review list's cards take the one card radius 12 (were 16 and 14), as do the lesson list rows (were 11). */
   const NP_GUT=12;const _npG=(w)=>padUp?PG_COL:(!wide&&vp.w<720)?Math.max(0,vp.w-2*NP_GUT):_npW(w);   /* LY38: on an upright iPad a phone's column, drawn PG_Z larger (PadGrow) */
   const _npW=(w)=>(vp.w>=720&&vp.w>vp.h)?Math.min(w,660):w;   // #550 desktop check DSK-08: a page without a board is the one 660 column on a window wider than tall (Home's width); a phone keeps its own
-  const pairSq=vp.w>=360&&(revSide||_npG(boardPx+22)>=300);   /* batch 18 DR7: the Review list's two practice cards draw their icon square where the list's own column has the room. Under 360 wide it was dropped already; held sideways the column follows the board (246 at 568x320), and beside the square a card 119 wide had 57 for its words: 'mistakes' ran 5 past the card's edge and '128 due today' 19, over the card beside it */
+  const rowPic=vp.w>=360&&(revSide||_npG(boardPx+22)>=330);   /* DR12: three boxes in the row, each with its picture where the list's own column has 330 for them. batch 18 DR7, with two: the Review list's practice cards draw their icon square where the list's own column has the room. Under 360 wide it was dropped already; held sideways the column follows the board (246 at 568x320), and beside the square a card 119 wide had 57 for its words: 'mistakes' ran 5 past the card's edge and '128 due today' 19, over the card beside it */
   /* #548 item (135), jobs/bench-discover-is-57-per-cent-empty-2026-09-30, Kunal's answer questions/B8-DISCOVER ('tiles'): THE FOUR
      TILES GROW TO FILL THE SCREEN, AND EXTRA PHONE HEIGHT GOES INTO THEM rather than into the band under them (measured on main
      c7f6a1228e43: the tiles end at y 402 whatever the phone, leaving 354px empty at 375x812, 272 at 375x730, 110 at 320x568). The row
@@ -18688,13 +18702,19 @@ function AppMain(){
   /* DR12, first part: THE ROWS THE QUESTION OF HIS GAMES IS ASKED OF (gamesAsk, beside pgnSans), made once for a games list and shared by everyone who asks: his own finished games,
      the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a game of an account he marked as not his and never a pasted game.
      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
-  const myGameRowsRef=useRef(null);
+  const myGameRowsRef=useRef(null),myRowRef=useRef(null);
+  /* one game's row, or null where it is not his; kept for the session with the game itself, so the list's third box (DR12, question 309) can have them made a few milliseconds at a time */
+  const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.lib!==libReady)M=myRowRef.current={mine:acctMine,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
+    if(g.src!=='pg'&&!(g.acct&&acctMine[acctId(g.src,g.acct)]===false)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
+    M.of.set(g,r);return r;};
   const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
-    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||(g.acct&&acctMine[acctId(g.src,g.acct)]===false)||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
+    const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}
     myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
      which games are his, the engine, the store and the screen.
-     THE READING RUNS ONLY WHILE REVIEW'S FIRST PAGE OR THE PAGE ITSELF IS UP (spotOn), never while he plays, practices or reviews: on the page one game after another, on the list
+     THE THIRD BOX OVER THE LIST SAYS HOW MANY THERE ARE (question 309, his answer of 24 Dec 2026): on the list this same reading first finds the spots by the results and by what is kept of the
+     games, SPOT_SOON after the list was drawn and a few milliseconds at a time, and asks no engine for it. What it finds is what the page shows (spotS).
+     THE ENGINE'S READING RUNS ONLY WHILE REVIEW'S FIRST PAGE OR THE PAGE ITSELF IS UP (spotOn), never while he plays, practices or reviews: on the page one game after another, on the list
      SPOT_FEW games every SPOT_REST, once he has been there for SPOT_WAIT, and only where he has opened the page before (spotKnown): nobody's phone works for a page he does not use. A game's stored review is read where it is kept whole; the others get a light search on the one analysis
      engine, whose search is stopped the moment he goes elsewhere (spotHush), so a review never finds it busy. A game half read is not kept.
      THE PAGE IS A LAYER OVER THE LIST, under the tab bar (470): the list stays as he left it, at its place. */
@@ -18704,7 +18724,7 @@ function AppMain(){
   const spotReadsRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false);
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
   const openSpots=()=>{setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
-  useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the gates open the page here: which door it gets on Review's first page is his pick
+  useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the page without its door, for the gates
   const spotHush=()=>{if(!spotGoRef.current)return;spotGoRef.current=false;try{const a=sfAnaAbortRef.current;if(a)a();}catch(e){}try{if(sfAnaRef.current)sfAnaRef.current.postMessage('stop');}catch(e){}};
   /* who answers for a game's positions: its stored review where it has one, whole, the deepest first (kept: the reviews this phone holds); else the engine, which is not asked twice
      about a position two games came to */
@@ -18716,12 +18736,12 @@ function AppMain(){
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
-      if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
+      if(!page){if(!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current=spotLoad());
-      while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
+      while(!dead&&gamesWarm(rows,8)>0)await rest(page?0:8);if(dead)return;   // the games are played out a few milliseconds at a time
       let F=null,all=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
       const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads);return {...s,slip,line:spotLine(slip)};})});};
-      show();if(!next())return;const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+      show();if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);if(dead)return;}if(!next())return;const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
       while(!dead&&miss<3&&(q=next())){const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
         const v=await spotRead(r,q[1],spotAsker(g,q[0],alive,kept),reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
@@ -22406,21 +22426,17 @@ function AppMain(){
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
               move you missed', the Brilliant counts) are kept in the button for a screen reader, not painted. The Famous tile is no longer a row
               of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
-          {(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
+          {(<div data-ct="practice-row" style={{display:'flex',gap:7,alignItems:'stretch'}}>
           {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */
             const _idle=mistakesIdle(myMistakes,mkDue.length,mkPlayN,!myMistakes.length&&mistakesHad(),dayNo(Date.now()));
-            return(<button data-ct="mistakes-tile" data-idle={_idle?'1':undefined} onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:_idle?'rgba(240,162,78,.05)':'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,'+(_idle?.24:.45)+')',color:_idle?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:_idle?'none':SHADOW_BOX}}>
-            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)',...(_idle?{opacity:.45,boxShadow:'none'}:null)}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
-            <span style={{flex:1,minWidth:0}}>
-              <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Practice your mistakes</span>
-              <span data-ct={_idle?'mistakes-idle':'mistakes-due'} style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:_idle?'rgba(247,201,139,.72)':'#f7c98b',whiteSpace:'nowrap'}}>{_idle?_idle[0]:(mkPlayN+' due today')}</span>{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
-              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
-            </span>
-          </button>);})()}
-          {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review, reading "Famous brilliant moves" until
-              the player has a brilliant move of his own (any card in his store), then its usual label; with none of his own it opens the library
+            /* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */
+            return(<PracBox ct="mistakes-tile" cct={_idle?'mistakes-idle':'mistakes-due'} data-idle={_idle?'1':undefined} hue="mistakes" pic={rowPic} art="\ud83c\udfaf" shadow={SHADOW_BOX} faint={!!_idle} name="Practice mistakes" n={_idle?_idle[0]:(mkPlayN+' due')}
+              onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} say={mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games \u00b7 find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet')}/>);})()}
+          {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review; with none of his own it opens the library
               on the famous-games shelf (and the players he follows). With the library switched off (ct_bril_lib '0') it shows only for a store, as before. */}
-          {brilTileOn()&&brilTileEl(true)}
+          {brilTileOn()&&brilTileEl()}
+          {/* DR12, question 309: the door to Trouble spots. The count is the page's own (spotS); until it is known the line is empty and keeps its height */}
+          <PracBox ct="spots-tile" cct="spots-count" data-n={spotS?spotS.spots.length:undefined} hue="spots" pic={rowPic} art={<SpotPic/>} shadow={SHADOW_BOX} onClick={openSpots} name="Trouble spots" n={!spotS?'':spotS.spots.length>0?spotS.spots.length+' found':'none yet'} say={'\u00b7 where your own games go wrong most'}/>
           </div>)}
           {brilLib&&(()=>{/* #550 item (21): THE BRILLIANT LIBRARY - two shelves by kind, up to BRIL_LIB_MAX kinds practised together */
             const all=(myBrilliant||[]).filter(Boolean);const sel=brilLib.sel||[];
@@ -25313,13 +25329,13 @@ function AppMain(){
             {libWait&&<button data-ct="lessons-not-now" onClick={()=>{libLeave();if(mode==='learn')setHomeScreen(true);}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.22)','#fff'),minWidth:104}}>Not now</button>}
           </div></>)}
       </div>)}
-      {/* batch 18 DR12, the picture on question 293 (his answer A, 4:42pm ET on 23 Dec 2026), its first screen: YOUR TROUBLE SPOTS. At most three cards, the worst first: the name, his colour, the
+      {/* batch 18 DR12, the picture on question 293 (his answer A, 4:42pm ET on 23 Dec 2026), its first screen: TROUBLE SPOTS (his word, question 309: no 'your'). At most three cards, the worst first: the name, his colour, the
           results as a bar and in words, and the line that says where it slips. The card opens the games behind its figures (spot-games), so no figure stands alone. A layer over Review's
           list and under the tab bar, which lights Review. */}
       {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'},few=S&&S.n>0&&S.most<SPOT_MIN;return(
         <div data-ct="spots" className="scroll" style={{position:'fixed',top:0,bottom:0,left:0,right:0,zIndex:465,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif",
           padding:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px) '+_safeX('right',12+(pageRail?TAB_RAIL_W:0))+' calc(env(safe-area-inset-bottom,0px) + '+(pageRail?12:72)+'px) '+_safeX('left',12)}}>
-          <TopRow ct="spots-top" title="Your trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          <TopRow ct="spots-top" title="Trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
             {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
             :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.</div>
