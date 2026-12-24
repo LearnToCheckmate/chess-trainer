@@ -94,6 +94,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon',
   // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
   'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
+  // RV84 (batch 18, B12): the part of a game read off one board, and off every board of a review, which Coach s take names its part by (gate 564; no apostrophe here, gate 79 X1)
+  'PART_NAME','boardPart','revParts',
   // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
   'takeWhole','coachTake',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
@@ -118,7 +120,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
   'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
-  'sacKeyOf'];
+  'sacKeyOf',
+  // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
+  'PASTE_K','HERE_MAX','hereDay','hereRow','hereTake','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,
