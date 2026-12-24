@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index d22f7ef7..a49ceebf 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8090,7 +8090,7 @@ const PAD_UP_W=600,PAD_ROW=52,PAD_GUT=4,PAD_CARD_GAP=6;
+    is the same from any start and one step reaches it.
+    slot: the room above the board now; lack: how much the board still stands above its place (under 0: it stands lower); spare: what is free under it (under 0: the page is over by that);
+    row: the rows' height now; n: how many rows share (0 on a phone, whose rows are 44 and stay so). Gate 591 TC-LY37m runs it over every size, from every start. */
+-const roomShare=(slot,lack,spare,row,n)=>{const all=slot+spare+n*(row-44),s=Math.max(0,Math.floor(Math.min(slot+lack,all)*2)/2);return {slot:s,row:n?Math.max(44,Math.min(PAD_ROW,44+Math.floor((all-s+0.01)/n))):44};};
++const roomShare=(slot,lack,spare,row,n)=>{const all=slot+spare,s=Math.max(0,Math.floor(Math.min(slot+lack,all)*2)/2);return {slot:s,row:n?Math.max(44,Math.min(PAD_ROW,44+Math.floor((all-s+0.01)/n))):44};};
+ /* AND A FIT THAT DOES NOT SETTLE STOPS. React counts the redraws a layout effect asks for and throws at 50; the fits set their state inside a try, so that throw was swallowed, the count began
+    again and the page hung. fitStep (ChessApp) counts for them: between two painted frames they may change their state FIT_STEPS times in all, and then no more until the next frame, so a sum
+    that is wrong one day costs a crooked frame and never the page. window.__ctFit: most - the most steps one frame has taken; stop - how often the stop was needed (0; gate 591). */
