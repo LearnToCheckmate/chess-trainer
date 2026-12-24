@@ -49,7 +49,7 @@ const PINS=[
   ['TC-RV51c','g4-club-b','13.Nd1','White’s blunder. White’s bishop could take Black’s pawn: 13.Bxd3.',null],   // (must still) nothing of White's is lost by it: what it missed leads, and no piece is called lost
   ['TC-RV51c','g3-club-a','25...Ng8','Black’s mistake. Black’s knight could take White’s pawn: 25...Nxd5.',null],   // (must still) the same
   ['TC-RV51c','g3-club-a','15...g5','Black’s blunder. Black’s rook could take White’s queen: 15...Rxa4.',null],   // (must still) the queen it missed is worth more than the pawn and the exchange it lost
-  ['TC-RV51c','g7-stalemate','8...Qh7','Black’s small slip. White plays the queen move 9.Qxc8, threatening mate: 10.Bc4 with check, Kg6 11.g4 hxg4 12.Qxg4 mate.',null],   // (must still) a mate threatened is said first
+  ['TC-RV51c','g7-stalemate','8...Qh7','Black’s small slip. White plays 9.Qxc8, taking Black’s bishop and threatening mate: 10.Bc4 with check, Kg6 11.g4 hxg4 12.Qxg4 mate.',null],   // (must still) a mate threatened is said first; RE-KEYED [batch 18 RV81]: with the bishop that move takes, and without 'the queen move', which makes the room for it
   ['TC-RV51b','g7-stalemate','6.Qxd7+','White’s blunder. White’s queen takes a pawn but can be taken straight back: ...Bxd7. 6.Qxb8 was better: it takes Black’s knight.',null],
 ];
 // this gate's own count of a quoted run: its moves played from the position after the slip, the pieces each side takes (the slip's own capture among them), like for like crossed out
@@ -119,11 +119,11 @@ L.run(async()=>{
     const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0)+(r.m.promo?V[r.m.promo]-1:0));if(loss<1)continue;
     due.push(r);if(!LOST.test(r.line)&&!WON.test(r.line)&&!((COULD.test(r.line)||CHANCE.test(r.line))&&loss<gotOf(r)))miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
   L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names what is lost - the piece, or what the engine\'s line wins - or the greater thing it missed ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
-  // e. 'could take' leads only where the move itself loses less than it missed
+  // e. 'could take' leads only where the move itself loses less than it missed. RE-KEYED [batch 18 RV81]: 7 such sentences are left of the 11 and more there were, since a Miss opens with 'missed' (CHANCE) now
   const cl=rows.filter(r=>COULD.test(r.line)),wrong=[];
   for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const got=gotOf(r);
     if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
-  L.say(cl.length>floor(10)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
+  L.say(cl.length>floor(5)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
   // at a tie the loss leads too (his pick: what is lost first). Both read 'could take' alone until gate 443's first whole run on the merged tree, 23 Dec 2026
   for(const [g,nm,want] of [['174331506570','8.Re1','White missed 8.Nxe5: it takes Black’s pawn. Black wins a pawn: ...O-O 9.Bxc6 bxc6 10.d4 exd4.'],   // RV81: a Miss opens with the chance, and what the move lost comes after it
     ['174297409040','17...Qf7','Black’s mistake. White could win a pawn: 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4. 17...Bxf5 was better: it takes White’s pawn.']]){const r=rows.find(x=>x.src===g&&x.nm===nm);
