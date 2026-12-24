@@ -37,9 +37,9 @@ const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.stat
 // ten minutes (max-age=600), and what is kept here carries that word too. So when the app was opened again in the same tab, the page came from here and app.js out of the browser's own memory, which asks nobody:
 // for ten minutes the page of a new build stood beside the app of the one before. What is handed out says no-cache instead (fresh); the body goes on as it comes, unread.
 // ONLY WHILE THE BROWSER COULD TAKE IT FOR FRESH (young, the browser's own sum: max-age against the time since the file's Date). After that it goes out just as it is kept, for Chromium has the compiled app at hand
-// only for an answer out of the store itself: made anew at every opening, Home came at 0.3 s and not at 0.17. Part of a file (206), an error, and an answer that hides what it is are never touched.
+// only for an answer out of the store itself (claude/agents/wb15/the-browsers-own-memory.js: Home at 0.17 s with it, at 0.30 without). Part of a file (206), an error, and an answer that hides what it is are never touched.
 const AGE = 'cache-control', ASK = 'no-cache';
-const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
+const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? new Response(r.body, { status: 200, statusText: r.statusText, headers: [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]]) }) : r;
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});

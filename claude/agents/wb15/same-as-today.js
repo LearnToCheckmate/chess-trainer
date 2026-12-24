@@ -7,7 +7,8 @@
 // (sw.js, fresh) it is no-cache for the page, app.js, lessons.js and the great games while they are younger than their ten minutes, and such an answer is the worker's own (kind default, not basic). Then the two chess.jsx, without spaces, letter for letter: every place where they part is printed. No browser, about five seconds; part of no suite.
 // 24 Dec 2026, 97c2561d beside this branch: 255 answers, 0 differ. The app differed in 14 places: seven notes of ours in the text of the style, the page of the hand over (which nothing reaches while the
 // switch is off), and the words of two cards of the preview gallery.
-// 24 Dec 2026, f860d414 beside the mend of the browser's own memory: RESULT
+// 24 Dec 2026, f860d414 beside WB12's mend: files just downloaded, 255 answers, 0 differ, and 49 say no-cache for max-age=600 (the page 28, app.js 7, lessons.js 7, great-games.js 7); files a day old, 255 answers, 0 differ,
+// and none says anything else about being kept.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),W=path.resolve(__dirname,'../../..'),C=process.argv[2];if(!C){console.error('usage: same-as-today.js <commit>');process.exit(2);}
 const H=require(W+'/gates/drive/place'),SWD=require(W+'/gates/drive/worker'),show=(f)=>cp.execFileSync('git',['show',C+':'+f],{cwd:W,encoding:'utf8',maxBuffer:1e8});
