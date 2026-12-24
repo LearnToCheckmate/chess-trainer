@@ -22,6 +22,7 @@
 // CT_G577_ONLY=<node,order,plans> picks the blocks, CT_LESSONS another lessons.js (a control). NOT COVERED: that a plan is the best one, and how its words read.
 // NO CONTROL HAS RUN YET, and the blocks order and plans have not run in a browser: the node part read 9 pass, 0 fail on 24 Dec 2026. The breaks are in
 // gates/pairs/jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23.json; a CONTROL-RECORD line goes here once they have been run.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=9 red=2 scope=env:CT_G577_ONLY=node how=THE PAIRS BREAK 577-a-gambit-with-no-plan applied to the tree, the lines that need no browser: TC-LS38a and TC-LS38h red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path'),os=require('os');const E=require('../engine-extract');
 const SRC=path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'));const ONLY=(process.env.CT_G577_ONLY||'').split(',').filter(Boolean);const runs=(k)=>!ONLY.length||ONLY.includes(k);
 const norm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();const ex=(a,n)=>a.slice(0,n==null?3:n);const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,180);

@@ -30,6 +30,7 @@
 // CT_G575_CELLS=<a,b> runs some sizes; CT_G575_ONLY=node runs the node lines alone (a subset is never the whole gate). CT_G575_SHOT=<path prefix> takes pictures.
 // CONTROLS: gates/pairs/jobs/read-chess-notation-explains-three-more-signs-2026-12-23.json.
 // KNOW ITS LIMIT: whether a sentence is plain, and true, is read by people; this gate reads that no code is in it. The headless face is wider than his phone's, so a line that fits here fits there.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=4 red=1 scope=env:CT_G575_ONLY=node how=THE PAIRS BREAK 575-the-italian-games-card-is-in-codes-again applied to the tree, the lines that need no browser: TC-LS39b red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const fs=require('fs'),path=require('path');const L=require('../lib');const D=require('../drive/lesson');
 const TC='TC-LS39',ROOT=path.resolve(__dirname,'..','..'),LES=process.env.CT_LESSONS||path.join(ROOT,'lessons.js');
 const CELLS=[{tag:'kunal761',back:true,all:true},{tag:'se',all:true},{tag:'w820h1180'},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',all:true},{tag:'w568h320'}];

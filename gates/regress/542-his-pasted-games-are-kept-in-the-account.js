@@ -21,6 +21,7 @@
 //  (z) zero app errors.
 // CT_G542_ONLY=node,two,out,many,full takes some of the parts. In the no-browser tool the part 'out' needs the tool's reload helper.
 // KNOW ITS LIMIT: Firestore is a stand-in. An older build on the other phone neither sends nor takes them, and leaves the account's as they are.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=5 red=1 scope=env:CT_G542_ONLY=node how=THE PAIRS BREAK 542-a-removed-game-comes-back applied to the tree, the lines that need no browser: TC-AC16b red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const L=require('../lib'),fs=require('fs'),path=require('path'),E=require('../engine-extract.js');
 const ONLY=(process.env.CT_G542_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),FX=path.join(__dirname,'..','fixtures');
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},by=(o)=>Buffer.byteLength(typeof o==='string'?o:J(o)),T0=Date.now()-40*864e5,has=typeof E.pasteMerge==='function'&&typeof E.pasteForSync==='function';

@@ -27,6 +27,7 @@
 // CT_G599_ONLY=node,never,his,new,kept,looks,back,hint,guest takes some of the parts. In the no-browser tool a page that loads itself again needs the tool's reload helper.
 // KNOW ITS LIMIT: the account is a stand-in, not Firestore. A phone that an older build cleared carries no note of what was left: its look and its count of looks go into the next account once more, as
 // before. What went into an account on an older build cannot be told from his own choice and stays there.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=1 red=1 scope=env:CT_G599_ONLY=node how=THE PAIRS BREAK 599-the-hint-choices-stay-on-the-phone applied to the tree, the lines that need no browser: TC-AC20a red, the one line of this block; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G599_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SRC=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx');
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=Date.now()-30*864e5;
