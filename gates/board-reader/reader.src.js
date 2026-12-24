@@ -156,7 +156,7 @@
      counts most: a square it is sure of stays, whatever the rest say.
      Returns the 64 answers, how sure of each (the chance of the answer given all the others; where the network alone would have said something
      else, a half at most), and which way round fitted better. */
-  var LIMIT = [0, 8, 2, 2, 2, 1, 1], PLACES = 0.3, OVER = 3, ALIKE = 6, ALIKE_AT = 0.6;
+  var AGAIN = 0.93, LIMIT = [0, 8, 2, 2, 2, 1, 1], PLACES = 0.3, OVER = 3, ALIKE = 6, ALIKE_AT = 0.6;
   function kind(c) { return (c - 1) % 6 + 1; }
   function many(k, n) { if (k === 6) return n === 0 ? -12 : -14 * (n - 1); if (k === 1) return n > 8 ? -14 * (n - 8) : 0; return n > LIMIT[k] ? -OVER * (n - LIMIT[k]) : 0; }
   function whole(probs) {
@@ -209,12 +209,23 @@
      by the board's own crossings (refine; not with exact): grid (0 to 12, see CLASSES), sure (how sure of the answer given, 0 to 1), raw (what the network says of each square by itself) and top (its chance for that), probs (64 x 13), changed (how many
      squares the board as a whole changed), placement (the FEN's first field read as if White were at the bottom). */
   function read(g, w, h, corners, exact) {
-    var t0 = Date.now(), frame = exact ? corners : refine(g, w, h, corners), rect = levels(rectify(g, w, h, frame)), raw = new Array(64), top = new Float32Array(64), probs = new Float32Array(64 * 13), sq = new Float32Array(CROP * CROP);
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      for (var i = 0; i < CROP; i++) for (var j = 0; j < CROP; j++) sq[i * CROP + j] = rect[(r * SQ + i) * RECT + c * SQ + j];
-      var p = answer(sq), b = 0;
-      for (var k = 1; k < 13; k++) if (p[k] > p[b]) b = k;
-      raw[r * 8 + c] = b; top[r * 8 + c] = p[b]; probs.set(p, (r * 8 + c) * 13);
+    var t0 = Date.now(), frame = exact ? corners : refine(g, w, h, corners), rect = levels(rectify(g, w, h, frame)), raw = new Array(64), top = new Float32Array(64), probs = new Float32Array(64 * 13), sq = new Float32Array(CROP * CROP), i, k, n;
+    /* one square, moved by (dx, dy) points and, with turn, mirrored: its 13 chances */
+    var look = function (n, dx, dy, turn) {
+      var y0 = (n >> 3) * SQ + dy, x0 = (n & 7) * SQ + dx;
+      for (var i = 0; i < CROP; i++) { var y = y0 + i; y = y < 0 ? 0 : (y >= RECT ? RECT - 1 : y); for (var j = 0; j < CROP; j++) { var x = x0 + (turn ? CROP - 1 - j : j); x = x < 0 ? 0 : (x >= RECT ? RECT - 1 : x); sq[i * CROP + j] = rect[y * RECT + x]; } }
+      return answer(sq);
+    };
+    var keep = function (n, p) { var b = 0; for (var k = 1; k < 13; k++) if (p[k] > p[b]) b = k; raw[n] = b; top[n] = p[b]; probs.set(p, n * 13); };
+    for (n = 0; n < 64; n++) keep(n, look(n, 0, 0, false));
+    /* A SQUARE IT IS NOT SURE OF IS LOOKED AT AGAIN, mirrored and moved by a point each way, and the four looks are weighed together: at most the 24 least sure ones */
+    var order = []; for (n = 0; n < 64; n++) if (top[n] < AGAIN) order.push(n);
+    order.sort(function (a, b) { return top[a] - top[b]; }); if (order.length > 24) order.length = 24;
+    for (i = 0; i < order.length; i++) {
+      n = order[i]; var A = [look(n, 0, 0, true), look(n, 1, 1, false), look(n, -1, -1, false)], p = new Float64Array(13), sum = 0;
+      for (k = 0; k < 13; k++) { var l = Math.log(probs[n * 13 + k] + 1e-9); for (var m = 0; m < 3; m++) l += Math.log(A[m][k] + 1e-9); p[k] = Math.exp(l / 4); sum += p[k]; }
+      for (k = 0; k < 13; k++) p[k] /= sum;
+      keep(n, p);
     }
     var W = whole(probs), changed = 0; for (i = 0; i < 64; i++) if (W.grid[i] !== raw[i]) changed++;
     return { grid: W.grid, sure: W.sure, raw: raw, top: top, probs: probs, changed: changed, corners: frame, placement: placement(W.grid), ms: Date.now() - t0 };
@@ -442,18 +453,30 @@
     var found = best.inside >= 16 && best.score >= 1.5;
     return { found: found, guess: corners, count: L.count, inside: best.inside, score: best.score, points: cr.pts.length, why: found ? '' : 'weak grid' };
   }
-  /* TWO SIZES: the picture made about 480 on its long side, and that halved. The smaller one is tried when the first finds no board or a
-     poor one: there a pattern of dots or fine lines inside the dark squares has run together into grey and no longer looks like crossings. */
+  /* a picture softened three times by the mean of 2r+1 points each way, which is close to a round blur; patterns finer than that are gone */
+  function soften(g, W, H, r) {
+    var a = g, n = 2 * r + 1;
+    for (var pass = 0; pass < 6; pass++) {
+      var o = new Float32Array(W * H), wide = pass % 2 === 0, L = wide ? W : H, M = wide ? H : W, st = wide ? 1 : W, up = wide ? W : 1;
+      for (var m = 0; m < M; m++) {
+        var base = m * up, s = 0, i;
+        for (i = -r; i <= r; i++) s += a[base + (i < 0 ? 0 : (i >= L ? L - 1 : i)) * st];
+        for (i = 0; i < L; i++) { o[base + i * st] = s / n; var ad = i + r + 1, rm = i - r; s += a[base + (ad >= L ? L - 1 : ad) * st] - a[base + (rm < 0 ? 0 : rm) * st]; }
+      }
+      a = o;
+    }
+    return a;
+  }
+  /* UP TO THREE TRIES: the picture made about 480 on its long side; that halved, where a pattern of dots or fine lines inside the dark squares has run
+     together into grey and no longer looks like crossings; and the first one softened, for coarse dots and for a faint board under a grainy photo. The later
+     ones are made only when those before found no board or a poor one, and the best of them is taken. */
   function find(g0, w0, h0) {
     var start = function () { var s = 0.8 * Math.min(w0, h0), x = (w0 - s) / 2, y = (h0 - s) / 2; return [[x, y], [x + s, y], [x + s, y + s], [x, y + s]]; };
-    var f = Math.max(1, Math.round(Math.max(w0, h0) / 480)), d = boxDown(g0, w0, h0, f), a = findAt(d.g, d.w, d.h, f), pick = a;
-    if (!(a.found && a.inside >= 40 && a.score >= 4)) {
-      var d2 = boxDown(d.g, d.w, d.h, 2), b = findAt(d2.g, d2.w, d2.h, f * 2);
-      var worth = function (r) { return r.found ? r.inside * Math.min(r.score, 40) : 0; };
-      if (worth(b) > worth(a)) pick = b;
-      pick.sizes = 2;
-    }
-    pick.corners = pick.found ? pick.guess : start();
+    var f = Math.max(1, Math.round(Math.max(w0, h0) / 480)), d = boxDown(g0, w0, h0, f), pick = findAt(d.g, d.w, d.h, f), tries = 1;
+    var good = function (r) { return r.found && r.inside >= 40 && r.score >= 4; }, worth = function (r) { return r.found ? r.inside * Math.min(r.score, 40) : 0; };
+    if (!good(pick)) { var h = boxDown(d.g, d.w, d.h, 2), b = findAt(h.g, h.w, h.h, f * 2); if (worth(b) > worth(pick)) pick = b; tries = 2; }
+    if (!good(pick)) { var c = findAt(soften(d.g, d.w, d.h, 3), d.w, d.h, f); if (worth(c) > worth(pick)) pick = c; tries = 3; }
+    pick.tries = tries; pick.corners = pick.found ? pick.guess : start();
     return pick;
   }
 
