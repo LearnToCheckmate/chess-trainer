@@ -3600,7 +3600,7 @@ As a player with an iPad held sideways, or at a computer, I find the title, the 
 - Puzzles and the drills have the icons, no buttons with words. (TC-LY39e)
 - What I read is 17 to 20 points; every other word is 13 or more. (TC-LY39f)
 - In a game the graph is smaller and the moves are a list in two columns. It scrolls by itself so the move on the board is always in sight, also in a game of 60 moves; a tap on a move shows the board after it, and Live brings me back. (TC-LY39g, TC-LY39h, TC-LY39i)
-- The board is as large as it was, the page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
+- The board is as large as the page lets it be, also when I open the app from its icon: then it starts under the clock and nothing of it is cut. The page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
 - New game has two halves: the opponents at the left; White or Black, Coach mode and Time at the right. Both start and end on one line. (TC-LY39k)
 - Home's small pieces are drawn whole for as long as I can see them. (TC-LY39l)
 - Each player's name is whole in its bar, also beside a clock: where the column is narrow the pieces taken stand under the name, as on a phone held sideways. (TC-LY39o)
