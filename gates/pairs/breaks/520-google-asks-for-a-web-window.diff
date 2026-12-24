@@ -1,0 +1,10 @@
+diff --git a/ios/shell/auth.js b/ios/shell/auth.js
+index 17248031..52a5809e 100644
+--- a/ios/shell/auth.js
++++ b/ios/shell/auth.js
+@@ -19,5 +19,3 @@ const signIn=async(auth,provider)=>{
+   finally{try{localStorage.removeItem('ct_signin_redirect');}catch(e){}}   /* the website's mark for "left for Google's page": nobody left */
+ };
+-export const signInWithPopup=signIn,signInWithRedirect=signIn;
+-export async function getRedirectResult(){return null;}
+ export async function reauthenticateWithPopup(user,provider){return reauthenticateWithCredential(user,await token(provider));}

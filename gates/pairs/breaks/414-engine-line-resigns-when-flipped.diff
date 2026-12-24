@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index fc9d33a3..16914d41 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10550,7 +10550,7 @@ function AppMain(){
+                   why in words, so a bare ellipsis means only one thing: the engine has not answered yet. */}
+               {(status==='checkmate'||status==='stalemate')?(<span data-ct="rev-engline-over" style={{flex:'0 0 auto',color:lt?'#55565e':'rgba(255,255,255,.62)',fontWeight:700}}>{status==='checkmate'?'Checkmate: the game is over.':'Stalemate: no legal move.'}</span>):(<>
+               {engLine&&engLine.pv&&engLine.pv.length>0&&<span data-ct="rev-engwhy-open" aria-hidden="true" style={{flex:'0 0 auto',alignSelf:'center',display:'inline-flex',alignItems:'center',justifyContent:'center',width:16,height:16,borderRadius:8,fontSize:12,fontWeight:800,color:lt?MVB_INK.info:'var(--ac2)',border:'1px solid '+(lt?'rgba(29,79,145,.55)':'rgba(var(--acr),.55)')}} className="ct-q"/>}{/* the '?' is CSS generated content, NOT text: every reader of this row's innerText (gate 22's leading-number checks, the eval cross-checks) must still see the evaluation first - the first draft put a text '?' here and turned gate 22 red at ply 19 and 25 */}
+-              {engLine&&<b style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontWeight:800,color:lt?'#15171c':engLine.cp==null?'rgba(255,255,255,.5)':(engLine.cp>=0?'#e8e8ea':'#9fb4c9')}}>{engLine.txt}</b>}
++              {engLine&&<b style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontWeight:800,color:lt?'#15171c':engLine.cp==null?'rgba(255,255,255,.5)':(engLine.cp>=0?'#e8e8ea':'#9fb4c9')}}>{flip?String(engLine.txt).replace(/^(-?)M/,(m,a)=>a?'M':'-M').replace(/^\+(\d)/,'-$1'):engLine.txt}</b>}
+               {engLine&&<span data-ct="rev-engline-moves" style={{...(anaMode?{flex:'1 1 0px',minWidth:0,overflowWrap:'anywhere'}:{flex:'0 0 auto'}),color:lt?MVB_INK.info:'var(--ac2)',fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(engLine.line)||'…'}</span>}</>)}
+             </MoreRow>)}
+   </>);

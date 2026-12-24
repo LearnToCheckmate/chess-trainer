@@ -1,6 +1,6 @@
 {
  "job": "a-bad-stored-value-cannot-stop-the-app-2026-12-23",
- "about": "Batch 18 B1, HM12. Gate 470 blocks A (the finding's five start-ups and a sixth of the sweep over every stored key), B, D, E and F: no stored value of the wrong kind stops the start; a list with a bad entry keeps its good ones and the text as it was is kept under another name, in a store full to the last letter too; what the account holds of the wrong kind is not taken over this phone's own; the error screen has Reload alone the first time and offers a reset, which asks first, the second time in a row. NOT COVERED HERE: the whole sweep and the good store that must stay untouched (gate 470 blocks A and C, which the suite runs), the imported games' own store (block G), a real account, his phone.",
+ "about": "Batch 18 B1, HM12. Gate 470 blocks A (the finding's five start-ups and a sixth of the sweep over every stored key), B, D, E and F: no stored value of the wrong kind stops the start; a list with a bad entry keeps its good ones and the text as it was is kept under another name, in a store full to the last letter too; what the account holds of the wrong kind is not taken over this phone's own, and of the games' counts from the account the bad entries do not arrive (the lines the break the-account-is-taken-as-it-comes turns red since batch 18's QA49); the error screen has Reload alone the first time and offers a reset, which asks first, the second time in a row. NOT COVERED HERE: the whole sweep and the good store that must stay untouched (gate 470 blocks A and C, which the suite runs), the imported games' own store (block G), a real account, his phone.",
  "gate": "gates/regress/470-a-bad-stored-value-cannot-stop-the-app.js",
  "env": {
   "CT_G470_ONLY": "A,B,D,E,F",
@@ -48,7 +48,7 @@
   {
    "name": "the-account-is-taken-as-it-comes",
    "patch": "breaks/470-the-account-is-taken-as-it-comes.diff",
-   "why": "a value of the wrong kind that arrives from the account replaces this phone's good one",
+   "why": "what arrives from the account is not checked where the pull reads it: the merge of one value checks every list once more (AC12), so what gets through is the games' counts, folded in entry by entry - entries that are no counts arrive on this phone",
    "mustFailIn": [
     "kunal761"
    ]
