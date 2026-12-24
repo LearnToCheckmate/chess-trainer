@@ -64,6 +64,7 @@
 //           list and at 375x667 (at 320x568 the card, 121 tall from 50, stood over rank 8 from 136 on the tree before; it is drawn compact there now).
 // CT_G433_SCREENS=tactics,puzzles,drill,task,end and CT_G433_GEOS=kunal761,se,side-ins,side,tablet,w360,w375h667 narrow a run (a subset is never the whole gate).
 // CT_G433_SHOTS=<dir> also writes a picture of each state read.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=16 red=1 scope=trial:42c6bbd537cc how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/one-header-pattern-on-every-screen-take-2-2026-12-20--drill-end-card.json, break the-end-card-is-never-compact: the tree before: the end card keeps its two lines and its padding at 320x568, 121 tall from 50, and stands over 35px of rank 8 - red: TC-LY24e; the real code (bundle 7a2781b6144a) 16 of 16 in the same run
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const INS='0,21,47,47';
 const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'side',geo:'w812h375',side:true},{k:'tablet',geo:'w820h1180',only:['tactics']},{k:'w360',geo:'w360',only:['task']},{k:'w375h667',geo:'w375h667',only:['end']}];
