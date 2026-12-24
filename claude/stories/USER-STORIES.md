@@ -3942,6 +3942,12 @@ As a player with a day streak, I see it while I can still keep it, and not after
 - From the second day on it is gone from all three, and Home's card says "Start a streak". (TC-HM20c, TC-HM20d, TC-HM20f)
 - My next lesson or puzzle starts a new one, at 1. (TC-HM20e)
 
+### US-R420 On a new player's Home the cards do not touch
+*Added in batch 18 (#557, builder seat B8), jobs/a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24 (HM23): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The Today card and the blue New here card stood against each other.*
+As a new player, I see two cards on Home, not one of two colours.
+- Between the Today card and the New here card is the gap that other cards have. (TC-HM23)
+- Home is no taller for it, and nothing else on it has moved. (TC-R413, TC-R414, TC-HM-008)
+
 ### US-R320 Home's coach line says what it opens, and a player with no games starts with a lesson
 *Added in batch 18 (#557, builder seat B13), jobs/homes-coach-line-says-what-it-opens-2026-12-23 (HM18), from the app audit's finding A1-12 - "The line names a lesson ('New to chess? Lock in the endgame basics') but opens Your coach, where that lesson is the sixth row. He chose that it opens the coach (25 Nov), so the words change, not the door: 'Your coach: today's plan'. On the coach screen a player with no games gets the plan in the order lesson, puzzles, then import a game."*
 As a player on Home, the line about my coach tells me where it goes, and if I have no games yet the plan starts with something I can do.
