@@ -24,7 +24,7 @@
 //  TC-R570e the engine rungs are not vacuous: every engine mate is said (W1/W3 mate sentences counted), threats named, W7 lines shown.
 //  TC-R570f the checker refuses a smaller sentence: on every shown engine rung, a copy with the mate taken out, the mate length changed,
 //           or another legal threat named is refused by ladderEngineCheck (no rubber stamp).
-//  TC-R570g the two named plies: 17.Nd4 (183973696270) names the mate threat 18...Qxh1+ ... Bf4 mate, and 18.Kd2 says it allows mate in three.
+//  TC-R570g the two named plies: 17.Nd4 (841217380733) names the mate threat 18...Qxh1+ ... Bf4 mate, and 18.Kd2 says it allows mate in three.
 //  TC-R570h every row with facts got a sheet: the walk built a.fx for every ply (the sheet is not silently missing).
 //  TC-R570j (part 4) the line cards (explainLine, 4 rows) over the engine line of every position of his games: a 'hits the X on sq' idea only
 //           where a later move of that line takes on sq or moves the piece off it (407 of 1279 were not, before; '30.Re1 hits the pawn on e6').
@@ -96,8 +96,8 @@ L.run(async()=>{
       for(const m of muts){tried++;let k=null;try{k=E.ladderEngineCheck({fx:F},ctx,m,F);}catch(e){k={ok:true,why:['threw']};}if(k.ok)missed.push({g:r.id,ply:r.mv,t:m.t});}}}
   L.say(tried>0&&missed.length===0,'TC-R570f the engine check refuses every smaller copy of a shown sentence ('+missed.length+' of '+tried+' accepted)',missed.slice(0,6));
   // g. the named plies
-  const named=[['183973696270','17.Nd4',/threatening mate: 18\.\.\.Qxh1 with check, 19\.Kd2 Rxd4 with check, 20\.exd4 Bf4 mate\./],
-               ['183973696270','18.Kd2',/It allows mate in three: \.\.\.Rxd4 with check, 19\.exd4 Bf4 with check, 20\.Kd1 Qxh1 mate\./]];
+  const named=[['841217380733','17.Nd4',/threatening mate: 18\.\.\.Qxh1 with check, 19\.Kd2 Rxd4 with check, 20\.exd4 Bf4 mate\./],
+               ['841217380733','18.Kd2',/It allows mate in three: \.\.\.Rxd4 with check, 19\.exd4 Bf4 with check, 20\.Kd1 Qxh1 mate\./]];
   for(const [g,mv,re] of named){const r=w.rows.find(x=>x.id===g&&x.mv===mv);
     if(!r){L.say(!!NG,'TC-R570g '+g+' '+mv+' is in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));continue;}
     L.say(re.test(r.line+' '+r.more),'TC-R570g '+g+' '+mv+' says what the engine shows: "'+(r.line+' || '+r.more).slice(0,220)+'"');}
@@ -120,9 +120,9 @@ L.run(async()=>{
     L.say(D.length>0&&bad.length===0,'TC-R570l every drill card says what the engine shows - a mate either way as mate, material won only where the best line wins it, a piece hung only where the line after the move takes it ('+bad.length+' of '+D.length+' cards do not)',sh(bad));
     const mates=DJ.filter(x=>x.r.eng.raw.post&&x.r.eng.raw.post.mate>0);const said=mates.filter(x=>/\ballows (?:mate in \w+|a forced mate)\b|\bmate you\b/.test(x.c.why+' '+x.c.verdict));   /* #555 B2 q3: past mate in five the card says 'allows a forced mate' (see TC-R555q3r) */
     L.say(mates.length>0&&said.length===mates.length,'TC-R570l not vacuous: every card whose move allows a forced mate says so ('+said.length+' of '+mates.length+')');
-    const k=DJ.find(x=>x.r.id==='183973696270'&&x.r.mv==='18.Kd2');
-    if(k)L.say(/Kd2 allows mate in three\./.test(k.c.why)&&/Kd2 allows mate in three\./.test(k.c.verdict),'TC-R570l his 18.Kd2 card (183973696270) says the mate: why "'+k.c.why+'", verdict "'+k.c.verdict+'"');
-    else L.say(!!NG,'TC-R570l 183973696270 18.Kd2 is a drill card in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));
+    const k=DJ.find(x=>x.r.id==='841217380733'&&x.r.mv==='18.Kd2');
+    if(k)L.say(/Kd2 allows mate in three\./.test(k.c.why)&&/Kd2 allows mate in three\./.test(k.c.verdict),'TC-R570l his 18.Kd2 card (841217380733) says the mate: why "'+k.c.why+'", verdict "'+k.c.verdict+'"');
+    else L.say(!!NG,'TC-R570l 841217380733 18.Kd2 is a drill card in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));
     /* TC-R555q3r [#555 B2, his pick A on q3, docs/run-answers build__1796689671409-q3-answer, Desk question 151, 7:54am EST Wed 9 Dec 2026]: in
        Game review's move line (the ladder's line and its more) and on the mistakes drill card a forced mate is said with its count up to mate in
        five and as 'a forced mate' past five. Over his 40 games: (1) no sentence says 'mate in N' with N over five; (2) every ladder rung that

@@ -116,28 +116,28 @@ L.run(async()=>{
    L.say(K.plies===2405,'TC-R490f PRECONDITION his 39 games replay with their recorded numbers ('+K.plies+' plies)');
    L.say(K.rows.length>0&&fails.length===0,'TC-R490f over his own games no Brilliant sentence fails the checker ('+fails.length+' of '+K.rows.length+'; on the tree before #554 B3 it was 2 of 20 on the 16 MB recording, 1 of 21 on the 64 MB one)',fails);
    /* PINNED WITH THE MEASURED REASON (gates/measure-brilliant-554.js, chess.jsx 7c9b0ced4ccc before, d8bb82a95f9b after): 20 Brilliants
-      before, 19 after. Two leave because taking the piece loses more than it wins - 174150686016 7...Nxe5 (Nxe5 Nxe5 Bxd1: the queen) and
-      996009534 36.Bh6+ (the take loses 5 for 3) - and one arrives with the capture pricing, 174109203248 10...Bxa2 (the d6 bishop left,
+      before, 19 after. Two leave because taking the piece loses more than it wins - 819666643243 7...Nxe5 (Nxe5 Nxe5 Bxd1: the queen) and
+      980556878 36.Bh6+ (the take loses 5 for 3) - and one arrives with the capture pricing, 817971438407 10...Bxa2 (the d6 bishop left,
       3 less the pawn taken). Nothing else in his games moves. */
    const has1=(s)=>K.rows.some(x=>x.indexOf(s)>=0);
    /* RE-PINNED #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25): kunal-40-evals.json was re-recorded
       at the review's 64 MB table (his q10 answer B; 1934 of 2445 recorded evaluations moved). On the 16 MB recording this read 19 (20 before the
       take test): 7...Nxe5 and 36.Bh6+ left, 10...Bxa2 arrived. On the 64 MB recording: 21 at this tree and 21 on the tree before (a4182f6e) -
       7...Nxe5 still leaves on the take test and 10...Bxa2 still arrives; 36.Bh6+ is not Brilliant on the 64 MB numbers at either tree, and
-      16.Bd4 (174109203248) and 17...Qf5 (174188369534) are Brilliant at both. */
+      16.Bd4 (817971438407) and 17...Qf5 (821256043265) are Brilliant at both. */
    /* RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191 answer of about 9:11pm EST Mon 14 Dec 2026): 18, measured by
       gates/measure-brilliant-554.js on this tree against the tree before (chess.jsx 3ca3233f35de, 21). Rule A cuts clause A's line to
       3.6754 (the top of the Excellent band) and drops exactly three, each a sacrifice whose lossWin is Good, not Excellent, on the
-      recording's numbers: 174109203248 16.Bd4 (6.25, Silver_Snow's), 174109203248 26.Be2 (5.14, Silver_Snow's) and 173899498196 21.R1xb6
+      recording's numbers: 817971438407 16.Bd4 (6.25, Silver_Snow's), 817971438407 26.Be2 (5.14, Silver_Snow's) and 803793286728 21.R1xb6
       (4.36, his). Nothing arrives, and 10...Bxa2 and 17...Qf5 stay. */
-   const DROP_A=['174109203248 16.Bd4','174109203248 26.Be2','173899498196 21.R1xb6'];
+   const DROP_A=['817971438407 16.Bd4','817971438407 26.Be2','803793286728 21.R1xb6'];
    /* RE-PINNED BR14 (batch 18, Kunal's Desk 262 answer of about 10am ET Wed 23 Dec 2026, option 1: a move that only offers a trade is not
       Brilliant): 9, measured by gates/measure-brilliant-554.js on this tree against the tree before (chess.jsx 56bf6c6ac25e, 18). Nine leave,
       every one on the swap test (a piece LEFT where it can be taken, and as much comes back through a capture the move set up, the piece the
       move took counted): each was read on the board (claude/agents/brilliant/br14/out/swaps.txt). 10...Bxa2, which the capture pricing
       had brought in at #554, is one of them: a bishop left for a bishop, with a pawn on top. Nothing arrives, and 17...Qf5 stays. */
-   const TRADES=['180022403422 9.Bxf6','1028125854 14.Nxe5','174422119718 31.Bd5','174360652272 14...Qg2','174163160162 17...Bf5','174143105562 22.Qh6','174109203248 10...Bxa2','174055211202 27...Qxc3','174016896342 23.Rad1'];
-   L.say(K.rows.length===9&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174188369534 17...Qf5')&&DROP_A.every(d=>!has1(d+' ')),'TC-R490f his games: 9 Brilliants with the two trade tests (18 under rule A without them): 16.Bd4, 26.Be2 and 21.R1xb6 stay out at the Excellent line, 7...Nxe5 and 36.Bh6+ stay out, 17...Qf5 stays in ('+K.rows.length+')',K.rows);
+   const TRADES=['839415785110 9.Bxf6','2497268203 14.Nxe5','834807994237 31.Bd5','832994859206 14...Qg2','820632714781 17...Bf5','819148287793 22.Qh6','817971438407 10...Bxa2','815423510804 27...Qxc3','809781064250 23.Rad1'];
+   L.say(K.rows.length===9&&!has1('819666643243 7...Nxe5')&&!has1('980556878 36.Bh6+')&&has1('821256043265 17...Qf5')&&DROP_A.every(d=>!has1(d+' ')),'TC-R490f his games: 9 Brilliants with the two trade tests (18 under rule A without them): 16.Bd4, 26.Be2 and 21.R1xb6 stay out at the Excellent line, 7...Nxe5 and 36.Bh6+ stay out, 17...Qf5 stays in ('+K.rows.length+')',K.rows);
    L.say(TRADES.every(d=>!has1(d+' ')),'TC-R490f and the nine moves of his games that only offered a trade are not Brilliant ('+(TRADES.filter(d=>has1(d+' ')).join(', ')||'none of the nine reads Brilliant')+')',K.rows);}
 
   // ── g. the famous games and the chess.com Brilliants: nothing lost by accident ─────────────────────────────────────────────
@@ -174,16 +174,16 @@ L.run(async()=>{
   // ── i. THE Q11 RULING'S THREE NAMED CASES (#554 B3, item 69; docs/run-answers orchestrator-B15-Q11-RULING-2026-12-01) ──────────────
   // Each graded as the app grades a review ply - its game replayed, gradeHist over the game's own numbers (gates/fixtures/q11-named-
   // brilliant-cases.json: the app's engine, depth 16, Hash 64) - and held to Chess.com's grade on the Brilliant question:
-  //   174331795882 35...Qxc7 (Chess.com Good): the queen takes the rook that attacked it and is taken back while a better move kept it - not Brilliant
-  //   184628225358 16.exf4 (Chess.com Great): the queen left on d1 is a queen trade offered (exf4 hits the g5 queen) - not Brilliant, Great
-  //   185887758904 6...Bxf2+ (Chess.com Brilliant, his own): a check is not asked the take test - Brilliant
+  //   832583963961 35...Qxc7 (Chess.com Good): the queen takes the rook that attacked it and is taken back while a better move kept it - not Brilliant
+  //   856766735316 16.exf4 (Chess.com Great): the queen left on d1 is a queen trade offered (exf4 hits the g5 queen) - not Brilliant, Great
+  //   883527621189 6...Bxf2+ (Chess.com Brilliant, his own): a check is not asked the take test - Brilliant
   {const Q=require('../fixtures/q11-named-brilliant-cases.json').games;
    const gradeQ=(gid)=>{const G=Q[gid];const R=E.loadSANs(E.parsePGN(G.pgn));const i=R.plies.findIndex((p,k)=>(Math.floor(k/2)+1+(k%2?'...':'.')+p.san)===G.ply);if(i<0)return null;
      const evW=G.ev.map(x=>x[0]),ev2W=G.ev.map(x=>x[1]),bU=G.ev.map(x=>x[2]),aU=G.ev.map(x=>x[3]);const h=E.gradeHist(R,evW,bU,i);
      return E.sfGradePly(R.positions[i],R.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,false,h);};
-   const a=gradeQ('174331795882'),b=gradeQ('184628225358'),c=gradeQ('185887758904');
+   const a=gradeQ('832583963961'),b=gradeQ('856766735316'),c=gradeQ('883527621189');
    L.say(!!a&&!!b&&!!c,'TC-R490h PRECONDITION the three named plies replay from their games (35...Qxc7, 16.exf4, 6...Bxf2+)');
-   L.say(!!a&&a.cls.label!=='Brilliant','TC-R490h 174331795882 35...Qxc7 is not Brilliant, as Chess.com grades it (Good): the queen takes its attacker and is taken back while a better move kept it ('+(a&&a.cls.label)+')',a&&pick(a.gate));
-   L.say(!!b&&b.cls.label==='Great','TC-R490h 184628225358 16.exf4 is Great, as Chess.com grades it: the queen left on d1 is a queen trade offered, not a gift ('+(b&&b.cls.label)+')',b&&pick(b.gate));
-   L.say(!!c&&c.cls.label==='Brilliant','TC-R490h 185887758904 6...Bxf2+ is Brilliant, as Chess.com grades it: a check is not asked the take test ('+(c&&c.cls.label)+')',c&&pick(c.gate));}
+   L.say(!!a&&a.cls.label!=='Brilliant','TC-R490h 832583963961 35...Qxc7 is not Brilliant, as Chess.com grades it (Good): the queen takes its attacker and is taken back while a better move kept it ('+(a&&a.cls.label)+')',a&&pick(a.gate));
+   L.say(!!b&&b.cls.label==='Great','TC-R490h 856766735316 16.exf4 is Great, as Chess.com grades it: the queen left on d1 is a queen trade offered, not a gift ('+(b&&b.cls.label)+')',b&&pick(b.gate));
+   L.say(!!c&&c.cls.label==='Brilliant','TC-R490h 883527621189 6...Bxf2+ is Brilliant, as Chess.com grades it: a check is not asked the take test ('+(c&&c.cls.label)+')',c&&pick(c.gate));}
 },'271-brilliant-claims-are-checked');

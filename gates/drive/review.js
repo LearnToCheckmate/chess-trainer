@@ -40,7 +40,7 @@
 const PGN_OPERA=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.01"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "DukeKarlCountIsouard99"]
 [Result "1-0"]
 [WhiteElo "1523"]
@@ -53,7 +53,7 @@ const PGN_OPERA=`[Event "Live Chess"]
 const PGN_CORNER=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.02"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "DukeKarlCountIsouard99"]
 [Result "*"]
 [WhiteElo "1523"]
@@ -64,11 +64,11 @@ const OPERA_PLIES=33, CORNER_PLIES=7;
 const DAY=86400000;
 // two stored accounts; shape from chess.jsx acctStore/mergeGames: map acctId -> [{src,acct,pgn,white,black,wr,tc,date}]
 const SEED={
-  ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112','li:kunalchess'],
+  ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112','li:kunalchess'],
   ct_acctgames:{
-    'cc:jsmiller1112':[
-      {src:'cc',acct:'jsmiller1112',pgn:PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
-      {src:'cc',acct:'jsmiller1112',pgn:PGN_CORNER,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'agreed',tc:'rapid',date:Date.now()-2*DAY}
+    'cc:jfiddler1112':[
+      {src:'cc',acct:'jfiddler1112',pgn:PGN_OPERA,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
+      {src:'cc',acct:'jfiddler1112',pgn:PGN_CORNER,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'agreed',tc:'rapid',date:Date.now()-2*DAY}
     ],
     'li:kunalchess':[
       {src:'li',acct:'kunalchess',pgn:'[White "Morphy"] [Black "kunalchess"] 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7',white:'Morphy',black:'kunalchess',wr:'checkmated',tc:'bullet',date:Date.now()-3*DAY}
@@ -291,7 +291,7 @@ const states={
 // THE SWEEPS (gate 26, and 177 and 178 through drive/layout.js) take one of the four, the game he lost as Black, as two states, own-summary and own-move-10: his side marked, the
 // board his way round, the two bars swapped.
 // openOwn(b,id,{as:'opera'}) marks an own OPERA game (wonW, lostB) as the review the state functions stand on, so states['moves-ply10'] and goPly go on with it.
-const OWN_NAME='Jsmiller1112',OPP_NAME='DukeKarlCountIsouard99';
+const OWN_NAME='Jfiddler1112',OPP_NAME='DukeKarlCountIsouard99';
 const OWN_GAMES=[{id:'wonW',say:'his game, won as White',side:'w',won:true,game:'opera'},{id:'lostB',say:'his game, lost as Black',side:'b',won:false,game:'opera'},
   {id:'wonB',say:'his game, won as Black',side:'b',won:true,game:'g5-long-endgame'},{id:'lostW',say:'his game, lost as White',side:'w',won:false,game:'g5-long-endgame'}];
 function ownPgn(o){const src=o.game==='opera'?PGN_OPERA:require('./audit-games').pgn(o.game);

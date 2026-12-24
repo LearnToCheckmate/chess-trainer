@@ -1,5 +1,5 @@
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-//   VISITS: the Opera Game and one bench game (claude/agents/bench/pgn/184024052818.pgn), at kunal761, kunal730, 320x568, short375,
+//   VISITS: the Opera Game and one bench game (claude/agents/bench/pgn/842181539640.pgn), at kunal761, kunal730, 320x568, short375,
 //   375x667 and (block 'band') 750x1522, pool 3, with the
 //   engine's failure modes this gate forces itself.
 //   NEVER VISITS: a failure on the single-worker path (pool 1), a game longer than the bench game, a failure while the board is flipped or
@@ -367,7 +367,7 @@ L.run(async()=>{
     await tb.close();};
   const blockR=async(POOL,tag)=>{
     const fs=require('fs');
-    const KPGN=fs.readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+    const KPGN=fs.readFileSync(__dirname+'/../../claude/agents/bench/pgn/842181539640.pgn','utf8');
     const T=38;                       // 19...Bxh3!! Brilliant  - THE RACE TARGET, kept cold until the race
     const D=74;                       // 37...Rf7 !  Great      - THE DENOMINATOR, a different ply
     const IF=(x)=>!!x&&/\bIf\s+\S+(?: with check)?,\s+\S+/.test(x)   /* batch 13, Desk q7: a capture that checks reads "If 38.Qxf7 with check, Kxf7." */;
@@ -719,7 +719,7 @@ L.run(async()=>{
   // NOT COVERED, said out loud: a worker that dies SILENTLY (no `error`, still marked ready) stays short for ever on every bundle - measured
   // 3 visits of 20 s on HEAD - and is the worker-recovery half the job excludes.
   // CONTROL-RECORD: bd8c4a7 2026-11-06 total=94 red=2 scope=full how=the pre-fix HEAD bundle (sacRun drops the entry on a dead-worker failure and never re-asks on the visit), trial md5 d335e71dffd4; red: TC-R115 the clause arrives without stepping off, and it was asked on a new worker. The fixed trial 9f4c2886c48c is 94 of 94.
-  const blockS=async()=>{const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+  const blockS=async()=>{const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/842181539640.pgn','utf8');
    const T=38, IF=(x)=>!!x&&/\bIf\s+\S+(?: with check)?,\s+\S+/.test(x)   /* batch 13, Desk q7: a capture that checks reads "If 38.Qxf7 with check, Kxf7." */;
    const why=(bb)=>bb.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
    const b=await L.launch({geo:'kunal761',store:{ct_pool:'3',ct_safe:'51,31'},name:'engline-sac-worker-death'});
@@ -777,7 +777,7 @@ L.run(async()=>{
      state is not a race. Sampled every 100 ms from the landing tap; every sample must be a PREFIX of the next one. The
      denominator is that the refutation really arrived (the last sample carries the "If" clause), so a green is not a ply where
      nothing happened. Plies 38 (Brilliant) and 74 (Great) cover both branches of explainAnno that take a refutation. */
-  const blockT=async()=>{const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+  const blockT=async()=>{const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/842181539640.pgn','utf8');
    const IF=(x)=>!!x&&/\bIf\s+\S+(?: with check)?,\s+\S+/.test(x)   /* batch 13, Desk q7: a capture that checks reads "If 38.Qxf7 with check, Kxf7." */;
    const why=(bb)=>bb.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
    const b=await L.launch({geo:'kunal761',store:{ct_pool:'3',ct_safe:'51,31'},name:'coach-sentence-only-grows'});await b.open();let ok=true;

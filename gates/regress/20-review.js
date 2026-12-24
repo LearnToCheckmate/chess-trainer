@@ -739,12 +739,12 @@ L.run(async()=>{try{
   // TC-R03 stored accounts survive a reload and name both players
   const games=(u)=>[{src:'cc',acct:u,pgn:PGN.replace('Morphy',u).replace('Duke Karl / Count Isouard','DukeKarlCountIsouard99'),white:u,black:'DukeKarlCountIsouard99',wr:'win',tc:'rapid',date:1789000000000}];
   mark('R03 kunal');
-  const b=await L.launch({geo:'kunal',name:'review-accounts',store:{ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112','cc:kunal2023'],ct_acctgames:{'cc:jsmiller1112':games('jsmiller1112'),'cc:kunal2023':games('kunal2023')}}});await b.open();await b.tile('Review');await b.settle(600);await require('../drive/review').openAdd(b);   /* RV41 (#557): the account chips are folded into Add games with games stored */
+  const b=await L.launch({geo:'kunal',name:'review-accounts',store:{ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112','cc:kunal2023'],ct_acctgames:{'cc:jfiddler1112':games('jfiddler1112'),'cc:kunal2023':games('kunal2023')}}});await b.open();await b.tile('Review');await b.settle(600);await require('../drive/review').openAdd(b);   /* RV41 (#557): the account chips are folded into Add games with games stored */
   const chips=await b.rect('[data-ct="acct-chips"]');const body=await b.page.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
-  L.say(!!chips&&/jsmiller1112/.test(chips.text)&&/kunal2023/.test(chips.text),'kunal: TC-R03 two account chips render',chips&&chips.text);
+  L.say(!!chips&&/jfiddler1112/.test(chips.text)&&/kunal2023/.test(chips.text),'kunal: TC-R03 two account chips render',chips&&chips.text);
   L.say(/DukeKarlCountIsouard99/.test(body),'kunal: TC-R03 a stored game names its opponent in the list');
   await b.shot('review-kunal-accounts');await b.open();await b.tile('Review');await b.settle(600);await require('../drive/review').openAdd(b);const chips2=await b.rect('[data-ct="acct-chips"]');
-  L.say(!!chips2&&/jsmiller1112/.test(chips2.text)&&/kunal2023/.test(chips2.text),'kunal: TC-R03 both accounts survive a reload');
+  L.say(!!chips2&&/jfiddler1112/.test(chips2.text)&&/kunal2023/.test(chips2.text),'kunal: TC-R03 both accounts survive a reload');
   L.say(b.errs.length===0,'kunal: TC-R03 zero app errors',b.errs.slice(0,3));
   await b.close();
 
@@ -765,10 +765,10 @@ L.run(async()=>{try{
     const b3=await L.launch({geo:'kunal730',name:'row-verdicts',store:{}});await b3.open();
     for(const [wr,want] of [['win','WON'],['lose','LOST'],['loss','LOST'],['agreed','DRAW']]){
       await b3.page.evaluate((wr)=>{
-        localStorage.setItem('ct_ccuser','jsmiller1112');
-        localStorage.setItem('ct_accts',JSON.stringify(['cc:jsmiller1112']));
-        localStorage.setItem('ct_acctgames',JSON.stringify({'cc:jsmiller1112':[
-          {src:'cc',white:'jsmiller1112',black:'sandycoldmoss',wr:wr,pgn:'[White "jsmiller1112"] [Black "sandycoldmoss"] 1. e4 e5 *',end:1757000000}]}));
+        localStorage.setItem('ct_ccuser','jfiddler1112');
+        localStorage.setItem('ct_accts',JSON.stringify(['cc:jfiddler1112']));
+        localStorage.setItem('ct_acctgames',JSON.stringify({'cc:jfiddler1112':[
+          {src:'cc',white:'jfiddler1112',black:'sandycoldmoss',wr:wr,pgn:'[White "jfiddler1112"] [Black "sandycoldmoss"] 1. e4 e5 *',end:1757000000}]}));
       },wr);
       await b3.open();
       await b3.tile('Review');await b3.settle(700);

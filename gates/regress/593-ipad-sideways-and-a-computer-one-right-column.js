@@ -44,7 +44,7 @@ const TOP=8,TITLE=48,GAP=8,ROW=50,BETWEEN=6,FOOT=12,GRAPH=130;const r1=(v)=>Math
    width and 196 at the least in Puzzles and the drills; the trainers' own: the width less 256) */
 const WIDE=(n,vw,vh,ins)=>/^(tactics|strategy)$/.test(n)?Math.min(vh,vw-256):Math.min(n==='review'?vh-ins.t-ins.b:vh,vw-20-(/^(cpu|clock|pp|online|long)$/.test(n)?320:/^(demo|practice)$/.test(n)?270:n==='review'?272:Math.max(196,Math.round(vw*0.2))));
 // the first 60 moves of a game of the bench, for the stand-in's long game
-const LONG=(()=>{const t=fs.readFileSync(path.join(__dirname,'..','..','claude','agents','bench','pgn','174540842570.pgn'),'utf8').replace(/\[[^\]]*\]/g,'').replace(/\{[^}]*\}/g,'');
+const LONG=(()=>{const t=fs.readFileSync(path.join(__dirname,'..','..','claude','agents','bench','pgn','837883427478.pgn'),'utf8').replace(/\[[^\]]*\]/g,'').replace(/\{[^}]*\}/g,'');
   return t.split(/\s+/).map(x=>x.replace(/^\d+\.+/,'')).filter(x=>x&&!/^\d+\.*$/.test(x)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x)).slice(0,120);})();
 const LONGSTUB=(moves)=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam'};const doc={id:'g1',code:'ABCDE',status:'active',moves,chat:[],tc:{init:3600,inc:0,label:'60 min'},moveAt:Date.now(),w:me,b:them,clk:{w:3600000,b:3600000}};
   const watch=[];const V=window.__vc={doc,push(d){Object.assign(doc,d);const s=JSON.parse(JSON.stringify(doc));for(const cb of watch)cb(s);}};

@@ -20,8 +20,8 @@
 // THE ANSWER KEY. chess.com's per-side Book counts for the seven answer-key games (gates/opening-book/answerkey-book.json). Book is a
 // Tier 1 quantity (d08: it never moved across five readings of chess.com's own review), so it is asserted on. Measured when this gate
 // was written: 29 plies against chess.com's 37 (19 before), within one ply on 5 of 7 (3 before), never more than one ply longer. The
-// two games still short are named and their shortfall is PINNED as the known residual (C3), not credited: 174386847848 (1.d4 c5 2.Nf3
-// e6 3.c3 Nf6 4.e3 Nc6, 2 against 8) and 180000436342 (the Berlin with 4.Bxc6 dxc6, 6 against 8) - lines no named-opening list
+// two games still short are named and their shortfall is PINNED as the known residual (C3), not credited: 834144112187 (1.d4 c5 2.Nf3
+// e6 3.c3 Nf6 4.e3 Nc6, 2 against 8) and 839246648186 (the Berlin with 4.Bxc6 dxc6, 6 against 8) - lines no named-opening list
 // carries; chess.com's book reads a games database, which this project has no CC0 copy of.
 // ── CONTROL-RECORD lines for gates/control-audit.js. Node controls are CT_SRC (a mutated chess.jsx; block F is skipped under CT_SRC);
 // the bundle control is a CT_APP trial bundle.
@@ -94,14 +94,14 @@ L.run(async()=>{
      L.say(ours>=was,'TC-R158 C6 '+g.id+': never shorter than the lesson lines alone ('+ours+' v '+was+')');}
    L.note&&L.note(rows.join(' | '));
    L.say(within>=5,'TC-R158 C3 within one ply of chess.com\'s Book count on '+within+' of 7 (3 of 7 before); total '+sum+' v '+key+' (lessons alone '+old+')',rows);
-   const short={'174386847848':2,'180000436342':6};
+   const short={'834144112187':2,'839246648186':6};
    for(const id of Object.keys(short)){const g=GAMES.find(x=>x.id===id);const ours=g?app(g):null;
      L.say(ours===short[id],'TC-R158 C4 KNOWN RESIDUAL '+id+' reads '+ours+' against chess.com\'s '+(g?g.bookWhite+g.bookBlack:'?')+', as measured when the table was vendored ('+short[id]+'): a change here is a change to the table, to be re-measured, not absorbed');}
    // the lesson library's own Evans Gambit line (gate 19's ALLBOOK), where the LESSON reading is the longer of the two: the max() must keep it
    {const ev=load('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O Nge7 8. cxd4 d5 9. exd5 Nxd5 10. Ba3');const lp=lessonPrefix(ev.sans),tp=tablePrefix(ev.positions,24);
     L.say(lp===19&&tp<lp,'TC-R158 C7 PRECONDITION on the lessons\' Evans Gambit line the lesson prefix ('+lp+') is longer than the table\'s reading ('+tp+')');
     L.say(app(ev)===19,'TC-R158 C8 there the Book count keeps the lesson line\'s 19 plies, not the table\'s '+tp+' (got '+app(ev)+')');}
-   const b3=GAMES.find(x=>x.id==='174540842570');
+   const b3=GAMES.find(x=>x.id==='837883427478');
    L.say(!!b3&&app(b3,0)===0&&app(b3)===4&&b3.bookWhite+b3.bookBlack===4,'TC-R158 C5 the 1.b3 game, which no lesson line starts: 0 Book plies on the lessons alone, '+(b3&&app(b3))+' with the table, chess.com 4');}
 
   // ── D. THE CAP ──────────────────────────────────────────────────────────────────────────────────────
@@ -128,12 +128,12 @@ L.run(async()=>{
   // ── F. THE BUNDLE: the 1.b3 game reviewed, Book read off the summary ────────────────────────────────
   // A CT_SRC run is a NODE control (a mutated chess.jsx); the bundle cannot reflect it, so block F is not run and says so.
   if(process.env.CT_SRC){L.note('block F NOT RUN: CT_SRC='+process.env.CT_SRC+' is a node control; the bundle under test does not carry it');}
-  else {const pgn=fs.readFileSync(path.join(ROOT,'claude','agents','bench','pgn','174540842570.pgn'),'utf8');
+  else {const pgn=fs.readFileSync(path.join(ROOT,'claude','agents','bench','pgn','837883427478.pgn'),'utf8');
    const b=await L.launch({geo:'kunal761',name:'book-b3',store:{ct_pool:'3',ct_book_table:'1'}});   // the switch on, as a phone that opts in has it
    await b.open();await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});await b.open();
    await b.tile('Review');await b.page.locator('textarea').first().fill(pgn);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});
    const up=await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000}).then(()=>true).catch(()=>false);await b.settle(700);
-   L.say(up,'TC-R161 F0 PRECONDITION the review of 174540842570 reaches its summary');
+   L.say(up,'TC-R161 F0 PRECONDITION the review of 837883427478 reaches its summary');
    const book=up?await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');if(!s)return null;
      for(const g of s.querySelectorAll('div')){const bs=g.querySelectorAll('button');if(bs.length!==2)continue;const f=(g.firstElementChild&&g.firstElementChild.textContent||'').replace(/\s+/g,'').trim();
        if(f==='Book')return [...bs].map(x=>parseInt((x.textContent||'').trim(),10));}return null;}):null;

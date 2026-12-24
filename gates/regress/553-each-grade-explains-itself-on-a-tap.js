@@ -82,8 +82,8 @@ async function summary(g){const T=SAY[g]+': ',b=await L.launch(L.geoOpts(Object.
     if(c)await b.page.mouse.click(c.x,c.y);await b.settle(700);const s=await b.page.evaluate(TELL),mvs=await R.inMoves(b);L.say(!!c&&!s&&mvs,T+'TC-RV77k (must not) a count ('+(c&&c.n)+') opens its move and no line',{c,mvs});
   }catch(e){arm(T+'TC-RV77h ',e);}
   L.say(b.errs.length===0,T+'TC-RV77m the summary: zero app errors',b.errs.slice(0,3));await b.close();}
-const DAY=86400000,GAMES=(n)=>{const g=[];for(let i=0;i<n;i++)g.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});return g;};
-async function list(g,n){const T=SAY[g]+', '+n+' games: ',b=await L.launch(L.geoOpts(Object.assign({},SIZES[g],{dev:false,name:'g553-list-'+g+'-'+n,store:{ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':GAMES(n)},ct_bril_reset_v1:'1'}})));
+const DAY=86400000,GAMES=(n)=>{const g=[];for(let i=0;i<n;i++)g.push({src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});return g;};
+async function list(g,n){const T=SAY[g]+', '+n+' games: ',b=await L.launch(L.geoOpts(Object.assign({},SIZES[g],{dev:false,name:'g553-list-'+g+'-'+n,store:{ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':GAMES(n)},ct_bril_reset_v1:'1'}})));
   try{await b.open();await b.tile('Review');await b.settle(1100);const deep=g==='se'&&n>6;if(deep){await b.tapCt('gf-toggle',400);}
     const at=await b.page.evaluate(async()=>{const e=document.querySelector('button[aria-label="What the marks on a game mean"]');if(!e||e.getBoundingClientRect().width<1)return null;e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,120));const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2,miss=[];
       for(const dx of [-21.5,0,21.5])for(const dy of [-21.5,0,21.5]){const h=document.elementFromPoint(cx+dx,cy+dy);if(!(h&&(h===e||e.contains(h))))miss.push(dx+','+dy);}

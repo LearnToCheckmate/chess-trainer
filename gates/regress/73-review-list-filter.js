@@ -1720,7 +1720,7 @@ function mkTap(b,READ){
   // ── TC-R153 (US-INV-04 clause 4c) [#549 item (100); jobs/labels-truncate-in-shared-rows-2026-09-24, and the folded-in
   // jobs/games-list-outcome-badge-word-spills-its-pill-2026-09-28]. A GAME ROW REFLOWS; IT DOES NOT CUT THE OPPONENT'S NAME.
   // Before: the opponent line and the line under it shared a row with the fixed result badge and the fixed 'Review ›', got the
-  // remainder (184px at 375, 130 at 320) and were ellipsised - 'vs DukeKarlCountIs…' and 'jsmiller1112 · as Whit…' with this
+  // remainder (184px at 375, 130 at 320) and were ellipsised - 'vs DukeKarlCountIs…' and 'jfiddler1112 · as Whit…' with this
   // ordinary fixture - and the 44px badge painted DRAW 9.4px and GAME 7.1px past its own border. FOUND BY TEXT, NOT BY A HOOK
   // THIS BUILD ADDS (#432): the row is [data-ct="game-row"] (old), the name line is its block span whose text starts 'vs', the
   // next block span is the line under it, and the badge is the row's first child. THE CONTENT SET IS THE INPUT: after the
