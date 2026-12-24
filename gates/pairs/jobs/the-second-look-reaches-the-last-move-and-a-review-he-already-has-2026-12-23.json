@@ -1,23 +1,23 @@
 {
  "job": "the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23",
- "about": "RV73 (#557, batch 18 B6), its first half: the last move of a game gets the two steps of RV52 before it is called a slip. A last position with one legal move is read past that move, once, at the review's own depth; a last score 1.5 pawns or more less than the winning one before it is searched again deeper. Gate 534, every line: in node, two games cut at every move, on stored numbers (a to e), and the server's review with a stand-in engine (f); in the browser Hamppe v Meitner cut at 14...b6+, reviewed from nothing on his phone (g) and opened again at 320x568 (h). Situations: node, his phone 375x761, 320x568. NOT covered here: Deepest, a game in progress of the developer switch (the same review, run again), a review stored before this - that half is Kunal's question (claude/agents/shots/557-q-looked-again-375x761.png).",
+ "about": "RV73 (#557, batch 18 B6), both halves. FIRST: the last move of a game gets the two steps of RV52 before it is called a slip. A last position with one legal move is read past that move, once, at the review's own depth; a last score 1.5 pawns or more less than the winning one before it is searched again deeper. SECOND (his answer A to question 290, Wed 23 Dec 2026): a review he already has, stored before the second look existed, is looked at again once when he opens it. It comes up as it was, the look runs behind it under a title that says Checking mistakes again, the open review takes the new grades in one step, the counts, the stored tally and his saved cards follow, one line on the summary says what changed, and the answers are kept, so a second opening asks nothing. Only a milder grade comes of it. Gate 534, every line: in node, two games cut at every move on stored numbers (a to e), the server's review with a stand-in engine (f), what a stored review owes, the line's words, his cards and the ladder (i to l); in the browser Hamppe v Meitner cut at 14...b6+, reviewed from nothing on his phone (g) and opened again at 320x568 (h), and his own game as an old review in his list of games, looked at by the real engine at both sizes (m to p). Situations: node, his phone 375x761, 320x568. NOT covered here: Deepest and a stored review at a deeper level, a game in progress of the developer switch (the same review, run again as moves arrive; a stored one is not looked at behind), a phone held sideways (the summary's line there is not measured), an account he has not said is his (its cards wait for his answer), and the engine's own answers (the story holds whatever milder grades it finds; that 42...Qg3+ is no slip on them is the one thing pinned).",
  "gate": "gates/regress/534-the-last-move-gets-the-second-look.js",
  "checks": [
-  "TC-RV73[a-h] "
+  "TC-RV73[a-p] "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "node",
-   "match": "^TC-RV73[a-h] node "
+   "match": "^TC-RV73[a-p] node "
   },
   {
    "name": "kunal761",
-   "match": "^TC-RV73[a-h] kunal761 "
+   "match": "^TC-RV73[a-p] kunal761 "
   },
   {
    "name": "small",
-   "match": "^TC-RV73[a-h] 320x568 "
+   "match": "^TC-RV73[a-p] 320x568 "
   }
  ],
  "breaks": [
@@ -46,6 +46,50 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "a-stored-review-owes-nothing",
+   "patch": "breaks/534-a-stored-review-owes-nothing.diff",
+   "why": "no stored review ever owes the look, so his old review keeps 42...Qg3+ as a Mistake for good: the finding itself",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "the-look-is-not-kept-with-the-review",
+   "patch": "breaks/534-the-look-is-not-kept-with-the-review.diff",
+   "why": "the look's answers are not written to the stored review, so every opening searches the same positions again",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "his-card-stays-after-the-look",
+   "patch": "breaks/534-his-card-stays-after-the-look.diff",
+   "why": "the saved card of a move that is no slip any more stays in his drill",
+   "mustFailIn": [
+    "node",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-worse-grade-is-kept",
+   "patch": "breaks/534-a-worse-grade-is-kept.diff",
+   "why": "nothing counts as worse, so on a review he already has the look past a last only move is kept even where it turns the last move into a bigger slip",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-line-names-one-move",
+   "patch": "breaks/534-the-line-names-one-move.diff",
+   "why": "the summary's line names the first changed move and counts the second, where two are to be named",
+   "mustFailIn": [
+    "node"
+   ]
   }
- ]
+ ],
+ "timeoutSec": 1800
 }

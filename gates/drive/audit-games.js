@@ -13,7 +13,10 @@ const FILE=path.join(__dirname,'..','fixtures','audit-2026-12-22','reviews-quick
 let FX=null;const fx=()=>FX||(FX=JSON.parse(fs.readFileSync(FILE,'utf8')));
 const ids=()=>Object.keys(fx().games).sort();
 const pgn=(id)=>fx().games[id].pgn;
-const cache=(list)=>{const o={};for(const id of list||ids())o[fx().games[id].key]=Object.assign({},fx().games[id].entry,{at:1766400000000});return o;};
+// SEEDED AS A REVIEW THAT HAS HAD ITS SECOND LOOK [batch 18 RV73 part 2]: the audit's reviews were made on 22 Dec, before that look, and two of them ask one (g5-long-endgame one
+// search, g7-stalemate seven). Since RV73 part 2 a stored review with no look kept is looked at behind the open review, with the engine, and may change a grade; these gates stand on
+// reviews that open from the store with no search and read as the audit read them, so each is seeded with a look that kept no answer (an entry's own ag would win).
+const cache=(list)=>{const o={};for(const id of list||ids())o[fx().games[id].key]=Object.assign({ag:{i:[],p:{}}},fx().games[id].entry,{at:1766400000000});return o;};
 const prevOf=(E,rv,i)=>typeof E.revPrev==='function'?E.revPrev(rv,i):(i>0?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:E.revChain(rv,i-1)}:null);   // a control source from before RV49 has no revPrev: the literal its two callers wrote
 function review(E,id){const G=fx().games[id],e=G.entry,R=E.loadSANs(E.parsePGN(G.pgn)),N=R.plies.length;if(N!==G.plies)throw new Error(id+': '+N+' plies read, '+G.plies+' recorded');
   const evW=e.evW.slice();for(let i=0;i<=N;i++)if(E.getStatus(R.positions[i])==='checkmate')evW[i]=R.positions[i].turn==='w'?-99950:99950;   // the patch importGame applies on read (#371)

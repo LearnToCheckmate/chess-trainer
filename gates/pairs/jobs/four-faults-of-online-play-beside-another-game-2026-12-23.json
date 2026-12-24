@@ -1,0 +1,66 @@
+{
+ "job": "four-faults-of-online-play-beside-another-game-2026-12-23",
+ "about": "PL16 (batch 18): an online game and another game leave each other alone. Graded, the whole of gate 547 at 375x761: an opponent is looked for, he plays the computer meanwhile, the match is found - as White and as Black - and that game stays on its board and is kept, the card tells him, Go to the game puts the online game up, and the game against the computer goes on afterwards; a match of days found on a puzzle; the computer left while it thinks, for Pass and Play and for the online game; a premove sent when the reply comes, on a puzzle and beside another game, and one the reply makes impossible; Later, then a rematch. The breaks: a match takes the board of any game; the thinking words stay; a premove waits for him; a rematch is taken for the same game. NOT COVERED: two real phones, the network.",
+ "gate": "gates/regress/547-online-play-beside-another-game.js",
+ "checks": [
+  "TC-PL16-[a-j] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a match found beside another game",
+   "match": "^kunal761: TC-PL16-[bcd] "
+  },
+  {
+   "name": "a match found while he is on a puzzle",
+   "match": "^kunal761: TC-PL16-f "
+  },
+  {
+   "name": "left while the computer thinks",
+   "match": "^kunal761: TC-PL16-g "
+  },
+  {
+   "name": "a premove left behind",
+   "match": "^kunal761: TC-PL16-h "
+  },
+  {
+   "name": "Later, then a rematch",
+   "match": "^kunal761: TC-PL16-j "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-match-takes-the-board-of-any-game",
+   "patch": "breaks/pl16-a-match-takes-the-board-of-any-game.diff",
+   "why": "the match found resets whatever stands on Play's board: the game against the computer jumps to the start position, and his next move there is written over the kept game",
+   "mustFailIn": [
+    "a match found beside another game"
+   ]
+  },
+  {
+   "name": "the-thinking-words-stay",
+   "patch": "breaks/pl16-the-thinking-words-stay.diff",
+   "why": "left before the reply, \"Computer thinking\" stands over the whole next game",
+   "mustFailIn": [
+    "left while the computer thinks"
+   ]
+  },
+  {
+   "name": "a-premove-waits-for-him",
+   "patch": "breaks/pl16-a-premove-waits-for-him.diff",
+   "why": "the premove he set before he left is not sent when the reply comes, and his clock runs",
+   "mustFailIn": [
+    "a premove left behind"
+   ]
+  },
+  {
+   "name": "a-rematch-is-the-same-game",
+   "patch": "breaks/pl16-a-rematch-is-the-same-game.diff",
+   "why": "a rematch keeps its game's id, so the move he answered with Later is taken for told, and his clock runs without a word",
+   "mustFailIn": [
+    "Later, then a rematch"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

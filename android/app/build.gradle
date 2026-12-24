@@ -1,0 +1,78 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+// Every value of the app stands in twa-manifest.json, in Bubblewrap's own format. Nothing is typed again here.
+def twa = new JsonSlurper().parse(rootProject.file('twa-manifest.json'))
+// Android wants \ ' and " in a text written with a \ in front
+def text = { it.toString().replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"') }
+
+android {
+    // where the three small classes of this shell live; the name Google Play knows the app by is applicationId
+    namespace 'app.twa'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId twa.packageId
+        minSdk twa.minSdkVersion
+        targetSdk 36                      // Google Play takes no new app under 36 since 31 August 2026
+        versionCode twa.appVersionCode    // one more for every upload to Google Play
+        versionName twa.appVersion
+
+        // the part of the address that opens in the app
+        manifestPlaceholders = [scopePath: new URI(twa.fullScopeUrl).path]
+
+        resValue 'string', 'appName', text(twa.name)
+        resValue 'string', 'launcherName', text(twa.launcherName)
+        resValue 'string', 'hostName', twa.host
+        resValue 'string', 'launchUrl', 'https://' + twa.host + twa.startUrl
+        resValue 'string', 'webManifestUrl', twa.webManifestUrl
+        resValue 'string', 'providerAuthority', twa.packageId + '.fileprovider'
+        resValue 'string', 'generatorApp', twa.generatorApp
+        resValue 'string', 'fallbackType', twa.fallbackType
+        resValue 'string', 'orientation', twa.orientation
+
+        resValue 'color', 'colorPrimary', twa.themeColor
+        resValue 'color', 'colorPrimaryDark', twa.themeColorDark
+        resValue 'color', 'navigationColor', twa.navigationColor
+        resValue 'color', 'navigationColorDark', twa.navigationColorDark
+        resValue 'color', 'navigationDividerColor', twa.navigationDividerColor
+        resValue 'color', 'navigationDividerColorDark', twa.navigationDividerColorDark
+        resValue 'color', 'backgroundColor', twa.backgroundColor
+
+        resValue 'bool', 'enableNotification', twa.enableNotifications.toString()
+        resValue 'integer', 'splashScreenFadeOutDuration', twa.splashScreenFadeOutDuration.toString()
+
+        // the four entries of a long press on the icon; res/xml/shortcuts.xml says what each one opens
+        twa.shortcuts.eachWithIndex { s, i ->
+            resValue 'string', 'shortcut_name_' + i, text(s.name)
+            resValue 'string', 'shortcut_short_name_' + i, text(s.shortName)
+        }
+    }
+
+    buildFeatures {
+        resValues true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true            // no signing here: the bundle this makes is unsigned
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Google's own library for this kind of app, the version Bubblewrap 1.28.1 uses
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
