@@ -87,6 +87,7 @@ L.run(async()=>{
     L.say(moved&&!!m3.b&&!!m3.b.play&&/\S+ \S+/.test(m3.b.play)&&inFile(m3,t3),P+'TC-RV64d a tap on it plays the line on the board, its words come up in the bubble ("'+(m3.b&&m3.b.play)+'"), and the tail still points at the '+fl(m3)+' file',{moved,play:m3.b&&m3.b.play,runs:t3});
     await click('rev-engline',600);const m4=await rd();await st('21...Rd8 the engine line explained',m4);
     L.say(!!m4.mean&&m4.mean.inBox&&m4.mean.ground>=0.7&&m4.mean.seen,P+'TC-RV64e a tap on the engine\'s line says inside the bubble what it means ("'+(m4.mean&&m4.mean.s)+'")',m4.mean);
+    await b.page.evaluate(()=>{const C=window.CTCloud;if(C&&C._emit)C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});});await b.settle(250);   // batch 18 SC7: its sheet opens for somebody signed in (signed out the tap is the sign-in pop-up, gate 571)
     await click('rev-ask-open',600);const m5=await rd();await b.page.click('[data-ct="ask-close"]').catch(()=>{});await b.settle(400);const m6=await rd();
     L.say(m5.ask&&!m6.ask&&!!m6.b,P+'TC-RV64d Ask why opens its sheet from inside the bubble, and the bubble is there when it closes',{open:m5.ask,closed:!m6.ask,b:!!m6.b});
     await click('rev-grade-close',400);const m7=await rd();await RV.gradeSheet(b,true);const m8=await rd();states.push(['closed',m7]);L.say(!m7.b&&!!m8.b&&!m8.mean,P+'TC-RV64f the cross closes it and why opens it again, what had been opened in it closed',{closed:!m7.b,open:!!m8.b,mean:m8.mean});

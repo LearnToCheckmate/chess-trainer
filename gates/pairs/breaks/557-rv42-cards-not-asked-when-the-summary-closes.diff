@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..be0c798 100644
+index 927ff93..ae74fd6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13940,3 +13940,3 @@ function AppMain(){
+@@ -16274,3 +16274,3 @@ function AppMain(){
      return()=>{dead=true;};
--  },[engOn,revStream,landRev,inReview,anaMode,review,ply]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
-+  },[engOn,revStream,inReview,anaMode,review,ply]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
+-  },[engOn,revStream,landRev,inReview,anaMode,review,ply,padUp]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
++  },[engOn,revStream,inReview,anaMode,review,ply,padUp]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
    useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);

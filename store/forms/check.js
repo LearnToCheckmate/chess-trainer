@@ -19,6 +19,9 @@ const yes=(a)=>/^Yes\b/.test(a.a),no=(a)=>/^No\b/.test(a.a);
 const DATA={google:'google-data',apple:'apple-privacy'};
 // kinds of data on the privacy page that do not leave the device or are not there yet: a "No" that names them says why
 const NOT_KEPT={device:'it stays on the device',calls:'nothing of it is kept or readable by us',payments:'nothing is on sale'};
+// SC7 (batch 18): Ask why is built and not open to players. While the app's own switch says so, the forms name no question of theirs; the day it is on, the answers need a yes for it.
+const askShut=(root)=>/\bconst ASK_LIVE_DEFAULT=false;/.test(read(root,'chess.jsx')||'');
+const notKept=(root)=>askShut(root)?Object.assign({ask:'Ask why is not open to players yet'},NOT_KEPT):NOT_KEPT;
 const GAPS={email:'[to be added: contact email]',seller:'[to be added: your name or company]'};
 function jpegSize(b){if(b[0]!==0xff||b[1]!==0xd8)return null;let i=2;while(i<b.length-9){if(b[i]!==0xff){i++;continue;}const m=b[i+1];if(m>=0xc0&&m<=0xcf&&m!==0xc4&&m!==0xc8&&m!==0xcc)return {h:b.readUInt16BE(i+5),w:b.readUInt16BE(i+7)};if(m===0xd8||m===0x01||(m>=0xd0&&m<=0xd9)){i+=2;continue;}i+=2+b.readUInt16BE(i+2);}return null;}
 function load(root){let F=null;try{F=JSON.parse(read(root,HERE+'answers.json'));}catch(e){}const D=W.load(root);
@@ -26,7 +29,7 @@ function load(root){let F=null;try{F=JSON.parse(read(root,HERE+'answers.json'));
   // which sentences stand in the block of which kind of data
   const kindOf={},kinds=[];const pv=W.bare(D.P['privacy.html']||'');const re=/<div class="kind" data-kind="([^"]+)"[^>]*>([\s\S]*?)<\/div>/g;let m;while((m=re.exec(pv))){kinds.push(m[1]);for(const x of m[2].matchAll(/data-s="([^"]+)"/g))kindOf[x[1]]=m[1];}
   return {F,D,by,rows,kindOf,kinds,all:F?F.sections.flatMap(s=>s.answers.map(a=>Object.assign({sec:s.id},a))):[]};}
-function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,msg,detail});const L=load(root),{F,by,rows,kindOf,kinds,all,D}=L,cache={};
+function run(root){const NOT=notKept(root);const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,msg,detail});const L=load(root),{F,by,rows,kindOf,kinds,all,D}=L,cache={};
   if(!F){say(false,'TC-WB9a','store/forms/answers.json cannot be read');return {results:R};}
   const list=(x)=>x.length?'; '+x.join('; '):'';
   // a. the answers are there, whole, each with its own name, and each part says where it was read and when
@@ -47,10 +50,10 @@ function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,m
     T[st]={got,of:{}};got.forEach(a=>a.types.forEach(t=>{T[st].of[t]=a;}));say(want.length>=30&&!w.length,'TC-WB9d',(st==='google'?'Google':'Apple')+': each of the '+want.length+' kinds of data on its list has one answer, '+got.filter(yes).length+' lines with yes'+list(w));}
   // e. the answers and the privacy page say the same, both ways
   const e=[];for(const st of ['google','apple']){const got=T[st].got;
-    for(const a of got.filter(yes)){if(!(a.kinds||[]).length)e.push(a.id+' says yes and names no part of the privacy page');for(const k of a.kinds||[]){if(!kinds.includes(k))e.push(a.id+': no part "'+k+'" on the privacy page');if(NOT_KEPT[k])e.push(a.id+' says yes, and the privacy page says of '+k+' that '+NOT_KEPT[k]);if(!(a.privacy||[]).some(i=>kindOf[i]===k))e.push(a.id+' names '+k+' and points at no sentence of it');}
+    for(const a of got.filter(yes)){if(!(a.kinds||[]).length)e.push(a.id+' says yes and names no part of the privacy page');for(const k of a.kinds||[]){if(!kinds.includes(k))e.push(a.id+': no part "'+k+'" on the privacy page');if(NOT[k])e.push(a.id+' says yes, and the privacy page says of '+k+' that '+NOT[k]);if(!(a.privacy||[]).some(i=>kindOf[i]===k))e.push(a.id+' names '+k+' and points at no sentence of it');}
       for(const i of a.privacy||[])if(kindOf[i]&&!(a.kinds||[]).includes(kindOf[i]))e.push(a.id+' points at "'+i+'", which is about '+kindOf[i]);}
-    for(const k of kinds){const y=got.some(a=>yes(a)&&(a.kinds||[]).includes(k)),n=got.some(a=>no(a)&&(a.kinds||[]).includes(k));if(NOT_KEPT[k]?(y||(k!=='device'&&!n)):!y)e.push((st==='google'?'Google':'Apple')+': the privacy page has '+k+', the answers '+(NOT_KEPT[k]?(y?'say yes to it':'do not speak of it'):'have no yes for it'));}}
-  say(kinds.length>=10&&!e.length,'TC-WB9e','the answers and the privacy page agree, both ways: each of its '+kinds.length+' kinds of data has its yes in both stores, or its no with the reason ('+Object.keys(NOT_KEPT).filter(k=>kinds.includes(k)).map(k=>k+': '+NOT_KEPT[k]).join(', ')+')'+list(e),e);
+    for(const k of kinds){const y=got.some(a=>yes(a)&&(a.kinds||[]).includes(k)),n=got.some(a=>no(a)&&(a.kinds||[]).includes(k));const told=n||(k==='ask'&&got.some(a=>(a.privacy||[]).includes('ask-shut')));/* a question would be text a player writes, and that answer is a yes for other reasons: it says in its words that no question is among them */if(NOT[k]?(y||(k!=='device'&&!told)):!y)e.push((st==='google'?'Google':'Apple')+': the privacy page has '+k+', the answers '+(NOT[k]?(y?'say yes to it':'do not speak of it'):'have no yes for it'));}}
+  say(kinds.length>=10&&!e.length,'TC-WB9e','the answers and the privacy page agree, both ways: each of its '+kinds.length+' kinds of data has its yes in both stores, or its no with the reason ('+Object.keys(NOT).filter(k=>kinds.includes(k)).map(k=>k+': '+NOT[k]).join(', ')+')'+list(e),e);
   // f. both stores get the same answer about the same data
   const f=[];for(const [g,a] of F.same||[]){const x=T.google.of[g],y=T.apple.of[a];if(!x||!y)f.push(g+' and '+a+': one is not answered');else if(yes(x)!==yes(y))f.push(g+': '+x.a+' for Google, '+y.a+' for Apple ('+a+')');}
   say((F.same||[]).length>=20&&!f.length,'TC-WB9f','both stores get the same answer about the same data, in '+(F.same||[]).length+' kinds that both ask for'+list(f));
@@ -73,9 +76,9 @@ function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,m
   const k=[];const rp=read(root,HERE+'reviewers.html')||'',secs=[...rp.matchAll(/<section class="part" data-need="([^"]+)">([\s\S]*?)<\/section>/g)].map(m=>({id:m[1],t:W.words(m[2]).toLowerCase(),pics:[...m[2].matchAll(/<img src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map(x=>x.slice(1)),alt:/ alt="[^"]{20,}"/.test(m[2])}));
   const asks=((/const SIGN_ASK=\{([^}]*)\}/.exec(read(root,'chess.jsx')||'')||[])[1]||'').match(/\b\w+(?=:')/g)||[];
   // batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23): what the app draws for the developer's own account alone is no part a reviewer can see, with an
-  // account or without. It is read from the app (scanOn and askOn stand on the developer's mark): such a part must NOT be among those that need an account, must have no
+  // account or without. It is read from the app (scanOn stands on the developer's mark; Ask why is not open while ASK_LIVE_DEFAULT is false): such a part must NOT be among those that need an account, must have no
   // picture on the reviewers' page, and the notes say in words whose it is. The day one of them opens again (SC5, SC7) this turns red until the notes offer it.
-  const jsx=read(root,'chess.jsx')||'';const ownOnly=[];if(/\bconst scanOn=devOn\b/.test(jsx))ownOnly.push({key:'scan',words:'scanning a board',sec:'scan'});if(/\baskOn=devOn\b/.test(jsx))ownOnly.push({key:null,words:'Ask why',sec:'ask-why'});
+  const jsx=read(root,'chess.jsx')||'';const ownOnly=[];if(/\bconst scanOn=devOn\b/.test(jsx))ownOnly.push({key:'scan',words:'scanning a board',sec:'scan'});if(askShut(root))ownOnly.push({key:'ask',words:'Ask why',sec:'ask-why'});   // SC7: until its switch in the app is on
   for(const x of asks){const own=ownOnly.some(o=>o.key===x),named=(F.needs||[]).some(q=>q[2]===x);if(!own&&!named)k.push('the app asks for a sign-in for "'+x+'", and the notes do not say so');}
   for(const o of ownOnly){if((F.needs||[]).some(q=>(o.key&&q[2]===o.key)||q[0].toLowerCase()===o.words.toLowerCase()||q[1]===o.sec))k.push(o.words+' is drawn for the developer\'s own account alone, and stands among the parts that need an account');
     if(secs.some(q=>q.id===o.sec))k.push('reviewers.html shows '+o.words+', which no reviewer can reach');if(!/developer's own account/.test(notes))k.push('the notes do not say that '+o.words+' is on the developer\'s own account only');}

@@ -267,7 +267,9 @@ const GEOS=['se','kunal','kunal730','kunal761','390','430'];
 // under White and Black on the Computer sheet (44 and the 8 above it), so Start game rests 52 lower at every geometry 640 and taller, and 22
 // lower at 320x568, where the sheet's rows sit 4 apart and the scan buttons' padding is 9 so it still fits (gate 159 TC-INV-08p). Measured on
 // trial 27c5fcac6c76. Was START_REST {se:463,kunal:448,kunal730:448,kunal761:448,'390':448,'430':448}.
-const START_REST={se:485,kunal:500,kunal730:500,kunal761:500,'390':500,'430':500};
+// RE-KEYED by batch 18 HM22 (seat B8; the second app audit's B4-09): under the Coach mode switch one line says what it does (13px at 1.3, 4 above it), where the sheet has 680 of height
+// for it, so Start game rests 21 lower at 375x730 and taller and where it was at 320x568 and 375x679. Was START_REST {se:485,kunal:500,kunal730:500,kunal761:500,'390':500,'430':500}.
+const START_REST={se:485,kunal:500,kunal730:521,kunal761:521,'390':521,'430':521};
 const SHEET_W   ={se:296,kunal:351,kunal730:351,kunal761:351,'390':366,'430':406};
 
 // CT_PS_BLOCKS=A,B  runs only the named blocks. It exists for the NEGATIVE CONTROLS - proving eight one-line
