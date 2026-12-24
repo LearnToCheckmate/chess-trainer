@@ -116,7 +116,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
   '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
   // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
-  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','moveCounts','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','moveCounts','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','KEEP_PHONE','KEEP_HIS','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)

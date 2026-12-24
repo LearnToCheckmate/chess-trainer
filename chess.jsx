@@ -51,7 +51,7 @@ const STORE_KIND={
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
-  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
   ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
@@ -986,11 +986,30 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
 // ── #550 SEC-15 and SEC-13: WHAT A DEVICE FORGETS WHEN ITS PLAYER LEAVES. Signing out used to clear nothing, and the next account to
 // sign in on the same phone inherited the last player's ratings, streaks, mistakes, brilliancies, linked chess.com and Lichess
 // usernames and imported games - and the sync pull then pushed them up into the NEW account. ctDeviceWipe removes every ct_ key except
-// the device's own settings (look, sound, board options) and the one-shot migration markers (removing a marker would re-run a migration
+// what the phone keeps (the list below: look, sound, board options) and the one-shot migration markers (removing a marker would re-run a migration
 // over data pulled from the cloud), plus the puzzle progress and the imported-games IndexedDB store. ct_owner records which uid this
 // device's progress belongs to, so a DIFFERENT account signing in later starts clean instead of absorbing it (see the onAuth handler).
-const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
+/* batch 18 AC20 (jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23; the final read's ACCOUNT3-2 and ACCOUNT3-7; US-R415): WHAT A CLEARED PHONE KEEPS FOR
+   WHOEVER COMES NEXT IS THIS ONE LIST, AND EACH NAME IN IT IS ONE OF TWO KINDS. The last player's sound, pieces, evaluation bar and graph, board depth and Coach look went into the next player's account
+   when he signed in, and from there to his own phone; his colours and style did too when the account was new; and the three free looks at the Coach used here before him were charged to him for good.
+     KEEP_PHONE, THE PHONE'S OWN: no account has it, so it stays and goes nowhere.
+     KEEP_HIS, A PLAYER'S: his account has it as well. It stays too, so the phone looks and sounds as it did while nobody is signed in, but it goes no further. The clearing notes what he left
+       (LEFT_K); what is noted and has not been changed since is nobody's choice here: it is not sent (syncSave, lookForSync), what the next player's account holds takes its place (the pull),
+       and of the free looks only those taken since are his (coachUsed).
+   A name the account has stands in KEEP_HIS or is cleared: gate 599 holds the two lists to what the app sends. The hint choices are cleared now: they belong to his lessons, not to how the phone looks,
+   they went to the next account in the same way, and they come back from his own.
+   AC10: the evaluation bar's place, the graph's size and the Coach look stay on the phone (gate 473). AC13: the opponent he chose (ct_bot) does not: it goes with his strength (ct_elo), or New game
+   offered the next player Viktor, master strength, at 800. #555 AUD-H21: the welcome is asked once per device, like the demo. */
+const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet'];
+const KEEP_HIS=['ct_theme','ct_skin','ct_sound','ct_pieceSet','ct_hideEval','ct_evalgraph','ct_depth','ct_coachstyle','ct_coachfree'];
+const CT_WIPE_KEEP=new Set([...KEEP_PHONE,...KEEP_HIS]);
 const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
+// AC20: what the last player left here, {name: text}, written by the clearing. leftHere: is this still what he left? A value the next player has set himself has a change time (t), or, for the
+// colours and the style, which have none, is no longer in the note (leftEnd).
+const LEFT_K='ct_left';
+const leftRead=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(LEFT_K)||'null');}catch(e){}return skObj(o)===SK_BAD?{}:o;};
+const leftHere=(k,v,t)=>{const l=leftRead()[k];return typeof l==='string'&&l===v&&!(+t>0);};
+const leftEnd=(k,v)=>{const l=leftRead();if(l[k]===undefined||l[k]===v)return;delete l[k];try{localStorage.setItem(LEFT_K,JSON.stringify(l));}catch(e){}};
 function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;if((k.indexOf('ct_')===0&&!ctWipeKeep(k))||k==='chesstrainer.progress.v1'||STORE_ASIDE.test(k)/* HM12: what was set aside is his data too */)out.push(k);}}catch(e){}return out;}
 // opts.set: keys to write once the wipe is done; opts.freeze: the caller reloads next, so every later localStorage write is dropped -
 // the running app still holds the old player's state in memory, and its persistence effects would otherwise write it straight back
@@ -998,12 +1017,13 @@ function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i
 const storeFreeze=()=>{try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}};   // nothing more is stored from here on: the page starts again next
 async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctStartAgain=true;}catch(e){}
   let idb=false;try{const db=await acctIdbOpen();if(db)idb=await new Promise(res=>{try{const tx=db.transaction(ACCT_IDB_OS,'readwrite');tx.objectStore(ACCT_IDB_OS).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});}catch(e){}
-  const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});try{Object.keys(syncUnkept).forEach(k=>{delete syncUnkept[k];});}catch(e){}   /* AC17: and what the store never took */
+  const left={};KEEP_HIS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)left[k]=v;}catch(e){}});   /* AC20 */
+  const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});try{localStorage.setItem(LEFT_K,JSON.stringify(left));}catch(e){}try{Object.keys(syncUnkept).forEach(k=>{delete syncUnkept[k];});}catch(e){}   /* AC17: and what the store never took */
   Object.keys(opts.set||{}).forEach(k=>{try{localStorage.setItem(k,opts.set[k]);}catch(e){}});
   if(opts.freeze)storeFreeze();
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
-/* batch 18 AC12, AC13, AC15, AC17 and AC19: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+/* batch 18 AC12, AC13, AC15, AC17, AC19 and AC20: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
    change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
      1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
@@ -1031,7 +1051,9 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
     14  FROM THE TAP ON DELETE MY ACCOUNT NOTHING OF THIS PHONE'S GOES TO THE ACCOUNT (AC19), AND A DELETION STARTS ONLY WHEN IT CAN FINISH (index.html, _deleteAccount). Every sender reads
         acctHoldRef; the page's lines hold every writer of the document. The hold ends only where his progress is still in the account; otherwise it lasts until the page is loaded
         again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596.
-   His other phone may run an older build for days: it knows nothing of rules 2 to 14 and must be able to read whatever this one sends (the page says what he sees there). */
+    15  WHAT THE LAST PLAYER LEFT ON THIS PHONE IS NOT THE NEXT ONE'S (AC20). A cleared phone keeps its look and sound (KEEP_HIS) and notes what they were (LEFT_K). Such a value is nobody's choice:
+        it is not sent, and the account's own takes its place. Of the free looks at the Coach an account is charged with its own only. gate 599.
+   His other phone may run an older build for days: it knows nothing of rules 2 to 15 and must be able to read whatever this one sends (the page says what he sees there). */
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
 // used to keep "the longer string" for 12 of 14 keys, so a fresh device's default rating {r:400,n:0} beat the cloud's {r:845,n:9} (equal
 // length, local kept, then pushed) and a stale streak beat a newer one; drill cards and brilliant moves were replaced as whole lists, so one
@@ -1279,7 +1301,7 @@ const MOVE_JOIN={
     const o={...a,solved:{...b.solved,...a.solved},streak:N(s.streak),streakAt:N(s.streakAt),best:Math.max(N(a.best),N(b.best)),xp:Math.max(N(a.xp),N(b.xp)),onlineIds:{...b.onlineIds,...a.onlineIds}};o.online=Math.max(N(a.online),N(b.online),Object.keys(o.onlineIds).length);
     return JSON.stringify(o);}};
 // a setting or a mark that has no change time: the look and the switches of this device, and what it has shown once
-const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname)$/.test(k);
+const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname|hintprefs)$/.test(k);
 /* here and b: {keys:{name:text},games:{account:rows}}, this address and what arrived; first: nothing was handed over to this address before. Answers what to write here: puts (texts),
    games and dels (imported games); or other:1, where the progress here and the one that arrived belong to two accounts. Pure. */
 function moveJoin(here,b,first){
@@ -9259,6 +9281,11 @@ function AppMain(){
     let a=out;while(a.length&&syncBytes(prog)>SYNC_DOC_MAX){a=a.slice(Math.max(1,Math.ceil(a.length/20)));put(a);}   /* a key escaped longer than counted: drop the oldest twentieth until it fits */
     return true;}catch(e){return false;}};
   const ownerHere=()=>{try{return !!localStorage.getItem('ct_owner');}catch(e){return false;}};   /* AC14: somebody is signed in here, also before the account has answered */
+  /* batch 18 AC20 (ACCOUNT3-7): THE FREE LOOKS AT THE COACH ARE COUNTED PER ACCOUNT. coachFree is this phone's count and outlives a clearing, so a cleared phone still hands nobody three more; 1.5 s
+     after a sign-in it was sent to whichever account that was, whose number only grows (firestore.rules): the next player on a shared phone had none left, here or on his own phone. coachBefore is what
+     had been used here when the last player's data was cleared; the looks taken since are this player's, and are what his account is told and is asked for. Signed out, the phone's count holds. */
+  const coachBeforeRef=useRef(null);if(coachBeforeRef.current===null)coachBeforeRef.current=Math.max(0,parseInt(leftRead().ct_coachfree,10)||0);
+  const coachHis=Math.max(0,coachFree-coachBeforeRef.current),coachUsed=ownerHere()?coachHis:coachFree;
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
@@ -9302,7 +9329,7 @@ function AppMain(){
   const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
-    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:syncGet(k) /* AC17: what a full store refused goes up from beside it */;if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
+    {try{const prog={},at0=syncMetaLoad().t;SYNC_KEYS.forEach(k=>{try{const own=!(over&&over[k]!==undefined),v=own?syncGet(k):over[k] /* AC17: what a full store refused goes up from beside it */;if(own&&SYNC_LOOK.indexOf(k)>=0&&leftHere(k,v,at0[k]))return;   /* AC20: the last player's, left on this phone: not this one's to send */if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
@@ -9430,7 +9457,7 @@ function AppMain(){
     if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current=hintSeqRef.current.n>hintSeqRef.current.sent?{...data.hintprefs,...readHintPrefs()}:{...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
     /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
        clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
-    if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
+    if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,coachBeforeRef.current/* AC20 */+Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
     pzIn(data.pz);};
   const cloudTopInRef=useRef(cloudTopIn);cloudTopInRef.current=cloudTopIn;
   /* his puzzles as they go up, read at the moment they go: what the pull has just brought is in it. An EMPTY map is left out: set-with-merge joins a map field by field, but an empty
@@ -9438,6 +9465,9 @@ function AppMain(){
   const pzForSync=()=>{const o={streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current},m=pzSolvedRef.current,i=pzOSolvedIdsRef.current;
     if(m&&Object.keys(m).length)o.solved=m;if(i&&Object.keys(i).length)o.onlineIds=i;return o;};
   const pzForSyncRef=useRef(pzForSync);pzForSyncRef.current=pzForSync;
+  /* AC20: the colours, the style and the hint choices as they go up: without the colours or the style that the last player left on this phone and nobody has changed since */
+  const lookForSync=()=>{const s=syncRef.current,o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()};if(leftHere('ct_theme',String(s.theme)))delete o.theme;if(leftHere('ct_skin',String(s.skin)))delete o.skin;return o;};
+  const lookForSyncRef=useRef(lookForSync);lookForSyncRef.current=lookForSync;
   /* what a backup that could not be made says. With the store full the usual words would be false: what it refused is not on this device. */
   const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
     return off?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.';};
@@ -9452,7 +9482,7 @@ function AppMain(){
       let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
-        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=syncGet(k);   /* AC17: this phone's value is what its store refused, where it refused one */
+        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const had=syncGet(k),localV=SYNC_LOOK.indexOf(k)>=0&&had!==cloudV&&leftHere(k,had,lm.t[k])?null:had;   /* AC17: this phone's value is what its store refused, where it refused one */   /* AC20: what the last player left here is no value of this one's: his account's own takes its place */
         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
@@ -12163,8 +12193,8 @@ function AppMain(){
   useEffect(()=>{setLpv(null);},[openStep,learnPhase,openIdx]);
   useEffect(()=>{playEndRef.current=playEnd;},[playEnd]);
 
-  useEffect(()=>{if(cyclingRef.current)return;try{localStorage.setItem('ct_theme',theme);}catch{}},[theme]);
-  useEffect(()=>{try{localStorage.setItem('ct_skin',skin);}catch{}},[skin]);
+  useEffect(()=>{if(cyclingRef.current)return;try{localStorage.setItem('ct_theme',theme);leftEnd('ct_theme',String(theme));/* AC20 */}catch{}},[theme]);
+  useEffect(()=>{try{localStorage.setItem('ct_skin',skin);leftEnd('ct_skin',String(skin));}catch{}},[skin]);
   useEffect(()=>{const guess=lvlGuessRef.current;lvlGuessRef.current=false;try{syncPut('ct_elo',myElo,guess);}catch{}},[myElo]);
   useEffect(()=>{try{localStorage.setItem('ct_rating',JSON.stringify(rating));}catch{}},[rating]);
   useEffect(()=>{SFX_ON=soundOn;try{localStorage.setItem('ct_sound',soundOn?'1':'0');}catch{}},[soundOn]);
@@ -12195,7 +12225,7 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_hideEval',hideEval?'1':'0');}catch{}},[hideEval]);
   useEffect(()=>{try{localStorage.setItem('ct_pieceSet',pieceSet);}catch{}},[pieceSet]);
   useEffect(()=>{try{localStorage.setItem('ct_coachfree',String(coachFree));}catch{}},[coachFree]);
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachFree)return;let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);};go();return ()=>clearTimeout(t);},[coachFree,cloudUser]);   // #550 SEC-02   /* AC19: it waits for the account's copy as the puzzles and the colours do (rule 10): sent 1.5 s after sign-in, it made a document again in an account whose data had just been deleted */
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachHis)return;let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis/* AC20: his own looks, not the phone's */)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);};go();return ()=>clearTimeout(t);},[coachHis,cloudUser]);   // #550 SEC-02   /* AC19: it waits for the account's copy as the puzzles and the colours do (rule 10): sent 1.5 s after sign-in, it made a document again in an account whose data had just been deleted */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.proWatch||!cloudUser){setSubPro(false);setProSub(null);return;}let unsub=null;setProSaid(false);try{unsub=C.proWatch((a,i)=>{setSubPro(!!a);setProSaid(true);setProSub(i);});}catch(e){setSubPro(false);setProSaid(true);}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   useEffect(()=>{if(subPro){setNoPro(false);return;}const t=setTimeout(()=>setNoPro(true),proSaid?(cloudUser?1200:0):4000);return()=>clearTimeout(t);},[subPro,proSaid,cloudUser]);   // batch 18 HM10
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.friendsWatch||!cloudUser){setFriendsData({incoming:[],friends:[]});return;}let unsub=null;try{unsub=C.friendsWatch(d=>setFriendsData(d||{incoming:[],friends:[]}));}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
@@ -12316,7 +12346,7 @@ function AppMain(){
         const data=await C.load();if(acctHoldRef.current)return;if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
         if(data){cloudTopInRef.current(data,false);cloudTopRef.current=u.uid;   /* AC17: the same take-in the pull makes when this read fails (cloudTopIn) */
         }else{cloudTopRef.current=u.uid;
-          const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
+          const _p0=C.save({...lookForSyncRef.current(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
         }
       }catch(e){}
     });
@@ -12326,7 +12356,7 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});Promise.resolve(p).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,p=C.save(lookForSyncRef.current());Promise.resolve(p).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
     return ()=>clearTimeout(t);
   },[theme,skin,cloudUser,hintTick]);   /* AC19: a hint choice goes up by this door too (setHintFor), behind the pull and the hold */
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
@@ -18435,7 +18465,7 @@ function AppMain(){
             const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);return isNew?openFirstLesson:null;})();
             const _fsOn=!!_first&&fsWanted();   /* LS31: brand new, and First steps is still his next step - the card and the Today card's Next open the course */
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" data-first={_fsOn?'1':undefined} onClick={_fsOn?openFirstSteps:_first} style={{width:'100%',marginBottom:hbig?22:16,padding:hShort?'8px 12px':'16px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>{_fsOn?'First steps: how the pieces move →':'Learn your first opening →'}</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>{_fsOn?'Ten short lessons, two minutes each. You move the pieces yourself from the first tap.':'Two minutes, move by move. Then play it yourself to bank your first day.'}</div></button>);})();
-            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachFree>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
+            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachUsed<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
                  Next, which goes to the next undone item (the lesson - the first one for whoever has started none, Discover for anyone else - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
@@ -18532,7 +18562,7 @@ function AppMain(){
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
             <div style={{display:'flex',alignItems:'center',gap:13}}>
               <Coach size={58} accent="var(--ac)" style={coachStyle}/>
-              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachFree>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachFree,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
+              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachUsed>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
             </div>
             <div style={{background:'linear-gradient(135deg,rgba(var(--acr),.16),rgba(var(--acr),.05))',border:'1px solid rgba(var(--acr),.32)',borderRadius:14,padding:'12px 13px 13px',boxShadow:SHADOW_BOX}}>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:9}}>Today's plan</div>
