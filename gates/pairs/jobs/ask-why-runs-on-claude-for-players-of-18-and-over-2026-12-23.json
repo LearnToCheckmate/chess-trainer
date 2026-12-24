@@ -1,0 +1,110 @@
+{
+ "job": "ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23",
+ "about": "batch 18 #557 B15, SC7 (his answer A to question 292, Wed 23 Dec 2026): Ask why is answered by Claude for players who say they are 18 or older, built and not open. Gate 571 reads the function's own handler in Node with stand-ins for the two Firebase packages and for Claude (who is refused, what is sent, the three caps, the failures, the log); the pages against the app's switch; and the app at 375x761 with the page's real bridge on a stand-in for Google and the function's real handler behind the callable: the window, a second phone, the switch, the caps' words, no connection, who sees it today, signed out; and the window and the switch at four sizes.",
+ "gate": "gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js",
+ "checks": [
+  "TC-SC7[a-p] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the function",
+   "match": "^TC-SC7[a-f] "
+  },
+  {
+   "name": "the pages",
+   "match": "^TC-SC7g "
+  },
+  {
+   "name": "his phone",
+   "match": "^TC-SC7[h-np] "
+  },
+  {
+   "name": "his phone, the menu",
+   "match": "^kunal761 TC-SC7"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-SC7"
+  },
+  {
+   "name": "sideways",
+   "match": "^w812h375 TC-SC7"
+  },
+  {
+   "name": "a computer",
+   "match": "^w1280h800 TC-SC7"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-function-does-not-ask-for-the-yes",
+   "patch": "breaks/571-the-function-does-not-ask-for-the-yes.diff",
+   "why": "the function answers every signed-in account: a question is sent to Claude for somebody who never said he is 18 or older, or who took it back",
+   "mustFailIn": [
+    "the function"
+   ]
+  },
+  {
+   "name": "the-whole-app-has-no-cap",
+   "patch": "breaks/571-the-whole-app-has-no-cap.diff",
+   "why": "only the player's own twenty are counted, so a thousand accounts can spend his month's money in a day",
+   "mustFailIn": [
+    "the function"
+   ]
+  },
+  {
+   "name": "the-window-does-not-come",
+   "patch": "breaks/571-the-window-does-not-come.diff",
+   "why": "the first tap on Ask why opens the sheet at once: nobody is told where the question goes or whom it is for before he types it",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-names-go-along",
+   "patch": "breaks/571-the-names-go-along.diff",
+   "why": "the app sends the game as it was pasted, with both players' names, its notes and its clock times, against what the privacy page says",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-switch-does-not-reach-the-account",
+   "patch": "breaks/571-the-switch-does-not-reach-the-account.diff",
+   "why": "the switch under More settings goes off on this phone and the account still says yes, so the next question is sent all the same",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-bubble-stands-over-the-sign-in",
+   "patch": "breaks/571-the-bubble-stands-over-the-sign-in.diff",
+   "why": "Review's why bubble stays up over the sign-in pop-up Ask why opens, over the Account sheet and over the menu, and takes their taps",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "the-buttons-are-too-low",
+   "patch": "breaks/571-the-buttons-are-too-low.diff",
+   "why": "the window's two buttons are 36 tall, under the 44 a finger needs",
+   "mustFailIn": [
+    "his phone, the menu",
+    "320x568",
+    "sideways",
+    "a computer"
+   ]
+  },
+  {
+   "name": "ask-why-is-open-and-the-pages-say-it-is-not",
+   "patch": "breaks/571-ask-why-is-open-and-the-pages-say-it-is-not.diff",
+   "why": "Ask why is opened to every player while the privacy page still says that it is not open and the function may not be deployed",
+   "mustFailIn": [
+    "the pages",
+    "his phone"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

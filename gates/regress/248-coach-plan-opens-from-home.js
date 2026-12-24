@@ -27,10 +27,10 @@ const L=require('../lib');const H=require('../drive/home');
 const LINE=/^\u{1F393} .* open$/u;
 // THE SLATE IS SEEDED: a Run button belongs to a lesson on his Mastery slate (ct_coachtargets), and a fresh store's slate is empty ('Empty:
 // pick a lesson below'), so the store carries one lesson he has picked before. Not learned and not done today, so its row shows Run.
-const SLATE=['Italian Game'];
+const SLATE=['Italian Game'],OPENED={'Italian Game':{}};   // HM22 (batch 18, B8): opened on this phone before, so its button reads Practice (Learn, on a lesson never opened, is gate 579's)
 L.run(async()=>{
   for(const geo of ['kunal761','se','kunal']){
-    const tag='TC-R451 '+geo;const b=await L.launch(L.geoOpts({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE}}));
+    const tag='TC-R451 '+geo;const b=await L.launch(L.geoOpts({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE,ct_lessonplace:OPENED}}));
     let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;L.note(tag+' did not reach Home: '+String(e.message||e).slice(0,140));}
     // (1) the line, scrolled into Home's scroller, hit-tested at its centre
     const hit=ok?await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);

@@ -47,7 +47,10 @@ const days=(b,k)=>b.page.evaluate((k)=>{try{const p=JSON.parse(localStorage.getI
 // his moves of a line, in order, each as two squares
 const his=(o,line)=>{let g=o.fen?E.fromFEN(o.fen):E.initGame();const out=[],at=(f,r)=>'abcdefgh'[f]+(8-r);for(const s of line){const m=E.findMoveBySAN(g,s);if(g.turn===o.side)out.push([at(m.fc,m.fr),at(m.tc,m.tr)]);g=E.makeMove(g,m);}return out;};
 const playOn=async(b,mv)=>{let n='';for(const [f,t] of mv){await b.move(f,t,1200);n=(await D.noteText(b))||'';if(/Complete!/.test(n))break;}return n;};
-const start=async(name,store)=>{const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store}));await b.open();await b.settle(900);await H.fresh(b,store.ct_learnprog?{ct_learnprog:JSON.stringify(store.ct_learnprog)}:null);return b;};   // fresh clears what decides Home's cards, the days learned among them, so they are handed to it again
+/* HM22 (batch 18, B8): the plan's button shows the moves first for a line that has never been open (Learn, gate 579's); every line here is about practice, so each lesson on his plan has been
+   opened on this phone before, and its other lines have shown their first card */
+const start=async(name,store)=>{const T=store.ct_coachtargets||[];if(T.length)store=Object.assign({ct_lessonplace:Object.fromEntries(T.map(n=>[n,{}])),ct_lineintro:Object.fromEntries([].concat(...T.map(n=>(op(n).vars||[]).map(v=>[n+'\u00A7'+v.name,1]))))},store);
+  const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store}));await b.open();await b.settle(900);await H.fresh(b,store.ct_learnprog?{ct_learnprog:JSON.stringify(store.ct_learnprog)}:null);return b;};   // fresh clears what decides Home's cards, the days learned among them, so they are handed to it again
 
 async function black(){const o=op('Caro-Kann Defense'),T='TC-LS27-01 '+N+'the Caro-Kann Defense: ';const b=await start('black',{ct_coachtargets:[o.name]});
   try{
