@@ -1,47 +1,28 @@
 diff --git a/chess.jsx b/chess.jsx
+index 51b4d02..40f682d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1138,7 +1138,7 @@
- function syncMetaSave(m,raw){let s;try{s=JSON.stringify(syncMetaPrune(m));}catch(e){return;}syncMetaPut(s,raw);}
- /* batch 18 AC12, rule 5: WHAT COULD NOT BE READ AT THIS START WAS NOT CHANGED HERE. A value the start check set aside (HM12, STORE_SET_ASIDE) kept its old change time, equal to the
+@@ -1150,3 +1150,3 @@ function syncMetaSave(m,raw){let s;try{s=JSON.stringify(syncMetaPrune(m));}catch
     account's, so the default the app then wrote counted as the same change and went up over the account's good copy. Its time goes with it: the account's copy is the newer one. */
 -function syncTimeDrop(ks){try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
 +function syncTimeDrop(ks){return;try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
  syncTimeDrop(STORE_SET_ASIDE);
- // one of his own lists as the app starts with it. One the app cannot work with is set aside in the same way, so the empty list written in its place takes nothing off his other phone.
- const listRead=(k,f)=>{let v=null;try{v=localStorage.getItem(k);if(!v)return [];const r=f(JSON.parse(v));return Array.isArray(r)?r:[];}catch(e){try{if(v){storeSetAside(k,v,null);syncTimeDrop([k]);}}catch(_e){}return [];}};
-@@ -1153,6 +1153,7 @@
- function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
-   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
+@@ -1165,2 +1165,3 @@ function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
    if(SYNC_SETS[k]){let a=null,b=null;try{a=JSON.parse(oldV||'null');}catch(e){}try{b=JSON.parse(newV||'null');}catch(e){}a=syncList(k,a);b=syncList(k,b);
 +    if(a.length>1&&!b.length&&(k==='ct_mymistakes'||k==='ct_mybrilliancies'))return;
      if(k==='ct_pasted')a=a.filter(x=>!pasteFull(b,x)||b.some(y=>pasteSyncId(y)===pasteSyncId(x)));   /* AC16: the oldest game that gave way to a newer one on a full list was not taken off by him: his other phone may have room for it */
-     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
-     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
-@@ -10915,7 +10916,7 @@
-       case 'ct_hideEval':setHideEval(v==='1');break;
-       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
+@@ -11709,3 +11710,3 @@ function AppMain(){
        case 'ct_sound':setSoundOn(v!=='0');break;
 -      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
 +      case 'ct_bot':if(v)setMyBot(v);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
        case 'ct_spotwork':spotWorkRef.current=null;repaint();break;   // DR13: read from the store again, by the page and by the practice
-       case 'ct_firststeps':repaint();break;   // LS44: Home reads the store as it draws, for its card and for Next; the page itself is not open now (syncFrontRef)
-       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
-@@ -10973,7 +10974,7 @@
-       syncQuietRef.current=true;
-       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
+@@ -11768,3 +11769,3 @@ function AppMain(){
          if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const had=syncGet(k),localV=SYNC_LOOK.indexOf(k)>=0&&had!==cloudV&&leftHere(k,had,lm.t[k])?null:had;   /* AC17: this phone's value is what its store refused, where it refused one */   /* AC20: what the last player left here is no value of this one's: his account's own takes its place */
 -        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
 +        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&true/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
          /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
-            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
-            and refresh the in-memory map in the same step. AC21: but a guess made here gives way to the account's real review (gsJoin), the list on the screen
-@@ -13759,7 +13760,7 @@
-   useEffect(()=>{SFX_ON=soundOn;try{localStorage.setItem('ct_sound',soundOn?'1':'0');}catch{}},[soundOn]);
-   /* AC12, rule 4: NO OPPONENT IS WRITTEN AS AN EMPTY TEXT, never taken out of the store. A key that is not there says nothing about when it went, so the account's old value came back with
+@@ -14575,3 +14576,3 @@ function AppMain(){
       the next pull: he set his own strength, tapped Start, and two seconds later the game was against Rosa. */
 -  useEffect(()=>{try{if(myBot||localStorage.getItem('ct_bot')!=null)localStorage.setItem('ct_bot',myBot||'');}catch{}},[myBot]);
 +  useEffect(()=>{try{if(myBot)localStorage.setItem('ct_bot',myBot);else localStorage.removeItem('ct_bot');}catch{}},[myBot]);
    useEffect(()=>{try{localStorage.setItem('ct_coachstyle',coachStyle);}catch{}},[coachStyle]);
- 
-   useEffect(()=>{try{localStorage.setItem('ct_train',JSON.stringify(trainMastery));}catch{}},[trainMastery]);

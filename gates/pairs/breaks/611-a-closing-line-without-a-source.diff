@@ -1,0 +1,9 @@
+diff --git a/great-games.js b/great-games.js
+index 9ecaf724..70775447 100644
+--- a/great-games.js
++++ b/great-games.js
+@@ -307,3 +307,3 @@ window.CTGAMES=[
+  ok:{45:['Ne2'],59:['h5','Ne4'],71:['Rf2','Ra1'],75:['Rd2','Bc3','Ne2'],81:['Ba3']},
+- end:'Fischer was 13 when he played this, and a chess magazine called it the game of the century.',
++ end:'Fischer was 12 when he played this, and a chess magazine called it the game of the century.',
+  src:['PGN Mentor, the games of Fischer','Immortal Games, a collection of 2014 (tonymorris, immortal_games.pgn)']},

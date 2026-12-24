@@ -1,0 +1,9 @@
+diff --git a/great-games.js b/great-games.js
+index 9ecaf724..01d12b49 100644
+--- a/great-games.js
++++ b/great-games.js
+@@ -194,3 +194,3 @@ window.CTGAMES=[
+   28:'Black offers to trade queens, and his knight on f6 is no longer pinned.',
+-  30:'Only the knight on d7 keeps your rook away from d8.',
++  30:'Only the knight on f6 keeps your rook away from d8.',
+   32:'The d-file is open, and Black\'s king has no square to go to.'},

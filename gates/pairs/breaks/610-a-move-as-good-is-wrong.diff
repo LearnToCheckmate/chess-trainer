@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17354,7 +17354,7 @@
+       /* #550 chess-correctness CHS-13/CHS-15 (docs/chess-correctness-2026-11-12): a curated or generated puzzle may list, per solver step, moves
+          the engine rates as good as the stored one (p.also[step], from the puzzle's also: or the raw row's a:). Playing one FINISHES the puzzle
+          as solved - the stored line cannot be continued from a different position - and the message says it works too. Never on a drill card. */
+-      const matchesAlso=!!(!matchesLine&&!isMate&&(!p.mine||p.spot/* DR13: within 0.3 of the best */||p.great)&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
++      const matchesAlso=!!(!matchesLine&&!isMate&&(!p.mine||p.spot/* DR13: within 0.3 of the best */)&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
+       if(p.spot&&!isMate&&!matchesLine&&!matchesAlso&&spotJudge(g,mv,ng,played,p,step))return;   /* DR13: a move the card does not know is looked at by the engine first; it plays this again */
+       if(p.great&&(isMate||matchesLine||matchesAlso)){greatRight(ng,mv,played,matchesLine,isMate);return;}   /* LS45 */
+       if(isMate||matchesLine||matchesAlt2||matchesAlso){

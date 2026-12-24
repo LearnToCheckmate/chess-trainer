@@ -143,12 +143,16 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'STRAT','STRAT_TURN','turnOf','turnUci','turnAt','turnNode','kpkTable','KPK','kpkNow','kpkMen','kpkPlies','kpkLook','turnJudge','turnShow','turnKept',
   // batch 18 LS43 (gate 560): the list of chess words and the reader that finds them in a text, so the gate reads every use the app marks (no apostrophe here, gate 79 X1)
   'CHESS_WORDS','WORD_RE','wordSeen','wordMarks',
+  // batch 18 DR18 (gate 608): Look twice - what a slip is and a fine move that looks like one, the sentence of each, the ten of a round and what a round leaves behind (no apostrophe here, gate 79 X1)
+  'LOOK_N','LOOK_FEW','LOOK_SLIP','LOOK_CLEAR','LOOK_FINE','LOOK_FROM','LOOK_GAME','LOOK_KEEP','LOOK_SOON','LOOK_BUB','lookV','lookGot','lookTake','lookName','lookBad','lookBait','lookFine','lookSteps','lookScan','LOOK_BTN','lookRead','lookHead','lookOrd','lookDeal','lookBegin','lookMark','lookLine','LOOK_K','LOOK_GAMES','lookTidy','lookLoad','lookSave','lookRow','lookOwnLoad','lookOwnSave','LOOK_READY','lookReady','LOOK_G','LOOK_V',
   // batch 18 DR15 and DR19 (gates 606 and 609): what a whole game says of a win that got away and of a level ending, the counts and the lists of both (no apostrophe here, gate 79 X1)
   'AWAY_LEAD','AWAY_RUN','AWAY_HOLD','AWAY_MIN','AWAY_GONE','AWAY_NEAR','END_SIDE','END_BOTH','END_LEVEL','END_MIN','AWAY_STOP','wholeKeep','awayTimed','awayCost','endMen','endFrom','wholeRead','awayRes','awayNew','awayTally','awayList','endTally','endList','evTxt','awayCard','endCard','awayRate','awayClock','awaySay','endSay','wholePicks','wholeIs','wholeSay','awayNum','halfNo','wholeRow',
   // batch 18 DR16 and DR19 (gates 607 and 609): a win that got away and a level ending played again - how a try stands, the move that did it, what is dealt today, what a finished one leaves behind, and the words (no apostrophe here, gate 79 X1)
   'insufficientMaterial','deadPosition','repKey','TRY_SET','TRY_GONE','TRY_SAFE','TRY_RUN','TRY_LOST','TRY_LEVEL','TRY_HOLD','tryKey','tryId','tryDraw','tryQueens','tryEnd','tryFault','tryBack','tryDeal','tryMark','TRY_DEPTH','TRY_NODES','TRY_DEEP','TRY_WARN','TRY_SAME','TRY_HEAD','tryMan','trySide','trySan','tryDid','tryDay','tryAsk','tryGoal','tryOn','tryPawns','tryWhy','tryIdea','TRY_DRAW','tryLost','trySlip','tryTold','TRY_RED','tryLong','tryDoor','tryNone','tryEndTxt',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
-  'pieceOf','pieceGone'];
+  'pieceOf','pieceGone',
+  // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
+  'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

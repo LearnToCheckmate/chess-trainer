@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7350,7 +7350,7 @@
+@@ -7353,7 +7353,7 @@
    if(kind!=='endings'){const bs=bm?spotSan(x.g,bm):'',idea=bm?tryIdea(x.g,bm,at,Math.floor(e.ply/2)+1):'';let a=!bs?'':first&&first!==bs?'The best first move was '+bs+(idea?': it '+idea:'')+'.':idea?bs+' '+idea+'.':'The move to find was '+bs+'.';
      const h='Won. '+a,more=why&&x.san!==bs?'In your game you played '+x.san+'. It '+why+'.':'';return {...(h.length<=TRY_HEAD?{head:h.trim(),a:more}:{head:'Won.',a:a+(more?' '+more:'')}),z:n+' of '+N+' won so far'};}
    const o={head:end.by==='before'?'You have done this one.':end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.',z:n+' of '+N+' done so far'},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};

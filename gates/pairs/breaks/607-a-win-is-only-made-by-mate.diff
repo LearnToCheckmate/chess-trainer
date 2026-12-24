@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7281,7 +7281,6 @@
+@@ -7282,7 +7282,6 @@
  function tryEnd(P,S,side,kind){const n=P.length,g=P[n-1],s=S[n-1],win=kind!=='endings';if(n<2)return null;if(getStatus(g)==='checkmate')return g.turn===side?{k:'lost',by:'mated'}:{k:'won',by:'mate'};
    const d=tryDraw(P);if(d)return {k:win?'drawn':'held',by:d};if(typeof s!=='number')return null;
    if(win?s<TRY_GONE:s<=-TRY_LOST)return {k:'lost',by:'lead'};
--  if(s>=TRY_SAFE&&tryQueens(g,side)>tryQueens(g,opp(side)))return {k:'won',by:'queen'};
+-  const more=(x)=>tryQueens(x,side)-tryQueens(x,opp(side));if(s>=TRY_SAFE&&more(g)>Math.max(0,more(P[0])))return {k:'won',by:'queen'};
    if(n>TRY_RUN&&S.slice(-TRY_RUN).every(x=>typeof x==='number'&&x>=TRY_SAFE))return {k:'won',by:'safe'};
    if(!win&&g.turn===side&&Math.abs(s)<=TRY_LEVEL&&P.filter((x,i)=>i>0&&x.turn!==side).length>=TRY_HOLD)return {k:'held',by:'moves'};
    return null;}
