@@ -9,7 +9,7 @@
 //   <dir>/docs/chesscom-review-<gameId>-read-2026-11-04.json        one game read move by move on 4 Nov
 // Nothing is written to the tracker and nothing here is an engine run. The snapshot itself is not committed (it carries
 // browser and device notes this note has no use for), and neither is readings.json, the extract every table is made from: it is
-// a list of his games with the players' names, and the repository is public.
+// a list of his games with the players' names, so it stays out of the repository.
 'use strict';
 const fs = require('fs'), path = require('path');
 const RAW = process.env.RV3_RAW;

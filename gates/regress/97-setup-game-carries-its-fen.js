@@ -9,8 +9,10 @@
 // initial position and failed at move 1, and the copied text could not be pasted back anywhere. Now the start FEN rides in [SetUp "1"]
 // [FEN "..."] and the moves are numbered from that position's own move number.
 //
-// WHAT IT ASSERTS, at kunal761, a vs-Computer game started through the board-scan route (gate 55's scanInto: the scan returns FEN0, a
-// position White plays at move 3), one move by the player and Pip's reply:
+// WHAT IT ASSERTS, at kunal761, a vs-Computer game from FEN0, a position White plays at move 3 (the app's own record of such a game, opened
+// from Home: gates/drive/kept.js from), one move by the player and Pip's reply:
+// RE-KEYED batch 18 SC5: the game was started through the board scan, whose doubled answer carried the move's number. A photo cannot say it, so
+// a scanned game starts at move 1 (gate 371 TC-PL8-c holds that) and this gate's games come from the record that keeps the number.
 //  (a) TC-PL-069a COPY (data-ct moves-copy, in the More sheet in play; navigator.clipboard.writeText is captured): the text carries [FEN "FEN0"] and begins its moves
 //      at "3. ", the position's own number - not "1. ".
 //  (b) TC-PL-069b ANALYZE (data-ct moves-analyze): the analysis of the two plies is reached - the review's move strip shows the player's
@@ -27,30 +29,17 @@
 // CONTROL-RECORD: 8d5936c9 2026-12-08 total=14 red=2 scope=trial:95e81612cfec how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) back-fill from the grading machine (gates/pairs/jobs/a-game-played-from-a-set-up-position-is-reviewed-and-copied-without-a-fen-header-so-review-fails-at-move-1-2026-11-07.json): break moves-are-numbered-from-one, the FEN rides in but the copied moves are numbered from 1 ('1. Bc4') instead of the position's own move number - situation kunal761
 // CONTROL-RECORD: 8d5936c9 2026-12-08 total=14 red=1 scope=trial:4d2c87c060aa how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) back-fill from the grading machine (gates/pairs/jobs/a-game-played-from-a-set-up-position-is-reviewed-and-copied-without-a-fen-header-so-review-fails-at-move-1-2026-11-07.json): break black-to-move-is-numbered-as-white, the side to move in the FEN is ignored, so a game from a Black-to-move position is copied as '3. Nf6 Qe2' - only the Black arm (TC-R398) can see it - situation kunal761
 const L=require('../lib');const P=require('../drive/play');
-const zlib=require('zlib');
-function png8(){const w=8,h=8,raw=Buffer.alloc(h*(1+w*3));for(let y=0;y<h;y++){raw[y*(1+w*3)]=0;for(let x=0;x<w*3;x++)raw[y*(1+w*3)+1+x]=((x+y)%2)?200:40;}
-  const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);T[n]=c>>>0;}
-  const crc=(buf)=>{let c=0xffffffff;for(let i=0;i<buf.length;i++)c=T[(c^buf[i])&0xff]^(c>>>8);return (c^0xffffffff)>>>0;};
-  const chunk=(type,data)=>{const len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const td=Buffer.concat([Buffer.from(type,'ascii'),data]);const cr=Buffer.alloc(4);cr.writeUInt32BE(crc(td),0);return Buffer.concat([len,td,cr]);};
-  const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=2;
-  return Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);}
 const FEN0='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
 const FENB='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';   // #553 B3: Black to move at 3
 const GEO=process.env.CT_G97_GEO||'kunal761';
-/* batch 13 (jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18): the scan route now runs through
-   Check the board and its two questions (gates/drive/scan.js); the board is taken as read and White - FEN0's side to move - both moves
-   next and is the player, so the game starts from FEN0 itself, move counters and all, as it did from the sheet's Play this position. */
-async function startFromFen(b,fen,side){fen=fen||FEN0;side=side||'w';
-  const st=await require('../drive/scan').through(b,{fen,turn:side,side,kind:'Play',settle:1600});
-  if(st!=='ok')throw new Error('the scan route did not start a game: '+st);
-}
+const K=require('../drive/kept');
 const errOnScreen=(b)=>b.page.evaluate(()=>/could not|couldn.t|illegal|Not a legal|failed/i.test(document.getElementById('root').innerText));
 
 L.run(async()=>{
   for(const arm of ['copy','analyze','review','copy-black','review-black']){
     const tag=GEO+' '+arm+': ';const black=/black$/.test(arm);
-    const b=await L.launch(L.geoOpts({geo:GEO,name:'setupfen-'+arm+'-'+GEO,store:{ct_pool:'3'}}));await b.open();
-    let ok=true;try{await startFromFen(b,black?FENB:FEN0,black?'b':'w');}catch(e){ok=false;L.say(false,tag+(black?'TC-R398':'TC-PL-069')+' the game was started from the scanned position',String(e).slice(0,160));}
+    const b=await L.launch(L.geoOpts({geo:GEO,name:'setupfen-'+arm+'-'+GEO,store:{ct_pool:'3',[K.KEY]:K.from(black?FENB:FEN0,{pc:black?'b':'w'})}}));await b.open();
+    let ok=true;try{await K.tapRow(b,1200);}catch(e){ok=false;L.say(false,tag+(black?'TC-R398':'TC-PL-069')+' the game from the set-up position was opened from Home',String(e).slice(0,160));}
     if(ok&&black){
       // TC-R398: the player is Black and moves first; Nf6 and Pip's reply
       await b.move('g8','f6',0);await P.waitPlies(b,2,20000);await b.settle(600);

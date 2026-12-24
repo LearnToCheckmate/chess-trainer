@@ -753,7 +753,7 @@ L.run(async()=>{try{
   //
   // THE HARNESS TRAP, which is what the lane actually reported: a stored row shows no verdict at all unless
   // ct_ccuser is seeded, because that is how the code works out which side you were. Seed it and the row reads
-  // "WON vs mr_dhanzzxnsx".
+  // "WON vs sandycoldmoss".
   //
   // THE APP FINDING, measured on #382: gameInfo's loss vocabulary listed 'lose' - Chess.com's real code, handled
   // correctly - but not 'loss'. A row carrying 'loss' fell through to DRAW and reported a lost game as a draw,
@@ -768,16 +768,16 @@ L.run(async()=>{try{
         localStorage.setItem('ct_ccuser','jsmiller1112');
         localStorage.setItem('ct_accts',JSON.stringify(['cc:jsmiller1112']));
         localStorage.setItem('ct_acctgames',JSON.stringify({'cc:jsmiller1112':[
-          {src:'cc',white:'jsmiller1112',black:'mr_dhanzzxnsx',wr:wr,pgn:'[White "jsmiller1112"] [Black "mr_dhanzzxnsx"] 1. e4 e5 *',end:1757000000}]}));
+          {src:'cc',white:'jsmiller1112',black:'sandycoldmoss',wr:wr,pgn:'[White "jsmiller1112"] [Black "sandycoldmoss"] 1. e4 e5 *',end:1757000000}]}));
       },wr);
       await b3.open();
       await b3.tile('Review');await b3.settle(700);
       const row=await b3.page.evaluate(()=>{const t=(document.getElementById('root').innerText||'').replace(/\s+/g,' ');
         // batch 13 re-pin (df0a8230, the three row game card, decisions/the-game-card-has-three-rows-...-2026-11-15): the
         // card's row 1 is the names (opponent, "vs", your account) and its result box opens row 2, so the verdict now
-        // FOLLOWS the opponent's name ("mr_dhanzzxnsx vs Chess.com WON"). The same 30-character window, the other order;
+        // FOLLOWS the opponent's name ("sandycoldmoss vs Chess.com WON"). The same 30-character window, the other order;
         // the verdict word is returned first so the ^want test below is unchanged.
-        const m=t.match(/mr_dhanzzxnsx[^|]{0,30}?\b(WON|LOST|DRAW|DREW)\b/i);return m?m[1]+' ('+m[0].trim()+')':'no verdict row';});
+        const m=t.match(/sandycoldmoss[^|]{0,30}?\b(WON|LOST|DRAW|DREW)\b/i);return m?m[1]+' ('+m[0].trim()+')':'no verdict row';});
       L.say(new RegExp('^'+want,'i').test(row),'TC-R04 a stored game with wr="'+wr+'" reads '+want+' (seeding ct_ccuser is what makes the verdict appear at all)',row);
     }
     await b3.close();

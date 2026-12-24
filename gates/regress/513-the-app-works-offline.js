@@ -11,7 +11,7 @@
 //
 // WHY [batch 18, jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23; his word of Wed 23 Dec 2026 to add what can be built now for the website and the two stores]: after one
 // open with a connection the app has to work with none, and the parts that cannot must say so in one line instead of waiting. Found on the tree before: a signed-in player who opened the app
-// with no connection stayed signed out until he opened it again; Friends, Play nearby, Tournaments, an online game and a scan asked him to sign in, or waited; and a phone that shows a
+// with no connection stayed signed out until he opened it again; Friends, Play nearby, Tournaments, an online game and a scan (read by a service then; by the phone itself since SC5) asked him to sign in, or waited; and a phone that shows a
 // signal and gets nothing through kept every one of them busy for as long as he looked.
 //  TC-WB12a PRECONDITION one open with a connection keeps the app, the engine and the pages; then, with none, the app opens again and nothing of it comes from the network.
 //  TC-WB12b Home is drawn, with its four ways in.
@@ -20,7 +20,7 @@
 //  TC-WB12e every motif and every idea of Tactics & strategy, and a card of the mistakes drill, solved.
 //  TC-WB12f a game against Viktor, who plays with Stockfish: he answers, and nothing says the engine is missing.
 //  TC-WB12g a pasted game and a stored one are reviewed, both graded by Stockfish.
-//  TC-WB12h fetching games, friends (and Play nearby and Tournaments beside them), online games, a scan and signing in each say within 3 s, in one line, that they need a connection, and
+//  TC-WB12h fetching games, friends (and Play nearby and Tournaments beside them), online games and signing in each say within 3 s, in one line, that they need a connection, and
 //           offer Try again; the line and its buttons are whole on the screen, a button to tap 44 or more; and nothing is still waiting afterwards.
 //  TC-WB12i Try again with still no connection says so, so the tap is not dead.
 //  TC-WB12j back online, with nothing opened again: the lines are gone, his new games come, the account on this device is signed in by itself, and Try again opens what the tap was for.
@@ -156,7 +156,9 @@ const blocks={
       try{await newGame(b);}catch(e){L.note(T+'New game: '+one(e));}
       for(const [k,what,w] of [['friends','Friends',/^Friends need/],['nearby','Play nearby',/^Play nearby needs/],['tourney','Tournaments',/^Tournaments need/]]){await part(b,T,what,()=>PL.tapBtn(b,TILE[k],0),w);
         if(k==='friends'){let r=null;try{await b.tapCt('net-ask-again',300);r=await read(b,...SHEET);}catch(e){}L.say(!!r&&/Still no connection/.test(r.t),T+'TC-WB12i Try again on it with still no connection says so ("'+(r?r.t.slice(0,90):'nothing')+'")',r);if(geo!=='se')await b.shot('557-wb12-friends-'+geo).catch(()=>{});}await shut(b);}
-      for(const [ct,what] of [['scan-camera','Scan with the camera'],['scan-upload','A photo to scan']]){await part(b,T,what,()=>b.tapCt(ct,0),/^Scanning a board needs/);await shut(b);}
+      // RE-KEYED batch 18 SC5: the phone reads the photo itself, so a scan needs no connection (but once, for its reader's file: gate 580 TC-SC5o and p) - each button asks for a picture at the first tap
+      for(const [ct,what,i] of [['scan-camera','Scan with the camera',0],['scan-upload','A photo to scan',1]]){let r=null,n=-1;try{await b.page.evaluate((i)=>{window.__pick=0;const x=document.querySelectorAll('input[type=file]')[i];if(x)x.click=()=>{window.__pick++;};},i);await b.tapCt(ct,400);n=await b.page.evaluate(()=>window.__pick);r=await read(b,...SHEET);}catch(e){L.note(T+what+': '+one(e));}
+        const t=(await body(b)).replace(/\s+/g,' ');L.say(n===1&&!r&&!/Scanning a board needs/.test(t),T+'TC-WB12h '+what+' needs no connection: the tap asks for a picture at once, and no line asks for one ('+n+' asked'+(r?'; "'+r.t.slice(0,80)+'"':'')+')',{n,r:r&&r.t});await shut(b);}
       let box='';try{await PL.tapBtn(b,/^Online$/,250);box=await body(b);}catch(e){box=one(e);}L.say(/You are offline\. Online games need a connection\./.test(box.replace(/\s+/g,' ')),T+'TC-WB12h choosing Online says it at once on the New game sheet',box.replace(/\s+/g,' ').slice(0,160));
       await part(b,T,'An online game',()=>b.tapCt('setup-start',0),/^Online games need/);await shut(b);
       try{await account(b);}catch(e){L.note(T+'account: '+one(e));}await part(b,T,'Signing in',()=>google(b),/^You are offline\. Signing in needs/,['[data-ct="signin-err"]','[data-ct="signin-again"]']);if(geo==='kunal761')await b.shot('557-wb12-signin-kunal761').catch(()=>{});

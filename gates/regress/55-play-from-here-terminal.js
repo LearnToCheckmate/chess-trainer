@@ -107,8 +107,7 @@ const cells=(b)=>b.page.evaluate(()=>{const els=[...document.querySelectorAll('d
   const sq=[...best.children].filter(c=>Math.abs(c.getBoundingClientRect().width-bw/8)<1.5);if(sq.length!==64)return null;
   return sq.map(c=>{const im=c.querySelector('img');return h(im?(im.getAttribute('src')||''):'')+((c.innerText||'').replace(/[a-h1-8\s]/g,''));});});
 const same=(a,b)=>!!a&&!!b&&a.length===64&&b.length===64&&(a.join('|')===b.join('|')||a.join('|')===[...b].reverse().join('|'));
-// THE SCAN DOUBLE, the same seam gates/regress/28-scan-client.js uses (window.CTCloud._scanBoard is what the
-// deployed bridge assigns). Since #549 the review row refuses BEFORE the setup sheet, so the committer guard - which
+// THE SCAN DOUBLE is gates/drive/scan.js's (the phone's own reader is doubled, batch 18 SC5). Since #549 the review row refuses BEFORE the setup sheet, so the committer guard - which
 // stays, as the defence for the scan route - is reached here the only way a player still can: a scan that reads a
 // finished position.
 const FEN={mate:'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',stalemate:'5bnr/4p1pq/4Qpkr/7p/7P/4P3/PPPP1PP1/RNB1KBNR b KQ - 2 10'};

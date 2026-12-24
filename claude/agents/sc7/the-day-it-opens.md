@@ -13,8 +13,8 @@ For the build, after his steps 1 to 8 (his-steps.md) and after the twenty answer
 
 ## The privacy page (`node store/pages/check.js` names each one that no longer holds)
 2. `ask-shut` goes. `ask-who` begins the part.
-3. `short-ai` becomes two lines: Photo to board is the developer's own account's alone; Ask why sends a question and the game's moves to Claude, an
-   AI made by Anthropic, for players who say they are 18 or older.
+3. `short-ai` becomes: Ask why sends a question and the game's moves to Claude, an AI made by Anthropic, for players who say they are 18 or older.
+   (Photo to board has a line of its own since SC5, `short-photo`.)
 4. `only-askwhy` loses "Ask why is on the developer's own account only for now."
 5. `cnt-what` says that questions are counted again.
 6. `svc-protect` names Anthropic beside Firebase and Stripe. That sentence rests on his word: he accepts Anthropic's Commercial Terms when he makes

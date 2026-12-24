@@ -106,7 +106,7 @@ async function launch(geo,name,store){const b=await L.launch({geo,name:'pl11-'+n
 // a 1 minute game against `bot` from a scanned position (gates/drive/scan.js: the sheet's own clock and opponent go with it)
 async function scanGame(b,bot,fen,side){
   await P.states['setup-clock'](b);if(bot)await P.pickBot(b,bot);await P.scrollSheetTop(b);await S.signIn(b);await b.settle(250);
-  await S.stub(b,[{ok:true,fen}]);await b.page.locator('input[type=file]').nth(1).setInputFiles({name:'board.png',mimeType:'image/png',buffer:S.png8()});
+  await S.stub(b,{fen});await S.feed(b);   // RE-KEYED batch 18 SC5: the phone reads the picture itself (gates/drive/scan.js)
   await until(b,6000,()=>S.check(b));
   if(!(await S.check(b)))return 'no check screen';
   const n=await S.next(b);if(n!=='ok')return 'next '+n;

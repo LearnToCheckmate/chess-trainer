@@ -1,4 +1,4 @@
-# This repository is public. The key that signs the app must never be in it.
+# The key that signs the app must never be in this repository.
 *.keystore
 *.jks
 *.p12

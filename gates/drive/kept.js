@@ -7,6 +7,9 @@
 //   await K.reopen(b,3000);                            // the app closed for 3 seconds (the page goes away, as closing does) and opened again
 //   const r=await K.row(b);                            // Home's row: {say, clock, x, y, w, h, cut, pt}, or null
 //   await K.tapRow(b); K.same(s0,await K.seen(b));     // the same position, moves, way round, players and strength
+//   L.launch({...,store:{ct_pool:'3',[K.KEY]:K.from(FEN,{opp:'computer',pc:'w'})}}); await b.open(); await K.tapRow(b);
+//                                                      // A GAME FROM A CHOSEN POSITION THAT KEEPS ITS MOVE'S NUMBER: the record the app writes of such a game, there before
+//                                                      // the app opens. A photo cannot say the number, so a scanned game starts at move 1 (batch 18 SC5).
 //
 // THE ROW IS FOUND BY THE WORDS IT STARTS WITH, not by its hook, so a bundle that keeps nothing reads as no row rather than as a missing selector.
 'use strict';
@@ -40,8 +43,9 @@ async function closeApp(b,ms){await b.page.goto('about:blank');await b.settle(ms
 async function reopen(b,ms){await closeApp(b,ms);await b.open();await b.settle(300);}
 async function goHome(b){await b.tapCt('play-home',450);}
 async function newGame(b){await b.tile('Play');await b.settle(500);}
+const from=(fen,o)=>({v:1,id:'set-up',at:1,opp:'computer',pc:'w',elo:500,bot:'pip',tc:null,clk:null,start:fen,began:false,mv:[],fen:fen.split(' ').slice(0,4).join(' ')+' 0 1',...(o||{})});   // the position's own field ends in '0 1' whatever the start says: chess.jsx toFEN
 async function clockGame(b,o){ // a game started on the sheet: o.bot | o.pp, o.time, o.black, o.coach
   if(o.pp){await P.states['setup-passplay'](b);if(o.time)await P.selectTime(b,o.time);}
   else{await P.states['setup'](b);if(o.bot)await P.pickBot(b,o.bot);if(o.time)await P.selectTime(b,o.time);if(o.black)await P.tapBtn(b,/^Black$/,200);if(o.coach)await P.tapBtn(b,/^Coach mode/,250);}
   await P.scrollSheetTop(b);await P.tapStart(b,700);await P.ensureMovesShown(b);}
-module.exports={KEY,ROW,row,tapRow,resumeTxt,tapResume,rec,seen,secs,same,diff,until,nMoves,closeApp,reopen,goHome,newGame,clockGame};
+module.exports={KEY,ROW,row,tapRow,resumeTxt,tapResume,rec,seen,secs,same,diff,until,nMoves,closeApp,reopen,goHome,newGame,clockGame,from};

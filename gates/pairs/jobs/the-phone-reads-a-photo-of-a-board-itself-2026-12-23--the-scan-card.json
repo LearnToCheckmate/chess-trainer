@@ -1,0 +1,49 @@
+{
+ "job": "the-phone-reads-a-photo-of-a-board-itself-2026-12-23--the-scan-card",
+ "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): New game's scan card while the phone's reader is fetched, and what it says when it cannot be. Gate 28 at 375x761 and 320x568, signed out, with the reader's file held back, refused, answered with an error page and then let through, and with a file that is no picture. NOT COVERED: a real slow line, the phone's own photo sheet, the reading itself (gate 580).",
+ "gate": "gates/regress/28-scan-client.js",
+ "checks": [
+  "^(kunal761|se) TC-SC-0(0[1-9]|1[0-2]|6[0-6]) "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-row-is-not-held",
+   "patch": "breaks/28-the-row-is-not-held.diff",
+   "why": "the row under the two buttons is only as tall as what stands in it, so the sheet moves when a scan starts",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  },
+  {
+   "name": "a-refused-reader-says-nothing",
+   "patch": "breaks/28-a-refused-reader-says-nothing.diff",
+   "why": "the reader's file does not come and the card goes quiet: no word of what went wrong or what to do",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  },
+  {
+   "name": "a-refused-reader-is-never-asked-again",
+   "patch": "breaks/28-a-refused-reader-is-never-asked-again.diff",
+   "why": "a file that was refused once is remembered as refused, so the next picture fails too until the app is opened again",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

@@ -1,9 +1,9 @@
 {
  "job": "the-phone-reads-a-photo-of-a-board-itself-2026-12-23",
- "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): Photo to board is read on the phone, with no outside service. Gate 580 reads the reader's own file and its record of figures in node, the service worker in node, and the app with the switch SCAN_PHONE on (ct_scanphone): signed out and signed in as a player at 375x761, with and with no connection, and the two screens at four sizes, on pictures it takes itself (gates/drive/boardcam.js).",
+ "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): Photo to board is read on the phone, with no outside service. Gate 580 reads the reader's own file and its record of figures in node, the service worker in node, and the app: signed out and signed in as a player at 375x761, with and with no connection, and the two screens at four sizes, on pictures it takes itself (gates/drive/boardcam.js).",
  "gate": "gates/regress/580-the-phone-reads-a-photo-of-a-board.js",
  "checks": [
-  "TC-SC5[a-s] "
+  "TC-SC5[a-t] "
  ],
  "build": "auto",
  "situations": [
@@ -21,7 +21,7 @@
   },
   {
    "name": "no connection",
-   "match": "^kunal761 TC-SC5[op] "
+   "match": "^kunal761 TC-SC5[opt] "
   },
   {
    "name": "signed in",
@@ -72,6 +72,14 @@
    "why": "Check the board no longer marks the squares the reader is not sure of",
    "mustFailIn": [
     "the screens"
+   ]
+  },
+  {
+   "name": "a-late-picture-opens-over-home",
+   "patch": "breaks/580-a-late-picture-opens-over-home.diff",
+   "why": "the first scan waits for the reader's file; the player left New game meanwhile, and the frame screen opens over the page or the game he went to",
+   "mustFailIn": [
+    "no connection"
    ]
   }
  ]

@@ -142,7 +142,7 @@ Kunal played as White, so the app would never grade it when the colour is known.
 
 ## Work item 1 — the position, as far as the data allows
 
-**The PGN of `Kunal2023 vs abdallah050195` is not in this project.** Not in `answerkey` (sixteen rows,
+**The PGN of `Kunal vs sandycalmlake9` is not in this project.** Not in `answerkey` (sixteen rows,
 no such opponent) and not in `docs/benchmark-answerkey-7-pgn` (seven games, all other opponents). So
 work item 1 as written — "replay to ply 44" — **could not be done**, and is not reported as done.
 
@@ -252,7 +252,7 @@ measured instances, on one position read off a screenshot.
 - **`maxLoose` excludes the king; shipped M0 does not.** So "M0 is exactly C1 restricted to the landing
   square" is false for king moves. Unreachable in practice — `seeSq` on a legal king destination is 0 —
   but the published equivalence is not quite the one implemented.
-- **The PGN of Kunal's game vs abdallah050195.** Not in this project; the position is the job's own
+- **The PGN of Kunal's game vs sandycalmlake9.** Not in this project; the position is the job's own
   transcription of a screenshot. The *board claim* is confirmed mechanically; the *move* is not replayed.
 - **The three chess.com Brilliants with no PGN** (174087094684, 174137371866, 174294340246). Their rows
   say in terms that the ply was not identified.

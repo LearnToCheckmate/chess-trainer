@@ -230,7 +230,6 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       handleClaim:function(h,how){ return this._handleClaim ? this._handleClaim(h,how) : this._late('_handleClaim',[h,how]); },   /* ON9: how = {auto:true} for a claim the app makes by itself */
       handleResolve:function(h){ return this._handleResolve ? this._handleResolve(h) : this._late('_handleResolve',[h]); },
       handlesOf:function(uids){ return this._handlesOf ? this._handlesOf(uids) : this._late('_handlesOf',[uids]); },
-      scanBoard:function(img){ return this._scanBoard ? this._scanBoard(img) : this._late('_scanBoard',[img]); },
       askWhy:function(d){ return this._askWhy ? this._askWhy(d) : this._late('_askWhy',[d]); },   /* #555 B2 job 37: Review's Ask why sheet */
       /* #555 B2 (job 51, NOT LIVE: chess.jsx offers the server review only with SRV_REVIEW on, and the functions run only with SERVER_REVIEW 'on'):
          start a server review ({pgn, lv, title} -> {jobId}), stop one, watch one's document (progress, status, result), and ask for the
@@ -748,8 +747,6 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const out={}; for(let i=0;i<ids.length;i+=10){ const sn=_fromMem(await getDocs(query(collection(db,'usernames'),where('uid','in',ids.slice(i,i+10)))));   /* ON9: not from memory */
           sn.forEach(function(d){ const x=d.data()||{}; if(typeof x.uid==='string'&&_hOk(d.id)) out[x.uid]=d.id; }); }
         return out; };
-      // ---- Photo to board (calls a deployed Cloud Function 'scanBoard' that returns a FEN) ----
-      C._scanBoard=async function(imgB64){ const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard',{timeout:160000}); /* #554: waits as long as the function may run (150 s) plus room; Firebase's default is 70 s */ const r=await call({ image:imgB64 }); return (r&&r.data)||null; };
       // ---- Ask why (#555 B2 job 37): Review's Ask why sheet calls the Cloud Function 'askWhy', which Kunal deploys; it answers {answer} ----
       C._askWhy=async function(d){ const fns=getFunctions(app); const call=httpsCallable(fns,'askWhy',{timeout:70000}); /* the function stops at 60 s */ const r=await call(d); return (r&&r.data)||null; };
       // ---- Server reviews (#555 B2 job 51, NOT LIVE; functions/reviewjob.js) ----

@@ -1,6 +1,6 @@
 # RV3: what moves chess.com's Blunder count on a stored review
 
-Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurement and a note: nothing in the app and nothing under `gates/` is changed. Dates are New York days, so the tracker's "27 Sep re-harvest" is the evening of 26 Sep here and the "10 Nov" reading is 8:45pm that evening. A "re-grade" below means chess.com showing different grades for the same finished game. A game goes by a number ("game 7" is the 7th of the 42 saved reviews, in the order of their chess.com numbers), with no names; the lists game by game are not kept in the public repository.
+Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurement and a note: nothing in the app and nothing under `gates/` is changed. Dates are New York days, so the tracker's "27 Sep re-harvest" is the evening of 26 Sep here and the "10 Nov" reading is 8:45pm that evening. A "re-grade" below means chess.com showing different grades for the same finished game. A game goes by a number ("game 7" is the 7th of the 42 saved reviews, in the order of their chess.com numbers), with no names; the lists game by game are not kept in the repository.
 
 ## In short
 
@@ -132,7 +132,7 @@ The Blunder count moved on 20 of the 41, and stood still on 21.
 
 ## Where the numbers come from
 
-The scripts are in `claude/agents/rv3/`; nothing here runs an engine or a browser. The files they write (`readings.json`, `moves42.tsv`, `out/`) are lists of his games with the players' names, so the public repository keeps the tables of totals only: `out/totals-summary.txt` and `out/totals-moves.txt`.
+The scripts are in `claude/agents/rv3/`; nothing here runs an engine or a browser. The files they write (`readings.json`, `moves42.tsv`, `out/`) are lists of his games with the players' names, so the repository keeps the tables of totals only: `out/totals-summary.txt` and `out/totals-moves.txt`.
 
 - `extract.js` reads a read-only snapshot of the tracker (artifact 5326ERvZCZ5tEYRkPavPTF: the whole `answerkey` collection, 67 documents, and the two docs in section 1, taken 23 Dec 2026 at 3:19am ET) and writes `readings.json`, every reading of every game. The founding game's prose-only readings are typed in from the two flags it names.
 - `moves42.js` writes `moves42.tsv`: the 42 saved-review games move by move, chess.com's 10 Nov grade beside the app's Quick numbers, from BR11's search of those games on the app's own cadence (`claude/agents/brilliant/br11/out/app16.jsonl`, graded by the shipped `sfGradePly`, `chess.jsx` md5 `90b6edc098ae`).
