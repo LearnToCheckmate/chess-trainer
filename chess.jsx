@@ -8740,6 +8740,8 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   /* the white bubble */
   U+'[data-mvb] [data-ct$="-head"]{font-size:18px!important;line-height:24px!important}',
   U+'[data-mvb] .ct-bubscroll{font-size:17px!important;line-height:23px!important}',
+  /* batch 18 PZ26: In your head has the column First steps has */
+  ct('head-bar')+'{height:'+PS_T+'px!important;margin:'+PS_TOP_CSS+' 0 '+PS_GAP+'px!important}'+U+'[data-ct="head-bar"]>[data-ct="top-title"]{line-height:'+PS_T+'px!important}'+ct('head-land')+'{column-gap:14px!important}'+ct('head-row')+'{height:'+R+'}'+ct('head-foot')+'{padding-bottom:0!important;margin-bottom:'+PS_FOOT_CSS+'!important}',
   /* LY40: Review's list is where he taps a move now that the one line strip (44 to a finger) is not drawn beside it, so under a finger its rows and the two buttons over it are 44
      tall; a computer's mouse keeps the closer rows of his picture */
   '@media (pointer:coarse){'+ct('rev-list-row')+'{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:44px!important}'+U+'[data-ct="rev-list-switch"]>button{min-height:44px!important}}',
@@ -10030,7 +10032,7 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
     const s=sqAt?sqAt():null;const q=el.getBoundingClientRect();
     if(s&&side)ty=Math.round(mvTailTop(q.height,s.y-q.top,MVB_TAIL));
     if(s&&!side)tx=Math.round(Math.max(20,Math.min(q.width-20,s.x-q.left)));
-    const t=txtRef.current;let th=null;if(t){const cs=getComputedStyle(t),pt=parseFloat(cs.paddingTop)||0,ln=parseFloat(cs.lineHeight)||MVB_LN,av=room-(el.offsetHeight-t.offsetHeight);if(t.scrollHeight>av+1)th=Math.round((Math.max(1,Math.floor((av-pt)/ln))*ln+pt)*10)/10;}   /* longer than the room: whole lines only (#549's rule for the solved box, amber-549-pz-verdict-whole-lines), the rest one scroll away under the fade */
+    const t=txtRef.current;let th=null;if(t){const cs=getComputedStyle(t),pt=parseFloat(cs.paddingTop)||0,ln=parseFloat(cs.lineHeight)||MVB_LN,c2=bare&&!side?getComputedStyle(el):null,av=room-(c2?(parseFloat(c2.paddingTop)||0)+(parseFloat(c2.paddingBottom)||0)+el.firstElementChild.offsetHeight:el.offsetHeight-t.offsetHeight);   /* bare: the box fills its room whatever stands in it, so what is not text is counted by itself */if(t.scrollHeight>av+1)th=Math.round((Math.max(1,Math.floor((av-pt)/ln))*ln+pt)*10)/10;}   /* longer than the room: whole lines only (#549's rule for the solved box, amber-549-pz-verdict-whole-lines), the rest one scroll away under the fade */
     if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
     const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
   const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */
@@ -10955,7 +10957,7 @@ function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt
   told.forEach(({m})=>{if(m.epCap)gone(rc2sq(m.fr,m.tc));go(rc2sq(m.fr,m.fc),rc2sq(m.tr,m.tc));if(m.castle)go(rc2sq(m.tr,m.castle==='K'?7:0),rc2sq(m.tr,m.castle==='K'?5:3));});return {at,lost,org};}
 /* a move said in words, with the man and both squares */
 function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),chk=st==='checkmate'?', checkmate':st==='check'?', check':'';
-  if(m.castle)return 'castles '+(m.castle==='K'?'kingside':'queenside')+chk;
+  if(m.castle)return 'castles, king to '+rc2sq(m.tr,m.tc)+', rook to '+rc2sq(m.tr,m.castle==='K'?5:3)+chk;
   return PNAME[p.t]+' '+rc2sq(m.fr,m.fc)+(g.board[m.tr][m.tc]||m.epCap?' takes ':' to ')+rc2sq(m.tr,m.tc)+(m.epCap?' in passing':'')+(m.promo?', a new '+PNAME[m.promo]:'')+chk;}
 const headTold=(H)=>H.told.map(({g,m})=>(g.turn==='w'?'White: ':'Black: ')+headSay(g,m));
 const headMan=(H,p)=>(p.c===H.me?'your ':'their ')+PNAME[p.t];
@@ -10991,7 +10993,7 @@ function headCantSay(H,f,t){const g=H.g,p=fsAt(g,f),[r,c]=sq2rc(f),[tr,tc]=sq2rc
 const headAim=(H)=>{if(H.kind==='mate')return 'play the mate';const x=H.g.board[H.m.tr][H.m.tc];return 'win '+(fsMen(H.g,x.c,x.t).length>1?'a ':'the ')+PNAME[x.t];};
 const headAsk=(H)=>(H.me==='b'?'You are Black. ':'')+'Now '+headAim(H)+'.';
 /* a legal move of his that is not the one: why, off the same board, and the square he may have wrong */
-function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=makeMove(g,m),st=getStatus(g2),them=opp(H.me),x=fsAt(g,t),not='Not '+headSay(g,m).replace(/, check(mate)?$/,'')+'. ';
+function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=makeMove(g,m),st=getStatus(g2),them=opp(H.me),x=fsAt(g,t),not=m.castle?'Not castling. ':'Not '+headSay(g,m).replace(/, check(mate)?$/,'')+'. ';
   const back=getLegal(g2),caps=back.filter(o=>rc2sq(o.tr,o.tc)===t).map(o=>rc2sq(o.fr,o.fc)).filter((s,i,a)=>a.indexOf(s)===i),lose=caps.length?seeSq({...g2,turn:them},m.tr,m.tc,them)-(x?SEEVAL[x.t]||0:0):0;
   if(st==='stalemate')return {sq:t,txt:not+'That is stalemate, a draw.'};
   const seen=fsAt(H.g0,t);if(!x&&!m.epCap&&seen&&seen.c===them&&headLeft(H,t))return {sq:t,txt:not+headGone(H,t)};
@@ -11007,7 +11009,7 @@ const headOk=(H,m)=>{if(m.fr===H.m.fr&&m.fc===H.m.fc&&m.tr===H.m.tr&&m.tc===H.m.
 function headWhy(H,m){const g2=makeMove(H.g,m),t=rc2sq(m.tr,m.tc),p=g2.board[m.tr][m.tc],them=opp(H.me);
   if(getStatus(g2)==='checkmate'){const by=fsHit(g2,H.me,fsKing(g2,them));return by.length>1?'Two pieces give check at once, and the king has no square.':'The '+PNAME[fsAt(g2,by[0]).t]+' on '+by[0]+' cannot be taken and the king has no square.';}
   const x=H.g.board[m.tr][m.tc],by=getLegal(g2).some(o=>o.tr===m.tr&&o.tc===m.tc);if(!x)return 'It is as good as '+headSay(H.g,H.m).replace(/, check$/,'')+'.';   // a move the puzzle calls as good
-  return by?'If they take back, you have won a '+PNAME[x.t]+' for a '+PNAME[p.t]+'.':'Nothing can take your '+PNAME[p.t]+' on '+t+'.';}
+  return !by?'Nothing can take your '+PNAME[p.t]+' on '+t+'.':(SEEVAL[x.t]||0)-(SEEVAL[p.t]||0)>=2?'If they take back, you have won a '+PNAME[x.t]+' for a '+PNAME[p.t]+'.':'If they take back on '+t+', you take again.';}
 /* where the board stands upright: as on Puzzles (BOARD_AT, the screen's width), but with one row under it, so a short phone has the other row's room for the words - at 320 by 568 six lines over a board of
    the full width */
 const headBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8),row=6+8+ACT_H,cap=Math.max(176,Math.min(w,R-row-80)),most=R-cap-row,up=Math.max(62,Math.min(Math.floor(BOARD_AT-6-top),most));return {cap,up,row:padPage()?Math.max(44,Math.min(PAD_ROW,44+most-up)):44};};
@@ -11061,15 +11063,15 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
     </div>);});
   const board=(x)=>(<div ref={bRef} data-ct="head-board" data-at={X.at} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
   /* the words. While he follows the moves they stay on the page, and the last line is the question, the move he is making, or what was wrong */
-  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay=(colW<350?'The board stays. ':'The board stays as it is. ')+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
+  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay=colW<350?'The board stays. '+HEAD_WORD[n]+' moves:':'The board stays as it is. '+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
   const foot=X.bad?(<div data-ct="head-bad" style={{fontWeight:600,color:MVB_INK.bad}}>{X.bad.txt}</div>):(<div data-ct="head-ask" style={blue}>{X.to?'Your move: from '+X.sel+' to '+X.to:X.sel?'Your move: from '+X.sel+' to \u2026':X.lit?'The move is '+headSay(H.g,H.m).replace(/, check(mate)?$/,'')+'.':headAsk(H)}</div>);
   const list=told.map((t,k)=>(<div key={k} data-ct="head-move" style={{fontWeight:700,...(moving&&X.at===k+1?{color:MVB_INK.info}:null)}}>{t}</div>));
   const seen=X.st==='done'?(<><div data-ct="head-why">{'This is how the board looks now. '+headWhy(H,X.m)}</div>{X.news&&<div data-ct="head-news" style={{color:'#55565e',marginTop:4}}>{X.news}</div>}</>)
     :(X.st==='ask'&&X.looked)?(<><div>This is how the board looks now.</div>{foot}</>)
-    :(<div style={{display:'flex',flexDirection:'column',gap:n<4&&!X.bad?4:0,...long}}>{X.bad?foot:n<5&&X.st!=='run'&&<div data-ct="head-stay">{stay}</div>}<div>{list}</div>{X.st==='ask'&&!X.bad&&foot}</div>);
+    :(<div style={{display:'flex',flexDirection:'column',gap:n<4?4:0,...long}}>{X.bad?foot:(n<4||(n===4&&told.every(t=>t.length<37)))&&X.st!=='run'&&<div data-ct="head-stay">{stay}</div>}<div>{list}</div>{X.st==='ask'&&!X.bad&&foot}</div>);
   const mate=X.m&&getStatus(makeMove(H.g,X.m))==='checkmate',won=X.m&&H.g.board[X.m.tr][X.m.tc],head=(X.st==='run'||X.st==='done')?(mate?'Right, checkmate.':won?'Right, you win the '+PNAME[won.t]+'.':'Right.'):null;
   const topAt=()=>{const u=upRef.current,b=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="head-bar"]');return b?b.getBoundingClientRect().bottom+2:null;},botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="head-foot"]');return f?f.getBoundingClientRect().top-2:null;};
-  const bubble=(side)=>(<MvBubble key={n+':'+i+':'+X.st} ct="head-say" label="In your head" bare small={n===4||colW<350} ink="ok" head={head} side={side} z={6} topAt={side?undefined:topAt} botAt={botAt}>{seen}</MvBubble>);
+  const bubble=(side)=>(<MvBubble key={n+':'+i+':'+X.st} ct="head-say" label="In your head" bare small ink="ok" head={head} side={side} z={6} topAt={side?undefined:topAt} botAt={botAt}>{seen}</MvBubble>);
   const aloud=(<div role="status" aria-live="polite" style={SR_ONLY}>{X.bad?X.bad.txt:head||''}</div>);   /* the answer for a screen reader; the bubble itself is drawn anew each time */
   const word=(t)=>(<span data-navword="1" style={{fontSize:colW<330?13.5:15,fontWeight:800,lineHeight:1,whiteSpace:'nowrap'}}>{t}</span>),many=top>2;
   const count=(<><span data-ct="head-count-txt" style={{fontSize:pad?17:16,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{(i%HEAD_TEN+1)+' of '+HEAD_TEN}{many&&<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span>}</span><span data-ct="head-count-step" style={{fontSize:pad?13:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{n+' moves ahead'}</span></>);

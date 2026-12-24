@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 060d2bed..ad53902d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11035,3 +11035,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+   const show=()=>{const Y=R.current;if(Y.st!=='ask'||Y.to)return;if(Y.looked){put({lit:true,sel:null,bad:null});return;}put({st:'look',looked:true,sel:null,bad:null});play(n,()=>put({st:'ask'}));};
+-  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!Y.looked&&!had[k],c=headFound(had,n)+(new1?1:0);
++  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!had[k],c=headFound(had,n)+(new1?1:0);
+     const up=n<HEAD_TOP?HEAD_WORD[n+1].toLowerCase()+' moves ahead':'',opens=new1&&c===HEAD_TEN&&!!up,left=!!up&&c<HEAD_TEN,last=i%HEAD_TEN===HEAD_TEN-1;if(opens)upTo.current=n+1;

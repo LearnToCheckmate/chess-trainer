@@ -1,0 +1,63 @@
+{
+ "job": "see-the-board-in-your-head-2026-12-24",
+ "about": "Batch 18 PZ26, gate 613's page lines TC-PZ26l..z, on the bundle under test: the row on the Puzzles page, the layout at five sizes, six lines and more in the bubble, the board that stands still until the answer, the wrong answers, Show me, the steps, another phone, the day's two puzzles, the way back. WRITTEN 24 Dec 2026, NOT RUN: no test ran in a browser that day.",
+ "gate": "gates/regress/613-in-your-head-the-moves-come-in-words.js",
+ "checks": [
+  "TC-PZ26[l-z]"
+ ],
+ "env": {
+  "CT_G613_BLOCKS": "page"
+ },
+ "situations": [
+  {
+   "name": "his phone",
+   "env": {
+    "CT_G613_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "320x568",
+   "env": {
+    "CT_G613_GEOS": "se",
+    "CT_G613_PARTS": "door,look,six,play,show"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-runs-ahead-of-him",
+   "patch": "breaks/613-the-board-runs-ahead-of-him.diff",
+   "why": "the board shows the position after the moves from the start, so there is nothing to see in the head",
+   "mustFailIn": [
+    "his phone",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-look-counts-too",
+   "patch": "breaks/613-a-look-counts-too.diff",
+   "why": "a line he looked at counts toward the ten",
+   "mustFailIn": [
+    "his phone",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-step-is-shut-again-after-a-restart",
+   "patch": "breaks/613-a-step-is-shut-again-after-a-restart.diff",
+   "why": "what he found is not kept, so a step he opened is closed when the app starts again",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "six-moves-run-out-of-the-bubble",
+   "patch": "breaks/613-six-moves-run-out-of-the-bubble.diff",
+   "why": "six moves are set as large as two, so the question under them is out of the bubble on his phone",
+   "mustFailIn": [
+    "his phone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

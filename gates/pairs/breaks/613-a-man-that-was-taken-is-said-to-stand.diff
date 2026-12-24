@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 060d2bed..1406686d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10955,3 +10955,3 @@ function headLine(p,n){try{const all=[];p.sol.forEach((s,i)=>{all.push(s);if(i<p
+ function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt(g0,s)){at[s]=s;org[s]=s;}});
+-  const gone=(s)=>{const o=org[s];if(o){at[o]=null;lost[o]=s;delete org[s];}},go=(a,b)=>{gone(b);const o=org[a];delete org[a];org[b]=o;at[o]=b;};
++  const gone=(s)=>{const o=org[s];if(o){at[o]=null;lost[o]=s;delete org[s];}},go=(a,b)=>{const o=org[a];delete org[a];org[b]=o;at[o]=b;};
+   told.forEach(({m})=>{if(m.epCap)gone(rc2sq(m.fr,m.tc));go(rc2sq(m.fr,m.fc),rc2sq(m.tr,m.tc));if(m.castle)go(rc2sq(m.tr,m.castle==='K'?7:0),rc2sq(m.tr,m.castle==='K'?5:3));});return {at,lost,org};}

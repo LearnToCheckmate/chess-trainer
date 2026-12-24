@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 060d2bed..2cd9c63a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11055,3 +11055,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+   const cap=land?LB:pb.cap,sz=cap/8,lab=useBoardLab(bRef,sz),pad=land?padSidePage():padPage();if(!H)return null;
+-  const g=men(X.at),lm=lastOf(X.at),turned=H.me==='b',lit=X.lit?[rc2sq(H.m.fr,H.m.fc),rc2sq(H.m.tr,H.m.tc)]:[];
++  const g=men(Math.max(n,X.at)),lm=lastOf(X.at),turned=H.me==='b',lit=X.lit?[rc2sq(H.m.fr,H.m.fc),rc2sq(H.m.tr,H.m.tc)]:[];
+   const cells=Array.from({length:64},(_,k)=>{const r=turned?7-(k>>3):k>>3,c=turned?7-(k&7):k&7,s=rc2sq(r,c),lt=(r+c)%2===0,q=g.board[r][c],ls=!!lm&&((lm.fr===r&&lm.fc===c)||(lm.tr===r&&lm.tc===c)),fr=X.sel===s||X.to===s,li=lit.includes(s),bg=lt?light:dark;
