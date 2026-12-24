@@ -5,7 +5,7 @@
 // winning and did not win is put back on the board one step before the slip, and he plays it to the end against the app. The bubble says what happened then, what it took now, and which move threw it away.
 //
 // WHAT IT READS. The node lines (a to k) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY POSITION HERE IS MADE UP, and what a line
-// expects was worked out by hand on its board; the engine's words over three of them (ENG) were recorded from the app's own engine to depth 18, 18 and 16. The page lines (p to x) drive the app in a browser.
+// expects was worked out by hand on its board; the engine's words over five of them (ENG) were recorded from the app's own engine, to depth 18 and one to 16. The page lines (p to x) drive the app in a browser.
 //   TC-DR16a DENOMINATOR the made-up games play out, and the job's own numbers are the app's.
 //   TC-DR16b won: mate whatever the numbers say; a queen more than he began with from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
 //   TC-DR16c lost again: under a pawn ahead, and a pawn is not under it.
@@ -17,7 +17,9 @@
 //   TC-DR16g the others come back once, alone, on their day, 3 to 7 days later.
 //   TC-DR16h the question: what became of it in his game, by what was left of the lead, on the clock, or with no move to blame; and its short form.
 //   TC-DR16i after each answer: how he stands in words, and a warning only where the move cost him something.
-//   TC-DR16j what the move did, by the drills' own rules, and what it took, by the reviews'; where no rule fits it names the move and claims nothing.
+//   TC-DR16j what the move did, by the drills' own rules, and what it took, by the reviews'; where no rule fits it names the move and claims nothing. A sentence that names a move of Black's stands
+//            whole, over a made-up board and over the recorded lines of the test store's forty games (counted, none of them printed); and where a square is left with a pawn to guard it, the man that falls
+//            after that is named, if the engine's own line takes one.
 //   TC-DR16k the words around it: the two buttons, the card after the last one, nothing left today.
 //   TC-DR16p the question on the screen: the title, "Win 1 of 3", whose move it is, the bubble; nothing cut, nothing under 12 points, the board at its full size.
 //   TC-DR16q one played right to the end against the app's own engine: the app answers every move, it is won, and the bubble says what it took. The board does not move from the question to the end.
@@ -31,8 +33,8 @@
 //            and on the button, and asked alone.
 //   TC-DR16y (a page line too) Hint and Show tapped in the first second, while the engine still looks deep at the board of the question (its answers and its times made up here): they wait for that look and ask nothing twice;
 //            one that takes too long gives way to a look of their own, and nowhere does the bubble say that the engine did not answer.
-// Parts of the page half: CT_G607_PARTS=p,s,t,u,h,v,d (p holds q and r, h is y, d is x); sizes: CT_G607_GEOS. The driving is in gates/drive/play-again.js. NOT COVERED: how long the engine needs on his phone (400,000 positions a move at the most: TRY_NODES).
-// THE CONTROLS: the seven breaks of the job's proof file, each seen red on 24 Dec 2026, and of the three of --page.json the one for a tap in the first second (part h); the other two have not been seen red.
+// The node half alone: CT_G607_ONLY=node (CT_G607_READ=0 without the forty games, which are most of its seconds). Parts of the page half: CT_G607_PARTS=p,s,t,u,h,v,d (p holds q and r, h is y, d is x); sizes: CT_G607_GEOS. The driving is in gates/drive/play-again.js. NOT COVERED: how long the engine needs on his phone (400,000 positions a move at the most: TRY_NODES).
+// THE CONTROLS: the nine breaks of the job's proof file, each seen red on 24 Dec 2026, and of the three of --page.json the one for a tap in the first second (part h); the other two have not been seen red.
 // CONTROL-RECORD: f45e56ce 2026-12-24 total=33 red=3 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-half-a-pawn-ahead-is-still-won.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16a, c and h
 // CONTROL-RECORD: f45e56ce 2026-12-24 total=33 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-the-last-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: both lines of TC-DR16e on which move it was
 // CONTROL-RECORD: f45e56ce 2026-12-24 total=33 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-right-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
@@ -48,16 +50,20 @@ const play=(fen,sans)=>{const P=[E.fromFEN(fen)];for(const s of sans){const g=P[
 const none=(P)=>P.map(()=>null),is=(P,S,side,kind)=>{const x=E.tryEnd(P,S,side,kind||'wins');return x?x.k+' '+x.by:'-';};
 // the pawn that has to run: 1.h4 queens in time, 1.Kxf4 lets the a-pawn through and nobody wins. A knight that can be taken. A mate on the back rank.
 const RUN='8/p7/8/8/1k3p2/5K2/7P/8 w - - 0 1',KNIGHT='r4rk1/ppp2ppp/8/8/8/2n5/PPP2PPP/R1B1R1K1 w - - 0 1',MATE='6k1/5ppp/8/8/8/6P1/1q3P1P/3R2K1 w - - 0 1',PAT='7k/8/6K1/8/8/8/5Q2/8 w - - 0 1';
+// Black threatens ...Qxg2 mate and 1.f3 stops it. Black's bishop on e7 guards f6, and when it leaves, the knight takes there with check and the rook on e8 stands alone.
+const THREAT='5rk1/pbp2ppp/1p6/8/6q1/2N5/PPPQ1PPP/R4RK1 w - - 0 1',LOOSE='r1b1r1k1/ppp1bppp/5n2/3N4/2P5/8/PP3PPP/R3R1K1 b - - 0 1';
 const pv=(s)=>s.split(' '),ENG={[RUN]:{at:{w:1206,best:'h2h4',pv:pv('h2h4 b4c4 h4h5 a7a6 f3f4 c4d4 h5h6 d4c4 h6h7 c4b4')},out:{w:0,best:'a7a5',pv:pv('a7a5 f4e3 a5a4 e3d2 b4b3 d2c1 b3a2 c1c2 a4a3 h2h4')}},
   [KNIGHT]:{at:{w:401,best:'b2c3',pv:pv('b2c3 a8e8 e1e8 f8e8 g1f1 f7f5 c1e3 b7b6 a2a4 h7h6')},out:{w:36,best:'c3b5',pv:pv('c3b5 d2e3 f8d8 a1d1 f7f6 a2a4 b5d6 b2b3 b7b6 g1f1')}},
-  [MATE]:{at:{w:99900,best:'d1d8',pv:['d1d8']},out:{w:-825,best:'b2d2',pv:pv('b2d2 f2f4 g8f8 g3g4 f8e7 g4g5 d2e1 g1g2 g7g6 f4f5')}}};
+  [MATE]:{at:{w:99900,best:'d1d8',pv:['d1d8']},out:{w:-825,best:'b2d2',pv:pv('b2d2 f2f4 g8f8 g3g4 f8e7 g4g5 d2e1 g1g2 g7g6 f4f5')}},
+  [THREAT]:{at:{w:474,best:'f2f3',pv:pv('f2f3 g4b4 a2a3 b4h4 c3e4 f7f5 e4f2 h4f6 f1e1 f6g6')},out:{w:-99900,best:'g4g2',pv:pv('g4g2')}},
+  [LOOSE]:{at:{w:-610,best:'f6d5',pv:pv('f6d5 c4d5 c8d7 d5d6 e7d6 e1c1 d7f5 c1d1 h7h5 f2f4')},out:{w:-271,best:'d5f6',pv:pv('d5f6 g7f6 e1e8 g8g7 a1d1 b7b6 d1d4 f6f5 c4c5 b6c5')}}};
 const D=Date.UTC(2026,9,20,15),DAY=864e5,win=(gid,fen,played,o)=>Object.assign({gid,date:D,side:'w',ply:60,from:50,fen,played,how:'slip',lead:4.1,after:0,best:null,res:'lost'},o||{});
 const W3=[win('w1',RUN,'Kxf4',{ply:84,lead:9,res:'drawn'}),win('w2',MATE,'Rd2',{date:D-3*DAY,lead:10,after:-8.2}),win('w3',KNIGHT,'Bd2',{date:D-9*DAY,lead:4,after:0.4})];
 
 L.run(async()=>{
  if(ONLY!=='page'){
   // ── a
-  L.say([RUN,KNIGHT,MATE,PAT].every(f=>E.toFEN(E.fromFEN(f))===f&&E.getStatus(E.fromFEN(f))==='playing')&&W3.every(e=>!!E.findMoveBySAN(E.fromFEN(e.fen),e.played)),'TC-DR16a DENOMINATOR four made-up positions, each with White to move, and in three of them the move that "was played"',{});
+  L.say([RUN,KNIGHT,MATE,PAT,THREAT,LOOSE].every(f=>E.toFEN(E.fromFEN(f))===f&&E.getStatus(E.fromFEN(f))==='playing')&&W3.every(e=>!!E.findMoveBySAN(E.fromFEN(e.fen),e.played)),'TC-DR16a DENOMINATOR six made-up positions, and in three of them the move that "was played"',{});
   L.say(E.TRY_SET===10&&E.TRY_GONE===100&&E.TRY_SAFE===600&&E.TRY_RUN===6&&E.TRY_DEEP===18,'TC-DR16a the job\'s own numbers: '+E.TRY_SET+' wins, gone under '+E.TRY_GONE/100+' pawn, safe at '+E.TRY_SAFE/100+' for '+E.TRY_RUN+' half-moves, the first right move read to depth '+E.TRY_DEEP,{});
   L.say(E.TRY_DEPTH>=16&&E.TRY_NODES<=500000,'TC-DR16a one search a move, to depth '+E.TRY_DEPTH+' and never over more than '+E.TRY_NODES+' positions',{});
 
@@ -105,10 +111,12 @@ L.run(async()=>{
   // ── h: the question
   {const day=E.tryDay({date:D}),q=(o,low)=>txt(E.tryAsk(win('x',RUN,'Kxf4',o),'wins',low)),Z=' Win it now: play it to the end. '+day,two='4k3/8/8/8/3p4/8/2N1N3/4K3 w - - 0 1';
    const got=[q({}),q({after:1.4}),q({after:3,lead:5}),q({lead:2.4}),q({how:'clock',played:'',after:null}),q({how:'end',after:4,res:'drawn'}),q({how:'end',after:4}),q({},true),q({how:'clock',played:'',after:null},true),
-     txt(E.tryAsk(win('x','r3k3/1P6/8/8/8/8/8/4K3 w - - 0 1','bxa8=Q'),'wins')),txt(E.tryAsk(win('x','4k3/1P6/8/8/8/8/8/4K3 w - - 0 1','b8=R'),'wins')),txt(E.tryAsk(win('x','4k3/8/8/8/8/8/8/4K2R w K - 0 1','O-O'),'wins')),txt(E.tryAsk(win('x','4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1','exd6'),'wins')),txt(E.tryAsk(win('x',two,'Nexd4'),'wins')),txt(E.tryAsk(win('x',RUN,'h3'),'wins'))];
+     txt(E.tryAsk(win('x','r3k3/1P6/8/8/8/8/8/4K3 w - - 0 1','bxa8=Q'),'wins')),txt(E.tryAsk(win('x','4k3/1P6/8/8/8/8/8/4K3 w - - 0 1','b8=R'),'wins')),txt(E.tryAsk(win('x','4k3/8/8/8/8/8/8/4K2R w K - 0 1','O-O'),'wins')),txt(E.tryAsk(win('x','4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1','exd6'),'wins')),txt(E.tryAsk(win('x',two,'Nexd4'),'wins')),txt(E.tryAsk(win('x',RUN,'h3'),'wins')),
+     q({lead:2.4,after:1}),q({lead:1.6,after:0.99}),q({lead:1.4,after:0.3}),q({lead:3.4,after:1.6},true)];
    const want=['You are winning here. In your game you took the pawn on f4 and the win was gone.'+Z,'You are winning here. In your game you took the pawn on f4 and most of your lead was gone.'+Z,'You are winning here. In your game you took the pawn on f4 and part of your lead was gone.'+Z,'You are well ahead here. In your game you took the pawn on f4 and the win was gone.'+Z,
      'You are winning here. In your game your time ran out.'+Z,'You are winning here. In your game it ended here, in a draw.'+Z,'You are winning here. In your game it ended here, and you lost.'+Z,'In your game you took the pawn on f4 and the win was gone. Win it now.','In your game your time ran out. Win it now.',
-     'You are winning here. In your game you took the rook on a8 and made a queen and the win was gone.'+Z,'You are winning here. In your game you made a rook on b8 and the win was gone.'+Z,'You are winning here. In your game you castled and the win was gone.'+Z,'You are winning here. In your game you took the pawn on d5 and the win was gone.'+Z,'You are winning here. In your game you took the pawn on d4 with the knight and the win was gone.'+Z,'You are winning here. In your game you played pawn to h3 and the win was gone.'+Z];
+     'You are winning here. In your game you took the rook on a8 and made a queen and the win was gone.'+Z,'You are winning here. In your game you made a rook on b8 and the win was gone.'+Z,'You are winning here. In your game you castled and the win was gone.'+Z,'You are winning here. In your game you took the pawn on d5 and the win was gone.'+Z,'You are winning here. In your game you took the pawn on d4 with the knight and the win was gone.'+Z,'You are winning here. In your game you played pawn to h3 and the win was gone.'+Z,
+     'You are well ahead here. In your game you took the pawn on f4 and most of your lead was gone.'+Z,'You are well ahead here. In your game you took the pawn on f4 and the win was gone.'+Z,'You are a little ahead here. In your game you took the pawn on f4 and the win was gone.'+Z,'In your game you took the pawn on f4 and most of your lead was gone. Win it now.'];
    const bad=want.map((w,i)=>got[i]===w?null:'"'+got[i]+'" for "'+w+'"').filter(Boolean);L.say(want.length===got.length&&!bad.length,'TC-DR16h the question, '+want.length+' forms of it as written here: "'+got[0]+'" "'+got[4]+'" "'+got[5]+'" "'+got[7]+'"',bad);
    L.say(/^From your game of \S/.test(day)&&E.tryDay({})==='From your game','TC-DR16h the day of the game stands under it ("'+day+'"), and without a date only that it is his',{});
    L.say(E.tryGoal(W3[0],'wins',true)==='White to move. Win it: play it to the end.'&&E.tryGoal(W3[0],'wins',false)==='White to move','TC-DR16h the task under the bubble, and its short form: "'+E.tryGoal(W3[0],'wins',true)+'"',{});}
@@ -127,7 +135,19 @@ L.run(async()=>{
    const p=win('x',PAT,'Qf7',{best:'f2f8'}),sm=E.tryWhy(E.fromFEN(PAT),E.findMoveBySAN(E.fromFEN(PAT),'Qf7'),null,null);
    L.say(sm==='is stalemate, and that is a draw'&&txt(E.tryTold(p,'wins',{k:'won',by:'mate'},null,'Qf8',1,1))==='Won. Qf8 is mate. 1 of 1 won so far','TC-DR16j a stalemate is called one ("It '+sm+'."), and before the engine has said a word the bubble claims only what the board shows',{});
    L.say(E.tryWhy(E.fromFEN(RUN),E.findMoveBySAN(E.fromFEN(RUN),'h3'),null,null)===''&&txt(E.tryLost({k:'lost',by:'lead'},'h3',0,'','wins'))==='\u2717 h3 lets the win go.'&&E.tryLost({k:'lost',by:'lead'},'h3',1,'','wins').head==='\u2717 h3 let the win go, one move ago.'&&E.tryLost({k:'lost',by:'lead'},'h3',3,'','wins').head==='\u2717 h3 let the win go, 3 moves ago.','TC-DR16j where no rule finds a reason it names the move and claims nothing, and says how long ago it was: "'+E.tryLost({k:'lost',by:'lead'},'h3',3,'','wins').head+'"',{});
+   // a move of Black's in a sentence: '...Qxg2 mate' once ended it at its first dot ("Won. f3 stops .")
+   const stop=told(win('w4',THREAT,'Rad1'),'f3'),two=told(win('w4',THREAT,'Rad1'),'Nd5'),W=stop+' | '+two;L.say(stop==='Won. f3 stops Qxg2 mate, and attacks their queen, so it has to move. In your game you played Rad1. It allows mate (Qxg2#). 1 of 3 won so far'&&two==='Won. The best first move was f3: it stops Qxg2 mate, and attacks their queen, so it has to move. In your game you played Rad1. It allows mate (Qxg2#). 1 of 3 won so far','TC-DR16j a threat of Black\'s stands whole in the sentence: "'+stop+'"',{two});
+   const gl=E.fromFEN(LOOSE),bd=E.findMoveBySAN(gl,'Bd6'),FL=ENG[LOOSE],why=(p)=>E.tryWhy(gl,bd,FL.at,{w:FL.out.w,best:'d5f6',pv:pv(p)}),fall=E.tryWhy(gl,bd,FL.at,FL.out);
+   L.say(fall==='unguards f6: only gxf6 meets Nxf6+, and then the rook on e8 falls'&&[why('d5f6 g7f6 a2a3 a7a6'),why('d5f6')].every(x=>x==='unguards f6: only gxf6 meets Nxf6+'),'TC-DR16j what falls once the pawn has taken back is named: "It '+fall+'."; where the engine\'s line takes nothing more, or stops there, it is not',{});
    const d=Object.keys(E.TRY_DRAW).map(k=>txt(E.tryLost({k:'drawn',by:k},'x',0,'','wins')));L.say(d.length===6&&new Set(d).size===6&&d.every(t=>/^\u2717 Not won\. /.test(t)&&!/undefined/.test(t))&&/Stalemate/.test(d[0])&&/three times/.test(d[1]),'TC-DR16j a draw says which rule made it one: "'+d[0]+'" "'+d[1]+'"',{d});}
+
+  // ── j over many boards: the last sentence at the positions of the forty games where the side that waits threatens mate at once, and at every fiftieth of the others. Nothing of theirs is printed
+  if(process.env.CT_G607_READ==='0')L.note('TC-DR16j NOT READ: the recorded lines of the forty games are left out of this narrowed run');
+  else{const fs=require('fs'),path=require('path'),FX=path.join(__dirname,'../fixtures/kunal'),J=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts,f4=(g)=>E.toFEN(g).split(' ').slice(0,4).join(' '),P=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
+   const look=(g)=>{const x=J[f4(g)],s=g.turn==='w'?1:-1;return x&&x.pv&&x.pv[0]?{w:s*(x.mate!=null?(x.mate>0?100000:-100000)-100*x.mate:x.cp),best:x.pv[0],pv:x.pv}:null;},waits=(g)=>{const k=f4(g).split(' ');k[1]=k[1]==='w'?'b':'w';k[3]='-';const x=J[k.join(' ')];return !!x&&x.mate===1;};
+   const hole=(s)=>/ \./.test(s)||s.split(/(?<=[a-z0-9#+=\)])\. |\.$/).some(z=>/\b(stops|blocks|allows|threatens|attacks|wins|takes|and|the|a|to|with|on|which|only)$/.test(z.trim()));let all=0,read=0,threat=0,stops=0;const bad=[];
+   for(const [gi,p] of P.entries()){const R=E.loadSANs(E.pgnSans(p));for(let i=0;i<R.plies.length;i++){const g=R.positions[i],at=look(g);if(!at)continue;all++;const T=waits(g);if(!T&&all%50)continue;const s=g.turn==='w'?1:-1,san=E.cleanSAN(R.plies[i].san),o=E.tryTold({date:0,side:g.turn,ply:i,fen:E.toFEN(g),played:san,how:'slip',lead:s*at.w/100,best:at.best,res:'lost'},'wins',{k:'won',by:'mate'},{at,out:look(R.positions[i+1])},null,1,1),t=txt(o);read++;if(T)threat++;if(T&&g.turn==='w'&&/ stops \S+ mate\b/.test(t))stops++;if(hole(t))bad.push(gi+'/'+i);}}
+   L.say(P.length===40&&all>2000&&read>50&&threat>=15&&stops>=4&&!bad.length&&hole('Won. f3 stops . 1 of 1')&&hole('Won. The rook blocks. 1 of 1')&&!hole('Won. f3 stops Qxg2 mate, and attacks their queen. It allows mate (Qxg2#). 1 of 1'),'TC-DR16j every sentence is whole over the recorded lines of forty games: '+read+' of '+all+' positions read, '+threat+' of them with a mate threatened, '+stops+' where White stops one; '+bad.length+' with a hole',{bad});}
 
   // ── k: the words around it
   {const Q=(k,n,d,o)=>Object.assign({k,keys:Array(n).fill('x'),done:Array(n).fill(false).map((x,i)=>i<d)},o||{}),door=[E.tryDoor(Q('new',10,0),'wins'),E.tryDoor(Q('on',10,3),'wins'),E.tryDoor(Q('due',2,0),'wins'),E.tryDoor(Q('none',0,0,{all:4}),'wins'),E.tryDoor(Q('none',0,0,{all:0}),'wins')],e=(n,f,b,t)=>E.drillEndTxt({kind:'wins',n,fixed:f,back:b},t);
