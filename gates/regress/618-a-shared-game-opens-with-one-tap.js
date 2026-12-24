@@ -211,9 +211,9 @@ async function overBlock(){const o=await sender(),P='kunal761 TC-RV86n ';if(!o.w
     await b.page.goBack();await b.settle(900);const h=await b.page.evaluate(SCREEN),row=await KG.row(b);
     L.say(h.home&&!h.bub&&h.addr==='index.html'&&!!row,P+'the phone\'s own Back leads to Home, where his game waits: "'+(row?row.say:'no row')+'"');
     await KG.tapRow(b,900);const g1=await KG.seen(b),n1=await KG.nMoves(b);L.say(KG.same(g0,g1)&&n1===n0,P+'and it is the board he left: every square, the moves, the bars, his way round',KG.diff(g0,g1));
-    // a second link while the first is up, and the game again; then the app is closed and opened by the link itself
-    await come(b,u2);const s2=await b.page.evaluate(SCREEN);await come(b,u);const s3=await b.page.evaluate(SCREEN);await b.page.locator('[data-ct="rev-back"]').last().click();await b.settle(700);await KG.tapRow(b,900);const g2=await KG.seen(b);
-    L.say(s2.sq===o.black.scr.sq&&s2.flip&&s3.sq===o.white.scr.sq&&!s3.flip&&KG.same(g0,g2),P+'two links one after the other, the second turned: each opens as it was sent, and Back twice removed his game stands as before',KG.diff(g0,g2));
+    // a second link while the first is up, its board turned, and the game again, his own way round (break what-he-had-is-not-put-back); then the app is closed and opened by the link itself
+    await come(b,u);const s2=await b.page.evaluate(SCREEN);await come(b,u2);const s3=await b.page.evaluate(SCREEN);await b.page.locator('[data-ct="rev-back"]').last().click();await b.settle(700);await KG.tapRow(b,900);const g2=await KG.seen(b);
+    L.say(s2.sq===o.white.scr.sq&&!s2.flip&&s3.sq===o.black.scr.sq&&s3.flip&&KG.same(g0,g2),P+'two links one after the other, the second turned: each opens as it was sent, and after them his game stands as before, his own way round',KG.diff(g0,g2));
     await KG.closeApp(b);await b.open('index.html'+hashOf(u));await b.settle(700);const s4=await b.page.evaluate(SCREEN);await b.page.locator('[data-ct="rev-back"]').last().click();await b.settle(700);const row2=await KG.row(b);await KG.tapRow(b,900);const g3=await KG.seen(b);
     L.say(s4.sq===o.white.scr.sq&&!!row2&&!!g3&&g3.sq===g0.sq&&g3.moves===g0.moves&&g3.files===g0.files,P+'the app opened by the link with his game kept on the phone: Back leads to Home, and the game goes on where it was',KG.diff(g0,g3));
     // a mistakes drill
