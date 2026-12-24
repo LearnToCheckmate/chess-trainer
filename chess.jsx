@@ -4436,7 +4436,7 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
   /* the slip before says '...Qe3, attacking your knight on d3' where that explains the threat (rtNewHit), and so does the move itself */
   const h5=T&&!T.mate?rtNewHit(pos,post,mv,Ot):null,seen5=!!h5&&ctx.prev.fx.threat.u.slice(2,4)!==h5.sq&&h5.v>=T.net-1&&did.some(x=>/^attacks /.test(x));
   /* after the count of a swap the threat is a clause of its own: 'It takes the pawn back, so material is even, and threatens 18...Nxf3, which takes their knight' */
-  if(tail){if(!take||!T||(!T.mate&&T.net<2))return did;const o=[take+tail,'threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc))];o.tailDone=true;return o;}
+  if(tail){if(!take||!T||(!T.mate&&T.net<(ctx.prev.slip?1:2)))return did;const o=[take+tail,'threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc))];o.tailDone=true;return o;}
   if(T&&!seen5&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
     const th='threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc));return (take?[take]:stops).concat([th],take?[]:rest.filter(x=>!soft(x)&&stops.indexOf(x)<0)).slice(0,2);}
   return did;}catch(e){return did;}}
