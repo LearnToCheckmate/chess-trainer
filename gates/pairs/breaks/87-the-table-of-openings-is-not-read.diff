@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 534a1638..6a9c8ca4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6672,3 +6672,3 @@ function openingAt(nm,n){if(!nm||!nm.by)return nm||null;const s=nm.by[Math.min(n
+    table ships ON, with its own switch on the menu's New features section (NEW_FEATURES below); ct_book_table='0' turns it off. */
+-const BOOK_TABLE_DEFAULT=1;
++const BOOK_TABLE_DEFAULT=0;
+ const BOOK_TABLE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_book_table'):null;return v==='1'?1:v==='0'?0:BOOK_TABLE_DEFAULT;}catch(e){return BOOK_TABLE_DEFAULT;}})();
