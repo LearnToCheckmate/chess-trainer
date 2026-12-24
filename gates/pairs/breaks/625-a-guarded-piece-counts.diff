@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7652,7 +7652,7 @@
+   if(n&&!again){const l=b2[n.fr][n.fc],x=b2[n.tr][n.tc];if(l&&'rbq'.includes(l.t)&&his(x)&&big(x)&&x.t!=='k'&&moveHits(b2,n.fr,n.fc,n.tr,n.tc)){const b0=b2.map(q=>q.slice());b0[m.fr][m.fc]=man;if(!moveHits(b0,n.fr,n.fc,n.tr,n.tc))return {k:'discovered',at:[[n.fr,n.fc],[n.tr,n.tc]]};}}
+   return null;}
+ // does this move take a piece for nothing: took is what his own move had taken
+-function letFree(g1,m,took){const x=g1.board[m.tr][m.tc];return !!x&&!'pk'.includes(x.t)&&SEEVAL[x.t]-(took?SEEVAL[took.t]:0)>=LET_GAIN&&!isAttacked(g1.board,m.tr,m.tc,x.c)&&!isAttacked(makeMove(g1,m).board,m.tr,m.tc,x.c);}
++function letFree(g1,m,took){const x=g1.board[m.tr][m.tc];return !!x&&!'pk'.includes(x.t)&&SEEVAL[x.t]-(took?SEEVAL[took.t]:0)>=LET_GAIN;}
+ function letKind(g,mv,line,mate){const g1=makeMove(g,mv),m=line&&line[0]?uciToMove(g1,line[0]):null;if(!m)return '';if(letFree(g1,m,lookGot(g,mv)))return 'free';if(mate>0&&mate<=LET_MATE)return 'mate';const s=letShape(g1,line);return s?s.k:'';}
+ async function letRead(R,side,ask){const P=R.positions,me=side==='b'?'b':'w',got={},out=[];
+   const ok=(v)=>{if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return v;},at=async(i,deep)=>got[i]&&(got[i].deep||!deep)?got[i]:got[i]={...ok(await ask(toFEN(P[i]),i,!!deep)),deep:!!deep};
