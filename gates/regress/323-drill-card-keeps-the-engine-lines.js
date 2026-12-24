@@ -12,7 +12,7 @@
 // SENTENCES to the recorded engine facts in node, with the card built by hand from the recorded facts; nothing held THE APP to storing the
 // lines on the card it makes, or the drill screen to reading them. This gate does both, through the real producer and the real consumer:
 //  - a review of one of his games (183973696270, the 17.Nd4 / 18.Kd2 game of gates 318 and 319) through a stored chess.com account as the
-//    WHITE player (ramarinchen) - White's slips are the ones whose card sentences change with the lines (10.Bb5, 14.Qc1, 18.Kd2, 19.Kd1,
+//    WHITE player (wooden_rain) - White's slips are the ones whose card sentences change with the lines (10.Bb5, 14.Qc1, 18.Kd2, 19.Kd1,
 //    25.Nf5 over the recorded facts) - so the app's own capture writes ct_mymistakes;
 //  - each card then seeded alone and solved on the drill screen, and the verdict read off the screen.
 //  TC-R576a DENOMINATOR the review saved cards for the player's side (at least 3).
@@ -42,8 +42,8 @@ const PGN=GAMES.find(g=>/183973696270/.test(g));
 const FACTS=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts;
 const key=(fen)=>fen.split(' ').slice(0,4).join(' ');
 const uci=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
-const ID='cc:ramarinchen';
-const ACCT={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[ID],ct_acctgames:{[ID]:[{src:'cc',acct:'ramarinchen',pgn:PGN,white:'ramarinchen',black:'Kunal2023',wr:'loss',tc:'rapid',date:Date.now()-86400000}]},ct_pool:'3'};
+const ID='cc:wooden_rain';
+const ACCT={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[ID],ct_acctgames:{[ID]:[{src:'cc',acct:'wooden_rain',pgn:PGN,white:'wooden_rain',black:'Kunal2023',wr:'loss',tc:'rapid',date:Date.now()-86400000}]},ct_pool:'3'};
 const graded=(m)=>m&&!m.wc?Object.assign({},m,{wc:{g:m.label||'Mistake',drop:15,v:1}}):m;   // as gate 51: the Home re-grade keeps it
 // the judge's row for a card: its position, move played, best move and engine facts before and after the move played - by default THE
 // CARD'S OWN LINES (fx: bl/bm the best line and its mate from the card's position, al/am the line after the move played), so the judge

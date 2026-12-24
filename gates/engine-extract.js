@@ -115,6 +115,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
+  'runBestTidy','runBestOf','runMissTxt',
   // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
   'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 LS42 (gate 590): the lessons that are a line of another now, and everything that finds a lesson by a name or a number an older build stored (no apostrophe here, gate 79 X1)
@@ -137,6 +139,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
   'PASTE_K','HERE_MAX','hereDay','hereRow','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS',
+  // batch 18 PZ26 (gate 613): In your head - the puzzles whose last move is clear, a line of them, its moves in words, what the bubble says of a wrong answer and why the right one works, and the steps (no apostrophe here, gate 79 X1)
+  'HEAD_TEN','HEAD_SEEN','HEAD_TOP','HEAD_WORD','HEAD_PZ','headKey','headFound','headOpen','headList','headKind','headLine','headTrack','headSay','headTold','headMan','headMoved','headNew','headNow','headFrom','headHas','headGone','headLeft','headWay','headThink','headTapSay','headCantSay','headNotSay','headOk','headWhy','headAim','headAsk',
   // batch 18 ON8 (gate 570): the words a chat message is not sent with, a players blocks, and what goes with a report (no apostrophe here, gate 79 X1)
   'rudeTurn','RUDE_WORDS','RUDE_SAYINGS','RUDE_AS','rudeWord','BLOCKS_K','blocksRead','blocksJoin','reportSaid','REPORT_WHY',
   // batch 18 TS12 (gate 585): the turn an idea of Strategy ends with - its rows, the exact table of king and pawn against king, the judge of a move, the move Show me plays and a kept place (no apostrophe here, gate 79 X1)
@@ -149,6 +153,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'AWAY_LEAD','AWAY_RUN','AWAY_HOLD','AWAY_MIN','AWAY_GONE','AWAY_NEAR','END_SIDE','END_BOTH','END_LEVEL','END_MIN','AWAY_STOP','wholeKeep','awayTimed','awayCost','endMen','endFrom','wholeRead','awayRes','awayNew','awayTally','awayList','endTally','endList','evTxt','awayCard','endCard','awayRate','awayClock','awaySay','endSay','wholePicks','wholeIs','wholeSay','awayNum','halfNo','wholeRow',
   // batch 18 DR16 and DR19 (gates 607 and 609): a win that got away and a level ending played again - how a try stands, the move that did it, what is dealt today, what a finished one leaves behind, and the words (no apostrophe here, gate 79 X1)
   'insufficientMaterial','deadPosition','repKey','TRY_SET','TRY_GONE','TRY_SAFE','TRY_RUN','TRY_LOST','TRY_LEVEL','TRY_HOLD','tryKey','tryId','tryDraw','tryQueens','tryEnd','tryFault','tryBack','tryDeal','tryMark','TRY_DEPTH','TRY_NODES','TRY_DEEP','TRY_WARN','TRY_SAME','TRY_HEAD','tryMan','trySide','trySan','tryDid','tryDay','tryAsk','tryGoal','tryOn','tryPawns','tryWhy','tryIdea','TRY_DRAW','tryLost','trySlip','tryTold','TRY_RED','tryLong','tryDoor','tryNone','tryEndTxt',
+  // batch 18 DR20 (gate 616): the clock in a game text, the time a move took, the moves made too fast in a review and over his lost games, the count, the list, what a practice deals and the words (no apostrophe here, gate 79 X1)
+  'FAST_COST','FAST_UNDER','FAST_PART','FAST_MIN','FAST_SET','CLK_AT','clkCtl','clkMay','clkAll','clkTimes','fastIs','_revTimes','revTimes','fastOf','takeFast','fastSecs','clkTxt','fastTxt','fastRead','fastKeep','fastRow','fastTally','fastList','FAST_NO','fastWord','fastCard','fastCount','fastAbout','fastLeft','fastSay','fastPicks','FAST_RULE','fastGame','fastDeal','fastDoor','FAST_NAME','fastPut','fastAsk',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone',
   // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
