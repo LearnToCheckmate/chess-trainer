@@ -1,0 +1,1 @@
+{"n": 7, "fen": "r4k1r/p4ppp/1p2p3/8/P7/1P4P1/5P1P/2RR2K1 w - - 0 1", "goal": "js:rooks7()===2", "depth": 18, "max": 3, "slips": 13, "words": {"f8g7": ": his rook on h8 has a way out now", "h7h5": ": his rook on h8 has a way out now", "f8e7": ": his rook on h8 has a way out now", "g7g5": ": his king gets room on g7, and the rook is coming out"}}

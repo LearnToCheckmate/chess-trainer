@@ -1,0 +1,1 @@
+{"n": 13, "fen": "7k/5pp1/8/1n6/1R6/8/p4PPP/6K1 w - - 0 1", "goal": "js:behind('b')", "depth": 18, "max": 3, "keep": 2, "first": {"": ["b4a4", "b4h4"]}, "slips": 13, "words": {"a2a1q": ": the pawn is a queen"}}

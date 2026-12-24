@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9602e77..dce37a3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17804,7 +17804,7 @@
-   const [spotsOpen,setSpotsOpen]=useState(false);
-   const [spotGames,setSpotGames]=useState(null);   // the spot whose games are shown (its id)
+@@ -18888,3 +18888,3 @@ function AppMain(){
    const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
 -  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
 +  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current={g:{},c:{},p:{},f:[],n:''});
    const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
-   const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
-   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the gates open the page here: which door it gets on Review's first page is his pick

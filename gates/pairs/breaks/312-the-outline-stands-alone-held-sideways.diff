@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5b5d2c37..5345c21b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17990,5 +17990,5 @@ function AppMain(){
+ 
+   const showBoard=mode==='play'||(mode==='puzzle'&&(pzView==='browse'||(pzView==='online'&&!!(curPuz&&curPuz.ext))))||(mode==='learn'&&openIdx!==null)||inReview;
+-  const railed=wide&&(showBoard||(mode==='puzzle'&&pzView==='online'&&!mistakeMode));   // only use the board+rails layout when a board is actually shown - or, in Online puzzles with none up, the outline where it lands (AUD-L20): it stood alone in the middle of a sideways screen, with the header, the way back and the words under the fold, and the board then landed at the left
++  const railed=wide&&showBoard;   // only use the board+rails layout when a board is actually shown - or, in Online puzzles with none up, the outline where it lands (AUD-L20): it stood alone in the middle of a sideways screen, with the header, the way back and the words under the fold, and the board then landed at the left
+   diagRef.current={build:BUILD_INFO,mode,screen:homeScreen?'home':(playSetup?'play-setup':mode),openIdx,opp:opponent,phase:learnPhase,vw,vh:vp.h,dpr:(typeof window!=='undefined'?window.devicePixelRatio:1),wide,railed,boardPx,SQ};
+   const [homeFit,setHomeFit]=useState({k:'',z:1,compact:false,done:false});   // #550 DSK-01/02: Home fitted to the window height

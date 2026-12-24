@@ -114,9 +114,9 @@ L.run(async()=>{
   const FOL=[folCard('FT01','cc:peterpatzer'),folCard('FT02','cc:peterpatzer'),folCard('FT01','cc:gone')];   // the third is the same move from an account he no longer follows
   const MINE_FOL=folCard('FT02','cc:myother');   // an account he marked HIS: its card is never on a followed shelf
   const tileRead=(b)=>b.page.evaluate(()=>{const painted=(x)=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
-    const lab=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&/^(Famous|Your) brilliant moves$/.test((x.textContent||'').trim()));
+    const lab=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&/^Brilliant moves$/.test((x.textContent||'').trim())&&x.closest('button'));
     const t=lab.map(x=>{const btn=x.closest('button');const r=(btn||x).getBoundingClientRect();const box=document.querySelector('[data-ct="glist-box"]');const bq=box&&box.getBoundingClientRect();
-      return {label:(x.textContent||'').trim(),text:btn?(btn.innerText||'').replace(/\s+/g,' ').trim():null,t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,inBox:!!(box&&box.contains(x)),inPractice:!!x.closest('[data-ct="practice-row"]'),ink:(()=>{const q=x.getBoundingClientRect();return {h:q.height};})(),box:bq?{t:bq.top,b:bq.bottom,h:bq.height,st:box.scrollTop,sh:box.scrollHeight,ch:box.clientHeight}:null};});
+      return {label:(x.textContent||'').trim(),n:btn?[...btn.querySelectorAll('span')].map(y=>(y.textContent||'').trim()).find(y=>/^\d+ (found|missed|famous)$/.test(y))||'':'',text:btn?(btn.innerText||'').replace(/\s+/g,' ').trim():null,t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,inBox:!!(box&&box.contains(x)),inPractice:!!x.closest('[data-ct="practice-row"]'),ink:(()=>{const q=x.getBoundingClientRect();return {h:q.height};})(),box:bq?{t:bq.top,b:bq.bottom,h:bq.height,st:box.scrollTop,sh:box.scrollHeight,ch:box.clientHeight}:null};});
     const root=document.getElementById('root');const row=document.querySelector('[data-ct="game-row"]');
     return {tiles:t,vw:innerWidth,vh:innerHeight,root:{sh:root.scrollHeight,ch:root.clientHeight},rowH:row?row.getBoundingClientRect().height:null};});
   const tapTile=async(b,label)=>{const el=b.page.locator('button',{hasText:label}).first();await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});await el.click({timeout:4000}).catch(()=>{});await b.settle(800);};
@@ -131,10 +131,10 @@ L.run(async()=>{
   for(const geo of GEOS){
     // 1. q2: a new player - no card of his own, no games - sees the tile, it says Famous, and it opens the famous shelf and its drill
     {const b=await L.launch(L.geoOpts({geo,name:'b181-new-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3'}}));await b.open();
-     await b.tile('Review').catch(()=>{});await b.settle(1200);const t=await tileRead(b);const f=t.tiles.filter(x=>x.label==='Famous brilliant moves');
-     L.say(t.tiles.length===1&&f.length===1&&!f[0].inBox,geo+' TC-R250d a player with no brilliant move of his own and no games sees ONE Brilliant tile on Review, reading "Famous brilliant moves" ('+JSON.stringify(t.tiles.map(x=>x.label))+')',t.tiles);
-     L.say(f.length===1&&/^(✨ )?Famous brilliant moves (\u203a )?/.test(f[0].text||'')&&(f[0].text||'').replace(/^(✨ )?Famous brilliant moves (\u203a )?/,'').replace(/ \u203a$/,'')===NCL+' from famous games · can you find them?'&&f[0].h>=44&&f[0].l>=0&&f[0].r<=t.vw+0.5&&f[0].b<=t.vh,geo+' TC-R250d the tile says what it holds ("'+(f[0]&&f[0].text)+'"; since batch 13 Q25 B the sentence is kept for a screen reader, not painted, and under 360 wide the card drops its icon square), is a full tap target ('+(f[0]&&Math.round(f[0].h))+'px) and on screen');
-     await tapTile(b,'Famous brilliant moves');const l=await lib(b);
+     await b.tile('Review').catch(()=>{});await b.settle(1200);const t=await tileRead(b);const f=t.tiles.filter(x=>/ famous$/.test(x.n));
+     L.say(t.tiles.length===1&&f.length===1&&!f[0].inBox,geo+' TC-R250d a player with no brilliant move of his own and no games sees ONE Brilliant tile on Review, reading "Brilliant moves" and how many famous ones there are ('+JSON.stringify(t.tiles.map(x=>x.label+', '+x.n))+')',t.tiles);
+     L.say(f.length===1&&f[0].n===NCL+' famous'&&(f[0].text||'').replace(/^(✨ )?Brilliant moves /,'')===NCL+' famous '+NCL+' from famous games · can you find them?'&&f[0].h>=44&&f[0].l>=0&&f[0].r<=t.vw+0.5&&f[0].b<=t.vh,geo+' TC-R250d the tile says what it holds ("'+(f[0]&&f[0].text)+'"; since batch 13 Q25 B the sentence is kept for a screen reader, not painted, and under 360 wide the card drops its icon square), is a full tap target ('+(f[0]&&Math.round(f[0].h))+'px) and on screen');
+     await tapTile(b,'Brilliant moves');const l=await lib(b);
      L.say(l.lib&&l.heads.length===1&&l.heads[0].toUpperCase()===('From famous games · '+NCL).toUpperCase()&&l.go==='Practice all '+NCL&&l.goDis===false,geo+' TC-R250e tapping it opens the library on the famous-games shelf, and Practice all takes all '+NCL+' famous moves (heads '+JSON.stringify(l.heads)+', "'+l.go+'")');
      await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000}).catch(()=>{});await b.settle(1500);const d=await drill(b);
      L.say(!d.lib&&d.counter===((geo==='se'&&NCL>=10)?'':'Card ')+'1 of '+NCL+' \u25be \u2728 Famous games'&&d.cut!==null&&d.cut<=0.5,geo+' TC-R250e the drill opens on the famous deck ("'+d.counter+'"), its header whole');
@@ -145,7 +145,7 @@ L.run(async()=>{
     {const DAY=86400000;const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
      const st={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
      const b=await L.launch(L.geoOpts({geo,dev:false,name:'b181-games-'+geo,store:st}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1500);
-     const t=await tileRead(b);const f=t.tiles.find(x=>x.label==='Famous brilliant moves');
+     const t=await tileRead(b);const f=t.tiles.find(x=>/ famous$/.test(x.n));
      // batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B, FB-03): the tile is a PRACTICE CARD
      // in the row under the PGN box, not a row of the games box - the job moved it; this line followed. Its name is at most two painted lines (the
      // label's own box at most 41px tall; RE-KEYED batch 18 DR10: it had the row to itself and one line until Practice your mistakes stands beside it at
@@ -155,13 +155,13 @@ L.run(async()=>{
      // his card-69 pick 'whole-page']: the page scrolls as one now, so 'the page does not scroll' is gone; the games box holds every game it
      // renders (no scroller of its own) and starts above the tab bar with the tile in.
      L.say(!!f&&!!f.box&&t.rowH>0&&f.box.sh<=f.box.ch+1&&f.box.h>=t.rowH+12&&f.box.t<t.vh,geo+' TC-R250f with the tile in the games box is no scroller of its own and holds its games (box '+(f&&f.box&&Math.round(f.box.h))+'px, '+(f&&f.box&&f.box.sh+' in '+f.box.ch)+', a game '+(t.rowH&&Math.round(t.rowH))+'px), starting at '+(f&&f.box&&Math.round(f.box.t))+' - the page carries it (#root '+t.root.sh+' in '+t.root.ch+')');
-     await tapTile(b,'Famous brilliant moves');const l=await lib(b);
+     await tapTile(b,'Brilliant moves');const l=await lib(b);
      L.say(l.lib&&l.heads.some(h=>/^From famous games/i.test(h)),geo+' TC-R250f tapping it opens the library ('+JSON.stringify(l.heads)+')');
      L.say(b.errs.length===0,geo+' TC-R250f zero app errors',b.errs.slice(0,3));await b.close();}
     // 3. q2: once a card is his, the tile is his usual one, in its usual place; with the library switched off and no card, there is no tile
     {const b=await L.launch(L.geoOpts({geo,name:'b181-own-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3',ct_mybrilliancies:[ownCard('FT01')]}}));await b.open();
      await b.tile('Review').catch(()=>{});await b.settle(1200);const t=await tileRead(b);
-     L.say(t.tiles.length===1&&t.tiles[0].label==='Your brilliant moves'&&/1 brilliant move you found/.test(t.tiles[0].text||''),geo+' TC-R250g with one brilliant move of his own the tile reads "Your brilliant moves" and counts it ("'+(t.tiles[0]&&t.tiles[0].text)+'")');
+     L.say(t.tiles.length===1&&t.tiles[0].label==='Brilliant moves'&&t.tiles[0].n==='1 found'&&/1 brilliant move you found/.test(t.tiles[0].text||''),geo+' TC-R250g with one brilliant move of his own the tile counts it ("'+(t.tiles[0]&&t.tiles[0].text)+'")');
      await b.close();
      const c=await L.launch(L.geoOpts({geo,name:'b181-off-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3',ct_bril_lib:'0'}}));await c.open();
      await c.tile('Review').catch(()=>{});await c.settle(1200);const t2=await tileRead(c);
@@ -170,9 +170,9 @@ L.run(async()=>{
     // 4. q4: the followed player's shelf - labelled by him, only for accounts still followed and still not his, practised as his deck, never his
     {const store={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer','cc:myother'],ct_acctmine:{'cc:peterpatzer':false},ct_followbril:[FOL[0],FOL[1],FOL[2],MINE_FOL]};
      const b=await L.launch(L.geoOpts({geo,name:'b181-fol-'+geo,store}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1200);
-     const t=await tileRead(b);const f=t.tiles.find(x=>x.label==='Famous brilliant moves');
+     const t=await tileRead(b);const f=t.tiles.find(x=>/ famous$/.test(x.n));
      L.say(!!f&&/ · 2 from players you follow · /.test(f.text||''),geo+' TC-R250h the tile counts the followed players\' moves too ("'+(f&&f.text)+'")');
-     await tapTile(b,'Famous brilliant moves');const l=await lib(b);const fh=l.heads.filter(h=>!/^From famous games/i.test(h));
+     await tapTile(b,'Brilliant moves');const l=await lib(b);const fh=l.heads.filter(h=>!/^From famous games/i.test(h));
      L.say(l.lib&&fh.length===1&&fh[0].toUpperCase()==='FROM PETERPATZER · 2',geo+' TC-R250h the library carries ONE followed shelf, labelled by the player and counting his two moves ('+JSON.stringify(fh)+'); none for an account no longer followed (cc:gone) or one marked his (cc:myother)');
      L.say(l.fk.length===1&&l.fk[0].tx==='Greek gift 2'&&l.fk[0].k==='follow:cc:peterpatzer|greek-gift'&&l.fk[0].h>=43.5&&l.fk[0].l>=0&&l.fk[0].r<=l.vw+0.5,geo+' TC-R250h his shelf groups his moves by kind, each kind a full-size chip inside the screen ('+JSON.stringify(l.fk)+')');
      await b.page.locator('[data-ct="bril-fkind"]').first().click({timeout:3000}).catch(()=>{});await b.settle(300);const l2=await lib(b);
@@ -202,7 +202,7 @@ L.run(async()=>{
      await signIn(b2,acct,'gate-uid-181');let pulled=null;for(let i=0;i<24;i++){await b2.settle(500);pulled=await b2.page.evaluate(()=>window.__ctSyncPulled||null);if(pulled)break;}
      await b2.settle(800);const st2=await stored(b2,'ct_followbril');const k2=(Array.isArray(st2)?st2:[]).map(key);
      L.say(!!pulled&&k2.length===2&&k2.indexOf(K0)>=0&&k2.indexOf(K1)>=0,geo+' TC-R250m device 2 takes the account\'s card and keeps its own ('+k2.join(', ')+')',{pulled});
-     await b2.tile('Review').catch(()=>{});await b2.settle(1200);await tapTile(b2,'Famous brilliant moves');const l=await lib(b2);const fh=l.heads.filter(h=>!/^From famous games/i.test(h));
+     await b2.tile('Review').catch(()=>{});await b2.settle(1200);await tapTile(b2,'Brilliant moves');const l=await lib(b2);const fh=l.heads.filter(h=>!/^From famous games/i.test(h));
      L.say(fh.length===1&&fh[0].toUpperCase()==='FROM PETERPATZER · 2',geo+' TC-R250n with no reload the library\'s followed shelf on device 2 counts both moves ('+JSON.stringify(fh)+')');
      let p2=null;await b2.page.evaluate(()=>{window.__saved=[];});await b2.page.evaluate(()=>{try{localStorage.setItem('ct_sound',localStorage.getItem('ct_sound')==='0'?'1':'0');}catch(e){}});
      for(let i=0;i<30;i++){await b2.settle(500);p2=lastProg(await saves(b2));if(p2)break;}
@@ -225,7 +225,7 @@ L.run(async()=>{
     await b.page.keyboard.press('Escape').catch(()=>{});
     L.say(b.errs.length===0,'kunal761 TC-R250j zero app errors',b.errs.slice(0,3));await b.close();
     const c=await L.launch({geo:'kunal761',name:'b181-e2e-shelf',store:Object.assign({},st,{ct_followbril:Array.isArray(fb)?fb:[]})});await c.open();await c.tile('Review').catch(()=>{});await c.settle(1200);
-    await tapTile(c,'Famous brilliant moves');const l=await lib(c);
+    await tapTile(c,'Brilliant moves');const l=await lib(c);
     L.say(l.heads.some(h=>h.toUpperCase()==='FROM JSMILLER1112 · '+(Array.isArray(fb)?fb.length:-1)),'kunal761 TC-R250j the next visit, the library shows his shelf: '+JSON.stringify(l.heads));
     await c.close();
   }

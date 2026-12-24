@@ -91,7 +91,7 @@ const SCREENS={
   newonline:{open:async b=>{await P.states['setup-online'](b);},has:[/^Online$/],kind:'grown',top:/^New game$/,most:1.6},
   bots:{open:async b=>{await P.states['setup-bots'](b);},has:[/^Pip$/,/^Viktor$/,/^Start game$/],kind:'grown',top:/^Choose your opponent$/,most:1.6},
   roadmap:{open:async b=>{await Z.states['roadmap'](b);},has:[/^(Start training|Solve the next puzzle)$/,/^Novice/],kind:'road'},
-  revlist:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(900);},has:[/^Practice your mistakes$/,/^Add games$/],kind:'grown'},
+  revlist:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(900);},has:[/^Practice mistakes$/,/^Trouble spots$/,/^Add games$/],kind:'grown'},
   revadd:{open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapText(/^Add games$/,{wait:700}).catch(()=>{});},has:[/^Add games$/],kind:'grown'},
   summary:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});},has:[/^Start review/i,/^Brilliant$/,/^Blunder$/],kind:'grown'},
   coach:{open:async b=>{await H.states['home'](b);await b.page.locator('button',{hasText:"today's plan"}).first().click();await b.settle(700);},has:[/^Read chess notation$/],kind:'grown',top:/^Your coach$/},

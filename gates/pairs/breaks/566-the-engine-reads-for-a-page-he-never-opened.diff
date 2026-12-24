@@ -1,12 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9602e772..4a2e4fe1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18594,7 +18594,7 @@
-       const show=()=>{const W=spotWork(),now=Date.now();F=spotFind(rows,reads,undefined,spotHeld(W,now));let told=false;if(page)for(const s of F.spots)if(!W.said[s.id]){W.said[s.id]=now;told=true;}if(told)spotWorkSave(W);   /* he sees them here, so Home has no need to name them */
-         if(!next()||!spotKnown(K)){const f=F.spots.map(s=>({id:s.id,name:s.name,say:spotSay(s)}));if(K.n!==sig||JSON.stringify(f)!==JSON.stringify(K.f)){K.n=sig;K.f=f;spotSave(K);}}
+@@ -18905,3 +18905,3 @@ function AppMain(){
+       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g,sig=rows.length+':'+(rows[0]?rows[0].at:0),same=K.n===sig;
+-      if(!page&&same){if(!spotKnown(K))return;await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
++      if(!page&&same){await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
+       while(!dead&&gamesWarm(rows,8)>0)await rest(page?0:8);if(dead)return;   // the games are played out a few milliseconds at a time
+@@ -18911,3 +18911,3 @@ function AppMain(){
          setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,mended:F.mended.filter(m=>W.s[m.id]),spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s),w=W.s[s.id];return {...s,slip,line:spotLine(slip),since:w?spotSince(s.rows,w.at):null};})});};
--      show();if(!page&&!spotKnown(K))return;const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
-+      show();const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+-      show();if(!page){if(!spotKnown(K))return;if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
++      show();if(!page){if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
        /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to
-          read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
-          stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
