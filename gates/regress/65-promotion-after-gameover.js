@@ -83,7 +83,8 @@
 //   * An ONLINE game. Its own branch in humanCanMove already gates on og.status/og.result and the fix is a no-op
 //     there, but sign-in and egress are both blocked in this sandbox so it is untraced rather than passed.
 //   * vs-COMPUTER: BOTH HALVES ARE DRIVEN NOW. Block I drives the CLOCK-FLAG BOARD path against the engine at both geometries (#495), and
-//     block M the PICKER, open in a clocked game against the computer when his clock runs out or he resigns, upright and sideways (#557).
+//     block M the PICKER, open in a clocked game against the computer when his clock runs out, upright and sideways (#557); in two of its four runs the
+//             keyboard is tried first and reaches nothing behind the picker - a resignation there has had no road since HM17.
 //     Until #557 this entry said the picker could not be reached: #495 played 17 games from the START position and none came to a
 //     promotion (block I's header has the numbers), and it knew no way to start from another one. The board scan is one, on the New Game
 //     sheet's clock: gate 63 block F has started a game against the computer that way since #549. Still not driven: that cell at 320x568.
@@ -1384,12 +1385,18 @@ async function blockL(geo){
 // THE POSITION has TWO of his pawns one step from the last rank. Promoting the first gives check and leaves the computer ONE legal reply, so on
 // every run, whatever the engine is: the picker's own button is seen to play a move in this very game, the computer is seen to answer by itself, and
 // the second picker opens over a position known square by square. M0a, M0b and M0c assert all of that before anything is said to be absent.
-// THEN THE GAME ENDS WITH THE SECOND PICKER OPEN, two ways: his clock runs out (a real 60-second flag, nothing touched), or he resigns.
-// THE RESIGNATION IS MADE FROM THE KEYBOARD BECAUSE A FINGER CANNOT MAKE IT: the picker's backdrop covers the whole screen, so a tap on More closes the
-// picker first. Tab and Enter do reach More and Resign behind it (a laptop, a keyboard on the phone or iPad), and the picker is read as still open
-// between the two presses that resign.
-// FOUR RUNS, so that every pair of (ending, his colour, way up) is met once: clock White upright, clock Black sideways, resign Black upright, resign
-// White sideways. Upright is his phone (375x761), sideways the same phone on its side (761x375).
+// THEN THE GAME ENDS WITH THE SECOND PICKER OPEN, the one way a person can end it there: his clock runs out (a real 60-second flag).
+// A RESIGNATION WITH THE PICKER OPEN HAS NO ROAD ANY MORE, AND TWO RUNS HOLD THAT IT IS CLOSED [#557, B11, 23 Dec 2026; gate 65 was 203 pass, 12 fail on the
+// merged tree c3d44714, all twelve in the two runs that resigned]. A finger never could: the picker's backdrop covers the whole screen, so a tap on More closes
+// the picker first. Until HM17 the keyboard could - Tab and Enter reached More and Resign behind the picker, and this block resigned that way. HM17 switches a
+// covered screen off for the keyboard and the screen reader (the audit's A1-09: Enter opened a list from behind Home), and the picker's layer fills the window,
+// so everything under it is off: 80 Tab presses now go round the picker's own four buttons and nothing else. (On the merged tree the old walk's last Enter
+// therefore pressed one of THOSE: the promotion was played and the game went on - M0c to M5 red for a reason of the test's own.) Two jobs that did not fit, and
+// HM17 is right. So those two runs TRY THE KEYBOARD - line M0k: the focus stays in the picker, More and Resign are never reached, no sheet opens, the game is not
+// over, the picker keeps its four buttons, no move is added - and then end as the other two do, by the clock, so M1 to M5 are still read in all four cells.
+// M0k'S CONTROL is HM17's own break, 492-nothing-is-switched-off (this block's pairs job names it): with the guard gone the walk reaches More again.
+// FOUR RUNS, so that each of (his colour, way up) is met with the ending and two of the four try the keyboard first: clock White upright, clock Black sideways,
+// keyboard then clock Black upright, keyboard then clock White sideways. Upright is his phone (375x761), sideways the same phone on its side (761x375).
 // WHAT IT COSTS: about 50 seconds on the stage, and two more real clocks waited out beside the others (the gate read 349 and 365 s with it, 291 and 293 s before).
 // ITS CONTROLS, at 9f00dedc, the first three from its pairs job (gates/pairs/jobs/, this job's id):
 // CONTROL-RECORD: 9f00dedc 2026-12-23 total=37 red=12 scope=trial:9344ba7bed70 how=#557 QA27 block M (CT_B65=M), break the-picker-outlives-a-game-against-the-computer (the clearing effect, the paint guard and doMove's guard let go against the computer and hold in Pass & Play): M1, M2 and M3 red in all four runs, the second pawn's queen added to a finished game; the real tree (bundle f3d75ab984a4) 37/0
@@ -1413,17 +1420,22 @@ const snapM=(b)=>b.page.evaluate(()=>{
     clk:[...document.querySelectorAll('div')].filter(e=>!e.children.length&&/^\d+:\d\d$/.test((e.innerText||'').trim())&&/monospace/.test(getComputedStyle(e).fontFamily)).map(e=>(e.innerText||'').trim()),
     pieces:cells.filter(Boolean).length,cells:cells.join(',')};});
 const movedM=(x,y)=>{const a=x.cells.split(','),c=y.cells.split(',');return a.length!==c.length?-1:a.filter((v,i)=>v!==c[i]).length;};   // how many of the 64 squares hold something else
-// the keyboard's way to a control: Tab until the focused one carries this name, then Enter. The presses it took, or 0 when it was not reached.
-async function keyTo(b,re,cap){for(let i=1;i<=cap;i++){await b.page.keyboard.press('Tab');
-  if(await b.page.evaluate((src)=>{const e=document.activeElement;return !!e&&e!==document.body&&new RegExp(src).test((e.innerText||'').trim()||e.getAttribute('aria-label')||'');},re.source)){await b.page.keyboard.press('Enter');return i;}}
-  return 0;}
-async function resignByKeys(b){
-  const more=await keyTo(b,/^More$/,80);await b.settle(300);
-  const row=await keyTo(b,/^Resign$/,120);await b.settle(500);   // the first press arms the row and it keeps the focus; a second press inside 400 ms is not counted (#547 item 150)
-  const up=await snapM(b);await b.page.keyboard.press('Enter');await b.page.waitForTimeout(150);
-  return {more,row,pickAtResign:up.pick,clkAtResign:up.clk};}
+// THE KEYBOARD WITH THE PICKER OPEN [#557, B11]: n Tab presses and NOTHING ELSE (no Enter, so the walk itself can play no move and open no sheet). After each press: what
+// holds the focus, by its words or its name, and whether it stands in the picker. Then what is behind: is there a More button on the screen under the picker at all (so
+// "not reached" is not for want of one), and is a Resign row showing (the More sheet).
+async function keysWalk(b,n){const seen=[];
+  for(let i=0;i<n;i++){await b.page.keyboard.press('Tab');
+    seen.push(await b.page.evaluate(()=>{const e=document.activeElement;if(!e||e===document.body)return 'the page itself';
+      const ov=[...document.querySelectorAll('div')].find(d=>/^Promote to/.test((d.innerText||'').trim())&&getComputedStyle(d).position==='fixed');
+      const words=(e.innerText||'').replace(/\s+/g,' ').trim(),name=e.getAttribute('aria-label')||'';   // a picker button is known by its name (its face is a picture, or a glyph in the symbol set); anything else by its words first, as the walk that resigned read it
+      return ov&&ov.contains(e)?'in the picker: '+(name||words||e.tagName):'outside the picker: '+(words||name||e.tagName);}));}
+  const behind=await b.page.evaluate(()=>{const name=(x)=>(x.innerText||'').replace(/\s+/g,' ').trim()||x.getAttribute('aria-label')||'';const vis=(x)=>x.getBoundingClientRect().width>1;
+    const bs=[...document.querySelectorAll('button')].filter(vis);const m=bs.find(x=>/^More$/.test(name(x)));
+    return {moreButton:!!m,moreSwitchedOff:!!m&&!!m.closest('[inert]'),resignRow:bs.some(x=>/^Resign$/.test(name(x)))};});
+  const names=[...new Set(seen)];
+  return {presses:n,met:names,firstMore:seen.findIndex(x=>/: More$/.test(x))+1,firstResign:seen.findIndex(x=>/: Resign$/.test(x))+1,inPicker:names.filter(x=>/^in the picker: (Queen|Rook|Bishop|Knight)$/.test(x)).length,behind};}
 async function blockM(geo,side,end){
-  const V=M_SET[side],G=L.GEOS[geo],him=side==='w'?'White':'Black',T='TC-PL-075 M ['+G.w+'x'+G.h+' '+him+', '+end+'] ';
+  const V=M_SET[side],G=L.GEOS[geo],him=side==='w'?'White':'Black',T='TC-PL-075 M ['+G.w+'x'+G.h+' '+him+', '+(end==='keys'?'the keyboard, then the clock':end)+'] ';
   const secs=(clk)=>clk.reduce((n,t)=>n+60*(+t.split(':')[0])+(+t.split(':')[1]),0);
   const b=await L.launch({geo:L.geoKey(geo),name:'65M-'+end+'-'+geo});await b.open();
   let st=null;
@@ -1442,11 +1454,16 @@ async function blockM(geo,side,end){
   L.say(!!up&&up.n===4&&up.enabled===4&&before.row===V.row&&onNow===V.on&&!before.over&&!before.card,
     T+'M0b ARRIVAL the picker is open on the LIVE game with four enabled buttons and a legal promotion is waiting: the pawn is still on '+V.two[0]+', '+V.two[1]+' is empty and no move has been added',
     {picker:up?{n:up.n,enabled:up.enabled}:'ABSENT',row:before.row,on:onNow});
-  let how;
-  if(end==='clock')how={flagAfterMs:await waitFlag(b,140000)};else how=await resignByKeys(b);
+  let how={};
+  if(end==='keys'){const kw=await keysWalk(b,80),mid=await snapM(b);
+    L.say(kw.behind.moreButton&&kw.inPicker===4&&!kw.firstMore&&!kw.firstResign&&!kw.behind.resignRow&&mid.pick===4&&mid.row===before.row&&movedM(before,mid)===0&&!mid.over&&!mid.card&&secs(mid.clk)<120,
+      T+'M0k THE KEYBOARD CANNOT RESIGN FROM BEHIND THE PICKER: '+kw.presses+' Tab presses put the focus on the picker\'s own four buttons and never on More or Resign, though More is there on the screen under it; no sheet opened, the game is not over, the picker still has its four buttons, no move was added and his clock runs on',
+      Object.assign({pickerButtons:mid.pick,row:mid.row,finishedRow:mid.over,clocks:mid.clk},kw));
+    how.keys=kw.presses;}
+  how.flagAfterMs=await waitFlag(b,140000);
   const at=await snapM(b);
-  L.say((end==='clock'?how.flagAfterMs!==null&&/^Time/.test(at.said):how.pickAtResign===4&&secs(how.clkAtResign)<120&&/^Resigned/.test(at.said))&&/You lose/.test(at.said)&&at.over,
-    T+'M0c ARRIVAL '+(end==='clock'?'HIS clock ran out with the picker open and nothing touched':'he RESIGNED from the keyboard with the picker open behind the More sheet and his clock running')+': the game is over and he has lost',
+  L.say(how.flagAfterMs!==null&&/^Time/.test(at.said)&&/You lose/.test(at.said)&&at.over,
+    T+'M0c ARRIVAL HIS clock ran out with the picker open'+(end==='clock'?' and nothing touched':', the keyboard having reached nothing behind it')+': the game is over and he has lost',
     Object.assign({said:at.said,finishedRow:at.over},how));
   L.say(at.pick===null,T+'M1 the picker is GONE once the game is over',{picker:at.pick===null?'absent':'STILL UP, '+at.pick+' live buttons'});
   // M2: a finger comes down where its buttons stood. What is there is read before each tap: the board, or the button itself on a copy that left it up. Sideways some
@@ -1459,7 +1476,7 @@ async function blockM(geo,side,end){
   await b.page.waitForTimeout(250);const af=await snapM(b);const taps=met.filter(w=>w==='the board'||w==='ITS BUTTON').length;
   L.say(taps>=(G.w>G.h?2:4)&&af.row===before.row,T+'M2 a tap where its buttons stood ('+taps+' of the 4 places, those over the board) adds no move',{before:before.row,after:af.row,met});
   L.say(before.pieces===10&&movedM(before,af)===0,T+'M3 and the board is as it was when the picker was open, all 64 squares',{squaresChanged:movedM(before,af),pieces:af.pieces});
-  L.say((end==='clock'?/^Time/:/^Resigned/).test(af.said)&&/You lose/.test(af.said)&&af.over,T+'M4 and the result stands: the card still says he lost and the control row is the finished game\'s',{said:af.said,finishedRow:af.over});
+  L.say(/^Time/.test(af.said)&&/You lose/.test(af.said)&&af.over,T+'M4 and the result stands: the card still says he lost and the control row is the finished game\'s',{said:af.said,finishedRow:af.over});
   await b.shot('557-65-M-'+end+'-'+geo);
   await b.move(V.king[0],V.king[1],500);const k=await snapM(b);
   L.say(k.row===af.row&&movedM(af,k)===0,T+'M5 the board refuses his plain legal move too ('+V.king.join('-')+'): no move added, no piece moved',{before:af.row,after:k.row,squaresChanged:movedM(af,k)});
@@ -1481,12 +1498,12 @@ L.run(async()=>{
   if(want('KF'))ST.play('KF',blockKF);
   if(want('L'))for(const g of ['kunal730','kunal761'])ST.play('L '+g,()=>blockL(g));
   if(want('M'))for(const [g,s] of [['kunal761','w'],['w761h375','b']])ST.play('M clock '+g,()=>blockM(g,s,'clock'));
+  if(want('M'))for(const [g,s] of [['kunal761','b'],['w761h375','w']])ST.play('M keys '+g,()=>blockM(g,s,'keys'));   // #557, B11: these two resigned until HM17 closed that road; they wait on a clock now, so they stand with the clocks
   if(want('CDE'))for(const g of GEOS)ST.play('CDE '+g,()=>blockCDE(g));
   if(want('F'))ST.play('F',blockF);
   if(want('J'))for(const g of GEOS)ST.play('J '+g,()=>blockJ(g));
   if(want('JS'))ST.play('JS',blockJS);
   if(want('K'))ST.play('K',blockK);
-  if(want('M'))for(const [g,s] of [['kunal761','b'],['w761h375','w']])ST.play('M resign '+g,()=>blockM(g,s,'resign'));
   await ST.all();
 },'65-promotion-after-gameover');
 // SELECTOR-OPENED: land-result reading=fallback round 4: result-card first

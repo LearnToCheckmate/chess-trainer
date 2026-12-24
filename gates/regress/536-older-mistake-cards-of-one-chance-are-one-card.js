@@ -76,9 +76,14 @@ function node(){
 async function phone(){const b=await L.launch({geo:'kunal761',name:'g536-kunal761',store:{ct_mymistakes:BLACK.slice(0,3),ct_pool:'3',ct_bril_reset_v1:'1'}});
   const words=()=>b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' ').trim());let row='',st=null,said='',err=null;
   try{await b.open();await b.tile('Review');await b.settle(900);
-    row=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Practice your mistakes/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);return e?(e.innerText||'').replace(/\s+/g,' ').trim():'';});
+    // RE-KEYED [batch 18, the reds after the merge; DR7 and batch 13 drew this card]: the card is read BY ITS PAINTED WORDS, its name and the line under it. Its button begins with the
+    // icon square (a target sign, where the list's column has the room: his phone) and ends with a sentence kept for a screen reader, so the button's whole text neither began with
+    // the name nor ended with the count, and this line read "" on a card that said "1 due today". It had not been run in a browser before the merge.
+    row=await b.page.evaluate(()=>{const off=(n)=>{for(let e=n.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);if(e.getAttribute('aria-hidden')==='true'||/inset\(50%\)/.test(c.clipPath||'')||c.display==='none'||c.visibility==='hidden')return true;}return false;};
+      const words=(x)=>{const o=[];const w=document.createTreeWalker(x,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=(n.nodeValue||'').replace(/\s+/g,' ').trim();if(!t||off(n))continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width>1&&q.height>1)o.push(t);}return o;};
+      const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1).map(words).find(w=>w[0]==='Practice your mistakes');return e?e.join(' | '):'';});
     st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'null');}catch(e){return null;}});}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
-  L.say(/ 1 due today$/.test(row)&&Array.isArray(st)&&st.length===1&&st[0].run===3&&st[0].fen===BLACK[0].fen,'TC-DR11i his phone: three such cards in the store, and Review says "'+row+'"; the store holds '+(st&&st.length)+' card'+(st&&st.length===1?', there for '+st[0].run+' moves':'s')+(err?' ('+err+')':''),{row,n:st&&st.length});
+  L.say(row==='Practice your mistakes | 1 due today'&&Array.isArray(st)&&st.length===1&&st[0].run===3&&st[0].fen===BLACK[0].fen,'TC-DR11i his phone: three such cards in the store, and Review says "'+row+'"; the store holds '+(st&&st.length)+' card'+(st&&st.length===1?', there for '+st[0].run+' moves':'s')+(err?' ('+err+')':''),{row,n:st&&st.length});
   try{await b.tapText(/^Practice your mistakes/,{wait:1500});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);await b.page.locator('[aria-label="Show move"]').first().click();await b.settle(700);
     await b.move('a5','c3',900);await b.settle(1500);said=await words();await b.shot('557-dr11-one-card-kunal761');}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   const m=/This was there for \d+ moves in a row\./.exec(said);
