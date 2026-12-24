@@ -6630,7 +6630,7 @@ function spotIdea(g,mv,last){const san=spotSan(g,mv),nm=(t)=>PNAME[t]||'piece';
     if(cap&&last&&last[1]&&last[0].slice(2,4)===to)return {k:'back',say:'When they take on '+to+', take back: '+san+'.',fact:''};
     if(cr&&cr.k==='take')return {k:'take',say:'The '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):to)+' can be taken: '+san+'.',fact:''};
     if(cr&&cr.k==='trade'){if(!lost||SEEVAL[cap.t]===SEEVAL[man])return {k:'trade',say:lost?san+' trades your '+nm(man)+' for the '+nm(cap.t)+' on '+to+'.':cr.say,fact:''};}
-    else if(cr)return {k:cr.k,say:cr.say,fact:/^(save|defend|threat)$/.test(cr.k)?lead(cr.hint):''};
+    else if(cr)return {k:cr.k==='pin'?'pins':cr.k/* he pins one of theirs */,say:cr.say,fact:/^(save|defend|threat)$/.test(cr.k)?lead(cr.hint):''};
     if(mv.castle)return {k:'castle',say:san+' brings your king to safety and a rook into the game.',fact:''};
     const mid=(r,c)=>(r===3||r===4)&&(c===3||c===4);
     if(!cap){for(let r=0;man==='p'&&r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(q&&q.c===them&&q.t==='p'&&hits(r,c))return {k:'center',say:san+' challenges their pawn on '+rc2sq(r,c)+(mid(r,c)?' in the center.':'.'),fact:''};}
