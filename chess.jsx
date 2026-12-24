@@ -19320,7 +19320,7 @@ function AppMain(){
      sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column. */
   const _setSd=vp.w>vp.h&&vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000&&vp.w>=560;
   const _sw2=!_setSd&&vp.w>vp.h&&vp.w>=720;
-  const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;const _psN=_sw2&&padSide;   /* batch 18 LY39 (his A on question 284: 'New game keeps its two halves, with even rows'): the opponents and the owner's scan card at the left, White or Black, Coach mode and Time at the right, as his pick on question 268 for a phone held sideways. The right half's three rows are 52 and 12 apart, the two rows of tiles 86 and 8 apart: both halves end on one line */
+  const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;const _psN=_sw2&&padSide;   /* batch 18 LY39 (his A on question 284: 'New game keeps its two halves, with even rows'): the opponents and the scan card at the left, White or Black, Coach mode and Time at the right, as his pick on question 268 for a phone held sideways. The right half's three rows are 52 and 12 apart, the two rows of tiles 86 and 8 apart: both halves end on one line */
   const setupSheetRef=useRef(null);
   const [setupFit,setSetupFit]=useState({k:'',z:1,done:false});
   /* #550 helper B, Kunal's q44 answer (run-answers q44-answer, jobs/pages-that-scroll-must-fit-on-one-screen-2026-11-11): the computer's
