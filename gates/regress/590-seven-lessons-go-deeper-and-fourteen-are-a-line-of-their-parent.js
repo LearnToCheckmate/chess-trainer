@@ -41,6 +41,11 @@
 //            the lesson, and what goes back to the account carries the new names and the number's stamp. And zero app errors on every screen.
 // SWITCHES: CT_G590_PARTS=node,screen (both by default; the node half always runs), with `engine` in it every reading is made again, about four minutes, and held against the file. CT_G590_BLOCKS=list,filter,
 // deeper,account. CT_LESSONS=<file> reads another lessons.js in node.
+// CONTROL-RECORD: fdd33beb 2026-12-24 total=14 red=7 scope=env:CT_G590_PARTS=node how=#557 LS42 (batch 18, B9), THE TREE BEFORE (gates/pairs/breaks/590-the-tree-before.diff: the fourteen are lessons again, the seven stop where the other lesson stops) - red: TC-LS42a, b, c, e, g, l, n
+// CONTROL-RECORD: fdd33beb 2026-12-24 total=14 red=1 scope=env:CT_G590_PARTS=node how=#557 LS42 (batch 18, B9), the re-keying of the days does not read the table - red: TC-LS42h
+// CONTROL-RECORD: fdd33beb 2026-12-24 total=14 red=1 scope=env:CT_G590_PARTS=node how=#557 LS42 (batch 18, B9), the last lesson's stored number is not moved - red: TC-LS42j
+// CONTROL-RECORD: fdd33beb 2026-12-24 total=14 red=1 scope=env:CT_G590_PARTS=node how=#557 LS42 (batch 18, B9), the filter looks at names and ideas only - red: TC-LS42l
+// CONTROL-RECORD: fdd33beb 2026-12-24 total=14 red=2 scope=env:CT_G590_PARTS=node how=#557 LS42 (batch 18, B9), the Najdorf's last move loses a knight (11...Nxg4) - red: TC-LS42n (no reading of it) and TC-LS42e (its note no longer fits). None of the screen half's lines has had a control yet.
 // KNOW ITS LIMIT: depth 18 in node, one thread; whether a note's reason is a good one for a learner is a reader's judgement. The old lessons' moves in FOLD are typed by hand from the tree before.
 const L=require('../lib');const E=require('../engine-extract');const D=require('../drive/lesson');const H=require('../drive/home');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
