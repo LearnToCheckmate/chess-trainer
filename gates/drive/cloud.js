@@ -57,11 +57,11 @@ const ASK='const ask=async(op,a)=>{const r=await window.__fb(op,a||{});if(r.no)t
 const TEXT={
   app:'export function initializeApp(o){return {options:o};} export const getApp=()=>({});',
   auth:ASK+`
-const KEY='__fb_uid',subs=[];let made=0;
+const KEY='__fb_uid',subs=[];let made=0,last;   /* last: who the listeners were last told of. As Google's own file does, they are told at a sign in and a sign out, not when the same person's name or ways to sign in change. */
 const who=(u)=>u&&{uid:u.uid,displayName:u.name,email:u.email,photoURL:u.photo,emailVerified:true,isAnonymous:false,providerData:Object.keys(u.providers).map(p=>({providerId:p,uid:u.providers[p],email:u.email,displayName:u.name})),getIdToken:async()=>'id-token-of-'+u.uid};
 const A={currentUser:null,authStateReady:()=>ready};
-const now=(u)=>{A.currentUser=who(u);try{u?localStorage.setItem(KEY,u.uid):localStorage.removeItem(KEY);}catch(e){}for(const f of subs.slice()){try{f(A.currentUser);}catch(e){}}return A.currentUser;};
-const ready=(async()=>{let id=null;try{id=localStorage.getItem(KEY);}catch(e){}if(id){const u=await ask('user',{uid:id}).catch(()=>null);if(!A.currentUser)A.currentUser=who(u);}made=1;for(const f of subs.slice()){try{f(A.currentUser);}catch(e){}}})();
+const now=(u)=>{A.currentUser=who(u);try{u?localStorage.setItem(KEY,u.uid):localStorage.removeItem(KEY);}catch(e){}const id=u?u.uid:null;if(id!==last){last=id;for(const f of subs.slice()){try{f(A.currentUser);}catch(e){}}}return A.currentUser;};
+const ready=(async()=>{let id=null;try{id=localStorage.getItem(KEY);}catch(e){}if(id){const u=await ask('user',{uid:id}).catch(()=>null);if(!A.currentUser)A.currentUser=who(u);}made=1;if(last===undefined)last=A.currentUser?A.currentUser.uid:null;for(const f of subs.slice()){try{f(A.currentUser);}catch(e){}}})();
 export const indexedDBLocalPersistence={type:'LOCAL'},browserLocalPersistence={type:'LOCAL'},browserPopupRedirectResolver={};
 export function getAuth(){(window.__fbMade=window.__fbMade||[]).push('getAuth');return A;}
 export function initializeAuth(app,deps){(window.__fbMade=window.__fbMade||[]).push('initializeAuth'+(deps&&deps.popupRedirectResolver?' with the web window helper':''));return A;}

@@ -74,7 +74,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Wait for the green tick and open that line.</li>
 <li>At the bottom, under Artifacts, tap <b>iphone-pictures.html</b> and open the file.</li>
 <li>You see the main screens on an iPhone, on the folding iPhone and on an iPad.</li>
-<li>These are pictures. The app itself comes onto your own iPhone in step 8.</li>
+<li>These are pictures. The app itself comes onto your own iPhone in step 9.</li>
 </ul></section>
 
 <section class="step"><h3><i>3</i>Read what Apple would say no to</h3>
@@ -117,10 +117,23 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>At appstoreconnect.apple.com open <b>Apps</b>, tap the plus, then <b>New App</b>.</li>
 <li>Choose iOS. Give the name, the language and that bundle ID.</li>
 <li>Under SKU type any word of your own. Nobody sees it.</li>
-<li>Tell Claude. The two ways to sign in are then switched on.</li>
+<li>Tell Claude. Step 7 comes before the two ways to sign in are switched on.</li>
 </ul></section>
 
-<section class="step"><h3><i>7</i>Have it signed and uploaded</h3>
+<section class="step"><h3><i>7</i>Let Apple's sign in work on the website too</h3>
+<div class="chips"><span>You, then Claude</span><span class="cost">Free</span><span>20 minutes</span></div>
+<ul>
+<li>An account opened with Apple on the iPhone has to open on the website and on Android too. So Apple's sign in goes on everywhere at once, with one switch.</li>
+<li>At developer.apple.com/account open <b>Identifiers</b>, tap the plus and choose <b>Services IDs</b>. Give it a name and an identifier of its own.</li>
+<li>Open it, tick <b>Sign in with Apple</b>, tap <b>Configure</b> and choose the app of step 6.</li>
+<li>Under <b>Website URLs</b> give the website's address, and this return address: https://chess-trainer-d3664.firebaseapp.com/__/auth/handler</li>
+<li>Open <b>Keys</b>, tap the plus, tick <b>Sign in with Apple</b> and choose the same app. Download the key. That works only once. Keep it in your password manager.</li>
+<li>At console.firebase.google.com open <b>Authentication</b>, then <b>Sign-in method</b>, and switch on <b>Apple</b>. Type the Services ID, your team ID, the key's ID and the key itself.</li>
+<li>Never put the key in a file of the project. The project is public.</li>
+<li>Tell Claude. Claude puts Apple's own logo file beside the app's icons and switches both ways to sign in on.</li>
+</ul></section>
+
+<section class="step"><h3><i>8</i>Have it signed and uploaded</h3>
 <div class="chips"><span>You, then Claude</span><span class="cost">Free</span><span>15 minutes of yours</span></div>
 <ul>
 <li>GitHub's free Mac can do this. It needs a key from you.</li>
@@ -132,7 +145,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>This part is not written yet. It can only be tried once the account is there.</li>
 </ul></section>
 
-<section class="step"><h3><i>8</i>Try it on your own iPhone</h3>
+<section class="step"><h3><i>9</i>Try it on your own iPhone</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>An evening</span></div>
 <ul>
 <li>Get Apple's app <b>TestFlight</b> from the App Store.</li>
@@ -143,7 +156,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Try: signing in with Google and with Apple, a YouTube link and back, a photo of a board, a game against a friend, and everything once more in airplane mode.</li>
 </ul></section>
 
-<section class="step"><h3><i>9</i>Fill in the app's page</h3>
+<section class="step"><h3><i>10</i>Fill in the app's page</h3>
 <div class="chips"><span>You, with Claude's texts</span><span class="cost">Free</span><span>1 hour</span></div>
 <ul>
 <li>Copy the texts, the pictures and the answers to Apple's questions from the folder <b>store</b>.</li>
@@ -153,7 +166,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>A trader's address, phone number and email are shown in the European Union. Not needed until a country there is added.</li>
 </ul></section>
 
-<section class="step"><h3><i>10</i>Send it in</h3>
+<section class="step"><h3><i>11</i>Send it in</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes, then a day or two</span></div>
 <ul>
 <li>Tap <b>Add for Review</b>, then <b>Submit</b>.</li>
@@ -162,7 +175,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>If the answer is yes, choose the day it comes out.</li>
 </ul></section>
 
-<section class="step"><h3><i>11</i>After that</h3>
+<section class="step"><h3><i>12</i>After that</h3>
 <div class="chips"><span>Claude, and you once a year</span></div>
 <ul>
 <li>The whole app is inside the iPhone app. A new version of the website does not reach it by itself: Claude uploads a new one, and Apple looks at it again.</li>
@@ -174,18 +187,22 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>Nobody has seen it build. The first run of step 2 shows that.</li>
 <li>What Apple's rules still ask for stands in the <a href="apple-rules.html">list</a>.</li>
-<li>Signing in is switched off inside the iPhone app until steps 4 and 6 are done. Until then it has no account and no online games.</li>
+<li>Signing in is switched off inside the iPhone app until steps 4, 6 and 7 are done. Until then it has no account and no online games.</li>
+<li>Apple's sign in is built and switched off. Apple allows no logo on its button but its own file, and Claude could not fetch that file from here. It goes in when the switch does.</li>
 <li>An invite link opens the website, not the iPhone app. Changing that needs your account.</li>
 <li>Without an account the progress stands only in the app on that phone. Who deletes the app deletes it.</li>
 </ul>
 
 <h2>Where this comes from</h2>
-<p class="small">Read on 23 and 24 December 2026. Apple's pages were opened and read here. GitHub's page was read in its own source text on github.com. The last line, Google's page, could not be opened from here, so its words were read through a web search. Look at the prices again before you pay.</p>
+<p class="small">Read on 23 and 24 December 2026. Apple's pages were opened and read here. GitHub's page was read in its own source text on github.com. The last two lines, Google's pages, could not be opened from here, so their words were read through a web search. Look at the prices again before you pay.</p>
 <ul class="src small">
 <li><a href="https://developer.apple.com/programs/enroll/">The account, the 99 dollars, whose name people see</a></li>
 <li><a href="https://developer.apple.com/help/account/membership/program-enrollment/">How Apple checks a company</a></li>
 <li><a href="https://developer.apple.com/support/D-U-N-S/">The D-U-N-S number</a></li>
 <li><a href="https://developer.apple.com/help/account/identifiers/register-an-app-id/">The bundle ID</a></li>
+<li><a href="https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/">Apple's sign in on a website</a></li>
+<li><a href="https://developer.apple.com/help/account/keys/create-a-private-key/">The key for Apple's sign in</a></li>
+<li><a href="https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple">The look of Apple's button</a></li>
 <li><a href="https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/">The app's place at Apple</a></li>
 <li><a href="https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/">The key for uploading</a></li>
 <li><a href="https://developer.apple.com/testflight/">TestFlight</a></li>
@@ -195,6 +212,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li><a href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/">Pictures, and the folding iPhone from April 2027</a></li>
 <li><a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">GitHub's free machines</a></li>
 <li><a href="https://firebase.google.com/docs/auth/ios/google-signin">The number for Google's sign in</a></li>
+<li><a href="https://firebase.google.com/docs/auth/web/apple">Apple's sign in at Google's service</a></li>
 </ul>
 </div>
 </body>

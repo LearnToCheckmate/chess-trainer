@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index b3e38135..87fe9d96 100644
+--- a/index.html
++++ b/index.html
+@@ -340,5 +340,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         });
+       }
+-      C._signInApple = function(){ return _both(apple(), 'apple'); };
++      C._signInApple = function(){ return _both(provider, 'apple'); };
+       C._link = function(kind){
+         const u = auth.currentUser; if (!u) return Promise.reject(new Error('signin'));

@@ -73,7 +73,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>The page is being made. The email is yours to give.</p></section>
 <section class="rule"><h3><b>2.1</b> A way in for Apple</h3>
 <p class="small">Apple asks: A test account, or a way to see everything without one.</p>
-<p>Step 9 of the steps. The note for Apple stands in the folder store once it is written.</p></section>
+<p>Step 10 of the steps. The note for Apple stands in the folder store once it is written.</p></section>
 <section class="rule"><h3><b>2.3.1, 2.5.19</b> Nothing hidden</h3>
 <p class="small">Apple asks: No hidden or sleeping parts. New things are written down in the note for Apple.</p>
 <p>Your own tools (the gallery, the readouts, the switches for new features) show for your account only. The note has to say so.</p></section>
