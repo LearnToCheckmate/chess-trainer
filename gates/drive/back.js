@@ -5,12 +5,13 @@
 // rule; this list is all of them that a person can open, on an Android page. Each is opened by real taps: a step is only added at a tap.
 // NOT HERE, and why: the boxes that open by themselves and are no step (a lesson's first card once it is read, an achievement, the finished game's card), the sheets that need a second
 // phone or a running server review (gates 357 and 441 have them), and the two no tap opens any more (the lesson note's sheet, the board colors).
+// Send feedback is a developer's: a player's Home and menu have no door to it.
 //   const BK=require('../drive/back');for(const set of BK.SETS){const b=await BK.start(set,'name');for(const x of set.steps){const r=await BK.walk(b,x);}await b.close();}
 //   r = {up: what is in front once it is open, chain: what is in front after each press, the last 'out of the app'}
 const L=require('../lib');const fs=require('fs');
 const SC=require('./scan'),H=require('./home'),D=require('./lesson'),P=require('./play'),R=require('./review'),M=require('./menu');
 // what is in front: the name, how it is found, and the words it must have; the middle of the box (or its first row) must be the thing a finger would meet
-const MARKS=[['the menu','[data-ct="menu-sheet"]'],['Look and feel','[data-ct="look"]'],['Style','button','^Bright, rounded|Bright, rounded and friendly'],['the account','button','Sign in with Google|Sign-in unavailable'],['feedback','textarea[placeholder="Your feedback..."]'],['the plan','[data-ct="coach-home"]'],
+const MARKS=[['the menu','[data-ct="menu-sheet"]'],['Look and feel','[data-ct="look"]'],['Style','button','^Bright, rounded|Bright, rounded and friendly'],['the account','button','Sign in with Google|Sign-in unavailable'],['the plan','[data-ct="coach-home"]'],
   ['the question to sign in','[data-ct="scan-signin"]'],['the opponents','[data-ct="bot-back"]'],['the first card','button','^Watch the moves'],['its More sheet','[data-ct^="lesson-sheet-"],[data-ct="lesson-more-close"]'],['the list of lessons','[data-ct="lesson-pick"]'],['the list of motifs','[data-ct="tactics-pick"]'],['Go to a puzzle','[data-ct="pz-go"]'],
   ['the drill\'s list','[data-ct="drill-pick"]'],['the brilliant moves','[data-ct="bril-lib"]'],['the accounts','[data-ct="acct-sheet"]'],['the depths','[data-ct="depth-menu-veil"]'],['the game\'s More','[data-ct="more-sheet"]'],['the review\'s More','[data-ct="rev-sheet"]'],['the picture to share','[data-ct="share-sheet"]'],['the grade sheet','[data-ct="rev-grade-sheet"]'],['the why sheet','[data-ct="rev-why-sheet"]'],
   ['the engine\'s sheet','[data-ct="rev-engwhy"]'],['a note on a move','[data-ct="coach-note-sheet"]'],['the saved coach games','[data-ct="coach-saved-sheet"]'],['the promotion box','button[aria-label="Queen"]'],['the moves sheet','[data-ct="moves-panel"][data-sheet="1"]'],['the scan\'s board','[role="dialog"][aria-label="Check the board"]'],['the scan\'s questions','[role="dialog"][aria-label^="Who moves next"]'],
@@ -27,11 +28,11 @@ const rowTap=async(b)=>{const cd=b.page.locator('[data-ct="game-row"]').first();
 const O={   // signed out
   'the menu':async b=>{await b.tapCt('home-menu',400);},'Look and feel':async b=>{await b.tapCt('home-look',400);},'Style':async b=>{await b.tapCt('home-look',400);await tap(b,/^Style/,500);},
   'the account':async b=>{const e=b.page.locator('button[title="Sign in"]').last();const r=await e.boundingBox();await b.page.mouse.click(r.x+r.width/2,r.y+r.height/2);await b.settle(450);},
-  'feedback':async b=>{await b.tapCt('home-menu',400);await M.tapRow(b,/Send feedback$/,600);},'the plan':async b=>{await D.tapBtn(b,/^\u{1F393} .* open$/u,700);},
+  'the plan':async b=>{await D.tapBtn(b,/^\u{1F393} .* open$/u,700);},
   'the opponents':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Computer$/);},'the question to sign in':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/Friends$/,600);},
   'the game\'s More':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Pass & Play$/);await P.tapStart(b,800);await b.tapCt('play-more',500);},
   'the menu over a game':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Pass & Play$/);await P.tapStart(b,800);await b.tapCt('play-menu',600);},
-  'the moves sheet':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Pass & Play$/);await P.tapStart(b,800);await b.move('e2','e4',300);await P.ensureMovesShown(b);await b.settle(300);},
+  'the moves sheet':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Pass & Play$/);await P.tapStart(b,800);await b.move('e2','e4',300);await b.tapCt('play-moves',500);},
   'the promotion box':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Pass & Play$/);await P.tapStart(b,800);for(const [f,t] of [['e2','e4'],['d7','d5'],['e4','d5'],['c7','c6'],['d5','c6'],['g8','f6'],['c6','b7'],['b8','d7'],['b7','a8']])await b.move(f,t,300);},
   'a note on a move':async b=>{await b.tile('Play');await b.settle(400);await tap(b,/^Computer$/);await P.botBack(b);await b.tapCt('setup-coach',250);await P.tapStart(b,900);await b.move('e2','e4',1500);await b.tapCt('play-more',500);await b.tapCt('more-coach-note',500);},
   'the saved coach games':async b=>{await b.page.evaluate(()=>localStorage.setItem('ct_coachgames',JSON.stringify([{id:'c1',at:Date.now()-86400000,pgn:'[White "You"]\n[Black "Pip"]\n[Result "*"]\n[CTCoach "on"]\n\n1. d4 {A note} d5 *',uc:'w',w:'You',b:'Pip',res:'*',n:2,notes:1}])));await b.open();await b.settle(300);await b.tile('Play');await b.settle(400);await tap(b,/^Computer$/);await P.botBack(b);await P.tapStart(b,900);await b.tapCt('play-more',500);await b.tapCt('more-coach-saved',500);},
@@ -65,7 +66,7 @@ const G471=(()=>{const s=fs.readFileSync(__dirname+'/../regress/471-the-browsers
 /* k: the sheet; up: the name it has among MARKS where that is another; under: what is in front after one Back; n: the presses until the app is left, that one included. WRITTEN FROM THE RULES (navTrail, navSheets), not copied from a run: a sheet is
    closed first; New game is over once the game is on, so from a game it is Home; a lesson goes back by its list and Discover; a review's moves by its summary and Review. */
 const U=(under,n)=>({under,n});const HOME=U('Home',2),NEW=U('New game',3),GAME=U('the game',3),LESSON=U('the lesson',5),REV=U('Review',3),MOVES=U('the moves',5);
-const WANT={'the menu':HOME,'Look and feel':HOME,'Style':HOME,'the account':HOME,'feedback':HOME,'the plan':HOME,'the opponents':NEW,'the question to sign in':NEW,
+const WANT={'the menu':HOME,'Look and feel':HOME,'Style':HOME,'the account':HOME,'the plan':HOME,'the opponents':NEW,'the question to sign in':NEW,
   'the game\'s More':GAME,'the menu over a game':{...GAME,up:'the menu'},'the moves sheet':GAME,'the promotion box':GAME,'a note on a move':GAME,'the saved coach games':GAME,'the first card':LESSON,'its More sheet':LESSON,'the list of lessons':LESSON,
   'the list of motifs':U('Tactics',4),'Go to a puzzle':U('a puzzle',4),'the achievements':U('Puzzles',3),
   'the accounts':REV,'the brilliant moves':REV,'the depths':REV,'the drill\'s list':U('the drill',4),'the review\'s More':MOVES,'the depths over More':{...U('the review\'s More',6),up:'the depths'},'the picture to share':MOVES,'the analysis board':MOVES,'the grade sheet':MOVES,'the why sheet':MOVES,
