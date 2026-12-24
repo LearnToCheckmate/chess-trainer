@@ -109,9 +109,9 @@ async function runDelete(body,seedDocs,reauthFails,refused){
   const F=fakeFs(seedDocs,refused);const C={};const u={uid:'u-me'};const auth={currentUser:u};
   const reauthenticateWithPopup=async()=>{F.log.push(['reauth']);if(reauthFails){const e=new Error('closed');e.code='auth/popup-closed-by-user';throw e;}};
   const deleteUser=async()=>{F.log.push(['deleteUser']);};
-  const names=['C','auth','db','provider','reauthenticateWithPopup','deleteUser','_fromMem',...Object.keys(F.fns)];   // _fromMem (batch 18 B44, the final read's AO-6): the page's own test of whether an answer came from the server
+  const names=['C','auth','db','provider','reauthenticateWithPopup','deleteUser','_fromMem','_subsOf',...Object.keys(F.fns)];   // _fromMem, _subsOf (batch 18 B44, the final read's AO-6 and AO-13): the page's own test of whether an answer came from the server, and its reading of the subscriptions
   const fn=new Function(...names,body+'\nreturn C._deleteAccount;');
-  const mem=/function _fromMem\(sn\)\{[^\n]*\}/.exec(fs.readFileSync(IDX,'utf8'));const del=fn(C,auth,{},{},reauthenticateWithPopup,deleteUser,mem?new Function('return '+mem[0])():(x)=>x,...Object.values(F.fns));
+  const own=(n)=>{const m=new RegExp('function '+n+'\\(sn\\)\\{[^\\n]*\\}').exec(fs.readFileSync(IDX,'utf8'));return m?new Function('return '+m[0])():(x)=>x;};const del=fn(C,auth,{},{},reauthenticateWithPopup,deleteUser,own('_fromMem'),own('_subsOf'),...Object.values(F.fns));
   let err=null;try{await del();}catch(e){err=(e&&(e.code||e.message))||String(e);}
   return {D:F.D,log:F.log,err};
 }

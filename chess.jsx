@@ -16252,7 +16252,8 @@ function AppMain(){
           :'Your data was removed from your account, but the sign-in account itself could not be removed ('+c+'). Check your connection and tap Delete my account again.')
         :(shut?'Nothing was deleted: the '+by+' confirmation was closed or a different account was chosen.'
           :c==='ct/unconfirmed'?'Nothing was deleted: '+by+' could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
-          :(c==='signin'||c==='cloud-not-ready')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :c==='ct/subscribed'?'Nothing was deleted. Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.'   /* AO-13: asked of the server once more after he confirmed */
+          :(c==='signin'||c==='cloud-not-ready'||c==='ct/no-answer')?'Nothing was deleted. Check your connection and tap Delete my account again.'
           :'Could not finish deleting ('+c+'). Your progress is still in your account; what was already removed stays removed. Check your connection and tap Delete my account again.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
