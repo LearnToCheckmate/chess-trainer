@@ -1,9 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9a53bedb..331b85cf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6862,3 +6862,3 @@ const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Against the Caro-Kann":2,"Agai
- const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.name]||OPEN_AT[op.name])||null;
--function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
-+function lessonMet(op,openings){return null;const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
-   if(!LESSON_MET[op.name])return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
+@@ -6917,7 +6917,7 @@
+ const LESSON_WAIT=200;   // milliseconds a lesson may wait, as it opens, for the games that are not played out yet
+ const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Stop the four move mate":3};   // half-moves of the lesson's own line
+ const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.name]||OPEN_AT[op.name]||LESSON_FOE.some(l=>l.name===op.name))||null;
+-function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;
++function lessonMet(op,openings){return null;const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;
+   if(!LESSON_MET[op.name])return spotLessons(openings).concat(LESSON_FOE).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
+   const at=gamesLook({k:'lesson:'+op.name,side,sans:op.line.slice(0,k)}).all[k-1];return at?r=>r.side===side&&gamesLook(r).all.indexOf(at)>=0:null;}
+ const lessonRows=(openings)=>openingLessons(openings).filter(o=>OPEN_AT[o.name]).map(o=>({k:'lesson:'+o.name,side:o.side==='b'?'b':'w',sans:(o.line||[]).slice(0,OPEN_AT[o.name])}));   // the openings as rows, the way spotLessons plays them out, so that a page can have that done with his games, a few milliseconds at a time
