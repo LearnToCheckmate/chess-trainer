@@ -51,6 +51,8 @@ const PROG=()=>JSON.stringify(Object.fromEntries(Object.entries(SEED).map(([k,n]
 // the library's own order, for one seed only (ct_lastlesson is an index into it): the names, from the file the page loads
 const LIBN=(()=>{const w={};vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..','lessons.js'),'utf8'),vm.createContext({window:w,console}));const C=w.CTLESSONS;return [...C.OPENINGS,...C.ENDGAMES,...C.MORE].map(o=>o.name);})();
 const store=(x)=>({ct_pool:'3',ct_learnprog:PROG(),ct_elo:'1200' /* the coach's pick is an opening at this level, so its number is one that moved */,...x});
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).slice(0,200);
 
 const click=(b,sel)=>b.page.locator(sel).first().click({timeout:6000});   // a real press, once the button is on the screen and nothing is over it

@@ -42,6 +42,8 @@
 // CELLS: CT_G479_CELLS=rule,list,list320,listside,listdesk,place,lines,odd picks cells (all by default).
 const fs=require('fs'),path=require('path');const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract');
 const CELLS=(process.env.CT_G479_CELLS||'rule,list,list320,listside,listdesk,place,lines,odd').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);const KEY='ct_lessonplace';
 const library=()=>{const w={};new Function('window',fs.readFileSync(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'),'utf8'))(w);const C=w.CTLESSONS||{};return [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);};
 

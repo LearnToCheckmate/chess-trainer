@@ -25,6 +25,8 @@
 // NOT COVERED: Cell depth and Style's own page beyond their buttons; a computer window, whose sheet is as it was.
 // CELLS: CT_G480_CELLS=his,bare,mid,small,up,up320 picks cells (all by default).
 const L=require('../lib');const CELLS=(process.env.CT_G480_CELLS||'his,bare,mid,small,up,up320').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);
 const READ=(b)=>b.page.evaluate(()=>{const r1=v=>Math.round(v*10)/10,R=e=>{const r=e.getBoundingClientRect();return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(pr);const c=getComputedStyle(pr),ins={t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0};pr.remove();

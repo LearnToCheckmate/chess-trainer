@@ -38,6 +38,8 @@
 // CELLS: CT_G457_CELLS=phone,small,side,laptop,free picks cells (all by default).
 const L=require('../lib');const D=require('../drive/lesson');
 const CELLS=(process.env.CT_G457_CELLS||'phone,small,side,laptop,free').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).slice(0,200);
 const ITALIAN={grp:'Openings',name:'Italian Game',re:/^Italian Game$/,miss:[['d2','d4','d4'],['a2','a3','a3'],['h2','h3','h3'],['h2','h4','h4']],book:['e2','e4'],
   next:{miss:['a2','a3','a3'],book:['g1','f3']},rest:[['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]};

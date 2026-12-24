@@ -33,6 +33,8 @@
 // CELLS: CT_G478_CELLS=phone,small,side,narrow,laptop,black,mate picks cells (all by default).
 const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract');
 const CELLS=(process.env.CT_G478_CELLS||'phone,small,side,narrow,laptop,black,mate').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);
 const san=(g,m)=>E.cleanSAN(E.toSAN(g,m,E.applyMove(g.board,m)));const sqOf=(f,r)=>'abcdefgh'[f]+(8-r);
 // the positions of a run from the standard start, by the app's own move code: [{board string, from, to, san}], the first with no move
