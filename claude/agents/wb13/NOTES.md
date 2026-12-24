@@ -38,13 +38,15 @@ The answer becomes one word in a variable of the open page (chess.jsx, AGE). It 
 Android: Age.java asks, and speaks to the page over the browser's own channel between an app and its website, in the website's own name and only to it. It is not put in the address: the browser would keep that in its history.
 iPhone: ShellPlugin.swift asks, ios/shell/shell.js hands it to the page.
 
+One choice in it, made the simple way: Apple also says how an age was given. An adult who typed it in without a check (selfDeclared) counts as 18 and over here, as Apple sends it. The laws let an app rely on what the store sends. Apple's own example (developer.apple.com/documentation/declaredagerange/implementing-age-assurance-and-permissions) holds such a person back, but only when the app has a significant change to tell. Google holds an unchecked adult back itself: its answer is then "not known yet".
+
 ## Before the switches go on
 
 Both are off: "ageSignals" in android/switches.json, "ageRange" in ios/switches.json. They go on with the first build that is made for the stores.
 
 1. Android: put the ownership file (android/assetlinks.json) on the website first. It now also lets the app speak in the website's name; without that nothing is said.
 2. Android: try each row of the table with Google's own test tools: a test account in the Play Console (Age signals), or FakeAgeSignalsManager from the same library (developer.android.com/google/play/age-signals/test-age-signals-api). First of all, look whether the second question is answered: the app hands Google the start screen, which has closed by then. Google says it shows no window where the rule holds.
-3. iPhone: tick Declared Age Range for the app at Apple, add com.apple.developer.declared-age-range to App.entitlements (node ios/check.js is red until it is there), and try each row with a test account on an iPhone with iOS 26.4 or newer (Settings, Developer, Sandbox Apple Account).
+3. iPhone: tick Declared Age Range for the app at Apple (Apple's page on the entitlement says to add the capability; the list to tick could not be seen from here), add com.apple.developer.declared-age-range to App.entitlements (node ios/check.js is red until it is there), and try each row with a Sandbox Apple Account on an iPhone with iOS 26.4 or newer (developer.apple.com/documentation/storekit/testing-age-assurance-in-sandbox).
 4. store/forms: Apple's question on Age Assurance becomes Yes. The page says so under "later".
 5. Each time this app changes in a way the laws call significant (its age rating, what it collects, a new way to pay), tell both stores first; a parent is then asked again. The first version has nothing to tell. On the iPhone the app would have to ask by itself, and that part is not built.
 
