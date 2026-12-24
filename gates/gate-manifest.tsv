@@ -536,3 +536,5 @@
 583-an-evening-alert-keeps-the-streak.js	required	557	2026-12-24	build__1797783639411	GEOMETRY [ON7, batch 18 B6]: the third row of the Alerts page is read and tapped at his 	ON7: gate 583 (an evening alert that keeps your streak)
 552-after-a-game-every-door-opens-the-same-review.js	required	557	2026-12-24	build__1797783639411	GEOMETRY [batch 18 B10, PL17]: his phone (kunal761, 375x761 with ct_safe 51,31, R19) for	PL17: gate 552 (after a game every door opens the same review)
 593-ipad-sideways-and-a-computer-one-right-column.js	required	557	2026-12-24	build__1797783639411	GEOMETRY [batch 18 B20, LY39]: the five windows his answer is closed on - 1180x820 and 1	LY39: gate 593 (iPad sideways and computer: one right column)
+570-report-and-block-beside-the-other-players-name.js	required	557	2026-12-24	build__1797783639411	gates/regress/570-report-and-block-beside-the-other-players-name.js - REPORT AND BLOCK, 	ON8 and AC22: gates 570 and 602
+602-turning-both-alerts-off-drops-the-phones-address.js	required	557	2026-12-24	build__1797783639411	gates/regress/602-turning-both-alerts-off-drops-the-phones-address.js - ALL ALERTS OFF, 	ON8 and AC22: gates 570 and 602
