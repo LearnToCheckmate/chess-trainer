@@ -8,6 +8,8 @@
 //   cloud.users[uid]     {uid,name,email,photo,providers:{'google.com':id,'apple.com':id}}      cloud.docs  Map(path -> document)      cloud.calls  what was asked, in order
 //   cloud.sameEmail      'join' (a sign in with an email another account has lands in that account) or 'refuse' (Firebase's auth/account-exists-with-different-credential)
 //   cloud.oldLogin       true: deleting an account asks for a fresh sign in first (auth/requires-recent-login)
+//   cloud.noRevoke       true: taking Apple's token back fails (the account is deleted all the same, and the app says where he removes it himself)
+//   window.__fbProviders every way to sign in other than Google's that the page made (new OAuthProvider(id)): empty while Apple's switch is off
 // A TOKEN is C.token({provider:'google.com'|'apple.com', sub, email, name}): what the phone's own sheet hands over. A web window (signInWithPopup) signs in the person
 // in window.__popup[provider], set by the gate, or refuses with the code that stands there.
 const fs=require('fs'),path=require('path');
@@ -38,7 +40,7 @@ function server(){const S={users:{},docs:new Map(),calls:[],sameEmail:'join',old
     again({uid,token:t}){const u=need(uid),p=open(t);if(u.providers[p.provider]!==p.sub)throw err('auth/user-mismatch');S.oldLogin=false;return {user:copy(u)};},
     profile({uid,name,photo}){const u=need(uid);if(name!==undefined)u.name=name;if(photo!==undefined)u.photo=photo;return {user:copy(u)};},
     remove({uid}){need(uid);if(S.oldLogin)throw err('auth/requires-recent-login');delete S.users[uid];return {};},
-    revoke({token:t}){return {revoked:t};},
+    revoke({token:t}){if(S.noRevoke||!t)throw err('auth/invalid-credential');return {revoked:t};},
     // ── documents ──
     get({p}){return {has:S.docs.has(p),d:copy(S.docs.get(p))};},
     list({p,where}){const out=[];for(const [k,d] of S.docs)if(k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')&&(where||[]).every(([f,op,v])=>{const x=f.split('.').reduce((o,s)=>o==null?undefined:o[s],d);return op==='=='?JSON.stringify(x)===JSON.stringify(v):op==='array-contains'?Array.isArray(x)&&x.some(y=>JSON.stringify(y)===JSON.stringify(v)):op==='in'?v.includes(x):op==='<'?x<v:op==='<='?x<=v:op==='>'?x>v:op==='>='?x>=v:op==='!='?x!==v:true;}))out.push({p:k,d:copy(d)});return out;},
@@ -64,7 +66,7 @@ export const indexedDBLocalPersistence={type:'LOCAL'},browserLocalPersistence={t
 export function getAuth(){(window.__fbMade=window.__fbMade||[]).push('getAuth');return A;}
 export function initializeAuth(app,deps){(window.__fbMade=window.__fbMade||[]).push('initializeAuth'+(deps&&deps.popupRedirectResolver?' with the web window helper':''));return A;}
 export class GoogleAuthProvider{constructor(){this.providerId='google.com';this.scopes=[];}setCustomParameters(p){this.params=p;return this;}addScope(s){this.scopes.push(s);return this;}static credential(idToken,accessToken){return {providerId:'google.com',idToken,accessToken};}static credentialFromResult(r){return r&&r._cred||null;}static credentialFromError(e){return e&&e._cred||null;}}
-export class OAuthProvider{constructor(id){this.providerId=id;this.scopes=[];}setCustomParameters(p){this.params=p;return this;}addScope(s){this.scopes.push(s);return this;}credential(o){return {providerId:this.providerId,idToken:o.idToken,rawNonce:o.rawNonce};}static credentialFromResult(r){return r&&r._cred||null;}static credentialFromError(e){return e&&e._cred||null;}}
+export class OAuthProvider{constructor(id){this.providerId=id;this.scopes=[];(window.__fbProviders=window.__fbProviders||[]).push(id);}setCustomParameters(p){this.params=p;return this;}addScope(s){this.scopes.push(s);return this;}credential(o){return {providerId:this.providerId,idToken:o.idToken,rawNonce:o.rawNonce};}static credentialFromResult(r){return r&&r._cred||null;}static credentialFromError(e){return e&&e._cred||null;}}
 const window_=async(p)=>{(window.__fbWindows=window.__fbWindows||[]).push(p.providerId);const a=(window.__popup||{})[p.providerId];if(!a)throw {code:'auth/popup-blocked'};if(a.code)throw {code:a.code};return {providerId:p.providerId,idToken:a.token,accessToken:'web-access-token'};};
 const withCred=async(c,f)=>{try{return await f();}catch(e){e._cred=c;throw e;}};
 export async function signInWithCredential(auth,c){return withCred(c,async()=>{const r=await ask('signIn',{token:c.idToken});return {user:now(r.user),_cred:c,_fresh:r.fresh};});}
