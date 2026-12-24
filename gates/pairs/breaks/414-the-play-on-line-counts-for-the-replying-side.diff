@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index fc9d33a3..a9994fa9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -407,7 +407,7 @@ const drillBarLbl=(e)=>{if(!e)return '\u2026';if(e.mate!=null)return Math.abs(e.
+ /* RV47, the same rule in the Brilliant drill's play-on line: when his move off the line loses and the reply is no mate, the line names the reply and the
+    engine's score. It read '+2.3 for Black' (the replying side's own count) when he plays White; now the number is White's: '-2.3'. With White replying the
+    number already was White's and the words are unchanged. vMine: the score from HIS side in hundredths (pzPlayOn's res.mine.v), me: his colour. */
+-const playOnRateTxt=(O,rs,vMine,me)=>{const w=(me==='w'?1:-1)*vMine;return O+' answers '+rs+', and the engine rates the position '+(w>=0?'+':'')+(w/100).toFixed(1)+(O==='White'?' for White':'')+'.';};
++const playOnRateTxt=(O,rs,vMine,me)=>{const w=-vMine;return O+' answers '+rs+', and the engine rates the position '+(w>=0?'+':'')+(w/100).toFixed(1)+' for '+O+'.';};
+ const PST={
+   p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+   n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],

@@ -1,0 +1,27 @@
+// the two pictures for his questions, in one run: (a) Two Bishops, the demo's second move beside practice's, and the mate of the 12-move line; (b) Bishop & Knight with two stages, on a trial copy of lessons.js
+const W=process.cwd();const fs=require('fs');const M=require(W+'/gates/drive/free-mate'),L=require(W+'/gates/lib');const D=M.D;const OUT='/tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad/f-b9m/shots-q/';const T0=Date.now();const say=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(1)+' s',...a);
+const board=async(b,n)=>{const r=(await M.still(b)).rect;const p=OUT+n+'.png';await b.page.screenshot({path:p,clip:{x:Math.max(0,r.x),y:r.y,width:Math.min(375,r.w),height:Math.min(375,r.w)}});say('board '+n);return 'data:image/png;base64,'+fs.readFileSync(p).toString('base64');};
+const page=async(b,n)=>{await b.page.screenshot({path:OUT+n+'.png'});say('screen '+n);};
+const TRIAL=[['    defender:"exact",\n    fails:[\n      /* one named failure line from the lesson\'s own position: a check instead of guarding the piece',`    defender:"exact",
+    stages:[
+      { name:"Into the right corner", goal:"drive the king into a corner of your bishop's color, until every square it can reach is within two squares of that corner.",
+        rule:"In the other two corners this mate cannot be forced. Any move that keeps the win is accepted.", keep:["net"], done:"corner" },
+      { name:"Mate in the corner", goal:"checkmate it there.",
+        rule:"Leave the king a square until the move that mates: a king with no move that is not in check is stalemate, a draw.", keep:["net"], done:"mate" }
+    ],
+    fails:[
+      /* one named failure line from the lesson's own position: a check instead of guarding the piece`]];
+(async()=>{let err=0;
+ try{const S=M.lesson('Two Bishops Mate');const b=await L.launch(L.geoOpts({geo:'kunal761',name:'q-two-bishops'}));await b.open();
+  await D.openLesson(b,'Endgames',/^Two Bishops Mate$/);await D.startDemoPaused(b);await D.fwd(b,4);await b.settle(700);const n1=await M.note(b);say('demo: '+n1);const demo=await board(b,'a-demo-move-2');await page(b,'a-demo-screen');
+  const P=await M.practice(b,S,{demo:false});await P.play('Be5');const r=await P.play('Kd5');say('practice: '+r.note);const prac=await board(b,'a-practice-move-2');await page(b,'a-practice-screen');
+  let mate=null;P.onRow=async(x)=>{if(x.mate){await b.settle(900);mate=await board(b,'a-new-end');await page(b,'a-new-end-screen');}};const R=await P.byHints({});say('line: '+R.rows.map(x=>x.n+'.'+x.san+(x.reply?' '+x.reply:'')).join(' '));
+  const html='<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}body{width:375px;height:761px;background:#14161b;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;padding:14px 12px;overflow:hidden}h1{font-size:19px;line-height:24px;margin-bottom:2px}p{font-size:14.5px;line-height:19px;color:rgba(255,255,255,.82)}.r{display:flex;gap:11px;margin-top:10px}.c{width:170px}img{display:block;width:170px;height:170px;border-radius:4px}b.t{display:block;font-size:15px;line-height:20px;margin-top:6px;color:#ffd36b}.c p{font-size:13.5px;line-height:18px}hr{border:0;border-top:1px solid rgba(255,255,255,.18);margin:12px 0 10px}.n{display:flex;gap:12px;align-items:flex-start}.n img{width:206px;height:206px}</style></head><body><h1>Two Bishops Mate, after 2. Kd5</h1><p>The same position. The king has two answers.</p><div class="r"><div class="c"><img src="'+demo+'"><b class="t">The demo: 2... Kc8</b><p>A weak answer: it is mated two moves sooner.</p></div><div class="c"><img src="'+prac+'"><b class="t">Practice: 2... Kd8</b><p>Its best answer. From here the demo\'s notes do not fit.</p></div></div><hr><div class="n"><img src="'+mate+'"><div><b class="t" style="margin-top:0">The new demo ends here</b><p>12 moves, as many as now. The king gives its best answer every time.</p><p style="margin-top:8px">12. Be5 is mate in the corner h8. Today\'s demo mates on b8.</p></div></div></body></html>';
+  const pg=await b.ctx.newPage();await pg.setViewportSize({width:375,height:761});await pg.setContent(html);await pg.waitForTimeout(300);const over=await pg.evaluate(()=>[document.body.scrollHeight,innerHeight]);await pg.screenshot({path:OUT+'557-q-two-bishops-demo-375x761.png'});say('composed, content '+over.join(' of '));await b.close();
+ }catch(e){err++;console.log('A FAILED '+String(e&&e.stack||e).slice(0,500));}
+ try{let src=fs.readFileSync(W+'/lessons.js','utf8');for(const [x,y] of TRIAL){if(src.split(x).length!==2)throw new Error('the trial text does not fit lessons.js');src=src.replace(x,()=>y);}
+  const S=M.lesson('Bishop & Knight Mate');const b=await L.launch(L.geoOpts({geo:'kunal761',name:'q-bishop-knight'}));await b.ctx.route(/\/lessons\.js/,r=>r.fulfill({status:200,contentType:'application/javascript; charset=utf-8',body:src}));await b.open();
+  const P=await M.practice(b,S,{demo:false});say('opens: '+P.opening);await page(b,'b-opens');let hit=null;for(let i=0;i<S.line.length&&!hit;i+=2){const r=await P.play(S.line[i]);if(!r.kept){say('NOT KEPT '+r.san+' '+r.note);break;}if(/Stage 1 done/.test(r.note)){hit=r;say('stage: move '+r.n+' '+r.note);await b.settle(400);await page(b,'557-q-bishop-and-knight-two-stages-375x761');}}
+  if(!hit)say('stage 1 never closed');await b.close();
+ }catch(e){err++;console.log('B FAILED '+String(e&&e.stack||e).slice(0,500));}
+ say('done, '+err+' failed');process.exit(err?1:0);})();

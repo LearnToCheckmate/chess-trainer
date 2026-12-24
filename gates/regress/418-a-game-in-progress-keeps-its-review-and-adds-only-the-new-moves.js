@@ -19,7 +19,8 @@
 //           itself (its board) is up within 4 s of the tap - the stored review, not a wait on the whole one.
 // TC-R418c  THE BOARD IS UNMOVED: from the review's first frame until the new moves are in, every sampled board rect equals the first.
 // TC-R418d  A SMALL MARK FOR THE NEW MOVES: while they are analysed a mark (data-ct rev-newmoves, the title row's second line) reads
-//           'Adding 20 new moves: k of 20', inside the screen, its k never going back and above 0 before the end, and it is gone once they are in.
+//           'Adding 10 new moves: k of 10', inside the screen, its k never going back and above 0 before the end, and it is gone once they are in.
+//           [RE-KEYED batch 18 RV72: the line counts moves, as the list does - 3 moves reviewed, 13 played; it said 20 new moves for the 20 half-moves.]
 // TC-R418e  HIS PLACE: it opens and ends at the game's last move (RV37, his pick A on question 200), the board's pieces at position 26.
 // TC-R418f  EARLIER GRADES KEPT, AND EQUAL A FRESH REVIEW: the six plies he had keep their grades, and all 26 grades and evaluations
 //           equal launch 2's review of the 26 plies from nothing.
@@ -88,8 +89,8 @@ async function run(geo){const tag=geo+' TC-R418';
   L.say(ok26&&boards.length>=3&&moved.length===0&&same(rEnd.board,first),tag+'c the board is unmoved: '+boards.length+' readings from the first frame to the new moves in, every one at '+(first?first.l+','+first.t+' '+first.w+'x'+first.h:'?')+' ('+moved.length+' moved; at the end '+(rEnd&&rEnd.board?rEnd.board.l+','+rEnd.board.t+' '+rEnd.board.w+'x'+rEnd.board.h:'?')+')',{first,moved:moved.slice(0,3),end:rEnd&&rEnd.board});
   // d: a small mark for the new moves, inside the screen, gone at the end
   const mk=marks[0]||null;const inScr=!!mk&&mk.rect.l>=0&&mk.rect.r<=(rEnd?rEnd.vw:375)+0.5&&mk.rect.t>=0&&mk.rect.b<=(rEnd?rEnd.vh:761)+0.5;
-  const ks=marks.map(m=>{const x=/: (\d+) of 20$/.exec(m.text);return x?+x[1]:null;});const kOk=ks.length>0&&ks.every(k=>k!=null)&&ks.every((k,i)=>i===0||k>=ks[i-1])&&Math.max(...ks)>0;
-  L.say(ok26&&!!mk&&inScr&&/^Adding 20 new moves: \d+ of 20$/.test(mk.text)&&kOk&&!rEnd.mark,tag+'d while they are analysed a mark reads "'+(mk?mk.text:'(none)')+'" inside the screen ('+(mk?mk.rect.l+'..'+mk.rect.r+' x '+mk.rect.t+'..'+mk.rect.b:'')+'), its count only going up ('+(ks.length?ks[0]+' -> '+ks[ks.length-1]:'none')+'), and it is gone once they are in',{marks:marks.length,mk,ks:[...new Set(ks)],endMark:rEnd&&rEnd.mark});
+  const ks=marks.map(m=>{const x=/: (\d+) of 10$/.exec(m.text);return x?+x[1]:null;});const kOk=ks.length>0&&ks.every(k=>k!=null)&&ks.every((k,i)=>i===0||k>=ks[i-1])&&Math.max(...ks)>0;
+  L.say(ok26&&!!mk&&inScr&&/^Adding 10 new moves: \d+ of 10$/.test(mk.text)&&kOk&&!rEnd.mark,tag+'d while they are analysed a mark reads "'+(mk?mk.text:'(none)')+'" inside the screen ('+(mk?mk.rect.l+'..'+mk.rect.r+' x '+mk.rect.t+'..'+mk.rect.b:'')+'), its count only going up ('+(ks.length?ks[0]+' -> '+ks[ks.length-1]:'none')+'), and it is gone once they are in',{marks:marks.length,mk,ks:[...new Set(ks)],endMark:rEnd&&rEnd.mark});
   // e: his place, the last move
   const atEnd=rEnd&&rEnd.atPly;
   L.say(ok26&&Array.isArray(atEnd)&&atEnd.length===1&&atEnd[0]===26,tag+'e his place: it ends at the game\'s last move, the board\'s pieces at position '+(atEnd?atEnd.join('/'):'?')+' of 0..26 (it opened at '+(atFirst&&atFirst.at?atFirst.at.join('/'):'?')+' of 0..'+(atFirst?atFirst.plies:'?')+', the last move he had)',{atFirst,atEnd});

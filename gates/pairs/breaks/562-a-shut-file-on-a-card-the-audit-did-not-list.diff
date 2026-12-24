@@ -1,0 +1,11 @@
+diff --git a/lessons.js b/lessons.js
+index 6b46d291..46ec4f8f 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -629,5 +629,5 @@ const OPENINGS=[
+     idea:"A system you can play on autopilot, like the London but with the bishop inside the chain. Set up d4-e3-Bd3-c3-Nbd2, then strike with e4.",
+     notes:["Queen's pawn.","Black stakes the center.","Develop and control e5.","Mirror.","The Colle. Solid, but it shuts in the c1-bishop for now.","Black builds symmetrically.","Aim the bishop at h7.","Black challenges d4.","Support d4 and complete the triangle.","Develop and pressure d4.","Prepare the e4 break.","Both can castle now. White's whole plan is the e4 push."],
+-    plans:"Castle, then play the freeing break e4. After e4 the Bd3 and knights point at Black's king for a kingside attack, the classic Colle. Easy to learn, dangerous if Black is careless." },
++    plans:"Castle, then play the freeing break e4. After e4 the Bd3 and knights point at Black's king for a kingside attack, the classic Colle. Easy to learn, dangerous if Black is careless. Use the half-open e-file." },
+   { name:"Stonewall Attack", eco:"D00", side:"w", cat:"1. d4: Queen's Pawn",
+     line:["d4","d5","e3","Nf6","Bd3","e6","f4","c5","c3","Nc6","Nf3","Bd6"],

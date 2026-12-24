@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index dca25f6b..44badd74 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8531,3 +8531,3 @@ function MoveIn(){
+     let got=false;const ask=()=>{try{w.postMessage({ct:'move-ready'},from);}catch(e){}};
+-    const on=(e)=>{if(got||e.source!==w||e.origin!==from||!e.data||e.data.ct!=='move'||typeof e.data.text!=='string')return;got=true;stop();
++    const on=(e)=>{if(got||!e.data||e.data.ct!=='move'||typeof e.data.text!=='string')return;got=true;stop();
+       take(e.data.text).catch(()=>{setSt({k:'bad',why:'cut'});return false;}).then(ok=>{try{w.postMessage({ct:'move-done',ok},from);}catch(_e){}});};

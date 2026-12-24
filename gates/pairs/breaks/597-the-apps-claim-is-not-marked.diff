@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index bcd57fde..1eed5db5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11392,7 +11392,7 @@ function AppMain(){
+         if(!syncPulledRef.current){await new Promise(res=>{wake=res;timer=setTimeout(res,4000);});timer=null;wake=null;if(dead)return;}
+         const src=handleSourcesRef.current();
+         for(const cand of handleCands(src.length?src[0].h:'player')){if(dead)return;let r;
+-          try{r=await C.handleClaim(cand,{auto:true});}catch(e){if(e&&e.message==='taken')continue;throw e;}   /* batch 18 ON9: this claim is the app's own, and says so: the bridge then never frees a username the account still holds - it answers that one (index.html, _handleClaim). Only handleSave, his own Change, renames him. */
++          try{r=await C.handleClaim(cand);}catch(e){if(e&&e.message==='taken')continue;throw e;}   /* batch 18 ON9: this claim is the app's own, and says so: the bridge then never frees a username the account still holds - it answers that one (index.html, _handleClaim). Only handleSave, his own Change, renames him. */
+           if(typeof r==='string'&&r){got(r);return;}break;}
+         fail();}catch(e){fail();}};
+     handleChainRef.current=handleChainRef.current.then(run,run);

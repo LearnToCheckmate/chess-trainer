@@ -113,7 +113,7 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
     deleteAccount(){calls.push(['delete',Date.now()]);return C.deleteAccount();},
     signOut:async()=>{calls.push(['sign out',Date.now()]);ps('g596out','1');auth.currentUser=null;emit();},
     signIn:async()=>{calls.push(['sign in',Date.now()]);ps('g596out','0');ps('g596in',String(Date.now()));auth.currentUser=mk();emit();return pub(auth.currentUser);},
-    handleMine(){calls.push(['username asked',Date.now()]);return C._handleMine?C._handleMine():Promise.resolve(null);},handleClaim(h){calls.push(['username claimed',Date.now(),h]);return C._handleClaim?C._handleClaim(h):Promise.resolve(null);},
+    handleMine(){calls.push(['username asked',Date.now()]);return C._handleMine?C._handleMine():Promise.resolve(null);},handleClaim(h,how){calls.push(['username claimed',Date.now(),h]);return C._handleClaim?C._handleClaim(h,how):Promise.resolve(null);},
     proWatch(cb){setTimeout(()=>{try{cb(false,{runs:false,ends:false});}catch(e){}},50);return ()=>{};},
     friendRequest:async()=>{},gameList:async()=>[],friendId(){return auth.currentUser?auth.currentUser.uid:null;},friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},
     gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){},nearbyLeave:async()=>{}};
