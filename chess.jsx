@@ -1084,7 +1084,7 @@ const STORE_STRAYS=['__ctPatched','setItem'];
    their own room (STORE_OWN_ROOM: the reviews themselves, and the accounts' games where there is no IndexedDB, which name the account they had to leave out); the kept part of an
    unfinished review is not progress and is never warned about. */
 const storeFull=(e)=>!!e&&(e.name==='QuotaExceededError'||e.code===22||e.name==='NS_ERROR_DOM_QUOTA_REACHED');
-const STORE_OWN_ROOM=new Set(['ct_evalcache','ct_acctgames']),STORE_NOT_PROGRESS=new Set(['ct_evalcache','ct_acctgames','ct_anapart']);
+const STORE_OWN_ROOM=new Set(['ct_evalcache','ct_acctgames']),STORE_NOT_PROGRESS=new Set(['ct_evalcache','ct_acctgames','ct_anapart','ct_spots'/* DR12: read again when it is gone */]);
 function storeRoom(need){try{const t=localStorage.getItem('ct_evalcache')||'';if((need||0)>t.length)return false;const o=JSON.parse(t||'{}')||{},k=Object.keys(o).sort((x,y)=>((o[x]&&o[x].at)||0)-((o[y]&&o[y].at)||0));if(!k.length)return false;
   k.slice(0,Math.max(1,Math.ceil(k.length/10))).forEach(x=>{delete o[x];});rawSet('ct_evalcache',JSON.stringify(o));return true;}catch(e){return false;}}
 /* a write that makes room for itself: the value is the store's own answer, so a refusal that nothing could mend is thrown as it was */
@@ -6269,7 +6269,7 @@ const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.len
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
 const gamesId=(r)=>r.k+'\n'+r.side+'\n'+r.sans.slice(0,16).join(' ');   // what a game played out is kept by: its key, his colour and its first sixteen half-moves
 function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o;
-  const own=[],pos=[],me=r.side==='b'?'b':'w';let g=initGame();
+  const own=[],all=[],me=r.side==='b'?'b':'w';let g=initGame();
   for(let i=0;i<16&&i<r.sans.length;i++){const s=cleanSAN(r.sans[i]);let mv=null;
     /* A move as written names a man and a square: where exactly one legal move of that man goes there, it is the move, and no other move of the position is written out to find
        it. A castle, a promotion and a square two such men can reach are read the way loadSANs reads every move. */
@@ -6279,9 +6279,9 @@ function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o
     if(!mv)break;   // a game that does not start from the opening position, or a move that does not fit: what was played out so far is what the question reads
     g=makeFast(g,mv);   // the light maker: the right to castle is no part of the question (it keeps a side's right when its rook is taken at home)
     if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
-    if(i+1>=4)pos.push(gamesPos(g));   // from the position move 3 is played in to the one after Black's eighth move
+    all.push(gamesPos(g));
   }
-  o={own,pos};GAMES_LOOK.set(id,o);return o;}
+  o={own,all,pos:all.slice(3)};GAMES_LOOK.set(id,o);return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening)
 function gamesAsk(rows,q){q=q||{};
   const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
   for(const r of rows||[]){
@@ -6296,6 +6296,145 @@ function gamesAsk(rows,q){q=q||{};
   return out;}
 // plays out the rows not played out yet, one at the least and for ms milliseconds at the most, and says how many are left: a page calls it between frames until it says 0
 function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of rows||[]){if(!r||GAMES_LOOK.has(gamesId(r)))continue;if(did&&Date.now()-t>=(ms||0)){left++;continue;}gamesLook(r);did++;}return left;}
+/* batch 18 DR12 (jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23; his idea of 4:20pm ET on 23 Dec 2026 on question 293, "we can actually see where they are
+   struggling", his answer A at 4:42pm): HIS TROUBLE SPOTS, FOUND IN HIS OWN GAMES. Everything from here to spotLine is pure: no store, no screen, and the engine only where a caller
+   hands spotRead a function to ask.
+   spotFind(rows,reads) GROUPS THE ROWS OF myGameRows, each colour by itself, three ways:
+     reply  his opening (spotOpening), whatever the order of moves, against ONE move of the other side among its first five;
+     takes  his opening, and two captures of the other side in that order among its first eight moves, whatever came between (his own 3.Bb5 games: it takes on c6, then on e5,
+            with his knight on f6 in some and his pawn on a6 in others - no one position and no one early move holds them all);
+     pos    an exact position from move 3 to move 8 (gamesLook's pos).
+   A SPOT needs six games or more (SPOT_MIN) and a score at least 15 in 100 under what he usually scores with that colour (SPOT_UNDER), or to be a pawn or more behind after move 10
+   (SPOT_BEHIND, from his side) in half of its games, read by the engine (reads, by a game's key; the newest SPOT_READ of a larger group stand for it).
+   TWO GROUPS THAT SHARE MORE THAN HALF OF THE GAMES OF THE SMALLER ONE ARE ONE, and the stronger is kept: strength is what the group costs him against the usual, in 100, times the
+   square root of its games, so twenty games at 18 in 100 stand over eight at 6. For a group found by its positions the cost is the winning chance it has given away after move 10. Of a
+   pawn move and the piece move that goes with it (...g6 and ...Bg7) the pawn move names the spot. The strongest three are shown (SPOT_MAX), the one furthest under his usual first.
+   HIS OPENING AS THE APP NAMES IT: the names are the lessons' (the Openings page). With White a d4 system without c4 - the Colle, the London, the Torre, the Stonewall, the
+   Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. Every other game is called by
+   the furthest lesson whose name-giving position (OPEN_AT) it stood in, in any order of moves; a trap goes under its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game
+   that no lesson knows is called by its first two moves. */
+const SPOT_MIN=6;       // a spot needs six games or more
+const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
+const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
+const SPOT_MAX=3;       // at most three are shown
+const SPOT_READ=24;     // of a group with more games than this, the newest so many are read
+const SPOT_MEN={'Stonewall Attack':['Pd4','Pe3','Pf4']};   // the lesson's name starts at 3.Bd3, where a Colle can stand too: f4 is what makes it a Stonewall
+const spotAtHome=(m)=>{const t=m[0],f=m[1],r=m[2];if(t==='P')return r==='2';return r==='1'&&({R:'ah',N:'bg',B:'cf',Q:'d',K:'e'}[t]||'').indexOf(f)>=0;};
+const SPOT_LESSONS=new WeakMap();   // the lessons as the finder reads them, made once for a lesson list
+const SPOT_OPEN=new WeakMap();      // and the lesson a game belongs to, once for its row
+function spotLessons(openings){const O=openingLessons(openings);let T=SPOT_LESSONS.get(O);if(T)return T;T=[];
+  for(const o of O){const at=OPEN_AT[o.name],w=o.side!=='b';if(!at||at>16||!o.line||o.line.length<at)continue;
+    const L=gamesLook({k:'lesson:'+o.name,side:w?'w':'b',sans:o.line.slice(0,at)});if(L.all.length<at)continue;   // a line that does not play out names nothing
+    const d4=w&&/^1\. d4/.test(o.cat||''),men=d4||(w&&/^Flank/.test(o.cat||''))?(SPOT_MEN[o.name]||Object.keys(L.own[Math.ceil(at/2)-1]).filter(m=>!spotAtHome(m))):null;
+    T.push({name:o.name,fam:o.name.replace(/: [^:]*Trap$/,''),side:w?'w':'b',at,pos:L.all[at-1],men,sys:d4&&men.indexOf('Pc4')<0});}
+  SPOT_LESSONS.set(O,T);return T;}
+function spotLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.l;const L=gamesLook(r);
+  const byMen=(sys)=>{let x=null;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m])&&!(sys&&(S.Pe4||S.Pc4)));if(i>=0&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
+  let l=r.side==='w'?byMen(true):null;if(!l)for(const x of T)if((!l||x.at>l.at||(x.at===l.at&&x.side===r.side))&&L.all.indexOf(x.pos)>=0)l=x;if(!l&&r.side==='w')l=byMen(false);
+  l=l&&l.fam!==l.name&&T.find(x=>x.name===l.fam)||l;SPOT_OPEN.set(r,{T,l});return l;}   // a trap is played inside its opening, where the opening is a lesson too
+const spotOpening=(r,openings)=>{const l=spotLesson(r,openings);return l?l.fam:r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;};
+/* a move that made the game his opening is his choice and no slip, whatever the engine would rather play there: 3...f5 when the opening is the Rousseau, e3 when it is the Colle (3.Bf4
+   is a London). i is its half-move */
+const spotOwn=(r,i,openings)=>{const l=spotLesson(r,openings);if(!l)return false;if(!l.men||r.side!=='w')return i<l.at;const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(cleanSAN(r.sans[i]||''));return !!m&&l.men.indexOf((m[1]||'P')+m[2])>=0;};
+const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
+const spotMid=(v)=>{const a=v.filter(x=>typeof x==='number').sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};   // the middle one: half are above it and half below
+const spotTakes=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<16&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)a.push(x[1]);}return a;};   // the squares the other side took on in its first eight moves, in order
+const SPOT_SHORT={'Ruy L\u00f3pez (Spanish)':'Spanish','Wing Gambit (Sicilian)':'Wing Gambit','Petroff (Russian) Defense':'Petroff','French: Tarrasch (3.Nd2)':'French Tarrasch','Sicilian: Alapin (2.c3)':'Sicilian Alapin'};
+const spotShort=(name)=>SPOT_SHORT[name]||(/^(Bishop's|Center|Modern) /.test(name||'')?name:String(name||'').replace(/ (System|Opening|Game|Defense|Attack)$/,''));   // 'Colle System' is 'Colle' in a spot's name; three would say nothing without their last word
+const spotPawn=(m)=>/^[a-h]/.test(m||'');
+/* a spot's name, by rule: 'Colle against g6'; where the move takes, 'Englund Gambit: takes e5'; two captures, 'Spanish: takes c6, then e5'; for a move or a position that nearly all games
+   of the opening have (whole), the opening; for another position what the other side took on the way there, or with nothing taken the move it came with, 'Italian: after 3...Bc5' */
+function spotName(c){const op=spotShort(c.op)||'Your games',took=(a)=>op+': takes '+a.join(', then ');
+  if(c.kind==='takes')return took(c.takes);if(c.whole)return op;
+  if(c.kind==='reply'){const x=/x([a-h][1-8])/.exec(c.reply);return x?took([x[1]]):/^O-O/.test(c.reply)?op+' against early castling':op+' against '+c.reply;}
+  const r=c.rows[0],a=[];for(let i=(c.side==='b'?0:1);i<c.at;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)a.push(x[1]);}
+  return a.length?took(a.slice(-2)):op+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(r.sans[c.at-1]);}
+function spotGroups(rows,openings){const G=[];let most=0;
+  for(const side of ['w','b']){const M=new Map(),F={};
+    const add=(kind,id,r,o)=>{const k=side+'|'+kind+'|'+id;let g=M.get(k);if(!g)M.set(k,g={id:k,kind,side,rows:[],...o});if(g.rows[g.rows.length-1]!==r)g.rows.push(r);};
+    for(const r of rows||[]){if(!r||r.side!==side)continue;const op=spotOpening(r,openings);
+      if(op){F[op]=(F[op]||0)+1;for(const m of gamesReps(r))add('reply',op+'|'+m,r,{op,reply:m});const t=spotTakes(r);for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++)add('takes',op+'|'+t[i]+','+t[j],r,{op,takes:[t[i],t[j]]});}
+      gamesLook(r).pos.forEach((p,i)=>add('pos',p,r,{pos:p,at:i+4}));}
+    for(const g of M.values()){most=Math.max(most,g.rows.length);if(g.rows.length<SPOT_MIN)continue;
+      if(g.kind==='pos'){const by={};let o=null;for(const r of g.rows){const x=spotOpening(r,openings);if(x){by[x]=(by[x]||0)+1;if(!o||by[x]>by[o])o=x;}}
+        if(o&&by[o]*10>=g.rows.length*9)g.op=o;else{const q=g.rows[g.rows.length-1].sans;g.op='1.'+cleanSAN(q[0])+' '+cleanSAN(q[1]);g.mixed=true;}}   // a position that several openings come through is called by the first two moves
+      g.whole=g.kind!=='takes'&&!g.mixed&&g.rows.length*10>=F[g.op]*9;
+      G.push(g);}}
+  return {G,most};}
+function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups(rows,openings),usual={},num=(x)=>!!x&&typeof x.a==='number';
+  for(const s of ['w','b'])usual[s]=spotTally((rows||[]).filter(r=>r&&r.side===s));
+  for(const c of G){c.rows.sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));Object.assign(c,spotTally(c.rows));c.usual=usual[c.side].score;c.under=c.usual-c.score;
+    const R=c.rows.slice(0,SPOT_READ).map(r=>reads[r.k]),v=R.filter(num).map(x=>x.a);c.read=R.filter(Boolean).length;c.mid=spotMid(v);c.behind=v.filter(x=>x<=-SPOT_BEHIND).length;
+    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.under>=SPOT_UNDER||c.back;c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
+  const K={takes:0,reply:1,pos:2};
+  G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(K[a.kind]-K[b.kind])||((b.at||0)-(a.at||0))||(a.id<b.id?-1:1));
+  const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
+  for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c)))continue;let x=c;
+    if(c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
+    kept.push(x);gone.push(x,c);}
+  kept.sort((a,b)=>(b.under-a.under)||(b.n-a.n)||(a.id<b.id?-1:1));
+  /* the games to read next, strongest group first and each game once: [key, whole] - whole asks for where it slipped too (spotRead), which only the spots that are shown need */
+  const need=[],seen=new Set(),want=(c,whole)=>{for(const r of c.rows.slice(0,SPOT_READ)){const x=reads[r.k];if(seen.has(r.k)||(whole?x&&x.m:x))continue;seen.add(r.k);need.push([r.k,whole]);}};
+  kept.forEach(c=>want(c,true));G.forEach(c=>want(c,false));
+  const names={};return {n:(rows||[]).length,usual,most,groups:G,need,spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
+    return {id:c.id,kind:c.kind,side:c.side,op:c.op,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
+/* WHERE IT SLIPS. spotRead(r,whole,ask,old) reads ONE game: ask(fen,i) answers {cp, best} for the position after its i-th half-move - hundredths of a pawn from White's side (a mate as a
+   very large number) and the best move as the engine writes it - out of the game's stored review where it has one, else from a light search. It answers what is kept of the game, all of
+   it from HIS side:
+     a  how far he is ahead after move 10, b after move 20; a game that was over sooner answers with its last position;
+     m  his moves from move 3 to move 20 that were more than 0.3 under the best (SPOT_NEAR, the same 0.3 that a right move may miss the best by when he practices), each
+        [half-move, best move, how much, the best move as it is written, the piece of the other side it goes for ('Bg4') or '', the position without its move counters]. Left out
+        where he was lost before it (SPOT_OUT) or still winning after it. From move 3 and not 6: his own 3.Bb5 games ask for ...Qd4 at move 5, and the first moves of a spot are the same position in most of its games.
+   Without whole only a is read. null: the engine gave no answer (it was stopped), and nothing is kept. */
+const SPOT_FROM=3;
+const SPOT_TO=20;
+const SPOT_NEAR=30;
+const SPOT_OUT=500;
+const SPOT_WORTH={Q:9,R:5,B:3,N:3};
+// the most valuable piece of the other side that the man just moved attacks, by square, or '' (h3 with a bishop on g4: 'Bg4'); no pawn and no king, and a capture names none
+function spotAims(g,mv){if(g.board[mv.tr][mv.tc]||mv.epCap)return '';const nb=applyMove(g.board,mv);let x='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c===g.turn||q.t==='k'||q.t==='p'||!moveHits(nb,mv.tr,mv.tc,r,c))continue;const s=q.t.toUpperCase()+rc2sq(r,c);if(!x||SPOT_WORTH[s[0]]>SPOT_WORTH[x[0]])x=s;}
+  return x;}
+async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.length,me=r.side==='b'?-1:1,got={};if(!N)return {a:null,b:null,m:[]};
+  const at=async(i)=>{if(got[i])return got[i];const g=R.positions[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);return v&&typeof v.cp==='number'&&isFinite(v.cp)?(got[i]=v):null;};
+  const his=(v)=>Math.max(-1000,Math.min(1000,me*v.cp));let a=old&&typeof old.a==='number'?old.a:null;
+  if(a===null){const v=await at(Math.min(20,N));if(!v)return null;a=his(v);}if(!whole)return {a};
+  const e=await at(Math.min(40,N));if(!e)return null;const m=[];
+  for(let i=2*(SPOT_FROM-1)+(me<0?1:0);i<2*SPOT_TO&&i<N;i+=2){const q=await at(i);if(!q)return null;if(!q.best||_mvUci(R.plies[i].move)===q.best)continue;const z=await at(i+1);if(!z)return null;
+    const was=his(q),is=his(z);if(was-is<=SPOT_NEAR||was<=-SPOT_OUT||is>=SPOT_OUT)continue;const g=R.positions[i],bm=uciToMove(g,q.best);
+    if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
+  return {a,b:his(e),m};}
+/* what the readings of a spot's games say together: a and b, the middle of the games after move 10 and after move 20; ok, how many were level or better after move 10; miss, the best move
+   he missed in most games when that is three or more (a move that made it his opening is no miss, spotOwn): {san, times, games (their keys), at [[key, half-move]], on, the man it goes for in more than half of those} */
+const SPOT_LEVEL=50;    // under half a pawn is level
+function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+  for(const r of A)for(const q of reads[r.k].m){if(spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+  const miss=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.games.length-x.games.length)||(y.times-x.times)||(y.loss-x.loss)||(x.san<y.san?-1:1))[0]||null;
+  if(miss){const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
+  const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
+const spotCount=(s)=>s.n+(s.n===1?' game: ':' games: ')+[[s.w,'won'],[s.d,'drawn'],[s.l,'lost']].filter(x=>x[0]>0).map(x=>x.join(' ')).join(', ');   // '7 games: 1 won, 6 lost'
+const SPOT_MAN={N:'knight',B:'bishop',R:'rook',Q:'queen'};
+const spotPawns=(v)=>v<75?'half a pawn':v<125?'a pawn':v<175?'a pawn and a half':v<225?'two pawns':v<275?'two and a half pawns':'three pawns or more';
+const spotWhen=(on)=>on?', when the '+SPOT_MAN[on[0]]+' sits on '+on.slice(1):'';
+/* the one line that says where a spot slips, out of spotSlip's figures: behind after 10 moves; fine after 10 and behind after 20; and the move most often missed. '' until every game it
+   speaks for has been read */
+function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(v)=>v<=-SPOT_LEVEL?-1:v>=SPOT_LEVEL?1:0,x=w(s.a),y=w(s.b===null?s.a:s.b),W=['level','ahead'];
+  const t=x<0?'After 10 moves you are '+spotPawns(-s.a)+' behind.':(x?'Ahead':'Level')+' after 10 moves'+(y<0?', behind after 20.':(y===x?' and after 20.':', '+W[y]+' after 20.'));
+  return t+(s.miss?' The move you miss most is '+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
+/* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
+   again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
+   when what is kept of a game changes. */
+const SPOT_K='ct_spots';
+const SPOT_V=1;
+const spotLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_K)||'null');const g=o&&o.v===SPOT_V?skMap(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}))(o.g):SK_BAD;return g===SK_BAD?{}:{...g};}catch(e){return {};}};
+const spotKnown=()=>{try{return localStorage.getItem(SPOT_K)!==null;}catch(e){return false;}};
+const spotSave=(g)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,g}));}catch(e){}};
+const SPOT_GAMES=500;      // the newest so many games are looked at: what he played before them says little about now
+const SPOT_DEPTH=12;       // the light search: this deep,
+const SPOT_NODES=300000;   // and never more than this many positions
+const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
+const SPOT_FEW=4;          // and reads so many games,
+const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -17043,8 +17182,46 @@ function AppMain(){
      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
   const myGameRowsRef=useRef(null);
   const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
-    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||(g.acct&&acctMine[acctId(g.src,g.acct)]===false))continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
+    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||(g.acct&&acctMine[acctId(g.src,g.acct)]===false)||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
     myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
+  /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
+     which games are his, the engine, the store and the screen.
+     THE READING RUNS ONLY WHILE REVIEW'S FIRST PAGE OR THE PAGE ITSELF IS UP (spotOn), never while he plays, practices or reviews: on the page one game after another, on the list
+     SPOT_FEW games every SPOT_REST, once he has been there for SPOT_WAIT, and only where he has opened the page before (spotKnown): nobody's phone works for a page he does not use. A game's stored review is read where it is kept whole; the others get a light search on the one analysis
+     engine, whose search is stopped the moment he goes elsewhere (spotHush), so a review never finds it busy. A game half read is not kept.
+     THE PAGE IS A LAYER OVER THE LIST, under the tab bar (470): the list stays as he left it, at its place. */
+  const [spotsOpen,setSpotsOpen]=useState(false);
+  const [spotGames,setSpotGames]=useState(null);   // the spot whose games are shown (its id)
+  const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
+  const spotReadsRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false);
+  const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
+  const openSpots=()=>{setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
+  useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the gates open the page here: which door it gets on Review's first page is his pick
+  const spotHush=()=>{if(!spotGoRef.current)return;spotGoRef.current=false;try{const a=sfAnaAbortRef.current;if(a)a();}catch(e){}try{if(sfAnaRef.current)sfAnaRef.current.postMessage('stop');}catch(e){}};
+  /* who answers for a game's positions: its stored review where it has one, whole, the deepest first (kept: the reviews this phone holds); else the engine, which is not asked twice
+     about a position two games came to */
+  const spotAsker=(g,k,alive,kept)=>{const st=(gameStatsRef.current||{})[k];
+    if(st&&st.src!=='est')try{const R=loadSANs(parsePGN(g.pgn)),N=R.plies.length,b=N?evalCacheKey(R.plies,''):'';
+      for(let l=REV_DEPTHS.length-1;N&&l>=0;l--){const c=kept()[revCacheKey(b,l)];if(c&&evCacheWhole(c,N,R.positions))return async(f,i)=>({cp:c.evW[i],best:(c.bU&&c.bU[i])||null});}}catch(e){}
+    let first=true;return async(f)=>{const q=f.split(' ').slice(0,4).join(' '),S=spotSeenRef.current;if(S.has(q))return S.get(q);if(!(await ensureAna())||!alive())return null;
+      spotGoRef.current=true;const v=await sfEval1(f,0,SPOT_DEPTH,first,SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
+      const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
+  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+    (async()=>{
+      if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
+      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current=spotLoad());
+      while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
+      let F=null,all=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
+      const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads);return {...s,slip,line:spotLine(slip)};})});};
+      show();if(!next())return;const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+      while(!dead&&miss<3&&(q=next())){const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
+        while(!dead&&!alive())await rest(400);if(dead)break;
+        const v=await spotRead(r,q[1],spotAsker(g,q[0],alive,kept),reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
+        miss=0;reads[r.k]=v;n++;if(Date.now()-t>1500||n%SPOT_FEW===0||!next()){spotSave(reads);show();t=Date.now();}
+        await rest(page||n%SPOT_FEW?20:SPOT_REST);}
+      if(n)spotSave(reads);
+    })();
+    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,libReady]);
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
   const realOpeningStats=useMemo(()=>{
     const _all=glWaitRef.current||ccGames;
@@ -17959,6 +18136,8 @@ function AppMain(){
     [nearbyOpen,null,()=>setNearbyOpen(false)],
     [friendsOpen,null,()=>setFriendsOpen(false)],
     [achvOpen,null,()=>setAchvOpen(false)],
+    [spotsUp,'spots',()=>setSpotsOpen(false)],
+    [spotsUp&&!!spotGames,'spot-games',()=>setSpotGames(null)],
     [menuOpen,null,()=>setMenuOpen(false)],
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
@@ -23436,12 +23615,51 @@ function AppMain(){
             {libWait&&<button data-ct="lessons-not-now" onClick={()=>{libLeave();if(mode==='learn')setHomeScreen(true);}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.22)','#fff'),minWidth:104}}>Not now</button>}
           </div></>)}
       </div>)}
+      {/* batch 18 DR12, the picture on question 293 (his answer A, 4:42pm ET on 23 Dec 2026), its first screen: YOUR TROUBLE SPOTS. At most three cards, the worst first: the name, his colour, the
+          results as a bar and in words, and the line that says where it slips. The card opens the games behind its figures (spot-games), so no figure stands alone. A layer over Review's
+          list and under the tab bar, which lights Review. */}
+      {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'},few=S&&S.n>0&&S.most<SPOT_MIN;return(
+        <div data-ct="spots" className="scroll" style={{position:'fixed',top:0,bottom:0,left:0,right:0,zIndex:465,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif",
+          padding:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px) '+_safeX('right',12+(pageRail?TAB_RAIL_W:0))+' calc(env(safe-area-inset-bottom,0px) + '+(pageRail?12:72)+'px) '+_safeX('left',12)}}>
+          <TopRow ct="spots-top" title="Your trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
+            {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
+            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your chess.com or Lichess name on Review, and this page finds where you lose most.</div>
+            :few?<div data-ct="spots-say" style={say}>{'Not enough games yet. A spot needs six games that went the same way, and the most you have is '+S.most+'.'}</div>
+            :(<>
+              <div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')}</div>
+              {!P.length&&!S.need&&<div data-ct="spots-say" style={say}>No trouble spots. Nothing you play often goes much worse than the rest.</div>}
+              {P.length>0&&<div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>{P.map(s=>(
+                <div key={s.id} data-ct="spot" data-spot={s.id} style={{borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',padding:12,boxShadow:SHADOW_BOX,display:'flex',flexDirection:'column',gap:10}}>
+                  <button data-ct="spot-open" onClick={()=>setSpotGames(s.id)} aria-label={s.name+', with '+(s.side==='w'?'White':'Black')+'. '+spotCount(s)+'. '+(s.line?s.line+' ':'')+'Show the games'} style={{display:'block',width:'100%',minHeight:44,padding:0,border:'none',background:'none',color:'#fff',textAlign:'left',cursor:'pointer',fontFamily:'inherit'}}>
+                    <span style={{display:'flex',alignItems:'baseline',gap:10}}><span data-ct="spot-name" style={{flex:1,minWidth:0,fontSize:16.5,fontWeight:800,lineHeight:1.25,overflowWrap:'anywhere'}}>{s.name}</span><span data-ct="spot-side" style={{flexShrink:0,fontSize:13,color:'rgba(255,255,255,.62)'}}>{s.side==='w'?'White':'Black'}</span></span>
+                    <span data-ct="spot-bar" aria-hidden="true" style={{display:'flex',gap:1,height:9,margin:'9px 0 8px',borderRadius:2,overflow:'hidden'}}>{[['w','#2fae6b'],['d','#9aa0a8'],['l','#dc4456']].map(([k,c])=>s[k]>0&&<span key={k} data-k={k} style={{flex:s[k]+' 1 0',background:c}}/>)}</span>
+                    <span style={{display:'flex',alignItems:'baseline',gap:8}}><span data-ct="spot-n" style={{flex:1,minWidth:0,fontSize:14,lineHeight:1.35}}>{spotCount(s)}</span><span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'var(--ac2)',opacity:.7}}>{'\u203a'}</span></span>
+                    <span data-ct="spot-line" style={{display:'block',marginTop:4,fontSize:14,lineHeight:1.4,color:s.line?'var(--ac2)':'rgba(255,255,255,.62)'}}>{s.line||(S.need?'Reading where it slips: '+s.slip.read+' of '+s.slip.of+' games.':'')}</span>
+                  </button>
+                </div>))}</div>}
+              {S.need>0&&<div data-ct="spots-busy" role="status" style={{fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.62)',padding:'2px 2px'}}>{'Still reading '+S.need+' of your games. '+(P.length?'This list may change.':'A spot may show up.')}</div>}
+            </>)}
+          </div>
+        </div>);})()}
+      {spotsUp&&spotGames&&(()=>{const s=(spotS?spotS.spots:[]).find(x=>x.id===spotGames);if(!s)return null;const reads=spotReadsRef.current||{},held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setSpotGames(null),W=(v)=>evTxt((s.side==='b'?-1:1)*v),K=s.slip;
+        return(<div data-ct="spot-games" onClick={shut} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.6)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div role="dialog" aria-label={'The games of '+s.name} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:460,maxHeight:'86%',boxSizing:'border-box',display:'flex',flexDirection:'column',background:'#191622',border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',borderRadius:SHEET_R+'px '+SHEET_R+'px 0 0',padding:SHEET_PAD+'px '+SHEET_PAD+'px 0',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
+          <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="spot-games-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{s.name}</span><button data-ct="spot-games-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
+          <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
+            <div data-ct="spot-games-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:8}}>{spotCount(s)+', with '+(s.side==='w'?'White':'Black')+'. You score '+Math.round(s.score)+' in 100 here and '+Math.round(s.usual)+' in 100 with '+(s.side==='w'?'White':'Black')+' over all.'+(K.read&&K.read===K.of?' '+(K.of<s.n?'Of the newest '+K.of+' you':'You')+' were level or better after 10 moves in '+K.ok+(K.of<s.n?'':' of '+K.of)+'.'+(K.miss?' You missed '+K.miss.san+' in '+K.miss.games.length+' of them.':''):'')}</div>
+            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san).map(q=>Math.floor(q[0]/2)+1):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
+              <button key={r.k} data-ct="spot-game" data-k={r.k} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
+                <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>
+                <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:14.5,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{((g&&gameInfo(g).opp)||'Game')+(r.at?' \u00b7 '+glDay(r.at):'')}</span>
+                  <span data-ct="spot-game-read" style={{display:'block',fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.7)'}}>{(num||(x?'':'Not read yet'))+(m.length?'. Missed '+K.miss.san+' at move '+m.join(' and '):'')}</span></span>
+                <span aria-hidden="true" style={{flexShrink:0,fontSize:18,color:'var(--ac2)',opacity:.6}}>{'\u203a'}</span></button>);})}
+          </div></div></div>);})()}
       {/* SP3 (batch 18, B1): NEW GAMES CAME IN WHILE HE WAS DOWN THE LIST. They are stored and wait (glOffer). This says how many; a tap goes to the top
           and shows them, and it goes by itself when he gets there. It stands over the top edge of the list, or of the screen once that edge is
           scrolled away (glSeat), so it takes no room, moves no card and never covers the Add games row above the list. */}
       {glNew>0&&_glistOn&&!homeScreen&&(<div ref={glBtnRef} data-ct="glist-new" role="status" aria-live="polite" style={{position:'fixed',left:'50%',top:0,transform:'translateX(-50%)',zIndex:460}}>
         <button onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px'}}>{glNew+(glNew===1?' new game':' new games')}</button></div>)}
-      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();   /* #557 SP4: he has gone elsewhere, so the lesson he tapped is no longer waited for */if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
+      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);setSpotsOpen(false);/* DR12: a tab leaves the page over Review's list, Review's own too */if(libWait)libLeave();   /* #557 SP4: he has gone elsewhere, so the lesson he tapped is no longer waited for */if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
           square, ABOVE the 44pt minimum and the same height as the pills above them - but the ink inside them
