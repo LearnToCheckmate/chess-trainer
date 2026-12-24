@@ -3205,6 +3205,16 @@ As a player waiting for my game's review, I watch the board step through my game
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
 
+### US-R437 While a review runs the board is as wide as my screen
+*Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
+As a player waiting for my game's review, I watch it on a board as wide as the screen, and the board stands still.
+- On my phone the board is 355 wide or more of 375, in the browser and from the Home Screen icon; on a smaller phone it is 290 or more at 375x667 and 175 or more at 320x568; sideways it is as it was. (TC-RV87b)
+- It has one place and one size from the first frame to the last - while the engine loads, while the moves are read, when I ask to stop, in the second look - and the page has nothing to scroll. (TC-RV87c)
+- Two short sentences say what I need to know: "This can take a minute on a busy phone." and "Keep the app open or the review waits." (TC-RV87d)
+- No word is cut, under the tabs or smaller than 12 points. (TC-RV87e)
+- Stop asks where the puzzle and Stop stand, and Keep going brings them back. (TC-RV87f)
+- When another review of mine waits half done, the box says at which move, and the board is just as wide on my phone. (TC-RV87g)
+
 ### US-R236 On a small phone opened from its Home Screen icon, Review's button row is thin so the board is bigger
 *Added in batch 14 (#553, builder seat B1), jobs/short-upright-boards-sized-to-height-2026-11-12. Kunal's pick C on Desk card 74, about 7:29am EST Tue 24 Nov 2026 (docs/run-answers orchestrator-B14-Q2-2026-11-24): "make the buttons thinner and make them consistent with the icons that we're using as of yesterday". Amber (32 tall, icons only, only at the last step): flags/amber-553-review-thin-row-small-phone.*
 As a player reviewing a game on a 320x568 phone from its Home Screen icon, the buttons under the board give up height so the board is as big as it can be.
@@ -4095,7 +4105,7 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 - Fetching games, friends, online games, a scan and signing in each say in one line that they need a connection, with Try again. Nothing waits for ever, also when the phone shows a signal and nothing comes through. (TC-WB12)
 - Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
 - A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
-- The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. The same when I open it again in the same tab, however soon. (TC-WB12p-w) *Added by the lead's order of 23 Dec 2026 on the landing; the same tab on 24 Dec.*
+- The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. The same when I open it again in the same tab, however soon. (TC-WB12p-x) *Added by the lead's order of 23 Dec 2026 on the landing; the same tab on 24 Dec.*
 ### US-R388 A phone that could not reach my account never writes over it, and a full phone loses nothing
 *Added in batch 18 (#557, builder seat B2), jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23 (AC17), from the batch's final read (findings ACCOUNT2-1 and ACCOUNT2-2, claude/agents/handover-557/account2.md). On a line that carries nothing the account was read from the phone's own cache, which held only the one small save that was waiting to go up; the app took that for the whole account and sent the phone's old copy over it. And on a phone whose store is full, a signed-in player's new progress was kept nowhere. What was tried is in claude/agents/AC17-offline-start-557.md.*
 As a player with two phones, what one of them did is never undone by the other because it was offline for a while, or full.
