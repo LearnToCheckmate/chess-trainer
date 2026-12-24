@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 51b4d02..b950728 100644
+index ff51886..2be7ece 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25190,3 +25190,3 @@ function AppMain(){
+@@ -25250,3 +25250,3 @@ function AppMain(){
            const _nav=(<>
 -            <RowBtn ct="drill-prev" label={'Previous '+_card} dis={!_hp} flex="0 0 44px" onClick={()=>{_stp();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
 +            <RowBtn ct="drill-prev" label={'Previous '+_card} dis={false} flex="0 0 44px" onClick={()=>{_stp();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
-             {_many?(<button type="button" ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="1" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={_Card+' '+_di+' of '+_dn+': choose a '+_card} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
+             {_dn>1?(<button type="button" ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="1" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={_Card+' '+_di+' of '+_dn+': choose '+_aCard} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)

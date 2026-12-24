@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--55",
+ "about": "QA49 (batch 18, B17), the control record of gate 55: HM21's words moved three of its lines, so its records no longer stood. The break is that of its records of 11 and 24 Nov 2026: the row can be tapped at a finished position.",
+ "gate": "gates/regress/55-play-from-here-terminal.js",
+ "checks": [
+  "A14 the \"Play the computer from here\" row is DISABLED at a terminal ply"
+ ],
+ "situations": [
+  {
+   "name": "mate and stalemate",
+   "match": "^(mate|stale)@"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-row-is-live-at-a-finished-position",
+   "patch": "breaks/qa49-55-the-row-is-live-at-a-finished-position.diff",
+   "why": "Play the computer from here can be tapped where the game is already over",
+   "mustFailIn": [
+    "mate and stalemate"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

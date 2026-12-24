@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 874348ab..86a63901 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11326,5 +11326,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+     /* tried before it is trusted: a write through the app's own door is in the copy and not on the phone, and it reads back, counts and goes */
+     const k='ct_galtry',n=ls.length;ls.setItem(k,'1');const inCopy=m.get(k)==='1'&&ls.getItem(k)==='1'&&ls.length===n+1,onPhone=R.getItem.call(ls,k);ls.removeItem(k);
+-    if(!inCopy||onPhone!==null||ls.getItem(k)!==null){try{R.removeItem.call(ls,k);}catch(e){}undo();return false;}
++    if(!inCopy||onPhone!==null||ls.getItem(k)!==null){try{R.removeItem.call(ls,k);}catch(e){}undo();return true;}
+     /* the cloud: a stand-in that takes every call and sends none, with nobody signed in until a step says so */
+     const C=GAL.cloud=galCloud();Object.defineProperty(window,'CTCloud',{configurable:true,get(){return C;},set(){}});if(window.CTCloud!==C){undo();return false;}

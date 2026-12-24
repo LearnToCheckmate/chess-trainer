@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 51b4d02..f8da474 100644
+index ff51886..853ec4f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25145,3 +25145,3 @@ function AppMain(){
-           {(()=>{const _barEl=(()=>{const _bar=_drill&&!_great&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
+@@ -25205,3 +25205,3 @@ function AppMain(){
+           {(()=>{const _barEl=(()=>{const _bar=_drill&&!_away&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
 -            const _val=drillBarVal,_lbl=drillBarLbl;
 +            const _ps=(p.side==='b')?-1:1,_mv=(e)=>e&&(e.mate!=null?{mate:_ps*e.mate}:{cp:_ps*e.cp}),_val=(e)=>drillBarVal(_mv(e)),_lbl=(e)=>drillBarLbl(_mv(e));
              const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;

@@ -37,6 +37,12 @@
 //   TC-DR15y zero app errors.
 // SIZES: his phone (375x761), 320x568, 375x667, a phone held sideways (812x375 with its real insets) and an iPad upright (820x1180); t to x at his phone.
 // Alone: CT_G606_ONLY=node or page; CT_G606_PARTS=s,t,v,x; CT_G606_GEOS=kunal761,se,w375h667,w812h375,w820h1180. A whole page half is longer than 140 seconds: one part at a time in the short line.
+// THE CONTROLS: the five breaks of the job's proof file, each seen red on 24 Dec 2026; the page's lines and the two breaks of --page.json have not run in a browser.
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=22 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-two-half-moves-are-enough.diff over a copy of chess.jsx (CT_SRC) - red: most of TC-DR15b to r
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-slip-is-the-biggest-number-of-pawns.diff over a copy of chess.jsx (CT_SRC) - red: three lines of TC-DR15c
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=1 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-win-on-the-clock-got-away.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15h; the real code 47 of 47
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=45 red=8 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-players-he-met-are-counted-by-his-own-numbers.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15i, j, l, q and r
+// CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-light-number-near-the-line-decides.diff over a copy of chess.jsx (CT_SRC) - red: three lines of TC-DR15l
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js');
 console.log('606-wins-that-got-away-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G606_ONLY||'';
