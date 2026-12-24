@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0c8dd73f..562c63a2 100644
+index 8e235ee..4af3b3a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1309,5 +1309,5 @@ function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
- const appleOn=()=>{try{return !!(window.CTCloud&&window.CTCloud.appleSignIn===true);}catch(e){return false;}};
+@@ -1488,3 +1488,3 @@ const appleOn=()=>{try{return !!(window.CTCloud&&window.CTCloud.appleSignIn===tr
  const APPLE_LOGO='./siwa-logo-black.svg';   // Apple's own file (Apple Design Resources, "Logo - Sign in with Apple", the black logo for a button with a title), unchanged. Not in the repository yet; the switch stays off until it is.
 -const APPLE_H=44,APPLE_FONT=Math.round(APPLE_H*0.43),APPLE_GAP=10,SIGN_FONT='-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif';
 +const APPLE_H=36,APPLE_FONT=Math.round(APPLE_H*0.43),APPLE_GAP=10,SIGN_FONT='-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif';
- const AppleButton=({on,title,busy,ct})=>(<button type="button" data-ct={ct||'signin-apple'} onClick={on} aria-busy={busy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minWidth:140,height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,border:'1px solid rgba(255,255,255,.18)',background:'#fff',color:'#000',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,letterSpacing:0,opacity:busy?.6:1,overflow:'hidden'}}>
-   <img src={APPLE_LOGO} alt="" aria-hidden="true" draggable={false} style={{height:'100%',width:'auto',flex:'none',display:'block'}}/><span style={{whiteSpace:'nowrap'}}>{title||'Sign in with Apple'}</span></button>);
+ const AppleButton=({on,title,busy,ct})=>(<button type="button" data-ct={ct||'signin-apple'} onClick={on} aria-busy={busy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minWidth:140,height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,border:'none' /* the logo is as tall as the button: the one point of white on white that stood here took two from it (gate 521 TC-WB8m read 42 of 44) */,background:'#fff',color:'#000',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,letterSpacing:0,opacity:busy?.6:1,overflow:'hidden'}}>

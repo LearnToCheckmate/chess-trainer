@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20748,7 +20748,7 @@
+     const ng=makeMove(g,mv);T.P.push(ng);T.S.push(null);T.V.push(null);setGame(ng);setLastMv(mv);setPuzReveal(false);const end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
+     T.busy=true;awaySaid({a:'You played '+trySan(ng)+'. '+trySide(ng.turn)+' is thinking.'});awayTurn(T);repaint();};
+   const awayTurn=async(T)=>{const g=T.P[T.P.length-1],on=boardMark(g),t0=Date.now(),off=()=>awayRef.current!==T||!boardStill(on);let v=null,rm=null;for(let n=0;n<4&&!rm;n++){v=await awayLook(toFEN(g));if(off())return;rm=v&&v.best?uciToMove(g,v.best):null;}
+-    if(!rm){T.busy=false;T.want=null;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));awaySaid({a:TRY_MUTE});}else{T.end={k:'mute'};awaySaid({a:TRY_MUTE0,retry:true});}/* the app was to begin: there is no move of his to try again, so the whole of it is offered (awayRetry) */return;}
++    if(!rm){T.busy=false;T.want=null;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));awaySaid({a:TRY_MUTE});}else awaySaid({a:TRY_MUTE});/* the app was to begin: there is no move of his to try again, so the whole of it is offered (awayRetry) */return;}
+     const i=T.P.length-1,s=spotHis(v.w,T.side);T.S[i]=s;T.V[i]=v;let end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
+     await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));if(off())return;const ng=makeMove(g,rm);T.P.push(ng);T.S.push(s);T.V.push(null);T.busy=false;setGame(ng);setLastMv(rm);end=tryEnd(T.P,T.S,T.side,T.kind);if(end&&(i>0||end.k==='held')){awayStop(T,end);return;}   /* he has not moved yet: no move of his can have lost it */
+     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
