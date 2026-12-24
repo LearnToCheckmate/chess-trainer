@@ -15,7 +15,7 @@
 //           move as good and nothing can be asked (the screen plays a stretch of more than 12 fast, gate 610).
 //  TC-LS46d what each sentence says of the board is so. The claims stand beside the words in gates/fixtures/611-great-games-claims.json: [the words, one fact or more]. The words must be in the sentence, every fact must
 //           be true on the board (gates/drive/board-facts.js asks it), and EVERY SQUARE AND EVERY MAN A SENTENCE NAMES must be inside such words, with a fact that names that square - so a sentence cannot be
-//           changed without its claim, and a claim cannot be true of another square.
+//           changed without its claim, and a claim cannot be true of another square. "Twenty-five moves later" is counted from the last move that was asked.
 //  TC-LS46e the engine: each move to find was read to depth 18 and is the best or within NEAR of it, a forced mate being as good as any other, but for the one named in FAMOUS, which stands 0.31 under a move that the
 //           file marks as the stronger one; every line that is kept can be played, and a mate in n ends in mate.
 //  TC-LS46f the names: each winner as he or she writes it, British India beside Sultan Khan and nobody else; no flag, no picture, no address on the web; nothing says that a player has to do with this app.
@@ -64,16 +64,17 @@ L.run(async()=>{
   L.say(row.length===KNOWN.length&&row.every(r=>r.n>=6&&r.n<=12&&r.from>=16&&r.first-r.from<=4&&r.gap<=(FAST[r.id]||LONGEST)&&(!FAST[r.id]||r.gaps.filter(g=>g>LONGEST).length===1)),'TC-LS46c '+row.reduce((a,r)=>a+r.n,0)+' moves to find, 6 to 12 a game; each game opens past its eighth move and at most four half-moves before the first of them, and plays at most '+LONGEST+' half-moves by itself, but for one stretch each of '+Object.keys(FAST).join(' and ')+': '+row.map(r=>r.id.replace(/-\d+$/,'')+' '+r.n+' from '+no(r.from).replace(/\.+$/,'')+' ('+r.gap+')').join(', '),row);}
 
  // ── d: the claims
- {let nS=0,nW=0,nF=0;const SQ=/\b[a-h][1-8]\b/g,MAN=/\b(?:kings?|queens?|rooks?|bishops?|knights?|pawns?|pieces?)\b/gi;const named={sq:0,man:0};
+ {let nS=0,nW=0,nF=0,later=0;const SQ=/\b[a-h][1-8]\b/g,MAN=/\b(?:kings?|queens?|rooks?|bishops?|knights?|pawns?|pieces?)\b/gi;const named={sq:0,man:0};
   for(const G of GAMES){const at=PLAY[G.id].at,C=CLAIMS[G.id]||{},out=[];
    for(const [x,k,t] of TEXT(G)){nS++;const where=no(x)+PLAY[G.id].sans[x]+' '+k,rows=((C[x]||{})[k])||[];if(!rows.length){out.push(where+': no claim stands beside it');continue;}
     const spans=[];for(const [w,...facts] of rows){nW++;const i=t.indexOf(w);if(i<0){out.push(where+': the words "'+w+'" are not in it');continue;}if(!facts.length)out.push(where+': "'+w+'" has no fact');spans.push([i,i+w.length,facts.join(' ')]);
      for(const f of facts){nF++;let m;try{m=F.fact(at,x,f,k==='why'?1:0);}catch(e){m=String(e.message);}if(m)out.push(where+' "'+w+'": '+f+' - '+m);}}
     for(const m of t.matchAll(SQ)){named.sq++;if(!spans.some(([a,b,f])=>m.index>=a&&m.index<b&&f.includes(m[0])))out.push(where+': no fact names '+m[0]);}
     for(const m of t.matchAll(MAN)){named.man++;if(!spans.some(([a,b])=>m.index>=a&&m.index<b))out.push(where+': "'+m[0]+'" at letter '+m.index+' is in no claim');}}
+   const LATER={'twenty-five':25,'twenty-seven':27};G.find.forEach((x,i)=>{const m=/\b([a-z-]+) moves later\b/i.exec(G.ask[x]||'');if(m){later++;if(!i||LATER[m[1].toLowerCase()]!==Math.floor(x/2)-Math.floor(G.find[i-1]/2))out.push(no(x)+PLAY[G.id].sans[x]+' ask: '+m[0]+', and it is '+(i?Math.floor(x/2)-Math.floor(G.find[i-1]/2):'the first question'));}else if(i&&x-G.find[i-1]-1>LONGEST)out.push(no(x)+PLAY[G.id].sans[x]+' ask: it does not say how many moves went by');});
    const more=Object.keys(C).filter(x=>x!=='end'&&!G.find.includes(+x));if(more.length)out.push('claims for half-moves that are not to find: '+more.join(', '));
    L.say(at.length>1&&TEXT(G).length>=12&&!out.length,'TC-LS46d '+G.id+': what its '+TEXT(G).length+' sentences say of the board is so'+(out.length?'; not so: '+out.slice(0,4).join('; '):''),out);}
-  L.say(GAMES.length===KNOWN.length&&nS>=140&&nF>=nW&&nW>=nS&&named.sq>100&&named.man>200,'TC-LS46d DENOMINATOR '+nS+' sentences, '+nW+' claims with '+nF+' facts; they name '+named.sq+' squares and '+named.man+' men, each inside a claim',{nS,nW,nF,named});}
+  L.say(GAMES.length===KNOWN.length&&nS>=140&&nF>=nW&&nW>=nS&&named.sq>100&&named.man>200&&later===Object.keys(FAST).length,'TC-LS46d DENOMINATOR '+nS+' sentences, '+nW+' claims with '+nF+' facts; they name '+named.sq+' squares and '+named.man+' men, each inside a claim; '+later+' say how many moves went by',{nS,nW,nF,named,later});}
 
  // ── e: the engine's readings
  {const K=T.kept()||{};let lines=0,mates=0;for(const G of GAMES){const P=PLAY[G.id],out=[],cost=[];
