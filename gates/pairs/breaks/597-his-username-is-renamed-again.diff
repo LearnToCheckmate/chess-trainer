@@ -1,0 +1,21 @@
+diff --git a/index.html b/index.html
+index 4ae2bb75..b2114d76 100644
+--- a/index.html
++++ b/index.html
+@@ -540,7 +540,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+          not fail: it is answered at once from the SDK's memory, which is empty for a query nobody is listening to, and the snapshot says so (metadata.fromCache; the real SDK, 10.12.2,
+          on a closed port: size 0, fromCache true, in 0.1 s). Read as "this account has no username" that answer made the app claim its suggestion, and the claim - a transaction, sent
+          as soon as the line is back - freed the username he had chosen. _fromMem refuses such an answer ('offline'): the app keeps the names it knows and claims nothing. */
+-      function _fromMem(sn){ if(sn&&sn.metadata&&sn.metadata.fromCache===true){ const e=new Error('offline'); e.code='unavailable'; throw e; } return sn; }
++      function _fromMem(sn){ return sn; }
+       /* the account's username: the DIRECTORY's own answer - the usernames document that carries this uid, found by one small query. The
+          account document is not read for it: that document holds the player's whole progress (up to about a megabyte) and this runs
+          every time Friends opens. An account whose deletion stopped part-way has no directory entry, reads as none, and the app claims
+@@ -555,7 +555,6 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         return runTransaction(db, async function(tx){
+           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
+           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+-          if(auto&&_hOk(old)&&old!==h){ const ks=await tx.get(doc(db,'usernames',old)); if(ks.exists()&&(ks.data()||{}).uid===uid) return old; }
+           const hs=await tx.get(href); const mine=hs.exists()&&(hs.data()||{}).uid===uid;
+           if(hs.exists()&&!mine) throw new Error('taken');
+           let oref=null; if(_hOk(old)&&old!==h){ const o=doc(db,'usernames',old); const os=await tx.get(o); if(os.exists()&&(os.data()||{}).uid===uid) oref=o; }
