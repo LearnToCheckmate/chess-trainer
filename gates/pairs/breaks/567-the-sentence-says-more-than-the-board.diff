@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6629,7 +6629,7 @@
+     if(isInCheck(b,me))return {k:'check',say:cr?cr.say:'The move here is '+san+'.',fact:'You are in check.'};
+     for(const p of spotPin(g)){const [r,c]=p.from,P='When a '+nm(p.by)+' pins your '+nm(p.man)+' on '+rc2sq(p.at[0],p.at[1])+', ',fact='The '+nm(p.by)+' on '+rc2sq(r,c)+' pins your '+nm(p.man)+'.';
+       if(mv.tr===r&&mv.tc===c)return {k:'pin',say:'The '+nm(p.by)+' that pins your '+nm(p.man)+' can be taken: '+san+'.',fact};
+-      if(!cap&&!lost&&hits(r,c)&&(SEEVAL[man]<SEEVAL[p.by]||seeSq(mine,r,c,me)>0))return {k:'pin',say:P+san+' asks it to decide.',fact};
++      if(!cap)return {k:'pin',say:P+san+' asks it to decide.',fact};
+       if((mv.fr===p.at[0]&&mv.fc===p.at[1])||spotPin(mine).some(x=>x.at[0]===p.at[0]&&x.at[1]===p.at[1]))continue;
+       return {k:'pin',say:P+san+(mv.fr===p.toAt[0]&&mv.fc===p.toAt[1]?' steps out of it.':' ends it.'),fact};}
+     if(cap&&last&&last[1]&&last[0].slice(2,4)===to)return {k:'back',say:'When they take on '+to+', take back: '+san+'.',fact:''};

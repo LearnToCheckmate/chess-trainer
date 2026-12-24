@@ -56,6 +56,7 @@ const STORE_KIND={
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
   ct_firststeps:skRec({l:skNum,s:skNum,d:skList(skNum),k:skNum},['l','s']) /* LS44: it goes to the account, so a bad one must not travel */,
+  ct_spotwork:skRec({s:skMap(skRec({at:skNum,p:skMap(skRec({t:skNum,ok:skNum,again:skObj},['t']))},['p'])),said:skMap(skNum)},['s']) /* DR13: as First steps' */,
   ct_syncmeta:skRec({t:skObj,s:skMap(skObj)}),
   'chesstrainer.progress.v1':skRec({solved:skObj,onlineIds:skObj,streak:skNum,streakAt:skNum,best:skNum,xp:skNum,online:skNum})};
 // a stored text against its kind: the same text when nothing is wrong (or the key has no kind, or holds nothing), the text of what is good in it, or null
@@ -1054,6 +1055,7 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
      9  A TICK, A FINISHED LESSON, AN ACHIEVEMENT IS NEVER LOST BY A MERGE: those are unions. And clearing the phone at sign-out waits until everything is in the account (syncFlush).
         So are his "not mine" marks, mark by mark; training, lesson by lesson; the days of a streak; and the coach plan with more tiers cleared stands, with its openings (AC15).
         First steps too (LS44): its finished lessons are a union, and that he knows how the pieces move stays said; the place is the one of the phone he used last. Gate 603.
+        And what he practiced of his trouble spots (DR13, spotWorkJoin): position by position, the later answer. Gate 567.
         A review's counts are never replaced by a guess, here or in the account (AC21: gsJoin, gsTold; gate 600).
     10  NOTHING OF HIS GOES UP BEFORE THE ACCOUNT HAS BEEN READ FROM THE SERVER (AC17). An answer out of this phone's own cache is no answer (index.html, _load): the read has failed and is
         made again. His progress, his puzzles, the board colours and (AC19) the hint choices and the free looks wait for it (syncPulledRef); what the account holds beside his progress is taken in by the same read (cloudTopIn), his
@@ -1145,6 +1147,7 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
   if(k==='ct_rating')return !!o&&o.r===RATING_START&&!o.n;if(k==='ct_daily')return !!o&&!o.date&&!o.streak&&!o.count;if(k==='ct_daily3')return !!o&&!o.date;
   if(k==='ct_coachtier')return !!o&&!o.cleared&&o.swapsLeft===2;if(k==='ct_elo')return o===800;
   if(k==='ct_firststeps')return !!o&&!o.l&&!o.s&&!o.k&&!(Array.isArray(o.d)&&o.d.length);   // LS44: what the page writes when it is opened for the first time
+  if(k==='ct_spotwork')return !!o&&!Object.keys(o.s||{}).length&&!Object.keys(o.said||{}).length;
   if(Array.isArray(o))return o.length===0;if(o&&typeof o==='object')return Object.keys(o).length===0;return false;}
 // record a change this device made (called from the patched setItem; raw = the unpatched setItem)
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
@@ -1210,6 +1213,7 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_followbril'){if(!list)return null;r=followBrilTidy(o.filter(x=>x&&x.fen&&x.uci));}   /* BR15's tidying too: done on the screen only, what a pull brought counted as a change made here (gate 498, TC-AC12d) */
   else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
   else if(k==='ct_firststeps'){if(!rec)return null;r=fsTidy(o);}   /* LS44 */
+  else if(k==='ct_spotwork'){if(!rec)return null;r=spotWorkTidy(o);}   /* DR13 */
   else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
   else if(k==='ct_pasted'){if(!list)return null;r=o.filter(x=>x&&x.src==='pg'&&x.id&&typeof x.pgn==='string').map(({rv,...x})=>x);}   /* AC16: without the reviews that travel with the rows: they have a store of their own here (pasteForSync) */
   return (list||rec)?JSON.stringify(r):t;};
@@ -1250,6 +1254,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
   if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify(tacTicks([...lo,...co]));return s===lv?null:s;}   // AC13: every tick of both
   if(k==='ct_firststeps'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const L=fsTidy(lo),C=fsTidy(co),at=ct>lt?C:L;   /* LS44: every finished lesson of both; the place of the phone he used last */
     const s=JSON.stringify(fsTidy({l:at.l,s:at.s,d:[...L.d,...C.d],k:L.k||C.k}));return s===lv?null:s;}
+  if(k==='ct_spotwork'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const s=JSON.stringify(spotWorkJoin(lo,co));return s===lv?null:s;}   // DR13: of each position the later answer
   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
   if(k==='ct_lessonfin'&&lo&&co&&lo.by&&co.by){const by={...co.by};Object.keys(lo.by).forEach(x=>{by[x]=Math.max(+by[x]||0,+lo.by[x]||0);});
@@ -2031,9 +2036,10 @@ function mistakeWrong(list,fen,now){const today=dayNo(now);let ch=false;const ou
 /* batch 18 DR8 (jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23; the app audit's A4-08): THE LAST WORDS OF A RUN OF THE DRILL, mistakes and Brilliants. A run of
    one card read "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win. One card has words of its own now, and the popper (and the green)
    are there only when at least one card was found. d: what nextMistake counted - n cards, fixed of them, back (DR7), kind, famous. tight: the one line of a short phone's card (LY24). */
-function drillEndTxt(d,tight){const br=d.kind==='brilliant',got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=d.n===1,did=got?'you found it':'not this time';
-  if(tight)return pop+(one?('Only card: '+did):('All '+d.n+' done: you '+v+d.fixed));
+function drillEndTxt(d,tight){const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=d.n===1,did=got?'you found it':'not this time';
+  if(tight)return pop+(one?('Only '+(sp?'position: ':'card: ')+did):('All '+d.n+' done: you '+v+d.fixed));
   const back=!(d.back>0)?'':(' '+(d.back<d.fixed?(d.back+' of them come'+(d.back===1?'s':'')):d.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR7: only where the card has the room
+  if(sp)return pop+(one?'That was the only position: '+did+'.':"That's all "+d.n+' positions: you found '+d.fixed+'.')+(!(d.back>0)?'':(one?' It comes':d.back===1?' The one you missed comes':' The '+d.back+' you missed come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR13
   return pop+(one?('That was the only card: '+did+'.'):("That's all "+d.n+(br?(d.famous?' brilliant moves':' of your brilliant moves'):' of your mistakes')+': you '+v+d.fixed+' of '+d.n+'.'))+back;}
 /* batch 18 DR10 (jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23): PRACTICE YOUR MISTAKES IS ALWAYS ON REVIEW. What its card says when the drill has nothing to
    deal, null when it has: [the short line painted under the name, the whole line a tap says]. list: every saved card; due: how many are not waiting for their day; play: how many of
@@ -6792,16 +6798,16 @@ function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups
   const need=[],seen=new Set(),want=(c,whole)=>{for(const r of c.rows.slice(0,SPOT_READ)){const x=reads[r.k];if(seen.has(r.k)||(whole?x&&x.m:x))continue;seen.add(r.k);need.push([r.k,whole]);}};
   kept.forEach(c=>want(c,true));G.forEach(c=>want(c,false));
   const names={};return {n:(rows||[]).length,usual,most,groups:G,need,spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
-    return {id:c.id,kind:c.kind,side:c.side,op:c.op,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
+    return {id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
 /* WHERE IT SLIPS. spotRead(r,whole,ask,old) reads ONE game: ask(fen,i) answers {cp, best} for the position after its i-th half-move - hundredths of a pawn from White's side (a mate as a
    very large number) and the best move as the engine writes it - out of the game's stored review where it has one, else from a light search. It answers what is kept of the game, all of
    it from HIS side:
      a  how far he is ahead after move 10, b after move 20; a game that was over sooner answers with its last position;
-     m  his moves from move 3 to move 20 that were more than 0.3 under the best (SPOT_NEAR, the same 0.3 that a right move may miss the best by when he practices), each
+     m  his moves from move 2 to move 20 that were more than 0.3 under the best (SPOT_NEAR, the same 0.3 that a right move may miss the best by when he practices), each
         [half-move, best move, how much, the best move as it is written, the piece of the other side it goes for ('Bg4') or '', the position without its move counters]. Left out
-        where he was lost before it (SPOT_OUT) or still winning after it. From move 3 and not 6: his own 3.Bb5 games ask for ...Qd4 at move 5, and the first moves of a spot are the same position in most of its games.
+        where he was lost before it (SPOT_OUT) or still winning after it. Which of them count for a spot is spotMisses' to say.
    Without whole only a is read. null: the engine gave no answer (it was stopped), and nothing is kept. */
-const SPOT_FROM=3;
+const SPOT_FROM=3;      // where a game's misses begin to count, in his moves (spotMisses)
 const SPOT_TO=20;
 const SPOT_NEAR=30;
 const SPOT_OUT=500;
@@ -6815,7 +6821,7 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
   const his=(v)=>Math.max(-1000,Math.min(1000,me*v.cp));let a=old&&typeof old.a==='number'?old.a:null;
   if(a===null){const v=await at(Math.min(20,N));if(!v)return null;a=his(v);}if(!whole)return {a};
   const e=await at(Math.min(40,N));if(!e)return null;const m=[];
-  for(let i=2*(SPOT_FROM-1)+(me<0?1:0);i<2*SPOT_TO&&i<N;i+=2){const q=await at(i);if(!q)return null;if(!q.best||_mvUci(R.plies[i].move)===q.best)continue;const z=await at(i+1);if(!z)return null;
+  for(let i=me<0?3:2;i<2*SPOT_TO&&i<N;i+=2){const q=await at(i);if(!q)return null;if(!q.best||_mvUci(R.plies[i].move)===q.best)continue;const z=await at(i+1);if(!z)return null;
     const was=his(q),is=his(z);if(was-is<=SPOT_NEAR||was<=-SPOT_OUT||is>=SPOT_OUT)continue;const g=R.positions[i],bm=uciToMove(g,q.best);
     if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
   return {a,b:his(e),m};}
@@ -6825,8 +6831,13 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
    than half of those, most, whether no other move was missed in more games} */
 const SPOT_LEVEL=50;    // under half a pawn is level
 const SPOT_MISS=70;     // and a move is missed when the one he played is this much worse
-function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-  for(const r of A)for(const q of reads[r.k].m){if(q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+/* WHICH OF A GAME'S MISSES COUNT for a spot (c). One costs SPOT_MISS or more. It comes at his move SPOT_FROM or later; where ONE early move of the other side makes the spot, at move 1 or 2, from his next move
+   on (his games of 1.d4 e5 begin with 2.dxe5 left out; the orchestrator's second reading of 24 Dec). And it is no move that made the game his opening (spotOwn) - unless the better move takes a man
+   that is free: then his system's own e3 is a miss like any other. */
+const spotCame=(r,m)=>{for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)if(cleanSAN(r.sans[i])===m)return i;return 99;};
+const spotMisses=(r,q,c,openings)=>q[2]>=SPOT_MISS&&(q[0]>=2*(SPOT_FROM-1)||(!!c&&c.kind==='reply'&&spotCame(r,c.reply)<q[0]))&&(/x/.test(q[3])||!spotOwn(r,q[0],openings));
+function spotSlip(rows,reads,openings,c){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+  for(const r of A)for(const q of reads[r.k].m){if(!spotMisses(r,q,c,openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
   const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
   if(miss){miss.most=!all.some(o=>o.games.length>miss.games.length);const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
   const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
@@ -6839,20 +6850,136 @@ const spotWhen=(on)=>on?', when the '+SPOT_MAN[on[0]]+' sits on '+on.slice(1):''
 function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(v)=>v<=-SPOT_LEVEL?-1:v>=SPOT_LEVEL?1:0,x=w(s.a),y=w(s.b===null?s.a:s.b),W=['level','ahead'];
   const t=x<0?'After 10 moves you are '+spotPawns(-s.a)+' behind.':(x?'Ahead':'Level')+' after 10 moves'+(y<0?', behind after 20.':(y===x?' and after 20.':', '+W[y]+' after 20.'));
   return t+(s.miss?(s.miss.most===false?' The miss that costs you most is ':' The move you miss most is ')+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
+/* batch 18 DR13 (jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23; US-R382; the second screen of the picture on question 293): A TROUBLE SPOT IS PRACTICED FROM HIS OWN
+   POSITIONS. Pure down to spotMark, as the finder is; the engine only through a function the caller hands in (deep: a position's {cp, best, cp2, alt} from a search to depth SPOT_DEEP, in
+   hundredths of a pawn from White's side).
+   spotDeal(rows,reads,openings,had,c) puts the positions where the games of a spot (c) slipped (spotMisses) in the order they are practiced: first the ones that most of his
+     games came to and missed - a position two games reached is there once and knows both - then the ones whose right move he missed in most games, then what the miss cost. No two in a row
+     ask for the same move and SPOT_SAME of them at the most do in all, and no more than SPOT_ONE are from one game, as long as there are others; the rest follow in the same order.
+     had(position): he has been through it, so it comes after the ones he has not.
+   spotProve(p,rows,deep) looks at one of them deeper. The right move is the engine's there. A position where nothing he played was SPOT_MISS or more under it is no slip after all and leaves
+     the practice (false); null: the engine gave no answer.
+   spotRun(c,rows,deep) plays it on and answers the card he practices, a puzzle of one move or more: sol, his moves; reply, what the other side plays after each - what the players he met
+     played in that position (rows), the most common first, and from says in how many of his games; else the engine's best, from 0 - and with each move of his also, the second move where it is
+     within SPOT_NEAR of the best (0.3: right too), only, that no other move is, and cps, what the best is worth. SPOT_REPLIES replies at the most. After a reply of the engine's he is asked
+     again only where ONE move is right: where several are there is nothing left to find, and the card ends with the move before. */
+const SPOT_DEAL=8;       // positions in a practice
+const SPOT_SAME=3;       // at most so many of them ask for one and the same move,
+const SPOT_ONE=2;        // and at most so many are from one game
+const SPOT_DEEP=16;      // the engine has looked this deep at every position he is asked about
+const SPOT_REPLIES=4;    // and the game goes on for up to so many moves of the other side
+const spotFen=(f)=>String(f).split(' ').length<6?f+' 0 1':String(f);
+const spotSan=(g,mv)=>cleanSAN(toSAN(g,mv,applyMove(g.board,mv)));
+const spotHis=(cp,side)=>Math.max(-1000,Math.min(1000,side==='b'?-cp:cp));   // a number from White's side as his, a mate as ten pawns
+const spotNear=(v,side)=>!!v.alt&&typeof v.cp2==='number'&&spotHis(v.cp,side)-spotHis(v.cp2,side)<=SPOT_NEAR;   // the second move is as good
+function spotDeal(rows,reads,openings,had,c){const R=(rows||[]).slice(0,SPOT_READ),P=new Map(),by={};
+  for(const r of R)for(const q of (reads[r.k]&&reads[r.k].m)||[]){if(!q[5]||!spotMisses(r,q,c,openings))continue;(by[q[3]]||(by[q[3]]=new Set())).add(r.k);
+    let p=P.get(q[5]);if(!p)P.set(q[5],p={fen:q[5],san:q[3],loss:0,at:[]});p.loss=Math.max(p.loss,q[2]);if(!p.at.some(x=>x[0]===r.k))p.at.push([r.k,q[0],r.at]);}
+  const old=(p)=>had&&had(p.fen)?1:0,A=[...P.values()].sort((a,b)=>(old(a)-old(b))||(b.at.length-a.at.length)||(by[b.san].size-by[a.san].size)||(b.loss-a.loss)||(a.fen<b.fen?-1:1)),out=[],n={},g={};
+  for(const p of A)p.missed=by[p.san].size;
+  for(;;){const last=out.length?out[out.length-1].san:'',ok=(p)=>!out.includes(p)&&(n[p.san]||0)<SPOT_SAME&&(g[p.at[0][0]]||0)<SPOT_ONE,f=A.find(ok),p=f&&(A.find(x=>ok(x)&&x.san!==last&&old(x)===old(f))||f);if(!p)break;
+    out.push(p);n[p.san]=(n[p.san]||0)+1;g[p.at[0][0]]=(g[p.at[0][0]]||0)+1;}
+  return out.concat(A.filter(p=>!out.includes(p)));}
+async function spotProve(p,rows,deep){const g=fromFEN(spotFen(p.fen)),side=g.turn,v=await deep(toFEN(g));if(!v)return null;const bm=v.best&&uciToMove(g,v.best);if(!bm)return false;let slip=false,last=null;const did=[];
+  for(const [k,i] of p.at){const r=(rows||[]).find(x=>x.k===k),s=r&&r.sans[i]?cleanSAN(r.sans[i]):'';if(!s)continue;
+    if(!last&&i>0){const L=loadSANs(r.sans.slice(0,i)),y=L.plies[i-1];if(y)last=[_mvUci(y.move),L.positions[i-1].board[y.move.tr][y.move.tc]?1:0];}   // the move that led here, and whether it took something
+    if(did.includes(s))continue;did.push(s);const m=findMoveBySAN(g,s);if(!m||_mvUci(m)===v.best)continue;const g2=makeMove(g,m),st=getStatus(g2);let is=st==='checkmate'?1000:st==='stalemate'?0:null;
+    if(is===null){const z=await deep(toFEN(g2));if(!z)return null;is=spotHis(z.cp,side);}if(spotHis(v.cp,side)-is>=SPOT_MISS)slip=true;}
+  if(!slip)return false;const san=spotSan(g,bm);return {fen:p.fen,uci:v.best,san,at:p.at,missed:san===p.san?p.missed:p.at.length,last,v};}
+// what the players he met played in this position (rows: his games with this colour), the most common first, with the games it was played in; null where none of them came here
+function spotReply(rows,g){const p=gamesPos(g),by={};for(const r of rows||[]){const i=gamesLook(r).all.indexOf(p);if(i<0||i+1>=r.sans.length)continue;const s=cleanSAN(r.sans[i+1]);(by[s]||(by[s]=[])).push(r.k);}
+  const s=Object.keys(by).filter(x=>findMoveBySAN(g,x)).sort((a,b)=>(by[b].length-by[a].length)||(a<b?-1:1))[0];return s?{san:s,keys:by[s]}:null;}
+async function spotRun(c,rows,deep){let g=fromFEN(spotFen(c.fen)),v=c.v;const side=g.turn,o={fen:c.fen,uci:c.uci,at:c.at,missed:c.missed,last:c.last,sol:[],reply:[],from:[],also:[],only:[],cps:[]},R=(rows||[]).filter(r=>r.side===side),over=(x)=>{const s=getStatus(x);return s!=='playing'&&s!=='check';};
+  for(let k=0;;k++){const bm=uciToMove(g,v.best),near=spotNear(v,side),al=near&&uciToMove(g,v.alt);o.sol.push(spotSan(g,bm));o.also.push(al?[spotSan(g,al)]:[]);o.only.push(!near);o.cps.push(v.cp);
+    const g2=makeMove(g,bm);if(k>=SPOT_REPLIES||over(g2))break;const his=spotReply(R,g2);let rep=his&&findMoveBySAN(g2,his.san);const n=rep?his.keys.length:0;
+    if(!rep){const w=await deep(toFEN(g2));if(!w)return null;rep=w.best&&uciToMove(g2,w.best);if(!rep)break;}
+    const g3=makeMove(g2,rep);if(over(g3))break;const z=await deep(toFEN(g3));if(!z)return null;if(!z.best||!uciToMove(g3,z.best)||(!n&&spotNear(z,side))||getLegal(g3).length<2)break;
+    o.reply.push(spotSan(g2,rep));o.from.push(n);g=g3;v=z;}
+  return o;}
+/* WHAT THE BOARD SAYS, by rule and never more. spotPin: the men of his that a bishop, a rook or a queen of the other side pins to his king or his queen. spotIdea(g,mv,last): one sentence about
+   the right move, read off the board: what it does about a pin; that it takes back; what the drill's own reading finds in it (concreteRead: the words of the hints and of a solved card); a
+   castle, a pawn that goes for their center, a new piece, an open file. Where none of these is so it names the move and claims nothing (k 'name'). fact is the sentence over the question: about
+   the position and never about the move, and only where the right move is about it, so that it never leads him away. */
+function spotPin(g){const b=g.board,me=g.turn,them=opp(me),out=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const e=b[r][c];if(!e||e.c!==them||!'brq'.includes(e.t))continue;
+    for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if((e.t==='b'&&(!dr||!dc))||(e.t==='r'&&dr&&dc))continue;let y=r+dr,x=c+dc,m=null;
+      for(;inB(y,x);y+=dr,x+=dc){const q=b[y][x];if(!q)continue;if(q.c!==me)break;if(!m){if(q.t==='p'||q.t==='k'||q.t==='q')break;m=[y,x,q.t];continue;}
+        if(q.t==='k'||(q.t==='q'&&SEEVAL[e.t]<SEEVAL.q))out.push({by:e.t,from:[r,c],man:m[2],at:[m[0],m[1]],to:q.t,toAt:[y,x]});break;}}}
+  return out.sort((a,x)=>(x.to==='k')-(a.to==='k'));}
+function spotIdea(g,mv,last){const san=spotSan(g,mv),nm=(t)=>PNAME[t]||'piece';
+  try{const me=g.turn,them=opp(me),b=g.board,g2=makeMove(g,mv),nb=g2.board,man=b[mv.fr][mv.fc].t,cap=b[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),to=rc2sq(mv.tr,mv.tc),mine={...g2,turn:me,ep:null},hits=(r,c)=>moveHits(nb,mv.tr,mv.tc,r,c),lost=seeSq({...g2,turn:them},mv.tr,mv.tc,them)>0;
+    if(getStatus(g2)==='checkmate')return {k:'mate',say:san+' is mate.',fact:''};
+    const cr=concreteRead(g,mv),lead=(s)=>{const m=/^[^.]*\./.exec(s||'');return m?m[0]:'';};
+    if(isInCheck(b,me))return {k:'check',say:cr?cr.say:'The move here is '+san+'.',fact:'You are in check.'};
+    for(const p of spotPin(g)){const [r,c]=p.from,P='When a '+nm(p.by)+' pins your '+nm(p.man)+' on '+rc2sq(p.at[0],p.at[1])+', ',fact='The '+nm(p.by)+' on '+rc2sq(r,c)+' pins your '+nm(p.man)+'.';
+      if(mv.tr===r&&mv.tc===c)return {k:'pin',say:'The '+nm(p.by)+' that pins your '+nm(p.man)+' can be taken: '+san+'.',fact};
+      if(!cap&&!lost&&hits(r,c)&&(SEEVAL[man]<SEEVAL[p.by]||seeSq(mine,r,c,me)>0))return {k:'pin',say:P+san+' asks it to decide.',fact};
+      if((mv.fr===p.at[0]&&mv.fc===p.at[1])||spotPin(mine).some(x=>x.at[0]===p.at[0]&&x.at[1]===p.at[1]))continue;
+      return {k:'pin',say:P+san+(mv.fr===p.toAt[0]&&mv.fc===p.toAt[1]?' steps out of it.':' ends it.'),fact};}
+    if(cap&&last&&last[1]&&last[0].slice(2,4)===to)return {k:'back',say:'When they take on '+to+', take back: '+san+'.',fact:''};
+    if(cr&&cr.k==='take')return {k:'take',say:'The '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):to)+' can be taken: '+san+'.',fact:''};
+    if(cr&&cr.k==='trade'){if(!lost||SEEVAL[cap.t]===SEEVAL[man])return {k:'trade',say:lost?san+' trades your '+nm(man)+' for the '+nm(cap.t)+' on '+to+'.':cr.say,fact:''};}
+    else if(cr)return {k:cr.k==='pin'?'pins':cr.k/* he pins one of theirs */,say:cr.say,fact:/^(save|defend|threat)$/.test(cr.k)?lead(cr.hint):''};
+    if(mv.castle)return {k:'castle',say:san+' brings your king to safety and a rook into the game.',fact:''};
+    const mid=(r,c)=>(r===3||r===4)&&(c===3||c===4);
+    if(!cap){for(let r=0;man==='p'&&r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(q&&q.c===them&&q.t==='p'&&hits(r,c))return {k:'center',say:san+' challenges their pawn on '+rc2sq(r,c)+(mid(r,c)?' in the center.':'.'),fact:''};}
+      if(mid(mv.tr,mv.tc)&&(man==='p'||man==='n')){const w=nb[mv.tr][7-mv.tc];return {k:'mid',say:san+(man==='n'?' puts your knight in the center.':w&&w.c===me&&w.t==='p'?' puts your pawns side by side in the center.':' puts a pawn in the center.'),fact:''};}
+      if((man==='n'||man==='b')&&spotAtHome(man.toUpperCase()+FILES[mv.fc]+(me==='w'?8-mv.fr:mv.fr+1)))return {k:'new',say:san+' brings a new piece into the game.',fact:''};
+      const pawn=(c)=>nb.some(x=>x[c]&&x[c].t==='p');if(man==='r'&&mv.fc!==mv.tc&&!pawn(mv.tc))return {k:'file',say:san+' puts a rook on the open '+FILES[mv.tc]+'-file.',fact:''};}
+  }catch(e){}return {k:'name',say:'The move here is '+san+'.',fact:''};}
+/* THE WORDS OF A POSITION. spotAskTxt, the question in the white bubble before his first move, and spotFrom, the small line under it: the days of the games it is from. spotOn: after a right move that is
+   not the last, what the other side answers, and how often he has met it. spotWon: the last right move, with what is as good, and the idea.
+   spotAskLow: on a short phone held upright the bubble has room for three lines (71 at 320 by 568), so the question is the first of these that is not over SPOT_ASK letters: all of it, what the board says with
+   the bare question, all but what the board says. The small line comes along where the question leaves room for it (SPOT_ASK2). */
+const SPOT_ASK=80;       // three lines at 320 wide
+const SPOT_ASK2=60;      // and two
+const spotAskTxt=(c,fact)=>(fact?fact+' ':'')+(c.at.length>1?'You came to this position in '+c.at.length+' games and missed the right move.':c.missed>1?'In '+c.missed+' of your games you missed the right move.':'You missed the right move here.')+' What is it?';
+const spotAskLow=(c,fact)=>[spotAskTxt(c,fact),fact+' What is the right move?'].find(t=>t.length<=SPOT_ASK)||spotAskTxt(c,'');
+const spotFrom=(c)=>{const n=c.at.length,d=[...new Set(c.at.map(x=>x[2]).filter(x=>x>0).map(glDay))];return !d.length?(n>1?'From your games.':'From your game.'):n<2?'From your game of '+d[0]+'.':n<3&&d.length===2?'From your games of '+d.join(' and ')+'.':'From '+n+' of your games, the last on '+d[0]+'.';};
+const spotOnTxt=(played,side,rep,n)=>'\u2713 '+played+' is right. '+(side==='w'?'Black':'White')+' answers '+rep+(n>1?', as in '+n+' of your games':n===1?', as in one of your games':'')+'. What now?';
+const spotWon=(p,played,k,also,mate)=>(also?played+' is as good as '+p.sol[k]+'.':mate?played+' is mate.':played+' is right.')+(p.idea.k==='mate'&&k===0?'':p.idea.k!=='name'?' '+p.idea.say:k>0?' The move to remember is '+p.sol[0]+'.':'');
+/* WHAT HE PRACTICES TODAY. A set is {made, cards, back}: the positions of this practice, and the ones he missed in an earlier one that wait for their day. What he did stands apart from it, by
+   position (ct_spotwork): {t, ok} found, or {t, again} missed - it comes back once, 3 to 7 days later, by the rule of the mistakes drill (DR7: againState), and found then it is done with; missed again
+   it waits again. spotQueue(P,w,now) answers what a tap on Practice opens: the positions whose day has come, alone (k 'due'); else the set, from the first position he has not solved (k 'new', or 'on'
+   when he is under way; done: the ones that are); else all of it once more ('again'). spotMark is what one solved position leaves behind. */
+function spotQueue(P,w,now){const today=dayNo(now),W=(w&&w.p)||{},due=(c)=>!!(W[c.fen]&&W[c.fen].again)&&againState(W[c.fen],today)==='back',did=(c)=>!!W[c.fen]&&W[c.fen].t>=P.made,none=(a)=>a.map(()=>false);
+  const D=[...(P.back||[]),...P.cards].filter(due);if(D.length)return {k:'due',cards:D,at:0,done:none(D)};const i=P.cards.findIndex(c=>!did(c));
+  return i<0?{k:'again',cards:P.cards,at:0,done:none(P.cards)}:{k:P.cards.some(did)?'on':'new',cards:P.cards,at:i,done:P.cards.map(did)};}
+function spotMark(x,fen,now,missed){const today=dayNo(now);if(x&&x.again&&againState(x,today)==='wait')return {...x,t:now};
+  return missed?{t:now,again:{at:againAt(x||{},now),day:today,due:today+againDays(fen)}}:{t:now,ok:1};}
 /* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
    again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
-   when what is kept of a game changes. */
+   when what is kept of a game changes.
+   DR13 keeps beside it c, the positions the engine has looked at to depth SPOT_DEEP, by position: the card he practices (spotRun's), or 0 where nothing he played was a slip after all; and p, the
+   practice of each spot by the spot's id: {made, cards, back}, its positions by name (spotQueue). */
 const SPOT_K='ct_spots';
 const SPOT_V=1;
-const spotLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_K)||'null');const g=o&&o.v===SPOT_V?skMap(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}))(o.g):SK_BAD;return g===SK_BAD?{}:{...g};}catch(e){return {};}};
+const SPOT_CARD=(()=>{const c=skRec({fen:skStr,uci:skStr,missed:skNum,at:skList((x)=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='number'?x:SK_BAD),sol:skList(skStr),reply:skList(skStr),from:skList(skNum),also:skList(skList(skStr)),cps:skList(skNum)},['fen','uci','missed','at','sol','reply','from','also','only','cps']);
+  return (x)=>{const r=x===0?0:c(x);return r===0||(r!==SK_BAD&&r.at.length>0&&r.sol.length>0&&r.reply.length===r.sol.length-1&&r.from.length===r.reply.length&&[r.also,r.only,r.cps].every(a=>a.length===r.sol.length))?r:SK_BAD;};})();   // a card with a list cut short is no card
+const spotLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_K)||'null');}catch(e){}if(!o||o.v!==SPOT_V)o={};const m=(f,x)=>{const r=skMap(f)(x);return r===SK_BAD?{}:{...r};};
+  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p)};};
 const spotKnown=()=>{try{return localStorage.getItem(SPOT_K)!==null;}catch(e){return false;}};
-const spotSave=(g)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,g}));}catch(e){}};
+const spotSave=(K)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,...K}));}catch(e){}};
+/* a card played through: the moves of both sides as the engine writes them, or null where one of them is no move of its board */
+const spotWalk=(c)=>{try{let g=fromFEN(spotFen(c.fen));const o=[];for(let k=0;k<c.sol.length;k++)for(const s of k<c.reply.length?[c.sol[k],c.reply[k]]:[c.sol[k]]){const m=findMoveBySAN(g,s);if(!m)return null;o.push(_mvUci(m));g=makeMove(g,m);}return o;}catch(e){return null;}};
+/* WHAT HE HAS PRACTICED is his, and stands apart from what was read (ct_spotwork: {s: a spot's id -> {at, p}, said}): at, when he first solved a position of the spot; p, by position, what spotMark left;
+   said, the spots Home has named (DR14). It follows the position and not its place in a set, so new games change the set and never his progress. spotWorkTidy is the one form it is written in;
+   spotWorkJoin puts two phones' copies together: of each position the later answer, the earlier beginning, every spot either has named. */
+const SPOT_W='ct_spotwork';
+const spotWorkTidy=(o)=>{const num=(x)=>typeof x==='number'&&isFinite(x)&&x>0,rec=(x)=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},by=(x)=>Object.keys(rec(x)).sort(),s={},said={},O=rec(o);
+  for(const id of by(O.s)){const w=rec(O.s[id]),p={};for(const f of by(w.p)){const x=rec(w.p[f]);if(num(x.t))p[f]=x.again?{t:x.t,again:x.again}:{t:x.t,ok:1};}if(Object.keys(p).length)s[id]={at:num(w.at)?w.at:Math.min(...Object.values(p).map(x=>x.t)),p};}
+  for(const id of by(O.said))if(num(O.said[id]))said[id]=O.said[id];return {s,said};};
+const spotWorkJoin=(a,b)=>{const A=spotWorkTidy(a),B=spotWorkTidy(b);for(const id of Object.keys(B.s)){const y=B.s[id],x=A.s[id]||(A.s[id]=y);for(const f of Object.keys(y.p))if(!x.p[f]||y.p[f].t>x.p[f].t)x.p[f]=y.p[f];x.at=Math.min(x.at,y.at);}
+  for(const id of Object.keys(B.said))A.said[id]=Math.min(A.said[id]||Infinity,B.said[id]);return spotWorkTidy(A);};
+const spotWorkLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_W)||'null');}catch(e){}return spotWorkTidy(o);};
+const spotWorkSave=(o)=>{try{localStorage.setItem(SPOT_W,JSON.stringify(spotWorkTidy(o)));}catch(e){}};
 const SPOT_GAMES=500;      // the newest so many games are looked at: what he played before them says little about now
 const SPOT_DEPTH=12;       // the light search: this deep,
 const SPOT_NODES=300000;   // and never more than this many positions
 const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
 const SPOT_FEW=4;          // and reads so many games,
 const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
+const SPOT_LONG=15;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -8461,6 +8588,11 @@ const SAFE_B_EXTRA='max(0px, calc(env(safe-area-inset-bottom, 0px) - 8px))';
    a laptop window) keeps its rows at the foot as before: min(8px, inset x 1000) is 0 there and 8 wherever there is any inset. */
 const PZ_SIDE_FOOT='calc(env(safe-area-inset-bottom, 0px) + min(8px, env(safe-area-inset-bottom, 0px) * 1000))';
 const TOP_BTN={flex:'0 0 auto',width:TOP_SZ,height:TOP_SZ,minWidth:TOP_SZ,minHeight:TOP_SZ,boxSizing:'border-box',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.92)',cursor:'pointer',padding:0,display:'inline-flex',alignItems:'center',justifyContent:'center',lineHeight:1,fontSize:18,fontWeight:700};
+/* DR13: THE TITLE OF A TROUBLE SPOT is as long as the opening's name. On one line at the titles' 18 where it fits, else down to 15, and where that is still too long on two lines of 14: never cut.
+   Measured before paint; a new name or another width measures again. */
+function TopFit({txt,w}){const r=useRef(null),[n,setN]=useState(0),k=txt+'|'+w,was=useRef(k);
+  useLayoutEffect(()=>{const e=r.current;if(was.current!==k){was.current=k;if(n){setN(0);return;}}if(e&&n<3&&e.scrollWidth>e.clientWidth+0.5)setN(n+1);});
+  return <div ref={r} data-ct="top-title" data-fit={n||undefined} style={{...TOP_TITLE,...(n===3?{display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'normal',fontSize:14,lineHeight:'17px'}:n?{fontSize:[0,16.5,15][n]}:null)}}>{n===3?<span>{txt}</span>:txt}</div>;}
 const TOP_TITLE={position:'absolute',top:0,bottom:0,left:TOP_EDGE+TOP_SZ+6,right:TOP_EDGE+TOP_SZ+6,display:'block',textAlign:'center',lineHeight:TOP_SZ+'px',fontFamily:'var(--head)',fontSize:18,fontWeight:800,color:'#fff',letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'};
 /* #550 formatting audit FMT-A-04 (Kunal's pick 12 Nov): ONE SHEET HEADER. The title 18 point weight 700 in the heading font, light blue
    (--ac2), left on the sheet's own gutter; the close X a 44x44 corner button (radius 12, the top row's fill) top-right. The X keeps the
@@ -11019,7 +11151,7 @@ function AppMain(){
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_firststeps' /* LS44 */,'ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted','ct_chatok'];   /* batch 18 ON8: when he agreed to the chat's rules, so they come up once for the account and not again on another phone */   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_firststeps' /* LS44 */,'ct_spotwork' /* DR13 */,'ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted','ct_chatok'];   /* batch 18 ON8: when he agreed to the chat's rules, so they come up once for the account and not again on another phone */   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -11165,6 +11297,7 @@ function AppMain(){
       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
       case 'ct_sound':setSoundOn(v!=='0');break;
       case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
+      case 'ct_spotwork':spotWorkRef.current=null;repaint();break;   // DR13: read from the store again, by the page and by the practice
       case 'ct_firststeps':repaint();break;   // LS44: Home reads the store as it draws, for its card and for Next; the page itself is not open now (syncFrontRef)
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
@@ -16793,7 +16926,8 @@ function AppMain(){
       /* #550 chess-correctness CHS-13/CHS-15 (docs/chess-correctness-2026-11-12): a curated or generated puzzle may list, per solver step, moves
          the engine rates as good as the stored one (p.also[step], from the puzzle's also: or the raw row's a:). Playing one FINISHES the puzzle
          as solved - the stored line cannot be continued from a different position - and the message says it works too. Never on a drill card. */
-      const matchesAlso=!!(!matchesLine&&!isMate&&!p.mine&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
+      const matchesAlso=!!(!matchesLine&&!isMate&&(!p.mine||p.spot/* DR13: within 0.3 of the best */)&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
+      if(p.spot&&!isMate&&!matchesLine&&!matchesAlso&&spotJudge(g,mv,ng,played,p,step))return;   /* DR13: a move the card does not know is looked at by the engine first; it plays this again */
       if(isMate||matchesLine||matchesAlt2||matchesAlso){
         setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
         const s=step+1;
@@ -16827,7 +16961,7 @@ function AppMain(){
              flags/amber-460-drill-solves-stop-earning-puzzle-xp-and-the-daily-bump. Stores written before
              #460 keep their polluted onlineIds rows and their inflated count; deleting a player's recorded
              numbers is not a build default, so there is deliberately no migration here. */
-          if(p.ext){const _prac=pzPractice(p);const _ex=(p.mine?p.explain:pzText(p).explain)||'';/* PZ23 */const _mb=_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+_ex.replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":_ex));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?(((p.mine&&pzShownRef.current)?'👁 ':'🎉 ')+_mb):'';   /* HM21 (the orchestrator's word): a card finished after Show move is no win of his, so its line opens with the eye, as Puzzles' does, and not with the party popper */   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
+          if(p.ext){const _prac=pzPractice(p);const _ex=(p.mine?p.explain:pzText(p).explain)||'';/* PZ23 */const _mb=p.spot?spotWon(p,played,step,matchesAlso,isMate):_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+_ex.replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":_ex));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?(((p.mine&&pzShownRef.current)?'👁 ':'🎉 ')+_mb):'';   /* HM21 (the orchestrator's word): a card finished after Show move is no win of his, so its line opens with the eye, as Puzzles' does, and not with the party popper */   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
             /* #475 KEYED ON THE QUEUE INDEX, NOT ON THE CARD ID. The id is 'lichess:mine:<fen>', so two queue
                rows in the SAME position shared one key: antagonist B solved row A and row B then arrived
                already solved, with row A's move on the board and row A's sentence under it. A review batch does
@@ -16835,7 +16969,7 @@ function AppMain(){
                Storing the PLAYER'S move and the message they actually saw also fixes the alt-mate case B
                measured: play a different legal mate, come back, and the board used to show the STORED move
                instead of yours, under a sentence you had never seen. */
-            if(!p.mine){if(!pzShownRef.current&&!_prac)onlineSolved(p);}else drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m,shown:!!pzShownRef.current};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
+            if(!p.mine){if(!pzShownRef.current&&!_prac)onlineSolved(p);}else{drillSolvedRef.current[mistakeIdxRef.current]={uci:p.spot&&step>0?_mvUci(findMoveBySAN(p.pos,p.sol[0])):_mvUci(mv)/* DR13: looked back at, a run of several moves shows the position after its first */,msg:_m,shown:!!pzShownRef.current};if(p.spot)spotSolved();}   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
             setPuzMsg(_m);}
           else{const _shown=pzShownRef.current,_late=pzLate(p,_shown),_prac=pzPractice(p)&&!_late;if(!_shown&&!_prac&&!pzSandboxed())setPuzDone(d=>({...d,[puzIdxRef.current]:true}));
             const _s0=pzSolvedRef.current,_fin=!!p.set&&!_shown&&!_prac&&!pzSandboxed()&&!_s0[p.id]&&tacSetN(_s0,p.set.t)===TAC_SETS[p.set.t].length-1;if(_fin)setPzSetFin(true);   /* TS11: this solve is the set's last one */
@@ -16847,7 +16981,7 @@ function AppMain(){
           // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
           if(!isMate){const _fl=finishLine(ng,4);
             if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl,ng);}
-        }else{setPuzMsg('✓ '+played+': good! Now finish it.');setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);}},450);}}
+        }else{setPuzMsg('✓ '+played+(p.spot?' is right.':': good! Now finish it.'));if(p.spot)pzWrongRef.current=0;setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);if(p.spot){/* DR13: what they answered, and how often he has met it */setPuzMsg(spotOnTxt(played,g.turn,rep,p.from[step]));setPzSaySq([omv.tr,omv.tc]);setPzBubOff(false);}}},p.spot?700:450);}}
         repaint();
       /* #460, THE SECOND HALF OF THE SAME CLASS, and it was my own class sweep that was wrong rather than
          this site that was hidden. I first counted the class as "call sites of onlineSolved" and got 1 of 1.
@@ -16858,7 +16992,7 @@ function AppMain(){
          rebuild it - which is strictly worse for that player than the defect being fixed. Same predicate,
          sibling site, one pass [R06]. Found by #460's antagonist A at the diff door (its F1). classSwept is
          therefore 2 found / 2 fixed / 0 left, and the earlier figure of 1/1/0 is WITHDRAWN. */
-      }else{if(!p.mine)pzBreakStreak();else if(!p.brill&&drillKindRef.current==='mistake'){const _c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],_now=Date.now();if(_c)setMyMistakes(prev=>mistakeWrong(prev,_c.fen,_now));}/* DR7 */pzWrongRef.current++;const _old=pzWrongRef.current>=2?('✗ '+played+(vp.h<820?" isn't it either. Tap 👁 to see the move.":" isn't it either. Tap 👁 Show to see the move.")):('✗ '+played+(vp.h<820?" isn't it. Try again, or tap 💡.":" isn't it. Try again. (Tap 💡 Hint.)")); /* #373 (antagonist X-07): the one-line box on phones clipped the long form mid-sentence */
+      }else{if(p.spot)spotMissRef.current.add(spotCard().pos4);if(!p.mine)pzBreakStreak();else if(!p.brill&&drillKindRef.current==='mistake'){const _c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],_now=Date.now();if(_c)setMyMistakes(prev=>mistakeWrong(prev,_c.fen,_now));}/* DR7 */pzWrongRef.current++;const _old=pzWrongRef.current>=2?('✗ '+played+(vp.h<820?" isn't it either. Tap 👁 to see the move.":" isn't it either. Tap 👁 Show to see the move.")):('✗ '+played+(vp.h<820?" isn't it. Try again, or tap 💡.":" isn't it. Try again. (Tap 💡 Hint.)")); /* #373 (antagonist X-07): the one-line box on phones clipped the long form mid-sentence */
         /* #550 item (24) say-why: the line names one reason in words where the board proves one (wrongWhy), else where the engine's reply
            proves one (replyWhy: the analysis engine warmed if it is not (ensureAna, 5 s ceiling), asked once for 300ms, and written only if the line has not changed since); no reason leaves _old as it was.
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
@@ -18444,9 +18578,10 @@ function AppMain(){
     const line=!!(pzLine&&pzLine.i!=null&&puzSolved);   /* the mate or the brilliant line on the board: the bubble holds the line, its tail at the move on the board */
     const sq=line?(lastMv?[lastMv.tr,lastMv.tc]:null):pzSaySq;
     const lost=!!(pzOn&&pzOn.lost);const w=(isHint||isLab)?{head:'',body:''}:mvSplit(under?puzMsg.replace(/, or tap \u{1F4A1}\.$/u,'.').replace(/ \(Tap \u{1F4A1} Hint\.\)$/u,''):puzMsg);   /* with the hint under it the line no longer says to tap for one */
+    const ask=!line&&!under&&!!(curPuz&&curPuz.ask&&puzMsg===curPuz.ask.text);   /* DR13: the question before his first move, with the games it is from in a small line under it */
     const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
     const _nx=(pzSetFin&&pzSet)?tacSetAfter(pzSolvedMap,pzSet.t):-1;   /* TS11: the finished set's offer */
-    return(<MvBubble key="pz-say" foot={_nx>=0?<TacPractice t={_nx} ct="pz-set-next" onClick={()=>tacSetOpen(_nx)}/>:(isLab&&pzLab&&pzLab.tac>=0)?<TacPractice t={pzLab.tac} say={'Learn about '+TAC_MANY[pzLab.tac]} ct="pz-learn" onClick={()=>pzLearn(pzLab.tac)}/>:null} ct="pz-msg" txtCt="pz-msg-text" label={isHint?'Hint':isLab?'What the label means':'About the move'} closeLabel={isHint?'Close the hint':'Close'} solo={!line&&!w.body&&!kind&&!under&&!lab} head={(!line&&w.head)?sanTx(w.head,true):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':(!pzShownFin&&/^(\u2713|\u{1F389})/u.test(puzMsg))?'ok':'info'} onClose={()=>{setPzBubOff(true);setPzHintMsg('');}} side={side} z={60}
+    return(<MvBubble key="pz-say" foot={_nx>=0?<TacPractice t={_nx} ct="pz-set-next" onClick={()=>tacSetOpen(_nx)}/>:(isLab&&pzLab&&pzLab.tac>=0)?<TacPractice t={pzLab.tac} say={'Learn about '+TAC_MANY[pzLab.tac]} ct="pz-learn" onClick={()=>pzLearn(pzLab.tac)}/>:null} ct="pz-msg" txtCt="pz-msg-text" label={isHint?'Hint':isLab?'What the label means':ask?'The question':'About the move'} closeLabel={isHint?'Close the hint':'Close'} solo={!line&&!w.body&&!kind&&!under&&!lab&&!ask} head={(!line&&w.head)?sanTx(w.head,true):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':(!pzShownFin&&/^(\u2713|\u{1F389})/u.test(puzMsg))?'ok':'info'} onClose={()=>{setPzBubOff(true);setPzHintMsg('');}} side={side} z={60}
       sq={sq?('abcdefgh'[sq[1]]+(8-sq[0])):undefined}
       sqAt={()=>{const b=boardRef.current;if(!b||!sq)return null;const r=b.getBoundingClientRect(),n=r.width/8;const c=flip?7-sq[1]:sq[1],k=flip?7-sq[0]:sq[0];return {x:r.left+(c+0.5)*n,y:r.top+(k+0.5)*n};}}
       topAt={side?(()=>{const c=card();return c?c.getBoundingClientRect().top:null;}):(()=>{const t=q('pz-toprow')();return t?t.getBoundingClientRect().bottom+2:null;})}
@@ -18459,7 +18594,7 @@ function AppMain(){
           {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
         :isHint?(<MvHint words={hintWords(puzMsg)}/>)
         :isLab?(pzLab&&<PzLabelLine {...pzLab} first/>)
-        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}</>)}
+        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
     </MvBubble>);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
   /* #554 seat B4: a LAYOUT effect, not a plain one, so the stack is measured after the DOM changes and BEFORE the frame is painted, and the
@@ -18701,7 +18836,7 @@ function AppMain(){
   const [spotsOpen,setSpotsOpen]=useState(false);
   const [spotGames,setSpotGames]=useState(null);   // the spot whose games are shown (its id)
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
-  const spotReadsRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false);
+  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
   const openSpots=()=>{setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the gates open the page here: which door it gets on Review's first page is his pick
@@ -18717,19 +18852,64 @@ function AppMain(){
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
       if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
-      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current=spotLoad());
+      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g;
       while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
-      let F=null,all=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
-      const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads);return {...s,slip,line:spotLine(slip)};})});};
-      show();if(!next())return;const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
-      while(!dead&&miss<3&&(q=next())){const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
+      let F=null,all=null,prep=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
+      const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s);return {...s,slip,line:spotLine(slip)};})});};
+      show();const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+      /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to
+         read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
+         stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
+         (back). ready answers false where all of it stops: he has left, or the engine is not there and the next visit goes on. */
+      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set();
+      const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
+      const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
+        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again)),cards=[],stop=()=>{prep=null;if(!dead)show();return false;};prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
+        for(const p of D){if(cards.length>=SPOT_DEAL)break;let c=K.c[p.fen];
+          if(c===undefined){const v=await spotProve(p,s.rows,ask);if(dead||v===null)return stop();c=v?await spotRun(v,rows,ask):0;if(dead||c===null)return stop();}
+          if(c)c={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};   // his games may have come to it again since
+          K.c[p.fen]=c;if(!c)continue;cards.push(p.fen);spotSave(K);prep={...prep,n:cards.length};show();}
+        if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
+        spotSave(K);prep=null;show();return true;};
+      while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s))){if(n)spotSave(K);return;}continue;}
+        if(!(q=next()))break;const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
         const v=await spotRead(r,q[1],spotAsker(g,q[0],alive,kept),reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
-        miss=0;reads[r.k]=v;n++;if(Date.now()-t>1500||n%SPOT_FEW===0||!next()){spotSave(reads);show();t=Date.now();}
+        miss=0;reads[r.k]=v;n++;if(Date.now()-t>1500||n%SPOT_FEW===0||!next()){spotSave(K);show();t=Date.now();}
         await rest(page||n%SPOT_FEW?20:SPOT_REST);}
-      if(n)spotSave(reads);
+      if(n)spotSave(K);if(!page||dead||next())return;
+      for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s)))return;
+      let old=false;for(const id of Object.keys(K.p))if(!F.spots.some(s=>s.id===id)&&!spotWork().s[id]){delete K.p[id];old=true;}   // made for a spot that the later games took off the list, and never begun
+      const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
     })();
     return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,libReady]);
+  /* DR13: THE PRACTICE OF A SPOT is the mistakes drill's own screen with a third kind of card (drillKindRef 'spot'): the spot's name for a title, the positions of his own games for cards, and each of
+     them a puzzle of one move or more (spotRun), so Hint, Show, Reset, Flip, Previous, Next and the wrong move's reason are the drill's own. What is its own is here.
+       startSpot     what a tap on Practice opens (spotQueue): it goes on at the first position he has not solved.
+       puzzleFromSpot   the card as the drill plays it. The question stands in the white bubble until his first move (ask), and Reset asks it again.
+       spotJudge     ANY MOVE WITHIN 0.3 OF THE BEST IS RIGHT (SPOT_NEAR). The best and a second one as good are on the card, and where nothing else is as good it says so (only); any other move is looked at
+                     by the engine, to the same depth, while it stands on the board, and then doMove plays it again, known. No engine: only what the card knows is right.
+       spotSolved    writes what he did (spotMark). Missed: a wrong move on the way, or the answer shown.
+     The page stays open behind it, so its Back leads there. */
+  const spotWorkRef=useRef(null),spotDeepRef=useRef(new Map()),spotMissRef=useRef(new Set()),spotRunRef=useRef(null),spotWork=()=>spotWorkRef.current||(spotWorkRef.current=spotWorkLoad());
+  const spotDeep=async(fen)=>{const k=fen.split(' ').slice(0,4).join(' '),M=spotDeepRef.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
+    spotGoRef.current=true;const v=await sfEval1(fen,0,SPOT_DEEP,true);spotGoRef.current=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
+    const n=(cp,mate)=>mate!=null?(mate>0?99900:-99900):cp,o={cp:n(v.cp,v.mate),best:v.bestmove,cp2:v.alt?n(v.cp2,v.mate2):null,alt:v.alt||null};if(M.size>800)M.clear();M.set(k,o);return o;};
+  const spotSet=(id)=>{const K=spotKept(),P=K.p[id],of=(a)=>a.map(f=>K.c[f]).filter(Boolean);return P?{made:P.made,cards:of(P.cards),back:of(P.back)}:null;};
+  const startSpot=(id)=>{const s=((spotS&&spotS.spots)||[]).find(x=>x.id===id),P=spotSet(id);if(!s||!P)return;const Q=spotQueue(P,spotWork().s[id],Date.now()),q=Q.cards.map((c,i)=>({c,done:Q.done[i]})).filter(x=>spotWalk(x.c));if(!q.length)return;
+    spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
+    mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,spot:{id,name:s.name}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
+    setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
+  const spotAgain=()=>{const R=spotRunRef.current,P=R&&spotKept().p[R.id];spotMissRef.current=new Set();if(P&&R.k!=='due'){P.made=Date.now();spotSave(spotKept());}};   // all of them once more; the ones whose day has come are no set of their own
+  const puzzleFromSpot=(m)=>{try{const g=fromFEN(m.fen),u=spotWalk(m),mv=u&&uciToMove(g,u[0]),o=mv&&_lichessObj(g,u,0,null,['mix'],'mine:'+m.fen);if(!o)return null;const I=spotIdea(g,mv,m.last),l=m.last?String(m.last[0]):'',on=/\bon ([a-h])([1-8])\b/.exec(I.fact),n=m.at.length,day=n<2&&m.at[0][2]>0?glDay(m.at[0][2]):'',low=vp.h>vp.w&&vp.h-vp.w<285/* the bubble's room upright is the height less the board's width less 177: 71 at 320x568, 115 at 375x667, and the whole question takes up to 110 */,q=(low?spotAskLow:spotAskTxt)(m,I.fact);
+    return {...o,spot:m.spot,mine:true,brill:false,url:null,motif:null,level:null,cardNo:m.no,also:m.also.map(a=>a.slice()),only:m.only,not:[],cps:m.cps,from:m.from,idea:I,hint:cardHint({uci:u[0]},g),explain:spotWon({sol:o.sol,idea:I},o.sol[0],0),
+      goal:(g.turn==='w'?'White':'Black')+' to move'+(vp.h>=740?'. Find the move you missed in '+(n>1?n+' of your games.':day?'your game of '+day+'.':'your game.'):''),
+      last:l.length>3?{fr:8-+l[1],fc:FILES.indexOf(l[0]),tr:8-+l[3],tc:FILES.indexOf(l[2])}:null,ask:{text:q,from:low&&q.length>SPOT_ASK2?'':spotFrom(m),at:on?[8-+on[2],FILES.indexOf(on[1])]:null}};}catch(e){return null;}};
+  const spotJudge=(g,mv,ng,played,p,k)=>{const s=cleanSAN(played);if(p.only[k]||(p.not[k]||[]).includes(s))return false;const on=boardMark(ng),was=lastMv;
+    setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPuzMsg('The engine is looking at '+played+'.');repaint();
+    spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
+  const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
+  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
   const realOpeningStats=useMemo(()=>{
     const _all=glWaitRef.current||ccGames;
@@ -18795,7 +18975,7 @@ function AppMain(){
   const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   /* what the cards of the three lists say (Your games, the games in progress, Saved coach games): by card and level, read when a list comes up */
   const partMarks=useMemo(()=>{const o={};if(!(_glistOn||coachListOpen))return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
@@ -18810,7 +18990,7 @@ function AppMain(){
     drillGradedAcceptRef.current=true;   /* DR7: he is looking at a card he answered earlier in this visit; the store changes at the answer, never at the look back */
     setGame(ng);setLastMv(mv);setPuzStep((obj.sol||[]).length);setPuzSolved(true);setPuzReveal(false);setDrillAfter({fen:toFEN(ng)});   /* #553 */
     if(rec.shown){pzShownRef.current=true;pzShownSpend();}   /* PZ20: looked back at, a card finished with the answer shown is still drawn as one */
-    setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?((rec.shown?'👁 ':'🎉 ')+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
+    setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?((rec.shown?'👁 ':obj.spot?'✓ '/* DR13: solved on an earlier visit */:'🎉 ')+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
   const PZ_OFF='You are offline. Online puzzles need a connection; the puzzles in the app work offline.';
   /* PZ18: an online puzzle takes a second or more to come. It is put up only if it is the last one he asked for and he is still on the Online screen; one that
      comes when he has gone on to a puzzle, a drill or a game is let go, and so is the word of one that failed. */
@@ -18848,7 +19028,7 @@ function AppMain(){
      re-ran on every practisedAt stamp. The count and the playable list need only the guard below (a legal position and a legal stored
      move); the full card is built only for the card being shown. */
   const mistakePlayable=(m)=>{if(!m||!m.fen||!m.uci)return false;try{const g=fromFEN(m.fen);return !!(g&&g.board&&findKing(g.board,'w')&&findKing(g.board,'b')&&!isInCheck(g.board,opp(g.turn))&&uciToMove(g,m.uci));}catch(e){return false;}};
-  const puzzleFromMistake=(m)=>{if(!m)return null;try{const g=fromFEN(m.fen);
+  const puzzleFromMistake=(m)=>{if(!m)return null;if(m.spot)return puzzleFromSpot(m);try{const g=fromFEN(m.fen);
     // Guard against stale/illegal saved data: the position must be legal (the side NOT to move cannot be in check) and the saved solution must be a legal move.
     if(!g||!g.board||!findKing(g.board,'w')||!findKing(g.board,'b')||isInCheck(g.board,opp(g.turn))||!uciToMove(g,m.uci))return null;
     const o=_lichessObj(g,[m.uci],0,null,['mix'],'mine:'+m.fen);if(!o)return null;const side=g.turn==='w'?'White':'Black';const isB=m.label==='Brilliant'&&drillKindRef.current==='brilliant';o.who=(isB&&m.who)?m.who:null;o.fol=(isB&&m.who&&m.acct)?m.who:null;/* batch 13 q4: a followed player's card */o.goal=isB?(m.who?((vp.h>=740)?(side+' to move. '+(m.acct?('Played by '+m.who):m.who)+'. Find the brilliant move.'):(side+' to move'))/* batch 13: a famous-games card names whose move it was - in the goal on a phone at least 740 tall, where the brilliant drill reserves the goal's three lines (so the board holds its place); on a shorter phone the goal stays the one line his own cards have, and the name opens the explanation instead */:m.missed?(side+' to move: you played '+(m.played||'another move')+' here, and a brilliant move was on the board. Find it.')/* #550 item (18): a missed Brilliant */:(side+' to move')):(side+' to move: '+(m.played?('you played '+m.played+' here, '):'your move here was ')+artic(String(drillGrade(m.label)).toLowerCase())+'. Find the stronger move.')/* #547 item (164)(2): with no `played` it read 'you played here, a blunder' */;o.hint=isB?((()=>{try{return brilHint(g,uciToMove(g,m.uci),!!m.missed,m.who);}catch(e){return null;}})()/* #550 HEX-T-07 */||(m.who?'Something special was played here: a sacrifice or a precise blow.':m.missed?'There was something special here: a sacrifice or a precise blow.':'You played something special here: a sacrifice or a precise blow.')):cardHint(m,g);if(isB){try{const _k=m._kind||brilKind(m);o.kindLine={k:_k,name:BRIL_KIND_NAME[_k]||_k,meaning:BRIL_KIND_MEANING[_k]||''};}catch(e){}}/* #554 n108: the kind's one-line meaning above the explanation */o.explain=isB?(((m.who&&!m.acct&&!(vp.h>=740))?(m.who+'. '):'')+brilWhiteTxt(m.why,g.turn,m.who))/* batch 13 q4: a followed player's sentence already names him */:((((m.why?drillVerdict(g,uciToMove(g,m.uci),m.played?findMoveBySAN(g,m.played):null,m.why,m.fx||null):null)/* #550 HEX-T-02; #555 B2 part 7: the card's engine lines */||(m.why||"That's the move you missed. Well spotted.")))+(m.line?(' It goes on '+m.line+'.'):''));/* #548 item (125): the line that follows */if(m.run>1)o.explain=((o.explain||'')+runLine(m.run)).trim();/* batch 18 BR13: a card that stands for a chance open on several of his turns in a row says so, in the explanation (the goal's reserve is fixed, so a longer goal would move the board) */o.url=null;o.mine=true;o.cardNo=(m.no>0?m.no:null);/* #553: the move number his move was played at, for the mate line's numbers */o.brill=isB;o.bline=(isB&&Array.isArray(m.line)&&m.line.length)?m.line:null;/* #554 B3 item 114: a famous card's stored line, played out after the find */o.gameSan=m.played||null;/* #549 item (97), #457 ground 5: the flag that keeps the drill grader off a brilliancy re-find card */o.last=m.last||null;
@@ -19053,6 +19233,8 @@ function AppMain(){
   const nextMistake=()=>{if(!drillStep(1)){const n=(drillPlayRef.current||[]).length;
     /* PZ20 (batch 18; finding puzzles-7): FOUND MEANS FOUND BY HIM, IN THIS RUN. Every card answered in the visit was counted: one finished with the answer shown read 'That was the only card: you
        found it.' behind the popper, and one solved under All was counted for a kind he had just passed. */
+    if(drillKindRef.current==='spot'){const w=(spotWork().s[(spotRunRef.current||{}).id]||{p:{}}).p,did=(drillPlayRef.current||[]).filter(i=>(drillSolvedRef.current||{})[i]).map(i=>w[mistakeQueueRef.current[i].pos4]).filter(Boolean),back=did.filter(x=>x.again).length;   /* DR13: found is found at the first try; the ones he missed come back */
+      setDrillEnd({n,fixed:did.length-back,back,kind:'spot',famous:false});return;}
     const own=(drillPlayRef.current||[]).filter(i=>{const r=(drillSolvedRef.current||{})[i];return !!r&&!r.shown;}),fixed=own.length;
     /* DR7: how many of the cards fixed in this visit wait for one more showing, so the end card can say that they come back */
     const _t=dayNo(Date.now()),back=drillKindRef.current!=='mistake'?0:own.filter(i=>{const c=(mistakeQueueRef.current||[])[i];return !!c&&(myMistakesRef.current||[]).some(x=>x&&x.fen===c.fen&&againState(x,_t)==='wait');}).length;
@@ -24341,10 +24523,13 @@ function AppMain(){
           this foot band, under the button row, which stays right under the board. WAS (q15): all the spare above, a 31 basis here; the drill
           had all its spare here. */}
       {pzLow&&!wide&&(<div ref={boardAtAbsRef} data-ct="pz-foot" data-floor="0" aria-hidden="true" style={{order:98,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}
-      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;/* #547 item (164)(1): 'solved before' read pzOSolvedIds, which the solve itself writes, so it painted on a FIRST solve. It is snapshotted when the card is first rendered, before this visit's solve can touch it. */if(p&&pzSeenRef.current.id!==p.id)pzSeenRef.current={id:p.id,was:!!pzOSolvedIds[p.id]};const _solvedBefore=!!(p&&pzSeenRef.current.was);const bw=Math.min(vw-8,440);const _drill=mistakeMode;const _dn=(drillPlayRef.current||[]).length,_di=drillPosRef.current+1;return(
+      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;/* #547 item (164)(1): 'solved before' read pzOSolvedIds, which the solve itself writes, so it painted on a FIRST solve. It is snapshotted when the card is first rendered, before this visit's solve can touch it. */if(p&&pzSeenRef.current.id!==p.id)pzSeenRef.current={id:p.id,was:!!pzOSolvedIds[p.id]};const _solvedBefore=!!(p&&pzSeenRef.current.was);const bw=Math.min(vw-8,440);const _drill=mistakeMode;const _dn=(drillPlayRef.current||[]).length,_di=drillPosRef.current+1;
+        /* DR13: a trouble spot is practiced on this screen under its own name, and its cards are positions */
+        const _spot=_drill&&drillKindRef.current==='spot',_Card=_spot?'Position':'Card',_card=_spot?'position':'card';
+        const _dTitle=_spot?<TopFit txt={(spotCard().spot||{}).name||'Trouble spots'} w={vp.w}/>:<div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Practice your mistakes'}</div>;return(
       <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?(pzSideLow?0:p?8:6):TOP_Y-2 /* #550 FMT-A-06 */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:((!wide&&vp.h<700)||pzSideLow)?4:8 /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): under 700 tall upright the gap under the top row is 4, as the puzzle screen's has been since a42 - 4 of the 18 the mistakes drill board needed at 320x568 */}}>
         <div data-ct="pz-toprow" style={{...(wide?{width:'100%'}:{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)',padding:'0 '+TOP_EDGE+'px'}),position:'relative',boxSizing:'border-box',minHeight:TOP_SZ,display:'flex',alignItems:'center',justifyContent:'space-between',gap:((pzRail&&sideW<215)||(_drill&&!wide))?4:8 /* #555 B3: upright the drill's row carries four 44 buttons and the count, so its gaps are 4, as Puzzles' short row */ /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03): at 667x375 the rail column is 200 and back 44 + chip 102 + menu 44 with two 8 gaps is 206, so the menu ran 6 under the tab rail; 4 gaps there make 198 */}}>{/* #550 formatting audit FMT-A-02/A-06 (Kunal's pick 12 Nov): the standard top row, as in Puzzles - back 44x44 at TOP_EDGE (its words in its accessible name), the menu on the right */}
-          <TopBack ct="pz-back" label={_drill?'Back to Review':'Back to Journey'} onClick={()=>{if(_drill)exitMistakes();else setPzView('roadmap');}}/>
+          <TopBack ct="pz-back" label={_spot?'Back to trouble spots':_drill?'Back to Review':'Back to Journey'} onClick={()=>{if(_drill)exitMistakes();else setPzView('roadmap');}}/>
           {/* #547 item (111), jobs/eval-bar-on-the-drill-board-2026-09-23: the drill's evaluation bar SHARES THIS ROW, so the
               board neither shrinks nor moves for it. It exists only once the card is solved or the move is shown (Kunal's
               spoiler rule), and it reads from the PLAYER'S side - the side to move on the card - fill and number alike, the
@@ -24377,18 +24562,18 @@ function AppMain(){
              as upright) - a tap opens the card chooser - and Next with its word. A word that does not fit goes and its icon stays (pzRowBare). */
           if(wide&&_drill){const _hp=drillPosRef.current>0,_lineUp=!!(puzSolved&&pzLine&&pzLine.kind==='line'),_stp=()=>{if(_lineUp){setPzPlay(false);setPzOn(null);}};
             const _tyW={mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};
-            const _sub=drillKindRef.current==='brilliant'?(p&&p.fol?('\u2728 '+p.fol):p&&p.who?'\u2728 Famous games':'\u2728 Your brilliant moves'):(drillType&&_tyW[drillType]?_tyW[drillType]:'All types');
+            const _sub=_spot?'From your games':drillKindRef.current==='brilliant'?(p&&p.fol?('\u2728 '+p.fol):p&&p.who?'\u2728 Famous games':'\u2728 Your brilliant moves'):(drillType&&_tyW[drillType]?_tyW[drillType]:'All types');
             const _wd={fontSize:13.5,fontWeight:800,letterSpacing:0,lineHeight:1,whiteSpace:'nowrap'};
-            const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:[16,15,14][Math.min(2,pzRowLvl)],fontWeight:800,color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{'Card '+_di+' of '+_dn}{_dn>1?' \u25be':''}</span>
+            const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:[16,15,14][Math.min(2,pzRowLvl)],fontWeight:800,color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{_Card+' '+_di+' of '+_dn}{_dn>1?' \u25be':''}</span>
               {_barEl?(<div style={{display:'flex',width:'100%',minWidth:0,padding:'0 6px',boxSizing:'border-box'}}>{_barEl}</div>):(<span data-ct="drill-count-kind" style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{_sub}</span>)}</>);
             const _ms={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,lineHeight:1.15,overflow:'hidden',padding:0,margin:0,border:'none',fontFamily:'inherit',color:'inherit',whiteSpace:'nowrap'};
             _drNavEl=(<div data-ct="drill-count-row" data-pzw="1" style={{display:'grid',gridTemplateColumns:pzRowBare?'44px minmax(0,1fr) 44px':'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)',gap:6,width:'100%',alignItems:'stretch'}}>
-              <RowBtn ct="drill-prev" label="Previous card" dis={!_hp} pzw onClick={()=>{_stp();if(_hp)prevMistake();}}><span style={{display:'flex',opacity:_hp?1:.45}}><NavTri dir="left" size={19}/></span>{!pzRowBare&&<span data-ct="drill-prev-word" style={_wd}>Previous</span>}</RowBtn>
-              {_dn>1?(<button type="button" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={'Card '+_di+' of '+_dn+': choose a card'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
-                :(<div data-ct="drill-count" aria-label={'Card '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
-              <RowBtn ct="drill-next" label="Next card" pzw onClick={()=>{_stp();nextOnline();}}>{!pzRowBare&&<span data-ct="drill-next-word" style={_wd}>Next</span>}<NavTri dir="right" size={19}/></RowBtn>
+              <RowBtn ct="drill-prev" label={'Previous '+_card} dis={!_hp} pzw onClick={()=>{_stp();if(_hp)prevMistake();}}><span style={{display:'flex',opacity:_hp?1:.45}}><NavTri dir="left" size={19}/></span>{!pzRowBare&&<span data-ct="drill-prev-word" style={_wd}>Previous</span>}</RowBtn>
+              {_dn>1?(<button type="button" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={_Card+' '+_di+' of '+_dn+': choose a '+_card} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
+                :(<div data-ct="drill-count" aria-label={_Card+' '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
+              <RowBtn ct="drill-next" label={'Next '+_card} pzw onClick={()=>{_stp();nextOnline();}}>{!pzRowBare&&<span data-ct="drill-next-word" style={_wd}>Next</span>}<NavTri dir="right" size={19}/></RowBtn>
             </div>);
-            return(<><div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Practice your mistakes'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}
+            return(<>{_dTitle}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}
           if(!_drill)return(<><div data-ct="top-title" style={TOP_TITLE}>Online puzzles</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */
           /* batch 16 #555 B3, jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17
              ('since we're putting the arrows of previous and next puzzle on the top why not keep it consistent here too and all other places')
@@ -24398,16 +24583,16 @@ function AppMain(){
              does not move. The count opens the card chooser in a drill of two or more. Sideways the rail keeps them in its button row. */
           const _hp=drillPosRef.current>0,_lineUp=!!(puzSolved&&pzLine&&pzLine.kind==='line'),_stp=()=>{if(_lineUp){setPzPlay(false);setPzOn(null);}};
           const _done=!!(p&&(puzSolved||puzReveal||!!drillAfter));
-          const _kind=drillKindRef.current==='brilliant'?(p&&p.fol?('\u2728 '+p.fol):p&&p.who?'\u2728 Famous games':(vw<=340?'\u2728 Your moves' /* 112 wide at 320: 'Your brilliant moves' would be cut; 'Your' stays, so his cards still read as his (gate 168 TC-R233m) */:'\u2728 Your brilliant moves')):'🔎 Your mistakes';
-          const _cnt0=((vw<=340&&_dn>=10)?'':'Card ')+_di+' of '+_dn;const _kw=(_barEl&&_drill)?(drillKindRef.current==='brilliant'?'Brilliant':'Mistakes'):'';const _kOn=!!_kw&&drKindOn;const _cnt=_kOn?(_kw+' \u00b7 '+_di+' of '+_dn):drCntLvl===0?_cnt0:drCntLvl===1?(_di+' of '+_dn):(_di+'/'+_dn);   /* drCntLvl: the label measured as drawn (#555 B2, gate 178 TC-R248b) */
+          const _kind=_spot?'From your games':drillKindRef.current==='brilliant'?(p&&p.fol?('\u2728 '+p.fol):p&&p.who?'\u2728 Famous games':(vw<=340?'\u2728 Your moves' /* 112 wide at 320: 'Your brilliant moves' would be cut; 'Your' stays, so his cards still read as his (gate 168 TC-R233m) */:'\u2728 Your brilliant moves')):'🔎 Your mistakes';
+          const _cnt0=((vw<=340&&_dn>=10)?'':_Card+' ')+_di+' of '+_dn;const _kw=(_barEl&&_drill&&!_spot)?(drillKindRef.current==='brilliant'?'Brilliant':'Mistakes'):'';const _kOn=!!_kw&&drKindOn;const _cnt=_kOn?(_kw+' \u00b7 '+_di+' of '+_dn):drCntLvl===0?_cnt0:drCntLvl===1?(_di+' of '+_dn):(_di+'/'+_dn);   /* drCntLvl: the label measured as drawn (#555 B2, gate 178 TC-R248b) */
           const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{_dn>1?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_cnt}</span>):_cnt}{(_dn>1&&(drCntLvl<3||_kOn))?' \u25be':''}</span>
             {_barEl?(<div style={{display:'flex',width:'100%',minWidth:0}}>{_barEl}</div>):(<span data-ct="drill-count-kind" style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{_kind}</span>)}</>);
           const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
           const _nav=(<>
-            <RowBtn ct="drill-prev" label="Previous card" dis={!_hp} flex="0 0 44px" onClick={()=>{_stp();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
-            {_dn>1?(<button type="button" ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="1" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={'Card '+_di+' of '+_dn+': choose a card'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
-              :(<div ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="0" data-ct="drill-count" aria-label={'Card '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
-            <RowBtn ct="drill-next" label="Next card" flex="0 0 44px" onClick={()=>{_stp();nextOnline();}}><NavTri dir="right"/></RowBtn>
+            <RowBtn ct="drill-prev" label={'Previous '+_card} dis={!_hp} flex="0 0 44px" onClick={()=>{_stp();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
+            {_dn>1?(<button type="button" ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="1" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={_Card+' '+_di+' of '+_dn+': choose a '+_card} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
+              :(<div ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="0" data-ct="drill-count" aria-label={_Card+' '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
+            <RowBtn ct="drill-next" label={'Next '+_card} flex="0 0 44px" onClick={()=>{_stp();nextOnline();}}><NavTri dir="right"/></RowBtn>
           </>);
           /* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (not pzShort) the top row is
              the one header - Back, the drill's name in the one title's face, the menu - and Previous card, the count and Next card go to the count row
@@ -24417,10 +24602,10 @@ function AppMain(){
           /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 248 B, the lead's q12): ON A SHORT PHONE TOO
              the drill matches Puzzles - LY21's three-box row (Previous card, the count, Next card) under the buttons and the top row the one header; the
              room comes from the task, which folds to one line with a more tap where the row of types would otherwise lose its place (drGoalFold) */
-          _drNavEl=(<NavRow3 ct="drill-count-row" prev={{ct:'drill-prev',label:'Previous card',dis:!_hp,onClick:()=>{_stp();if(_hp)prevMistake();}}} next={{ct:'drill-next',label:'Next card',onClick:()=>{_stp();nextOnline();}}} midCt={_dn>1?'drill-counter':'drill-count'} midRef={drCountRef} midAttrs={{'data-n':_di,'data-m':_dn,'data-kw':_kw,'data-full':_cnt0,'data-pick':_dn>1?'1':'0'}} midLabel={_dn>1?('Card '+_di+' of '+_dn+': choose a card'):('Card '+_di+' of '+_dn)} midClick={_dn>1?(()=>setDrillPick(true)):undefined} mid={_mid}/>);   /* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next card with their words (icons where a word does not fit), the count over the drill's name or the advantage bar between them (NavRow3) */
-          return(<div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Practice your mistakes'}</div>);})()}
+          _drNavEl=(<NavRow3 ct="drill-count-row" prev={{ct:'drill-prev',label:'Previous '+_card,dis:!_hp,onClick:()=>{_stp();if(_hp)prevMistake();}}} next={{ct:'drill-next',label:'Next '+_card,onClick:()=>{_stp();nextOnline();}}} midCt={_dn>1?'drill-counter':'drill-count'} midRef={drCountRef} midAttrs={{'data-n':_di,'data-m':_dn,'data-kw':_kw,'data-full':_cnt0,'data-pick':_dn>1?'1':'0'}} midLabel={_dn>1?(_Card+' '+_di+' of '+_dn+': choose a '+_card):(_Card+' '+_di+' of '+_dn)} midClick={_dn>1?(()=>setDrillPick(true)):undefined} mid={_mid}/>);   /* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next card with their words (icons where a word does not fit), the count over the drill's name or the advantage bar between them (NavRow3) */
+          return _dTitle;})()}
           {drillPick&&_drill&&(<div data-ct="drill-pick" onClick={()=>setDrillPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))'}}>
-            <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>Go to card</div>
+            <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>{'Go to '+_card}</div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(48px,1fr))',gap:6}}>{Array.from({length:_dn},(_,k)=>k+1).map(n=>(<button key={n} data-ct="drill-pick-n" onClick={()=>{setDrillPick(false);drillGo(n-1);}} style={{height:44,borderRadius:10,border:'1px solid '+(n===_di?'rgba(var(--acr),.8)':'rgba(255,255,255,.14)'),background:n===_di?'rgba(var(--acr),.25)':'rgba(255,255,255,.05)',color:'#fff',fontSize:15,fontWeight:700,cursor:'pointer'}}>{n}</button>))}</div>
           </div></div>)}
           <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/>
@@ -24472,7 +24657,7 @@ function AppMain(){
           <div data-ct="pz-float" style={{position:'relative',width:'100%'}}>
           <div data-ct="pz-card" style={{width:'100%',background:(puzSolved&&!pzShownFin)?'rgba(123,216,143,.12)':'rgba(110,168,254,.1)',border:`1px solid ${(puzSolved&&!pzShownFin)?'rgba(123,216,143,.4)':'rgba(110,168,254,.3)'}`,borderRadius:12,padding:drFold?'12px 12px' /* batch 18 LY24 (his Desk 248 B; gate 178 TC-R248a and c at 320x568): the folded one-line task's card is 44 tall, the more tap's own height, so the tap stays inside the card - at 38 its 44 box stood 3 over the card's top and 3 over the row of types under it; the 6 comes out of the row of types (38 -> 32, DRILL_TYPE_MIN 26), the board stays at 136 */:(_drill&&drillKindRef.current==='mistake'&&!wide&&vp.w<600)?((drTight?4:5)+'px '+(vp.h<700?12:14)+'px') /* batch 18 DR9 (his answer A on question 272): the mistakes drill's task box is its three lines and 5 above and under them (66 on his phone, was 80), and the row of kinds under it takes the 14, so each kind is 44 tall; 4 where that row would still be under 44 (drTight: 360x640) */:(!wide&&vp.h<700)?'9px 12px':'12px 14px' /* #550 FMT-A-12: on a short phone the drill's card takes the puzzle card's short-phone padding, so the board gets the 6 */}}>
             {(()=>{const _g1=_drill&&drFold;   /* batch 18 LY24 (his Desk 248 B): the task as one line with a more tap */
-              return(<div style={{position:'relative'}}><div ref={drGoalRef} data-pzgoal="1" data-ct={_drill?'drill-goal':undefined} data-one={_g1?'1':undefined} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:(p.motif||p.level||_solvedBefore)?6:0,...((_drill&&(drillKindRef.current!=='brilliant'||vp.h>=740))?{lineHeight:1.2,minHeight:(_g1?'1.2em':vp.w<380?'3.6em':'2.4em')}:null),...(_g1?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginRight:drGoalCut?74:0 /* a margin, not padding: the line's own box ends before the more tap, so no text box lies under the control (gate 178 TC-R248a) */}:null)}}>{pzShownFin?'\u{1F441} ':puzSolved?(<span style={{color:'#86d99a'}}>{'\u2713 '}</span>):'\u{1F3AF} '}{p.goal}</div>
+              return(<div style={{position:'relative'}}><div ref={drGoalRef} data-pzgoal="1" data-ct={_drill?'drill-goal':undefined} data-one={_g1?'1':undefined} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:(p.motif||p.level||_solvedBefore)?6:0,...((_drill&&(drillKindRef.current==='mistake'||vp.h>=740))?{lineHeight:1.2,minHeight:(_g1?'1.2em':vp.w<380?'3.6em':'2.4em')}:null),...(_g1?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginRight:drGoalCut?74:0 /* a margin, not padding: the line's own box ends before the more tap, so no text box lies under the control (gate 178 TC-R248a) */}:null)}}>{pzShownFin?'\u{1F441} ':puzSolved?(<span style={{color:'#86d99a'}}>{'\u2713 '}</span>):'\u{1F3AF} '}{p.goal}</div>
                 {_g1&&drGoalCut&&(<button data-ct="drill-goal-more" aria-label="Show the whole task" onClick={(e)=>{e.stopPropagation();setDrGoalBub(true);}} style={{position:'absolute',right:-6,top:'50%',transform:'translateY(-50%)',minHeight:44,minWidth:44,padding:'0 6px',background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontFamily:'inherit'}}><span style={{fontSize:12.5,fontWeight:700,color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
                 {_g1&&drGoalBub&&(<div data-ct="drill-goal-bubble" role="dialog" aria-label="The task" onClick={()=>setDrGoalBub(false)} style={{position:'absolute',left:-8,right:-8,top:-6,zIndex:40,background:'#f5f3ee',color:'#1b1d22',borderRadius:14,boxShadow:'0 8px 24px rgba(0,0,0,.5)',padding:'10px 4px 12px 14px',display:'flex',alignItems:'flex-start',gap:4}}>
                   <div style={{flex:'1 1 auto',fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,lineHeight:1.3}}>{'🎯 '+p.goal}</div>
@@ -24486,7 +24671,7 @@ function AppMain(){
           </div>
           {_drill&&drillEnd&&(<div data-ct="drill-end" ref={drEndRef} data-tight={drEndRoom!=null?'1':undefined} role="status" style={{position:'absolute',left:0,right:0,top:0,minHeight:(drEndRoom!=null?drEndRoom:'100%'),boxSizing:'border-box',zIndex:31,boxShadow:'0 6px 18px rgba(0,0,0,.45)',...(drillEnd.fixed>0?{background:'linear-gradient(rgba(123,216,143,.16),rgba(123,216,143,.16)),'+baseBg,border:'1px solid rgba(123,216,143,.45)',borderLeft:'4px solid #7bd88f'}:{background:'linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07)),'+baseBg,border:'1px solid rgba(255,255,255,.24)',borderLeft:'4px solid rgba(255,255,255,.45)'}) /* DR8: no green when nothing was found */,borderRadius:10,padding:(drEndRoom!=null?'5px 10px':'12px 13px'),display:'flex',flexDirection:'column',justifyContent:(drEndRoom!=null?'center':undefined),gap:(drEndRoom!=null?6:10)}}>
             {drEndRoom!=null?<div style={{fontSize:14.5,fontWeight:800,color:drillEnd.fixed>0?'#aef0bd':'#e8edf4',lineHeight:'18px',whiteSpace:'nowrap'}}>{drillEndTxt(drillEnd,true)}</div>:<div style={{fontSize:'clamp(14.5px,3.2vw,16px)',fontWeight:800,color:drillEnd.fixed>0?'#aef0bd':'#e8edf4',lineHeight:1.4}}>{drillEndTxt(drillEnd)}</div>}
-            <div style={{display:'flex',gap:8}}><button data-ct="drill-end-again" onClick={()=>{setDrillEnd(null);drillSolvedRef.current={};pzKeyOn('');drillGo(0);}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.25)','#fff'),flex:1,minHeight:44}}>↻ Go again</button><button data-ct="drill-end-review" onClick={exitMistakes} style={{...btn('#4a6741','none','#fff'),flex:1,minHeight:44,fontWeight:800}}>‹ Review</button></div>
+            <div style={{display:'flex',gap:8}}><button data-ct="drill-end-again" onClick={()=>{setDrillEnd(null);if(drillKindRef.current==='spot')spotAgain();drillSolvedRef.current={};pzKeyOn('');drillGo(0);}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.25)','#fff'),flex:1,minHeight:44}}>↻ Go again</button><button data-ct="drill-end-review" onClick={exitMistakes} style={{...btn('#4a6741','none','#fff'),flex:1,minHeight:44,fontWeight:800}}>{drillKindRef.current==='spot'?(vw<=340?'Trouble spots' /* 101 of the 108 the button has at 320 */:'‹ Trouble spots'):'‹ Review'}</button></div>
           </div>)}
           </div>
         </>)}
@@ -25336,17 +25521,23 @@ function AppMain(){
                     <span style={{display:'flex',alignItems:'baseline',gap:8}}><span data-ct="spot-n" style={{flex:1,minWidth:0,fontSize:14,lineHeight:1.35}}>{spotCount(s)}</span><span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'var(--ac2)',opacity:.7}}>{'\u203a'}</span></span>
                     <span data-ct="spot-line" style={{display:'block',marginTop:4,fontSize:14,lineHeight:1.4,color:s.line?'var(--ac2)':'rgba(255,255,255,.62)'}}>{s.line||(S.need?'Reading where it slips: '+s.slip.read+' of '+s.slip.of+' games.':'')}</span>
                   </button>
+                  {(()=>{/* DR13: the door to the practice, blue; its small words say what a tap opens (spotQueue). While the positions are being made ready the line says how far that is; none stands out, no door */
+                    const P=spotSet(s.id),Q=P&&spotQueue(P,spotWork().s[s.id],Date.now()),n=Q?Q.cards.length:0,pr=S.prep&&S.prep.id===s.id?S.prep:null;
+                    if(!n)return pr&&pr.of>0?<div data-ct="spot-getting" role="status" style={{fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.62)'}}>{'Getting your positions ready: '+pr.n+' of '+pr.of}</div>:null;
+                    const k=Q.done.filter(Boolean).length,sm=Q.k==='due'?(n===1?'1 is back today':n+' are back today'):Q.k==='on'?k+' of '+n+' done':Q.k==='again'?(n===1?'It is done':'All '+n+' done'):(n===1?'1 position':n+' positions');
+                    return(<button type="button" data-ct="spot-practice" data-k={Q.k} data-n={n} onClick={()=>startSpot(s.id)} aria-label={(Q.k==='again'?'Practice again':'Practice this')+': '+s.name+', '+sm} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,flexWrap:'wrap',width:'100%',minHeight:46,boxSizing:'border-box',margin:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',lineHeight:1.2,cursor:'pointer'}}>
+                      <span style={{fontWeight:800,fontSize:15}}>{Q.k==='again'?'Practice again':'Practice this'}</span><span data-ct="spot-practice-say" style={{fontWeight:600,fontSize:13}}>{sm}</span></button>);})()}
                 </div>))}</div>}
               {S.need>0&&<div data-ct="spots-busy" role="status" style={{fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.62)',padding:'2px 2px'}}>{'Still reading '+S.need+' of your games. '+(P.length?'This list may change.':'A spot may show up.')}</div>}
             </>)}
           </div>
         </div>);})()}
-      {spotsUp&&spotGames&&(()=>{const s=(spotS?spotS.spots:[]).find(x=>x.id===spotGames);if(!s)return null;const reads=spotReadsRef.current||{},held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setSpotGames(null),W=(v)=>evTxt((s.side==='b'?-1:1)*v),K=s.slip;
+      {spotsUp&&spotGames&&(()=>{const s=(spotS?spotS.spots:[]).find(x=>x.id===spotGames);if(!s)return null;const reads=spotKept().g,held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setSpotGames(null),W=(v)=>evTxt((s.side==='b'?-1:1)*v),K=s.slip;
         return(<div data-ct="spot-games" onClick={shut} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.6)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div role="dialog" aria-label={'The games of '+s.name} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:460,maxHeight:'86%',boxSizing:'border-box',display:'flex',flexDirection:'column',background:'#191622',border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',borderRadius:SHEET_R+'px '+SHEET_R+'px 0 0',padding:SHEET_PAD+'px '+SHEET_PAD+'px 0',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
           <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="spot-games-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{s.name}</span><button data-ct="spot-games-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
           <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
             <div data-ct="spot-games-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:8}}>{spotCount(s)+', with '+(s.side==='w'?'White':'Black')+'. You score '+Math.round(s.score)+' in 100 here and '+Math.round(s.usual)+' in 100 with '+(s.side==='w'?'White':'Black')+' over all.'+(K.read&&K.read===K.of?' '+(K.of<s.n?'Of the newest '+K.of+' you':'You')+' were level or better after 10 moves in '+K.ok+(K.of<s.n?'':' of '+K.of)+'.'+(K.miss?' You missed '+K.miss.san+' in '+K.miss.games.length+' of them.':''):'')}</div>
-            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san&&q[2]>=SPOT_MISS).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
+            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san&&spotMisses(r,q,s)).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
               <button key={r.k} data-ct="spot-game" data-k={r.k} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
                 <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>
                 <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:14.5,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{((g&&gameInfo(g).opp)||'Game')+(r.at?' \u00b7 '+glDay(r.at):'')}</span>

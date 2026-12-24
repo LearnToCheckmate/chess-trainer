@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6556,7 +6556,7 @@
+    on (his games of 1.d4 e5 begin with 2.dxe5 left out; the orchestrator's second reading of 24 Dec). And it is no move that made the game his opening (spotOwn) - unless the better move takes a man
+    that is free: then his system's own e3 is a miss like any other. */
+ const spotCame=(r,m)=>{for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)if(cleanSAN(r.sans[i])===m)return i;return 99;};
+-const spotMisses=(r,q,c,openings)=>q[2]>=SPOT_MISS&&(q[0]>=2*(SPOT_FROM-1)||(!!c&&c.kind==='reply'&&spotCame(r,c.reply)<q[0]))&&(/x/.test(q[3])||!spotOwn(r,q[0],openings));
++const spotMisses=(r,q,c,openings)=>q[2]>=SPOT_MISS&&(q[0]>=2*(SPOT_FROM-1)||(!!c&&c.kind==='reply'&&spotCame(r,c.reply)<q[0]))&&!spotOwn(r,q[0],openings);
+ function spotSlip(rows,reads,openings,c){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+   for(const r of A)for(const q of reads[r.k].m){if(!spotMisses(r,q,c,openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+   const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
