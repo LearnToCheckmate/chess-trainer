@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..c5d26eb 100644
+index 51b4d02..63d6d73 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13340,7 +13340,7 @@ function AppMain(){
-       botAt={side?(()=>{const b=pzBotRef.current;return b?b.getBoundingClientRect().top-4:null;}):undefined}
-       cover={side?card:(()=>pzTopRef.current)}>
+@@ -19046,3 +19046,3 @@ function AppMain(){
        {line?(()=>{/* #553 (flags/amber-553-mate-line-player): while the mate line plays, the box holds the line, numbered, the move on the board marked, and what that move is; a move can be tapped */const c=pzLine.chk,ws=mateLineSans(c,pzLine.no);return(<div data-ct="pz-line">
 -          {pzOn&&(pzOn.say||pzOn.judging)&&(<div data-ct="pz-on-say" data-lost={lost?'1':undefined} style={{fontWeight:700,color:lost?MVB_INK.bad:undefined,marginBottom:4}}>{sanTx(pzOn.say||(pzOn.san+': the engine is looking at it.'),true)}</div>)/* #554 B3 item 120 */}
 +          {pzOn&&(pzOn.say||pzOn.judging)&&(<div data-ct="pz-on-say" data-lost={lost?'1':undefined} style={{fontWeight:700,marginBottom:4}}>{sanTx(pzOn.say||(pzOn.san+': the engine is looking at it.'),true)}</div>)/* #554 B3 item 120 */}
-           {!lost&&(<div data-ct="pz-line-say" style={{fontWeight:700}}>{pzLine.i<0?'The position after your move. Tap the arrow to play the line.':(c.kind==='line'?brilLineSay(c,pzLine.i,pzLine.no):mateLineSay(c,pzLine.i,pzLine.no))}</div>)}
-           <div data-ct="pz-line-moves" style={{fontWeight:600,color:'#3c3f47'}}>{c.kind==='line'?'The line: ':('Mate in '+c.n+': ')}{ws.flatMap((w1,k)=>[k?' ':'',(<span key={k} data-ct="pz-line-move" data-cur={k===pzLine.i?'1':undefined} ref={(el)=>{/* the move on the board is kept in the bubble's window: only its text scrolls, never the page */if(!el||k!==pzLine.i)return;const bx=el.closest('[data-ct="pz-msg-text"]');if(!bx)return;const r=el.getBoundingClientRect(),z=bx.getBoundingClientRect();if(r.top<z.top)bx.scrollTop-=z.top-r.top;else if(r.bottom>z.bottom)bx.scrollTop+=r.bottom-z.bottom;}} onClick={(e)=>{e.stopPropagation();setPzPlay(false);pzLineGo(k);}} style={{cursor:'pointer',whiteSpace:'nowrap',borderRadius:5,padding:'0 3px',...(k===pzLine.i?{background:'rgba(0,0,0,.14)',color:'#15171c'}:null)}}>{sanTx(w1)}</span>)])}</div>
-           {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
+           {!lost&&(<div data-ct="pz-line-say" style={{fontWeight:700}}>{pzLine.i<0?(gr?'The start of the game.':'The position after your move. Tap the arrow to play the line.'):(c.kind==='line'?brilLineSay(c,pzLine.i,pzLine.no):mateLineSay(c,pzLine.i,pzLine.no))}</div>)}

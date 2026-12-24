@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9602e77..3e98d22 100644
+index be3b75e..044afb8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7003,3 +7003,3 @@ const SPOT_FEW=4;          // and reads so many games,
+@@ -7161,3 +7161,3 @@ const SPOT_FEW=4;          // and reads so many games,
  const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 -const SPOT_LONG=15;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
 +const SPOT_LONG=9999;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
- // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
+ /* batch 18 DR15 (jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24; US-R423; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308) and the first half of DR19

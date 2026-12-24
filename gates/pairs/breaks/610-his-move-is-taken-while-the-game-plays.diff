@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17211,7 +17211,7 @@
+@@ -17336,7 +17336,7 @@
        if(pzAtRef.current!=null||drillEndRef.current){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard (PZ20: and of the end card's) */
        if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
        const p=curPuzRef.current;const step=puzStepRef.current;

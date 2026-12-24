@@ -44,6 +44,12 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=8 scope=trial:25ce7c1f21b0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break only-the-move-itself-opens-its-note: the audit's A2-11 put back: in a Coach mode game only the letters of a move open its note, 16 points tall, and the rest of the moves row does nothing - red: TC-LY31d; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=2 scope=trial:2c03047395b5 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break the-pill-cuts-its-tap-area-off: the 'why' pill beside the move clips what hangs out of it again, so the unseen tap area round it is cut off and it answers over 27 points - red: TC-LY31e; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
 const L=require('../lib');const H=require('../drive/home');const P=require('../drive/play');const D=require('../drive/lesson');const R=require('../drive/review');const {foldLesson}=require('../drive/bubble');
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 419 s when it last ran: some forty browsers one after another, nearly all of it fixed settles with the machine
+// idle. Each screen at each size goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and settles, and the Opera Game of the
+// Review blocks is analysed once and shared (drive/review.js shareAnalysis: no line here reads a grade). New game's two browsers are open one after the other, not side by side,
+// so there are never more than two on the machine. The list at the foot is printed when every screen has ended. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives
+// one screen at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});R.shareAnalysis();
 const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
 const BLOCKS=pick('CT_G475_BLOCKS',['home','setup','coach','review','strip','lesson','legal','people']);
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1180h820:{geo:'w1180h820'},w1280h800:{geo:'w1280h800'}};
@@ -123,9 +129,10 @@ const slider=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('in
 // batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the two scan buttons are drawn for the owner's account alone, so the player's
 // New game (dev:false, as every launch here) no longer has them and line b reads them where they are - in a launch of its own with the harness's developer stand-in, which is his
 // account. The player's New game keeps its count of every control. That a player has neither button is gate 569's.
-async function setup(g){const b=await open(g,'setup');
+async function setup(g){
   {const o=await open(g,'setup-owner',{dev:true});await guard('b',g,async()=>{await P.states['setup'](o);await o.settle(400);
     reach('b',g,await o.page.evaluate(READ,[{k:'Scan with camera',q:'button',re:'Scan with camera$'},{k:'Upload a photo',q:'button',re:'Upload a photo$'}]));});errs(o,g,'New game on the owner\'s account');await o.close();}
+  const b=await open(g,'setup');
   await guard('b',g,async()=>{await P.states['setup'](b);await b.settle(400);await census(b,g+' New game');});
   await guard('c',g,async()=>{await P.tapBtn(b,/^Computer$/,500);await b.page.locator('[data-ct="bot-row"]').waitFor({state:'visible',timeout:8000});await b.settle(300);
     const m=await b.page.evaluate(READ,[{k:'the Strength slider',q:'input[type=range]'}]);reach('c',g,m);await census(b,g+' Choose your opponent');await b.shot('557-ly31-strength-'+g);
@@ -275,13 +282,15 @@ async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,sto
   errs(b,g,'Friends, Play nearby and Tournaments');await b.close();}
 
 L.run(async()=>{
-  if(BLOCKS.includes('home'))for(const g of at('kunal761','se','w812h375','w820h1180','w1180h820','w1280h800'))await home(g);
-  if(BLOCKS.includes('setup'))for(const g of at('kunal761','se','w812h375','w820h1180'))await setup(g);
-  if(BLOCKS.includes('coach'))for(const g of at('kunal761','se','w812h375','w820h1180')){await coach(g);if(g==='w812h375')await coach(g,true);}
-  if(BLOCKS.includes('review'))for(const g of at('kunal761','se','w812h375','w820h1180'))await review(g);
-  if(BLOCKS.includes('strip'))for(const g of at('w820h1180','w1180h820','w812h375','kunal761'))await strip(g);
-  if(BLOCKS.includes('lesson'))for(const g of at('kunal761','se','w812h375','w820h1180'))await lesson(g);
-  if(BLOCKS.includes('legal'))for(const g of at('kunal761','se','w812h375','w820h1180'))await legal(g);
-  if(BLOCKS.includes('people'))for(const g of at('kunal761','se','w812h375','w820h1180'))await people(g);
+  await L.serve();   // two first launches at once would each start the bundle's server
+  if(BLOCKS.includes('home'))for(const g of at('kunal761','se','w812h375','w820h1180','w1180h820','w1280h800'))ST.play('home '+g,()=>home(g));
+  if(BLOCKS.includes('setup'))for(const g of at('kunal761','se','w812h375','w820h1180'))ST.play('setup '+g,()=>setup(g));
+  if(BLOCKS.includes('coach'))for(const g of at('kunal761','se','w812h375','w820h1180')){ST.play('coach '+g,()=>coach(g));if(g==='w812h375')ST.play('coach '+g+' no graph',()=>coach(g,true));}
+  if(BLOCKS.includes('review'))for(const g of at('kunal761','se','w812h375','w820h1180'))ST.play('review '+g,()=>review(g));
+  if(BLOCKS.includes('strip'))for(const g of at('w820h1180','w1180h820','w812h375','kunal761'))ST.play('strip '+g,()=>strip(g));
+  if(BLOCKS.includes('lesson'))for(const g of at('kunal761','se','w812h375','w820h1180'))ST.play('lesson '+g,()=>lesson(g));
+  if(BLOCKS.includes('legal'))for(const g of at('kunal761','se','w812h375','w820h1180'))ST.play('legal '+g,()=>legal(g));
+  if(BLOCKS.includes('people'))for(const g of at('kunal761','se','w812h375','w820h1180'))ST.play('people '+g,()=>people(g));
+  await ST.all();
   for(const r of LISTED)console.log('     LIST '+r.join(' | '));
 },'475-every-control-reaches-44-points');

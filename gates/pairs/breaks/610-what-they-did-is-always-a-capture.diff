@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9414,7 +9414,7 @@
+@@ -9529,7 +9529,7 @@
    return (how==='it'?'\u2713 '+mv+'. You found it.':how==='also'?'\u2713 Just as good. '+did:how==='best'?'\u2713 Even stronger than '+G.who+'\'s '+(W.mv[x].castle?'castling':san)+'.'
      :how==='mate'?'\u2713 '+String(played).replace(/[+#]$/,'')+' is checkmate too. '+did:how==='shown'?'\u{1F441} '+mv+'. That was the move.':'\u{1F441} '+did)+'\n'+((G.why||{})[x]||'');}
  function greatThen(W,x){const g=W.at[x+1],m=W.mv[x+1];if(!m)return '';const who=g.turn==='w'?'White':'Black',cap=g.board[m.tr][m.tc],on=W.mv[x];
 -  return m.castle?who+' castled.':cap&&m.tr===on.tr&&m.tc===on.tc?who+' took it.':cap||m.epCap?who+' took your '+PNAME[cap?cap.t:'p']+' on '+rc2sq(cap?m.tr:m.fr,m.tc)+'.':who+' played '+W.sans[x+1]+'.';}
 +  return m.castle?who+' castled.':on?who+' took it.':cap||m.epCap?who+' took your '+PNAME[cap?cap.t:'p']+' on '+rc2sq(cap?m.tr:m.fr,m.tc)+'.':who+' played '+W.sans[x+1]+'.';}
+ const greatFast=(a,b)=>b-a>GREAT_LONG?'The next '+(Math.floor((b-1)/2)-Math.floor(a/2)+1)+' moves go fast. Next skips them.':'';
  const greatFound=(f)=>String(f||'').split('1').length-1;
  function greatEndTxt(G,f){const n=G.find.length,c=greatFound(f);return (c?'\u{1F389} ':'')+(c===n?'You found all '+n+' moves.':c?'You found '+c+' of '+n+'.':'That was the whole game.')+'\n'+G.end;}
- function greatRowTxt(G,w){const n=G.find.length;return (w&&w.d)?{k:'done',t:w.d[0]+' of '+w.d[1]+' found'}:(w&&w.m===n&&w.f&&w.f.length<n)?{k:'at',t:'Move '+(w.f.length+1)+' of '+n}:{k:'new',t:n+' moves'};}

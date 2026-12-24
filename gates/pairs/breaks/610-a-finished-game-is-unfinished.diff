@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9423,7 +9423,7 @@
+@@ -9536,7 +9536,7 @@
      out[id]={t:w.t,m:w.m,f:typeof w.f==='string'&&/^[01]*$/.test(w.f)?w.f.slice(0,w.m):'',...(Array.isArray(d)&&of(d[1])&&Number.isInteger(d[0])&&d[0]>=0&&d[0]<=d[1]&&num(d[2])?{d:[d[0],d[1],d[2]]}:null)};}
    return out;};
  const greatWorkJoin=(a,b)=>{const A=greatWorkTidy(a),B=greatWorkTidy(b),run=(w)=>[w.t,w.f,w.m],end=(w)=>w.d?[w.d[2],w.d[0],w.d[1]]:[0,0,0],over=(p,q)=>{for(let i=0;i<3;i++)if(p[i]!==q[i])return p[i]>q[i];return false;};

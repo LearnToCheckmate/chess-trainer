@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9408,7 +9408,7 @@
+@@ -9521,7 +9521,7 @@
  const greatWho=(G)=>'You are '+G.who+', with '+(G.side==='w'?'White':'Black')+'.';
  const greatAsk=(G,x)=>greatWho(G)+' '+((G.ask||{})[x]||'')+'\nWhat did '+(G.she?'she':'he')+' play?';
  /* the other moves the engine finds as good: ok, a '!' behind one that is stronger than the move that was played */

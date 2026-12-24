@@ -338,8 +338,9 @@ function pinHeld(E,gs,ms,i,X,Y){const m=ms[i],after=gs[i+1],me=gs[i].turn,mover=
     if(seen.length<2||NM[seen[0].t]!==X||NM[seen[1].t]!==Y)continue;
     for(let j=i+1;j<ms.length;j++){const x=ms[j];const hit=seen.some(s=>s.r===x.tr&&s.c===x.tc),left=seen.some(s=>s.r===x.fr&&s.c===x.fc);if(hit&&gs[j].turn===me)return true;if(left)return false;}}
   return false;}
-function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hits:0,bad:[],chases:0,pins:0,badChase:[],badPin:[]};
-  for(const k of Object.keys(F.facts)){const f=F.facts[k];if(f.why!=='P'||!f.pv||!f.pv.length)continue;const fen=k+' 0 1';let rows;try{rows=E.explainLine(fen,f.pv,4);}catch(e){continue;}out.lines++;
+// opts.part [which, of]: every of-th of those lines from the which-th on (QA51, gate 318 in two threads)
+function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hits:0,bad:[],chases:0,pins:0,badChase:[],badPin:[]};let at=-1;
+  for(const k of Object.keys(F.facts)){const f=F.facts[k];if(f.why!=='P'||!f.pv||!f.pv.length)continue;at++;if(opts.part&&at%opts.part[1]!==opts.part[0])continue;const fen=k+' 0 1';let rows;try{rows=E.explainLine(fen,f.pv,4);}catch(e){continue;}out.lines++;
     let g=E.fromFEN(fen);const ms=[],gs=[g];for(const u of f.pv){const m=E.uciToMove(g,u);if(!m)break;ms.push(m);g=E.makeMove(g,m);gs.push(g);}
     (rows||[]).forEach((o,i)=>{const cm=/\bchases the (\w+) off ([a-h][1-8])/.exec(o.why||'');if(cm){out.chases++;if(!chaseHeld(ms,i,cm[2]))out.badChase.push({fen,row:i,san:o.san,why:o.why});}
       const pm=/\bpins the (\w+) to the (\w+)/.exec(o.why||'');if(pm){out.pins++;if(!pinHeld(E,gs,ms,i,pm[1],pm[2]))out.badPin.push({fen,row:i,san:o.san,why:o.why});}});
@@ -400,4 +401,13 @@ function goodMoves(E,row0,met){const row={...row0,line:unpair(row0.line)},out=go
     s=s.slice(q[0].length);if((q=/^,? with check(?=[,. ]|$)/.exec(s))){n('with-check');if(!ck)bad('gives-check','it is no check');s=s.slice(q[0].length);}
     if((q=TAIL.exec(s)))s=s.slice(q[0].length);if((q=/^(?:, and | and |, (?=but ))(?:it (?=\w))?/.exec(s))){s=s.slice(q[0].length);continue;}if(s)bad('unread','after a clause: "'+s+'"');break;}
   return out;}
-module.exports={unpair,load,walk,auditRows,judge,goodClaims,goodMoves,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
+/* GATE 318 IN TWO THREADS (batch 18 QA51, B21). share: one thread's part of the work - some of his games walked (opts.part, as walk takes it) and some of the engine lines judged (opts.lines, as
+   lineJudge takes it). Every answer is the call the gate made itself until then, made here once for each row and kept on it: judged (judge), claims and met (slipClaims or goodClaims), sheet
+   (factSheet), and of a drill row card and cardJudged; a call that throws is kept as well (threw), so that the question that asks for it throws where it always did and the ones before it are still
+   heard. ask, a function, cannot cross from one thread to another and is left out. halfOf: where the first n of his games are half their moves. */
+function share(E,opts){const w=walk(E,{part:opts.part}),drill=new Set(drillRows(E,w));const keep=(o,k,f)=>{try{o[k]=f();}catch(e){(o.threw=o.threw||{})[k]={m:String((e&&e.message)||e),s:e&&e.stack};}return o;};
+  const rows=w.rows.map((r)=>{const {ask,...x}=r;x.met={};keep(x,'judged',()=>judge(E,r));keep(x,'claims',()=>r.slip?slipClaims(E,r,x.met):goodClaims(E,r,x.met));
+    keep(x,'sheet',()=>typeof E.factSheet==='function'&&r.eng?E.factSheet(r.pos,r.move,r.eng):null);if(drill.has(r)){keep(x,'card',()=>drillCard(E,r));keep(x,'cardJudged',()=>drillJudge(E,r,x.card));}return x;});
+  return keep({rows,games:w.games,plies:w.plies,noFacts:w.noFacts},'lines',()=>opts.lines?lineJudge(E,{part:opts.lines}):null);}
+function halfOf(n){const {D}=load(),p=Object.keys(D.games).slice(0,n).map(u=>D.games[u].entry.evW.length),all=p.reduce((a,b)=>a+b,0);let k=0,s=0;while(k<p.length&&s+p[k]/2<all/2)s+=p[k++];return k;}
+module.exports={share,halfOf,unpair,load,walk,auditRows,judge,goodClaims,goodMoves,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
