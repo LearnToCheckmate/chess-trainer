@@ -19,6 +19,7 @@
 const {end}=require('../gates/drive/drawing');   // before the harness: the machine's own letters, and an end of its own
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),A=require('../gates/app-settings'),I=require('./icon');
 const ORDER=['review','summary','mistakes','lesson','puzzle','play','road'];
+const SHOWS={puzzle:'hint'};   // its line is "... puzzles, each with a hint", so the picture shows a puzzle with its hint open
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1];};
 const OUT=path.resolve(arg('out',path.join(__dirname,'pictures'))),WORDS=path.resolve(arg('words',path.join(__dirname,'words.json')));
 const Z=JSON.parse(fs.readFileSync(path.join(__dirname,'sizes.json'),'utf8'));const NAME=A.appName();
@@ -80,7 +81,7 @@ function banner(png){
       await b.page.setViewportSize({width:s.css[0],height:s.css[1]});await b.open();const many=s.screens||ORDER.length;let n=0;
       for(const k of ORDER){n++;if(n>many||(only.length&&!only.includes(k)))continue;
         try{if(!lines[k])throw new Error('the words file has no line for "'+k+'"');
-          await W.SCREENS[k](b);const words=await W.said(b,id+' '+k);const png=await b.page.screenshot({animations:'disabled'});if(png.readUInt32BE(16)!==s.px[0]||png.readUInt32BE(20)!==s.px[1])throw new Error('the screen came out '+png.readUInt32BE(16)+' by '+png.readUInt32BE(20)+', not '+s.px.join(' by '));
+          await W.SCREENS[SHOWS[k]||k](b);const words=await W.said(b,id+' '+k);const png=await b.page.screenshot({animations:'disabled'});if(png.readUInt32BE(16)!==s.px[0]||png.readUInt32BE(20)!==s.px[1])throw new Error('the screen came out '+png.readUInt32BE(16)+' by '+png.readUInt32BE(20)+', not '+s.px.join(' by '));
           await p.setContent(frame(s,lines[k],png));await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
           const m=await p.evaluate(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('h1 span'));const q=g.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom,rows:new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size,w:innerWidth,top:document.querySelector('.dev').getBoundingClientRect().top};});
           if(m.rows>2||m.l<0||m.r>m.w||m.t<0||m.b>m.top)throw new Error('the line does not fit over the picture ('+JSON.stringify(m)+')');
