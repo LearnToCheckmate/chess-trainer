@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17169,7 +17169,7 @@
+@@ -17326,7 +17326,7 @@
       Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
    const myGameRowsRef=useRef(null);
    const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
