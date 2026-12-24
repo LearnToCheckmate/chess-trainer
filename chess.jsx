@@ -8677,6 +8677,13 @@ function AppMain(){
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
      false from sign-in until the pull has been merged; a pull that fails is retried, and pushes stay held until it succeeds. */
   const syncPulledRef=useRef(false);
+  /* batch 18 AC19 (jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23; the final read's ACCOUNT3-1): FROM THE TAP ON 'Delete my account' NOTHING OF THIS PHONE'S
+     GOES TO THE ACCOUNT. When the deletion stopped half way - every document removed, the sign-in account still there because Google wanted a fresh sign-in, or the line dropped before the
+     last step - he was still signed in and the backup still ran: the next pull found no document and wrote all his progress and his linked names into a new one, after the app had said
+     his data was removed. acctHoldRef is read by everything that sends (the backup and its pull, his puzzles, the board colours and hint choices, the free looks, the first save of a
+     sign-in). It ends only when the bridge says his progress is still there (nothing was deleted, or not all); delGoneRef remembers, for as long as the page lives, that it is gone. After
+     a reload it is ct_docseen that holds (AC15): a document this phone has seen and that is gone is never made again; he is signed out and told. Gate 596. */
+  const acctHoldRef=useRef(false),delGoneRef=useRef(false);
   /* #550 cg5 SYN-07 (accounts-devices check, the independent checker at 6494893): A PUSH PULLS AND MERGES FIRST. Every push sent every synced
      key with no pull before it, so a device left open and focused (no refocus pull) pushed its older copy - 17 keys, the old ct_elo 1250
      among them - over a newer change another device had just made, and the account stayed rolled back until that device next pulled. Of the
@@ -8691,7 +8698,7 @@ function AppMain(){
   const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});const syncAgainRef=useRef(null);   /* syncAgainRef: a pull that failed and waits for its next try, {at, go} */
   useEffect(()=>{const f=()=>{const a=syncAloneRef.current,r=syncAgainRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}if(r&&Date.now()-r.at>=20000){syncAgainRef.current=null;r.go();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
     return()=>ev.forEach(x=>window.removeEventListener(x,f,{capture:true}));},[]);
-  const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+  const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;
     if(syncAloneRef.current.n>=SYNC_ALONE_MAX){syncAloneRef.current.owed=true;return;}
     if(syncTimer.current)clearTimeout(syncTimer.current);
     syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncAloneRef.current.n++;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
@@ -8701,8 +8708,8 @@ function AppMain(){
      who is waiting for one. Signing out with 'Remove my data' cleared the phone while a change was still on its way (a backup starts 2.5 seconds after a change), and offline that was
      everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
   const syncSeqRef=useRef({n:0,sent:-1,done:null});
-  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n){res(true);return;}if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
-  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
+  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
+  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:syncGet(k) /* AC17: what a full store refused goes up from beside it */;if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
@@ -8717,13 +8724,13 @@ function AppMain(){
   /* AC15: the puzzles of the account, or of another tab, beside this page's: what either has solved, and the better of each number. Nothing new is no change, or two tabs would answer each other for ever */
   const pzTake=(cp,acct)=>{if(!cp||typeof cp!=='object')return;pzIn(cp);   /* AC17's pzIn: what either has solved and the larger of each number, the refs set at once. Nothing new is no change, or two tabs would answer each other for ever */
     if(!acct&&(+cp.streakAt||0)>(+pzStreakAtRef.current||0)){pzStreakAtRef.current=+cp.streakAt;setPzStreak(+cp.streak||0);}};   /* the account's run of puzzles has its own rule, in the pull */
-  /* AC15: HIS ACCOUNT WAS DELETED ON ANOTHER DEVICE. Its document is gone, and this device has seen it (ct_docseen), so it is not a new account's: nothing is written back (index.html never makes a
+  /* AC15: HIS ACCOUNT WAS DELETED ON ANOTHER DEVICE (or, AC19, its deletion stopped half way on this one and the app was opened again). Its document is gone, and this device has seen it (ct_docseen), so it is not a new account's: nothing is written back (index.html never makes a
      document again that it has seen), he is signed out here and told. What is on this device stays until he removes it, in the Account sheet, or somebody signs in. Signing in again is a new start. */
   const docSeen=(id)=>{try{return localStorage.getItem('ct_docseen')===id;}catch(e){return false;}},docSeenPut=(t)=>{try{if(!docSeen(t))localStorage.setItem('ct_docseen',t);}catch(e){}};
   const [acctLeft,setAcctLeft]=useState(()=>docSeen('gone'));const acctGoneRef=useRef(null);useEffect(()=>{if(cloudUser&&acctLeft)setAcctLeft(false);},[cloudUser,acctLeft]);
   acctGoneRef.current=()=>{if(delBusy||docSeen('gone'))return;docSeenPut('gone');syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     const C=window.CTCloud;try{const p=C&&C.signOut&&C.signOut();if(p&&p.catch)p.catch(()=>{});}catch(e){}setCloudUser(null);setAcctLeft(true);
-    toastRef.current('Your account was deleted on another device, so you are signed out here. Open Account to remove what is left on this one.','err');};
+    toastRef.current('Your account\'s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.','err');};   /* AC19: one sentence, true for a deletion on another device and for one that stopped half way on this one (after a reload the page cannot tell them apart) */
   /* batch 18 AC15: TWO TABS OF THE APP HAVE ONE STORE BETWEEN THEM. What one of them stores the other takes at once, as it takes what the account brings, so neither writes its own older copy over the
      other's change: a mistake saved by a review in one tab was dropped, here and in the account, when the drill opened in the other. And when one tab clears the phone (Sign out with 'Remove my data',
      Delete account) the other starts again too: one tap in it wrote his cards back, for whoever signed in next. tabHeard is the newest render's; ownRef: this tab has seen whose phone it is (and keeps it: signed out in the other tab, it may hear of that before the phone is cleared). */
@@ -8816,6 +8823,7 @@ function AppMain(){
      an hour ago is solved here after this phone's next backup, where it used to be 'counted today' (the day's list comes with ctProgress) and not solved until the next opening. */
   const cloudTopRef=useRef(null);   // the uid whose account's values were taken in on this sign-in
   const lookAtRef=useRef(null);     // the board colours and style this phone had when he was signed in: changed since, they are his choice of now and stand
+  const hintSeqRef=useRef({n:0,sent:0});const [hintTick,setHintTick]=useState(0);   // AC19: hint choices made here, and how many of them the account has
   const lookDueRef=useRef(false);   // AC15: at sign-in this phone showed other colours than the account is known to have (ct_looksent): he picked them here with no connection, and they go up instead of being replaced
   const pzIn=(cp)=>{if(!cp||typeof cp!=='object')return;const un=(m,c)=>{if(!c||typeof c!=='object'||Array.isArray(c))return m;let o=null;Object.keys(c).forEach(id=>{if(c[id]&&!(m&&m[id])){o=o||{...m};o[id]=c[id];}});return o||m;};
     const sm=un(pzSolvedRef.current,cp.solved);if(sm!==pzSolvedRef.current){pzSolvedRef.current=sm;setPzSolvedMap(m=>un(m,cp.solved));}
@@ -8828,7 +8836,7 @@ function AppMain(){
     if(!due&&typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin)){setSkin(data.skin);syncRef.current={...syncRef.current,skin:data.skin};if(at)at.skin=data.skin;}   /* syncRef at once: the colours' save reads it when it goes, and may go before the next drawing */
     /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
        them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
-    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
+    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current=hintSeqRef.current.n>hintSeqRef.current.sent?{...data.hintprefs,...readHintPrefs()}:{...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
     /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
        clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
     if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
@@ -8844,9 +8852,10 @@ function AppMain(){
     return off?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.';};
   const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
+    if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read, so nothing is merged and sent */
     let dead=false,retry=null;
     syncLastPullRef.current=Date.now();syncAgainRef.current=null;
-    C.load().then(d=>{if(dead)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(syncGet('ct_coachtier'),prog&&prog.ct_coachtier)};
       let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
@@ -11510,7 +11519,7 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_hideEval',hideEval?'1':'0');}catch{}},[hideEval]);
   useEffect(()=>{try{localStorage.setItem('ct_pieceSet',pieceSet);}catch{}},[pieceSet]);
   useEffect(()=>{try{localStorage.setItem('ct_coachfree',String(coachFree));}catch{}},[coachFree]);
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachFree)return;const t=setTimeout(()=>{try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);return ()=>clearTimeout(t);},[coachFree,cloudUser]);   // #550 SEC-02
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachFree)return;let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);};go();return ()=>clearTimeout(t);},[coachFree,cloudUser]);   // #550 SEC-02   /* AC19: it waits for the account's copy as the puzzles and the colours do (rule 10): sent 1.5 s after sign-in, it made a document again in an account whose data had just been deleted */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.proWatch||!cloudUser){setSubPro(false);setProSub(null);return;}let unsub=null;setProSaid(false);try{unsub=C.proWatch((a,i)=>{setSubPro(!!a);setProSaid(true);setProSub(i);});}catch(e){setSubPro(false);setProSaid(true);}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   useEffect(()=>{if(subPro){setNoPro(false);return;}const t=setTimeout(()=>setNoPro(true),proSaid?(cloudUser?1200:0):4000);return()=>clearTimeout(t);},[subPro,proSaid,cloudUser]);   // batch 18 HM10
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.friendsWatch||!cloudUser){setFriendsData({incoming:[],friends:[]});return;}let unsub=null;try{unsub=C.friendsWatch(d=>setFriendsData(d||{incoming:[],friends:[]}));}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
@@ -11537,7 +11546,7 @@ function AppMain(){
   const _cuid=(cloudUser&&cloudUser.uid)||null;
   useEffect(()=>{setMyHandle(null);myHandleRef.current=null;setHandleSt('idle');setHandleEdit(null);setHandleErr(null);setHandleBusy(false);setFriendHandles({});},[_cuid]);   /* another account, or signed out: nothing of the last player's username stays */
   useEffect(()=>{if(!friendsOpen||!cloudUser)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
-    if(!C||!C.handleMine||!C.handleClaim){setHandleSt('off');return;}
+    if(!C||!C.handleMine||!C.handleClaim||acctHoldRef.current){setHandleSt('off');return;}   /* AC19: with the account's data deleted no username is claimed again - the claim wrote his chess.com or Lichess name into the directory and made the account's document anew */
     let dead=false,timer=null,wake=null;
     const got=(h)=>{if(dead)return;myHandleRef.current=h;setMyHandle(h);setHandleSt('ok');};
     const fail=()=>{if(!dead)setHandleSt(myHandleRef.current?'ok':'off');};   /* a username already known stays on screen through a failed refresh */
@@ -11548,7 +11557,7 @@ function AppMain(){
         /* none yet: claim the suggestion. The chess.com and Lichess names can still be on their way down from the account on a new
            device, so the claim waits for that pull, four seconds at most. */
         if(!syncPulledRef.current){await new Promise(res=>{wake=res;timer=setTimeout(res,4000);});timer=null;wake=null;if(dead)return;}
-        const src=handleSourcesRef.current();
+        const src=handleSourcesRef.current();if(acctHoldRef.current){fail();return;}   /* AC19 */
         for(const cand of handleCands(src.length?src[0].h:'player')){if(dead)return;let r;
           try{r=await C.handleClaim(cand);}catch(e){if(e&&e.message==='taken')continue;throw e;}
           if(typeof r==='string'&&r){got(r);return;}break;}
@@ -11603,6 +11612,7 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C){setProSaid(true);return;} setCloudAvail(true);
     if(typeof C.onGone==='function')C.onGone(()=>acctGoneRef.current());   /* AC15: a write found the account's document gone */
+    if(typeof C.onDocGone==='function')C.onDocGone((id)=>{delGoneRef.current=true;if(id)docSeenPut(String(id));});   /* AC19: this device's own deletion has just removed the document: marked at once, so an app closed before the last step does not make it again at the next opening */
     if(typeof C.onSignInIssue==='function')C.onSignInIssue((e)=>{setCloudErr(signInReturnMsg(e));});   /* batch 13: a redirect sign-in that came back without an account says so */
     C.onAuth(async(u)=>{
       if(u&&u.uid)setCloudErr('');   /* batch 13: signed in, so an earlier sign-in message no longer applies */
@@ -11610,7 +11620,10 @@ function AppMain(){
          progress is adopted by that first sign-in, as before). A DIFFERENT uid signing in later finds the stamp, and the device is wiped
          and reloaded BEFORE the sync pull and push run, so the last player's data is never merged into, or uploaded to, the new account. */
       if(u&&u.uid){let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
-        if(own&&own!==u.uid){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
+        /* AC19: ...AND TO ONE LIFE OF THAT ACCOUNT. What a deleted account left on this device (ct_docseen 'gone': he was signed out and told) is not carried into the account that signs
+           in next, also when it is the same sign-in account - a deletion that stopped before Google's last step leaves that standing, and signing in again would have put all his
+           progress and his linked names back into the account he had deleted. The Account sheet says so beside the sign-in button. */
+        if(own&&(own!==u.uid||docSeen('gone'))){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
         if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}}
       cloudTopRef.current=null;lookAtRef.current=u?{theme:syncRef.current.theme,skin:syncRef.current.skin}:null;   /* AC17: nothing of this account's has been taken in yet on this sign-in */
       setCloudUser(u);
@@ -11618,8 +11631,9 @@ function AppMain(){
       try{
         /* AC15: colours and a style picked with no connection never reached the account, and the start put the account's older ones back. ct_looksent is what the account is known to have: when this
            device shows something else, it is what he picked here, and it is sent (below) instead of being replaced. Asked before the read, which can take longer than that sending. */
+        if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read here and nothing is sent (the first save of a sign-in, below, made the document again) */
         lookDueRef.current=false;try{const t=localStorage.getItem('ct_looksent');lookDueRef.current=t!==null&&t!==syncRef.current.theme+','+syncRef.current.skin;}catch(e){}
-        const data=await C.load();if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
+        const data=await C.load();if(acctHoldRef.current)return;if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
         if(data){cloudTopInRef.current(data,false);cloudTopRef.current=u.uid;   /* AC17: the same take-in the pull makes when this read fails (cloudTopIn) */
         }else{cloudTopRef.current=u.uid;
           const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
@@ -11632,9 +11646,9 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});Promise.resolve(p).then(()=>{try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});Promise.resolve(p).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
     return ()=>clearTimeout(t);
-  },[theme,skin,cloudUser]);
+  },[theme,skin,cloudUser,hintTick]);   /* AC19: a hint choice goes up by this door too (setHintFor), behind the pull and the hold */
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
   useEffect(()=>{
     const o={solved:pzSolvedMap,streak:pzStreak,streakAt:pzStreakAtRef.current,best:pzBest,xp:pzXP,online:pzOSolved,onlineIds:pzOSolvedIds};
@@ -11642,7 +11656,7 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #550 cg5 SYN-11: the puzzle backup waits for the account's copy to come down (syncPulledRef, as the progress push does), so a fresh
        device's streak 0 is never written over the account's streak before the pull has merged it */
-    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
+    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
     return ()=>{clearTimeout(t1);if(t2)clearTimeout(t2);};
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
@@ -11664,6 +11678,7 @@ function AppMain(){
     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
     try{if(C)await C.signOut();}catch(e){}
     setCloudUser(null);
+    if(!wipe&&delGoneRef.current){docSeenPut('gone');setAcctLeft(true);}   /* AC19: he signs out after a deletion that stopped half way and keeps what is on this device: it is what the deleted account left (the Account sheet says so), and a sign-in starts empty */
     if(wipe){await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}};
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
@@ -11679,14 +11694,25 @@ function AppMain(){
   const doDeleteAccount=async()=>{if(subRuns||subWait)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C||!C.deleteAccount||!cloudUser){setDelMsg(C&&C.deleteAccount?'Sign in first to delete your account.':'Sign-in is not available here right now.');return;}
     setDelBusy(true);setDelMsg('Deleting your account…');
+    acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       await C.deleteAccount();
       setDelMsg('Your account and its data are deleted.');setCloudUser(null);
       setTimeout(async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}},1200);
-    }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error';
-      setDelMsg((c==='auth/requires-recent-login'||c==='reauth')?'Your data was removed, but Google needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account.'
-        :((c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch')?'Nothing was deleted: the Google confirmation was closed or a different account was chosen.'
-        :'Could not finish deleting ('+c+'). Check your connection and tap Delete my account again; anything already removed stays removed.'));}};
+    }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error',again=c==='auth/requires-recent-login'||c==='reauth',shut=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch';
+      /* AC19: WHAT WAS REALLY REMOVED DECIDES THE HOLD AND THE WORDS. gone: his progress is no longer in the account (the bridge says so, docGone; a fresh sign-in is only ever asked for
+         after it; or an earlier try on this page removed it). Then the hold stays until the page is loaded again, and this phone is marked as having seen the document (ct_docseen), so
+         the next opening does not make it again. Otherwise his progress is still there, and the backup goes on, with a pull first. */
+      const gone=!!(e&&e.docGone)||again||delGoneRef.current;
+      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else{acctHoldRef.current=false;setSyncTry(n=>n+1);}
+      setDelMsg(gone?(again?'Your data was removed from your account, but Google needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account. This device keeps its copy until then.'
+          :c==='ct/unconfirmed'?'Your data is already removed from your account. Google could not confirm it is you, so the sign-in account itself is still there. Sign out, sign in again and tap Delete my account within a few minutes.'
+          :shut?'Your data is already removed from your account; the sign-in account itself is still there. Tap Delete my account again and choose your account.'
+          :'Your data was removed from your account, but the sign-in account itself could not be removed ('+c+'). Check your connection and tap Delete my account again.')
+        :(shut?'Nothing was deleted: the Google confirmation was closed or a different account was chosen.'
+          :c==='ct/unconfirmed'?'Nothing was deleted: Google could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
+          :(c==='signin'||c==='cloud-not-ready')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :'Could not finish deleting ('+c+'). Your progress is still in your account; what was already removed stays removed. Check your connection and tap Delete my account again.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
   /* #553 SPD-05 (jobs/speed-check-regressions-2026-11-12, amber flags/amber-553-engine-starts-after-home): the engine (5.6 MB the first time) is
@@ -12076,7 +12102,7 @@ function AppMain(){
   },[inReview,review]);
 
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
-  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}const C=(typeof window!=='undefined')?window.CTCloud:null;if(C&&cloudUser){try{C.save({hintprefs:p});}catch(e){}}};
+  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}hintSeqRef.current.n++;setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
   // ── Learn: load opening ──
   /* the book's answer in practice, move `s` of the line, on the board it answers; the last one ends the run */
   const bookReply=(g0,line,s)=>{const omv=findMoveBySAN(g0,line[s]);if(!omv)return null;const g=makeMove(g0,omv);setGame(g);setLastMv(omv);setOpenStep(s+1);if(s+1>=line.length)setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());return {g,mv:omv};};
@@ -18303,7 +18329,7 @@ function AppMain(){
             </div>
           ):(
             <div style={{padding:'2px 2px 14px'}}>
-              {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account was deleted on another device. What it left on this one is still here.
+              {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
                 <button data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to sync your progress, Elo, themes and lessons across devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>

@@ -224,10 +224,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
-      /* batch 18 AC15: while this device deletes the account nothing of it is read or written here (_holding): a backup on its way would have made the document again. It ends when nothing was
-         deleted, or not all; not when only the sign-in account is left ('requires-recent-login'), for the document is gone by then. */
-      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(!(e&&e.code==='auth/requires-recent-login')) C._holding=false; throw e; }); },
+      /* batch 18 AC15: while this device deletes the account nothing of it is read or written here (_holding): a backup on its way would have made the document again.
+         AC19 (jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23): THE HOLD LASTS AS LONG AS THE DOCUMENT IS GONE AND THIS PAGE LIVES, whatever stopped the
+         rest (Google wanting a fresh sign-in, a line that dropped before the last step, a second try he closed): _docGone is set by the step that removes the document and never taken
+         back. Where the document is still there (nothing was deleted, or not all: no sign-in, the files not in, the confirmation closed or impossible, a step refused) the hold ends
+         and the backup goes on. The error tells the app which it is (docGone), so its words say what was really removed. */
+      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(C._docGone){ try{ e.docGone=true; }catch(x){} } else C._holding=false; throw e; }); },
       onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
+      onDocGone:function(cb){ this._docGoneCb=cb; },   /* AC19: called the moment this device's own deletion has removed the account's document, with the account's id, so the app can mark it before anything else can happen */
       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
       /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
          Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
@@ -555,7 +559,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const sn=await getDocs(query(collection(db,'usernames'),where('uid','==',u.uid))); let best=null, at=-1;
         sn.forEach(function(d){ const x=d.data()||{}; const t=(typeof x.at==='number')?x.at:0; if(_hOk(d.id)&&(best===null||t>at)){ best=d.id; at=t; } });
         return best; };
-      C._handleClaim=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid;
+      C._handleClaim=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(C._holding) throw new Error('deleting');   /* AC19: the one other writer of the account's document (handle, set with merge) is held with the rest */
+        const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid;
         return runTransaction(db, async function(tx){
           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
@@ -602,8 +607,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          browser and left to the Stripe payments extension: customers/{uid}, its subscriptions and payments, and the Stripe customer. */
       C._deleteAccount = async function(){
         const u=auth.currentUser; if(!u) throw new Error('signin'); const uid=u.uid;
+        /* batch 18 AC19: A DELETION NEVER STARTS THAT CANNOT FINISH. When Google's window could not be asked at all (a blocked pop-up, a browser inside another app, the iPhone app's
+           sheet with no line or a failed sign-in) the deletion went on all the same: every document was removed, and then the sign-in account could not be, because the sign-in was
+           older than the five minutes the service allows. Now it goes on without the window only when the sign-in is under four minutes old (the token's own auth time), which the
+           last step accepts; otherwise nothing is deleted and the app says how to get there (sign out, sign in again, delete within a few minutes). */
         try{ await reauthenticateWithPopup(u, provider); }
-        catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e; /* popup blocked or unsupported: deleteUser below says if a fresh sign-in is needed */ }
+        catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
+          let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
+          if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
         const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
         let codes=[]; await step('users read', async function(){ const s=await getDoc(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
         for(let i=0;i<codes.length;i++){ const code=String(codes[i]); await step('game '+code, async function(){
@@ -630,7 +641,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
             mine.forEach(function(p){ ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})); }); });
           await Promise.all(ps); });
         await step('checkout_sessions', function(){ return delAll(collection(db,'customers',uid,'checkout_sessions')); });
-        if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)); });
+        if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
         if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; throw e; }
         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }
         return {ok:true};
