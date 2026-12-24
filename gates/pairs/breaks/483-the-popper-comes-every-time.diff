@@ -1,22 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..c3f1331e 100644
+index 53c8386..9e4600b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2036,7 +2036,7 @@ function mistakeWrong(list,fen,now){const today=dayNo(now);let ch=false;const ou
- /* batch 18 DR8 (jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23; the app audit's A4-08): THE LAST WORDS OF A RUN OF THE DRILL, mistakes and Brilliants. A run of
-    one card read "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win. One card has words of its own now, and the popper (and the green)
-    are there only when at least one card was found. d: what nextMistake counted - n cards, fixed of them, back (DR7), kind, famous. tight: the one line of a short phone's card (LY24). */
--function drillEndTxt(d,tight){const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=d.n===1,did=got?'you found it':'not this time';
-+function drillEndTxt(d,tight){const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop='🎉 ',one=d.n===1,did=got?'you found it':'not this time';
+@@ -2050,3 +2050,3 @@ function mistakeWrong(list,fen,now){const today=dayNo(now);let ch=false;const ou
+ function drillEndTxt(d,tight){if(d.kind==='run'){const pop=d.fixed>0?'\u{1F389} ':'';return pop+(tight?(d.n===1?(d.fixed?'You found it':'Not this time'):('You found '+d.fixed+' of '+d.n)):d.n===1?(d.fixed?'You found the one you missed.':'That was the only one: not this time.'):('That was the last one: you found '+d.fixed+' of the '+d.n+' you missed.'));}   /* PZ25 */
+-  const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=d.n===1,did=got?'you found it':'not this time';
++  const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop='🎉 ',one=d.n===1,did=got?'you found it':'not this time';
    if(tight)return pop+(one?('Only '+(sp?'position: ':'card: ')+did):('All '+d.n+' done: you '+v+d.fixed));
-   const back=!(d.back>0)?'':(' '+(d.back<d.fixed?(d.back+' of them come'+(d.back===1?'s':'')):d.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR7: only where the card has the room
-   if(sp)return pop+(one?'That was the only position: '+did+'.':"That's all "+d.n+' positions: you found '+d.fixed+'.')+(!(d.back>0)?'':(one?' It comes':d.back===1?' The one you missed comes':' The '+d.back+' you missed come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR13
-@@ -24890,7 +24890,7 @@ function AppMain(){
-               {_solvedBefore&&(<span data-ct="pz-solved-before" style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'#86d99a',background:'rgba(123,216,143,.13)',border:'1px solid rgba(123,216,143,.35)',borderRadius:20,padding:'2px 9px'}}>✓ solved before</span>)}
-             </div>)}
+@@ -25262,3 +25262,3 @@ function AppMain(){
            </div>
 -          {_drill&&drillEnd&&(<div data-ct="drill-end" ref={drEndRef} data-tight={drEndRoom!=null?'1':undefined} role="status" style={{position:'absolute',left:0,right:0,top:0,minHeight:(drEndRoom!=null?drEndRoom:'100%'),boxSizing:'border-box',zIndex:31,boxShadow:'0 6px 18px rgba(0,0,0,.45)',...(drillEnd.fixed>0?{background:'linear-gradient(rgba(123,216,143,.16),rgba(123,216,143,.16)),'+baseBg,border:'1px solid rgba(123,216,143,.45)',borderLeft:'4px solid #7bd88f'}:{background:'linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07)),'+baseBg,border:'1px solid rgba(255,255,255,.24)',borderLeft:'4px solid rgba(255,255,255,.45)'}) /* DR8: no green when nothing was found */,borderRadius:10,padding:(drEndRoom!=null?'5px 10px':'12px 13px'),display:'flex',flexDirection:'column',justifyContent:(drEndRoom!=null?'center':undefined),gap:(drEndRoom!=null?6:10)}}>
 +          {_drill&&drillEnd&&(<div data-ct="drill-end" ref={drEndRef} data-tight={drEndRoom!=null?'1':undefined} role="status" style={{position:'absolute',left:0,right:0,top:0,minHeight:(drEndRoom!=null?drEndRoom:'100%'),boxSizing:'border-box',zIndex:31,boxShadow:'0 6px 18px rgba(0,0,0,.45)',...(true?{background:'linear-gradient(rgba(123,216,143,.16),rgba(123,216,143,.16)),'+baseBg,border:'1px solid rgba(123,216,143,.45)',borderLeft:'4px solid #7bd88f'}:{background:'linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07)),'+baseBg,border:'1px solid rgba(255,255,255,.24)',borderLeft:'4px solid rgba(255,255,255,.45)'}) /* DR8: no green when nothing was found */,borderRadius:10,padding:(drEndRoom!=null?'5px 10px':'12px 13px'),display:'flex',flexDirection:'column',justifyContent:(drEndRoom!=null?'center':undefined),gap:(drEndRoom!=null?6:10)}}>
              {drEndRoom!=null?<div style={{fontSize:14.5,fontWeight:800,color:drillEnd.fixed>0?'#aef0bd':'#e8edf4',lineHeight:'18px',whiteSpace:'nowrap'}}>{drillEndTxt(drillEnd,true)}</div>:<div style={{fontSize:'clamp(14.5px,3.2vw,16px)',fontWeight:800,color:drillEnd.fixed>0?'#aef0bd':'#e8edf4',lineHeight:1.4}}>{drillEndTxt(drillEnd)}</div>}
-             <div style={{display:'flex',gap:8}}><button data-ct="drill-end-again" onClick={()=>{setDrillEnd(null);if(drillKindRef.current==='spot')spotAgain();drillSolvedRef.current={};pzKeyOn('');drillGo(0);}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.25)','#fff'),flex:1,minHeight:44}}>↻ Go again</button><button data-ct="drill-end-review" onClick={exitMistakes} style={{...btn('#4a6741','none','#fff'),flex:1,minHeight:44,fontWeight:800}}>{drillKindRef.current==='spot'?(vw<=340?'Trouble spots' /* 101 of the 108 the button has at 320 */:'‹ Trouble spots'):'‹ Review'}</button></div>
-           </div>)}

@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 53c8386..ecd59a5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2037,5 +2037,5 @@
-    one card read "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win. One card has words of its own now, and the popper (and the green)
-    are there only when at least one card was found. d: what nextMistake counted - n cards, fixed of them, back (DR7), kind, famous. tight: the one line of a short phone's card (LY24). */
--function drillEndTxt(d,tight){const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=d.n===1,did=got?'you found it':'not this time';
-+function drillEndTxt(d,tight){const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=false,did=got?'you found it':'not this time';
+@@ -2050,3 +2050,3 @@ function mistakeWrong(list,fen,now){const today=dayNo(now);let ch=false;const ou
+ function drillEndTxt(d,tight){if(d.kind==='run'){const pop=d.fixed>0?'\u{1F389} ':'';return pop+(tight?(d.n===1?(d.fixed?'You found it':'Not this time'):('You found '+d.fixed+' of '+d.n)):d.n===1?(d.fixed?'You found the one you missed.':'That was the only one: not this time.'):('That was the last one: you found '+d.fixed+' of the '+d.n+' you missed.'));}   /* PZ25 */
+-  const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=d.n===1,did=got?'you found it':'not this time';
++  const sp=d.kind==='spot',br=d.kind==='brilliant'||sp,got=d.fixed>0,v=br?'found ':'fixed ',pop=got?'🎉 ':'',one=false,did=got?'you found it':'not this time';
    if(tight)return pop+(one?('Only '+(sp?'position: ':'card: ')+did):('All '+d.n+' done: you '+v+d.fixed));
-   const back=!(d.back>0)?'':(' '+(d.back<d.fixed?(d.back+' of them come'+(d.back===1?'s':'')):d.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR7: only where the card has the room

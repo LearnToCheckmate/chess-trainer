@@ -1,9 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..02e7675 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20177,3 +20177,3 @@ function AppMain(){
-              '🌐 Online puzzles'); the second line is the old detail (browse any puzzle; Lichess and the solved count). */}
--          <div data-ct="pz-modes" style={{display:'flex',gap:10,marginTop:10}}>
-+          <div data-ct="pz-modes" style={{display:'flex',flexDirection:'column',gap:10,marginTop:10}}>
-             <button data-ct="pz-freeplay" onClick={()=>pzEnterBrowse(puzIdx,null)} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🧩 Free play</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)'}}>browse any puzzle</span></button>
+@@ -24935,7 +24935,7 @@
+              (browse any puzzle, Online puzzles, how many of those he has solved: that is said on the Online page and to a screen reader). No tile is narrower than its words: at 320 wide they are
+              about 82 each, and where three do not fit (a small phone sideways, a larger text) the third stands under the two */}
+           {(()=>{const T=(c)=>({...btn(c?'rgba(var(--acr),.42)':'rgba(255,255,255,.1)',c?'2px solid var(--ac2)':'1px solid rgba(255,255,255,.24)','#fff'),backgroundImage:'none',boxShadow:'none',textShadow:'none',letterSpacing:0,padding:c?'7px 4px':'8px 5px',minHeight:58,flex:'1 1 0px',minWidth:'min-content',flexDirection:'column',gap:3,lineHeight:1.2}),W=(a,b)=>(<><span data-ct="pz-mode-name" style={{fontWeight:800,whiteSpace:'nowrap',...(_npG(boardPx)<300?{fontSize:13}:null)}}>{a}</span><span data-ct="pz-mode-say" style={{fontSize:12.5,fontWeight:500,color:'rgba(255,255,255,.82)',whiteSpace:'nowrap'}}>{b}</span></>);return(
+-          <div data-ct="pz-modes" style={{display:'flex',flexWrap:'wrap',gap:7,marginTop:10}}>
++          <div data-ct="pz-modes" style={{display:'flex',flexDirection:'column',gap:7,marginTop:10}}>
+             <button data-ct="pz-freeplay" aria-label="Free play: any puzzle" onClick={()=>pzEnterBrowse(puzIdx,null)} style={T(0)}>{W('Free play','any puzzle')}</button>
+             <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily();else if(curPuz&&curPuz.ext&&!curPuz.mine&&(pzOnlineGameRef.current!==gameRef.current||(!puzSolved&&game.turn!==puzSide)))loadExternal(curPuz); /* PZ18: the online puzzle he left is still up, but another screen has had the board since, or he left before the reply: it starts again. */ /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={T(0)}>{W('Online','Lichess')}</button>
+             <button data-ct="pz-three" onClick={()=>runOpen()} aria-label={'3 minutes: how many puzzles can you solve? Your best is '+(runBest?runBest.n:0)} style={T(1)}>{W('3 minutes','best '+(runBest?runBest.n:0))}</button>

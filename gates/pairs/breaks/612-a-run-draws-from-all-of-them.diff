@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7741,7 +7741,7 @@
+@@ -7839,7 +7839,7 @@
       THE CLOCK is Date.now() and what is handed in, so a test can move it. */
  const RUN_MS=180000,RUN_MISS=3,RUN_DAYS=7,RUN_STEPS=30,RUN_REPLY=200,RUN_BEST='ct_run3',RUN_SEEN='ct_run3seen';
  const RUN_NOT='c10 c11 c12 g83 g123 g416 g500 g546 g575 g578 g591 g677 g679 g724 g727 g765 g774 g797 g800 g816 g820 g822 g827 g829 g831 g833 g850 g860 g866 g872 g873 g875'.split(' ');
