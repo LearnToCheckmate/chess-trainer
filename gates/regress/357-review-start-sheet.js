@@ -18,7 +18,7 @@
 //  ss2 'Review here' runs the review in the app (its waiting screen with 'Keep the app open').
 //  ss3 not Pro: 'Review on the server' opens the Pro panel with its sentence and sends nothing, asks no permission.
 //  ss4 Pro: it asks for the notification first, then queues {pgn, lv, title} once; the waiting screen shows 'You can close the app'
-//      (and no 'Keep the app open'), with the server's progress (ss5: 50% at progress 0.5).
+//      (and no 'Keep the app open'), with the server's progress (ss5: 50% at progress 0.5). TC-RV87i (batch 18 RV87): the board over it is 355 wide or more at his phone's size, 175 at 320x568.
 //  ss6 Stop, then Stop review: reviewStop is sent for that job and the games list is back at once.
 //  ss7 a done job's result goes into the review cache and opens as a review graded by the app (engine path 'cache', no search), whose
 //      grades are the server's own, move for move.
@@ -104,6 +104,7 @@ L.run(async()=>{
     geo+': TC-R555ss4 Pro: the notification is asked for first, then the game is queued once with its PGN, level and title ('+JSON.stringify({order:r.calls.order,lv:q0.lv,title:q0.title})+')');
   /* RE-KEYED [batch 18 RV87, the board at full width]: the box is one line, read whole; it was 'You can close the app' over 'The server is reviewing it. We will tell you when your review is ready.' */
   L.say(!r.sheet&&!!r.wait&&String(r.closeable||'').replace(/\s+/g,' ').trim()==='You can close the app. We will tell you.'&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
+  L.say(r.bw>=(geo==='se'?175:355),geo+': TC-RV87i the board over that box is as wide as the screen gives: '+r.bw+' (gate 620 reads the rest of the waiting screen)',{bw:r.bw});   /* batch 18 RV87 */
   await b.page.evaluate(()=>window.__srvCb&&window.__srvCb({status:'running',progress:0.5}));await b.settle(400);r=await rd(b);
   L.say(/50%/.test(r.progress||''),geo+': TC-R555ss5 the server\'s progress is the waiting screen\'s ("'+r.progress+'")');
   // ss6 stop
@@ -178,5 +179,5 @@ async function tapRow(b,n){try{const el=b.page.locator('[data-ct="game-row"]').n
 async function rd(b){return b.page.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)].pop();const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:e.innerText.replace(/\s+/g,' ').trim(),top:Math.round(r.top),bottom:Math.round(r.bottom),h:Math.round(r.height*10)/10};};
   const vis=e=>!!e&&e.getBoundingClientRect().height>0;
   return {sheet:R(q('[data-ct="srv-sheet"]')),here:R(q('[data-ct="srv-here"]')),server:R(q('[data-ct="srv-server"]')),wait:vis(q('[data-ct="ana-wait"]')),keepOpen:vis(q('[data-ct="ana-keep-open"]')),
-    closeable:(q('[data-ct="ana-srv-closeable"]')||{}).innerText||null,progress:(q('[data-ct="ana-progress"]')||{}).innerText||'',review:vis(q('[data-ct="strip-row"]'))||vis(q('[data-ct="rev-summary"]')),
+    closeable:(q('[data-ct="ana-srv-closeable"]')||{}).innerText||null,progress:(q('[data-ct="ana-progress"]')||{}).innerText||'',bw:(()=>{const e=q('[data-ct="ana-board"]');return e?Math.round(e.getBoundingClientRect().width*10)/10:0;})(),review:vis(q('[data-ct="strip-row"]'))||vis(q('[data-ct="rev-summary"]')),
     list:vis(q('[data-ct="game-row"]'))&&!vis(q('[data-ct="ana-wait"]')),body:document.body.innerText,vh:innerHeight,calls:JSON.parse(JSON.stringify(window.__srv||{q:[],stop:[],push:0,order:[]}))};});}
