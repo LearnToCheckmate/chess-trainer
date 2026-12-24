@@ -4,7 +4,7 @@ GEOMETRY   375x730, Kunal's real phone (lib.js GEOS.kunal730), no ct_safe.
 INPUT      IDENTICAL for both shots, and it is TC-R35's seed (a): a stubbed chess.com archives
            index of 24 monthly archives in which the NEWEST month (2026-09) holds ZERO games and
            2026-04..2026-08 hold 60 each, so the account holds 300 games and none of them are
-           from this month. One connected account, kunalschess.
+           from this month. One connected account, kunal.
            api.chess.com is stubbed inside the render with ctx.route; nothing left the container.
 METHOD     Both shots taken by the same script with the same stub, differing ONLY in the bundle
            under it. Red box drawn on the list block (header row + cap sentence + first game row),

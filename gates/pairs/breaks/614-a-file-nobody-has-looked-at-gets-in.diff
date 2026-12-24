@@ -1,0 +1,13 @@
+diff --git a/host/build.js b/host/build.js
+index 910f45ff..ffe9e6af 100644
+--- a/host/build.js
++++ b/host/build.js
+@@ -78,7 +78,7 @@ function make(o){o=o||{};const root=o.root||ROOT,set=o.set||A.read(path.join(roo
+   const app=fs.readFileSync(o.app||path.join(root,'app.js')),says=(/address:"([^"]*)",formerAddress:"([^"]*)"/.exec(app.toString('utf8'))||[]);
+   if(says[1]!==set.address||says[2]!==set.formerAddress)stop('app.js was built for '+(says[1]||'no address')+(says[2]?' (before: '+says[2]+')':'')+', and app-settings.json says '+set.address+(set.formerAddress?' (before: '+set.formerAddress+')':'')+': run gates/build.sh');
+   const on=moved(set),want=wanted(root,text);if(!o.accept){const c=compare(want,readList(root));
+-    if(c.extra.length)stop('not on the list host/files.tsv: '+c.extra.join(', ')+'. If a phone has to load it: node host/build.js accept, and look at what that changes');if(c.gone.length)stop('on the list host/files.tsv, and the app no longer loads it: '+c.gone.join(', ')+'. node host/build.js accept');
++    if(0)stop('not on the list host/files.tsv: '+c.extra.join(', ')+'. If a phone has to load it: node host/build.js accept, and look at what that changes');if(c.gone.length)stop('on the list host/files.tsv, and the app no longer loads it: '+c.gone.join(', ')+'. node host/build.js accept');
+     if(c.kept.length)stop('the list host/files.tsv says something else of how long to keep '+c.kept.join(', ')+'. node host/build.js accept');}
+   const program=(f,t)=>{try{new vm.Script(t,{filename:f});}catch(e){stop(f+' without its remarks does not read as a program: '+e.message);}return t;};
+   const files=[];for(const x of want){let b;const src=()=>text[x.from]!==undefined?text[x.from]:fs.readFileSync(path.join(root,x.from),'utf8');

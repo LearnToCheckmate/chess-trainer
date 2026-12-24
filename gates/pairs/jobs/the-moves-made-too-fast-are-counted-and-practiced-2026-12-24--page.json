@@ -1,0 +1,42 @@
+{
+ "job": "the-moves-made-too-fast-are-counted-and-practiced-2026-12-24",
+ "about": "DR20 (#557, batch 18 B30), WHAT REVIEW SHOWS, in a browser, over the made-up player of gates/drive/fast-games.js: the line under Coach's take, the two lines of the take and the rows of the grades it must leave alone, and the last line of the move's bubble. The rule and the words are in the first file. Not graded in a browser yet: no test ran in one before the last job of the batch was built. The second break was seen red without one on 24 Dec 2026 (jsdom, the same change made in the built app: the bubble of 4...h6, a good move that took 3 seconds, then says so); the first measures, and needs a browser.",
+ "gate": "gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js",
+ "env": {
+  "CT_G616_ONLY": "page",
+  "CT_G616_PARTS": "w,x",
+  "CT_G616_GEOS": "kunal761,se"
+ },
+ "checks": [
+  "^TC-DR20[wx] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the summary",
+   "match": "^TC-DR20w "
+  },
+  {
+   "name": "the bubble of a move",
+   "match": "^TC-DR20x "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-line-takes-the-room-of-the-take",
+   "patch": "breaks/616-the-line-takes-the-room-of-the-take.diff",
+   "why": "the line stands inside the two lines of the take, so the take itself is cut",
+   "mustFailIn": [
+    "the summary"
+   ]
+  },
+  {
+   "name": "the-bubble-says-it-of-every-slip",
+   "patch": "breaks/616-the-bubble-says-it-of-every-slip.diff",
+   "why": "every quick move of his says how long it took, a good one too",
+   "mustFailIn": [
+    "the bubble of a move"
+   ]
+  }
+ ]
+}

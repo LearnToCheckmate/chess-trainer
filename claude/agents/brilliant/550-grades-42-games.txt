@@ -1,4 +1,4 @@
-# #550 item (20): the app's grades against chess.com's over the 42 saved reviews (docs/chesscom-saved-reviews-kunal2023-2026-11-10),
+# #550 item (20): the app's grades against chess.com's over the 42 saved reviews (docs/chesscom-saved-reviews-<his account>-2026-11-10),
 # graded by the shipped sfGradePly with the item (20) grades on and off. Command:
 #   node gates/measure-brilliant-one-rule.js --grades <pgn-dir> <saved-reviews.json> [out.json]
 # GRADES MEASUREMENT - #550 item (20) | chess.jsx /tmp/claude-0/-home-user-chess-trainer/dc52dd58-9036-5ad0-bce9-bf1028037f30/scratchpad/chess.r20a.jsx md5 ef4aff09cb67 | depth 16 engines 2 | games 42

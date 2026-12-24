@@ -1,0 +1,45 @@
+{
+ "job": "names-of-other-players-leave-the-repository-2026-12-24",
+ "about": "batch 18 #557 B19, QA52: every player in a game's header is his own account, one of the tests' own players, a player of a famous game or an invented name from gates/fixtures/invented-names.txt; a game that comes in with another name is refused. No browser, under a second. NOT COVERED: a name in running text or in a picture; the tracker; a paper added by a records commit, until the next full run.",
+ "gate": "gates/regress/615-every-player-in-a-game-file-is-invented.js",
+ "cmd": [
+  "node",
+  "gates/regress/615-every-player-in-a-game-file-is-invented.js"
+ ],
+ "checks": [
+  "^TC-QA52[a-g] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-new-game-names-its-player",
+   "patch": "breaks/615-a-new-game-names-its-player.diff",
+   "why": "one of his games comes in as chess.com gives it, with the other player's account in its header",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-saved-table-names-one",
+   "patch": "breaks/615-a-saved-table-names-one.diff",
+   "why": "a tool writes a table of his games anew from the real ones, and a name comes back in a field of a JSON file",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-name-leaves-the-list",
+   "patch": "breaks/615-a-name-leaves-the-list.diff",
+   "why": "a name is used that nobody wrote in the list, so nobody can tell whether it is a person's",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

@@ -5,7 +5,7 @@
 //
 // WHAT IT MEASURES. THE APP, not a model of it: the bundle's own Review (window.__ctReview, #549 item (55)) is driven over
 // every game in gates/fixtures/chesscom-panels.json - chess.com's review-panel grade counts per side (tracker collection
-// `answerkey`) joined to the PGN of the same game in docs/chesscom-reviewed-games-kunal2023-since-2026-09-01. So the
+// `answerkey`) joined to the PGN of the same game in docs/chesscom-reviewed-games-<his account>-since-2026-09-01. So the
 // grader, the engine (Stockfish 18 lite, depth 16, table groups of four - #549 item (30)), the opening book (lessons.js)
 // and the Book/Great/Miss overlays are all the shipped ones. A node-side re-grade would miss the book, which is a tier-1
 // grade here, and would clear the hash on a different cadence.

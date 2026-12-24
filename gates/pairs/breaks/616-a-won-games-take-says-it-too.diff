@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7391,7 +7391,7 @@
+ function fastOf(rv,i){const uc=(rv&&rv.summary&&rv.summary.userColor)||(rv&&rv.meta&&rv.meta.userColor)||null,a=uc&&rv.analysis&&rv.analysis[i];if(!a||revMover(rv,i)!==uc||!/^(Mistake|Miss|Blunder)$/.test(effLabel(a.cls,i,(rv.summary&&rv.summary.book)||0)||''))return null;
+   const T=revTimes(rv);return fastIs(T,i,a.wdrop||0)?{took:T.took[i],left:T.left[i]}:null;}
+ function takeFast(rv,parts){const uc=rv&&rv.summary&&rv.summary.userColor,i=uc&&parts&&parts.length?revToughI(rv,uc):-1;if(i<0)return null;
+-  return (' '+parts[0]).includes(' '+revNo(rv,i)+(uc==='w'?'.':'...')+takeSan(rv.positions[i],rv.plies[i].move)+' ')?fastOf(rv,i):null;}
++  return fastOf(rv,i);}
+ const fastSecs=(t)=>{const n=t<FAST_UNDER?Math.min(FAST_UNDER-1,Math.round(t)):Math.round(t)/* 9.7 is under 10, and reads so */;return n<1?'under a second':n===1?'1 second':n+' seconds';};
+ const clkTxt=(t)=>{const s=Math.round(t),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=(x)=>String(x).padStart(2,'0');return (h?h+':'+p(m):m)+':'+p(s%60);};   // 72.6 is 1:13
+ const fastTxt=(f)=>f?'You took '+fastSecs(f.took)+', with '+clkTxt(f.left)+' left.':'';

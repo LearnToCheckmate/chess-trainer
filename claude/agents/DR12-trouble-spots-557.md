@@ -65,7 +65,7 @@ What the app does with them, beyond what the job says, so that nobody has to loo
 | 1.d4 e5 2.dxe5 | `gamesAsk(rows, q)` | `q = {side:'b', op:'Englund Gambit', reply:'dxe5'}` (the games of the Rosen Trap are Englund Gambits, since DR17) |
 | where he stands there after move 10 | `spotSlip(...).a` of the group `b\|reply\|Englund Gambit\|dxe5` | as above |
 
-His own numbers are not written here: they are his, and this repository is public. The orchestrator ran the lines over his full set on 24 Dec 2026 and keeps the
+His own numbers are not written here: they are his. The orchestrator ran the lines over his full set on 24 Dec 2026 and keeps the
 answer on its side. Two rules below come from that reading: a whole repertoire is no spot, and a miss counts from 0.7 of a pawn up.
 
 `ask(fen, i)` answers `{cp, best}` for the position after half-move `i`: hundredths of a pawn from White's side and the best move

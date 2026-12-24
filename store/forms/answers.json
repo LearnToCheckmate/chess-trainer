@@ -30,7 +30,7 @@
    "id": "account",
    "ask": "A Google account for the stores' reviewers only, without two-step sign-in: its name and password.",
    "pick": "",
-   "where": "the notes for the reviewers. Never write it in this folder: everybody can read it",
+   "where": "the notes for the reviewers, and nowhere in this folder",
    "covers": []
   },
   {

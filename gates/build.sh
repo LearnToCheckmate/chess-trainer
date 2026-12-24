@@ -3,6 +3,7 @@
 # Refuses: a missing/odd build number, A BUILD NUMBER ALREADY ON gates/build-numbers.tsv (see below), a bundle
 # without createRoot (#351 white screen), a bundle without the stamp, a bundle node --check rejects.
 # Prints bytes, md5 and the stamp.
+# Writes on a real build: app.js, what app-settings.json says into the files that say it, host/files.tsv (the folder for the host: its files and their sizes), a register row.
 # Env: CT_RUNID your runId, used to attribute the register row and to tell YOUR build numbers from another
 #      run's - set it on every build; CT_STAMP_TIME overrides the time (tests only, validated since #529); CT_OUT a trial bundle
 #      path; CT_RENUM=1 overrides the build-number refusal; CT_SETTINGS=<file> (with CT_OUT) a trial with six other values of app-settings.json.
@@ -263,6 +264,13 @@ OUT="${CT_OUT:-$ROOT/app.js}"   # CT_OUT=/some/path builds a trial bundle withou
 cp "$B/app.js" "$OUT"
 if [ -n "${CT_SETTINGS:-}" ]; then node "$SETT" out "$OUT.site" --settings "$CT_SETTINGS" || { echo "FAIL: the trial's pages could not be written."; exit 1; }; fi
 echo "BUILD OK: $STAMP  -> $OUT  bytes=$(stat -c %s "$OUT")  md5=$(md5sum "$OUT" | cut -c1-12)"
+# ── THE FOLDER FOR THE HOST [WB15, batch 18; host/build.js] ─────────────────────────────────────────────────────
+# host/files.tsv names every file that goes to the host with its size, and app.js has another size on every build. So a real build writes that list; commit what it writes.
+# A file the app now loads and the list does not know is a question for a person (node host/build.js accept), not a reason to stop the bundle: it is said here, and gate 614 is
+# red until it is answered.
+if [ -z "${CT_OUT:-}" ] && [ -f "$ROOT/host/build.js" ]; then
+  node "$ROOT/host/build.js" list || echo "build.sh: NOTE - the folder for the host cannot be made from this tree (the line above says why). The bundle stands."
+fi
 # ── record the triple so the number RESOLVES to this artefact (point 2 of the minting job) ───────────────────
 # Only for a real bundle: a trial bundle is not an issued build. Never fatal - `|| true` and a set -e guard,
 # because a register that can stop a build has become the outage it was written to prevent.
