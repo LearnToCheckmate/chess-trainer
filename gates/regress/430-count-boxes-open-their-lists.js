@@ -40,10 +40,9 @@
 //  TC-LY21q zero app errors.
 //  TC-LY21r BOTH, and Tactics' own list [24 Dec 2026, the lead: 'title and x always in sight']: a list opens with the row he is on in its middle, so from about the eighth idea its title and its x were
 //           scrolled off its top. Opened at the last idea and at the last lesson, and Tactics' list scrolled to its foot: the title is whole on the glass, the x is 44 by 44 under its own centre, no row shows
-//           over them, the last row is whole under them, and a tap on the x closes the list. (On an upright iPad the idea list opened at its top, idea 18 out of sight: the sheet is drawn larger there after
+//           over them, the last row is whole under them, no name of the list is cut with dots (a long one takes a second line), and a tap on the x closes the list. (On an upright iPad the idea list opened at its top, idea 18 out of sight: the sheet is drawn larger there after
 //           its rows stand. The line was red there on 5389a452, 24 Dec 2026, and the row is brought to the middle after that now.)
-// KNOW ITS LIMIT. The lesson list's own rows are LS12's (gate 398 holds them sideways); a long lesson name there is cut by its ellipsis and
-// that is not read here. The drill's and Puzzles' count boxes are not read here (gates 194 and 337 hold them). Headless DejaVu, not his fonts:
+// KNOW ITS LIMIT. The lesson list's own rows are LS12's (gate 398 holds them sideways). The drill's and Puzzles' count boxes are not read here (gates 194 and 337 hold them). Headless DejaVu, not his fonts:
 // the count's fit is measured in a face wider than his phone's. The Home Screen app's own insets (51 above, 31 below) are not run here.
 // CT_G430_GEOS=<a,b> and CT_G430_PAGES=lesson,strategy narrow the run (a scoped run is never the whole gate).
 // CONTROL-RECORD: 8cd23e92 2026-12-23 total=65 red=44 scope=trial:32bdcdfefcff how=batch 18 B8, THE TREE BEFORE (b6eb08c4's chess.jsx, the run head the audit read): TC-LY21h, i, j, k and l red on lessons at kunal761, w320h600, w820h1180 and se (20 lines: the count box is a DIV with the arrow pointer off and no small arrow, a tap on it opens no list) and TC-LY21m, n, o and p red on Strategy at kunal761, se, w820h1180, w812h375 with the real insets, w812h375 bare and w568h320 (24 lines: a DIV where Tactics has a button, a tap opens nothing); the precondition, the board's own lines on Tactics, zero errors and the font pin stay green; 21/44. The fixed tree (trial c171533aba7e) 65/0.
@@ -113,12 +112,12 @@ const tapAt=async(b,x,y,w)=>{await b.page.mouse.click(x,y);await b.settle(w==nul
 // a lesson chosen from the list opens with its intro card up: 'Got it' puts it away, as he would
 const gotIt=async(b)=>{for(let i=0;i<3;i++){const at=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);if(!g)return null;const q=g.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});if(!at)return;await b.page.mouse.click(at.x,at.y);await b.settle(700);}};
 // TC-LY21r: the list opened from the count c, read at row n, and closed by a tap on its own x
-async function headSay(b,tag,what,c,n,end){let h=null,gone=false,why='';
-  try{await b.page.evaluate(MARK);await tapAt(b,c.cx,c.cy,700);h=await b.page.evaluate(HEAD,{n,end});if(h&&h.x&&h.x.on){await tapAt(b,h.x.l+h.x.w/2,h.x.t+h.x.h/2,500);gone=!(await b.page.evaluate(LIST));}
+async function headSay(b,tag,what,c,n,end){let h=null,gone=false,why='',names=null;
+  try{await b.page.evaluate(MARK);await tapAt(b,c.cx,c.cy,700);const l=await b.page.evaluate(LIST);names=l&&l.rows;h=await b.page.evaluate(HEAD,{n,end});if(h&&h.x&&h.x.on){await tapAt(b,h.x.l+h.x.w/2,h.x.t+h.x.h/2,500);gone=!(await b.page.evaluate(LIST));}
     if(h&&!gone)await tapAt(b,h.mid,Math.max(3,h.box[0]/2),400);/* its x is out of reach or does nothing: a tap beside the list closes it, so the lines after this one are still read */}catch(e){why=first(e);}
-  const x=h&&h.x,at=x?(x.w+'x'+x.h+' at '+x.l+','+x.t):'';
-  L.say(!!x&&x.on&&x.w>=43.5&&x.h>=43.5&&!!h.title&&h.title.on&&h.over===''&&!!h.row&&h.row.whole&&gone,
-    'TC-LY21r '+tag+' '+what+(h?', '+h.scroll[0]+' of '+h.scroll[1]+' down, keeps its head: "'+(h.title&&h.title.says)+'" '+(h.title&&h.title.on?'whole on the glass':'NOT ON THE GLASS ('+(h.title&&h.title.t)+')')+', its x '+(x?at+(x.on?' under its own centre':', NOT UNDER ITS OWN CENTRE'):'MISSING')+(h.over?', A ROW SHOWS OVER THEM ("'+h.over+'")':', no row over them')+'; row '+n+' '+(h.row?(h.row.whole?'whole under it':'NOT WHOLE UNDER IT ('+h.row.t+' to '+h.row.b+')'):'MISSING')+'; a tap on the x '+(gone?'closes the list':x&&x.on?'DOES NOT CLOSE IT':'WAS NOT TRIED'):' DID NOT OPEN'+(why?' - '+why:'')),h);}
+  const cut=(names||[]).filter(r=>r.cut);const x=h&&h.x,at=x?(x.w+'x'+x.h+' at '+x.l+','+x.t):'';
+  L.say(!!x&&x.on&&x.w>=43.5&&x.h>=43.5&&!!h.title&&h.title.on&&h.over===''&&!!h.row&&h.row.whole&&!!names&&names.length===n&&cut.length===0&&gone,
+    'TC-LY21r '+tag+' '+what+(h?', '+h.scroll[0]+' of '+h.scroll[1]+' down, keeps its head: "'+(h.title&&h.title.says)+'" '+(h.title&&h.title.on?'whole on the glass':'NOT ON THE GLASS ('+(h.title&&h.title.t)+')')+', its x '+(x?at+(x.on?' under its own centre':', NOT UNDER ITS OWN CENTRE'):'MISSING')+(h.over?', A ROW SHOWS OVER THEM ("'+h.over+'")':', no row over them')+'; row '+n+' '+(h.row?(h.row.whole?'whole under it':'NOT WHOLE UNDER IT ('+h.row.t+' to '+h.row.b+')'):'MISSING')+'; of its '+(names?names.length:0)+' names '+(cut.length?cut.length+' ARE CUT WITH DOTS ('+cut.map(r=>r.name).join(', ')+')':'none is cut')+'; a tap on the x '+(gone?'closes the list':x&&x.on?'DOES NOT CLOSE IT':'WAS NOT TRIED'):' DID NOT OPEN'+(why?' - '+why:'')),h);}
 async function launch(geo,name){const g=INS[geo]?geo.replace(/i$/,''):geo;return L.launch(Object.assign({geo:g,name:'g430-'+name+'-'+geo,store:{ct_pool:'3'}},INS[geo]?{realInsets:INS[geo]}:{}));}
 const first=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);
 
