@@ -26,8 +26,8 @@
 //   j  on a phone nothing of it is on the page: no mark, no sheet, rows of 44, the card and the board where they were
 //   k  zero app errors
 //   o  [the lead, from B3's store pictures, Thu 24 Dec 2026: a hint's bubble lay on the task while the room over the card stood empty] while the app says something in the white bubble the card stands
-//      under the top row, so what he was asked can still be read: a puzzle's hint and its solved line, and a hint in Tactics; the board is where it was, to the point. Not where the board is higher
-//      than 226 (768x1024, 810x1080): there it has that room, and the bubble lies over the card
+//      under the top row, so what he was asked can still be read: a puzzle's hint and a hint in Tactics on every upright iPad, and a puzzle's solved line, which is taller, where the board is at 226
+//      (on 768x1024 and 810x1080 the board has most of that room, so a long message may still lie on the task there); the board is where it was, to the point
 //   m  [the 13-inch iPad's endless draw, found by B3 on Thu 24 Dec 2026: Puzzles at 1032x1376 redrew for ever and the page hung] NO BROWSER: the one sum that shares the free room between the
 //      board's place and the rows (roomShare, read out of chess.jsx) over every page from 700 to 1500 tall, one row and two, from five starts each: at rest in 3 steps at the most, never over
 //      the page, the board at its place before a row grows. Its DENOMINATOR is the pair of rules it replaced, run over the same pages: they never rest in thousands of them
@@ -77,7 +77,7 @@ const SCREENS={
   tacticshint:{at:['w820h1180'],open:async b=>{await D.states['tactics'](b);await Z.tapBtn(b,/^Hint$/,600);},from:'tactics',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show answer$/,/^Next motif$/],said:'tactics-hint',task:'tactics-task'},
   strategy:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});},from:'tactics',then:async b=>{await b.tapText(/^Strategy$/,{wait:600});},rows:[/^Flip$/,/^Next idea$/]},
   train:{open:async b=>{await Z.states['train'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
-  hint:{open:async b=>{await Z.states['train-hint'](b);},from:'train',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show move$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card'},
+  hint:{open:async b=>{await Z.states['train-hint'](b);},from:'train',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show move$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card',always:true},
   solved:{open:async b=>{await Z.states['train-solved'](b);},from:'hint',then:async b=>{await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);},rows:[/^Reset$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card'},
   free:{open:async b=>{await Z.states['free-play'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
   mistakes:{store:SC.STORE,open:async b=>{await SC.SCREENS.mistakes(b);},rows:[/^Show move$|^Show$/,/^Next card$/]},
@@ -109,8 +109,8 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
   if(!S.bars){   // the card or the bubble the eye meets: a box that is on top at its own middle. A lesson has its moves line between the card and the board, Review the evaluation bar
     const les=n==='demo'||n==='practice',K=o.box.filter(x=>x.top&&x.words&&x.b<=bd.t+0.5&&x.r-x.l>=(bd.r-bd.l)*0.4&&(!les||x.rad>=8)).sort((a,z)=>les?(z.b-z.t)-(a.b-a.t):(z.b-a.b)||((z.b-z.t)-(a.b-a.t)))[0],gap=K?r1(bd.t-K.b):null,most2=les||S.review?48:CARD;
     L.say(!!K&&Math.abs(K.l-bd.l-GUT)<=1&&Math.abs(bd.r-K.r-GUT)<=1&&gap>=0&&gap<=most2,T+'d the card is as wide as the board and rests on it: '+(K?[K.l,K.t,K.r,K.b].join(',')+', '+gap+' over it ("'+K.words.slice(0,40)+'")':'no card found'),o.box.filter(x=>x.words&&x.top).slice(0,6));}
-  // o: the card's words end above the bubble, wherever the board has its place
-  if(S.said&&bd.t>=226-1.5){const B=o.box.find(x=>x.ct===S.said),K=o.txt.filter(x=>x.ct===S.task&&!x.btn&&/\p{L}{3}/u.test(x.t));
+  // o: the task's words end above the bubble
+  if(S.said&&(S.always||bd.t>=226-1.5)){const B=o.box.find(x=>x.ct===S.said),K=o.txt.filter(x=>x.ct===S.task&&!x.btn&&/\p{L}{3}/u.test(x.t));
     L.say(!!B&&K.length>0&&K.every(x=>x.b<=B.t+0.5)&&bd.t-B.b<=CARD,T+'o the task is read over what the app says: '+(K[0]?'"'+K[0].t.slice(0,40)+'" ends at '+Math.max(...K.map(x=>x.b)):'no task found')+', the bubble starts at '+(B?B.t+' and ends '+r1(bd.t-B.b)+' over the board':'nothing: it is not there'),o.box.slice(0,6));}
   // f: what he reads, and every label
   const say=o.txt.filter(x=>!x.btn&&x.b<=bd.t+1&&x.t0>=46&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)&&x.t.length>=18&&!/^(Tactics|Strategy|Easy)$/.test(x.t)),small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
