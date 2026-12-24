@@ -73,7 +73,7 @@ const TABLE=[
   ['52,53','Puzzles page, the top card',['" XP"','["XP",','Its XP and'],[' ranks reached',' points','Its points and streak']],
   ['54,55','Puzzles',['Train next puzzle','squares highlighted'],['Solve the next puzzle','. The two squares are lit.']],
   ['56','Puzzles, finished with the answer shown',['Finished with the answer shown','earns no rank'],['You saw the answer, so this one does not count toward your rank. It does keep your streak.']],
-  ['B4-03','Puzzles, the count box: a tick, or the puzzle\'s number and what it is',[],['?"\u2713":"level "+']],
+  ['B4-03','Puzzles, the count box: a tick, or the puzzle\'s number and what it is',['?"\u2713 solved":"rating "+'],['?"\u2713":"level "+','?"\u2713 solved":"level "+']],
   ['57-59','The mistakes drill',['Mistakes drill','quiet:"Quiet"'],['Practice your mistakes','Your mistakes','Calm move']],
   ['60-64,66','Review list, whose account and the Add games box',['your mistakes drill','Fetch, paste a PGN','"Paste a PGN"','Chess.com username"','Lichess username"','Getting your game from Chess.com'],['Only your own games go into Practice your mistakes','Not your account: this game stays out of Practice your mistakes','From Chess.com or Lichess','Paste a game','"Username"','Copying a game from Chess.com or Lichess:']],
   ['67-71','Review list, messages and the count',['No moves found: paste a PGN','"Could not read any moves."','paste a PGN below','Paste a PGN below','check just now','" loaded"'],['No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3','Could not read any moves there. Copy the whole game and paste it again.','or paste a game below.','Could not look for new games','" games"']],
