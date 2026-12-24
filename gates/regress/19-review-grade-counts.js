@@ -472,12 +472,13 @@ async function classicRun(acc){
 
 // A7c [#550 helper app A, jobs/grade-ladder-has-five-independent-copies - its last raw-grade painter]: the BOTTOM PLAYER BAR's own small eval
 // graph (svg[data-ct="eval-graph"] inside pbar-bottom; drawn where the review is upright but not the phone streamlined view - a window
-// 600+ wide and taller than wide, here 700x1000) marked Blunder and Brilliant by the RAW grade, so on SCHOLAR its book ply 3...Nf6 (index
+// 600+ wide and taller than wide, here 700x1200: RE-KEYED from 700x1000 at #557 LY37 (B20), which counts as an upright iPad now and has the phone's Review; the bar draws its graph
+// only where a page is 600 or more wide and 1.6 or more times as tall) marked Blunder and Brilliant by the RAW grade, so on SCHOLAR its book ply 3...Nf6 (index
 // 5, raw grade Blunder, badge Book) carried a red Blunder line. It reads effLabel now. The ply of a mark comes off its x (n points over
 // the graph's width, the app's own xs()); a mark is found by its ink (#ec5c4e), not by any hook.
 async function barGraphRun(){
-  const tag='SCHOLAR-700x1000';
-  const b=await L.launch({geo:L.geoKey({w:700,h:1000,safe:'',label:'700x1000'}),name:'rgc-bar-graph',store:{ct_pool:'3'}});
+  const tag='SCHOLAR-700x1200';
+  const b=await L.launch({geo:L.geoKey({w:700,h:1200,safe:'',label:'700x1200'}),name:'rgc-bar-graph',store:{ct_pool:'3'}});
   await openReview(b,FIX.SCHOLAR);
   await b.tapText(/^Start review/,{wait:900}).catch(()=>{});await b.settle(900);
   const g=await b.page.evaluate(()=>{const bar=document.querySelector('[data-ct="pbar-bottom"]');const sv=bar&&bar.querySelector('svg[data-ct="eval-graph"]');if(!sv)return null;
