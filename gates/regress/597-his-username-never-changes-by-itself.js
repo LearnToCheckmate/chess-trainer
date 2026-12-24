@@ -88,7 +88,8 @@
 // CONTROL-RECORD: 48a2e8c4 2026-12-24 total=20 red=6 scope=env:CT_G597_ONLY=a,trial:81a25c0a83fb how=THE BUNDLE BEFORE (cf4c00ff's chess.jsx), block a IN THE NO-BROWSER TOOL (jsdom, logic only): both TC-ON9r lines (the claim unmarked: handleClaim(kunal), and the sheet shows @kunal with @kunalm gone from the directory) and TC-ON9t twice at each size ("No friends yet" under both marks) red; TC-ON9v is not run there. On the mend (trial de3c4a09a50c) 20/0
 // CONTROL-RECORD: 48a2e8c4 2026-12-24 total=20 red=2 scope=env:CT_G597_ONLY=a,trial:efe5cb2803ed how=the pairs break the-apps-claim-is-not-marked, block a in the no-browser tool: both TC-ON9r lines red
 // CONTROL-RECORD: 48a2e8c4 2026-12-24 total=20 red=4 scope=env:CT_G597_ONLY=a,trial:0c854c8c55bd how=the pairs break no-friends-yet-on-an-answer-from-memory, block a in the no-browser tool: TC-ON9t twice at kunal761 and twice at se red. The third break of the app's file, the-new-words-cannot-wrap, reddens only TC-ON9v, which needs a browser: applied and built (trial a6d57ad3e756), NOT RUN yet
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const B=require('../drive/bridge');
 const path=require('path');
 const ONLY=(process.env.CT_G597_ONLY||'').split(',').filter(Boolean);const on=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
@@ -222,7 +223,7 @@ const typeIn=(b,text)=>b.page.evaluate((text)=>{const title=[...document.querySe
 const WAITS='Getting your friends and requests\u2026',OFF='Your friends and requests cannot be reached right now. They show here when the connection is back.';
 const NONE_YET=/^No friends yet\./;
 async function blockA(){
-  const launch=async(geo,name,cfg)=>{const b=await L.launch({geo,name,store:STORE()});await b.ctx.addInitScript(STUB,Object.assign({uid:ME,name:'Kunal Test',names:{kunalm:ME,peter_p:PETER},handle:'kunalm'},cfg||{}));await b.open();await b.settle(2500);return b;};
+  const launch=async(geo,name,cfg)=>{const b=await L.launch({geo,name,store:STORE()});await standIn(b.ctx,STUB,Object.assign({uid:ME,name:'Kunal Test',names:{kunalm:ME,peter_p:PETER},handle:'kunalm'},cfg||{}));await b.open();await b.settle(2500);return b;};
   { const b=await launch('kunal761','g597a');const G='kunal761 ';
     const o=await openFriends(b);let s=await until(b,x=>hasRe(x,/^@/));let st=await ST(b);
     L.say(o&&has(s,'Your username')&&has(s,'@kunalm')&&st.calls.filter(c=>/^handleMine/.test(c)).length===1&&!st.calls.some(c=>/^handleClaim/.test(c)),

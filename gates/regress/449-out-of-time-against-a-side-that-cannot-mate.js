@@ -38,7 +38,8 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=84 red=24 scope=trial:e6745483eaa1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json, break a-fallen-flag-ignores-the-men: the tree before: a clock that runs out loses the game whatever the other side has left, so a queen against a lone king is 'Time! You lose' and the computer is lowered 50 points - red: TC-PL11-03, TC-PL11-07, TC-PL11-04, TC-PL11-05; the real code (bundle 9112a72c73a1) 84 of 84 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=84 red=8 scope=trial:4b246f9dacb3 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json, break one-knight-counts-as-enough: a king and one knight is taken to be able to mate, so it wins on time, on this phone and online - red: TC-PL11-01, TC-PL11-02, TC-PL11-03, TC-PL11-06; the real code (bundle 9112a72c73a1) 84 of 84 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=84 red=10 scope=trial:aaae5a31991d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json, break the-online-flag-records-the-loss: the phones keep the rule for a game on one phone but still write a loss on time into an online game against a lone king - red: TC-PL11-01, TC-PL11-06; the real code (bundle 9112a72c73a1) 84 of 84 in the same run
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const P=require('../drive/play');
 const S=require('../drive/scan');
 const R=require('../drive/review');
@@ -215,7 +216,7 @@ const cardText=(b,re)=>b.page.evaluate((src)=>{const re=new RegExp(src);const e=
 async function online(geo){
   for(const [name,meWhite,want,sub] of [['a lone king',true,'1/2-1/2',/^Time ran out, but Them has only a king$/],['a lone king',false,'1/2-1/2',/^Time ran out, but you have only a king$/],['a king and knight',true,'1/2-1/2',/^Time ran out, but Them has only a king and knight$/],['a king and bishop',true,'1/2-1/2',/^Time ran out, but Them has only a king and bishop$/],['a king and pawn',true,'0-1',/^on time$/]]){
     const T='TC-PL11-06 '+geo+' online, White out of time against '+name+' ('+(meWhite?'White':'Black')+'\'s phone): ';
-    const b=await L.launch({geo,name:'pl11-on',store:{}});await b.ctx.addInitScript(STUB,{meWhite,sinceMs:80000,moves:SEEDS[name]});await b.open('index.html?g=ABCDE');
+    const b=await L.launch({geo,name:'pl11-on',store:{}});await standIn(b.ctx,STUB,{meWhite,sinceMs:80000,moves:SEEDS[name]});await b.open('index.html?g=ABCDE');
     try{
       await until(b,20000,()=>b.page.evaluate(()=>!!(window.__vc&&window.__vc.pushes.some(p=>p.result))));await b.settle(700);
       const men=await boardMen(b),r=await results(b),c=await cardText(b,sub);
@@ -229,7 +230,7 @@ async function online(geo){
   // inside the 15 s: the button that claims it says what it claims
   for(const [name,label,want] of [['a lone king',/^Claim draw \(Them ran out of time\)$/,'1/2-1/2'],['a king and pawn',/^Claim win \(Them ran out of time\)$/,'0-1']]){
     const T='TC-PL11-06 '+geo+' online, claimed 3 s after White\'s flag, Black has '+name+': ';
-    const b=await L.launch({geo,name:'pl11-claim',store:{}});await b.ctx.addInitScript(STUB,{meWhite:false,sinceMs:63000,moves:SEEDS[name]});await b.open('index.html?g=ABCDE');
+    const b=await L.launch({geo,name:'pl11-claim',store:{}});await standIn(b.ctx,STUB,{meWhite:false,sinceMs:63000,moves:SEEDS[name]});await b.open('index.html?g=ABCDE');
     try{
       const has=await until(b,9000,()=>b.page.evaluate((s)=>[...document.querySelectorAll('button')].some(x=>new RegExp(s).test((x.innerText||'').trim())&&x.getBoundingClientRect().height>0),label.source));
       L.say(!!has&&(await results(b)).length===0,T+'the button reads '+label.source.replace(/[\\^$]/g,'')+', and nothing is recorded yet',{has});

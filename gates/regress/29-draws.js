@@ -92,7 +92,8 @@
 //            works and a rule that ends every game it touches. The true positive is what this control proves.
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const P=require('../drive/play');
 const R=require('../drive/review');
 
@@ -406,7 +407,7 @@ const QUIET106=[
   // search that never captures a pawn, trades pieces only for pieces and walks every pawn up its own file to the chain's or the walls' squares.
   for(const [OTAG,SEED,OFR,OTO,OSAN,OEND] of ONLINE){
    const b=await L.launch({geo:'kunal761',name:'draws-online-'+OTAG.replace(/\W+/g,'-')});
-   await b.page.addInitScript((seed)=>{const st={ready:true,_g:null,_cb:null,pushes:[],
+   await standIn(b.page,(seed)=>{const st={ready:true,_g:null,_cb:null,pushes:[],
      onAuth(cb){setTimeout(()=>cb({uid:'gate-uid',name:'Gate'}),60);},load(){return Promise.resolve(null);},save(){return Promise.resolve();},
      signIn(){return Promise.resolve();},signOut(){},gameList(){return Promise.resolve([]);},gameLeave(){},mmCancel(){},
      gameCreate(color,tc){st._g={status:'active',moves:seed.slice(),chat:[],tc:null,moveAt:Date.now(),result:null,w:{uid:'gate-uid',name:'Gate'},b:{uid:'opp-uid',name:'Opp'}};return Promise.resolve({id:'g-draw',code:'DRAW1'});},

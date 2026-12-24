@@ -22,7 +22,8 @@
 // KNOW ITS LIMIT: Stripe and Firestore are stand-ins: that a cancelled subscription carries cancel_at_period_end or cancel_at is Stripe's own documentation, not seen here.
 // CONTROL-RECORD: b9aed5f5 2026-12-24 total=1 red=1 scope=env:CT_G512_ONLY=bridge,CT_INDEX=index.html@e9751780 how=#557 AC14 (batch 18, B2), THE PAGE BEFORE (index.html md5 09972c0865c6), in node: the bridge says Pro or not and never whether he will be charged again (h); this tree's page 1 of 1
 // CONTROL-RECORD: e57078c7 2026-12-24 total=9 red=4 scope=env:CT_G512_ONLY=menu,trial:5f26bce33cc7 how=AC14 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-menu-opens-the-page: TC-AC14a red at all three sizes (no question, the menu still up); the fourth red, TC-AC14b, is red there on the tree itself too (8/1), a link that tool cannot follow
-const L=require('../lib'),fs=require('fs'),path=require('path');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib'),fs=require('fs'),path=require('path');const {standIn}=require('../drive/stand-in-account');
 const ONLY=(process.env.CT_G512_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SHOT=process.env.CT_G512_SHOT||'';
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html');
 const CELLS=[{tag:'kunal761',geo:'kunal761'},{tag:'se',geo:'se'},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
@@ -37,7 +38,7 @@ const STUB=(cfg)=>{const bump=k=>{try{sessionStorage.setItem(k,String((+sessionS
 const RUNS={pro:true,sub:{runs:true,ends:false}},ENDS={pro:true,sub:{runs:false,ends:true}},NONE={pro:false,sub:{runs:false,ends:false}};
 const until=async(b,f,ms)=>{const end=Date.now()+ms;for(;;){const r=await f();if(r||Date.now()>end)return r;await b.settle(150);}};
 const count=(b,k)=>b.page.evaluate(k=>+(sessionStorage.getItem(k)||0),k);
-const launch=async(c,name,cfg,store)=>{const b=await L.launch(Object.assign({geo:c.geo,name:'g512-'+name+'-'+c.tag,store:Object.assign({ct_pool:'3'},store||{})},c.ins?{realInsets:c.ins}:{}));await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(700);return b;};
+const launch=async(c,name,cfg,store)=>{const b=await L.launch(Object.assign({geo:c.geo,name:'g512-'+name+'-'+c.tag,store:Object.assign({ct_pool:'3'},store||{})},c.ins?{realInsets:c.ins}:{}));await standIn(b.ctx,STUB,cfg);await b.open();await b.settle(700);return b;};
 const menu=async(b,label)=>{await b.home();await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-menu"]');if(e)e.click();});await b.settle(500);
   const ok=await b.page.evaluate(l=>{const e=[...document.querySelectorAll('[data-ct="menu-legal"]')].find(x=>(x.textContent||'').trim()===l);if(!e)return false;e.click();return true;},label);await b.settle(600);return ok;};
 // the question as he sees it: its parts from the top down, what is on the screen without scrolling, and whether a finger can reach a button by scrolling the sheet

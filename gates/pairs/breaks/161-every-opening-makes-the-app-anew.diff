@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index e219bc8a..0cb348a0 100644
+--- a/sw.js
++++ b/sw.js
+@@ -44,3 +44,3 @@ const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']])
+ const AGE = 'cache-control', ASK = 'no-cache';
+-const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
++const young = (h) => { const c = h.get(AGE) || ''; return !/no-cache|no-store|max-age=0\b/.test(c); };
+ const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;

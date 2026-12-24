@@ -19,7 +19,8 @@
 //  TC-PL16-h his premove is sent when the reply comes, on a puzzle and in a game against the computer, and that board is not touched; it is his move no longer, so no card comes;
 //  TC-PL16-i a premove the reply has made impossible is not sent, and the card says it is his move;
 //  TC-PL16-j after Later, a rematch has its own card; and zero app errors in every launch.
-const fs=require('fs');const L=require('../lib');const Z=require('../drive/puzzles');const P=require('../drive/play');const E=require('../engine-extract.js');const {tapName}=require('../drive/bubble');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const fs=require('fs');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const Z=require('../drive/puzzles');const P=require('../drive/play');const E=require('../engine-extract.js');const {tapName}=require('../drive/bubble');
 // the page's own timers of 250 to 1300 ms held, so that he leaves while the computer thinks (gate 506's HOLD, the part used here)
 // A WAIT LET GO CAN STILL BE STOPPED BY THE APP [B10, 24 Dec 2026]: end() starts each held wait again with the time it had, and keeps the number the app was given for it (live), so the app's own
 // clearTimeout reaches it. It did not: a wait let go was one the app could no longer stop, and the computer's reply (300 ms, stopped by number when he leaves its game) was played over the online game.
@@ -51,7 +52,7 @@ const come=async(b,d)=>{await b.page.evaluate((x)=>window.__vc.push(Object.assig
 const sent=(b)=>b.page.evaluate(()=>window.__vc.sent.map(x=>x.moves?x.moves.join(' '):'-'));
 const okCard=(c,re)=>!!c&&re.test(c.t)&&c.b.join('|')==='Go to the game|Later';
 L.run(async()=>{const ONLY=process.env.CT_G547_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G547_ONLY=match-w,match-b,days,think,pre,rematch runs some blocks (never the graded run)
-  const start=async(name,o,store)=>{const b=await L.launch({geo:'kunal761',name:'g547-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1'},store||{})});await b.page.addInitScript(HOLD);await b.page.addInitScript(STUB,o);return b;};
+  const start=async(name,o,store)=>{const b=await L.launch({geo:'kunal761',name:'g547-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1'},store||{})});await b.page.addInitScript(HOLD);await standIn(b.page,STUB,o);return b;};
   const run=async(name,o,f,url)=>{const b=await start(name,o);const r={};try{await b.open(url);await b.settle(500);await f(b,r);}catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,200);}return [b,r];};
   const done=async(b,name)=>{L.say(b.errs.length===0&&!/Something went wrong/.test(await body(b).catch(()=>'')),'kunal761: TC-PL16-j zero app errors, '+name,b.errs.slice(0,3));await b.close();};
   const why=(r)=>r.err?' ('+r.err+')':'';const LINK='index.html?g=ABCDE';

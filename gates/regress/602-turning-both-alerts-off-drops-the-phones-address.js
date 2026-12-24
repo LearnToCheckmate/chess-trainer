@@ -26,7 +26,8 @@
 // CONTROL-RECORD: 1adf03a3 2026-12-24 total=12 red=5 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=a291e020d8e4 how=AC22 (batch 18, B2), in Node: break the-address-stays: TC-AC22c, d, f, h and m red; the tree itself 12/0 in the same run
 // CONTROL-RECORD: 1adf03a3 2026-12-24 total=12 red=3 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=e881c4db660e how=AC22 (batch 18, B2), in Node: break a-tap-without-a-connection-is-forgotten: TC-AC22f, g and h red; the tree itself 12/0 in the same run
 // CONTROL-RECORD: e57078c7 2026-12-24 total=3 red=1 scope=env:CT_G602_ONLY=page,trial:7ec1628830e9 how=AC22 (batch 18, B2), in the no-browser tool (jsdom, logic only): break turning-off-needs-a-connection: TC-AC22j red (the switches stay on); the tree itself 3/0
-const L=require('../lib'),fs=require('fs'),path=require('path'),vm=require('vm'),B=require('../drive/bridge'),R=require('../drive/rules');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib'),fs=require('fs'),path=require('path'),vm=require('vm'),B=require('../drive/bridge'),R=require('../drive/rules');const {standIn}=require('../drive/stand-in-account');
 const ROOT=path.join(__dirname,'..','..'),IDX=process.env.CT_INDEX||path.join(ROOT,'index.html'),WK=process.env.CT_SW||path.join(ROOT,'sw.js'),J=JSON.stringify;
 const ONLY=(process.env.CT_G602_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const HIM={uid:'u-him',name:'Kunal'},DOC='pushTokens/u-him',KEY='KEY-OF-THE-GATE',WORKER=P=>{const v=P.msg.kept.get('ct-alerts ./__alerts-owner');return v===undefined?null:v;};
@@ -77,7 +78,7 @@ L.run(async()=>{
     const a=await push('u-him'),o=await push('off'),s=await push('');
     L.say(J(a)===J({shown:['Your move / Sam played 14...Nf6.'],unsub:0})&&J(o)===J({shown:['Alerts are off on this phone / You can turn them on again under Menu, Alerts.'],unsub:1})&&J(s)===J({shown:['Alerts are off on this phone / Sign in and turn them on again under Menu, Alerts.'],unsub:1}),
       'worker TC-AC22l an alert that was on its way when he turned the last one off: "'+o.shown.join(' | ')+'", and the phone takes itself off the push service ('+o.unsub+'); with an alert on it is shown, and signed out it says what it said before',{a,o,s});}
-  if(on('page')){const T='page ',b=await L.launch({geo:'kunal761',name:'g602-page',store:BASE});await b.ctx.addInitScript(STUB);await b.open();await b.settle(400);
+  if(on('page')){const T='page ',b=await L.launch({geo:'kunal761',name:'g602-page',store:BASE});await standIn(b.ctx,STUB);await b.open();await b.settle(400);
     await press(b,'[data-ct="home-menu"]',700);await till(b,()=>ev(b,()=>[...document.querySelectorAll('[data-ct="menu-sheet"] button')].some(x=>/^Alerts$/.test(x.innerText.trim()))));await ev(b,()=>window.__ac22.line(false));await b.settle(200);
     await ev(b,()=>{const e=[...document.querySelectorAll('[data-ct="menu-sheet"] button')].find(x=>/^Alerts$/.test(x.innerText.trim()));if(e)e.click();});const s0=await till(b,async()=>{const s=await SW(b);return s&&s.move==='true'?s:null;},4000)||await SW(b);
     await press(b,'[data-ct="alerts-move"]');const s1=await SW(b);await press(b,'[data-ct="alerts-ask"]');const s2=await SW(b),a0=await ev(b,()=>window.__ac22.asked.join(', '));

@@ -43,7 +43,8 @@
 // CONTROL-RECORD: c6f68da1 2026-12-23 total=36 red=12 scope=trial:99151a408348 how=batch 18 B3 QA8, five breaks in a second trial: the notation row leaves Home up (the landing line, covered, and 'the plan sheet and Home are both down', 2 tiles on screen); Quick match never shows the search (the tap, Cancel and second-search lines); a refused search says nothing (the refused line); the Friends and Play nearby sign-in guard removed (the friends line, then the next two tiles' PRECONDITION and sentence lines under the Friends sheet); the Monthly plan's signed-out sentence removed (the Monthly line)
 // CONTROL-RECORD: c6f68da1 2026-12-23 total=36 red=5 scope=trial:a87ae59f99b2 how=batch 18 B3 QA8, three breaks in a third trial, for the lines the first two left green: the opening printed a second time beside the row ('painted exactly once' red in both games, 2 leaves); the notation row leaves the plan sheet up (the landing line and 'both down', Your coach still on screen); the signed-out Online lobby renders the signed-in card (the signed-out lobby line: Quick match offered)
 // CONTROL-RECORD: c6f68da1 2026-12-23 total=11 red=2 scope=env:CT_G425_ONLY=a how=batch 18 B3 QA8, a fourth trial (43d420e94374), block A alone: the app's name never fades (opacity 1 whatever the row shows) - 'the app's name has given the row to it' red in both games, every other block-A line green
-const L=require('../lib');const P=require('../drive/play');const H=require('../drive/home');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const P=require('../drive/play');const H=require('../drive/home');const {standIn}=require('../drive/stand-in-account');
 const ONLY=process.env.CT_G425_ONLY||'';const on=k=>!ONLY||ONLY===k;
 const GEO='kunal761';const STORE={ct_pool:'3'};
 // what the play context row's middle shows: the opening line and the app name, each with its painted opacity, and how many painted leaves
@@ -106,7 +107,7 @@ L.run(async()=>{
   }
   // ════════ C: Quick match, on the stand-in cloud ════════
   if(on('c')){
-    { const b=await L.launch({geo:GEO,name:'g425c',store:STORE});await b.ctx.addInitScript(CLOUD,{});await b.open();await b.settle(1200);let ok=true;
+    { const b=await L.launch({geo:GEO,name:'g425c',store:STORE});await standIn(b.ctx,CLOUD,{});await b.open();await b.settle(1200);let ok=true;
       try{await P.states['online-continue'](b);}catch(e){ok=false;L.note('C route: '+String(e.message||e).slice(0,140));}await b.settle(800);
       const l0=await lobby(b);
       L.say(ok&&l0.qm&&!l0.finding&&!l0.cancel&&!!l0.mm&&l0.mm.find===0&&l0.files==='a b c d e f g h','TC-FT-QM PRECONDITION signed in on the stand-in, the Online lobby shows Quick match, nothing is searching and the cloud has been asked for nothing',l0);
@@ -119,7 +120,7 @@ L.run(async()=>{
       L.say(l3.finding&&had,'TC-FT-QM PRECONDITION a second search is up and the app has given the cloud a callback for the match',{l3,had});
       L.say(!l4.finding&&!l4.qm&&l4.mm.watch==='g9'&&l4.them&&l4.files==='h g f e d c b a','TC-FT-QM a match from the cloud starts that game with my colour set: the search is gone, game g9 is watched, the opponent is named and the board is turned for Black (files read '+l4.files+')',l4);
       L.say(b.errs.length===0,'TC-FT-QM zero app errors (search, cancel, match)',b.errs.slice(0,3));await b.close(); }
-    { const b=await L.launch({geo:GEO,name:'g425c-fail',store:STORE});await b.ctx.addInitScript(CLOUD,{fail:true});await b.open();await b.settle(1200);
+    { const b=await L.launch({geo:GEO,name:'g425c-fail',store:STORE});await standIn(b.ctx,CLOUD,{fail:true});await b.open();await b.settle(1200);
       try{await P.states['online-continue'](b);}catch(e){L.note('C fail route: '+String(e.message||e).slice(0,140));}await b.settle(800);const f0=await lobby(b);
       await tapWords(b,'^⚡ Quick match',900);const f1=await lobby(b);
       L.say(f0.qm&&!f0.unavail&&f1.mm.find===1&&f1.unavail&&!f1.finding&&f1.qm,'TC-FT-QM a search the cloud refuses says \'Quick match is not available right now. You can still play a friend with an invite code.\' and is not left searching',{f0,f1});
