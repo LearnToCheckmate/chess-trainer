@@ -1024,7 +1024,7 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
   if(opts.freeze)storeFreeze();
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
-/* batch 18 AC12, AC13, AC15, AC17, AC19 and AC20: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+/* batch 18 AC12, AC13, AC15 to AC17 and AC19 to AC21: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
    change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
      1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
@@ -1054,7 +1054,9 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
         again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596.
     15  WHAT THE LAST PLAYER LEFT ON THIS PHONE IS NOT THE NEXT ONE'S (AC20). A cleared phone keeps its look and sound (KEEP_HIS) and notes what they were (LEFT_K). Such a value is nobody's choice:
         it is not sent, and the account's own takes its place. Of the free looks at the Coach an account is charged with its own only. gate 599.
-   His other phone may run an older build for days: it knows nothing of rules 2 to 15 and must be able to read whatever this one sends (the page says what he sees there). */
+    16  ONE GAME HE PASTED OR PLAYED HERE IS ONE ROW ON EVERY PHONE (AC16: pasteMerge), and one he takes off is gone on all of them. The newest PASTE_ACCT pasted ones and all played here are in the
+        account, their reviews while there is room (pasteForSync); near the account's limit the reviews stay here first. gate 542.
+   His other phone may run an older build for days: it knows nothing of rules 2 to 16 and must be able to read whatever this one sends (the page says what he sees there). */
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
 // used to keep "the longer string" for 12 of 14 keys, so a fresh device's default rating {r:400,n:0} beat the cloud's {r:845,n:9} (equal
 // length, local kept, then pushed) and a stale streak beat a newer one; drill cards and brilliant moves were replaced as whole lists, so one
@@ -1100,7 +1102,7 @@ const WELCOME_ELO={new:'600',club:'1200',strong:'1800'};   // the level each of 
    build stored for a player who had reached it. A guess (asked only where the level has no change time) gives way to any level in the account, and is not sent there. */
 const lvlGuess=(v)=>{try{const g=WELCOME_ELO[localStorage.getItem('ct_welcome')];return !!g&&g===v;}catch(e){return false;}};
 const SYNC_LOOK=['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle'];   // AC12, rule 7: the synced values a board shows
-const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_acctmine:1};   // lists merged item by item (id = the position), removals kept as tombstones
+const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_acctmine:1,ct_pasted:1 /* AC16 */};   // lists merged item by item (id = the position), removals kept as tombstones
 /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): which accounts he said are not his is a record, {account: false}. It was taken whole from the phone that
    changed it last, so the friend he had marked on the other phone fed his drill again. It is merged mark by mark now, like the lists; its items are the accounts. */
 const syncList=(k,o)=>k==='ct_acctmine'?Object.keys(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(id=>o[id]===false):Array.isArray(o)?o:[];
@@ -1111,7 +1113,7 @@ const dateNo=(s)=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||''));return 
 /* batch 14 (jobs/brilliancy-library-and-motif-coverage-2026-09-23, remainingToClose_b14 item 2): THE FOLLOWED PLAYERS' BRILLIANT MOVES FOLLOW
    THE ACCOUNT. ct_followbril is merged card by card like his own two lists, its id the position AND the move - the store's own key
    (followBrilMerge) - so two cards from one position are never collapsed into one; it is capped at FOLLOW_BRIL_MAX as the device caps it. */
-const syncItemId=(x,k)=>(k==='ct_followbril'&&x&&typeof x==='object'&&x.fen&&x.uci)?(String(x.fen)+'|'+String(x.uci)):typeof x==='string'?x:(x&&typeof x==='object'&&x.fen)?String(x.fen):(x&&typeof x==='object'&&typeof x.id==='string'&&x.id)?('coach:'+x.id):'';
+const syncItemId=(x,k)=>k==='ct_pasted'?((x&&typeof x==='object'&&x.id)?pasteSyncId(x):''):(k==='ct_followbril'&&x&&typeof x==='object'&&x.fen&&x.uci)?(String(x.fen)+'|'+String(x.uci)):typeof x==='string'?x:(x&&typeof x==='object'&&x.fen)?String(x.fen):(x&&typeof x==='object'&&typeof x.id==='string'&&x.id)?('coach:'+x.id):'';
 function syncMetaRead(s){try{const o=typeof s==='string'?JSON.parse(s):s;if(o&&typeof o==='object')return {t:(o.t&&typeof o.t==='object')?o.t:{},s:(o.s&&typeof o.s==='object')?o.s:{}};}catch(e){}return {t:{},s:{}};}
 function syncMetaLoad(){return syncMetaRead(syncGet(SYNC_META));}   /* AC17: the times a full store refused are read first */
 function syncMetaPrune(m){const old=Date.now()-120*24*3600*1000;Object.keys(m.s).forEach(k=>{const S=m.s[k]||{};
@@ -1134,6 +1136,7 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
   if(SYNC_SETS[k]){let a=null,b=null;try{a=JSON.parse(oldV||'null');}catch(e){}try{b=JSON.parse(newV||'null');}catch(e){}a=syncList(k,a);b=syncList(k,b);
+    if(k==='ct_pasted')a=a.filter(x=>!pasteFull(b,x)||b.some(y=>pasteSyncId(y)===pasteSyncId(x)));   /* AC16: the oldest game that gave way to a newer one on a full list was not taken off by him: his other phone may have room for it */
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
   syncMetaSave(m,raw);}
@@ -1193,11 +1196,13 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
   else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
   else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
+  else if(k==='ct_pasted'){if(!list)return null;r=o.filter(x=>x&&x.src==='pg'&&x.id&&typeof x.pgn==='string').map(({rv,...x})=>x);}   /* AC16: without the reviews that travel with the rows: they have a store of their own here (pasteForSync) */
   return (list||rec)?JSON.stringify(r):t;};
 function syncMerge(k,lv,cv,lm,cm,mm,who){
   const lt=+(lm.t[k]||0),ct=+(cm.t[k]||0);const P=(s)=>{try{return JSON.parse(s);}catch(e){return undefined;}};
   const lo=P(lv),co=P(cv);
   if(SYNC_SETS[k]||k==='ct_accts'){const L=syncList(k,lo),C=syncList(k,co);const S=(mm.s[k])||{};
+    if(k==='ct_pasted'){const s=JSON.stringify(pasteMerge(L,C,S));return (s===lv||(lv==null&&s==='[]'))?null:s;}   /* AC16 */
     const byId=new Map();L.forEach(x=>{const id=syncItemId(x,k);if(id&&!byId.has(id))byId.set(id,x);});
     C.forEach(x=>{const id=syncItemId(x,k);if(!id)return;const l=byId.get(id);
       if(l===undefined){byId.set(id,x);return;}
@@ -1290,13 +1295,11 @@ const moveMap=(cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BA
 const moveList=(id,at,cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(!Array.isArray(a))return t;if(!Array.isArray(b))return h;const has=new Set(a.map(id)),o=a.concat(b.filter(x=>!has.has(id(x))));if(o.length===a.length)return h;
   if(at)o.sort((x,y)=>at(y)-at(x));const n=cap?cap():0;return JSON.stringify(n>0?o.slice(0,n):n<0?o.slice(n):o);};
 /* AC21: the same rule for the counts of a review: a guess here gives way to a real review there (gsJoin). A game he pasted or played here (RV57, RV79) has its counts in its own row and is never
-   guessed: the row that is here stands, and one with no counts yet takes those of the same row there, with which its review (ct_evalcache) comes too. */
+   guessed: the row that is here stands, and one with no counts yet takes those of the same row there (AC16: ct_pasted is in the account too, so moveJoin joins it by the account's rule, pasteMerge). */
 const moveStats=(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BAD)return t;if(skObj(b)===SK_BAD)return h;const o=gsJoin(a,b);return o===a?h:JSON.stringify(o);};
-const moveCounts=(join)=>(h,t)=>{const a=moveObj(h),b=moveObj(t),st={};if(Array.isArray(b))b.forEach(x=>{if(x&&x.id&&x.st)st[x.id]=x.st;});
-  return join(Array.isArray(a)&&a.some(x=>x&&!x.st&&st[x.id])?JSON.stringify(a.map(x=>x&&!x.st&&st[x.id]?{...x,st:st[x.id]}:x)):h,t);};
 const MOVE_JOIN={
   ct_gamestats:moveStats,ct_feedback:moveMap(),ct_askwhy:moveMap(),ct_lessonplace:moveMap(),ct_lineintro:moveMap(),ct_acctcap:moveMap(),ct_acctfresh:moveMap(),ct_acctwait:moveMap(),ct_country:moveMap(),ct_evalcache:moveMap(()=>EVAL_CACHE_MAX),ct_anapart:moveMap(()=>3),
-  ct_pasted:moveCounts(moveList(x=>x&&x.id,x=>+(x&&x.at)||0,()=>PASTE_MAX+HERE_MAX/* RV79: the list keeps both kinds, each to its own number (pasteCap, at its next change) */)),ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
+  ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
   ct_keptgame:(h,t)=>((+(moveObj(t)||{}).at||0)>(+(moveObj(h)||{}).at||0)?t:h),ct_coachfree:(h,t)=>String(Math.max(parseInt(h)||0,parseInt(t)||0)),
   'chesstrainer.unlock.v1':(h,t)=>(h==='1'||t==='1')?'1':h,
   'chesstrainer.progress.v1':(h,t)=>{const a=moveObj(h)||{},b=moveObj(t)||{},N=(x)=>+x||0,s=(N(b.streakAt)>N(a.streakAt)||(!N(b.streakAt)&&!N(a.streakAt)&&N(b.streak)>N(a.streak)))?b:a;   /* as the puzzles in the account are read: every solved one of both, the newer streak */
@@ -1443,6 +1446,38 @@ function hereRow(pgn,how,uc,at){try{const st=pgnStart(pgn);if(st.err)return null
 /* the list as it is kept, newest first as it is given: PASTE_MAX pasted games and HERE_MAX played here. out: the pasted ones that found no room (they are named, RV71). A row that only a
    stopped review made (RV72, via: a game still going on, or a short one) takes no place of the HERE_MAX finished games: it counts with the pasted ones */
 function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(r&&r.here&&!r.via){if(h<HERE_MAX){h++;keep.push(r);}}else if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
+/* batch 18 AC16 (jobs/his-pasted-games-are-kept-in-the-account-2026-12-23; question q27, answer A; US-R356): THE GAMES HE PASTED AND PLAYED HERE ARE IN HIS ACCOUNT. They were on the one phone, and Sign out
+   with 'Remove my data' ended them. ct_pasted is a synced value now (SYNC_KEYS), merged row by row with a mark for each one he takes off (SYNC_SETS), by pasteMerge and not by the common rule:
+   ONE GAME IS ONE ROW on every phone. A row's own id is this phone's (two games with the same moves under other names are X and X~2, in the order they came), so its name in the account is its moves and
+     both names (pasteSyncId), and an arriving row takes a free id here. Of two rows for one game the later one stands on both phones; the counts of the review made here stay, and none takes the other's
+     (AC21's rule); one that was read only part of the way takes the whole text, and one that a stopped review made is a finished game's when the other is (RV72, RV79).
+   WHAT GOES UP (pasteForSync): the newest PASTE_ACCT pasted games and every game played here that the list keeps (HERE_MAX): the first cannot be fetched again, so twenty games against the computer must not
+     push them out. The older pasted ones stay on this phone, and Review's list says so. MEASURED on his own 40 games: a row is 2.7 KB, 4.9 at most, a review 8 KB (132 bytes a half move). So the
+     rows are about 90 KB; a review goes with its row, the newest game's first, while they take PASTE_REV_ROOM together, about 25 of them. The whole account has room for 900 KB: near it the reviews
+     stay here first (they can be made again), then the oldest game counts as before (syncFitGs), and only then the oldest of these games. What has not changed since the account was read is not sent. */
+const PASTE_ACCT=20;
+const PASTE_REV_ROOM=200000;
+const pasteKind=(r)=>!!(r&&r.here&&!r.via);   // a finished game played here; every other row counts with the pasted ones, as in pasteCap
+const pasteSyncId=(r)=>'pg:'+String(r.id).split('~')[0]+'|'+pasteId([r.white,r.black].map(x=>String(x||'').trim().toLowerCase()).join('|'));   // the two names as a number: the mark of a game he took off stays 120 days, and holds nobody's name
+const pasteFull=(rows,x)=>{const h=pasteKind(x);return rows.filter(r=>pasteKind(r)===h).length>=(h?HERE_MAX:PASTE_MAX);};
+const pasteByAge=(a,b)=>(+b.at||0)-(+a.at||0);
+const pasteTold=(rows)=>{let p=0;return pasteCap((rows||[]).slice().sort(pasteByAge)).keep.filter(r=>pasteKind(r)||p++<PASTE_ACCT);};
+const pasteJoin=(l,x)=>{const a=(+x.at||0)>(+l.at||0)?x:l,b=a===x?l:x,o={...a,id:l.id},st=l.st||x.st;if(st)o.st=st;if(a.cut&&!b.cut){o.pgn=b.pgn;delete o.cut;}if(!o.res&&b.res)o.res=b.res;if(a.via&&!b.via)delete o.via;
+  if(b.here&&!a.here){o.here=b.here;if(b.uc)o.uc=b.uc;if(b.day)o.day=b.day;}return o;};
+function pasteMerge(L,C,S){const by=new Map(),ids=new Set();[L,C].forEach((a,from)=>(a||[]).forEach(row=>{if(!row||!row.id||typeof row.pgn!=='string')return;const {rv,...r}=row,id=pasteSyncId(r);if(!syncAlive(S,id))return;
+    const l=by.get(id);if(l){if(from)by.set(id,pasteJoin(l,r));return;}let q=r.id,n=1;if(from)while(ids.has(q))q=String(r.id).split('~')[0]+'~'+(++n);ids.add(q);by.set(id,q===r.id?r:{...r,id:q});}));
+  return pasteCap([...by.values()].sort(pasteByAge)).keep;}
+/* the review this phone keeps of a row's game, the deepest one: [the key it is kept under, the engine's work], or null */
+const pasteReview=(r,all)=>{let fen='';if(/\[(?:FEN|SetUp)\s/i.test(r.pgn))try{fen=pgnStart(r.pgn).fen||'';}catch(e){}
+  const base=evalCacheKeyOf(String(r.mv||'').split(' ').filter(Boolean).map(san=>({san})),fen);for(let l=REV_DEPTHS.length-1;l>=0;l--){const k=revCacheKey(base,l),e=all&&all[k];if(e&&Array.isArray(e.evW))return [k,e];}return null;};
+const utf8Len=(t)=>{try{return new TextEncoder().encode(t).length;}catch(e){let n=0;for(const ch of t){const c=ch.codePointAt(0);n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;}};   // bytes, not letters: what the account's document is measured in
+// the reviews that came with the account's rows, by the key they are kept under; and the rows with them beside them again, for the backup that follows a pull
+const pasteReviewsOf=(raw)=>{const o={};try{JSON.parse(raw).forEach(r=>{if(r&&r.rv&&typeof r.rv.k==='string'&&r.rv.e&&Array.isArray(r.rv.e.evW))o[r.rv.k]=r.rv.e;});}catch(e){}return o;};
+const pasteWith=(raw,revs)=>{try{return JSON.stringify(JSON.parse(raw).map(r=>{const h=pasteReview(r,revs);return h?{...r,rv:{k:h[0],e:h[1]}}:r;}));}catch(e){return raw;}};
+/* the list as the account is told it: all is this phone's store of reviews; a row that still carries the account's review (rv) keeps it where this phone has none; room: what the reviews may take */
+function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return raw;}if(!Array.isArray(a))return raw;let left=room==null?PASTE_REV_ROOM:room;
+  return JSON.stringify(pasteTold(a.filter(r=>r&&r.id&&typeof r.pgn==='string')).map(({rv,...r})=>{if(left<=0)return r;const h=pasteReview(r,all)||(rv&&rv.k&&rv.e?[rv.k,rv.e]:null);if(!h)return r;
+    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
 /* ONE GAME IS ONE ROW: the row a stopped review made of this game while it was still going on (RV72: via, no result, the same names, this game's first moves) gives way to the finished one;
    stopped at the last move, it is the same row, and a finished game's from now on */
 const hereTake=(rows,row)=>(rows||[]).filter(x=>!(x.via&&!x.res&&x.mv!==row.mv&&pasteSame(x,row)&&(pasteBare(row.mv)+' ').indexOf(pasteBare(x.mv)+' ')===0)).map(x=>(x.via&&x.id.split('~')[0]===row.id&&pasteSame(x,row))?(({via,...y})=>y)(x):x);
@@ -9801,7 +9836,7 @@ function AppMain(){
   /* batch 17 LY5 part 3 (jobs/antagonist-a-555-p2-set-sideways-review-row-discover-label-and-backup-bytes-2026-12-11, antagonist A #555): THE SIZE IS
      BYTES, AS FIRESTORE COUNTS IT - a string is its UTF-8 bytes plus one, and so is each field name. It counted UTF-16 characters, which a name or a
      note in another script (é is 2 bytes, 王 3, an emoji 4) under-reads. */
-  const syncU8=(x)=>{const t=typeof x==='string'?x:JSON.stringify(x);try{return new TextEncoder().encode(t).length;}catch(e){let n=0;for(const ch of t){const c=ch.codePointAt(0);n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;}};
+  const syncU8=(x)=>utf8Len(typeof x==='string'?x:JSON.stringify(x));
   const syncBytes=(prog)=>{try{let n=0;for(const k in prog){n+=syncU8(k)+1+syncU8(prog[k])+1;}return n;}catch(e){return 0;}};
   /* ...AND OVER THE LIMIT THE REST STILL GOES UP. It sent nothing at all, so lesson progress, ratings and settings stopped backing up with the game
      tallies. The game tallies (ct_gamestats, the one key that grows with every game) are cut to the NEWEST rows that fit - the pull merges them by
@@ -9822,7 +9857,7 @@ function AppMain(){
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved'];   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted'];   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -9859,6 +9894,7 @@ function AppMain(){
      who is waiting for one. Signing out with 'Remove my data' cleared the phone while a change was still on its way (a backup starts 2.5 seconds after a change), and offline that was
      everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
   const syncSeqRef=useRef({n:0,sent:-1,done:null});
+  const pasteAcctRef=useRef(null);   /* AC16: his pasted and played games as the account was read to have them: the text, or null */
   const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n&&h.sent>=h.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
@@ -9866,8 +9902,12 @@ function AppMain(){
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
+      /* AC16: his pasted and played games as the account is told them, with their reviews while there is room; near the account's limit without them, before anything else is cut */
+      if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,over&&over.ct_pasted!==undefined?null:evalCacheAll());/* after a pull the reviews are beside the rows already */if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
+        while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+      if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
       const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
       Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
@@ -9965,6 +10005,7 @@ function AppMain(){
       case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
+      case 'ct_pasted':pasteRef.current=pasteLoad();mergeGames();break;   // AC16: in Your games at once, or as soon as he is not reading there (glOffer)
       default:break;}};
   /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): WHAT THE ACCOUNT KEEPS BESIDE ctProgress - the board
      colours and style, the hint choices, the free Coach looks, his puzzles - WAS READ ONCE, at sign-in, by a read that is never made again when it fails. After a start on a dead line
@@ -10026,9 +10067,11 @@ function AppMain(){
             if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;setGsVer(x=>x+1);}catch(_e){}applied++;}
             return;}}
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
+        const revs=k===PASTE_K?pasteReviewsOf(cloudV):null;if(revs)pasteAcctRef.current=String(prog[k]);   /* AC16: the reviews that came with the rows, and the account's text as it stands */
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
         const mv=syncOne(k,localV,cloudV,lm,cm,mm,both);
+        if(revs){const now=mv!=null?mv:(localV||'[]');over[k]=pasteForSync(pasteWith(now,revs),evalCacheAll());pasteKeepReviews(now,revs);}   /* AC16: said before the store is asked, which may be full */
         if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);delete syncUnkept[k];}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
           if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
@@ -10813,6 +10856,7 @@ function AppMain(){
   const [depthMenu,setDepthMenu]=useState(null);
   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
   const pasteRef=useRef(null);if(pasteRef.current===null)pasteRef.current=pasteLoad();const [pasteAsk,setPasteAsk]=useState(null);   // pasteAsk: the pasted game whose card asks 'Remove this game?'
+  const pasteOlder=()=>Math.max(0,pasteRef.current.filter(r=>!pasteKind(r)).length-PASTE_ACCT);   /* AC16: how many of his pasted games are on this phone only */
   const glStats=()=>{const o=Object.create(gameStatsRef.current||{});for(const r of pasteRef.current)o['pg:'+r.id]=r.st;return o;};
   /* RV71: rows go in as they stood in the paste, the first one on top; what no longer fits is named, once (the list keeps PASTE_MAX) */
   const pasteSay=(t,stay)=>{toast(t);if(stay)setPasteNote(p=>p?p+' '+t:t);};
@@ -10822,9 +10866,10 @@ function AppMain(){
   const pasteKeep=(text,h,res,fen,cut,at,ex)=>pasteHold([{...pasteRow(text,h,res,fen,cut,at),...(ex||{})}]);   /* RV72: ex - the fields of a game played here (via, here, uc, day) */
   const glHeldRef=useRef([]);   // RV71: the accounts' own rows of the list, as mergeGames last put them together
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
-  /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands */
+  /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands, and (AC16)
+     one he took off stays off: its record is read again after the app was closed, and on his other phone, which would have brought it back on both */
   const hereKeep=async(row,idle)=>{if(!row)return null;if(!acctLoadedRef.current)await acctReady();const has=pasteRef.current.find(x=>x.id.split('~')[0]===row.id&&pasteSame(x,row));
-    if(has&&idle)return 'pg:'+has.id;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
+    if(has&&idle)return 'pg:'+has.id;if(idle&&!syncAlive(syncMetaLoad().s[PASTE_K],pasteSyncId(row)))return null;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
   /* the row of the game this text is, when it was played here */
   const hereFind=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return null;const res=loadSANs(parsePGN(pgn),st.game),h=parsePGNHeaders(pgn),id=pasteId(res.plies.map(x=>x.san).join(' '),st.fen||''),nm={white:h.White||'',black:h.Black||''};
       return pasteRef.current.find(x=>x.here&&x.id.split('~')[0]===id&&pasteSame(x,nm))||null;}catch(e){return null;}};
@@ -17270,6 +17315,10 @@ function AppMain(){
      recently touched. The bound is now the store itself: a soft cap of EVAL_CACHE_MAX entries, and when the browser refuses the write
      (quota), the least recently touched reviews go one batch at a time until it fits - the review just run is never the one dropped
      while an older one can go instead. A failed write never throws into the review (same as before). */
+  /* AC16: a review that came with a game from his other phone goes into this phone's store, where it has none for that game: the card's review then opens at once, with no engine. One write for all of
+     them, the newest game's the last to give way; a store with no room for them stays as it is, the account keeps them */
+  const pasteKeepReviews=(raw,revs)=>{try{if(!Object.keys(revs).length)return;const all=evalCacheAll(),at=Date.now();let n=0;pasteTold(JSON.parse(raw)).forEach((r,i)=>{if(pasteReview(r,all))return;const h=pasteReview(r,revs);if(h){all[h[0]]={...h[1],at:at-i};n++;}});
+      if(!n)return;const ks=Object.keys(all).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length>EVAL_CACHE_MAX)delete all[ks.shift()];localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}};
   const evalCacheSet=(k,v,g)=>{if(g){g.ev[k]={...v,at:Date.now()};return;}try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
     const keys=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));
     while(keys.length+1>EVAL_CACHE_MAX)delete all[keys.shift()];
@@ -19881,11 +19930,11 @@ function AppMain(){
             {/* batch 18 AC6 (jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23; the audit's finding A7-03): it said linked usernames are kept only on this device; they have
                 followed the account since job AC5. The two lists are the privacy page's own, in short; gate 441 compares the page with what the app sends. */}
             <div data-ct="acct-signout-what" style={{marginTop:9,paddingLeft:32,display:'flex',flexDirection:'column',gap:7,fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>
-              <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, settings, and the Chess.com and Lichess names you linked or follow.</div>
-              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and game reviews.</div>
-              {/* batch 18 AC13: his pasted games (RV57) and the game he is in the middle of (PL10) are in no account and nothing fetches them again, so 'Remove my data' ends them. They are
-                  named here, with what is not there left out, before he taps. */}
-              {(()=>{const h=pasteRef.current.filter(r=>r.here).length,n=pasteRef.current.length-h,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',h===1?'your game played here':h>1?'your '+h+' games played here':''/* RV79 */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.length>2?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w.join(' and ')}.</div>:null;})()}
+              <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, games you pasted or played here, settings, and the Chess.com and Lichess names you linked or follow.</div>
+              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and their reviews.</div>
+              {/* batch 18 AC13: the game he is in the middle of (PL10) is in no account and nothing fetches it again, so 'Remove my data' ends it; so are, since AC16, only the pasted games older than
+                  the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. */}
+              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
             </div>
             {outFail&&<div data-ct="acct-signout-unsent" role="alert" style={{marginTop:11,padding:'10px 12px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account cannot be reached, so your latest progress may not be in it yet. If you sign out now, that part is gone.</div>}
             <div style={{display:'flex',gap:8,marginTop:12}}>
@@ -21371,6 +21420,9 @@ function AppMain(){
                 <span data-ct="glist-count" style={{flexShrink:0,fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.60)',fontWeight:600}}>{_anyF?(_shown.length+' of '+ccGames.length):(ccGames.length+(ccGames.length===1?' game':' games'))}</span>
                 </span>
               </div>
+              {/* batch 18 AC16: his account keeps the newest PASTE_ACCT games he pasted. Where he has more, the older ones are on this device only, and the list says so: a line that stands there from the
+                  start (ownerHere, not the account's answer a second later), so nothing moves under his finger */}
+              {ownerHere()&&pasteOlder()>0&&(<div data-ct="paste-acct" role="note" style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.75)'}}>{'Your account keeps the newest '+PASTE_ACCT+' games you pasted. '+(pasteOlder()===1?'1 older one is':pasteOlder()+' older ones are')+' on this device only.'}</div>)}
               {/* #476 `||_anyF` IS LOAD-BEARING, NOT DEFENSIVE. The row renders above six games, but gFil
                   is component state that nothing resets when the list SHRINKS - remove an account with the
                   Imported row's x and rmAcct calls mergeGames() without touching the filter. So at 7+ games

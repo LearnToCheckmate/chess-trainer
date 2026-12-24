@@ -3615,7 +3615,7 @@ As a player signing out, deleting my account or letting someone else sign in on 
 - My lessons, rating, mistakes, linked names, followed accounts and puzzles are cleared from the phone all the same. (TC-AC10d)
 - The style picker's tick is on the style I am looking at: Classic when a Pro style is stored and I have no Pro, the Pro style when I have. (TC-AC10f, TC-AC10g)
 *Extended in the same batch, jobs/signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23 (AC13), from the run's final read: "Remove my data" also removed what no account holds, and what had not been sent yet, without a word.*
-- Before I tap Sign out, the sheet names what nothing brings back - my pasted games, my game in progress - and only what there is; the privacy page lists both. (TC-AC13a, TC-AC13b, TC-AC13c, TC-AC13d)
+- Before I tap Sign out, the sheet names what nothing brings back - my pasted games that are older than the newest 20 (those are in my account since AC16, US-R356), my game in progress - and only what there is; the privacy page lists both. (TC-AC13a, TC-AC13b, TC-AC13c, TC-AC13d)
 - My ticks in Tactics & Strategy are in my account, from every phone, and are back when I sign in. (TC-AC13e)
 - What I did last is sent before the phone is cleared; if my account cannot be reached I am asked, and nothing is cleared until I answer. (TC-AC13g, TC-AC13h, TC-AC13i, TC-AC13j)
 - The opponent I chose goes with my level, and comes back with it. (TC-AC13f)
@@ -4135,6 +4135,17 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+### US-R356 The games I paste and the games I play here are on both my phones
+*Added in batch 18 (#557, builder seat B2), jobs/his-pasted-games-are-kept-in-the-account-2026-12-23 (AC16), from question q27 of the batch (answer A, the orchestrator, 23 Dec 2026). A game pasted into Review was only on the phone it was pasted on, and "Sign out" with "Remove my data" deleted it for good. Since RV79 the games played here are rows of the same list, so they were lost the same way.*
+As a player with an account, I find the games I pasted and the ones I played here on every phone I sign in on.
+- A game I paste on one phone, or finish there, is on the other after both have been opened, once and with the counts of its review. (TC-AC16a, TC-AC16e, TC-AC16f)
+- A game I remove is removed on both, and stays removed until I paste it again; an online game's own record does not bring it back. (TC-AC16b, TC-AC16g, TC-AC16h, TC-AC16p)
+- After "Sign out" with "Remove my data" and signing in again they are back, with their reviews. (TC-AC16i)
+- My account keeps the newest 20 games I pasted and the last 30 I played here, with their reviews while there is room. Your games tells me how many older ones are on this device only, and the Sign out sheet names them before I tap. (TC-AC16c, TC-AC16j, TC-AC16l; TC-AC13c, TC-AC13d)
+- These games never push my lessons, ratings, mistakes or coach games out of my account: near its limit the reviews stay on the phone first, then the oldest of these games. (TC-AC16d, TC-AC16m, TC-AC16n, TC-AC16o)
+- A change of something else does not send all these games again. (TC-AC16k)
+- The privacy page says what is kept where, and the page on deleting an account that these games go with it. (TC-AC6b, TC-AC6d, TC-AC13b; gate 518)
+- NOT PROVEN HERE: the real service with two phones. To see it: paste a game on one phone, open Review on the other a few seconds later, and find it in Your games.
 ### US-R416 A review I made on one phone is a review on my other phone
 *Added in batch 18 (#557, builder seat B2), jobs/a-real-review-is-never-replaced-by-the-other-phones-guess-2026-12-24 (AC21), from the batch's final read (finding ACCOUNT3-8, claude/agents/handover-557/account3.md). The app guesses the grade counts of every listed game on each phone. When I had reviewed a game on one phone, the other kept its guess over the review's counts, and its next backup took the review's counts out of my account.*
 As a player with two phones, I review a game on one of them and find its real counts on the other.

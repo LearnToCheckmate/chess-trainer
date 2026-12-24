@@ -95,6 +95,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-sync="ct_mymistakes ct_mybrilliancies" data-s="sync-cards">Your saved mistakes and brilliant moves: the position, the move and a sentence about it.</li>
 <li data-sync="ct_followbril" data-s="sync-followed">The brilliant moves of players you follow, with their usernames.</li>
 <li data-sync="ct_coachgames" data-s="sync-coachgames">Your coach games, with their notes.</li>
+<li data-sync="ct_pasted" data-s="sync-pasted">The newest 20 games you pasted into Review and the last 30 games you finished here (against the computer, in Pass &amp; Play or online), with their game reviews while there is room.</li>
 <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
 <li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
 <li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
@@ -105,7 +106,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="prog-where"><b>Where:</b> In Google Cloud Firestore, our database, under your user ID.</p>
 <p data-s="prog-seen"><b>Who sees it:</b> No other player. We can open the database, for example to look into a problem you tell us about.</p>
 <p data-s="prog-long"><b>How long:</b> Until you delete your account. Signing out does not remove it from your account.</p>
-<p data-s="prog-remove"><b>To remove it:</b> Delete your account. A Chess.com or Lichess account you remove in Review leaves your account too.</p>
+<p data-s="prog-remove"><b>To remove it:</b> Delete your account. A Chess.com or Lichess account, or a game you pasted or played here, that you remove in Review leaves your account too.</p>
 </div>
 
 <div class="kind">
@@ -113,10 +114,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="nosync">These are not in your account. They stay on this device, also when you are signed in:</p>
 <ul data-list="device">
 <li data-device="acctgames" data-s="only-imported">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
-<li data-device="ct_pasted" data-s="only-pasted">The games you paste into Review, and the last 30 games you finish here: against the computer, in Pass &amp; Play or online. The app cannot fetch these again.</li>
+<li data-s="only-pasted">Games you pasted that are older than your newest 20. The app cannot fetch these again.</li>
 <li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
 <li data-device="ct_firststeps" data-s="only-firststeps">Your place in First steps, and which of its lessons you have finished.</li>
-<li data-device="ct_evalcache ct_anapart ct_acctwait ct_spots" data-s="only-reviews">Your game reviews (the engine's work, move by move).</li>
+<li data-device="ct_evalcache ct_anapart ct_acctwait ct_spots" data-s="only-reviews">Your other game reviews (the engine's work, move by move).</li>
 <li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
 <li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul>
@@ -236,7 +237,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="sec-rules">Rules in our database decide who may read what: your progress, only you; a game and its calls, only its two players. No way of storing or sending data is perfectly safe.</p>
 
 <h2>Signing out on a shared device</h2>
-<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and game reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The games you pasted and the game you are in the middle of are only on the device too, and so are the games you finished here. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
+<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and their reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The game you are in the middle of is only on the device too, and so are pasted games older than your newest 20. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
 
 <h2>Deleting your account</h2>
 <p data-s="del-how">Open the app, tap the round Account button at the top of Home, beside the menu, and tap <strong>Delete account</strong>. The page <a href="./delete-account.html">Delete your account</a> has every step, what is deleted, and what is kept and for how long.</p>
