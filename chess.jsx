@@ -4453,13 +4453,13 @@ const takeWide=(w)=>{let x=0;for(const c of w.replace(/(^|[^A-Za-z0-9])[KQRBN](?
 function takeFits(t){let x=0,n=0;for(const w of String(t).split(' ')){const l=takeWide(w);if(x&&x+4.1+l>(n?254:155)){if(++n>1)return false;x=l;}else x+=(x?4.1:0)+l;}return true;}
 const takePick=(forms)=>{const f=forms.filter(Boolean);return f.find(takeFits)||f[f.length-1]||'';};
 /* one side's graded slips, each with what the review says of it: w the ladder's rung, reply their best move after it, best the move that was better, T the threat its sentence names, e0 and
-   e1 the score before and after it from that side */
+   e1 the score before and after it from that side; hit what that threat is of ('mate', 'queen', ... in the sentence's own words), back a capture its sentence says is taken straight back */
 function takeSlips(rv,side,uc){const out=[];try{const an=rv.analysis||[],bk=(rv.summary&&rv.summary.book)||0,V=rtV(uc),P=revParts(rv),sg=side==='w'?1:-1,Ot=side==='w'?'b':'w';
   an.forEach((a,i)=>{const pl=rv.plies[i],pos=rv.positions[i],post=rv.positions[i+1];if(!a||!pl||!pl.move||!pos||!post||pos.turn!==side)return;
     const L=effLabel(a.cls,i,bk);if(!TOUGH_GRADES.test(L||''))return;const nx=an[i+1],np=rv.plies[i+1],F=a.fx||null,n=revNo(rv,i);let r=null;
     try{r=rtLadder(a,{pos,ply:pl,next:nx,nextPly:np,nextPos:post,moveNo:n},V,L);}catch(e){}r=r||{w:'W8'};
     const lead=(F&&F.after.line.ucis[0]&&(/^W[17]$/.test(r.w)||!(nx&&nx.bestMove)))?uciToMove(post,F.after.line.ucis[0]):null,rep=lead||(nx&&nx.bestMove)||(np&&np.move)||null;
-    out.push({i,L,n,a,F,pos,post,mv:pl.move,side,Ot,w:r.w,back:/ taken straight back/.test(r.t||''),part:P[i],wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',
+    out.push({i,L,n,a,F,pos,post,mv:pl.move,side,Ot,w:r.w,back:/ taken straight back/.test(r.t||''),hit:r.w!=='W5'?'':/threatening (?:mate|a forced mate)\b/.test(r.t)?'mate':(/which wins (?:your|their|White.s|Black.s|an?) (queen|rook|bishop|knight)\b/.exec(r.t)||[])[1]||'',part:P[i],wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',
       best:a.bestMove?takeSan(pos,a.bestMove):'',T:(r.w==='W5'&&F&&F.threat)||null});});}catch(e){}return out;}
 /* what a line wins for `me`, by name, counted capture by capture with like for like crossed out: 'your queen', 'a rook for a knight', 'a knight and a pawn'; '' when it is nothing, or too
    long to say. gave0: what the move played took before the line began */
@@ -4513,10 +4513,12 @@ function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summa
       return takePick(m?[nm(i)+b+(m===1?' forced mate on the next move.':m<=FX_MATE_SAY_MAX?(' forced mate in '+fxN(m)+'.'):' forced mate.'),nm(i)+' forced mate.']:[w&&w.t&&w.v>=2?(nm(i)+b+' won '+w.t+' and the game.'):'',nm(i)+b+' won the game.',nm(i)+' won the game.']);}
     const last=an[N-1];if(revMover(rv,N-1)===Ot&&TOUGH_GRADES.test(lab(N-1))&&s*last.evalAfter>=3)return nm(N-1)+' gave you the game.';
     const on=from(1.5,0.5);return on.length?(nm(on[0])+' put you ahead for good.'):'';}catch(e){return '';}}
-/* 2 WHAT HIS SLIPS HAD IN COMMON, two times or more, the most telling first: {k, n, i, t} - what kind it is, how many of his slips, their half moves, and the words - or null */
+/* 2 WHAT HIS SLIPS HAD IN COMMON, two times or more: {k, n, i, t} - what kind it is, how many of his slips, their half moves, and the words - or null. Of several the one is said that covers the
+   most of what his slips cost (their winning chances, wd), the same move weighing more than a kind and a kind more than a part of the game: two mates allowed with the game long lost say less
+   than four pieces left in the opening. */
 function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0].Ot,theirs=(x)=>(Ot==='b'?'...':'')+x,mine=(x)=>(me==='b'?'...':'')+x,my=V.P(me),they=V.k?(V.S(me)==='you'?'they':'you'):V.S(Ot),you=V.k?(V.S(me)==='you'?'you':'they'):V.S(me),drop=(ss)=>ss.reduce((p,q)=>p+q.wd,0);
   const by=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).sort((x,y)=>y.s.length-x.s.length||drop(y.s)-drop(x.s))[0]||{k:'',s:[]};};
-  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:takeTimes(ss.length)+' '+t,w:w*ss.length+drop(ss)/1000});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
+  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^[A-Z]/.test(t)?t:(takeTimes(ss.length)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
   // the same move of theirs, left there to be played: their best reply where it wins something or mates, or the move their reply threatens
   const hurts=(s)=>s.reply&&s.w!=='W3'/* its sentence speaks of the capture missed and does not name the reply */&&!/^O-O/.test(s.reply)&&((s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w));
   const A=by(s=>hurts(s)?s.reply:''),B=by(s=>s.T&&s.T.line.sans[0]?String(s.T.line.sans[0]).replace(/[+#]$/,''):''),first=A.s.length>=B.s.length,g=first?A:B;
@@ -4529,22 +4531,24 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
   // the same kind of loss
   const of=(f)=>S.filter(f),home=me==='w'?'1':'8',had=(s)=>!!(s.F&&s.F.best.mate&&s.F.best.mate.side===me),M=of(s=>s.w==='W1');
   add('back',M.filter(s=>{const L=s.F&&s.F.after.line,x=L&&L.mate?L.sans[L.sans.length-1]:'';return /^[QR]/.test(x)&&sqOf(x)[1]===home;}),my+' king was shut in on the back rank.',1.4);
-  add('mate',M,you+' allowed a forced mate.',1.2);add('fork',of(s=>s.w==='W4'),you+' ran into a fork.',1.3);
+  add('mate',M,you+' allowed a forced mate.',1);add('fork',of(s=>s.w==='W4'),you+' ran into a fork.',1.3);
   add('greedy',of(s=>s.w==='W2'&&s.back),you+' took something that was guarded.',1.2);add('left',of(s=>s.w==='W2'&&!s.back),you+' left a piece where it could be taken.',1.2);
-  add('nomate',of(s=>s.w==='W3'&&had(s)),you+' had a forced mate and played something else.',1.3);add('take',of(s=>s.w==='W3'&&!had(s)),you+' could have taken something and did not.',1.1);
-  add('lead',of(s=>s.e0>=3&&s.e1<1.5),you+(V.k?' were':' was')+' winning and let it go.',1.2);add('threat',of(s=>!!s.T),you+' did not stop what '+they+' threatened.',1);
-  if(C.length)return C.sort((x,y)=>y.w-x.w)[0];
+  add('nomate',of(s=>s.w==='W3'&&had(s)),you+' had a forced mate and played something else.',1.3);add('take',of(s=>s.w==='W3'&&!had(s)),you+' could have taken something and did not.',1);
+  add('lead',of(s=>s.e0>=3&&s.e1<1.5),you+(V.k?' were':' was')+' winning and let it go.',1.1);
+  // a threat they made and he did not meet: the same thing threatened, else any
+  const G=by(s=>s.hit);if(G.k)add('hit'+G.k,G.s,you+' let '+(V.k?(they==='they'?'them':'you'):they)+' threaten '+(G.k==='mate'?'mate':(my+' '+G.k))+'.',1.1);add('threat',of(s=>!!s.T),you+' did not stop what '+they+' threatened.',0.7);
   // the same part of the game: two thirds or more of his Mistakes and Blunders (RV84), never said of a game read only part of the way
   const bad=of(s=>/^(Mistake|Blunder)$/.test(s.L));if(!cut&&bad.length>=2){const n=[0,1,2].map(p=>bad.filter(s=>s.part===p)),p=n[0].length>=n[1].length?(n[0].length>=n[2].length?0:2):(n[1].length>=n[2].length?1:2);
-    if(n[p].length>=2&&n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x);
-      return {k:'part'+p,n:n[p].length,i:n[p].map(s=>s.i),t:rtCap(all?(bad.length===2?('both of '+my+' mistakes'):('all '+N(bad.length)+' of '+my+' mistakes')):(N(n[p].length)+' of '+my+' '+N(bad.length)+' mistakes'))+' came in '+PART_NAME[p]+'.'};}}
-  return null;}
+    if(n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x);
+      add('part'+p,n[p],rtCap(all?(bad.length===2?('both of '+my+' mistakes'):('all '+N(bad.length)+' of '+my+' mistakes')):(N(n[p].length)+' of '+my+' '+N(bad.length)+' mistakes'))+' came in '+PART_NAME[p]+'.',0.5);}}
+  return C.sort((x,y)=>y.w-x.w)[0]||null;}
 /* 3 ONE THING TO DO, chosen by what the slips had in common. o: k its kind or '', cards the positions this game put into Practice your mistakes, grade and n the grade of the move named and how
    many of that grade that side has, les the name of the opening's lesson, own whether it is his own game */
 const TAKE_DO={open:'Before each move, look at every check and capture they have.',pass:'Before each move, look at every check and capture you have.',castle:'The Develop and castle early card in Strategy shows why.',
   back:'The Back-rank mate card in Tactics shows it. One step with a pawn gives your king a way out.',mate:'Before each move, look at every check they have.',fork:'The Fork card in Tactics shows what to look for.',
   greedy:'Before you take, count what can take back.',left:'The Hanging piece card in Tactics trains your eye for it.',nomate:'When their king is short of squares, look at every check you have.',
-  take:'Before each move, look at every capture you have.',lead:'The Trade pieces when you are ahead card in Strategy helps you keep it.',threat:'After each move of theirs, ask what it threatens.',part2:'The Endgames lessons in Discover start right there.'};
+  take:'Before each move, look at every capture you have.',lead:'The Trade pieces when you are ahead card in Strategy helps you keep it.',threat:'After each move of theirs, ask what it threatens.',hitmate:'The King safety first card in Strategy shows how to keep it away.',hitqueen:'After each move of theirs, look at what it attacks.',
+  hitrook:'After each move of theirs, look at what it attacks.',hitbishop:'After each move of theirs, look at what it attacks.',hitknight:'After each move of theirs, look at what it attacks.',part2:'The Endgames lessons in Discover start right there.'};
 function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):'see the better move on the board')+'.'):'Start the review to step through the game.';
   if(!o.own)return tap;if(TAKE_DO[o.k])return TAKE_DO[o.k];if(o.k==='part0')return o.les?('Go through the '+o.les+' lesson once more.'):'Bring your knights and bishops out first, then castle.';
   return o.cards>=2?('Practice your mistakes has '+o.cards+' positions from this game.'):tap;}
