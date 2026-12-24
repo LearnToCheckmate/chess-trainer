@@ -15,6 +15,7 @@
 //  TC-RV78g zero app errors.
 // KNOW ITS LIMIT: that the lines are the right three is the audit's reading. The band is certified on his phone (US-INV-06); other sizes are printed.
 // CT_G554_BLOCKS=lines,help,first,never CT_G554_GEOS=kunal761,se run parts of it (never the graded run).
+// THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', so the one short game of TC-RV78e is reviewed on the pooled Stockfish path; the line asks only that it is in the list afterwards. The others open no review. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 const L=require('../lib');const R=require('../drive/review');
 const BLOCKS=(process.env.CT_G554_BLOCKS||'lines,help,first,never').split(',');const on=(k)=>BLOCKS.includes(k);
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},'430':{geo:'430'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};

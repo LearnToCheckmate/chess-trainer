@@ -16,6 +16,7 @@
 // CONTROLS: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json (one castling alone is taken; the black king stands nearer; taking the knight is called right) and the
 // file of the same name without --the-judge (a slip is refused without a word). None has been run yet (24 Dec 2026): the breaks apply, and are not shown to turn a line red.
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
+// CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
 // CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
 const L=require('../lib');
 const rook7=(g)=>g.board[1].filter(p=>p&&p.c==='w'&&p.t==='r').length;

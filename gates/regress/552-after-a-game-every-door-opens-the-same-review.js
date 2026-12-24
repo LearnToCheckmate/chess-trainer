@@ -30,7 +30,7 @@
 //  TC-PL17-l zero app errors in every launch;
 //  TC-PL17-m (w812h375, the lead's look of 24 Dec 2026) between the step arrows under an online game's moves stands LIVE while it runs, and the number of its last move, Move 10/10, once it is over.
 //            (w1180h820) on an iPad held sideways, from an earlier move, the way to the last one says LIVE while the game runs and Last move when it is over; there, a game that is over says no LIVE.
-// CONTROL-RECORD: none yet - no control has been run in a browser.
+// CONTROLS: the seven breaks of gates/pairs/jobs/after-a-game-every-door-opens-the-same-review-2026-12-23.json, one for each door and state. A line CONTROL-RECORD stands here for each one that has run.
 const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
 const play=(mv)=>{let g=E.initGame();for(const u of mv){const m=E.getLegal(g).find(x=>U(x)===u);if(!m)throw new Error('no such move: '+u);g=E.makeMove(g,m);}return g;};
