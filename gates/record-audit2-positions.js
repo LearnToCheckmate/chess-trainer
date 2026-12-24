@@ -6,6 +6,7 @@
 //   post    the best line after the move and its score (its first move is the reply the sentence names)
 //   thr     the null move after that reply: what the reply threatens
 //   back    the best line after the reply (the answer to it: does it take the piece that threatens, does the attacked piece move)
+//   own     the null move after the move itself, when it is no check: what the side that made it would do next, its own threat (RV82)
 // Scores are in the SIDE TO MOVE's frame, cp or mate, as in gates/fixtures/kunal/kunal-40-facts.json. The engine is the app's own stockfish-18-lite-single.js in node: one process, one thread,
 // Hash 16, the table cleared before each question, depth CT_DEPTH (16, the review's own) under a cap of CT_MOVETIME ms.
 // REPORT ONLY: not a gate, asserts nothing. Gates 555 and 556 read the file with no engine on their clock.
@@ -29,6 +30,6 @@ const over=(g)=>/checkmate|stalemate/.test(E.getStatus(g));
   rec.engine={file:'stockfish-18-lite-single.js (node)',depth:DEPTH,movetimeCap:CAP,hash:16,threads:1,clearedPerQuestion:true,at:new Date().toISOString()};
   for(const p of rec.positions){if(p.facts&&p.facts.depth===DEPTH)continue;const g=E.fromFEN(p.fen),mv=E.findMoveBySAN(g,p.mv);if(!mv)throw new Error(p.k+' '+p.mv+' is not legal in '+p.fen);const post=E.makeMove(g,mv);
     const f={depth:DEPTH};const a=await e.ask(p.fen,2);f.pre=a[1];if(a[2])f.second=a[2];
-    if(!over(post)){f.post=(await e.ask(E.toFEN(post)))[1];const rm=f.post&&E.uciToMove(post,f.post.pv[0]);if(rm){const g3=E.makeMove(post,rm);if(!over(g3)){f.back=(await e.ask(E.toFEN(g3)))[1];const nf=nullAfter(g3);if(nf)f.thr=(await e.ask(nf))[1];}}}
+    if(!over(post)){f.post=(await e.ask(E.toFEN(post)))[1];const rm=f.post&&E.uciToMove(post,f.post.pv[0]);if(rm){const g3=E.makeMove(post,rm);if(!over(g3)){f.back=(await e.ask(E.toFEN(g3)))[1];const nf=nullAfter(g3);if(nf)f.thr=(await e.ask(nf))[1];}}const of=nullAfter(post);if(of)f.own=(await e.ask(of))[1];}
     p.facts=f;n++;fs.writeFileSync(FILE,JSON.stringify(rec,null,1)+'\n');}
   e.quit();console.log(n+' positions asked, '+rec.positions.length+' in the file, '+Math.round((Date.now()-t0)/1000)+' s, depth '+DEPTH);process.exit(0);})();
