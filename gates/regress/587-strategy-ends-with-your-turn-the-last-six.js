@@ -47,11 +47,14 @@ const TURN=require('../drive/strategy-turn')({gate:'587',code:'TS14',words:'last
    ['c6',/now c6 is free, and the knight can go back/,'the knight that can go to c6',(g2)=>g2&&goes(g2,'a5c6')?'':'it cannot go to c6'],
    ['h7',/now the bishop can go back to h7/,'the bishop that can go to h7',(g2)=>g2&&goes(g2,'g6h7')?'':'it cannot go to h7'],
    ['forit',/the bishop is lost, but it has taken your knight/,'the knight taken, the bishop to be retaken',(g2,g1)=>{const q=to(g1,g2);return q&&q.t==='b'&&fewer(g1,g2,'n')===1&&canTake(g2,q)?'':'no knight was taken, or the bishop is safe there';}],
-/*SAYS14*/  ];},
+   ['a3',/his queen guards the dark squares from a3 to f8 now/,'the queen on the diagonal to f8',(g2)=>g2&&is(g2,'a3','b','q')&&bearsL(g2,at('a3'),at('f8'),true)?'':'the queen does not reach f8 from a3'],
+   ['king',/his king guards g7 and f8 himself now/,'the king beside g7 and f8',(g2)=>{const k=g2&&find(g2,'b','k')[0];return k&&cheb(k,at('g7'))===1&&cheb(k,at('f8'))===1?'':'the king is not beside both';}],
+  ];},
  claims:({E,rc,sq,find,cheb,inSquare,facing,material,asBlack,judgeAll,playLine,whole,mainEnd,pushes,ends,bearsN,bearsL,at,is,never})=>{
   const after=(T,u)=>E.turnAt(T,[u]);const first=(T)=>judgeAll(T,[]).acc.map(x=>x.u).sort().join(' ');
   const side=(g,c)=>[0,1,2,3,4,5,6,7].filter(f=>g.board.filter(r=>r[f]&&r[f].c===c&&r[f].t==='p').length>1);   /* the files on which a side has two pawns */
   const jumps=(s)=>{const a=at(s),o=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bearsN(a,{r,c}))o.push(sq(r,c));return o.sort();};   /* the squares a knight on s can go to on an empty board */
+  const light=(s)=>{const q=at(s);return (q.r+q.c)%2===0;};   /* a light square: a8 is one */
   const pawnHits=(g,s)=>{const p=at(s);return [-1,1].map(d=>(g.board[p.r-1]||[])[p.c+d]?sq(p.r-1,p.c+d):null).filter(Boolean);};   /* what a white pawn on s attacks, where something stands there */
   return {
   1:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Your pawns on d4 and e4 rule the center/,(g)=>is(g,'d4','w','p')&&is(g,'e4','w','p')&&!['d5','e5','d4','e4'].some(s=>is(g,s,'b','p')||is(g,s,'b','n')||is(g,s,'b','b'))],
@@ -70,7 +73,12 @@ const TURN=require('../drive/strategy-turn')({gate:'587',code:'TS14',words:'last
      ['say',/your rook holds b3 and b7/,(g)=>is(g,'b1','w','r')&&['b3','b7'].every(s=>bearsL(g,at('b1'),at(s),false))],['say',/your bishop c4/,(g)=>is(g,'d3','w','b')&&bearsL(g,at('d3'),at('c4'),true)],['say',/his own pawn stands on c6/,(g)=>is(g,'c6','b','p')],
      ['say',/This one has none/,(g)=>is(g,'a5','b','n')&&jumps('a5').join()==='b3,b7,c4,c6'],['hint',/The bishop can do it, and so can the queen/,(g,T)=>[...new Set(judgeAll(T,[]).acc.map(x=>g.board[rc(x.u)[0]][rc(x.u)[1]].t))].sort().join()==='b,q'],
      ['hint',/a push to c5 would free the square c6/,(g)=>E.getLegal(asBlack(g)).some(m=>E.turnUci(m)==='c6c5')],['won',/On the edge it had four squares to go to/,(g,T)=>jumps('a5').length===4&&ends(T).every(e=>men(e,'b','n')===0)],['won',/In the middle of the board a knight has eight/,()=>['d4','d5','e4','e5'].every(s=>jumps(s).length===8)]],
-/*CLAIMS14*/  15:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/the black bishop on g6 has no safe square left/,(g)=>{const b=asBlack(g);const m=E.getLegal(b).filter(x=>sq(x.fr,x.fc)==='g6');return is(g,'g6','b','b')&&m.length>0&&m.every(x=>E.getLegal(E.makeMove(b,x)).some(y=>y.tr===x.tr&&y.tc===x.tc));}],
+  14:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black\u2019s queen is far away on a2/,(g)=>is(g,'a2','b','q')&&cheb(at('a2'),find(g,'b','k')[0])===6],['say',/his bishop on d7 stands behind its own pawns/,(g)=>is(g,'d7','b','b')&&is(g,'e6','b','p')&&is(g,'d5','b','p')],
+     ['say',/it can never guard a dark square/,(g)=>find(g,'b','b').length===1&&light('d7')],['say',/Go there with your queen/,(g,T)=>{const a=judgeAll(T,[]).acc;return a.length>1&&a.every(x=>g.board[rc(x.u)[0]][rc(x.u)[1]].t==='q'&&!light(x.u.slice(2,4)));}],
+     ['hint',/Your bishop on h6 holds g7 and f8/,(g)=>is(g,'h6','w','b')&&['g7','f8'].every(s=>bearsL(g,at('h6'),at(s),true))],
+     ['hint',/On e5 your queen would threaten mate on g7/,(g,T)=>{const h={...after(T,'g3e5'),turn:'w',ep:null},m=E.uciToMove(h,'e5g7');return !!m&&E.getStatus(E.makeMove(h,m))==='checkmate';}],
+     ['won',/He had to give up his queen/,(g,T)=>ends(T).every(e=>men(e,'b','q')===0&&men(e,'w','q')===1)],['won',/the pawns on d5, e6 and f5 stand on its color/,(g)=>light('d7')&&['d5','e6','f5'].every(s=>is(g,s,'b','p')&&light(s))]],
+  15:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/the black bishop on g6 has no safe square left/,(g)=>{const b=asBlack(g);const m=E.getLegal(b).filter(x=>sq(x.fr,x.fc)==='g6');return is(g,'g6','b','b')&&m.length>0&&m.every(x=>E.getLegal(E.makeMove(b,x)).some(y=>y.tr===x.tr&&y.tc===x.tc));}],
      ['say',/before Black opens one with his h-pawn/,(g)=>['h7h6','h7h5'].every(u=>{const b=asBlack(g),h=E.makeMove(b,E.uciToMove(b,u)),c=asBlack(h),m=E.getLegal(c).find(x=>E.turnUci(x)==='g6h7');return !!m&&!E.getLegal(E.makeMove(c,m)).some(y=>sq(y.tr,y.tc)==='h7');})],
      ['hint',/The h-pawn can do it from h5 and the f-pawn from f5/,(g,T)=>first(T)==='f4f5 h4h5'&&['h4h5','f4f5'].every(u=>pawnHits(after(T,u),u.slice(2,4)).includes('g6'))],
      ['won',/his own pawns stood behind it/,(g)=>['f7','g7','h7'].every(s=>is(g,s,'b','p'))],['won',/and yours in front/,(g)=>['e5','f4','g4','h4'].every(s=>is(g,s,'w','p'))],['won',/The bishop is yours/,(g,T)=>ends(T).every(e=>men(e,'b','b')===1)]]
