@@ -1,5 +1,5 @@
 diff --git a/sw.js b/sw.js
-index e3a4b7ce..d8bd715b 100644
+index 468795df..b919cca0 100644
 --- a/sw.js
 +++ b/sw.js
 @@ -32,7 +32,7 @@ const GAMES = './great-games.js';
@@ -8,6 +8,6 @@ index e3a4b7ce..d8bd715b 100644
  const ROAD = 'x-sent-on';
 -const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: [...r.headers, [ROAD, '1']] }) : r;
 +const plain = (r) => r;
- const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
- const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
- let resting = null;   // one round at a time
+ // THE BROWSER ASKS FOR THE SET AT EVERY OPENING (batch 18, B29, 24 Dec 2026; the orchestrator found it in Chromium, and the way out; story US-R326, gate 161 TC-WB12t to w). GitHub lets a browser keep a file for
+ // ten minutes (max-age=600), and what is kept here carries that word too. So when the app was opened again in the same tab, the page came from here and app.js out of the browser's own memory, which asks nobody:
+ // for ten minutes the page of a new build stood beside the app of the one before. What is handed out says no-cache instead (fresh); the body goes on as it comes, unread.

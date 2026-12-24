@@ -75,6 +75,9 @@ const L=require('../lib');const P=require('../drive/play');
 // card is up (it fades 3.3 s after the end: A, B, C, E, F, J, K), and the two taps 100 and 700 ms apart on Resign (TC-PL-048). A block that only waits until the card has
 // gone (D, G, H, I, L) may wait beside another. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
 const ST=require('../drive/stage')(L,{width:2});
+// CT_16_ONLY=<names between commas> runs only the blocks whose name begins with one of them ('TC-PL-063 resign,J,K'): a short run or a control, never the whole gate; a name no block has is a red.
+const ONLY=(process.env.CT_16_ONLY||'').split(',').map(w=>w.trim()).filter(Boolean),RAN=[],mine=(n)=>{const y=!ONLY.length||ONLY.some(w=>n.startsWith(w));if(y&&ONLY.length)RAN.push(n);return y;};
+if(ONLY.length){const all=ST.play;ST.play=(n,f)=>mine(n)?all(n,f):Promise.resolve();}
 const RES_RE=/won|win|lose|lost|Time!|Resigned|Checkmate|Stalemate|draw/i;
 
 // every painted element whose OWN text is a short result-shaped string; head/style/invisible excluded
@@ -165,11 +168,11 @@ async function resign(b){
 }
 
 L.run(async()=>{
-  await L.serve();const alone=[];   // two first launches at once would each start the bundle's server; `alone`: the blocks the clock judges, driven after the others
+  await L.serve();const alone=[],timed=(n,f)=>{if(mine(n))alone.push(f);};   // two first launches at once would each start the bundle's server; `alone`: the blocks the clock judges, driven after the others
   // ══ A and B: vs the COMPUTER (Pip, 500 Elo), resigning as White after 1.e4 (at move 0 until PL14), at two geometries ══
   // Resign is the fastest deterministic decisive termination vs the computer and it is one of the two the
   // auditor measured; it sets eloMsg because 500-50 = 450 != 500, which is the state under test.
-  for(const [tag,geo] of [['A','kunal730'],['B','se']])alone.push(async()=>{
+  for(const [tag,geo] of [['A','kunal730'],['B','se']])timed(tag+' '+geo,async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'cpu-result-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapBtn(b,/^Start game$/,900);
     await b.settle(250);
@@ -200,7 +203,7 @@ L.run(async()=>{
   // equal to cpuElo, so chess.jsx:3144 never fires and eloMsg stays ''. No bot is tapped, because picking
   // one calls setCpuElo(bot.elo) and would overwrite the seeded floor. This input was ALREADY correct on
   // #433 and must stay green on both bundles: it is what proves the defect was the pre-emption and nothing else.
-  alone.push(async()=>
+  timed('C elo floor',async()=>
   {
     const b=await L.launch({geo:'kunal730',name:'cpu-result-elofloor',store:{ct_pool:'3',ct_elo:'400'}});await b.open();
     await P.states['setup'](b);await P.tapBtn(b,/^Start game$/,900);await b.settle(250);
@@ -426,14 +429,15 @@ L.run(async()=>{
   // exactly the defect #473 was written to remove, and the third asks for the card resurrection G5 pins as a
   // defect. B came at the bundle blind, by design, and so could not know the clause; that is the cost of the
   // blind door and not a fault in the pass. Its FOURTH point was right and is this block.
-  for(const [tag,geo] of [['J','kunal730'],['K','se']])alone.push(async()=>{
+  for(const [tag,geo] of [['J','kunal730'],['K','se']])timed(tag+' '+geo,async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'card-is-ply-keyed-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup-passplay'](b);await P.tapStart(b,900);await P.ensureMovesShown(b);
     for(const [f,t] of [['e2','e4'],['e7','e5'],['f1','c4'],['b8','c6'],['d1','h5'],['g8','f6'],['h5','f7']]) await b.move(f,t,200);
     await b.settle(400);                                   // INSIDE the ~3s window, deliberately
-    const upCard=await cardBox(b);
+    const upCard=await cardBox(b),slMate=await slot(b);
     // PRESENCE BEFORE ABSENCE (#385): without this, J2's null could mean the card never appeared at all.
     L.say(!!upCard&&/Checkmate/.test(upCard.t),tag+'1 '+geo+': the result card IS up at the mate, inside the ~3s window before the fade - asserted before the absence below, so a green on J2 cannot come from a build where the card never renders',{card:upCard});
+    L.say(!!slMate&&slMate.t==="Scholar's Mate",tag+'1b '+geo+': and at the mate itself, the card up, the slot carries the name the game has there, Scholar\'s Mate - the trap\'s name starts at the mating move (PL13)',{slot:slMate&&slMate.t});
     const tap=await tapBack(b);
     L.say(tap.ok,tag+'2a '+geo+': the painted Back control takes the tap inside the window',tap);
     await b.settle(150);
@@ -448,13 +452,15 @@ L.run(async()=>{
     // control AND would have been red on the shipped fix, which is the one kind of gate this project treats as
     // worse than no gate. What is asserted instead is the time-split itself, which is a real property and
     // reddens if anyone makes the slot game-keyed DURING the window as well.
+    // RE-KEYED [batch 18 B31, red in the check round; PL13, jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23]: the name one move before the mate. It read "Scholar's Mate" here, the trap's name six
+    // half-moves in, which is the fault PL13 mended: an opening is named once the game has reached it, and 1.e4 e5 2.Bc4 is the Bishop's Opening whatever comes after, until the mate (1b above).
     const slIn=await slot(b);
-    L.say(!!slIn&&slIn.t==="Scholar's Mate",tag+'4a '+geo+': WHILE THE CARD IS UP the slot carries the OPENING NAME, not the result - #434\'s time-split, measured at this frame on both bundles',{slot:slIn&&slIn.t});
+    L.say(!!slIn&&slIn.t==="Bishop's Opening",tag+'4a '+geo+': WHILE THE CARD IS UP the slot carries the OPENING NAME, not the result - #434\'s time-split, measured at this frame on both bundles',{slot:slIn&&slIn.t});
     await b.settle(4200);                                  // past the 3300ms fade, same previewed ply
     const slOut=await slot(b);
     // #548, the follow-up to item (126): FINAL-ONLY (Kunal, questions/B8B-BACK-AFTER-GAME-OVER) - at a NON-final ply the result is not
     // stated, so after the fade this previewed ply keeps the opening name. 4b asserted the opposite until he chose.
-    L.say(!!slOut&&slOut.t!=="Checkmate! \u00b7 White wins"&&slOut.t==="Scholar's Mate",tag+'4b '+geo+': AFTER THE FADE, STILL AT THAT PREVIEWED (non-final) PLY, the slot does NOT state the result - final-only - and keeps the opening name',{slot:slOut&&slOut.t});
+    L.say(!!slOut&&slOut.t!=="Checkmate! \u00b7 White wins"&&slOut.t==="Bishop's Opening",tag+'4b '+geo+': AFTER THE FADE, STILL AT THAT PREVIEWED (non-final) PLY, the slot does NOT state the result - final-only - and keeps the opening name',{slot:slOut&&slOut.t});
     L.say(b.errs.length===0,tag+'5 '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
@@ -502,7 +508,7 @@ L.run(async()=>{
   // F3 IS THE ONE NEW ASSERTION THAT DOES NOT MOVE BETWEEN THE BUNDLES, AND THAT IS ITS JOB: Pass & Play has
   // no computer, so zero elements state an Elo on either build. It is a control, and it is named as one rather
   // than counted as evidence.
-  for(const [tag,opp] of [['E','cpu'],['F','pp']])alone.push(async()=>{
+  for(const [tag,opp] of [['E','cpu'],['F','pp']])timed(tag+' '+opp,async()=>{
     const geo={w:730,h:375,safe:''};
     const b=await L.launch({geo:L.geoKey(geo),name:'result-land-'+opp,store:{ct_pool:'3'}});await b.open();
     const vpw=await b.page.evaluate(()=>innerWidth+'x'+innerHeight);
@@ -689,16 +695,19 @@ L.run(async()=>{
      await P.tapBtn(b,/^(🔍 )?Review$/,1200);
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(800);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');if(!s)return null;const e=s.querySelector('[data-ct="rev-ended"]');
-     const q=e&&e.getBoundingClientRect();const c=[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");   /* RV44 (#557): the label is now inline at the head of the take's own line (its words follow it in the same box), so the words are its parent's text after the label; before, a label div with the words in the next sibling */
+     const q=e&&e.getBoundingClientRect();const c=[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take"),W=(x)=>(x?(x.innerText||''):'').replace(/\s+/g,' ').trim();
+     /* the words that SHOW beside the label: its box's own shown text. RE-KEYED batch 18 B31 (red in the check round; RV85): the take is up to three parts in that box and the closed box draws the first one alone,
+        so the element after the label is a part that is not drawn, and this read 'Start the review to step through the game.' under a take that said something else */
      return {ended:e?(e.innerText||'').trim():null,rect:q?[Math.round(q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)]:null,vw:innerWidth,
-       coach:c?(c.nextElementSibling?(c.nextElementSibling.textContent||'').trim():((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').trim()):null};});
+       coach:c?W(c.parentElement).replace(/^Coach.s take\s*/i,''):null,acc:['w','b'].map(k=>W(s.querySelector('[data-ct="rev-acc-'+k+'"]')))};});
    if(L.say(ok&&!!r&&r.ended!==null,geo+': TC-PL-063 PRECONDITION ('+k.id+') the game-over Review reached the summary and it carries a rev-ended line',r)){
      L.say(r.ended===k.want,geo+': TC-PL-063 ('+k.id+') the summary says how the game ended: "'+r.ended+'" (want "'+k.want+'")',r);
      L.say(!!r.rect&&r.rect[2]>0&&r.rect[3]>0&&r.rect[0]>=0&&r.rect[0]+r.rect[2]<=r.vw+0.5,geo+': TC-PL-063 ('+k.id+') and that line is painted inside the viewport',{rect:r.rect,vw:r.vw});
      // The grading of these few moves is not fixed across launches (measured over four launches: a move graded a mistake once, every move
-     // still in book once, no graded mistake twice), so the coach may take any of its three branches; none may call the game clean, and
-     // the no-mistake branch must name the resignation. The control's kunal761 launch landed on the 'A clean game' branch and went red.
-     if(k.id==='resign')L.say(!!r.coach&&!/^A clean game/.test(r.coach)&&(/^You resigned, yet none of your moves/.test(r.coach)||/^\d+\.(?:\.\.)?\S+ (?:allowed|lost|missed|let|turned|threw|gave|left|made|cost) /.test(r.coach) /* RE-KEYED RV85 (batch 18): the take leads with the slip that cost the most and what it cost; it opened with the part of the game, or with "The toughest moment was" */||/^Nothing to score yet/.test(r.coach)),geo+': TC-PL-063 (resign) the coach does not call the resigned game "a clean game" ("'+r.coach+'")',{coach:r.coach});
+     // still in book once, no graded mistake twice), so the coach may take any of its branches; none may call the game clean, and
+     // the no-mistake branch must name the resignation. The two branches of a game in book are held to the table beside them (batch 18 B31): his moves are all book only where his side has
+     // no accuracy (a dash), and nothing is scored only where neither has (RV85 split them: the table gave Black an accuracy under 'the game never left the opening book'). The control's kunal761 launch landed on the 'A clean game' branch and went red.
+     if(k.id==='resign')L.say(!!r.coach&&!/^A clean game/.test(r.coach)&&(/^You resigned, yet none of your moves/.test(r.coach)||/^\d+\.(?:\.\.)?\S+ (?:allowed|lost|missed|let|turned|threw|gave|left|made|cost) /.test(r.coach) /* RE-KEYED RV85 (batch 18): the take leads with the slip that cost the most and what it cost; it opened with the part of the game, or with "The toughest moment was" */||(/^Your moves are all from the opening book so far\.$/.test(r.coach)&&/^-/.test(r.acc[0])&&!/^-/.test(r.acc[1]))||(/^Nothing to score yet: /.test(r.coach)&&r.acc.every(x=>/^-/.test(x)))),geo+': TC-PL-063 (resign) the coach does not call the resigned game "a clean game" ("'+r.coach+'", accuracy White '+r.acc[0]+', Black '+r.acc[1]+')',{coach:r.coach,acc:r.acc});
    // TC-PL-064 (US-PL-18), #549 (49) A4-R3: CTEnded IS THE APP'S PRIVATE TAG AND NEVER LEAVES IT. The summary above reads it; the PGN a
    // player takes away must not carry it - not Copy PGN (the review's ⋯ sheet) and not the paste box the game is put in. Copy is caught
    // at both of the app's clipboard routes (navigator.clipboard.writeText and the execCommand fallback's textarea). Each export is
@@ -708,19 +717,20 @@ L.run(async()=>{
     // The paste box is NOT painted on this route (MEASURED: sampled every 25ms from the Review tap to the summary, no textarea was ever
     // visible - the import panel renders only with no review, and '‹ Back to games' clears it). What setPgnText carries is therefore read
     // from the app's own state: every string held in a component state hook, found by walking the React fiber tree from #root. Read-only.
-    const ta=await b.page.evaluate(()=>{const host=document.getElementById('root');if(!host)return null;const ck=Object.keys(host).find(x=>x.indexOf('__reactContainer$')===0);
-      let f=ck?host[ck]:null;if(!f)return null;const out=[],stack=[f],seen=new Set();
+    // [batch 18 B31, red in the check round: the walk left a component at its 400th hook, and the batch's new ones moved this state from the 339th to the 461st. It reads them all; a list of 20000 is no list.]
+    const tw=await b.page.evaluate(()=>{const host=document.getElementById('root');if(!host)return null;const ck=Object.keys(host).find(x=>x.indexOf('__reactContainer$')===0);
+      let f=ck?host[ck]:null;if(!f)return null;const out=[],stack=[f],seen=new Set();let most=0;
       while(stack.length){const n=stack.pop();if(!n||seen.has(n))continue;seen.add(n);let h=n.memoizedState;let g=0;
-        while(h&&typeof h==='object'&&'memoizedState' in h&&g++<400){if(typeof h.memoizedState==='string'&&/\[Result "/.test(h.memoizedState))out.push(h.memoizedState);h=h.next;}
+        while(h&&typeof h==='object'&&'memoizedState' in h&&g<20000){g++;if(typeof h.memoizedState==='string'&&/\[Result "/.test(h.memoizedState))out.push(h.memoizedState);h=h.next;}most=Math.max(most,g);
         if(n.child)stack.push(n.child);if(n.sibling)stack.push(n.sibling);}
-      return out.length?out.join('\n----\n'):null;});
+      return {ta:out.length?out.join('\n----\n'):null,most};});const ta=tw&&tw.most<20000?tw.ta:null;
     try{await b.page.evaluate(()=>{window.__ctCopied=[];try{navigator.clipboard.writeText=(t)=>{window.__ctCopied.push(String(t));return Promise.resolve();};}catch(e){}
         const ex=document.execCommand.bind(document);document.execCommand=function(c){try{const a=document.activeElement;if(c==='copy'&&a&&a.tagName==='TEXTAREA')window.__ctCopied.push(a.value);}catch(e){}return ex.apply(document,arguments);};});
       await RV.startReview(b);await b.tapCt('rev-more',500);await b.tapText(/^Copy this game$/);await b.settle(400);}catch(e){ok2=false;}
     const cp=await b.page.evaluate(()=>(window.__ctCopied||[]).slice());
     if(L.say(ok2&&cp.length>0&&cp.every(t=>/\[Result "0-1"\]/.test(t)&&/1\. /.test(t)),geo+': TC-PL-064 PRECONDITION Copy this game on the resigned game put its PGN on the clipboard ('+cp.length+' write(s), Result 0-1 and moves present)',{n:cp.length,head:cp[0]&&cp[0].slice(0,160)}))
       L.say(cp.every(t=>!/CTEnded/.test(t)),geo+': TC-PL-064 and the copied PGN carries no CTEnded tag',{copied:cp[0]&&cp[0].slice(0,200)});
-    if(L.say(ta!==null&&/\[Result "0-1"\]/.test(ta),geo+': TC-PL-064 PRECONDITION the paste box\'s state (pgnText) holds the resigned game\'s PGN (Result 0-1)',{ta:ta&&ta.slice(0,160)}))
+    if(L.say(ta!==null&&/\[Result "0-1"\]/.test(ta),geo+': TC-PL-064 PRECONDITION the paste box\'s state (pgnText) holds the resigned game\'s PGN (Result 0-1; the longest list of states read has '+(tw?tw.most:0)+')',{ta:ta&&ta.slice(0,160)}))
       L.say(!/CTEnded/.test(ta),geo+': TC-PL-064 and the paste box\'s PGN carries no CTEnded tag',{ta:ta&&ta.slice(0,200)});}
    }
    await b.close();}
@@ -728,7 +738,7 @@ L.run(async()=>{
   }
   // TC-PL-048 (US-PL-20), #547 item (150): A DOUBLE TAP CANNOT RESIGN. 'Tap again to resign' takes the same rect as 'Resign', so two
   // clicks 100ms apart on one pixel used to arm and confirm. A deliberate second tap (700ms) must still resign - both halves asserted.
-  for(const gap of [100,700])alone.push(async()=>{
+  for(const gap of [100,700])timed('TC-PL-048 '+gap,async()=>{
    const b=await L.launch({geo:'kunal730',name:'resign-dwell-'+gap});await b.open();
    let ok=true;try{await P.states['cpu-more'](b);await b.settle(400);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/^Resign$/.test((e.innerText||'').trim()));if(!x)return null;const q=x.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
@@ -822,6 +832,7 @@ L.run(async()=>{
     await b.close();}
    );
    }
+  if(ONLY.length)L.say(RAN.length>0,'CT_16_ONLY names '+RAN.length+' block(s): '+RAN.join(', '));
   await ST.all();for(const block of alone)await block();
 }, 'CPU-RESULT-LINE');
 // SELECTOR-OPENED: land-result reading=fallback round 4: one route among painted-text alternatives, and play-context beside it
