@@ -11,16 +11,16 @@
 //   no name and is counted apart. NEVER VISITS: a name in running text or in a picture; the tracker; a paper added by a records commit, which the fast tier lets by (the next full run reads it).
 //  (a) DENOMINATOR the list is read: 200 names or more, each once; and git finds 200 headers or more in 40 files or more; (b) (must not) no header holds a name that is not on the list;
 //  (c) (must not) nor does a field or a test's row; (d) his own games: in each of his 40, and in the 32 with chess.com's counts, one side is his account and the other a name from the list's first part;
-//  (e) CONTROL a game file made here with a name nobody listed is refused, as a file, inside a JSON string, as a field, as a link and in a test's row, each found; (f) CONTROL the same files with listed
+//  (e) CONTROL a game file made here with a name nobody listed is refused, as a file, inside a JSON string, as a field, as a link, in a test's row and with a letter written as a \u sign, each found; (f) CONTROL the same files with listed
 //  names pass, in capitals too; (g) CONTROL a name put in by code is no name, and a list that is short by one name refuses the games that hold it.
 // CONTROLS: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json (three breaks).
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),LIST='gates/fixtures/invented-names.txt',TC='TC-QA52';
 // the three shapes, as git grep reads them (a quote may be escaped once or more: a game inside a JSON string), and how a name is taken out of each
-const Q='\\\\{0,3}"',V='[^"\\\\]{1,60}';
-const KINDS=[{kind:'header',re:'\\[(White|Black) '+Q+'[^"\\\\]*'+Q+'\\]',in:['.']},{kind:'field',re:Q+'(white|black|White|Black|opp|opponent)'+Q+' ?: ?'+Q+V+Q,in:['*.json','*.jsonl']},
+const Q='\\\\{0,3}"',N='([^"\\\\]|\\\\+u[0-9a-fA-F]{4})',V=N+'{1,60}';
+const KINDS=[{kind:'header',re:'\\[(White|Black) '+Q+N+'*'+Q+'\\]',in:['.']},{kind:'field',re:Q+'(white|black|White|Black|opp|opponent)'+Q+' ?: ?'+Q+V+Q,in:['*.json','*.jsonl']},
   {kind:'row',re:"white: ?['\"`][^'\"`]{1,60}['\"`], ?black: ?['\"`][^'\"`]{1,60}['\"`]",in:['*.js','*.jsx']}];
-const taken=(kind,m)=>kind==='header'?[/"([^"\\]*)/.exec(m)[1]]:kind==='field'?[/: ?\\*"([^"\\]*)/.exec(m)[1]]:[...m.matchAll(/(?:white|black): ?['"`]([^'"`]*)/g)].map(x=>x[1]);
+const taken=(kind,m)=>kind==='header'?[/"((?:[^"\\]|\\+u[0-9a-fA-F]{4})*)/.exec(m)[1]]:kind==='field'?[/: ?\\*"((?:[^"\\]|\\+u[0-9a-fA-F]{4})*)/.exec(m)[1]]:[...m.matchAll(/(?:white|black): ?['"`]([^'"`]*)/g)].map(x=>x[1]);
 const plain=(n)=>n.replace(/\\+u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/^https?:\/\/[^\s]*\/(?:player|member)\/([^\s\/]+)$/,'$1'),literal=(n)=>/^[\p{L}\p{N}][\p{L}\p{N} ._()\/-]*$/u.test(n),key=(n)=>n.trim().toLowerCase();
 function readList(text){const parts=[];for(const l of text.split('\n')){const t=l.trim();if(/^##/.test(t))parts.push({head:t.replace(/^#+\s*/,''),names:[]});else if(t&&t[0]!=='#'&&parts.length)parts[parts.length-1].names.push(key(t));}
   const of=(re)=>new Set((parts.find(p=>re.test(p.head))||{names:[]}).names),all=parts.flatMap(p=>p.names);return {all,set:new Set(all),mine:of(/^made up for the games he played/),his:of(/^his own accounts/)};}
@@ -45,10 +45,10 @@ L.run(async()=>{
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'g615-'));try{
     const W='['+'White "',B='['+'Black "',good=[...list.mine][0],his=[...list.his][0],odd='nobody'+'_listed_9';
     const make=(d,n)=>{const g=W+n+'"]\n'+B+his+'"]\n\n1. e4 e5 1-0\n',w=(f,s)=>fs.writeFileSync(path.join(tmp,d,f),s);fs.mkdirSync(path.join(tmp,d));
-      w('a.pgn',g);w('b.json',JSON.stringify({pgn:g}));w('c.json',JSON.stringify({deep:JSON.stringify({pgn:g})}));w('d.json','{"white":"'+n+'",\n"black":"'+his+'"}');w('e.json','{"black":"https://api.chess.com/pub/player/'+n+'"}');w('f.js','const r={'+"white:'"+n+"',black:'"+his+"'};");return ask(places(path.join(tmp,d),true),list);};
+      w('a.pgn',g);w('b.json',JSON.stringify({pgn:g}));w('c.json',JSON.stringify({deep:JSON.stringify({pgn:g})}));w('d.json','{"white":"'+n+'",\n"black":"'+his+'"}');w('e.json','{"black":"https://api.chess.com/pub/player/'+n+'"}');w('f.js','const r={'+"white:'"+n+"',black:'"+his+"'};");w('g.json','{"white":"'+[...n].map((c,i)=>i===1?'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'):c).join('')+'"}');return ask(places(path.join(tmp,d),true),list);};
     const bad=make('bad',odd),ok=make('ok',good.toUpperCase());
-    L.say(bad.bad.length===6&&new Set(bad.bad.map(b=>b.file)).size===6&&bad.bad.every(b=>b.letters===odd.length)&&!say(bad.bad).includes(odd),TC+'e CONTROL a new game with a name nobody listed is refused as a file, inside a JSON string, inside a string in a string, as a field, as a link and in a test\'s row ('+say(bad.bad)+'), and the name itself is not written out');
-    L.say(ok.header===6&&ok.field===3&&ok.row===2&&!ok.bad.length,TC+'f CONTROL the same six files with listed names pass, in capitals too ('+ok.header+' headers, '+ok.field+' fields and '+ok.row+' names in rows read, '+ok.bad.length+' refused)');
+    L.say(bad.bad.length===7&&new Set(bad.bad.map(b=>b.file)).size===7&&bad.bad.every(b=>b.letters===odd.length)&&!say(bad.bad).includes(odd),TC+'e CONTROL a new game with a name nobody listed is refused as a file, inside a JSON string, inside a string in a string, as a field, as a link, in a test\'s row and with a letter written as a \\u sign ('+say(bad.bad)+'), and the name itself is not written out');
+    L.say(ok.header===6&&ok.field===4&&ok.row===2&&!ok.bad.length,TC+'f CONTROL the same seven files with listed names pass, in capitals too ('+ok.header+' headers, '+ok.field+' fields and '+ok.row+' names in rows read, '+ok.bad.length+' refused)');
     fs.mkdirSync(path.join(tmp,'c'));fs.writeFileSync(path.join(tmp,'c/a.js'),'const g='+"'"+W+"'+nm+'"+'"]\\n'+B+"'+(w?me:o)+'"+'"]'+"';");const code=ask(places(path.join(tmp,'c'),true),list),first=forty.map(([a,b])=>list.mine.has(a)?a:b)[0],less=Object.assign({},list,{set:new Set([...list.set].filter(n=>n!==first))});
     const cut=ask(places(ROOT).filter(x=>x.file==='gates/fixtures/kunal/kunal-40.pgn'),less),many=forty.filter(([a,b])=>a===first||b===first).length;
     L.say(code.code===2&&code.header===0&&!code.bad.length&&many>=1&&cut.bad.length===many,TC+'g CONTROL a name put in by code is no name ('+code.code+' counted apart), and with one name taken off the list the '+many+' of his 40 that hold it '+(many===1?'is':'are')+' refused ('+cut.bad.length+')');

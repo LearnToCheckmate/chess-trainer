@@ -5,7 +5,7 @@
 // constant). So it prints a verdict per case and exits 0; it must never be wired into gates.sh as a gate.
 //
 // THE FIXTURE. The eight games whose chess.com review panel was read in ONE sitting (2026-09-27, harvest-chesscom__1790474916630)
-// and which the job names: the seven of docs/benchmark-answerkey-7-pgn plus Kunal2023 v FlatLake (184179360928). Counts,
+// and which the job names: the seven of docs/benchmark-answerkey-7-pgn plus Kunal v FlatLake (184179360928). Counts,
 // panel accuracy and PGN come from gates/fixtures/chesscom-panels.json (#549 item (33)), so this file carries no copy of them.
 // Job (33)'s gates/measure-grading-convergence.js is the distance over all 32 games; this tool is the job's case over these
 // eight, and it keeps what (33)'s run does not: the engine's second line (ct_evalcache ev2W), which the Great case needs.

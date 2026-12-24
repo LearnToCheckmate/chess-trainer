@@ -5,7 +5,7 @@
 // WHAT IT READS: gates/fixtures/kunal/kunal-40.pgn (his games) and kunal-40-evals.json (the RECORDED engine output the review grades from: evW,
 // the eval of every position from White's side, and bU, the engine's best move there), and the SHIPPED winDrop, mistakeType, loadSANs and
 // parsePGN through gates/engine-extract.js (it prints the chess.jsx md5 it read).
-// WHAT IT COUNTS: every move of HIS (Kunal2023's side) whose drop in the chance to win (winDrop) is 10 or more - the band the review grades
+// WHAT IT COUNTS: every move of HIS whose drop in the chance to win (winDrop) is 10 or more - the band the review grades
 // Mistake or Blunder (CLS_BANDS2), the grades the drill keeps (his pick a37) - typed by mistakeType(fen before the move, engine best move).
 // That is the capture rule's selection without the review's book and forced-move exceptions, so the count is a close stand-in for his cards,
 // not the cards themselves. Run: node gates/measure-mistake-type-mix.js
