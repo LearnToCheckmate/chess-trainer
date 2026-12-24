@@ -33,6 +33,8 @@
 //         change made after it reaches the account (the hold ended).
 //  whole  THE CONTROL: the last step succeeds: every document of his is gone, the phone is cleared, he is signed out; a sign-in after it starts a fresh, empty account under a new id.
 //
+// GEOMETRY: kunal761 (his phone, R19). Nothing here is a matter of size: it is what is written to the account, and what the app says.
+// THE ENGINE BRANCH: no line reads an engine's answer (Home, the Account sheet, a lesson's hint switch); ct_pool '3' keeps the review pool off.
 // CT_G596_ONLY=node,again,stop,out,none,whole takes some of the blocks. CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
 // It runs in the no-browser tool as it stands (no module is imported, no request is routed), and in a browser.
 // KNOW ITS LIMIT. Firestore and Google's sign-in are stand-ins: that the service refuses the last step for a sign-in older than five minutes, and accepts it under four, is its

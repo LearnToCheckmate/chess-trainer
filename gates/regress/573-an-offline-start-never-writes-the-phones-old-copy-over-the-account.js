@@ -34,8 +34,10 @@
 //           no more; asked of the server: refused) and merges as set-with-merge does (two maps joined field by field; an empty map replaces the whole map).
 //  TC-AC17y (must not) the page's read of the account is refused on a dead line, with nothing waiting and with one save waiting; with the line up it gives the whole account, the
 //           waiting save in it; an account with no document, and nobody signed in, give nothing.
-// 'dead' - THE LINE IS DEAD WHEN THE APP OPENS, signed in (route a). The phone has used one free Coach look: that count goes up 1.5 s after sign-in and passes no gate (the account
-//  only lets it grow), so one small save does wait when the first read is answered, 2.5 s in:
+// 'dead' - THE LINE IS DEAD WHEN THE APP OPENS, signed in (route a). One small save waits when the first read is answered, 2.5 s in: the count of free Coach looks.
+//  RE-KEYED [batch 18 AC19, jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23]: the app used to send that count itself 1.5 s after sign-in, past every
+//  gate; since AC19 it waits for the account's copy as the rest does, so nothing of the app's waits at a dead start. The fault this block is about needs a save waiting (the read is
+//  answered from the cache only then), so THE GATE PUTS THAT ONE SAVE IN THE QUEUE ITSELF, as the app did; on a tree from before AC19 two of them wait, which changes nothing below.
 //  TC-AC17a PRECONDITION he is signed in, that one small save waits, and the account was asked for with no answer from the server. (And, at the end of each block: all of it
 //           happened in one opening of the app, so nothing that waited was dropped by a reload.)
 //  TC-AC17b PRECONDITION (i) the stand-in in the page answers as in node.
@@ -238,9 +240,10 @@ const blocks={
         L.say(r.got===null&&r2.got===null,T+'TC-AC17y an account with no document yet gives nothing, and so does nobody signed in ('+JSON.stringify(r)+', '+JSON.stringify(r2)+')',{r,r2});}}},
   // ════════ the line is dead when the app opens ════════
   dead:async()=>{const T='dead line at the start: ';const b=await start('dead',{line:'dead',lag:2500,store:{ct_coachfree:'1'}});const s0=await LS(b);
-    await b.settle(3900);   // the first reads have had their 2.5 s; the count of free looks went into the queue at 1.5 s, and the board colours' save used to go at 0.8 s
+    await till(b,()=>fsx(b,'now'),8000);await fsx(b,'probeWrite',DOC,{coachfree:1,updatedAt:1});   // RE-KEYED batch 18 AC19: the one small save that waits is put there by the gate (see the header); the first read is answered 2.5 s after it was asked
+    await b.settle(3900);   // the first reads have had their 2.5 s; the board colours' save used to go at 0.8 s and the app's own count of free looks at 1.5 s
     const r1=await reads(b),in1=await signedIn(b),w1=await fsx(b,'waiting',DOC)||[];
-    L.say(in1&&r1.length>=1&&r1.every(x=>!!x.got&&x.got!=='server')&&w1.some(x=>x.keys.includes('coachfree')),T+'TC-AC17a PRECONDITION he is signed in, one small save waits to go up (the free Coach looks he has used: '+(w1.some(x=>x.keys.includes('coachfree'))?'it waits':'NOT waiting')+'), and the account was asked for '+r1.length+' time'+(r1.length===1?'':'s')+' with no answer from the server ('+r1.map(x=>x.got||'no answer yet').join(', ')+')',r1);
+    L.say(in1&&r1.length>=1&&r1.every(x=>!!x.got&&x.got!=='server')&&w1.some(x=>x.keys.includes('coachfree')),T+'TC-AC17a PRECONDITION he is signed in, one small save waits to go up (the free Coach looks he has used: '+(w1.some(x=>x.keys.includes('coachfree'))?'it waits, '+w1.filter(x=>x.keys.includes('coachfree')).map(x=>x.who==='gate'?'put there by this gate':'sent by the app').join(' and '):'NOT waiting')+'), and the account was asked for '+r1.length+' time'+(r1.length===1?'':'s')+' with no answer from the server ('+r1.map(x=>x.got||'no answer yet').join(', ')+')',r1);
     // (i) the stand-in itself, on a document of its own
     const p0=await fsx(b,'probe','probe/one','default');await fsx(b,'probeWrite','probe/one',{pz:{streak:3},updatedAt:1});const p1=await fsx(b,'probe','probe/one','default'),p2=await fsx(b,'probe','probe/one','server');
     L.say(!!p0&&p0.refused==='unavailable'&&!!p1&&p1.exists===true&&p1.fromCache===true&&(p1.keys||[]).join()==='pz,updatedAt'&&!!p2&&p2.refused==='unavailable',T+'TC-AC17b PRECONDITION (i) the stand-in answers as the SDK does on a dead line: nothing waiting = '+(p0&&p0.refused?'refused':'answered')+'; one save waiting = '+(p1&&p1.exists?'answered from the cache with '+(p1.keys||[]).join(' and ')+' and no more':'refused')+'; asked of the server = '+(p2&&p2.refused?'refused':'answered'),{p0,p1,p2});
