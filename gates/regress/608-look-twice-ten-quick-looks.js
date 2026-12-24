@@ -18,7 +18,8 @@
 //   TC-DR18e the words: the question, the two buttons, the first line of the answer, the line under the buttons.
 //   TC-DR18f the ready ones: sixty or more, fifteen or more of each sort, he is White in some and Black in some, no board twice, and each holds at depth 18 by the engine's numbers in
 //            gates/fixtures/608-ready-looks.json (no gate runs the engine again).
-//   TC-DR18g the rounds: ten different looks, four to six fine ones, both kinds; the ones he missed come back in the very next round; and in 200 rounds no order of answers comes twice.
+//   TC-DR18g the rounds: ten different looks, four to six fine ones, both kinds; the ones he missed come back in the very next round, and of more than a round holds the others in the one after; and in 200 rounds no order of
+//            answers comes twice.
 //   TC-DR18h A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, and a ready one takes only a place that is left: held to the most that can be found by trying every choice. No more than
 //            two from one game while there are others, the ones not seen yet first, then the ones seen longest ago.
 //   TC-DR18i the two stores: a value of the wrong kind is no value, and what is good beside it stays; an older version's list of looks is read again.
@@ -179,7 +180,12 @@ L.run(async()=>{
    L.say(ords.size>=200&&!twice&&kept>300,'TC-DR18g and no order of answers came twice in 200 rounds',{twice});
    const p=(k)=>Math.round(100*share[k][1]/(share[k][0]+share[k][1]));L.say(p('me')>=35&&p('me')<=65&&p('they')>=35&&p('they')<=65,'TC-DR18g nor does the kind give the answer away: '+p('they')+' of 100 moves of the other side were fine, and '+p('me')+' of 100 of his own',share);
    // all he can miss: a round of ten wrong answers is the next round again, in another order
-   let V=E.lookTidy(null);const D1=E.lookDeal(P,V,rnd);V=E.lookBegin(V,D1);for(const x of D1)V=E.lookMark(V,x.id,true);const D2=E.lookDeal(P,V,rnd),same=(a,b)=>a.map(x=>x.id).sort().join()===b.map(x=>x.id).sort().join();L.say(D1.length===10&&same(D1,D2)&&E.lookOrd(D1)!==E.lookOrd(D2),'TC-DR18g ten wrong answers bring the same ten back, in another order of answers',{a:E.lookOrd(D1),b:E.lookOrd(D2)});}
+   let V=E.lookTidy(null);const D1=E.lookDeal(P,V,rnd);V=E.lookBegin(V,D1);for(const x of D1)V=E.lookMark(V,x.id,true);const D2=E.lookDeal(P,V,rnd),same=(a,b)=>a.map(x=>x.id).sort().join()===b.map(x=>x.id).sort().join();L.say(D1.length===10&&same(D1,D2)&&E.lookOrd(D1)!==E.lookOrd(D2),'TC-DR18g ten wrong answers bring the same ten back, in another order of answers',{a:E.lookOrd(D1),b:E.lookOrd(D2)});
+   // more than ten wait: a round without his games (an account taken off, or not read yet) deals others beside the ones he missed in them, and then both wait. (Until 24 Dec 2026 such a round threw, and the door did nothing for good.)
+   {const F=P.filter(x=>x.ok).map(x=>x.id),B=P.filter(x=>!x.ok).map(x=>x.id),off=[],R=[[6,5],[5,6],[6,6],[8,8],[9,1],[1,9],[12,0],[15,15]].map(([a,b])=>{const M=F.slice(0,a).concat(B.slice(0,b));let U=Object.assign(E.lookTidy(null),{back:M}),n=0,first=0;
+      try{for(;n<9&&U.back.length;n++){const D=E.lookDeal(P,U,rnd),f=D.filter(x=>x.ok).length,m=D.filter(x=>M.includes(x.id)).length;if(!n)first=m;if(D.length!==10||new Set(D.map(x=>x.id)).size!==10||f<4||f>6)off.push([a,b,n,D.length,f]);U=E.lookBegin(U,D);for(const x of D)U=E.lookMark(U,x.id,false);}}catch(e){off.push([a,b,String(e.message).slice(0,60)]);}
+      if(U.back.length)off.push([a,b,'still waiting',U.back.length]);if(first!==Math.min(10,Math.min(a,6)+Math.min(b,6)))off.push([a,b,'of the missed in the first round',first]);return a+' and '+b+': '+first+' of them, then '+(n-1)+' more';});
+    L.say(R.length===8&&!off.length,'TC-DR18g with more than a round of missed looks waiting (fine ones and slips) a round is full, takes as many of them as it holds and leaves the others to the next: '+R.join('; '),off);}}
   // ── h: his own looks and the ready ones
   if(PART('h')){const own=[];for(let g=0;g<9;g++)for(let i=0;i<4;i++)own.push({id:'k'+g+'#'+i,gid:'k'+g,k:i%2?'they':'me',ok:(i+g)%4<2?1:0});const P=own.concat(E.lookReady),rnd=chance(77);let W=E.lookTidy(null);const seen=[],rounds=[];
    for(let r=0;r<3;r++){const D=E.lookDeal(P,W,rnd);rounds.push(D);W=E.lookBegin(W,D);for(const x of D){W=E.lookMark(W,x.id,false);seen.push(x.id);}}

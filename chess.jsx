@@ -8173,13 +8173,13 @@ function lookRead(x){try{const g0=fromFEN(spotFen(x.fen)),mv=uciToMove(g0,x.mv);
 const lookHead=(x,right)=>x.k==='they'?(x.ok?(right?'It is fine. Right.':'It is fine. You said slip.'):(right?'A slip. Right.':'It is a slip. You said fine.')):(x.ok?(right?'Safe. Right.':'It is safe. You said not safe.'):(right?'Not safe. Right.':'It is not safe. You said safe.'));
 /* THE ROUNDS. P: the looks there are, in the order they are wanted, his own before the ready ones; an id, the kind, ok, and gid, the game it is from. W, what is kept of him: {n, ord, back, seen}: how many
    rounds, the orders of answers they had, the looks he missed, and for each look the round it was last in. lookDeal answers the ten of the next round.
-   THE RULE: A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, AND A READY ONE TAKES ONLY A PLACE THAT IS LEFT. The other rules: the ones he missed come first, all of them; four to six
+   THE RULE: A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, AND A READY ONE TAKES ONLY A PLACE THAT IS LEFT. The other rules: the ones he missed come first, as many as a round holds; four to six
      fine ones, and of these numbers the one that has room for the most of his own; the ones he has not seen before the ones he has, the longest ago first; no more than LOOK_GAME from one game while there are
      others; both kinds; and an order of answers that no round of the last LOOK_KEEP had. Which kind comes next is asked last (until 24 Dec 2026 before whose game a look
      is from, which gave a place of his to a ready one). rnd: a number from 0 to 1, as Math.random gives it. */
 const lookOrd=(R)=>R.map(x=>x.ok?1:0).join('');
 function lookDeal(P,W,rnd){const by=new Map(P.map(x=>[x.id,x])),back=[],ok=(R,f)=>R.filter(x=>!!x.ok===f).length,own=(R)=>R.filter(x=>x.gid).length,any=(n)=>Math.min(n-1,Math.floor(rnd()*n)),most=LOOK_N-LOOK_FEW,A=P.map((x,i)=>({x,i,s:W.seen[x.id]||0})).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
-  for(const id of W.back){const x=by.get(id);if(x&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}
+  for(const id of W.back){const x=by.get(id);if(x&&back.length<LOOK_N&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}   // of more than a round holds the others wait for the next one (more than ten threw here, and the door did nothing any more)
   const few=(R,z)=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME;
   const fill=(fine,turn)=>{const R=back.slice();
     for(const f of turn)while(ok(R,f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>few(R,z)),F=one.length?one:free;if(!F.length)break;
