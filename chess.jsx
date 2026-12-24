@@ -24656,9 +24656,10 @@ function AppMain(){
         const _og=onlineGame; const _cap=capturedList(boardGame.board); const _md=materialDiff(boardGame.board);
         const bottomColor=flip?'b':'w'; const topColor=flip?'w':'b';
         const _isOnlineG=opponent==='online'&&!!_og;
-        /* batch 18 PL17's look (24 Dec 2026): ON A SHORT PHONE HELD UPRIGHT THE BAR IS 32 TALL and the picture was 38, so it stood 3 out of the bar at the top and at the foot. There it is 28, 2 inside at both
-           ends, with the king at 24 so its ink stays in the picture; the bar and the board are as they were, and the names have 10 more. The condition is the bar's own (its minHeight, below). */
-        const _avS=(mode==='play'&&!inReview&&!wide&&(vp.h<640||playFit.thin))?28:38,_avK=_avS<38?24:35;
+        /* batch 18 PL17's look (24 Dec 2026): WHERE A GAME'S BAR STANDS AT ITS FLOOR OF 32 (online and Pass and Play at 320x568, the computer at 375x667) the picture was 38, 3 out of the bar at the top and at
+           the foot. There it is 28, 2 inside at both ends, with the king at 24 so its ink stays in the picture; the bar and the board are as they were, and the names have 10 more. The condition is the
+           bar's own (below: no flex where _playTop, and 32). A bar that grows with the room (the computer at 320x568, 57 tall) keeps the 38. */
+        const _avS=(_playTop&&(vp.h<640||playFit.thin))?28:38,_avK=_avS<38?24:35;
         const _avBox=(node)=>(<div style={{width:_avS,height:_avS,borderRadius:_avS<38?7:9,overflow:'hidden',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(125,130,140,.22)'}}>{node}</div>);
         const _img=(src)=>(<img src={src} alt="" referrerPolicy="no-referrer" style={{width:'100%',height:'100%',objectFit:'cover'}}/>);
         const pBar=(col,isTop)=>{
