@@ -1,6 +1,6 @@
 {
  "job": "see-the-board-in-your-head-2026-12-24",
- "about": "Batch 18 PZ26, gate 613's page lines TC-PZ26l..z, on the bundle under test: the row on the Puzzles page, the layout at six sizes, six lines and more in the bubble, the board that stands still until the answer, the wrong answers, Show me, the steps, another phone, the day's two puzzles, the way back. WRITTEN 24 Dec 2026, NOT RUN IN A BROWSER: the first three breaks were seen red in the no-browser tool, the fourth is a matter of size.",
+ "about": "Batch 18 PZ26, gate 613's page lines TC-PZ26l..z, on the bundle under test: the row on the Puzzles page, the layout at six sizes, six lines and more in the bubble, the board that stands still until the answer, the wrong answers, Show me, the steps, another phone, the day's two puzzles, the way back, the page opened after another board. WRITTEN 24 Dec 2026, NOT RUN IN A BROWSER: the first three breaks were seen red in the no-browser tool, the fourth is a matter of size.",
  "gate": "gates/regress/613-in-your-head-the-moves-come-in-words.js",
  "checks": [
   "TC-PZ26[l-z]"
@@ -27,6 +27,13 @@
    "env": {
     "CT_G613_GEOS": "se",
     "CT_G613_PARTS": "door,look,six,play,show"
+   }
+  },
+  {
+   "name": "sideways, after another board",
+   "env": {
+    "CT_G613_GEOS": "side",
+    "CT_G613_PARTS": "after"
    }
   }
  ],
@@ -64,6 +71,15 @@
    "mustFailIn": [
     "his phone, from its icon",
     "320x568"
+   ]
+  },
+  {
+   "name": "the-moves-of-the-board-before",
+   "patch": "breaks/613-the-moves-of-the-board-before.diff",
+   "why": "the box of moves of the board before stays drawn on the pages of Puzzles that have a board of their own or none: its magnifier and Copy stand behind the top row of In your head",
+   "mustFailIn": [
+    "his phone",
+    "sideways, after another board"
    ]
   }
  ],
