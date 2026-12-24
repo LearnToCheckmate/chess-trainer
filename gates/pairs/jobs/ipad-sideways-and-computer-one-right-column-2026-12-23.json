@@ -1,6 +1,6 @@
 {
  "job": "ipad-sideways-and-computer-one-right-column-2026-12-23",
- "about": "LY39 (batch 18, B20; his A on question 284, 'yes, one right column on every screen with a board, with a full list of moves in games and Review'): on an iPad held sideways and in a computer's window lessons, practice, Tactics, Strategy, Puzzles, the mistakes drill, games, Pass & Play, online games and Review share one right column - the title line 8 from the top and 48 tall, the card, the bubble or the opponent's bar under it, the rows at the foot 50 tall and the last 12 over the edge; Puzzles and the drills have icons and the count row, no word buttons; a game's graph is about 130 tall and its moves are a list in two columns that scrolls and follows the game. New game's two halves have even rows, the scan buttons under the opponents; Home's small pieces are whole for as long as they can be seen. Gate 593's TC-LY39 lines on sixteen screens at 1180x820, and on his phone held sideways (761x375) that none of it is on the page. The gate itself also runs 1024x768, 1440x900, 1366x1024, 1920x1080, 1180x820 from the Home Screen icon, 812x375 with its real insets and 375x761. NOT COVERED: First steps and the notation page (gates 544, 545, 474), the Lichess page, a coach game, a window resized while it is open.",
+ "about": "LY39 (batch 18, B20; his A on question 284, 'yes, one right column on every screen with a board, with a full list of moves in games and Review'): on an iPad held sideways and in a computer's window lessons, practice, Tactics, Strategy, Puzzles, the mistakes drill, games, Pass & Play, online games and Review share one right column - the title line 8 from the top and 48 tall, the card, the bubble or the opponent's bar under it, the rows at the foot 50 tall and the last 12 over the edge; Puzzles and the drills have icons and the count row, no word buttons; a game's graph is about 130 tall and its moves are a list in two columns that scrolls and follows the game. New game's two halves have even rows, the scan buttons under the opponents; Home's small pieces are whole for as long as they can be seen. Gate 593's TC-LY39 lines on sixteen screens at 1180x820, and on his phone held sideways (761x375) that none of it is on the page. The gate itself also runs 1024x768, 1440x900, 1366x1024, 1920x1080, 1180x820 from the Home Screen icon, 812x375 with its real insets and 375x761. With them Look twice, 3 minutes, In your head and a great game (24 Dec 2026). NOT COVERED: First steps and the notation page (gates 544, 545, 474), the Lichess page, a coach game, a window resized while it is open.",
  "gate": "gates/regress/593-ipad-sideways-and-a-computer-one-right-column.js",
  "env": {
   "CT_G593_GEOS": "w1180h820,w761h375"
@@ -64,6 +64,14 @@
    "name": "the-name-is-cut-beside-the-clock",
    "patch": "breaks/593-the-name-is-cut-beside-the-clock.diff",
    "why": "the evaluation, the picture, the name, the pieces taken and the clock stand in one line again, and the name is left 10 to 41 points: Computer reads C",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "three-minutes-leaves-its-foot-empty",
+   "patch": "breaks/593-three-minutes-leaves-its-foot-empty.diff",
+   "why": "3 minutes as it came: Skip and Stop stand over Puzzles' first row, with an empty row under them, so they end 68 over the edge",
    "mustFailIn": [
     "an iPad held sideways 1180x820"
    ]
