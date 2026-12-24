@@ -15,7 +15,7 @@
 //     ('Menu and settings') 44x44 at the right edge less 8, level with it;
 // (b) the left control is the colourful Home where the screen goes Home (named 'Home', drawing the house emoji) and the back chevron where it
 //     goes back a screen (an svg, no letters);
-// (c) ONE visible text in the row, the screen's title by its words (Play, New game, the lesson's name, Puzzles, Mistakes drill, Tactics, Game
+// (c) ONE visible text in the row, the screen's title by its words (Play, New game, the lesson's name, Puzzles, Online puzzles, Mistakes drill, Tactics, Game
 //     review), white, in the heading face (its font-family names Playfair on Classic), centred on the screen (within 2px), inside the 44 row;
 // (d) the board's top is where it was before the change (pinned per screen and geometry, measured on the tree before the change, f5caba8a's
 //     parent 740b1b6e trial 4e69b89d9d80), and its width;
@@ -42,6 +42,9 @@
 const L=require('../lib');const LS=require('../drive/lesson'),P=require('../drive/play'),Z=require('../drive/puzzles'),H=require('../drive/home'),RV=require('../drive/review');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
+// Online puzzles with a daily puzzle served from here (gate 72's), so the screen holds its board
+const online=async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({game:{pgn:'e4 e5 Bc4 Nc6 Qh5 Nf6'},puzzle:{id:'g378a',initialPly:5,solution:['h5f7'],rating:900,themes:['mateIn1']}})}));
+  await b.home();await b.tile('Puzzles');await b.settle(700);await Z.tapBtn(b,/Online puzzles/,1200);};
 const SCREENS=[
   {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
@@ -50,11 +53,12 @@ const SCREENS=[
   {k:'drill',left:'back',title:/^Mistakes drill$/,/* tall:true removed batch 18 B2 (LY24, his Desk 248 B): under 700 tall the drill has the one header and the count row under the buttons too, so it is read whole at se as Puzzles and Tactics are */store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Mistakes drill/}},
   {k:'tactics',left:'back',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b),cnt:{prev:'Previous motif',next:'Next motif',txt:/^(Motif )?1 of \d+/ /* at 360 wide or less the count drops its word (#555 B2x, gate 346's cntW) - read at se since LY24's short-phone part */,sub:/^Fork$/}},
   {k:'review',left:'back',title:/^Game review$/,go:b=>RV.states['summary'](b)},
+  {k:'online',left:'back',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20: the screen this gate did not read; its row said 'Lichess, 0 solved' and no title */
 ];
 // (d) the board's [top, width] on the tree before the change, measured (trial 4e69b89d9d80, this gate's own reading with CT_G378_PRINT=1)
 const WANT={kunal761:{play:[226,375],setup:null,lesson:[226.4,375],puzzle:[226,375],drill:[226,375],tactics:[226,375],review:[76,375]},
   '390':{play:[226,390],setup:null,lesson:[226.4,390],puzzle:[226,390],drill:[226,390],tactics:[226,390],review:[76,390]},   /* 390's three: the one board height, 226, that gate 337 TC-R555pt and gate 344 hold on main at every tall phone */
-  se:{play:[125,320] /* 129 on 740b1b6e; 125 since LY23 (batch 18 B4, 6780ad2b: the computer game's thin eval bar), which this change does not move */,setup:null,lesson:[144.1,320],puzzle:[138,320] /* 188 until LY24's short-phone part (batch 18 B2, his Desk 227 answer): the count row under the buttons takes its 50 out of the slot above the board, so the board moves up 50 at the same 320 wide (gate 408) */,drill:[136,320] /* 188 until LY24's short-phone part for the drill (batch 18 B2, his Desk 248 B): the count row under the buttons, the mistakes task one line with a more tap - the board moves up 52 at the same 320 wide (gates 123, 351 and 408 hold it); read 136 against the old 188 on trial 8f25f2a5a140 */,tactics:[132,320] /* 182 until LY24's short-phone part (his Desk 230 A): the count row under the buttons, the card box above the board gives its 50 */,review:[76,281]}};   /* setup: the board is the game's, under the sheet - not read */
+  se:{play:[125,320] /* 129 on 740b1b6e; 125 since LY23 (batch 18 B4, 6780ad2b: the computer game's thin eval bar), which this change does not move */,setup:null,lesson:[144.1,320],puzzle:[138,320] /* 188 until LY24's short-phone part (batch 18 B2, his Desk 227 answer): the count row under the buttons takes its 50 out of the slot above the board, so the board moves up 50 at the same 320 wide (gate 408) */,drill:[136,320] /* 188 until LY24's short-phone part for the drill (batch 18 B2, his Desk 248 B): the count row under the buttons, the mistakes task one line with a more tap - the board moves up 52 at the same 320 wide (gates 123, 351 and 408 hold it); read 136 against the old 188 on trial 8f25f2a5a140 */,tactics:[138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit still kept over a tab bar that is no longer drawn - its two rows now end 8 over the screen's foot as Puzzles' do, and its board stands where Puzzles' stands (the 138 two pins to the left); measured 138 on trial d5f5acdcce2e. 182 until LY24's short-phone part (his Desk 230 A): the count row under the buttons, the card box above the board gives its 50 */,review:[76,281]}};   /* setup: the board is the game's, under the sheet - not read */
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
   const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
@@ -131,6 +135,7 @@ L.run(async()=>{
     {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train'](b)},
     {k:'drill',title:/^Mistakes drill$/,store:{ct_mymistakes:rows('Blunder',3)}},
     {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
+    {k:'online',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20 */
     {k:'lesson',go:b=>LS.states['demo-m1'](b)},
     {k:'play',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
     {k:'home',go:b=>H.states['home'](b)}];

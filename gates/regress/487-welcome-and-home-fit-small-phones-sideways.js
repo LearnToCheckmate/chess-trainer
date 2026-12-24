@@ -18,6 +18,9 @@
 //  TC-HM13-04  the same captions and icons at 667x375 and on his phone sideways.
 //
 // THE ELEMENTS are found by their words, or by hooks older than this job (tile-ic-*, tile-sub-*).
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=47 red=7 scope=trial:86bd11ba2584 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/first-open-and-home-fit-sideways-2026-12-23.json, break the-welcome-keeps-its-upright-column: the tree before: held sideways the welcome is the upright column, taller than the screen, so its title and Skip for now run off it - red: TC-HM13-01; the real code (bundle 18521767a4c2) 47 of 47 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=47 red=6 scope=trial:96a95cbd9f80 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/first-open-and-home-fit-sideways-2026-12-23.json, break the-icons-at-the-upright-size: the icons are drawn for the upright 80 point square in the 58 point one - red: TC-HM13-03, TC-HM13-04; the real code (bundle 18521767a4c2) 47 of 47 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=47 red=4 scope=trial:6f526383833f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/first-open-and-home-fit-sideways-2026-12-23.json, break the-captions-lose-their-room: the wide gaps between the tiles come back and 'Openings & endgames' is cut again - red: TC-HM13-03; the real code (bundle 18521767a4c2) 47 of 47 in the same run
 const L=require('../lib');
 const K=require('../drive/kept');
 const ONLY=(process.env.CT_G487_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);

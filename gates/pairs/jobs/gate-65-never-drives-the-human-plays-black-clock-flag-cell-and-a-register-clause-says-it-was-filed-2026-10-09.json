@@ -1,6 +1,6 @@
 {
  "job": "gate-65-never-drives-the-human-plays-black-clock-flag-cell-and-a-register-clause-says-it-was-filed-2026-10-09",
- "about": "Batch 18 (#557, QA27), gate 65 block M (TC-PL-075), the last cell of this job: the promotion picker open in a CLOCKED game AGAINST THE COMPUTER when the game ends. The game is started from a set-up position by the app's own scan route with the New Game sheet's 1-minute clock, the first of his two pawns is promoted through the picker (so the picker is seen to work and the computer is seen to answer), the picker is opened for the second, and the game ends with it open: his clock runs out, or he resigns from the keyboard. Four runs, each pair of (ending, his colour, way up) once. Graded: every TC-PL-075 line. NOT COVERED: 320x568; and a resignation by touch with the picker open, which the app does not allow - a tap outside the picker closes it first.",
+ "about": "Batch 18 (#557, QA27), gate 65 block M (TC-PL-075), the last cell of this job: the promotion picker open in a CLOCKED game AGAINST THE COMPUTER when the game ends. The game is started from a set-up position by the app's own scan route with the New Game sheet's 1-minute clock, the first of his two pawns is promoted through the picker (so the picker is seen to work and the computer is seen to answer), the picker is opened for the second, and the game ends with it open: his clock runs out. Four runs, each of (his colour, way up) once; in two of them the keyboard is tried first (line M0k). SINCE HM17 (batch 18) A RESIGNATION WITH THE PICKER OPEN HAS NO ROAD: a tap outside the picker closes it first, and the screen under the picker is switched off for the keyboard, so Tab goes round the picker's own buttons and never reaches More or Resign; M0k holds that road closed, and its control is HM17's own break (nothing-is-switched-off). The break a-resignation-leaves-the-picker-up-and-its-button-revives-the-game (its file is kept in breaks/) is no longer named here: no line can reach a resignation with the picker open, on any tree a person can use. Graded: every TC-PL-075 line. NOT COVERED: 320x568.",
  "gate": "gates/regress/65-promotion-after-gameover.js",
  "env": {"CT_B65": "M"},
  "checks": [
@@ -17,12 +17,12 @@
    "match": "^TC-PL-075 M \\[761x375 Black, clock\\]"
   },
   {
-   "name": "he resigns, Black, 375x761",
-   "match": "^TC-PL-075 M \\[375x761 Black, resign\\]"
+   "name": "the keyboard is tried, then his clock runs out, Black, 375x761",
+   "match": "^TC-PL-075 M \\[375x761 Black, the keyboard, then the clock\\]"
   },
   {
-   "name": "he resigns, White, 761x375",
-   "match": "^TC-PL-075 M \\[761x375 White, resign\\]"
+   "name": "the keyboard is tried, then his clock runs out, White, 761x375",
+   "match": "^TC-PL-075 M \\[761x375 White, the keyboard, then the clock\\]"
   }
  ],
  "breaks": [
@@ -33,17 +33,17 @@
    "mustFailIn": [
     "his clock runs out, White, 375x761",
     "his clock runs out, Black, 761x375",
-    "he resigns, Black, 375x761",
-    "he resigns, White, 761x375"
+    "the keyboard is tried, then his clock runs out, Black, 375x761",
+    "the keyboard is tried, then his clock runs out, White, 761x375"
    ]
   },
   {
-   "name": "a-resignation-leaves-the-picker-up-and-its-button-revives-the-game",
-   "patch": "breaks/65-a-resignation-leaves-the-picker-up-and-its-button-revives-the-game.diff",
-   "why": "the choice is cleared for every ending but a resignation, and a late promotion un-ends the resigned game: the move is added, the result goes and the computer plays on. The clock runs stay green on it, so it is the resign runs' own control and the only one that takes the result away (line M4)",
+   "name": "nothing-is-switched-off",
+   "patch": "breaks/492-nothing-is-switched-off.diff",
+   "why": "HM17's own break, the tree before it: the screen under the picker is not switched off, so Tab walks from the picker's buttons to More behind it and a resignation with the picker open has its road again (line M0k). The clock runs stay green on it",
    "mustFailIn": [
-    "he resigns, Black, 375x761",
-    "he resigns, White, 761x375"
+    "the keyboard is tried, then his clock runs out, Black, 375x761",
+    "the keyboard is tried, then his clock runs out, White, 761x375"
    ]
   },
   {
@@ -53,8 +53,8 @@
    "mustFailIn": [
     "his clock runs out, White, 375x761",
     "his clock runs out, Black, 761x375",
-    "he resigns, Black, 375x761",
-    "he resigns, White, 761x375"
+    "the keyboard is tried, then his clock runs out, Black, 375x761",
+    "the keyboard is tried, then his clock runs out, White, 761x375"
    ]
   }
  ],

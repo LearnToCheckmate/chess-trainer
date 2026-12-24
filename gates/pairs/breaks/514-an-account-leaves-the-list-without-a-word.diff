@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index dca25f6b..8892ff25 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1247,3 +1247,3 @@ function moveJoin(here,b,first){
+   {const S=mm.s.ct_accts||{},cut=(id)=>{const p=S[id];return !!p&&(+p[1]||0)===(+p[0]||0)+1;},said=(t)=>list(t==null?null:storeFit('ct_acctout',t))||[];
+-    const out=[...new Set([...said(H.ct_acctout),...said(T.ct_acctout),...(now?was.concat(list(ta)||[]).filter(id=>now.indexOf(id)<0&&cut(id)):[])])].filter(id=>typeof id==='string'&&!(now&&now.indexOf(id)>=0)),o=JSON.stringify(out);
++    const out=[...new Set([...said(H.ct_acctout),...said(T.ct_acctout)])].filter(id=>typeof id==='string'&&!(now&&now.indexOf(id)>=0)),o=JSON.stringify(out);
+     if(H.ct_acctout==null?out.length>0:o!==H.ct_acctout)puts.ct_acctout=o;}

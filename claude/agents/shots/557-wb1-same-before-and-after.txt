@@ -1,0 +1,53 @@
+WB1, close line 3: with today's values the pictures of Home, the menu and the legal pages are the same as before, pixel for pixel.
+[batch 18 #557, seat B3; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23]
+
+BEFORE is e0687c1f, the commit before WB1's first one. AFTER is 84e0899a, WB1's last change to the app and its pages.
+Both are read out of git by claude/agents/557-b3/same-pictures.js, so the comparison is of WB1's own change, whatever was merged since:
+  node claude/agents/557-b3/same-pictures.js files     no browser
+  node claude/agents/557-b3/same-pictures.js bundles   no browser
+  node claude/agents/557-b3/same-pictures.js pages     the browser, about 30 seconds
+  node claude/agents/557-b3/same-pictures.js app       the browser, about 110 seconds
+A picture is the same when its PNG is the same byte for byte and the words on it are the same.
+
+1. HOME, THE MENU AND THE ACCOUNT SHEET: THE SAME, 15 OF 15. Measured in the browser on 23 Dec 2026 at 20:26Z to 20:28Z (3:26pm ET).
+   Player's view, five sizes (375x761 with his insets, 320x568, 812x375, 820x1180, 1280x800), Chromium 158.0.8127.88, one stamp time for both bundles.
+   before: bundle 994938b03a60, built from e0687c1f's chess.jsx (bb4c3cf4c9e5), served with e0687c1f's index.html (09972c0865c6)
+   after:  bundle e528b7a87827, built from 84e0899a's chess.jsx (f33b99c084b8), served with 84e0899a's index.html (dd947f09318b)
+   Built again from git on 24 Dec 2026 at 03:29Z with "bundles": the same two bundles, byte for byte (994938b03a60, e528b7a87827).
+   The lines of that run (picture before, picture after):
+   SAME kunal761 home  picture 497215e86bf7 497215e86bf7  words equal (641 641)  title "Chess Trainer"
+   SAME kunal761 menu  picture 3eb49a3b8413 3eb49a3b8413  words equal (980 980)  title "Chess Trainer"
+   SAME kunal761 account  picture 0a5c51a4b8cb 0a5c51a4b8cb  words equal (892 892)  title "Chess Trainer"
+   SAME se home  picture 7d1c69ac05a8 7d1c69ac05a8  words equal (641 641)  title "Chess Trainer"
+   SAME se menu  picture 787ef69699e9 787ef69699e9  words equal (967 967)  title "Chess Trainer"
+   SAME se account  picture a0bac33c85e4 a0bac33c85e4  words equal (892 892)  title "Chess Trainer"
+   SAME w812h375 home  picture a98a2d89b125 a98a2d89b125  words equal (627 627)  title "Chess Trainer"
+   SAME w812h375 menu  picture 493210700113 493210700113  words equal (967 967)  title "Chess Trainer"
+   SAME w812h375 account  picture 6fd9963ed99b 6fd9963ed99b  words equal (878 878)  title "Chess Trainer"
+   SAME w820h1180 home  picture b0b81708de20 b0b81708de20  words equal (691 691)  title "Chess Trainer"
+   SAME w820h1180 menu  picture 6b1f66b683e1 6b1f66b683e1  words equal (1030 1030)  title "Chess Trainer"
+   SAME w820h1180 account  picture d49b08cb8923 d49b08cb8923  words equal (942 942)  title "Chess Trainer"
+   SAME w1280h800 home  picture e023d0216671 e023d0216671  words equal (627 627)  title "Chess Trainer"
+   SAME w1280h800 menu  picture 79eabc7f3c83 79eabc7f3c83  words equal (967 967)  title "Chess Trainer"
+   SAME w1280h800 account  picture a05f763a2751 a05f763a2751  words equal (878 878)  title "Chess Trainer"
+
+2. THE LEGAL PAGES. In that same run they were NOT the same, 8 of 8 (375x761 and 1280x800, the words equal, the pictures not):
+   DIFF kunal761 privacy  picture 6e80368d6e49 bc709b12d92a  words equal (8912 8912)  title "Privacy Policy · Chess Trainer"
+   DIFF kunal761 terms  picture 8ad47cb31a1e 2aefd772ab93  words equal (3729 3729)  title "Terms of Service · Chess Trainer"
+   DIFF kunal761 refund  picture 709e55f0c36e 32dcb68393d5  words equal (1874 1874)  title "Refunds & Cancellation · Chess Trainer"
+   DIFF kunal761 delete-account  picture f8bff1648536 ed349088b0fa  words equal (2348 2348)  title "Delete Your Account · Chess Trainer"
+   DIFF w1280h800 privacy  picture dc5bed70a9c6 35853528dc07  words equal (8912 8912)  title "Privacy Policy · Chess Trainer"
+   DIFF w1280h800 terms  picture c416df763d1c 42e7d31e69cd  words equal (3729 3729)  title "Terms of Service · Chess Trainer"
+   DIFF w1280h800 refund  picture e1d0ce0c9a76 f74201a33a7c  words equal (1874 1874)  title "Refunds & Cancellation · Chess Trainer"
+   DIFF w1280h800 delete-account  picture e815a4735c73 90dbc9c4c9fa  words equal (2348 2348)  title "Delete Your Account · Chess Trainer"
+   Why: that run drew the pages of f5e68c90, where the name inside a sentence stood in an element of its own, and letters beside it moved.
+   The mend is e0033238: the mark is put on the sentence (data-app-in) and the sentence stays one piece of text.
+   After the mend, without a browser (24 Dec 2026, 03:28Z, "files"): 5 of 5 the same. Each of privacy.html, terms.html, refund.html,
+   delete-account.html and index.html of 84e0899a, with WB1's marks taken out (13, 12, 9, 8 and 10 of them), is the page of e0687c1f byte for byte,
+   and no style or script of those pages names a mark. So the pages differ only by attributes that nothing reads.
+   The same check on the pages before the mend (WB1_AFTER=f5e68c90) says DIFF for the four legal pages: it sees what the browser saw.
+   IN THE BROWSER, AFTER THE MEND: NOT RUN YET. On 24 Dec 2026 at 03:30Z no core was free (5-minute load 5.70, 40 runs in the line).
+   The command is "pages" above; it draws 16 pairs (four pages at 375x761, 320x568, 820x1180 and 1280x800) and its lines belong here.
+
+3. WHAT THIS DOES NOT COVER. Other jobs changed privacy.html and index.html after 84e0899a; their changes are theirs and are not compared here.
+   Gate 516 holds the rest of the job on every run: the marks, the files up to date, nothing typed by hand, and a trial with six other values.

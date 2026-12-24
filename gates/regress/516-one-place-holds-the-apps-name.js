@@ -20,7 +20,8 @@
 // A TRIAL WITH SIX OTHER VALUES: a copy of the tree, the six values changed in its app-settings.json and nothing else, and gates/build.sh run there as a real build. In that trial:
 //  TC-WB1h DENOMINATOR the trial was built, and its bundle and pages hold the other values;
 //  TC-WB1i nothing in it says the first name or the address any more;
-//  TC-WB1j Home's title on an iPad and on a computer is the other name, on one line, whole on the screen, a longer name than today's;
+//  TC-WB1j Home's title on an iPad (820x1180) and on a computer (1440x900) is the other name, on one line, whole on the screen, a longer name than today's. A phone and a window as
+//          low as 1280x800 have no such title;
 //  TC-WB1k the menu's Share gives the other name and the other address, and the invite link of an online game starts with it;
 //  TC-WB1l the Account sheet offers the other name's Pro;
 //  TC-WB1m each legal page: title, wordmark, text and foot with the other name, the seller where the operator stands, the email a link that can be tapped, and no gap left for them;
@@ -31,10 +32,12 @@
 // KNOW ITS LIMIT: shortName ("Chess") is an ordinary word and cannot be searched for, so only its one place (the manifest) is read; a name that is an ordinary chess word (a "Zugzwang")
 // would be found in lessons and puzzles, so such a name is not searched for either and the run says so - the first name and the address always are. The trial is built from the tree this gate
 // stands in, not from CT_APP; the bundle under test is held by (e) and (f). The stores' own project files carry their values by <file>.tpl and are read by (c) and (f) when they are there.
+// The look with TODAY's values against the tree before the job is not a line of this gate: it was compared once, claude/agents/shots/557-wb1-same-before-and-after.txt.
+// CONTROL-RECORD: ec3d60d5 2026-12-24 total=7 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds (a new address in app-settings.json and nothing else) on this tree, with the bundle built before it (05ab46e9f4c7): TC-WB1c, TC-WB1d and TC-WB1e red (four files, the picture's page and the bundle still say the old address), the other four lines green. The lines that need a browser and the two other breaks are the pairs run's.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const A=require('../app-settings');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
-const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk'};
+const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk',formerAddress:'none'};   // none: WB4's word for an address that changes with nothing carried over (a write refuses one that says nothing)
 const PAGES=['privacy.html','terms.html','refund.html','delete-account.html'];
 const TECH=[[/chesstrainer(\\?)\.(progress\.v1|unlock\.v1|\/)/g,'the puzzle progress and its key, as his phone has stored them since June: under another name they would be lost'],
   [/chess-trainer-d3664/g,'the Firebase project, which cannot be renamed'],[/'chess-trainer-v\d+'/g,'the name of the browser cache in sw.js'],
@@ -129,11 +132,11 @@ L.run(async()=>{
   const T=trialTree();const js=T.ok?fs.readFileSync(path.join(T.dir,'app.js'),'utf8'):'',own=settingsIn(js);const rows=T.ok?A.compute(T.dir,OTHER):[];const old=rows.filter(r=>!r.ok).map(r=>r.file);
   L.say(T.ok&&!!own&&same(own.S,OTHER)&&rows.length>8&&!old.length,'TC-WB1h DENOMINATOR the six values were changed in one file and the tree was built: the bundle and '+rows.length+' files hold the other values'+(old.length?'; not: '+old.join(', '):''),T.ok?old:T.out.split('\n').slice(-6));
   if(!T.ok)return;
-  {const w=wordsFor(Object.assign({},OTHER,{name:FIRST.name,address:FIRST.address,seller:'',email:'',package:''})).w;const f=[...typed(T.dir,w,null),...finds(js.replace(own?own.text:'',''),w,false).map(x=>'app.js '+x)];
+  {const w=wordsFor(S).w;const f=[...typed(T.dir,w,null),...finds(js.replace(own?own.text:'',''),w,false).map(x=>'app.js '+x)];
    L.say(!f.length,'TC-WB1i nothing in the trial says the first name or the first address any more'+(f.length?': '+f.slice(0,4).join(' | '):''),f.slice(0,20));}
   const srv=await serve(T.dir);const app=path.join(T.dir,'app.js');const NAME=OTHER.name.toUpperCase();
   try{
-    for(const geo of ['w820h1180','w1280h800']){const c=await L.launch({geo,name:'g516-'+geo,dev:false,app});await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(1200);const m=await c.page.evaluate(SEE,NAME);await c.shot('557-wb1-trial-home-'+geo);
+    for(const geo of ['w820h1180','w1440h900']){const c=await L.launch({geo,name:'g516-'+geo,dev:false,app});await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(1200);const m=await c.page.evaluate(SEE,NAME);await c.shot('557-wb1-trial-home-'+geo);
       L.say(!!m&&m.lines===1&&m.l>=8&&m.r<=m.vw-8&&m.fs>=20,'TC-WB1j '+geo+' Home\'s title is "'+NAME+'", on one line and whole on the screen'+(m?' (from '+m.l+' to '+m.r+' of '+m.vw+', '+m.fs+' tall)':''),m);
       L.say(c.errs.length===0,'TC-WB1p '+geo+' no app errors',c.errs.slice(0,3));await c.close();}
     const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await c.ctx.addInitScript(CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
@@ -151,7 +154,7 @@ L.run(async()=>{
       L.say(!no.length,'TC-WB1m '+p+' carries the other name in its title, wordmark, text and foot, the email as a link'+(sell.length?', the seller as the operator':'')+(no.length?'; wrong: '+no.join(', '):''),{no,title:m.title,logo:m.logo,foot:m.foot,gaps:m.gaps});}
     {await c.page.setViewportSize({width:1200,height:630});await c.page.goto(srv.url+A.PICTURE.page,{waitUntil:'load'});const m=await c.page.evaluate(()=>{const n=document.querySelector('.name'),a=document.querySelector('.at');const g=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect();};return {name:n.innerText.replace(/\s+/g,' ').trim(),at:a.textContent.trim(),nr:g(n).right,ar:g(a).right,nb:g(n).bottom};});
      L.say(m.name===O.name&&m.at===A.values(O).host&&m.nr<=860&&m.ar<=1140&&m.nb<=412,'TC-WB1o the share picture\'s page shows "'+m.name+'" and '+m.at+', whole (the name ends '+Math.round(m.nr)+' of 860)',m);}
-    await c.page.setViewportSize({width:375,height:761});await c.page.goto(srv.url+'index.html?g=ABCDE',{waitUntil:'domcontentloaded'});await up(c);let inv=null;try{await c.page.getByText('Copy invite link').first().waitFor({state:'visible',timeout:15000});await c.tapText(/Copy invite link/,{wait:300});inv=await c.page.evaluate(()=>window.__copied);}catch(e){L.note('invite: '+String(e).slice(0,140));}
+    await c.page.setViewportSize({width:375,height:761});await c.page.goto(srv.url+'index.html?g=ABCDE',{waitUntil:'domcontentloaded'});await up(c);let inv=null;try{await c.page.locator('button',{hasText:/Copy invite link/}).first().waitFor({state:'visible',timeout:15000});await c.tapText(/Copy invite link/,{wait:300});inv=await c.page.evaluate(()=>window.__copied);}catch(e){L.note('invite: '+String(e).slice(0,140));}
     L.say(inv===O.address+'?g=ABCDE','TC-WB1k the invite link of an online game starts with the other address ('+inv+')',{inv});
     L.say(c.errs.length===0,'TC-WB1p kunal761 no app errors',c.errs.slice(0,3));await c.close();
   }finally{srv.close();}
