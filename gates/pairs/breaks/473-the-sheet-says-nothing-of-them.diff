@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 12836856..36ad050c 100644
+index afed22f..011baa9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17715,3 +17715,3 @@ function AppMain(){
-                   named here, with what is not there left out, before he taps. */}
--              {(()=>{const n=pasteRef.current.length,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
-+              {(()=>{const n=pasteRef.current.length,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',kept?'your game in progress':''].filter(Boolean);return w.length<0?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
+@@ -19613,7 +19613,7 @@ function AppMain(){
+               <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and their reviews.</div>
+               {/* batch 18 AC13: the game he is in the middle of (PL10) is in no account and nothing fetches it again, so 'Remove my data' ends it; so are, since AC16, only the pasted games older than
+                   the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. */}
+-              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
++              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length<0?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
              </div>
+             {outFail&&<div data-ct="acct-signout-unsent" role="alert" style={{marginTop:11,padding:'10px 12px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account cannot be reached, so your latest progress may not be in it yet. If you sign out now, that part is gone.</div>}
+             <div style={{display:'flex',gap:8,marginTop:12}}>

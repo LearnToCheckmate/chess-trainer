@@ -41,6 +41,16 @@ test('users: owner only; coachfree only grows', async () => {
 });
 
 // ── users.dev (#550 wording check, "Only you"): set only in the console; no client write may create or change it
+// SC7 (batch 18, #557): the yes before the first Ask why question is the player's own to give and to take back, on his own document alone. functions/index.js askWhy reads it there.
+test('users: a player says he is 18 or older, and takes it back', async () => {
+  await seed((db) => setDoc(doc(db, 'users/u-g'), {handle: 'g', coachfree: 1}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: true}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: false}));
+  await assertSucceeds(setDoc(doc(as('u-new18'), 'users/u-new18'), {ask18: true}, {merge: true}));
+  await assertFails(updateDoc(doc(as('u-other'), 'users/u-g'), {ask18: true}));
+  await assertFails(updateDoc(doc(as(null), 'users/u-g'), {ask18: true}));
+});
+
 test('users: a client can never set or change dev', async () => {
   await assertFails(setDoc(doc(as('u-n'), 'users/u-n'), {dev: true}));
   await assertSucceeds(setDoc(doc(as('u-n'), 'users/u-n'), {ctProgress: {}}, {merge: true}));
@@ -162,6 +172,20 @@ test('friends: requests under your own uid; a friendship only from a pending req
   await assertSucceeds(addDoc(collection(as('u-b'), 'friends'), {users: ['u-a', 'u-b'], names: {'u-a': 'A', 'u-b': 'B'}, at: 1, req: 'R1'}));
   await assertSucceeds(getDocs(query(collection(as('u-a'), 'friends'), where('users', 'array-contains', 'u-a'))));
   await assertFails(getDocs(query(collection(as('u-x'), 'friends'), where('users', 'array-contains', 'u-a'))));
+});
+// ON10 (batch 18, jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23): the app names a pair's one friendship by the two IDs and a request by its sender and its receiver,
+// and leans on these refusals: the second of two writes that cross is an update, which nobody may make. Written, NOT RUN here (no emulator); gate 598 drives index.html's own bridge
+// against a function that models these two blocks, and its TC-ON10q checks the rules TEXT.
+test('friends: two Accepts that cross make one friendship; a request is not sent twice; each end may clear a request', async () => {
+  const F = (from, me) => ({users: [from, me], names: {[from]: from === 'u-a' ? 'A' : 'B', [me]: me === 'u-a' ? 'A' : 'B'}, at: 1, req: from + '_' + me});
+  await assertSucceeds(setDoc(doc(as('u-a'), 'friendReqs/u-a_u-b'), {from: 'u-a', fromName: 'A', to: 'u-b', status: 'pending', at: 1}));
+  await assertFails(setDoc(doc(as('u-a'), 'friendReqs/u-a_u-b'), {from: 'u-a', fromName: 'A', to: 'u-b', status: 'pending', at: 2}));   // a second tap
+  await assertSucceeds(setDoc(doc(as('u-b'), 'friendReqs/u-b_u-a'), {from: 'u-b', fromName: 'B', to: 'u-a', status: 'pending', at: 1}));
+  await assertSucceeds(setDoc(doc(as('u-b'), 'friends/u-a_u-b'), F('u-a', 'u-b')));                                                     // B accepts A's request
+  await assertFails(setDoc(doc(as('u-a'), 'friends/u-a_u-b'), F('u-b', 'u-a')));                                                        // A accepts B's in the same moment
+  await assertSucceeds(deleteDoc(doc(as('u-b'), 'friendReqs/u-a_u-b')));                                                                // each request is cleared by either end
+  await assertSucceeds(deleteDoc(doc(as('u-b'), 'friendReqs/u-b_u-a')));
+  await assertFails(deleteDoc(doc(as('u-a'), 'friendReqs/u-b_u-a')));                                                                   // gone already: refused, and the app passes over it
 });
 
 // ── usernames (ON4, batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the @username a friend is added by.

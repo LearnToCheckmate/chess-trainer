@@ -1,0 +1,9 @@
+diff --git a/lessons.js b/lessons.js
+index 463f84f..78faf62 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -1598,3 +1598,3 @@ const MORE=[
+ ];
+-window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
++window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE.filter(o=>!/^(Against the|Stop the four)/.test(o.name))};
+ })();

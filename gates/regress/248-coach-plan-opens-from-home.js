@@ -27,10 +27,10 @@ const L=require('../lib');const H=require('../drive/home');
 const LINE=/^\u{1F393} .* open$/u;
 // THE SLATE IS SEEDED: a Run button belongs to a lesson on his Mastery slate (ct_coachtargets), and a fresh store's slate is empty ('Empty:
 // pick a lesson below'), so the store carries one lesson he has picked before. Not learned and not done today, so its row shows Run.
-const SLATE=['Italian Game'];
+const SLATE=['Italian Game'],OPENED={'Italian Game':{}};   // HM22 (batch 18, B8): opened on this phone before, so its button reads Practice (Learn, on a lesson never opened, is gate 579's)
 L.run(async()=>{
   for(const geo of ['kunal761','se','kunal']){
-    const tag='TC-R451 '+geo;const b=await L.launch(L.geoOpts({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE}}));
+    const tag='TC-R451 '+geo;const b=await L.launch(L.geoOpts({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE,ct_lessonplace:OPENED}}));
     let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;L.note(tag+' did not reach Home: '+String(e.message||e).slice(0,140));}
     // (1) the line, scrolled into Home's scroller, hit-tested at its centre
     const hit=ok?await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);
@@ -51,12 +51,12 @@ L.run(async()=>{
     L.say(mp.found&&mp.onTop,tag+' PRECONDITION the sheet shows the Mastery plan row and the tap point is that row',mp);
     if(mp.found&&mp.onTop){await b.page.mouse.click(mp.x,mp.y);await b.settle(900);}
     // (4) a Run row reachable by the sheet's own scroller
-    const run=await b.page.evaluate(async()=>{const btn=[...document.querySelectorAll('button')].filter(x=>/(^|\s)Run$/.test((x.innerText||'').trim()));if(!btn.length)return {n:0};
+    const run=await b.page.evaluate(async()=>{const btn=[...document.querySelectorAll('button')].filter(x=>/(^|\s)Practice$/.test((x.innerText||'').trim()));if(!btn.length)return {n:0};
       const el=btn[0];let sc=el.parentElement;while(sc&&!(/(auto|scroll)/.test(getComputedStyle(sc).overflowY)&&sc.scrollHeight>sc.clientHeight+1))sc=sc.parentElement;
       const r0=el.getBoundingClientRect();if(sc){sc.scrollTop+=r0.top+r0.height/2-innerHeight/2;await new Promise(r=>setTimeout(r,250));}
       const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const at=document.elementFromPoint(x,y);
       return {n:btn.length,scroller:!!sc,moved:Math.round(r0.top-r.top),inView:y>0&&y<innerHeight,onTop:!!at&&(el===at||el.contains(at)),t:(el.innerText||'').trim()};});
-    L.say(run.n>=1,tag+' DENOMINATOR the plan sheet shows its Run rows ('+run.n+')',run);
-    L.say(run.n>=1&&run.inView&&run.onTop,tag+' the first Run row is reachable: brought on screen'+(run.scroller?' by the sheet\'s own scroller (moved '+run.moved+'px)':' (already on screen)')+' and the element at its centre is that button',run);
+    L.say(run.n>=1,tag+' DENOMINATOR the plan sheet shows its Practice rows ('+run.n+')',run);
+    L.say(run.n>=1&&run.inView&&run.onTop,tag+' the first Practice row is reachable: brought on screen'+(run.scroller?' by the sheet\'s own scroller (moved '+run.moved+'px)':' (already on screen)')+' and the element at its centre is that button',run);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 },'248-coach-plan-opens-from-home');

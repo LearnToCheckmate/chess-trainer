@@ -61,10 +61,10 @@ L.run(async()=>{
       if(k===0){try{const nx=b.page.locator('[data-ct="drill-next"]');await nx.first().click({timeout:3000});await b.settle(1000);}catch(e){L.note(G+'next: '+String(e).slice(0,120));}}
     }
     const a=seen.A&&seen.A.m1,bb=seen.B&&seen.B.m1;
-    L.say(!!a&&a.txt===WANT_A&&!/squares highlighted/.test(a.txt)&&/You give up the bishop for a pawn/.test(a.txt)&&!/You gave up/.test(a.txt),
+    L.say(!!a&&a.txt===WANT_A&&!/The two squares are lit/.test(a.txt)&&/You give up the bishop for a pawn/.test(a.txt)&&!/You gave up/.test(a.txt),
       G+'TC-R557sm2 Show move on the card with a sentence says what the move does: "'+(a&&a.txt)+'"',{want:WANT_A,got:a&&a.txt});
     L.say(!!a&&a.txt.indexOf('👁 Play '+A.S+'.')===0&&A.c.uci==='e4h7',G+'TC-R557sm4 the line names the card\'s stored answer, '+A.S+' ('+A.c.uci+'), the move the reveal shows on the board');
-    L.say(!!bb&&bb.txt===WANT_B&&!/squares highlighted/.test(bb.txt)&&/You give up the rook on e4 for a knight/.test(bb.txt),
+    L.say(!!bb&&bb.txt===WANT_B&&!/The two squares are lit/.test(bb.txt)&&/You give up the rook on e4 for a knight/.test(bb.txt),
       G+'TC-R557sm5 Show move on a card with no stored sentence reads the board: "'+(bb&&bb.txt)+'"',{want:WANT_B,got:bb&&bb.txt});
     L.say(b.errs.length===0,G+'TC-R557sm6 zero app errors',b.errs.slice(0,3));await b.close();
   }

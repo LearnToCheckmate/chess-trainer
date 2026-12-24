@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index e9299a3e..a4b598cb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13022,5 +13022,5 @@ function AppMain(){
+   /* RV79: THE GAME ON PLAY'S BOARD HAS JUST ENDED, against the computer or on one device: it goes into Your games. Its text is the one its review is given (playedPgn), so the row and the
+      review opened from the game's last screen are one game. Only in Play: a lesson or a puzzle that ends in mate is no game of his. An online game is kept from its own record (below). */
+-  useEffect(()=>{if(!_gameOver||mode!=='play'||(opponent!=='computer'&&opponent!=='human'))return;const _p=playedPgn();if(_p)hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));},[_gameOver]);
++  useEffect(()=>{if(!_gameOver||mode!=='play'||(opponent!=='computer'&&opponent!=='human'))return;const _p=playedPgn();if(_p)hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc);},[_gameOver]);
+   /* RV79: A FINISHED ONLINE GAME IS KEPT TOO, ONCE, from its own record: he may be on another screen or in another game when it ends (PZ18, PL16). hereOnRef: the games kept since the
+      app was opened, by the name the rating counts them under (a rematch is another game), so a row he removes does not come back with the next word of chat. One seen again another day

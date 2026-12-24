@@ -94,7 +94,7 @@ L.run(async()=>{
     try{await list(b);await again(b);const rd=()=>b.page.evaluate(()=>({count:(document.querySelector('[data-ct="glist-count"]')||{}).innerText||'',rows:[...document.querySelectorAll('[data-ct="game-row"]')].filter(e=>e.getBoundingClientRect().height>0).map(r=>(r.querySelector('[data-ct="game-names"]').innerText||'').replace(/\s+/g,' ').replace(/^!! ?/,'').trim()+' '+(r.querySelector('[data-ct="game-badge"]').innerText||'').trim())}));
       const has=(r)=>r.rows.filter(x=>/^Aaron11 vs gatemine WON$/.test(x)).length,chip=async(c)=>{await b.tapCt(c,350);const r=await rd();await b.tapCt(c,250);return r;};
       const all=await rd();await b.tapCt('gf-toggle',400);const m=await chip('gf-acct-gatemine'),f=await chip('gf-acct-aaron11'),w=await chip('gf-res-win'),l=await chip('gf-res-loss');
-      L.say(has(all)===1&&all.count==='7 loaded',q+'c it is one card among the seven games of the two accounts ('+all.count+')',all);
+      L.say(has(all)===1&&all.count==='7 games',q+'c it is one card among the seven games of the two accounts ('+all.count+')',all);
       L.say(has(m)===1&&m.count==='4 of 7',q+'c under his own chip it is there ('+m.count+')',m);
       L.say(has(f)===1&&f.count==='4 of 7',q+'c and under the other player\'s chip, who played it too ('+f.count+')',f);
       L.say(has(w)===1&&has(l)===0,q+'c under Won it is there ('+w.count+'), under Lost it is not ('+l.count+')',{w,l});

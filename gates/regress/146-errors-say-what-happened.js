@@ -51,10 +51,10 @@ L.run(async()=>{
     L.say(ok&&path0==='builtin','TC-R222 PRECONDITION the review finished with no Stockfish (summary open, engine path "'+path0+'")',{ok,path0});
     const n=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-noengine"]');return e?e.innerText:'';});
     const retry=await b.page.locator('[data-ct="rev-noengine-retry"]').count();
-    L.say(/Stockfish engine/.test(n)&&/quick review without it/.test(n)&&retry===1,'TC-R222a the summary says it was graded without Stockfish and offers to grade it again ("'+n.replace(/\s+/g,' ').slice(0,160)+'")',{n,retry});
+    L.say(/chess engine/.test(n)&&/quick review without it/.test(n)&&retry===1,'TC-R222a the summary says it was graded without Stockfish and offers to grade it again ("'+n.replace(/\s+/g,' ').slice(0,160)+'")',{n,retry});
     let again=false;if(retry){try{await b.page.locator('[data-ct="rev-noengine-retry"]').click();await b.settle(600);await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(800);
       again=await b.page.evaluate(()=>{const r=window.__ctReview;return !!r&&!r.__gate146;});}catch(e){L.note('retry: '+String(e).slice(0,160));}}
-    L.say(again,'TC-R222b "Grade it again with Stockfish" reviews the game again (a new review, summary back)',again);
+    L.say(again,'TC-R222b "Review it again in full" reviews the game again (a new review, summary back)',again);
     L.say(b.errs.length===0,'TC-R222 zero app errors (no engine)',b.errs.slice(0,3));await b.close();
   }
   if(!OFF_ONLY){ // (b) engine working: no notice; (c) the service worker cached the engine on this first visit
@@ -70,7 +70,7 @@ L.run(async()=>{
     // #550 [jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29]: the notice is found by WHAT IT SAYS on the
     // painted page, the hook rev-noengine (added in this gate's own build) as a fallback only. Keyed on the hook alone this absence line read
     // "absent" on any bundle that showed the notice under another name - the #432 costume.
-    const r=await b.page.evaluate(()=>{const re=/Stockfish engine (could not load|did not load in time)|quick review without it/;
+    const r=await b.page.evaluate(()=>{const re=/chess engine (could not start|took too long to start)|quick review without it/;
       const byText=[...document.querySelectorAll('body *')].some(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&re.test(x.textContent||'')&&x.getBoundingClientRect().height>0);
       return {p:window.__ctReview&&window.__ctReview.engine&&window.__ctReview.engine.path,n:byText||!!document.querySelector('[data-ct="rev-noengine"]'),byText};});
     L.say(ok&&r.p&&r.p!=='builtin'&&!r.n,'TC-R222c with Stockfish working the summary carries no "without Stockfish" notice (engine path "'+r.p+'", notice '+(r.n?'shown':'absent')+')',r);
@@ -82,7 +82,7 @@ L.run(async()=>{
     await b.ctx.route(/lichess\.org/,r=>r.fulfill({status:503,contentType:'text/plain',body:'busy'}));
     await b.open();await b.tile('Review');await b.settle(800);
     const fetchAs=async(ph,u)=>{await b.page.locator('select[aria-label="Choose site"]').first().selectOption(ph.indexOf('Lichess')===0?'li':'cc');await b.settle(300);
-      const i=b.page.locator('input[placeholder="'+ph+'"]').first();await i.fill(u);await b.settle(200);await i.press('Enter');
+      const i=b.page.locator('input[placeholder="Username"]').first() /* HM21, row 64: one word for both sites (it was the site's name and username, cut off on his phone); ph still picks the site */;await i.fill(u);await b.settle(200);await i.press('Enter');
       let t='';for(let k=0;k<20;k++){await b.settle(400);t=await txt(b);if(/Couldn.t reach|answered with an error|You are offline\. Your saved/.test(t))break;}return t;};
     const t1=await fetchAs('Chess.com username','gatecc');
     const m1=(t1.match(/[^\n]*Couldn.t reach Chess\.com[^\n]*/)||[''])[0];
@@ -131,14 +131,14 @@ L.run(async()=>{
     for(const [fail,id,geo] of [['all','TC-R222j','kunal761'],['all','TC-R222j','se'],[null,'TC-R222j control','kunal761']]){
       const b=await L.launch(L.geoOpts({geo,name:'err146-astrid-'+(fail||'ok')+'-'+geo,...(fail?{engineFail:fail}:{})}));await b.open();let ok=true;
       try{await P.states['setup-bot-astrid'](b);await P.tapStart(b,1500);}catch(e){ok=false;L.note('astrid: '+String(e).slice(0,140));}
-      let t='';for(let i=0;i<10;i++){await b.settle(500);t=await txt(b);if(/Engine not loaded/.test(t))break;}
-      const named=/Astrid/.test(t);const m=(t.match(/[^\n]*Engine not loaded[^\n]*/)||[''])[0];
+      let t='';for(let i=0;i<10;i++){await b.settle(500);t=await txt(b);if(/(?:The chess engine did not start|No chess engine)/.test(t))break;}
+      const named=/Astrid/.test(t);const m=(t.match(/[^\n]*(?:The chess engine did not start|No chess engine)[^\n]*/)||[''])[0];
       if(fail){const ef=await b.engineFail();L.say(ok&&named&&ef.failed>0,'TC-R222 PRECONDITION a game against Astrid has started with every Stockfish worker failing at '+geo+' ('+JSON.stringify(ef)+')',{ok,named,ef});
-        L.say(/Engine not loaded, so Astrid plays weaker/.test(t),id+' an opponent rated for Stockfish says when the built-in engine plays in its place, at '+geo+' ("'+m.slice(0,140)+'")',m);
+        L.say(/(?:The chess engine did not start|No chess engine), so Astrid plays weaker/.test(t),id+' an opponent rated for Stockfish says when the built-in engine plays in its place, at '+geo+' ("'+m.slice(0,140)+'")',m);
         const w=await whole(b,'[data-ct="play-opening"]');
-        L.say(!!w&&w.ok&&/^Engine not loaded, so Astrid plays weaker$/.test(w.t),id+' the line is readable whole at '+geo+': every line box inside its box and the screen, nothing cut ('+JSON.stringify(w)+')',w);}
+        L.say(!!w&&w.ok&&/^(?:The chess engine did not start|No chess engine), so Astrid plays weaker$/.test(w.t),id+' the line is readable whole at '+geo+': every line box inside its box and the screen, nothing cut ('+JSON.stringify(w)+')',w);}
       else{L.say(ok&&named,'TC-R222 PRECONDITION a game against Astrid has started with Stockfish working',{ok,named});
-        L.say(!/Engine not loaded/.test(t),id+': with Stockfish working there is no such line (so the line is the engine, not shown every time)',m);}
+        L.say(!/(?:The chess engine did not start|No chess engine)/.test(t),id+': with Stockfish working there is no such line (so the line is the engine, not shown every time)',m);}
       L.say(b.errs.length===0,'TC-R222 zero app errors (Astrid '+(fail||'engine')+' '+geo+')',b.errs.slice(0,3));await b.close();}
   }
   { // (i) ERR-08: going offline shows the words whole for a few seconds and a line along the top edge that covers nothing; nothing moves; both go when

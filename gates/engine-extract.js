@@ -63,6 +63,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
   'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
+  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','spotLesson','spotOpening','spotOwn','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
+  '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
@@ -82,8 +84,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'rtSay','revMover','revToughI',
   // batch 14, jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12: the line a wrong try on a Tactics card shows, so gate 175 TC-R246f runs the shipped function over every legal wrong move in node and TC-R246g holds the screen to it (no apostrophe here, gate 79 X1)
   'tacWrongLine',
-  // batch 18 LS30 and LS31 (gates 544 and 545): First steps - its positions and words, and the rules its right squares, its fewest moves and its lines for a wrong tap come from (no apostrophe here, gate 79 X1)
-  'FS_START','FSTEPS','FS_PLACE','fsGame','fsWhite','fsAt','fsMoves','FS_SQ','fsLine','fsMen','fsKing','fsHit','fsRight','fsDoes','fsWay','fsBetween','fsLight','fsWhy','FS_NOT','fsTapSay','fsMoveSay','fsDoneSay','fsPlaceRead','fsOpenAt','fsOn',
+  // batch 18 LS30 and LS31 (gates 544 and 545): First steps - the rules its right squares, its fewest moves and its lines for a wrong tap come from. FSTEPS is EMPTY here: the positions and words are in lessons.js (window.CTFIRST) and gates/drive/first-steps.js copies them in, as libFill does in the app (no apostrophe here, gate 79 X1)
+  'FSTEPS','FS_N','FS_PLACE','fsGame','fsWhite','fsAt','fsMoves','FS_SQ','fsLine','fsMen','fsKing','fsHit','fsRight','fsDoes','fsWay','fsBetween','fsLight','fsWhy','FS_NOT','fsTapSay','fsMoveSay','fsDoneSay','fsPlaceRead','fsOpenAt','fsOn',
   // batch 14, jobs/brilliancy-library-and-motif-coverage-2026-09-23: the account merge, so gate 181 TC-R250l runs the shipped rule for the followed players store (no apostrophe here, gate 79 X1)
   'SYNC_SETS','syncItemId','syncAlive','syncMetaRead','syncMetaMerge','syncIsDefault','SYNC_PREF_DEFAULT','RATING_START','COACH_KEEP','capMistakes','MISTAKES_CAP','MISTAKE_TYPE_CAP','syncMerge',
   // #555 B2 job 38 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01): the type every saved mistake card carries, so gate 990-mistake-types runs the shipped function over real cards (no apostrophe here, gate 79 X1)
@@ -91,9 +93,11 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // RV49 and RV50 (batch 18, B4): the captures on one square counted as one exchange, what the review callers hand reviewText about the move before, and the material standing of a board, so gate 442 runs the shipped functions
   'revRun','revPrev','exchRead','_matWords','matStand','rtExch',
   // RV51 (batch 18, B4): whether the engine line takes a piece where it stands, and the cheapest piece that can take it, read by the mistake ladder
-  'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon',
+  'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon','fxSure','fxNames','fxQuiet','_crKept','rtConcrete',
   // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
   'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
+  // RV84 (batch 18, B12): the part of a game read off one board, and off every board of a review, which Coach s take names its part by (gate 564; no apostrophe here, gate 79 X1)
+  'PART_NAME','boardPart','revParts',
   // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
   'takeWhole','coachTake',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
@@ -107,6 +111,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
+  'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
   'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
@@ -118,9 +124,13 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
   '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
   // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
-  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','KEEP_PHONE','KEEP_HIS','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  // batch 18 AC16 (gate 542): his pasted and played games in the account - the name a row has there, two lists put together, what goes up and with which reviews (no apostrophe here, gate 79 X1)
+  'PASTE_ACCT','PASTE_REV_ROOM','pasteKind','pasteSyncId','pasteFull','pasteByAge','pasteTold','pasteJoin','pasteMerge','pasteReview','utf8Len','pasteReviewsOf','pasteWith','pasteForSync','REV_DEPTHS','revCacheKey','revLevel',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
-  'sacKeyOf'];
+  'sacKeyOf',
+  // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
+  'PASTE_K','HERE_MAX','hereDay','hereRow','hereTake','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

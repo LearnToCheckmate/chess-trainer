@@ -106,7 +106,7 @@ async function strengthHits(b){
     // BOTH were on screen at once while the result was on screen not at all. A regex for the note alone
     // returns 1 on the broken bundle and 1 on the fixed one and discriminates nothing - which is what the
     // first repair of this assertion did, caught here by measuring it rather than by arguing about it.
-    const re=/(strength (now|stays))|([≈~]\s*\d{3,4}\s*Elo)|(\d{3,4}\s*Elo)/i,out=[];
+    const re=/( is now \d{3,4}, a little (easier|harder))|( stays at \d{3,4}$)|([≈~]\s*\d{3,4}\s*Elo)|(\d{3,4}\s*Elo)/i,out=[];
     for(const el of document.querySelectorAll('body *')){
       if(el.tagName==='STYLE'||el.tagName==='SCRIPT')continue;
       let t='';for(const n of el.childNodes)if(n.nodeType===3)t+=n.textContent;
@@ -171,7 +171,7 @@ L.run(async()=>{
     await b.settle(600);                                   // card still up (it fades at ~3s)
     const upCard=await b.text('[data-ct="result-card"]'),upSlot=await slot(b),upBd=await b.board();
     L.say(!!upCard&&/Resigned/.test(upCard),tag+'1a '+geo+': resigning as White after his first move puts the result CARD up, reading Resigned',{card:upCard});
-    L.say(!!upSlot&&/Strength now ~\d+ Elo/.test(upSlot.t),tag+'1b '+geo+': and while the card is up the status slot carries the adaptive-strength note - asserted BEFORE the absence below, so a green here cannot come from eloMsg never being set (#385). The number is deliberately NOT pinned: a literal ~450 couples this gate to Pip being 500 and the step being 50, so changing either constant would redden an assertion that is about the slot and not about the ladder (antagonist A, F12)',{slot:upSlot&&upSlot.t});
+    L.say(!!upSlot&&/ is now \d{3,4}, a little (?:easier|harder)$/.test(upSlot.t),tag+'1b '+geo+': and while the card is up the status slot carries the adaptive-strength note - asserted BEFORE the absence below, so a green here cannot come from eloMsg never being set (#385). The number is deliberately NOT pinned: a literal ~450 couples this gate to Pip being 500 and the step being 50, so changing either constant would redden an assertion that is about the slot and not about the ladder (antagonist A, F12)',{slot:upSlot&&upSlot.t});
     await b.settle(5000);                                  // card gone
     const goneCard=await b.text('[data-ct="result-card"]'),dn=await slot(b),hits=await resultHits(b),dnBd=await b.board();
     L.say(goneCard===null,tag+'2a '+geo+': ~6.8s after the resignation (measured with Date.now() from the confirm tap to the read: 6.81s at both geometries) the result card has gone',{card:goneCard});
@@ -202,8 +202,8 @@ L.run(async()=>{
     await b.settle(600);const upSlot=await slot(b);
     // ANY STRENGTH NOTE, IN EITHER CASE [#545, item (49)]. chess.jsx's three notes are '▲ Strength now ~N Elo',
     // '▼ Strength now ~N Elo' and 'Draw — strength stays ~N Elo'; /Strength/ was case-sensitive and missed the third.
-    const STR16=/strength/i;
-    {const yes=['▲ Strength now ~840 Elo','▼ Strength now ~380 Elo','Draw: strength stays ~400 Elo'],no=['Resigned · You lose','Checkmate · You win','Draw agreed'];
+    const STR16=/ is now \d{3,4}, a little (?:easier|harder)$| stays at \d{3,4}$/;   /* RE-KEYED batch 18 HM21 (rows 85 and 86): the note names whose number it is */
+    {const yes=['▲ Pip is now 840, a little harder','▼ Computer is now 450, a little easier','Draw: Astrid stays at 400'],no=['Resigned · You lose','Checkmate · You win','Draw agreed'];
      L.say(yes.every(t=>STR16.test(t))&&!no.some(t=>STR16.test(t)),'TC-SUITE-265 C1 the strength-note pattern catches all three notes the app prints and no result line (checked both ways)',{missed:yes.filter(t=>!STR16.test(t)),wronglyCaught:no.filter(t=>STR16.test(t))});}
     L.say(!!upSlot&&!STR16.test(upSlot.t),'C1 375x730: at the Elo floor a loss changes no strength, so the slot carries NO strength note while the card is up - the branch the job called unmeasured',{slot:upSlot&&upSlot.t});
     await b.settle(5000);const dn=await slot(b),hits=await resultHits(b);
@@ -504,7 +504,7 @@ L.run(async()=>{
     // Elo is stated anywhere at any time. Split, which makes F a genuine control rather than a copy of E -
     // E proves the strength is stated once and no longer twice, F proves it is never stated at all.
     if(opp==='cpu'){
-      L.say(!!upSlot&&/Strength now ~\d+ Elo/.test(upSlot.t),tag+'2 730x375: and while the card is up the row CARRIES the adaptive-strength note. Asserts the TEXT, not merely that the element exists: antagonist A pointed out that an existence-only check makes every green in this block compatible with a build where eloMsg is never set at all, so the block would never prove it entered the state it is about (the A1b analogue, #385). The number is not pinned, for the reason A1b gives',{slot:upSlot&&upSlot.t});
+      L.say(!!upSlot&&/ is now \d{3,4}, a little (?:easier|harder)$/.test(upSlot.t),tag+'2 730x375: and while the card is up the row CARRIES the adaptive-strength note. Asserts the TEXT, not merely that the element exists: antagonist A pointed out that an existence-only check makes every green in this block compatible with a build where eloMsg is never set at all, so the block would never prove it entered the state it is about (the A1b analogue, #385). The number is not pinned, for the reason A1b gives',{slot:upSlot&&upSlot.t});
     }else{
       L.say(!!upSlot&&!/Elo/.test(upSlot.t),tag+'2 730x375: and while the card is up the row is rendered and carries NO Elo of any kind - Pass & Play has no computer, so the whole adaptive-strength mechanism is absent and this block is the control that proves the landscape fix is not about that mechanism',{slot:upSlot&&upSlot.t});
     }
@@ -516,7 +516,7 @@ L.run(async()=>{
        board, which fades as upright; nothing in the right column states it, and the coach line's slot keeps the strength (vs the computer,
        Desk 209 A) or what it said in the game (Pass & Play). So 5 is: the slot is there and does NOT state the result (vs the computer it is
        the strength line), and 6: the painted scan finds the result nowhere once the card has gone. WAS: the slot states head + " · " + sub. */
-    L.say(!!dn&&dn.t!==want&&!/Resigned|You lose|Black wins/.test(dn.t)&&(opp!=='cpu'||/Strength now ~\d+ Elo/.test(dn.t)),tag+'5 730x375: once the card has gone the slot is there and does not state the result (his Desk 233 B: the result is the card on the board only)'+(opp==='cpu'?', it is the strength line':'')+' ("'+(dn&&dn.t)+'")',{slot:dn&&dn.t,want});
+    L.say(!!dn&&dn.t!==want&&!/Resigned|You lose|Black wins/.test(dn.t)&&(opp!=='cpu'||/ is now \d{3,4}, a little (?:easier|harder)$/.test(dn.t)),tag+'5 730x375: once the card has gone the slot is there and does not state the result (his Desk 233 B: the result is the card on the board only)'+(opp==='cpu'?', it is the strength line':'')+' ("'+(dn&&dn.t)+'")',{slot:dn&&dn.t,want});
     /* #550 a23 (Option A, his pick): sideways, the finished game states its result in the land-result card, head and sub as two painted
        lines ('Resigned' over 'You lose'), so the scan accepts the joined slot text OR those two lines inside land-result. */
     const _lr=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="land-result"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),w:r.width,h:r.height,y:r.top,b:r.bottom,vh:innerHeight};});
@@ -657,7 +657,7 @@ L.run(async()=>{
   {const ends=[
     {id:'resign',geos:['kunal761','se'],want:'You resigned',drive:async(b)=>{await P.states['cpu-resigned'](b);}},
     {id:'mate',geos:['kunal761'],want:'Checkmate',drive:async(b)=>{await P.states['pp-mate'](b);}},
-    {id:'draw',geos:['kunal761'],want:'Draw by threefold repetition',drive:async(b)=>{await P.states['pp-m0'](b);
+    {id:'draw',geos:['kunal761'],want:'Draw: the same position three times',drive:async(b)=>{await P.states['pp-m0'](b);
       for(let i=0;i<5;i++){for(const [f,t] of [['g1','f3'],['g8','f6'],['f3','g1'],['f6','g8']])await b.move(f,t,380);
         const r=await b.page.evaluate(()=>!!document.querySelector('[data-ct="result-card"]'));if(r)break;}}},
   ];
@@ -676,7 +676,7 @@ L.run(async()=>{
      // The grading of these few moves is not fixed across launches (measured over four launches: a move graded a mistake once, every move
      // still in book once, no graded mistake twice), so the coach may take any of its three branches; none may call the game clean, and
      // the no-mistake branch must name the resignation. The control's kunal761 launch landed on the 'A clean game' branch and went red.
-     if(k.id==='resign')L.say(!!r.coach&&!/^A clean game/.test(r.coach)&&(/^You resigned, yet none of your moves/.test(r.coach)||/^Most of your trouble came in /.test(r.coach)||/^Nothing to score yet/.test(r.coach)),geo+': TC-PL-063 (resign) the coach does not call the resigned game "a clean game" ("'+r.coach+'")',{coach:r.coach});
+     if(k.id==='resign')L.say(!!r.coach&&!/^A clean game/.test(r.coach)&&(/^You resigned, yet none of your moves/.test(r.coach)||/^Most of your trouble came in /.test(r.coach)||/^The toughest moment was \d/.test(r.coach)||/^Your mistakes were spread over the game\./.test(r.coach) /* RV84 (batch 18): slips spread over the game name no part, so the take opens with the toughest moment, or says they were spread */||/^Nothing to score yet/.test(r.coach)),geo+': TC-PL-063 (resign) the coach does not call the resigned game "a clean game" ("'+r.coach+'")',{coach:r.coach});
    // TC-PL-064 (US-PL-18), #549 (49) A4-R3: CTEnded IS THE APP'S PRIVATE TAG AND NEVER LEAVES IT. The summary above reads it; the PGN a
    // player takes away must not carry it - not Copy PGN (the review's ⋯ sheet) and not the paste box the game is put in. Copy is caught
    // at both of the app's clipboard routes (navigator.clipboard.writeText and the execCommand fallback's textarea). Each export is
@@ -694,9 +694,9 @@ L.run(async()=>{
       return out.length?out.join('\n----\n'):null;});
     try{await b.page.evaluate(()=>{window.__ctCopied=[];try{navigator.clipboard.writeText=(t)=>{window.__ctCopied.push(String(t));return Promise.resolve();};}catch(e){}
         const ex=document.execCommand.bind(document);document.execCommand=function(c){try{const a=document.activeElement;if(c==='copy'&&a&&a.tagName==='TEXTAREA')window.__ctCopied.push(a.value);}catch(e){}return ex.apply(document,arguments);};});
-      await RV.startReview(b);await b.tapCt('rev-more',500);await b.tapText(/^Copy PGN$/);await b.settle(400);}catch(e){ok2=false;}
+      await RV.startReview(b);await b.tapCt('rev-more',500);await b.tapText(/^Copy this game$/);await b.settle(400);}catch(e){ok2=false;}
     const cp=await b.page.evaluate(()=>(window.__ctCopied||[]).slice());
-    if(L.say(ok2&&cp.length>0&&cp.every(t=>/\[Result "0-1"\]/.test(t)&&/1\. /.test(t)),geo+': TC-PL-064 PRECONDITION Copy PGN on the resigned game put its PGN on the clipboard ('+cp.length+' write(s), Result 0-1 and moves present)',{n:cp.length,head:cp[0]&&cp[0].slice(0,160)}))
+    if(L.say(ok2&&cp.length>0&&cp.every(t=>/\[Result "0-1"\]/.test(t)&&/1\. /.test(t)),geo+': TC-PL-064 PRECONDITION Copy this game on the resigned game put its PGN on the clipboard ('+cp.length+' write(s), Result 0-1 and moves present)',{n:cp.length,head:cp[0]&&cp[0].slice(0,160)}))
       L.say(cp.every(t=>!/CTEnded/.test(t)),geo+': TC-PL-064 and the copied PGN carries no CTEnded tag',{copied:cp[0]&&cp[0].slice(0,200)});
     if(L.say(ta!==null&&/\[Result "0-1"\]/.test(ta),geo+': TC-PL-064 PRECONDITION the paste box\'s state (pgnText) holds the resigned game\'s PGN (Result 0-1)',{ta:ta&&ta.slice(0,160)}))
       L.say(!/CTEnded/.test(ta),geo+': TC-PL-064 and the paste box\'s PGN carries no CTEnded tag',{ta:ta&&ta.slice(0,200)});}

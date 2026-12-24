@@ -81,11 +81,11 @@ L.run(async()=>{
   // ── TC-PL8-d: Review's Play from here, from ply 8 of the Opera Game ──
   {const R=require('../drive/review');const b=await L.launch({geo:'kunal761',name:'g371-pfh',store:{ct_pool:'3'}});await b.open();
    let err=null,mv=null,offered=false;
-   try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,8);await b.tapCt('rev-more',500);offered=(await b.texts()).some(x=>/^Play from here$/.test(x));
-     if(offered){await b.tapText(/^Play from here$/,{wait:900});await b.tapText(/^Play this position$/,{wait:1600});
+   try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,8);await b.tapCt('rev-more',500);offered=(await b.texts()).some(x=>/^(Play the computer from here|Play vs Computer)$/.test(x));
+     if(offered){await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});await b.tapText(/^Play this position$/,{wait:1600});
        await b.move('d1','f3',150);for(let i=0;i<40;i++){await openMoves(b);mv=await movesText(b);if(mv&&/Qxf3\s+\S+/.test(mv))break;await b.page.waitForTimeout(250);}await b.settle(400);mv=await movesText(b);}}
    catch(e){err=String(e.message||e).slice(0,160);}
-   L.say(!err&&offered&&/Qxf3/.test(mv||''),'TC-PL8-d PRECONDITION from the review at ply 8 (4...Bxf3) Play from here starts a game and 5.Qxf3 is played in it ('+JSON.stringify(mv)+')',{err,offered,mv});
+   L.say(!err&&offered&&/Qxf3/.test(mv||''),'TC-PL8-d PRECONDITION from the review at ply 8 (4...Bxf3) Play the computer from here starts a game and 5.Qxf3 is played in it ('+JSON.stringify(mv)+')',{err,offered,mv});
    L.say(/^5\.\s*Qxf3(\s|$)/.test(mv||'')&&!/(^|\s)1\.\s*Qxf3/.test(mv||''),'TC-PL8-d the move list numbers the game continued from the review at move 5: "5. Qxf3", not "1. Qxf3" ('+JSON.stringify(mv)+')',mv);
    await b.close();}
   // ── TC-PL8-e: Play from here on the analysis board, three moves past ply 8 ──
@@ -94,11 +94,11 @@ L.run(async()=>{
    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,8);await b.tapCt('rev-fab',900);
      await b.move('g2','f3',500);await b.move('d6','e5',500);await b.move('d1','d8',700);
      inAna=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/Exit analysis/.test(x.textContent||'')&&x.getBoundingClientRect().height>0));
-     await b.tapCt('rev-more',500);offered=(await b.texts()).some(x=>/^Play from here$/.test(x));
-     if(offered){await b.tapText(/^Play from here$/,{wait:900});await b.tapText(/^Play this position$/,{wait:1600});
+     await b.tapCt('rev-more',500);offered=(await b.texts()).some(x=>/^(Play the computer from here|Play vs Computer)$/.test(x));
+     if(offered){await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});await b.tapText(/^Play this position$/,{wait:1600});
        await b.move('e8','d8',150);for(let i=0;i<40;i++){await openMoves(b);mv=await movesText(b);if(mv&&/Kxd8/.test(mv))break;await b.page.waitForTimeout(250);}await b.settle(400);mv=await movesText(b);}}
    catch(e){err=String(e.message||e).slice(0,160);}
-   L.say(!err&&inAna&&offered&&/Kxd8/.test(mv||''),'TC-PL8-e PRECONDITION the analysis board is 3 moves past ply 8 (5.gxf3 dxe5 6.Qxd8+), Play from here starts a game and 6...Kxd8 is played in it ('+JSON.stringify(mv)+')',{err,inAna,offered,mv});
+   L.say(!err&&inAna&&offered&&/Kxd8/.test(mv||''),'TC-PL8-e PRECONDITION the analysis board is 3 moves past ply 8 (5.gxf3 dxe5 6.Qxd8+), Play the computer from here starts a game and 6...Kxd8 is played in it ('+JSON.stringify(mv)+')',{err,inAna,offered,mv});
    L.say(/^6\.\.\.\s*Kxd8(\s|$)/.test(mv||''),'TC-PL8-e the move list numbers the game continued from the analysis board at Black\'s move 6: "6... Kxd8" ('+JSON.stringify(mv)+')',mv);
    await b.close();}
   L.done();
