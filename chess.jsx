@@ -9486,10 +9486,10 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
    picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
-   a set it has never seen, are named with 0.85 and more; round turned pieces of wood with 0.49 to 0.64 (figures.json).
+   a set it has never seen, are named with 0.65 and more, the pieces of real boards with 0.42 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_KNOWN=0.74;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.6;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
