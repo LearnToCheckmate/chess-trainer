@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..a481a7f 100644
+index bfa9972..e69f7ab 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19133,3 +19133,3 @@ function AppMain(){
+@@ -22511,3 +22511,3 @@ function AppMain(){
                  when the engine answers (the row that can change reserves its space; the board is fitted once and never moves) */}
--            {(()=>{const _lt='The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
-+            {(()=>{const _lt='The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt='This takes a few seconds.';const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
-             <div style={{display:'grid',justifyItems:'center',width:'100%'}}>
+-            {(()=>{const _lt=_low?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
++            {(()=>{const _lt=_low?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt='This takes a few seconds.';const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
+             <div style={{display:'grid',justifyItems:revSide?'start':'center',width:'100%'}}>

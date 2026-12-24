@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38cec4fd..90bfe45c 100644
+index bfa9972..e9e8abe 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20849,5 +20849,5 @@ function AppMain(){
-       {/* #555 B2 SPD-06's second half: kept, hidden, while another tab is up (glKept); display:contents leaves the layout as it was */}
+@@ -21604,3 +21604,3 @@ function AppMain(){
        {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:_glistOn?'contents':'none'}}><GlistFreeze frozen={glFrozen} render={()=>(
--        <div data-side={revSide?'1':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginLeft:RS_L,marginRight:RS_R+TOP_SZ+6}:null) /* LY36 */}}>
-+        <div data-side={revSide?'1':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
+-        <div data-pg={padUp?'flow':undefined} data-side={revSide?'1':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginLeft:RS_L,marginRight:RS_R+TOP_SZ+6}:null) /* LY36 */}}>
++        <div data-pg={padUp?'flow':undefined} data-side={revSide?'1':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
            {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-02 and FB-05): the
-               '‹ Back to your analysis' pill is the top row's back icon now (search _rvBk), and the 'Review any game, from anywhere' line is cut -
