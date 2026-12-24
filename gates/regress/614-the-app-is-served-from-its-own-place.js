@@ -40,8 +40,6 @@
 //  TC-WB15r the steps page and the 404 page fit the phone.
 //  TC-WB15s zero app errors.
 // CT_G614_ONLY=<blocks> runs some of node, app, move, pages. CT_SW=<path>, CT_G614_STEPS=<path>, CT_G614_HOST=<folder>: another worker, steps page, host folder for the node block (the controls).
-// KNOWN UNTIL THE GALLERY IS DONE: the preview gallery's cards KEV, LNG and RE1 hold two games of his and his account's name, and the card US-R01 names a file of our records. The lead has given them
-//   to seat B7 (24 Dec 2026, 1:30pm ET). TC-WB15d names them and lets them stand while the switch is off; with it on it does not.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
 const L=require('../lib'),A=require('../app-settings'),H=require('../drive/place'),SWD=require('../drive/worker'),MS=require('../drive/moved-store');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=(process.env.CT_G614_ONLY||'').split(',').filter(Boolean),want=(k)=>!ONLY.length||ONLY.includes(k),GEOS=(process.env.CT_G614_GEOS||'kunal761,se').split(',');
@@ -72,15 +70,14 @@ function hisGames(){const files=[];const go=(d)=>{for(const e of fs.readdirSync(
 const RECORD=[['a record of the tracker',/\b(?:jobs|decisions|docs)\/[a-z0-9]+(?:-[a-z0-9]+){3,}/g],['a folder of our records',/\bclaude\/(?:agents|stories|BUILD)[\w./-]*/g],['a test',/\bgates\/[a-z][\w./-]*|\bCONTROL-RECORD\b|\bTC-[A-Z]{2}[A-Z0-9-]*\d/g],['a story',/\bUS-R\d+/g],['one of our own files',/\b(?:FEEDBACK-INBOX|DECISIONS-LOG|RUN-LOG|PROCESS-LOG|HANDOFF\.md|CLAUDE\.md|chess-trainer-backlog|chess\.jsx)\b/g],['a word of the work on it',/\b(?:antagonist|orchestrator)\b|\bbatch 1\d\b|\bamber-\d{3}/gi],['his name',/\bkunal\w*/gi]];
 const NOTES=['FEEDBACK-INBOX.md','feedback-inbox.md','DECISIONS-LOG.md','HANDOFF.md','RUN-LOG.md','CLAUDE.md','chess-trainer-backlog.md','claude/BUILD-CONTEXT.md'],RUN=14;   // fourteen words in a row: shorter ones are also sentences of the app that a note quotes
 const words=(t)=>t.toLowerCase().replace(/[\u2019']/g,'').match(/[a-z0-9]+/g)||[],runs=(w,f)=>{for(let i=0;i+RUN<=w.length;i++)f(w.slice(i,i+RUN).join(' '));};
-// the gallery's cards, until seat B7 has given them another game: {what, re}. Taken out of app.js's text before it is searched, and counted
-const KNOWN=[['the name of his account',/\bKunal2023\b/g],['the ids of the card US-R01 and its steps',/id:"US-R\d\d"/g],['stories named in that card\'s line',/\(US-R\d\d\)|, US-R\d\d\)/g],['the file of our records it names',/ \(claude\/stories\/USER-STORIES\.md\)/g],['a batch named in one card\'s line',/from #372 to batch 18/g]],KNOWN_GAMES=['184179360928','174055211202'];
-function search(files,games,strict){const hits=[],known=[];const own=new Set();for(const [f,t0] of files){let t=t0;if(f==='app.js'&&!strict)for(const [w,re] of KNOWN){const n=(t.match(re)||[]).length;if(n){known.push(w+' '+n);t=t.replace(re,' ');}}
+// one kind of word is let through: the preview gallery calls one of its cards US-R01 and its steps US-R03 and so on. That is what those cards are called, and no word of ours stands behind it there
+function search(files,games){const hits=[];const own=new Set();for(const [f,t0] of files){const t=f==='app.js'?t0.replace(/\bid:"US-R\d\d"/g,' '):t0;
     for(const [w,re] of RECORD){const m=t.match(re);if(m)hits.push(f+': '+w+' ('+[...new Set(m)].slice(0,3).join(', ')+')');}
-    const mv=movesOf(t0).match(SAN)||[],line=' '+mv.join(' ')+' ';for(const g of games)if(line.includes(' '+g.run+' ')){if(f==='app.js'&&!strict&&KNOWN_GAMES.includes(g.id))known.push('his game '+g.id);else hits.push(f+': a game of his ('+(g.id||'no number')+')');}
-    const men=namesOf(games);let k=0;for(const n of men)if(new RegExp('(^|[^\\w-])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\w-])').test(t0))k++;if(k){if(f==='app.js'&&!strict&&k<=3)known.push(k+' name'+(k>1?'s':'')+' of players in them');else hits.push(f+': '+k+' names of players of his games');}
+    const mv=movesOf(t0).match(SAN)||[],line=' '+mv.join(' ')+' ';for(const g of games)if(line.includes(' '+g.run+' '))hits.push(f+': a game of his ('+(g.id||'no number')+')');
+    const men=namesOf(games);let k=0;for(const n of men)if(new RegExp('(^|[^\\w-])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\w-])').test(t0))k++;if(k)hits.push(f+': '+k+' names of players of his games');
     runs(words(t),(r)=>own.add(r+'\u0001'+f));}
   let n=0;const seen=new Map();for(const x of own){const [r,f]=x.split('\u0001');seen.set(r,f);}for(const f of NOTES)if(fs.existsSync(path.join(ROOT,f)))runs(words(read(f)),(r)=>{n++;if(seen.has(r)&&hits.length<40)hits.push(seen.get(r)+': a sentence of '+f+' ("'+r.slice(0,60)+'...")');});
-  return {hits:[...new Set(hits)],known,n};}
+  return {hits:[...new Set(hits)],n};}
 
 // ── IN NODE ──
 async function node(){const T='node: ';let dir=null,made=null;const list=B.readList(path.dirname(HOST)===ROOT||fs.existsSync(path.join(path.dirname(HOST),'host/files.tsv'))?path.dirname(HOST):ROOT);
@@ -112,11 +109,10 @@ async function node(){const T='node: ';let dir=null,made=null;const list=B.readL
     L.say(!left.length,T+'TC-WB15c and no remark is left in them (in: '+some(left)+')',left);
     L.say(Buffer.compare(get('app.js'),fs.readFileSync(APP))===0,T+'TC-WB15c the app itself is the bundle under test, byte for byte ('+H.md5(get('app.js')).slice(0,12)+')',null);}
   // ── d. nothing of his ──
-  {const games=hisGames(),on=B.moved(S),r=search(texts,games,on);L.note('the search: '+texts.length+' files, '+Math.round(texts.reduce((n,x)=>n+x[1].length,0)/1000)+' thousand letters, against '+games.length+' games of his, '+Math.round(r.n/1000)+' thousand runs of '+RUN+' words of our notes');
+  {const games=hisGames(),r=search(texts,games);L.note('the search: '+texts.length+' files, '+Math.round(texts.reduce((n,x)=>n+x[1].length,0)/1000)+' thousand letters, against '+games.length+' games of his, '+Math.round(r.n/1000)+' thousand runs of '+RUN+' words of our notes');
     L.say(games.length>=40&&r.n>100000&&!r.hits.length,T+'TC-WB15d (must not) no word of our notes, no game of his, no name out of one and no test is in the folder (there: '+(r.hits.slice(0,4).join('; ')||'nothing')+')',r.hits.slice(0,20));
-    if(r.known.length)L.note('KNOWN, in the preview gallery of app.js, and with seat B7: '+[...new Set(r.known)].join('; ')+'. With the switch on this line is red for them');
     // the search finds each kind when it is there
-    const g=games[0],quote=read('FEEDBACK-INBOX.md').split('\n').map(l=>l.replace(/[*_`>#]/g,'').trim()).find(l=>words(l).length>RUN+6&&words(l).length<60)||'',plant=[['a game of his',g.run.split(' ').map((m,i)=>(i%2?'':(i/2+7)+'. ')+m).join(' ')],['a sentence of his',quote],['a record',' jobs/'+'the-app-is-served-from-its-own-place'],['a test',' gates/'+'regress/11-lesson.js'],['a name out of a game',' '+([...namesOf(games)][0]||'?')+' ']],blind=plant.filter(([,t])=>!search([['index.html',t]],games,true).hits.length).map(x=>x[0]);
+    const g=games[0],quote=read('FEEDBACK-INBOX.md').split('\n').map(l=>l.replace(/[*_`>#]/g,'').trim()).find(l=>words(l).length>RUN+6&&words(l).length<60)||'',plant=[['a game of his',g.run.split(' ').map((m,i)=>(i%2?'':(i/2+7)+'. ')+m).join(' ')],['a sentence of his',quote],['a record',' jobs/'+'the-app-is-served-from-its-own-place'],['a test',' gates/'+'regress/11-lesson.js'],['a name out of a game',' '+([...namesOf(games)][0]||'?')+' ']],blind=plant.filter(([,t])=>!search([['index.html',t]],games).hits.length).map(x=>x[0]);
     L.say(!blind.length,T+'TC-WB15d and the search finds each of the '+plant.length+' kinds when it is put there (blind to: '+(blind.join(', ')||'none')+')',blind);}
   // ── e. what the host is told ──
   const at=H.cloudflare(dir);
