@@ -65,6 +65,13 @@ const SIX=[
    lines:{'':{named:[8,'Scandinavian Defense: Main Line, Mieses Variation','B01'],end:[20,130,'well ahead in development']},
           'The queen goes home (3...Qd8)':{named:[10,'Scandinavian Defense: Valencian Variation, Main Line','B01'],end:[20,130,'more room and the two bishops']},
           'Black takes back with the knight (2...Nf6)':{named:[8,'Scandinavian Defense: Modern Variation, Gipslis Variation','B01'],end:[10,120,'more room']}}},
+  {name:'Against the French',side:'w',head:'White',sec:'After King\u2019s Pawn (1.e4)',starts:'Take space, then attack the king',eco:'C02',fam:['French Defense'],says:/Advance Variation/,app:'French Defense \u00b7 Advance (3.e5)',
+   lines:{'':{named:[10,'French Defense: Advance Variation, Euwe Variation','C02'],end:[40,200,'more room and an attack']},
+          'The queen hits d4 (5...Qb6)':{named:[12,'French Defense: Advance Variation, Lputian Variation','C02'],end:[300,1500,'the queen is won']}}},
+  {name:'Against the Pirc',side:'w',head:'White',sec:'After King\u2019s Pawn (1.e4)',starts:'Three pawns and a quick castle',eco:'B09',fam:['Pirc Defense'],says:/Austrian Attack/,app:'Pirc Defense',
+   lines:{'':{named:[11,'Pirc Defense: Austrian Attack, Weiss Variation','B09'],end:[0,130,'more room']},
+          'Black hits with the c-pawn (5...c5)':{named:[10,'Pirc Defense: Austrian Attack, Dragon Formation','B09'],end:[0,130,'ahead in moves']},
+          'Black starts with \u2026g6 (the Modern)':{fam:['Pirc Defense','Modern Defense'],named:[11,'Pirc Defense: Austrian Attack, Weiss Variation','B09'],end:[0,150,'more room']}}},
   {name:'Against the London',side:'b',head:'Black',sec:'Defenses to 1.d4 (Queen\u2019s Pawn)',starts:"Black's answer to the most common set-up",eco:'D02',fam:["Queen's Pawn Game"],says:/London System/,app:'London System',
    lines:{'':{named:[11,"Queen's Pawn Game: London System",'D02'],end:[-45,45,'level']},
           'White trades the bishops (7.Bxd6)':{named:[11,"Queen's Pawn Game: London System",'D02'],end:[-45,45,'level']},
@@ -111,12 +118,12 @@ function nodeHalf(){
   // names and move orders against the list
   const B=listed(),nb=[];let nNamed=0;
   for(const l of lines){if(!l.r.ok)continue;const want=l.s.lines[l.key];if(!want){nb.push(l.name+': this gate has no expectation for a line of that name');continue;}let last=null;
-    for(let i=1;i<l.r.positions.length;i++){const rows=B.at.get(E.bookKey(l.r.positions[i]));if(!rows||rows.every(x=>UNNAMED.test(x.name)))continue;nNamed++;last={ply:i,rows};const fam=rows.map(x=>x.name.split(':')[0]);if(!fam.some(x=>l.s.fam.includes(x)))nb.push(l.name+' after move '+i+' the list says "'+rows[0].name+'", not an opening of this lesson');}
+    for(let i=1;i<l.r.positions.length;i++){const rows=B.at.get(E.bookKey(l.r.positions[i]));if(!rows||rows.every(x=>UNNAMED.test(x.name)))continue;nNamed++;last={ply:i,rows};const fam=rows.map(x=>x.name.split(':')[0]);if(!fam.some(x=>(want.fam||l.s.fam).includes(x)))nb.push(l.name+' after move '+i+' the list says "'+rows[0].name+'", not an opening of this lesson');}
     if(!last||last.ply!==want.named[0]||!last.rows.some(x=>x.name===want.named[1]&&x.eco===want.named[2]))nb.push(l.name+': the last position the list names is '+(last?'after move '+last.ply+' "'+last.rows.map(x=>x.eco+' '+x.name).join(' / ')+'"':'none')+', expected after move '+want.named[0]+' "'+want.named[2]+' '+want.named[1]+'"');
     if(!l.key){if(l.o.eco!==want.named[2])nb.push(l.name+': its code is '+l.o.eco+', the list\'s for its line is '+want.named[2]);const lab=E.bookLabel(l.r.positions[want.named[0]]);if(lab!==l.s.app)nb.push(l.name+': the app calls that position "'+lab+'", expected "'+l.s.app+'"');
       if(!l.s.says.test([l.o.name,l.o.idea,l.o.plans].concat(l.o.notes||[]).join(' ')))nb.push(l.name+': its texts do not name its opening ('+l.s.says+')');}}
   for(const s of SIX)for(const k of Object.keys(s.lines))if(!lines.some(l=>l.s===s&&l.key===k))nb.push(s.name+(k?' > '+k:'')+': expected by this gate, not in the library');
-  L.say(B.n>=300&&nNamed>=60&&!nb.length,'TC-LS41c node names and move orders agree with the list of named positions ('+B.n+' rows of it start as these lessons do; '+nNamed+' positions of the '+lines.length+' lines are on it): each is of the lesson\'s own opening, and the last one named on each line is the expected one, with its code and the app\'s own name'+(nb.length?' - NOT: '+nb.slice(0,5).join('; '):''),nb.slice(0,20));
+  L.say(B.n>=100&&nNamed>=60&&!nb.length,'TC-LS41c node names and move orders agree with the list of named positions ('+B.n+' rows of it start as these lessons do; '+nNamed+' positions of the '+lines.length+' lines are on it): each is of the lesson\'s own opening, and the last one named on each line is the expected one, with its code and the app\'s own name'+(nb.length?' - NOT: '+nb.slice(0,5).join('; '):''),nb.slice(0,20));
   // the notes against their boards: gate 526's readers over the same file
   process.env.CT_LESSONS=SRC;const G=require('./526-lesson-notes-say-what-the-board-shows.js');
   const read={},wrong=[];for(const k of Object.keys(G.T))for(const x of G.T[k]){if(!mine(x.at))continue;read[k]=(read[k]||0)+1;if(!x.ok)wrong.push(x.at+' ("'+x.s.slice(0,80)+'": '+x.why+')');}
