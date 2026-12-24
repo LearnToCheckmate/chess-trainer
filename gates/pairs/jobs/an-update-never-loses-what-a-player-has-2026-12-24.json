@@ -1,0 +1,63 @@
+{
+ "job": "an-update-never-loses-what-a-player-has-2026-12-24",
+ "about": "QA53 (batch 18, B29): an update never loses what a player has. Gate 619's two blocks. STORE: the app of the last landing, its files read out of git, is played in a clean browser by that landing's own drivers - a look, a lesson, two reviews, two mistakes, ten puzzles to a new rank, a game resigned, one left standing where that app keeps one - then this tree's files come to the same address over the same storage, and the screens and the store must say what they said; a kept review opens in 3 seconds with no engine. WAY: the real workers, that landing's and this tree's, in a Chromium that keeps files for ten minutes as GitHub tells it: at every opening the page, the app and the lessons are of one version, in the same tab right after a landing too, and with one of the new files missing the version before stays whole. INVENTED GAMES ONLY. NOT COVERED, said rather than implied: an account and what comes from it, Safari, a Home Screen icon, a phone that missed several landings; a game left standing begins with the landing after #556, whose app keeps none.",
+ "gate": "gates/regress/619-an-update-never-loses-what-a-player-has.js",
+ "env": {},
+ "checks": [
+  "TC-QA53"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "what the screens say",
+   "match": "^store: TC-QA53[dei] "
+  },
+  {
+   "name": "what the store holds",
+   "match": "^store: TC-QA53[bcf] "
+  },
+  {
+   "name": "a kept review and a game left standing",
+   "match": "^store: TC-QA53[gh] "
+  },
+  {
+   "name": "the way the files come",
+   "match": "^way: TC-QA53[jklm] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-key-is-renamed-and-nothing-moves-it",
+   "patch": "breaks/619-a-key-is-renamed-and-nothing-moves-it.diff",
+   "why": "the puzzles' own key gets another name and what stood under the old one stays behind: every solved puzzle, the points and the rank are gone for whoever had them",
+   "mustFailIn": [
+    "what the screens say"
+   ]
+  },
+  {
+   "name": "a-kept-review-is-not-read-any-more",
+   "patch": "breaks/619-a-kept-review-is-not-read-any-more.diff",
+   "why": "the name a review is kept under changes with the version, so every review he had is analysed again, and without an engine there is none",
+   "mustFailIn": [
+    "a kept review and a game left standing"
+   ]
+  },
+  {
+   "name": "a-store-is-set-aside",
+   "patch": "breaks/619-a-store-is-set-aside.diff",
+   "why": "the new version expects another shape of the solved puzzles and moves nothing into it, so it puts what he has aside as unreadable",
+   "mustFailIn": [
+    "what the store holds"
+   ]
+  },
+  {
+   "name": "the-worker-before-the-mend",
+   "patch": "breaks/619-the-worker-before-the-mend.diff",
+   "why": "the kept files go out with GitHub's ten minutes again, so right after a landing the same tab shows the new page with the app of the version before",
+   "mustFailIn": [
+    "the way the files come"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

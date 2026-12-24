@@ -4903,6 +4903,13 @@ As the one whose app it is, I give it an address of its own and close the projec
 - A page gives me the steps in order, one button each, 15 to 20 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
 - Until the address is mine nothing of it shows, not in the app and not on its pages, and nothing of ours says that the code is open to all. (TC-WB15j, TC-WB15m)
 
+### US-R436 An update never takes anything from me
+*Added in batch 18 (#557, builder seat B29), jobs/an-update-never-loses-what-a-player-has-2026-12-24 (QA53): the orchestrator's trial by hand of 24 Dec 2026, made a test that stands before every landing.*
+As somebody who has used the app for a while, I open it after an update and find everything as I left it.
+- My streak, my count of today, my puzzles and my rank, my reviews, my mistakes, my board and its men are what they were, on the screens and not only in the store. (TC-QA53a, TC-QA53b, TC-QA53c, TC-QA53d, TC-QA53e, TC-QA53f, TC-QA53i)
+- A review I had opens at once, with no engine and no connection, and a game I left standing goes on. (TC-QA53g, TC-QA53h)
+- The new version comes whole or not at all: never its page beside the old app, not when I open the app again in the same tab right after the update, and not when one of its files does not come. (TC-QA53j, TC-QA53k, TC-QA53l, TC-QA53m)
+
 ### US-R427 I find the moves of a famous game
 *Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games, six of India's first and six classics. The games themselves are US-R428.*
 As a player who likes famous games, I take the winner's side in one and find the moves myself.
