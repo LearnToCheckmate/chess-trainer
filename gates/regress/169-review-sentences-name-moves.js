@@ -17,7 +17,7 @@
 // square, and the summary's Coach's take named its toughest moment as a bare move with no word on what it lost.
 //
 // WHAT IT READS: chess.jsx through gates/engine-extract.js for the node lines (the shipped reviewText, rtRead, explainLine, playWhyTxt,
-// revChain, coachWorst), and the bundle under test (CT_APP) for the screen lines at his phone (kunal761, 375x761) and at 320x568, each read
+// revChain, takeCost since RV85), and the bundle under test (CT_APP) for the screen lines at his phone (kunal761, 375x761) and at 320x568, each read
 // AFTER stepping to the ply through the move strip, never at ply 0.
 // NOT THE SAME OBJECT TWICE (CLAUDE.md, "a cross-check against a readout fed by the thing under test is not a cross-check"): every sentence
 // is matched against ONE template and the facts it prints are then checked against the POSITION by this gate's own reading of the rules
@@ -53,6 +53,8 @@ const OPERA='e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 
 const G1='[Event "gate 169"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 Nf6 2. e5 Nd5 3. c4 Nb6 4. d3 e6 5. Nc3 Qh4 6. a3 Qxf2+ 7. Kxf2 *';
 // ── this gate's own reading of the rules (never the sentence builder's) ─────────────────────────────────────────────────────────────
 const mv=(g,san)=>E.findMoveBySAN(g,san);
+// what Coach's take says a slip cost, its first line (RV85; it was coachWorst's name and reason); '' for a move that is no slip
+const TK=(rv,i)=>{try{const s=E.takeSlip(rv,i,null);return s?E.takePick(E.takeCost(s,E.rtV(null))):'';}catch(e){return 'NOT SAID: '+String(e&&e.message||e).slice(0,80);}};
 const sanOf=(g,m)=>E.toSAN(g,m,E.applyMove(g.board,m));
 const flip=(g)=>Object.assign({},g,{turn:g.turn==='w'?'b':'w',ep:null});
 const matesIn1=(g)=>E.getLegal(g).filter(m=>E.getStatus(E.makeMove(g,m))==='checkmate').map(m=>sanOf(g,m).replace(/[+#]$/,''));
@@ -65,7 +67,7 @@ function line(fen,san,label,o){o=o||{};try{const pre=E.fromFEN(fen),m=mv(pre,san
     return {line:r.line||'',more:r.more||'',pre,post,m};}catch(e){return {line:'THREW '+e.message,more:''};}}
 L.run(async()=>{
   L.note('169: chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
-  const has=['reviewText','rtRead','explainLine','playWhyTxt','revChain','coachWorst'].filter(n=>typeof E[n]!=='function');
+  const has=['reviewText','rtRead','explainLine','playWhyTxt','revChain','takeCost'].filter(n=>typeof E[n]!=='function');
   L.say(has.length===0,'node TC-R234a PRECONDITION the source under test declares the functions these lines call (missing: '+(has.join(', ')||'none')+')',has);
   // ── TC-R234a, HEX-R-02: A PIECE MOVED AWAY FROM AN ATTACKER THAT WAS WINNING IT ─────────────────────────────────────────────────────
   {const F='r2qr1k1/ppp2ppp/2n1pn2/3pP3/3P4/2PQ1N2/PP1B1PPP/R3R1K1 b - - 0 12';const t=line(F,'Ne4','Best',{n:12});
@@ -94,7 +96,7 @@ L.run(async()=>{
    L.say(!/stops/.test(n0.line)&&n0.line.indexOf('NOMOVE')<0,'node TC-R234c (must not) a move that leaves ...Re1 mate on the board (30.Ra6) stops nothing: "'+n0.line+'"',n0.line);}
   // ── TC-R234d, residual A3 and the backs-up test: a move out of check lets nothing out; nothing unattacked is "backed up" ─────────────
   {const F='rnbqk1nr/pppp1ppp/8/4p3/1b1PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3';const k=line(F,'Ke2','Good',{n:3}),c=line(F,'c3','Best',{n:3});
-   L.say(k.line==='A good move.'&&E.isInCheck(E.fromFEN(F).board,'w'),'node TC-R234d 3.Ke2, a king move out of the bishop\'s check, lets no bishop out and backs up nothing (it read "It backs up your bishop on f1, and lets your c1 bishop out."): "'+k.line+'"',k.line);
+   L.say(k.line==='A good move. It takes your king out of check.'&&E.isInCheck(E.fromFEN(F).board,'w'),'node TC-R234d 3.Ke2, a king move out of the bishop\'s check, lets no bishop out and backs up nothing; RE-KEYED [batch 18 RV82]: with nothing else to say it says that it answers the check (it read "It backs up your bishop on f1, and lets your c1 bishop out."): "'+k.line+'"',k.line);
    const m=/backs up your (\w+) on ([a-h][1-8])/.exec(c.line);let att=false;if(m&&c.post){const [r,cc]=sqRC(m[2]);att=E.isAttacked(c.post.board,r,cc,'b');}
    L.say(!!m&&att&&!/lets your/.test(c.line),'node TC-R234d (must still) 3.c3 in the same check backs up the d4 pawn, which Black does attack: "'+c.line+'"',c.line);
    let g=E.fromFEN(START);for(const s of 'e4 Nf6 e5 Nd5 c4'.split(' '))g=E.makeMove(g,mv(g,s));const nb=line(E.toFEN(g),'Nb6','Best',{n:3});
@@ -137,11 +139,12 @@ L.run(async()=>{
    // the Brilliant refutation run, its comma after the first move kept: 'If ...cxb5, 11.Bxb5 with check.'
    let g9=E.fromFEN(START);for(const s of OPERA.slice(0,18))g9=E.makeMove(g9,mv(g9,s));const br=line(E.toFEN(g9),'Nxb5','Brilliant',{n:10,uc:'w',ctx:{refute:{capSan:'cxb5',replyLine:['Bxb5+']}}});
    L.say(/If \.\.\.cxb5, 11\.Bxb5 with check\.$/.test(br.line)&&!/[+#]/.test(br.line),'node TC-R251a 10.Nxb5 (Brilliant): its refutation reads "If ...cxb5, 11.Bxb5 with check." (it read "11.Bxb5+"): "'+br.line+'"',br.line);
-   // the Coach's take name of a move that gives check (the 13-ply Alekhine's 6...Qxf2+)
+   // the Coach's take of a move that gives check (the 13-ply Alekhine's 6...Qxf2+). RE-KEYED RV85 (batch 18): the take's first line names the move and what it cost in two lines on his phone, so it
+   // leaves the check out ("6...Qxf2 lost a queen for a pawn to 7.Kxf2."); the check is still said in words on the move's own screen (the lines above and below). What this line held stands: no sign
    {let x=E.fromFEN(START);const pos=[x],pl=[];for(const s of 'e4 Nf6 e5 Nd5 c4 Nb6 d3 e6 Nc3 Qh4 a3 Qxf2+ Kxf2'.split(' ')){const m2=mv(x,s);pl.push({san:s,move:m2});x=E.makeMove(x,m2);pos.push(x);}
-    const an=pl.map((p,i)=>({cls:{label:'Best'},loss:0,evalAfter:0,gist:E.moveGist(pos[i],p.move),motifs:[]}));an[11]=Object.assign(an[11],{cls:{label:'Blunder'},loss:510,bestMove:mv(pos[11],'Qe7')});an[12].bestMove=pl[12].move;
-    const w=(typeof E.coachWorst==='function'?E.coachWorst:(()=>({name:'NO coachWorst',why:''})))({plies:pl,positions:pos,analysis:an,plyBase:0,summary:{book:0}},11,null);
-    L.say(w.name==='6...Qxf2 with check'&&E.isInCheck(pos[12].board,'w')&&!/[+#]/.test(w.why)&&/7\.Kxf2/.test(w.why),'node TC-R251a the Coach\'s take names 6...Qxf2 as "6...Qxf2 with check" (this gate finds White in check after it; it read "6...Qxf2+"), and its reason carries no sign: "'+w.name+'" | "'+w.why+'"',w);}
+    const an=pl.map((p,i)=>({cls:{label:'Best'},loss:0,evalAfter:0,evalBefore:0,gist:E.moveGist(pos[i],p.move),motifs:[]}));an[11]=Object.assign(an[11],{cls:{label:'Blunder'},loss:510,wdrop:40,evalAfter:5.1,bestMove:mv(pos[11],'Qe7')});an[12].bestMove=pl[12].move;
+    const t=TK({plies:pl,positions:pos,analysis:an,plyBase:0,summary:{book:0}},11);
+    L.say(t==='6...Qxf2 lost a queen for a pawn to 7.Kxf2.'&&E.isInCheck(pos[12].board,'w')&&!/[+#]/.test(t),'node TC-R251a the Coach\'s take of 6...Qxf2, which gives check (found here), carries no sign and names the reply: "'+t+'"',t);}
    // the why pill on a line that starts with a check
    {const rows=E.explainLine('4kb1r/p2q1ppp/5n2/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',['b3b8','e8e7'],3,16)||[];const t=(typeof E.playWhyTxt==='function'?E.playWhyTxt:(()=>'NO playWhyTxt'))(rows);
     L.say(/^Qb8 gives check; Ke7 /.test(t)&&!/[+#]/.test(t),'node TC-R251a the why pill on 16.Qb8+ Ke7 reads "Qb8 gives check; ..." with no sign (it read "Qb8+ gives check"): "'+t+'"',t);}
@@ -153,24 +156,26 @@ L.run(async()=>{
     L.say(n>=100,'node TC-R251a DENOMINATOR the sweep produced '+n+' sentences over the Opera Game\'s 33 plies at five grades',n);
     L.say(n>=100&&bad.length===0,'node TC-R251a no sentence of the sweep carries a + or # sign ('+bad.length+' do'+(bad.length?': '+bad.slice(0,3).join(' || '):'')+')',bad.slice(0,6));}}
   // ── TC-R251b, Kunal's Desk answer q9 (19 Nov 2026): the summary points at the count tiles and the toughest moment ─────
-  // [RE-KEYED RV69, #557 batch 18: the words stood in a box of their own, the speech bubble, and are part of Coach's take now (chess.jsx takeWhole). Every branch is read here to the
-  // letter; none may say "below" of a list (the key-moments list is switched off), and nothing the take said is said again.] What is below the take is the grade table, whose counts
-  // jump to the moves. A book-only game has no graded move and no toughest moment.
-  {const TW=typeof E.takeWhole==='function'?E.takeWhole:(()=>'NO takeWhole'),RT=typeof E.revToughI==='function'?E.revToughI:(()=>-2);
+  // [RE-KEYED RV69, #557 batch 18: the words stood in a box of their own, the speech bubble, and are part of Coach's take now. RE-KEYED RV85: the take is three parts (takeParts), and the last
+  // one is what this answer asked for: the count that steps through those moves. Every branch is read here to the letter on the Opera Game with grades given to it; none may say "below" of a
+  // list (the key-moments list is switched off).] What is below the take is the grade table, whose counts jump to the moves. A book-only game has no graded move and no toughest moment.
+  {const RT=typeof E.revToughI==='function'?E.revToughI:(()=>-2);
    const LIST=/key moments|below show|(Step through|See) (it|them) below|blunders? below\./;
-   const TOUGH='Most of your trouble came in the middlegame. The toughest moment was 15...Nxd7.',CLEAN='A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.',LOST='No mistakes or blunders on your side, but the game was still lost.',BOOK='Nothing to score yet: the game never left the opening book.',STALE='Drawn by stalemate: 10.Qe6 left Black no legal move. ';
-   const C=[['lost, one blunder',TOUGH,{lost:true,bl:1,moves:20,grade:'Blunder',n:1},TOUGH+' Tap the Blunder count below to go to that moment and see the better line.'],
-            ['lost, two blunders',TOUGH,{lost:true,bl:2,moves:20,grade:'Blunder',n:2},TOUGH+' Tap the Blunder count below to step through both.'],
-            ['won, one blunder',TOUGH,{won:true,bl:1,moves:20,grade:'Blunder',n:1},TOUGH+' Tap the Blunder count below to go to that moment and see the better line. You won, but it was closer than it needed to be.'],
-            ['a brilliant, lost, three blunders',TOUGH,{br:1,lost:true,bl:3,moves:20,grade:'Blunder',n:3},TOUGH+' Tap the Blunder count below to step through all 3. You also found 1 brilliant move.'],
-            ['lost, no blunder, a mistake the toughest moment',TOUGH,{lost:true,bl:0,moves:20,grade:'Mistake',n:1},TOUGH+' Tap the Mistake count below to go to that moment and see the better line.'],
-            ['lost, no blunder, no toughest moment',LOST,{lost:true,bl:0,moves:20},LOST+' Start the review to see where it turned.'],
-            ['lost, every move from the book',BOOK,{lost:true,bl:0,moves:0},BOOK+' Start the review to step through the game.'],
-            ['won, clean, three brilliants',CLEAN,{won:true,br:3,moves:17},'You found 3 brilliant moves and made no mistakes or blunders. Keep testing yourself against stronger opposition.'],
-            ['drawn by stalemate, clean, one brilliant',STALE+CLEAN,{br:1,moves:10},STALE+CLEAN+' You also found 1 brilliant move.']];
-   for(const [nm,msg,o,want] of C){const t=TW(msg,o);L.say(t===want&&!LIST.test(t),'node TC-R251b the take, '+nm+', points at what is there and says it once: "'+t+'"'+(t===want?'':' - expected "'+want+'"'),t);}
-   const keep=[TW(CLEAN,{won:true,moves:20}),TW(CLEAN,{moves:20}),TW(CLEAN,{moves:20,lost:false})];
-   L.say(keep.every(t=>t===CLEAN)&&TW('',{br:1})==='','node TC-R251b (must not) a clean game, won or drawn, is told so once and no more, and no words stay no words: '+JSON.stringify(keep.slice(0,2)),keep);
+   let y=E.fromFEN(START);const P=[y],M=[];for(const s of OPERA){const m2=mv(y,s);M.push({san:s,move:m2});y=E.makeMove(y,m2);P.push(y);}
+   // the game with grades: g {half move: [label, White's score after it]}; every other move Best at the score before it. o: whose side, the result, how many moves from the book, how many moves read
+   const T=(g,o)=>{const n=o.n||M.length;let was=0;const an=M.slice(0,n).map((p,i)=>{const [L,ev]=g[i]||['Best',was],s=i%2?-1:1,a={cls:{label:L},loss:Math.max(0,s*(was-ev)*100),wdrop:g[i]?10+Math.abs(was-ev):0,evalBefore:was,evalAfter:ev,bestMove:g[i]?E.getLegal(P[i]).find(q=>q!==p.move):p.move,gist:E.moveGist(P[i],p.move)};was=ev;return a;});
+     try{return E.takeParts({plies:M.slice(0,n),positions:P.slice(0,n+1),analysis:an,plyBase:0,headers:{Result:o.res||'1-0'},summary:{userColor:o.uc||null,book:o.book||0,w:{moves:9},b:{moves:9}}},'');}catch(e){return ['NOT SAID: '+String(e&&e.message||e).slice(0,80)];}};
+   const end=(p)=>p[p.length-1],B=(...i)=>Object.fromEntries(i.map(([k,l,v])=>[k,[l,v]]));
+   const C=[['a pasted game, one blunder',T(B([29,'Blunder',9]),{}),'Tap the Blunder count below to see the better move on the board.'],
+            ['a pasted game, two blunders of one side',T(B([13,'Blunder',4],[29,'Blunder',9]),{}),'Tap the Blunder count below to step through both.'],
+            ['a pasted game, three',T(B([13,'Blunder',4],[21,'Blunder',7],[29,'Blunder',12]),{}),'Tap the Blunder count below to step through all 3.'],
+            ['no blunder, a mistake the costliest',T(B([29,'Mistake',9]),{}),'Tap the Mistake count below to see the better move on the board.'],
+            ['his game, lost, no slip',T({},{uc:'b',n:32}),'Start the review to see where it turned.'],
+            ['his game, lost, every move from the book',T({},{uc:'b',n:4,book:4}),'Start the review to step through the game.'],
+            ['his game, won with no slip',T({},{uc:'w'}),'Try a stronger opponent next.']];
+   for(const [nm,p,want] of C)L.say(p.length>=2&&end(p)===want&&!LIST.test(p.join(' ')),'node TC-R251b the take, '+nm+', points at what is there: "'+p.join(' | ')+'"'+(end(p)===want?'':' - expected it to end "'+want+'"'),p);
+   const twice=C.map(c=>c[1]).filter(p=>new Set(p).size!==p.length||/(mistakes or blunders).*\1/.test(p.join(' ')));
+   L.say(C.length>=7&&twice.length===0&&E.takeParts({analysis:[],plies:[],positions:[],summary:{}},'').length===0,'node TC-R251b (must not) no take says a thing twice, and a review with no moves gets no words ('+twice.length+' of '+C.length+')',twice);
    // the toughest-moment rule is Coach's take's own: an own Blunder or Mistake in the game, and the own slip that cost the most winning chances (wdrop)
    // [RE-KEYED RV53, batch 18: it was the largest raw loss at 90 or more, of any move; gate 444 reads the rule over whole games]
    let x=E.fromFEN(START);const pos=[x],pl=[];for(const s of OPERA){const m2=mv(x,s);pl.push({san:s,move:m2});x=E.makeMove(x,m2);pos.push(x);}
@@ -182,7 +187,7 @@ L.run(async()=>{
    L.say(hits===0,'node TC-R251b the source under test says "key moments below" nowhere (the summary said it twice of a list it does not show): '+hits+' found',hits);}
   // ── TC-R234i, residual B7: the why pill's words keep a move's own spelling ──────────────────────────────────────────────────────────
   // a control source older than a helper must go red on its own line and carry on (CLAUDE.md: a gate that halts on the first missing element hides every regression after it)
-  const PWT=typeof E.playWhyTxt==='function'?E.playWhyTxt:(()=>'NO playWhyTxt'),RCH=typeof E.revChain==='function'?E.revChain:(()=>null),CWO=typeof E.coachWorst==='function'?E.coachWorst:(()=>({name:'NO coachWorst',why:''}));
+  const PWT=typeof E.playWhyTxt==='function'?E.playWhyTxt:(()=>'NO playWhyTxt'),RCH=typeof E.revChain==='function'?E.revChain:(()=>null);
   {const rows=E.explainLine(START,['e2e4','e7e5','g1f3'],3,1)||[];const t=PWT(rows);const t2=PWT(E.explainLine(START,['g1f3','d7d5'],3,1)||[]);
    L.say(/^e4 [a-z]/.test(t)&&/\.$/.test(t)&&!/^E4/.test(t),'node TC-R234i a line that starts with a pawn move starts "e4", never "E4": "'+t+'"',t);
    L.say(/^Nf3 [a-z]/.test(t2),'node TC-R234i (must still) a piece move keeps its capital: "'+t2+'"',t2);}
@@ -207,15 +212,15 @@ L.run(async()=>{
    L.say(ch===false&&t.line==='The best move. It takes the queen back with check and brings a bishop out, and you are still a pawn down.' /* RE-KEYED [batch 18 RV82]: the check is named */&&mat(pos[2].board)===1&&mat(pos[4].board)===1,'node TC-R234k 9...Bxb4+ after 8...Qb4+ 9.Qxb4 takes the queen back (material counted here before the trade and after it: '+mat(pos[2].board)+' and '+mat(pos[4].board)+'), it does not "win" one: "'+t.line+'"',t.line);
    let g2=E.fromFEN('3q4/6k1/5Q2/4P3/8/8/8/6K1 b - - 0 1');const p2=[g2],l2=[];for(const s of ['Qxf6','exf6+','Kxf6']){const m=mv(g2,s);l2.push({san:s,move:m});g2=E.makeMove(g2,m);p2.push(g2);}
    L.say(RCH({plies:l2,positions:p2},1)===true&&RCH({plies:l2,positions:p2},0)===false,'node TC-R234k (must still) after 1...Qxf6 2.exf6+ the pawn\'s capture IS a take-back, so the king\'s capture after it wins what it takes');}
-  // ── TC-R234l, HEX-R-07: the Coach's take names its toughest moment with the move number and what the board proves it lost ───────────
+  // ── TC-R234l, HEX-R-07: the Coach's take names its move with the move number and what the board proves it lost. RE-KEYED RV85 (batch 18): the first line of the take says both ───────────
   {let g=E.fromFEN(START);const pos=[g],pl=[];for(const s of OPERA){const m=mv(g,s);pl.push({san:s,move:m});g=E.makeMove(g,m);pos.push(g);}
-   const an=pl.map((p,i)=>({cls:{label:'Best'},loss:0,evalAfter:0,gist:E.moveGist(pos[i],p.move),motifs:[]}));
-   an[29]=Object.assign(an[29],{cls:{label:'Blunder'},loss:1500,bestMove:mv(pos[29],'Qxd7')});an[30].bestMove=pl[30].move;
-   an[19]=Object.assign(an[19],{cls:{label:'Inaccuracy'},loss:60});an[20].bestMove=pl[20].move;
-   const rv={plies:pl,positions:pos,analysis:an,plyBase:0,summary:{book:0}};const w=CWO(rv,29,null),q=CWO(rv,19,null),b=CWO(rv,10,null);
+   const an=pl.map((p,i)=>({cls:{label:'Best'},loss:0,evalAfter:0,evalBefore:0,gist:E.moveGist(pos[i],p.move),motifs:[]}));
+   an[29]=Object.assign(an[29],{cls:{label:'Blunder'},loss:1500,evalAfter:15,bestMove:mv(pos[29],'Qxd7')});an[30].bestMove=pl[30].move;
+   an[19]=Object.assign(an[19],{cls:{label:'Inaccuracy'},loss:60,evalAfter:0.6});an[20].bestMove=pl[20].move;
+   const rv={plies:pl,positions:pos,analysis:an,plyBase:0,summary:{book:0}},w=TK(rv,29),q=TK(rv,19),b=TK(rv,10);
    let truth=false;try{let x=pos[30];for(const s of ['Qb8+','Nxb8','Rd8#'])x=E.makeMove(x,mv(x,s));truth=E.getStatus(x)==='checkmate'&&pos[29].turn==='b';}catch(e){}
-   L.say(w.name==='15...Nxd7'&&w.why==='It allows mate in two: 16.Qb8 with check, Nxb8 17.Rd8 mate.'&&truth,'node TC-R234l the Opera Game\'s 15...Nxd7 is named with its number and its reason, and this gate plays the mate: "'+w.name+'" | "'+w.why+'"',w);
-   L.say(q.name==='10...cxb5'&&q.why===''&&b.name==='6.Bc4'&&b.why==='','node TC-R234l (must not) a slip no rung proves a reason for (10...cxb5) and a move that is no slip (6.Bc4) get the numbered name and no reason: '+JSON.stringify([q,b]),[q,b]);}
+   L.say(w==='15...Nxd7 allowed mate in two: 16.Qb8.'&&truth,'node TC-R234l the Opera Game\'s 15...Nxd7 is named with its number and what it allowed, and this gate plays the mate: "'+w+'"',w);
+   L.say(/^10\.\.\.cxb5 (?:gave|left|turned|let|made|cost) [A-Za-z ]+\.$/.test(q)&&!/pawn|knight|bishop|rook|queen/.test(q)&&b==='','node TC-R234l (must not) a slip no rung proves a reason for (10...cxb5) names no piece and no reply, only where it left Black, and a move that is no slip (6.Bc4) gets no words: '+JSON.stringify([q,b]),[q,b]);}
   if(process.env.CT_G169_NODE_ONLY){L.note('169 NARROWED by CT_G169_NODE_ONLY: the node lines only - the screen lines at kunal761 and 320x568 did NOT run');return;}
   // ── THE SCREEN: the bundle under test, both games, after stepping to the ply ────────────────────────────────────────────────────────
   const GOOD=/\b(Book|Best|Excellent|Good|Great)\b/;
@@ -254,7 +259,7 @@ L.run(async()=>{
     // game 2: the Opera Game
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-o-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,RV.PGN_OPERA,240000);}catch(e){ok=false;}
      const co=ok?await coachTxt(b):null;
-     L.say(!!co&&/The toughest moment was 15\.\.\.Nxd7\. It allows mate in two: 16\.Qb8 with check, Nxb8 17\.Rd8 mate\./.test(co.t)/* RE-KEYED RV53 (batch 18): White was six pawns up before it, so it is no longer called a game-deciding swing */&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
+     L.say(!!co&&/^15\.\.\.Nxd7 allowed mate in two: 16\.Qb8\. /.test(co.t)/* RE-KEYED RV85 (batch 18): the take opens with the move and what it cost; it read 'The toughest moment was 15...Nxd7. It allows mate in two: ...' */&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
      if(ok&&L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-coach');
      try{await RV.startReview(b);}catch(e){ok=false;}
      L.say(ok,G+'TC-R234n PRECONDITION the Opera Game is reviewed and its move screen is open');
@@ -293,7 +298,7 @@ L.run(async()=>{
      const r=ok?await sumRead(b):null;
      L.say(ok&&!!r&&!!r.coach&&r.blN!=null,G+'TC-R251c PRECONDITION the Opera Game reviewed as Black from the games list shows Coach\'s take and Black\'s Blunder count ('+(r&&r.blN)+')',r);
      if(r&&r.coach&&r.blN!=null){
-       const m=/The toughest moment was \S+.* Tap the (\w+) count below to (?:go to that moment and see the better line|step through (both|all (\d+)))\./.exec(r.coach);const said=!m?null:!m[2]?1:m[2]==='both'?2:+m[3];
+       const m=/^\d+\.(?:\.\.)?\S+ .* Tap the (\w+) count below to (?:see the better move on the board|step through (both|all (\d+)))\./.exec(r.coach);   /* RE-KEYED RV85: the move first, the count last */const said=!m?null:!m[2]?1:m[2]==='both'?2:+m[3];
        const agree=!!m&&(m[1]!=='Blunder'||said===r.blN);
        L.say(agree&&!r.bub&&!LIST.test(r.coach)&&r.box.l>=0&&r.box.r<=r.box.vw,G+'TC-R251c the take points at the tiles (Black\'s Blunder count reads '+r.blN+'), says "below" of no list, and no second box of words stands beside it: "'+r.coach+'"',r);
        if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-bubble');

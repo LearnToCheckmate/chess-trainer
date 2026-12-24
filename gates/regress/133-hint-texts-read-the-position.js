@@ -98,20 +98,30 @@ L.run(async()=>{
       return {a,ctx};};
     const FC=[
       // F1 RE-PINNED at #555 B2 (the explanation rebuild: with the review's engine lines the threat is the ENGINE'S, and with none there is no
-      // threat sentence at all). It now carries the engine output a review row carries (a.fx) - stockfish-18-lite-single, depth 20: after
+      // threat sentence at all). It carries the engine output a review row carries (a.fx) - stockfish-18-lite-single, depth 20: after
       // 7.Re1 the line is 7...e5 8.dxe5 Bxf3 9.gxf3 Nxe5 (Black +0.46); the null move after 7...e5 is 8...e4 9.Bf1 exf3 10.gxf3 Bh5 (Black
       // +3.11, a gain of 2.65 that wins the knight on f3); 8.Nxe5 loses the queen to 8...Bxd1 (Black +4.61) but 8.dxe5 is the engine's own
-      // answer, so 'taking it with 8.Nxe5 loses your queen' names a capture nobody need make and drops the threat. Pinned: ...e5, the threat
-      // ...e4, the knight, never the Nxe5 sentence, never 'Nothing is lost' (the line read as settled before exf3, which netted the threat 0).
+      // answer, so 'taking it with 8.Nxe5 loses your queen' names a capture nobody need make.
+      // RE-KEYED RV81 (batch 18; jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23, the second audit's B1-02): it read '...e5, threatening 8...e4, which wins your knight', and a
+      // threat is said now only when the engine's best answer does not simply take the piece that threatens. 8.dxe5 takes that pawn and the pieces stay level (8...Bxf3 9.gxf3 Nxe5), so nothing is
+      // lost at once and the best reply is named. Read on 24 Dec 2026: red on the tree before RV81 (3a221a8c) and under RV81's own break g555-a-threat-the-answer-takes-is-named.
       ['F1',P('r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 7','Re1','Inaccuracy',{reply:'e5',best:'Nbd2',loss:90,ev:0,
           eng:{pre:['Nbd2'],preW:2,post:'e5 dxe5 Bxf3 gxf3 Nxe5 Bf1 Bd6'.split(' '),postW:-46,thr:'e4 Bf1 exf3 gxf3 Bh5'.split(' '),thrW:-311}}),
-        t=>/your opponent/i.test(t.all)&&/\.\.\.e5/.test(t.line)&&/threat\w* (8)?\.\.\.e4/.test(t.line)&&/knight/.test(t.line)&&!/taking it with|loses your queen|Nothing is lost/.test(t.all)&&!/(stops|prevents|so \.\.\.e5)/.test(t.all)&&!/is the answer|held it/.test(t.all),'names ...e5 and the engine\'s threat ...e4 that wins the knight; says your opponent; not the 8.Nxe5 sentence; does not say Nbd2 stops ...e5'],
+        t=>/^A small slip\. Nothing is lost at once, but your opponent.s best reply is the pawn move \.\.\.e5\.$/.test(t.line)&&!/threat/.test(t.all)&&!/taking it with|loses your queen/.test(t.all)&&!/(stops|prevents|so \.\.\.e5)/.test(t.all)&&!/is the answer|held it/.test(t.all),'names ...e5 as your opponent\'s best reply, and no threat of 8...e4, whose pawn the engine\'s own answer 8.dxe5 takes; not the 8.Nxe5 sentence; does not say Nbd2 stops ...e5'],
+      // F1b (batch 18, B12): what F1 was pinned for at #555 B2, where the threat stands - the same pawn move in game 38 of the forty recorded games, with the depth-18 lines recorded there
+      // (gates/fixtures/kunal): after 6.O-O e5 the best answer is 7.Be2, which takes nothing, and with one more move 7...e4 wins the knight pinned on f3 (8.Bc2 exf3). 'Nothing is lost at once' here is the
+      // threat line read as settled before exf3. Its three breaks: gates/pairs/jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04--555-part8.json.
+      ['F1b',P('2kr1bnr/ppp1pppp/2nq4/3p4/3P2b1/2PBPN2/PP3PPP/RNBQK2R w KQ - 0 6','O-O','Inaccuracy',{reply:'e5',best:'b4',loss:116,ev:-0.7,
+          eng:{pre:'b4 e5 b5 Nxd4 cxd4 e4 Ba3 Qb6'.split(' '),preW:49,post:'e5 Be2 e4 Nfd2 Bxe2 Qxe2 Qh6 c4 f5 cxd5 Bd6 h3 Nb4 Nc3 Nf6 Nc4'.split(' '),postW:-67,thr:'e4 Bc2 exf3 Nd2 Qd7 Nxf3 Nf6 b4 Bd6 Bd3 Bf5 a4 Rhe8 a5 Bxd3 Qxd3'.split(' '),thrW:-324}}),
+        t=>/your opponent/i.test(t.all)&&/\.\.\.e5/.test(t.line)&&/threat\w* (7)?\.\.\.e4/.test(t.line)&&/wins your knight/.test(t.line)&&!/taking it with|loses your queen|Nothing is lost/.test(t.all),'names ...e5 and the engine\'s threat ...e4 that wins the knight, which its best answer 7.Be2 does not take'],
       ['F2',P('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19','Bh4','Blunder',{reply:'Qh5',best:'Nxg5',loss:430,ev:0.6}),
         t=>/could take (their|the) queen/.test(t.line)&&/19\.Nxg5/.test(t.line),'could take the queen: 19.Nxg5'],
       ['F3',P('3r1rk1/1p1b1pp1/p3p3/4b3/2p5/2P1BB2/PPQ1KPP1/7R w - - 1 25','Bxb7','Mistake',{reply:'f5',best:'Qh7#',loss:900,ev:5}),
         t=>/missed checkmate/.test(t.line)&&/25\.Qh7/.test(t.line)&&/still winning/.test(t.line),'missed checkmate, 25.Qh7, still winning'],
       ['F4',P('r1b1r1k1/ppp2ppp/2p2q2/8/8/2NP1N1P/PPP3P1/R1BQ1K2 b - - 4 13','Bxh3','Mistake',{reply:'gxh3',best:'c5',loss:190,ev:-3,uc:'b'}),
-        t=>/bishop for a pawn/i.test(t.line)&&/14\.gxh3/.test(t.line)&&/\byour?\b/i.test(t.line),'bishop for a pawn, 14.gxh3, you'],
+        /* RE-KEYED RV81 (batch 18): it asked for the closing words 'A bishop for a pawn.'; the better move stands in the line now, and in the letters the 'more' chip leaves (136) it takes their place. What was given
+           for what is still said, by the men's names. Read on 24 Dec 2026: red on the tree before RV81 (3a221a8c). */
+        t=>t.line==='A mistake, though you are still winning. Your bishop takes a pawn but can be taken straight back: 14.gxh3. 13...c5 was better.','your bishop takes a pawn and is taken straight back, 14.gxh3, and the better move 13...c5'],
       ['F5',P('4kb1r/p2B1ppp/4qn2/4p1B1/4P3/1Q6/PPP2PPP/2KR4 b k - 0 15','Nxd7','Blunder',{reply:'Qb8+',best:'Qxd7',loss:1500,ev:99}),
         t=>/^Your opponent.s blunder/.test(t.line)&&/mate in two/.test(t.line)&&/16\.Qb8 with check, Nxb8 17\.Rd8 mate/.test(t.line),"Your opponent's blunder, mate in two, 16.Qb8 with check, Nxb8 17.Rd8 mate (batch 13, Desk q7: the check said in words, no sign)"],
       ['F6',P('r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4','g6','Mistake',{reply:'Ng5',played:'d3',best:'Nxe4',loss:130,ev:1.3,uc:'b'}),

@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 927ff93d..5c22cee7 100644
+index d22f7ef7..2695898c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7727,7 +7727,7 @@ const TOP_Y=2;
-    change by a pixel. What a sheet cannot say - what stands above the card, Review's own top row - is padUp in the code. Gate 591, US-R406.
-    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
- const PAD_UP_W=600,PAD_ROW=52,PAD_GUT=4,PAD_CARD_GAP=6;
+@@ -8095,7 +8095,7 @@ const roomShare=(slot,lack,spare,row,n)=>{const all=slot+spare+n*(row-44),s=Math
+    again and the page hung. fitStep (ChessApp) counts for them: between two painted frames they may change their state FIT_STEPS times in all, and then no more until the next frame, so a sum
+    that is wrong one day costs a crooked frame and never the page. window.__ctFit: most - the most steps one frame has taken; stop - how often the stop was needed (0; gate 591). */
+ const FIT_STEPS=24;
 -const isPadUp=(w,h)=>w>=PAD_UP_W&&h<w*1.6;   /* by its shape too: an upright iPad is 1.33 to 1.53 as tall as it is wide. A phone whose text is set to half its size gives a page 750 wide and twice as tall; it is a phone and keeps a phone's layout */
 +const isPadUp=(w,h)=>h>w;   /* by its shape too: an upright iPad is 1.33 to 1.53 as tall as it is wide. A phone whose text is set to half its size gives a page 750 wide and twice as tall; it is a phone and keeps a phone's layout */
  const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-ct="'+x+'"]').join(','),R='var(--rowh,44px)';return [

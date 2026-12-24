@@ -29,7 +29,10 @@ function build(E,G,id){const e=G.entry,st=E.pgnStart?E.pgnStart(G.pgn):{plyBase:
   for(let i=0;i<N;i++){const x=X&&X.P[i],p=X?pre(i):e.pvU[i],q=X?post(i):e.pvU[i+1];if(!p||!q)continue;const t=(e.thU||[])[i],two=x&&x.da?((e.pvU[i]&&e.pvU[i][0]===p[0])?e.pvU[i]:false):(D2[i]||null);
     const F=E.factSheet(R.positions[i],R.plies[i].move,{pre:{pv:p,cpW:x?x.bf:evW[i]},post:{pv:q,cpW:x?x.af:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:two});if(F)A[i].fx=F;}
   let bk=0;try{bk=E.bookSound(E.openingBookPlies(R.plies.map(p=>p.san),R.positions,[]),(i)=>A[i].cls.label)||0;}catch(x){bk=0;}
-  return {id,analysis:A,plies:R.plies,positions:R.positions,plyBase:st.plyBase||0,summary:{book:bk},headers:{}};}
+  /* rec, for a test's own reading (gates/drive/his-games.js has the same): the recorded scores from White's side, the engine's line and mate at every position, what the reply to a slip threatens */
+  const mt=(v)=>Math.abs(v)>=90000?{side:v>0?'w':'b',n:Math.max(1,Math.round((100000-Math.abs(v))/100))}:null,rec={cp:evW,eng:R.positions.map((p,i)=>({pv:(e.pvU||[])[i]||[],cp:evW[i],mate:mt(evW[i])})),thr:{}};
+  for(const k of Object.keys(e.thU||{})){const t=e.thU[k];if(t)rec.thr[k]={pv:t.pv||[],cp:t.cpW,mate:mt(t.cpW)};}
+  return {id,analysis:A,plies:R.plies,positions:R.positions,plyBase:st.plyBase||0,summary:{book:bk},headers:{},rec};}
 const review=(E,id)=>build(E,fx().games[id],id);
 const label=(E,rv,i)=>E.effLabel(rv.analysis[i].cls,i,rv.summary.book);
 function text(E,rv,i,uc,maxw){const pos=rv.positions[i];return E.reviewText(rv.analysis[i],{mover:pos.turn==='w'?'White':'Black',label:label(E,rv,i),moveNo:E.revNo(rv,i),opening:null,userColor:uc||null,pos,ply:rv.plies[i],prev:prevOf(E,rv,i),

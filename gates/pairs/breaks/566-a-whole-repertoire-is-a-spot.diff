@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6416,7 +6416,7 @@
+@@ -6509,7 +6509,7 @@
    for(const s of ['w','b'])usual[s]=spotTally((rows||[]).filter(r=>r&&r.side===s));
    for(const c of G){c.rows.sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));Object.assign(c,spotTally(c.rows));c.usual=usual[c.side].score;c.under=c.usual-c.score;
      const R=c.rows.slice(0,SPOT_READ).map(r=>reads[r.k]),v=R.filter(num).map(x=>x.a);c.read=R.filter(Boolean).length;c.mid=spotMid(v);c.behind=v.filter(x=>x<=-SPOT_BEHIND).length;
--    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.n<=Math.max(SPOT_BIG,usual[c.side].n/4)&&(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
-+    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
-   G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));
-   const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
-   /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
+-    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.n<=Math.max(SPOT_BIG,usual[c.side].n/4)&&(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);
++    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);
+     c.held=!!held&&held.indexOf(c.id)>=0;const T=c.rows.slice(0,SPOT_LAST),t=T.map(r=>reads[r.k]).filter(num);
+     c.well=(c.is||c.held)&&c.n>SPOT_LAST&&spotTally(T).score>=c.usual&&!(c.back&&t.filter(x=>x.a<=-SPOT_BEHIND).length*2>=t.length);if(c.well)c.is=c.held=false;else if(c.held)c.is=true;}
+   G.sort((a,b)=>(b.held-a.held)||(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));

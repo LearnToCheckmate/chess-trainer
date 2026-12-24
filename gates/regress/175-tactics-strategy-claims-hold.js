@@ -338,7 +338,7 @@ const readTac=b=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>
   res({more:MO,sliver:SLV?SLV.sliver:null,bodyWhole:SLV&&SLV.head?SLV.body:0,inBox:SLV?SLV.at:null,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
     cnt:cnE?tx(cnE).replace(/\s*\u25be\s*$/,'').trim():null,
     parts:kids.slice(1).map(tx),wrong:w?norm(w.textContent):null,wrongIn:MO?((MO.whole||(MO.scrolls&&MO.last))&&!MO.overBoard):null,wrongH:wsc?Math.round(wsc.scrollHeight):null,boxH:wsc?Math.round(wsc.clientHeight):null,
-    cells,ans:ans?norm(ans.textContent):null /* RE-KEYED LY26: the answer is one text in the bubble, its first words the head */,hint:tx(hint),
+    cells,ans:ans?(()=>{const c=ans.cloneNode(true);c.querySelectorAll('button').forEach(x=>x.remove());return norm(c.textContent);})():null /* RE-KEYED LY26: the answer is one text in the bubble, its first words the head. TS11: without the words of the practice set's button, which may stand under it */,hint:tx(hint),
     wrongFs:wsc?parseFloat(getComputedStyle(wsc).fontSize):null,boxFs:box?parseFloat(getComputedStyle(box).fontSize):null,
     boardAt:bd?(r=>[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10).join(','))(bd.getBoundingClientRect()):null,
     rowAt:(e=>e?(r=>[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10).join(','))(e.getBoundingClientRect()):null)(q('[data-ct="tactics-row"]')),

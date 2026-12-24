@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc5c47e1..7f68a449 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1135,3 +1135,3 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
+@@ -1147,5 +1147,5 @@
+   if(k==='ct_rating')return !!o&&o.r===RATING_START&&!o.n;if(k==='ct_daily')return !!o&&!o.date&&!o.streak&&!o.count;if(k==='ct_daily3')return !!o&&!o.date;
    if(k==='ct_coachtier')return !!o&&!o.cleared&&o.swapsLeft===2;if(k==='ct_elo')return o===800;
 -  if(k==='ct_firststeps')return !!o&&!o.l&&!o.s&&!o.k&&!(Array.isArray(o.d)&&o.d.length);   // LS44: what the page writes when it is opened for the first time
 +  if(k==='ct_firststeps')return false;   // LS44: what the page writes when it is opened for the first time
+   if(k==='ct_spotwork')return !!o&&!Object.keys(o.s||{}).length&&!Object.keys(o.said||{}).length;
    if(Array.isArray(o))return o.length===0;if(o&&typeof o==='object')return Object.keys(o).length===0;return false;}
