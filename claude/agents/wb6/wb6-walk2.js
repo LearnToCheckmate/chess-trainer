@@ -1,7 +1,7 @@
 'use strict';
 // the walk on the gate's own driver (gates/drive/android.js), as many screens as fit in its time; a screen with its answer on disk is not done again.
 //   OUT=<folder> CT_APP=<bundle> [ONLY=<re on a screen>] [PAGES=<re on a page>] [MORE=w x h,...] [CONC=2] [BUDGET=120]
-const WT='/home/user/chess-trainer/.claude/worktrees/agent-a049d9ea570b99802';const L=require(WT+'/gates/lib'),A=require(WT+'/gates/drive/android');const fs=require('fs'),path=require('path');
+const WT=require('path').resolve(__dirname,'../../..');const L=require(WT+'/gates/lib'),A=require(WT+'/gates/drive/android');const fs=require('fs'),path=require('path');
 const OUT=process.env.OUT;fs.mkdirSync(OUT,{recursive:true});const re=v=>process.env[v]?new RegExp(process.env[v]):null,ONLY=re('ONLY'),PG=re('PAGES');const slug=k=>k.replace(/[^a-z0-9]+/gi,'-').toLowerCase();
 const pages=A.PAGES.filter(p=>!PG||PG.test(p.n)).concat((process.env.MORE||'').split(',').filter(Boolean).map(n=>{const [w,h]=n.split('x').map(Number);return {n,w,h,upright:h>w,screen:n,geo:null};}));
 const B=+(process.env.BUDGET||120)*1000,t0=Date.now();const todo=A.SCREENS.filter(s=>(!ONLY||ONLY.test(s.k))&&!fs.existsSync(path.join(OUT,slug(s.k)+'.json')));

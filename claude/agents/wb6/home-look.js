@@ -1,6 +1,6 @@
 'use strict';
 // Home as it is now fitted: gate 49's own numbers at 320x568 and 375x730 (developer tools on, as that gate opens it), then the player's Home at the Android sizes
-const WT='/home/user/chess-trainer/.claude/worktrees/agent-a049d9ea570b99802';const L=require(WT+'/gates/lib'),P=require(WT+'/gates/drive/play'),K=require(WT+'/gates/drive/kept');const fs=require('fs');
+const WT=require('path').resolve(__dirname,'../../..');const L=require(WT+'/gates/lib'),P=require(WT+'/gates/drive/play'),K=require(WT+'/gates/drive/kept');const fs=require('fs');
 const OUT=process.env.OUT;fs.mkdirSync(OUT,{recursive:true});
 const READ=()=>{const r1=n=>Math.round(n*10)/10;const ov=document.querySelector('[data-ct="home-scroller"]');if(!ov)return null;const col=ov.querySelector('[data-ct="home-col"]');
   const id=k=>{const t=(k.innerText||'').replace(/\s+/g,' ').trim();return k.getAttribute('data-ct')||(!t?'intro':/^NEW HERE/.test(t)?'newhere':/Discover/.test(t)&&/Puzzles/.test(t)?'tiles':/^(🎓|⚠️)/.test(t)?'coach':k.querySelector('[data-ct="home-look"]')?'look':'? '+t.slice(0,20));};
