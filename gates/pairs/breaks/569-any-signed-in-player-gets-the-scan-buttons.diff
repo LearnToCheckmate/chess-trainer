@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..9e24921 100644
+index cad2444..8a8476d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18899,3 +18899,3 @@ function AppMain(){
+@@ -20345,3 +20345,3 @@ function AppMain(){
              :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
--          {scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(2)}>{/* batch 18 SC4: the owner's account only (scanOn); for everybody else the whole card is not drawn - buttons, file pickers, its line and its question */}
-+          {(scanOn||!!cloudUser)&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(2)}>{/* batch 18 SC4: the owner's account only (scanOn); for everybody else the whole card is not drawn - buttons, file pickers, its line and its question */}
+-          {scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(_psN?1:2)}>{/* batch 18 SC4: the owner's account only (scanOn); for everybody else the whole card is not drawn - buttons, file pickers, its line and its question */}
++          {(scanOn||!!cloudUser)&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(_psN?1:2)}>{/* batch 18 SC4: the owner's account only (scanOn); for everybody else the whole card is not drawn - buttons, file pickers, its line and its question */}
              <div style={{display:'flex',gap:_setSd?_sdG:10}}>
