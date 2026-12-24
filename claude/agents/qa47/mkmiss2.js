@@ -1,0 +1,18 @@
+// mkmiss2.js : MOV-4's missed Brilliant, from the Opera Game as gal3's review of it was recorded: 16.Qb8+ (mate in two) with 16.Qb7 played instead. The numbers before it are the recorded ones,
+// the ones after it the app's own engine in node (functions/sfnode.js, depth 18, two lines), as a review asks them.
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');const fs=require('fs'),vm=require('vm');
+const rev=fs.readFileSync(__dirname+'/rev.jsx','utf8');const c={};vm.createContext(c);vm.runInContext(rev.replace('const GAL_REV','var GAL_REV'),c);const O=c.GAL_REV.opera.en;
+const src=fs.readFileSync(W+'chess.jsx','utf8');const m=/const GAL_OPERA=(?:`|'|")([\s\S]*?)(?:`|'|");/.exec(src);const res=E.loadSANs(E.parsePGN(m[1].replace(/\\n/g,'\n')));
+const from=+process.argv[2]||26,AT=30,PLAY=(process.argv[3]||'b3b7').split(',');
+const M=E.moveToUci||((mv)=>'abcdefgh'[mv.fc]+(8-mv.fr)+'abcdefgh'[mv.tc]+(8-mv.tr)+(mv.promo||''));
+(async()=>{const SF=require(W+'functions/sfnode.js');const e=await SF.openEngine();let L=[];e.onLine(l=>L.push(l));const go=(fen,d)=>new Promise(r=>{L=[];e.send('setoption name MultiPV value 2');e.send('position fen '+fen);e.send('go depth '+d);const t=setInterval(()=>{if(L.some(x=>/^bestmove/.test(x))){clearInterval(t);const rows={};for(const x of L){const q=/^info .*\bdepth (\d+) .*multipv (\d+) .*score (cp|mate) (-?\d+).* pv (.*)$/.exec(x);if(q&&!/bound/.test(x))rows[q[2]]={d:+q[1],k:q[3],v:+q[4],pv:q[5].trim().split(/\s+/)};}r(rows);}},20);});
+  e.send('uci');e.send('isready');await new Promise(r=>setTimeout(r,300));
+  let g=res.positions[AT];const st=[];for(const u of PLAY){const mv=u==='best'?null:E.uciToMove(g,u);let use=mv,san;if(!use){const r=await go(E.toFEN(g),18);use=E.uciToMove(g,r[1].pv[0]);}san=E.toSAN(g,use,E.applyMove(g.board,use));g=E.makeMove(g,use);const r=await go(E.toFEN(g),18);const sg=g.turn==='w'?1:-1,val=(x)=>x?(x.k==='cp'?sg*x.v:sg*(x.v>0?1:-1)*(100000-100*Math.abs(x.v))):null;
+    st.push({san,uci:M(use),ev:val(r[1]),ev2:val(r[2]),b:r[1]&&r[1].pv[0],a:r[2]&&r[2].pv[0],pv:r[1]&&r[1].pv.slice(0,8)});console.error(san,JSON.stringify(st[st.length-1]));}
+  const sans=res.plies.slice(from,AT).map(p=>p.san).concat(st.map(x=>x.san));const f=E.toFEN(res.positions[from]).split(' ');f[3]='-';f[4]='0';f[5]=String(Math.floor(from/2)+1);const fen=f.join(' ');
+  let t='';sans.forEach((s,i)=>{const k=from+i;t+=(k%2===0?(k/2+1)+'. ':(i===0?Math.floor(k/2)+1+'... ':''))+s+' ';});
+  const pgn='[White "Example player"]\n[Black "Rook Lift"]\n[Result "*"]\n[SetUp "1"]\n[FEN "'+fen+'"]\n\n'+t+'*';
+  const head=(a)=>a.slice(from,AT+1);const en={evW:head(O.evW).concat(st.map(x=>x.ev)),ev2W:head(O.ev2W).concat(st.map(x=>x.ev2)),bU:head(O.bU).concat(st.slice(0,-1).map(x=>x.b)),aU:head(O.aU).concat(st.slice(0,-1).map(x=>x.a)),pvU:head(O.pvU).concat(st.map(x=>x.pv)),thU:{},det:1};
+  const p0=E.pgnStart?E.pgnStart(pgn):null;const r2=E.loadSANs(E.parsePGN(pgn),p0&&p0.game);console.error('read back',r2.plies.map(p=>p.san).join(' '),'lengths',en.evW.length,en.bU.length,r2.plies.length);
+  for(let i=0;i<r2.plies.length;i++){const h=E.gradeHist(r2,en.evW,en.bU,i,null);const g2=E.sfGradePly(r2.positions[i],r2.plies[i].move,en.evW[i],en.evW[i+1],en.ev2W[i],en.bU[i],en.aU[i],null,undefined,true,h);console.error(i,r2.plies[i].san,g2.cls.label,'missed:',g2.mbril?JSON.stringify(g2.mbril).slice(0,120):'-');}
+  fs.writeFileSync(__dirname+'/missb2.json',JSON.stringify({pgn,sans,fen,en}));e.quit&&e.quit();process.exit(0);})().catch(x=>{console.error('THREW',x);process.exit(1);});
