@@ -1,9 +1,9 @@
 diff --git a/lessons.js b/lessons.js
-index deae55a1..42d8fa2b 100644
+index 0137a9b6..e688a840 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -1031,3 +1031,3 @@ const MORE=[
    { name:"Najdorf Sicilian", video:{ id:"mcyquJNlj8E", title:"The Najdorf Sicilian, Explained", author:"GM Anish Giri", length:"lesson" }, eco:"B90", side:"b", cat:"Defenses to 1. e4",
 -    line:["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6","Be3","e5","Nb3","Be6","f3","Be7","Qd2","O-O","O-O-O","Nbd7","g4","b5"],
 +    line:["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6","Be3","e5","Nb3","Be6","f3","Be7","Qd2","O-O","O-O-O","Nbd7","g4","Nxg4"],
-     idea:"The most famous Sicilian. A small move with the a-pawn keeps White's pieces off b5 and gets your b-pawn ready to run. Then the two kings go to opposite sides and both of you attack.",
+     idea:"The most famous Sicilian. One small push of the a-pawn keeps White's knights and bishop at a distance and gets your b-pawn ready to run. Then the two kings go to opposite sides and both of you attack.",
