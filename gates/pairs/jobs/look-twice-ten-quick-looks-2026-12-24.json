@@ -1,0 +1,80 @@
+{
+ "job": "look-twice-ten-quick-looks-2026-12-24",
+ "about": "DR18 (#557, batch 18 B24; the picture on question 316, his yes at 12:47pm ET on 24 Dec 2026): ten quick looks, did they slip and is my move safe. Gate 608's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js): which moves of a reviewed game are looks (lookSteps), the sentence of a slip and of a fine move, read off the board (lookBad, lookFine), every sentence held to the board by a reader of the gate's own, the ready looks against the engine's numbers at depth 18, the ten of a round and what a round leaves behind (lookDeal, lookMark). The round on the screen is in the second file, --page.json.",
+ "gate": "gates/regress/608-look-twice-ten-quick-looks.js",
+ "env": {
+  "CT_G608_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR18[a-i] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (which moves are looks)",
+   "match": "^TC-DR18a "
+  },
+  {
+   "name": "node (the sentences)",
+   "match": "^TC-DR18[bcd] "
+  },
+  {
+   "name": "node (the words)",
+   "match": "^TC-DR18e "
+  },
+  {
+   "name": "node (the ready looks)",
+   "match": "^TC-DR18f "
+  },
+  {
+   "name": "node (the rounds)",
+   "match": "^TC-DR18[gh] "
+  },
+  {
+   "name": "node (the stores)",
+   "match": "^TC-DR18i "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-slip-from-a-pawn-and-a-half",
+   "patch": "breaks/608-a-slip-from-a-pawn-and-a-half.diff",
+   "why": "a move that gives away a pawn and a half is called a slip, so he is asked about moves with nothing to see",
+   "mustFailIn": [
+    "node (which moves are looks)"
+   ]
+  },
+  {
+   "name": "for-nothing-though-it-can-be-taken-back",
+   "patch": "breaks/608-for-nothing-though-it-can-be-taken-back.diff",
+   "why": "every capture is said to be for nothing, also where the man that takes is taken back",
+   "mustFailIn": [
+    "node (the sentences)"
+   ]
+  },
+  {
+   "name": "a-fine-move-may-lose-something",
+   "patch": "breaks/608-a-fine-move-may-lose-something.diff",
+   "why": "a move is called fine where the other side can win something in another place",
+   "mustFailIn": [
+    "node (the sentences)"
+   ]
+  },
+  {
+   "name": "what-he-missed-is-forgotten",
+   "patch": "breaks/608-what-he-missed-is-forgotten.diff",
+   "why": "a look he missed is not kept, so it does not come back in the next round",
+   "mustFailIn": [
+    "node (the rounds)"
+   ]
+  },
+  {
+   "name": "the-same-order-of-answers-again",
+   "patch": "breaks/608-the-same-order-of-answers-again.diff",
+   "why": "a round's order of answers is not held against the ones before it",
+   "mustFailIn": [
+    "node (the rounds)"
+   ]
+  }
+ ]
+}
