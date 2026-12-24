@@ -21,7 +21,9 @@
 // WHAT IT ASSERTS, per screen and size (upright: kunal761 = 375x761 with his insets, se = 320x568; sideways: 812x375 with the real insets
 // 0,21,47,47 that a notched iPhone reports, and 812x375 bare; Tactics also at 820x1180, the tablet the audit's item a names, and its task at 360x640), after a WRONG move,
 // after a RIGHT move, after the SOLVE, after Show move or Show answer, and with each closed:
-//  TC-LY26a PRECONDITION the screen is up with its board, its task and its buttons, and the moves were taken (the words are on screen).
+//  TC-LY26a PRECONDITION the screen is up with its board, its task and its buttons, and the moves were taken: the words each one brings are on screen, in whatever box
+//           (it asked only that the screen had been read, which is true whatever was played). On Tactics also: the wrong try is a legal move of motif 1 as the bundle
+//           under test has it - the row read out of the bundle, the rules the app's own (gates/engine-extract.js) - and is not its key move.
 //  TC-LY26b the words are in a WHITE bubble (rgb(245, 243, 238), a dialog) and whole: its text is the message, shown whole or scrolling inside
 //           the bubble (overflow-y auto or scroll), with no line clamp; its close is 44 by 44, under its own centre, its x over no word of it.
 //  TC-LY26c never the board: no point of any of the 64 squares (centre and four inner corners) hit-tests into the bubble, and the bubble's box
@@ -43,7 +45,7 @@
 //  TC-LY26l no line of the card is left cut by the bubble: upright its top edge runs through no line of text and no chip of the card; sideways
 //           its foot is at or below the card's, and runs through no line of what stands under it.
 //  TC-LY26m [Puzzles, the drill] after a solve, with its bubble closed, the eye (named 'Show the explanation') opens the words again.
-//  TC-LY26n [the drill, upright] the row of mistake types is not drawn behind the bubble and is back where it was when the bubble closes, with the same
+//  TC-LY26n [the drill, upright] the row of mistake types (All, the kinds he has cards of, and since DR9 one faded chip for the rest) is not drawn behind the bubble and is back where it was when the bubble closes, with the same
 //           type chosen (the lead's ruling, 23 Dec 2026: the bubble stands on the board's edge, where that row is).
 //  TC-LY26o [the drill] at the end of the set the end card is up with no bubble over it, and its two buttons are under their own centres.
 //  TC-LY26p [Tactics] Hint pressed with a wrong try's bubble open shows the hint: the wrong try's line is gone and the hint's words are under their own centre
@@ -63,23 +65,35 @@
 // CT_G433_SCREENS=tactics,puzzles,drill,task,end and CT_G433_GEOS=kunal761,se,side-ins,side,tablet,w360,w375h667 narrow a run (a subset is never the whole gate).
 // CT_G433_SHOTS=<dir> also writes a picture of each state read.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=16 red=1 scope=trial:42c6bbd537cc how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/one-header-pattern-on-every-screen-take-2-2026-12-20--drill-end-card.json, break the-end-card-is-never-compact: the tree before: the end card keeps its two lines and its padding at 320x568, 121 tall from 50, and stands over 35px of rank 8 - red: TC-LY24e; the real code (bundle 7a2781b6144a) 16 of 16 in the same run
-const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
+const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const INS='0,21,47,47';
 const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'side',geo:'w812h375',side:true},{k:'tablet',geo:'w820h1180',only:['tactics']},{k:'w360',geo:'w360',only:['task']},{k:'w375h667',geo:'w375h667',only:['end']}];
 const ONLYG=(process.env.CT_G433_GEOS||'').split(',').filter(Boolean),ONLYS=(process.env.CT_G433_SCREENS||'').split(',').filter(Boolean);
 const SHOTS=process.env.CT_G433_SHOTS||'';
 const {WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch:LAUNCH,sqOf,until,bubble,closed}=require('../drive/bubble');const shot=shots(SHOTS);   /* the reading and the lines every bubble gets, shared with gate 437 */
+/* TC-LY26a, 'the moves were taken': which of the states read has NO box that says its words (READ's m.bub is the box that says them, a bubble or not) */
+const unsaid=(o)=>Object.keys(o).filter(k=>!(o[k]&&o[k].bub));
+/* TC-LY26a on Tactics: IS THE WRONG TRY A MOVE AT ALL [batch 18, B14, 24 Dec 2026]. The row is read out of the bundle under test, as gate 175 reads it; the rules are the app's own. */
+const TRY={from:'g2',to:'g1',san:'Kg1'};
+const tryIs=()=>{try{const src=fs.readFileSync(process.env.CT_APP||path.join(__dirname,'..','..','app.js'),'utf8');const m=/\{motif:"Fork",level:"[^"]+",fen:"([^"]+)",from:"([a-h][1-8])",to:"([a-h][1-8])"/.exec(src);
+    if(!m)return {ok:false,why:'the bundle has no row for motif 1 (Fork)'};const p=E.fromFEN(m[1]),sq=(r,c)=>'abcdefgh'[c]+(8-r);const mv=E.getLegal(p).find(x=>sq(x.fr,x.fc)===TRY.from&&sq(x.tr,x.tc)===TRY.to);
+    if(!mv)return {ok:false,fen:m[1],why:TRY.from+' to '+TRY.to+' is NO LEGAL MOVE of it'};const san=E.toSAN(p,mv,E.applyMove(p.board,mv));const key=m[2]===TRY.from&&m[3]===TRY.to;
+    return {ok:san===TRY.san&&!key,fen:m[1],san,why:key?'it is the KEY move':san!==TRY.san?'the move is called '+san:''};}catch(e){return {ok:false,why:String(e&&e.message||e).split('\n')[0].slice(0,160)};}};
 
-// ── TACTICS: motif 1 (Fork; White K g2, N e4; the key move Nf6+). A wrong try (Kf1), Show answer, a right move, and Hint over a wrong try.
+// ── TACTICS: motif 1 (Fork; White K g2, N e4, R f1; the key move Nf6+). A wrong try (Kg1), Show answer, a right move, and Hint over a wrong try.
+//    RE-KEYED batch 18, B14, 24 Dec 2026 [TS10, jobs/the-fork-and-pawn-fork-examples-end-in-a-win-2026-12-23]: the wrong try was Kf1. TS10 gave White a rook on f1
+//    (fen 6k1/3q1p1p/8/8/4N3/8/6K1/5R2), so g2 to f1 is no move any more - the second tap picks the rook up and nothing is said - and six lines at each size read
+//    'no box says them'. It is Kg1 now, the square beside it on the same rank. TC-LY26a asks first that the try IS a legal move of the card the bundle carries, and
+//    that its line came (it read '!!w', which is true of any reading of the screen, so the precondition passed while no try had been made).
 const TASK1='^White to play\\. One knight move hits two things at once\\.$';
-const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-tac-'+G.k);let err=null,m0=null,w=null,wc=null,a=null,ac=null,a2=null,r=null,rc=null,h=null,f1=null,f6=null,d7=null;
-  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not (legal|Kf1)|Have another look)',show});
+const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-tac-'+G.k);let err=null,m0=null,w=null,wc=null,a=null,ac=null,a2=null,r=null,rc=null,h=null,g1=null,f6=null,d7=null;
+  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not (legal|Kg1)|Have another look)',show});
   try{await b.open();await D.states['tactics'](b);await b.settle(1000);m0=await rd(null);await shot(b,G.k+'-tactics-0-fresh');
-    f1=await sqOf(b,'f1');f6=await sqOf(b,'f6');
-    await b.move('g2','f1',500);await b.settle(300);w=await rd('Not Kf1\\.');await shot(b,G.k+'-tactics-1-wrong');
-    await tapClose(b,w);wc=await rd('Not Kf1\\.');await shot(b,G.k+'-tactics-2-wrong-closed');
-    await b.move('g2','f1',500);await b.settle(200);await tapName(b,'Hint');h=await rd('Not Kf1\\.','A knight check that also attacks');await shot(b,G.k+'-tactics-3-hint-over-a-wrong-try');await tapName(b,'Hint');
-    await b.move('g2','f1',500);await b.settle(200);   /* the wrong try again, so Show answer is pressed with its line up (item b) */
+    g1=await sqOf(b,'g1');f6=await sqOf(b,'f6');
+    await b.move('g2','g1',500);await b.settle(300);w=await rd('Not Kg1\\.');await shot(b,G.k+'-tactics-1-wrong');
+    await tapClose(b,w);wc=await rd('Not Kg1\\.');await shot(b,G.k+'-tactics-2-wrong-closed');
+    await b.move('g2','g1',500);await b.settle(200);await tapName(b,'Hint');h=await rd('Not Kg1\\.','A knight check that also attacks');await shot(b,G.k+'-tactics-3-hint-over-a-wrong-try');await tapName(b,'Hint');
+    await b.move('g2','g1',500);await b.settle(200);   /* the wrong try again, so Show answer is pressed with its line up (item b) */
     await tapName(b,'Show answer');await b.settle(300);a=await rd('Answer: Nf6\\+ Nf6\\+ forks');await shot(b,G.k+'-tactics-4-answer');
     await tapClose(b,a);ac=await rd('Answer: Nf6\\+ Nf6\\+ forks');await shot(b,G.k+'-tactics-5-answer-closed');
     await tapName(b,'Show answer');await b.settle(300);a2=await rd('Answer: Nf6\\+ Nf6\\+ forks');
@@ -89,10 +103,12 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-t
     await tapClose(b,r);rc=await rd('Nxd7\\+, correct! Nf6\\+ forks');await shot(b,G.k+'-tactics-7-right-closed');
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show answer$/).length===1&&byName(m0,/^Flip$/).length===1;
-  L.say(up&&!!w&&!!r&&!!a&&!err,P+'TC-LY26a PRECONDITION Tactics is up with its board ('+pt(m0&&m0.board)+'), its task and Hint, Show answer and Flip; a wrong try, Show answer and the key move were taken'+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task});
+  {const T=tryIs();L.say(T.ok,P+'TC-LY26a PRECONDITION the wrong try '+TRY.san+' ('+TRY.from+' to '+TRY.to+') is a legal move of motif 1 as this bundle has it, and not its key move'+(T.fen?' ('+T.fen+')':'')+(T.why?': '+T.why:''),T);}
+  const miss=unsaid({'the wrong try\'s line':w,'the answer':a,'the key move\'s line':r});
+  L.say(up&&!!w&&!!r&&!!a&&miss.length===0&&!err,P+'TC-LY26a PRECONDITION Tactics is up with its board ('+pt(m0&&m0.board)+'), its task and Hint, Show answer and Flip; a wrong try, Show answer and the key move were taken, and the words of each are on screen'+(miss.length?' - NOT ON SCREEN: '+miss.join(', '):'')+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task,miss});
   if(up&&w&&r&&a){const GG=Object.assign({},G,{need:[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show answer$/,/^Flip$/,/^Previous motif$/,/^Next motif$/,/^Motif 1 of 13/]});
-    bubble(P,'after a wrong try (Kf1)',w,m0,f1,GG,/^Not Kf1\. Have another look: one knight jump checks the king and hits the queen at the same time\.$/);
-    closed(P,'after a wrong try (Kf1)',wc,m0);
+    bubble(P,'after a wrong try (Kg1)',w,m0,g1,GG,/^Not Kg1\. Have another look: one knight jump checks the king and hits the queen at the same time\.$/);
+    closed(P,'after a wrong try (Kg1)',wc,m0);
     L.say(!!h&&!h.bub&&!!h.show&&h.show.hit===true,P+'TC-LY26p Hint pressed with a wrong try\'s bubble open shows the hint: the wrong try\'s line is '+(h&&h.bub?'STILL THERE':'gone')+' and the hint\'s words are '+(h&&h.show?(h.show.hit?'under their own centre':'NOT under their own centre')+' at '+pt(h.show):'NOT DRAWN'),h&&{bub:h.bub&&h.bub.box,show:h.show});
     bubble(P,'after Show answer',a,m0,f6,GG,/^Answer: Nf6\+ Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/);
     closed(P,'after Show answer',ac,m0);
@@ -105,7 +121,7 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-t
       L.say(q.ok,P+'TC-LY26h '+what+' the row under the board is Hint (switched off), Show answer and Flip (live), where they were: '+q.txt,m&&m.btns.filter(x=>/^(Hint|Show answer|Flip)$/.test(x.n)));}
     L.say(!!ac&&!ac.bub&&!!a2&&!!a2.bub&&WHITE.test(a2.bub.bg)&&/^Answer: Nf6\+ Nf6\+ forks/.test(a2.bub.text),P+'TC-LY26h Show answer on the finished card opens the answer again ('+(a2&&a2.bub?('"'+a2.bub.text.slice(0,40)+'" in '+a2.bub.bg):'no bubble')+'; closed before it: '+(ac&&!ac.bub)+')',a2&&a2.bub&&a2.bub.box);
     /* (i) the wrong try's line is cleared by Show answer */
-    L.say(!!w&&w.gone>=1&&!!a&&a.gone===0&&!!ac&&ac.gone===0,P+'TC-LY26i a wrong try\'s line ("Not Kf1. Have another look...", on screen '+(w&&w.gone)+' time(s) after the try) is nowhere with the answer open ('+(a&&a.gone)+') and nowhere after its close ('+(ac&&ac.gone)+')',{wrong:w&&w.gone,answer:a&&a.gone,closed:ac&&ac.gone});}
+    L.say(!!w&&w.gone>=1&&!!a&&a.gone===0&&!!ac&&ac.gone===0,P+'TC-LY26i a wrong try\'s line ("Not Kg1. Have another look...", on screen '+(w&&w.gone)+' time(s) after the try) is nowhere with the answer open ('+(a&&a.gone)+') and nowhere after its close ('+(ac&&ac.gone)+')',{wrong:w&&w.gone,answer:a&&a.gone,closed:ac&&ac.gone});}
   L.say(b.errs.length===0,P+'TC-LY26k zero app errors',b.errs.slice(0,3));await b.close();};
 
 // ── PUZZLES: the first training puzzle (White: R e1; mate in 2, Re8+ Rf8 Rxf8#). A wrong move (Re7), the first right move, the solve; Show move on the next.
@@ -125,7 +141,8 @@ const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await LAUNCH(G,'g433-p
     await tapClose(b,v);vc=await rd('👁 Play ',TASK2b);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show move$/).length===1;
-  L.say(up&&!!w&&!!r&&!!s&&!!v&&!err,P+'TC-LY26a PRECONDITION the puzzle is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the two right moves and Show move were taken'+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task});
+  const miss=unsaid({'the wrong move\'s line':w,'the first right move\'s line':r,'the solve\'s line':s,'Show move\'s line':v});
+  L.say(up&&!!w&&!!r&&!!s&&!!v&&miss.length===0&&!err,P+'TC-LY26a PRECONDITION the puzzle is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the two right moves and Show move were taken, and the words of each are on screen'+(miss.length?' - NOT ON SCREEN: '+miss.join(', '):'')+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task,miss});
   if(up&&w&&r&&s&&v){const need=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?1 of \d+/];
     const GG=Object.assign({},G,{need}),G2=Object.assign({},G,{need:need.slice(0,8)});
     bubble(P,'after a wrong move (Re7)',w,m0,e7,GG,/^✗ Re7 /);closed(P,'after a wrong move (Re7)',wc,m0);
@@ -141,8 +158,12 @@ const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',
 const WHY='The queen reaches the seventh rank and shuts the king in on its own back rank, so the rest is easy.';
 const DROWS=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+(3-i)*1000,last:null,why:WHY,hint:'Look at the seventh rank.',wc:{g:'Blunder',drop:25},type:TY[i],typeV:1}));
 const TASK3='you played Kd1 here';
+/* RE-KEYED batch 18, B14, 24 Dec 2026 [DR9, jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23, his answer A on question 272; gate 505]: THE ROW OF KINDS holds All and
+   the kinds he has cards of - with this gate's three cards All, Fork and Material, in the list's order - and ONE faded chip at its end for the kinds he has none of ('7 more: none
+   yet'), which is no button and is found by its words. TC-LY26n asked for ten chips, a chip a kind, which is the row as it was before DR9 (gate 437 TC-PZ13q was keyed to it on 23 Dec). */
+const ROW=['All: 3 cards','Fork: 1 card','Material: 2 cards'],NONE='^\\d+ more: none yet$';
 const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+G.k,{ct_mymistakes:DROWS});let err=null,m0=null,w=null,wc=null,s=null,sc=null,s2=null,n0=null,v=null,vc=null,end=null,b3=null,b7=null,c7=null,f0=null,f1=null,f2=null;
-  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK3,show});
+  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK3,show,gone:NONE});
   try{await b.open();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1300);m0=await rd(null);await shot(b,G.k+'-drill-0-fresh');
     b3=await sqOf(b,'b3');b7=await sqOf(b,'b7');c7=await sqOf(b,'c7');
     await b.move('b2','b3',300);await until(b,'✗ Qb3 ');await b.settle(500);w=await rd('✗ Qb3 ');await shot(b,G.k+'-drill-1-wrong');
@@ -156,7 +177,8 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+
     if(!G.side){await tapName(b,'↻ Go again');await b.settle(900);await tapName(b,'Fork: 1 card');await b.settle(900);f0=await rd(null);await b.move('c2','c3',300);await until(b,'✗ Qc3 ');await b.settle(500);f1=await rd('✗ Qc3 ');await tapClose(b,f1);f2=await rd('✗ Qc3 ');}   /* the types row with a type chosen, across one bubble */
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show move$/).length===1;
-  L.say(up&&!!w&&!!s&&!!v&&!err,P+'TC-LY26a PRECONDITION the drill is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the solve and Show move were taken'+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task});
+  const miss=unsaid({'the wrong move\'s line':w,'the solve\'s line':s,'Show move\'s line':v});
+  L.say(up&&!!w&&!!s&&!!v&&miss.length===0&&!err,P+'TC-LY26a PRECONDITION the drill is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the solve and Show move were taken, and the words of each are on screen'+(miss.length?' - NOT ON SCREEN: '+miss.join(', '):'')+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task,miss});
   if(up&&w&&s&&v){const need=[/^Back to Review$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous card$/,/^Next card$/,/^Card 1 of 3/];
     const GG=Object.assign({},G,{need}),GS=Object.assign({},G,{need:need.filter(re=>!/Hint|Show move/.test(String(re)))}),G2=Object.assign({},G,{need:need.slice(0,8).concat([/^Card 2 of 3/])});
     bubble(P,'after a wrong move (Qb3)',w,m0,b3,GG,/^✗ Qb3 /);closed(P,'after a wrong move (Qb3)',wc,m0);
@@ -164,7 +186,7 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+
     L.say(!!sc&&!sc.bub&&!!s2&&!!s2.bub&&WHITE.test(s2.bub.bg)&&/^🎉 The queen reaches/.test(s2.bub.text)&&same(s2.board,m0.board),P+'TC-LY26m the eye opens the closed explanation again ('+(s2&&s2.bub?('"'+s2.bub.text.slice(0,40)+'" in '+s2.bub.bg):'no bubble')+'; closed before it: '+(sc&&!sc.bub)+')',s2&&s2.bub&&s2.bub.box);
     bubble(P,'after Show move on card 2',v,n0,c7,G2,/^👁 Play Qc7/);closed(P,'after Show move on card 2',vc,n0);
     if(!G.side){const ty=m=>m?m.btns.filter(x=>/: \d+ cards?$/.test(x.n)):[];const t0=ty(m0),tw=ty(w),tc=ty(wc);
-      L.say(t0.length===10&&tw.length===0&&tc.length===10&&tc.every((x,i)=>same(x,t0[i])),P+'TC-LY26n the row of mistake types ('+t0.length+' chips fresh) is not drawn behind the bubble ('+tw.length+' with it open) and is back where it was once it closes ('+tc.length+')',{fresh:t0.slice(0,2),open:tw.slice(0,2),closed:tc.slice(0,2)});
+      L.say(t0.map(x=>x.n).join('|')===ROW.join('|')&&m0.gone===1&&tw.length===0&&w.gone===0&&tc.length===ROW.length&&tc.every((x,i)=>same(x,t0[i]))&&wc.gone===1,P+'TC-LY26n the row of mistake types ('+t0.length+' chips fresh: '+t0.map(x=>x.n).join(', ')+'; the faded chip for the kinds with no card drawn '+m0.gone+' time) is not drawn behind the bubble ('+tw.length+' chips and '+w.gone+' faded chip with it open) and is back where it was once it closes ('+tc.length+' chips, the faded chip '+wc.gone+' time)',{fresh:t0.slice(0,3),open:tw.slice(0,3),closed:tc.slice(0,3),faded:[m0.gone,w.gone,wc.gone]});
       const on=m=>ty(m).filter(x=>x.pr==='true').map(x=>x.n).join(', ');const a0=ty(f0),a2=ty(f2);
       L.say(!!f1&&!!f1.bub&&ty(f1).length===0&&on(f0)==='Fork: 1 card'&&a2.length===a0.length&&a2.every((x,i)=>same(x,a0[i]))&&on(f2)==='Fork: 1 card',P+'TC-LY26n with a type chosen the row comes back after the x with the same chip chosen: "'+on(f0)+'" before the bubble, '+ty(f1).length+' chips with it open, "'+on(f2)+'" after ('+a2.length+' chips where they were)',{before:on(f0),after:on(f2),open:!!(f1&&f1.bub)});}
     {const go=end?byName(end,/Go again$/)[0]:null,rv=end?end.btns.filter(x=>/^‹ Review$/.test(x.n))[0]:null;
