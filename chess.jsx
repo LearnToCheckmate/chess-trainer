@@ -19298,7 +19298,7 @@ function AppMain(){
       if(n)spotSave(K);if(dead||next())return;
       const ends=async()=>{let m=0,no=0,u=Date.now(),r;while(!dead&&no<3&&(r=left())){while(!dead&&!alive())await rest(400);if(dead)break;
           const g=held.get(r.k);past.add('w'+r.k);if(!(await whole(r,g,spotAsker(g,r.k,alive,kept)))){if(dead)break;no++;past.delete('w'+r.k);await rest(400);continue;}
-          no=0;m++;if(Date.now()-u>1500||m%SPOT_FEW===0||!left()){spotSave(K);tell();u=Date.now();}await rest(page||m%SPOT_FEW?20:SPOT_REST);}
+          no=0;m++;if(Date.now()-u>1500||m%SPOT_FEW===0||!left()){spotSave(K);if(page)tell();/* the list shows none of it, so it is not drawn again */u=Date.now();}await rest(page||m%SPOT_FEW?20:SPOT_REST);}
         const W=Object.keys(K.w);if(!dead&&W.length>2*SPOT_GAMES){for(const k of W)if(!row.has(k))delete K.w[k];m++;}if(m)spotSave(K);};
       if(!page){await ends();return;}
       for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s)))return;
