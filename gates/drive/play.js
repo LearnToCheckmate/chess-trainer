@@ -98,7 +98,7 @@ async function status(b){return b.page.evaluate(()=>{const e=document.querySelec
 // TRUE IN BOTH STATES. ensureMovesShown() could therefore never restore a hidden list, and S['cpu-moves-hidden']
 // did not reach the state its name claims. Found by the Play lane authoring pass, measured at 320x568 and
 // 375x730. The computed visibility is the honest measurement.
-async function movesShown(b){return b.page.evaluate(()=>{const p=document.querySelector('[data-ct="moves-panel"]');return p?getComputedStyle(p).visibility==='visible':false;});}
+async function movesShown(b){return b.page.evaluate(()=>{const p=document.querySelector('[data-ct="side-moves"]')/* LY39: on an iPad held sideways and a computer the list has a box of its own, open from the start of a game */||document.querySelector('[data-ct="moves-panel"]');return p?getComputedStyle(p).visibility==='visible':false;});}
 // batch 13 (jobs/short-upright-boards-sized-to-height-2026-11-12, Play): on a short phone (320x568 at normal text) the move list of a
 // game against the computer is a SHEET over the board's foot (position fixed, data-sheet="1"), closed until Moves is tapped - the app's
 // fresh state there. ensureMovesShown leaves that sheet closed (opening it would cover the board the next move is played on);

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5b5d2c37..551c4682 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7844,5 +7844,5 @@ function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(
+   useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
+     const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
+-      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-14 /* the 8 under the column and the 62 kept for the tab bar are 14 more than the 56 the bar is tall: with 10 the page scrolled by 4 on his phone, and by 3 on an upright iPad (LY38) */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
++      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10 /* the 8 under the column and the 62 kept for the tab bar are 14 more than the 56 the bar is tall: with 10 the page scrolled by 4 on his phone, and by 3 on an upright iPad (LY38) */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
+     fit();window.addEventListener('pgfit',fit);let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{window.removeEventListener('pgfit',fit);if(ro)ro.disconnect();};},[vw,vh]);
+   const s=Math.max(32,Math.min(72,Math.max(Math.floor(room/6),Math.ceil((room-4)/3)-58))),px=Math.round(s*.5);   /* the icon's square, and the icon in it: tall enough that no more than his 60 stands empty between two rows on his phone (64 stood there) */

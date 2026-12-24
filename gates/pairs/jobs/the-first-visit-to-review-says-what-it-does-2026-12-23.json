@@ -62,6 +62,14 @@
    ]
   },
   {
+   "name": "the-first-visit-page-scrolls",
+   "patch": "breaks/554-the-first-visit-page-scrolls.diff",
+   "why": "the panel counts 10 under it where the column and the tab bar take 14, and the page scrolls by 4 on his phone again",
+   "mustFailIn": [
+    "no-empty-half"
+   ]
+  },
+  {
    "name": "the-sites-name-is-cut",
    "patch": "breaks/554-the-sites-name-is-cut.diff",
    "why": "the site's box is 40 percent of its row again, 112 at 320 wide, and reads 'Chess.co'",
