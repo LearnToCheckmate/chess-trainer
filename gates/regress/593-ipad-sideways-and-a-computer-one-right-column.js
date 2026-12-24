@@ -25,7 +25,9 @@
 //   g  a game's graph is about 130 tall
 //   h  a game's moves stand in two columns under their numbers, 44 tall, the last one marked and in sight
 //   i  a game of 60 moves: the list scrolls and the page does not; the last move is in sight; a tap on an early move puts it on the board and keeps it in sight; Live brings the last one back
-//   j  the board is as large as it was and stands where it stood (WIDE, the app's own rule for it, which this job did not touch; read at 1180x820 on the tree before: 820 at 3,0 on every screen)
+//   j  the board is as large as the page lets it be (WIDE, the app's own rule for it; at 1180x820 in a browser 820 at 3,0 on every screen). [24 Dec 2026, the first whole run of this gate, by the
+//      orchestrator:] opened from the Home Screen icon it starts under the status bar and ends at the foot of the page, 796 at 3,24 - it stood 24 past the foot in Puzzles, the drills, lessons and games, and in
+//      Tactics, Strategy and In your head from under the clock. Review's ends over the home bar's strip, 776 (#554)
 //   k  New game: two halves, the opponents left and Play as, Coach mode and Time right, starting and ending on one line, every row of one kind of one height
 //   l  Home's small pieces are drawn whole for as long as they can be seen
 //   m  on a phone nothing of it is on the page: no mark, no sheet, rows of 44
@@ -36,15 +38,16 @@
 // CT_G593_GEOS, CT_G593_SCREENS narrow a run (a part, never the suite); CT_G593_KEEP=<folder> keeps a picture and the readings of every screen, CT_G593_FROM=<folder> runs the checks alone over
 // readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
 const fs=require('fs'),path=require('path');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js, put in by gate 591's walk]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home');const G591=require('./591-ipad-upright-one-rule-for-the-screens-with-a-board.js');
 const PADS=['w1180h820','w1024h768','w1440h900','w1366h1024','w1920h1080','w1180h820r'],PHONES=['w761h375','w812h375r','kunal761'],INS={w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const GEOS=(process.env.CT_G593_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G593_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G593_KEEP||'',FROM=process.env.CT_G593_FROM||'',TAG=process.env.CT_G593_TAG||'';
 // every screen at the first three sizes, one of each kind at the others, four on a phone
 const FEW=['demo','tactics','train','mistakes','cpu','clock','long','review','head','newgame','home'],PHONE=['demo','train','cpu','review'];
 const TOP=8,TITLE=48,GAP=8,ROW=50,BETWEEN=6,FOOT=12,GRAPH=130;const r1=(v)=>Math.round(v*10)/10;
-/* the board on a wide window: the window's height, or what its width leaves beside the column's least (SQ's rule before this job: 320 in a game, 270 in a lesson, 272 in Review, a fifth of the
+/* the board on a wide window: the window's height under the status bar, or what its width leaves beside the column's least (SQ's rule before this job: 320 in a game, 270 in a lesson, 272 in Review, a fifth of the
    width and 196 at the least in Puzzles and the drills; the trainers' own: the width less 256) */
-const WIDE=(n,vw,vh,ins)=>/^(tactics|strategy)$/.test(n)?Math.min(vh,vw-256):Math.min(n==='review'?vh-ins.t-ins.b:vh,vw-20-(/^(cpu|clock|pp|online|long)$/.test(n)?320:/^(demo|practice)$/.test(n)?270:n==='review'?272:Math.max(196,Math.round(vw*0.2))));
+const WIDE=(n,vw,vh,ins)=>/^(tactics|strategy|head)$/.test(n)?Math.min(vh-ins.t,vw-256):Math.min(n==='review'?vh-ins.t-ins.b:vh-ins.t,vw-20-(/^(cpu|clock|pp|online|long)$/.test(n)?320:/^(demo|practice)$/.test(n)?270:n==='review'?272:Math.max(196,Math.round(vw*0.2))));
 // the first 60 moves of a game of the bench, for the stand-in's long game
 const LONG=(()=>{const t=fs.readFileSync(path.join(__dirname,'..','..','claude','agents','bench','pgn','837883427478.pgn'),'utf8').replace(/\[[^\]]*\]/g,'').replace(/\{[^}]*\}/g,'');
   return t.split(/\s+/).map(x=>x.replace(/^\d+\.+/,'')).filter(x=>x&&!/^\d+\.*$/.test(x)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x)).slice(0,120);})();
@@ -115,7 +118,7 @@ function one(geo,n,o,err,errs,out){const T=geo+' '+n+': TC-LY39',phone=PHONES.in
   if(ONEROW.test(n))L.say(o.names.length===2&&o.names.every(x=>!!x&&x.w>0&&x.fs>=14&&(x.sw<=x.w+1||(x.fs===14&&x.t.length>=20)/* a name of 20 letters and more, at its smallest, may end in dots */)),T+'o each player\'s name is whole in its bar: '+o.names.map(x=>x?'"'+x.t+'" '+x.sw+' in '+x.w+' at '+x.fs:'none').join(', '),o.names);
   if(n==='cpu'||n==='review')L.say(!!o.graph&&o.graph.b-o.graph.t>=110&&o.graph.b-o.graph.t<=150&&Math.abs(o.graph.r-cr)<=2,T+'g the graph is about 130 tall: '+(o.graph?r1(o.graph.b-o.graph.t):'none'),o.graph);
   if(GAMES.test(n)){const q=o.list,sight=!!q&&!!q.cur&&q.cur.t>=q.t-1&&q.cur.b<=q.b+1;L.say(!!q&&q.wx.length===1&&q.bx.length===1&&q.bx[0]>q.wx[0]+60&&q.h.every(h=>Math.abs(h-44)<=0.6)&&q.b-q.t>=88&&!!q.cur&&q.cur.n===q.last&&sight,T+'h its moves stand in two columns, 44 tall each: '+(q?q.n+' moves, White\'s at '+q.wx.join('/')+' and Black\'s at '+q.bx.join('/')+', the list '+r1(q.b-q.t)+' tall, the last one ("'+(q.cur&&q.cur.n)+'") marked and in sight':'no list'),q);}
-  const w=WIDE(n,o.vw,o.vh,ins);L.say(Math.abs(bd.r-bd.l-w)<=1&&bd.t>=-0.5&&bd.b<=o.vh+0.5&&bd.l>=2.5,T+'j the board is as large as it was: '+r1(bd.r-bd.l)+' wide ('+w+' by the rule before) at '+bd.l+','+bd.t,{board:bd,w});
+  const w=WIDE(n,o.vw,o.vh,ins);L.say(Math.abs(bd.r-bd.l-w)<=1&&bd.t>=ins.t-0.5&&bd.b<=o.vh-(n==='review'?ins.b:0)+0.5&&bd.l>=2.5,T+'j the board is as large as the page lets it be'+(ins.t?', from under the status bar':'')+': '+r1(bd.r-bd.l)+' wide ('+w+' by the app\'s own rule) at '+bd.l+','+bd.t,{board:bd,w});
   L.say(o.over<=1&&errs.length===0,T+'n nothing scrolls and no app error',{over:o.over,errs:errs.slice(0,3)});}
 // the lines about every screen of one window together. Review keeps its evaluation bar beside the board, so its column starts 22 further in; the title line and both ends of the rows do not move otherwise
 function all(geo,out){const k=Object.keys(out).filter(n=>out[n]&&out[n].cr!==undefined&&n!=='newgame'&&n!=='home');const cr=k.map(n=>out[n].cr),ty=k.map(n=>out[n].title&&out[n].title.y).filter(v=>v!=null);

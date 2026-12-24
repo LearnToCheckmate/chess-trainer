@@ -32,7 +32,18 @@ const GAMES = './great-games.js';
 // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
 // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
 const ROAD = 'x-sent-on';
-const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: [...r.headers, [ROAD, '1']] }) : r;
+// the same answer with other words at its head, its body the very stream; null in a browser that refuses a stream, or takes it for a text (an old Safari). A throw leaves r whole: making an answer only points at the
+// stream, and nothing takes hold of it before the new answer's own body is read. So nothing is cloned: fresh hands r out as it is kept, and what plain cannot copy is not kept at all.
+const again = (r, headers) => { try { const n = new Response(r.body, { status: r.status, statusText: r.statusText, headers }); return n.body === r.body ? n : null; } catch (x) { return null; } };
+const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']]) : r;
+// THE BROWSER ASKS FOR THE SET AT EVERY OPENING (batch 18, B29, 24 Dec 2026; the orchestrator found it in Chromium, and the way out; story US-R326, gate 161 TC-WB12t to w). GitHub lets a browser keep a file for
+// ten minutes (max-age=600), and what is kept here carries that word too. So when the app was opened again in the same tab, the page came from here and app.js out of the browser's own memory, which asks nobody:
+// for ten minutes the page of a new build stood beside the app of the one before. What is handed out says no-cache instead (fresh); the body goes on as it comes, unread.
+// ONLY WHILE THE BROWSER COULD TAKE IT FOR FRESH (young, the browser's own sum: max-age against the time since the file's Date). After that it goes out just as it is kept, for Chromium has the compiled app at hand
+// only for an answer out of the store itself (claude/agents/wb15/the-browsers-own-memory.js: Home at 0.17 s with it, at 0.30 without). Part of a file (206), an error, and an answer that hides what it is are never touched.
+const AGE = 'cache-control', ASK = 'no-cache';
+const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
+const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time
@@ -128,7 +139,7 @@ self.addEventListener('fetch', (e) => {
   if (nav) e.waitUntil(keepRest());
   if (u) {
     const net = () => fetch(e.request, { cache: 'no-cache' });   // nothing kept, or a phone whose cache cannot be read
-    e.respondWith((nav && u === SET[0] ? openApp(e).then((r) => r || net(), net) : fromSet(u).catch(() => null).then((r) => r || net())).catch(() => noNetwork(e.request, url)));
+    e.respondWith((nav && u === SET[0] ? openApp(e).then((r) => r || net(), net) : fromSet(u).catch(() => null).then((r) => r || net())).catch(() => noNetwork(e.request, url)).then(fresh));
   } else if (nav) {
     // A PAGE OF TEXT: the network goes first and is waited for as long as the app is, whole; else the kept copy. The same page again (its ETag) is not downloaded again.
     // where the host shows it as ./privacy, that is the page kept as ./privacy.html (WB15)
@@ -157,7 +168,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
-      }))
+      })).then((r) => url.pathname === OWN + GAMES.slice(2) ? fresh(r) : r)   // the great games are of a build too, though they come later
     );
   }
 });

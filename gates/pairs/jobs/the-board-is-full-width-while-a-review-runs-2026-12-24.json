@@ -1,0 +1,25 @@
+{
+ "job": "the-board-is-full-width-while-a-review-runs-2026-12-24",
+ "about": "RV87 (batch 18, B33; question 322, his A of Thu 24 Dec 2026: full width): while a review runs its board is as wide as the screen, in one box from the first painted frame to the last, and the page has nothing to scroll. The two sentences that took its room are one line each, the line about another review half done has two and the parts stand closer for it, and Stop's question stands in the place of the puzzle and of Stop. The gate walks one review on a stand-in engine through its states (the engine loads, the moves are read, Stop asked and answered, the second look, the summary) and a second one started while another runs, at his phone's size in the browser and in the installed app, at 375x667, 320x568, 761x375 and 667x375, and holds the width against the screen. NOT covered: a review on the server (not live), an iPad and a computer (gate 548), his own look on the phone. The three breaks: the long loading sentence, Stop's question under the puzzle, and the spacing as it was with the longer line in the box.",
+ "gate": "gates/regress/620-the-board-is-full-width-while-a-review-runs.js",
+ "cmd": ["node", "gates/regress/620-the-board-is-full-width-while-a-review-runs.js"],
+ "checks": ["TC-RV87[a-h] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "installed-app", "match": "^app "},
+  {"name": "375x667", "match": "^w375h667 "},
+  {"name": "small", "match": "^se "},
+  {"name": "761x375", "match": "^w761h375 "},
+  {"name": "667x375", "match": "^w667h375 "}
+ ],
+ "breaks": [
+  {"name": "the-long-loading-sentence-again", "patch": "breaks/620-the-long-loading-sentence-again.diff",
+   "why": "the sentence while the engine loads is the old one, three lines on a phone: the board gives its room to it, 38 at 375 wide", "mustFailIn": ["installed-app", "375x667", "small"]},
+  {"name": "stops-question-under-the-puzzle-again", "patch": "breaks/620-stops-question-under-the-puzzle-again.diff",
+   "why": "Stop's question opens under the puzzle and Stop again, so the page goes up to it and the board with it", "mustFailIn": ["kunal761", "installed-app", "375x667", "small"]},
+  {"name": "the-other-reviews-line-takes-the-boards-room", "patch": "breaks/620-the-other-reviews-line-takes-the-boards-room.diff",
+   "why": "the parts stand 9 apart as they did, so the second line of the box takes 18 from the board when another review waits", "mustFailIn": ["installed-app", "375x667"]}
+ ],
+ "timeoutSec": 900
+}

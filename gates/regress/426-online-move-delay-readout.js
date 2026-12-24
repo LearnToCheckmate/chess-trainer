@@ -36,7 +36,8 @@
 // CONTROL-RECORD: d27cc2da 2026-12-23 total=80 red=4 scope=trial:206e59d2ae31 how=ON5 break on5-no-offset-correction (the receiver's delay printed as this clock less the server's commit time, the measured offset left out): the four TC-ON5-03 'receiver's delay is the server's record' lines red (readouts 43102, -6592, 44302 and 43103 ms against 1400, 705, 2601 and 1402); every other line green, the two 'offset the readout measured' lines included
 // CONTROL-RECORD: d27cc2da 2026-12-23 total=80 red=9 scope=trial:63e3d5f53c00 how=ON5 break on5-no-row-for-a-received-move (an arriving move is not recorded): the four TC-ON5-02 'the RECEIVER's row shows a time' lines red, the four TC-ON5-03 delay lines red with them, and TC-ON5-05's row for move 7; the mover's lines green
 // CONTROL-RECORD: d27cc2da 2026-12-23 total=80 red=8 scope=trial:306fa1e2cea0 how=ON5 break on5-records-with-the-switch-off (the recording runs with the developer switch off): TC-ON5-01 'carries no dbg field' and 'left no row behind' red at both geometries (6 lines), TC-ON5-05's denominator and row red (White's move 7 still carried dbg); NOT reddened, said: 'no clock probe is made with the switch off' stays green on this break, because the probe is started by the switch's own effect and not by the recording flag
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const TOL=250;
 const SKEW={w:-7300,b:41700};
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
@@ -113,7 +114,7 @@ const play=async(S,P,color,from,to,lat,n)=>{S.lat=lat;await P[color].move(from,t
 
 const arm=async(geo,full)=>{
   const S=mkServer();const P={};
-  for(const c of ['w','b']){const b=await L.launch({geo,name:'on5-'+geo+'-'+c,store:{ct_pool:'3'}});await b.ctx.addInitScript(STUB,{color:c,skew:SKEW[c]});await S.attach(c,b.page);P[c]=b;
+  for(const c of ['w','b']){const b=await L.launch({geo,name:'on5-'+geo+'-'+c,store:{ct_pool:'3'}});await standIn(b.ctx,STUB,{color:c,skew:SKEW[c]});await S.attach(c,b.page);P[c]=b;
     await b.open('index.html?g=ABCDE');
     const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);   /* the sign of a joined game: Video call until ON8 (#557), which a stranger has not */
     L.say(ok,geo+' TC-ON5-00 DENOMINATOR the stand-in game was joined as '+(c==='w'?'White':'Black')+' (this page\'s clock is '+SKEW[c]/1000+'s off the server\'s)',{ok});}

@@ -31,7 +31,8 @@
 //  TC-PL17-m (w812h375, the lead's look of 24 Dec 2026) between the step arrows under an online game's moves stands LIVE while it runs, and the number of its last move, Move 10/10, once it is over.
 //            (w1180h820) on an iPad held sideways, from an earlier move, the way to the last one says LIVE while the game runs and Last move when it is over; there, a game that is over says no LIVE.
 // CONTROLS: the seven breaks of gates/pairs/jobs/after-a-game-every-door-opens-the-same-review-2026-12-23.json, one for each door and state. A line CONTROL-RECORD stands here for each one that has run.
-const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
 const play=(mv)=>{let g=E.initGame();for(const u of mv){const m=E.getLegal(g).find(x=>U(x)===u);if(!m)throw new Error('no such move: '+u);g=E.makeMove(g,m);}return g;};
 // he gives his queen away as White, and as Black, so any engine calls that move a blunder; it is his move after each list
@@ -62,7 +63,7 @@ const STUB=(o)=>{const me={uid:'u-me',name:'Me'},them={uid:'u-them',name:'Them'}
 const come=async(b,d)=>{await b.page.evaluate((x)=>window.__vc.push(Object.assign({moveAt:Date.now()},x)),d);await b.settle(600);};
 const over={result:'1-0',status:'over',endBy:'resign',resignedBy:'b'};   // the other player resigns
 L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G552_ONLY=resign,mate,draw,middle,online,words,lesson runs some blocks (controls; never the graded run)
-  const start=async(geo,name,store,stub)=>{const b=await L.launch({geo,name:'g552-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1'},store||{})});if(stub)await b.page.addInitScript(STUB,stub);return b;};
+  const start=async(geo,name,store,stub)=>{const b=await L.launch({geo,name:'g552-'+name,store:Object.assign({ct_pool:'3',ct_bril_reset_v1:'1'},store||{})});if(stub)await standIn(b.page,STUB,stub);return b;};
   const errs=async(b,T,name)=>{L.say(b.errs.length===0,T+'l zero app errors, '+name,b.errs.slice(0,3));await b.close();};
   const why=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,220);
   // ---- a finished game, by each of its two doors, each in a launch of its own ----
