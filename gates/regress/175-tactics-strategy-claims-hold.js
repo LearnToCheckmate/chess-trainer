@@ -35,6 +35,8 @@
 //            was never asked, and at 320x520 (the card box 56 tall, its switch 28 and 4, 8 of padding each way) the one line of the task was drawn with its foot cut by the box.
 //            One line more at each size: THE BOARD STANDS WHERE IT STOOD AND AS BIG, the card box too, and inside it the switch and the first line are where they were wherever the box
 //            always held a line - so the room for the line at 320x520 comes out of the box's own padding, and no other phone is touched. The numbers were read on the tree before.
+//            [batch 18 WB6, B5, 24 Dec 2026] THE SHORT BOX IS READ AT 320x548 NOW, not at 320x520: there, where the board was 296 of the 320, Previous, the count and Next stand in the top row as Puzzles has
+//            them, so the board is the screen's width and the box is 82 tall. At 320x548 those rows still fit under the board and the box is 60 tall, short by the same sum.
 //  TC-R246e  sideways at 568x320 (one launch, its own line prefix): the card's line on a wrong try moves neither the board nor the buttons.
 //  TC-R246f  [batch 14, the job's remainder "put tacWrongLine into the engine extractor"] the SHIPPED tacWrongLine, run in node through
 //            gates/engine-extract.js, over every legal wrong move of every card (no browser, so no move is skipped): never empty and never
@@ -75,12 +77,12 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
 const src=fs.readFileSync(APP,'utf8');
 console.log('     bundle: '+APP+'  md5 '+crypto.createHash('md5').update(src).digest('hex').slice(0,12)+'   rules: chess.jsx md5 '+E.SOURCE_MD5);
-const GEOS=(process.env.CT_G175_GEOS||'kunal761,se,w375h667,w320h520').split(',');
+const GEOS=(process.env.CT_G175_GEOS||'kunal761,se,w375h667,w320h548').split(',');
 // CT_G175_LOOK_ONLY=1: the cards as they open and no wrong move played - TC-R299's fresh cards, the names, the boards and the claims (a subset, never the whole gate; the proof of the short card uses it)
 const LOOK=process.env.CT_G175_LOOK_ONLY==='1';
 // THE CARD AND THE BOARD AS THEY STOOD [batch 18, B14, 24 Dec 2026], read on the tree before (b18-int 57d37e2f, bundle 5c1513c518b7) and the same on the mended one (1bca3171d194): the board and the card box
-// [left, top, right, bottom]; and where the switch and the first line of the words stand from the box's top. At 320x520 the last pair is the mend itself (it was 9 and 43, the line's foot cut at 55).
-const CARD={kunal761:{board:[0,226,375,601],box:[4,52,371,220],at:[9,43]},se:{board:[0,138,320,458],box:[4,52,316,132],at:[9,43]},w375h667:{board:[0,182,375,557],box:[4,52,371,176],at:[9,43]},w320h520:{board:[12,114,308,410],box:[4,52,316,108],at:[4,37]}};
+// [left, top, right, bottom]; and where the switch and the first line of the words stand from the box's top. At 320x548 the last pair is the mend itself (WB6: it was read at 320x520, 9 and 43 before the mend, the line's foot cut at 55; the two trees agree at 320x548 by the page's own sums: 548 less 60, less the board and its rows).
+const CARD={kunal761:{board:[0,226,375,601],box:[4,52,371,220],at:[9,43]},se:{board:[0,138,320,458],box:[4,52,316,132],at:[9,43]},w375h667:{board:[0,182,375,557],box:[4,52,371,176],at:[9,43]},w320h548:{board:[0,118,320,438],box:[4,52,316,112],at:[4,37]}};
 const cardAsWas=(geo,g,nm,s)=>{const C=CARD[geo];if(!C){L.note(g+'TC-R299 '+nm+': no numbers are written for this size, so where the board and the card stand is not asked');return;}
   const ltrb=(t)=>{const a=String(t||'').split(',').map(Number);return a.length===4&&a.every(isFinite)?[a[0],a[1],a[0]+a[2],a[1]+a[3]]:null;};const near=(p,q)=>!!p&&!!q&&p.length===q.length&&p.every((v,i)=>v!=null&&Math.abs(v-q[i])<=0.6);const bd=ltrb(s.boardAt),bx=ltrb(s.boxAt);
   L.say(near(bd,C.board)&&near(bx,C.box)&&near(s.inBox,C.at),g+'TC-R299 '+nm+': the board ('+bd+') and the card box ('+bx+') stand where they stood and as big ('+C.board+' and '+C.box+'), and in the box the switch and the first line are '+(s.inBox||[]).join(' and ')+' under its top (want '+C.at.join(' and ')+')',{board:s.boardAt,box:s.boxAt,at:s.inBox});};
@@ -140,6 +142,14 @@ const to=m=>sqn(m.tr,m.tc), from=m=>sqn(m.fr,m.fc);
 const paren=(T,a,m)=>{const x=/^(\S+) (allows mate|hangs the \w+): the (\w+) on ([a-h][1-8]) takes back\. Try again\.$/.exec(T||'');const N={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
   if(!x){const y=/^(\S+) .*\((\S+)\)\. Try again\.$/.exec(T||'');return y&&y[1].replace(/[+#]+$/,'')===y[2].replace(/[+#]+$/,'')?T+' [the reply is spelt as the move]':T;}
   const r=legal(a).find(z=>from(z)===x[4]&&to(z)===to(m)&&N[mover(a,z).t]===x[3]);return r?(x[1]+' '+x[2]+' ('+san(a,r)+'). Try again.'):T;};
+// RE-KEYED batch 18 PZ22 (the second app audit's B3-03: what the move took, and what takes back, are counted): "Qf7 hangs the queen (Rxf7)" is "Qf7 gives up the queen for a rook (Rxf7)", and an even
+// swap "only trades rooks". True here when the reply is legal, takes the piece named on the square just moved to, and what is named is all that comes back: the man the move took and, where it can be
+// taken in its turn, the one that takes; an even swap, when the two pieces named are the two taken, alike in worth, and they can take back.
+const swapped=(T,S,p,a,m)=>{const N={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'},took=target(p,m);let x;
+  if((x=/^(\S+) gives up the (\w+) for (an? \w+(?: and an? \w+)?) \((\S+)\)\. Try again\.$/.exec(T))){const r=legal(a).find(y=>san(a,y).replace(/[+#]$/,'')===x[4].replace(/[+#]$/,''));if(x[1]!==S||!r||to(r)!==to(m)||target(a,r).t!==N[x[2]])return false;
+    const back=legal(mk(a,r)).some(y=>to(y)===to(r)),got=[...(took?[took.t]:[]),...(back?[mover(a,r).t]:[])],w=got.reduce((n,t)=>n+VAL[t],0);return x[3].split(' and ').map(y=>N[y.replace(/^an? /,'')]).sort().join('')===got.sort().join('')&&w<VAL[N[x[2]]];}
+  if((x=/^(\S+) only trades (?:(\w+)s|the (\w+) for an? (\w+))\. Try again\.$/.exec(T)))return x[1]===S&&!!took&&mover(p,m).t===N[x[2]||x[3]]&&took.t===N[x[2]||x[4]]&&VAL[took.t]===VAL[mover(p,m).t]&&legal(a).some(y=>to(y)===to(m));
+  return false;};
 const movesOf=(p,t)=>legal(p).filter(m=>mover(p,m).t===t);
 const hits=(p2,m,s)=>{const [r,c]=rc(s);return attackers(p2.board,r,c,opp(p2.turn)).some(a=>a.r===m.tr&&a.c===m.tc);};   // after m, does the moved piece attack s
 const sans=(p,ms)=>ms.map(m=>san(p,m));
@@ -380,6 +390,7 @@ L.run(async()=>{
           if((mm=/^(\S+) (hangs|drops) the (pawn|knight|bishop|rook|queen) \((\S+)\)\. Try again\.$/.exec(T))){const r=legal(a).find(x=>san(a,x).replace(/[+#]$/,'')===mm[4].replace(/[+#]$/,''));const v=r&&target(a,r);const nameOf={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'};
             if(mm[1]===S&&!!r&&!!v&&v.c==='w'&&nameOf[v.t]===mm[3]&&((mm[2]==='hangs')===(to(r)===to(m)))&&(VAL[mover(a,r).t]<VAL[v.t]||!legal(mk(a,r)).some(x=>to(x)===to(r))))fH++;else fWrong.push(S+' -> '+T);continue;}
           if(T==='Not '+S+'. '+row.miss){fN++;continue;}
+          if(swapped(T,S,p,a,m)){fH++;continue;}   /* PZ22 */
           fWrong.push(S+' -> '+T);}
         L.say(hasFn&&wrongs.length>0&&fBare.length===0,g+'TC-R246f '+nm+': the shipped tacWrongLine, run in node, gives a line for each of its '+wrongs.length+' legal wrong moves - never empty, never the bare fixed line ('+fBare.length+' bare)',fBare.slice(0,4));
         L.say(hasFn&&fMate.length===0,g+'TC-R246f '+nm+': where a reply mates (found by playing every reply), the function says that mate first and not the card\'s sentence ('+fM+' such moves)',fMate.slice(0,4));
@@ -402,9 +413,10 @@ L.run(async()=>{
           const okk=mm[1]===S&&!!r&&!!v&&v.c==='w'&&nameOf[v.t]===mm[3]&&((mm[2]==='hangs')===(to(r)===to(m)))&&(VAL[mover(a,r).t]<VAL[v.t]||!legal(mk(a,r)).some(x=>to(x)===to(r)));
           if(!okk)untrue.push(T);}
         else if(T==='Not '+S+'. '+row.miss){nMiss++;}
+        else if(/^\S+ (?:gives up|only trades) /.test(T)){nWhy++;if(!swapped(T,S,p,mk(p,m),m))untrue.push(T);}   /* PZ22 */
         else other.push(S+' -> '+T);}
       L.say(wrongs.length>0&&bare.length===0,g+'TC-R246a '+nm+': each of its '+wrongs.length+' legal wrong moves, played, shows a reason or the card\'s own line - never the bare fixed line ('+bare.length+' bare)',bare.slice(0,6));
-      L.say(other.length===0&&nWhy+nMiss===wrongs.length-bare.length,g+'TC-R246a '+nm+': every wrong-move line is one of the three known forms - a mate allowed, a piece hung, or "Not <move>. <the card\'s line>" ('+nWhy+' from the board, '+nMiss+' the card\'s line)',other.slice(0,4));
+      L.say(other.length===0&&nWhy+nMiss===wrongs.length-bare.length,g+'TC-R246a '+nm+': every wrong-move line is one of the known forms - a mate allowed, a piece hung or given up for less, an even swap, or "Not <move>. <the card\'s line>" ('+nWhy+' from the board, '+nMiss+' the card\'s line)',other.slice(0,4));
       L.say(hasFn&&drift.length===0,g+'TC-R246g '+nm+': the line on screen for each of its '+wrongs.length+' wrong moves is exactly the shipped tacWrongLine for that move ('+drift.length+' differ)',drift.slice(0,3));
       L.say(untrue.length===0,g+'TC-R246a '+nm+': every line that names a mate or a piece hung is true of the board (the reply is legal and mates, or takes that piece there for profit)',untrue.slice(0,4));
       L.say(cut.length===0&&maxH>0,g+'TC-R246a '+nm+': the wrong-move line is wholly inside its box on every one of them (tallest '+maxH+'px)',cut.slice(0,4));

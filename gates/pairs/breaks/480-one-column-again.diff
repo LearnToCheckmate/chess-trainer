@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38cec4f..b46b71a 100644
+index e157884c..78002dfc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12268,3 +12268,3 @@ function AppMain(){
+@@ -12903,3 +12903,3 @@ function AppMain(){
       side strips and the home bar. How wide it is only the page can say (the strips are env()), so the room inside is measured before it is painted. */
--  const look2=wide&&vp.h<=500;
-+  const look2=false;
+-  const look2=wide&&vp.h<=560;   /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */
++  const look2=false;   /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */
    /* batch 18 LY36 (jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23; his pick A on question 307, Thu 24 Dec 2026, with its picture
