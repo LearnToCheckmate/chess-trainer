@@ -17,7 +17,8 @@
 //   b  the rows under the board are as wide as the board: the first button starts 4 in from its left edge and the last ends 4 in from its right, on every row
 //   c  every row is 52 tall, or as tall as the screen has room for under that board (to the point), never under 44, and nothing of it is under the foot of the screen
 //   d  the card or the bubble is as wide as the board and rests on its top edge (or on the row that belongs to the board there: a lesson's moves line, the evaluation bar)
-//   e  the board stands in one place at one size on every screen: the screen's width, or the most its height allows, and starts at one height
+//   e  the board has one size on every screen, the page's whole width, and starts at 226 from its top; on the shortest iPads (768x1024, 810x1080), where that cannot be, it starts as low as the
+//      rows of 44 under it let it, and a game's two player bars give the points that are missing to its width
 //   f  what he reads is 17 points or more (20 at most), every other word on the page 13 or more
 //   g  a player's name stands in the middle of its bar
 //   h  the board's letters have one ink on every board, and the pieces one size
@@ -113,8 +114,10 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
   if(S.review){const hd=o.btn.filter(x=>(x.t+x.b)/2<(real?26+48:50)) /* by its middle: the taps of the graph's marks reach up into the row */,has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
   L.say(o.over<=1&&errs.length===0,T+'k nothing scrolls and no app error',{over:o.over,errs:errs.slice(0,3)});}
 // the lines about every screen of one iPad together
-function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=Math.max(...W.map(x=>x[1])),t=W.map(x=>x[2]);
-  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&Math.max(...t)-Math.min(...t)<=1.5,geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, starting at '+Math.min(...t)+(Math.max(...t)-Math.min(...t)>0.5?' to '+Math.max(...t):''),W);
+function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),W=up.map(k=>[k,r1(out[k].board.r-out[k].board.l),out[k].board.t]);const w0=up.length?out[up[0]].vw:0,t=W.map(x=>x[2]);
+  // the board is the page's whole width everywhere, and starts at 226; higher only where the page is too short for that: then nothing is left under its rows, which are at their 44
+  const under=(k)=>{const o=out[k],u=o.btn.filter(x=>x.top&&x.t>=o.board.b-0.5);return {free:r1(o.vh-o.safeB-Math.max(...u.map(x=>x.b))),row:r1(Math.max(...u.map(x=>x.b-x.t)))};},high=W.filter(x=>x[2]<226-1.5).map(x=>[x[0],x[2],under(x[0])]);
+  L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&t.every(v=>v<=226+1.5)&&high.every(x=>x[2].row<=45.5&&x[2].free<=15),geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, the whole page; it starts at 226 on '+(up.length-high.length)+' of them'+(high.length?', higher where the page has no room left: '+high.map(x=>x[0]+' '+x[1]).join(', '):''),{W,high});
   const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]),pc=up.filter(k=>out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
   L.say(ink.length>1&&new Set(ink.map(x=>x[1])).size===1&&ink[0][1].length>0,geo+': TC-LY37h the board\'s letters have one ink on every board: '+[...new Set(ink.map(x=>x[1]))].join(' AND '),ink);
   L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.03,geo+': TC-LY37h the pieces have one size: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
