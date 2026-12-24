@@ -6998,16 +6998,18 @@ function shMovePic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SH
   if(M.names){const top=M.flip?'w':'b',bot=M.flip?'b':'w';for(const [sd,ty] of [[top,by-16],[bot,by+size+42]]){shSide(g,sd,bx,ty-27,30);shText(g,shClip(g,M.names[sd],size-44,38,700),bx+44,ty,38,700,SHARE_SOFT);}}
   shBoard(g,{x:bx,y:by,size,board:M.board,flip:M.flip,light:M.light,dark:M.dark,last:M.last,cls:C,imgs:K&&K.imgs,glyphs:!K||!!K.glyphs});
   shFoot(g,M,K,fy,fh);}
-/* THE WHOLE REVIEW: the result, the opening, both accuracies (each under its side, or under its player's name when he added names), the graph, the count of each grade
-   for each side, the foot */
+/* THE WHOLE REVIEW: the result, the players' names when he added them, the opening, both accuracies, the graph, the count of each grade for each side, the foot */
 function shReviewPic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SHARE_FOOT,fy=H-40-fh;let y=48;
   const rs=M.res.short,rw=rs?shWidth(g,rs,56,800):0;if(rs)shText(g,rs,W-P,y+54,56,800,'#fff','right');
   shText(g,'Game review',P,y+54,shFit(g,'Game review',room-rw-30,64,800),800,'#fff');y+=74;
   if(M.res.words){shText(g,M.res.words,P,y+40,40,600,SHARE_SOFT);y+=54;}
+  if(M.names){const a=M.names.w,b=M.names.b,wa=shWidth(g,a,38,700),wb=shWidth(g,b,38,700);   /* the players, each beside its side's colour: on one line where both fit, else one under the other */
+    if(44+wa+40+44+wb<=room){shSide(g,'w',P,y+11,30);shText(g,a,P+44,y+38,38,700,SHARE_SOFT);shSide(g,'b',P+44+wa+40,y+11,30);shText(g,b,P+44+wa+40+44,y+38,38,700,SHARE_SOFT);y+=50;}
+    else for(const [sd,t] of [['w',a],['b',b]]){shSide(g,sd,P,y+11,30);shText(g,shClip(g,t,room-44,38,700),P+44,y+38,38,700,SHARE_SOFT);y+=48;}}
   if(M.opening)for(const ln of shLines(g,null,M.opening,room,38,700)){for(const t of ln)shText(g,t.t,P+t.x,y+38,38,700,M.accent||SHARE_SOFT);y+=48;}
   y+=14;const cw=(room-24)/2,ch=164;
   [['w',P],['b',P+cw+24]].forEach(([sd,x])=>{g.fillStyle='rgba(255,255,255,.07)';shRound(g,x,y,cw,ch,22);g.fill();g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;g.stroke();
-    shSide(g,sd,x+24,y+27,30);shText(g,shClip(g,M.names?M.names[sd]:(sd==='w'?'White':'Black'),cw-48-44,38,700),x+24+44,y+54,38,700,SHARE_SOFT);   /* the side, or its player's name when he added names */
+    shSide(g,sd,x+24,y+27,30);shText(g,sd==='w'?'White':'Black',x+24+44,y+54,38,700,SHARE_SOFT);
     const aw=shWidth(g,'accuracy',SHARE_FS,500);let np=84;while(np>56&&shWidth(g,M.acc[sd],np,900)+16+aw>cw-48)np-=2;   /* the figure as large as leaves the word its room beside it */
     shText(g,M.acc[sd],x+24,y+ch-28,np,900,'#fff');shText(g,'accuracy',x+24+shWidth(g,M.acc[sd],np,900)+16,y+ch-28,SHARE_FS,500,SHARE_DIM);});
   y+=ch+22;const n=M.counts.length;let rh=50,gh=fy-24-y-22-n*rh;if(gh<110){rh=44;gh=fy-24-y-22-n*rh;}gh=Math.max(60,Math.min(200,gh));
