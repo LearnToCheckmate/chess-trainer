@@ -12,7 +12,7 @@
 'use strict';
 const ME='sam_rivers',START=300;
 const GAMES={
- legal:   {side:'b',at:9, best:'d6e5',sans:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 h6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',took:[1,2.4,2,5,3,25,4,15,7,3.2,2,4,3],cp:{0:30,8:170,10:99800,11:99900}},   // mate in two, then in one
+ legal:   {side:'b',at:9, best:'d6e5',sans:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 h6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',took:[1,2.4,2,5,3,37,4,3,7,3.2,2,4,3],cp:{0:30,8:170,10:99800,11:99900}},   // mate in two, then in one; 4...h6 is a good move that took 3 seconds too
  englund: {side:'w',at:10,best:'b1c3',sans:'d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#',took:[2,1,3,2,20,4,15,3,30,2,5.1,6,8,2,3,4],cp:{0:30,9:150,11:-700,15:-99900}},
  scholar: {side:'b',at:5, best:'g7g6',sans:'e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#',took:[1,2,2,3,4,1.8,3],cp:{0:30,6:99900}},
  fool:    {side:'w',at:2, best:'e2e4',sans:'f3 e5 g4 Qh4#',took:[1.8,3,2.6,5],cp:{0:20,1:-60,3:-99900}},
