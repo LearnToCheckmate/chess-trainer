@@ -4082,6 +4082,12 @@ As a player who learns the endgames one after the other, I go from the easy mate
 - The seven gambits' first cards and More sheets have a plan of one or two sentences. (TC-LS38a, TC-LS38g)
 - A plan says only what its board shows. (TC-LS38h)
 
+### US-R417 No screen of mine stops because the app uses a name that is not there
+*Added in batch 18 (#557, builder seat B5), the lead's order of 24 Dec 2026. The box "We have a new home" (WB4) used the name of a shadow that was defined inside another part of the app. The bundler built it without a word, no test had opened the box in a browser, and showing it would have stopped the whole app on the day of the move to the new address.*
+As a player I open any box or screen, also one that is shown for the first time, and the app does not stop.
+- Every name the app uses is defined in it, or is one of the language's or the browser's own, named one by one. (TC-UN1a, TC-UN1b, TC-UN1c)
+- The same holds for the page's own scripts, the lessons and the part that works with no network. (TC-UN1d, TC-UN1e)
+
 ### US-R374 One name for one thing, and words a newcomer knows
 *Added in batch 18 (#557, builder seat B8), jobs/one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23 (HM21), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words: findings B4-03, B4-04, B4-07, B4-08, B4-11 and B4-13, and its table of 120 exact word changes, each checked by a second agent), his "Go" on that audit in chat about 2:30pm ET, and his answer A to question 291 at 4:44pm ET that day: the app says clean run in place of bank a day and flawless, and tier becomes level on the coach's plan. One thing went by two to five names, a number of the puzzle's or the computer's read as the player's own, lessons spoke a private language, and two messages were not true. The lead's word of 24 Dec: a game's More sheet says Review this game during the game too, because Analyze is the name of the free board only. The orchestrator's word: a card of the mistakes drill finished after Show move has no party popper.*
 As somebody new to chess, I understand every word I meet, and a thing I have learned the name of has that name everywhere.
