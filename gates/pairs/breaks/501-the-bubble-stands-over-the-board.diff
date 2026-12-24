@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index eed56f68..bc0acfb9 100644
+index 927ff93..3eae548 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14169,5 +14169,5 @@ function AppMain(){
-   useLayoutEffect(()=>{if(!revGradeOpen)return;try{const sh=gradeRef.current,bd=boardRef.current,row=document.querySelector('[data-ct="rev-toolbar"] [data-ct="rev-row1"]');if(!sh||!bd)return;
-     const r=sh.getBoundingClientRect(),br=bd.getBoundingClientRect(),foot=(row?row.getBoundingClientRect().top:window.innerHeight)-4;
--    const top=Math.ceil((br.bottom+WHY_TAIL)*2-0.02)/2,room=Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
-+    const top=Math.ceil((br.bottom+WHY_TAIL-30)*2-0.02)/2,room=Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
+@@ -16341,3 +16341,3 @@ function AppMain(){
+     const ev=padUp?document.querySelector('[data-ct="eval-bar-h"]'):null,hd=padUp?document.querySelector('[data-ct="rev-head"]'):null,edge=ev&&ev.getBoundingClientRect().height>1?ev.getBoundingClientRect().top:br.top;
+-    const top=padUp?Math.ceil((window.innerHeight-edge+WHY_TAIL)*2)/2:Math.ceil((br.bottom+WHY_TAIL)*2-0.02)/2,room=padUp?Math.max(0,Math.floor(edge-WHY_TAIL-(hd?hd.getBoundingClientRect().bottom:0)-2)):Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
++    const top=padUp?Math.ceil((window.innerHeight-edge+WHY_TAIL)*2)/2:Math.ceil((br.bottom+WHY_TAIL-30)*2-0.02)/2,room=padUp?Math.max(0,Math.floor(edge-WHY_TAIL-(hd?hd.getBoundingClientRect().bottom:0)-2)):Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
      const mv=review&&review.plies[ply-1]&&review.plies[ply-1].move;const tail=mv?Math.round(Math.max(20,Math.min(r.width-20,br.left+((flip?7-mv.tc:mv.tc)+0.5)*br.width/8-r.left))*2)/2:20;
-     if(gradeFit.top==null||Math.abs(top-gradeFit.top)>=0.5||Math.abs(room-gradeFit.room)>=1||tail!==gradeFit.tail||more!==gradeFit.more)setGradeFit({top,room,tail,more});

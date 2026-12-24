@@ -43,7 +43,7 @@ L.run(async()=>{
  if(ONLY.includes('server')){
   // ── SERVER ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const orig=Module._load;const lim=new Map();let H=null,ex=null;
-  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f}) /* #555 B2 job 51: index.js defines reviewRun on a Firestore write */,
+  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f}) /* #555 B2 job 51: index.js defines reviewRun on a Firestore write */,onSchedule:(o,f)=>({opts:o,fn:f}) /* ON7: and alertStreak on the clock */,
     HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:()=>({value:()=>''}),info(){},warn(){},error(){}};
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),
       // batch 18 SC7: askWhy answers for an account that has said yes and reads users/{uid} for it, so every account this half calls with has (ask18 true), the count

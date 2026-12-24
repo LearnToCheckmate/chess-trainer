@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index ac6ac9c..e2ee88f 100644
+--- a/index.html
++++ b/index.html
+@@ -642,7 +642,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         try{ await setDoc(ref,{by:u.uid,who:who,name:String(name||'Player').slice(0,80),at:Date.now()}); }
+         catch(e){ err=e; if(e&&e.code==='permission-denied'){ try{ if((await getDoc(ref)).exists()) err=null; }catch(e2){} } }   /* a block that is there already is an update, which the rules refuse: it is there, and that is what was wanted */
+         /* what joins the two goes, on both sides, also where the block itself could not be written */
+-        try{ const [fr,rq]=await Promise.all([_frAll(u.uid),_rqAll(u.uid)]);
++        try{ const [fr,rq]=[[],[]];
+           await Promise.all(fr.filter(function(x){ return x.uid===who; }).map(function(x){ return _frDrop('friends',x.id); }).concat(rq.filter(function(x){ return x.from===who||x.to===who; }).map(function(x){ return _frDrop('friendReqs',x.id); }))); }catch(e){}
+         if(err) throw err; };
+       C._blockEnd=async function(who){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'blocks',u.uid+'_'+String(who||''))); };

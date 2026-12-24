@@ -58,8 +58,8 @@ const words=()=>{L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const mine=
   let read=0,look=0,kinds=0;const off=[],untrue=[];let same=0,said=0,eng=0;const bad=[],badE=[];
   for(const p of mine){let g;try{g=E.fromFEN(p.fen);}catch(e){continue;}const h=(()=>{try{return E.pzText(p).hint;}catch(e){return 'THREW '+e.message;}})();read++;
     {const m=E.findMoveBySAN(g,p.sol[0]);const S=p.sol[0],a=cells(p.fen),W=/ w /.test(p.fen),g2=E.makeMove(g,m),b=cells(E.toFEN(g2)),F=ix(E.rc2sq(m.fr,m.fc)),T=ix(E.rc2sq(m.tr,m.tc));const check=/[+#]$/.test(S),cap=!!a[T]||(a[F].toLowerCase()==='p'&&F%8!==T%8),mover=NM[a[F].toLowerCase()],took=a[T]?NM[a[T].toLowerCase()]:cap?'pawn':null,inChk=E.isInCheck(g.board,g.turn);let x;
-      if((x=/Your (\w+) on ([a-h][1-8]) is attacked(?: by the \w+ on [a-h][1-8])?\. Look after it\.$/.exec(h))){look++;const Q=ix(x[2]);
-        const why=!(a[Q]&&white(a[Q])===W&&NM[a[Q].toLowerCase()]===x[1])?'no such piece there':check?'the answer is a check':cap?'the answer takes a '+took:inChk?'he is in check':(F!==Q&&!attacks(b,T,Q))?'the answer does not touch it':'';if(why)off.push(p.id+' '+S+': "'+h+'" - '+why);}
+      if((x=/Your (\w+) on ([a-h][1-8]) is attacked(?: by the \w+ on ([a-h][1-8]))?\. Look after it\.$/.exec(h))){look++;const Q=ix(x[2]),A=x[3]?ix(x[3]):-1;   /* batch 18 PZ21: a piece put in the attacker's way looks after it too */
+        const why=!(a[Q]&&white(a[Q])===W&&NM[a[Q].toLowerCase()]===x[1])?'no such piece there':check?'the answer is a check':cap?'the answer takes a '+took:inChk?'he is in check':(F!==Q&&!attacks(b,T,Q)&&!(A>=0&&attacks(a,A,Q)&&!attacks(b,A,Q)))?'the answer does not touch it':'';if(why)off.push(p.id+' '+S+': "'+h+'" - '+why);}
       const hh=h.replace(/^It is mate in \d+\. /,'');let k=true;
       if(/^Start with a check\.$/.test(hh)){if(!check)untrue.push(p.id+' '+S+' "'+h+'"');}
       else if((x=/^A check works here, even though it gives up your (\w+)\.$/.exec(hh))){if(!check||x[1]!==mover||!E.getLegal(g2).some(r=>r.tr===m.tr&&r.tc===m.tc))untrue.push(p.id+' '+S+' "'+h+'"');}

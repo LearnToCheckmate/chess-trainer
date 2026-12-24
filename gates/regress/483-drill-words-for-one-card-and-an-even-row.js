@@ -20,7 +20,7 @@
 //  TC-DR8h a card that ends in mate: Play ('Show the mate in N') is in that second place, and the place is filled by the faded Show until the line is ready.
 //  TC-DR8i a Brilliant with a stored line keeps its six even places.
 //  TC-DR8j the board and the row do not move from the unsolved card to the end card; zero app errors.
-// SIZES: kunal761 (his phone), se (320x568, the short end card), w812h375 (a phone sideways, insets 0,21,47,47), w1280h800 (a laptop: Previous and Next card are in the row too).
+// SIZES: kunal761 (his phone), se (320x568, the short end card), w812h375 (a phone sideways, insets 0,21,47,47), w1280h800 (a laptop: Previous and Next card were in the row too, six in all, until batch 18 LY39 gave them the row under it as on a phone).
 // KNOW ITS LIMIT: headless DejaVu, not his fonts (wider than his phone's, so a line that fits here fits there).
 // CT_G483_BLOCKS=<words,one,mate,lib> and CT_G483_GEOS=<a,b> narrow the run (a scoped run is never the whole gate).
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=68 red=13 scope=trial:86556c020827 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23.json, break one-card-reads-as-many: a run of one card ends 'That's all 1 of your mistakes: you fixed 0 of 1.' again, as the audit read it - red: TC-DR8a, TC-DR8c, TC-DR8d; the real code (bundle 473a96875440) 68 of 68 in the same run
@@ -77,7 +77,7 @@ L.run(async()=>{
       L.say(whole(m),g+'TC-DR8e and that card is whole ('+(m&&m.lines)+' line(s), none cut), over no part of the board, its two buttons 44 tall and under their own centres',m);
       await go(b);await b.move('d1','d5',900);await b.settle(900);const s=await Z.said(b);const r1=await b.page.evaluate(ROW);await bd();if(geo==='kunal761'||geo==='w812h375')await b.shot('dr8-solved-row-'+geo);
       const N=r0?r0.bt.length:0;const nm=['Analyze this position on the review board','Show move','Reset','Flip'];
-      L.say(!!s&&/^🎉/u.test(s.t)&&even(r0)&&N===(geo==='w1280h800'?6:4),g+'TC-DR8f DENOMINATOR the card is solved ("'+(s&&s.t.slice(0,50))+'") and before the solve its row had '+N+' even places: '+names(r0),r0);
+      L.say(!!s&&/^🎉/u.test(s.t)&&even(r0)&&N===4,g+'TC-DR8f DENOMINATOR the card is solved ("'+(s&&s.t.slice(0,50))+'") and before the solve its row had '+N+' even places: '+names(r0),r0);
       L.say(even(r1)&&samePlaces(r0,r1),g+'TC-DR8f solved, the row keeps '+N+' filled places where they were, the gaps '+(r1&&r1.gaps.join(', '))+': '+names(r1),r1);
       L.say(!!r1&&nm.every((x,i)=>r1.bt[i]&&r1.bt[i].n===x)&&r1.bt[1].off&&r1.bt[1].fade<=0.5&&[0,2,3].every(i=>!r1.bt[i].off&&r1.bt[i].hit),g+'TC-DR8f they are Analyze, Show (switched off and faded), Reset and Flip',r1&&r1.bt);
       await Z.sayClose(b);await b.settle(400);const r2=await b.page.evaluate(ROW);const eye=r2&&r2.bt.find(x=>x.n==='Show the explanation');let s2=null;if(eye){await b.page.mouse.click((eye.l+eye.r)/2,eye.t+eye.h/2);await b.settle(500);s2=await Z.said(b);}

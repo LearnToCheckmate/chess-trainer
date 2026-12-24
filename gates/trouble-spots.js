@@ -1,8 +1,8 @@
 // gates/trouble-spots.js - #557 DR12 (batch 18, B13; jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23): THE TROUBLE SPOTS OF ANY PGN FILE, BY THE APP'S OWN CODE AND
 // WITHOUT A BROWSER. Report only: no gate, it asserts nothing, and it writes nothing into the repository.
 //
-// WHY: the test of the job is his own games (question 293: his Colle against ...g6, 20 games; as Black against 3.Bb5 when White takes on c6 and then on e5, 7; 1.d4 e5 2.dxe5, 23), and
-// his games are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
+// WHY: the test of the job is his own games (question 293: his Colle against ...g6; as Black against 3.Bb5 when White takes on c6 and then on e5; 1.d4 e5 2.dxe5), and
+// his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
 // USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--top <n>] [--games]
@@ -63,7 +63,7 @@ const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 
   const reads={},row=new Map(rows.map(r=>[r.k,r])),print=(F,title)=>{
     console.log('\n'+title);for(const s of ['w','b'])console.log('usual with '+(s==='w'?'White':'Black')+': '+tell(F.usual[s])+', '+F.usual[s].score.toFixed(1)+' in 100');
-    F.spots.forEach((s,i)=>{const k=E.spotSlip(s.rows,reads,OPENINGS);console.log('SPOT '+(i+1)+': '+s.name+' ('+(s.side==='w'?'White':'Black')+'): '+tell(s)+'; '+s.under.toFixed(1)+' under his usual'+(k.read?'; after move 10 '+f2(k.a)+' and after move 20 '+f2(k.b)+' (the middle game, from his side), level or better after move 10 in '+k.ok+' of '+k.of+(k.miss?'; '+k.miss.san+' missed '+k.miss.times+' times in '+k.miss.games.length+' games'+(k.miss.on?', '+k.miss.ons[k.miss.on]+' of them with '+k.miss.on:''):''):''));
+    F.spots.forEach((s,i)=>{const k=E.spotSlip(s.rows,reads,OPENINGS);console.log('SPOT '+(i+1)+': '+s.name+' ('+(s.side==='w'?'White':'Black')+'): '+tell(s)+'; '+s.under.toFixed(1)+' under his usual'+(k.read?'; after move 10 '+f2(k.a)+' and after move 20 '+f2(k.b)+' (the middle game, from his side), level or better after move 10 in '+k.ok+' of '+k.of+(k.miss?'; '+k.miss.san+' missed '+k.miss.times+' times by 0.7 or more in '+k.miss.games.length+' games, '+(k.miss.loss/100).toFixed(1)+' pawns together'+(k.miss.on?', '+k.miss.ons[k.miss.on]+' of them with '+k.miss.on:''):''):''));
       const l=E.spotLine(k);if(l)console.log('        "'+l+'"');
       if(a.includes('--games'))for(const r of s.rows){const x=reads[r.k];console.log('        '+r.k+' '+new Date(r.at).toISOString().slice(0,10)+' '+r.res+(x?' after 10 '+f2(x.a)+(x.m?', after 20 '+f2(x.b)+'; missed '+x.m.map(q=>(Math.floor(q[0]/2)+1)+'.'+q[3]+(q[4]?' ('+q[4]+')':'')+' '+(q[2]/100).toFixed(1)).join(', '):''):'')+' | '+r.sans.slice(0,16).join(' '));}});
     const top=+(val('--top')||15);console.log('the '+Math.min(top,F.groups.length)+' strongest of '+F.groups.length+' groups (* meets the rule for a spot; cost: what the order goes by):');

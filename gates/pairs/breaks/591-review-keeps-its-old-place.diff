@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 927ff93d..7a7c7428 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12105,7 +12105,7 @@ function AppMain(){
+      mockup claude/agents/shots/550-65-mock-B-375x761.png): THE STREAMLINED REVIEW on a phone - a header (back, Game Review, more), the eval
+      bar ABOVE an edge-to-edge board, the move strip straight under the board, the move's explanation, and a bottom toolbar of
+      Back, Analyze, Key move and Forward. revStream names that view; the eval bar's beside/above setting still governs every other screen. */
+-  const revStream=inReview&&revCompact&&!wide&&(vp.w<600||padUp);   /* A3-9 kept this to phones; batch 18 LY37 (his A on question 282, his word on 232): an upright iPad has the phone's Review too - its own top row (Back, the title, More, the menu), the graph and the moves over the opponent's bar, the board where every board starts, the buttons at the foot. It was the furthest off: Back and More in the opponent's bar and the board at 78 */
++  const revStream=inReview&&revCompact&&!wide&&(vp.w<600);   /* A3-9 kept this to phones; batch 18 LY37 (his A on question 282, his word on 232): an upright iPad has the phone's Review too - its own top row (Back, the title, More, the menu), the graph and the moves over the opponent's bar, the board where every board starts, the buttons at the foot. It was the furthest off: Back and More in the opponent's bar and the board at 78 */
+   /* batch 13, jobs/short-upright-boards-sized-to-height-2026-11-12 (FB-07, Kunal 17 Nov 2026: "Yes, full width" - "the rows under it giving
+      way instead") and jobs/every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19: IN THE UPRIGHT REVIEW THE ROWS GIVE WAY
+      BEFORE THE BOARD NARROWS. revFit picks the first of these that leaves the board the full width, counted on the height the insets
