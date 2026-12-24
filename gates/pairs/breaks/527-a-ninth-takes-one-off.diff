@@ -1,9 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index cef2b1f..5a7bef1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9192,5 +9192,5 @@
-   const [acctOut,setAcctOut]=useState(()=>acctOutLoad());
+@@ -9385,3 +9385,3 @@ function AppMain(){
    const acctOutPut=(ids)=>{try{if(ids.length)localStorage.setItem('ct_acctout',JSON.stringify(ids));else localStorage.removeItem('ct_acctout');}catch(e){}};
 -  const acctNoRoom=(id,opt)=>{if(ACCT_UNREAD||(opt&&opt.sync))return false;const L=acctListed();if(L.length<ACCT_MAX||L.indexOf(id)>=0)return false;if(!opt||(!opt.quiet&&!opt.auto))setAcctFull(id);return true;};
 +  const acctNoRoom=(id,opt)=>{if(true/* BREAK: a ninth name is fetched, and another account goes for it */||ACCT_UNREAD||(opt&&opt.sync))return false;const L=acctListed();if(L.length<ACCT_MAX||L.indexOf(id)>=0)return false;if(!opt||(!opt.quiet&&!opt.auto))setAcctFull(id);return true;};
    const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
-   const acctWaitPut=(id,m,b,d)=>{acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};

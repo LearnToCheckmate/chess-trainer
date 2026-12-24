@@ -1,0 +1,13 @@
+diff --git a/functions/index.js b/functions/index.js
+index b7a49ad0..666f8d3c 100644
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -251,8 +251,4 @@ exports.scanBoard = onCall(
+       throw new HttpsError("unauthenticated", "unauthenticated");
+     }
+-    // batch 18 SC4: the owner's account only, before anything is read, counted or sent (see isOwner above)
+-    if (!(await isOwner(req.auth.uid))) {
+-      throw new HttpsError("permission-denied", OWNER_ONLY.scan);
+-    }
+     // #550 SEC-12: one signed-in account may make at most SCAN_PER_DAY scans a day (each is a paid Gemini call). The client reads every
+     // photo twice (as shot and turned 180 degrees), so one photo is two calls. App Check is NOT enforced here yet: the client does not

@@ -23,6 +23,9 @@
 //  TC-TS7i ... and the card wrote nothing over the kept place while it ran.
 //  TC-TS7j a kept place that does not read, or is past the end, opens motif 1 and idea 1 with no error. TC-TS7k zero app errors.
 // CT_G462_GEOS=kunal761,se,side-ins and CT_G462_BLOCKS=place,solved,gallery,broken narrow a run (a subset is never the whole gate); CT_G462_SHOTS=<dir> also writes a picture of each place.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=4 red=1 scope=trial:23dbaf915e67 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23--a-gallery-card.json, break a-gallery-card-moves-his-place: the page does not know a card opened it: it opens where he left off, the card's captions are wrong, and the card's own steps write over his place - red: TC-TS7h; the real code (bundle e8c6dd7177c9) 4 of 4 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=31 red=21 scope=trial:5c60b7dc2771 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23.json, break the-place-is-not-kept: the tree before: nothing is kept, so the page opens on motif 1 and idea 1 after Back and after a reload - red: TC-TS7b, TC-TS7c, TC-TS7d, TC-TS7e, TC-TS7f, TC-TS7g; the real code (bundle eba1c5bfcaa4) 31 of 31 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=31 red=9 scope=trial:6ae61571484d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23.json, break a-solved-motif-opens-again: the page opens on the motif he left on even when it is solved, instead of the next one that is not - red: TC-TS7e, TC-TS7f; the real code (bundle eba1c5bfcaa4) 31 of 31 in the same run
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs');
 const {tapName,shots,launch,foldLesson}=require('../drive/bubble');
 const INS='0,21,47,47';

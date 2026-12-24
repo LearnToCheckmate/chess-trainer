@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by store/icon.js from the app's icon. Change it there, then: node store/icon.js write -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M59.56,39.71Q65.19,42.08,65.19,47.47Q65.19,50,63.89,52.09Q62.58,54.17,60.62,54.82Q66.26,57.68,68.87,61.77Q71.48,65.85,71.48,72.96Q71.48,75.82,71.4,76.8L36.52,76.8Q36.43,75.82,36.43,72.96Q36.43,65.93,39.09,61.77Q41.75,57.6,47.38,54.82Q45.34,54.17,44.03,52.13Q42.73,50.08,42.73,47.47Q42.73,42,48.36,39.71Q46.89,37.26,46.89,35.05Q46.89,32.36,49.02,30.56Q51.14,28.76,54,28.76Q56.86,28.76,58.9,30.56Q60.94,32.36,60.94,35.05Q60.94,37.42,59.56,39.71Z" />
+</vector>
