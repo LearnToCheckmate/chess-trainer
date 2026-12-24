@@ -2039,7 +2039,7 @@ As a player at the end of a lesson, or in one of its side lines, I can see what 
 - Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R338 The coach's Run button starts the lesson it names
 *Added in batch 18 (#557, builder seat B11), jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23. LS27: found by the lessons reader of the final read, 23 Dec 2026; the fault was live.*
-As a player with a Mastery plan, I tap Run beside a lesson and practise it at once.
+As a player with a Mastery plan, I tap Practice beside a lesson and practise it at once. *(HM21: the button read Run. HM22, US-R394: a line I have never had open shows its moves first, and its button reads Learn.)*
 - A Black opening opens with White's first move played and my move asked for, and runs to its end. (TC-LS27-01)
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
 - From a game in progress the lesson opens too, and the game is still there afterwards: by the coach line where Home has room for it beside the game's row, by the bottom row's Coach button where it has not (Kunal's pick A on question 306, 24 Dec 2026: only there, 44 tall, Home no taller, nothing else moved, and held sideways in the same row). (TC-LS27-04)
@@ -3509,6 +3509,17 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 - Whatever I had solved is still solved, and the rank I had is still mine. (TC-PZ24g, TC-PZ24k, TC-PZ24l)
 - For a new player each puzzle counts in the rank it stands in, and in no other. (TC-PZ24f, TC-PZ24h)
 - The tenth solve opens the next rank, as before. (TC-PZ24j)
+### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
+*Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
+As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.
+- The coach's pick is the first lesson I have not learned of a short list for my level: checkmates first for a beginner, sound openings from 1000, gambits from 1500. It stays until I have learned it. With my list done the next level's comes, then the ones before. (TC-HM22b, TC-HM22c, TC-HM22e)
+- The plan counts lines, because every line of a lesson counts: "0/5 learned at this level, 3 of 15 lines", and on each lesson "3 of 4 lines learned". (TC-HM22f)
+- A lesson keeps its button while a line of it is left, also after one of them today. (TC-HM22f, TC-HM22h)
+- A line I have never had open shows its moves first (the button reads Learn); one I have seen asks me for them (Practice). (TC-HM22f, TC-HM22h, TC-HM22i)
+- With every line of all five lessons played clean the level is complete, and not before. (TC-HM22f, TC-HM22i)
+- When I let the app choose my lessons I get five sound openings, not gambits. (TC-HM22d, TC-HM22j)
+- When my three free looks are used, the app says what is locked, and that Coach mode in New game and my reviews stay free. (TC-HM22k)
+- New game says in one line what Coach mode does, where the phone has the room for it; everything stays on the screen. (TC-HM22l, TC-HM22m)
 ### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
 *Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
