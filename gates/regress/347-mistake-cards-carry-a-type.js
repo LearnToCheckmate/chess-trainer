@@ -20,7 +20,7 @@
 //  TC-R555mt2 every captured card carries typeV 1 and a type on the list.
 //  TC-R555mt3 each card's type is what the shipped mistakeType gives for its fen and better move in node (the rule old cards are typed by).
 //  TC-R555mt4 THE TYPE AGREES WITH THE CARD'S OWN HINT, which mistakeHint wrote when the card was captured (with the engine lines mistakeType
-//             does not read): where the hint's words name a kind - 'Stop that first', 'Move it out', 'Look after it' (defence); mate (mate);
+//             does not read): where the hint's words name a kind - 'Stop that first', 'Move it away', 'Look after it' (defence); mate (mate);
 //             'at once', 'also hits' (fork); 'safe check' (check); 'pin their' (pin); 'can be taken', 'short of defenders', 'can be attacked'
 //             (material) - the card's type is that kind. Read from the WORDS the player is shown, in that order, not from the code, so a type
 //             rule that stops following the reading goes red (mt3 cannot: node runs the same function). A hint naming no kind is not held.
@@ -49,7 +49,7 @@ async function review(b,fx){await RV.toList(b);
   const rows=b.page.locator('[data-ct="game-row"]');await rows.nth(0).scrollIntoViewIfNeeded();await rows.nth(0).click();
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(900);
   return b.page.evaluate(()=>{const rv=window.__ctReview;return {path:rv&&rv.engine&&rv.engine.path,plies:rv&&rv.plies?rv.plies.length:-1};});}
-const HINT_KIND=[[/^You are in check\. (Find|Put)/,'defense'],[/gives check, and the/,'fork'],[/gives check\.$/,'check']/* PZ21 */,[/Stop that first|Move it out|Look after it/,'defense'],[/\bmate\b|ends the game/i,'mate'],[/ at once|also hits/,'fork'],[/safe check/,'check'],[/pin their/,'pin'],[/can be taken|short of defenders|can be attacked/,'material']];
+const HINT_KIND=[[/^You are in check\. (Find|Put)/,'defense'],[/gives check, and the/,'fork'],[/gives check\.$/,'check']/* PZ21 */,[/Stop that first|Move it away|Look after it/,'defense'],[/\bmate\b|ends the game/i,'mate'],[/ at once|also hits/,'fork'],[/safe check/,'check'],[/pin their/,'pin'],[/can be taken|short of defenders|can be attacked/,'material']];
 const hintKind=(h)=>{for(const [re,k] of HINT_KIND)if(re.test(String(h||'')))return k;return null;};
 L.run(async()=>{
   L.note('chess.jsx read through engine-extract: md5 '+E.SOURCE_MD5);

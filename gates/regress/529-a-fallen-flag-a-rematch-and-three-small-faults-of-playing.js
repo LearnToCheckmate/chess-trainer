@@ -76,7 +76,7 @@ const wrote=(b)=>b.page.evaluate(()=>window.__vc.pushes.map(p=>{const {at,...d}=
 const pieceAt=(b,sq)=>b.page.evaluate((sq)=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;const kids=[...g.children].slice(0,64);
   const flip=/h/.test(kids[56].innerText||'');let r=8-(+sq[1]),c='abcdefgh'.indexOf(sq[0]);if(flip){r=7-r;c=7-c;}return !!kids[r*8+c].querySelector('img');},sq);
 const card=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>d.children.length===0&&/^(You lost|You won!|Draw|Draw agreed)$/.test((d.innerText||'').trim())&&d.getBoundingClientRect().width>0)[0];const s=e&&e.nextElementSibling;return e?((e.innerText||'').trim()+(s?' '+(s.innerText||'').trim():'')):null;});
-async function join(name,cfg,store){const b=await L.launch({geo:FULL,name:'g529-'+name,store:store||{}});await b.ctx.addInitScript(STUB,cfg);await b.open('index.html?g=ABCDE');const ok=await b.page.waitForSelector('[data-ct="vc-start"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);await b.settle(300);return {b,ok};}
+async function join(name,cfg,store){const b=await L.launch({geo:FULL,name:'g529-'+name,store:store||{}});await b.ctx.addInitScript(STUB,cfg);await b.open('index.html?g=ABCDE');const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);/* the sign of a joined game: Video call until ON8 (#557), which a stranger has not */await b.settle(300);return {b,ok};}
 const end=(d)=>d?{result:d.result,status:d.status,endBy:d.endBy}:null;
 async function lateMoves(){
   let mine=null;

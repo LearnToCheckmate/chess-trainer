@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index e827c727..ccb8f6ca 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14764,6 +14764,6 @@ function AppMain(){
+      23 Dec, seen on B14's pictures): that room is the side strip where a phone has one (47 on his, held sideways) and 12 where it has none, on both sides, as the two buttons keep out
+      of the strip themselves - Home kept only the 12, so on his phone the game's row and its clock ran 41 under the account button, and its cards began in the strip at the left */
+-  const _sideL='max(12px,env(safe-area-inset-left,0px))',_sideR='max(12px,env(safe-area-inset-right,0px))';
+-  const _sideTop=hSide?('calc('+(TOP_EDGE+2*TOP_SZ+8+8)+'px + env(safe-area-inset-right,0px) - '+_sideR+')'):0;
++  const _sideL='12px',_sideR='12px';
++  const _sideTop=hSide?(TOP_EDGE+2*TOP_SZ+8+8-12):0;
+   const hbig=hb&&!hLand&&!hSide&&!homeFit.compact;
+   const _hcF=!hbig&&!hLand;   // #550 AUD-H01: phone Home's compact footer (one 44pt row)

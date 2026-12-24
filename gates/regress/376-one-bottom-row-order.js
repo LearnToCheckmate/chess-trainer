@@ -55,7 +55,7 @@ L.run(async()=>{
   for(const geo of GEOS)for(const [nm,go,row,wide,narrow] of SC){if(ONLY.length&&!ONLY.includes(nm))continue;const T=geo+' '+nm+': ';
     const opts=geo==='app'?L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g376-'+nm,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})})):{geo,name:'g376-'+geo+'-'+nm,store:{ct_pool:'3'}};
     const b=await L.launch(opts);let m=null,err=null;
-    try{if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000});await b.open('index.html?g=ABCDE');await b.settle(4000);}else await go(b);await b.settle(1500);m=await b.page.evaluate(READ,row);}catch(e){err=String(e).slice(0,160);}
+    try{if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000,friend:true});await b.open('index.html?g=ABCDE');await b.settle(4000);}else await go(b);await b.settle(1500);m=await b.page.evaluate(READ,row);}catch(e){err=String(e).slice(0,160);}
     const ok=!err&&!!m&&m.btns.length>0;
     L.say(ok,T+'TC-R556br1 PRECONDITION the screen was reached and its row ('+row+') holds '+(m?m.btns.length:0)+' buttons'+(err?' ('+err+')':''),m&&m.btns);
     if(!ok){await b.browser.close();continue;}

@@ -4,6 +4,7 @@
 //
 //   CT_APP=<bundle> node store/forms/draw.js            all seven, under a minute
 //   CT_APP=<bundle> node store/forms/draw.js friends,nearby   some of them
+//   DRAW THEM ALL AGAIN ON THE LAST TREE BEFORE THE APP GOES TO A STORE, and look at each: a screen that changed since is wrong here and nothing else says so.
 // batch 18 SC4: scanning a board and Ask why are drawn for the developer's own account alone, so no reviewer can reach them and they have no picture here any more.
 //
 // The real app at 375x761, signed in on a stand-in for the cloud: no live service is asked for anything. Robin, Alex, Sam and Noor are invented, and so is the address.
@@ -19,6 +20,7 @@ const STUB=()=>{
   const base={ready:true,user:me,onAuth(cb){return later(cb,me);},load:async()=>acct&&JSON.parse(JSON.stringify(acct)),save:async(d)=>{acct=Object.assign({},acct||{},JSON.parse(JSON.stringify(d||{})));},proWatch(cb){return later(cb,false);},_emit(){},
     gameJoin:async()=>({id:'g1',color:'b'}),gameWatch(id,cb){watchers.push(cb);setTimeout(deliver,30);return ()=>{};},gamePush:async()=>true,gameList:async()=>[],gameLeave(){},mmCancel(){},
     friendId(){return 'u-me';},friendsWatch(cb){return later(cb,{incoming:[],friends:[{id:'f1',uid:'u-alex',name:'Alex',at:1},{id:'f2',uid:'u-sam',name:'Sam',at:2},{id:'f3',uid:'u-noor',name:'Noor',at:3}]});},
+    blocksWatch(cb){return later(cb,[]);},   /* ON8: he has blocked nobody */
     handleMine:async()=>'robin_r',handlesOf:async()=>({'u-alex':'alex_plays','u-sam':'samknight','u-noor':'noor64'}),handleClaim:async(h)=>h,
     nearbyJoin:async()=>true,nearbyLeave:async()=>{},nearbyList(g,cb){return later(cb,[{uid:'u-sam',name:'Sam',geo:g,at:now-36e5},{uid:'u-noor',name:'Noor',geo:g,at:now-864e5}]);},
     tourList(cb){return later(cb,[{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+36e5,status:'upcoming',host:'u-alex',players:[{uid:'u-alex',name:'Alex'},{uid:'u-sam',name:'Sam'},{uid:'u-me',name:'Robin'}]},{id:'t2',name:'Sunday knockout',format:'knockout',tc:{init:600,inc:0},startAt:now+2*864e5,status:'upcoming',host:'u-noor',players:[{uid:'u-noor',name:'Noor'},{uid:'u-alex',name:'Alex'}]}]);},tourWatch(){return ()=>{};},

@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78e7649..b7d758b 100644
+index a28ae5c..d4c833f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10358,5 +10358,5 @@ function AppMain(){
-     /* LS19: and from a lesson there is nothing to review - its line is the book's - so its board opens at once (analyseLesson), with its own way back */
-     if(mode==='learn'&&openIdx!==null&&LIB[openIdx]){analyseLesson();return;}
--    const _kid=(mode==='play'&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
-+    const _kid=(mode==='play'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
-     importGame(s,{keptId:_kid,switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
-   /* #430: THESE FLASH LABELS NOW HAVE A WIDTH BUDGET, which they did not before. The chip renames itself in
+@@ -14609,3 +14609,3 @@ function AppMain(){
+   const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;const _og=opponent==='online'?onlineGameRef.current:null,_t=(_og&&onlinePgn(_og))||_p.pgn,_ov=_gameOver||!!(_og&&_og.result),_hr=_ov?hereFind(_t):null;
+-    const _kid=(!_ov&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;setPgnText(pgnPublic(_t));
++    const _kid=(!_ov&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;setPgnText(pgnPublic(_t));
+     importGame(_t,{userColor:_p.uc,...(_hr?{key:'pg:'+_hr.id}:_ov?{played:_og?'o':opponent==='computer'?'c':'p'}:null),...(_kid?{keptId:_kid}:null),switchTo:()=>{setPlaySetup(false);setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};

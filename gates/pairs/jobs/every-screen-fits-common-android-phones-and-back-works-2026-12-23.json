@@ -1,0 +1,58 @@
+{
+ "job": "every-screen-fits-common-android-phones-and-back-works-2026-12-23",
+ "about": "WB6 (batch 18, seat B5): the app on the common Android pages. Three parts of gate 515 are asked here, each of the part it belongs to: a game on the twelve pages (the walk), Back from three lists and sheets, and the address that names a screen. The other forty odd screens of the walk and the other sheets of Back are the gate's own whole run, not graded here: they would take four to five minutes a cell. The page sizes are what Chrome leaves of 360x640, 360x800, 384x854, 412x915, 673x841 and 800x1280, upright and held sideways, read from Android's and Chromium's own dimension files (gates/lib.js). NOT covered: a real phone, Android's own Back gesture, and a store's shell without the address bar.",
+ "gate": "gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js",
+ "checks": [
+  "TC-WB6[b-l] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a-game-on-the-twelve-pages",
+   "env": {
+    "CT_G515_BLOCKS": "W",
+    "CT_G515_ONLY": "^a game$"
+   }
+  },
+  {
+   "name": "back-from-a-list",
+   "env": {
+    "CT_G515_BLOCKS": "B",
+    "CT_G515_ONLY": "^(the list of motifs|Look and feel|the game's More)$"
+   }
+  },
+  {
+   "name": "the-address-that-names-a-screen",
+   "env": {
+    "CT_G515_BLOCKS": "O"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-low-game-keeps-its-tall-column",
+   "patch": "breaks/515-the-low-game-keeps-its-tall-column.diff",
+   "why": "held sideways on a page 280 tall the game's column is 20 taller than the page again: the button row is cut to 24 of its 44 and the coach's line ends in dots",
+   "mustFailIn": [
+    "a-game-on-the-twelve-pages"
+   ]
+  },
+  {
+   "name": "a-list-is-no-step",
+   "patch": "breaks/515-a-list-is-no-step.diff",
+   "why": "the motifs' list is not counted as a step, so Back leaves Tactics with the list still up instead of closing it",
+   "mustFailIn": [
+    "back-from-a-list"
+   ]
+  },
+  {
+   "name": "the-word-stays-in-the-address",
+   "patch": "breaks/515-the-word-stays-in-the-address.diff",
+   "why": "the word is left in the address, so a reload opens the same screen again instead of Home",
+   "mustFailIn": [
+    "the-address-that-names-a-screen"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
