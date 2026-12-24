@@ -8,7 +8,7 @@
 // real code, then on copies of the code broken on purpose. So the line is taken from that run's own output and never typed: a break the gate did not
 // catch, or a run whose real code was not green, gives no line, and a count is what the run printed. It can be run again on any later tree.
 //
-//   node gates/pairs/control-records.js run --job <id> [--job <id>...] [--only-break <name>] [--max-min <n>]    the pairs of each job (gates/pairs/jobs/<id>.json)
+//   node gates/pairs/control-records.js run --job <id> [--job <id>...] [--only-break <name> | --one-break] [--max-min <n>]    the pairs of each job (gates/pairs/jobs/<id>.json)
 //   node gates/pairs/control-records.js before --gate <number or name> --from <sha> [--env K=V ...] [--why '<words>']  the gate on this tree, and with <sha>'s chess.jsx (THE TREE BEFORE)
 //   node gates/pairs/control-records.js write [--tag '<words>'] [--gates 433,48] [--dry]    the lines, into the gates of the working tree
 //   node gates/pairs/control-records.js table                         one line a run: job, gate, tree, bundle, verdict, each try, seconds
@@ -54,7 +54,8 @@ function linesOf(S,tag){
     const total=r.pass+r.fail.length;
     if(total>top){no.push(nm+': the broken copy ran '+total+' lines and the real code '+top+', so control-audit would refuse the total');continue;}
     if(!/^[0-9a-f]{12}$/.test(t.md5||'')){no.push(nm+': no bundle md5');continue;}
-    const src=S.kind==='before'?'THE TREE BEFORE ('+S.from.slice(0,8)+'\'s chess.jsx)':'gates/pairs/jobs/'+S.id+'.json, break '+nm;
+    const ev=Object.entries(S.env||{}).map(([k,v])=>k+'='+v).join(' ');   // a run narrowed by a switch says so: a count with no scope cannot be checked (CLAUDE.md); a pairs job's file holds its own
+    const src=S.kind==='before'?'THE TREE BEFORE ('+S.from.slice(0,8)+'\'s chess.jsx'+(ev?', '+ev:'')+')':'gates/pairs/jobs/'+S.id+'.json, break '+nm;
     out.push({key:S.kind+' '+S.id+' '+nm,line:'// CONTROL-RECORD: '+S.base.slice(0,8)+' '+S.date+' total='+total+' red='+r.fail.length+' scope=trial:'+t.md5+' how='+(tag?tag+' ':'')+MARK+' '+src+': '+one(t.why||nm,260)
       +' - red: '+ids(r.fail)+'; the real code (bundle '+real.md5+') '+top+' of '+top+' in the same run'+(t.runs.length>1?' (the run with the most red of '+t.runs.length+')':'')});}
   return {out,no};
@@ -91,9 +92,12 @@ function runJobs(o){
   const t0=Date.now();let bad=0;
   for(const id of o.job){if(o['max-min']&&(Date.now()-t0)/60000>+o['max-min']){console.log('STOPPED after '+o['max-min']+' minutes; not run: '+o.job.slice(o.job.indexOf(id)).join(' '));break;}
     const f=path.join(HERE,'jobs',id.replace(/\.json$/,'')+'.json');if(!fs.existsSync(f)){console.log('NO JOB FILE '+id);bad++;continue;}
-    const j=RP.loadJob(f);j._root=HERE;const r=RP.runJob(j,{base:o.base,only:o['only-break']?'real,'+o['only-break'].join(','):undefined});
+    const j=RP.loadJob(f);j._root=HERE;const names=(j.breaks||[]).map(b=>b.name);
+    const r=RP.runJob(j,{base:o.base,only:o['one-break']?'real,'+names[0]:o['only-break']?'real,'+o['only-break'].join(','):undefined});
+    // --one-break: a line needs one caught break. The real code and the first break; the next one only while the real code passed and none is caught yet (a miss stays in the verdict)
+    if(o['one-break'])for(let k=1;k<names.length&&r.tries[0]&&r.tries[0].outcome==='PASSED'&&!r.tries.some(t=>t.outcome==='CAUGHT');k++){const x=RP.runJob(j,{base:r.base,only:names[k]});r.tries.push(...x.tries);r.findings.push(...x.findings);}
     const {txt}=RP.writeReport([r],'--job '+id);console.log(txt.split('\n').slice(2).join('\n').trimEnd());   // the machine's own verdict, whole
-    const S={kind:'pairs',id:j.job,gate:j.gate,env:j.env||null,base:r.base||'',date:today(),at:new Date().toISOString(),verdict:r.verdict,tries:r.tries.map(t=>({name:t.name,why:((j.breaks||[]).find(b=>'break:'+b.name===t.name)||{}).why||'',md5:t.bundleMd5,outcome:t.outcome,detail:t.detail,secs:t.secs,situations:t.situations,log:t.log,
+    const S={kind:'pairs',id:id.replace(/\.json$/,''),job:j.job,gate:j.gate,env:j.env||null,base:r.base||'',date:today(),at:new Date().toISOString(),verdict:r.verdict,tries:r.tries.map(t=>({name:t.name,why:((j.breaks||[]).find(b=>'break:'+b.name===t.name)||{}).why||'',md5:t.bundleMd5,outcome:t.outcome,detail:t.detail,secs:t.secs,situations:t.situations,log:t.log,
       runs:(()=>{try{return readRuns(fs.readFileSync(path.join(ROOT,t.log),'utf8'));}catch(e){return [];}})()}))};
     keep(o.store,S);say(S);if(r.verdict!=='CHECKED'&&r.verdict!=='PARTIAL')bad++;}
   return bad?1:0;
@@ -161,6 +165,7 @@ function selftest(){
     w('gates/regress/01-a.js',GATE+"L.say(c,'TC-A3 three');\n");x=q(()=>write(T,D,{tag:'T',dry:true}));t(x.rc===0&&/^WOULD /.test(x.out)&&!/CONTROL-RECORD/.test(rd('gates/regress/01-a.js')),'C11 a gate that only grew can take the line; --dry says so and writes nothing');
     const B={kind:'before',id:'01-a',gate:'gates/regress/01-a.js',from:'1234567890ab',base:sha,date:'2026-12-23',at:'x',tries:[real,brk({name:'before',why:'the old words',runs:readRuns(log(11,['TC-A2 two']))})]};
     t(linesOf(B,'T').out[0].line.includes(' how=T '+MARK+' THE TREE BEFORE (12345678\'s chess.jsx): the old words - red: TC-A2; '),'C12 the tree before a change gives its line too, and says which tree');
+    t(linesOf(Object.assign({},B,{env:{CT_G1_ONLY:'A',CT_G1_GEOS:'se'}}),'T').out[0].line.includes(' THE TREE BEFORE (12345678\'s chess.jsx, CT_G1_ONLY=A CT_G1_GEOS=se): the old words'),'C12b and the switches it was narrowed with');
     // C13 THE SUBJECT REMOVED (CLAUDE.md): with each refusal taken out, exactly the arm that holds it goes red
     if(process.env.CT_CR_SUBJECT!=='off'){const me=fs.readFileSync(__filename,'utf8').replace("require('./run-pairs.js')",()=>'require('+JSON.stringify(path.join(HERE,'run-pairs.js'))+')');
       for(const [tag,a,b,arms] of [['the real code need not be green',"if(!real||real.outcome!=='PASSED'){","if(!real){",'C4'],['a break need not be caught',"if(t.outcome!=='CAUGHT'){","if(false){",'C3b'],['a caught break need not show a FAIL',"if(!r||!r.fail.length){","if(!r){",'C6'],
@@ -172,7 +177,7 @@ function selftest(){
   console.log('control-records selftest: '+ok+' pass / '+bad+' fail');return bad?1:0;
 }
 
-function args(av){const o={_:[]};for(let i=0;i<av.length;i++){const a=av[i];if(!/^--/.test(a)){o._.push(a);continue;}const k=a.slice(2);if(k==='dry'||k==='selftest'){o[k]=true;continue;}
+function args(av){const o={_:[]};for(let i=0;i<av.length;i++){const a=av[i];if(!/^--/.test(a)){o._.push(a);continue;}const k=a.slice(2);if(k==='dry'||k==='selftest'||k==='one-break'){o[k]=true;continue;}
     const v=av[++i];if(k==='job'||k==='env'||k==='only-break')(o[k]=o[k]||[]).push(...(k==='env'?[v]:String(v).split(',')));else if(k==='gates')o[k]=String(v).split(',');else o[k]=v;}return o;}
 if(require.main===module){const o=args(process.argv.slice(2));const v=o._[0];o.store=path.resolve(o.store||path.join(HERE,'logs','control-records'));
   if(o.selftest)process.exitCode=selftest();
