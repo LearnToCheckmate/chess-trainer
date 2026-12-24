@@ -19,6 +19,8 @@
 //  (z) zero app errors.
 // CT_G600_ONLY=node,two,one,full takes some of the parts.
 // KNOW ITS LIMIT: Firestore is a stand-in. A phone on an older build still takes a review it has only guessed out of the account; this phone puts it back at its next backup, as before.
+// CONTROL-RECORD: e57078c7 2026-12-24 total=6 red=3 scope=env:CT_G600_ONLY=two,trial:e164c8e74030 how=AC21 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-guess-made-here-stands: TC-AC21g, h and i red; the tree itself 6/0
+// CONTROL-RECORD: e57078c7 2026-12-24 total=6 red=1 scope=env:CT_G600_ONLY=two,trial:c7aea3078bea how=AC21 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-open-list-is-not-told: TC-AC21g red (the card keeps the guess); the tree itself 6/0
 const L=require('../lib'),E=require('../engine-extract.js');
 const ONLY=(process.env.CT_G600_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=1791000000000,ME='mia',KEY=(i)=>'cc:'+(T0+i*36e5)+':'+ME+':opp'+i;
