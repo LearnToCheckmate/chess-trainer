@@ -34,7 +34,7 @@
 // HOW TO RUN A PART: CT_G567_ONLY=node or page; CT_G567_GEOS=kunal761,se,w812h375; CT_G567_PARTS=p,s,t,u,v (p has q and r with it).
 // KNOW ITS LIMIT: that the positions, the answers and the sentences of HIS three spots are right is read over his full games by gates/trouble-spots.js --engine --practice and by a second reader, outside the
 // repository: his games are not in it.
-// CONTROLS: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json and its second file, --page.json. The nine node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file
+// CONTROLS: gates/pairs/jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23.json and its second file, --page.json. The twelve node breaks were each seen red on 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file
 // has run as a whole, and no line of the page has run.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('567-a-trouble-spot-is-practiced-from-your-own-positions: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
