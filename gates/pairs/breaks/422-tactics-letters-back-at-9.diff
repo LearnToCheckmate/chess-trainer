@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index cad2444..93b7fd4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9382,3 +9382,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
-   const psz=(padU||(land&&padSidePage()))?Math.floor(cap/8) /* LY37 (and LY39, sideways): on an iPad the pieces are the size they have on every other board: a square, drawn 1.06 (PAD_UP_CSS, PAD_SIDE_CSS), so the square itself does not grow */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
+@@ -9934,5 +9934,5 @@
+   },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick,tfs]);
+   useLayoutEffect(()=>{setFoldTick(t=>t+1);},[play,!!(tu&&tu.done)]);   /* TS12: the card's first line is the goal while he plays, so the more tap is placed again before paint */
 -  const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
 +  const tLab=9;   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
    useEffect(()=>{
+     if(!demo)return;
