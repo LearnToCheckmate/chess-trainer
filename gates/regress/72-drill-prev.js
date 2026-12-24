@@ -14,7 +14,7 @@
 // CONTROL-RECORD: e3f89f0 2026-11-24 total=31 red=2 scope=env:CT_G72_ONLY=M,CT_G72_M_GEOS=se,kunal761,844x390,trial:e7e75112315f how=#553 B2 (the pair gates/pairs/jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04.json): the drill's whole bottom area drawn 56px lower by a transform, upright - TC-R181 asking red at 320x568 in both drills (Prev and Next under the tab bar), kunal761 and 844x390 green; the five-button row drawn 56px lower (trial:d8cf102cdbc4) 29/2 the same; sideways the row drawn 80px lower (trial:8b7b679daf00) 27/4, red at 844x390 only; the tree (trial:64e32a8da41a) 31/0. NOTE: #550's own control above (pz-bottom marginTop 70) no longer reddens block M - the layout absorbs it on this tree
 // CONTROL-RECORD: 914f15d 2026-11-06 total=262 red=3 scope=full how=the pre-fix #548 bundle (app.js e07e3d4fb9ea, no first-card stamp in startMistakes, no cap on load): TC-R108 A2 A4 A5 red
 // BLOCK D, TC-R81 (US-R76, #547 item (111)): the drill's evaluation bar - absent until solved or shown, in the header row,
-// from the player's side.
+// from White's side (batch 18 RV47; it was the player's).
 //
 // WHY IT EXISTS. Kunal asked for this TWICE - 2026-09-23 ("I also want the ability to go backwards, not just
 // forward, because sometimes I see a position and I want to come back to it after four or five additional

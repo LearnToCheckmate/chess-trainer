@@ -33,7 +33,7 @@
 //  TC-DR7j the days after, one by one: nothing to deal on days 1 and 2; on days 3 to 7 the row's count is the number of cards whose day has come; all three on day 7.
 //  TC-DR7k DAY 7: the card answered right goes from the list for good.
 //  TC-DR7l DAY 7: the card answered wrong and then right stays saved and is out of the drill for 3 to 7 days again; so does
-//  TC-DR7m the card finished with the answer shown; and the end card says 2 of them come back.
+//  TC-DR7m the card finished with the answer shown; and the end card says he fixed 2 of 3 and 1 of them comes back (PZ20: a card finished with the answer shown is not one he fixed).
 //  TC-DR7n DAY 14: those two are due ('2 due today'); both answered right, nothing is left - the same day, after a reload, and on day 60.
 //  TC-DR7o THE CLOCK in the app: a card answered today is out of the drill today and with the clock a day back (a flight west); with the clock 60 days back it is due;
 //          answered right there it waits by that clock and is due 7 days later at the latest; a card whose saved day is 400 days off is due; and an app left open on
@@ -217,7 +217,10 @@ L.run(async()=>{
     L.say(did[K]&&!r7b.saved.includes(K),'TC-DR7k the second right answer takes '+K+' off the list for good (saved now: '+r7b.saved.join(', ')+')',short(r7b));
     L.say(did[W]&&r7b.saved.includes(W)&&w7(W)>=3&&w7(W)<=7,'TC-DR7l a wrong answer on its return starts '+W+' again: still saved, and after the right one it waits '+w7(W)+' days more',{again:ag(W)});
     L.say(did[S]&&r7b.saved.includes(S)&&w7(S)>=3&&w7(S)<=7,'TC-DR7m a card finished with the answer shown was not answered: '+S+' is still saved and waits '+w7(S)+' days more',{again:ag(S)});
-    L.say(!!endT&&/2 of them come back once, in 3 to 7 days\./.test(endT)&&!r7b.tile&&r7b.idle==='None due today'&&r7b.games===10,'TC-DR7m the end card says 2 of them come back ("'+endT+'"), and Review\'s row deals nothing that day ("'+r7b.idle+'")',{endT,r:short(r7b)});
+    /* RE-KEYED [batch 18 PZ20, jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23, its third fault: 'the drill's last words congratulate him for a card he did not find']: the end
+       card counts what HE found in this run. It read "you fixed 3 of 3. 2 of them come back once", the card finished with the answer shown counted as fixed. Now: Kf1 and cxb5 are
+       fixed, Nd4 (shown) is not, and of the two fixed ones cxb5 comes back (Kf1 has gone for good). Nd4 waits its days as before (the line above). */
+    L.say(!!endT&&/you fixed 2 of 3\. 1 of them comes back once, in 3 to 7 days\./.test(endT)&&!r7b.tile&&r7b.idle==='None due today'&&r7b.games===10,'TC-DR7m the end card counts the two he found and says 1 of them comes back ("'+endT+'"), and Review\'s row deals nothing that day ("'+r7b.idle+'")',{endT,r:short(r7b)});
     LEFT=await b.page.evaluate(()=>localStorage.getItem('ct_mymistakes'));
     L.say(b.errs.length===0,'TC-DR7 the days: zero app errors',b.errs.slice(0,3));await b.close();
   }
