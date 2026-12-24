@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3efc8c0f..20ce478e 100644
+index 874348ab..5a404791 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11565,5 +11565,5 @@ const GAL_CARDS=[
+@@ -11679,5 +11679,5 @@ const GAL_CARDS=[
      {l:'That sheet scrolled to its end: its title and its close stay where they are',fn:async()=>{const e=await galWait(()=>galCt('acct-why'),4000),b=e&&e.parentElement;if(b)b.scrollTop=b.scrollHeight;},on:()=>[galCt('pro-coming'),galLeaf(/^Account$/),galAll('button',/^Close$/)[0]]}]},
    {id:'BRX',g:'sw',jobs:'BR2,BR3,BR6,BR7,BR9,BR12,BR13,BR15',c:'Your brilliant moves',steps:[
--    {l:'Your brilliant move, played for you: marked on its square, and the bubble says what kind it is',fn:async(A)=>{A.brill();await galWait(()=>galCt('drill-show'),8000);await A.engine();/* the card's line is the engine's, and the card asks for it once */await galSleep(700);await galMove('d3','a6');const k=await galWait(()=>galCt('pz-kind-line'),6000);if(k)k.scrollIntoView({block:'nearest'});},on:()=>[galCt('pz-kind-line'),galCt('rev-badge'),galCt('pz-line-play')],max:40000},
-+    {l:'Play the winning move on the board: marked on its square, and the bubble says what kind it is',fn:async(A)=>{A.brill();await galWait(()=>galCt('drill-show'),8000);await A.engine();/* the card's line is the engine's, and the card asks for it once */await galSleep(700);await galMove('d3','a6');const k=await galWait(()=>galCt('pz-kind-line'),6000);if(k)k.scrollIntoView({block:'nearest'});},on:()=>[galCt('pz-kind-line'),galCt('rev-badge'),galCt('pz-line-play')],max:40000},
+-    {l:'Your brilliant move, played for you: marked on its square, and the bubble says what kind it is',fn:async(A)=>{A.brill();await galWait(()=>galCt('drill-show'),8000);await A.engine();/* the card's line is the engine's, and the card asks for it once */await galSleep(700);await galMove('d3','h7');const k=await galWait(()=>galCt('pz-kind-line'),6000);if(k)k.scrollIntoView({block:'nearest'});},on:()=>[galCt('pz-kind-line'),galCt('rev-badge'),galCt('pz-line-play'),galCt('pz-msg')],max:40000},
++    {l:'Play the winning move on the board: marked on its square, and the bubble says what kind it is',fn:async(A)=>{A.brill();await galWait(()=>galCt('drill-show'),8000);await A.engine();/* the card's line is the engine's, and the card asks for it once */await galSleep(700);await galMove('d3','h7');const k=await galWait(()=>galCt('pz-kind-line'),6000);if(k)k.scrollIntoView({block:'nearest'});},on:()=>[galCt('pz-kind-line'),galCt('rev-badge'),galCt('pz-line-play'),galCt('pz-msg')],max:40000},
      {l:'The round Play button plays its line out on the board',fn:()=>galTap('pz-line-play'),on:()=>[galCt('pz-line-moves'),galBoard()],t:7000},
      {l:'A weak move after it is named, with why, and the arrow takes you back',fn:(A)=>A.weak(),on:()=>[galCt('pz-on-say'),galCt('rev-badge',/^\?\?$/)],max:20000},
