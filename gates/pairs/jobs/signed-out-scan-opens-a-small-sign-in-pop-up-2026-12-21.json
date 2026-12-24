@@ -1,6 +1,6 @@
 {
  "job": "signed-out-scan-opens-a-small-sign-in-pop-up-2026-12-21",
- "about": "#557 B1 (batch 18 SC3, his Desk 236 A): signed out, Scan with camera opens a small Sign in to scan a board pop-up (Sign in, Not now) instead of the Account sheet with a line at its bottom. Gate 412 holds it at 375x761 and 320x568. NOT COVERED: the camera and iOS's own file sheet.",
+ "about": "#557 B1 (batch 18 SC3, his Desk 236 A), RE-KEYED by SC5 (batch 18, B18): the photo is read on the phone, so Scan asks nobody to sign in; signed out and signed in, both scan buttons ask for a picture at the first tap. The small sign-in window SC3 gave Scan stays for the doors that need an account (AC8), and gate 412 asserts what it did of it on Play nearby's. Graded at 375x761 and 320x568. NOT COVERED: the camera and iOS's own file sheet.",
  "gate": "gates/regress/412-signed-out-scan-opens-a-small-sign-in-pop-up.js",
  "checks": [
   "^(kunal761|se) [a-f] "
@@ -18,14 +18,22 @@
  ],
  "breaks": [
   {
-   "name": "scan-back-to-account-sheet",
-   "patch": "breaks/557-sc3-scan-back-to-account-sheet.diff",
-   "why": "signed-out Scan goes back to opening the Account sheet with the line at its bottom: no pop-up"
+   "name": "scan-asks-to-sign-in-again",
+   "patch": "breaks/557-sc3-scan-asks-to-sign-in-again.diff",
+   "why": "signed out, a tap on either scan button opens the small sign-in window again instead of asking for a picture",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
   },
   {
    "name": "not-now-and-veil-do-nothing",
    "patch": "breaks/557-sc3-not-now-and-veil-do-nothing.diff",
-   "why": "the pop-up opens but Not now and a tap outside it no longer close it"
+   "why": "the window opens but Not now and a tap outside it no longer close it",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
   }
  ],
  "timeoutSec": 1200

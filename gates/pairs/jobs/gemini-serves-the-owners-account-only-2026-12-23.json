@@ -1,6 +1,6 @@
 {
  "job": "gemini-serves-the-owners-account-only-2026-12-23",
- "about": "batch 18 #557 B15, SC4 (his answers 281 A and 292 A of 23 Dec 2026): Photo to board and Ask why reach Google's Gemini from the owner's account and from no other. Gate 569 reads the two functions' own handlers in Node with stand-ins for the two Firebase packages and the network (who is refused, before what, and that the owner is answered); the privacy page's sentences; the app in the player's view at 375x761 signed out, as a player and as the owner (New game against all three opponents, Review's why bubble at two moves, one photo and one question through doubles of the cloud call); and New game without the scan card at 375x761, 320x568, 812x375 sideways with his insets and 1280x800. The owner is the account whose own document carries dev exactly true. NOT COVERED: Google's runtime and the deployed function (the Functions emulator is not in the build container; he deploys it at the console sitting and tries it once), the camera and the phone's own file sheet, what Google keeps, and his look at New game without the card.",
+ "about": "batch 18 #557 B15, SC4 (his answers 281 A and 292 A of 23 Dec 2026), RE-KEYED by SC5 (B18): nothing in the app reaches Google's Gemini. The phone reads a photo of a board itself, so New game has its two scan buttons for everybody and an account is asked to read nothing, the owner's neither; Ask why stays the owner's account's. Gate 569 reads the two functions' own handlers in Node with stand-ins for the two Firebase packages and the network (who is refused, before what, and that the owner is answered: scanBoard stands until he deletes the deployed one); the privacy page's sentences; the app in the player's view at 375x761 signed out, as a player and as the owner (New game against all three opponents, Review's why bubble at two moves, one photo through a double of the phone's reader and one question through a double of the cloud call); and New game with the scan card at 375x761, 320x568, 812x375 sideways with his insets and 1280x800. NOT COVERED: Google's runtime and the deployed function (the Functions emulator is not in the build container; he deletes it at the console sitting), the camera and the phone's own file sheet, what Google keeps, and that the phone's reader reads (gate 580).",
  "gate": "gates/regress/569-gemini-serves-the-owners-account-only.js",
  "checks": [
   "TC-SC4[a-i] "
@@ -46,9 +46,9 @@
    ]
   },
   {
-   "name": "any-signed-in-player-gets-the-scan-buttons",
-   "patch": "breaks/569-any-signed-in-player-gets-the-scan-buttons.diff",
-   "why": "New game draws the scan card for anybody who is signed in, so a player has both buttons again and meets the function's refusal",
+   "name": "the-scan-buttons-are-the-owners-again",
+   "patch": "breaks/569-the-scan-buttons-are-the-owners-again.diff",
+   "why": "New game draws the scan card for the owner's account alone, as SC4 left it, so a player and somebody signed out have neither button though the phone reads the photo itself",
    "mustFailIn": [
     "his phone",
     "320x568",
@@ -57,9 +57,17 @@
    ]
   },
   {
+   "name": "the-photo-goes-to-his-account-again",
+   "patch": "breaks/569-the-photo-goes-to-his-account-again.diff",
+   "why": "signed in, the photo is handed to the account's own scanBoard call beside being read on the phone, which is how it reached Gemini",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
    "name": "the-scan-card-runs-off-the-side",
    "patch": "breaks/569-the-scan-card-runs-off-the-side.diff",
-   "why": "the owner's scan card is as wide as the screen less 8 inside a sheet that starts 12 in, so Upload a photo ends 4 past the screen's side at every size and the sheet can be dragged sideways",
+   "why": "the scan card is as wide as the screen less 8 inside a sheet that starts 12 in, so Upload a photo ends 4 past the screen's side at every size and the sheet can be dragged sideways",
    "mustFailIn": [
     "his phone",
     "320x568",
@@ -84,9 +92,9 @@
    ]
   },
   {
-   "name": "sideways-the-tiles-stop-above-an-empty-foot",
-   "patch": "breaks/569-sideways-the-tiles-stop-above-an-empty-foot.diff",
-   "why": "sideways the opponent tiles keep the row they had over the scan card, so a player's left half ends 69 points above its foot with nothing under it",
+   "name": "sideways-the-card-lies-on-the-tiles",
+   "patch": "breaks/569-sideways-the-card-lies-on-the-tiles.diff",
+   "why": "sideways the scan card is put in the opponent tiles' own row, so its two buttons lie over the lower three tiles",
    "mustFailIn": [
     "sideways"
    ]
