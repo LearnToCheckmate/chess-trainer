@@ -6931,7 +6931,7 @@ const SHARE_W=1080,SHARE_H=1350,SHARE_PAD=64,SHARE_FS=36,SHARE_FOOT=84;
 const SHARE_FACE="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
 const SHARE_TAG='Review your own games, free';
 const SHARE_BG='#141a26',SHARE_SOFT='rgba(255,255,255,.82)',SHARE_DIM='rgba(255,255,255,.62)';
-const SHARE_SAVED='Saved to your downloads. This browser cannot share a picture.',SHARE_SAVED_SHUT='Saved to your downloads. The share list did not open.',SHARE_NONE='This device could not make the picture.';
+const SHARE_SAVED='Saved to your downloads. This browser cannot share a picture.',SHARE_SHUT='The share list did not open. Tap again to save the picture instead.',SHARE_SAVED_ONLY='Saved to your downloads.',SHARE_NONE='This device could not make the picture.';
 const shFont=(px,wt)=>(wt||500)+' '+px+'px '+SHARE_FACE;
 const shWidth=(g,t,px,wt)=>{g.font=shFont(px,wt);return g.measureText(t).width;};
 function shText(g,t,x,y,px,wt,col,al){g.font=shFont(px,wt);g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,x,y);}
@@ -6947,16 +6947,20 @@ const shMarkW=(g,cls,h,px)=>Math.max(h,Math.ceil(shWidth(g,cls.i,px,900)+h*0.5))
 function shMark(g,cls,x,y,h,px,ring){const w=shMarkW(g,cls,h,px);g.fillStyle=cls.c;shRound(g,x,y,w,h,h/2);g.fill();if(ring){g.strokeStyle='#fff';g.lineWidth=ring;g.stroke();}
   g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=Math.max(2,px*0.1);g.shadowOffsetY=Math.max(1,px*0.05);g.font=shFont(px,900);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(cls.i,x+w/2,y+h/2+px*0.05);g.restore();return w;}
 /* THE BOARD AS REVIEW DRAWS IT (the grid in AppMain): the theme's two colours, the move's two squares washed in the grade's colour, the letters and numbers in the edge
-   squares, each piece 1.06 of its square, the grade's badge on the corner of the square the move went to. That square also gets a frame, so the picture marks it at any size. */
+   squares, the king in check on red, each piece 1.06 of its square, the grade's badge on the corner of the square the move went to. That square also gets a frame, so the
+   picture marks it at any size. */
 function shBoard(g,o){const S=o.size/8,B=o.board,fl=!!o.flip,L=o.last,C=o.cls,X=o.x,Y=o.y,lab=Math.max(SHARE_FS,Math.round(S*0.26)),P=S*1.06;
   const hot=(r,c)=>!!(L&&C&&((L.fr===r&&L.fc===c)||(L.tr===r&&L.tc===c)));
   g.save();shRound(g,X,Y,o.size,o.size,8);g.clip();
-  for(let R=0;R<8;R++)for(let K=0;K<8;K++){const ar=fl?7-R:R,ac=fl?7-K:K,x=X+K*S,y=Y+R*S,base=(R+K)%2===0?o.light:o.dark,ink=(R+K)%2===0?o.dark:o.light,h=hot(ar,ac);
+  for(let R=0;R<8;R++)for(let K=0;K<8;K++){const ar=fl?7-R:R,ac=fl?7-K:K,x=X+K*S,y=Y+R*S,base=(R+K)%2===0?o.light:o.dark,ink=(R+K)%2===0?o.dark:o.light,h=hot(ar,ac),ck=!!(o.check&&o.check.r===ar&&o.check.c===ac);
     g.fillStyle=base;g.fillRect(x,y,S,S);
     if(h){g.globalAlpha=0.3;g.fillStyle=C.c;g.fillRect(x,y,S,S);g.globalAlpha=1;}
-    /* the letters keep their own contrast: under a washed square each stands on a chip of the square's own colour (#548 item 134) */
-    if(K===0){const t=fl?String(R+1):String(8-R),tw=shWidth(g,t,lab,700);if(h){g.fillStyle=base;g.fillRect(x+S*0.03,y+S*0.03,tw+S*0.05,lab*0.86);}g.fillStyle=ink;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(t,x+S*0.055,y+S*0.03+lab*0.76);}
-    if(R===7){const t='abcdefgh'[fl?7-K:K],tw=shWidth(g,t,lab,700);if(h){g.fillStyle=base;g.fillRect(x+S*0.97-tw-S*0.05,y+S*0.97-lab*0.86,tw+S*0.05,lab*0.86);}g.fillStyle=ink;g.textAlign='right';g.textBaseline='alphabetic';g.fillText(t,x+S*0.945,y+S*0.97-lab*0.2);}}
+    if(ck){   /* the king in check stands on red, the mated king on the deeper red with its ring: the screen's own two looks (HL_CHK and the checkmate square) */
+      if(o.check.mate){const gr=g.createRadialGradient(x+S/2,y+S/2,0,x+S/2,y+S/2,S*0.71);gr.addColorStop(0,'rgba(229,57,53,.92)');gr.addColorStop(1,'rgba(120,10,10,.82)');g.fillStyle=gr;g.fillRect(x,y,S,S);const bw=Math.max(4,Math.round(S*0.06));g.strokeStyle='#ff5252';g.lineWidth=bw;g.strokeRect(x+bw/2,y+bw/2,S-bw,S-bw);}
+      else{g.fillStyle=HL_CHK;g.fillRect(x,y,S,S);}}
+    /* the letters keep their own contrast: where something lies over the square each stands on a chip of the square's own colour (#548 item 134) */
+    if(K===0){const t=fl?String(R+1):String(8-R),tw=shWidth(g,t,lab,700);if(h||ck){g.fillStyle=base;g.fillRect(x+S*0.03,y+S*0.03,tw+S*0.05,lab*0.86);}g.fillStyle=ink;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(t,x+S*0.055,y+S*0.03+lab*0.76);}
+    if(R===7){const t='abcdefgh'[fl?7-K:K],tw=shWidth(g,t,lab,700);if(h||ck){g.fillStyle=base;g.fillRect(x+S*0.97-tw-S*0.05,y+S*0.97-lab*0.86,tw+S*0.05,lab*0.86);}g.fillStyle=ink;g.textAlign='right';g.textBaseline='alphabetic';g.fillText(t,x+S*0.945,y+S*0.97-lab*0.2);}}
   if(L&&C){const bw=Math.max(5,Math.round(S*0.06));g.strokeStyle=C.c;g.lineWidth=bw;g.strokeRect(X+(fl?7-L.tc:L.tc)*S+bw/2,Y+(fl?7-L.tr:L.tr)*S+bw/2,S-bw,S-bw);}
   for(let R=0;R<8;R++)for(let K=0;K<8;K++){const pc=B[fl?7-R:R][fl?7-K:K];if(!pc)continue;const cx=X+K*S+S/2,cy=Y+R*S+S/2,im=o.glyphs?null:(o.imgs&&o.imgs[pc.c+pc.t]);
     if(im){if(pc.c==='b'){g.shadowColor='rgba(255,255,255,.6)';g.shadowBlur=S*0.035;}g.drawImage(im,cx-P/2,cy-P/2,P,P);g.shadowColor='rgba(0,0,0,0)';g.shadowBlur=0;}
@@ -6996,7 +7000,7 @@ function shMovePic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SH
   const lh=Math.round(px*1.3);for(const ln of L){y+=lh;for(const t of ln)shText(g,t.t,P+t.x,y-Math.round(lh*0.22),px,t.b?800:500,t.b?'#fff':SHARE_SOFT);}
   y+=18;const nb=M.names?54:0,left=fy-20-y-2*nb,size=Math.max(512,Math.min(Math.floor(room/8)*8,Math.floor(left/8)*8)),bx=Math.round((W-size)/2),by=y+nb+Math.max(0,Math.floor((left-size)/2));
   if(M.names){const top=M.flip?'w':'b',bot=M.flip?'b':'w';for(const [sd,ty] of [[top,by-16],[bot,by+size+42]]){shSide(g,sd,bx,ty-27,30);shText(g,shClip(g,M.names[sd],size-44,38,700),bx+44,ty,38,700,SHARE_SOFT);}}
-  shBoard(g,{x:bx,y:by,size,board:M.board,flip:M.flip,light:M.light,dark:M.dark,last:M.last,cls:C,imgs:K&&K.imgs,glyphs:!K||!!K.glyphs});
+  shBoard(g,{x:bx,y:by,size,board:M.board,flip:M.flip,light:M.light,dark:M.dark,last:M.last,check:M.check,cls:C,imgs:K&&K.imgs,glyphs:!K||!!K.glyphs});
   shFoot(g,M,K,fy,fh);}
 /* THE WHOLE REVIEW: the result, the players' names when he added them, the opening, both accuracies, the graph, the count of each grade for each side, the foot */
 function shReviewPic(g,M,K){const W=SHARE_W,H=SHARE_H,P=SHARE_PAD,room=W-2*P,fh=SHARE_FOOT,fy=H-40-fh;let y=48;
@@ -10071,7 +10075,7 @@ function AppMain(){
   /* batch 18 RV80 (share a move or a whole review as a picture): the share sheet; its Add names switch, off each time the sheet opens; whether the pieces' pictures are in
      hand (a picture is made inside the tap, so they are loaded when the sheet opens); and the one line said when a picture was saved instead of shared. */
   const [shareOpen,setShareOpen]=useState(false);const [shareNames,setShareNames]=useState(false);const [shareReady,setShareReady]=useState(false);const [shareNote,setShareNote]=useState('');
-  const shareLogoRef=useRef(null);
+  const shareLogoRef=useRef(null),shareShutRef=useRef(false);   // shareShutRef: the share list failed once while this sheet was open, so the next tap saves
   useEffect(()=>{if(!shareOpen)return;let live=true;Promise.all([shareKit(pieceSet).p,shareLogo(shareLogoRef.current&&shareLogoRef.current.querySelector('svg'))]).then(()=>{if(live)setShareReady(true);});return()=>{live=false;};},[shareOpen,pieceSet]);
   const [safeTop,setSafeTop]=useState(0);
   const [safeBot,setSafeBot]=useState(0);
@@ -16421,16 +16425,18 @@ function AppMain(){
      left out, so a friend reads 'White gives up the queen' and never 'You'. THE BOARD is the one on the screen: the position after the move, the way round he has it, in his
      colours and his pieces. THE NAMES are in it only when he switched Add names on for this picture; the file's name and the words sent with it never hold one.
      THE PICTURE IS MADE INSIDE THE TAP (sharePicture and sharePng answer at once): a phone opens its share list only for the tap that asked, and Safari forgets the tap
-     while a page waits for something. Where the browser cannot share a file the picture is saved instead and one line says so; he closed the share list: nothing happens. */
+     while a page waits for something. Where the browser cannot share a file the picture is saved instead and one line says so; he closed the share list: nothing happens;
+     the share list did not open: one line says so, and his next tap saves the picture. */
   useEffect(()=>{if(shareOpen&&!inReview)setShareOpen(false);},[shareOpen,inReview]);
-  const shareShow=()=>{setRevMore(false);setShareNames(false);setShareNote('');setShareReady(false);setShareOpen(true);};
+  const shareShow=()=>{setRevMore(false);setShareNames(false);setShareNote('');setShareReady(false);shareShutRef.current=false;setShareOpen(true);};
   const shareCan={move:!!(inReview&&review&&!anaMode&&ply>0&&curAnno&&curCls&&review.plies[ply-1]&&review.positions&&review.positions[ply]),review:!!(inReview&&review&&review.summary&&review.summary.w&&review.summary.b&&!review.fromDrill&&review.plies.length>0)};
   const shareWhy=()=>{try{const ai=ply-1,R=sacRef.current.byPly[ai],refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
       const r=reviewText(curAnno,{mover:revMover(review,ai)==='w'?'White':'Black',label:(curCls&&curCls.label)||null,moveNo:Math.floor((revBase(review)+ai)/2)+1,opening:openingAt(review.openingName,ai+1),userColor:null,pos:review.positions&&review.positions[ai],ply:review.plies[ai],prev:revPrev(review,ai),next:review.analysis[ai+1],nextPly:review.plies[ai+1],nextPos:review.positions&&review.positions[ai+1],refute,refuteDue:false,maxw:150});
       return (r&&r.line)||'';}catch(e){return '';}};
   const shareModel=(kind,names)=>{const H=review.headers||{},base={kind,app:APP_SET.name,names:names?{w:String(H.White||'White'),b:String(H.Black||'Black')}:null,light:TH.light,dark:TH.dark,accent:TH.accent2};
     if(kind==='move'){const i=ply-1,mv=revNoTxt(review,i)+' '+review.plies[i].san;
-      return {...base,cls:{label:curCls.label,c:curCls.c,i:curCls.i},moveTxt:mv,why:shareWhy(),board:review.positions[ply].board,flip:!!flip,last:review.plies[i].move,say:curCls.label+': '+mv,
+      const G=review.positions[ply],st=getStatus(G),kk=(st==='check'||st==='checkmate')?findKing(G.board,G.turn):null;
+      return {...base,cls:{label:curCls.label,c:curCls.c,i:curCls.i},moveTxt:mv,why:shareWhy(),board:G.board,flip:!!flip,last:review.plies[i].move,check:kk?{r:kk[0],c:kk[1],mate:st==='checkmate'}:null,say:curCls.label+': '+mv,
         file:APP_FILE+'-'+revNo(review,i)+(revMover(review,i)==='w'?'':'b')+'-'+String(review.plies[i].san).replace(/[^A-Za-z0-9]/g,'')+'.png'};}
     const S=review.summary,acc=(d)=>(d&&d.moves>0)?(d.accuracy+'%'):'-',res=shareResult(review);
     return {...base,res,opening:(review.openingName&&review.openingName.name)||'',acc:{w:acc(S.w),b:acc(S.b)},counts:GRADE_LADDER.map(([n,c,i])=>({label:n,c,i,w:(S.w.counts&&S.w.counts[n])||0,b:(S.b.counts&&S.b.counts[n])||0})),analysis:review.analysis,bookN:S.book||0,
@@ -16441,9 +16447,11 @@ function AppMain(){
     if(!file){setShareNote(SHARE_NONE);return;}
     window.__ctShare={kind,names:!!shareNames,model:M,kit,file:{name:M.file,size:file.size,type:file.type},at:Date.now()};   /* the harness seam, as window.__ctReview: read-only, invisible to a player */
     let can=false;try{can=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&!!navigator.canShare({files:[file]});}catch(e){can=false;}
-    if(can){let pr=null;try{pr=navigator.share({files:[file],title:APP_SET.name,text:M.say,url:APP_SET.address});}catch(e){pr=null;}
-      if(pr&&typeof pr.then==='function'){pr.then(()=>setShareOpen(false),(e)=>{if(e&&e.name==='AbortError')return;try{shareSaveFile(file,M.file);setShareNote(SHARE_SAVED_SHUT);}catch(_){setShareNote(SHARE_NONE);}});return;}}
-    try{shareSaveFile(file,M.file);setShareNote(SHARE_SAVED);}catch(e){setShareNote(SHARE_NONE);}};
+    if(can&&!shareShutRef.current){let pr=null;try{pr=navigator.share({files:[file],title:APP_SET.name,text:M.say,url:APP_SET.address});}catch(e){pr=null;}
+      /* he closed the share list himself (AbortError): nothing. It did not open: nothing is saved behind his back - a save started later than the tap can be refused, and the
+         line would then say what did not happen - the line asks for one more tap, and that tap saves */
+      if(pr&&typeof pr.then==='function'){pr.then(()=>setShareOpen(false),(e)=>{if(e&&e.name==='AbortError')return;shareShutRef.current=true;setShareNote(SHARE_SHUT);});return;}}
+    try{shareSaveFile(file,M.file);setShareNote(shareShutRef.current?SHARE_SAVED_ONLY:SHARE_SAVED);}catch(e){setShareNote(SHARE_NONE);}};
   /* #554, his answer on Desk card 70 (1), 23 Nov: "Build it consistently like we have in review" (jobs/a-brilliant-card-marks-the-move-brilliant-
      when-he-finds-it-with-the-reviews-cyan-double-exclamation-mark-2026-11-22). When he finds the move on a brilliant card, the board shows the
      review's own badge on the square - Brilliant's colour and !! from GRADE_LADDER, its burst ring and its label - drawn by the review's own code.
