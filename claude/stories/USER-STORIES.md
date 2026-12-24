@@ -2071,6 +2071,17 @@ As a player who learns a trap or a gambit, I am taught the move that wins, and t
 - The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01; the moves themselves: the engine's readings, below)
 - Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08: they come with the engine's readings, not in the gate yet)
 - The days I kept under Dovetail Mate, and in every line whose moves changed, are still there. (TC-LS36-06)
+### US-R403 Six everyday replies have a lesson
+*Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
+As a player who has learned one opening, I find a simple, sound lesson for the replies I meet most.
+- With White after 1.e4 there is a lesson against the Caro-Kann, the Scandinavian, the French and the Pirc; with Black there is one against the London System and one that stops the four move mate. (TC-LS41a)
+- Each stands on the Openings page where I would look for it: White's four after 1.e4, Black's two under the defenses to 1.d4 and to 1.e4, right after the best known lessons; the tile, the page and each section count them. (TC-LS41g, TC-LS41j, TC-LS41k)
+- Each has a first card, a plan, a note with a reason under every move and one or two side lines. (TC-LS41a, TC-LS41e, TC-LS41m, TC-LS41n)
+- Every move is legal, and each line carries its opening's own name and code. (TC-LS41b, TC-LS41c)
+- What a note says is what the board shows. (TC-LS41d, TC-LS41o)
+- Every move I am taught is the engine's best or within half a pawn of it, and where a card says who stands better the engine agrees. (TC-LS41h, TC-LS41i)
+- None of the six only repeats another lesson. (TC-LS41f)
+- I can watch each one and practice it: the taught move is taken and another is refused. (TC-LS41o, TC-LS41p)
 ### US-R344 A lesson I come back to agrees with itself, and what I play right counts
 *Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
 As a player practising a lesson over more than one day, I can trust what it says and what it counts.
