@@ -665,13 +665,13 @@ const PIN_ROWS=[
      again and the two lesson triangles are in their own Lesson N of M row, so the row 'Close lesson|Next lesson: ...|Previous lesson ...' (h [26.6,
      26.6,36], spread 9.4, at se, kunal730 and short375 in lesson-demo, lesson-practice and lesson-complete, #555 q17) no longer exists - TC-INV-02c
      read it missing at all nine on trial b0d2c35a2c44. The new Lesson row's two triangles are one 26.6 size, so it needs no pin. */
-  {sig:'Back to Journey|Menu and settings|Next puzzle|Previous puzzle|Puzzle 1 of 111', h:{375:[20,20,26.6,26.6,31.1]}, spread:11.1, /* RESTORED FOR 375x568 ONLY batch 18 LY24/PZ9: a 375 phone 568 tall has no room for the count row under the buttons with the board 375 wide, so the triangles and the count go into the top row there (gate 408 TC-LY24s7) - the row and spread this pin had before LY24; measured on trial 56829a66ab0c */
+  {sig:'Back to Journey|Menu and settings|Next puzzle|Previous puzzle|Puzzle 1 of 115', h:{375:[20,20,26.6,26.6,31.1]}, spread:11.1, /* RESTORED FOR 375x568 ONLY batch 18 LY24/PZ9: a 375 phone 568 tall has no room for the count row under the buttons with the board 375 wide, so the triangles and the count go into the top row there (gate 408 TC-LY24s7) - the row and spread this pin had before LY24; measured on trial 56829a66ab0c */
    vh:'short',
    at:['short375/puzzles','short375/pz-solved'],
    why:'Puzzle top row on a short phone with no room for the count row (375x568): the two puzzle triangles beside the standard corners, the count a text control between them; the spread is the 20px corner boxes against the 26.6 triangle boxes.'},
   /* PIN RETIRED batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 and Desk 230 A): under 700 tall
      the puzzle triangles and the count are the count row under the buttons now (the pin below), so the short phone's top row is Back and the menu and the row
-     'Back to Journey|Menu and settings|Next puzzle|Previous puzzle|Puzzle 1 of 111' (h {375:[20,20,26.6,26.6,31.1],320:[20,20,26.6,26.6,29.9]}, spread 11.1, at
+     'Back to Journey|Menu and settings|Next puzzle|Previous puzzle|Puzzle 1 of 115' (h {375:[20,20,26.6,26.6,31.1],320:[20,20,26.6,26.6,29.9]}, spread 11.1, at
      se and short375 in puzzles and pz-solved) no longer exists - TC-INV-02c read it missing at all four on trial 3cc011b0e900. */
   {sig:'Next puzzle|Previous puzzle|pz-count', h:{375:[19,19,33.2],320:[26.6,26.6,29.9]}, spread:14.2, /* RE-PINNED batch 18 PZ9 (his 230: once the words have gone the arrows are icons): at 320 the words do not fit, so the two triangles are the icon rows' 26.6 box (were the 19 drawn beside a word); measured on trial 0fd8d4b39e09 */ /* RE-PINNED batch 18 LY24's short-phone part: the row is under the buttons under 700 tall too - 320 reads the count's two lines at 29.9 (the 375 short phone reads 33.2, as tall); measured on trial 3cc011b0e900 */ /* RE-PINNED batch 18 PZ10 (jobs/puzzles-navigation-row-under-the-buttons-2026-12-19, his Desk 215 A and A2's row): Previous and Next carry their WORD beside a 19 triangle (19 is in invariant 3's set), so the triangles went 26.6 -> 19 and the spread 6.6 -> 14.2; the 33.2 count is unchanged; measured on trial 195e893b05cf. WAS: h [26.6,26.6,33.2] spread 6.6. NEW PIN batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'Novice 10/10 moves to the row under the buttons'): 700 tall and over the count row is under the buttons - Previous and Next puzzle (26.6 boxes, 18.95 of ink) either side of the count, a control whose two text lines ('Puzzle N of M ▾' over the tier and the rating) are a 33.2 line box: the text control beside icons this table already pins in the short phone's top row; measured on trial 8740a5f06918 */
    vh:'tall',
@@ -687,7 +687,7 @@ const PIN_ROWS=[
      visits (demo, practice, complete) at the 375 phones 700 tall and over, 19 / 32 / 19 at kunal730 and kunal761 alike (bundle 3a66da2ff9dd). WHAT IT DOES NOT: a 320 phone, where the
      arrows lose their word and are icons - this gate's 320 phones are 540 and 568 tall and keep the whole row in the More sheet; and Tactics and Strategy, which are not among
      this gate's screens. Gate 430 holds the count box itself on lessons and Strategy at every one of those sizes. */
-  {sig:'Lesson 1 of 92, Openings: choose a|Next lesson: Ruy López (Spanish)|Previous lesson (this is the first', h:{375:[19,19,32]}, spread:13,
+  {sig:'Lesson 1 of 98, Openings: choose a|Next lesson: Ruy López (Spanish)|Previous lesson (this is the first' /* LS41 (#557): six openings more, it was of 92 */, h:{375:[19,19,32]}, spread:13,
    vh:'tall',
    at:['kunal730/lesson-demo','kunal730/lesson-practice','kunal730/lesson-complete'],
    why:"Lesson count row under the buttons on a tall phone (LY21): the count's two text lines (32) between Previous and Next lesson's 19 triangles; the triangles are the size every arrow beside a word has (invariant 3's set)."},
@@ -1451,14 +1451,14 @@ const SCREENS=[
   // the pins below describe the footer row at Complete!, which with the card up is under it (5 occluded, 2 rows read instead of 3).
   ['lesson-complete', async(b)=>{await LS.states['practice-complete-closed'](b);
     await b.page.waitForFunction(()=>!/Line learned, no mistakes/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(300);}],
-  ['puzzles',         async(b)=>{await PZ.states['train'](b);}],
+  ['puzzles',         async(b)=>{await PZ.states['train-first'](b);} /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */],
   // #423, AND IT IS THE ANTAGONIST'S FINDING RATHER THAN A TIDY-UP. The twelve screens had the UNSOLVED puzzle
   // board only. The moment the player solves it, `pz-bottom` re-renders from five controls to two - a 46x44
   // back chevron and a full-width `Next >` - and that row's glyph heights are 20 against 16, a spread of 4 at
   // all three geometries, whose signature was in no pin. So the headline invariant-2 assertion had a RED it was
   // structurally unable to produce, on the commonest outcome in the Puzzles tab. Twelve screens is not the app,
   // and "zero unpinned spreads" is a claim about what was visited.
-  ['pz-solved',       async(b)=>{await PZ.states['train-solved'](b);}],
+  ['pz-solved',       async(b)=>{await PZ.states['first-solved'](b);}],
   // #545, item (20) [jobs/suite-never-asserts-after-a-success-2026-09-27]: THE OTHER TWO SUCCESS STATES (pz-rankup is
   // at the END of this list and lesson-complete after lesson-practice - see each entry). The suite took
   // no assertion after a success, which is where four of Kunal's thirteen findings live. pz-solved was added at

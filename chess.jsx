@@ -1024,7 +1024,7 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
   if(opts.freeze)storeFreeze();
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
-/* batch 18 AC12, AC13, AC15, AC17, AC19 and AC20: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+/* batch 18 AC12, AC13, AC15 to AC17 and AC19 to AC21: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
    change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
      1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
@@ -1054,7 +1054,9 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
         again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596.
     15  WHAT THE LAST PLAYER LEFT ON THIS PHONE IS NOT THE NEXT ONE'S (AC20). A cleared phone keeps its look and sound (KEEP_HIS) and notes what they were (LEFT_K). Such a value is nobody's choice:
         it is not sent, and the account's own takes its place. Of the free looks at the Coach an account is charged with its own only. gate 599.
-   His other phone may run an older build for days: it knows nothing of rules 2 to 15 and must be able to read whatever this one sends (the page says what he sees there). */
+    16  ONE GAME HE PASTED OR PLAYED HERE IS ONE ROW ON EVERY PHONE (AC16: pasteMerge), and one he takes off is gone on all of them. The newest PASTE_ACCT pasted ones and all played here are in the
+        account, their reviews while there is room (pasteForSync); near the account's limit the reviews stay here first. gate 542.
+   His other phone may run an older build for days: it knows nothing of rules 2 to 16 and must be able to read whatever this one sends (the page says what he sees there). */
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
 // used to keep "the longer string" for 12 of 14 keys, so a fresh device's default rating {r:400,n:0} beat the cloud's {r:845,n:9} (equal
 // length, local kept, then pushed) and a stale streak beat a newer one; drill cards and brilliant moves were replaced as whole lists, so one
@@ -1100,7 +1102,7 @@ const WELCOME_ELO={new:'600',club:'1200',strong:'1800'};   // the level each of 
    build stored for a player who had reached it. A guess (asked only where the level has no change time) gives way to any level in the account, and is not sent there. */
 const lvlGuess=(v)=>{try{const g=WELCOME_ELO[localStorage.getItem('ct_welcome')];return !!g&&g===v;}catch(e){return false;}};
 const SYNC_LOOK=['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle'];   // AC12, rule 7: the synced values a board shows
-const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_acctmine:1};   // lists merged item by item (id = the position), removals kept as tombstones
+const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_acctmine:1,ct_pasted:1 /* AC16 */};   // lists merged item by item (id = the position), removals kept as tombstones
 /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): which accounts he said are not his is a record, {account: false}. It was taken whole from the phone that
    changed it last, so the friend he had marked on the other phone fed his drill again. It is merged mark by mark now, like the lists; its items are the accounts. */
 const syncList=(k,o)=>k==='ct_acctmine'?Object.keys(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(id=>o[id]===false):Array.isArray(o)?o:[];
@@ -1111,7 +1113,7 @@ const dateNo=(s)=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||''));return 
 /* batch 14 (jobs/brilliancy-library-and-motif-coverage-2026-09-23, remainingToClose_b14 item 2): THE FOLLOWED PLAYERS' BRILLIANT MOVES FOLLOW
    THE ACCOUNT. ct_followbril is merged card by card like his own two lists, its id the position AND the move - the store's own key
    (followBrilMerge) - so two cards from one position are never collapsed into one; it is capped at FOLLOW_BRIL_MAX as the device caps it. */
-const syncItemId=(x,k)=>(k==='ct_followbril'&&x&&typeof x==='object'&&x.fen&&x.uci)?(String(x.fen)+'|'+String(x.uci)):typeof x==='string'?x:(x&&typeof x==='object'&&x.fen)?String(x.fen):(x&&typeof x==='object'&&typeof x.id==='string'&&x.id)?('coach:'+x.id):'';
+const syncItemId=(x,k)=>k==='ct_pasted'?((x&&typeof x==='object'&&x.id)?pasteSyncId(x):''):(k==='ct_followbril'&&x&&typeof x==='object'&&x.fen&&x.uci)?(String(x.fen)+'|'+String(x.uci)):typeof x==='string'?x:(x&&typeof x==='object'&&x.fen)?String(x.fen):(x&&typeof x==='object'&&typeof x.id==='string'&&x.id)?('coach:'+x.id):'';
 function syncMetaRead(s){try{const o=typeof s==='string'?JSON.parse(s):s;if(o&&typeof o==='object')return {t:(o.t&&typeof o.t==='object')?o.t:{},s:(o.s&&typeof o.s==='object')?o.s:{}};}catch(e){}return {t:{},s:{}};}
 function syncMetaLoad(){return syncMetaRead(syncGet(SYNC_META));}   /* AC17: the times a full store refused are read first */
 function syncMetaPrune(m){const old=Date.now()-120*24*3600*1000;Object.keys(m.s).forEach(k=>{const S=m.s[k]||{};
@@ -1134,6 +1136,7 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
   if(SYNC_SETS[k]){let a=null,b=null;try{a=JSON.parse(oldV||'null');}catch(e){}try{b=JSON.parse(newV||'null');}catch(e){}a=syncList(k,a);b=syncList(k,b);
+    if(k==='ct_pasted')a=a.filter(x=>!pasteFull(b,x)||b.some(y=>pasteSyncId(y)===pasteSyncId(x)));   /* AC16: the oldest game that gave way to a newer one on a full list was not taken off by him: his other phone may have room for it */
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
   syncMetaSave(m,raw);}
@@ -1193,11 +1196,13 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
   else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
   else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
+  else if(k==='ct_pasted'){if(!list)return null;r=o.filter(x=>x&&x.src==='pg'&&x.id&&typeof x.pgn==='string').map(({rv,...x})=>x);}   /* AC16: without the reviews that travel with the rows: they have a store of their own here (pasteForSync) */
   return (list||rec)?JSON.stringify(r):t;};
 function syncMerge(k,lv,cv,lm,cm,mm,who){
   const lt=+(lm.t[k]||0),ct=+(cm.t[k]||0);const P=(s)=>{try{return JSON.parse(s);}catch(e){return undefined;}};
   const lo=P(lv),co=P(cv);
   if(SYNC_SETS[k]||k==='ct_accts'){const L=syncList(k,lo),C=syncList(k,co);const S=(mm.s[k])||{};
+    if(k==='ct_pasted'){const s=JSON.stringify(pasteMerge(L,C,S));return (s===lv||(lv==null&&s==='[]'))?null:s;}   /* AC16 */
     const byId=new Map();L.forEach(x=>{const id=syncItemId(x,k);if(id&&!byId.has(id))byId.set(id,x);});
     C.forEach(x=>{const id=syncItemId(x,k);if(!id)return;const l=byId.get(id);
       if(l===undefined){byId.set(id,x);return;}
@@ -1290,13 +1295,11 @@ const moveMap=(cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BA
 const moveList=(id,at,cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(!Array.isArray(a))return t;if(!Array.isArray(b))return h;const has=new Set(a.map(id)),o=a.concat(b.filter(x=>!has.has(id(x))));if(o.length===a.length)return h;
   if(at)o.sort((x,y)=>at(y)-at(x));const n=cap?cap():0;return JSON.stringify(n>0?o.slice(0,n):n<0?o.slice(n):o);};
 /* AC21: the same rule for the counts of a review: a guess here gives way to a real review there (gsJoin). A game he pasted or played here (RV57, RV79) has its counts in its own row and is never
-   guessed: the row that is here stands, and one with no counts yet takes those of the same row there, with which its review (ct_evalcache) comes too. */
+   guessed: the row that is here stands, and one with no counts yet takes those of the same row there (AC16: ct_pasted is in the account too, so moveJoin joins it by the account's rule, pasteMerge). */
 const moveStats=(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BAD)return t;if(skObj(b)===SK_BAD)return h;const o=gsJoin(a,b);return o===a?h:JSON.stringify(o);};
-const moveCounts=(join)=>(h,t)=>{const a=moveObj(h),b=moveObj(t),st={};if(Array.isArray(b))b.forEach(x=>{if(x&&x.id&&x.st)st[x.id]=x.st;});
-  return join(Array.isArray(a)&&a.some(x=>x&&!x.st&&st[x.id])?JSON.stringify(a.map(x=>x&&!x.st&&st[x.id]?{...x,st:st[x.id]}:x)):h,t);};
 const MOVE_JOIN={
   ct_gamestats:moveStats,ct_feedback:moveMap(),ct_askwhy:moveMap(),ct_lessonplace:moveMap(),ct_lineintro:moveMap(),ct_acctcap:moveMap(),ct_acctfresh:moveMap(),ct_acctwait:moveMap(),ct_country:moveMap(),ct_evalcache:moveMap(()=>EVAL_CACHE_MAX),ct_anapart:moveMap(()=>3),
-  ct_pasted:moveCounts(moveList(x=>x&&x.id,x=>+(x&&x.at)||0,()=>PASTE_MAX+HERE_MAX/* RV79: the list keeps both kinds, each to its own number (pasteCap, at its next change) */)),ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
+  ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
   ct_keptgame:(h,t)=>((+(moveObj(t)||{}).at||0)>(+(moveObj(h)||{}).at||0)?t:h),ct_coachfree:(h,t)=>String(Math.max(parseInt(h)||0,parseInt(t)||0)),
   'chesstrainer.unlock.v1':(h,t)=>(h==='1'||t==='1')?'1':h,
   'chesstrainer.progress.v1':(h,t)=>{const a=moveObj(h)||{},b=moveObj(t)||{},N=(x)=>+x||0,s=(N(b.streakAt)>N(a.streakAt)||(!N(b.streakAt)&&!N(a.streakAt)&&N(b.streak)>N(a.streak)))?b:a;   /* as the puzzles in the account are read: every solved one of both, the newer streak */
@@ -1354,7 +1357,7 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
     txt+=td.decode();return {ok:true,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
   }finally{clearTimeout(t);}}
 /* WB12: WHAT NEEDS A CONNECTION SAYS SO AT THE TAP, in one sentence, with Try again (needNet in AppMain; the sheet is net-ask). */
-const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection'};
+const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection',ask:'Ask why needs a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
@@ -1443,6 +1446,38 @@ function hereRow(pgn,how,uc,at){try{const st=pgnStart(pgn);if(st.err)return null
 /* the list as it is kept, newest first as it is given: PASTE_MAX pasted games and HERE_MAX played here. out: the pasted ones that found no room (they are named, RV71). A row that only a
    stopped review made (RV72, via: a game still going on, or a short one) takes no place of the HERE_MAX finished games: it counts with the pasted ones */
 function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(r&&r.here&&!r.via){if(h<HERE_MAX){h++;keep.push(r);}}else if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
+/* batch 18 AC16 (jobs/his-pasted-games-are-kept-in-the-account-2026-12-23; question q27, answer A; US-R356): THE GAMES HE PASTED AND PLAYED HERE ARE IN HIS ACCOUNT. They were on the one phone, and Sign out
+   with 'Remove my data' ended them. ct_pasted is a synced value now (SYNC_KEYS), merged row by row with a mark for each one he takes off (SYNC_SETS), by pasteMerge and not by the common rule:
+   ONE GAME IS ONE ROW on every phone. A row's own id is this phone's (two games with the same moves under other names are X and X~2, in the order they came), so its name in the account is its moves and
+     both names (pasteSyncId), and an arriving row takes a free id here. Of two rows for one game the later one stands on both phones; the counts of the review made here stay, and none takes the other's
+     (AC21's rule); one that was read only part of the way takes the whole text, and one that a stopped review made is a finished game's when the other is (RV72, RV79).
+   WHAT GOES UP (pasteForSync): the newest PASTE_ACCT pasted games and every game played here that the list keeps (HERE_MAX): the first cannot be fetched again, so twenty games against the computer must not
+     push them out. The older pasted ones stay on this phone, and Review's list says so. MEASURED on his own 40 games: a row is 2.7 KB, 4.9 at most, a review 8 KB (132 bytes a half move). So the
+     rows are about 90 KB; a review goes with its row, the newest game's first, while they take PASTE_REV_ROOM together, about 25 of them. The whole account has room for 900 KB: near it the reviews
+     stay here first (they can be made again), then the oldest game counts as before (syncFitGs), and only then the oldest of these games. What has not changed since the account was read is not sent. */
+const PASTE_ACCT=20;
+const PASTE_REV_ROOM=200000;
+const pasteKind=(r)=>!!(r&&r.here&&!r.via);   // a finished game played here; every other row counts with the pasted ones, as in pasteCap
+const pasteSyncId=(r)=>'pg:'+String(r.id).split('~')[0]+'|'+pasteId([r.white,r.black].map(x=>String(x||'').trim().toLowerCase()).join('|'));   // the two names as a number: the mark of a game he took off stays 120 days, and holds nobody's name
+const pasteFull=(rows,x)=>{const h=pasteKind(x);return rows.filter(r=>pasteKind(r)===h).length>=(h?HERE_MAX:PASTE_MAX);};
+const pasteByAge=(a,b)=>(+b.at||0)-(+a.at||0);
+const pasteTold=(rows)=>{let p=0;return pasteCap((rows||[]).slice().sort(pasteByAge)).keep.filter(r=>pasteKind(r)||p++<PASTE_ACCT);};
+const pasteJoin=(l,x)=>{const a=(+x.at||0)>(+l.at||0)?x:l,b=a===x?l:x,o={...a,id:l.id},st=l.st||x.st;if(st)o.st=st;if(a.cut&&!b.cut){o.pgn=b.pgn;delete o.cut;}if(!o.res&&b.res)o.res=b.res;if(a.via&&!b.via)delete o.via;
+  if(b.here&&!a.here){o.here=b.here;if(b.uc)o.uc=b.uc;if(b.day)o.day=b.day;}return o;};
+function pasteMerge(L,C,S){const by=new Map(),ids=new Set();[L,C].forEach((a,from)=>(a||[]).forEach(row=>{if(!row||!row.id||typeof row.pgn!=='string')return;const {rv,...r}=row,id=pasteSyncId(r);if(!syncAlive(S,id))return;
+    const l=by.get(id);if(l){if(from)by.set(id,pasteJoin(l,r));return;}let q=r.id,n=1;if(from)while(ids.has(q))q=String(r.id).split('~')[0]+'~'+(++n);ids.add(q);by.set(id,q===r.id?r:{...r,id:q});}));
+  return pasteCap([...by.values()].sort(pasteByAge)).keep;}
+/* the review this phone keeps of a row's game, the deepest one: [the key it is kept under, the engine's work], or null */
+const pasteReview=(r,all)=>{let fen='';if(/\[(?:FEN|SetUp)\s/i.test(r.pgn))try{fen=pgnStart(r.pgn).fen||'';}catch(e){}
+  const base=evalCacheKeyOf(String(r.mv||'').split(' ').filter(Boolean).map(san=>({san})),fen);for(let l=REV_DEPTHS.length-1;l>=0;l--){const k=revCacheKey(base,l),e=all&&all[k];if(e&&Array.isArray(e.evW))return [k,e];}return null;};
+const utf8Len=(t)=>{try{return new TextEncoder().encode(t).length;}catch(e){let n=0;for(const ch of t){const c=ch.codePointAt(0);n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;}};   // bytes, not letters: what the account's document is measured in
+// the reviews that came with the account's rows, by the key they are kept under; and the rows with them beside them again, for the backup that follows a pull
+const pasteReviewsOf=(raw)=>{const o={};try{JSON.parse(raw).forEach(r=>{if(r&&r.rv&&typeof r.rv.k==='string'&&r.rv.e&&Array.isArray(r.rv.e.evW))o[r.rv.k]=r.rv.e;});}catch(e){}return o;};
+const pasteWith=(raw,revs)=>{try{return JSON.stringify(JSON.parse(raw).map(r=>{const h=pasteReview(r,revs);return h?{...r,rv:{k:h[0],e:h[1]}}:r;}));}catch(e){return raw;}};
+/* the list as the account is told it: all is this phone's store of reviews; a row that still carries the account's review (rv) keeps it where this phone has none; room: what the reviews may take */
+function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return raw;}if(!Array.isArray(a))return raw;let left=room==null?PASTE_REV_ROOM:room;
+  return JSON.stringify(pasteTold(a.filter(r=>r&&r.id&&typeof r.pgn==='string')).map(({rv,...r})=>{if(left<=0)return r;const h=pasteReview(r,all)||(rv&&rv.k&&rv.e?[rv.k,rv.e]:null);if(!h)return r;
+    const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
 /* ONE GAME IS ONE ROW: the row a stopped review made of this game while it was still going on (RV72: via, no result, the same names, this game's first moves) gives way to the finished one;
    stopped at the last move, it is the same row, and a finished game's from now on */
 const hereTake=(rows,row)=>(rows||[]).filter(x=>!(x.via&&!x.res&&x.mv!==row.mv&&pasteSame(x,row)&&(pasteBare(row.mv)+' ').indexOf(pasteBare(x.mv)+' ')===0)).map(x=>(x.via&&x.id.split('~')[0]===row.id&&pasteSame(x,row))?(({via,...y})=>y)(x):x);
@@ -1587,6 +1622,10 @@ const START_FEN_PLACEMENT='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 /* #549 (49) A4-R3 fix: CTEnded is this app's PRIVATE tag (how a just-played game ended, for its own summary line). It is kept on the
    review's own PGN and stripped from every PGN string a player sees or takes away - the paste box and Copy PGN - so no other tool is handed it. */
 function pgnPublic(pgn){return String(pgn||'').replace(/^[ \t]*\[(?:CTEnded|CTCoach) "[^"\n]*"\][ \t]*\r?\n?/gm,'');}
+/* SC7 (batch 18, #557): THE GAME AS ASK WHY SENDS IT: its moves, opening, result and kind of clock. The two players' names, the site, the dates, the ratings, the clock times and every note in it stay
+   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both. */
+function pgnForAsk(pgn){return String(pgn||'').replace(/\r/g,'').replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm,(line,tag)=>/^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/.test(tag)?line:'')
+  .replace(/\{[^}]*\}/g,' ').replace(/[ \t]{2,}/g,' ').replace(/ +$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
 /* batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03 (US-R164):
    COACH MODE IS A GAME AGAINST THE APP'S OWN COMPUTER AND NOTHING ELSE. A note rides in the game's PGN as an ordinary {comment} after its
    move, so it leaves with Copy PGN like any annotation; what was ASKED FOR (a hint, a takeback, the engine's view) rides in the app-private
@@ -4322,10 +4361,11 @@ function reviewText0(a,ctx){
         if(b1)return {line:b1,more:fitM([b1.indexOf(better)>=0?'':betterW,'Tap best to see it on the board.',stillTxt?'':st,num0]),rung:'W8'};}
       return {line,more:fitM([better,'Tap best to see it on the board.',(stillTxt||(W&&W.said))?'':st,num0]),rung:'W8'};}
     if(chance){   /* RV81: a Miss - the chance leads; what the move itself lost follows it when the box holds both, and waits behind the tap when it does not */
-      const both=(take3m?[r.cmp]:[r.t,r.mid,r.short]).filter(Boolean).map(x=>chance+' '+x).find(x=>x.length<=maxw);
-      return {line:both||fit([chance]),more:fitM([both?'':take3m?(r.cmp||''):r.t,stillTxt?'':st,num0]),rung:r.w};}
+      const both=(take3m?[r.cmp]:[r.t,r.mid,r.short]).filter(Boolean).map(x=>chance+' '+x).find(x=>x.length<=maxw),cutM=!!both&&!take3m&&/^W[17]$/.test(r.w)&&both.indexOf(r.t)<0;   /* cutM: a line's short form stands in the box, so the whole of it waits behind the tap here too */
+      return {line:both||fit([chance]),more:fitM([both&&!cutM?'':take3m?(r.cmp||''):r.t,stillTxt?'':st,num0]),rung:r.w};}
     const h3=(r.w==='W3'&&r.cmp&&(head+' '+r.cmp+' '+r.t).length<=maxw)?(head+' '+r.cmp):head;   /* RV81 (B1-13): the capture played is set beside the capture missed, when the box holds both */
     let line=fit([h3,r.t]);if(r.t&&line.indexOf(r.t)<0)line=[r.mid,r.short].filter(Boolean).map(x=>fit([head,x])).find(l=>l.length>head.length)||line;   // 4g: a reason that does not fit is replaced by a shorter form of it, never dropped (RV74: the one that still names both pieces first)
+    const hS=head.replace(/, though [^.]*\.$/,'.');let cutH=false;if(r.t&&hS!==head&&![r.t,r.mid,r.short].some(x=>x&&line.indexOf(x)>=0)){const l2=[r.t,r.mid,r.short].filter(Boolean).map(x=>fit([hS,x])).find(l=>l.length>hS.length);if(l2){line=l2;cutH=true;}}   /* RV81 (B1-09): 'A small slip, though you are still winning.' leaves a narrow box no room for any form of the reason: the verdict gives up its second half, which waits behind the tap, before the reason goes */
     const lost=!!(r.t&&![r.t,r.mid,r.short].some(x=>x&&line.indexOf(x)>=0));   // antagonist A, A7: and if none fits, it goes behind the tap
     const cut17=!lost&&/^W[17]$/.test(r.w)&&!!r.short&&line.indexOf(r.t)<0;   /* RV81 (B1-09): a mate's run or an engine line said in its short form keeps the whole of it behind the tap */
     /* RV51: after what was lost, the better move as a second sentence - with its reason when the box has room for both, else the move alone with its reason behind the tap.
@@ -4333,7 +4373,7 @@ function reviewText0(a,ctx){
     let rest=better;if(better&&!lost&&/^W[2467]$/.test(r.w)){const forms=[r.t,r.w==='W2'?r.short:r.mid].filter(Boolean);
       const pick=(b)=>b?forms.map(x=>[head,x,b].join(' ')).find(x=>x.length<=maxw):null;const full=pick(better),bare=full?null:pick(betterS);
       if(full){line=full;rest='';}else if(bare){line=bare;rest=betterW;}}
-    return {line,more:fitM([(lost||cut17)?r.t:'',rest,stillTxt?'':st,num0]),rung:r.w};}
+    return {line,more:fitM([(lost||cut17)?r.t:'',rest,stillTxt&&!cutH?'':st,num0]),rung:r.w};}
   return null;
 }
 /* batch 13, docs/hint-audit-2026-11-12 HEX-R-07 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): the summary's Coach's take named
@@ -5719,6 +5759,13 @@ const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorag
    challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
 const ALERTS_DEFAULT=false;
 const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_alertson'):null;return v==='1'?true:v==='0'?false:ALERTS_DEFAULT;}catch(e){return ALERTS_DEFAULT;}})();
+/* SC7 (#557, batch 18, B15; jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23; his answer A to question 292 on the Desk, Wed 23 Dec 2026, with its picture): ASK WHY IS NOT OPEN YET.
+   Claude answers it, for players who say they are 18 or older. Until he has made the account and the key at Anthropic, deployed the askWhy function and had a real answer from it
+   (claude/agents/sc7/his-steps.md), no player sees the button; his own account does (askOn). Then this becomes true, and the sentences the pages and the stores' forms say about it change in the
+   same commit (gate 518 and gate 522 are red until they do). localStorage ct_asklive '1' opens it for the gates: only the app's side, the function reads the yes from the account all the same.
+   Gate 571. */
+const ASK_LIVE_DEFAULT=false;
+const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();
 /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
 const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
@@ -6513,9 +6560,17 @@ const _pzLevel=r=>r<1000?'Easy':r<1400?'Medium':r<1800?'Hard':'Expert';
 const _pzHint=(n,m)=>n>0?('It\'s mate in '+n+': start with the most forcing check.'):('Find the forcing move: a check, capture, or strong threat. ('+m+')');
 const _pzExp=(n,m)=>(n>0?('Mate in '+n):m)+', nicely done.';
 const PZ_GEN=PZGEN_RAW.map((p,i)=>({id:'g'+i,fen:p.f,sol:p.s,reply:p.y,rating:p.r,goal:_pzGoal(p.f,p.n),motif:p.m,level:_pzLevel(p.r),hint:_pzHint(p.n,p.m),explain:_pzExp(p.n,p.m),...(p.a?{also:p.a}:{})}));
+/* batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23, the second app audit's B3-11): NOVICE OPENS WITH THE SIMPLEST BOARDS. The pack was in order of rating alone, and a rank is
+   done after ten, so the road showed him the first ten of each rank and never one of the 14 puzzles written by hand (96 to 723 of 890): the simplest boards there are, and the only ones whose
+   hint and explanation a person wrote. PZ_FIRST, the eight basic ones, are the first eight of Novice, the easiest first, at 600, the lowest number there is; the smothered mate and the opening
+   traps head the rank they were in, the shorter first. Then the rating, and at the same rating the shorter puzzle.
+   EVERY OTHER PUZZLE KEEPS ITS RANK: the ranks are the eight equal parts of the old order (PZ_WAS: the hand written ones' old numbers). Four of the eight came down from a later rank (PZ_MOVED). */
+const PZ_FIRST=['c2','c3','c0','c1','c4','c8','c5','c6'],PZ_HEAD=PZ_FIRST.concat(['c9','c7','c11','c12','c13','c10']),PZ_WAS={},PZ_RANK={},PZ_MOVED=[];
 // Hand-built curated puzzles (famous traps + teaching tactics) get ids + ratings.
-const PZ_CUR=PUZZLES.map((p,i)=>{const base=p.level==='Easy'?760:p.level==='Medium'?1240:1660;const bump=/trap|smother/i.test(p.motif)?150:0;return {...p,id:'c'+i,rating:Math.min(2050,base+bump+(i%5)*13)};});
-const PZ=PZ_CUR.concat(PZ_GEN).sort((a,b)=>a.rating-b.rating);
+const PZ_CUR=PUZZLES.map((p,i)=>{const base=p.level==='Easy'?760:p.level==='Medium'?1240:1660;const bump=/trap|smother/i.test(p.motif)?150:0,id='c'+i;PZ_WAS[id]=Math.min(2050,base+bump+(i%5)*13);return PZ_FIRST.indexOf(id)<0?{...p,id,rating:PZ_WAS[id]}:{...p,id,rating:600,level:_pzLevel(600)};});
+PZ_CUR.concat(PZ_GEN).sort((a,b)=>(PZ_WAS[a.id]||a.rating)-(PZ_WAS[b.id]||b.rating)).forEach((p,i,all)=>{let k=0;while(i>=Math.round(all.length*(k+1)/8))k++;if(k&&PZ_FIRST.indexOf(p.id)>=0){PZ_MOVED.push([p.id,k]);k=0;}PZ_RANK[p.id]=k;});
+const _pzHead=(p)=>{const i=PZ_HEAD.indexOf(p.id);return i<0?PZ_HEAD.length:i;};
+const PZ=PZ_CUR.concat(PZ_GEN).sort((a,b)=>(PZ_RANK[a.id]-PZ_RANK[b.id])||(_pzHead(a)-_pzHead(b))||(a.rating-b.rating)||(a.sol.length-b.sol.length));
 /* #550 docs/hint-audit-2026-11-12 HEX-T-04 and HEX-T-05 (jobs/puzzles-hints-and-explanations-concrete-2026-11-12): two templates covered all
    876 generated puzzles ("It's mate in N - start with the most forcing check." and "Find the forcing move ... (<motif>)"), and the line after
    a solve was the motif plus "nicely done". Each is now read from the puzzle's own position and stored line, LAZILY (one puzzle at a time,
@@ -6611,10 +6666,10 @@ function pzHintAt(p,k){
   }catch(e){return PZ_FINISH;}
 }
 
-// 8 ranks as contiguous difficulty slices → always populated, always ramping.
+// 8 ranks as contiguous difficulty slices → always populated, always ramping (PZ_RANK says which puzzle stands in which).
 const _RANKS=[['Novice','🌱'],['Apprentice','♟️'],['Student','♞'],['Adept','♝'],['Skilled','♜'],['Expert','♛'],['Master','👑'],['Grandmaster','🏆']];
-const PZ_TIERS=(()=>{const N=PZ.length,K=_RANKS.length,out=[];for(let k=0;k<K;k++){const a=Math.round(N*k/K),b=Math.round(N*(k+1)/K);const sl=PZ.slice(a,b);out.push({name:_RANKS[k][0],icon:_RANKS[k][1],start:a,end:b,count:sl.length,need:Math.max(1,Math.min(sl.length,10)),lo:sl.length?sl[0].rating:0,hi:sl.length?sl[sl.length-1].rating:0,ids:sl.map(p=>p.id)});}return out;})();
-const PZ_TIER_OF={}; PZ_TIERS.forEach((t,ti)=>t.ids.forEach(id=>{PZ_TIER_OF[id]=ti;}));
+const PZ_TIERS=(()=>{const out=[];let a=0;for(let k=0;k<_RANKS.length;k++){const sl=PZ.filter(p=>PZ_RANK[p.id]===k),b=a+sl.length;out.push({name:_RANKS[k][0],icon:_RANKS[k][1],start:a,end:b,count:sl.length,need:Math.max(1,Math.min(sl.length,10)),ids:sl.map(p=>p.id)});a=b;}return out;})();
+const pzIx=(id)=>PZ.findIndex(p=>p.id===id);   // a puzzle's place in the pack by its own id: the preview cards play certain ones
 // Endgame & theory lessons. Same shape as openings but each starts from a custom position (fen).
 // Validated every build with python-chess: every fen is a LEGAL position (side-not-to-move is NOT in check), every line is legal from its fen, and mating lines end in checkmate. selectOpening also guards this at load.
 const ENDGAMES=[]; // #311 split; filled by libFill
@@ -6684,7 +6739,18 @@ libFill();   /* a page that ran lessons.js before the app (an older index.html, 
    A LIB index is still what names a lesson to the app (ct_lastlesson is one) and progress is kept by the lesson's name, so nothing stored moves.
    Gate 456. */
 const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgames':'openings';
-const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
+/* batch 18 HM22 (jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23, the second app audit's B2-10): THE COACH PICKS BY LEVEL, IN TEACHING ORDER. His pick was the day's turn
+   in a list of every lesson of a group, so on 7 January a beginner was offered Bishop & Knight Mate, "the hardest basic checkmate" by its own card. Each level has a short list, the auditor's
+   three, and the pick is its first lesson not learned yet (every line of it, as his plan counts). With the list done it goes on with the next level's, then with the ones before, then with the
+   library in its own order; with everything learned there is no pick. */
+const COACH_PICKS=[{to:1000,l:['Back-Rank Mate','Queen Mate: the Box Method','Two-Rook Checkmate','King & Rook Mate','Square of the Pawn']},
+  {to:1500,l:['Italian Game','London System',"Queen's Gambit",'Caro-Kann Defense','Scandinavian Defense']},{to:Infinity,l:['Scotch Gambit','Evans Gambit','Smith-Morra Gambit','Fried Liver Attack','Marshall Attack']}];
+function coachPickOf(lib,elo,learned){const k=Math.max(0,COACH_PICKS.findIndex(x=>elo<x.to)),names=[].concat(...COACH_PICKS.slice(k).concat(COACH_PICKS.slice(0,k).reverse()).map(x=>x.l));
+  for(const n of names){const i=lib.findIndex(o=>o&&o.name===n);if(i>=0&&!learned(lib[i]))return {idx:i,name:n};}
+  const i=lib.findIndex(o=>o&&!learned(o));return i<0?null:{idx:i,name:lib[i].name};}
+/* HM22 (B2-11): what he gets when he leaves his plan's lessons to the app: sound openings, the five of the middle list first (it was three gambits in five, the Stafford trap among them) */
+const COACH_SOUND=COACH_PICKS[1].l.concat(['Ruy L\u00f3pez (Spanish)','Scotch Game','French Defense','Slav Defense','Four Knights Game',"Queen's Gambit Declined","King's Indian Defense",'Vienna Game','English Opening','Sicilian Defense']);
+const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Against the Caro-Kann":7,"Against the Scandinavian":8,"Against the French":9,"Against the Pirc":10,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"Stop the four move mate":12,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"Against the London":11,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
 /* batch 18 LS38 (jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23; the second app audit's B2-15): THE ENDGAMES GO FROM EASY TO HARD, in three sections, each
    lesson by its name. They stood in the order they were added: Two Bishops Mate (12 moves, very rare) was the fourth and Back-Rank Mate, which its own card calls the most common mate
    in all of chess, the sixth. A new endgame gets its place here, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves); one that is not
@@ -6815,7 +6881,7 @@ const migLastLesson=(n)=>{let m=n;try{if(localStorage.getItem('ct_libmig549')!==
 const migPulledLastLesson=(v,prog)=>{try{if(prog&&prog.ct_lastlesson550!=null&&String(prog.ct_lastlesson550)===String(v))return v;const n=parseInt(v);if(isNaN(n))return v;
   if(prog&&prog.ct_lastlesson549!=null&&String(prog.ct_lastlesson549)===String(v))return String(shiftLastLesson550(n));   /* #550 a13: written by a #549 build: the second epoch only */
   return String(shiftLastLesson550(shiftLastLesson(n)));}catch(e){return v;}};
-const RELATED={"Evans Gambit":["Italian Game"],"Scotch Gambit":["Scotch Game"],"Vienna Gambit":["Vienna Game"],"Göring Gambit":["Scotch Game","Ponziani Opening"],"Fried Liver Attack":["Two Knights Defense"],"Max Lange Attack":["Two Knights Defense","Italian Game"],"Traxler Counterattack":["Two Knights Defense","Fried Liver Attack"],"Belgrade Gambit":["Four Knights Game"],"Halloween Gambit":["Four Knights Game"],"Urusov Gambit":["Bishop's Opening"],"Jerome Gambit":["Italian Game"],"Blackburne Shilling Gambit":["Italian Game"],"Rousseau Gambit":["Italian Game"],"Fishing Pole Trap":["Ruy López (Spanish)"],"Scholar's Mate":["Italian Game"],"Légal Trap":["Philidor Defense"],"King's Gambit":["Falkbeer Counter-Gambit","King's Gambit: Bishop's Gambit","King's Gambit: Cunningham"],"Falkbeer Counter-Gambit":["King's Gambit"],"King's Gambit: Bishop's Gambit":["King's Gambit"],"King's Gambit: Cunningham":["King's Gambit"],"Muzio Gambit":["King's Gambit"],"Kieseritzky Gambit":["King's Gambit"],"Queen's Gambit":["Albin Counter-Gambit","Queen's Gambit Declined","Queen's Gambit Accepted"],"Albin Counter-Gambit":["Queen's Gambit","Albin Counter-Gambit: Lasker Trap"],"Albin Counter-Gambit: Lasker Trap":["Albin Counter-Gambit"],"Budapest Gambit":["Budapest Gambit: Kieninger Trap"],"Budapest Gambit: Kieninger Trap":["Budapest Gambit"],"Englund Gambit":["Englund Gambit: Rosen Trap"],"Englund Gambit: Rosen Trap":["Englund Gambit"],"Stafford Gambit: Mating Trap":["Petroff (Russian) Defense"],"Smith-Morra Gambit":["Sicilian Defense"],"Wing Gambit (Sicilian)":["Sicilian Defense"],"Marshall Attack":["Ruy López (Spanish)"],"Schliemann Gambit":["Ruy López (Spanish)"],"Cochrane Gambit":["Petroff (Russian) Defense"],"Staunton Gambit":["Dutch Defense"],"From's Gambit":["Bird's Opening","King's Gambit"],"Danish Gambit":["Center Game"],"Tennison Gambit":["Scandinavian Defense"],"Benko Gambit":["Modern Benoni","Benoni Defense"],"Blumenfeld Gambit":["Modern Benoni"],"Scandinavian: Icelandic Gambit":["Scandinavian Defense","Scandinavian: Portuguese"],"Scandinavian: Portuguese":["Scandinavian Defense","Scandinavian: Icelandic Gambit"],"Latvian Gambit":["Elephant Gambit"],"Elephant Gambit":["Latvian Gambit"],"Italian Game":["Evans Gambit","Fried Liver Attack"],"Scotch Game":["Scotch Gambit","Göring Gambit"],"Vienna Game":["Vienna Gambit"],"Two Knights Defense":["Fried Liver Attack","Traxler Counterattack"],"Sicilian Defense":["Smith-Morra Gambit","Wing Gambit (Sicilian)"],"Ruy López (Spanish)":["Marshall Attack","Schliemann Gambit"],"Petroff (Russian) Defense":["Cochrane Gambit","Stafford Gambit: Mating Trap"],"Scandinavian Defense":["Scandinavian: Icelandic Gambit","Scandinavian: Portuguese"],"Dutch Defense":["Staunton Gambit"],"Four Knights Game":["Halloween Gambit","Belgrade Gambit"],"Bird's Opening":["From's Gambit"],"Philidor Defense":["Légal Trap"]};
+const RELATED={"Evans Gambit":["Italian Game"],"Scotch Gambit":["Scotch Game"],"Vienna Gambit":["Vienna Game"],"Göring Gambit":["Scotch Game","Ponziani Opening"],"Fried Liver Attack":["Two Knights Defense"],"Max Lange Attack":["Two Knights Defense","Italian Game"],"Traxler Counterattack":["Two Knights Defense","Fried Liver Attack"],"Belgrade Gambit":["Four Knights Game"],"Halloween Gambit":["Four Knights Game"],"Urusov Gambit":["Bishop's Opening"],"Jerome Gambit":["Italian Game"],"Blackburne Shilling Gambit":["Italian Game"],"Rousseau Gambit":["Italian Game"],"Fishing Pole Trap":["Ruy López (Spanish)"],"Scholar's Mate":["Italian Game","Stop the four move mate"],"Légal Trap":["Philidor Defense"],"King's Gambit":["Falkbeer Counter-Gambit","King's Gambit: Bishop's Gambit","King's Gambit: Cunningham"],"Falkbeer Counter-Gambit":["King's Gambit"],"King's Gambit: Bishop's Gambit":["King's Gambit"],"King's Gambit: Cunningham":["King's Gambit"],"Muzio Gambit":["King's Gambit"],"Kieseritzky Gambit":["King's Gambit"],"Queen's Gambit":["Albin Counter-Gambit","Queen's Gambit Declined","Queen's Gambit Accepted"],"Albin Counter-Gambit":["Queen's Gambit","Albin Counter-Gambit: Lasker Trap"],"Albin Counter-Gambit: Lasker Trap":["Albin Counter-Gambit"],"Budapest Gambit":["Budapest Gambit: Kieninger Trap"],"Budapest Gambit: Kieninger Trap":["Budapest Gambit"],"Englund Gambit":["Englund Gambit: Rosen Trap"],"Englund Gambit: Rosen Trap":["Englund Gambit"],"Stafford Gambit: Mating Trap":["Petroff (Russian) Defense"],"Smith-Morra Gambit":["Sicilian Defense"],"Wing Gambit (Sicilian)":["Sicilian Defense"],"Marshall Attack":["Ruy López (Spanish)"],"Schliemann Gambit":["Ruy López (Spanish)"],"Cochrane Gambit":["Petroff (Russian) Defense"],"Staunton Gambit":["Dutch Defense"],"From's Gambit":["Bird's Opening","King's Gambit"],"Danish Gambit":["Center Game"],"Tennison Gambit":["Scandinavian Defense"],"Benko Gambit":["Modern Benoni","Benoni Defense"],"Blumenfeld Gambit":["Modern Benoni"],"Scandinavian: Icelandic Gambit":["Scandinavian Defense","Scandinavian: Portuguese"],"Scandinavian: Portuguese":["Scandinavian Defense","Scandinavian: Icelandic Gambit"],"Latvian Gambit":["Elephant Gambit"],"Elephant Gambit":["Latvian Gambit"],"Italian Game":["Evans Gambit","Fried Liver Attack"],"Scotch Game":["Scotch Gambit","Göring Gambit"],"Vienna Game":["Vienna Gambit"],"Two Knights Defense":["Fried Liver Attack","Traxler Counterattack"],"Sicilian Defense":["Smith-Morra Gambit","Wing Gambit (Sicilian)"],"Ruy López (Spanish)":["Marshall Attack","Schliemann Gambit"],"Petroff (Russian) Defense":["Cochrane Gambit","Stafford Gambit: Mating Trap"],"Scandinavian Defense":["Scandinavian: Icelandic Gambit","Scandinavian: Portuguese"],"Dutch Defense":["Staunton Gambit"],"Four Knights Game":["Halloween Gambit","Belgrade Gambit"],"Bird's Opening":["From's Gambit"],"Philidor Defense":["Légal Trap"],"Against the Caro-Kann":["Caro-Kann Defense"],"Against the Scandinavian":["Scandinavian Defense"],"Against the French":["French Defense"],"Against the Pirc":["Pirc Defense"],"Against the London":["London System"],"Stop the four move mate":["Scholar's Mate"]};
 // ── Persistent progress: window.storage in Claude artifacts, localStorage on the web, else in-memory ──
 const _PZMEM={};
 const PZSTORE={
@@ -6828,8 +6894,12 @@ const PZKEY='chesstrainer.progress.v1';
 const PZUKEY='chesstrainer.unlock.v1';
 const PZ_PIN='23123';   // ← unlock code: enter on the roadmap to open all tiers. Change to any code you like.
 const pzSolvedInTier=(solved,t)=>PZ_TIERS[t].ids.reduce((n,id)=>n+(solved[id]?1:0),0);
+/* PZ24: how far he is in a rank, of the ten it takes. NOBODY LOSES A RANK BY THE NEW ORDER: one of the four that came down to Novice (PZ_MOVED), solved while it stood in its later rank, goes on
+   counting there and counts in Novice as well. Its mark says when it was solved: 1 before, 2 (pzMark) since, and then it counts in Novice alone, so no new player starts a later rank at 3 of 10. */
+const pzMark=(id)=>PZ_MOVED.some(m=>m[0]===id)?2:1;
+const pzTierN=(solved,t)=>pzSolvedInTier(solved,t)+PZ_MOVED.filter(([id,k])=>k===t&&solved[id]&&solved[id]!==2).length;
 // current rank = number of fully-completed tiers (0..8). Active/unlocked tier = min(rank, last).
-function pzRank(solved){let r=0;for(let t=0;t<PZ_TIERS.length;t++){if(pzSolvedInTier(solved,t)>=PZ_TIERS[t].need)r=t+1;else break;}return r;}
+function pzRank(solved){let r=0;for(let t=0;t<PZ_TIERS.length;t++){if(pzTierN(solved,t)>=PZ_TIERS[t].need)r=t+1;else break;}return r;}
 /* batch 18 PZ19 (the app audit's A4-14): what the Journey's main button trains next, [puzzle, tier]: the tier he is on, else the first tier that still has one he has not solved; null when he
    has solved them all. With a tier done to its last puzzle it opened that tier's first one again, already solved, under 'Train next puzzle'. */
 function pzTrainNext(solved,active){const open=(t)=>pzSolvedInTier(solved,t)<PZ_TIERS[t].count;const t=open(active)?active:PZ_TIERS.findIndex((x,i)=>open(i));return t<0?null:[pzNextInTier(solved,t),t];}
@@ -6956,7 +7026,7 @@ const PRO_WHY=(what,more)=>what+(PRO_ON_SALE?more:', and Pro is coming.');   /* 
 /* batch 18 AC8 (jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23; his pick A on Desk question 261, the Scan pick of 21 Dec applied to the same
    case): what only needs a sign-in opens the small pop-up Scan has (SC3) under its own title, with Sign in and Not now and no Pro card; what is part of Pro keeps the
    Account sheet with the reason as its FIRST line (it was the last of 18, inside the Pro card). Gate 439. */
-const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments'};
+const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments',ask:'Sign in to ask a question'};
 // SKINS: a "skin" is a full visual identity (palette + background texture + heading font + tile look + icons),
 // not just board colours. pal = index into THEMES (board + accent colours).
 /* #550 answer a22 (jobs/discover-tile-icons-should-match-each-theme-2026-11-11; Kunal's pick in chat, about 9:55am EST Wed 11 Nov 2026,
@@ -7381,6 +7451,24 @@ function _CIcon({name,size=21,style,k}){
    those are for a game of about 35 moves, so it is that time scaled by the moves of this one. */
 const waitMoves=(h,blackFirst)=>Math.ceil((h+(blackFirst&&h>0?1:0))/2);
 function waitAllTxt(lv,moves){const s=[20,60,180,480][revLevel(lv)]*moves/35;if(s<55)return 'about '+Math.max(10,Math.round(s/10)*10)+' seconds in all';const m=Math.max(1,Math.round(s/60));return 'about '+m+' minute'+(m===1?'':'s')+' in all';}
+/* batch 18 RV78 (jobs/the-first-visit-to-review-says-what-it-does-2026-12-23, the second app audit's B4-06): THE FIRST VISIT TO GAME REVIEW. With no game on the list the page was boxes and icons
+   over an empty half (395 points on his phone, against his rule of 60 on a page that does not scroll) and not one sentence. Until the first game is there three lines stand in that room: what a
+   review shows, and the two ways to a first one. Two of them have the icon they speak of beside them, the magnifier of a finished game's row and the arrow of the name box. The panel reaches down
+   to the tab bar (room, measured again when something above it grows), so nothing above it moves; where there is less room than the lines need, the page scrolls, as it does with games. */
+const REV_FIRST=[['turn','See where your games turned, move by move.'],['review','Play the computer, then tap the magnifier when the game ends.'],['fetch','Or type your Chess.com or Lichess name above.']];
+function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(0);
+  useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
+    const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
+      setRoom(Math.max(0,Math.floor((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10)));};
+    fit();let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{if(ro)ro.disconnect();};},[vw,vh]);
+  const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
+  const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
+    review:<_CIcon name="analyze" size={px}/>,fetch:<svg viewBox="0 0 20 20" width={px} height={px} aria-hidden="true" style={{display:'block'}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>};
+  return(<div ref={ref} data-ct="rev-first" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
+    {REV_FIRST.map(([k,t],i)=>(<div key={k} style={{flex:'1 1 0',display:'flex',alignItems:'center',gap:14,padding:'7px 0',borderTop:i?'1px solid rgba(255,255,255,.08)':'none'}}>
+      <span aria-hidden="true" style={{flexShrink:0,width:s,height:s,borderRadius:Math.round(s*.26),display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(var(--acr),.16)',color:'var(--ac2)'}}>{ic[k]}</span>
+      <span style={{flex:1,minWidth:0,fontSize:'clamp(15.5px,4.4vw,18px)',fontWeight:600,lineHeight:1.35,color:'rgba(255,255,255,.88)'}}>{t}</span></div>))}
+  </div>);}
 /* RV35 (batch 17, B6; jobs/the-review-depth-menu-runs-off-the-bottom-of-the-screen-2026-12-15, his recording LST-2): WHERE THE MENU GOES.
    It opened downward whenever it fitted above the bottom of the WINDOW, so from a card low in the list it ran over the tab bar (and, in the
    Home Screen app, off the screen: Deeper cut, Deepest gone). The floor is now the top of the tab bar when one is drawn below the button
@@ -7401,8 +7489,8 @@ function DepthMenu({m,cur,onPick,onClose}){
 /* #555 B2 (jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01; his Desk pick C on card 109, 1 Dec):
    ASK WHY. In Review the grade sheet (opened by the why chip) carries an Ask why button; it opens a sheet with a question box and THIS GAME'S
    earlier questions and answers. The question goes to the Cloud Function 'askWhy' (functions/index.js, functions/askwhy.js) through
-   window.CTCloud.askWhy with the position, the move, its grade and better move, the game and the last four questions and answers; the
-   function holds the model's key and a per-account daily limit, and Kunal deploys it. The questions and answers are kept on this device
+   window.CTCloud.askWhy with the position, the move, its grade and better move, his side, the game and the last four questions and answers; the
+   function holds the model's key and the daily limits, and Kunal deploys it. SC7 (batch 18): Claude answers, for players who say they are 18 or older - AskAgeWin below. The questions and answers are kept on this device
    (ct_askwhy): one list per game, the newest ASK_KEEP_GAMES games, the last ASK_KEEP_PER of each. Pure helpers here so gate 991-ask-why
    runs them in node. */
 const ASK_KEEP_GAMES=30,ASK_KEEP_PER=12,ASK_MAX_Q=300;
@@ -7412,6 +7500,7 @@ function askStoreAdd(st,k,item){const o=(st&&typeof st==='object'&&!Array.isArra
 /* what the sheet says when the question does not come back answered: no message tells a player about the server setup (#550 TXT-13); a
    sentence the function wrote (the daily limit, a question too short) is shown as it is, as the scan does since #554 */
 function askErrText(e){const m=e&&e.message,c=String((e&&e.code)||'');
+  if(ctOffline())return 'You are offline. '+NET_NEEDS.ask+'.';   /* SC7: WB12's words for whatever needs a connection */
   if(/unauthenticated/i.test(c)||m==='unauthenticated')return 'Sign in first to ask a question.';
   if(m==='cloud-not-ready'||/not-found|unimplemented/i.test(c)||/not.?found/i.test(String(m||'')))return 'Ask why is not available yet.';
   if(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)return m.trim();
@@ -7437,8 +7526,9 @@ function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
   const canSend=!busy&&String(draft||'').trim().length>=2;
   return(<div data-ct="ask-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
     <div data-ct="ask-sheet" role="dialog" aria-label="Ask why" onClick={e=>e.stopPropagation()} style={{position:'relative',width:'100%',maxWidth:440,maxHeight:'calc(var(--ct-full-h,100dvh) - 16px)',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:8,padding:'8px 12px calc(12px + env(safe-area-inset-bottom,0px))',background:'#15181f',borderTop:'1px solid rgba(var(--acr),.45)',borderRadius:'16px 16px 0 0',boxShadow:'0 -10px 30px rgba(0,0,0,.6)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-      <div data-ct="ask-head" style={{display:'flex',alignItems:'center',minHeight:44,paddingRight:40}}>
-        <div style={{flex:'1 1 auto',minWidth:0,fontSize:16,fontWeight:800,color:'#fff'}}>Ask why{moveTxt?<span style={{color:'rgba(255,255,255,.6)',fontWeight:700}}>{' · '+moveTxt}</span>:null}</div>
+      <div data-ct="ask-head" style={{display:'flex',flexDirection:'column',justifyContent:'center',minHeight:44,paddingRight:40}}>
+        <div style={{minWidth:0,fontSize:16,lineHeight:'20px',fontWeight:800,color:'#fff'}}>Ask why{moveTxt?<span style={{color:'rgba(255,255,255,.6)',fontWeight:700}}>{' · '+moveTxt}</span>:null}</div>
+        <div data-ct="ask-ai" style={{fontSize:13,lineHeight:'18px',color:'rgba(255,255,255,.62)'}}>Claude, an AI, answers. It can be wrong.</div>{/* SC7: Anthropic's usage policy (in force since 8 Dec 2026) asks for this at the start of every chat or in the product itself; the window before the first question is shown once. Inside the head's own 44, so the sheet is as tall as before */}
       </div>
       <button data-ct="ask-close" aria-label="Close" onClick={onClose} style={{position:'absolute',top:8,right:4,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',fontSize:22,cursor:'pointer',padding:0}}>✕</button>
       <div data-ct="ask-list" ref={listRef} style={{flex:'1 1 auto',minHeight:0,maxHeight:'42vh',overflowY:'auto',display:'flex',flexDirection:'column',gap:8}}>
@@ -7457,6 +7547,20 @@ function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
     </div>
   </div>);
 }
+/* SC7 (batch 18, #557; question 292 A, drawn as in its picture): THE ONE WINDOW BEFORE SOMEBODY'S FIRST QUESTION. It says where the question goes and who it is for. 'I am 18 or older' is kept with his
+   account (users/{uid}.ask18, which the askWhy function reads itself before every answer), so it is asked once and holds on his next phone; the switch under More settings takes it back. No birth
+   date is asked. msg stands between the words and the buttons only when the yes did not reach the account. */
+function AskAgeWin({busy,msg,onYes,onNo}){
+  const btn={width:'100%',minHeight:44,boxSizing:'border-box',padding:'12px',borderRadius:12,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',fontFamily:'inherit',cursor:'pointer'};
+  return(<div data-ct="ask-age-veil" onClick={onNo} style={{position:'fixed',inset:0,zIndex:9997 /* over the why bubble (9990) and the Ask why sheet (9996) */,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+    <div data-ct="ask-age" role="dialog" aria-label="Claude answers this" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:'0 14px 30px rgba(0,0,0,.48)',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+      <div style={{...SHEET_TITLE,color:'#fff',lineHeight:1.3,marginBottom:8}}>Claude answers this</div>
+      <div data-ct="ask-age-text" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)',marginBottom:16}}>Your question and this game go to Claude, an AI made by Anthropic. It is for players of 18 and over.</div>
+      {msg?<div data-ct="ask-age-msg" role="status" style={{fontSize:14,lineHeight:'20px',color:'#f0a99f',marginBottom:12}}>{msg}</div>:null}
+      <button data-ct="ask-age-yes" onClick={onYes} disabled={busy} style={{...btn,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',opacity:busy?.6:1}}>I am 18 or older</button>
+      <button data-ct="ask-age-no" onClick={onNo} style={{...btn,marginTop:8,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff'}}>Not now</button>
+    </div>
+  </div>);}
 // One row in the More bottom sheet.
 function _SheetItem({icon,label,on,dis,warn,ct}){
   return(
@@ -9615,7 +9719,7 @@ function AppMain(){
   useState(()=>{try{localStorage.removeItem('ct_pro');localStorage.removeItem('ct_protest');}catch(e){}return 0;});
   const COACH_FREE_LOOKS=3;
   const COACH_PILL={display:'inline-block',flexShrink:0,borderRadius:999,border:'1.5px solid #c9a24c',background:'rgba(240,212,138,.1)',color:'#f0d48a',fontWeight:800,whiteSpace:'nowrap'};   // batch 18 HM10 (his pick B on question 255): the gold pill that says Free look 2 of 3, and PRO on Home's coach line once they are used
-  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at the Coach. It is part of Pro','. Unlock Pro to keep your coach.');   // batch 18 AC8: why the Coach's lock opened the Account sheet
+  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at your coach\u2019s plan. It is part of Pro','. Unlock Pro to keep your coach.')+' Coach mode in New game and your reviews stay free.';   // batch 18 AC8: why the Coach's lock opened the Account sheet; HM22 (B4-09): and what it does not lock
   const [coachFree,setCoachFree]=useState(()=>{try{return parseInt(localStorage.getItem('ct_coachfree')||'0',10)||0;}catch{return COACH_FREE_LOOKS;}});
   const [subPro,setSubPro]=useState(false);   // real Pro entitlement from Stripe (firestore-stripe-payments extension)
   /* batch 18 HM10: subPro is false until the account has answered (the sign-in, then the subscription and the owner grant one after the other - a second or two at every
@@ -9638,14 +9742,15 @@ function AppMain(){
   const [harnessDev]=useState(()=>{try{return typeof window!=='undefined'&&window.__ctDevHarness===true;}catch(e){return false;}});
   const devOn=cloudDev||harnessDev;
   /* batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A, 23 Dec 2026): GEMINI SERVES THE OWNER'S ACCOUNT ONLY.
-     Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two scan buttons of New game (Photo to board) and Review's
-     Ask why are drawn for the owner's account alone and for nobody else, signed in or not: no player meets a refusal, and no photo and no question of a
+     Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two scan buttons of New game (Photo to board)
+     are drawn for the owner's account alone and for nobody else, signed in or not: no player meets a refusal, and no photo of a
      player leaves the phone. The owner's account is the one that has the developer tools above: its own document carries dev true, set by hand in the
-     Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The two
-     functions refuse every other account themselves, before they count or call anything (functions/index.js isOwner), so the screen is not what decides.
-     Two names, because they part again: scanOn goes back to everybody when the phone reads a photo itself (SC5), askOn changes when Ask why runs on
-     Claude for players who say they are 18 or older (SC7). Gate 569. */
-  const scanOn=devOn,askOn=devOn;
+     Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The
+     function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
+     scanOn goes back to everybody when the phone reads a photo itself (SC5). Gate 569.
+     ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
+  const scanOn=devOn,askOn=devOn||ASK_LIVE;
+  const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
   /* #555 B2, AUD-H21 (his answer 'welcome' on B10-FIRST-OPEN: "a one-screen welcome asking level (new, club, strong) that sets Play
@@ -9788,7 +9893,7 @@ function AppMain(){
   /* batch 17 LY5 part 3 (jobs/antagonist-a-555-p2-set-sideways-review-row-discover-label-and-backup-bytes-2026-12-11, antagonist A #555): THE SIZE IS
      BYTES, AS FIRESTORE COUNTS IT - a string is its UTF-8 bytes plus one, and so is each field name. It counted UTF-16 characters, which a name or a
      note in another script (é is 2 bytes, 王 3, an emoji 4) under-reads. */
-  const syncU8=(x)=>{const t=typeof x==='string'?x:JSON.stringify(x);try{return new TextEncoder().encode(t).length;}catch(e){let n=0;for(const ch of t){const c=ch.codePointAt(0);n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;}};
+  const syncU8=(x)=>utf8Len(typeof x==='string'?x:JSON.stringify(x));
   const syncBytes=(prog)=>{try{let n=0;for(const k in prog){n+=syncU8(k)+1+syncU8(prog[k])+1;}return n;}catch(e){return 0;}};
   /* ...AND OVER THE LIMIT THE REST STILL GOES UP. It sent nothing at all, so lesson progress, ratings and settings stopped backing up with the game
      tallies. The game tallies (ct_gamestats, the one key that grows with every game) are cut to the NEWEST rows that fit - the pull merges them by
@@ -9809,7 +9914,7 @@ function AppMain(){
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved'];   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted'];   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -9846,6 +9951,7 @@ function AppMain(){
      who is waiting for one. Signing out with 'Remove my data' cleared the phone while a change was still on its way (a backup starts 2.5 seconds after a change), and offline that was
      everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
   const syncSeqRef=useRef({n:0,sent:-1,done:null});
+  const pasteAcctRef=useRef(null);   /* AC16: his pasted and played games as the account was read to have them: the text, or null */
   const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n&&h.sent>=h.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
@@ -9853,8 +9959,12 @@ function AppMain(){
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
+      /* AC16: his pasted and played games as the account is told them, with their reviews while there is room; near the account's limit without them, before anything else is cut */
+      if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,over&&over.ct_pasted!==undefined?null:evalCacheAll());/* after a pull the reviews are beside the rows already */if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
+        while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+      if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
       const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
       Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
@@ -9952,6 +10062,7 @@ function AppMain(){
       case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
+      case 'ct_pasted':pasteRef.current=pasteLoad();mergeGames();break;   // AC16: in Your games at once, or as soon as he is not reading there (glOffer)
       default:break;}};
   /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): WHAT THE ACCOUNT KEEPS BESIDE ctProgress - the board
      colours and style, the hint choices, the free Coach looks, his puzzles - WAS READ ONCE, at sign-in, by a read that is never made again when it fails. After a start on a dead line
@@ -9992,11 +10103,11 @@ function AppMain(){
   const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
     return off?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.';};
   const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
-  useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
+  useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);setAskYes(null);return;}
     if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read, so nothing is merged and sent */
-    let dead=false,retry=null;
+    let dead=false,retry=null;const said=askSaidRef.current;
     syncLastPullRef.current=Date.now();syncAgainRef.current=null;
-    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));if(said===askSaidRef.current)setAskYes(!!(d&&d.ask18===true));/* SC7 */const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(syncGet('ct_coachtier'),prog&&prog.ct_coachtier)};
       let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
@@ -10013,9 +10124,11 @@ function AppMain(){
             if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;setGsVer(x=>x+1);}catch(_e){}applied++;}
             return;}}
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
+        const revs=k===PASTE_K?pasteReviewsOf(cloudV):null;if(revs)pasteAcctRef.current=String(prog[k]);   /* AC16: the reviews that came with the rows, and the account's text as it stands */
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
         const mv=syncOne(k,localV,cloudV,lm,cm,mm,both);
+        if(revs){const now=mv!=null?mv:(localV||'[]');over[k]=pasteForSync(pasteWith(now,revs),evalCacheAll());pasteKeepReviews(now,revs);}   /* AC16: said before the store is asked, which may be full */
         if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);delete syncUnkept[k];}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
           if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
@@ -10800,6 +10913,7 @@ function AppMain(){
   const [depthMenu,setDepthMenu]=useState(null);
   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
   const pasteRef=useRef(null);if(pasteRef.current===null)pasteRef.current=pasteLoad();const [pasteAsk,setPasteAsk]=useState(null);   // pasteAsk: the pasted game whose card asks 'Remove this game?'
+  const pasteOlder=()=>Math.max(0,pasteRef.current.filter(r=>!pasteKind(r)).length-PASTE_ACCT);   /* AC16: how many of his pasted games are on this phone only */
   const glStats=()=>{const o=Object.create(gameStatsRef.current||{});for(const r of pasteRef.current)o['pg:'+r.id]=r.st;return o;};
   /* RV71: rows go in as they stood in the paste, the first one on top; what no longer fits is named, once (the list keeps PASTE_MAX) */
   const pasteSay=(t,stay)=>{toast(t);if(stay)setPasteNote(p=>p?p+' '+t:t);};
@@ -10809,9 +10923,10 @@ function AppMain(){
   const pasteKeep=(text,h,res,fen,cut,at,ex)=>pasteHold([{...pasteRow(text,h,res,fen,cut,at),...(ex||{})}]);   /* RV72: ex - the fields of a game played here (via, here, uc, day) */
   const glHeldRef=useRef([]);   // RV71: the accounts' own rows of the list, as mergeGames last put them together
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
-  /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands */
+  /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands, and (AC16)
+     one he took off stays off: its record is read again after the app was closed, and on his other phone, which would have brought it back on both */
   const hereKeep=async(row,idle)=>{if(!row)return null;if(!acctLoadedRef.current)await acctReady();const has=pasteRef.current.find(x=>x.id.split('~')[0]===row.id&&pasteSame(x,row));
-    if(has&&idle)return 'pg:'+has.id;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
+    if(has&&idle)return 'pg:'+has.id;if(idle&&!syncAlive(syncMetaLoad().s[PASTE_K],pasteSyncId(row)))return null;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
   /* the row of the game this text is, when it was played here */
   const hereFind=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return null;const res=loadSANs(parsePGN(pgn),st.game),h=parsePGNHeaders(pgn),id=pasteId(res.plies.map(x=>x.san).join(' '),st.fen||''),nm={white:h.White||'',black:h.Black||''};
       return pasteRef.current.find(x=>x.here&&x.id.split('~')[0]===id&&pasteSame(x,nm))||null;}catch(e){return null;}};
@@ -11119,6 +11234,20 @@ function AppMain(){
   /* #554 B3 card 100 (pick A): the best three lines of the position on screen, as cards in the review band while the engine line is on */
   /* #555 B2 job 37: the Ask why sheet, its draft and this device's questions and answers per game (ct_askwhy) */
   const [askOpen,setAskOpen]=useState(false);const [askBusy,setAskBusy]=useState(false);const [askMsg,setAskMsg]=useState('');const [askDraft,setAskDraft]=useState('');
+  /* SC7 (batch 18; jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23): askAge is the window before the first question (AskAgeWin): from says what opened it - 'why' the button in Review,
+     'send' a question the function refused because the yes was taken back on another phone, 'menu' the switch - busy while the yes is on its way, msg when it did not get there. askTap: signed out it
+     is the small sign-in pop-up (AC8's), with no connection WB12's sheet; an account known to have no yes gets the window; everybody else the sheet, which is also where this game's earlier answers can be
+     read offline. (An account that has not been read yet counts as that: the function reads the yes itself, and its refusal brings the window.) askSay puts the yes on the account or takes it back; nothing
+     changes here before the account has it. askSw: what stands under the switch - nothing, 'busy', or a sentence. */
+  const [askAge,setAskAge]=useState(null);const askAgeRef=useRef(null);askAgeRef.current=askAge;const [askSw,setAskSw]=useState('');const ASK_NOT_KEPT='That did not reach your account. Check your connection and try again.';
+  const askTap=()=>{setAskMsg('');const no=askYesRef.current===false;if(!cloudUserRef.current||no){if(needNet('ask',askTap))return;if(no&&cloudUserRef.current)setAskAge({from:'why'});else setSignAsk(SIGN_ASK.ask);return;}setAskOpen(true);};
+  const askSay=async(yes)=>{const C=window.CTCloud;if(!C||!C.save||!cloudUserRef.current||acctHoldRef.current||!syncPulledRef.current)throw new Error('no answer');
+    askSaidRef.current++;try{await netWait(C.save({ask18:yes}));setAskYes(yes);}finally{askSaidRef.current++;}};
+  const askAgeYes=async()=>{const w=askAgeRef.current;if(!w||w.busy)return;setAskAge({...w,busy:1,msg:''});
+    try{await askSay(true);const up=!!askAgeRef.current;setAskAge(null);if(up&&w.from==='why')setAskOpen(true);}catch(e){setAskAge(q=>q?{...q,busy:0,msg:ASK_NOT_KEPT}:q);}};
+  const askSwitch=async()=>{if(askSw==='busy')return;setAskSw('');if(needNet('ask',()=>{}))return;const y=askYesRef.current;if(y===null){setAskSw('Your account has not answered yet. Try again in a moment.');return;}if(!y){setAskAge({from:'menu'});return;}
+    setAskSw('busy');try{await askSay(false);setAskSw('');}catch(e){setAskSw(ASK_NOT_KEPT);}};
+  useEffect(()=>{if(!cloudUser)setAskAge(null);if(!cloudUser||!menuOpen)setAskSw(s=>s==='busy'?s:'');},[cloudUser,menuOpen]);   // signed out: the yes is an account's; and what stood under the switch is not there when the menu is opened again
   const [askLog,setAskLog]=useState(()=>{try{const o=JSON.parse(localStorage.getItem('ct_askwhy')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}});
   useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);
   const [revLines,setRevLines]=useState(null);const [revLineSel,setRevLineSel]=useState(null);const [revGradeOpen,setRevGradeOpen]=useState(()=>{try{return localStorage.getItem('ct_revgrade')==='1';}catch(e){return false;}});useEffect(()=>{try{localStorage.setItem('ct_revgrade',revGradeOpen?'1':'0');}catch(e){}},[revGradeOpen]);   /* #554 q19 C: the grade-and-explanation sheet, kept as he left it (open or closed) from one review to the next */
@@ -15211,14 +15340,14 @@ function AppMain(){
     if(!p||!p.id)return null;
     if(pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
     if(pzPractice(p)){   /* PZ17: counted today already */
-      if(!pzLate(p,shown))return null;const m0=pzSolvedRef.current,m1={...m0,[p.id]:1},r0=pzRank(m0),r1=pzRank(m1);setPzSolvedMap(m1);markDaily3Solved(pzDayKey(p));
+      if(!pzLate(p,shown))return null;const m0=pzSolvedRef.current,m1={...m0,[p.id]:pzMark(p.id)},r0=pzRank(m0),r1=pzRank(m1);setPzSolvedMap(m1);markDaily3Solved(pzDayKey(p));
       PZSTORE.set(PZKEY,JSON.stringify({solved:m1,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));return r1>r0?PZ_TIERS[r1-1]:null;}
     // #547 item (66): a puzzle finished after Show adds NOTHING to the solved map, so the solved count, the rank and the
     // tier bar do not move; it still earns the streak, the XP and the Daily 3 step. `already` also counts an earlier
     // revealed finish (ct_pzshown), so a second reveal of the same puzzle earns +2 XP only.
     let shownMap={};try{shownMap=JSON.parse(localStorage.getItem('ct_pzshown')||'{}')||{};}catch(e){shownMap={};}
     const map=pzSolvedRef.current, already=!!map[p.id]||(!!shown&&!!shownMap[p.id]);
-    const nmap=(already||shown)?map:{...map,[p.id]:1};
+    const nmap=(already||shown)?map:{...map,[p.id]:pzMark(p.id)};
     if(shown&&!shownMap[p.id]){try{localStorage.setItem('ct_pzshown',JSON.stringify({...shownMap,[p.id]:1}));}catch(e){}}
     const rankBefore=pzRank(map);
     const nstreak=pzStreakRef.current+1, nbest=Math.max(pzBestRef.current,nstreak);
@@ -17131,14 +17260,19 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='['+APP_SET.name+' feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];return {idx:pick.i,name:pick.o.name};},[myElo,libReady]);
+  const _coachRec=useMemo(()=>coachPickOf(LIB,myElo,o=>lessonStats(o).coverage),[myElo,libReady,learnProg]);   /* HM22 */
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
      jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23): it read no lesson at all while it started one (openIdxRef, see selectOpening), so a
      Black opening never got White's first move and a second line threw; and it did not go to the lessons, so from a game, a puzzle or a review the
      lesson was not on the screen and its board took the place of the game's. */
-  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+  /* HM22 (B2-11): WHAT THE PLAN'S BUTTON DOES NEXT FOR A LESSON: the first of its lines not learned yet, its own line first. A line he has never had open shows its moves before they are asked for
+     (Learn: it tested him at once, and on move 4 of the Evans Gambit a normal 4.d3 was not the lesson's move); one he has seen is practised at once, and so is a lesson that is learned, on its
+     way to Mastered (Practice). Opened: the lesson's place on this phone (LS18), a side line's first card (LS37). */
+  const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
+  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+    if(st.learn){if(st.v)pickVariation(st.v);return;}
     let line=op.line,label=op.name;
-    if(lineDays(op.name).length>=1){const v=(op.vars||[]).find(vv=>lineDays(op.name+'§'+vv.name).length<1);if(v){pickVariation(v);line=v.line;label=op.name+' → '+v.name;}}
+    if(st.v){pickVariation(st.v);line=st.v.line;label=op.name+' → '+st.v.name;}
     setShowHint(false);setRevealHint(false);showHintRef.current=false;startPractice(line,label);};
   const coachPlan=()=>{
     const goPz=()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');};
@@ -17257,6 +17391,10 @@ function AppMain(){
      recently touched. The bound is now the store itself: a soft cap of EVAL_CACHE_MAX entries, and when the browser refuses the write
      (quota), the least recently touched reviews go one batch at a time until it fits - the review just run is never the one dropped
      while an older one can go instead. A failed write never throws into the review (same as before). */
+  /* AC16: a review that came with a game from his other phone goes into this phone's store, where it has none for that game: the card's review then opens at once, with no engine. One write for all of
+     them, the newest game's the last to give way; a store with no room for them stays as it is, the account keeps them */
+  const pasteKeepReviews=(raw,revs)=>{try{if(!Object.keys(revs).length)return;const all=evalCacheAll(),at=Date.now();let n=0;pasteTold(JSON.parse(raw)).forEach((r,i)=>{if(pasteReview(r,all))return;const h=pasteReview(r,revs);if(h){all[h[0]]={...h[1],at:at-i};n++;}});
+      if(!n)return;const ks=Object.keys(all).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length>EVAL_CACHE_MAX)delete all[ks.shift()];localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}};
   const evalCacheSet=(k,v,g)=>{if(g){g.ev[k]={...v,at:Date.now()};return;}try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
     const keys=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));
     while(keys.length+1>EVAL_CACHE_MAX)delete all[keys.shift()];
@@ -18172,6 +18310,7 @@ function AppMain(){
     [shareOpen,'share-veil',()=>setShareOpen(false)],   // RV80
     [srvSheet,'srv-veil',()=>{setSrvSheet(null);setSrvErr('');}],
     [askOpen,'ask-veil',()=>setAskOpen(false)],
+    [askAge,'ask-age-veil',()=>setAskAge(null)],
     [promo&&!homeScreen&&!(mode==='play'&&_gameOver),null,()=>setPromo(null)],
     [pzCelebrate,'pz-celebrate',()=>setPzCelebrate(null),1],
     [celebrate&&celebrate.kind!=='bank','celebrate',()=>setCelebrate(null),1]];
@@ -18558,8 +18697,8 @@ function AppMain(){
       let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>60)clearInterval(_sr);},200);}},
     {at:56000,id:'LST-8',l:'End of card'},
    ], h:60000},
-  {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
-    const p0=PZ[0];pzSandboxRef.current={id:p0.id,until:Date.now()+30000,solves:0};pzEnterBrowse(0,0);
+  {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. A puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
+    const i0=pzIx('g0'),p0=PZ[i0];pzSandboxRef.current={id:p0.id,until:Date.now()+30000,solves:0};pzEnterBrowse(i0,0);
     const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
     const _play=()=>{const p=curPuzRef.current,g=gameRef.current;if(!p||p.id!==p0.id||!g)return;const mv=findMoveBySAN(g,p.sol[puzStepRef.current]||'');if(mv)doMove(g,mv);};
     _t(3000,_play);_t(6500,_play);
@@ -18620,10 +18759,10 @@ function AppMain(){
     {at:128000,id:'ROW-15',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);}},
    ], h:131000},
   {id:"PZW",g:"up",looks:"L07",jobs:"PZ8,PZ1",c:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",l:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",
-   /* QA44 PZW (B3): PZ8's look. The first training puzzle (Re8+ Rf8 Rxf8#, a back-rank mate in 2) gets the wrong move Kf1 twice through doMove, the path his finger takes (gate 259's own drive); the second wrong-move line is the long one ('Kf1 is not a check, and the mate needs one now. Tap the eye to see the move.'). It runs inside pzSandboxRef (as PZS did), so his streak and solved count are not touched. */
-   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current={id:PZ[0].id,until:Date.now()+60000,solves:0};pzEnterBrowse(0,0);},
+   /* QA44 PZW (B3): PZ8's look. A training puzzle (g0: Re8+ Rf8 Rxf8#, a back-rank mate in 2) gets the wrong move Kf1 twice through doMove, the path his finger takes (gate 259's own drive); the second wrong-move line is the long one ('Kf1 is not a check, and the mate needs one now. Tap the eye to see the move.'). It runs inside pzSandboxRef (as PZS did), so his streak and solved count are not touched. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current={id:'g0',until:Date.now()+60000,solves:0};pzEnterBrowse(pzIx('g0'),0);},
    steps:[
-    {at:1500,id:'PZW-1',l:'The first puzzle, White to move: mate in 2. Nothing has been played yet'},
+    {at:1500,id:'PZW-1',l:'A puzzle, White to move: mate in 2. Nothing has been played yet'},
     {at:5000,id:'PZW-2',bp:'b',l:'A first wrong move (Kf1): its line shows under the top row, short, with the eye to tap, and the line sits above the board, not over its top rank (the black king on h8 stays in view)',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
     {at:11000,id:'PZW-3',bp:'b',l:'The same wrong move again: the second line is longer and must read WHOLE, ending: Tap the eye to see the move - nothing cut, and the line sits above the board, not over its top rank',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
     {at:19000,id:'PZW-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;}},
@@ -18734,11 +18873,11 @@ function AppMain(){
     {at:84000,id:'SDW-6',l:'Sideways, the menu: tap outside the sheet, it closes (was PLY-5)',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
     {at:92000,id:'SDW-7',l:'End of card',fn:()=>{setMenuOpen(false);}},
    ], h:95000},
-  {id:"SPZ",g:"sw",looks:"L04",jobs:"QA10,PZ13",c:"Sideways, puzzle 96: its longest hint opens in the white bubble over the card and reads to the last word; the x puts it away",l:"Sideways, puzzle 96: its longest hint opens in the white bubble over the card and reads to the last word; the x puts it away",
-   /* QA44 SPZ (B3): QA10's look, Desk 197 B. Puzzle 96 (PZ[95], the Novice tier's longest hint) in the Puzzles browser, the Hint tapped through its own button. batch 18 PZ13: the hint is in the white bubble over the card (it was a two-line header with a 'more' pill where it was cut), and its own close is tapped. */
-   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current=null;pzEnterBrowse(95,0);},
+  {id:"SPZ",g:"sw",looks:"L04",jobs:"QA10,PZ13",c:"Sideways, puzzle 3: its hint opens in the white bubble over the card and reads to the last word; the x puts it away",l:"Sideways, puzzle 3: its hint opens in the white bubble over the card and reads to the last word; the x puts it away",
+   /* QA44 SPZ (B3): QA10's look, Desk 197 B. Puzzle 3 (c0, a hint of two sentences; it was number 96 until PZ24) in the Puzzles browser, the Hint tapped through its own button. batch 18 PZ13: the hint is in the white bubble over the card (it was a two-line header with a 'more' pill where it was cut), and its own close is tapped. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current=null;pzEnterBrowse(pzIx('c0'),0);},
    steps:[
-    {at:1500,id:'SPZ-1',l:'Sideways, puzzle 96 of 111 - the Novice tier\'s longest hint is about to be asked for. Keep the phone sideways'},
+    {at:1500,id:'SPZ-1',l:'Sideways, puzzle 3 of 115 - its hint is about to be asked for. Keep the phone sideways'},
     {at:5000,id:'SPZ-2',bp:'b',l:'The hint is in the white bubble over the card: read it to the last word. The title and the menu stay, and the board does not move',fn:()=>{_dom('[aria-label="Hint"]');}},
     {at:11000,id:'SPZ-3',bp:'b',l:'The x is tapped: the bubble goes and the task is back in its card',fn:()=>{_dom('[aria-label="Close the hint"]');}},
     {at:17000,id:'SPZ-4',l:'End of card',fn:()=>{setPuzMsg('');}},
@@ -19257,7 +19396,7 @@ function AppMain(){
                 const slateFull=tIdx.length>=SLATE;
                 const tierReady=slateFull&&learnedInSlate>=SLATE;
                 const refillIn=Math.max(1,Math.ceil((432000000-(Date.now()-(coachTier.swapAt||0)))/86400000));
-                const learnedTot=elig.filter(x=>covOf(x.o.name)).length, mastTot=elig.filter(x=>lnOf(x.o.name).mastered).length, bankedToday=tIdx.filter(i=>linesOf(LIB[i]).some(l=>lineDays(l.key).indexOf(_today)>=0)).length;
+                const mastTot=elig.filter(x=>lnOf(x.o.name).mastered).length, lnAll=tIdx.reduce((n,i)=>n+lnOf(LIB[i].name).lines,0), lnDone=tIdx.reduce((n,i)=>n+lnOf(LIB[i].name).linesLearned,0);   /* HM22: the lines of his lessons, which are what the rule counts; 'done today' stood here and read 5 where one lesson of five was learned */
                 const chip=(on,lab,fn)=>(<button key={lab} onClick={fn} style={{minHeight:ACT_H,padding:'0 11px',borderRadius:22,border:on?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.2)',background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',color:on?'var(--ac2)':'rgba(255,255,255,.75)',fontWeight:800,fontSize:'clamp(13.5px,2.3vw,13.5px)',cursor:'pointer'}}>{lab}</button>);
                 const f0=x=>{const f=x.o.line&&x.o.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
                 const styleOf=x=>groupOf(x.o.cat)==='gambits'?payoffOf(x.o):'solid';
@@ -19270,19 +19409,16 @@ function AppMain(){
                   const tries=[{side:1,kind:1,fm:1,style:1},{side:1,kind:1,fm:1},{side:1,kind:1,style:1},{side:1,kind:1},{side:1},{}];const seen=new Set(coachTargets);const picks=[];
                   for(const k of tries){const lvl=elig.filter(y=>addable(y)&&match(y,k));for(const x of lvl){if(!seen.has(x.o.name)){seen.add(x.o.name);picks.push(x.o.name);if(picks.length>=need)break;}}if(picks.length>=need)break;}
                   setCoachTargets(t=>[...t,...picks].slice(0,SLATE));setCoachChooserOpen(false);};
-                const CURATED=["Italian Game","Evans Gambit","Caro-Kann Defense","Smith-Morra Gambit","London System","Stafford Gambit: Mating Trap","King's Indian Defense","Danish Gambit","Scholar's Mate","Englund Gambit: Rosen Trap"];
                 const autoPick=()=>{const need=SLATE-tIdx.length;if(need<=0){setCoachChooserOpen(false);return;}
-                  const pool=elig.filter(addable);const rank=x=>{const k=CURATED.indexOf(x.o.name);return k<0?100+x.i:k;};
-                  const sorted=pool.slice().sort((p,q)=>rank(p)-rank(q));
-                  const picks=[];const want=['gambits','openings'];let wi=0;
-                  while(picks.length<need&&sorted.length){let ix=sorted.findIndex(x=>groupOf(x.o.cat)===want[wi%2]);if(ix<0)ix=0;picks.push(sorted.splice(ix,1)[0].o.name);wi++;}
+                  const rank=x=>{const k=COACH_SOUND.indexOf(x.o.name);return k>=0?k:(groupOf(x.o.cat)==='openings'?1000:2000)+x.i;};   /* HM22: the sound ones first, then the other openings, gambits last */
+                  const picks=elig.filter(addable).sort((p,q)=>rank(p)-rank(q)).slice(0,need).map(x=>x.o.name);
                   setCoachTargets(t=>[...t,...picks].slice(0,SLATE));setCoachChooserOpen(false);};
                 return(<>
                 <button onClick={()=>setCoachPlanOpen(v=>!v)} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'12px 13px',background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left'}}>
                   <span style={{flexShrink:0,fontSize:20,lineHeight:1}}>📋</span>
                   <span style={{flex:1,minWidth:0}}>
                     <span style={{display:'block',fontSize:'clamp(14px,3vw,15px)',fontWeight:800,color:'var(--ac2)',letterSpacing:.4,textTransform:'uppercase'}}>Mastery plan · Level {(coachTier.cleared||0)+1}</span>
-                    <span style={{display:'block',fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.55)',marginTop:1}}>{tIdx.length===0?'Open it and pick '+SLATE+' lessons you want to learn.':(learnedInSlate+'/'+SLATE+' learned at this level · '+bankedToday+' done today · '+mastTot+' mastered overall')}</span>
+                    <span style={{display:'block',fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.55)',marginTop:1}}>{tIdx.length===0?'Open it and pick '+SLATE+' lessons you want to learn.':(learnedInSlate+'/'+SLATE+' learned at this level · '+lnDone+' of '+lnAll+(lnAll===1?' line':' lines')+' · '+mastTot+' mastered overall')}</span>
                   </span>
                   <span style={{flexShrink:0,fontSize:17,color:'var(--ac2)',transform:coachPlanOpen?'rotate(90deg)':'none',transition:'transform .15s'}}>›</span>
                 </button>
@@ -19295,9 +19431,9 @@ function AppMain(){
                 </div>}
                 {tIdx.length>0&&<div style={{display:'flex',flexDirection:'column',gap:7,marginBottom:10}}>{tIdx.map(i=>{const op=LIB[i];const _ls=lnOf(op.name);const n=_ls.unionDays;const m=_ls.mastered;const learned=_ls.coverage;const done=linesOf(op).some(l=>lineDays(l.key).indexOf(_today)>=0);return(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:9,background:'rgba(0,0,0,.18)',border:'1px solid '+(learned?'rgba(108,199,138,.35)':'rgba(255,255,255,.1)'),borderRadius:10,padding:'3px 10px',minHeight:52,boxSizing:'border-box' /* batch 18 LY24's third part: the plan's buttons are 44 (Run was 51x28, the swap 32x32); the padding gives the height back, so a row is 52 where it was 51, and the name wraps instead of being cut by the wider swap */}}>
-                    <span style={{flexShrink:0,fontSize:15,width:20,textAlign:'center'}}>{m?'⭐':done?'✅':learned?'✓':'▫️'}</span>
-                    <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#fff',lineHeight:1.2,overflowWrap:'anywhere'}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.1vw,12.5px)',color:m?'#f0c24d':learned?'#6cc78a':'rgba(255,255,255,.5)'}}>{m?'Mastered':learned?('Learned · '+n+'/'+LEARN_GOAL+(done?' · done today':'')):(_ls.lines>1?(_ls.linesLearned+'/'+_ls.lines+' lines learned'+(done?' · done today':'')):'Not learned yet')}</span></span>
-                    {!m&&!done&&<button onClick={()=>coachRun(i)} style={{flexShrink:0,minHeight:ACT_H,padding:vp.w<360?'0 8px':'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.4vw,14px)',cursor:'pointer'}}>Practice{/* #553 card 90: no play sign; HM21: it said Run */}</button>}
+                    <span style={{flexShrink:0,fontSize:15,width:20,textAlign:'center'}}>{m?'⭐':!learned?'▫️':done?'✅':'✓' /* HM22: a tick is for a lesson that is learned; one with lines left had the green one all day */}</span>
+                    <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#fff',lineHeight:1.2,overflowWrap:'anywhere'}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.1vw,12.5px)',color:m?'#f0c24d':learned?'#6cc78a':'rgba(255,255,255,.5)'}}>{m?'Mastered':learned?('Learned · '+n+'/'+LEARN_GOAL+' clean runs'+(done?' · done today':'')):_ls.lines>1?(_ls.linesLearned+' of '+_ls.lines+' lines learned'):'Not learned yet'}</span></span>
+                    {!m&&!(learned&&done) /* HM22: it stays while lines are left, also after one of them today */&&<button onClick={()=>coachRun(i)} style={{flexShrink:0,minHeight:ACT_H,padding:vp.w<360?'0 8px':'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.4vw,14px)',cursor:'pointer'}}>{planStep(op).learn?'Learn':'Practice'}{/* #553 card 90: no play sign; HM21: it said Run; HM22: see planStep */}</button>}
                     {!learned&&<button onClick={()=>swapOut(op.name)} disabled={(coachTier.swapsLeft||0)<=0} title={(coachTier.swapsLeft||0)>0?'Swap (uses 1 swap)':('No swaps left · refills in about '+refillIn+(refillIn===1?' day':' days'))} style={{flexShrink:0,width:ACT_H,height:ACT_H,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:(coachTier.swapsLeft||0)>0?'rgba(255,255,255,.6)':'rgba(255,255,255,.22)',cursor:(coachTier.swapsLeft||0)>0?'pointer':'default',fontSize:18,lineHeight:1,padding:0}}>⇄</button>}
                   </div>);})}</div>}
                 {!slateFull&&Array.from({length:SLATE-tIdx.length}).map((_,k)=>(<div key={'e'+k} style={{display:'flex',alignItems:'center',gap:9,border:'1px dashed rgba(255,255,255,.22)',borderRadius:10,padding:'9px 10px',marginBottom:7,color:'rgba(255,255,255,.62)',fontSize:'clamp(14px,2.5vw,14px)'}}><span style={{fontSize:14}}>＋</span>Empty: pick a lesson below, or answer the questions</div>))}
@@ -19727,6 +19863,8 @@ function AppMain(){
               <span style={{minWidth:0,whiteSpace:_sdC?'normal':'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Coach mode</span>
               <span data-ct="setup-coach-state" style={{flexShrink:0,minWidth:44,textAlign:'center',padding:'4px 10px',borderRadius:999,fontSize:13,fontWeight:800,background:coachWant?'var(--acf)':'rgba(255,255,255,.1)',color:coachWant?'var(--acInk,#0b0d10)':'rgba(255,255,255,.7)'}}>{coachWant?'On':'Off'}</span>
             </button>
+            {/* HM22 (B4-09): what it does, in one line, where the sheet has the room for it: a short phone and a phone held sideways have not, and there the switch's spoken name says it */}
+            {!_setSd&&!_tight&&vp.h-(_canResume?52:0)>=680&&<FitLine ct="setup-coach-line" long="Notes, hints and a look at the best move while you play" short="Notes, hints and the best move while you play" w={vp.w} style={{marginTop:4,padding:'0 2px',fontSize:13,lineHeight:1.3,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}/>}
           </div>)}
 
           {/* #400, R-OC-1 (build-spec-online-clocks): this row used to be hidden from an online game by an
@@ -19868,11 +20006,11 @@ function AppMain(){
             {/* batch 18 AC6 (jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23; the audit's finding A7-03): it said linked usernames are kept only on this device; they have
                 followed the account since job AC5. The two lists are the privacy page's own, in short; gate 441 compares the page with what the app sends. */}
             <div data-ct="acct-signout-what" style={{marginTop:9,paddingLeft:32,display:'flex',flexDirection:'column',gap:7,fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>
-              <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, settings, and the Chess.com and Lichess names you linked or follow.</div>
-              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and game reviews.</div>
-              {/* batch 18 AC13: his pasted games (RV57) and the game he is in the middle of (PL10) are in no account and nothing fetches them again, so 'Remove my data' ends them. They are
-                  named here, with what is not there left out, before he taps. */}
-              {(()=>{const h=pasteRef.current.filter(r=>r.here).length,n=pasteRef.current.length-h,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',h===1?'your game played here':h>1?'your '+h+' games played here':''/* RV79 */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.length>2?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w.join(' and ')}.</div>:null;})()}
+              <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, games you pasted or played here, settings, and the Chess.com and Lichess names you linked or follow.</div>
+              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and their reviews.</div>
+              {/* batch 18 AC13: the game he is in the middle of (PL10) is in no account and nothing fetches it again, so 'Remove my data' ends it; so are, since AC16, only the pasted games older than
+                  the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. */}
+              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
             </div>
             {outFail&&<div data-ct="acct-signout-unsent" role="alert" style={{marginTop:11,padding:'10px 12px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account cannot be reached, so your latest progress may not be in it yet. If you sign out now, that part is gone.</div>}
             <div style={{display:'flex',gap:8,marginTop:12}}>
@@ -19911,6 +20049,7 @@ function AppMain(){
           <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
         </div>
       </div>)}
+      {askAge&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
       {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:400,background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><span style={SHEET_TITLE}>Send feedback</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setFbOpen(false)} style={SHEET_X}>✕</button></div>
@@ -20194,6 +20333,10 @@ function AppMain(){
               <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Evaluation graph</span>
               <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:evalGraph?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:evalGraph?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)'}}>{graphSize==='full'?'FULL':graphSize==='half'?'HALF':'OFF'}</span>
             </button>
+            {askOn&&cloudUser&&(<><button data-ct="menu-ask18" role="switch" aria-checked={askYes===true} onClick={askSwitch} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'7px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:6,textAlign:'left'}}>
+              <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Ask why: I am 18 or older</span>
+              <span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:askYes===true?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:askYes===true?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',opacity:askSw==='busy'?.5:1}}>{askYes===true?'ON':askYes===false?'OFF':'\u2026'}</span>
+            </button>{askSw&&askSw!=='busy'&&<div data-ct="menu-ask18-msg" role="status" style={{fontSize:13,lineHeight:1.4,color:'#f0a99f',padding:'6px 11px 0'}}>{askSw}</div>}</>)}{/* SC7: the switch that takes the yes back; turning it on goes through the window, which is where the yes is said */}
             {devOn&&<>{/* #550 TXT-08/09: the Layout readout, the Layout overlay and the New features switches are dev tools (devOn) */}
             <button onClick={()=>setLayoutInfo(v=>!v)} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'7px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:6}}>
               <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Layout readout</span>
@@ -21027,6 +21170,7 @@ function AppMain(){
                 (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
             </div>
             {pasteHelp&&(<div data-ct="paste-howto" style={{fontSize:'clamp(14.5px,3vw,15.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.6}}>
+              PGN is your game’s moves written as text.{/* RV78: the word is in several places of the app and was explained in none */}<br/>
               <b style={{color:'rgba(255,255,255,.75)'}}>Copying a game from Chess.com or Lichess:</b><br/>
               Open the finished game → tap <b>Share</b> → <b>PGN</b> → copy, then paste it above. The review finds your mistakes, blunders, and the moves you should have played.
             </div>)}
@@ -21038,6 +21182,7 @@ function AppMain(){
               (liveOn). A game one of his accounts plays in opens live like any other since his 19 Nov answer; with LIVE_OWN_GAMES_WAIT on it says its review opens when the game ends (liveReviewWaits). */}
             {liveOn&&!(ccGames&&ccGames.length>0)&&liveSecEl()}{/* batch 14: with no finished games there is no games box, so the section
               sits here as it did; with games it is the top of the games box (below), so it never squeezes that box */}
+            {acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0)&&!(ACCT_UNREAD&&ccAccts.length>0)&&<RevFirst vw={vp.w} vh={vp.h}/>/* RV78 */}
           {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (1), his answer of 18 Nov 2026 ("Own section"): YOUR GAMES IS ITS
               OWN SECTION right under the Import box, not a part of it, so the cards use the full content width. */}
             {ccGames&&ccGames.length>0&&(()=>{const _gs=gameSearch.trim().toLowerCase();const _GS=glStats();
@@ -21358,6 +21503,9 @@ function AppMain(){
                 <span data-ct="glist-count" style={{flexShrink:0,fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.60)',fontWeight:600}}>{_anyF?(_shown.length+' of '+ccGames.length):(ccGames.length+(ccGames.length===1?' game':' games'))}</span>
                 </span>
               </div>
+              {/* batch 18 AC16: his account keeps the newest PASTE_ACCT games he pasted. Where he has more, the older ones are on this device only, and the list says so: a line that stands there from the
+                  start (ownerHere, not the account's answer a second later), so nothing moves under his finger */}
+              {ownerHere()&&pasteOlder()>0&&(<div data-ct="paste-acct" role="note" style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.75)'}}>{'Your account keeps the newest '+PASTE_ACCT+' games you pasted. '+(pasteOlder()===1?'1 older one is':pasteOlder()+' older ones are')+' on this device only.'}</div>)}
               {/* #476 `||_anyF` IS LOAD-BEARING, NOT DEFENSIVE. The row renders above six games, but gFil
                   is component state that nothing resets when the list SHRINKS - remove an account with the
                   Imported row's x and rmAcct calls mergeGames() without touching the filter. So at 7+ games
@@ -21872,11 +22020,11 @@ function AppMain(){
           const act=_mbr?(<button data-ct="rev-missbril" onClick={()=>playBestLine(_mbr.move,true)} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{...btn('rgba(34,211,238,.18)','#0e7490'),borderStyle:'dashed'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{color:SOFT}}>missed</span>}{sanTx(_mbr.san)}{tick}</button>)
               :_hasBetter?(<button data-ct="rev-best" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine();}} title="Show the best move on the board" style={btn('rgba(29,79,145,.1)','rgba(29,79,145,.5)')}><span style={{color:SOFT}}>Best</span>{sanTx(curAnno.bestSan)}{tick}</button>)
               :_wasBest?(<button data-ct="rev-playout" onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" style={btn(curCls.c+'33',curCls.c)}>Play it out</button>):null;
-          /* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy). batch 18 SC4: on the owner's account only (askOn);
+          /* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy). batch 18 SC7: his own account only until the function answers (askOn);
              for everybody else the row holds the move's own button alone, and where a move has none (a book move, a good one) there is no row, so no empty band is left under the text */
           const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
               {act}
-              {askOn&&<button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>}
+              {askOn&&<button data-ct="rev-ask-open" onClick={askTap} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>}
             </div>):null;
           return(<div ref={gradeRef} data-ct="rev-grade-sheet" role="dialog" aria-label="This move: its grade and why" style={{position:'fixed',left:8,right:8,top:f.top==null?0:f.top,maxHeight:f.room||200,visibility:f.top==null?'hidden':undefined,zIndex:9990,display:'flex',flexDirection:'column',background:MVB_BG,color:INK,borderRadius:16,boxShadow:'0 12px 20px -6px rgba(0,0,0,.6)' /* downward: nothing of it on the board */,padding:'4px 4px '+(pin?(big?10:6):3)+'px 14px',boxSizing:'border-box',textAlign:'left'}}>
             <style>{".ct-onlight.ct-hasmore::after{color:"+BLUE+"}.ct-hasless::after{content:' less \\25B4';font-size:max(12px,.85em);font-weight:800;color:"+BLUE+";white-space:nowrap}"}</style>
@@ -22066,13 +22214,13 @@ function AppMain(){
           {devOn&&showGates&&(curAnno&&curAnno.gate?(()=>{const G=curAnno.gate;return(<div style={{fontSize:'clamp(12px,2.3vw,12.5px)',fontFamily:'monospace',color:'rgba(255,255,255,.85)',background:'rgba(0,0,0,.28)',border:'1px solid rgba(255,255,255,.14)',borderRadius:9,padding:'6px 10px',textAlign:'center'}}>loss {G.loss} · sac {G.sac} · evAfter {G.evAfter} · evBefore {G.evBefore} · cap {G.cap} · {G.ok?'!! passes':'no'}</div>);})():null)}
           {!revFit.head /* #555 B2 one board height: on a tall phone the graph is drawn under the top row (rev-graph-top in _board); under the tall fit it keeps this band, as before */&&revStream&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&(<div key={'band'+(anaMode?1:0)+':'+ply+':'+(engOn?1:0)+(showBest?1:0)} ref={revBandRef} data-to='[data-ct="rev-toolbar"]' /* #550 round 6 (gate 20 TC-R72): measured to the toolbar's own top, so the graph never reaches 4px into it */ data-ink={anaMode?undefined:'1'} /* #550 a21: in analysis too - its row hides the reason, and the room it leaves (81px at 375x761, gate 77) is the graph's, not an empty band */ data-ct="rev-graph-band" style={{position:'relative',width:'100%',height:0,flex:'0 0 0px'}}>{(revBandH-revBandOff)>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{position:'absolute',left:0,top:revBandOff,width:'100%',height:revBandH-revBandOff,display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} base={revBase(review)} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,revBandH-revBandOff-8)/2)):Math.min(84,revBandH-revBandOff-8) /* #554 his q14: half the graph's drawn height, never under 16 */}/></div>)}</div>)}
         </div>
-        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&_whyBub()}
+        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
-          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
-            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',pgn:pgnPublic(review.pgn||'')||'',history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
+          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(ctOffline()){setAskMsg(askErrText(null));return;} /* SC7: told at the tap (WB12), and his question stays in the box */setAskBusy(true);setAskMsg('');
+            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review.pgn),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
               setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}
-            catch(e){setAskMsg(askErrText(e));}
+            catch(e){if(/permission-denied/.test(String((e&&e.code)||''))){setAskYes(false);setAskAge({from:'send'});} /* SC7: the account has no yes (taken back on another phone): the window, with his question still in the box */else setAskMsg(askErrText(e));}
             setAskBusy(false);};
           return <AskWhySheet moveTxt={_mv} qa={_qa} busy={askBusy} msg={askMsg} draft={askDraft} setDraft={setAskDraft} onSend={_send} onClose={()=>setAskOpen(false)}/>;})()}
         {revMoreOpen&&!_q19 /* batch 18 RV64: upright the rest of the text opens inside the why bubble */&&(anaMode?!!anaTxt:(_annoMore||(revFit.lines<3&&_annoWhy)||(showBest&&bestSay&&_annoWhy)))&&(<div data-ct="rev-why-sheet" role="dialog" aria-label="More about this move" onClick={()=>setRevMoreOpen(false)} style={{position:'fixed',left:8,right:8,bottom:'calc(env(safe-area-inset-bottom,0px) + 64px)',zIndex:9990 /* antagonist B, B2: at 320x568 the player bar and the move strip sat over the sheet's first lines. The z-index was never the cause: rev-compact carries a mask-image (its bottom fade), a mask makes a stacking context, and inside one a z-index only orders siblings, so the strip and the player bar painted over the sheet at any value. The sheet now renders OUTSIDE rev-compact, as its sibling. Gate 21 TC-R10s */,maxHeight:'45vh',overflowY:'auto',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'11px 13px',boxShadow:'0 10px 30px rgba(0,0,0,.6)',fontSize:'clamp(14px,3.3vw,15px)',lineHeight:1.45,color:'rgba(255,255,255,.9)'}}><div style={{marginBottom:6}}>{sanTx(anaMode?anaTxt:_annoWhy)}</div>{!anaMode&&_annoMore&&<div style={{color:'rgba(255,255,255,.78)'}}>{sanTx(_annoMore)}</div>}<div style={{marginTop:8,fontSize:'.85em',color:'rgba(255,255,255,.62)'}}>Tap to close.</div></div>)}
@@ -22438,7 +22586,7 @@ function AppMain(){
           </>)}
         </div>);
       })()}
-      {mode==='puzzle'&&pzView==='roadmap'&&(()=>{const rank=pzRank(pzSolvedMap);const active=Math.min(rank,PZ_TIERS.length-1);const total=pzTotalSolved(pzSolvedMap);const at=PZ_TIERS[active];const inActive=pzSolvedInTier(pzSolvedMap,active);const allDone=rank>=PZ_TIERS.length;const _d3=today3();return(
+      {mode==='puzzle'&&pzView==='roadmap'&&(()=>{const rank=pzRank(pzSolvedMap);const active=Math.min(rank,PZ_TIERS.length-1);const total=pzTotalSolved(pzSolvedMap);const at=PZ_TIERS[active];const inActive=Math.min(pzTierN(pzSolvedMap,active),PZ_TIERS[active].need);const allDone=rank>=PZ_TIERS.length;const _d3=today3();return(
       <div style={{marginTop:6,width:_npG(boardPx),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10}}>
         <div style={{width:'100%',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'14px 16px'}}>
           <div style={{display:'flex',alignItems:'center',gap:12}}>
@@ -22466,7 +22614,7 @@ function AppMain(){
         <div style={{...SEC_LABEL,textAlign:'left'}}>YOUR JOURNEY · {total} / {PZ.length} SOLVED</div>
         {(()=>{const K=PZ_TIERS.length,GAP=168,NODE=96;const TC=['#7c8694','#22c55e','#14b8a6','#3b82f6','#6366f1','#a855f7','#f59e0b','#eab308'];const RW=Math.max(170,Math.min(railed?(sideW-6):Math.round(vp.w*0.92),460));const PH=(K-1)*GAP+NODE+44;const xpf=i=>i%2===0?20:80;const cxf=i=>RW*xpf(i)/100;const cyf=i=>NODE/2+i*GAP+12;
           const seg=i=>{const x1=cxf(i),y1=cyf(i),x2=cxf(i+1),y2=cyf(i+1),ym=(y1+y2)/2;return 'M '+x1+' '+y1+' C '+x1+' '+ym+' '+x2+' '+ym+' '+x2+' '+y2;};const road=(<svg width={RW} height={PH} viewBox={'0 0 '+RW+' '+PH} style={{position:'absolute',left:0,top:0,zIndex:1,pointerEvents:'none',overflow:'visible'}}>{PZ_TIERS.slice(0,K-1).map((_,i)=>(<path key={'b'+i} d={seg(i)} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="17" strokeLinecap="round"/>))}{PZ_TIERS.slice(0,K-1).map((_,i)=>{const lit=pzUnlock||(i+1)<=rank;return lit?(<path key={'l'+i} d={seg(i)} fill="none" strokeLinecap="round" pathLength="1" style={{stroke:'var(--ac)',strokeWidth:12,opacity:.9,strokeDasharray:1,strokeDashoffset:0,animation:'ctDraw .8s ease both',animationDelay:(i*.12)+'s'}}/>):null;})}{PZ_TIERS.slice(0,K-1).map((_,i)=>(<path key={'d'+i} d={seg(i)} fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0.5 13"/>))}</svg>);
-          const nodes=PZ_TIERS.map((t,ti)=>{const sv=pzSolvedInTier(pzSolvedMap,ti);const done=sv>=t.need;const unlocked=pzUnlock||ti<=rank;const isActive=ti===active&&!allDone;const x=cxf(ti),y=cyf(ti);const col=TC[ti%TC.length];const bg=done?'linear-gradient(145deg,#6fc47a,#3c8348)':isActive?`linear-gradient(145deg,${col},${col})`:unlocked?`linear-gradient(145deg,${col}cc,${col}77)`:'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.04))';return(<button key={ti} disabled={!unlocked} onClick={()=>unlocked&&pzEnterBrowse(pzNextInTier(pzSolvedMap,ti),ti)} title={t.name} style={{position:'absolute',left:x-NODE/2,top:y-NODE/2,width:NODE,height:NODE,borderRadius:'50%',zIndex:2,overflow:'visible',display:'flex',alignItems:'center',justifyContent:'center',padding:0,cursor:unlocked?'pointer':'default',opacity:unlocked?1:.6,color:'#fff',fontSize:done?29:34,lineHeight:1,background:bg,border:isActive?'3px solid #fff':'3px solid rgba(255,255,255,.45)',boxShadow:isActive?`0 5px 0 rgba(0,0,0,.30),0 0 0 6px rgba(var(--acr),.28),0 12px 22px ${col}66,inset 0 3px 4px rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.28)`:unlocked?`0 5px 0 rgba(0,0,0,.28),0 10px 20px ${col}55,inset 0 3px 4px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.3)`:'0 3px 0 rgba(0,0,0,.3),0 4px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)'}}>{isActive&&(<span style={{position:'absolute',inset:-9,borderRadius:'50%',boxShadow:'0 0 26px 9px '+col,opacity:.5,animation:'ctGlow 2.2s ease-in-out 4',pointerEvents:'none'}} data-ct="pz-node-glow"/>/* #553 SPD-10 (amber flags/amber-553-roadmap-glow-stops): four pulses, then rest - it pulsed for ever, 134 style recalcs a minute at rest */)}{unlocked&&!done&&(()=>{const D=NODE+16;const fr=Math.min(1,sv/t.need);return(<svg width={D} height={D} viewBox={'0 0 '+D+' '+D} style={{position:'absolute',left:-8,top:-8,transform:'rotate(-90deg)',pointerEvents:'none'}}><circle cx={D/2} cy={D/2} r={(NODE+9)/2} pathLength="1" fill="none" stroke="rgba(255,255,255,.13)" strokeWidth="4"/>{fr>0&&(<circle cx={D/2} cy={D/2} r={(NODE+9)/2} pathLength="1" fill="none" stroke={col} strokeWidth="4" strokeLinecap="round" strokeDasharray={fr+' '+(1-fr)} style={{transition:'stroke-dasharray .6s ease',filter:'drop-shadow(0 0 4px '+col+')'}}/>)}</svg>);})()}{done?'✓':t.icon}{!unlocked&&(<span style={{position:'absolute',top:-3,right:-3,fontSize:15,lineHeight:1,filter:'drop-shadow(0 1px 2px rgba(0,0,0,.6))'}}>🔒</span>)}<span style={{position:'absolute',top:NODE+5,left:'50%',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:800,color:isActive?'var(--ac2)':done?'#86d99a':unlocked?'rgba(255,255,255,.78)':'rgba(255,255,255,.88)' /* #555 B2, the faint-text job: a locked rank's name is inside the node's opacity .6, so .5 painted at .3 (2.62 to 1); .88 paints at .53, over 4.5, still dimmer than an open rank's .78 */}}>{t.name}</span>{unlocked&&!done&&(<span style={{position:'absolute',top:NODE+19,left:'50%',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was clamp(10px,1.5vw,10px) */,fontWeight:600,color:'rgba(255,255,255,.62)'}}>{sv}/{t.need}</span>)}</button>);});
+          const nodes=PZ_TIERS.map((t,ti)=>{const sv=pzTierN(pzSolvedMap,ti);const done=sv>=t.need;const unlocked=pzUnlock||ti<=rank;const isActive=ti===active&&!allDone;const x=cxf(ti),y=cyf(ti);const col=TC[ti%TC.length];const bg=done?'linear-gradient(145deg,#6fc47a,#3c8348)':isActive?`linear-gradient(145deg,${col},${col})`:unlocked?`linear-gradient(145deg,${col}cc,${col}77)`:'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.04))';return(<button key={ti} disabled={!unlocked} onClick={()=>unlocked&&pzEnterBrowse(pzNextInTier(pzSolvedMap,ti),ti)} title={t.name} style={{position:'absolute',left:x-NODE/2,top:y-NODE/2,width:NODE,height:NODE,borderRadius:'50%',zIndex:2,overflow:'visible',display:'flex',alignItems:'center',justifyContent:'center',padding:0,cursor:unlocked?'pointer':'default',opacity:unlocked?1:.6,color:'#fff',fontSize:done?29:34,lineHeight:1,background:bg,border:isActive?'3px solid #fff':'3px solid rgba(255,255,255,.45)',boxShadow:isActive?`0 5px 0 rgba(0,0,0,.30),0 0 0 6px rgba(var(--acr),.28),0 12px 22px ${col}66,inset 0 3px 4px rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.28)`:unlocked?`0 5px 0 rgba(0,0,0,.28),0 10px 20px ${col}55,inset 0 3px 4px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.3)`:'0 3px 0 rgba(0,0,0,.3),0 4px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)'}}>{isActive&&(<span style={{position:'absolute',inset:-9,borderRadius:'50%',boxShadow:'0 0 26px 9px '+col,opacity:.5,animation:'ctGlow 2.2s ease-in-out 4',pointerEvents:'none'}} data-ct="pz-node-glow"/>/* #553 SPD-10 (amber flags/amber-553-roadmap-glow-stops): four pulses, then rest - it pulsed for ever, 134 style recalcs a minute at rest */)}{unlocked&&!done&&(()=>{const D=NODE+16;const fr=Math.min(1,sv/t.need);return(<svg width={D} height={D} viewBox={'0 0 '+D+' '+D} style={{position:'absolute',left:-8,top:-8,transform:'rotate(-90deg)',pointerEvents:'none'}}><circle cx={D/2} cy={D/2} r={(NODE+9)/2} pathLength="1" fill="none" stroke="rgba(255,255,255,.13)" strokeWidth="4"/>{fr>0&&(<circle cx={D/2} cy={D/2} r={(NODE+9)/2} pathLength="1" fill="none" stroke={col} strokeWidth="4" strokeLinecap="round" strokeDasharray={fr+' '+(1-fr)} style={{transition:'stroke-dasharray .6s ease',filter:'drop-shadow(0 0 4px '+col+')'}}/>)}</svg>);})()}{done?'✓':t.icon}{!unlocked&&(<span style={{position:'absolute',top:-3,right:-3,fontSize:15,lineHeight:1,filter:'drop-shadow(0 1px 2px rgba(0,0,0,.6))'}}>🔒</span>)}<span style={{position:'absolute',top:NODE+5,left:'50%',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:800,color:isActive?'var(--ac2)':done?'#86d99a':unlocked?'rgba(255,255,255,.78)':'rgba(255,255,255,.88)' /* #555 B2, the faint-text job: a locked rank's name is inside the node's opacity .6, so .5 painted at .3 (2.62 to 1); .88 paints at .53, over 4.5, still dimmer than an open rank's .78 */}}>{t.name}</span>{unlocked&&!done&&(<span style={{position:'absolute',top:NODE+19,left:'50%',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was clamp(10px,1.5vw,10px) */,fontWeight:600,color:'rgba(255,255,255,.62)'}}>{sv}/{t.need}</span>)}</button>);});
           return(<div data-ct="pz-road" style={{position:'relative',width:RW,height:PH,margin:'2px auto 4px',overflow:'hidden'/* #550 AUD-L15 (P2): the scenery's paths ran 20 to 44px past the road's box and painted over Free play below it */}}><_RoadScenery theme={theme} RW={RW} PH={PH}/>{road}{nodes}</div>);})()}
         {/* #550 TXT-11: the unlock code and its banner are dev tools (devOn) */}{devOn&&(!pzUnlock?(
           <div style={{display:'flex',gap:8,alignItems:'center',marginTop:2}}>
@@ -22511,7 +22659,7 @@ function AppMain(){
             <RowBtn ct="pz-prev" label="Previous puzzle" dis={atFirst} flex="0 0 44px" onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
             {pzGoEl()}<div ref={pzCountRef} data-ct="pz-count" aria-live="polite" aria-label={pzName+' '+N+' of '+M} role="button" tabIndex={0} aria-haspopup="dialog" title="Tap to go to a puzzle number" onClick={()=>setPzGo({v:'',err:''})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPzGo({v:'',err:''});}}} style={{cursor:'pointer',alignSelf:'stretch' /* a tap target: the row's full 44 (it was the text's 30.1, under the floor - gate 26 TC-INV-01b) */,flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.18,whiteSpace:'nowrap',overflow:'hidden'}}>
               <span data-ct="pz-count-txt" style={{fontSize:(pzCntLvl>=3?12:(vw<=340?12.5:13.5)),fontWeight:800,letterSpacing:(vw<=340?-0.2:0),color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff' /* solved: the count turns the banner's green */}}>{pzCntLvl===0?(pzName+' '+N+' of '+M):pzCntLvl===1?(N+' of '+M):(N+'/'+M) /* #554 B4: see pzCntLvl - the count steps down to fit the row's middle, the numbers never cut */}</span>
-              <span data-ct="pz-count-tier" style={{fontSize:12,whiteSpace:pzTierOne?'nowrap':'normal',...(pzTierOne?{overflow:'hidden',textOverflow:'ellipsis'}:null) /* #554 B4, gate 205: one line with an ellipsis where two lines would not fit the 44 row (see pzTierOne) */,textAlign:'center' /* #554 B3 landing fallout, q23's 12px floor (gate 144 TC-R440): was 11 and one line (e6d683ce, item 117), which cut 'Grandmaster 10/10' at 320 silently (120 in a 112 middle). At 12 it wraps to a second line when it must: measured at 320x568 with the widest strings, the count box is 43.1 in the 44 row and the row and the board do not move (gate 144 TC-R550e/f) */,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%'}}>{pzSet?((pzCntLvl>0?pzName+' \u00b7 ':'')+pzSetLine):pzTrainTier!=null?((vw<=340?'':(PZ_TIERS[pzTrainTier].icon+' ')) /* at 320 the middle is 112 and '♟️ Apprentice 0/10' read 116 (gate 39, trial 1e832df44ad6): the tier's icon goes, its name and progress stay whole */+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}{(!_pzS&&vw>340&&!pzSet)&&<span data-ct="pz-count-rating" style={{color:'var(--ac2)'}}>{' \u00b7 '}{pzStreak>=2?('\uD83D\uDD25 '+pzStreak+' \u00b7 '):''}{pzSolvedMap[p.id]?'\u2713':('level '+p.rating)}</span>}</span>{/* the tier chip, whole (gate 39). The rating and the streak are not here: at 320 the middle is 112 wide, the chip takes 90 and '· 600' needed 31, so it was cut to '· 6…' (measured on trial ca8cf5d82e7f) - they show on the road */}
+              <span data-ct="pz-count-tier" style={{fontSize:12,whiteSpace:pzTierOne?'nowrap':'normal',...(pzTierOne?{overflow:'hidden',textOverflow:'ellipsis'}:null) /* #554 B4, gate 205: one line with an ellipsis where two lines would not fit the 44 row (see pzTierOne) */,textAlign:'center' /* #554 B3 landing fallout, q23's 12px floor (gate 144 TC-R440): was 11 and one line (e6d683ce, item 117), which cut 'Grandmaster 10/10' at 320 silently (120 in a 112 middle). At 12 it wraps to a second line when it must: measured at 320x568 with the widest strings, the count box is 43.1 in the 44 row and the row and the board do not move (gate 144 TC-R550e/f) */,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%'}}>{pzSet?((pzCntLvl>0?pzName+' \u00b7 ':'')+pzSetLine):pzTrainTier!=null?((vw<=340?'':(PZ_TIERS[pzTrainTier].icon+' ')) /* at 320 the middle is 112 and '♟️ Apprentice 0/10' read 116 (gate 39, trial 1e832df44ad6): the tier's icon goes, its name and progress stay whole */+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}{(!_pzS&&vw>340&&!pzSet)&&<span data-ct="pz-count-rating" style={{color:'var(--ac2)'}}>{' \u00b7 '}{pzStreak>=2?('\uD83D\uDD25 '+pzStreak+' \u00b7 '):''}{pzSolvedMap[p.id]?'\u2713':('level '+p.rating)}</span>}</span>{/* the tier chip, whole (gate 39). The rating and the streak are not here: at 320 the middle is 112 wide, the chip takes 90 and '· 600' needed 31, so it was cut to '· 6…' (measured on trial ca8cf5d82e7f) - they show on the road */}
             </div>
             <RowBtn ct="pz-next" label="Next puzzle" dis={atLast} flex="0 0 44px" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
             <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>);})():(<>
@@ -22526,15 +22674,15 @@ function AppMain(){
               the counter beside it keeps minWidth 0 and its ellipsis, and is the child that yields when the row is tight (after a solve,
               on a 4-digit rating). nowrap on both, so the row height does not change. Gate 39 TC-PZ-CHIP asserts not-cut at every geometry. */}
           {wide?(<><div data-ct="top-title" style={TOP_TITLE}>{pzTitle}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2, 'Sideways follows the same'): sideways the top row is Back, 'Puzzles', the menu; the tier moves to the line under it (pz-head-room), beside the rating */
-          :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>)}<TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}
+          :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>)}<TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}
         </div>
         {/* sideways, the line under the title: the tier (where the count box under the buttons does not carry it) and the rating. batch 18 PZ13: the hint stood here
             (#549 item (46), two or three lines of it, with QA10's more tap where they were cut) and is in the bubble over the card now; the box keeps the
             height it had, so the card, the bubble and the buttons are where they were. */}
         {wide&&(<div data-ct="pz-head-room" style={{width:'100%',height:(vp.h<400?36:49),flex:'0 0 auto',display:'flex',alignItems:'center'}}>
         <div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-          {!(pzRail&&vp.h<500&&sideW>=294) /* batch 18 LY25 (picture E): on a sideways phone the tier is the count box's second line under the buttons; where that row has no count (a column under 294) it stays here */&&<span data-ct="pz-head-tier" style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}>{pzSet?pzSetLine:pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))}</span>}<span aria-hidden="true"/>{/* batch 18 LY24 (his A2): sideways the tier (it was the top row's chip) heads this line; 'PUZZLE N / M' is the count row's 'Puzzle N of M' under the buttons, or the number after the rating where that row has no count */}
-          <span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:700,whiteSpace:'nowrap',flexShrink:0}}>{pzStreak>=2?('🔥 '+pzStreak+' in a row · '):''}{pzSolvedMap[p.id]?'✓ solved':('rating '+p.rating)}{!(pzRail&&vp.h<500&&sideW>=294)?(' \u00b7 '+(pzSet?(pzSet.i+1)+' of '+TAC_SETS[pzSet.t].length:'#'+(puzIdx+1))):''}</span>
+          {!(pzRail&&vp.h<500&&sideW>=294) /* batch 18 LY25 (picture E): on a sideways phone the tier is the count box's second line under the buttons; where that row has no count (a column under 294) it stays here */&&<span data-ct="pz-head-tier" style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}>{pzSet?pzSetLine:pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))}</span>}<span aria-hidden="true"/>{/* batch 18 LY24 (his A2): sideways the tier (it was the top row's chip) heads this line; 'PUZZLE N / M' is the count row's 'Puzzle N of M' under the buttons, or the number after the rating where that row has no count */}
+          <span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:700,whiteSpace:'nowrap',flexShrink:0}}>{pzStreak>=2?('🔥 '+pzStreak+' in a row · '):''}{pzSolvedMap[p.id]?'✓ solved':('level '+p.rating) /* HM21: 'level', as the count box says; 'rating' reads like his own (B4-03) */}{!(pzRail&&vp.h<500&&sideW>=294)?(' \u00b7 '+(pzSet?(pzSet.i+1)+' of '+TAC_SETS[pzSet.t].length:'#'+(puzIdx+1))):''}</span>
         </div>
         </div>)}
         {/* #428 (his "yes" on bench-puzzles-solved-explanation) gave the goal card's space to the explanation once the puzzle was solved. batch 18 LY26
@@ -22611,7 +22759,7 @@ function AppMain(){
             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
             {pzGoEl()}<div data-ct="pz-count" aria-live="polite" role="button" tabIndex={0} aria-haspopup="dialog" title="Tap to go to a puzzle number" onClick={()=>setPzGo({v:'',err:''})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPzGo({v:'',err:''});}}} style={{cursor:'pointer',gridColumn:_pzW?'2 / 3':'2 / 6' /* batch 17 LY20: over the middle four */,..._pzBox,minWidth:0,position:'relative',minHeight:pzCntMin||undefined /* #555 B1: the height the count and its 'solved' line take together, before and after the solve, so the row does not grow on a solve */,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
               <span data-ct="pz-count-txt" data-full={(pzSet?pzName+' ':'')+_N+'/'+_M} style={{fontSize:_pzW?[16,15,14][Math.min(2,pzRowLvl)]:(vw<=340?15:16),fontWeight:800,color:(_pzW&&puzSolved&&!pzShownFin)?'#86d99a':'#fff'}}>{(_pzW&&pzRowLvl>=4)?(_N+'/'+_M):(_pzW&&pzRowLvl>=3)?(_N+' of '+_M):(pzName+' '+_N+' of '+_M)}{_pzW?' \u25be':''}</span>
-              {_pzW?(<span data-ct="pz-count-tier" data-steps={_lvNum?3:(!wide&&pzStreak>=2)?4:2} data-full={pzSet?pzSetLine:(pzTrainTier!=null?PZ_TIERS[pzTrainTier].name+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need):'free'+pzTotalSolved(pzSolvedMap))+'|'+pzStreak+'|'+(pzSolvedMap[p.id]?'s':p.rating)} style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{pzSet?pzSetLine:pzTrainTier!=null?(((_lvNum?(pzTierLvl===1||pzTierLvl>=3):(!wide&&pzStreak>=2)?(pzTierLvl===2||pzTierLvl>=4):pzTierLvl>=2)?'':(PZ_TIERS[pzTrainTier].icon+' '))+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play'+((_lvNum&&pzTierLvl===1)?'':(' \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))))}{!wide&&!pzSet&&(pzTierLvl<1||(pzStreak>=2&&pzTierLvl<3)||(_lvNum&&pzTierLvl<2))&&<span data-ct="pz-count-rating" style={{color:'var(--ac2)'}}>{pzStreak>=2?(' \u00b7 \uD83D\uDD25 '+pzStreak):''}{(pzTierLvl<1||(_lvNum&&pzTierLvl<2))?(' \u00b7 '+(pzSolvedMap[p.id]?'\u2713':('level '+p.rating))):''}</span>}</span>)/* batch 18 LY24 (his A2): upright the tier and the rating (a tick once solved, the streak at 2 and over) move here from the top row, under the count, as the lesson row's group word; solved, the count turns the banner's green, so no line is added on a solve and the row never grows */
+              {_pzW?(<span data-ct="pz-count-tier" data-steps={_lvNum?3:(!wide&&pzStreak>=2)?4:2} data-full={pzSet?pzSetLine:(pzTrainTier!=null?PZ_TIERS[pzTrainTier].name+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need):'free'+pzTotalSolved(pzSolvedMap))+'|'+pzStreak+'|'+(pzSolvedMap[p.id]?'s':p.rating)} style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{pzSet?pzSetLine:pzTrainTier!=null?(((_lvNum?(pzTierLvl===1||pzTierLvl>=3):(!wide&&pzStreak>=2)?(pzTierLvl===2||pzTierLvl>=4):pzTierLvl>=2)?'':(PZ_TIERS[pzTrainTier].icon+' '))+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play'+((_lvNum&&pzTierLvl===1)?'':(' \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))))}{!wide&&!pzSet&&(pzTierLvl<1||(pzStreak>=2&&pzTierLvl<3)||(_lvNum&&pzTierLvl<2))&&<span data-ct="pz-count-rating" style={{color:'var(--ac2)'}}>{pzStreak>=2?(' \u00b7 \uD83D\uDD25 '+pzStreak):''}{(pzTierLvl<1||(_lvNum&&pzTierLvl<2))?(' \u00b7 '+(pzSolvedMap[p.id]?'\u2713':('level '+p.rating))):''}</span>}</span>)/* batch 18 LY24 (his A2): upright the tier and the rating (a tick once solved, the streak at 2 and over) move here from the top row, under the count, as the lesson row's group word; solved, the count turns the banner's green, so no line is added on a solve and the row never grows */
               :(<span data-ct="pz-count-solved" aria-hidden={puzSolved?undefined:'true'} style={{fontSize:12,fontWeight:700,color:pzShownFin?'#9cc4ff':'#86d99a',...(puzSolved?null:{position:'absolute',visibility:'hidden',pointerEvents:'none'})}}>{pzShownFin?'answer shown':'solved'}</span>)}{/* #555 B1: drawn unsolved too, out of flow and hidden, so its height is known before the solve (pzCntMin) */}
             </div>
             <RowBtn ct="pz-next" label="Next puzzle" dis={_atLast} onClick={pzGoNext} pzw={_pzW}>{_pzWords&&<span data-ct="pz-next-word" style={_pzWord}>Next</span>}<span style={{display:'flex',opacity:(_pzW&&_atLast)?.45:1}}><NavTri dir="right" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span></RowBtn>
@@ -22909,7 +23057,7 @@ function AppMain(){
           <div style={{fontSize:'clamp(23px,6.5vw,32px)',fontWeight:900,color:'#fff',margin:'1px 0 5px'}}>{pzCelebrate.name}</div>
           <div style={{fontSize:'clamp(14px,2.9vw,14px)',color:'rgba(255,255,255,.72)',marginBottom:18,lineHeight:1.5}}>{(()=>{/* #554 seat B4, AUD-L19 (jobs/the-rank-up-card-does-not-say-what-the-next-rank-is-aud-l19-2026-12-01; the record's own example, 'Apprentice in 10'): the card names the NEXT rank and the solves it still needs, from PZ_TIERS - the table the roadmap and the header ('🌱 Novice 3/10') read - where it said only 'Keep solving to reach the next one!' */
             const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;if(!_n)return <>You've climbed to a new rank. You've reached the top rank.</>;
-            const _left=Math.max(0,_n.need-pzSolvedInTier(pzSolvedMap,_i+1));
+            const _left=Math.max(0,_n.need-pzTierN(pzSolvedMap,_i+1));
             return <>You've climbed to a new rank.<br/><span data-ct="pz-rank-next" style={{fontWeight:800,color:'#fff'}}>{'Next: '+_n.icon+' '+_n.name+' in '+_left+' '+(_left===1?'solve':'solves')+'.'}</span></>;})()}</div>
           {/* PZ12 (#557, batch 18 B13; jobs/the-rank-up-card-offers-the-next-tier-2026-12-23, his question 254, pick A, Wed 23 Dec 2026): THE CARD OFFERS THE TIER IT NAMES.
               Continue left him in the tier he had just finished: Next went on through Novice 11, 12, ... to 111, the box stuck at 'Novice 10/10', and none of them counted

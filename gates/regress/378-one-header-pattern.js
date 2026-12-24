@@ -49,7 +49,7 @@ const SCREENS=[
   {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
-  {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
+  {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train-first'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
   {k:'drill',left:'back',title:/^Practice your mistakes$/,/* tall:true removed batch 18 B2 (LY24, his Desk 248 B): under 700 tall the drill has the one header and the count row under the buttons too, so it is read whole at se as Puzzles and Tactics are */store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Your mistakes/}},
   {k:'tactics',left:'back',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b),cnt:{prev:'Previous motif',next:'Next motif',txt:/^(Motif )?1 of \d+/ /* at 360 wide or less the count drops its word (#555 B2x, gate 346's cntW) - read at se since LY24's short-phone part */,sub:/^Fork$/}},
   {k:'review',left:'back',title:/^Game review$/,go:b=>RV.states['summary'](b)},
@@ -132,7 +132,7 @@ L.run(async()=>{
   // the menu - with the tier on the line under it (Puzzles), the counter under the buttons (the drill) and the switch off the top row with the motif
   // in the count chip (Tactics); the lesson's footer goes back with the chevron, not an X; the boards as before.
   const SIDE=[
-    {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train'](b)},
+    {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train-first'](b)},
     {k:'drill',title:/^Practice your mistakes$/,store:{ct_mymistakes:rows('Blunder',3)}},
     {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
     {k:'online',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20 */
@@ -207,7 +207,7 @@ L.run(async()=>{
   // CT_G378_ONLY=ov runs this block alone; ov-coach / ov-achievements one screen of it, ov-signed the three signed-in ones (CT_G378_SKIP=ov-signed leaves those out: the base pairs job, whose breaks do not touch them); CT_G378_OVCELLS=<tags> scopes its sizes (the job's pairs run
   // grades kunal761, se and w812h375-insets; the whole gate runs all seven). A scoped run is never the whole gate.
   const OV=[
-    {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',store:{ct_coachtargets:['Italian Game']} /* one lesson on the Mastery plan, so its row draws Run and the swap */,
+    {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',store:{ct_coachtargets:['Italian Game'],ct_lessonplace:{'Italian Game':{}}} /* one lesson on the Mastery plan, so its row draws Run and the swap; HM22: opened before, so its button reads Practice, the longer of its two words */,
      go:async b=>{await H.states['home-coachline'](b);},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
        const y=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1);if(y)y.scrollIntoView({block:'center'});
@@ -323,7 +323,7 @@ L.run(async()=>{
     const t1=await tap('MASTERY PLAN');await b.settle(500);const p=await planRead(b);
     L.say(t1&&!!p&&p.btns.some(x=>/^Practice$/.test(x.n))&&p.btns.some(x=>/^Swap/.test(x.n))&&p.btns.some(x=>/Suggest lessons/.test(x.n)),tag+' DENOMINATOR the Mastery plan opens with a lesson on it: Run, the swap and Suggest lessons are drawn ('+(p?p.btns.map(x=>x.n).join(' | '):'none')+')',p);
     L.say(!!p&&p.btns.length>=4&&small(p).length===0,tag+' every button of the opened plan is at least 44 tall and 44 wide ('+(p?p.btns.map(x=>x.n.slice(0,16)+' '+x.w+'x'+x.h).join(' | '):'none')+')',p&&small(p));
-    L.say(!!p&&!!p.row&&p.row.h<=(/ se /.test(tag)?72:60)&&p.cut.length===0,tag+' the lesson\'s row is no taller for it ('+(p&&p.row&&p.row.h)+', it was 51, and at 320 wide 71.6 since LY27 made the text larger: the name and "0/4 lines learned" take two lines each) and no word of the plan is cut ('+(p&&p.cut.join('; ')||'none')+')',p&&{row:p.row,cut:p.cut});
+    L.say(!!p&&!!p.row&&p.row.h<=(/ se /.test(tag)?72:60)&&p.cut.length===0,tag+' the lesson\'s row is no taller for it ('+(p&&p.row&&p.row.h)+', it was 51, and at 320 wide 71.6 since LY27 made the text larger: the name and "0 of 4 lines learned" take two lines each) and no word of the plan is cut ('+(p&&p.cut.join('; ')||'none')+')',p&&{row:p.row,cut:p.cut});
     const t2=await tap('Suggest lessons');await b.settle(500);const q=await planRead(b);
     L.say(t2&&!!q&&q.btns.some(x=>/Choose lessons for me/.test(x.n))&&q.btns.some(x=>/King\u2019s pawn first \(1\.e4\)/.test(x.n)),tag+' DENOMINATOR Suggest lessons opens the questions with their chips ('+(q?q.btns.length:0)+' buttons)',q&&q.btns.map(x=>x.n));
     L.say(!!q&&q.btns.length>=14&&small(q).length===0,tag+' and every button of the questions is at least 44 tall and 44 wide ('+(q?(small(q).join(' | ')||q.btns.length+' buttons, the smallest '+Math.min(...q.btns.map(x=>x.h))+' tall'):'none')+')',q&&small(q));
