@@ -3,7 +3,7 @@
  "about": "ON7 (batch 18, B6): one alert at half past seven in the evening, by his own clock, when a day streak of two or more would end tonight; never twice a day, never at nine or later, never for an app that is in front of him; a tap opens Home. It stands on ON6 (gate 582) and is switched off by the same flag and parameter. Gate 583 grades every TC-ON7 line in seven situations: the function's own code (functions/alerts.js) over a store kept in memory, a whole day stepped in quarters of an hour; its wiring (functions/index.js against a stand-in admin Firestore and push service); index.html's own bridge in Node on a store that applies the rules; firestore.rules as text; the service worker in a vm; and the app with the real bridge against gates/drive/alerts-cloud.js at his phone 375x761 and, for the row of the Alerts page, at 320x568. The number is joined end to end: what the app itself sent of the day goes through the function and is held against the number Home paints. Every try builds a trial bundle (build always): the repository's app.js is the last landed build and does not carry this job's chess.jsx. NOT COVERED, said rather than implied: that the scheduler runs on the quarter, that FCM delivers and an iPhone shows the alert (his two phones, after his deploy), and how Firestore itself evaluates firestore.rules (rules-test/firestore.rules.test.js has the emulator cases, written and not run in the build sandbox).",
  "gate": "gates/regress/583-an-evening-alert-keeps-the-streak.js",
  "checks": [
-  "^(fn|x|bridge|rules|sw|kunal761|se) TC-ON7-\\d\\d "
+  "^(fn|x|bridge|rules|rule|sw|kunal761|se) TC-ON7-\\d\\d "
  ],
  "build": "always",
  "situations": [
@@ -22,6 +22,10 @@
   {
    "name": "rules text",
    "match": "^rules "
+  },
+  {
+   "name": "one rule for the day",
+   "match": "^rule "
   },
   {
    "name": "the worker",
@@ -68,6 +72,14 @@
    "name": "a-tap-leaves-him-where-he-is",
    "patch": "breaks/583-a-tap-leaves-him-where-he-is.diff",
    "why": "the app hears the tap on the evening's alert and closes what is open, and then does not go Home: he is left on the puzzle or the board he was on, and the streak is not in sight",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-day-waits-with-the-rest",
+   "patch": "breaks/583-the-day-waits-with-the-rest.diff",
+   "why": "the day's first practice goes up with the ordinary backup, 2.5 seconds later: an app closed right after its only puzzle never sends it, and the evening alert tells him to keep a streak he has kept",
    "mustFailIn": [
     "kunal761"
    ]
