@@ -3961,6 +3961,32 @@ As a signed-in player who chose a username, I keep it until I change it myself, 
 - The two new lines are whole on my phone and on a small phone. (TC-ON9v)
 - NOT PROVEN HERE: how often a phone is in that state while the claim gets through. To see it on my own phone, signed in with a username I chose that is not the suggestion: open the app, switch to aeroplane mode for ten seconds and back, open Play and Friends within half a minute, and look whether "Your username" still shows mine; and with a friend added, open the app in aeroplane mode and look at Friends: it says my friends cannot be reached, not "No friends yet".
 
+### US-R413 My friends add me by a short username
+*Added in batch 18 (#557, builder seat B1), jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20 (ON4), from Kunal on 20 Dec 2026: "We should be able to add friends with our user ids, not this long code", and his pick A on Desk 228, adding "I think we can also suggest they use the same username as chess.com or another chess site". Two players who wanted to be friends had to send each other a code of 28 letters and digits. Written down with ON10: gate 428 and its proof file have held these nine cases since ON4 was built, and no story or case row did.*
+As a signed-in player, I have one short @username, my friends type it to add me, and I can change it.
+- The first time I open Friends I am given a username of 3 to 20 small letters, digits or _: my chess.com name, else my Lichess name, else my first name from Google. The long code is nowhere on the sheet. (TC-ON4-01, TC-ON4-07)
+- Copy copies it with its @, and a friend's username stands under the friend's name. (TC-ON4-01)
+- Change gives me another one and frees the old one. When the one I want is taken nothing changes, the sheet says so and offers the same name with digits. (TC-ON4-03, TC-ON4-06)
+- I add a friend by username, with or without the @, in capital or small letters, and the request goes to that player's account. A username nobody has, my own, and a thing that is no username send nothing, and the sheet says why. (TC-ON4-04)
+- The long ID still works when it is pasted. (TC-ON4-05)
+- Every username is whole and nothing runs past the side of the screen, on my phone and on a small phone, also with the Change field open, with a username of 20 letters and with an error showing; no text is under 12 points. (TC-ON4-02)
+- Until the service has the rules for usernames, the sheet shows the ID box as before, with one line that says so. (TC-ON4-08)
+- The rules let a username be claimed once, under the player's own account, and let nobody else free it. (TC-ON4-09)
+
+### US-R414 A friend is my friend once
+*Added in batch 18 (#557, builder seat B1), jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23 (ON10), from the final read of the batch (finding ACCOUNT3-3, tried with the app's own bridge on a store in memory) and the builder's reading while mending ON9. Two players who typed each other's username and both tapped Accept were each other's friend twice; one Remove left the other row; and after the first Accept the other player was still asked to accept a friend he had. A request looked at two lists first, and on a connection that had just dropped both lists came empty from the service's own memory, so a request could be sent a second time, or to a friend.*
+As a player who adds a friend, I have each friend once, and I am asked once.
+- When we have both asked and both tap Accept, in either order or in the same moment, each has the other once and no request is left. (TC-ON10a, TC-ON10b, TC-ON10c, TC-ON10e)
+- When I type the username of a player who has already asked me we are friends at once, and the sheet says "Peter had already asked you. You are now friends." (TC-ON10d, TC-ON10n, TC-ON10o)
+- A request is sent once, also when I tap Add twice or on two phones. (TC-ON10f, TC-ON10u)
+- On a connection that has dropped nothing is sent, now or later. (TC-ON10g)
+- A friend I have twice from before shows once, Remove takes him off both our lists, and the next time I add, accept or remove anybody the second entry is gone. (TC-ON10h, TC-ON10i, TC-ON10j)
+- A player who asked me twice shows as one request, and Accept and Decline both leave none. (TC-ON10k, TC-ON10l, TC-ON10t)
+- A request that the older app left between two friends is not shown, and does not come up when the friendship ends. (TC-ON10s)
+- Nobody else can stand between two players who add each other. (TC-ON10r)
+- The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
+- NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
 WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all

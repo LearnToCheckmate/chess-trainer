@@ -1,0 +1,12 @@
+diff --git a/index.html b/index.html
+index 4a14e481..b137fed3 100644
+--- a/index.html
++++ b/index.html
+@@ -552,7 +552,6 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         toUid=(toUid||'').trim(); if(!toUid) throw new Error('empty'); if(toUid===u.uid) throw new Error('self');
+         const [fr,rq]=await Promise.all([_frAll(u.uid),_rqAll(u.uid)]);
+         if(fr.some(function(x){ return x.uid===toUid; })){ _frTidy(u.uid,fr,rq); throw new Error('already'); }
+-        const theirs=rq.filter(function(x){ return x.from===toUid; })[0]; if(theirs){ await C._friendAccept(theirs); return {accepted:true,name:theirs.fromName}; }
+         _frTidy(u.uid,fr,rq);
+         const sent=function(list){ return list.some(function(x){ return x.to===toUid; }); }; if(sent(rq)) throw new Error('pending');
+         const r={ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() };

@@ -1,0 +1,17 @@
+diff --git a/index.html b/index.html
+index 4a14e481..df667c5b 100644
+--- a/index.html
++++ b/index.html
+@@ -539,10 +539,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+          (4) What two phones of an older app left behind is put right (_frTidy) at the next Add, Accept or Remove: a friend held twice keeps ONE document, the one with the smaller
+              name - so two phones that tidy at the same moment keep the same one - and no request is left between two friends. Until then _friendsWatch shows a friend once. */
+       const _frId=function(a,b){ return a<b?a+'_'+b:b+'_'+a; };
+-      const _frAll=async function(uid){ const out=[]; _fromMem(await getDocs(query(collection(db,'friends'),where('users','array-contains',uid)))).forEach(function(d){
++      const _frAll=async function(uid){ const out=[]; (await getDocs(query(collection(db,'friends'),where('users','array-contains',uid)))).forEach(function(d){
+           const o=((d.data()||{}).users||[]).filter(function(z){ return z!==uid; })[0]; if(o) out.push({id:d.id,uid:o}); }); return out; };
+       const _rqAll=async function(uid){ const out=[]; (await Promise.all(['from','to'].map(function(f){ return getDocs(query(collection(db,'friendReqs'),where(f,'==',uid))); }))).forEach(function(sn){
+-          _fromMem(sn).forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') out.push({id:d.id,from:x.from,fromName:x.fromName||'Player',to:x.to}); }); }); return out; };
++          sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') out.push({id:d.id,from:x.from,fromName:x.fromName||'Player',to:x.to}); }); }); return out; };
+       const _frDrop=function(col,id){ return deleteDoc(doc(db,col,id)).catch(function(){}); };   /* the other phone may have been first: a document that is gone already is refused, and gone is what was wanted */
+       const _frTidy=function(uid,fr,rq){ const keep={}; fr.forEach(function(x){ if(!keep[x.uid]||x.id<keep[x.uid]) keep[x.uid]=x.id; });
+         fr.forEach(function(x){ if(x.id!==keep[x.uid]) _frDrop('friends',x.id); }); rq.forEach(function(x){ if(keep[x.from===uid?x.to:x.from]) _frDrop('friendReqs',x.id); }); };   /* never waited for */
