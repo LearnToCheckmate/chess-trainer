@@ -72,7 +72,7 @@
 // listed account (drive/review OWN_GAMES: won and lost, as White and as Black), at his phone with its insets, 844x390 with them, 667x375 and 568x320:
 //  TC-RV69a DENOMINATOR it is his own game: the accuracy box of the side he played says "you", and only that one.
 //  TC-RV69b one box of words: no text stands between the players' row and the grade table. (Read by where text is painted, never by the old box's hook.)
-//  TC-RV69c the take holds what the box said and says nothing twice: a clean win opens with what he found, a game with a toughest moment opens with where the trouble was, and
+//  TC-RV69c the take holds what the box said and says nothing twice: RE-KEYED RV85 (batch 18), a game he won opens with his best moment, a lost one with the move that cost him most, and
 //           'brilliant move', 'mistakes or blunders', 'toughest moment' and 'closer than' are each there once at most.
 //  TC-RV69d the count the take points at is there, and a tap on it goes to the moment it named (the one Blunder of the game he lost as Black: 15...Nxd7). The box's only offer was
 //           "go to the blunder"; it is the count's own tap since RV56.
@@ -137,7 +137,7 @@ function read(){
   const you=acc.map(e=>!!e&&/you$/.test((e.textContent||'').trim()));const acB=acc.filter(Boolean).map(e=>e.parentElement.parentElement.getBoundingClientRect().bottom);
   const rowB=players?Math.max(players.getBoundingClientRect().bottom,...acB):null,tabT=heads.length?heads[0].t:null;
   const between=(rowB!=null&&tabT!=null)?all.filter(e=>own(e)&&!(table&&table.contains(e))).map(e=>({t:own(e),q:e.getBoundingClientRect()})).filter(x=>x.q.width>1&&x.q.height>1&&x.q.top>=rowB-1&&x.q.bottom<=tabT+1).map(x=>x.t):null;
-  return {you,between,take:lab&&lab.parentElement?((lab.parentElement.innerText||'').replace(/\s+/g,' ').replace(/^\s*Coach.s take\s*/,'').trim()):null,ins:{b:envPx('bottom'),l:envPx('left'),r:envPx('right')},hw,sides,past,scx:sc?{sw:sc.scrollWidth,cw:sc.clientWidth}:null,tracks:tcs?tcs.gridTemplateColumns:null,gap:hw.length>1?hw[1].cl-hw[0].cr:null /* the gap as laid out, between the first two head cells: the computed column-gap is the unresolved clamp() where it holds a percentage */,
+  return {you,between,take:lab&&lab.parentElement?((lab.parentElement.textContent||'').replace(/\s+/g,' ').replace(/^\s*Coach.s take\s*/,'').trim()):null,ins:{b:envPx('bottom'),l:envPx('left'),r:envPx('right')},hw,sides,past,scx:sc?{sw:sc.scrollWidth,cw:sc.clientWidth}:null,tracks:tcs?tcs.gridTemplateColumns:null,gap:hw.length>1?hw[1].cl-hw[0].cr:null /* the gap as laid out, between the first two head cells: the computed column-gap is the unresolved clamp() where it holds a percentage */,
     sum:true,vw:innerWidth,vh:innerHeight,coach:R0(coach),txt:R0(txt),lh,txtFull:txt?(txt.scrollHeight>txt.clientHeight+1):null,txtClient:txt?(txt.clientHeight-_pad):null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
     cnt,heads,table:R0(table),skills:R0(skills),train:R0(train),sharpen:R0(sharpen),top:R0(top),start:R0(start),startInTop:!!(start&&top&&top.contains(start)),foot:R0(foot),players:R0(players),
     col:R0(col),sc:sc?{sh:sc.scrollHeight,ch:sc.clientHeight}:null};
@@ -155,8 +155,8 @@ L.run(async()=>{
     if(own){
       L.say(m.you[own.side==='w'?0:1]&&!m.you[own.side==='w'?1:0],P+'TC-RV69a DENOMINATOR it is his own game: the side marked "you" is '+(m.you[0]&&!m.you[1]?'White':m.you[1]&&!m.you[0]?'Black':'neither or both')+', and he played '+(own.side==='w'?'White':'Black'),m.you);
       L.say(!!m.between&&m.between.length===0,P+'TC-RV69b one box of words: '+(m.between?(m.between.length?'between the players\' row and the grade table stands "'+m.between.join(' ').slice(0,140)+'"':'nothing stands between the players\' row and the grade table'):'the players\' row or the table was not read'),m.between);
-      const t=m.take||'',tw=[/brilliant move/g,/mistakes or blunders/g,/toughest moment/gi,/closer than/g].filter(re=>!once(t,re)).map(String);const first=own.id==='wonW'?/^You found 3 brilliant moves and made no mistakes or blunders\. /:/^Most of your trouble came in the [a-z]+\. The toughest moment was \d+\.+\S/;
-      const holds={wonW:/^You found 3 brilliant moves/,lostB:/The toughest moment was 15\.\.\.Nxd7\. .*Tap the Blunder count below to go to that moment and see the better line\.$/,wonB:/Tap the Mistake count below to go to that moment and see the better line\. You also found 2 brilliant moves\.$/,lostW:/The toughest moment was 56\.f5 \(a game-deciding swing\)\. Tap the Mistake count below to step through both\.$/}[own.id];
+      const t=m.take||'',tw=[/brilliant move/g,/mistakes or blunders/g,/toughest moment/gi,/closer than/g].filter(re=>!once(t,re)).map(String);const first=own.won?/^\d+\.+\S+, a brilliant move, won the game\. /:/^\d+\.+\S+ (?:allowed|turned) /;
+      const holds={wonW:/ No mistakes or blunders on your side\. Try a stronger opponent next\.$/,lostB:/^15\.\.\.Nxd7 allowed mate in two: 16\.Qb8\. Tap the Blunder count below to see the better move on the board\.$/,wonB:/ Tap the Mistake count below to see your one mistake\.$/,lostW:/^56\.f5 turned an even game into a losing one\. Both of your mistakes came in the endgame\. Do one lesson from Endgames, in Discover\.$/}[own.id];   /* RE-KEYED RV85 */
       L.say(first.test(t)&&holds.test(t)&&tw.length===0,P+'TC-RV69c the take holds what the box said, the most useful part first, and says nothing twice'+(tw.length?' (said twice: '+tw.join(', ')+')':'')+': "'+t+'"',{t});
     }
     const cw=m.col.w;
@@ -208,7 +208,7 @@ L.run(async()=>{
     // TC-RV69d: his one blunder, as Black: the count the take points at is on the summary, and its tap goes to the move the take named
     if(own){if(own.id!=='lostB')return;let r=null;try{await b.page.locator('[data-ct="rev-summary"] button[aria-label^="Black Blunder:"]').first().click();await b.settle(1200);await R.slotShow(b,'moves');
         r=await b.page.evaluate(()=>{const c=document.querySelector('[data-mstrip] [data-cur="1"]'),rv=window.__ctReview,p=rv&&rv.plies[29];return {sm:!!document.querySelector('[data-ct="rev-summary"]'),cur:c?(c.textContent||'').trim():null,san:p?(p.san||p):null};});}catch(e){L.note(P+'blunder count: '+String(e).slice(0,120));}
-      L.say(!!r&&!r.sm&&!!r.cur&&r.cur.indexOf('d7')>=0&&/Nxd7/.test(r.san||'')&&/The toughest moment was 15\.\.\.Nxd7/.test(m.take||''),P+'TC-RV69d a tap on his Blunder count goes to the moment the take named: current move "'+(r&&r.cur)+'", half move 30 is '+(r&&r.san),r);
+      L.say(!!r&&!r.sm&&!!r.cur&&r.cur.indexOf('d7')>=0&&/Nxd7/.test(r.san||'')&&/^15\.\.\.Nxd7 /.test(m.take||''),P+'TC-RV69d a tap on his Blunder count goes to the moment the take named: current move "'+(r&&r.cur)+'", half move 30 is '+(r&&r.san),r);
       return;}
     // st8: a count taps to its move - the move it lands on is White's first Best (the app's own rule: the first move of that side and grade)
     // AT 568x320 THE LIST IS BEHIND A SWITCH [#557 B13]: since RV42 (his Desk 232 B) the graph and the moves list share one slot there and the graph is shown

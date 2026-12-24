@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6463,7 +6463,7 @@
+@@ -6551,7 +6551,7 @@
     orchestrator's reading of 24 Dec), and a move that made it his opening is none (spotOwn): {san, times, loss, games (their keys), at [[key, half-move]], on, the man it goes for in more
     than half of those, most, whether no other move was missed in more games} */
  const SPOT_LEVEL=50;    // under half a pawn is level
 -const SPOT_MISS=70;     // and a move is missed when the one he played is this much worse
 +const SPOT_MISS=30;     // and a move is missed when the one he played is this much worse
- function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-   for(const r of A)for(const q of reads[r.k].m){if(q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
-   const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
+ /* WHICH OF A GAME'S MISSES COUNT for a spot (c). One costs SPOT_MISS or more. It comes at his move SPOT_FROM or later; where ONE early move of the other side makes the spot, at move 1 or 2, from his next move
+    on (his games of 1.d4 e5 begin with 2.dxe5 left out; the orchestrator's second reading of 24 Dec). And it is no move that made the game his opening (spotOwn) - unless the better move takes a man
+    that is free: then his system's own e3 is a miss like any other. */

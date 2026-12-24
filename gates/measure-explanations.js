@@ -5,7 +5,7 @@
 // and writes gates/fixtures/kunal/explain-baseline.json: for each tree, the rows judged, the count by sentence type (the Review line's rung
 // W1..W8 for a slip, 'gist' for a good move's own line) and cause, and every wrong row (game, ply, sentence, causes).
 // WHAT IT COVERS AND WHAT IT DOES NOT (said, because "absence is the hardest thing to measure"): the Review line of every ply (reviewText:
-// the reason ladder, the gist, the better-move clause, the standing) and Coach's take (coachWorst), judged on mates, threats, mate
+// the reason ladder, the gist, the better-move clause, the standing) and Coach's take (takeCost, RV85), judged on mates, threats, mate
 // lengths and material won; and (#555 B2 part 7) the mistakes drill's cards, type 'drill'. Line cards are counted by gate 318's
 // TC-R570j/k (lineJudge), not here. NOT YET: the Brilliant give / line / refute sentences (Brilliant is parked except step 7),
 // the alternative comparison (dropTxt), Great, the puzzle miss note and the plan lines - the job's next parts.

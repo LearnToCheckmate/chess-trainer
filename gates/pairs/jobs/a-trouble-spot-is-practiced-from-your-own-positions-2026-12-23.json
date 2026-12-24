@@ -1,0 +1,105 @@
+{
+ "job": "a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23",
+ "about": "DR13 (#557, batch 18 B13; the second screen of the picture on question 293, his answer A at 4:42pm ET on 23 Dec 2026): a trouble spot is practiced from the positions of his own games where it slipped. Gate 567's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js): which positions, in which order, and never the same move over and over (spotDeal); the deeper look that keeps a position or lets it go (spotProve); the run that is played on, with what his opponents played there first and the engine's best after that (spotReply, spotRun); the sentence off the board, 27 positions with the words written by hand, and over the 171 misses of his 40 games of gates/fixtures/kunal every piece, pin and attack it names checked on the board without the app's rule (spotIdea); what a tap on Practice opens, today and on the day a missed position comes back (spotQueue, spotMark); and the two stores. The practice on the screen is in the second file, --page.json.",
+ "gate": "gates/regress/567-a-trouble-spot-is-practiced-from-your-own-positions.js",
+ "env": {
+  "CT_G567_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR13[a-j] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (which positions, and the run)",
+   "match": "^TC-DR13[a-dj] "
+  },
+  {
+   "name": "node (the sentences)",
+   "match": "^TC-DR13[efg] "
+  },
+  {
+   "name": "node (what a tap on Practice opens)",
+   "match": "^TC-DR13h "
+  },
+  {
+   "name": "node (the stores)",
+   "match": "^TC-DR13i "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-tenth-of-a-pawn-is-practiced",
+   "patch": "breaks/567-a-tenth-of-a-pawn-is-practiced.diff",
+   "why": "every move under the best is practiced, whatever it cost, so he is asked about moves that were as good",
+   "mustFailIn": [
+    "node (which positions, and the run)"
+   ]
+  },
+  {
+   "name": "one-move-is-asked-again-and-again",
+   "patch": "breaks/567-one-move-is-asked-again-and-again.diff",
+   "why": "the positions come by rank alone, so the same right move is asked four times running and the second one gives the third away",
+   "mustFailIn": [
+    "node (which positions, and the run)"
+   ]
+  },
+  {
+   "name": "the-answer-is-taken-from-games-he-had-the-other-color-in",
+   "patch": "breaks/567-the-answer-is-taken-from-games-he-had-the-other-color-in.diff",
+   "why": "what the other side answers is looked up in all his games, so it can be his own move from a game he had the other color in",
+   "mustFailIn": [
+    "node (which positions, and the run)"
+   ]
+  },
+  {
+   "name": "he-is-asked-where-every-move-is-right",
+   "patch": "breaks/567-he-is-asked-where-every-move-is-right.diff",
+   "why": "after an answer of the engine's he is asked again even where several moves are right, so a position goes on with nothing left to find",
+   "mustFailIn": [
+    "node (which positions, and the run)"
+   ]
+  },
+  {
+   "name": "half-a-pawn-worse-is-right-too",
+   "patch": "breaks/567-half-a-pawn-worse-is-right-too.diff",
+   "why": "a second move counts as right up to half a pawn under the best, not 0.3",
+   "mustFailIn": [
+    "node (which positions, and the run)"
+   ]
+  },
+  {
+   "name": "the-sentence-says-more-than-the-board",
+   "patch": "breaks/567-the-sentence-says-more-than-the-board.diff",
+   "why": "any quiet move against a pin is said to ask the pinning piece to decide",
+   "mustFailIn": [
+    "node (the sentences)"
+   ]
+  },
+  {
+   "name": "it-starts-again-from-the-first",
+   "patch": "breaks/567-it-starts-again-from-the-first.diff",
+   "why": "coming back opens the practice at its first position again, solved or not",
+   "mustFailIn": [
+    "node (what a tap on Practice opens)"
+   ]
+  },
+  {
+   "name": "a-missed-position-is-never-asked-again",
+   "patch": "breaks/567-a-missed-position-is-never-asked-again.diff",
+   "why": "a position he missed is written down like one he found, so it never comes back",
+   "mustFailIn": [
+    "node (what a tap on Practice opens)"
+   ]
+  },
+  {
+   "name": "the-older-of-two-answers-stands",
+   "patch": "breaks/567-the-older-of-two-answers-stands.diff",
+   "why": "when two phones' practice is put together the older answer to a position wins",
+   "mustFailIn": [
+    "node (the stores)"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

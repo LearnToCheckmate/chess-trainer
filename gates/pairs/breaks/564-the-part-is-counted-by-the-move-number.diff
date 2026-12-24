@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 761b8351..012d671d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4048,3 +4048,3 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
-      42.d5 of a game set up at move 41 was 'in the opening'; the board says that too, and its cases stand (gate 535, TC-RV74e) */
--  const _P=revParts(rv),part=(i)=>_P[i]==null?1:_P[i];
-+  const _P=revParts(rv),part=(i)=>{const k=i+revBase(rv);return k<16?0:k<50?1:2;};
-   let op=0,mid=0,end=0,blun=0;
+@@ -4693,5 +4693,5 @@
+       if(q.t==='k'){if(first&&c===4)u[q.c]++;continue;}big++;if(first&&((q.t==='n'&&(c===1||c===6))||(q.t==='b'&&(c===2||c===5))))u[q.c]++;}}catch(e){return 1;}
+   return big<=6?2:(big>=11&&u.w>=1&&u.b>=1&&u.w+u.b>=3)?0:1;}
+-function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map(p=>{at=Math.max(at,boardPart(p));return at;});}
++function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map((p,i)=>{const k=i+revBase(rv);return k<16?0:k<50?1:2;});}
+ /* #557 RV85 (batch 18, B12; jobs/coachs-take-leads-with-the-move-that-mattered-2026-12-23; his pick A on question 294, 23 Dec 2026 - "Yes: the move and its cost, what your slips had
+    in common, one thing to do" - from the second app audit's finding B1-12): COACH'S TAKE IS THREE PARTS, IN THIS ORDER. It opened "Most of your trouble came in the middlegame" in 23

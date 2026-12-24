@@ -1,13 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 811936d0..473c6d32 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5471,7 +5471,7 @@ const SAFE_B_EXTRA='max(0px, calc(env(safe-area-inset-bottom, 0px) - 8px))';
-    phone held sideways Puzzles' and the drill's two bottom rows end clear of the home bar - the bottom inset (21 on every notched iPhone
+@@ -8302,5 +8302,5 @@
     sideways) and 8 more, so at 761x375 the buttons are 252..296 and the row under them 302..346. A phone with no home bar (inset 0: an SE,
     a laptop window) keeps its rows at the foot as before: min(8px, inset x 1000) is 0 there and 8 wherever there is any inset. */
 -const PZ_SIDE_FOOT='calc(env(safe-area-inset-bottom, 0px) + min(8px, env(safe-area-inset-bottom, 0px) * 1000))';
 +const PZ_SIDE_FOOT='0px';
  const TOP_BTN={flex:'0 0 auto',width:TOP_SZ,height:TOP_SZ,minWidth:TOP_SZ,minHeight:TOP_SZ,boxSizing:'border-box',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.92)',cursor:'pointer',padding:0,display:'inline-flex',alignItems:'center',justifyContent:'center',lineHeight:1,fontSize:18,fontWeight:700};
- const TOP_TITLE={position:'absolute',top:0,bottom:0,left:TOP_EDGE+TOP_SZ+6,right:TOP_EDGE+TOP_SZ+6,display:'block',textAlign:'center',lineHeight:TOP_SZ+'px',fontFamily:'var(--head)',fontSize:18,fontWeight:800,color:'#fff',letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'};
- /* #550 formatting audit FMT-A-04 (Kunal's pick 12 Nov): ONE SHEET HEADER. The title 18 point weight 700 in the heading font, light blue
+ /* DR13: THE TITLE OF A TROUBLE SPOT is as long as the opening's name. On one line at the titles' 18 where it fits, else down to 15, and where that is still too long on two lines of 14: never cut.

@@ -1,0 +1,15 @@
+{
+ "n": 15,
+ "about": "one good decision: which pawn move",
+ "fen": "r3k2r/pp1npppp/2pp2b1/8/2PPPPPP/2N5/PP1BK3/R6R w kq - 0 1",
+ "goal": "js:has('w','p','h5')||has('w','p','f5')",
+ "depth": 18,
+ "max": 2,
+ "words": {
+  "h7h5": ": now the bishop can go back to h7",
+  "h7h6": ": now the bishop can go back to h7",
+  "f7f6": ": now the bishop can go back to f7",
+  "g6h5": ": the bishop has got away",
+  "g6e4": " and takes a pawn"
+ }
+}
