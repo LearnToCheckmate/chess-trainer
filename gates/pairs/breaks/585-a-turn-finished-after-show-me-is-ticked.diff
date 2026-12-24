@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8833,5 +8833,5 @@
+@@ -8835,5 +8835,5 @@
    useEffect(()=>{if(!tu||!tu.wait)return;const w=tu.wait,t=setTimeout(()=>setTu(p=>(p&&p.wait===w)?{...p,mv:[...p.mv,w.u],wait:null,done:w.done,msg:w.done?{k:'done'}:null}:p),450);return()=>clearTimeout(t);},[tu&&tu.wait]);   /* the reply comes when Tactics' and Puzzles' do */
    useEffect(()=>{if(tu&&!tu.wait){const k=keepRef.current;
 -      if(tu.done){if(k&&k.s===tu.s)keepRef.current=null;if(!tu.shown&&_own&&mDone.indexOf(100+tu.s)<0){markDone(100+tu.s);if(onTurn)onTurn(tu.s+1);}}

@@ -55,6 +55,7 @@
 //  TC-TS12z zero app errors.
 // KNOW ITS LIMIT: whether a start is the BEST lesson of its idea is his look, not a gate's. The engine block reads one position a turn (and the slip), not every position of a
 // table: the job's record has every move of every position. The computer's layout (no top bar) is not driven here. The test browser's type is wider than an iPhone's.
+// CONTROL-RECORD: 1c70a8b7 2026-12-24 total=4 red=2 scope=env:CT_G585_BLOCKS=count,env:CT_G585_GEOS=kunal761,trial:862003782a17 how=batch 18 B14, THE TREE BEFORE the count box's two points: TC-TS12u red on Tactics and on Strategy (0.67 points of ground under the dotted line where 2 to 3 are asked), zero errors green; the tree with them (bundle of 9:43am ET) 4 of 4 at his size and sideways. The other controls are the breaks of the two proof files; none of them has run yet
 // CT_G585_BLOCKS=rows,engine,screen,count, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
 // CT_G585_SHOTS=<dir> writes pictures.
 const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract');const fs=require('fs');const path=require('path');const crypto=require('crypto');const {spawn}=require('child_process');
@@ -120,7 +121,7 @@ const CLAIMS={
     ['hint',/Either rook can go to c1/,(g,T)=>{const a=judgeAll(T,[]).acc.map(x=>x.u);return ['a1c1','f1c1'].every(u=>a.includes(u))&&a.length===2;}],
     ['hint',/The next stop is c7/,(g,T)=>ends(T).every(e=>is(e,'c7','w','r'))],
     ['won',/Your rook stands on the seventh rank/,(g,T)=>ends(T).every(GOAL[3])],['won',/attacks the pawn on b7 from the side/,(g,T)=>ends(T).every(e=>is(e,'b7','b','p')&&is(e,'c7','w','r')&&bearsL(e,at('c7'),at('b7'),false))]],
- 4:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black wants to push his d-pawn to d4/,(g)=>is(g,'d5','b','p')&&E.getLegal(asBlack(g)).some(m=>E.turnUci(m)==='d5d4')],
+ 4:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black wants to push a pawn to d4/,(g)=>is(g,'d5','b','p')&&E.getLegal(asBlack(g)).some(m=>E.turnUci(m)==='d5d4')],
     ['say',/walk his king in behind it/,(g)=>{const g1=E.makeMove(asBlack(g),E.uciToMove(asBlack(g),'d5d4'));return E.getLegal(asBlack(g1)).some(m=>g1.board[m.fr][m.fc].t==='k'&&sq(m.tr,m.tc)==='d5');}],
     ['say',/no black pawn can chase it away there/,(g,T)=>never(g,'d4')&&ends(T).every(e=>never(e,'d4'))],
     ['hint',/needs two jumps to reach d4/,(g)=>{const n=find(g,'w','n')[0],d=at('d4');if(bearsN(n,d))return false;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bearsN(n,{r,c})&&bearsN({r,c},d))return true;return false;}],
