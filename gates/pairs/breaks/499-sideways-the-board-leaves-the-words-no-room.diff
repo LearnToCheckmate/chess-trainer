@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 38cec4fd..7da18f53 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12274,5 +12274,5 @@ function AppMain(){
+      right edge. The board is the screen's height less 8 over it and 8 under it, and gives way only where the words beside it would have less than RS_COL (667x375, 568x320). Upright, on a
+      tablet and in a computer's window nothing is different: revSide is false there. Gate 548, US-R363. */
+-  const revSide=look2;const RS_L=9,RS_R=5,RS_COL=240,RS_GAP=14;
++  const revSide=look2;const RS_L=9,RS_R=5,RS_COL=150,RS_GAP=14;
+   useLayoutEffect(()=>{if(!lookOpen||!look2)return;const e=lkRef.current;if(!e)return;const c=getComputedStyle(e),n=(k)=>parseFloat(c[k])||0;const w=Math.floor(e.clientWidth-n('paddingLeft')-n('paddingRight')),h=Math.floor(e.clientHeight-n('paddingTop')-n('paddingBottom'));setLkBox(o=>(o&&o.w===w&&o.h===h)?o:{w,h});},[lookOpen,look2,vp.w,vp.h]);
+   const lessonSide=wide&&mode==='learn'&&openIdx!==null;   /* #550 BSA-L-03 (job lesson-sideways-board-full-height-2026-11-12): a sideways lesson - the board takes the full height, its footer sits under the right-hand column only */   // #550 a8: sideways Puzzles - tabs as a right rail, the board the full height
