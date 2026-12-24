@@ -12,7 +12,9 @@
 //  TC-LS29-02  CLEAN. A wrong try, the app closed and opened, the lesson opened, Try again, the line played: flawless, one day kept. The same with the app left open to the next day.
 //  TC-LS29-03  STILL COUNTS. A wrong try and Try again in one sitting; a kept run that he goes on with after the app was closed; a kept run in which he misses again before Try again: each played to its end says that a
 //              wrong try slipped in, and keeps no day.
-//  TC-LS29-04  THE OTHER MATE. The Fishing Pole Trap to 7...Qh4 8.Qf3, then Qh2#: Complete!, flawless, one day, and the lesson is kept as finished. With a wrong try on the way, Qh1# says so and keeps no second day.
+//  TC-LS29-04  THE OTHER MATE. The Fishing Pole Trap to 8...g3 9.d3, then Qh1#, where the book plays Qh2#: Complete!, flawless, one day, and the lesson is kept as finished. With a wrong try on the way, the same
+//              mate says so and keeps no second day. [LS36, #557, B11, 24 Dec 2026: the trap's line took a queen at move 8 with mate on the board, and the other mates were 8...Qh2# and 8...Qh1#; it ends
+//              8.f3 g3 9.d3 Qh2# now, so the one other mate is 9...Qh1#.]
 //  TC-LS29-05  THE LIST, at 320x568, 375x761 and 568x320: every name whole inside its row, 12 points or more, rows 44 tall or more and none over another; a name on two lines opens its lesson.
 //  Zero app errors in each. Not covered: how the lit square is drawn (gate 457), every other thing a place keeps (gate 479). CT_G531_ONLY = lit,free,clean,counts,mate,list picks arms.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=40 red=8 scope=trial:be54c3165e3a how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/four-small-faults-of-practising-a-lesson-2026-12-23.json, break the-count-of-misses-is-not-kept: the tree before: the place keeps the note and not the misses it speaks of, so nothing is lit when the lesson is opened again - red: TC-LS29-01; the real code (bundle e120760959b6) 40 of 40 in the same run
@@ -71,12 +73,12 @@ async function counts(){const T='TC-LS29-03 '+A,b=await start('counts');
   await done(b,T);}
 
 // ── another mate than the book's ──
-async function mate(){const n='Fishing Pole Trap',T='TC-LS29-04 '+A+n+': ',b=await start('mate');const mv=his(op(n)).slice(0,7),r={};
-  try{await practice(b,'Gambits',n);await play(b,mv);r.before=await note(b);await b.move('h4','h2',1300);r.note=await note(b);r.days=await days(b,n);r.kept=await b.page.evaluate((n)=>JSON.stringify((JSON.parse(localStorage.getItem('ct_lessonplace')||'{}'))[n]||null),n);
-    L.say(!/Complete!/.test(r.before)&&mv.length===7,T+'PRECONDITION seven moves played, the line not over',{note:r.before.slice(0,90)});
-    L.say(/Complete!/.test(r.note)&&/Qh2#/.test(r.note)&&/Flawless/.test(r.note),T+'8…Qh2# ends the run: Complete!, by its name, and flawless',{note:r.note.slice(0,140)});L.say(r.days===1&&r.kept==='{}',T+'its day is kept, and the lesson is kept as finished',{days:r.days,kept:r.kept});
+async function mate(){const n='Fishing Pole Trap',T='TC-LS29-04 '+A+n+': ',b=await start('mate');const o=op(n),mv=his(o).slice(0,8),r={book:o.line[o.line.length-1]};
+  try{await practice(b,'Gambits',n);await play(b,mv);r.before=await note(b);await b.move('h4','h1',1300);r.note=await note(b);r.days=await days(b,n);r.kept=await b.page.evaluate((n)=>JSON.stringify((JSON.parse(localStorage.getItem('ct_lessonplace')||'{}'))[n]||null),n);
+    L.say(!/Complete!/.test(r.before)&&mv.length===8&&r.book==='Qh2#',T+'PRECONDITION eight moves played, the line not over, and the book\'s own last move is '+r.book,{note:r.before.slice(0,90)});
+    L.say(/Complete!/.test(r.note)&&/Qh1#/.test(r.note)&&/Flawless/.test(r.note),T+'9…Qh1# ends the run: Complete!, by its name, and flawless',{note:r.note.slice(0,140)});L.say(r.days===1&&r.kept==='{}',T+'its day is kept, and the lesson is kept as finished',{days:r.days,kept:r.kept});
     const go=b.page.locator('[data-ct="lesson-finish-again"]');if(await go.count()){await go.first().click({timeout:6000});await b.settle(800);}else await again(b);
-    await b.move('a7','a6',800);await play(b,mv);await b.move('h4','h1',1300);r.two=await note(b);r.d2=await days(b,n);L.say(/Complete!/.test(r.two)&&/Qh1#/.test(r.two)&&/A wrong try slipped in/.test(r.two)&&r.d2===1,T+'with a wrong try on the way, 8…Qh1# says so and keeps no second day',{note:r.two.slice(0,140),days:r.d2});
+    await b.move('a7','a6',800);await play(b,mv);await b.move('h4','h1',1300);r.two=await note(b);r.d2=await days(b,n);L.say(/Complete!/.test(r.two)&&/Qh1#/.test(r.two)&&/A wrong try slipped in/.test(r.two)&&r.d2===1,T+'with a wrong try on the way, 9…Qh1# says so and keeps no second day',{note:r.two.slice(0,140),days:r.d2});
   }catch(e){L.say(false,T+'the arm stopped: '+short(e),r);}await done(b,T);}
 
 // ── the list behind the count box ──

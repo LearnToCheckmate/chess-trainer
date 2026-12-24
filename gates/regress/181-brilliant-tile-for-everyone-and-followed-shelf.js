@@ -78,19 +78,25 @@ L.run(async()=>{
    for(const i of [iN,iQ,iC])out[i]=rowFor(positions[i],plies[i].move,positions[i].turn==='w'?3:-3);   // 10...cxb5 is Black's: never kept for White's player
    L.say(iN===18&&iQ===30&&iC===19,'node TC-R250a PRECONDITION the Opera Game replays and its three marked plies are where the game has them (10.Nxb5 ply '+iN+', 10...cxb5 '+iC+', 16.Qb8+ '+iQ+')');
    const cs=E.followBrilCards(out,positions,plies,'w','cc:jsmiller1112',0);
-   L.say(cs.length===2&&cs[0].uci==='c3b5'&&cs[1].uci==='b3b8'&&cs[0].no===10&&cs[1].no===16&&cs.every(c=>c.who==='jsmiller1112'&&c.acct==='cc:jsmiller1112'&&c.label==='Brilliant'&&c.fen===E.toFEN(positions[c._i])),'node TC-R250a a review of a followed player\'s game keeps HIS Brilliant moves only - 10.Nxb5 and 16.Qb8+, White\'s, each naming him and its account, move number and position; the opponent\'s 10...cxb5 is not kept ('+cs.map(c=>c.no+'.'+c.uci).join(', ')+')',cs.map(c=>({uci:c.uci,no:c.no,who:c.who})));
+   L.say(cs.length===2&&cs[0].uci==='c3b5'&&cs[1].uci==='b3b8'&&cs[0].no===10&&cs[1].no===16&&cs.every(c=>c.who==='jsmiller1112'&&c.acct==='cc:jsmiller1112'&&c.label==='Brilliant')&&cs[0].fen===E.toFEN(positions[iN])&&cs[1].fen===E.toFEN(positions[iQ])/* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): a card carries no working field _i any more (it served the search after the review, which is gone), so each card's position is held to the game's own ply */,'node TC-R250a a review of a followed player\'s game keeps HIS Brilliant moves only - 10.Nxb5 and 16.Qb8+, White\'s, each naming him and its account, move number and position; the opponent\'s 10...cxb5 is not kept ('+cs.map(c=>c.no+'.'+c.uci).join(', ')+')',cs.map(c=>({uci:c.uci,no:c.no,who:c.who})));
    L.say(cs.length===2&&cs.every(c=>/^jsmiller1112 gave up the /.test(c.why)&&!/\byou\b/i.test(c.why)),'node TC-R250b each card\'s sentence names the player and never says "you" ("'+(cs[0]&&cs[0].why)+'" / "'+(cs[1]&&cs[1].why)+'")');
    const none=[E.followBrilCards(out,positions,plies,'b','cc:x',0).length,E.followBrilCards(out,positions,plies,'w','',0).length,E.followBrilCards().length];
    L.say(none[0]===1&&none[1]===0&&none[2]===0,'node TC-R250a with Black as the player only 10...cxb5 is kept; with no account or no review, nothing ('+none.join(', ')+')');}
   // ── node: the sentence in the third person, over every shape the card sentence can take ────────────────────────────────────────
+  // RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): the card's builder takes the review's line where it took the sentence of a
+  // search after the review, so "every shape" is now every shape with no line (the piece given, left or offered; each closing; each score; both sides) and the 78 sentences the
+  // builder writes from the stored lines of his 42 games (gate 541's fixture: what is won, the piece back, a mate, an open king, still ahead). It was 1,600 with three "If Bxh7,
+  // Qh5+ and you ..." endings.
   {const gates=[{gT:'b',gSq:'h7',capT:'p'},{gT:'n',gSq:'f5',arm:'hang'},{gT:'q',gSq:'b8'},{sac:9},{sac:5},{sac:3},{sac:1},{sac:0}];
    const mos=[[],['mate'],['fork'],['discovered check'],['promotion']];const evs=[2.4,-2.4,99,-99,null];
-   const refs=['If Bxh7, Qh5+ and you are winning.','If Bxh7, Qh5+ and you hold.','If Bxh7, Qh5+ and you keep a clear edge.'];
-   const bad=[];let n=0;
-   for(const g of gates)for(const mo of mos)for(const ev of evs)for(const mc of ['w','b'])for(const ref of [null,...refs]){
-     const s=E.brilCardWhy({gate:g,motifs:mo,evalAfter:ev,forkT:[]},mc,ref);const w=E.brilWhyOf(s,'peterpatzer');n++;
+   const bad=[];let n=0,lined=0;
+   for(const g of gates)for(const mo of mos)for(const ev of evs)for(const mc of ['w','b']){
+     const s=E.brilCardWhy({gate:g,motifs:mo,evalAfter:ev,forkT:[]},mc);const w=E.brilWhyOf(s,'peterpatzer');n++;
      if(/\byou\b/i.test(w)||!/^peterpatzer /.test(w))bad.push(w);}
-   L.say(n>=1000&&bad.length===0,'node TC-R250b over all '+n+' card sentences the app can write (the piece given, left or offered; each closing; both sides; each refutation ending) the followed player\'s copy names him first and says "you" nowhere',bad.slice(0,4));}
+   for(const x of require('../fixtures/541-brilliants-of-42-games.json').rows){const pos=E.fromFEN(x.fen),m=E.uciToMove(pos,x.uci);
+     const s=E.brilCardWhy({gate:x.gate,motifs:x.motifs||[],forkT:x.forkT||[],evalAfter:Math.max(-99,Math.min(99,x.score/100))},x.side,x.line,{pos,move:m});const w=E.brilWhyOf(s,'peterpatzer');n++;lined++;
+     if(/\byou\b/i.test(w)||!/^peterpatzer /.test(w))bad.push(w);}
+   L.say(n>=470&&lined===78&&bad.length===0,'node TC-R250b over all '+n+' card sentences the app can write (the piece given, left or offered; each closing; both sides; and the '+lined+' it writes from a review\'s line) the followed player\'s copy names him first and says "you" nowhere',bad.slice(0,4));}
   // ── node: the store ──────────────────────────────────────────────────────────────────────────────────────────────────────────
   {const a={fen:'f1',uci:'a1a2'},b={fen:'f2',uci:'a1a2'},c={fen:'f1',uci:'a1a3'};
    const m1=E.followBrilMerge([a],[b,a,c,b]);const big=E.followBrilMerge([],Array.from({length:400},(x,i)=>({fen:'p'+i,uci:'a1a2'})));
@@ -212,7 +218,10 @@ L.run(async()=>{
     const fb=await stored(b,'ct_followbril')||[];const mb=await stored(b,'ct_mybrilliancies')||[];const by=(u)=>(Array.isArray(fb)?fb:[]).find(c=>c.uci===u);
     L.say(ok&&!!by('c3b5')&&!!by('b3b8')&&fb.every(c=>c.acct==='cc:jsmiller1112'&&c.who==='jsmiller1112'&&!('_i' in c)),'kunal761 TC-R250j a review of a game of a player he follows (jsmiller1112, marked not his) keeps that player\'s Brilliant moves for his shelf - 10.Nxb5 and 16.Qb8+ among them ('+(Array.isArray(fb)?fb.map(c=>c.no+'.'+c.uci).join(', '):fb)+')');
     L.say(Array.isArray(mb)&&mb.length===0,'kunal761 TC-R250j and nothing for his own list ('+(Array.isArray(mb)?mb.length:mb)+')');
-    L.say(/^jsmiller1112 gave up the knight for a pawn\. If cxb5, Bxb5\+/.test((by('c3b5')||{}).why||'')&&/^jsmiller1112 gave up the queen on b8\. If Nxb8, Rd8#\.$/.test((by('b3b8')||{}).why||''),'kunal761 TC-R250k the stored sentences name the player and give the line after the capture ("'+((by('c3b5')||{}).why||'')+'" / "'+((by('b3b8')||{}).why||'')+'")');
+    /* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: the sentence is read off the review's own line,
+       so 16.Qb8+ (forced: Nxb8, Rd8 mate) reads "If Nxb8, Rd8 is mate." where the search's line read "If Nxb8, Rd8#."; 10.Nxb5 says whatever the review's line shows after it
+       (it opened "If cxb5, Bxb5+" when the search always started from the capture), so it is held to what was given, the player's name and no "you". */
+    L.say(/^jsmiller1112 gave up the knight for a pawn\. /.test((by('c3b5')||{}).why||'')&&((by('b3b8')||{}).why||'')==='jsmiller1112 gave up the queen on b8. If Nxb8, Rd8 is mate.'&&![by('c3b5'),by('b3b8')].some(c=>/\byou\b|Hard to see|still read/i.test((c||{}).why||'')),'kunal761 TC-R250k the stored sentences name the player and say what the review\'s line shows after the move ("'+((by('c3b5')||{}).why||'')+'" / "'+((by('b3b8')||{}).why||'')+'")');
     await b.page.keyboard.press('Escape').catch(()=>{});
     L.say(b.errs.length===0,'kunal761 TC-R250j zero app errors',b.errs.slice(0,3));await b.close();
     const c=await L.launch({geo:'kunal761',name:'b181-e2e-shelf',store:Object.assign({},st,{ct_followbril:Array.isArray(fb)?fb:[]})});await c.open();await c.tile('Review').catch(()=>{});await c.settle(1200);

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3454434..2e64651 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4958,7 +4958,7 @@ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash
+ /* the commands of one review search (sfEvalOn): fresh clears the table first; nodes (RV52, the second look only) stops it there if the depth has not come first, and
+    asks for the best line alone, about half the work of two: whoever sends that puts the two lines back after it (REV_TWO_LINES) */
+ const REV_TWO_LINES='setoption name MultiPV value 2';
+-function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
++function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
+ /* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
+ function uciScoreOf(msg){if(!(msg.startsWith('info')&&msg.indexOf(' score ')!==-1))return null;
+   const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;

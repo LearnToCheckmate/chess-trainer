@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2ab54ae..a1fbec4 100644
+index 2c9937b..bd256f0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9623,5 +9623,5 @@ function AppMain(){
-      next lesson or puzzle writes a new one, so two days after his last one Home, Puzzles and the coach still said '7-day streak' and 'any one keeps your streak', and that next one made it 1.
-      It stands while its last day is today or yesterday, the test bumpDaily makes; after that the card says Start a streak, as for somebody new. */
+@@ -10506,3 +10506,3 @@ function AppMain(){
+   const firstDone=(l)=>{const d=daily3Ref.current,had=!!(d&&d.date===dstr(new Date())&&d.lesson>=1);bumpDaily('lesson');return !had;};
 -  const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily&&(daily.date===dstr(now)||daily.date===dstr(y));const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
 +  const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily;const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
      return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
-   /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON

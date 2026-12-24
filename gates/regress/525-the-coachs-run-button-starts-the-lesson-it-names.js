@@ -14,12 +14,12 @@
 //  TC-LS27-02  THE ITALIAN GAME WITH ITS MAIN LINE LEARNED: practice of its next line, the Giuoco Pianissimo, named in the title; played to Complete!, and that line's day is kept.
 //  TC-LS27-03  THE ITALIAN GAME, nothing learned: practice of the main line, as it was.
 //  TC-LS27-04  FROM A GAME IN PROGRESS (Pass and Play, three moves): the lesson is on the screen in practice; and Home still has the game, with its three moves.
-//              BY A RETURNING PLAYER [#557, B11, 23 Dec 2026]. This line was red on the merged tree c3d44714 ("no button that reads (the cap) .* open"); until then
-//              it had only run in the no-browser tool, which lays nothing out. Its player was a NEW one: with the game's row his Home is full at 375x761, and
-//              since PL10 the coach line gives the row its place, so there is no way to the coach's page on that Home while the game is kept (measured: no coach
-//              line; a returning player's Home has it, at 610). Whether that Home gets a door of its own is asked of Kunal (a Coach button in the foot row is built
-//              and waits on branch f11-reds). Until he answers the line takes the road that exists: a player who has watched a lesson to its end (ct_demodone, as
-//              gate 450's returning player), whose Home has room for both; a DENOMINATOR line says the row and the coach line are both there before Run is tapped.
+//              ON TWO HOMES [#557, B11, 24 Dec 2026]. This line was red on the merged tree c3d44714 ("no button that reads (the cap) .* open"); until then it had only run in
+//              the no-browser tool, which lays nothing out. With the game's row a NEW player's Home is full at 375x761 and since PL10 the coach line gives the row its place,
+//              so his plan could not be opened at all while the game was kept. Kunal's pick A on question 306 (24 Dec 2026): there, and only there, a Coach button stands
+//              in the bottom row beside Look and feel, and the new player's line takes that road. A RETURNING player's Home (ct_demodone, he has watched a lesson to its
+//              end, as gate 450's) has room for both, and his line takes the coach line as every other line here does. Each Home is first read for the door it shows (a
+//              DENOMINATOR line of its own), so a Home that changes its mind is a red line and not another road taken.
 //  TC-LS27-05  KING & ROOK MATE, from its "What goes wrong" to Now I'll try it: the lesson's own line is practised, and its right moves read its own notes ("Rd6+?? checks, but ..." was read at 2.Rf6).
 //  TC-LS27-06  THE ITALIAN GAME, left in its Two Knights line, then Run: the main line is practised, and each right move reads the main line's own note ("White lunges at f7" was read at 4.c3).
 //              Both [#557, B11, from B9's reading of the merges, 23 Dec 2026]: startPractice took the line and its name, and the notes stayed those of the line shown last.
@@ -39,7 +39,9 @@ const op=(n)=>LIB.find(o=>o.name===n);const N='375x761 ';
 const arm=(T,e)=>L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,220));
 // a button by its words, brought on the screen as a finger would and tapped where it is
 const tapWord=async(b,src,wait)=>{const at=await b.page.evaluate(async(src)=>{const re=new RegExp(src,'iu');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(!el)return null;el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200));const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},src);if(!at)throw new Error('no button that reads '+src);await b.page.mouse.click(at.x,at.y);await b.settle(wait||900);};
-const run=async(b)=>{await tapWord(b,'^\\u{1F393} .* open$',1300);await tapWord(b,'MASTERY PLAN',900);await tapWord(b,'^Run$',900);if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,500);await b.settle(500);};
+// Home's two doors to the coach, by their words: the coach line, and the Coach button in the foot row, which stands where the line has given its place
+const LINE='^\\u{1F393} .* open$',DOOR='^\\u{1F393}\\s*Coach$';
+const run=async(b,door)=>{await tapWord(b,door||LINE,1300);await tapWord(b,'MASTERY PLAN',900);await tapWord(b,'^Run$',900);if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,500);await b.settle(500);};
 const see=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().height>1);const t=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=q('[data-ct="lesson-moves-line"]');return {name:t(q('[data-ct="lesson-name"]')),moves:m?(m.textContent||'').replace(/\s+/g,''):'',practice:!!q('[data-ct="lesson-try-again"]'),demo:!!q('[data-ct="lesson-try"]')};});
 const days=(b,k)=>b.page.evaluate((k)=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}')[k];return p&&p.days?p.days.length:0;}catch(e){return -1;}},k);
 // his moves of a line, in order, each as two squares
@@ -64,12 +66,13 @@ async function nextLine(learned){const o=op('Italian Game'),v=learned?o.vars[0]:
     const end=await playOn(b,his(o,line)),d=await days(b,key);L.say(/Complete!/.test(end)&&d===1,T+'played to Complete!, that line\'s day is kept',{note:end.slice(0,90),line:key,days:d});
   }catch(e){arm(T,e);}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
-async function fromAGame(){const o=op('Italian Game'),T='TC-LS27-04 '+N+'from a game in progress: ';const b=await start('game',{ct_coachtargets:[o.name],ct_demodone:'1'});   // a returning player: see the header
+async function fromAGame(back){const o=op('Italian Game'),T='TC-LS27-04 '+N+'from a game in progress'+(back?': ':', a new player: ');
+  const b=await start(back?'game':'game-new',Object.assign({ct_coachtargets:[o.name]},back?{ct_demodone:'1'}:{}));   // back = a returning player: see the header
   try{
     await K.clockGame(b,{pp:1});for(const [f,t] of [['d2','d4'],['d7','d5'],['c2','c4']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);await b.settle(400);
-    const r0=await K.row(b),line=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="home-col"] button')].find(x=>/^\u{1F393} .* open$/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().height>0);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
-    L.say(!!r0&&!!line,T+'DENOMINATOR a returning player\'s Home has the game\'s row and the coach line as well',{row:r0&&r0.say,line});
-    await run(b);const s=await see(b),n=(await D.noteText(b))||'';
+    const r0=await K.row(b),d=await H.coachDoor(b);
+    L.say(!!r0&&(back?d.line&&!d.button:!d.line&&d.button),T+(back?'DENOMINATOR a returning player\'s Home has the game\'s row and the coach line as well, and so no Coach button':'DENOMINATOR a new player\'s Home has the game\'s row and no room for the coach line, and the Coach button stands in the bottom row'),{row:r0&&r0.say,line:d.line,button:d.button,says:d.t});
+    await run(b,back?LINE:DOOR);const s=await see(b),n=(await D.noteText(b))||'';
     L.say(!!g0&&g0.n===32,T+'DENOMINATOR three moves of the game were played');L.say(s.name===o.name&&s.practice&&/Your move \(White\)/.test(n),T+'the lesson is on the screen, in practice',{name:s.name,practice:s.practice,note:n.slice(0,60)});
     if(await b.page.locator('button[aria-label="Close lesson"]').count())await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(300);await b.home();await b.settle(400);const r=await K.row(b);if(r)await K.tapRow(b,700);const g1=await K.seen(b);
     L.say(!!r&&K.same(g0,g1),T+'Home still has the game, with its three moves',{row:r&&r.say,diff:K.diff(g0,g1)});
@@ -119,4 +122,4 @@ function library(){const T='TC-LS33-03 node ',src=fs.readFileSync(process.env.CT
   L.say(!bad.length,T+'each keeps the capital of a move or a name and goes on small with any other word'+(bad.length?' - NOT '+bad.length+': '+bad.slice(0,6).join('; '):''),bad.slice(0,30));
   L.say(!twice.length,T+'and none ends in two closing marks'+(twice.length?' - '+twice.length+': '+twice.slice(0,4).join('; '):''),twice);}
 
-L.run(async()=>{if(runs('library'))library();if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame();if(runs('mate'))await words('mate');if(runs('words'))await words('run');if(runs('capital'))await capital();},'525-the-coachs-run-button-starts-the-lesson-it-names');
+L.run(async()=>{if(runs('library'))library();if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame(true);if(runs('game')||runs('game-new'))await fromAGame(false);if(runs('mate'))await words('mate');if(runs('words'))await words('run');if(runs('capital'))await capital();},'525-the-coachs-run-button-starts-the-lesson-it-names');

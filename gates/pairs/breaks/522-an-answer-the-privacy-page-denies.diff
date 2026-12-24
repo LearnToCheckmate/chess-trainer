@@ -1,0 +1,12 @@
+diff --git a/store/forms/answers.json b/store/forms/answers.json
+--- a/store/forms/answers.json
++++ b/store/forms/answers.json
+@@ -169,7 +169,7 @@
+     {
+      "id": "g-loc",
+      "q": "Location: Approximate location",
+-     "a": "Yes",
++     "a": "No",
+      "why": "Purpose: App functionality.",
+      "detail": "Only when a player turns on Play nearby. Other players see it because the player chose to be found.",
+      "types": [

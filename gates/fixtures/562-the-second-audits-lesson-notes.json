@@ -871,9 +871,8 @@
   "fen": "r1b1k1nr/pppp1ppp/2n5/q3P3/1b6/1RN2N2/P1PBPPPP/3QKB1R w Kkq - 6 9",
   "words": "The 'reverse Tennison'. Black's ICBM. Against 1.d4, fire back 1…e5!?, gambiting a pawn to drag White into an open, trap-filled game. Objectively dubious, but a deadly surprise weapon in blitz.",
   "true": "\"reverse Tennison\" and \"ICBM\" are in-jokes a new player cannot read",
-  "did": "LS35",
-  "phrase": "The 'reverse Tennison'. Black's ICBM.",
-  "now": "The Tennison in reverse, for Black."
+  "did": "stands",
+  "why": "his own words: an in-joke is not an untrue sentence about the board, and his words stay his unless he says otherwise (the lead's ruling of 24 December 2026, named for the orchestrator; LS35 had reworded the card and this puts it back)"
  },
  {
   "list": "slips",

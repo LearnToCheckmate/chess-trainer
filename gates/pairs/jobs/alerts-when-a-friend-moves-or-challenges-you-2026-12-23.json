@@ -1,0 +1,59 @@
+{
+ "job": "alerts-when-a-friend-moves-or-challenges-you-2026-12-23",
+ "about": "ON6 (batch 18, B19): alerts when a friend moves, challenges you or sends a request. Gate 582 grades every TC-ON6 line in five situations: the function's own code (functions/alerts.js and index.js) over a store kept in memory; the service worker in a vm; firestore.rules as text; and the app with index.html's own bridge against gates/drive/alerts-cloud.js at his phone 375x761 and at 320x568 - the flag off and on, the menu's account card, the Alerts page of his picture, the permission asked once and inside the tap, what reaches pushTokens for this phone and for his other phone, a switch off, a sign-out, a deleted account, a tap from closed and from open, the open screen's word and what a challenge carries. Every try builds a trial bundle (build always): the repository's app.js is the last landed build and does not carry this job's chess.jsx. The three breaks cover the function, the page and the tap; the worker and the rules have their controls in the gate's CONTROL-RECORD lines (copies of sw.js and firestore.rules with one thing broken, run in plain Node). NOT COVERED, said rather than implied: that FCM delivers and an iPhone shows the alert (his two phones, after his deploy); how Firestore itself evaluates firestore.rules (rules-test/firestore.rules.test.js has the emulator cases, written and not run in the build sandbox); the deployed triggers.",
+ "gate": "gates/regress/582-alerts-friend-moves-challenges.js",
+ "checks": [
+  "^(fn|sw|rules|kunal761|se) TC-ON6-\\d\\d "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the function",
+   "match": "^fn "
+  },
+  {
+   "name": "the worker",
+   "match": "^sw "
+  },
+  {
+   "name": "rules text",
+   "match": "^rules "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-mover-is-told",
+   "patch": "breaks/on6-the-mover-is-told.diff",
+   "why": "functions/alerts.js takes the player who just moved for the one to tell, so the mover's own phone gets \"Your move\" with the other player's name in it and the player whose move it is hears nothing",
+   "mustFailIn": [
+    "the function"
+   ]
+  },
+  {
+   "name": "the-phone-is-asked-when-the-page-opens",
+   "patch": "breaks/on6-the-phone-is-asked-when-the-page-opens.diff",
+   "why": "the Alerts page asks the phone for its permission as it opens, before any switch is turned on - his words were that the phone is asked only when he turns one on",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "the-app-does-not-hear-the-worker",
+   "patch": "breaks/on6-the-app-does-not-hear-the-worker.diff",
+   "why": "the app listens for another kind of message than the worker sends, so a tap on an alert while the app is open brings it to the front and opens nothing: not the game, not Friends",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

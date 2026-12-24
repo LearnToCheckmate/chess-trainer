@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index efb5b18d..afcf5d00 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6205,3 +6205,3 @@ const LIB=[];   /* OPENINGS, ENDGAMES and MORE in that order, once lessons.js ha
+ const FSTEPS=[];   /* LS30: the ten lessons of First steps, their words and positions (lessons.js sets window.CTFIRST); empty until that file has run */
+-const FS_N=10;   /* how many they are: Home asks whether the course is still his next step (fsOn) before the file is there; gate 544 holds this number to the file */
++const FS_N=9;   /* how many they are: Home asks whether the course is still his next step (fsOn) before the file is there; gate 544 holds this number to the file */
+ let _libReady=false;const _libSubs=new Set();
