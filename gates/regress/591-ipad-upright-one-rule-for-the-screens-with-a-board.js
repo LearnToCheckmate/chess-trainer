@@ -22,8 +22,8 @@
 //   d  the card or the bubble is as wide as the board and rests on its top edge (or on the row that belongs to the board there: a lesson's moves line, the evaluation bar)
 //   e  the board has one size on every screen, the page's whole width, and starts at 226 from its top; on the shortest iPads (768x1024, 810x1080), where that cannot be, it starts as low as the
 //      rows of 44 under it let it, and a game's two player bars give the points that are missing to its width
-//   f  what he reads is 17 points or more (20 at most), every other word on the page 13 or more. On 768x1024 a lesson of Strategy is 15: its card has 88 points of height there and the texts are longer
-//      since TS10 to TS14 (24 Dec 2026; question 324 may change that page, and this line with it)
+//   f  what he reads is 17 points or more (20 at most), every other word on the page 13 or more. On 768x1024 Strategy's texts are 15 to 18, whichever is the largest that shows them whole: its card has 88 points
+//      of height there (his A on question 324, 24 Dec 2026: the two tabs stand in the top row, so nothing of the text is cut; the first idea is 16)
 //   g  a player's name stands in the middle of its bar
 //   h  the board's letters have one ink on every board, and the pieces one size (the pieces on a phone too: 24 Dec 2026, Tactics and Strategy drew them 37 in a square of 46.9)
 //   i  Review has its own top row - Back, the title, More, the menu - and its sentence in the white bubble
@@ -84,7 +84,7 @@ const SCREENS={
   tactics:{open:async b=>{await D.states['tactics'](b);},rows:[/^Show answer$/,/^Next motif$/]},
   tacticshint:{at:['w820h1180'],open:async b=>{await D.states['tactics'](b);await Z.tapBtn(b,/^Hint$/,600);},from:'tactics',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show answer$/,/^Next motif$/],said:'tactics-hint',task:'tactics-task'},
   strategy:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});},from:'tactics',then:async b=>{await b.tapText(/^Strategy$/,{wait:600});},rows:[/^Flip$/,/^Next idea$/],third:true,least:{w768h1024:15}},
-  turn:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});await b.tapCt('strat-turn-go',700);},from:'strategy',then:async b=>{await b.tapCt('strat-turn-go',700);},rows:[/^Show me$/,/^Next idea$/]},
+  turn:{open:async b=>{await D.states['tactics'](b);await b.tapText(/^Strategy$/,{wait:600});await b.tapCt('strat-turn-go',700);},from:'strategy',then:async b=>{await b.tapCt('strat-turn-go',700);},rows:[/^Show me$/,/^Next idea$/],least:{w768h1024:15}},
   train:{open:async b=>{await Z.states['train'](b);},rows:[/^Show move$/,/^Next puzzle$/]},
   hint:{open:async b=>{await Z.states['train-hint'](b);},from:'train',then:async b=>{await Z.tapBtn(b,/^Hint$/,600);},rows:[/^Show move$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card',always:true},
   solved:{open:async b=>{await Z.states['train-solved'](b);},from:'hint',then:async b=>{await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);},rows:[/^Reset$/,/^Next puzzle$/],said:'pz-msg',task:'pz-card'},
