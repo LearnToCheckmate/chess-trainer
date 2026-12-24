@@ -49,6 +49,7 @@
 // THE CONTROL: the bundle before HM21 (any #557 bundle built from b18-int 902618aa or earlier): TC-HM21a reads every row red there, TC-HM21c the
 // screens' new words missing, TC-HM21d the old words painted. Blocks: CT_G559_BLOCKS=bundle,pages,home,learn,puzzles,drill,review,play,coach,menu,side.
 // THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3'. The words said where the engine does not start are held in the bundle, not on a screen; the review of the Opera Game and the lost game against the computer that it opens stand on the pooled path. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
+// CONTROL-RECORD: 0f433bc9 2026-12-24 total=40 red=1 scope=env:CT_G559_BLOCKS=bundle,pages,trial:31636741a3ba how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23.json, break a-hint-costs-the-day-again: the first line of a lesson's practice says again that using the bulb means this run won't bank a day - the words nobody had explained - red: TC-HM21a; the code as it stands 40 of 40 in the same scope
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const H=require('../drive/home'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),R=require('../drive/review'),P=require('../drive/play'),M=require('../drive/menu');
 const BLOCKS=(process.env.CT_G559_BLOCKS||'bundle,pages,home,learn,puzzles,drill,review,play,coach,menu,side').split(',');const on=(k)=>BLOCKS.includes(k);
