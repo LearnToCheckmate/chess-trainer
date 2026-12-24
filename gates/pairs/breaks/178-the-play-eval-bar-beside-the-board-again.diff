@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..70fa1c7 100644
+index 6e3a7f40..82307266 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10203,3 +10203,3 @@ function AppMain(){
+@@ -13506,7 +13506,7 @@ function AppMain(){
+   const _playTop=_playB&&!playFit.noMoves;   /* #555 B2: see _playB (defined here, after playFit) */
+   const [playMovesSheet,setPlayMovesSheet]=useState(false);   /* the move list's sheet where playFit.noMoves (the Moves button opens it; 'best' when the Best button did, #553 card 82) */
    useEffect(()=>{if(!playFit.noMoves)setPlayMovesSheet(false);},[playFit.noMoves]);
--  const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||playUp||(vp.w>440&&vp.h-328>=vp.w-22));
-+  const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||(vp.w>440&&vp.h-328>=vp.w-22));
+-  const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||playUp||padUp /* LY37: on every upright iPad; beside the board it cost 768x1024 and 810x1080 22 points of it */||(vp.w>440&&vp.h-328>=vp.w-22));
++  const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||padUp /* LY37: on every upright iPad; beside the board it cost 768x1024 and 810x1080 22 points of it */||(vp.w>440&&vp.h-328>=vp.w-22));
    const evalTop=!wide&&(evalAbove||revStream);   /* the horizontal bar above the board: portrait only */
+   const padBar=(padUp&&mode==='play')?Math.max(32,46-Math.ceil(Math.max(0,vw+PAD_PLAY_ROWS-(opponent==='online'?5:0)+((opponent==='computer'&&!hideEval&&evalTop)?EVAL_BAR_THIN+EVAL_BAR_THIN_GAP:0)-_revRoom)/2)):46;   /* LY37: see PAD_PLAY_ROWS */
+   const pzRail=wide&&mode==='puzzle'&&(pzView==='browse'||pzView==='online');

@@ -139,6 +139,12 @@
 // CONTROL-RECORD: b6eb08c4 2026-12-23 total=236 red=4 scope=trial:12427fe4faf5 how=batch 18 TC-R64-D17 re-calibration (px 56 -> 64 and 86 -> 94): the gate as it stood on the run head, its blocks still 56 and 86 after LY23 (dca2842a) made the computer game's bar 8 shorter - no overflow at either cell (0 and 0), so THE STATE WAS REACHED and THE SMALL OVERFLOW IS CORRECTED red at 375x730 and 375x761, the only reds
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib.js');
+// ── TWO CELLS AT A TIME, AND THE PER-FRAME BLOCKS ALONE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at
+// 523 s, nearly all of it fixed settles with the machine idle, one browser after another. The cells that read a SETTLED board (A to C, D12 and D14, D15, D16) go on
+// gates/drive/stage.js now, two wide, in the order they always ran in. The blocks that read the board FRAME BY FRAME (D0 to D13, D17, D18) are not driven beside
+// anything: they run after the stage is empty, one at a time, as before - a busy machine paints fewer frames, and a frame that is not painted cannot be read. Every cell
+// takes the same steps and settles as it did; no L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives the settled cells one at a time too.
+const ST=require('../drive/stage')(L,{width:2});
 const D=require('../drive/lesson.js');
 
 // [geometry label, geo, the SMALL transient that latches here or 0 if none, the LARGE transient that does]
@@ -549,7 +555,8 @@ const blockD=(n,px,clean,inj)=>{
 };
 
 L.run(async()=>{
-  for(const c of CELLS){
+  await L.serve();const alone=[];   // two first launches at once would each start the bundle's server; alone: the per-frame blocks, run at the foot of this function
+  for(const c of CELLS)ST.play('A to C '+c.n,async()=>{
     const clean=await arm(c.g,0);
     const small=await arm(c.g,c.small);
     pair(c.n,'A',clean,small,c.small,c.large===null);   // engages iff this is a short-phone cell (large===null)
@@ -558,17 +565,17 @@ L.run(async()=>{
       const big=await arm(c.g,c.large);
       pair(c.n+' LARGE','C',clean,big,c.large,true);    // a large transient engages at every geometry
     }
-  }
+  });
   // BLOCK D, #522: the per-frame check. Two further browser launches per cell. IT WAS SCOPED TO THE TWO SHORT
   // CELLS - 320x540 and 375x568, where a small transient latches and the two the bar asks for by name - and
   // since #544 it also drives Kunal's own two geometries at their own thresholds, for 46 measured seconds.
   // See the comment above DCELLS for the runtime figures and for the one cell that is excluded and why.
-  for(const c of DCELLS){
+  for(const c of DCELLS)alone.push(async()=>{
     const cleanF=await framesArm(c.g,0);
     const injF=await framesArm(c.g,c.px);
     if(c.engage)L.say(typeof injF.practiceSettled==='number'&&typeof cleanF.practiceSettled==='number'&&injF.practiceSettled<cleanF.practiceSettled-0.5,'TC-R64-D13 '+c.n+' THE TRANSIENT ENGAGED: with the '+c.px+'px transient in the flow the practice board settled SMALLER than the clean arm\'s, so D6 to D9 below are asserted over a board that really lost width and not over a no-op [#548]',{clean:cleanF.practiceSettled,injected:injF.practiceSettled});
     blockD(c.n,c.px,cleanF,injF);
-  }
+  });
   // TC-R64-D12 [#547 item (73); jobs/522-the-fit-wake-compares-two-different-boxes-and-keeps-its-refs-across-screens-2026-10-14].
   // A LESSON REACHED FROM ANOTHER SCREEN SETTLES WHERE A FRESH ENTRY DOES. The fit wake's refs (the panel height the last
   // refit left, the epoch's wake budget) used to survive the observer re-attaching on another screen, so lesson-to-lesson and
@@ -582,7 +589,7 @@ L.run(async()=>{
     const wakeOf=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="moves-panel"]');const v=e?e.getAttribute('data-fitwake'):null;return v==null?null:+v;});
     const padOf=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="moves-panel"]');return e?parseFloat(getComputedStyle(e).paddingTop):null;});
     const PADPX=4;
-    for(const [n,g] of [['320x540',{w:320,h:540,safe:''}],['375x568',L.GEOS.short375]]){
+    for(const [n,g] of [['320x540',{w:320,h:540,safe:''}],['375x568',L.GEOS.short375]])ST.play('D12 and D14 '+n,async()=>{
       const W={},WK={},WKP={},PADM={};
       for(const [route,pad] of [['fresh',0],['lesson-to-lesson',0],['play-to-lesson',0],['fresh',PADPX],['lesson-to-lesson',PADPX],['play-to-lesson',PADPX]]){
         const b=await L.launch({geo:L.geoKey(g),name:'d12-'+n+'-'+route+(pad?'-pad':'')});await b.open();let ok=true;
@@ -612,7 +619,7 @@ L.run(async()=>{
       L.say(['fresh','lesson-to-lesson','play-to-lesson'].every(r=>typeof WK[r]==='number'&&typeof WKP[r]==='number'),'TC-R64-D14 '+n+' DENOMINATOR the wake counter (data-fitwake on the moves panel) was read on all three routes in both arms - a missing hook is red here, never a pass below',{unpadded:WK,padded:WKP});
       for(const r of ['fresh','lesson-to-lesson','play-to-lesson'])
         L.say(typeof WK[r]==='number'&&typeof WKP[r]==='number'&&WKP[r]===WK[r],'TC-R64-D14 '+n+' '+r+': '+PADPX+'px of padding on the moves panel adds NO fit wake ('+WKP[r]+' padded vs '+WK[r]+' unpadded) - the observer and the settle measure the same box',{route:r,padded:WKP[r],unpadded:WK[r]});
-    }
+    });
   }
   // TC-R64-D15 [#549 run fix fixr3d, over 1029033 (fixr3c)]. A PHONE GAME'S BOARD COMES BACK AFTER A TRANSIENT, the PLAY
   // half of the class this file's header names as "measured-affected and uncovered". THE MECHANISM IS NOT THE LESSON'S: in a
@@ -643,7 +650,7 @@ L.run(async()=>{
     // batch 13 re-key (1cc57a16, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18): the game row's
     // Moves is icons only, its name in aria-label (RowBtn), so the word is matched as its text OR its name - the same button, D15/D17 unchanged.
     const tapMoves=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Moves'||(x.getAttribute('aria-label')||'').trim()==='Moves');if(!e)return false;e.click();return true;});
-    for(const c of PCELLS){
+    for(const c of PCELLS)ST.play('D15 '+c.n,async()=>{
       const R={};
       const b=await L.launch({geo:L.geoKey(c.g),name:'d15-'+c.n,store:{ct_pool:'3'}});
       try{
@@ -664,7 +671,7 @@ L.run(async()=>{
       L.say(typeof R.fresh==='number'&&typeof R.during==='number'&&R.during<R.fresh-STEP,'TC-R64-D15 '+c.n+' THE STATE WAS REACHED: with the '+c.px+'px block in the flow the fit loop shrank the board ('+R.fresh+' -> '+R.during+'), so the recovery below is asserted over a board that really lost width',{fresh:R.fresh,during:R.during});
       L.say(R.removed===true&&R.tap2===true,'TC-R64-D15 '+c.n+' the block was removed and Moves toggled back (the dependency change the recovery needs)',{removed:R.removed,tap2:R.tap2});
       L.say(typeof R.fresh==='number'&&typeof R.after==='number'&&Math.abs(R.after-R.fresh)<SAME,'TC-R64-D15 '+c.n+' THE PHONE-GAME BOARD COMES BACK TO ITS FRESH SIZE: after the block is gone the board is within '+SAME+'px of its fresh-launch width ('+R.after+' vs '+R.fresh+'), so one state has one board size whatever its history. A tolerance of the loop\'s '+STEP+'px step admitted A2-R6 (f462559: 304 against a fresh 296 at 375x568, and 268 against 276 at 320x540). Pre-fix the player bars and moves panel swallowed the room and it stayed at the shrunk size for good',{fresh:R.fresh,during:R.during,after:R.after});
-    }
+    });
   }
   // TC-R64-D16 [#549 run fix fixr3e]. THE COMPACT REVIEW'S BOARD COMES BACK AFTER A TRANSIENT - the Review cell D15 named as
   // affected and uncovered. THE MECHANISM IS ONE LEVEL WIDER THAN PLAY'S: the board column (pbar-top's parent: bar, board row,
@@ -690,7 +697,7 @@ L.run(async()=>{
       {n:'375x761', g:L.GEOS.kunal761,       px:200},
     ];
     const STEP=8;
-    for(const c of RCELLS){
+    for(const c of RCELLS)ST.play('D16 '+c.n,async()=>{
       const R={};
       const b=await L.launch({geo:L.geoKey(c.g),name:'d16-'+c.n,store:{ct_pool:'3'}});
       try{
@@ -711,7 +718,7 @@ L.run(async()=>{
       L.say(typeof R.fresh==='number'&&typeof R.during==='number'&&R.during<R.fresh-STEP,'TC-R64-D16 '+c.n+' THE STATE WAS REACHED: with the '+c.px+'px block in the flow the fit loop shrank the Review board ('+R.fresh+' -> '+R.during+'), so the recovery below is asserted over a board that really lost width',{fresh:R.fresh,during:R.during});
       L.say(R.removed===true,'TC-R64-D16 '+c.n+' the block was removed before the ply change back',{removed:R.removed});
       L.say(typeof R.fresh==='number'&&typeof R.after==='number'&&Math.abs(R.after-R.fresh)<=STEP,'TC-R64-D16 '+c.n+' THE REVIEW BOARD COMES BACK: after the block is gone the board is within the loop\'s '+STEP+'px step of its fresh-launch width ('+R.after+' vs '+R.fresh+'), neither smaller nor larger. Pre-fix the board column and its bars swallowed the room and it stayed at the shrunk size for good',{fresh:R.fresh,during:R.during,after:R.after});
-    }
+    });
   }
   // TC-R64-D17 [#549 run fix fixr5a, antagonist A round 5 A1-R5, over 1029033]. A SMALL OVERFLOW AT THE WIDTH CAP IS CORRECTED
   // WITHIN THE WAKE. D15 needs a block big enough to shrink the board at all; this cell is the other half - a phone game whose
@@ -739,7 +746,7 @@ L.run(async()=>{
       {n:'375x761', g:L.GEOS.kunal761, px:94},
     ];
     const STEP=8,SAME=1,FRAMES=90,SMALL=20;
-    for(const c of SCELLS){
+    for(const c of SCELLS)alone.push(async()=>{
       const R={};
       const b=await L.launch({geo:L.geoKey(c.g),name:'d17-'+c.n,store:{ct_pool:'3'}});
       try{
@@ -764,7 +771,7 @@ L.run(async()=>{
       L.say(typeof R.peak==='number'&&R.peak>0&&R.peak<=SMALL&&!!R.first&&R.first[0]===R.fresh,'TC-R64-D17 '+c.n+' THE STATE WAS REACHED: a SMALL overflow ('+R.peak+'px, in 1..'+SMALL+') with the board still at its fresh width on the first frame ('+(R.first&&R.first[0])+' vs '+R.fresh+')',{first:R.first,peak:R.peak});
       L.say(!!R.last&&R.last[1]<=0&&R.last[0]<R.fresh&&R.fixedAt>=0,'TC-R64-D17 '+c.n+' THE SMALL OVERFLOW IS CORRECTED WITHIN THE WAKE: by frame '+FRAMES+' the overflow is '+(R.last&&R.last[1])+' (first <= 0 at frame '+R.fixedAt+') and the board took it ('+R.fresh+' -> '+(R.last&&R.last[0])+'). On 46340d1 the trim sat parked at -480 and the overflow stood for all '+FRAMES+' frames',{last:R.last,fixedAt:R.fixedAt});
       L.say(R.removed===true&&R.tap2===true&&typeof R.after==='number'&&Math.abs(R.after-R.fresh)<SAME,'TC-R64-D17 '+c.n+' and after the block is gone the board comes back to its fresh size, within '+SAME+'px ('+R.after+' vs '+R.fresh+')',{removed:R.removed,tap2:R.tap2,after:R.after});
-    }
+    });
   }
   // TC-R64-D18 [#549 run fix fixpz, found by item (96) at aba4af0]. THE PUZZLE TRAINER'S GROWTH STOPS AT THE WIDTH CAP TOO, so a
   // small overflow after a puzzle move is taken out at once. Where the training board is WIDTH-bound (375x730, 375x761, 390) the
@@ -783,7 +790,7 @@ L.run(async()=>{
       {n:'375x761', g:L.GEOS.kunal761, px:160}/* RE-PINNED [#555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04]: the puzzle board draws no tab bar now, so its column gained the bar's 56 as slack and a 100px block no longer reached the board at 375x761 (THE STATE WAS REACHED red, 375.03 -> 375.03, on trial 6c20eb607dd4; green on the tree before, af4fb08dfbf4); 160 is the 100 plus the bar's 56 and a little (was 100) */,
     ];
     const FRAMES=90,MAXOVF=3,SAME=1;
-    for(const c of PCELLS){
+    for(const c of PCELLS)alone.push(async()=>{
       const R={};
       const b=await L.launch({geo:L.geoKey(c.g),name:'d18-'+c.n,store:{ct_pool:'3'}});
       try{
@@ -806,6 +813,8 @@ L.run(async()=>{
       L.say(!!R.last&&R.last[1]<=0&&typeof R.fresh==='number'&&R.last[0]<R.fresh-8,'TC-R64-D18 '+c.n+' THE STATE WAS REACHED: the block made the board give up width ('+R.fresh+' -> '+(R.last&&R.last[0])+') and by frame '+FRAMES+' nothing overflows ('+(R.last&&R.last[1])+')',{last:R.last,fixedAt:R.fixedAt});
       L.say(typeof R.ovfFrames==='number'&&R.ovfFrames<=MAXOVF,'TC-R64-D18 '+c.n+' THE OVERFLOW AFTER A PUZZLE MOVE IS TAKEN OUT AT ONCE: '+R.ovfFrames+' of '+FRAMES+' frames overflow (at most '+MAXOVF+', peak '+R.peak+'px). On the aba4af0 bundle (358042b5d8c1) the launch had parked the trim at -480 and this cell read 10 frames at 375x761 (peak 17px) and 6 to 10 at 375x730 (peak 28px), two runs while the loop climbed back out',{ovfFrames:R.ovfFrames,peak:R.peak,fixedAt:R.fixedAt});
       L.say(R.removed===true&&typeof R.after==='number'&&Math.abs(R.after-R.fresh)<SAME,'TC-R64-D18 '+c.n+' and after the block is gone and the next move is played the board comes back to its fresh width, within '+SAME+'px ('+R.after+' vs '+R.fresh+') - the clamp stops growth at the width cap, not short of it',{removed:R.removed,after:R.after});
-    }
+    });
   }
+  await ST.all();
+  for(const block of alone)await block();   // D0 to D13, D17 and D18: one browser on the machine, as before
 },'75-fit-loop-one-way-ratchet');

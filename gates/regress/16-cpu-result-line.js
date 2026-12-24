@@ -69,6 +69,12 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');const P=require('../drive/play');
+// ── TWO BLOCKS AT A TIME, THE TIMED ONES ALONE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 535 s:
+// some forty browsers one after another, nearly all of it fixed settles with the machine idle. Its blocks go on gates/drive/stage.js now, two wide, each through the same
+// steps and settles - except the ones the clock judges, which run one after another when the stage is empty (`alone`): every block that reads the screen while the result
+// card is up (it fades 3.3 s after the end: A, B, C, E, F, J, K), and the two taps 100 and 700 ms apart on Resign (TC-PL-048). A block that only waits until the card has
+// gone (D, G, H, I, L) may wait beside another. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const RES_RE=/won|win|lose|lost|Time!|Resigned|Checkmate|Stalemate|draw/i;
 
 // every painted element whose OWN text is a short result-shaped string; head/style/invisible excluded
@@ -159,10 +165,11 @@ async function resign(b){
 }
 
 L.run(async()=>{
+  await L.serve();const alone=[];   // two first launches at once would each start the bundle's server; `alone`: the blocks the clock judges, driven after the others
   // ══ A and B: vs the COMPUTER (Pip, 500 Elo), resigning as White after 1.e4 (at move 0 until PL14), at two geometries ══
   // Resign is the fastest deterministic decisive termination vs the computer and it is one of the two the
   // auditor measured; it sets eloMsg because 500-50 = 450 != 500, which is the state under test.
-  for(const [tag,geo] of [['A','kunal730'],['B','se']]){
+  for(const [tag,geo] of [['A','kunal730'],['B','se']])alone.push(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'cpu-result-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapBtn(b,/^Start game$/,900);
     await b.settle(250);
@@ -186,12 +193,14 @@ L.run(async()=>{
     await b.shot('cpu-result-'+geo);
     await b.close();
   }
+  );
 
   // ══ C: THE eloMsg-EMPTY BRANCH, which the job named as the unmeasured one ══
   // At the Elo FLOOR a loss cannot lower the strength: chess.jsx:3143 gives ne = max(400, 400-50) = 400,
   // equal to cpuElo, so chess.jsx:3144 never fires and eloMsg stays ''. No bot is tapped, because picking
   // one calls setCpuElo(bot.elo) and would overwrite the seeded floor. This input was ALREADY correct on
   // #433 and must stay green on both bundles: it is what proves the defect was the pre-emption and nothing else.
+  alone.push(async()=>
   {
     const b=await L.launch({geo:'kunal730',name:'cpu-result-elofloor',store:{ct_pool:'3',ct_elo:'400'}});await b.open();
     await P.states['setup'](b);await P.tapBtn(b,/^Start game$/,900);await b.settle(250);
@@ -212,8 +221,10 @@ L.run(async()=>{
     L.say(b.errs.length===0,'C4 375x730: zero app errors at the Elo floor',b.errs.slice(0,3));
     await b.close();
   }
+  );
 
   // ══ D: PASS & PLAY, the auditor's own control - the same slot, the same code path, no eloMsg ever ══
+  ST.play('D passplay',async()=>
   {
     const b=await L.launch({geo:'kunal730',name:'cpu-result-passplay',store:{ct_pool:'3'}});await b.open();
     await P.states['pp-m0'](b);await b.settle(250);
@@ -225,6 +236,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'D3 375x730: zero app errors across a Pass & Play resignation',b.errs.slice(0,3));
     await b.close();
   }
+  );
 
 
   // ══ G: ONE BACK TAP MUST NOT TAKE THE RESULT AWAY (TC-PL-037) ══════════════════════════════════════
@@ -298,7 +310,7 @@ L.run(async()=>{
   // held 'Draw · Threefold repetition', so it is measured once but not gated), stepping back MORE than one
   // ply (A drove 25 taps to ply 0 and the slot held), and landscape (blocks E/F own that viewport).
   for(const [tag,geo] of [['G','kunal730'],['H','short375'],['I','se']]){
-    for(const ending of ['mate','resign']){
+    for(const ending of ['mate','resign'])ST.play(tag+' '+geo+' '+ending,async()=>{
       const t=tag+(ending==='mate'?'m':'r');
       const b=await L.launch({geo:L.geoKey(geo),name:'back-keeps-result-'+geo+'-'+ending,store:{ct_pool:'3'}});await b.open();
       if(ending==='mate')await P.states['pp-mate'](b);       // 1.f3 e5 2.g4 Qh4# in Pass & Play
@@ -340,6 +352,7 @@ L.run(async()=>{
       L.say(b.errs.length===0,t+'7 '+geo+' '+ending+': zero app errors across the whole round trip',b.errs.slice(0,3));
       await b.close();
     }
+    );
   }
 
   // ══ L: A STALEMATE STEPPED BACK - the ONE input class antagonist A found block G could not reach ══
@@ -356,6 +369,7 @@ L.run(async()=>{
   // that control" - and it is the second time in this one build that an existing artefact saved a rediscovery.
   // ONE GEOMETRY, deliberately: its value is the different TERMINAL KIND, not a third width, which is the
   // same reasoning gate 55 states for its own stalemate input.
+  ST.play('L stalemate',async()=>
   {
     const b=await L.launch({geo:'kunal730',name:'stalemate-stepped-back',store:{ct_pool:'3'}});await b.open();
     await P.states['setup-passplay'](b);await P.tapStart(b,900);await P.ensureMovesShown(b);
@@ -380,6 +394,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'L5 375x730 stalemate: zero app errors across a 19-ply stalemate and a step back',b.errs.slice(0,3));
     await b.close();
   }
+  );
 
   // ══ J: THE CARD IS PLY-KEYED EVEN THOUGH THE STATUS LINE IS NOT (antagonist B's upheld veto, #473) ══
   // THE SPLIT THIS BLOCK EXISTS TO PIN: the status row answers "is the GAME finished" (blocks G-I above, and
@@ -411,7 +426,7 @@ L.run(async()=>{
   // exactly the defect #473 was written to remove, and the third asks for the card resurrection G5 pins as a
   // defect. B came at the bundle blind, by design, and so could not know the clause; that is the cost of the
   // blind door and not a fault in the pass. Its FOURTH point was right and is this block.
-  for(const [tag,geo] of [['J','kunal730'],['K','se']]){
+  for(const [tag,geo] of [['J','kunal730'],['K','se']])alone.push(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'card-is-ply-keyed-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup-passplay'](b);await P.tapStart(b,900);await P.ensureMovesShown(b);
     for(const [f,t] of [['e2','e4'],['e7','e5'],['f1','c4'],['b8','c6'],['d1','h5'],['g8','f6'],['h5','f7']]) await b.move(f,t,200);
@@ -443,6 +458,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,tag+'5 '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
 
   // ══ E: LANDSCAPE, 730x375 - THE ROW THAT WAS NOT RENDERED AT ALL, AND THE BOARD JUMP BESIDE IT ══
   // #435, jobs/landscape-drops-the-status-row-at-game-over-...-2026-09-29. This is a DIFFERENT mechanism from
@@ -486,7 +502,7 @@ L.run(async()=>{
   // F3 IS THE ONE NEW ASSERTION THAT DOES NOT MOVE BETWEEN THE BUNDLES, AND THAT IS ITS JOB: Pass & Play has
   // no computer, so zero elements state an Elo on either build. It is a control, and it is named as one rather
   // than counted as evidence.
-  for(const [tag,opp] of [['E','cpu'],['F','pp']]){
+  for(const [tag,opp] of [['E','cpu'],['F','pp']])alone.push(async()=>{
     const geo={w:730,h:375,safe:''};
     const b=await L.launch({geo:L.geoKey(geo),name:'result-land-'+opp,store:{ct_pool:'3'}});await b.open();
     const vpw=await b.page.evaluate(()=>innerWidth+'x'+innerHeight);
@@ -535,6 +551,7 @@ L.run(async()=>{
     await b.shot('result-land-'+opp);
     await b.close();
   }
+  );
 
   // ══ NOT COVERED HERE, AND NAMED SO IT IS NOT MISTAKEN FOR COVERED ══
   // A CHALLENGE TO THIS CONTROL THAT WAS MEASURED AND REFUTED, recorded because the claim is plausible and
@@ -607,6 +624,7 @@ L.run(async()=>{
   // the bar printed the bot's NOMINAL Elo while the engine played the adapted one. Seeded here as the state the ladder
   // leaves: ct_bot pip (nominal 500) and ct_elo 640. The bar must print 640 and must still name Pip. Two arrivals first:
   // a game against the computer is running, and ct_elo still reads 640 once it has started (nothing re-seated it).
+  ST.play('TC-PL-040',async()=>
   {
     const b=await L.launch({geo:'kunal730',name:'cpu-bar-elo',store:{ct_pool:'3',ct_bot:'pip',ct_elo:'640'}});await b.open();
     await P.states['setup'](b);await P.tapBtn(b,/^Start game$/,900);await b.settle(400);
@@ -618,9 +636,11 @@ L.run(async()=>{
     L.say(b.errs.length===0,'G2 375x730: zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
   // TC-PL-045 (US-PL-17), #547 item (126): IN THE LANDSCAPE RAIL THE RESULT ROW CANNOT BE SCROLLED AWAY. The rail scrolls (380 vs 216
   // at 730x375 after a resign); pre-fix the row went y 68 -> 16 (cut by the rail's clip at 26) -> -96 as it scrolled. Measured
   // against the rail's own clip box at scrollTop 0, 52 and the end - not against the viewport, which would excuse the cut.
+  ST.play('TC-PL-045',async()=>
   {const b=await L.launch({geo:L.geoKey({w:730,h:375,safe:'',label:'730x375'}),name:'cpu-result-rail-pin'});await b.open();
    let ok=true;try{await P.states['cpu-resigned'](b);await b.settle(1500);}catch(e){ok=false;}
    /* #550 a23: sideways, the finished game's result is the land-result card (head, sub and its Back/Forward chevrons) above the moves,
@@ -635,9 +655,10 @@ L.run(async()=>{
        L.say(r.rowY[0]>=r.clip[0]-0.5&&r.rowY[1]<=r.clip[1]+0.5,'730x375: TC-PL-045 at rail scrollTop '+r.st+' the result row is wholly inside the rail\'s visible window (row '+r.rowY.join('..')+', window '+r.clip.join('..')+')',r);}
    }
    await b.close();}
+  );
   // TC-PL-046 (US-PL-18), #547 item (127): THE REVIEW OF A GAME YOU JUST PLAYED NAMES THE OPPONENT AND THE RESULT. Pre-fix its
   // header read 'White vs Black' with no result, where an imported PGN on the same screen reads '<White> vs <Black> · 1-0'.
-  for(const geo of ['kunal730','se']){
+  for(const geo of ['kunal730','se'])ST.play('TC-PL-046 '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'cpu-review-header-'+geo});await b.open();
    let ok=true;try{await P.states['cpu-resigned'](b);await b.settle(1500);await P.closeSheet(b).catch(()=>{}); /* #548 item (92): (8,8) is the top row's Home now */await b.settle(400);await P.tapBtn(b,/^(🔍 )?Review$/,1200);
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(800);}catch(e){ok=false;}
@@ -648,6 +669,7 @@ L.run(async()=>{
      L.say(/· 0-1$/.test(hd),geo+': TC-PL-046 and states the result - you resigned as White, so 0-1 ("'+hd+'")',{hd});
    }
    await b.close();}
+  );
   // TC-PL-063 (US-PL-18), #549 item (49): THE REVIEW OF A GAME YOU JUST PLAYED SAYS HOW IT ENDED, AND A RESIGNED GAME IS NOT 'A CLEAN
   // GAME'. #547 gave the header the players and the result; the ending itself was still nowhere on the summary, and a game the player
   // resigned at move 2 was summed up 'A clean game: no mistakes or blunders on your side.' (547b-all.log:736). Three arrivals, each from
@@ -661,7 +683,7 @@ L.run(async()=>{
       for(let i=0;i<5;i++){for(const [f,t] of [['g1','f3'],['g8','f6'],['f3','g1'],['f6','g8']])await b.move(f,t,380);
         const r=await b.page.evaluate(()=>!!document.querySelector('[data-ct="result-card"]'));if(r)break;}}},
   ];
-  for(const k of ends)for(const geo of k.geos){
+  for(const k of ends)for(const geo of k.geos)ST.play('TC-PL-063 '+k.id+' '+geo,async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'review-ended-'+k.id+'-'+geo});await b.open();
    let ok=true;try{await k.drive(b);await b.settle(1500);await P.closeSheet(b).catch(()=>{});await b.settle(400);
      await P.tapBtn(b,/^(🔍 )?Review$/,1200);
@@ -701,10 +723,12 @@ L.run(async()=>{
     if(L.say(ta!==null&&/\[Result "0-1"\]/.test(ta),geo+': TC-PL-064 PRECONDITION the paste box\'s state (pgnText) holds the resigned game\'s PGN (Result 0-1)',{ta:ta&&ta.slice(0,160)}))
       L.say(!/CTEnded/.test(ta),geo+': TC-PL-064 and the paste box\'s PGN carries no CTEnded tag',{ta:ta&&ta.slice(0,200)});}
    }
-   await b.close();}}
+   await b.close();}
+  );
+  }
   // TC-PL-048 (US-PL-20), #547 item (150): A DOUBLE TAP CANNOT RESIGN. 'Tap again to resign' takes the same rect as 'Resign', so two
   // clicks 100ms apart on one pixel used to arm and confirm. A deliberate second tap (700ms) must still resign - both halves asserted.
-  for(const gap of [100,700]){
+  for(const gap of [100,700])alone.push(async()=>{
    const b=await L.launch({geo:'kunal730',name:'resign-dwell-'+gap});await b.open();
    let ok=true;try{await P.states['cpu-more'](b);await b.settle(400);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/^Resign$/.test((e.innerText||'').trim()));if(!x)return null;const q=x.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
@@ -714,15 +738,18 @@ L.run(async()=>{
      if(gap<400)L.say(!over,'375x730: TC-PL-048 two clicks 100ms apart on the same pixel do NOT resign - the confirm needs the arm to be 400ms old',{resigned:over});
      else L.say(over,'375x730: TC-PL-048 and a deliberate second tap 700ms later still resigns',{resigned:over});}
    await b.close();}
+  );
   // TC-PL-049 (US-PL-21), #547 item (160): BLACK PIECES GET THE SEPARATION SHADOW THEIR STYLE DECLARES. Each black piece's inline
   // filter is 'var(--pcfilter) drop-shadow(...) drop-shadow(...)'; --pcfilter defaulted to the keyword 'none', which cannot be combined
   // with filter functions, so the whole list was invalid and computed to 'none' on all 16. Read from the COMPUTED style.
+  ST.play('TC-PL-049',async()=>
   {const b=await L.launch({geo:'kunal730',name:'piece-shadow'});await b.open();
    let ok=true;try{await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});await b.settle(600);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const imgs=[...document.querySelectorAll('img')].filter(i=>/var\(--pcfilter\) drop-shadow/.test(i.getAttribute('style')||''));return {n:imgs.length,computed:imgs.map(i=>getComputedStyle(i).filter)};});
    if(L.say(ok&&r.n===16,'375x730: TC-PL-049 PRECONDITION the start position paints 16 black pieces whose style declares the white separation shadows',{n:r.n}))
      L.say(r.computed.every(f=>(f.match(/drop-shadow\(/g)||[]).length===2),'375x730: TC-PL-049 and every one of them actually COMPUTES both drop-shadows - not "none" from an invalid filter list',{sample:r.computed[0]});
    await b.close();}
+  );
   // TC-PL-049b [#548 item (40); jobs/every-black-piece-loses-its-two-white-drop-shadows-because-pcfilter-resolves-to-the-keyword-none-
   // 2026-10-09]: THE SAME RULE OVER THE REST OF ITS INPUT SPACE. TC-PL-049 reads the 16 board pieces at the Pass and Play start, at one
   // geometry, in the default skin. Here: the IMAGE skins (classic, chessnut, spatial; LY41 of batch 18 took Merida away - symbol draws glyphs, not images, and
@@ -734,7 +761,7 @@ L.run(async()=>{
      const wsh=(f)=>(f.match(/drop-shadow\([^)]*rgba\(255, 255, 255/g)||[]).length;
      return {nb:blk.length,nw:wht.length,blackOk:blk.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length>=2).length,
        whiteWithWhiteShadow:wht.filter(i=>wsh(getComputedStyle(i).filter)>0).length,sample:blk[0]?getComputedStyle(blk[0]).filter:null};});
-   for(const geo of ['kunal730','se'])for(const skin of ['classic','chessnut','spatial']){
+   for(const geo of ['kunal730','se'])for(const skin of ['classic','chessnut','spatial'])ST.play('TC-PL-049b '+geo+' '+skin,async()=>{
      const b=await L.launch({geo:L.geoKey(geo),name:'piece-shadow-'+skin+'-'+geo,store:{ct_pieceSet:skin}});await b.open();
      let ok=true;try{await P.states['pp-m0'](b);await b.settle(600);}catch(e){ok=false;}
      const r=await read(b);const tag=geo+' '+skin+': TC-PL-049b ';
@@ -742,13 +769,17 @@ L.run(async()=>{
        {L.say(r.blackOk===16,tag+'every black piece COMPUTES both drop-shadows',{blackOk:r.blackOk,sample:r.sample});
         L.say(r.whiteWithWhiteShadow===0,tag+'and no white piece computes a white separation shadow - the rule is for black pieces only',{whiteWithWhiteShadow:r.whiteWithWhiteShadow});}
      await b.close();}
+   );
+   ST.play('TC-PL-049b captured',async()=>
    {const b=await L.launch({geo:'kunal730',name:'piece-shadow-captured'});await b.open();let ok=true;
     try{await P.states['pp-captures'](b);await b.settle(700);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const imgs=[...document.querySelectorAll('[data-ct^="pbar-taken"] img')].filter(i=>/drop-shadow/.test(i.getAttribute('style')||''));
       return {n:imgs.length,ok:imgs.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length>=2).length};});
     if(L.say(ok&&r.n>0,'kunal730 captured: TC-PL-049b PRECONDITION a captured black piece is painted in a player bar ('+r.n+')',r))
       L.say(r.ok===r.n,'kunal730 captured: TC-PL-049b and every captured black piece computes both drop-shadows',r);
-    await b.close();}}
+    await b.close();}
+   );
+   }
   // TC-PL-049c [#549 item (2); same job, the remainder its #548 review left]: (1) the CAPTURED surface in the image skins 049b's
   // captured launch never set (chessnut, spatial; classic re-read too), at kunal761; (2) the MEDIEVAL board skin, the one skin
   // whose pcf is a real filter function, so its black pieces must compute THREE drop-shadows (its dark one plus the two white ones) and
@@ -758,16 +789,17 @@ L.run(async()=>{
   {const P=require('../drive/play');
    const cap=(b)=>b.page.evaluate(()=>{const imgs=[...document.querySelectorAll('[data-ct^="pbar-taken"] img')].filter(i=>/drop-shadow/.test(i.getAttribute('style')||''));
      return {n:imgs.length,ok:imgs.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length>=2).length,sample:imgs[0]?getComputedStyle(imgs[0]).filter:null};});
-   for(const skin of ['classic','chessnut','spatial']){
+   for(const skin of ['classic','chessnut','spatial'])ST.play('TC-PL-049c '+skin+' captured',async()=>{
      const b=await L.launch({geo:'kunal761',name:'piece-shadow-captured-'+skin,store:{ct_pieceSet:skin}});await b.open();let ok=true;
      try{await P.states['pp-captures'](b);await b.settle(700);}catch(e){ok=false;}
      const r=await cap(b);const tag='kunal761 '+skin+' captured: TC-PL-049c ';
      if(L.say(ok&&r.n>0,tag+'PRECONDITION a captured black piece is painted in a player bar ('+r.n+')',{n:r.n}))
        L.say(r.ok===r.n,tag+'every captured black piece computes both drop-shadows',r);
      await b.close();}
+   );
    const MED=(f)=>/^drop-shadow\(rgba\(0, 0, 0, 0\.45\) 0px 2px 2px\)$/.test(f);
    const wsh=(f)=>(f.match(/drop-shadow\(rgba\(255, 255, 255/g)||[]).length, nds=(f)=>(f.match(/drop-shadow\(/g)||[]).length;
-   for(const geo of ['kunal761','se']){
+   for(const geo of ['kunal761','se'])ST.play('TC-PL-049c medieval '+geo,async()=>{
      const b=await L.launch({geo:L.geoKey(geo),name:'piece-shadow-medieval-'+geo,pro:true,store:{ct_skin:'2'}});await b.open();let ok=true;
      try{await P.states['pp-m0'](b);await b.settle(600);}catch(e){ok=false;}
      const r=await b.page.evaluate(()=>{const root=[...document.querySelectorAll('div')].find(d=>(d.getAttribute('style')||'').includes('--pcfilter'));
@@ -779,13 +811,18 @@ L.run(async()=>{
        L.say(r.bf.every(f=>nds(f)===3&&wsh(f)===2&&/^drop-shadow\(rgba\(0, 0, 0, 0\.45\)/.test(f)),tag+'every black piece computes THREE drop-shadows: the skin\'s dark one first, then both white separation shadows',{ok:r.bf.filter(f=>nds(f)===3&&wsh(f)===2).length,sample:r.bf[0]});
        L.say(r.wf.every(MED),tag+'and every white piece computes exactly the skin\'s one dark drop-shadow and no white one',{ok:r.wf.filter(MED).length,sample:r.wf[0]});}
      await b.close();}
+   );
+   ST.play('TC-PL-049c medieval captured',async()=>
    {const b=await L.launch({geo:'kunal761',name:'piece-shadow-medieval-captured',pro:true,store:{ct_skin:'2'}});await b.open();let ok=true;
     try{await P.states['pp-captures'](b);await b.settle(700);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const root=[...document.querySelectorAll('div')].find(d=>(d.getAttribute('style')||'').includes('--pcfilter'));const head=root?getComputedStyle(root).getPropertyValue('--head').trim():null;const imgs=[...document.querySelectorAll('[data-ct^="pbar-taken"] img')].filter(i=>/drop-shadow/.test(i.getAttribute('style')||''));
       return {head,n:imgs.length,ok:imgs.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length===3).length,sample:imgs[0]?getComputedStyle(imgs[0]).filter:null};});
     if(L.say(ok&&r.n>0&&/Cinzel/.test(r.head||''),'kunal761 medieval captured: TC-PL-049c PRECONDITION the Medieval skin is active (Cinzel) and a captured black piece is painted in a player bar ('+r.n+')',{head:r.head,n:r.n}))
       L.say(r.ok===r.n,'kunal761 medieval captured: TC-PL-049c and every captured black piece computes all three drop-shadows',r);
-    await b.close();}}
+    await b.close();}
+   );
+   }
+  await ST.all();for(const block of alone)await block();
 }, 'CPU-RESULT-LINE');
 // SELECTOR-OPENED: land-result reading=fallback round 4: one route among painted-text alternatives, and play-context beside it
 // SELECTOR-OPENED: rev-ended reading=precondition round 4: TC-PL-063's PRECONDITION needs the line

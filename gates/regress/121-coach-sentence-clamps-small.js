@@ -14,7 +14,13 @@
 // CONTROL-RECORD: 9916a27c 2026-12-08 total=5 red=1 scope=env:CT_U_GEOS=761;trial:560ed8a89dd4 how=#555 B1 task 2, the pairs break sentence-box-slack retargeted to 761x375 (rev-why-txt lineHeight 1.1: two lines 31.9 in a 34 box) - the clamp line red (bad from ply 10, ch 34); the denominator 27 cut plies green
 // SELECTOR-OPENED: rev-grade-sheet reading=exclusion B6 batch 17: inSheet takes the sheet's rows out of the band check; on absence every row is checked as band, which can only add a red
 const L=require('../lib');
+// ── ITS TWO SIZES ARE WALKED AT ONCE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 445 s: 85 plies
+// at each of two sizes, each ply settled 1.5 s past its landing, one size after the other. Each size is walked in its own browser on gates/drive/stage.js now, two
+// wide, through the same plies and settles, and the game is analysed once and shared (drive/review.js shareAnalysis: this gate reads the sentence's box, not how the
+// game was analysed). No L.say line and no wait is changed. CT_STAGE_SERIAL=1 walks one size at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});require('../drive/review').shareAnalysis();
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   /* ── TC-R118, BLOCK U: THE COACH SENTENCE FITS ITS BOX AT EVERY PLY, WITH NO CLAMP DOING THE FITTING (#550 item (55)) ─────────────
      jobs/the-coach-sentence-is-rewritten-two-seconds-in-and-portrait-headroom-is-now-0-3px-2026-10-10: the tallest sentence of
      Kunal's game measured 50.7px in a 51px box at 375x761, 0.3px of headroom, and no assertion held it. At every ply of his game
@@ -45,7 +51,7 @@ L.run(async()=>{
    const UG0=UGEOS.filter(([n])=>ONLY.indexOf(n)>=0);
    const UG=process.env.CT_U_GEOS?UG0.filter(([n])=>process.env.CT_U_GEOS.split(',').some(x=>n.indexOf(x)===0)):UG0;
    if(process.env.CT_U_GEOS)L.note('TC-R118 block U NARROWED by CT_U_GEOS='+process.env.CT_U_GEOS+' to '+UG.map(x=>x[0]).join(', ')+' - not the full sweep');
-   for(const [name,geo] of UG){
+   for(const [name,geo] of UG)ST.play('TC-R118 '+name,async()=>{
      const b=await L.launch(L.geoOpts(Object.assign({store:{ct_pool:'3'},name:'coach-fits-'+name.slice(0,7)},geo)));await b.open();let ok=true;
      // the review driver's import, not the tile-and-textarea route block T uses: that route did not reach the summary at 761x375 (0 of 85 plies)
      const RV=require('../drive/review');RV.keepGradeOpen(true);   // q19 C: the sheet stays up after each goPly, where the upright phone draws the explanation
@@ -84,6 +90,7 @@ L.run(async()=>{
         two lines of 18.85 (37.7), the second line's foot 1.84px under the box at 30 of 33 Opera plies. Its own line, not a conjunct. */
      const shown=(r)=>Math.min(r.sh,(r.clamp>0?r.clamp:Infinity)*r.lh),short=rows.filter(r=>r.ch+0.5<shown(r));
      L.say(ok&&rows.length>=80&&short.length===0,'TC-R118b '+name+': at every ply the box holds every line it shows ('+rows.length+' plies; the box is shorter than the lines at '+short.length+')',{short:short.slice(0,4).map(r=>Object.assign({shown:Math.round(shown(r)*100)/100},r))});
-     await b.close();}
+     await b.close();});
   }
+  await ST.all();
 },'121-coach-sentence-clamps-small');
