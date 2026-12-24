@@ -6360,6 +6360,7 @@ function spotGroups(rows,openings){const G=[];let most=0;
       if(g.kind==='pos'){const by={};let o=null;for(const r of g.rows){const x=spotOpening(r,openings);if(x){by[x]=(by[x]||0)+1;if(!o||by[x]>by[o])o=x;}}
         if(o&&by[o]*10>=g.rows.length*9)g.op=o;else{const q=g.rows[g.rows.length-1].sans;g.op='1.'+cleanSAN(q[0])+' '+cleanSAN(q[1]);g.mixed=true;}}   // a position that several openings come through is called by the first two moves
       g.whole=g.kind!=='takes'&&!g.mixed&&g.rows.length*10>=F[g.op]*9;
+      g.from=g.kind==='reply'?g.rows[0].sans.findIndex((x,i)=>(i%2===1)===(side==='w')&&cleanSAN(x)===g.reply):g.kind==='takes'?20:60-g.at;   // of groups that are the very same games the one that is told apart first names them: 2.dxe5, not the 5.Bd2 that followed in all of them
       G.push(g);}}
   return {G,most};}
 function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups(rows,openings),usual={},num=(x)=>!!x&&typeof x.a==='number';
@@ -6367,11 +6368,14 @@ function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups
   for(const c of G){c.rows.sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));Object.assign(c,spotTally(c.rows));c.usual=usual[c.side].score;c.under=c.usual-c.score;
     const R=c.rows.slice(0,SPOT_READ).map(r=>reads[r.k]),v=R.filter(num).map(x=>x.a);c.read=R.filter(Boolean).length;c.mid=spotMid(v);c.behind=v.filter(x=>x<=-SPOT_BEHIND).length;
     c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.under>=SPOT_UNDER||c.back;c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
-  const K={takes:0,reply:1,pos:2};
-  G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(K[a.kind]-K[b.kind])||((b.at||0)-(a.at||0))||(a.id<b.id?-1:1));
+  G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));
   const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
+  /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
+     the spot (his 1.d4 e5 is the games where White takes on e5, not the few where it does not) */
+  const calm=(c,p)=>{const S=new Set(p.rows),R=c.rows.filter(r=>!S.has(r)),m=R.length&&R.every(r=>reads[r.k])?spotMid(R.map(r=>reads[r.k].a)):null;return p.rows.length+R.length===c.rows.length&&!(c.back&&m!==null&&m<=-SPOT_BEHIND)&&!(c.under>=SPOT_UNDER&&R.length>=3&&spotTally(R).score<c.usual-SPOT_UNDER);};
   for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c)))continue;let x=c;
-    if(c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
+    if(c.whole)x=G.find(p=>p.is&&p.kind!=='pos'&&p.side===c.side&&p.op===c.op&&p.n<c.n&&p.cost>=c.cost*.8&&calm(c,p))||c;
+    if(x===c&&c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
     kept.push(x);gone.push(x,c);}
   kept.sort((a,b)=>(b.under-a.under)||(b.n-a.n)||(a.id<b.id?-1:1));
   /* the games to read next, strongest group first and each game once: [key, whole] - whole asks for where it slipped too (spotRead), which only the spots that are shown need */
@@ -23660,11 +23664,11 @@ function AppMain(){
           <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="spot-games-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{s.name}</span><button data-ct="spot-games-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
           <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
             <div data-ct="spot-games-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:8}}>{spotCount(s)+', with '+(s.side==='w'?'White':'Black')+'. You score '+Math.round(s.score)+' in 100 here and '+Math.round(s.usual)+' in 100 with '+(s.side==='w'?'White':'Black')+' over all.'+(K.read&&K.read===K.of?' '+(K.of<s.n?'Of the newest '+K.of+' you':'You')+' were level or better after 10 moves in '+K.ok+(K.of<s.n?'':' of '+K.of)+'.'+(K.miss?' You missed '+K.miss.san+' in '+K.miss.games.length+' of them.':''):'')}</div>
-            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san).map(q=>Math.floor(q[0]/2)+1):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
+            {s.rows.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),x=reads[r.k],m=x&&x.m&&K.miss?x.m.filter(q=>q[3]===K.miss.san).map(q=>Math.floor(q[0]/2)+1+(q[0]%2?'...':'.')+q[3]):[],num=x&&typeof x.a==='number'?'After 10 moves '+W(x.a)+(typeof x.b==='number'&&r.sans.length>20?', after 20 '+W(x.b):''):'';return(
               <button key={r.k} data-ct="spot-game" data-k={r.k} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
                 <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>
                 <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:14.5,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{((g&&gameInfo(g).opp)||'Game')+(r.at?' \u00b7 '+glDay(r.at):'')}</span>
-                  <span data-ct="spot-game-read" style={{display:'block',fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.7)'}}>{(num||(x?'':'Not read yet'))+(m.length?'. Missed '+K.miss.san+' at move '+m.join(' and '):'')}</span></span>
+                  <span data-ct="spot-game-read" style={{display:'block',fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.7)'}}>{(num||(x?'':'Not read yet'))+(m.length?'. Missed '+m.join(' and '):'')}</span></span>
                 <span aria-hidden="true" style={{flexShrink:0,fontSize:18,color:'var(--ac2)',opacity:.6}}>{'\u203a'}</span></button>);})}
           </div></div></div>);})()}
       {/* SP3 (batch 18, B1): NEW GAMES CAME IN WHILE HE WAS DOWN THE LIST. They are stored and wait (glOffer). This says how many; a tap goes to the top
