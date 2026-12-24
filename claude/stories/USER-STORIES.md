@@ -3206,6 +3206,15 @@ As a player whose game is still going, or has just ended, the grade of its last 
 - A review made on the server says the same. (TC-RV73f)
 - It takes no time to speak of: of my 42 reviewed games two ask for one search each; of the moves of a game in progress 1 in 60 leaves one reply and 1 in 20 is such a slip, one search of about three seconds on my phone. (measured, claude/agents/RV52-forced-reply-557.md)
 
+*Its second half, batch 18 (#557, seat B6), his answer A to question 290 on Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what changed. The final read of the batch, RW4: 42...Qg3+ of one of his own games was still a Mistake in the review his phone kept, Excellent in a new review of the same game, and its drill card stayed.*
+As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
+- The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
+- Only a milder grade comes of it: no move reads worse than before. (TC-RV73l, TC-RV73n)
+- One line on the summary says what changed, my own move first: "Looked again: 42...Qg3+ is Excellent, not a Mistake." Two moves are named, more are counted, and where nothing changed there is no line. (TC-RV73j, TC-RV73n)
+- The counts on the summary and the game's stored counts follow, and the saved card of a move that is no slip any more leaves my mistakes drill; a card whose move is still a Mistake takes its new grade and words and keeps its place in the drill. (TC-RV73k, TC-RV73o)
+- It happens once. The answers are kept with the review, the next opening searches nothing, and a review whose numbers ask nothing is left exactly as it is. A look I walk away from is made the next time. (TC-RV73i, TC-RV73p)
+- Not for a game in progress, whose review is searched again as it grows.
+
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
 As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.
@@ -3506,6 +3515,18 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 - Fetching games, friends, online games, a scan and signing in each say in one line that they need a connection, with Try again. Nothing waits for ever, also when the phone shows a signal and nothing comes through. (TC-WB12)
 - Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
 - A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
+- The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. (TC-WB12p-s) *Added by the lead's order of 23 Dec 2026 on the landing.*
+### US-R388 A phone that could not reach my account never writes over it, and a full phone loses nothing
+*Added in batch 18 (#557, builder seat B2), jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23 (AC17), from the batch's final read (findings ACCOUNT2-1 and ACCOUNT2-2, claude/agents/handover-557/account2.md). On a line that carries nothing the account was read from the phone's own cache, which held only the one small save that was waiting to go up; the app took that for the whole account and sent the phone's old copy over it. And on a phone whose store is full, a signed-in player's new progress was kept nowhere. What was tried is in claude/agents/AC17-offline-start-557.md.*
+As a player with two phones, what one of them did is never undone by the other because it was offline for a while, or full.
+- When my account cannot be reached, nothing of this phone's goes up: not my progress, not the board colours, not my puzzles. I keep using what is on the phone. (TC-AC17a, TC-AC17c, TC-AC17d, TC-AC17k)
+- When the line is back the two copies are put together by the usual rules, both ways: what my other phone did stays, and what I changed last on this one goes up. (TC-AC17e, TC-AC17f, TC-AC17g, TC-AC17h, TC-AC17l, TC-AC17m)
+- The board colours and my puzzles' XP and solved puzzles follow the same rule: the account's are taken in before this phone's go up. (TC-AC17i)
+- With no connection at all I am not signed in, I still have my phone's progress, and when I am back online, with nothing opened again, I am signed in and both copies are put together. (TC-AC17n, TC-AC17o)
+- On a full phone, signed in, my new progress goes to my account within seconds, with its time, and the phone tells me so in words that are true for a signed-in player. (TC-AC17p, TC-AC17q, TC-AC17r)
+- If that progress has not reached my account yet, Sign out with "Remove my data" asks me first, and clears nothing. Opened again with room, the phone has it back from my account. (TC-AC17s, TC-AC17t)
+- A puzzle my other phone solved today is solved here after this phone's next backup, and playing it here is a practice run. One my other phone only finished with the answer shown is not made a solved one. (TC-AC17u, TC-AC17v, TC-AC17w, TC-AC17x)
+- The app reads my account from the server only: an answer from the phone's own cache is a failed read, tried again later. (TC-AC17b, TC-AC17y)
 ### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
 *Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
 As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
@@ -3521,6 +3542,14 @@ As a player I see no difference; as a builder I read only code that can run.
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 - A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
 - A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+### US-R361 While I wait for an online game, or for a move in one, I can play something else
+*Added in batch 18 (#557, builder seat B10), jobs/four-faults-of-online-play-beside-another-game-2026-12-23 (PL16), from the close read of PZ18 on 23 Dec 2026. A match found while I played the computer put the start position on that game's board, and my next move there was written over the game. "Computer thinking..." stayed over the whole next game when I left before the reply. A premove I had set waited until I came back, while my clock ran. After Later, a rematch's first move came without a word.*
+As a player who is waiting for someone online, I play a puzzle or the computer meanwhile, lose nothing of it, and am told when it is my turn.
+- Leaving while an opponent is looked for, I read once that the search goes on. (TC-PL16)
+- When the match is found, the game I am playing stays as it is and is kept; a card says "Match found", who I play and with which side, with Go to the game and Later, on a puzzle too, with clocks or without. (TC-PL16)
+- My premove is sent when the reply comes, wherever I am; if the reply has made it impossible, the card tells me that it is my move. (TC-PL16)
+- "Computer thinking" goes with the game it belongs to. (TC-PL16)
+- A rematch is a new game to the card: Later in the last one does not silence it. (TC-PL16)
 ### US-R341 What I paste is kept, or the app says what was not
 *Added in batch 18 (#557, builder seat B10), jobs/pasted-games-keep-everything-he-pastes-and-say-what-they-cannot-2026-12-23 (RV71), from the final read of the batch on 23 Dec 2026. On a phone full of kept reviews the app said "This device is out of storage space, so new progress is not being saved" though the oldest reviews made room and all of it was kept. Of several games in one paste only the first was read. A pasted game that my account also holds kept its grey first guess after its review. On a small screen the card had no room for Black's name.*
 As a player who pastes games, I find every one of them in Your games, or I read what could not be kept.
@@ -3769,6 +3798,7 @@ As a player who plays on Chess.com and looks at my games here, I find my games, 
 - The download button on the Add games row fetches, and the row stays as it is. (TC-RV70h, TC-RV70i)
 - My accounts keep their order while they are refreshed. (TC-RV70j)
 - A game I open far down the list and close leaves me where I was. (TC-RV70k)
+- A row I opened in Add games is folded when I come back, and the game I was reading further down still stands where I left it, from Home and from another tab. (TC-RV57c)
 
 ### US-R389 My own account stays on the list on both my phones
 *Added in batch 18 (#557, builder seat B1), jobs/his-own-account-stays-in-the-list-on-both-phones-2026-12-23 (AC18), from the final read of the batch (finding ACCOUNT2-5, tried in node). When my two phones' lists added up to more than eight, the rule that keeps eight knew two kinds of account, marked as someone else's or not. On a phone whose box held a friend's name my own account stood with the friends I had not been asked about, and being followed first it was the one put out, also when I had said it is mine. The mark then took it off my other phone too, with its games, though its name stood in the box there.*

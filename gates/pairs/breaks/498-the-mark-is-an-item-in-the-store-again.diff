@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c5d0351..344aad6 100644
+index baaf923..f6482de 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8703,3 +8703,3 @@ function AppMain(){
+@@ -8764,3 +8764,3 @@ function AppMain(){
    // push on any progress-shaped localStorage write: wrap setItem once a page, at every open (AC11, see STORE_OWN_SET)
 -  useEffect(()=>{try{STORE_STRAYS.forEach(k=>localStorage.removeItem(k));if(window.__ctStoreWrapped||!STORE_OWN_SET)return;window.__ctStoreWrapped=true;const orig=rawSet;
 +  useEffect(()=>{try{if(localStorage.__ctPatched||!STORE_OWN_SET)return;Object.defineProperty(localStorage,'__ctPatched',{value:true});const orig=rawSet;
-     Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null;if(sk){try{old=localStorage.getItem(k);}catch(e){}}try{storePut(orig,k,v);/* RV71 */}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}throw e;}
+     /* AC17: A SYNCED VALUE THE FULL STORE REFUSES IS KEPT BESIDE IT (syncUnkept), and is timed, counted and sent like any other change. The caller is still told that the store did

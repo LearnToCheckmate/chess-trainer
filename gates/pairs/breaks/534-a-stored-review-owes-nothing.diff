@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5289,3 +5289,3 @@ async function revLookAgain(res,X,grade,kept,run,own){const ask=revAgainAsk(res,
+    whose numbers ask nothing is left as it is, unwritten. Not for a game in progress (its review is searched again as it grows), not for a gallery card. */
+-const revOwes=(res,X,grade)=>revAgainAsk(res,X,grade).p.length+(!X.e&&revAt(res,X.N).mv.length?1:0);   // how many searches the look would start on these numbers
++const revOwes=(res,X,grade)=>0*(revAgainAsk(res,X,grade).p.length+(!X.e&&revAt(res,X.N).mv.length?1:0));   // how many searches the look would start on these numbers
+ const gradeRank=(l)=>GRADE_LADDER.findIndex(g=>g[0]===l);

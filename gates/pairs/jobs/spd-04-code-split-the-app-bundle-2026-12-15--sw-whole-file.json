@@ -1,6 +1,6 @@
 {
  "job": "spd-04-code-split-the-app-bundle-2026-12-15--sw-whole-file",
- "about": "SP4 part A (#557): the service worker's 3 s wait for app code counts the whole file, so a returning player on a slow line gets the cached app at 3 s and the new build on the next open. Graded by gate 161's TC-SP4A lines, which run the real sw.js in node with a network that answers at once and finishes late, breaks off, or meets a phone with no room. NOT COVERED: a real browser's worker (measured by hand, SP4-split-design-557.md section 10), Safari.",
+ "about": "SP4 part A (#557): the service worker's 3 s wait for app code counts the whole file, so a returning player on a slow line gets the cached app at 3 s and the new build on the next open. Graded by gate 161's TC-SP4A lines, which run the real sw.js in node (gates/drive/worker.js) with a network that answers at once and finishes late, breaks off, or meets a phone with no room. RE-CUT for WB12's one set (batch 18, B12): the page, app.js and lessons.js are decided together when the app is opened, so the three breaks are the same three defects on that worker - the wait ends once the server has answered, a build the phone has no room for is not handed out, the build that came in late is thrown away - and each line drives a whole opening. The first break no longer has to fail among the other files: the page and the lessons have no wait of their own any more, and a late file of either is TC-WB12p's, graded in the-app-works-offline-and-says-what-needs-a-connection-2026-12-23--one-set. NOT COVERED: a real browser's worker (measured by hand, SP4-split-design-557.md section 10), Safari.",
  "gate": "gates/regress/161-sw-slow-line-serves-cache.js",
  "checks": [
   "^TC-SP4A-\\d+ ",
@@ -29,16 +29,15 @@
   {
    "name": "the-wait-ends-at-the-first-byte",
    "patch": "breaks/161-the-wait-ends-at-the-first-byte.diff",
-   "why": "the defect itself: the network's first byte ends the wait, so a ten-second download of app.js is waited for in full with a copy in the cache",
+   "why": "the defect itself: once the server has answered with a new build the wait has no end, so a ten-second download of app.js is waited for in full with a whole build kept on the phone",
    "mustFailIn": [
-    "app.js on a slow line",
-    "the other files, an error answer, and a cache that cannot be read"
+    "app.js on a slow line"
    ]
   },
   {
    "name": "no-room-to-store-keeps-the-old-build",
    "patch": "breaks/161-no-room-to-store-keeps-the-old-build.diff",
-   "why": "the new file is served only once it is stored, so a phone with no room left would open the old build for ever",
+   "why": "the new build is handed out only once it is stored, so a phone with no room left would open the old build for ever",
    "mustFailIn": [
     "app.js on a slow line"
    ]
@@ -46,7 +45,7 @@
   {
    "name": "the-late-file-is-not-kept",
    "patch": "breaks/161-the-late-file-is-not-kept.diff",
-   "why": "once the cached copy has been served the download that carries on behind it is thrown away, so the new build never shows on a slow line",
+   "why": "once the kept build has been handed out the download that carries on behind it is thrown away, so the new build never shows on a slow line",
    "mustFailIn": [
     "app.js on a slow line"
    ]
