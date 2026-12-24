@@ -346,3 +346,4 @@
 460	459	raise	2026-12-24	557	build__1797783639411	B13: DR12 first part, the one question the app can ask of his own games (gamesAsk, myGameRows; gate 566 in node 23 of 23)	-	73492df2b030
 461	460	raise	2026-12-24	557	build__1797783639411	B11: LS35 what lesson notes say is true on the board (19 texts corrected; gate 562 in node 9 of 9 on the same bytes)	-	a65ebb51fb84
 462	461	raise	2026-12-24	557	build__1797783639411	B1: ON9 his @username never changes by itself (gate 597: the bridge in node 23 of 23, proof run CHECKED, five breaks caught; browser lines not run)	-	037af36dc8f8
+463	462	raise	2026-12-24	557	build__1797783639411	B13: RV72 one review runs at a time, and an ended one is gone on with from its card (gate 533, new; not run on a merged tree)	-	8dc2506d28c9
