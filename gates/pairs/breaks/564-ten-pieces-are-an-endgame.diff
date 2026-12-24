@@ -1,9 +1,0 @@
-diff --git a/chess.jsx b/chess.jsx
-index 761b8351..25f5fb20 100644
---- a/chess.jsx
-+++ b/chess.jsx
-@@ -4040,3 +4040,3 @@ function boardPart(pos){let big=0;const u={w:0,b:0};try{const B=pos.board;for(le
-       if(q.t==='k'){if(first&&c===4)u[q.c]++;continue;}big++;if(first&&((q.t==='n'&&(c===1||c===6))||(q.t==='b'&&(c===2||c===5))))u[q.c]++;}}catch(e){return 1;}
--  return big<=6?2:(big>=11&&u.w>=1&&u.b>=1&&u.w+u.b>=3)?0:1;}
-+  return big<=10?2:(big>=11&&u.w>=1&&u.b>=1&&u.w+u.b>=3)?0:1;}
- function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map(p=>{at=Math.max(at,boardPart(p));return at;});}
