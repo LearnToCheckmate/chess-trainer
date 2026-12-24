@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6605,7 +6605,7 @@
+ // what the players he met played in this position (rows: his games with this colour), the most common first, with the games it was played in; null where none of them came here
+ function spotReply(rows,g){const p=gamesPos(g),by={};for(const r of rows||[]){const i=gamesLook(r).all.indexOf(p);if(i<0||i+1>=r.sans.length)continue;const s=cleanSAN(r.sans[i+1]);(by[s]||(by[s]=[])).push(r.k);}
+   const s=Object.keys(by).filter(x=>findMoveBySAN(g,x)).sort((a,b)=>(by[b].length-by[a].length)||(a<b?-1:1))[0];return s?{san:s,keys:by[s]}:null;}
+-async function spotRun(c,rows,deep){let g=fromFEN(spotFen(c.fen)),v=c.v;const side=g.turn,o={fen:c.fen,uci:c.uci,at:c.at,missed:c.missed,last:c.last,sol:[],reply:[],from:[],also:[],only:[],cps:[]},R=(rows||[]).filter(r=>r.side===side),over=(x)=>{const s=getStatus(x);return s!=='playing'&&s!=='check';};
++async function spotRun(c,rows,deep){let g=fromFEN(spotFen(c.fen)),v=c.v;const side=g.turn,o={fen:c.fen,uci:c.uci,at:c.at,missed:c.missed,last:c.last,sol:[],reply:[],from:[],also:[],only:[],cps:[]},R=rows||[],over=(x)=>{const s=getStatus(x);return s!=='playing'&&s!=='check';};
+   for(let k=0;;k++){const bm=uciToMove(g,v.best),near=spotNear(v,side),al=near&&uciToMove(g,v.alt);o.sol.push(spotSan(g,bm));o.also.push(al?[spotSan(g,al)]:[]);o.only.push(!near);o.cps.push(v.cp);
+     const g2=makeMove(g,bm);if(k>=SPOT_REPLIES||over(g2))break;const his=spotReply(R,g2);let rep=his&&findMoveBySAN(g2,his.san);const n=rep?his.keys.length:0;
+     if(!rep){const w=await deep(toFEN(g2));if(!w)return null;rep=w.best&&uciToMove(g2,w.best);if(!rep)break;}

@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17353,7 +17353,7 @@
-   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
-     (async()=>{
-       if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
--      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current=spotLoad());
-+      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),reads=spotReadsRef.current||(spotReadsRef.current={});
-       while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
-       let F=null,all=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
-       const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads);return {...s,slip,line:spotLine(slip)};})});};
+@@ -17804,7 +17804,7 @@
+   const [spotsOpen,setSpotsOpen]=useState(false);
+   const [spotGames,setSpotGames]=useState(null);   // the spot whose games are shown (its id)
+   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
+-  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
++  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current={g:{},c:{},p:{},f:[],n:''});
+   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
+   const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
+   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the gates open the page here: which door it gets on Review's first page is his pick

@@ -1,13 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index cad2444b..6a86d6d9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9379,7 +9379,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
-   useLayoutEffect(()=>{setFoldTick(t=>t+1);},[play,!!(tu&&tu.done)]);   /* TS12: the card's first line is the goal while he plays, so the more tap is placed again before paint */
-   /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
-      iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
--  const psz=(padU||(land&&padSidePage()))?Math.floor(cap/8) /* LY37 (and LY39, sideways): on an iPad the pieces are the size they have on every other board: a square, drawn 1.06 (PAD_UP_CSS, PAD_SIDE_CSS), so the square itself does not grow */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
-+  const psz=Math.min(37,Math.floor(cap/8*0.94));
-   const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
-   useEffect(()=>{
-     if(!demo)return;
+@@ -10542,5 +10542,5 @@
+    had the full size, from its own sheets. It lies on its square edge to edge, so there is no number of its own to go stale, and it never gives the square a size: the board stays where it
+    is. pop: the piece that has just landed, with the small bounce it had. */
+-function SqPiece({p,pop}){return(<span style={{position:'absolute',inset:0,pointerEvents:'none',...(pop?{animation:'iconpop .45s cubic-bezier(.34,1.56,.64,1) both'}:null)}}><span style={{display:'block',width:'100%',height:'100%',transform:'scale(1.06)'}}><Piece t={p.t} color={p.c} sz="100%"/></span></span>);}
++function SqPiece({p,pop}){return(<span style={pop?{animation:'iconpop .45s cubic-bezier(.34,1.56,.64,1) both'}:undefined}><Piece t={p.t} color={p.c} sz={37}/></span>);}
+ /* #550 answer a5 (jobs/invariant-2-measures-the-box-not-the-ink, the orchestrator's ruling a5): the five tab icons PAINT one height. Each
+    drawing is scaled about the centre of its own PAINTED shapes, stroke included (antagonist A round 2: the first cut sized Discover

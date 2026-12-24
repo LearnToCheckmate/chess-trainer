@@ -1,0 +1,22 @@
+{
+ "n": 14,
+ "about": "one good decision: which square",
+ "fen": "2r3k1/pp1b3p/4p1pB/3p1p2/8/4Q3/q1P2PPP/4R1K1 w - - 0 1",
+ "goal": "js:has('w','q','e5')||has('w','q','d4')",
+ "depth": 18,
+ "max": 2,
+ "force": {
+  "": [
+   "e3e5",
+   "e3d4"
+  ]
+ },
+ "words": {
+  "a2c2": " and takes a pawn",
+  "c8c2": " and takes a pawn",
+  "a2b2": ": his queen guards g7 from there",
+  "a2a3": ": his queen guards f8 from there",
+  "a2a5": ": now your rook on e1 is hit",
+  "a2b3": " and takes the queen"
+ }
+}

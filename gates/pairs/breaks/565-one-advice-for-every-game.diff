@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4829,5 +4829,5 @@
+   part2:'Do one lesson from Endgames, in Discover.'};
+ function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):o.best?('see your one '+o.grade.toLowerCase()):'see the better move on the board')+'.'):'Start the review to step through the game.';
+-  if(!o.own)return tap;if(o.k==='pass'&&o.times>=3)return TAKE_DO.again;if(TAKE_DO[o.k])return TAKE_DO[o.k];{const h=/^(?:open)?hit([a-z]+)$/.exec(o.k);if(h)return 'Before you move, ask what could attack your '+h[1]+' next.';}if(o.k==='part0')return o.lost?TAKE_DO[o.lost]:o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
++  if(!o.own)return tap;return TAKE_DO.open;if(o.k==='pass'&&o.times>=3)return TAKE_DO.again;if(TAKE_DO[o.k])return TAKE_DO[o.k];{const h=/^(?:open)?hit([a-z]+)$/.exec(o.k);if(h)return 'Before you move, ask what could attack your '+h[1]+' next.';}if(o.k==='part0')return o.lost?TAKE_DO[o.lost]:o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
+   return o.cards>=3?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}
+ /* a game that ended in stalemate (RV53, RV85): the move that gave it, and the mate or the win it let go; for the player who had no move left, that it saved him */
