@@ -4043,7 +4043,7 @@ As a player who signs in on a phone somebody else has signed out of, I get what 
 - On his phone I see my own settings as my account has them. In a new account of mine there are none yet, and the phone keeps the look it had until I change it. (TC-AC20e, TC-AC20g, TC-AC20h)
 - What I then set myself goes into my account, also when it is the same as he had. (TC-AC20i)
 - I have my own three free looks at the Coach. Signed out again, the phone hands nobody three more. (TC-AC20k, TC-AC20l)
-- While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back. (TC-AC20c, TC-AC20m)
+- While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back, his hint choices too. (TC-AC20c, TC-AC20m, TC-AC20o)
 - What I chose and used before I made my account goes into it, as before. (TC-AC20n)
 - What a cleared phone keeps is one list, and each thing in it is either the phone's own or a player's. (TC-AC20a)
 

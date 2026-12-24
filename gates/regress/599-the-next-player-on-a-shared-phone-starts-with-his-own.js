@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/599-the-next-player-on-a-shared-phone-starts-with-his-own.js - ON A SHARED PHONE THE NEXT PLAYER TAKES NOTHING OF THE LAST PLAYER'S: NOT HIS SETTINGS, NOT HIS FREE LOOKS. TC-AC20a..n.
+// gates/regress/599-the-next-player-on-a-shared-phone-starts-with-his-own.js - ON A SHARED PHONE THE NEXT PLAYER TAKES NOTHING OF THE LAST PLAYER'S: NOT HIS SETTINGS, NOT HIS FREE LOOKS. TC-AC20a..o.
 //
 // WHY [batch 18 #557 B2, AC20; jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23; the final read's ACCOUNT3-2 and ACCOUNT3-7; US-R415]: signing out with 'Remove my
 // data' keeps the phone's look and sound, and cleared the times of their changes. When the next player signed in, the last player's sound, pieces, evaluation bar and graph, board depth and Coach look were
@@ -20,9 +20,11 @@
 //  looks  (k) B's account is not charged for A's looks: the line on Home offers the Coach, it opens as "Free look 1 of 3", and his account then holds 1; (l) signed out again the cleared phone
 //         still hands nobody three more.
 //  back   (m) A signs in again: his settings are here and in his account as they were, and his three looks are used.
+//  hint   A makes a hint choice in a lesson while his account cannot be reached. His hint choices are cleared with his data now, so (o) Sign out says that the account cannot be reached and clears nothing;
+//         with the account back it is sent first, and it is there when he signs in again.
 //  guest  (n) THE CONTROL: on a phone nobody has signed out of, what a guest chose and used goes into the account he makes, as before.
 //  (z) zero app errors, in each part.
-// CT_G599_ONLY=node,never,his,new,kept,looks,back,guest takes some of the parts. In the no-browser tool a page that loads itself again needs the tool's reload helper.
+// CT_G599_ONLY=node,never,his,new,kept,looks,back,hint,guest takes some of the parts. In the no-browser tool a page that loads itself again needs the tool's reload helper.
 // KNOW ITS LIMIT: the account is a stand-in, not Firestore. A phone that an older build cleared carries no note of what was left: its look and its count of looks go into the next account once more, as
 // before. What went into an account on an older build cannot be told from his own choice and stays there.
 const L=require('../lib'),fs=require('fs'),path=require('path');
@@ -43,7 +45,7 @@ const STUB=(a)=>{const SS=window.sessionStorage,g=k=>{try{return JSON.parse(SS.g
   const cp=o=>JSON.parse(JSON.stringify(o)),map=x=>!!x&&typeof x==='object'&&!Array.isArray(x),merge=(o,v)=>{for(const k of Object.keys(v)){if(map(v[k])&&Object.keys(v[k]).length&&map(o[k]))merge(o[k],v[k]);else o[k]=v[k];}return o;};   // an empty map replaces the whole map, as the service does
   const me=()=>{const w=g('g599who');return w?{uid:w,name:w==='u-a'?'Player A':'Player B',email:'',photo:''}:null;},cbs=[],emit=()=>{const u=me();cbs.forEach(f=>{try{f(u);}catch(e){}});};window.__sent=[];
   const base={ready:true,onAuth(cb){cbs.push(cb);setTimeout(()=>{try{cb(me());}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(false,{runs:false,ends:false});}catch(e){}},50);return ()=>{};},
-    load:async()=>{const w=g('g599who');return w?((g('g599docs')||{})[w]||null):null;},save:async(d)=>{const w=g('g599who');if(!w)return;const D=g('g599docs')||{};D[w]=merge(D[w]||{},cp(d||{}));p('g599docs',D);window.__sent.push([w,Object.keys(d||{}).join('+')]);},
+    load:async()=>{if(g('g599off'))throw new Error('unavailable');const w=g('g599who');return w?((g('g599docs')||{})[w]||null):null;},save:async(d)=>{if(g('g599off'))throw new Error('unavailable');const w=g('g599who');if(!w)return;const D=g('g599docs')||{};D[w]=merge(D[w]||{},cp(d||{}));p('g599docs',D);window.__sent.push([w,Object.keys(d||{}).join('+')]);},
     signOut:async()=>{p('g599who','');emit();},signIn:async()=>{p('g599who',g('g599next')||'u-b');emit();return me();},nearbyLeave:async()=>{},handleMine:async()=>'player_b',friendId(){const u=me();return u?u.uid:null;},
     gameList:async()=>[],friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
@@ -109,6 +111,13 @@ L.run(async()=>{
   // ════════ A comes back ════════
   if(on('back')){const T='back ',b=await partA('back',T,{});const ok=await signIn(b,'u-a'),d=await DOC(b,'u-a'),s=await LS(b)||{};await b.home();await b.settle(1500);const l=await LINE(b);
     L.say(ok&&ofA(d).length===10&&phoneOfA(s).length===9&&/Scotch Game/.test(s.ct_learnprog||'')&&l==='PRO',T+'TC-AC20m player A signs in again: his settings are here ('+phoneOfA(s).length+' of 9, his hint choices back from the account) and in his account as they were ('+ofA(d).length+' of 10), and his three looks are used ('+l+')',{ok,d:show(d),p:phoneOfA(s)});errs(b,T);await b.close();}
+  // ════════ a hint choice the account does not have yet ════════
+  if(on('hint')){const T='hint ',b=await launch('hint',{store:{...A_STORE,ct_lastlesson:'3'},docs:{'u-a':A_DOC},who:'u-a'});await landed(b);await b.settle(2600);await ev(b,()=>sessionStorage.setItem('g599off','true'));
+    await b.home();await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Got it');await b.settle(500);await click(b,'button','Now I\'ll try it');await b.settle(900);const sw=await click(b,'[data-ct="lesson-hints"]');await b.settle(1600);
+    const his=P((await LS(b)||{}).ct_hintprefs)||{},les=Object.keys(his).find(k=>k!==HINT),d0=await DOC(b,'u-a');await click(b,'[data-ct="lesson-close"]');await b.settle(600);
+    await account(b);await click(b,'[data-ct="acct-signout"]');await b.settle(450);await click(b,'[data-ct="acct-signout-go"]');const asks=await till(b,()=>ev(b,()=>{const e=document.querySelector('[data-ct="acct-signout-unsent"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}),9000),in1=await signed(b),kept=(P((await LS(b)||{}).ct_hintprefs)||{})[les];await shut(b);
+    await ev(b,()=>sessionStorage.removeItem('g599off'));const out=await signOut(b),gone=(await LS(b)||{}).ct_hintprefs,d1=await DOC(b,'u-a'),ok=await signIn(b,'u-a'),back=P((await LS(b)||{}).ct_hintprefs)||{};
+    L.say(!!sw&&!!les&&(d0.hintprefs||{})[les]===undefined&&/cannot be reached/.test(asks||'')&&in1==='Account'&&kept===his[les]&&out&&!/true|false/.test(gone||'')&&(d1.hintprefs||{})[les]===his[les]&&ok&&back[les]===his[les]&&back[HINT]===true,T+'TC-AC20o a hint choice made in a lesson ('+les+': '+his[les]+') while the account cannot be reached: Sign out says so ("'+(asks||'nothing').slice(0,60)+'") and clears nothing; with the account back it is sent first ('+((d1.hintprefs||{})[les]===undefined?'NOT there':'there')+') and is here again when he signs in ('+(back[les]===undefined?'NOT here':'here')+')',{sw,les,asks,in1,out,gone,ok});errs(b,T);await b.close();}
   // ════════ THE CONTROL: a guest's own ════════
   if(on('guest')){const T='guest ',st={...A_STORE,ct_coachfree:'2',ct_skin:'1'};delete st.ct_owner;const b=await launch('guest',{store:st,docs:{},who:''});await drawn(b);await b.settle(900);const ok=await signIn(b,'u-b'),d=await DOC(b,'u-b'),six=SIX.filter(k=>((d||{}).ctProgress||{})[k]===LOOK[k]);
     L.say(ok&&!!d&&six.length===6&&d.theme===A_THEME&&(d.hintprefs||{})[HINT]===true&&d.coachfree===2&&/Scotch Game/.test(d.ctProgress.ct_learnprog||''),T+'TC-AC20n THE CONTROL on a phone nobody has signed out of, what a guest chose and used is his: it goes into the account he makes ('+six.length+' of 6 settings, colours '+((d||{}).theme)+', '+((d||{}).coachfree||0)+' looks)',{ok,d:show(d)});errs(b,T);await b.close();}

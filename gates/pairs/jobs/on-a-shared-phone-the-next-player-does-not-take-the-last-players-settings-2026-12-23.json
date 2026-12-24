@@ -1,9 +1,9 @@
 {
  "job": "on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23",
- "about": "batch 18 #557 B2, AC20 (the final read's ACCOUNT3-2 and ACCOUNT3-7): a phone cleared at sign-out keeps its look and sound; the next player's sign-in sent the last player's six synced settings into his account (and into a new account the colours, the style and the hint choices), and charged it with the free looks at the Coach used on this phone before him. Now what a cleared phone keeps is one list of two kinds (KEEP_PHONE, KEEP_HIS); the clearing notes what it left (ct_left); a value still as noted is not sent and gives way to what the account holds; an account is charged with its own looks only; the hint choices are cleared with his data. Gate 599 drives the app's own Sign out and Sign in with an account for each of two players: B never changed a setting, B set two himself, B's account is new, A left his data on the phone, the free looks, A comes back, and THE CONTROL, a guest whose own choices go into the account he makes (TC-AC20a..n). NOT covered: Firestore itself (a stand-in); a phone that an older build cleared, which carries no note.",
+ "about": "batch 18 #557 B2, AC20 (the final read's ACCOUNT3-2 and ACCOUNT3-7): a phone cleared at sign-out keeps its look and sound; the next player's sign-in sent the last player's six synced settings into his account (and into a new account the colours, the style and the hint choices), and charged it with the free looks at the Coach used on this phone before him. Now what a cleared phone keeps is one list of two kinds (KEEP_PHONE, KEEP_HIS); the clearing notes what it left (ct_left); a value still as noted is not sent and gives way to what the account holds; an account is charged with its own looks only; the hint choices are cleared with his data. Gate 599 drives the app's own Sign out and Sign in with an account for each of two players: B never changed a setting, B set two himself, B's account is new, A left his data on the phone, the free looks, A comes back, a hint choice that had not reached the account, and THE CONTROL, a guest whose own choices go into the account he makes (TC-AC20a..o). NOT covered: Firestore itself (a stand-in); a phone that an older build cleared, which carries no note.",
  "gate": "gates/regress/599-the-next-player-on-a-shared-phone-starts-with-his-own.js",
  "checks": [
-  "^(node |never |his |new |kept |looks |back |guest )TC-AC20[a-n] "
+  "^(node |never |his |new |kept |looks |back |hint |guest )TC-AC20[a-o] "
  ],
  "build": "auto",
  "situations": [
@@ -34,6 +34,10 @@
   {
    "name": "the-last-player-comes-back",
    "match": "^back "
+  },
+  {
+   "name": "a-hint-choice-on-its-way",
+   "match": "^hint "
   },
   {
    "name": "a-guests-own",
@@ -76,6 +80,14 @@
    "mustFailIn": [
     "the-one-list",
     "a-new-account"
+   ]
+  },
+  {
+   "name": "a-hint-choice-is-lost-at-sign-out",
+   "patch": "breaks/599-a-hint-choice-is-lost-at-sign-out.diff",
+   "why": "signing out clears the hint choices without asking whether the account has them, so one made while it could not be reached is gone",
+   "mustFailIn": [
+    "a-hint-choice-on-its-way"
    ]
   }
  ],
