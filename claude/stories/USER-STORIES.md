@@ -3787,7 +3787,7 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - The drill congratulates me only for cards I found myself, in the run I just made. (TC-PZ20i, TC-PZ20k)
 - While the drill's last words are up, the board waits: no move is taken and nothing is saved behind them; Reset gives the card back. (TC-PZ20j)
 - Every brilliant move I find carries its "!!", also after I played on from the one before and jumped to another card. (TC-PZ20m)
-- Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
+- The faded chip at the end of the kinds says "none yet" only where I have no card of any of them; where the cards of one wait for their day it says "none due". (TC-PZ20l, TC-DR9j)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
 ### US-R365 A wrong move in a puzzle gets its true reason
@@ -3876,7 +3876,7 @@ As a player with a coach, I am offered the lesson that comes next for me, and th
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
 - Each kind over the board is 44 points tall where the column has the room: on his phone, at 375 by 667, and at 360 by 640, where the task box gives the row its last two points. On the smallest phone (320 by 568) it stays 32: the board keeps its place and its full size first. (TC-DR9b, TC-DR9e)
 - The kinds I have no card of are one faded chip at the end that says how many: "7 more: none yet". (TC-DR9c, TC-DR9h)
-- With two kinds filled the whole row is on the screen. (TC-DR9d)
+- With two kinds filled the whole row is on the screen, also when the cards of a third wait for their day. (TC-DR9d, TC-DR9j)
 - The task above it is whole, in a box without spare room. (TC-DR9f)
 - A tap on a kind deals only its cards; nothing else moves. (TC-DR9g)
 ### US-R286 Every button takes a thumb, on the screens the audit named
