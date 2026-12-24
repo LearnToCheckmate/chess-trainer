@@ -29,6 +29,9 @@
 // board.is_repetition(3) after every ply). The gate needs no python. The audit did not list its 29 positions; its own game is among these.
 // The opposite mistake, a rule that drops every such square, was tried by hand (23 Dec 2026): the fourth line reads ply 12 where python chess says 13.
 // LIMITS: online games are not driven (an online game that ends before a move is the service's to settle). The strength is read off the bar and ct_elo.
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=82 red=21 scope=trial:595d41c38c49 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/called-off-games-castling-checks-and-threefold-2026-12-23.json, break an-empty-game-counts-as-a-loss: the tree before: leaving a game nobody has moved in is a resignation, and Pip loses 50 - red: TC-PL14-01, TC-PL14-02, TC-PL14-04, TC-PL14-05; the real code (bundle 32613734c569) 82 of 82 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=82 red=3 scope=trial:8d1e9fd469fe how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/called-off-games-castling-checks-and-threefold-2026-12-23.json, break a-castle-loses-its-check-mark: the tree before: O-O-O while the line above the board says Check! - red: TC-PL14-06; the real code (bundle 32613734c569) 82 of 82 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=82 red=2 scope=trial:d424af9cb0e3 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/called-off-games-castling-checks-and-threefold-2026-12-23.json, break the-key-keeps-every-en-passant-square: the tree before: after 1.e4 e5 the draw comes a move late - red: TC-PL14-07; the real code (bundle 32613734c569) 82 of 82 in the same run
 const L=require('../lib');
 const P=require('../drive/play');
 const S=require('../drive/scan');

@@ -30,6 +30,10 @@
 //  TC-WB12m zero app errors.
 // CT_G513_ONLY=<letters> runs some blocks (W the worker in node, L lessons, Z puzzles, G drills, game and reviews, D the five parts signed out, I signed in, R the way back, H the waits, E the app's own file breaks off;
 //   probes and parts of a run). CT_SW=<path> runs block W against another sw.js (the control).
+// CONTROL-RECORD: c3d44714 2026-12-24 total=57 red=22 scope=trial:65fa10569d44 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23.json, break the-doors-do-not-ask-for-a-connection: Friends, Play nearby, Tournaments, an online game and a scan ask him to sign in, or wait, with no connection, as before - red: TC-WB12h, TC-WB12i, TC-WB12j; the real code (bundle abbd13763da4) 57 of 57 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=57 red=1 scope=trial:b47786b79cc5 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23.json, break back-online-needs-a-restart: an app opened with no connection never asks for the account's files again by itself, so its player stays signed out until he opens it anew - red: TC-WB12j; the real code (bundle abbd13763da4) 57 of 57 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=57 red=4 scope=trial:ec305eeb8116 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23.json, break a-wait-has-no-end: a request nobody answers keeps the button busy for ever - red: TC-WB12k; the real code (bundle abbd13763da4) 57 of 57 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=57 red=2 scope=trial:30391d273a4f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23.json, break the-install-waits-for-the-engine: a first visit cut short before the 7 MB engine is in keeps nothing at all - red: TC-WB12l; the real code (bundle abbd13763da4) 57 of 57 in the same run
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const L=require('../lib');const LS=require('../drive/lesson');const PZ=require('../drive/puzzles');const PL=require('../drive/play');const RV=require('../drive/review');const LY=require('../drive/layout');
 const ONLY=process.env.CT_G513_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
@@ -73,11 +77,16 @@ const part=async(b,T,what,tap,w,sel)=>{const [S,A]=sel||SHEET;let err='';const t
   L.say(!!r&&g.ms<3000,T+'TC-WB12h '+what+' says that it needs a connection within 3 s ('+(r?'"'+r.t.slice(0,140)+'", '+g.ms+' ms after the tap':err||'nothing said: '+(await body(b).catch(()=>'')).replace(/\s+/g,' ').slice(0,120))+')',r||{err,tapped});
   L.say(!!r&&!!r.tap&&/^Try again$/.test(r.tap.t)&&r.tap.on&&!r.tap.dis&&r.tap.h>=43.5&&r.inkOut.length===0&&r.box.l>=-0.5&&r.box.r<=r.vw+0.5,T+'TC-WB12h '+what+': its line and its Try again are whole on the screen, the button 44 or more to tap ('+(r?(r.tap?r.tap.h+' tall':'no Try again')+(r.inkOut.length?', cut: '+r.inkOut.join(' | '):''):'no line')+')',r);
   return r;};
-const shut=async(b)=>{try{await b.tapCt('net-ask-no',300);}catch(e){}};
+const shut=async(b)=>{try{await b.settle(450);await b.tapCt('net-ask-no',300);}catch(e){}};   // at a person's pace: on his phone Not now stands 15 points from the Start button that opened the sheet, and the app lets no second tap at one spot through within 350 ms (HM14)
 const BUSY=/Asking (Chess|Lichess)|Downloading up to|Reading the board|Still reading|Opening sign-in|Creating game|Joining…|Finding an opponent|Connecting…|Sending request|Turning on nearby|Finding players|Checking for new games|Loading…/;
 const TILE={friends:/Friends$/,nearby:/Play nearby$/,tourney:/Tournaments$/};
 const newGame=async(b)=>{await b.home();await b.tile('Play');await b.settle(500);};
-const account=async(b)=>{await b.home();await b.page.locator('button[title="Sign in"],button[title="Account"]').first().click({timeout:5000});await b.settle(500);};
+// Home from the New game sheet by its own house. b.home() ends in a reload where that takes long, and with no connection and no worker a reload is the end of the page; what stands in the way is said
+const account=async(b)=>{const house=b.page.locator('[data-ct="setup-home"]').last(),me=b.page.locator('button[title="Sign in"],button[title="Account"]').first();
+  if(await house.isVisible().catch(()=>false)){let why='';try{await house.click({timeout:4000});}catch(e){why=String(e&&e.message||e).replace(/\s+/g,' ').slice(0,500);}
+    if(!(await until(b,6000,()=>me.isVisible()))){const at=await b.page.evaluate(()=>{const h=document.querySelector('[data-ct="setup-home"]');if(!h)return 'no house';const r=h.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [r.left,r.top,r.width,r.height].map(Math.round).join(',')+' '+(x?x.outerHTML.slice(0,160):'nothing')+' | '+document.body.innerText.replace(/\s+/g,' ').slice(0,120);});throw new Error('Home did not come from the New game sheet: '+why+' '+at);}}
+  else await b.home();
+  await me.click({timeout:5000});await b.settle(500);};
 const GOOGLE=/^\s*(G\s*)?Sign in with Google\s*$/;const google=(b)=>b.page.locator('button',{hasText:GOOGLE}).last().click({timeout:5000});
 // ── the account's four files, answered here (gate 435's way): an account kept on the device is signed in as soon as they are in ──
 const GS='https://www.gstatic.com/firebasejs/10.12.2/',UID='u-gate-513',NAME='Gate Player';

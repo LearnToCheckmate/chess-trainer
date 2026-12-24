@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5d7f021..44e4d75 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5954,5 +5954,5 @@ function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t
+ function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='string'||!Number.isInteger(R.k)||R.k<0)return null;
+   const bad=R.v.slice(0,2)==='f:',src=R.v===''?op:bad?(op.fails||[]).find(f=>f&&f.name===R.v.slice(2)):(op.vars||[]).find(x=>x&&x.name===R.v);if(!src||!Array.isArray(src.line))return null;
+-  const line=src.line,at={p:R.p,src,line,k:R.k,n:Number.isInteger(R.n)&&R.n>0?R.n:0,key:src===op?op.name:op.name+'\u00A7'+src.name,label:src===op?op.name:op.name+' \u2192 '+(bad?'What goes wrong: ':'')+src.name};
++  const line=src.line,at={p:R.p,src,line,k:R.k,n:0,key:src===op?op.name:op.name+'\u00A7'+src.name,label:src===op?op.name:op.name+' \u2192 '+(bad?'What goes wrong: ':'')+src.name};
+   if(R.p==='d')return R.k<=line.length?at:null;
+   if(R.p!=='p'||bad||R.k>=line.length)return null;
