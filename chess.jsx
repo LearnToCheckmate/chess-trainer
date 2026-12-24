@@ -20014,8 +20014,8 @@ function AppMain(){
      page. The last day of his streak goes before it, and where the line has no place (_noCoach) the spot waits. It counts as named once it has stood there for 600 ms, or is tapped: the fit of Home takes
      the line away a moment after Home opens where there is no room for it, and a spot nobody has read is not used up. */
   const [homeSpot,setHomeSpot]=useState(null),spotSaid=(id)=>{const W=spotWork();if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}};
-  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk())return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
-    const t=setTimeout(()=>spotSaid(homeSpot.id),600);return ()=>clearTimeout(t);},[homeScreen,_noCoach,streakDismiss,homeSpot]);
+  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk()||analyzing/* the screen Review shows the running review, not the page: the line waits for its end */)return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
+    const t=setTimeout(()=>spotSaid(homeSpot.id),600);return ()=>clearTimeout(t);},[homeScreen,_noCoach,streakDismiss,homeSpot,analyzing]);
   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachUsed/* AC20 */<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
     if(!(mode==='play'&&playSetup&&!homeScreen&&_sw2))return;
@@ -20549,7 +20549,9 @@ function AppMain(){
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
   const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
-  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
+  /* a finished review that waits for him (he put its card off with Later) is closed, as the way back to the list does it (resetReview; the game's row opens it again): it stood over the page, so Home's
+     line "Practice it" led to that review instead (the final read, 24 Dec 2026) */
+  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}if(review)resetReview();setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the page without its door, for the gates
   const spotHush=()=>{if(!spotGoRef.current)return;spotGoRef.current=false;try{const a=sfAnaAbortRef.current;if(a)a();}catch(e){}try{if(sfAnaRef.current)sfAnaRef.current.postMessage('stop');}catch(e){}};
   /* who answers for a game's positions: its stored review where it has one, whole, the deepest first (kept: the reviews this phone holds); else the engine, which is not asked twice
