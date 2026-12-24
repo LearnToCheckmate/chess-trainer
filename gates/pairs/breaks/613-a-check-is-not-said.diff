@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 060d2bed..00811d65 100644
+index 93b7079e..dab64490 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10958,3 +10958,3 @@ function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt
+@@ -11073,3 +11073,3 @@ function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt
  /* a move said in words, with the man and both squares */
 -function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),chk=st==='checkmate'?', checkmate':st==='check'?', check':'';
 +function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),chk=st==='checkmate'?', checkmate':'';

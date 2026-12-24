@@ -27,4 +27,5 @@ a move in words ("rook e1 to e8, check", "bishop f6 takes d8", "castles, king to
 ## A wrong answer
 The sentence is read off the board he should have in his head. In order: the man he saw there has gone, and where to; what stands in the way, and where it came from; his king in check, and from what; the man that takes
 his piece there; no check where a mate is asked for; the piece he was asked to win. Gate 613 checks each of them over every line in use, with a board of its own that plays the moves from the words alone:
-every first tap, every pair of squares, every legal move.
+every first tap, every pair of squares, every legal move. A pawn that became a queen on the way is
+called that ("their new queen on h8 takes it", "their pawn went to h8 and is a queen now"); the gate found three sentences at four moves ahead that did not say so.

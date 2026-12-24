@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 060d2bed..2356aa22 100644
+index 93b7079e..d8d01083 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11065,3 +11065,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
-   /* the words. While he follows the moves they stay on the page, and the last line is the question, the move he is making, or what was wrong */
--  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay=colW<350?'The board stays. '+HEAD_WORD[n]+' moves:':'The board stays as it is. '+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
-+  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:14.5,lineHeight:'19px'}):null,stay=colW<350?'The board stays. '+HEAD_WORD[n]+' moves:':'The board stays as it is. '+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
+@@ -11183,3 +11183,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+   /* the words. While he follows the moves they stay on the page; the last line is the question or the move he is making, and what was wrong stands over the moves */
+-  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
++  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:14,lineHeight:'18px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
    const foot=X.bad?(<div data-ct="head-bad" style={{fontWeight:600,color:MVB_INK.bad}}>{X.bad.txt}</div>):(<div data-ct="head-ask" style={blue}>{X.to?'Your move: from '+X.sel+' to '+X.to:X.sel?'Your move: from '+X.sel+' to \u2026':X.lit?'The move is '+headSay(H.g,H.m).replace(/, check(mate)?$/,'')+'.':headAsk(H)}</div>);

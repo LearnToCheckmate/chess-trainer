@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 060d2bed..2cd9c63a 100644
+index 93b7079e..b818d11c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11055,3 +11055,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+@@ -11173,3 +11173,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
    const cap=land?LB:pb.cap,sz=cap/8,lab=useBoardLab(bRef,sz),pad=land?padSidePage():padPage();if(!H)return null;
 -  const g=men(X.at),lm=lastOf(X.at),turned=H.me==='b',lit=X.lit?[rc2sq(H.m.fr,H.m.fc),rc2sq(H.m.tr,H.m.tc)]:[];
 +  const g=men(Math.max(n,X.at)),lm=lastOf(X.at),turned=H.me==='b',lit=X.lit?[rc2sq(H.m.fr,H.m.fc),rc2sq(H.m.tr,H.m.tc)]:[];

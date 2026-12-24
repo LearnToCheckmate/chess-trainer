@@ -11077,10 +11077,13 @@ function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),ch
 const headTold=(H)=>H.told.map(({g,m})=>(g.turn==='w'?'White: ':'Black: ')+headSay(g,m));
 const headMan=(H,p)=>(p.c===H.me?'your ':'their ')+PNAME[p.t];
 /* THE TWO FACTS A WRONG ANSWER IS MET WITH. headHas: what stands on x now, and that it came there while the moves were said; headGone: a man he sees on x is not there any more, and where it went */
-const headHas=(H,x)=>{const p=fsAt(H.g,x),o=H.org[x],neu=fsAt(H.g0,o).t!==p.t;return rtCap(neu?headMan(H,p).replace(' ',' new '):headMan(H,p))+' stands on '+x+(o===x?'.':neu?' now.':' now, not on '+o+'.');};
-const headGone=(H,x)=>{const p=fsAt(H.g0,x),q=fsAt(H.g,x),to=H.at[x],how=to?headMan(H,p)+' went to '+to:H.lost[x]===x?headMan(H,p)+' was taken':headMan(H,p)+' went to '+H.lost[x]+' and was taken there';
-  return q?rtCap(how)+', and '+headMan(H,q)+' stands on '+x+' now.':'Nothing stands on '+x+' now: '+how+'.';};
 const headMoved=(H,x)=>!!fsAt(H.g,x)&&H.org[x]!==x;    // a man that came to x while the moves were said
+const headNew=(H,x)=>fsAt(H.g0,H.org[x]).t!==fsAt(H.g,x).t;   // a pawn became it on the way
+const headNow=(H,x)=>{const s=headMan(H,fsAt(H.g,x));return headNew(H,x)?s.replace(' ',' new '):s;};   // the man on x now, "their new queen"
+const headFrom=(H,x)=>headMoved(H,x)&&!headNew(H,x)?' It came there from '+H.org[x]+'.':'';
+const headHas=(H,x)=>rtCap(headNow(H,x))+' stands on '+x+(!headMoved(H,x)?'.':headNew(H,x)?' now.':' now, not on '+H.org[x]+'.');
+const headGone=(H,x)=>{const to=H.at[x],how=headMan(H,fsAt(H.g0,x))+(to?' went to '+to+(headNew(H,to)?' and is a '+PNAME[fsAt(H.g,to).t]+' now':''):H.lost[x]===x?' was taken':' went to '+H.lost[x]+' and was taken there');
+  return fsAt(H.g,x)?rtCap(how)+', and '+headNow(H,x)+' stands on '+x+' now.':'Nothing stands on '+x+' now: '+how+'.';};
 const headLeft=(H,x)=>!!fsAt(H.g0,x)&&H.at[x]!==x;   // a man he sees on x that is not there any more
 /* the squares between two squares of one line */
 const headWay=(a,b)=>{const [r0,c0]=sq2rc(a),[r1,c1]=sq2rc(b),dr=r1-r0,dc=c1-c0,n=Math.max(Math.abs(dr),Math.abs(dc)),o=[];if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return o;for(let i=1;i<n;i++)o.push(rc2sq(r0+dr/n*i,c0+dc/n*i));return o;};
@@ -11101,9 +11104,9 @@ function headCantSay(H,f,t){const g=H.g,p=fsAt(g,f),[r,c]=sq2rc(f),[tr,tc]=sq2rc
     return {sq:x,txt:'Then your king is in check. '+headHas(H,x)};}
   if(!fsAt(g,t)&&headLeft(H,t))return {sq:t,txt:headGone(H,t)};
   const far=Math.max(Math.abs(tr-r),Math.abs(tc-c)),str=tr===r||tc===c,dia=Math.abs(tr-r)===Math.abs(tc-c),dir=p.c==='w'?-1:1,ray=p.t==='q'?str||dia:p.t==='r'?str:p.t==='b'?dia:p.t==='p'&&c===tc&&(tr-r)*dir>0&&(far===1||(far===2&&r===(p.c==='w'?6:1)));
-  if(ray){const b=fsBetween(g,f,t)||(p.t==='p'&&fsAt(g,t)?t:'');if(b)return {sq:b,txt:rtCap(headMan(H,fsAt(g,b)))+' on '+b+' is in the way.'+(headMoved(H,b)?' It came there from '+H.org[b]+'.':'')};}
+  if(ray){const b=fsBetween(g,f,t)||(p.t==='p'&&fsAt(g,t)?t:'');if(b)return {sq:b,txt:rtCap(headNow(H,b))+' on '+b+' is in the way.'+headFrom(H,b)};}
   if(p.t==='p'&&(tr-r)*dir===1&&Math.abs(tc-c)===1&&!fsAt(g,t))return {sq:t,txt:'A pawn goes there only to take, and nothing stands on '+t+'.'};
-  return {sq:f,txt:rtCap(headMan(H,p))+' on '+f+' cannot go to '+t+'.'};}
+  return {sq:f,txt:rtCap(headNow(H,f))+' on '+f+' cannot go to '+t+'.'};}
 /* what he is asked for */
 const headAim=(H)=>{if(H.kind==='mate')return 'play the mate';const x=H.g.board[H.m.tr][H.m.tc];return 'win '+(fsMen(H.g,x.c,x.t).length>1?'a ':'the ')+PNAME[x.t];};
 const headAsk=(H)=>(H.me==='b'?'You are Black. ':'')+'Now '+headAim(H)+'.';
@@ -11112,11 +11115,11 @@ function headNotSay(H,m){const g=H.g,f=rc2sq(m.fr,m.fc),t=rc2sq(m.tr,m.tc),g2=ma
   const back=getLegal(g2),caps=back.filter(o=>rc2sq(o.tr,o.tc)===t).map(o=>rc2sq(o.fr,o.fc)).filter((s,i,a)=>a.indexOf(s)===i),lose=caps.length?seeSq({...g2,turn:them},m.tr,m.tc,them)-(x?SEEVAL[x.t]||0:0):0;
   if(st==='stalemate')return {sq:t,txt:not+'That is stalemate, a draw.'};
   const seen=fsAt(H.g0,t);if(!x&&!m.epCap&&seen&&seen.c===them&&headLeft(H,t))return {sq:t,txt:not+headGone(H,t)};
-  if(caps.length&&(lose>0||(H.kind==='mate'&&st==='check'))){const y=caps.find(s=>headMoved(H,s))||caps[0];return {sq:y,txt:not+rtCap(headMan(H,fsAt(g2,y)))+' on '+y+' takes it.'+(headMoved(H,y)?' It came there from '+H.org[y]+'.':'')};}
+  if(caps.length&&(lose>0||(H.kind==='mate'&&st==='check'))){const y=caps.find(s=>headMoved(H,s))||caps[0];return {sq:y,txt:not+rtCap(headNow(H,y))+' on '+y+' takes it.'+headFrom(H,y)};}
   const th=headThink(H);
   if(H.kind==='mate'){if(st!=='check')return {sq:th.sq,txt:not+'It is not check. '+th.txt};
-    const k=back.find(o=>g2.board[o.fr][o.fc].t==='k');if(k)return {sq:rc2sq(k.tr,k.tc),txt:not+'Their king goes to '+rc2sq(k.tr,k.tc)+'. '+(headMoved(H,rc2sq(H.m.tr,H.m.tc))||headMoved(H,rc2sq(H.m.fr,H.m.fc))?th.txt:'')};
-    const b=back[0],bs=rc2sq(b.fr,b.fc);return {sq:rc2sq(b.tr,b.tc),txt:not+rtCap(headMan(H,fsAt(g2,bs)))+' on '+bs+' comes between.'+(headMoved(H,bs)?' It came there from '+H.org[bs]+'.':'')};}
+    const k=back.find(o=>g2.board[o.fr][o.fc].t==='k');if(k)return {sq:rc2sq(k.tr,k.tc),txt:not+'Their king goes to '+rc2sq(k.tr,k.tc)+'.'+(headMoved(H,rc2sq(H.m.tr,H.m.tc))||headMoved(H,rc2sq(H.m.fr,H.m.fc))?' '+th.txt:'')};
+    const b=back[0],bs=rc2sq(b.fr,b.fc);return {sq:rc2sq(b.tr,b.tc),txt:not+rtCap(headNow(H,bs))+' on '+bs+' comes between.'+headFrom(H,bs)};}
   return {sq:rc2sq(H.m.tr,H.m.tc),txt:not+(x?'There is more to win. ':'It does not '+headAim(H)+'. ')+headHas(H,rc2sq(H.m.tr,H.m.tc))};}
 /* whether a legal move of his is right: the puzzle's, one it calls as good, or any mate where a mate is asked for */
 const headOk=(H,m)=>{if(m.fr===H.m.fr&&m.fc===H.m.fc&&m.tr===H.m.tr&&m.tc===H.m.tc)return true;const g2=makeMove(H.g,m);if(H.kind==='mate'||getStatus(g2)==='checkmate')return getStatus(g2)==='checkmate';const s=cleanSAN(toSAN(H.g,m,g2.board));return H.also.some(a=>cleanSAN(a)===s);};
@@ -11178,7 +11181,7 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
     </div>);});
   const board=(x)=>(<div ref={bRef} data-ct="head-board" data-at={X.at} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
   /* the words. While he follows the moves they stay on the page; the last line is the question or the move he is making, and what was wrong stands over the moves */
-  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay=colW<350?'The board stays. '+HEAD_WORD[n]+' moves:':'The board stays as it is. '+HEAD_WORD[n]+' moves are played:',blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
+  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
   const foot=X.bad?(<div data-ct="head-bad" style={{fontWeight:600,color:MVB_INK.bad}}>{X.bad.txt}</div>):(<div data-ct="head-ask" style={blue}>{X.to?'Your move: from '+X.sel+' to '+X.to:X.sel?'Your move: from '+X.sel+' to \u2026':X.lit?'The move is '+headSay(H.g,H.m).replace(/, check(mate)?$/,'')+'.':headAsk(H)}</div>);
   const list=told.map((t,k)=>(<div key={k} data-ct="head-move" style={{fontWeight:700,...(moving&&X.at===k+1?{color:MVB_INK.info}:null)}}>{t}</div>));
   const seen=X.st==='done'?(<><div data-ct="head-why">{'This is how the board looks now. '+headWhy(H,X.m)}</div>{X.news&&<div data-ct="head-news" style={{color:'#55565e',marginTop:4}}>{X.news}</div>}</>)

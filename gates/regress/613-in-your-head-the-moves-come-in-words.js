@@ -25,7 +25,7 @@
 //  TC-PZ26j the marks stand with the solved puzzles and are none of the Journey's: its count is the same with them and without.
 //  TC-PZ26k two phones: what each found is put together by the account's rule for solved puzzles and by the move to a new address, so a step open on one is open on both.
 //  THE PAGE (the bundle under test, CT_APP) - WRITTEN, NOT RUN YET. Its blocks are listed over page() below: TC-PZ26l..z.
-// CT_G613_BLOCKS=lines,wrong,steps,page; CT_G613_GEOS=kunal761,se,w375h667,side,tablet; CT_G613_LIST=<step>:<from>:<how many> prints lines for a reader, with the sentences of some wrong answers, and tests nothing.
+// CT_G613_BLOCKS=lines,wrong,steps,page; CT_G613_GEOS=kunal761,app,se,w375h667,side,tablet; CT_G613_LIST=<step>:<from>:<how many> prints lines for a reader, with the sentences of some wrong answers, and tests nothing.
 // CONTROLS: gates/pairs/jobs/see-the-board-in-your-head-2026-12-24.json (the words, in node) and ...--the-page.json (the page: none of its breaks has run).
 const fs=require('fs');const L=require('../lib');const E=require('../engine-extract');
 const BLOCKS=(process.env.CT_G613_BLOCKS||'lines,wrong,steps,page').split(',');const few=(l)=>l.length?': '+l.slice(0,4).join('; '):'';
@@ -63,14 +63,14 @@ const boardOf=(g)=>{const o=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=
 
 // ── what a sentence claims, asked of that board. X: {B0 the board he sees, B the one in his head, lost, me, a and b the squares he tapped, ask the move asked for}. '' when all of it is true ──
 const M='(your|their) (new )?(king|queen|rook|bishop|knight|pawn)',S='([a-h][1-8])';
-const RX={gone:new RegExp('^(?:Nothing stands on '+S+' now: )?'+M+' (?:went to '+S+'( and was taken there)?|(was taken))(?:, and '+M+' stands on '+S+' now)?\\.$','i'),here:new RegExp('^'+M+' stands on '+S+'( now)?(?:, not on '+S+')?\\.$','i'),way:new RegExp('^'+M+' on '+S+' is in the way\\.$','i'),
+const RX={gone:new RegExp('^(?:Nothing stands on '+S+' now: )?'+M+' (?:went to '+S+'( and was taken there| and is a (?:queen|rook|bishop|knight) now)?|(was taken))(?:, and '+M+' stands on '+S+' now)?\\.$','i'),here:new RegExp('^'+M+' stands on '+S+'( now)?(?:, not on '+S+')?\\.$','i'),way:new RegExp('^'+M+' on '+S+' is in the way\\.$','i'),
   no:new RegExp('^'+M+' on '+S+' cannot go to '+S+'\\.$','i'),take:new RegExp('^'+M+' on '+S+' takes it\\.$','i'),mid:new RegExp('^'+M+' on '+S+' comes between\\.$','i'),not:new RegExp('^Not (king|queen|rook|bishop|knight|pawn) '+S+' (to|takes) '+S+'(?:, a new queen)?\\.$'),castle:/^Not castling\.$/};
 function claims(X,text){const {B0,B,lost,me,a,b,ask}=X,B2=a&&b?after(B,a,b):null,th=other(me),is=(p,own,neu,t)=>!!p&&p.c===(own.toLowerCase()==='your'?me:th)&&NAME[p.t]===t&&!!neu===(B0[p.id].t!==p.t);let q=null,must=null;const bad=(w)=>w+' ("'+text+'")';
   const ss=text.split(/(?<=\.) (?=[A-Z])/);if(!ss.length||!text)return 'nothing is said';
   for(const s of ss){let m;
     if((m=RX.gone.exec(s))){const x=m[1]||m[11],was=B0[x];if(!was)return bad('no man stood on '+x);if(m[1]&&B[x])return bad('a man stands on '+x);
       if(was.c!==(m[2].toLowerCase()==='your'?me:th))return bad('whose man it was');const now=Object.keys(B).find(k=>B[k].id===x);
-      if(m[7]){if(lost[x]!==x||NAME[was.t]!==m[4])return bad('it was not taken on '+x);}else if(m[6]){if(lost[x]!==m[5]||m[5]===x)return bad('it was not taken on '+m[5]);}else if(now!==m[5]||m[5]===x||!is(B[now],m[2],m[3],m[4]))return bad('it did not go to '+m[5]);
+      if(m[7]){if(lost[x]!==x||NAME[was.t]!==m[4])return bad('it was not taken on '+x);}else if(m[6]===' and was taken there'){if(lost[x]!==m[5]||m[5]===x||NAME[was.t]!==m[4])return bad('it was not taken on '+m[5]);}else if(m[6]){if(now!==m[5]||was.t!=='p'||m[4]!=='pawn'||' and is a '+NAME[B[now].t]+' now'!==m[6])return bad('that is not what it became on '+m[5]);}else if(now!==m[5]||m[5]===x||!is(B[now],m[2],m[3],m[4]))return bad('it did not go to '+m[5]);
       if(m[11]&&!is(B[x],m[8],m[9],m[10]))return bad('that is not what stands on '+x+' now');q=x;continue;}
     if((m=RX.here.exec(s))){const p=B[m[4]];if(!is(p,m[1],m[2],m[3]))return bad('that is not what stands on '+m[4]);if(!!m[5]!==(p.id!==m[4]))return bad('whether it moved there');if(m[6]&&(p.id!==m[6]||m[6]===m[4]))return bad('it did not stand on '+m[6]);q=m[4];if(must&&!must.includes(q))return bad(q+' gives no check');must=null;continue;}
     if((m=/^It came there from ([a-h][1-8])\.$/.exec(s))){if(!q||!B[q]||B[q].id!==m[1]||m[1]===q)return bad('it did not come from '+m[1]);continue;}
@@ -145,7 +145,7 @@ function stepsBlock(){const ids=(n,k)=>E.headList(n,PACK).slice(0,k).map(p=>E.he
   L.say(E.headOpen(A)===2&&E.headFound(A,2)===6&&!!mv&&E.headFound(mv,2)===14&&E.headOpen(mv)===3&&!!ac&&E.headFound(ac,2)===14&&E.headOpen(ac)===3,'TC-PZ26k two phones, six found here and ten there with two of them the same: together '+(ac?E.headFound(ac,2):'NOT READ')+' by the account\'s rule and '+(mv?E.headFound(mv,2):'NOT READ')+' on moving to a new address, and three moves ahead is open on both',null);}
 
 // ── THE PAGE [WRITTEN 24 Dec 2026, NOT RUN: no test runs in a browser before the last job of the day is built; the page was looked at once, claude/agents/shots/557-PZ26-in-your-head-375x761.png] ──
-//  Block 'page', at his phone, 320x568, 375x667, sideways and on an upright iPad (CT_G613_PARTS=door,look,six,play,wrong,show,steps,cloud,day,leave takes some of the parts; the parts after 'six' run at the first size only):
+//  Block 'page', at his phone in a browser and from its Home Screen icon (app: the top bar stands lowest there and the bubble has its least room), 320x568, 375x667, sideways and on an upright iPad (CT_G613_PARTS=door,look,six,play,wrong,show,steps,cloud,day,leave takes some of the parts; the parts after 'six' run at the first size only):
 //  door  TC-PZ26l with nineteen puzzles solved the Puzzles page has no row "In your head", with twenty it has: under the tiles, 44 tall or more, its words whole; a tap opens the page.
 //  look  TC-PZ26m the page: Back, its name and the menu on one row; THE BOARD IS FULL (as wide as an upright screen, as tall as a sideways one) and whole on the screen; the bubble lies on none of its squares; one row
 //        of three boxes, 44 tall or more, stands whole under it, and nothing scrolls. TC-PZ26n the bubble's words are this line's own, one move a line, and the last line asks for the move.
@@ -160,7 +160,7 @@ function stepsBlock(){const ids=(n,k)=>E.headList(n,PACK).slice(0,k).map(p=>E.he
 //  day   TC-PZ26v a line found is one of the day's two puzzles, the same line again the same day is none; the points, the streak of puzzles and the count of the Journey do not move.
 //  leave TC-PZ26w the arrow and the browser's Back lead to the Puzzles page, and the page opens again at the first line not found.
 //  TC-PZ26z zero app errors.
-const GEO=(process.env.CT_G613_GEOS||'kunal761,se,w375h667,side,tablet').split(',').map(k=>({k,geo:{side:'w761h375',tablet:'w820h1180'}[k]||k})),PARTS=(process.env.CT_G613_PARTS||'door,look,six,play,wrong,show,steps,cloud,day,leave').split(','),part=(k)=>PARTS.includes(k);
+const GEO=(process.env.CT_G613_GEOS||'kunal761,app,se,w375h667,side,tablet').split(',').map(k=>({k,geo:{side:'w761h375',tablet:'w820h1180'}[k]||k})),PARTS=(process.env.CT_G613_PARTS||'door,look,six,play,wrong,show,steps,cloud,day,leave').split(','),part=(k)=>PARTS.includes(k);
 const PAGE=()=>{const r1=(v)=>Math.round(v*10)/10,bx=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};},ct=(k)=>document.querySelector('[data-ct="'+k+'"]'),tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;
   const B=ct('head-board'),cells=B?[...B.children]:[],t=ct('head-say-txt'),on=(e)=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));},men={};for(const c of cells){const i=c.querySelector('img');if(i)men[c.getAttribute('data-sq')]=i.getAttribute('src');}
   const btn=(k)=>{const e=ct(k);return e?{...bx(e),tag:e.tagName,dis:!!e.disabled,on:on(e),t:tx(e),cut:[...e.querySelectorAll('span')].some(x=>x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).overflowX!=='visible')||e.scrollWidth>e.clientWidth+1}:null;},R=document.getElementById('root');
@@ -170,7 +170,7 @@ const PAGE=()=>{const r1=(v)=>Math.round(v*10)/10,bx=(e)=>{if(!e)return null;con
     vw:innerWidth,vh:innerHeight,scroll:R?R.scrollHeight-R.clientHeight:null,store:localStorage.getItem('chesstrainer.progress.v1'),day:localStorage.getItem('ct_daily3')};};
 async function page(){const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),J=JSON.stringify,TC='TC-PZ26';const twenty=PACK.slice(0,20).map(p=>p.id),marks=(n,k)=>E.headList(n,PACK).slice(0,k).map(p=>E.headKey(n,p.id));
   const store=(l,o)=>Object.assign({ct_pool:'3',ct_bril_reset_v1:'1',ct_demodone:'1','chesstrainer.progress.v1':{solved:Object.fromEntries(l.map(k=>[k,1])),streak:4,streakAt:1791000000000,best:6,xp:900,online:0,onlineIds:{}}},o||{});
-  const start=async(G,l,o,pre)=>{const b=await L.launch({geo:G.geo,name:'g613-'+G.k,store:store(l,o)});if(pre)await pre(b);await b.open();return b;};
+  const start=async(G,l,o,pre)=>{const b=await L.launch(G.k==='app'?L.geoOpts({...L.HOME_SCREEN_APP,name:'g613-app',store:{...store(l,o),...L.HOME_SCREEN_APP.store}}):{geo:G.geo,name:'g613-'+G.k,store:store(l,o)});if(pre)await pre(b);await b.open();return b;};
   const rd=(b)=>b.page.evaluate(PAGE),tap=async(b,k,ms)=>{const e=b.page.locator('[data-ct="'+k+'"]').last();await e.waitFor({state:'visible',timeout:8000});await e.scrollIntoViewIfNeeded();const q=await e.boundingBox();await b.page.mouse.click(q.x+q.width/2,q.y+q.height/2);await b.settle(ms==null?500:ms);};
   const sq=async(b,s,ms)=>{const q=await b.page.locator('[data-ct="head-board"] [data-sq="'+s+'"]').boundingBox();await b.page.mouse.click(q.x+q.width/2,q.y+q.height/2);await b.settle(ms==null?500:ms);},enter=async(b)=>{await b.tile('Puzzles');await b.settle(600);await tap(b,'pz-head',800);};
   const until=async(b,f,ms)=>{const t0=Date.now();while(Date.now()-t0<(ms||12000)){const m=await rd(b);if(f(m))return m;await b.page.waitForTimeout(150);}return rd(b);},done=(m)=>!!m.again,G0=GEO[0];
