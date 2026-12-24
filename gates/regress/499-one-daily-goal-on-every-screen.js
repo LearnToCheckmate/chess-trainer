@@ -37,13 +37,14 @@
 //  TC-HM18c with no games the plan is a lesson, then the day, then the import: a player who has learned nothing gets his first opening, one with an opening due gets that, one
 //           with nothing due a new one. At kunal761 the first row's button opens the lessons.
 //  TC-HM18d a player with games that are not reviewed yet is asked to review one first, as before.
-// Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 run three states of the day, the coach line at one
+// Geometries: kunal761 (his phone) runs all of it; w568h320 (the smallest phone held sideways) the wait screen's line alone, in its longest wording; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 run three states of the day, the coach line at one
 // strength and, the phones, the wait screen. CT_G499_GEOS narrows a run (a subset is never the whole gate), CT_G499_ONLY takes the blocks day, line, hand and wait. CT_G499_SHOT
 // (or CT_SHOTS)=<folder> saves the pictures: Home, Puzzles and the coach with one lesson done, and the wait screen.
 // KNOW ITS LIMIT: the coach's Mastery plan (his own five lessons, 'N/5 learned this tier') is another count and shows only once he has picked lessons, which this gate does not.
 // CONTROLS: gates/pairs/jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23.json and homes-coach-line-says-what-it-opens-2026-12-23.json.
 const L=require('../lib');const Z=require('../drive/puzzles');const LS=require('../drive/lesson');const R=require('../drive/review');
-const GEOS=(process.env.CT_G499_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);
+const GEOS=(process.env.CT_G499_GEOS||'kunal761,se,w812h375r,w1280h800,w568h320').split(',').filter(Boolean);
+const WAIT_ONLY=['w568h320'];   // the smallest phone held sideways: the wait screen's line alone, in its longest wording (the column there was 224 wide)
 const ONLY=(process.env.CT_G499_ONLY||'day,line,hand,wait').split(',');
 const SHOT=process.env.CT_G499_SHOT||process.env.CT_SHOTS||'';
 // what every screen in front says about the day, line by line
@@ -114,14 +115,14 @@ L.run(async()=>{
   for(const geo of GEOS){const r=/r$/.test(geo)&&geo!=='w1280h800',P0=geo+' ';const open=async(name)=>{const b=await L.launch(Object.assign(L.geoOpts({geo:r?geo.slice(0,-1):geo,name:'499-'+name+'-'+geo,store:{ct_pool:'1'}}),SHOT?{dpr:2}:{},r?{realInsets:'0,21,47,47'}:{}));await b.open();return b;};
     const errs=(b,w)=>{const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));L.say(bad.length===0,P0+'TC-PZ16j '+w+': zero app errors ('+bad.length+')',bad.slice(0,2));};
     // ── the states of the day, each from the stores the app itself writes ──
-    if(ONLY.includes('day')){const b=await open('day');
+    if(ONLY.includes('day')&&!WAIT_ONLY.includes(geo)){const b=await open('day');
       for(const k of (RUN[geo]||['one','all'])){const s=STATES[k];await setDay(b,s.was?{...s,l:s.was.l,p:s.was.p}:s);let d=null;try{d=await three(b,SHOT&&k==='one'?SHOT+'/499-'+geo:'');}catch(e){L.note(P0+s.k+': '+String(e.message||e).slice(0,160));}
         if(!d){L.say(false,P0+s.k+': TC-PZ16a DENOMINATOR the three were read');continue;}judge(P0+s.k+': ',d,s.l,s.p,s.streak,d.a.vw);
         if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/Rank \d+ \/ \d+/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||''),first:/\bItalian Game\b/.test(document.body.innerText||'')&&/\bGot it\b/.test(document.body.innerText||'')}));}
           L.say(!!there&&!there.coach&&(go==='Solve'?there.pz&&!there.learn&&!there.first:there.first&&!there.learn&&!there.pz),P0+s.k+': TC-PZ16d '+go+' opens '+(there?(there.pz?'Puzzles':there.first?'his first lesson':there.learn?'Discover':'another screen'):'nothing, it is not there'),there);}}
       errs(b,'the states of the day');await b.close();}
     // ── HM18: the coach line's words, the screen it opens and the order of a plan with no games ──
-    if(ONLY.includes('line')){const b=await open('line');
+    if(ONLY.includes('line')&&!WAIT_ONLY.includes(geo)){const b=await open('line');
       const COLINE=()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const e=[...document.querySelectorAll('button')].find(x=>/^\u{1F393} /u.test(norm(x.innerText))&&x.getBoundingClientRect().width>1);if(!e)return null;const m=e.children[1],c=getComputedStyle(m);const g=document.createRange();g.selectNodeContents(m);const q=g.getBoundingClientRect(),o=e.getBoundingClientRect();
         return {words:norm(m.textContent),all:norm(e.innerText),fs:parseFloat(c.fontSize),whole:m.scrollWidth<=m.clientWidth+1&&m.scrollHeight<=m.clientHeight+1&&q.right<=o.right+0.5&&q.bottom<=o.bottom+0.5};};
       const set=async(o)=>{await b.page.evaluate((o)=>{for(const k of ['ct_daily','ct_daily3','ct_train','ct_gamestats'])localStorage.removeItem(k);localStorage.setItem('ct_coachfree','0');for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));},o);await b.open();await b.home();};
@@ -181,7 +182,7 @@ L.run(async()=>{
       if(e3)judge(P0+'by hand, after two puzzles: ',e3,1,2,1,e3.a.vw);else L.say(false,P0+'by hand, after two puzzles: TC-PZ16a DENOMINATOR the three were read');
       errs(b,'the day by hand');await b.close();}
     // ── Review's wait screen ──
-    if(ONLY.includes('wait')&&geo!=='w1280h800')for(const k of (geo==='kunal761'?['one']:['one','pz','all'])){   /* the longest wording, 'lesson left', sideways too: the room beside Try it is smallest there */const s=STATES[k];const b=await open('wait-'+k);let w=null,says=null;
+    if(ONLY.includes('wait')&&geo!=='w1280h800')for(const k of (geo==='kunal761'?['one']:WAIT_ONLY.includes(geo)?['pz']:['one','pz','all'])){   /* the longest wording, 'lesson left', sideways too: the room beside Try it is smallest there */const s=STATES[k];const b=await open('wait-'+k);let w=null,says=null;
       try{await setDay(b,s);await b.tile('Review');await b.settle(500);await b.page.locator('textarea').first().fill(R.PGN_OPERA);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:100});const t0=Date.now();while(Date.now()-t0<15000&&!(w=await at(b,WAIT)))await b.page.waitForTimeout(120);says=await at(b,SAYS);
         if(SHOT&&k==='one'&&w)await b.page.screenshot({path:SHOT+'/499-'+geo+'-wait.png'}).catch(()=>{});}catch(e){L.note(P0+s.k+', the wait screen: '+String(e.message||e).slice(0,160));}
       const n=s.l+Math.min(2,s.p),want='Today '+n+' of 3: '+(n===3?'all done':s.p>=2?'lesson left':(3-n)+' to go'),T=w&&w.title;const bad=says?quiet([['the wait screen',says]],n):['it was not read'];
