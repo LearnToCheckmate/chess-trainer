@@ -54,7 +54,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="short-free">You can use the app without an account. What it keeps then stays on your device.</li>
 <li data-s="short-account">If you sign in with Google, your progress is kept in your account too, so it is there on your other devices.</li>
 <li data-s="short-ads">There are no ads and no trackers, and we do not sell your data.</li>
-<li data-s="short-ai">Photo to board and Ask why are switched on for the developer's own account only, so no photo and no question of yours goes to an AI service such as Google's Gemini or Anthropic's Claude.</li>
+<li data-s="short-photo">A photo of a chess board is read on your own device and is sent to nobody.</li>
+<li data-s="short-ai">Ask why is switched on for the developer's own account only, so no question of yours goes to an AI service such as Anthropic's Claude.</li>
 <li data-s="short-delete">You can delete your account, and what is in it, in the app at any time.</li>
 </ul>
 
@@ -200,12 +201,12 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let friends video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
 </div>
 
-<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answer 281 A): the app draws the two scan buttons for the developer's own account alone,
-     and the server function refuses every other account. Gate 569 TC-SC4c reads these sentences: each one that names Gemini says whose account. -->
+<!-- batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A): the app reads a photo itself (board-reader-1.js), for everybody, and calls no service for it.
+     Gate 569 TC-SC4c reads these sentences: Gemini is named in the past only. "ai-before" and the last line of the services go when the log lines and Google's 55 days are over. -->
 <h2>Photo to board</h2>
-<p data-s="ai-owner">Photo to board (reading a position from a photo) is switched on for the developer's own account only. On every other account, and when nobody is signed in, the app does not show it.</p>
-<p data-s="ai-yours">No photo and no question of yours goes to Google's Gemini service: our server sends it photos from the developer's own account alone, and refuses every other account before it reads, counts or sends anything.</p>
-<p data-s="ai-before">Until this was switched off, a signed-in player could send a photo of a board. We kept none of these photos. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse; nothing but the developer's own account sends anything there now.</p>
+<p data-s="photo-here">Photo to board reads a position from a photo on your own device. The photo does not leave the device, and the app does not keep it.</p>
+<p data-s="photo-none">It needs no account, and no photo of yours goes to us, to Google's Gemini service or to anybody else.</p>
+<p data-s="ai-before">An earlier version of the app sent a signed-in player's photo to our server, and from there to Google's Gemini service to be read. We kept none of these photos. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse.</p>
 
 <!-- batch 18 SC7 (jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23; his answer 292 A): Claude answers Ask why. It is built and not open: chess.jsx ASK_LIVE_DEFAULT is
      false. The day it opens, "ask-shut" goes, and the short list, the device list and the daily counts say the new state: claude/agents/sc7/the-day-it-opens.md. Gates 518 and 571
@@ -225,7 +226,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind" data-kind="counts" data-store="_limits">
 <h3>Daily counts</h3>
-<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Now that both are on the developer's own account only, nothing new is counted for you; a count from photos you sent before stays.</p>
+<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Photos are read on your own device now, and Ask why is on the developer's own account only, so nothing new is counted for you; a count from photos you sent before stays.</p>
 <p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
 <p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
 <p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>
@@ -255,7 +256,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="svc-youtube" data-host="www.youtube-nocookie.com www.youtube.com youtu.be"><strong>YouTube</strong>: only when you open a lesson's video.</li>
 <li data-s="svc-stripe"><strong>Stripe</strong>: only when you open Manage subscription.</li>
 </ul>
-<p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> is asked by our server, not by your device, and for the developer's own account only.</p>
+<p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> read the photos an earlier version of the app sent to our server. The app does not use it any more.</p>
 <p data-s="svc-claude" data-host="api.anthropic.com"><strong>Anthropic</strong>, whose Claude answers Ask why, is asked by our server too, not by your device.</p>
 <p data-s="svc-protect">Firebase and Stripe work for us, and their terms bind them to protect your data at least as well as this page says. The other services get only what stands beside their names, and they follow their own privacy policies.</p>
 <p data-s="svc-none">There are no ads and no analytics in the app. It sets no cookies of its own and sends no notifications. We do not sell your data. The chess engine runs on your own device.</p>

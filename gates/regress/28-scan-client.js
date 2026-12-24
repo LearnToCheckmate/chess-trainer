@@ -41,7 +41,7 @@ L.run(async()=>{for(const geo of (process.env.CT_G28_GEOS||'kunal761,se').split(
   L.say(!!c0.cam&&!!c0.up&&c0.cam.h>=43.5&&c0.up.h>=43.5&&!c0.cam.dis&&!c0.up.dis,T+'TC-SC-001 Scan with camera and Upload a photo are on New game, '+(c0.cam&&c0.cam.h)+' and '+(c0.up&&c0.up.h)+' to a finger',c0);
   L.say(c0.files.length===2&&c0.files.every(f=>/image/.test(f.acc||'')),T+'TC-SC-002 each has its own picker of pictures',c0.files);
   L.say(c0.files.length===2&&c0.files[0].cap==='environment'&&!c0.files[1].cap,T+'TC-SC-003 the first asks for the camera, the second for the photos',c0.files);
-  L.say(!!c0.row&&c0.row.h>=21&&c0.text==='Reads screenshots, book diagrams and screens.'&&!c0.cut&&!c0.busy,T+'TC-SC-004 at rest the row under them is '+(c0.row&&c0.row.h)+' tall and says what can be read, in one line, not cut ("'+c0.text+'")',c0.row);
+  L.say(!!c0.row&&c0.row.h>=21&&c0.text==='Reads screenshots, diagrams and screens.'&&!c0.cut&&!c0.busy,T+'TC-SC-004 at rest the row under them is '+(c0.row&&c0.row.h)+' tall and says what can be read, in one line, not cut ("'+c0.text+'")',c0.row);
   // the reader's file on its way
   S.how='hold';S.then='refuse';await CAM.feed(b,pic);const c1=await CAM.until(b,4000,async()=>{const c=await card(b);return c.busy?c:null;})||await card(b);
   L.say(c1.busy&&c1.text==='Finding the board…',T+'TC-SC-008 while the reader\'s file is on its way the row turns its spinner and says "'+c1.text+'"',c1);
@@ -49,7 +49,7 @@ L.run(async()=>{for(const geo of (process.env.CT_G28_GEOS||'kunal761,se').split(
   L.say(!!c0.sheet&&!!c1.sheet&&c0.sheet.sh===c1.sheet.sh&&c0.sheet.h===c1.sheet.h,T+'TC-SC-011 the sheet is as tall as at rest ('+(c0.sheet&&c0.sheet.sh)+' and '+(c1.sheet&&c1.sheet.sh)+')',{rest:c0.sheet,busy:c1.sheet});
   L.say(!!c0.row&&!!c1.row&&c0.row.t===c1.row.t&&c0.row.h===c1.row.h,T+'TC-SC-012 and the row stands where it stood ('+(c0.row&&c0.row.t+', '+c0.row.h)+' and '+(c1.row&&c1.row.t+', '+c1.row.h)+')',{rest:c0.row,busy:c1.row});
   // it does not come
-  const NO='The board reader did not load. Check your connection and try again.';S.how='refuse';if(S.go)S.go();const said=async()=>await CAM.until(b,8000,async()=>{const c=await card(b);return !c.busy&&c.text!=='Reads screenshots, book diagrams and screens.'?c:null;})||await card(b);
+  const NO='The board reader did not load. Check your connection and try again.';S.how='refuse';if(S.go)S.go();const said=async()=>await CAM.until(b,8000,async()=>{const c=await card(b);return !c.busy&&c.text!=='Reads screenshots, diagrams and screens.'?c:null;})||await card(b);
   const c2=await said();L.say(S.asked===1&&c2.text===NO&&!c2.busy&&!c2.cam.dis&&!c2.up.dis,T+'TC-SC-060 refused, it says so in one sentence, the spinner is gone and both buttons are live ("'+c2.text+'")',c2);
   S.how='page';await CAM.feed(b,pic);await b.settle(150);const c3=await said();L.say(S.asked===2&&c3.text===NO&&!c3.busy,T+'TC-SC-061 an answer that is no reader is said the same way ("'+c3.text+'")',c3);
   S.how='pass';await CAM.feed(b,pic);const f=await CAM.found(b,15000);L.say(S.asked===3&&!!f&&!!f.find,T+'TC-SC-062 with the file there the same picture opens Find the board, without opening the app again ('+(f&&f.find?'"'+f.find.line+'"':JSON.stringify(f))+')',f&&f.said);

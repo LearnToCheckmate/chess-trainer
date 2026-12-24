@@ -62,8 +62,8 @@
     "to-what",
     "near-what",
     "call-what",
-    "ai-owner",
-    "ai-yours",
+    "photo-here",
+    "photo-none",
     "cnt-what",
     "pay-what"
    ]
@@ -293,7 +293,7 @@
     "near-why",
     "call-what",
     "call-why",
-    "ai-owner",
+    "photo-here",
     "cnt-why",
     "pay-why"
    ]
