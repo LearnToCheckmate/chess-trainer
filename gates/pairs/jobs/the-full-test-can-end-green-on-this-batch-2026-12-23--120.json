@@ -1,0 +1,30 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--120",
+ "about": "QA49 (batch 18, B17): gate 120 (the move's sentence on an upright phone: it is whole in the sheet under the board, at every one of the 85 plies of his game, at 375x761 and 375x730) had no proof job; its three control records are of 11 Nov and 3 Dec. The break is its last control made a patch: the sheet's sentence is held at 34 high, two lines, with its overflow hidden (the record 68517678 of 3 Dec: the sentence held at the band's fixed height - 'WHOLE at every ply' and 'fits its box' red at both sizes). The whole gate is graded. NOT COVERED: the record before it (the sentence not drawn in the sheet at all, where the DENOMINATOR goes red) has no break here; the short phone and the sideways one are gate 121's (its own job); a phone's speed; his look.",
+ "gate": "gates/regress/120-coach-sentence-fits-portrait.js",
+ "checks": [
+  "TC-R118b? "
+ ],
+ "situations": [
+  {
+   "name": "375x761",
+   "match": " 375x761: "
+  },
+  {
+   "name": "375x730",
+   "match": " 375x730: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sheets-sentence-is-held-at-two-lines",
+   "patch": "breaks/qa49-120-the-sheets-sentence-is-held-at-two-lines.diff",
+   "why": "the sentence in the sheet under the board is 34 high whatever it says, and what does not fit is cut with nothing to say so",
+   "mustFailIn": [
+    "375x761",
+    "375x730"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
