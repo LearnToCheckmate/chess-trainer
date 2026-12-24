@@ -40,8 +40,13 @@
 //  TC-LS18p a kept value of any other kind opens the lesson at its start, and nothing breaks
 // NOT COVERED: a real iPhone closing the app; the kept place on another device (it stays on this one, and the privacy page's list is as it was).
 // CELLS: CT_G479_CELLS=rule,list,list320,listside,listdesk,place,lines,odd picks cells (all by default).
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=72 red=29 scope=trial:db84f230ad25 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/lessons-keep-your-place-2026-12-23.json, break list-back-at-its-top: closing a lesson puts the list back at its top, as before this job, and marks no row - red: TC-LS18c, TC-LS18d, TC-LS18g, TC-LS18q; the real code (bundle 39506f5e5230) 72 of 72 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=72 red=9 scope=trial:9e84941053bf how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/lessons-keep-your-place-2026-12-23.json, break place-kept-for-the-sitting-only: the place is kept while the app is open and is gone once it is closed, so Continue after a restart opens the demo at its start - red: TC-LS18j, TC-LS18i, TC-LS18k, TC-LS18l, TC-LS18q, TC-LS18m; the real code (bundle 39506f5e5230) 72 of 72 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=72 red=2 scope=trial:0f7645f2c1c7 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/lessons-keep-your-place-2026-12-23.json, break other-line-with-the-lessons-own-words: one of a lesson's other lines comes back with the main line's notes, so the next right move is praised for something it does not do - red: TC-LS18k, TC-LS18q; the real code (bundle 39506f5e5230) 72 of 72 in the same run
 const fs=require('fs'),path=require('path');const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract');
 const CELLS=(process.env.CT_G479_CELLS||'rule,list,list320,listside,listdesk,place,lines,odd').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);const KEY='ct_lessonplace';
 const library=()=>{const w={};new Function('window',fs.readFileSync(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'),'utf8'))(w);const C=w.CTLESSONS||{};return [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);};
 

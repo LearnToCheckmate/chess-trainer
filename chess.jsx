@@ -396,6 +396,18 @@ const repCount=(hist,g)=>{const k=stageKey(g.board);return hist.filter(x=>x.turn
 const REP_WARN=' This position has come up before: a third time is a draw by repetition.',REP_DRAW=', and this position has now come up three times: a draw by repetition.';
 function stageKey(board){let k='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];k+=p?(p.c==='w'?p.t.toUpperCase():p.t):'.';}return k;}
 const mateLbl=(m)=>(Math.abs(m)<1?(m>0?'1-0':'0-1'):((m>0?'M':'-M')+Math.abs(m)));
+/* RV47 (batch 18; Desk 243 B, 21 Dec 2026: every score is written from White's side; the orchestrator's red of 23 Dec on his game k050, where the mistakes
+   drill's bar read -6.4 -> -9.9 with White winning): THE DRILL'S ADVANTAGE BAR IS WRITTEN FROM WHITE'S SIDE, as the Review bar is. e is a reading from
+   White's side (sfEval / sfDone: cp in hundredths of a pawn, or mate through mateW), or null while it is searched. drillBarVal: the pawns the fill is drawn
+   from (a mate is 10 for the side that mates); drillBarLbl: what is written - '+6.4', '-M3', and with the mate on the board '#' for White, '-#' for Black.
+   Until now both were counted from the side to move on the card (#547 item (111): 'the sign convention is the player's'), so on a card he played as Black
+   every number had the other sign. Pure, so gate 414 runs the shipped functions. */
+const drillBarVal=(e)=>e?(e.mate!=null?(e.mate>0?10:-10):e.cp/100):null;
+const drillBarLbl=(e)=>{if(!e)return '\u2026';if(e.mate!=null)return Math.abs(e.mate)<1?(e.mate>0?'#':'-#'):mateLbl(e.mate);const v=drillBarVal(e);return ((v>0)?'+':'')+Math.max(-9.9,Math.min(9.9,v)).toFixed(1);};
+/* RV47, the same rule in the Brilliant drill's play-on line: when his move off the line loses and the reply is no mate, the line names the reply and the
+   engine's score. It read '+2.3 for Black' (the replying side's own count) when he plays White; now the number is White's: '-2.3'. With White replying the
+   number already was White's and the words are unchanged. vMine: the score from HIS side in hundredths (pzPlayOn's res.mine.v), me: his colour. */
+const playOnRateTxt=(O,rs,vMine,me)=>{const w=(me==='w'?1:-1)*vMine;return O+' answers '+rs+', and the engine rates the position '+(w>=0?'+':'')+(w/100).toFixed(1)+(O==='White'?' for White':'')+'.';};
 const PST={
   p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
   n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
@@ -706,11 +718,31 @@ const ACCT_F='ct_acctfresh';
    ninth account followed on one phone and for two phones whose lists add up to more: the names in his own two boxes stay first, then every account he has not marked as someone else's,
    then the ones followed last (equal times: by name, so two phones choose alike). An account in the store but on no list goes before any of them. What is put out is marked as removed
    at the time it was followed: it stays away on every phone, and following it again brings it back.
-   who: {box: his own names, mine: ct_acctmine}. opt: {keep: the one being stored now, list: the list in use}. Answers the ones that go. */
-function acctsCut(ids,S,who,opt){if(!ids||ids.length<=ACCT_MAX)return [];const box=(who&&who.box)||[],mine=(who&&who.mine)||{},at=(id)=>(S&&S[id]&&+S[id][0])||0;
-  const rk=(id)=>(opt&&opt.keep===id)?-1:(opt&&opt.list&&opt.list.indexOf(id)<0)?3:box.indexOf(id)>=0?0:mine[id]===false?2:1;
+   who: {box: his own names, mine: ct_acctmine, asked: ct_acctasked, pend: the accounts whose question is still open on this phone}. opt: {keep: the one being stored now, list: the
+   list in use}. Answers the ones that go. */
+/* batch 18 AC18 (jobs/his-own-account-stays-in-the-list-on-both-phones-2026-12-23; the final read's ACCOUNT2-5, tried in node): HIS OWN ACCOUNT LEFT THE LIST ON BOTH PHONES. The cut knew two
+   kinds, marked as someone else's or not, so on a phone whose box holds a friend's name his own account stood with the friends he has not been asked about, and being followed first it
+   was the one put out - also when he had said it is his. The mark then took it off his other phone too, with its games, though its name stands in the box there. Three kinds now, as the
+   app's own acctRank has them, and one more rule:
+     - first stay the names in his own two boxes and any account a phone of his has brought back (below); then the accounts he has said are his (ct_acctasked holds his answer, it is not
+       marked as someone else's, and its question is not open on this phone); then the ones he has not been asked about; then the ones he marked as someone else's;
+     - A PHONE WHOSE OWN BOX HOLDS THE NAME KEEPS IT (acctsKeepOwn). When the marks say the count put it out on another phone (removed one after it was followed: the cut's own mark, never
+       a removal he made), and this phone still lists it, it is followed again here: its mark reads followed one after it was put out, which every phone ranks with the box names
+       (acctBack), so no phone puts it out again while another can go, and the two lists agree after one more pull each. Never more than ACCT_MAX are kept in this way. */
+const acctBack=(S,id)=>{const p=S&&S[id];return !!p&&(+p[1]||0)>0&&(+p[0]||0)===(+p[1]||0)+1;};
+/* AC18: the line that names what the count took off this phone's list names only the ones still off it: an account his other phone brought back is on the list again by the next pull. */
+const acctOutNames=(out,list)=>(Array.isArray(out)?out:[]).filter(id=>typeof id==='string'&&(Array.isArray(list)?list:[]).indexOf(id)<0);
+function acctsKeepOwn(S,who,held){const box=((who&&who.box)||[]).filter(id=>/^(cc|li):./.test(String(id||'')));const back=[];if(!S||!box.length||!Array.isArray(held))return back;
+  box.forEach(id=>{const p=S[id];if(!p||syncAlive(S,id)||held.indexOf(id)<0)return;const a=+p[0]||0,d=+p[1]||0;if(d!==a+1)return;   /* a removal he made himself stands */
+    if(Object.keys(S).filter(x=>syncAlive(S,x)&&(box.indexOf(x)>=0||acctBack(S,x))).length>=ACCT_MAX)return;
+    S[id]=[d+1,d];back.push(id);});
+  return back;}
+function acctsCut(ids,S,who,opt){if(!ids||ids.length<=ACCT_MAX)return [];const box=(who&&who.box)||[],mine=(who&&who.mine)||{},asked=(who&&who.asked)||{},pend=(who&&who.pend)||[],at=(id)=>(S&&S[id]&&+S[id][0])||0;
+  const rk=(id)=>(opt&&opt.keep===id)?-1:(opt&&opt.list&&opt.list.indexOf(id)<0)?4:(box.indexOf(id)>=0||acctBack(S,id))?0:mine[id]===false?3:(asked[id]&&pend.indexOf(id)<0)?1:2;
   return ids.slice().sort((a,b)=>rk(a)-rk(b)||at(b)-at(a)||(a<b?-1:a>b?1:0)).slice(ACCT_MAX);}
-const acctWho=()=>{let mine={};const nm=(k)=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};try{mine=JSON.parse(localStorage.getItem('ct_acctmine')||'{}')||{};}catch(e){}return {box:[acctId('cc',nm('ct_ccuser')),acctId('li',nm('ct_liuser'))],mine};};
+const acctWho=()=>{let mine={},asked={},pend=[];const nm=(k)=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};try{mine=JSON.parse(localStorage.getItem('ct_acctmine')||'{}')||{};}catch(e){}
+  try{asked=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};}catch(e){}try{const q=JSON.parse(localStorage.getItem('ct_acctask_pending')||'[]');if(Array.isArray(q))pend=q;}catch(e){}   /* AC18 */
+  return {box:[acctId('cc',nm('ct_ccuser')),acctId('li',nm('ct_liuser'))],mine,asked,pend};};
 const ACCT_AGAIN_MS=10*60*1000;   // an account the pull named and this phone could not fetch is asked for again after this long, not on every pull (a pull follows every change)
 function acctFreshLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_F)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
 function acctFreshMark(id,ok){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
@@ -973,6 +1005,7 @@ async function ctDeviceWipe(opts){opts=opts||{};
         does what the account does not keep (the background pass's estimates).
      2  WHAT ARRIVES IS PUT IN THE FORM THIS APP WRITES before it is merged and again after (syncForm), so the app never tidies, and never re-sends, what a pull brought.
      3  THE FOLLOWED ACCOUNTS ARE NEVER MORE THAN ACCT_MAX. The merged list is cut before anything is worked out from it, by one order on every phone (acctsCut), and what goes is marked.
+        His own stay first: the names in his boxes, then the accounts he has said are his, before any he has not been asked about; and a phone whose box holds a name keeps it (AC18).
      4  A VALUE TAKEN AWAY IS A CHANGE LIKE ANY OTHER, written as an empty text with a time; the later change stands. A synced key is never taken out of the store (removeItem).
      5  A LIST THAT EMPTIES IS A REMOVAL. A value or a list that could not be read at the start is set aside, and its time with it, so the account's copy is the one that counts.
      6  HIS LEVEL AND OPPONENT ARE NOT THE GAME'S. A pull changes what he set; a game, kept or on the board, keeps its own (gameLvl). The welcome's answer on a new phone is a guess: it
@@ -1116,6 +1149,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
       if(l&&typeof l==='object'&&x&&typeof x==='object'){const pa=Math.max(+l.practisedAt||0,+x.practisedAt||0);const mg=ct>lt?{...l,...x}:{...x,...l};if(pa)mg.practisedAt=pa;
         if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
+    if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
     if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
@@ -9372,7 +9406,7 @@ function AppMain(){
      them (AC12, acctsCut): acctOut names the ones that left this phone's list then, kept in ct_acctout until he has read it, and shown from the next time he opens Review. */
   const [acctFull,setAcctFull]=useState(null);
   const acctOutLoad=()=>{try{const a=JSON.parse(localStorage.getItem('ct_acctout')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}};
-  const [acctOut,setAcctOut]=useState(()=>acctOutLoad());
+  const [acctOutAll,setAcctOut]=useState(()=>acctOutLoad());const acctOut=acctOutNames(acctOutAll,ccAccts);   /* AC18: never one that is on the list again */
   const acctOutPut=(ids)=>{try{if(ids.length)localStorage.setItem('ct_acctout',JSON.stringify(ids));else localStorage.removeItem('ct_acctout');}catch(e){}};
   const acctNoRoom=(id,opt)=>{if(ACCT_UNREAD||(opt&&opt.sync))return false;const L=acctListed();if(L.length<ACCT_MAX||L.indexOf(id)>=0)return false;if(!opt||(!opt.quiet&&!opt.auto))setAcctFull(id);return true;};
   const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
@@ -13606,7 +13640,7 @@ function AppMain(){
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
   /* RV70: what the cut at eight took off this phone's list is told from what he removed himself by its mark: it left one millisecond after it was followed (AC12, syncMerge). */
   useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;
-    {const S=syncMetaLoad().s[ACCT_K]||{},out=(q.del||[]).filter(id=>{const p=S[id];return !!p&&+p[1]===(+p[0]||0)+1;});if(out.length)acctOutPut([...new Set([...acctOutLoad(),...out])]);}
+    {const S=syncMetaLoad().s[ACCT_K]||{},out=(q.del||[]).filter(id=>{const p=S[id];return !!p&&+p[1]===(+p[0]||0)+1;}),was=acctOutLoad(),now=[...new Set([...was,...out])].filter(id=>(q.add||[]).indexOf(id)<0);if(out.length||now.length!==was.length)acctOutPut(now);/* AC18: one that comes back is no longer named */}
     (q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
       try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
@@ -15868,7 +15902,7 @@ function AppMain(){
       if(rm){const rs=toSAN(ng,rm,applyMove(ng.board,rm)).replace(/[+#]$/,'');const after=makeMove(ng,rm);
         if(getStatus(after)==='checkmate')why=O+' mates with '+rs+'.';
         else if(res.mine.v<=-99000)why=O+' has a forced mate, starting '+rs+'.';
-        else why=O+' answers '+rs+', and the engine rates the position '+((-res.mine.v)>=0?'+':'')+((-res.mine.v)/100).toFixed(1)+' for '+O+'.';}}catch(e){why='';}
+        else why=playOnRateTxt(O,rs,res.mine.v,me);   /* RV47: the number from White's side (it was the replying side's: '+2.3 for Black') */}}catch(e){why='';}
     const gaveCheck=isInCheck(ng.board,ng.turn);let allChecks=true,n=0;for(let j=ii+1;j<c.plies.length;j+=2){n++;if(!/[+#]$/.test(c.plies[j].san))allChecks=false;}
     const must=(!gaveCheck&&n>=2&&allChecks)?' Every move here must be a check.':'';
     const lead=myNo+(gaveCheck?' loses.':' gives no check, and it loses.');
@@ -20890,19 +20924,23 @@ function AppMain(){
               (Kunal's pick 'Before and after', 19 Nov): still hidden while he thinks; after ANY move he plays on the card, right or wrong,
               it reads '<before> \u2192 <after>' from his side - the fill is the value after, and a dark tick marks where it was. Show move
               with no move played shows the card's single value, as before. Same box, same row, so nothing on the page moves. */}
-          {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _ps=(p.side==='b')?-1:1;
-            const _val=(e)=>e?(e.mate!=null?(e.mate*_ps>0?10:-10):_ps*e.cp/100):null;
-            const _lbl=(e)=>{if(!e)return '\u2026';if(e.mate!=null){const m=_ps*e.mate;return Math.abs(m)<1?(m>0?'#':'-#'):mateLbl(m);}const v=_val(e);return ((v>0)?'+':'')+Math.max(-9.9,Math.min(9.9,v)).toFixed(1);};
+          {/* RV47 (batch 18; Desk 243 B; the orchestrator's red on his game k050): the bar's NUMBERS are written from White's side, as every score in the
+              app is, and its light part is White's share, as on the Review bar - on White's end of the bar, which is the left with White at the bottom
+              of the board and the right with Black there (the bar's colours follow the board; Flip turns them, never a number). The tick and the
+              number keep their rule: the tick where the light part ended before his move, the number on the side that is ahead. WAS (#547 item (111),
+              #553): number and fill from the side to move on the card, so on a card he played as Black a won position for White read minus. */}
+          {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
+            const _val=drillBarVal,_lbl=drillBarLbl;
             const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
             const _cur=_two?_aE:_bE;const _v=_val(_cur),_vb=_val(_bE);
             const _t=_two?(_lbl(_bE)+' \u2192 '+_lbl(_aE)):_lbl(_bE);
             const _fr=(v)=>v==null?0.5:Math.max(0.03,Math.min(0.97,0.5+v/12));const fr=_fr(_v);
-            const _lt=(_v==null||_v>=0);
-            return(<div data-ct="drill-eval" aria-label={'Evaluation for you: '+(_two?(_lbl(_bE)+' before your move, '+_lbl(_aE)+' after it'):_t)} style={{flex:1,minWidth:_two?72:56 /* #553: the two values' chip is 66 at most ('-M10\u2192-M10' less so), so the counter beside it yields first */,height:17,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)'}}>
-              <div data-ct="drill-eval-fill" style={{position:'absolute',top:0,bottom:0,left:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
+            const _wAhead=(_v==null||_v>=0),_lt=(_wAhead===_wb);   /* RV47: the number sits on the side that is ahead, as the Review bar's does */
+            return(<div data-ct="drill-eval" aria-label={'Evaluation from White\'s side: '+(_two?(_lbl(_bE)+' before your move, '+_lbl(_aE)+' after it'):_t)} style={{flex:1,minWidth:_two?72:56 /* #553: the two values' chip is 66 at most ('-M10\u2192-M10' less so), so the counter beside it yields first */,height:17,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)'}}>
+              <div data-ct="drill-eval-fill" style={{position:'absolute',top:0,bottom:0,[_wb?'left':'right']:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
               <div style={{position:'absolute',top:0,bottom:0,left:'50%',width:1,background:'rgba(0,0,0,.35)'}}/>
-              {_two&&_vb!=null&&(<div data-ct="drill-eval-was" aria-hidden="true" style={{position:'absolute',top:0,bottom:0,left:'calc('+(_fr(_vb)*100)+'% - 1px)',width:2,background:'#e0a33a',zIndex:1}}/>)}
-              <div data-ct="drill-eval-num" style={_two?{position:'absolute',top:1,bottom:1,[_lt?'left':'right']:2 /* on the side the fill leaves clear when he is worse, as the single value does, so the fill still shows */,display:'flex',alignItems:'center',gap:1,whiteSpace:'nowrap',padding:'0 2px',borderRadius:4,background:'rgba(20,20,26,.82)',fontSize:12 /* HM1 (batch 17, B4), q23 part 2b: was 11; padding 2 and spacing -0.4 (were 3 and -0.2) give back what 12px takes, so the two values still fit the 72px bar at 320 wide and 125% text (gate 185 TC-R267e) */,letterSpacing:-0.4,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:'#f2f2f2',zIndex:2,pointerEvents:'none'}/* the two values sit on their own dark chip, so they read the same whatever the fill reaches under them */:{position:'absolute',top:0,bottom:0,[_lt?'left':'right']:6,display:'flex',alignItems:'center',fontSize:12,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:_lt?'#141414':'#f2f2f2',zIndex:2,pointerEvents:'none'}}>{_two?(<><span data-ct="drill-eval-before">{_lbl(_bE)}</span><span aria-hidden="true">{'\u2192'}</span><span data-ct="drill-eval-after">{_lbl(_aE)}</span></>):_t}</div>
+              {_two&&_vb!=null&&(<div data-ct="drill-eval-was" aria-hidden="true" style={{position:'absolute',top:0,bottom:0,[_wb?'left':'right']:'calc('+(_fr(_vb)*100)+'% - 1px)',width:2,background:'#e0a33a',zIndex:1}}/>)}
+              <div data-ct="drill-eval-num" style={_two?{position:'absolute',top:1,bottom:1,[_lt?'left':'right']:2 /* on the side that is ahead, as the single value is (RV47; was: the side the fill leaves clear when he is worse) */,display:'flex',alignItems:'center',gap:1,whiteSpace:'nowrap',padding:'0 2px',borderRadius:4,background:'rgba(20,20,26,.82)',fontSize:12 /* HM1 (batch 17, B4), q23 part 2b: was 11; padding 2 and spacing -0.4 (were 3 and -0.2) give back what 12px takes, so the two values still fit the 72px bar at 320 wide and 125% text (gate 185 TC-R267e) */,letterSpacing:-0.4,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:'#f2f2f2',zIndex:2,pointerEvents:'none'}/* the two values sit on their own dark chip, so they read the same whatever the fill reaches under them */:{position:'absolute',top:0,bottom:0,[_lt?'left':'right']:6,display:'flex',alignItems:'center',fontSize:12,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',color:_wAhead?'#141414':'#f2f2f2' /* RV47: dark on White's light part, light on Black's dark part */,zIndex:2,pointerEvents:'none'}}>{_two?(<><span data-ct="drill-eval-before">{_lbl(_bE)}</span><span aria-hidden="true">{'\u2192'}</span><span data-ct="drill-eval-after">{_lbl(_aE)}</span></>):_t}</div>
             </div>);})();
           /* #550 item (22), jobs/the-brilliant-moves-drill-jumps-to-a-number-from-its-counter-2026-11-11 (Kunal, 11 Nov: "a way to jump to a
               specific number so we don't have to hit next next next 50 times"): in a drill of two or more cards the counter is a button that
