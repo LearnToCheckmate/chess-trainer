@@ -6688,6 +6688,17 @@ libFill();   /* a page that ran lessons.js before the app (an older index.html, 
    A LIB index is still what names a lesson to the app (ct_lastlesson is one) and progress is kept by the lesson's name, so nothing stored moves.
    Gate 456. */
 const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgames':'openings';
+/* batch 18 HM22 (jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23, the second app audit's B2-10): THE COACH PICKS BY LEVEL, IN TEACHING ORDER. His pick was the day's turn
+   in a list of every lesson of a group, so on 7 January a beginner was offered Bishop & Knight Mate, "the hardest basic checkmate" by its own card. Each level has a short list, the auditor's
+   three, and the pick is its first lesson not learned yet (every line of it, as his plan counts). With the list done it goes on with the next level's, then with the ones before, then with the
+   library in its own order; with everything learned there is no pick. */
+const COACH_PICKS=[{to:1000,l:['Back-Rank Mate','Queen Mate: the Box Method','Two-Rook Checkmate','King & Rook Mate','Square of the Pawn']},
+  {to:1500,l:['Italian Game','London System',"Queen's Gambit",'Caro-Kann Defense','Scandinavian Defense']},{to:Infinity,l:['Scotch Gambit','Evans Gambit','Smith-Morra Gambit','Fried Liver Attack','Marshall Attack']}];
+function coachPickOf(lib,elo,learned){const k=Math.max(0,COACH_PICKS.findIndex(x=>elo<x.to)),names=[].concat(...COACH_PICKS.slice(k).concat(COACH_PICKS.slice(0,k).reverse()).map(x=>x.l));
+  for(const n of names){const i=lib.findIndex(o=>o&&o.name===n);if(i>=0&&!learned(lib[i]))return {idx:i,name:n};}
+  const i=lib.findIndex(o=>o&&!learned(o));return i<0?null:{idx:i,name:lib[i].name};}
+/* HM22 (B2-11): what he gets when he leaves his plan's lessons to the app: sound openings, the five of the middle list first (it was three gambits in five, the Stafford trap among them) */
+const COACH_SOUND=COACH_PICKS[1].l.concat(['Ruy L\u00f3pez (Spanish)','Scotch Game','French Defense','Slav Defense','Four Knights Game',"Queen's Gambit Declined","King's Indian Defense",'Vienna Game','English Opening','Sicilian Defense']);
 const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
 /* batch 18 LS38 (jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23; the second app audit's B2-15): THE ENDGAMES GO FROM EASY TO HARD, in three sections, each
    lesson by its name. They stood in the order they were added: Two Bishops Mate (12 moves, very rare) was the fourth and Back-Rank Mate, which its own card calls the most common mate
@@ -9623,7 +9634,7 @@ function AppMain(){
   useState(()=>{try{localStorage.removeItem('ct_pro');localStorage.removeItem('ct_protest');}catch(e){}return 0;});
   const COACH_FREE_LOOKS=3;
   const COACH_PILL={display:'inline-block',flexShrink:0,borderRadius:999,border:'1.5px solid #c9a24c',background:'rgba(240,212,138,.1)',color:'#f0d48a',fontWeight:800,whiteSpace:'nowrap'};   // batch 18 HM10 (his pick B on question 255): the gold pill that says Free look 2 of 3, and PRO on Home's coach line once they are used
-  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at the Coach. It is part of Pro','. Unlock Pro to keep your coach.');   // batch 18 AC8: why the Coach's lock opened the Account sheet
+  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at your coach\u2019s plan. It is part of Pro','. Unlock Pro to keep your coach.')+' Coach mode in New game and your reviews stay free.';   // batch 18 AC8: why the Coach's lock opened the Account sheet; HM22 (B4-09): and what it does not lock
   const [coachFree,setCoachFree]=useState(()=>{try{return parseInt(localStorage.getItem('ct_coachfree')||'0',10)||0;}catch{return COACH_FREE_LOOKS;}});
   const [subPro,setSubPro]=useState(false);   // real Pro entitlement from Stripe (firestore-stripe-payments extension)
   /* batch 18 HM10: subPro is false until the account has answered (the sign-in, then the subscription and the owner grant one after the other - a second or two at every
@@ -17139,14 +17150,19 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='['+APP_SET.name+' feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];return {idx:pick.i,name:pick.o.name};},[myElo,libReady]);
+  const _coachRec=useMemo(()=>coachPickOf(LIB,myElo,o=>lessonStats(o).coverage),[myElo,libReady,learnProg]);   /* HM22 */
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
      jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23): it read no lesson at all while it started one (openIdxRef, see selectOpening), so a
      Black opening never got White's first move and a second line threw; and it did not go to the lessons, so from a game, a puzzle or a review the
      lesson was not on the screen and its board took the place of the game's. */
-  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+  /* HM22 (B2-11): WHAT THE PLAN'S BUTTON DOES NEXT FOR A LESSON: the first of its lines not learned yet, its own line first. A line he has never had open shows its moves before they are asked for
+     (Learn: it tested him at once, and on move 4 of the Evans Gambit a normal 4.d3 was not the lesson's move); one he has seen is practised at once, and so is a lesson that is learned, on its
+     way to Mastered (Practice). Opened: the lesson's place on this phone (LS18), a side line's first card (LS37). */
+  const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
+  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+    if(st.learn){if(st.v)pickVariation(st.v);return;}
     let line=op.line,label=op.name;
-    if(lineDays(op.name).length>=1){const v=(op.vars||[]).find(vv=>lineDays(op.name+'§'+vv.name).length<1);if(v){pickVariation(v);line=v.line;label=op.name+' → '+v.name;}}
+    if(st.v){pickVariation(st.v);line=st.v.line;label=op.name+' → '+st.v.name;}
     setShowHint(false);setRevealHint(false);showHintRef.current=false;startPractice(line,label);};
   const coachPlan=()=>{
     const goPz=()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');};
@@ -19265,7 +19281,7 @@ function AppMain(){
                 const slateFull=tIdx.length>=SLATE;
                 const tierReady=slateFull&&learnedInSlate>=SLATE;
                 const refillIn=Math.max(1,Math.ceil((432000000-(Date.now()-(coachTier.swapAt||0)))/86400000));
-                const learnedTot=elig.filter(x=>covOf(x.o.name)).length, mastTot=elig.filter(x=>lnOf(x.o.name).mastered).length, bankedToday=tIdx.filter(i=>linesOf(LIB[i]).some(l=>lineDays(l.key).indexOf(_today)>=0)).length;
+                const mastTot=elig.filter(x=>lnOf(x.o.name).mastered).length, lnAll=tIdx.reduce((n,i)=>n+lnOf(LIB[i].name).lines,0), lnDone=tIdx.reduce((n,i)=>n+lnOf(LIB[i].name).linesLearned,0);   /* HM22: the lines of his lessons, which are what the rule counts; 'done today' stood here and read 5 where one lesson of five was learned */
                 const chip=(on,lab,fn)=>(<button key={lab} onClick={fn} style={{minHeight:ACT_H,padding:'0 11px',borderRadius:22,border:on?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.2)',background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',color:on?'var(--ac2)':'rgba(255,255,255,.75)',fontWeight:800,fontSize:'clamp(13.5px,2.3vw,13.5px)',cursor:'pointer'}}>{lab}</button>);
                 const f0=x=>{const f=x.o.line&&x.o.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
                 const styleOf=x=>groupOf(x.o.cat)==='gambits'?payoffOf(x.o):'solid';
@@ -19278,19 +19294,16 @@ function AppMain(){
                   const tries=[{side:1,kind:1,fm:1,style:1},{side:1,kind:1,fm:1},{side:1,kind:1,style:1},{side:1,kind:1},{side:1},{}];const seen=new Set(coachTargets);const picks=[];
                   for(const k of tries){const lvl=elig.filter(y=>addable(y)&&match(y,k));for(const x of lvl){if(!seen.has(x.o.name)){seen.add(x.o.name);picks.push(x.o.name);if(picks.length>=need)break;}}if(picks.length>=need)break;}
                   setCoachTargets(t=>[...t,...picks].slice(0,SLATE));setCoachChooserOpen(false);};
-                const CURATED=["Italian Game","Evans Gambit","Caro-Kann Defense","Smith-Morra Gambit","London System","Stafford Gambit: Mating Trap","King's Indian Defense","Danish Gambit","Scholar's Mate","Englund Gambit: Rosen Trap"];
                 const autoPick=()=>{const need=SLATE-tIdx.length;if(need<=0){setCoachChooserOpen(false);return;}
-                  const pool=elig.filter(addable);const rank=x=>{const k=CURATED.indexOf(x.o.name);return k<0?100+x.i:k;};
-                  const sorted=pool.slice().sort((p,q)=>rank(p)-rank(q));
-                  const picks=[];const want=['gambits','openings'];let wi=0;
-                  while(picks.length<need&&sorted.length){let ix=sorted.findIndex(x=>groupOf(x.o.cat)===want[wi%2]);if(ix<0)ix=0;picks.push(sorted.splice(ix,1)[0].o.name);wi++;}
+                  const rank=x=>{const k=COACH_SOUND.indexOf(x.o.name);return k>=0?k:(groupOf(x.o.cat)==='openings'?1000:2000)+x.i;};   /* HM22: the sound ones first, then the other openings, gambits last */
+                  const picks=elig.filter(addable).sort((p,q)=>rank(p)-rank(q)).slice(0,need).map(x=>x.o.name);
                   setCoachTargets(t=>[...t,...picks].slice(0,SLATE));setCoachChooserOpen(false);};
                 return(<>
                 <button onClick={()=>setCoachPlanOpen(v=>!v)} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'12px 13px',background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left'}}>
                   <span style={{flexShrink:0,fontSize:20,lineHeight:1}}>📋</span>
                   <span style={{flex:1,minWidth:0}}>
                     <span style={{display:'block',fontSize:'clamp(14px,3vw,15px)',fontWeight:800,color:'var(--ac2)',letterSpacing:.4,textTransform:'uppercase'}}>Mastery plan · Level {(coachTier.cleared||0)+1}</span>
-                    <span style={{display:'block',fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.55)',marginTop:1}}>{tIdx.length===0?'Open it and pick '+SLATE+' lessons you want to learn.':(learnedInSlate+'/'+SLATE+' learned at this level · '+bankedToday+' done today · '+mastTot+' mastered overall')}</span>
+                    <span style={{display:'block',fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.55)',marginTop:1}}>{tIdx.length===0?'Open it and pick '+SLATE+' lessons you want to learn.':(learnedInSlate+'/'+SLATE+' learned at this level · '+lnDone+' of '+lnAll+(lnAll===1?' line':' lines')+' · '+mastTot+' mastered overall')}</span>
                   </span>
                   <span style={{flexShrink:0,fontSize:17,color:'var(--ac2)',transform:coachPlanOpen?'rotate(90deg)':'none',transition:'transform .15s'}}>›</span>
                 </button>
@@ -19303,9 +19316,9 @@ function AppMain(){
                 </div>}
                 {tIdx.length>0&&<div style={{display:'flex',flexDirection:'column',gap:7,marginBottom:10}}>{tIdx.map(i=>{const op=LIB[i];const _ls=lnOf(op.name);const n=_ls.unionDays;const m=_ls.mastered;const learned=_ls.coverage;const done=linesOf(op).some(l=>lineDays(l.key).indexOf(_today)>=0);return(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:9,background:'rgba(0,0,0,.18)',border:'1px solid '+(learned?'rgba(108,199,138,.35)':'rgba(255,255,255,.1)'),borderRadius:10,padding:'3px 10px',minHeight:52,boxSizing:'border-box' /* batch 18 LY24's third part: the plan's buttons are 44 (Run was 51x28, the swap 32x32); the padding gives the height back, so a row is 52 where it was 51, and the name wraps instead of being cut by the wider swap */}}>
-                    <span style={{flexShrink:0,fontSize:15,width:20,textAlign:'center'}}>{m?'⭐':done?'✅':learned?'✓':'▫️'}</span>
-                    <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#fff',lineHeight:1.2,overflowWrap:'anywhere'}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.1vw,12.5px)',color:m?'#f0c24d':learned?'#6cc78a':'rgba(255,255,255,.5)'}}>{m?'Mastered':learned?('Learned · '+n+'/'+LEARN_GOAL+(done?' · done today':'')):(_ls.lines>1?(_ls.linesLearned+'/'+_ls.lines+' lines learned'+(done?' · done today':'')):'Not learned yet')}</span></span>
-                    {!m&&!done&&<button onClick={()=>coachRun(i)} style={{flexShrink:0,minHeight:ACT_H,padding:vp.w<360?'0 8px':'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.4vw,14px)',cursor:'pointer'}}>Practice{/* #553 card 90: no play sign; HM21: it said Run */}</button>}
+                    <span style={{flexShrink:0,fontSize:15,width:20,textAlign:'center'}}>{m?'⭐':!learned?'▫️':done?'✅':'✓' /* HM22: a tick is for a lesson that is learned; one with lines left had the green one all day */}</span>
+                    <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#fff',lineHeight:1.2,overflowWrap:'anywhere'}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.1vw,12.5px)',color:m?'#f0c24d':learned?'#6cc78a':'rgba(255,255,255,.5)'}}>{m?'Mastered':learned?('Learned · '+n+'/'+LEARN_GOAL+' clean runs'+(done?' · done today':'')):_ls.linesLearned>0?(_ls.linesLearned+' of '+_ls.lines+' lines learned'):('Not learned yet'+(_ls.lines>1?' · '+_ls.lines+' lines':''))}</span></span>
+                    {!m&&!(learned&&done) /* HM22: it stays while lines are left, also after one of them today */&&<button onClick={()=>coachRun(i)} style={{flexShrink:0,minHeight:ACT_H,padding:vp.w<360?'0 8px':'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.4vw,14px)',cursor:'pointer'}}>{planStep(op).learn?'Learn':'Practice'}{/* #553 card 90: no play sign; HM21: it said Run; HM22: see planStep */}</button>}
                     {!learned&&<button onClick={()=>swapOut(op.name)} disabled={(coachTier.swapsLeft||0)<=0} title={(coachTier.swapsLeft||0)>0?'Swap (uses 1 swap)':('No swaps left · refills in about '+refillIn+(refillIn===1?' day':' days'))} style={{flexShrink:0,width:ACT_H,height:ACT_H,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:(coachTier.swapsLeft||0)>0?'rgba(255,255,255,.6)':'rgba(255,255,255,.22)',cursor:(coachTier.swapsLeft||0)>0?'pointer':'default',fontSize:18,lineHeight:1,padding:0}}>⇄</button>}
                   </div>);})}</div>}
                 {!slateFull&&Array.from({length:SLATE-tIdx.length}).map((_,k)=>(<div key={'e'+k} style={{display:'flex',alignItems:'center',gap:9,border:'1px dashed rgba(255,255,255,.22)',borderRadius:10,padding:'9px 10px',marginBottom:7,color:'rgba(255,255,255,.62)',fontSize:'clamp(14px,2.5vw,14px)'}}><span style={{fontSize:14}}>＋</span>Empty: pick a lesson below, or answer the questions</div>))}
@@ -19735,6 +19748,8 @@ function AppMain(){
               <span style={{minWidth:0,whiteSpace:_sdC?'normal':'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Coach mode</span>
               <span data-ct="setup-coach-state" style={{flexShrink:0,minWidth:44,textAlign:'center',padding:'4px 10px',borderRadius:999,fontSize:13,fontWeight:800,background:coachWant?'var(--acf)':'rgba(255,255,255,.1)',color:coachWant?'var(--acInk,#0b0d10)':'rgba(255,255,255,.7)'}}>{coachWant?'On':'Off'}</span>
             </button>
+            {/* HM22 (B4-09): what it does, in one line, where the sheet has the room for it: a short phone and a phone held sideways have not, and there the switch's spoken name says it */}
+            {!_setSd&&!_tight&&vp.h-(_canResume?52:0)>=680&&<FitLine ct="setup-coach-line" long="Notes, hints and a look at the best move while you play." short="Notes, hints and the best move while you play" w={vp.w} style={{marginTop:4,padding:'0 2px',fontSize:13,lineHeight:1.3,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}/>}
           </div>)}
 
           {/* #400, R-OC-1 (build-spec-online-clocks): this row used to be hidden from an online game by an
