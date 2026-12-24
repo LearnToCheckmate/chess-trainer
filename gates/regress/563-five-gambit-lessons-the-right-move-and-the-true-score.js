@@ -90,7 +90,7 @@ const SAID=[
   ['Rousseau Gambit','Popular mistake (4.Nc3)',14,/Black is clearly better/,[null],-3,-1],
   ['Rousseau Gambit',"Stockfish's best (4.d4)",'card',/a pawn up, but your king is still in the middle, and that counts for more: White is better/,[null],0.5,3],   // the second reader's words (B8, 24 Dec): 'a pawn up' and 'about a pawn better' in one breath read as a contradiction
   ['Rousseau Gambit',"Stockfish's best (4.d4)",'plan',/you're a pawn up, but White is better/,[null],0.5,3],
-  ['Rousseau Gambit',"Stockfish's best (4.d4)",16,/Black is a pawn up, but he cannot castle short, and White is better/,[null],0.5,3],
+  ['Rousseau Gambit',"Stockfish's best (4.d4)",16,/Black is a pawn up but cannot castle short, and White is better/,[null],0.5,3],
   ['Rousseau Gambit','Solid best (4.d3)','card',/White is about a pawn better/,[null],1,1],
   ['Rousseau Gambit','Solid best (4.d3)','plan',/White is about a pawn better/,[null],1,1],
   ['Rousseau Gambit','Solid best (4.d3)',12,/White is about a pawn better/,[null],1,1],
