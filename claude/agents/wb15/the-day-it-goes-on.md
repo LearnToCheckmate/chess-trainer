@@ -40,7 +40,7 @@ Not urgent, but on the list of that day:
 | what | what happens | where it was found |
 |---|---|---|
 | GitHub's page of this repository | goes down at once (free plan). The small repository takes over; step 8 has the look and the way back | GitHub, "What is GitHub Pages", "Setting repository visibility" |
-| GitHub's machines | free for a public repository. Private: 12 dollars' worth a month for free, about 2,000 minutes on Linux (the Android test build) or about 190 on a Mac (the iPhone test build). With no card on file they then stop, they do not charge | GitHub, "GitHub Actions" billing and "Actions runner pricing", read in source 24 Dec 2026 |
+| GitHub's machines | free for an open repository. Private: 12 dollars' worth a month for free, about 2,000 minutes on Linux (the Android test build) or about 190 on a Mac (the iPhone test build). With no card on file they then stop, they do not charge | GitHub, "GitHub Actions" billing and "Actions runner pricing", read in source 24 Dec 2026 |
 | links to commits and files in our records | open for him and Claude, signed in; a 404 for everybody else. Only `claude/agents/PROVENANCE-486.md` and the logs have any | search of the tree |
 | THE PAGES MADE FOR HIM: `host/steps.html`, `android/steps.html`, `ios/steps.html`, `ios/apple-rules.html`, `store/forms/index.html`, `store/texts/index.html`, `store/pages/index.html`, `chess-tracker.html`, three pages of drawings in `claude/agents/shots` | they open today at the app's address, because the whole repository is served there. After step 8 nowhere. Put up what he still needs as a page of his own BEFORE it, this page of steps first: it has the way back on it | every page of the tree that is not in the folder |
 | the page for the stores' reviewers, `store/forms/reviewers.html` with seven pictures | GOES ON: the notes for the reviewers give its address, so it is in the folder, and in the small repository too. It was not, until this list was made | the addresses in `store/forms/answers.json` |
@@ -52,12 +52,13 @@ Not urgent, but on the list of that day:
 
 STILL OPEN, not this job's: Classic's drawings stand under the GPL on our licenses page until LY41's twelve pages are read (`claude/agents/LY41-557.md`). With the code closed that answer matters more than before.
 
-## Where our words said that everybody can read the code
+## Where our words said that the code is open to all
 
 Mended with words that are true on both days: `android/.gitignore`, `ios/.gitignore`, `android/steps.html.tpl` (steps 6 and 8), `ios/steps.html.tpl` (steps 7 and 8), `store/forms/answers.json` and `check.js`,
-`functions/index.js` (four remarks), `gates/trouble-spots.js`, gate 589's header, `claude/agents/DR12-trouble-spots-557.md`, `claude/agents/LS40-557.md`, `claude/agents/wb-b15/forms.py`. Behind the switch: the
+`functions/index.js` (four remarks), `gates/trouble-spots.js`, gate 589's header, `claude/agents/DR12-trouble-spots-557.md`, `claude/agents/LS40-557.md`, `claude/agents/wb-b15/forms.py`; and, come in from other jobs of this batch, twenty lines in the records of BR8, BR11, BR14, DR17, RV3 and RV66, in gate 605 and in
+`gates/audit/cited-not-run.sh`. Behind the switch: the
 privacy page's line on who serves the app (`servedBy` in `gates/app-settings.js`). Left alone, because they are the days as they were: RUN-LOG, FEEDBACK-INBOX, DECISIONS-LOG, HANDOFF, CLAUDE.md, the
-backlog, the process log, the gate logs. `telemetry/README.md` says that a public repository would publish the reports: true on both days, about another repository.
+backlog, the process log, the gate logs. `telemetry/README.md` says that an open repository would publish the reports: true on both days, about another repository.
 
 ## What the app needs of a host, and where it comes from
 

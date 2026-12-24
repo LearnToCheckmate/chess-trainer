@@ -1,5 +1,5 @@
 'use strict';
-// THE 42 REVIEWED GAMES GO BY NUMBER IN THIS PUBLIC REPOSITORY: "7" is the 7th of them in the order of their chess.com numbers, sorted as text. Who
+// THE 42 REVIEWED GAMES GO BY NUMBER IN THIS REPOSITORY: "7" is the 7th of them in the order of their chess.com numbers, sorted as text. Who
 // played it and when is not here. The list that turns a number back into a game is the tracker's (collection docs, his 42 saved reviews
 // of 2026-11-10, saved as reviews.json in the folder BR11_DATA names), so a script that has the games reads the kept numbers as before, and nobody else can.
 // use: const IDS=require('./ids.js')(DATA);   IDS.idOf('7') -> chess.com's number;   IDS.noOf(<chess.com's number>) -> '7'
