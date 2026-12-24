@@ -21,7 +21,7 @@
 //    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license or under none that can be named (so not Merida: question 310), each is named with its license, its maker and its source, the privacy page's
 //             Credits names each maker, and no maker's file is in the repository.
 //    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
-//    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side; corners 2.5 hundredths off are put right; a picture with no board
+//    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side, also with a shadow and a glare across it; corners 2.5 hundredths off are put right; a picture with no board
 //             is said to have none.
 //  W (plain Node, sw.js through gates/drive/worker.js; CT_SW names another copy)
 //    TC-SC5f  the reader's file is asked for neither at the install nor behind it; once the page has asked for it, it is kept, and it is there with no network.
@@ -99,6 +99,8 @@ function R(){
   // TC-SC5e: the finder and the frame, on squares drawn by arithmetic
   const q=[[92,70],[548,96],[520,498],[64,452]],S=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),pic=drawn(620,560,q),far=c=>Math.max(...c.map((p,i)=>Math.hypot(p[0]-q[i][0],p[1]-q[i][1])))/S*100;const f=X.find(pic,620,560);
   L.say(f.found===true&&far(f.corners)<=1.5,'TC-SC5e a board at a slant is found, its corners '+(f.found?far(f.corners).toFixed(2):'NOT FOUND')+' hundredths of its side off at most (1.5)',f.corners);
+  const lit=new Float32Array(pic.length);for(let y=0;y<560;y++)for(let x=0;x<620;x++){const d=Math.hypot(x-250,y-330);lit[y*620+x]=Math.min(255,pic[y*620+x]*(x+y*0.6<430?1:0.3)+130*Math.exp(-d*d/33800));}const fl=X.find(lit,620,560);
+  L.say(fl.found===true&&far(fl.corners)<=1.5,'TC-SC5e the same board with a shadow over half of it and a lamp\'s glare in its middle is found too, '+(fl.found?far(fl.corners).toFixed(2):'NOT FOUND')+' hundredths off at most (1.5)',{found:fl.found,score:fl.score,inside:fl.inside});
   const rough=[[q[0][0]+10,q[0][1]-8],[q[1][0]-9,q[1][1]+10],[q[2][0]+8,q[2][1]+9],[q[3][0]-11,q[3][1]-6]],r=X.refine(pic,620,560,rough);
   L.say(far(rough)>2&&far(r)<=0.6,'TC-SC5e corners set '+far(rough).toFixed(2)+' hundredths off are put right by the squares themselves, to '+far(r).toFixed(2)+' (0.6)',r);
   const cloud=new Float32Array(620*560);for(let y=0;y<560;y++)for(let x=0;x<620;x++)cloud[y*620+x]=128+60*Math.sin(x/71)*Math.cos(y/57)+30*Math.sin((x+y)/39);const n=X.find(cloud,620,560),nr=X.refine(cloud,620,560,q);
