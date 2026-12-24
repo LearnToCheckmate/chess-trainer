@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15362,7 +15362,7 @@
+@@ -15914,7 +15914,7 @@
    const runGive=(r0)=>{if(r0.over){runEnd(r0);return;}const now=Date.now(),day=dayNo(now);let S=runSeenRef.current;if(!S){try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}}
      S=runSeenTidy(S,day);const p=(r0.list&&PZ[pzIx(r0.list[r0.ids.length])])||runPick(r0,S,day,Math.random());
      if(!r0.demo){S[p.id]=day;runSeenRef.current=S;try{localStorage.setItem(RUN_SEEN,JSON.stringify(S));}catch(e){}}

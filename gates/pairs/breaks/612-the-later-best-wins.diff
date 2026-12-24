@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1277,7 +1277,7 @@
+@@ -1278,7 +1278,7 @@
       went back to where it was on the other phone when that one practised another */
    if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v)=>k==='ct_train'?+(v&&v.last)||0:+v||0,a=at(lo[x]),b=at(co[x]);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
      const s=JSON.stringify(o);return s===lv?null:s;}

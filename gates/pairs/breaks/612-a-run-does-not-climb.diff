@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7875,8 +7875,8 @@
+@@ -7985,8 +7985,8 @@
    return s;}
  // the puzzle to show next. seen: {id: the day it was last shown}, today: the day's number (dayNo), rnd: a number from 0 to under 1
  function runPick(r,seen,today,rnd){
