@@ -127,7 +127,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>Only while Play nearby is on, and only to about 11 km.</p></section>
 <section class="rule"><h3><b>5.2</b> Only what you may use</h3>
 <p class="small">Apple asks: You need the right to everything in the app.</p>
-<p>The chess engine is Stockfish, free under the GPL version 3. Four styles of pieces, the flags and three small parts of the program are other people's too, all free to use. The privacy page names the engine's and the pieces' makers. The Licenses page has every licence word for word, inside the app.</p></section>
+<p>The chess engine is Stockfish, free under the GPL version 3. Three styles of pieces, the flags and three small parts of the program are other people's too, all free to use. The privacy page names the engine's and the pieces' makers. The Licenses page has every licence word for word, inside the app.</p></section>
 
 <h2>Where this comes from</h2>
 <ul class="src small">
