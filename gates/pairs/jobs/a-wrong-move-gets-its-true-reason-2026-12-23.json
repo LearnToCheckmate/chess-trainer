@@ -3,7 +3,7 @@
  "about": "PZ22 (#557, batch 18 B4; the second app audit's B3-03, B3-04 and B3-10). Gate 550. In node: the line after the three wrong moves a player would most naturally try in each of the 890 puzzles, judged by the gate's own reading of the board and by the engine's recorded scores (gates/fixtures/550-natural-wrong-moves.json); the audit's 14 examples; every wrong move of the Tactics cards. On the screen, at 375x761 and 320x568: five puzzles with the wrong move played, the line as it is drawn, the second try, and every line wrapped at the bubble's own width. NOT COVERED: whether the reason given is the best one, the lessons' line on a screen.",
  "gate": "gates/regress/550-a-wrong-move-gets-its-true-reason.js",
  "checks": [
-  "TC-PZ22[a-n] "
+  "TC-PZ22[a-p] "
  ],
  "build": "auto",
  "situations": [
@@ -42,6 +42,10 @@
   {
    "name": "the-audits-examples",
    "match": "^TC-PZ22j "
+  },
+  {
+   "name": "what-he-wins-back",
+   "match": "^TC-PZ22[op] "
   },
   {
    "name": "tactics",
@@ -110,6 +114,22 @@
    "why": "an even trade is said and the engine is not asked what comes after it: 1.Rxd1 on g585 stays 'only trades rooks' though it loses 5.85 pawns (the second reader's one false line of 39)",
    "mustFailIn": [
     "on-the-screen"
+   ]
+  },
+  {
+   "name": "what-he-wins-back-elsewhere-is-forgotten",
+   "patch": "breaks/g550-what-he-wins-back-elsewhere-is-forgotten.diff",
+   "why": "the loss is counted on one square again: 'Bxa6 hangs the bishop (bxa6)' stands where Rxc6 takes the knight that pawn guarded, and the engine's reply is said to win what he takes back (the final read, puzzles-tactics-2)",
+   "mustFailIn": [
+    "what-he-wins-back"
+   ]
+  },
+  {
+   "name": "a-new-queen-is-a-queen-lost",
+   "patch": "breaks/g550-a-new-queen-is-a-queen-lost.diff",
+   "why": "a pawn that becomes a queen and is taken 'hangs the queen', though a pawn is lost (puzzles 514, 596 and 851)",
+   "mustFailIn": [
+    "what-he-wins-back"
    ]
   }
  ],

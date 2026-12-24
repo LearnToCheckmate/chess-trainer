@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2623,7 +2623,7 @@
+   const go=(g,seen,d)=>{for(const m of getLegal(g)){if(++work>900)return false;const n1=makeMove(g,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>3)continue;const at=seen.concat(key(g));
+       if(rs.every(r=>{const n=makeMove(n1,r);return at.includes(key(n))||(d>0&&go(n,at,d-1));}))return true;}return false;};
+   return go(g3,[],3);}
+-function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
++function _backFor(p0,g2,c,V0,took){try{return {v:0,t:null};const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
+     if(_drawByChecks(g3))return {v:99,t:null,off:true};
+     if(el<=back||!(real<1||real<=V0-2.5))return {v:back,t:null};
+     const w=me==='w'?1:-1,D=(minimax(g3,2,-Infinity,Infinity,me==='w')-evaluate(g3.board))*w/100;if(D<el-1.2)return {v:back,t:null};

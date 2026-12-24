@@ -20,6 +20,10 @@
 //   h  what the second try says stands on the board ('misses their queen on f6': their queen stands there, and the answer takes it there)
 //   i  every line is read: the judge knows each form, and a wording it cannot read is red
 //   j  the audit's own examples, by position: what each said and must not say again
+//   o  (the final read of batch 18, puzzles-tactics-2) no man is called lost that he wins back at once on another square, or by a check that forks, or in a draw by checks without end; and a pawn that has
+//      just become a queen is called the pawn it was. The reader's own finds by position, at the first move and at later ones, each with the line it must have; over the whole record no man is called lost that
+//      the count and the engine's own score after the capture both say he wins back; and at every later move of every puzzle, his captures and checks, by the count and gates/fixtures/550-later-moves.json (the
+//      engine's score after each capture the count is in doubt about)
 //   k  the same reading in the mistakes drill, in Tactics and in the lessons: over every wrong move of the Tactics cards no trade is a loss and no capture named allows mate
 //   l  every line of arms a to i is one line or two in the white bubble at his size, at the text sizes and widths the bubble really draws
 //   m  the app says it: puzzles of each kind, the wrong move played on the board, and the line on the screen
@@ -45,11 +49,28 @@ const mateIn1=(g)=>E.getLegal(g).some(m=>E.getStatus(E.makeMove(g,m))==='checkma
 // THE LINE AS THE APP MAKES IT, in the app's order (doMove): the board's reason; the engine's reply; and where that names nothing but itself and the standing, what the move let go
 function first(p,g,w,b){const m=E.uciToMove(g,w.m),ng=E.makeMove(g,m),san=E.toSAN(g,m,ng.board),tk=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),took=tk?{t:tk.t,tr:m.tr,tc:m.tc}:null,A={sol:p.sol,reply:p.reply||[]};
   const sc=w.mate!=null?{mate:w.mate}:{cp:w.cp},r=E.wrongWhy(g,m,A);let t=r?r.text:null,how=r?'board':'engine';
-  if((!r||(r.kind==='trades'&&(w.mate!=null?w.mate>0:w.cp>=150)))&&w.pv){const u=E.uciToMove(ng,w.pv[0]);how='engine';t=u?E.replyWhy(ng,u,sc,null,w.pv,san,took):null;   // an even trade that leaves him clearly worse is told what the engine sees
+  if((!r||(r.kind==='trades'&&(w.mate!=null?w.mate>0:w.cp>=150)))&&w.pv){const u=E.uciToMove(ng,w.pv[0]);how='engine';t=u?E.replyWhy(ng,u,sc,null,w.pv,san,took,g):null;   // an even trade that leaves him clearly worse is told what the engine sees
     if(u&&E.pzLetsGo&&(!t||E.PZ_BAND.test(t))){const t0=t,rs=E.toSAN(ng,u,E.applyMove(ng.board,u));t=E.pzLetsGo(p,g,m,sc,/mate in/i.test(p.goal)?null:b,t,E.sameReply(san,ng,u,rs)?'':rs);if(t!==t0)how='let go';}
     if(!t&&r){t=r.text;how='board';}}
   return {p,g,m,ng,san,w,A,took,b,v:w.mate!=null?(w.mate>0?-99:99):-w.cp/100,how:t?how:'none',t:t||'',kind:r?r.kind:''};}
 
+/* o (the final read of batch 18, puzzles-tactics-2): WHAT HE TAKES AT ONCE AFTER THE CAPTURE THAT IS NAMED, WHEREVER IT STANDS, by this file's own count of an exchange. A man he could take on that square before the
+   wrong move is counted only for what taking it pays more now. v: the most he wins so, s: the move. */
+const matOf=(b,me)=>{let n=0;for(const R of b)for(const y of R)if(y&&y.t!=='k')n+=(y.c===me?1:-1)*V[y.t];return n;};
+function elsewhere(g,g3){const me=g.turn,b={v:0,s:'',t:null};for(const o of E.getLegal(g3)){const t=g3.board[o.tr][o.tc],y=t?t.t:o.epCap?'p':null;if((!y&&!o.promo)||(o.promo&&!/q/i.test(o.promo)))continue;
+    const g4=E.makeMove(g3,o),was=g.board[o.tr][o.tc];let v=matOf(g4.board,me)-matOf(g3.board,me)-T.swap(E,g4,o.tr,o.tc);if(v<=b.v)continue;
+    if(was&&was.c!==me&&was.t===y){let p=0;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const z=g.board[i][j];if(z&&z.c===me&&T.hits(g.board,i,j,o.tr,o.tc))p=Math.max(p,V[y]-T.swap(E,{...g,board:E.applyMove(g.board,{fr:i,fc:j,tr:o.tr,tc:o.tc}),turn:opp(me),ep:null},o.tr,o.tc));}v-=p;}
+    if(v>b.v){b.v=v;b.s=bare(E.toSAN(g3,o,g4.board));b.t=y&&!o.promo&&v===V[y]?y:null;}}return b;}
+/* p: the later moves the count is in doubt about: at every move of his after the first, each capture and check that is not the answer, and each capture of theirs after it that takes a piece (or a new queen)
+   where this file's count finds that he takes back as much, or all but half a piece, on another square at once. It asks nothing of the app but the rules of chess, so what the app says cannot thin it out.
+   gates/record-natural-wrong-moves.js --later writes the engine's score after each of those captures into gates/fixtures/550-later-moves.json. */
+const LATER=process.env.CT_G550_LATER||path.join(__dirname,'..','fixtures','550-later-moves.json'),uci=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
+const atMove=(p,k)=>{let g=E.fromFEN(p.fen);for(let i=0;i<k;i++){g=E.makeMove(g,E.findMoveBySAN(g,p.sol[i]));g=E.makeMove(g,E.findMoveBySAN(g,p.reply[i]));}return g;};
+function laterDoubt(PZ){const rows=[];let tried=0;for(const p of PZ)for(let k=1;k<p.sol.length;k++){const g=atMove(p,k),ok=[p.sol[k]].concat((p.also&&p.also[k])||[]).map(bare);
+    for(const m of E.getLegal(g)){if(m.promo&&!/q/i.test(m.promo))continue;const ng=E.makeMove(g,m),san=bare(E.toSAN(g,m,ng.board)),st=E.getStatus(ng),tk=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);if(ok.includes(san)||(st!=='playing'&&st!=='check')||!(tk||m.promo||st==='check'))continue;tried++;const tv=tk?V[tk.t]:0;
+      for(const c of E.getLegal(ng)){const on=ng.board[c.tr][c.tc];if(!on||V[on.t]<3||(c.promo&&!/q/i.test(c.promo)))continue;const g3=E.makeMove(ng,c),s3=E.getStatus(g3);if(s3!=='playing'&&s3!=='check')continue;
+        const worth=m.promo&&c.tr===m.tr&&c.tc===m.tc?1:V[on.t],back=T.swap(E,g3,c.tr,c.tc);if(worth-tv<1)continue;const e=elsewhere(g,g3);if(e.v>back&&tv+e.v>=(worth>=3?2.5:1))rows.push({id:p.id,k,m:uci(m),c:uci(c),v:e.v,fen:E.toFEN(g3)});}}}
+  return {rows,tried};}
 // what is wrong with one line, clause by clause; met counts what was looked at
 function judge(x,met){const out=[],bad=(k,why)=>out.push({k,why}),n=(k)=>{met[k]=(met[k]||0)+1;};const {g,ng,m,t}=x,me=g.turn,them=opp(me),tv=x.took?V[x.took.t]:0;let q;
   const capture=(k,X,c)=>{   // a capture that is named: is the piece lost, and would they take it
@@ -57,7 +78,10 @@ function judge(x,met){const out=[],bad=(k,why)=>out.push({k,why}),n=(k)=>{met[k]
     const back=T.swap(E,g3,c.tr,c.tc),lose=V[on.t]-back-tv;n('named');if(mateIn1(g3))bad('mate-after','after '+bare(E.toSAN(ng,c,g3.board))+' there is mate in one');
     const a=E.findMoveBySAN(g3,x.p.sol[0]);if(a&&E.getStatus(E.makeMove(g3,a))==='checkmate')bad('answer-after','the answer '+x.p.sol[0]+' still mates');
     const s=x.w.caps&&x.w.caps[T.uciOf(E,c)];if(s==null)n('no-score');else{n('scored');const cpA=typeof s==='string'?(s[1]==='-'?-1000:1000):s,cpV=x.w.mate!=null?(x.w.mate>0?-1000:1000):-x.w.cp;if(chance(cpA)-chance(cpV)>=20)bad('their-mistake','the engine: '+(cpV/100)+' before the capture, '+(cpA/100)+' after it');}
-    return {on,back,lose,here,by:ng.board[c.fr][c.fc].t};};
+    /* o: he wins it back at once on another square (the count), and the engine's own score after that capture agrees: it stands so much above the men that are left */
+    const e=elsewhere(g,g3),agree=typeof s==='number'&&s/100-matOf(g3.board,me)>=e.v-1.5,worth=/=/.test(x.san)&&here?1:V[on.t];if(e.v>back){n('won-elsewhere');if(tv+e.v>=(worth>=3?2.5:1)&&agree&&!/^gives up/.test(t))bad('won-back','after '+bare(E.toSAN(ng,c,g3.board))+' he has '+e.s+', worth '+e.v+', and the engine\'s score after it is '+s/100);}
+    if(worth===1&&on.t!=='p')bad('a-pawn-called-a-queen','the new '+on.t+' on '+E.rc2sq(c.tr,c.tc)+' was a pawn');
+    return {on,back,lose,here,by:ng.board[c.fr][c.fc].t,e};};
   const find=(paren,by,sq)=>paren?replyOf(ng,paren):E.getLegal(ng).find(c=>c.tr===m.tr&&c.tc===m.tc&&E.rc2sq(c.fr,c.fc)===sq&&ng.board[c.fr][c.fc].t===PT[by]);
   const CAP='(?: \\((\\S+)\\)|: the (\\w+) on ([a-h][1-8]) takes back)$';
   if((q=new RegExp('^allows mate'+CAP).exec(t))){n('mate');const c=q[2]==='king'?E.getLegal(ng).find(z=>z.tr===m.tr&&z.tc===m.tc&&ng.board[z.fr][z.fc].t==='k'):find(q[1],q[2],q[3]);if(!c||E.getStatus(E.makeMove(ng,c))!=='checkmate')bad('mate',(q[1]||q[3])+' is no mate');return out;}
@@ -65,9 +89,11 @@ function judge(x,met){const out=[],bad=(k,why)=>out.push({k,why}),n=(k)=>{met[k]
   if((q=new RegExp('^(hangs|drops) the '+PN+CAP).exec(t))){n('loss');const c=find(q[3],q[4],q[5]);if(!c){bad('loss','no such capture');return out;}const z=capture('loss',q[2],c);if(!z)return out;
     if((q[1]==='hangs')!==z.here)bad('loss','the piece '+(z.here?'':'did not ')+'just moved');if(z.lose<1)bad('trade-called-a-loss','counted '+z.lose+': '+(x.took?'it took a '+x.took.t+', ':'')+'and '+z.back+' comes back');
     else if(V[z.on.t]-z.lose>=3)bad('what-came-back','worth '+(V[z.on.t]-z.lose)+' comes back for it and the line does not say so');return out;}
+  if((q=new RegExp('^loses the pawn'+CAP).exec(t))){n('new-queen');const c=find(q[1],q[2],q[3]);if(!c){bad('loss','no such capture');return out;}const z=capture('loss',E.PNAME[ng.board[m.tr][m.tc].t],c);if(!z)return out;out.splice(0,out.length,...out.filter(y=>y.k!=='a-pawn-called-a-queen'));
+    if(!m.promo||!z.here)bad('loss','the man taken was no new queen');if(z.back+tv>=1)bad('trade-called-a-loss',(z.back+tv)+' comes back for a pawn');return out;}
   if((q=new RegExp('^gives up the '+PN+' for ((?:an?|two) \\w+(?:(?:,| and) (?:an?|two) \\w+)*)'+CAP).exec(t))){n('given-up');const c=find(q[3],q[4],q[5]);if(!c){bad('given-up','no such capture');return out;}const z=capture('given-up',q[1],c);if(!z)return out;
-    const names=[];for(const y of q[2].split(/, | and /)){const k=/^(an?|two) (\w+?)s?$/.exec(y);for(let i=0;i<(k[1]==='two'?2:1);i++)names.push(PT[k[2]]);}const got=[].concat(x.took?[x.took.t]:[],z.back>0?[z.by]:[]);
-    if(z.lose<1)bad('trade-called-a-loss','counted '+z.lose);if(names.sort().join('')!==got.sort().join(''))bad('given-up','says '+names.join('+')+', what comes back is '+(got.join('+')||'nothing'));return out;}
+    const names=[];for(const y of q[2].split(/, | and /)){const k=/^(an?|two) (\w+?)s?$/.exec(y);for(let i=0;i<(k[1]==='two'?2:1);i++)names.push(PT[k[2]]);}const got=[].concat(x.took?[x.took.t]:[],z.back>0?[z.by]:z.e.t&&tv<3?[z.e.t]:[]);   /* o: or the man he takes for nothing on another square */
+    if(z.lose<1||(z.back<=0&&z.e.t&&tv<3&&V[z.on.t]-tv-z.e.v<1))bad('trade-called-a-loss','counted '+z.lose+', and '+z.e.v+' elsewhere');if(names.sort().join('')!==got.sort().join(''))bad('given-up','says '+names.join('+')+', what comes back is '+(got.join('+')||'nothing'));return out;}
   if((q=new RegExp('^only trades (?:'+PN+'s|the '+PN+' for an? '+PN+')$').exec(t))){n('trade');const on=ng.board[m.tr][m.tc],X=PT[q[1]||q[2]],Y=PT[q[1]||q[3]];if(!on||on.t!==X||!x.took||x.took.t!==Y){bad('trade','the '+(on&&on.t)+' took '+(x.took?x.took.t:'nothing'));return out;}
     const cs=E.getLegal(ng).filter(c=>c.tr===m.tr&&c.tc===m.tc);const even=cs.filter(c=>V[X]-T.swap(E,E.makeMove(ng,c),m.tr,m.tc)-tv===0&&T.swap(E,E.makeMove(ng,c),m.tr,m.tc)===0);if(!even.length||T.swap(E,ng,m.tr,m.tc)!==V[X]||V[X]!==tv)bad('trade','counted '+(V[X]-tv)+', they win '+T.swap(E,ng,m.tr,m.tc)+' there');
     n('named');if(even.length&&even.every(c=>mateIn1(E.makeMove(ng,c))))bad('mate-after','whoever takes back is mated in one');if(x.v!=null&&x.v<=-1.5)bad('trade-that-loses','the score after it is '+x.v+' for him');return out;}
@@ -99,7 +125,7 @@ function judge(x,met){const out=[],bad=(k,why)=>out.push({k,why}),n=(k)=>{met[k]
     bad('unread','"'+c+'"');return out;}
   bad('unread','"'+t+'"');return out;}
 
-module.exports={first,judge,pack,band,chance};
+module.exports={first,judge,pack,band,chance,laterDoubt,atMove,matOf};
 if(require.main!==module)return;
 L.run(async()=>{
   L.note('source: chess.jsx '+E.SOURCE_MD5+(process.env.CT_SRC?' (CT_SRC '+process.env.CT_SRC+')':'')+'; bundle '+(process.env.CT_APP||'app.js'));
@@ -142,6 +168,27 @@ L.run(async()=>{
       if(/^only/.test(want)&&(said.puzzle!==want||said.lesson!==want||!said.drill.endsWith(mv+' '+want+'.')))off.push(p.id+' '+mv+': '+JSON.stringify(said)+', wanted "'+want+'"');
       if(/^misses/.test(want)&&E.pzMissNote(p,g,m)!==want)off.push(p.id+' '+mv+': the second try says "'+E.pzMissNote(p,g,m)+'", wanted "'+want+'"');}
     L.say(off.length===0&&seen.length===EX.length,'TC-PZ22j the audit\'s '+EX.length+' examples: no trade and no capture that allows mate is called a loss, in Puzzles, in the drill and in a lesson, and the even trades say so ('+off.length+' wrong)',off.length?off:seen);}
+
+  // o: what he wins back at once elsewhere. [id, his move (0 the first), the wrong move, what the board alone says of it or '' for nothing, the whole first try where the record has it]
+  {const EX=[['g33',0,'Qxe6','','lets the win go: after Qxh2+ you are losing'],['g236',0,'Bxa6','','lets the win go: after bxa6 you are losing'],['g458',0,'Nxc3','','lets the lead go: after Nxf4 you are losing'],['g653',0,'Rxe6','','lets the win go: after Qf7 you are slightly worse'],
+      ['g476',0,'Be2','','lets the win go: after Rxe2 the game is level'],['g545',0,'Re1+','','lets the win go: after Rxe1 the game is level'],['g708',0,'Rxg7+','','lets the win go: after Kxg7 the game is level'],
+      ['g236',1,'Bxa6',''],['g427',1,'Rxa6',''],['g823',1,'Re8+',''],['g446',1,'Bxb7','gives up the queen for a rook and a pawn (Qxe2)'],
+      ['g504',2,'f8=Q+','loses the pawn (Rxf8)'],['g587',1,'g1=Q+','loses the pawn (Rxg1)'],['g836',1,'d8=Q+','loses the pawn (Rxd8)'],
+      // and what is really lost is still said to be: he has a take of his own after it, but theirs comes first, or it was his before
+      ['g616',0,'Nxa3','drops the rook (Rxc7)'],['g266',0,'Bf4','drops the rook (Qxa1)'],['g378',1,'Qxa6','hangs the queen (bxa6)'],['g821',1,'Qg1+','hangs the queen (Rxg1)']];
+    const off=[];for(const [id,k,mv,want,whole] of EX){const p=PZ.find(y=>y.id===id);if(!p){off.push(id+' is not in the pack');continue;}let g=E.fromFEN(p.fen);for(let i=0;i<k;i++){g=E.makeMove(g,E.findMoveBySAN(g,p.sol[i]));g=E.makeMove(g,E.findMoveBySAN(g,p.reply[i]));}
+      const m=E.findMoveBySAN(g,mv);if(!m){off.push(id+' '+mv+' is no move there');continue;}const t=(E.wrongWhy(g,m,{sol:p.sol.slice(k),reply:(p.reply||[]).slice(k)})||{}).text||'';if(t!==want)off.push(id+' move '+(k+1)+' '+mv+': "'+t+'", wanted "'+want+'"');
+      if(whole){const x=rows.find(y=>y.p.id===id&&bare(y.san)===bare(mv));if(x&&x.t!==whole)off.push(id+' '+mv+' on the first try: "'+x.t+'", wanted "'+whole+'"');if(!x&&!PART)off.push(id+' '+mv+' is not in the record');}}
+    L.say(EX.length===18&&off.length===0,'TC-PZ22o the reader\'s finds and what must stay, '+EX.length+' wrong moves by position: no man is lost that is won back at once, a new queen is the pawn it was, and what is really lost is said ('+off.length+' wrong)',off.slice(0,8));
+    claim('TC-PZ22o','no man is called lost that he wins back at once elsewhere, by the count and the engine\'s score after the capture',n('won-elsewhere'),'won-back','a-pawn-called-a-queen');}
+
+  // p: the later moves the count is in doubt about, each with the engine's score after the capture
+  {let R=null;try{R=JSON.parse(fs.readFileSync(LATER,'utf8'));}catch(e){}const D=laterDoubt(PZ.slice(part[0],part[1])),got=new Map((R?R.rows:[]).map(r=>[r.slice(0,4).join(' '),r[4]])),none=[],off=[];let named=0,agreed=0;const saidOf=new Map();
+    for(const d of D.rows){const s=got.get([d.id,d.k,d.m,d.c].join(' '));if(s===undefined){none.push(d.id+' move '+(d.k+1)+' '+d.m+' '+d.c);continue;}const p=PZ.find(y=>y.id===d.id),g=atMove(p,d.k),me=g.turn,m=E.uciToMove(g,d.m),ng=E.makeMove(g,m),c=E.uciToMove(ng,d.c),g3=E.makeMove(ng,c);
+      const agree=typeof s==='number'?s/100-matOf(g3.board,me)>=d.v-1.5:+String(s).slice(1)>0;if(!agree)continue;agreed++;const k=d.id+d.k+d.m;if(!saidOf.has(k))saidOf.set(k,E.wrongWhy(g,m,{sol:p.sol.slice(d.k),reply:(p.reply||[]).slice(d.k)}));const w=saidOf.get(k);
+      if(!w||!/^(hangs|drops|gives up)/.test(w.text)||bare(w.reply)!==bare(E.toSAN(ng,c,g3.board)))continue;named++;if(/^(hangs|drops)/.test(w.text))off.push(d.id+' move '+(d.k+1)+' '+bare(E.toSAN(g,m,ng.board))+' "'+w.text+'": he takes '+d.v+' back at once, and the engine\'s score after it is '+s/100);}
+    L.say(!!R&&D.rows.length>0&&none.length===0&&(PART||(D.rows.length>=100&&agreed>=20)),'TC-PZ22p DENOMINATOR '+D.tried+' later wrong moves, '+D.rows.length+' captures the count is in doubt about, each with the engine\'s score after it ('+none.length+' have none), and '+agreed+' where it agrees that he wins it back',none.slice(0,6));
+    L.say(off.length===0,'TC-PZ22p at a later move too no man is called lost that he wins back at once elsewhere ('+off.length+' are; '+named+' are said to be given up for something)',off.slice(0,8));}
 
   // k: Tactics: every wrong move of every card, through the card's own line
   {const src=fs.readFileSync(E.SRC_PATH,'utf8').split('\n'),i=src.findIndex(l=>l.startsWith('const TACTICS=[')),j=src.findIndex((l,k)=>k>i&&/^\];/.test(l));const cards=Function(src.slice(i,j+1).join('\n')+';return TACTICS;')();const m2={},w2=[];let tried=0,said=0;

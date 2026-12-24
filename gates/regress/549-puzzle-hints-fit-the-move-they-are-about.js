@@ -29,6 +29,9 @@
 //           hint somebody wrote by hand is kept.
 //  TC-PZ21m the audit's own examples, one by one, with the words they have now.
 //  TC-PZ21n every hint is a sentence this gate knows.
+//  TC-PZ21q THE POINT COMES FIRST (the final read of batch 18, puzzles-tactics-3). A hint that says what a check also hits stands only where the same move takes less than that, by this gate's count of the
+//           exchange (24 hints on 23 puzzles said 'also hits the rook on h8' over a queen taken for nothing); and where a quiet answer attacks two men worth a piece or more and his next move takes one of the
+//           two, or one is worth more than the man that attacks, no hint speaks of something else (ten did, 'Look after it' over a pawn that forks). The reader's two examples, word for word.
 //  Block 'screen' (the bundle under test, CT_APP): TC-PZ21o the longest first hint of the pack and one of a player in check stand whole in the white bubble, 12 points or more, over no square of the
 //  board, which keeps its place, at his phone and at 320x568; TC-PZ21p zero app errors.
 // KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not driven on the screen; 40 puzzles of the pack are handed to the function the way theirs are. The drill cards are
@@ -44,7 +47,7 @@
 // CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-a-famous-card-says-you-found-it.diff - red: TC-PZ21k; the real code 17 of 17 on such a slice
 // CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/30 how=#557 PZ21 (batch 18, B13): breaks/549-a-mate-hint-reads-the-task-back.diff - red: TC-PZ21f; the real code 17 of 17 on such a slice
 // CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/30 how=#557 PZ21 (batch 18, B13): breaks/549-a-mate-hint-names-the-one-move.diff - red: TC-PZ21h; the real code 17 of 17 on such a slice
-const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');
+const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract'),swap=require('../explain-truth').swap;
 const BLOCKS=(process.env.CT_G549_BLOCKS||'words,screen').split(','),PART=/^(\d+)\/(\d+)$/.exec(process.env.CT_G549_PART||'');
 const few=(l)=>l.length?': '+l.slice(0,3).join('; '):'';
 // ── this gate's own reading of a board
@@ -102,6 +105,11 @@ function wrongWith(h0,f,task,drill){const bad=[],need=(ok,c,why)=>{if(!ok)bad.pu
     if(x[3])need(!byMover&&others.some(i=>NM[f.b[i].toLowerCase()]===x[2]),'e','that is not who gives the mate');else{need(byMover&&(x[1]==='A new'?f.promo&&x[2]===NM[String(f.m.promo).toLowerCase()]:x[2]===f.mover),'e','that is not who gives the mate');need(likeChecks(f)>=2,'h','it is the only check of that kind');}}
   else if(drill&&is(/^No tactic to spot here: (look for a pawn move|look for a king move|think about where your king is safe|look for the move that improves your worst piece)\.$/)){need(!f.check&&!f.cap,'j','the answer is '+f.S);need(/pawn/.test(x[1])===(f.mover==='pawn')&&/king move/.test(x[1])===(f.mover==='king'&&!f.castle)&&/safe/.test(x[1])===f.castle,'j','the answer is a '+f.mover+' move');}
   else if(drill&&is(/^(There is a forcing line here, and it ends the game|One move can hit two things at once|Moving one piece can uncover another|A pawn is closer to the end than it looks|There is material to be taken here)\.$/)){need(!inChk,'d','he is in check');if(/material/.test(h))need(f.cap,'b','the answer takes nothing');}
+  // q: the point first. next: his next move in the puzzle's line, or null; went: where their reply took a man from and to
+  if((x=new RegExp('^(?:Your '+PIECE+' has a check that also hits|Move your '+PIECE+': the '+PIECE+' behind it gives check, and the '+PIECE+' hits) the '+PIECE+' on '+SQ+'\\.$').exec(h))){f.point='check';const net=f.cap?WORTH[f.took]-swap(E,f.g2,f.m.tr,f.m.tc):0;need(net<WORTH[x[5]],'q','the move itself wins a '+f.took+', net '+net);}
+  if(!task&&!inChk&&quiet&&f.mover!=='king'&&f.next!==undefined){const hit=[];for(let i=0;i<64;i++)if(f.b[i]&&white(f.b[i])!==f.W&&/[nbrq]/i.test(f.b[i])&&attacks(f.b,f.T,i)&&E.getLegal({...f.g2,turn:f.g.turn,ep:null}).some(v=>ix(E.rc2sq(v.fr,v.fc))===f.T&&ix(E.rc2sq(v.tr,v.tc))===i))hit.push(i);
+    const fresh=hit.some(i=>!attacks(f.a,f.F,i)),falls=hit.some(i=>f.next===(f.went&&f.went[0]===i?f.went[1]:i)),dear=hit.some(i=>WORTH[NM[f.b[i].toLowerCase()]]>WORTH[f.mover]);
+    if(hit.length>=2&&fresh&&(falls||dear)){f.point='fork';need(!/^Your .* is under attack|Look after it|(?:is short of defenders\. Attack it|can be attacked by a smaller piece|can be attacked)\.$|quiet /.test(h),'q','it attacks the '+hit.map(i=>NM[f.b[i].toLowerCase()]+' on '+sq(i)).join(' and the ')+' at once');}}
   if(!known)bad.push(['n','a sentence this gate does not know']);
   if(f.mate&&!known)need(!new RegExp('\\b'+sq(f.T)+'\\b').test(h),'h','it names the square of the mate');
   return bad;}
@@ -114,11 +122,11 @@ function cards(){const ROOT=path.join(__dirname,'..','fixtures','kunal'),D=JSON.
     out.push({at:'k'+String(gi).padStart(3,'0')+' move '+(Math.floor(i/2)+1),g,bm,pm,S:E.toSAN(g,bm,E.applyMove(g.board,bm)),played:E.toSAN(g,pm,E.applyMove(g.board,pm)),uci:u});}});
   return out;}
 function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=pack(),n=PART?+PART[2]:1,PZ=PART?ALL.filter((p,i)=>i%n===(+PART[1])-1):ALL,part=PART?' (part '+PART[0]+' read)':'';
-  const bad={},put=(c,t)=>{(bad[c]||(bad[c]=[])).push(t);};let first=0,later=0,inChk=0,mate1=0,danger=0,off=0,short=0,small=0,stuck=0;const broken=[],size=[];
+  const bad={},put=(c,t)=>{(bad[c]||(bad[c]=[])).push(t);};let first=0,later=0,inChk=0,mate1=0,danger=0,off=0,short=0,small=0,stuck=0;const broken=[],size=[],point={check:0,fork:0};
   for(const p of PZ){let g;try{g=E.fromFEN(p.fen);}catch(e){broken.push(p.id);continue;}const authored=!/^g\d/.test(p.id);
     for(let k=0;k<p.sol.length;k++){const m=E.findMoveBySAN(g,p.sol[k]);if(!m){broken.push(p.id+' '+p.sol[k]);break;}let h='';try{h=E.pzHintAt(p,k)||'';}catch(e){h='THREW '+e.message;}
-      const f=facts(g,m,p.sol[k]);if(k)later++;else{first++;if(f.inBy.length)inChk++;}
-      if(!(authored&&k===0)){/* a hand-written puzzle's own first hint is its author's */const w=wrongWith(h,f,taskOf(p),false);if(f.mate&&taskOf(p))mate1++;if(/They threaten|under attack|is attacked/.test(h))danger++;if(/ behind it gives check|out of the way|in front of it/.test(h))off++;if(/short of defenders/.test(h))short++;if(/smaller piece/.test(h))small++;if(/no free square/.test(h))stuck++;
+      const f=facts(g,m,p.sol[k]);{const r=p.reply&&p.reply[k]&&E.findMoveBySAN(f.g2,p.reply[k]),n=r&&p.sol[k+1]&&E.findMoveBySAN(E.makeMove(f.g2,r),p.sol[k+1]);f.next=n&&E.makeMove(f.g2,r).board[n.tr][n.tc]?ix(E.rc2sq(n.tr,n.tc)):null;f.went=r?[ix(E.rc2sq(r.fr,r.fc)),ix(E.rc2sq(r.tr,r.tc))]:null;}if(k)later++;else{first++;if(f.inBy.length)inChk++;}
+      if(!(authored&&k===0)){/* a hand-written puzzle's own first hint is its author's */const w=wrongWith(h,f,taskOf(p),false);if(f.point)point[f.point]++;if(f.mate&&taskOf(p))mate1++;if(/They threaten|under attack|is attacked/.test(h))danger++;if(/ behind it gives check|out of the way|in front of it/.test(h))off++;if(/short of defenders/.test(h))short++;if(/smaller piece/.test(h))small++;if(/no free square/.test(h))stuck++;
         for(const [c,why] of w)put(c,p.id+(k?' move '+(k+1):'')+' ('+p.sol[k]+'): "'+h+'" - '+why);size.push([h.length,p.id,k,h]);}
       g=f.g2;const r=p.reply&&p.reply[k];if(r){const rm=E.findMoveBySAN(g,r);if(!rm){broken.push(p.id+' '+r);break;}g=E.makeMove(g,rm);}}}
   /* the Daily puzzle and the online packs hand theirs over with a position, an id of their own site and one line for all: the first hint is read from the position too (40 of the pack given that way) */
@@ -138,6 +146,8 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
   line('f','no mate hint only repeats the task');
   line('g','the squares a mate hint gives their king are the ones he has ('+stuck+' times none)');
   line('h','a hint for a mate in one is never the whole answer');
+  L.say(PART||(point.check>=20&&point.fork>=20),'TC-PZ21q DENOMINATOR '+point.check+' hints say what a check also hits, and '+point.fork+' quiet answers attack two men at once',point);
+  line('q','the point comes first: no hint tells what a check also hits where the move takes as much itself, and none speaks of something else over a fork');
   line('i','"short of defenders" ('+short+' times) stands where more men attack than guard, "a smaller piece" ('+small+' times) where the piece that attacks is worth less');
   L.say(dQuiet>=5&&dPawn>=2&&get('j').length===0,'TC-PZ21j the drill\'s quiet hint, on '+dQuiet+' cards, says the kind of move the answer is, a pawn or a king move on '+dPawn+' of them ('+get('j').length+' do not hold'+few(get('j'))+')',{});
   // ── the famous cards, a followed player's, and his own
@@ -158,6 +168,8 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
      ['1kq1r2r/p1p2pp1/1pPb4/3P4/Q1B2nbp/4B3/P2N1PPP/1R2R1K1 w - - 0 1','Ba6',/^Their queen on c8 can be attacked by a smaller piece\.$/,'881: "short of defenders", with three guards'],
      ['8/8/p7/7p/1k5P/5PK1/6P1/8 b - - 0 1','a5',/^Start with a quiet pawn move, not a check or a capture\.$/,'99: "a check, capture, or strong threat"']];
    const G=X.map(([fen,san,re,was])=>{const p=pack().find(q=>q.fen.split(' ').slice(0,2).join(' ')===fen.split(' ').slice(0,2).join(' '));return {san,was,h:p?E.pzHintAt(p,0):null,ok:!!p&&re.test(String(E.pzHintAt(p,0)).replace(/^It is mate in \d+\. /,''))};});
+   {const Q=[['g59',0,'Their queen on f6 can be taken. Take it with the queen.'],['g590',0,'Your pawn can attack the knight on c6 and the bishop on e6 at once.'],['g354',0,'Your knight can attack the rook on f3 and the bishop on f7 at once.'],['g76',1,'Now take the rook.']].map(([id,k,want])=>{const p=pack().find(q=>q.id===id);return {id,want,h:p?E.pzHintAt(p,k):null};});
+    L.say(Q.every(q=>q.h===q.want),'TC-PZ21q the reader\'s examples: '+Q.map(q=>q.id+' "'+q.h+'"').join('; '),Q.filter(q=>q.h!==q.want));}
    L.say(G.length===7&&G.every(x=>x.ok),'TC-PZ21m the audit\'s examples have these words now: '+G.map(x=>'puzzle '+x.was.split(':')[0]+' ('+x.san+') "'+x.h+'"').join('; '),G.filter(x=>!x.ok));}
   line('n','every hint is a sentence this gate knows');
   size.sort((a,b)=>b[0]-a[0]);L.note('the longest hints: '+size.slice(0,3).map(x=>x[1]+' move '+(x[2]+1)+', '+x[0]+' letters, "'+x[3]+'"').join('; '));}
