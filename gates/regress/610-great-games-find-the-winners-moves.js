@@ -114,7 +114,9 @@ L.run(async()=>{
   const openGame=async(id)=>{await b.page.locator('[data-ct="great-row"][data-id="'+(id||'opera-1858')+'"]').click();await b.page.locator('[data-ct="pz-msg"]').waitFor({state:'visible',timeout:8000});await b.settle(120);return read();};
   const uci=(x,ms)=>{const m=W.mv[x],f='abcdefgh';return b.move(f[m.fc]+(8-m.fr),f[m.tc]+(8-m.tr),ms==null?120:ms);},ASK=(k)=>new RegExp('question '+(k+1)+'\\. ?What did he play\\?');
   const flat=(s)=>s.replace(/\u2713 /,'').replace(/\n/g,' ').replace(/\s+/g,' ').trim(),said=(x,how)=>flat(E.greatSaid(TOY,W,x,how)),plain=(s)=>String(s||'').replace(/[\u2654-\u265f]/g,'').replace(/\s+/g,' ').trim(),sans=(s)=>plain(s).replace(/\b[KQRBN](?=[a-h]?[1-8]?x?[a-h][1-8])/g,'');   // a move in a sentence is drawn with its piece's sign, so the letter is left out on both sides
-  const close=async(tag)=>{L.say(b.errs.filter(e=>!/great-games|ERR_FAILED/.test(e)).length===0,'TC-LS45w '+tag+': zero app errors',b.errs.slice(0,3));await b.close();b=null;};
+  // own: the part that keeps the file from coming; there alone the browser's line about it is the test's own doing
+  const close=async(tag,own)=>{const errs=own?b.errs.filter(e=>!/great-games|ERR_FAILED/.test(e)):b.errs;
+   L.say(errs.length===0,'TC-LS45w '+tag+': zero app errors',errs.slice(0,3));await b.close();b=null;};
   try{
   if(PART('p'))for(const g of GEOS){await launch('page',g);const d=await discover(),q0=hits;await b.shot('557-ls45-discover-'+g);const row=d.door&&d.beside;
    L.say(!!row&&Math.abs(d.door.r.t-d.beside.r.t)<1&&d.door.r.l>=d.beside.r.r-1&&d.door.r.h>=44&&/^Great games/.test(d.door.name)&&q0===0,'TC-LS45p '+g+' the door "'+(d.door&&d.door.name.replace(/\n/g,', '))+'" stands beside Read chess notation, in its row, and nothing has asked for the games yet ('+q0+' requests)',{door:d.door,beside:d.beside,q0});
@@ -173,7 +175,7 @@ L.run(async()=>{
    await b.settle(300);await openGame();await b.settle(500);await b.page.evaluate(()=>history.back());await b.settle(800);const k1=await read();await b.page.evaluate(()=>history.back());await b.settle(800);const k2=await read();L.say(k1.page&&!k1.count&&k2.disc&&!k2.page,'TC-LS45t the browser\'s own Back leads from the game to the page, and from there to Discover',{game:k1.count,page:k1.page,disc:k2.disc});await close('place');}
 
   if(PART('u')){await launch('none');gone=true;await discover();await b.tapCt('disc-great',300);await b.page.locator('[data-ct="great-wait"][data-state="down"]').waitFor({state:'visible',timeout:25000}).catch(()=>{});const n=await read();gone=false;await b.tapCt('great-retry',300);await b.page.locator('[data-ct="great-row"]').first().waitFor({state:'visible',timeout:9000}).catch(()=>{});const p=await read();
-   L.say(n.wait==='down'&&/The games did not load/.test(n.words.map(w=>w.x).join(' '))&&p.rows.length===LIST.length,'TC-LS45u where the file does not come the page says so, and Try again brings it ('+p.rows.length+' rows)',{wait:n.wait});await close('none');}
+   L.say(n.wait==='down'&&/The games did not load/.test(n.words.map(w=>w.x).join(' '))&&p.rows.length===LIST.length,'TC-LS45u where the file does not come the page says so, and Try again brings it ('+p.rows.length+' rows)',{wait:n.wait});await close('none',true);}
   }finally{if(b)await b.close().catch(()=>{});}
  }
 });
