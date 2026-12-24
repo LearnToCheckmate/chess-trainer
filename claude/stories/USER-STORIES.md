@@ -4228,6 +4228,16 @@ As somebody new to chess, I understand every word I meet, and a thing I have lea
 - The trainer's rows add up to the count at its top: the gambits have their row. (TC-HM21h)
 - After Show move in the mistakes drill the line begins with the eye, and nothing about it looks like a win. (TC-HM21j)
 - *Left as they are:* Motif, which came with a layout he picked, and the names only a screen reader speaks. Older lines of this file and of TEST-CASES.md that quote a changed wording mean the new one.
+### US-R375 I tap a chess word and see what it means
+*Added in batch 18 (#557, builder seat B3), jobs/tap-a-chess-word-to-see-what-it-means-2026-12-23 (LS43), from the second app audit of 23 Dec 2026 (finding B4-12) and Kunal's answer A to question 288 at 4:43pm ET that day, "yes, in the lessons and in a Words tab", with its picture. Fianchetto stood in 85 lesson texts, tempo in 47 and the initiative in 20, and no page said what any of them is.*
+As somebody new to chess, I find out what a chess word means where I meet it, without leaving what I am reading.
+- 27 words have dots under them in lesson notes, a lesson's first card and its plan, Strategy and Coach's take. A word is marked wherever it is used, and only as that word: a name (King's Gambit), an act (break the pin) and "stronger opposition" are not. (TC-LS43a, TC-LS43b, TC-LS43c, TC-LS43e, TC-LS43f)
+- A tap on one puts its line in the same white bubble, in place of the note: one plain sentence or two, under 90 letters. The x or a second tap brings the note back. On a dark card the line opens in a white bubble over it. (TC-LS43h, TC-LS43i, TC-LS43l, TC-LS43o, TC-LS43p)
+- The tap is 44 by 44, though the word is small, and a tap beside a word is what it was. It never plays or skips a move: a line that is playing waits. (TC-LS43g, TC-LS43j)
+- No text moves for the dots, and the board and the moves line stay where they are. (TC-LS43h, TC-LS43k)
+- A word that one of Strategy's ideas explains (the bishop pair, doubled pawns, a good or bad bishop, open files, the opposition, outposts, passed pawns) ends with the way there. The idea opens over what I was reading, and Back returns me to it; my own place in Strategy does not move. (TC-LS43d, TC-LS43m, TC-LS43n)
+- Read chess notation has a fourth tab, Words, with the whole list from A to Z. (TC-LS43n)
+- *Left as it is:* develop, a verb in every second note, and Tactics, whose cards explain their own word. Coach's take prints none of the 27 today (861 of its sentences over 46 stored games read, 24 Dec 2026); its words are marked the day one of them does.
 ### US-R391 A side line tells me what it is before it plays
 *Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
 As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.
