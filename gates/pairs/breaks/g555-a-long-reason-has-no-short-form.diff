@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e73b960..0adeee5e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3606,5 +3606,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+     const run=(n<=FX_MATE_SAY_MAX&&L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';   /* q3: over five, no count and no run */
+     if(R0){const st1='It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.';   /* RV81 (the audit's B1-09): the run of a mate in five is 144 letters with its verdict and was dropped whole, so the worst blunders read 'A blunder.'; the short form stands in its place and the run waits behind the tap */
+-      return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):st1,...(run?{short:st1}:null),engine:true};}}
++      return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):st1,engine:true};}}
+   // W1
+   if(rep&&!F){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
+@@ -3941,5 +3941,5 @@ function fxPlain(ctx,V,F,base){try{if(!F||!ctx||!ctx.nextPos)return null;const L
+   const vb=played?(you?'win':'wins'):'could win';const t=rtCap(so)+' '+vb+' '+what+': '+run+'.';
+   const short=n>1?(rtCap(so)+' '+vb+' '+what+', starting '+rtRun(L.sans.slice(0,1),Ot,rNum,true)+'.'):'';   /* RV81 (B1-09): a line too long for the box is not dropped: what is won and the move it starts with */
+-  return {...(base||{}),w:'W7',t,...(short?{short}:null),engine:true};}catch(e){return null;}}
++  return {...(base||{}),w:'W7',t,engine:true};}catch(e){return null;}}
+ /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
+    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e73b960..4712d22b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4082,5 +4082,5 @@ function reviewText0(a,ctx){
+       better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+(lossP>=1.5?' was better.':' was the steadier move.'));
+       if(why){betterS=theirs?('Better for them was '+bmN+'.'):(bmN+' was better.');betterW=rtCap(why)+'.';}}
+-    let chance='';if(L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&!r.usedBest){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
++    let chance='';if(false&&L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&!r.usedBest){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
+         if(f.length>=2&&bn>=1&&pcb)cl='a '+RT_PW[pcb.t]+' fork of '+((f[0].t===f[1].t&&f[0].t!=='k')?(V.P(Ot)+' two '+RT_PW[f[0].t]+'s'):(V.P(Ot)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq));
+         else if(bWon)cl='which wins '+bWon;
