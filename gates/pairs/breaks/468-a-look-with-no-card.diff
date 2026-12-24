@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3b691e1a..3814a1d4 100644
+index f99e087e..9be0828f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9252,5 +9252,5 @@ const GAL_CARDS=[
+@@ -11409,5 +11409,5 @@ const GAL_CARDS=[
    {id:'WAI',g:'up',w:'all',jobs:'RV26,QA36,RV18',c:'A long review starts and goes on by itself',steps:[
      {l:'A long game goes into review: the line counts the moves as they are read, and the board plays the game from the start',fn:(A)=>{A.review(GAL_LONG);},on:()=>[galCt('ana-board'),galCt('ana-progress')],t:6500}]},
--  {id:'LSL',g:'up',jobs:'LS7,LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24,LY33',c:'The list of lessons',steps:[
-+  {id:'LSL',g:'up',jobs:'LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24,LY33',c:'The list of lessons',steps:[
+-  {id:'LSL',g:'up',jobs:'LS7,LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24,LY33,LS37,LS38,LS41,LS42',c:'The list of lessons',steps:[
++  {id:'LSL',g:'up',jobs:'LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24,LY33,LS37,LS38,LS41,LS42',c:'The list of lessons',steps:[
      {l:'Gambits & Traps, the one name everywhere: a long list has a search box, here asked for trap',fn:async(A)=>{A.learn('gambits');await galType('lib-filter','trap');},on:()=>[galCt('lib-filter'),galLeaf(/^Gambits & Traps$/),galBtn(/Trap/)]},
-     {l:()=>(galPad()?'On an iPad the lesson board is as wide as the screen. ':'')+'Lesson 38 of 92: the number follows the order of the page, and so do Previous and Next',fn:async(A)=>{await A.lesson('Sicilian Defense',1);await galSleep(300);if(!galCt('lesson-count'))await galTap(/^More for this lesson$/);/* on a short phone the number is in the More sheet */},on:()=>[galCt('lesson-count',/38 of 92/),galCt('lesson-prev-lesson'),galCt('lesson-next-lesson')]},
+     {l:()=>(galPad()?'On an iPad the lesson board is as wide as the screen. ':'')+'Which lesson this is, under the board: the number follows the order of the page, and so do Previous and Next',fn:async(A)=>{await A.lesson('Sicilian Defense',1);await galSleep(300);if(!galCt('lesson-count'))await galTap(/^More for this lesson$/);/* on a short phone the number is in the More sheet */},on:()=>[galCt('lesson-count',/\d+ of \d+/),galCt('lesson-prev-lesson'),galCt('lesson-next-lesson')]},

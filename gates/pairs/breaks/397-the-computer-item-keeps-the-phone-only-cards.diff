@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3b691e1a..45c7fb7c 100644
+index f99e087..9171c1f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9385,5 +9385,5 @@ GAL_CARDS.reduce((w,c)=>(c.world=c.w||w),'all');
-    yourself"): one for the phone upright and one for it sideways; the iPad's two and the computer's play the same cards on their own screens, less the ones
+@@ -11594,3 +11594,3 @@ GAL_CARDS.reduce((w,c)=>(c.world=c.w||w),'all');
     that are the phone's own. The two phone items open with a test sound and the ringer line. */
--const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=['WAI','RDY','SWP','GIP'];
-+const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=[];
+-const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=['WAI','RDY','SWP','GIP'],pd=GAL_CARDS.filter(c=>c.g==='pd'),wd=GAL_CARDS.filter(c=>c.g==='wd');   /* what only an iPad and a computer have is played first there */
++const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=[],pd=GAL_CARDS.filter(c=>c.g==='pd'),wd=GAL_CARDS.filter(c=>c.g==='wd');   /* what only an iPad and a computer have is played first there */
    return [{k:'up',t:'iPhone upright',cards:up,snd:1,start:'RECORD UPRIGHT: keep the phone upright to the end. Put it down. It runs on example games, not on yours.',next:' Next: turn the phone sideways and press Record sideways.'},
-     {k:'sw',t:'iPhone sideways',cards:sw,snd:1,start:'RECORD SIDEWAYS: keep the phone sideways to the end. Put it down. It runs on example games, not on yours.',next:''},

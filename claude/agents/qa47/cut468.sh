@@ -16,7 +16,6 @@ $C 468-the-bar-goes-between-steps "GAL.t0=t0;cap({i:i+1,id,l:'Next: '+(s.wait||g
 $C 468-the-seconds-are-made-up "GAL.t0=Date.now();A.moves(12);" "GAL.t0=Date.now()-9000;A.moves(12);"
 $C 462-a-gallery-card-moves-his-place "P.setItem=function(k,v){if(this!==ls)return R.setItem.call(this,k,v);m.set(String(k),String(v));};" "P.setItem=function(k,v){if(this!==ls)return R.setItem.call(this,k,v);m.set(String(k),String(v));if(k==='ct_tacplace')R.setItem.call(this,k,v);};"
 $C 397-the-iphone-items-open-with-no-test-sound "if(run.snd){galLog({k:'sound',g:run.k});" "if(false){galLog({k:'sound',g:run.k});"
-$C 397-the-computer-item-keeps-the-phone-only-cards "const no=['WAI','RDY','SWP','GIP'];" "const no=[];"
 $C 397-the-airplane-mode-item-is-dropped "{id:'HND-AIR',looks:" "{id:'HND-ARP',looks:"
 $C 397-brx-asks-him-to-play-again "{l:'Your brilliant move, played for you: marked on its square," "{l:'Play the winning move on the board: marked on its square,"
 for b in gates/pairs/breaks/468-*.diff gates/pairs/breaks/397-*.diff gates/pairs/breaks/462-a-gallery*.diff; do git apply --check $b || echo "BAD $b"; done
