@@ -100,9 +100,12 @@ function theFiles(){
 function trialTree(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ct516-'));tmp.push(dir);const put=(f)=>{const s=path.join(ROOT,f);if(!fs.existsSync(s))return;fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.cpSync(s,path.join(dir,f),{recursive:true,dereference:true});};
   for(const f of [...shipped(ROOT).filter(f=>!/^(functions|site|store|android|ios)\//.test(f)),'chess.jsx','og-card.png','icon-192.png','icon-512.png','apple-touch-icon.png','functions',...A.FOLDERS])put(f);
-  for(const f of ['build.sh','app-settings.js','buildnum.sh','entry.jsx','build-numbers.tsv'])put('gates/'+f);fs.symlinkSync(fs.realpathSync(path.join(ROOT,'gates','node_modules')),path.join(dir,'gates','node_modules'));
+  for(const f of ['build.sh','app-settings.js','buildnum.sh','entry.jsx'])put('gates/'+f);fs.symlinkSync(fs.realpathSync(path.join(ROOT,'gates','node_modules')),path.join(dir,'gates','node_modules'));
   fs.writeFileSync(path.join(dir,'app-settings.json'),JSON.stringify(OTHER,null,2)+'\n');   // the one thing changed
-  const no=(/#\d{3,4}(?= - 20\d\d-)/.exec(fs.readFileSync(APP,'utf8'))||['#999'])[0];const env=Object.assign({},process.env,{CT_RENUM:'1',CT_RUNID:'gate-516-trial',CT_SKIP_SWEEP:'1'});for(const k of ['CT_OUT','CT_APP','CT_SETTINGS','CT_STAMP_TIME'])delete env[k];
+  const no=(/#\d{3,4}(?= - 20\d\d-)/.exec(fs.readFileSync(APP,'utf8'))||['#999'])[0];
+  // the trial's own list of build numbers, one row: ours is a record that every build writes to, and a test that read it could change its answer with it (gates.sh, obs_records) [batch 18, B35]
+  fs.writeFileSync(path.join(dir,'gates','build-numbers.tsv'),'# the trial tree of gate 516\n'+no.slice(1)+'\tminted\t-\t-\t-\t2026-12-24T00:00Z\tgate-516-trial\tminted\tthe trial\n');
+  const env=Object.assign({},process.env,{CT_RENUM:'1',CT_RUNID:'gate-516-trial',CT_SKIP_SWEEP:'1'});for(const k of ['CT_OUT','CT_APP','CT_SETTINGS','CT_STAMP_TIME'])delete env[k];
   const r=cp.spawnSync('bash',[path.join(dir,'gates','build.sh'),no],{cwd:dir,env,encoding:'utf8',timeout:110000});return {dir,out:(r.stdout||'')+(r.stderr||''),ok:r.status===0&&/BUILD OK/.test(r.stdout||'')&&fs.existsSync(path.join(dir,'app.js'))};
 }
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
