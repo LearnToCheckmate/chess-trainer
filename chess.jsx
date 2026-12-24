@@ -8925,7 +8925,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick,tfs]);
   /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
      iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
-  const psz=cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
+  const psz=padU?Math.round(cap/8*1.06) /* LY37: on an upright iPad the pieces are the size they have on every other board (a square, drawn 1.06) */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
   const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
   useEffect(()=>{
     if(!demo)return;
@@ -9405,7 +9405,7 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
       const n=pageBoard(u.getBoundingClientRect().top+(root?root.scrollTop:0),window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(p=>(p.cap===n.cap&&p.up===n.up)?p:n);};
     fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
     return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
-  const cap=land?LB:pb.cap,sz=cap/8,psz=cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
+  const cap=land?LB:pb.cap,sz=cap/8,psz=(!land&&padPage())?Math.round(sz*1.06) /* LY37 */:cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
   const N=FSTEPS.length,g=S.g||fsGame('8/8/8/8/8/8/8/8');
   const cell=(r,c)=>{const s=rc2sq(r,c),lt=(r+c)%2===0,p=g.board[r][c],hit=S.found.includes(s),wrong=msg&&msg.s===s,ls=S.last&&S.last.includes(s),star=st&&st.k==='go'&&st.to===s&&!p;
     const bg=wrong?'#e05a52':hit?'#52b788':sel===s?'#d8b24a':lt?light:dark;
