@@ -109,14 +109,13 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
     const u=r['his phone'],v=r['a second phone'];
     L.say(u.ok&&v.ok,T+'f no help from the engine while a game with a person runs: on '+u.say+'; on '+v.say,r);
     if(geo==='w812h375')L.say(!!u.run&&u.run.tip==='You can review this game when it is over.'&&!!u.over&&/^Tap .* to review this game move by move\.$/.test(u.over.tip||''),T+'j the tip under an online game\'s moves: "'+(u.run&&u.run.tip)+'" while it runs, "'+(u.over&&u.over.tip)+'" when it is over',{run:u.run&&u.run.tip,over:u.over&&u.over.tip});}
-  if(on('online')){const T='kunal761 online: TC-PL17-',b=await start('kunal761','online',{},{}),r={};
-    // each door from the game's own screen: the page is opened again and the record comes again, as it does when he opens the app at his game
-    const at=async(end)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});if(end)await come(b,over);};
-    try{await at(true);await b.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});r.end=await summary(b);await at(true);await b.tapCt('moves-analyze',150);r.chip=await summary(b);await b.shot('552-online-end');
-    }catch(e){r.err=why(e);}
+  if(on('online')){const T='kunal761 online: TC-PL17-',r={};
+    // each door in a launch of its own, from the game's own screen. (Opened twice in one launch, the stand-in's account, which has no record, is taken for a deleted one, and he is signed out: the app is right.)
+    const at=async(b)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});await come(b,over);};
+    for(const [k,go,nm] of [['end',(b)=>b.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000}),'the button in the row'],['chip',(b)=>b.tapCt('moves-analyze',150),'the magnifier beside MOVES']]){const b=await start('kunal761','online-'+k,{},{});
+      try{await at(b);await go(b);r[k]=await summary(b);await b.shot('552-online-'+k);}catch(e){r.err=(r.err?r.err+'; ':'')+nm+': '+why(e);}await errs(b,T,'an online game reviewed by '+nm);}
     const e=r.end,c=r.chip,bad=r.err?' ('+r.err+')':'';
     L.say(!!e&&!!c&&e.players==='Me vs Them \u00b7 1-0'&&e.ended==='Them resigned'&&e.uc==='w'&&e.you.join()==='White'&&e.ratings.join()==='1200,1250'&&same(e,c),T+'g at the end the button in the row and the magnifier beside MOVES open the same review: "'+(e&&e.players)+'", "'+(e&&e.ended)+'", ratings '+(e&&e.ratings.join(' and '))+', YOU on '+(e&&e.you.join('+')||'nobody')+(e&&c&&!same(e,c)?' - UNLIKE: '+unlike(e,c).join('; '):'')+bad,{end:e,chip:c});
-    await errs(b,T,'an online game');
     const s=await start('kunal761','online-short',{},{}),q={};
     try{await s.open('index.html?g=ABCDE');await s.settle(900);await come(s,{moves:TEN_SAN.slice(0,6)});await come(s,over);await s.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});q.rev=await summary(s);q.rows=await rows(s);}catch(x){q.err=why(x);}
     const h=q.rev;L.say(!!h&&h.n===6&&h.players==='Me vs Them \u00b7 1-0'&&h.ended==='Them resigned'&&h.you.join()==='White'&&!!q.rows&&q.rows.length===0,T+'h six half moves, which have no card in Your games ('+(q.rows&&q.rows.length)+'): "'+(h&&h.players)+'", "'+(h&&h.ended)+'"'+(q.err?' ('+q.err+')':''),h);
