@@ -1,8 +1,8 @@
 diff --git a/host/build.js b/host/build.js
-index 7b9a5887..5e80cff1 100644
+index 9cb713aa..92953c19 100644
 --- a/host/build.js
 +++ b/host/build.js
-@@ -55,7 +55,7 @@ function wanted(root,text){const has=(f)=>fs.existsSync(path.join(root,f)),read=
+@@ -57,7 +57,7 @@ function wanted(root,text){const has=(f)=>fs.existsSync(path.join(root,f)),read=
  function readyLink(root,text){try{const t=text&&text['android/assetlinks.json']!==undefined?text['android/assetlinks.json']:fs.readFileSync(path.join(root,'android/assetlinks.json'),'utf8'),g=JSON.parse(t)[0].target;return g.package_name!=='com.example.app'&&g.sha256_cert_fingerprints.length>0&&g.sha256_cert_fingerprints.every(x=>/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));}catch(e){return false;}}
  // the address a page is seen at: Cloudflare sends /privacy.html on to /privacy and /site/index.html on to /site/
  const seenAt=(f)=>'/'+f.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');

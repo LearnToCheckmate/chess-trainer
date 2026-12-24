@@ -1,8 +1,8 @@
 diff --git a/host/build.js b/host/build.js
-index 7b9a5887..a7fcfcdc 100644
+index 9cb713aa..69c0fc4c 100644
 --- a/host/build.js
 +++ b/host/build.js
-@@ -76,7 +76,7 @@ function make(o){o=o||{};const root=o.root||ROOT,set=o.set||A.read(path.join(roo
+@@ -78,7 +78,7 @@ function make(o){o=o||{};const root=o.root||ROOT,set=o.set||A.read(path.join(roo
    const app=fs.readFileSync(o.app||path.join(root,'app.js')),says=(/address:"([^"]*)",formerAddress:"([^"]*)"/.exec(app.toString('utf8'))||[]);
    if(says[1]!==set.address||says[2]!==set.formerAddress)stop('app.js was built for '+(says[1]||'no address')+(says[2]?' (before: '+says[2]+')':'')+', and app-settings.json says '+set.address+(set.formerAddress?' (before: '+set.formerAddress+')':'')+': run gates/build.sh');
    const on=moved(set),want=wanted(root,text);if(!o.accept){const c=compare(want,readList(root));
