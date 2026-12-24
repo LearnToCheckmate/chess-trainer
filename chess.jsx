@@ -2403,8 +2403,8 @@ function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;con
     const ahead=()=>_pzMat(n1,me)-seeSq(n1,m.tr,m.tc,n1.turn)-m0>=1;   // what they can still take back on that square is taken off
     if(k===A.sol.length-1)return ahead();const r=A.reply&&A.reply[k]&&findMoveBySAN(n1,A.reply[k]);if(!r)return ahead();g=makeMove(n1,r);}
   return false;}catch(e){return false;}}
-function theyTake(g2,c,A,m0){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0))return false;
-  const rk=rankMoves(g2,2),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));return !!x&&Math.abs(rk[0].v-x.v)<=100;}catch(e){return true;}}
+function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0))return false;
+  const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));return !!x&&Math.abs(rk[0].v-x.v)<=100;}catch(e){return true;}}
 function wrongWhy(pos,mv,A){
   try{
     const g2=makeMove(pos,mv);if(getStatus(g2)!=='playing'&&getStatus(g2)!=='check')return null;
@@ -2413,12 +2413,12 @@ function wrongWhy(pos,mv,A){
     /* PZ22 (B3-03): WHAT THE MOVE TOOK IS TAKEN OFF THE LOSS, as game reviews count it since RV49. 'Qxg3 hangs the queen (Rxg3)' was a queen for a queen, and 'Bxc5 hangs the bishop (bxc5)' a bishop that had
        just taken the queen. Nothing lost in the end is a trade and says so; a move that has won something is not told it lost it, and the caller asks the engine what is really wrong with it. Each
        piece left to be taken is asked, the dearest first, and each piece that can take it, the cheapest first. */
-    const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null;
+    const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
     for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
       const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
       for(const c of caps){const back=seeSq(makeMove(g2,c),tr,tc,me),lose=(SEEVAL[L.t]||0)-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
         if(lose===0&&!(cap0&&!back))continue;   // even only after more is taken there: no word for it here, the engine's reply is asked
-        if(!theyTake(g2,c,A,m0))continue;
+        if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
         const got=(took>=3?[cap0.t]:[]).concat(back===(SEEVAL[by0]||0)&&back>=3?[by0]:[]);   // what comes back for it: a piece taken first, and the piece that takes when it can be taken for nothing in its turn
@@ -2555,6 +2555,7 @@ function replyWhy(g2,r,sc,base,pv,was,took){
       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
       else if(cv>=3)capW='taking your '+PNAME[cap.t];
       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):'taking back';}
+    else if(r.promo)capW='a new '+(PNAME[String(r.promo).toLowerCase()]||'queen');   /* PZ22: 'g1=Q, which hits the rook on a7' named what the new queen looks at and not the queen */
     const sh=whyShape(g2,r,null);if(sh===' forks two pieces')return 'allows '+s+', '+(capW?(capW+(chk?' with a forking check':', a fork')):(chk?'a forking check':'a fork'));if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
     if(sh===' wins material'&&cap&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
     let gist='';try{const gi=moveGist(g2,r);gist=((gi&&gi.did)||[]).find(x=>/^(hits|chases|pins) /.test(x))||'';}catch(e){gist='';}
@@ -6428,16 +6429,19 @@ function pzMissNote(p,g,mv){
   }catch(e){}
   return null;
 }
-/* batch 18 PZ22 (the second app audit's B3-10): THE FIRST WRONG MOVE GETS A REASON IN PUZZLES TOO. 34 of the recheck's 130 natural wrong moves in a hundred read only "isn't it. Try again": they lose
-   nothing at once, they let the win go, and only the mistakes drill knew how good the position had been. sc: the engine's score after the move (the other side's frame), base: its score for the
-   puzzle's own position, asked when nothing else is found (a mate puzzle needs none). In order: the win, or the mate, that is gone; what the second try would have said (pzMissNote); and what
-   he still has. null where the engine sees no difference between the move and the answer: the line then says no more than that this is not it. */
-function pzLetsGo(p,g,mv,sc,base){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
+/* batch 18 PZ22 (the second app audit's B3-10): THE FIRST WRONG MOVE GETS A REASON IN PUZZLES TOO. 44 of the recheck's 130 natural wrong moves read only "isn't it. Try again": they lose nothing at
+   once, they let the win go, and only the mistakes drill knew how good the position had been. sc: the engine's score after the move (the other side's frame); base: its score for the puzzle's own
+   position, asked only here (a mate puzzle needs none); t: the engine's reply where it names nothing but the reply and the standing ("allows g6 and leaves you clearly worse": g6 is no fault of
+   the move, the mate that is gone is); n: the moves the answer still needs. In order: the win, or the mate, that is gone; the reply and the standing; a slower mate; what the second try says
+   (pzMissNote); and what he still has. null where the engine sees no difference worth a word between the move and the answer: the line then says no more than that this is not it. */
+const PZ_BAND=/^allows [^,:]+ and leaves you /;
+function pzLetsGo(p,g,mv,sc,base,t,n){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
   if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':'win')+' go: '+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
-  const n=pzMissNote(p,g,mv);if(n)return n;
+  if(t)return t;if(mate&&v>=99)return 1-sc.mate>(n||0)?'mates too, but there is a quicker mate':null;
+  const q=pzMissNote(p,g,mv);if(q)return q;
   if(v==null||b==null)return null;
-  if(v>=1.5&&b-v>=0.5)return mate?(v>=99?'mates too, but there is a quicker mate':('lets the mate go: you are still '+whyBand(v))):('keeps you '+whyBand(v)+', but there is more to win');
-  return b-v>=0.5?((v<=-0.5?'leaves you ':'only leaves the game ')+whyBand(v)):null;}catch(e){return null;}}
+  if(v>=1.5&&b-v>=0.5)return mate?('lets the mate go: you are still '+whyBand(v)):('keeps you '+whyBand(v)+', but there is more to win');
+  return b-v>=0.5?((v<=-0.5?'leaves you ':'only leaves the game ')+whyBand(v)):null;}catch(e){return t||null;}}
 /* batch 18 PZ19 (the app audit's A8-09): "LOOK AFTER IT" ONLY WHERE THE ANSWER LOOKS AFTER IT. concreteRead's last reading names a piece of his that is attacked before the move and safe
    after it, and 67 of the 890 puzzles opened with it, 62 of them on an answer that does something else: a check (40), a capture (16), a way out of check (4) or a quiet move whose piece does
    not guard the named one (2) - "Your pawn on a6 is attacked by the knight on c5. Look after it.", and the answer is a rook check on f1. true: the reading is not about the move, so the
@@ -15406,7 +15410,7 @@ function AppMain(){
              plain line stays. Written only if the line on screen is still the one this move put there. */
           if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took);}
           /* PZ22 (B3-10): nothing of theirs to name, so in Puzzles the line says what the move let go; the puzzle's own score is asked first, but a mate puzzle's is known */
-          if(!t&&!p.mine){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}t=pzLetsGo(p,g,mv,_sc,b);}
+          if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}t=pzLetsGo(p,g,mv,_sc,b,t,_A.sol.length);}
           _put(t);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
