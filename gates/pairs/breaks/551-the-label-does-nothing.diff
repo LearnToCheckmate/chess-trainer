@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f62d21c9..56ac1c9a 100644
+index ff51886..173333d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18269,3 +18269,3 @@ function AppMain(){
+@@ -19082,3 +19082,3 @@ function AppMain(){
    const pzLab=pzLabelOf(curPuz||(pzView==='browse'?PZ[puzIdx]:null));
 -  const pzSayLabel=()=>{if(!pzLab)return;if(!puzSolved){setPuzMsg('\u{1F3F7} '+pzLab.name+': '+pzLab.say);setPzSaySq(null);}setPzBubOff(false);};
 +  const pzSayLabel=()=>{if(pzLab)return;if(!puzSolved){setPuzMsg('\u{1F3F7} '+pzLab.name+': '+pzLab.say);setPzSaySq(null);}setPzBubOff(false);};
-   const _pzSay=(side)=>{if(!_pzSayOn)return null;
+   const _pzSay=(side)=>{if(!_pzSayOn)return null;if(awayNow&&curPuz&&curPuz.away&&puzMsg===awayNow.say.txt)return awayBubble(side);/* DR16; a hint and a shown move there are the drill's own */

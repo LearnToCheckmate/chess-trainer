@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7298,7 +7298,7 @@
+   for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryId(e);if(!by.has(k))by.set(k,e);}
+   const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
+   const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
+-  if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
++  if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:0,done:old.map(did)};
+   const next=all.filter(k=>!W[k]||!(W[k].ok||W[k].again)),ks=kind==='endings'?next:next.slice(0,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}
+ function tryMark(x,k,now,again,kind){if(kind==='endings'&&!(x&&x.ok)&&!(x&&x.again&&againState(x,dayNo(now))==='back'))again=true;return spotMark(x,k,now,again);}
+ /* THE WORDS OF A TRY, by rule. Each is {head, a, b, c, z}: the verdict, what is so, what to do (bold), one more line, and the small line.

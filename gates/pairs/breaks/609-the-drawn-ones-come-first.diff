@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7295,7 +7295,7 @@
+    tryMark is what a finished one leaves behind. A win that needed no second try is done with; the others come back once, 3 to 7 days later, by the rule of the mistakes drill (spotMark). An ending held or
+    won comes back once in any case. */
+ function tryDeal(list,kind,D,w,now,no){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won')&&!(no&&no(tryId(e))));
+-  for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryId(e);if(!by.has(k))by.set(k,e);}
++  for(const e of kind==='endings'?[...A.filter(e=>e.res!=='lost'),...A.filter(e=>e.res==='lost')]:A){const k=tryId(e);if(!by.has(k))by.set(k,e);}
+   const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
+   const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
+   if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
