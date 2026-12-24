@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6281,7 +6281,7 @@
+@@ -6328,7 +6328,7 @@
      if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
      all.push(gamesPos(g));
    }
