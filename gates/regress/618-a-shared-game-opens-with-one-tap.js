@@ -1,6 +1,6 @@
 'use strict';
 // GEOMETRY [batch 18 B32, RV86]: his phone (kunal761, 375x761 with ct_safe 51,31, R19) for everything the friend's screen does; the narrowest phone (se, 320x568), a short phone (w375h667),
-// a phone held sideways (w667h375) and an iPad upright (w820h1180) for how it stands and what it says.
+// a tall phone (390, 390x844), a phone held sideways (w667h375) and an iPad upright (w820h1180) for how it stands and what it says.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: in Node every game the repository holds (his 40 test games, the audit's, the great games, the famous ones, the texts of gate 447) and 200 made up move by move, with promotions,
 //   castling, taking in passing, up to 300 half-moves, set-up starts and positions of more than 64 moves; links cut at every place, with every letter changed, swapped, doubled and left out,
@@ -24,7 +24,7 @@
 //   h  the whole review goes out with a link that opens the game at its start
 //   i  in a clean browser the link opens the game at that move: the board square by square, the badge, the sentence, the button; the names only when they were sent; the address is clean
 //   j  arrows go through the game and the bubble names the move that was sent; nothing jumps
-//   k  at five sizes the board has all the room it can, no word is cut or under 12 points, every button takes a tap of 44
+//   k  at six sizes the board has all the room it can, no word is cut or under 12 points, every button takes a tap of 44, and the sentence stands whole in its bubble, the longest one too
 //   l  no request holds the game, nor a name: read off the wire, off every request and off what an error report would send
 //   m  a cut, a changed and an empty link say so in one line, Home opens and the store is, byte for byte, what a plain opening leaves
 //   n  over a game against the computer, a drill and a lesson under way: Back leads to Home, and what he had is still there - also when the link comes to a tab that is open
@@ -108,7 +108,7 @@ const SCREEN=()=>{const r1=(v)=>Math.round(v*10)/10,vis=(e)=>{if(!e)return false
   const btn=(t)=>[...document.querySelectorAll('button[title="'+t+'"]')].filter(vis).pop()||null,home=[...document.querySelectorAll('[data-ct="home-scroller"]')].find(vis)||null;
   return {vw:innerWidth,vh:innerHeight,sq:cells.map(e=>{const im=e.querySelector('img');return im?hs(String(im.src)):'.';}).join(' '),n:cells.filter(e=>e.querySelector('img')).length,flip:cells.length===64&&/h/.test(cells[56].innerText||''),board:box(g),
     badge:bd?tx(bd)+' '+(bw?tx(bw):''):'',bub:box(bub),say:tx(bub),go:box(go),goHit:hit(go),next:box(btn('Next move')),prev:box(btn('Previous move')),nextOff:!!(btn('Next move')||{}).disabled,back:box(q('rev-back')),backHit:hit(q('rev-back')),
-    bars:tx(q('pbar-top'))+' / '+tx(q('pbar-bottom')),home:!!home&&hit(home),addr:location.pathname.split('/').pop()+location.search+location.hash,summary:!!q('rev-summary'),strip:box(q('strip-row')),over:(()=>{const r=document.getElementById('root');return r.scrollHeight-r.clientHeight;})()};};
+    bars:tx(q('pbar-top'))+' / '+tx(q('pbar-bottom')),home:!!home&&hit(home),addr:location.pathname.split('/').pop()+location.search+location.hash,roll:(()=>{const t=bub&&bub.querySelector('[data-ct="link-bubble-txt"]');return t?Math.round(t.scrollHeight-t.clientHeight):null;})(),summary:!!q('rev-summary'),strip:box(q('strip-row')),over:(()=>{const r=document.getElementById('root');return r.scrollHeight-r.clientHeight;})()};};
 // what a page draws that a player could not read or press: words cut by a box round them or by the screen, words under 12 points, buttons that take a tap of less than 44. Not read here: the
 // board's own letters and numbers, a player's NAME that ends in dots (RV62's rule) and the row of moves, which rolls and whose moves are as wide as their letters (gate 475 TC-LY34b)
 const FAULTS=()=>{const bad=[],grid=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')),vis=(e)=>{const q=e.getBoundingClientRect(),c=getComputedStyle(e);return q.width>=1&&q.height>=1&&c.visibility!=='hidden'&&+c.opacity>0.05;},root=document.getElementById('root');
@@ -173,13 +173,16 @@ async function friendBlock(){const o=await sender(),P='kunal761 TC-RV86',W=o.whi
     L.say(S.log.length>=8&&S.log.some(x=>/ \/index\.html /.test(x))&&S.log.some(x=>/app\.js/.test(x))&&net.length>=8&&!hold.length,P+'l of '+S.log.length+' requests read off the wire and '+net.length+' of the page\'s own none holds the game, its letters or a name',hold.slice(0,2).map(x=>x.slice(0,200)));
     L.say(!b.errs.length,P+'p zero app errors on the friend\'s side',b.errs.slice(0,3));
   }finally{S.close();await b.close();}}
+/* 8...Qe7 of a game the repository holds, sent as a Mistake: of 552 slips read, the one whose reason is the longest (136 letters where there is room for all of it) */
+const LONG='#g=A7YyEAQNIJIiOQbRaLYdeGofiCHaVWJIPcgWWOHdMhBaaLJfZXClNRZcEIAIDEZBogbHBFJqifBHSDJAcAKAKCDDKCKENRDiBNFADDPADCQACCJ';
 async function sizesBlock(){const o=await sender();if(!o.white)return L.say(false,'TC-RV86k PRECONDITION the sender\'s links were made');
-  for(const geo of (process.env.CT_G618_GEOS||'kunal761,se,w375h667,w667h375,w820h1180').split(',')){const P=geo+' TC-RV86k ',b=await L.launch({geo,store:null,name:'g618-'+geo,dev:false});
-    try{for(const [nm,u] of [['a Brilliant',o.white.named.url],['a slip',o.black.move.url]]){await b.page.goto('about:blank');await b.open('index.html'+hashOf(u));await b.settle(900);const s=await b.page.evaluate(SCREEN),f=await b.page.evaluate(FAULTS),up=s.vh>s.vw;
+  for(const geo of (process.env.CT_G618_GEOS||'kunal761,se,w375h667,390,w667h375,w820h1180').split(',')){const P=geo+' TC-RV86k ',b=await L.launch({geo,store:null,name:'g618-'+geo,dev:false});
+    try{for(const [nm,u] of [['a Brilliant',o.white.named.url],['a slip',o.black.move.url],['the longest sentence',LONG]]){await b.page.goto('about:blank');await b.open('index.html'+hashOf(u));if(u===LONG)await until(b,40000,(n)=>[...document.querySelectorAll('[role="dialog"]')].some(e=>/^A friend sent you /.test((e.innerText||'').trim())&&e.innerText.replace(/\s+/g,' ').trim().length>n),HEAD.length+40);await b.settle(900);const s=await b.page.evaluate(SCREEN),f=await b.page.evaluate(FAULTS),up=s.vh>s.vw;
         if(process.env.CT_G618_KEEP){fs.mkdirSync(process.env.CT_G618_KEEP,{recursive:true});await b.page.screenshot({path:path.join(process.env.CT_G618_KEEP,geo+'-'+nm.replace(/\W+/g,'-')+'.png')});}
         const full=up?Math.abs(s.board.w-s.vw)<=1:Math.abs(s.board.h-s.vh)<=1;L.say(!!s.board&&full&&s.over<=0,P+nm+': the board is '+s.board.w+' by '+s.board.h+' of '+s.vw+' by '+s.vh+', all it can be, and nothing scrolls the page',{over:s.over});
         const inside=(x)=>!!x&&x.l>=-0.5&&x.t>=-0.5&&x.r<=s.vw+0.5&&x.b<=s.vh+0.5,clear=(x,y)=>!x||!y||x.r<=y.l+0.5||y.r<=x.l+0.5||x.b<=y.t+0.5||y.b<=x.t+0.5,parts=[['the board',s.board],['the bubble',s.bub],['the button',s.go],['Previous',s.prev],['Next',s.next],['Back',s.back],['the moves',s.strip]].filter(x=>x[1]);
         const lie=parts.flatMap(([n1,a],i)=>parts.slice(i+1).filter(([n2,c])=>!clear(a,c)&&!(n1==='Back'||n2==='Back')).map(([n2])=>n1+' and '+n2));L.say(parts.length>=6&&parts.every(x=>inside(x[1]))&&!lie.length&&s.goHit,P+nm+': the bubble ('+(s.bub?s.bub.w+' by '+s.bub.h:'none')+'), the button ('+(s.go?s.go.w+' by '+s.go.h:'none')+') and the arrows are on the screen and none lies on another or on the board',{lie,out:parts.filter(x=>!inside(x[1])).map(x=>x[0])});
+        L.say(s.say.length>(u===LONG?HEAD.length+45:HEAD.length+12)&&s.roll!==null&&s.roll<=1&&(!up||s.vw>500||s.bub.h<=118.5),P+nm+': the bubble says all of "'+s.say.slice(HEAD.length+1)+'", nothing waits under its fade, and it is no larger than its head and four lines',{roll:s.roll,h:s.bub&&s.bub.h});
         L.say(f.seen>=5&&f.n>=5&&!f.bad.length&&!f.small.length,P+nm+': '+f.seen+' pieces of text, none cut and none under 12 points; '+f.n+' controls, each takes a tap of 44',{words:f.bad.slice(0,4),small:f.small.slice(0,4)});}
       L.say(!b.errs.length,geo+' TC-RV86p zero app errors',b.errs.slice(0,3));}finally{await b.close();}}}
 async function badBlock(){const o=await sender(),P='kunal761 TC-RV86m ';if(!o.white)return L.say(false,P+'PRECONDITION the sender\'s link was made');const t=hashOf(o.white.move.url).slice(3);

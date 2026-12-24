@@ -9114,7 +9114,7 @@ const linkTake=()=>{const t=_linkIn;_linkIn=null;return t;};
 linkGrab();
 const LINK_BAD='This\u00a0link\u00a0is\u00a0cut\u00a0or\u00a0damaged.' /* one line: a notice breaks at half the screen's width */,LINK_GO='Review the whole game',LINK_SENT='The link that goes with it opens this game.';
 const LINK_ROWS=230;   // the rows of the friend's upright screen beside the board and the bubble's room, in points: the bars at 46, the bar over the board, the moves, the buttons and the gaps (revFit)
-const LINK_BUB=76,LINK_BUB_PAD=62;   // the bubble's room there: four lines of 13 on 17, or three of 14.5 on 19, and its edges; on an iPad two of 18 on 25, which hold as much
+const LINK_BUB=80,LINK_BUB_PAD=62,LINK_TALL=118;   // the bubble's room there: four lines of 13 on 17, or three of 14.5 on 19, and its edges; on an iPad two of 18 on 25; and no more than its head and four lines of 14.5 on a tall phone, where the rest stays free over the buttons as in his own Review
 const LINK_SLIP=/^(?:Inaccuracy|Miss|Mistake|Blunder)$/;
 /* WHAT THE FRIEND SEES IS A REVIEW WITH NO REVIEW IN IT: the game, and one grade, the one that came in the link. Every other move is marked none, so nothing on the screen speaks of a grade
    nobody gave; evalAfter is the pieces' own count, for the bar over the board until the engine has answered, as on the analysis board. */
@@ -9129,16 +9129,25 @@ function linkReview(G){const z={},P=G.positions,N=G.plies.length,cls=G.ply?linkC
     pgn:linkPgn(G),plyBase:G.plyBase,startFen:G.fen,engine:null,meta:null,coach:null,fromLink:{ply:cls?G.ply:0,at:G.ply,read:null}};}
 /* THE MOVE'S SENTENCE, in the lines the review has (reviewText) and under the grade of the link, from what the board itself shows: until the engine has read the move neither its score nor a
    better move is spoken of. R is the line that answers a sacrifice (sacRun), as in a review. A SLIP'S REASON IS THE ENGINE'S TO GIVE: the reply that was played is not the best one for that, so
-   until read holds the engine's answer (linkFacts) the line names the slip and no more. */
-function linkSay(rv,R,due,maxw){const L=rv.fromLink,i=L.ply-1;if(i<0){const r=shareResult(rv).words,o=rv.openingName&&rv.openingName.name;return [r,o].filter(Boolean).map(x=>x+'.').join(' ');}
+   until read holds the engine's answer (linkFacts) the line names the slip and no more. n: the letters it may have (linkHolds). reviewText keeps 14 of its budget back for the mark of a longer reading,
+   which this bubble has not, so it is asked for 14 more first. */
+function linkSay(rv,R,n){const L=rv.fromLink,i=L.ply-1;if(i<0){const r=shareResult(rv).words,o=(rv.openingName&&rv.openingName.name)||'',say=(o)=>[r,o].filter(Boolean).map(x=>x+'.').join(' ');return [o,o.split(/[:,]/)[0]].map(say).find(x=>x.length<=n)||say('');}
   const a=L.read?{...rv.analysis[i],...L.read.a}:{...rv.analysis[i],evalAfter:0,evalBefore:0,altEv:0},np=(L.read||!LINK_SLIP.test(a.cls.label))?rv.plies[i+1]:null;
-  try{const r=reviewText(a,{mover:revMover(rv,i)==='w'?'White':'Black',label:a.cls.label,moveNo:revNo(rv,i),opening:openingAt(rv.openingName,i+1),userColor:null,pos:rv.positions[i],ply:rv.plies[i],prev:revPrev(rv,i),
-      next:L.read?{bestMove:L.read.reply}:null,nextPly:np,nextPos:rv.positions[i+1],refute:R||null,refuteDue:!!due,maxw});return (r&&r.line)||'';}catch(e){return '';}}
+  const say=(w)=>{const r=reviewText(a,{mover:revMover(rv,i)==='w'?'White':'Black',label:a.cls.label,moveNo:revNo(rv,i),opening:openingAt(rv.openingName,i+1),userColor:null,pos:rv.positions[i],ply:rv.plies[i],prev:revPrev(rv,i),
+      next:L.read?{bestMove:L.read.reply}:null,nextPly:np,nextPos:rv.positions[i+1],refute:R||null,refuteDue:false,maxw:w});return (r&&r.line)||'';};
+  try{const t=say(n+14);return t.length<=n?t:say(n);}catch(e){return '';}}
 /* the engine's own reading of that one move, as a review makes it: r0 and r1 are its answers (sfEval1) for the board before the move and after it, thr what the reply to it threatens. The grade
    stays the link's. */
 function linkFacts(rv,r0,r1,thr){const i=rv.fromLink.ply-1,P=rv.positions,mv=rv.plies[i].move,x=revStoreOf(P[i],r0),y=revStoreOf(P[i+1],r1),a=sfGradePly(P[i],mv,x.cpW,y.cpW,x.cp2W,x.bm,x.alt,null,undefined,false,null);
   let F=null;try{F=(x.pv&&y.pv)?factSheet(P[i],mv,{pre:{pv:x.pv,cpW:x.cpW},post:{pv:y.pv,cpW:y.cpW},rep:thr?thr.rep:null,thr:thr||null}):null;}catch(e){F=null;}
   return {a:{...a,cls:rv.analysis[i].cls,...(F?{fx:F}:null)},reply:y.bm?uciToMove(P[i+1],y.bm):null};}
+/* HOW MANY LETTERS OF ITS SENTENCE THE BUBBLE HOLDS WHOLE, so that linkSay takes the form that fits and no line of it waits under the fade: room is the element the bubble fills, b the bubble. Its lines
+   at the least size it may have (13 on 17, or an iPad's own), the letters that go on one as this device draws them, less three for the word that goes on to the next line, and less the head where
+   that runs into the text (MvBubble gives it a row of its own from MVB_SHORT up). */
+const LINK_TRY='A friend sent you this move. White could play the knight move';let _linkInk=null;
+function linkHolds(room,b){const t=b&&b.querySelector('[data-ct="link-bubble-txt"]');if(!room||!t)return 136;const c=getComputedStyle(t),big=parseFloat(c.fontSize)>15,fs=big?parseFloat(c.fontSize):13,ln=big?parseFloat(c.lineHeight):17,H=room.getBoundingClientRect().height,W=b.clientWidth-16;
+  if(!_linkInk||_linkInk.f!==c.fontFamily){const g=document.createElement('canvas').getContext('2d');g.font='100px '+c.fontFamily;_linkInk={f:c.fontFamily,w:g.measureText(LINK_TRY).width/LINK_TRY.length/100};}
+  const own=H>=MVB_SHORT,head=own?7+21*Math.ceil(33*16*1.1*_linkInk.w/W):3,n=Math.floor((H-9-head+0.5)/ln);return Math.max(60,Math.min(136,n*(Math.floor((W-10)/(fs*_linkInk.w))-3)-(own?0:33)));}
 const linkHead=(rv,ply)=>{const i=rv.fromLink.ply-1;return i<0?'A friend sent you this game.':ply===i+1?'A friend sent you this move.':('A friend sent you '+revNoTxt(rv,i)+' '+rv.plies[i].san+'.');};
 
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -15124,7 +15133,7 @@ function AppMain(){
     /* RV86 (as drawn on question 319): A FRIEND'S GAME has the short phone's order on every upright screen - Back, More and the menu in the top player's bar, the moves under the board - and under
        them the white bubble, 'Review the whole game' and the buttons. The board keeps its whole width and the bubble the room of its four lines (LINK_BUB); where that is too much the button
        joins Previous and Next in one row (one), the bars and the gaps close up, the engine's bar over the board goes (nobar) and last the moves (bare). On a phone shorter than that the bubble
-       has three lines and its text scrolls. min: what is kept for the bubble, with the button's row where that stands on its own. */
+       has three lines. The sentence takes the form the bubble holds (linkHolds). min: what is kept for the bubble, with the button's row where that stands on its own. */
     if(linkUp){const short=vp.h<640,bar=!hideEval,B=padUp?LINK_BUB_PAD:LINK_BUB,fx=(o)=>LINK_ROWS+(padUp?10:0)-(short?28:o.bars32?REV_ROWS_BARS:0)-(o.tight?REV_ROWS_GAPS:0)-(o.nobar||!bar?22:0)-(o.bare?42:0);
       const S=[{},{bars32:true},{bars32:true,tight:true},{bars32:true,tight:true,nobar:true},{bars32:true,tight:true,nobar:true,bare:true}],T=[[S[0],B+54],[S[1],B+54]].concat(S.map(o=>[{...o,one:true},B]),S.slice(2).map(o=>[{...o,one:true},B-20]));
       const [o,m]=T.find(([o,m])=>_revRoom-fx(o)-m>=vw)||T[T.length-1];return F({...o,min:m,rows:fx(o)+m});}
@@ -17835,7 +17844,7 @@ function AppMain(){
      arrives later from the engine), worked out once per review for the key moments only. */
   const _dskRevList=wide&&vp.h>=600;
   const revListNotes=useMemo(()=>{if(!_dskRevList||!review||!review.analysis||!review.plies)return null;const _bk=(review.summary&&review.summary.book)||0;const out={};
-    for(const p of keyPlies){const i=p-1;const a=review.analysis[i];if(!a)continue;let t='';if(review.fromLink){out[i]=linkSay(review,null,false,WHY_MAXW);continue;}/* RV86 */
+    for(const p of keyPlies){const i=p-1;const a=review.analysis[i];if(!a)continue;let t='';if(review.fromLink){out[i]=linkSay(review,null,WHY_MAXW-14);continue;}/* RV86 */
       try{const r=reviewText(a,{mover:revMover(review,i)==='w'?'White':'Black',label:effLabel(a.cls,i,_bk),moveNo:Math.floor((revBase(review)+i)/2)+1,opening:openingAt(review.openingName,i+1),userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[i],ply:review.plies[i],prev:revPrev(review,i),next:review.analysis[i+1],nextPly:review.plies[i+1],nextPos:review.positions&&review.positions[i+1],refute:null,refuteDue:false,maxw:WHY_MAXW});t=(r&&r.line)||'';}catch(e){t='';}
       out[i]=t;}
     return out;},[_dskRevList,review,keyPlies]);
@@ -21660,7 +21669,9 @@ function AppMain(){
      (the box is a fixed height, so the board does not move), and the whole of it - with what was asked for before that move - is behind
      the same 'more' tap. Only a game this app saved as a coach game (the CTCoach tag) has any. */
   /* RV86: the sentence of the move a friend sent, whatever move is on the board; the line that answers a sacrifice joins it once the engine has found it (sacRun, as in a review) */
-  const linkRoomRef=useRef(null);const linkTxt=useMemo(()=>{if(!linkUp)return '';const i=review.fromLink.ply-1,R=i>=0&&sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[i]:null;return linkSay(review,(R&&!R.pending&&!R.none&&R.replySan)?R:null,false,150);},[linkUp,review,sacTick]);
+  const linkRoomRef=useRef(null);const [linkMax,setLinkMax]=useState(136);
+  useLayoutEffect(()=>{if(!linkUp||anaMode)return;const r=linkRoomRef.current,n=linkHolds(r,r&&r.querySelector('[data-ct="link-bubble"]'));if(n!==linkMax)setLinkMax(n);});
+  const linkTxt=useMemo(()=>{if(!linkUp)return '';const i=review.fromLink.ply-1,R=i>=0&&sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[i]:null;return linkSay(review,(R&&!R.pending&&!R.none&&R.replySan)?R:null,linkMax);},[linkUp,review,sacTick,linkMax]);
   const _cNote=(inReview&&review&&review.coach)?coachPlyNote(review.coach,ply):null;
   /* batch 14, HEX-R-09: the analysis board's sentence on the move just tried (anaSay), computed once per move (a ref, not a hook: this body has early returns above) */
   const _anaKey=(inReview&&anaMode&&lastMv&&anaHist.length)?(anaHist.length+':'+lastMv.fr+lastMv.fc+lastMv.tr+lastMv.tc+(lastMv.promo||'')+':'+toFEN(anaHist[anaHist.length-1])):'';if(!anaSayRef.current||anaSayRef.current.k!==_anaKey)anaSayRef.current={k:_anaKey,t:_anaKey?anaSay(anaHist[anaHist.length-1],lastMv):''};const anaTxt=anaSayRef.current.t;
@@ -25648,8 +25659,8 @@ function AppMain(){
            sideways the bubble has the column under the opponent's bar, and the button the row of the three best moves. */
         if(linkUp&&!anaMode&&(revStream||landRev)){const _own=landRev&&_dskRevList,_txt=linkTxt,_hd=linkHead(review,ply),_at=(k)=>{const e=linkRoomRef.current;return e?e.getBoundingClientRect()[k]:null;};
           const _go=(st)=>(<button data-ct="link-review" onClick={linkRun} style={{flex:'0 0 auto',minHeight:revStream&&!revFit.one?48:44,boxSizing:'border-box',padding:'0 6px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontSize:vp.w<340||(landRev&&sideW<240)?14:16,fontWeight:800,fontFamily:'inherit',whiteSpace:'nowrap',cursor:'pointer',...st}}>{LINK_GO}</button>);
-          const _bub=(<MvBubble ct="link-bubble" label="From a friend" head={sanTx(_hd)} ink="info" solo={!_txt} fix="box" fixKey={_hd+_txt} side={landRev} z={6} topAt={()=>_at('top')} botAt={()=>_at('bottom')}>{sanTx(_txt)}</MvBubble>);
-          const _room=(<div ref={linkRoomRef} data-ct="link-room" style={{position:'relative',minHeight:0,...(_own?{flex:'0 0 '+REV_BUB_H+'px'}:{flex:'1 1 0px'})}}>{landRev?_bub:<div style={{position:'absolute',left:0,right:0,bottom:-MVB_TAIL,height:0}}>{_bub}</div>}</div>);
+          const _bub=(<MvBubble ct="link-bubble" label="From a friend" head={sanTx(_hd,2)} ink="info" solo={!_txt} fix="box" fixKey={_hd+_txt} side={landRev} z={6} topAt={()=>_at('top')} botAt={()=>_at('bottom')}>{sanTx(_txt,2)}</MvBubble>);
+          const _room=(<div ref={linkRoomRef} data-ct="link-room" style={{position:'relative',minHeight:0,...(_own?{flex:'0 0 '+REV_BUB_H+'px'}:{flex:'1 1 0px'}),...(revStream&&!padUp?{maxHeight:LINK_TALL}:null)}}>{landRev?_bub:<div style={{position:'absolute',left:0,right:0,bottom:-MVB_TAIL,height:0}}>{_bub}</div>}</div>);
           return(<><div data-ct="rev-compact" data-link="1" data-ply={ply} data-plies={review.plies.length} data-floor={revStream?revFit.min:undefined} ref={(el)=>{revCmpRef.current=el;boardAtAbsRef.current=el;}} style={{display:'flex',flexDirection:'column',gap:revStream?6:4,boxSizing:'border-box',...(revStream?{flex:'1 1 0px',minHeight:revFit.min,width:vp.w,marginTop:revFit.tight?2:6}:_own?{flex:'0 0 auto'}:{flex:'1 1 0px',minHeight:0})}}>
               {_room}{!(revStream&&revFit.one)&&_go(revStream?{margin:'0 '+(padUp?PAD_GUT:MVB_INS)+'px'}:null)}</div>
             {revStream&&<div data-ct="rev-toolbar" style={{width:vp.w,padding:revFit.tight?'1px 10px 0px':'4px 10px 6px',paddingBottom:'calc('+(revFit.tight?0:6)+'px + '+SAFE_B_EXTRA+')',boxSizing:'border-box',flexShrink:0}}>{!revFit.one?_tb:padUp?<div style={{display:'flex',gap:8,alignItems:'center'}}><div style={{flex:'1 1 0px',minWidth:0}}>{_tb}</div>{_go({flex:'0 0 240px'})}</div>

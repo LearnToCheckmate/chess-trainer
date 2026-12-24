@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index ef9a2c72..8d7f0b66 100644
+index 53d5827c..942c474f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -9074,5 +9074,5 @@ function linkSum(t){let r=0x3FFFF;for(const c of t){r^=LINK_ABC.indexOf(c)<<12;f
