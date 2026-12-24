@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 177eb833..9d5fe4cc 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6839,3 +6839,3 @@ function spotLessons(openings){const O=openingLessons(openings);let T=SPOT_LESSO
+ function gameLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.l;const L=gamesLook(r);
+-  const byMen=(sys)=>{let x=null;const four=sys?L.own.findIndex(S=>S.Pe4||S.Pc4):-1;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m]));if(i>=0&&(four<0||i<four)&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
++  const byMen=(sys)=>{let x=null;const four=-1;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m])&&!(sys&&(S.Pe4||S.Pc4)));if(i>=0&&(four<0||i<four)&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
+   const far=(his)=>{let x=null;for(const l of T)if((l.side===r.side)===his&&(!x||l.at>x.at)&&L.all.indexOf(l.pos)>=0)x=l;return x;};

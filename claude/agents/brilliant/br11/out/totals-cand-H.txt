@@ -1,0 +1,30 @@
+# BR11 candidates | numbers: HARNESS (one position at a time, table cleared before each, Hash 16; repo depth-16 numbers and BR10 depth 18/20/22 caches) | chess.jsx 90b6edc098ae | Quick 6db47aa9adb4, Deep 877f0320db31, Deeper cf51d698f530, Deepest e29e79c52716
+# cell: chess.com Brilliants kept of 33, extras | levels: Quick / Deep / Deeper / Deepest | famous-game Brilliants at Quick, named famous moves kept of 50 | 33.Reg6+ and 26...Qxa2 per level
+A      today's rule (3.68% line on the level's own numbers) | 33,9 / 29,8 / 30,8 / 30,8 | famous 77 | named 50 of 50 | Reg6+ Ynnn | Qxa2 YnYY | 24...Qc1+ YYYY
+P      the picked rule (E, cap waived at +5) | 33,9 / 33,9 / 33,8 / 33,9 | famous 77 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+D      the 8.21 line on the level's own numbers (the rule before BR7) | 33,16 / 32,15 / 32,14 / 32,14 | famous 84 | named 50 of 50 | Reg6+ Ynnn | Qxa2 YYYY | 24...Qc1+ YYYY
+D+w    D with the cap waived at +5 | 33,16 / 33,16 / 33,14 / 33,15 | famous 84 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+D+w+T  D with the waiver and both tests (S1q+R1) | 33,10 / 33,10 / 33,9 / 33,10 | famous 81 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+N3     P and: without the move the mover would be under +3 | 27,5 / 26,4 / 26,3 / 26,4 | famous 64 | named 41 of 50 | Reg6+ nnnn | Qxa2 nnnn | 24...Qc1+ YYYY
+N5     P and: ... under +5 | 32,8 / 31,6 / 31,5 / 29,5 | famous 72 | named 46 of 50 | Reg6+ nnnn | Qxa2 nnnn | 24...Qc1+ YYYY
+N7     P and: ... under +7 | 32,9 / 32,9 / 32,8 / 32,9 | famous 74 | named 47 of 50 | Reg6+ nnnn | Qxa2 YYYY | 24...Qc1+ YYYY
+N10    P and: ... under +10 | 33,9 / 32,9 / 32,8 / 32,9 | famous 75 | named 48 of 50 | Reg6+ Ynnn | Qxa2 YYYY | 24...Qc1+ YYYY
+Nmate  P and: ... the other best move is not a forced mate | 33,9 / 33,9 / 33,8 / 32,9 | famous 75 | named 48 of 50 | Reg6+ YYYn | Qxa2 YYYY | 24...Qc1+ YYYY
+F-0.7  P and: the mover is no worse than -0.7 after the move (today -1.0) | 33,7 / 33,6 / 33,6 / 33,6 | famous 74 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+F-0.5  P and: ... no worse than -0.5 | 32,7 / 32,6 / 33,6 / 33,6 | famous 73 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+F0     P and: ... not worse at all (0.0) | 30,6 / 31,6 / 30,6 / 31,6 | famous 66 | named 48 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+M5     P and: the mover was not already 5 or more points of material ahead | 33,7 / 33,7 / 33,6 / 33,7 | famous 74 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+C      P and: a piece that could already be won where it stood never counts (BR1's rule C) | 33,7 / 33,7 / 33,6 / 33,7 | famous 67 | named 47 of 50 | Reg6+ YYYY | Qxa2 nnnn | 24...Qc1+ YYYY
+S1     P and: a piece put where it can be taken counts only if that exchange, played out, loses the mover material | 32,8 / 32,8 / 32,7 / 32,8 | famous 76 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+S2     P and: ... loses the mover 2 points or more | 20,7 / 20,7 / 20,6 / 20,7 | famous 73 | named 46 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+R1     P and: a piece left where it can be taken does not count when taking it costs the taker as much or more, by a threat the move made | 33,5 / 33,5 / 33,4 / 33,5 | famous 75 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+R3     P and: ... does not count when taking it allows mate in one | 31,8 / 31,8 / 31,7 / 31,8 | famous 75 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+S1q    P and: a QUEEN put where it can be taken counts only if that exchange, played out, loses the mover material | 33,8 / 33,8 / 33,7 / 33,8 | famous 77 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+R1s    P and: as R1, but only when taking it costs the taker MORE than it wins | 33,8 / 33,8 / 33,7 / 33,8 | famous 76 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ YYYY
+S1+R1  both | 32,4 / 32,4 / 32,3 / 32,4 | famous 74 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+S1q+R1 both (the queen form of S1) | 33,4 / 33,4 / 33,3 / 33,4 | famous 75 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+S1q+R1s | 33,7 / 33,7 / 33,6 / 33,7 | famous 76 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+S1+R1+R3  all three | 30,3 / 30,3 / 30,2 / 30,3 | famous 72 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+S1q+R1+F-0.7 | 33,2 / 33,1 / 33,1 / 33,1 | famous 73 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+S1q+R1+M5 | 33,3 / 33,3 / 33,2 / 33,3 | famous 72 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
+# the totals only: the moves behind each count are not kept in the public repository, because they name his games

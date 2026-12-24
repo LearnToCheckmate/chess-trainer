@@ -1,0 +1,5 @@
+# lists of his games, with the players' names: made again by extract.js, moves42.js and tables.js, not kept in the public repository
+readings.json
+moves42.tsv
+out/*
+!out/totals-*.txt

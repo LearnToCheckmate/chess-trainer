@@ -105,7 +105,10 @@ async function movesShown(b){return b.page.evaluate(()=>{const p=document.queryS
 // movesSheet() says whether the panel is the sheet. cpu-moves-hidden / cpu-moves-shown still tap Moves once / twice, which in the sheet
 // layout opens and then closes the sheet.
 async function movesSheet(b){return b.page.evaluate(()=>{const p=document.querySelector('[data-ct="moves-panel"]');return !!p&&p.getAttribute('data-sheet')==='1';});}
-async function ensureMovesShown(b){if(await movesSheet(b))return false;if(!(await movesShown(b))){await tapBtn(b,/^Moves$/,400);return true;}return false;}
+// batch 18 WB6: on the narrowest phone held sideways (568x320, a game against the computer) the button row has no Moves button and the list
+// always stands (chess.jsx ctlNoMoves), so there is nothing to tap. And with the graph on, a sideways phone's game has ONE place for the graph and the list (gameSlot): a new game shows the graph, and
+// Moves would swap it for the list, so this leaves it as the player finds it.
+async function ensureMovesShown(b){if(await movesSheet(b))return false;if(!(await movesShown(b))){if(!(await b.page.evaluate(()=>!!document.querySelector('[data-ct="play-moves"]')&&!document.querySelector('[data-ct="play-graph"]'))))return false;await tapBtn(b,/^Moves$/,400);return true;}return false;}
 // every scrolling box on screen (the setup sheet is one): scrollHeight vs clientHeight
 async function scrollers(b){return b.page.evaluate(()=>{const r=[];for(const el of document.querySelectorAll('div')){const st=getComputedStyle(el);if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1){const rc=el.getBoundingClientRect();r.push({top:Math.round(rc.top),h:Math.round(rc.height),sh:el.scrollHeight,ch:el.clientHeight,pos:st.position,scrollTop:Math.round(el.scrollTop)});}}return r;});}
 async function scrollSheetTop(b){await b.page.evaluate(()=>{for(const el of document.querySelectorAll('div')){const st=getComputedStyle(el);if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1){el.scrollTop=0;if(el.scrollLeft)el.scrollLeft=0;}}window.scrollTo(0,0);});await b.page.waitForTimeout(150);}

@@ -30,11 +30,12 @@
 //  (k) no words under 12 points; Back, the menu, the bulb, the eye, Flip, Previous, the count, Next and the bubble's close are 44 and under a finger at every step;
 //  (l) the place is kept: after two steps of lesson 2, Back and the tile again open that step, and so does a fresh load of the page; a lesson left finished opens the next one;
 //  (m) the list (a tap on the count) says how many of ten are done, ticks the finished ones, its rows are 44, and a tap on a row opens that lesson;
+//  (p) a title in it breaks only where its row has no room for it (his pictures, 24 Dec 2026: three titles stood on two lines beside 70 free points), and then no word stands alone;
 //  (n) a finished lesson is the day's lesson, once a day: "That is today's lesson done." after the first one, not after the second, and Daily 3 counts one lesson;
 //  (o) zero app errors.
 // CT_G544_CELLS=<a,b> runs some sizes; CT_G544_ONLY=node runs the node lines alone (a subset is never the whole gate). CT_G544_SHOT=<path prefix> takes a picture of the first step
 // and of the end of each lesson at each size.
-// CONTROLS: gates/pairs/jobs/first-steps-lessons-one-to-five-2026-12-23.json.
+// CONTROLS: gates/pairs/jobs/first-steps-lessons-one-to-five-2026-12-23.json. The one for (p), the-tick-keeps-its-place-in-every-row, has not run yet (24 Dec 2026).
 // KNOW ITS LIMIT: see gates/drive/first-steps.js; the walk uses the document's wrong taps, so a wrong tap the document does not name is read in node only.
 const L=require('../lib');
 const F=require('../drive/first-steps');
@@ -63,9 +64,16 @@ L.run(async()=>{
     L.say(days.length===TO-FROM+1&&days.every((x,i)=>{const p=pl(x);return p&&p.l===x.l-1&&JSON.stringify(p.d)===JSON.stringify(Array.from({length:i+1},(_,k)=>k));}),TC+'l '+T+'each finished lesson is written down as done ('+days.map(x=>(pl(x)||{d:[]}).d.length).join(', ')+' of ten after lessons 1 to 5)',days.map(x=>x.place));
     // ════════ the list ════════
     await F.tapCt(b,'fs-count-box',450);const li=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="fs-pick"]');if(!p)return null;const tx=e=>(e.innerText||'').replace(/\s+/g,' ').trim();const s=p.firstElementChild.getBoundingClientRect();
-      return {head:tx(p.firstElementChild.firstElementChild),sheet:[s.left,s.top,s.right,s.bottom].map(Math.round),vw:innerWidth,vh:innerHeight,rows:[...p.querySelectorAll('button')].filter(e=>/^\d+ /.test(tx(e))).map(e=>{const q=e.getBoundingClientRect();return {t:tx(e),h:Math.round(q.height*10)/10,in:q.left>=-0.5&&q.right<=innerWidth+0.5,fs:parseFloat(getComputedStyle(e).fontSize)};})};});
+      return {head:tx(p.firstElementChild.firstElementChild),sheet:[s.left,s.top,s.right,s.bottom].map(Math.round),vw:innerWidth,vh:innerHeight,rows:[...p.querySelectorAll('button')].filter(e=>/^\d+ /.test(tx(e))).map(e=>{const q=e.getBoundingClientRect(),cs=getComputedStyle(e);
+        // the title: the piece of the row that is neither its number nor its tick; its lines as they are painted, the width it needs on one line, and the room from its left edge to the tick or to the row's own padding
+        const kids=[...e.children],n=kids.find(x=>/[A-Za-z]{3}/.test(tx(x))),g=document.createRange();const ln=[];if(n)for(const w of n.textContent.matchAll(/\S+/g)){g.setStart(n.firstChild,w.index);g.setEnd(n.firstChild,w.index+w[0].length);const t=Math.round(g.getBoundingClientRect().top);const last=ln[ln.length-1];if(last&&Math.abs(last.t-t)<4)last.n++;else ln.push({t,n:1});}
+        const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+(n?getComputedStyle(n).font:'');m.textContent=n?n.textContent:'';document.body.appendChild(m);const need=m.getBoundingClientRect().width;m.remove();
+        const tick=kids.find(x=>x!==n&&/\u2713/.test(tx(x))),end=tick?tick.getBoundingClientRect().left-parseFloat(cs.columnGap||0):q.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+        return {t:tx(e),h:Math.round(q.height*10)/10,in:q.left>=-0.5&&q.right<=innerWidth+0.5,fs:parseFloat(cs.fontSize),lines:ln.map(x=>x.n),need:Math.round(need*10)/10,room:n?Math.round((end-n.getBoundingClientRect().left)*10)/10:0};})};});
     const names=F.E.FSTEPS.map((x,k)=>(k+1)+' '+x.n+(k<5?' \u2713':''));
     L.say(!!li&&/^First steps, 5 of 10 done/.test(li.head)&&JSON.stringify(li.rows.map(x=>x.t))===JSON.stringify(names)&&li.rows.every(x=>x.h>=44-0.05&&x.in&&x.fs>=12)&&li.sheet[0]>=-0.5&&li.sheet[2]<=li.vw+0.5&&li.sheet[3]<=li.vh+0.5,TC+'m '+T+'the list says "'+(li?li.head:'(none)')+'", names the ten lessons with a tick on the five finished, and its rows are 44 ('+(li?li.rows.map(x=>x.h).join('/'):'')+')',li);
+    const two=li?li.rows.filter(x=>x.lines.length>1):[],bad=two.filter(x=>x.need<=x.room-0.5||x.lines.some(k=>k<2)||x.lines.length>2);
+    L.say(!!li&&li.rows.length===10&&li.rows.every(x=>x.lines.length>0&&x.need>20&&x.room>60)&&!bad.length,TC+'p '+T+'a title breaks only where its row has no room for it, and then no word stands alone: '+(two.length?two.map(x=>'"'+x.t.replace(/^\d+ | \u2713$/g,'')+'" in '+x.lines.join(' and ')+' words (needs '+x.need+', has '+x.room+')').join('; '):'all ten on one line')+(bad.length?' - NOT '+bad.length:''),li&&li.rows.map(x=>[x.t,x.lines,x.need,x.room]));
     // a row opens its lesson: lesson 2 again, two steps of it, then away and back
     const row=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="fs-pick"] button')].find(x=>/^2 /.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:Math.min(innerHeight-4,q.top+q.height/2)};});
     if(row){await b.page.mouse.click(row.x,row.y);await b.settle(500);}r=await F.READ(b);const s2=F.E.FSTEPS[1].steps;

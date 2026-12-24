@@ -79,7 +79,7 @@ L.run(async()=>{
    L.say(slips.length>0&&sc.length===0,'TC-RV81n every clause of a slip\'s sentence, read as nobody\'s game, is what the board, the recorded lines and the recorded scores show ('+sc.length+' of '+slips.length+' slips have one that is not)',show(sc));}
   // e. not vacuous
   const mates=slips.filter(r=>r.eng&&((r.eng.raw.post&&r.eng.raw.post.mate>0)||(r.eng.raw.pre&&r.eng.raw.pre.mate>0&&!(r.eng.raw.post&&r.eng.raw.post.mate<0))));
-  const said=mates.filter(r=>/\bmate\b/.test(r.line+' '+r.more));const rung={};slips.forEach(r=>{rung[r.rung]=(rung[r.rung]||0)+1;});
+  const said=mates.filter(r=>/\bmates?\b/.test(r.line+' '+r.more));const rung={};slips.forEach(r=>{rung[r.rung]=(rung[r.rung]||0)+1;});   // 'mates' too: 'Black mates at once: ...Rd1.' ends with the move (batch 18, B12)
   L.say(mates.length>0&&said.length===mates.length,'TC-R570e every slip whose engine facts hold a forced mate says mate ('+said.length+' of '+mates.length+')');
   L.say(thAll.length>0&&(rung.W5||0)>0&&(rung.W7||0)>0&&(rung.W1||0)>0&&(rung.W3||0)>0,'TC-R570e the engine rungs are met over his games (W1 '+(rung.W1||0)+', W3 '+(rung.W3||0)+', W5 '+(rung.W5||0)+', W7 '+(rung.W7||0)+'; '+thAll.length+' threat sentences)',rung);
   // f. the checker refuses a smaller sentence
