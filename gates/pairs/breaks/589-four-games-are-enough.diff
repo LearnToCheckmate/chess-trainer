@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 96193351..1968d293 100644
+index 177eb833..936ca5d3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6729,3 +6729,3 @@ const spotOwn=(r,i,openings)=>{const l=spotLesson(r,openings);if(!l)return false
+@@ -6857,3 +6857,3 @@ const spotOwn=(r,i,openings)=>{const l=gameLesson(r,openings);if(!l)return false
     the piece move that goes with it (...g6 and ...Bg7) the pawn move, where it is nearly as strong. lessonGamesSay writes the two sentences and nothing else does. */
 -const LESSON_FEW=5;
 +const LESSON_FEW=4;

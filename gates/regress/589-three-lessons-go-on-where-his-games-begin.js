@@ -22,7 +22,8 @@
 //            some of them would move (so the line can fail).
 //   TC-LS40e THE COUNTS ARE THE COUNTS BY HAND: over the made-up player's games five lessons have a box, with the numbers added up from the families' rows of results, and the sentences
 //            are the ones written here; every other lesson has none, one with four games and White's Italian among them.
-//   TC-LS40f over his 40 games of the repository the app's answer is this file's own count, made with the app's full reader (every position of a game, or his men on the board after his move).
+//   TC-LS40f over his 40 games of the repository the app's answer is this file's own count, made with the app's full reader: each game goes under one lesson (re-keyed at DR17: a game that went on
+//            into a deeper lesson for his side is that lesson's), by the positions it stood in or by his men on the board after his move.
 //   TC-LS40g THE REPLY HE LOSES TO: the rule at its edges (six games, more than half lost, fifteen in a hundred over his usual), a pawn move names itself and not the bishop move that goes
 //            with it, and castling is said in words.
 //   THE ENGINE
@@ -139,8 +140,10 @@ function nodeHalf(){
   // his 40 games, by this file's own count
   {const mine=HIS.map((g,i)=>E.gamesRow({pgn:g.pgn,date:i+1},'k'+i,g.side,g.res,O)),K=(g)=>E.toFEN(g).split(' ').slice(0,2).join(' '),pos=mine.map(r=>{const R=E.loadSANs(r.sans.slice(0,16));return {r,P:R.positions};});
    const man=(g,sq,t)=>{const q=g.board[8-(+sq[1])][F.indexOf(sq[0])];return !!q&&q.c==='w'&&q.t===t;};
-   const by=(o)=>{const k=o.name==='Englund Gambit: Rosen Trap'?4:E.OPEN_AT[o.name];if(!k)return null;const s=o.side==='b'?'b':'w';if(o.name==='Colle System')return pos.filter(x=>x.r.side==='w'&&x.P.slice(1).some((g,i)=>i%2===0&&man(g,'d4','p')&&man(g,'e3','p')&&man(g,'f3','n')&&!man(g,'c4','p')&&!man(g,'e4','p')));
-     const at=K(E.loadSANs(o.line.slice(0,k)).positions[k]);return pos.filter(x=>x.r.side===s&&x.P.slice(1).some(g=>K(g)===at));};
+   const colle=(x)=>x.r.side==='w'&&x.P.slice(1).some((g,i)=>i%2===0&&man(g,'d4','p')&&man(g,'e3','p')&&man(g,'f3','n')&&!man(g,'c4','p')&&!man(g,'e4','p')),start=(o,k)=>K(E.loadSANs(o.line.slice(0,k)).positions[k]),stood=(x,at)=>x.P.slice(1).some(g=>K(g)===at);
+   // the one lesson a game goes under: his men first; else the furthest place of a lesson for his side; a trap inside its opening
+   const mine1=pos.map(x=>{if(colle(x))return 'Colle System';let best=null;for(const o of O){const k=E.OPEN_AT[o.name];if(!k||(o.side==='b'?'b':'w')!==x.r.side||!stood(x,start(o,k)))continue;if(!best||k>best.k)best={k,name:o.name};}return best?best.name.replace(/^(Englund Gambit): Rosen Trap$/,'$1'):null;});
+   const by=(o)=>{if(o.name==='Englund Gambit: Rosen Trap')return pos.filter(x=>x.r.side==='b'&&stood(x,start(o,4)));return E.OPEN_AT[o.name]?pos.filter((x,i)=>x.r.side===(o.side==='b'?'b':'w')&&mine1[i]===o.name):null;};
    const diff=[],boxes=[];let n=0;for(const o of O){if(/^(London System|Torre Attack|Stonewall Attack|Trompowsky Attack)$/.test(o.name))continue;/* known by his men, like the Colle; none of them is in the 40 */const m=by(o);if(!m)continue;n++;const g=E.lessonGames(o,mine,O),t=tally(m.map(x=>x.r.res==='win'?'W':x.r.res==='draw'?'D':'L').join(''));
      if(t.n>=5?(!g||g.n!==t.n||g.w!==t.w||g.d!==t.d||g.l!==t.l):!!g)diff.push(o.name+': the app '+(g?g.n+' '+g.w+'-'+g.d+'-'+g.l:'none')+', by hand '+t.n+' '+t.w+'-'+t.d+'-'+t.l);if(t.n>=5)boxes.push(o.name+' '+t.n+' ('+t.w+' won, '+t.d+' drawn, '+t.l+' lost)');}
    L.say(mine.length===40&&n>=60&&boxes.length>=2&&!diff.length,'TC-LS40f node over his 40 games the app counts what this file counts for '+(n-diff.length)+' of '+n+' lessons: '+boxes.join(', ')+', every other one under five'+(diff.length?' - NOT: '+diff.slice(0,5).join('; '):''),diff.slice(0,20));}
