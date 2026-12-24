@@ -2068,8 +2068,8 @@ As a player who learns a trap or a gambit, I am taught the move that wins, and t
 - No lesson passes over a mate in one: the Fishing Pole Trap ends 8.f3 g3 and it is mate next move whatever White plays. (TC-LS36-02, TC-LS36-03)
 - The lesson that shows the swallow's tail mate is called Swallow's Tail Mate, and a true Dovetail Mate (Cozio's) stands beside it on the Endgames page; each says which other name is its own. (TC-LS36-04, TC-LS36-06)
 - In the Rousseau's 4.d4 line I am told to castle long, because the c4-bishop does not let me castle short. (TC-LS36-05)
-- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01; the moves themselves: the engine's readings, below)
-- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08: they come with the engine's readings, not in the gate yet)
+- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01, TC-LS36-07)
+- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08)
 - The days I kept under Dovetail Mate, and in every line whose moves changed, are still there. (TC-LS36-06)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
@@ -2610,6 +2610,18 @@ As a player in a game over days, I hear that it is my move without opening the a
 - A switch turned off, a sign-out and a deleted account each end the alerts on this phone, and my other phone keeps its own switches. An alert for an account that has signed out of this phone is not shown on it. (TC-ON6-12, TC-ON6-19, TC-ON6-20, TC-ON6-22)
 - Nobody else can read or change where my alerts go, or say for me that my screen is open. (TC-ON6-14)
 - Nobody can flood me: one account is sent at most 60 alerts a day and causes at most 20 challenges and requests a day, a phone the push service no longer knows is dropped, and with the server's switch off nothing is read or sent. (TC-ON6-08, TC-ON6-09, TC-ON6-10)
+
+### US-R398 On an evening when today is still empty, the app tells me once that my streak would end
+*Added in batch 18 (#557, builder seat B6), jobs/an-evening-alert-that-keeps-your-streak-2026-12-23 (ON7), the third kind of his answer A to question 279 on the Desk (3:43pm ET, Wed 23 Dec 2026) and the third row of its picture. NOT LIVE: it stands on US-R397 and is switched off with it (chess.jsx ALERTS_DEFAULT false, the functions' ALERTS parameter 'off'). His steps are in functions/README.md under "Alerts"; how it finds whose evening it is, the calls a month and what it cannot know are in claude/agents/ON6-alerts-557.md, section 6.*
+As a player who keeps a day streak, I do not lose it on an evening when I forgot, and I am not spoken to on any other.
+- With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
+- The number is the one Home shows. (TC-ON7-17)
+- None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
+- None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
+- A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)
+- The switch is the third row of the Alerts page, "Keep your streak / One in the evening, if today is empty", off until I turn it on; each of my phones has its own. (TC-ON7-09, TC-ON7-15)
+- Nobody else can turn it on for me, move my clock or keep the alert from me; nobody's streak is told on a phone that has signed out; and with the server's switch off nothing is read or sent. (TC-ON7-07, TC-ON7-08, TC-ON7-11, TC-ON7-12, TC-ON7-13, TC-ON7-14)
 ### US-R148 A message appearing or going moves nothing, and the short phones' puzzle board is full width
 *Added #550, run-answers build__1794388896663-a42; Kunal, 12 Nov: "We can do the overlays ... make sure the board is maximized and there are no jumps on the page."*
 As a player on a short phone, the puzzle board fills the width, and a hint, a wrong-move note or the explanation after a solve never moves anything on the page.
@@ -3457,6 +3469,19 @@ As a player with an iPad held upright, I find the board, the card and the button
 - The board's letters have one color and its pieces one size everywhere. (TC-LY37h)
 - Review has its own top row, with Back, its title, More and the menu, and its sentence opens in the white bubble over the board. (TC-LY37i)
 - On my phone nothing changes. (TC-LY37j)
+### US-R408 On an iPad held sideways and on a computer every board has the same right column
+*Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
+As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
+- The title line is 8 from the top: the way back at the left, the title in the middle, the menu at the right, on one line on every screen. (TC-LY39a, TC-LY39b)
+- Under it stands the task card, the white bubble or the other player's bar, as wide as the column. (TC-LY39c)
+- At the foot are the two rows my phone has, the icons and then Previous, the count and Next, 50 tall, and the last one ends 12 over the edge. A game and Review have one row. (TC-LY39d)
+- Puzzles and the drills have the icons, no buttons with words. (TC-LY39e)
+- What I read is 17 to 20 points; every other word is 13 or more. (TC-LY39f)
+- In a game the graph is smaller and the moves are a list in two columns. It scrolls by itself so the move on the board is always in sight, also in a game of 60 moves; a tap on a move shows the board after it, and Live brings me back. (TC-LY39g, TC-LY39h, TC-LY39i)
+- The board is as large as it was, the page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
+- New game has two halves: the opponents at the left; White or Black, Coach mode and Time at the right. Both start and end on one line. (TC-LY39k)
+- Home's small pieces are drawn whole for as long as I can see them. (TC-LY39l)
+- On my phone, held either way, nothing changes. (TC-LY39m)
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
 As a player reading a review, what it says is true also in the rare positions.
@@ -3879,6 +3904,14 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
+### US-R367 After a game every door opens the same review
+*Added in batch 18 (#557, builder seat B10), jobs/after-a-game-every-door-opens-the-same-review-2026-12-23 (PL17), from the second app audit's finding B4-02, 23 Dec 2026. A finished game had two doors to its review: the magnifier said "You vs Pip, 0-1" and "You resigned", marked my side and kept my mistake for practice; the row Analyze in the More sheet said "White vs Black", marked nobody and kept nothing.*
+As a player who has just finished a game, I get the same review whatever I tap.
+- The row in the More sheet is called Review this game, in the middle of a game and after it. Analyze is the name of the free board only. (TC-PL17)
+- By either door the review names both players, says the result and how the game ended, marks YOU on my side, and keeps the same moves of mine for practice. (TC-PL17)
+- In the middle of a game against the computer the review knows my side too, and Back to your game gives me the game as I left it. (TC-PL17)
+- Online the button at the end and the magnifier beside the moves open the same review as well, with both ratings, however short the game was. (TC-PL17)
+- Before there is anything to review the row is dimmed, and a game without a result shows no star for one. (TC-PL17)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
 As a player who plays here, I find the games I have finished in Your games, with their reviews.
@@ -3886,7 +3919,6 @@ As a player who plays here, I find the games I have finished in Your games, with
 - The card names the other side and says Won, Lost or Draw from my side; a game on one device shows both names and the bare result. (TC-RV79)
 - Review from the game's last screen is that card's review, and the card carries its counts when I am back at the list; after I close the app the card is still there, and a tap opens the stored review with nothing analysed again. (TC-RV79)
 - The list keeps my last 30 games played here, apart from the 200 pasted ones. (TC-RV79)
-- A review I stopped while a game was still going on left a card for that game; when the game ends, the finished game takes its place. (TC-RV79)
 - The bin on the card asks first and removes it for good; an online game is kept once, and one I removed does not come back. (TC-RV79)
 - No game is shown twice: one that my account's list holds itself has that account's card alone. Filter has Played here beside Pasted and my accounts, and the name box finds these games by the words. (TC-RV79)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading

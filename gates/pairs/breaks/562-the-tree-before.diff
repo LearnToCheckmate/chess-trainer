@@ -1,9 +1,9 @@
 diff --git a/lessons.js b/lessons.js
-index 00fe44b..52bccb6 100644
+index 7cde43c..6b7f06e 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -6,3 +6,3 @@ const OPENINGS=[
-     idea:"Develop quickly, point the bishop at f7, and build a strong center with c3 and d3. One of the best first openings to learn.",
+     idea:"Bring out a knight and a bishop, aim at the pawn that only Black's king guards, and castle early. One of the best first openings to learn.",
 -    notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Defend e5 and develop.","The Italian bishop, aimed at f7. Black's softest square.","Black copies, eyeing f2: the Giuoco Piano.","Prepare d4 for a big center, and give the bishop a retreat.","Develop and hit e4.","Solidly defend e4 (the modern, safe way; the old d4 is sharper).","Black mirrors. Both sides are ready to castle: a calm, rich position, ideal for learning plans."],
 +    notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Defend e5 and develop.","The Italian bishop, aimed at f7. Black's softest square.","Black copies, eyeing f2: the Giuoco Piano.","Prepare d4 for a big center, and give the bishop a retreat.","Develop and hit e4.","Solidly defend e4 (the modern, safe way; the old d4 is sharper).","Black mirrors. Both sides developed and ready to castle: a calm, rich position, ideal for learning plans."],
      plans:"A slow-burn strategic game. Castle, then prepare the d4 break (Re1, Nbd2, Bb3 first). Reroute the b1-knight via d2-f1-g3 toward the kingside. Healthy and roughly equal, a perfect opening to grow on.",
