@@ -399,6 +399,8 @@ d-again	code	chess.jsx	const acctBy=(u)=>((u&&u.ways)||[]).indexOf('apple.com')>
 d-again	code	index.html	fresh=isFinite(t)&&age>-60000&&age<4*60*1000;	a sign-in under four minutes old is enough, so signing in again first is what helps
 d-again	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 d-atonce	code	chess.jsx	'Your account and your progress are deleted.':'Your account and its data are deleted.')	the words: the first where our server did not answer (AC23), the second where all of it is gone; a line about Apple follows only for an account opened with Apple
+d-atonce	code	chess.jsx	</>):delDone?<div data-ct="acct-delete-msg" role="status"	it stands in the Account sheet until the app starts again (AC23: until then nobody ever saw it)
+d-atonce	code	chess.jsx	t=sessionStorage.getItem('ct_deldone');	and as a note after that
 d-atonce	code	chess.jsx	It cannot be undone. {acctBy(cloudUser)} will ask you to confirm it is you.	the app says so before
 d-progress	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	the whole document of the account
 d-queue	code	index.html	await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });	Quick match

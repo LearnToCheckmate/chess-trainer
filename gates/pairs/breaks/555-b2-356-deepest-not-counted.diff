@@ -1,11 +1,9 @@
+diff --git a/functions/reviewjob.js b/functions/reviewjob.js
+index d66843c..a64f278 100644
 --- a/functions/reviewjob.js
 +++ b/functions/reviewjob.js
-@@ -69,7 +69,7 @@
- // findJob(uid, key) -> {id, data} | null, addJob(data) -> id, setJob(id, patch). now() -> ms.
- // the day's counters: a Deepest review also counts against its own three a day (his q33 A), asked first so a refused Deepest costs none of the ten
+@@ -72,3 +72,3 @@ async function isPro(store, uid) {
  async function charge(store, auth, a) {
--  if (a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
-+  if (false && a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
-   if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
- }
- 
+-  if (a.lv === 3 && !(await store.underLimit(countOf("deepest", auth.uid), REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
++  if (false && a.lv === 3 && !(await store.underLimit(countOf("deepest", auth.uid), REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
+   if (!(await store.underLimit(countOf("review", auth.uid), REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
