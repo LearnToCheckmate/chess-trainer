@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a264bbd..c23eab5 100644
+index 20a7c62..989b79e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21734,3 +21734,3 @@ function AppMain(){
+@@ -22493,3 +22493,3 @@ function AppMain(){
             the place of the two cards, so nothing over it moves and it needs no scroll. */
 -        const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=revSide&&anaStopAsk;
 +        const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=false;
-         /* LY36, the shortest phone (568x320): the parts stand 4 apart, the count is 14 points so that it keeps to one line, and the sentence while the engine starts is as short as the time line
+         /* LY36, the small phones held sideways (568x320, 667x375, 736x414), where the words' column is about 240 wide: the count is 14 points, so it keeps to one line, and the sentence while the
