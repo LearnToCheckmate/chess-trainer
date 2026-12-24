@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8452,8 +8452,8 @@
+@@ -8613,8 +8613,8 @@
     word's line over the page. */
  function SumCoach({parts,onWord}){
 -  const [open,setOpen]=useState(false);const [over,setOver]=useState(false);const ref=useRef(null);const tx=(p)=>wordTx(p,{san:1,whole:2,dark:1});

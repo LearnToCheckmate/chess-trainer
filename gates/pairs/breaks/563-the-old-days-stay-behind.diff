@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index e7d4bf26..2b70cc04 100644
+index 643dd310..dacc14a9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6351,3 +6351,3 @@ const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicil
+@@ -7102,3 +7102,3 @@ const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicil
       it stands after every lesson that was there, so no stored index (ct_lastlesson) moves, and it names its neighbour in `beside` (libGroups). */
 -  'Dovetail Mate':"Swallow's Tail Mate"};
 +  };
- const LIB_IDX_550={149:62,158:83,159:82,161:90};   // a removed post-#549 index -> its survivor's index (all below 149, so unmoved)
+ /* batch 18 LS42 (#557, B9; jobs/six-known-lessons-go-deeper-and-the-rest-fold-in-2026-12-23, his answer A on question 286, part 3; the second app audit's B2-14): FOURTEEN LESSONS PLAYED

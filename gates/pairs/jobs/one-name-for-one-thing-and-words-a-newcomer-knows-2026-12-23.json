@@ -51,6 +51,14 @@
    ]
   },
   {
+   "name": "the-sites-name-in-small-letters",
+   "patch": "breaks/559-the-sites-name-in-small-letters.diff",
+   "why": "Your trouble spots asks for a chess.com name again, where Review and the menu write Chess.com",
+   "mustFailIn": [
+    "the-bundle"
+   ]
+  },
+  {
    "name": "the-drill-has-its-old-title",
    "patch": "breaks/559-the-drill-has-its-old-title.diff",
    "why": "Practice your mistakes opens a page titled Mistakes drill again, one thing with two names",

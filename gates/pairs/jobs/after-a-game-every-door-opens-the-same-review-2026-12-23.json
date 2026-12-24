@@ -1,9 +1,9 @@
 {
  "job": "after-a-game-every-door-opens-the-same-review-2026-12-23",
- "about": "PL17 (batch 18; the second app audit's B4-02): a game on Play's board has one review, whatever door it is opened by - the magnifier in the row, Review this game in the More sheet (it was Analyze) and, online once the game is over, Review in the row and the magnifier beside MOVES. The review says both names, the result and how it ended, marks YOU on his side, and keeps the same moves of his for practice. While a game with a person online runs there is no door at all (his rule, 24 Dec 2026: no help from the engine while a game with a person runs). Graded, the whole of gate 552: a game against the computer resigned with his queen given away, a mate and an agreed draw on one device, each by the magnifier and by the sheet's row in a launch of its own; a game in the middle as White and as Black, with Back to your game; an online game from a stand-in for the cloud, running and then over, on his phone and on a second one, upright and sideways, then its review by both doors, and one of six half moves; the row's words at three sizes; the tip under the moves; a lesson, whose magnifier is still Analyze and opens the free board. The breaks: the tree before (the row reads the board's moves alone); in the middle the review does not know his side; an online review is given this screen's text, which knows no result; the row still says Analyze; the magnifier stands in a running online game. NOT COVERED: a real network, a coach game, a game from a photo (gate 97), a stored review opened a second time (gate 261), the ways back at other sizes (gate 451), and his look on his phone.",
+ "about": "PL17 (batch 18; the second app audit's B4-02): a game on Play's board has one review, whatever door it is opened by - the magnifier in the row, Review this game in the More sheet (it was Analyze) and, online once the game is over, Review in the row and the magnifier beside MOVES. The review says both names, the result and how it ended, marks YOU on his side, and keeps the same moves of his for practice. While a game with a person online runs there is no door at all (his rule, 24 Dec 2026: no help from the engine while a game with a person runs). Graded, the whole of gate 552: a game against the computer resigned with his queen given away, a mate and an agreed draw on one device, each by the magnifier and by the sheet's row in a launch of its own; a game in the middle as White and as Black, with Back to your game; an online game from a stand-in for the cloud, running and then over, on his phone and on a second one, upright and sideways, then its review by both doors, and one of six half moves; the row's words at three sizes; the tip under the moves; a lesson, whose magnifier is still Analyze and opens the free board. The breaks: the tree before (the row reads the board's moves alone); in the middle the review does not know his side; an online review is given this screen's text, which knows no result; the row still says Analyze; the magnifier stands in a running online game; LIVE stands at an online game that is over. NOT COVERED: a real network, a coach game, a game from a photo (gate 97), a stored review opened a second time (gate 261), the ways back at other sizes (gate 451), and his look on his phone.",
  "gate": "gates/regress/552-after-a-game-every-door-opens-the-same-review.js",
  "checks": [
-  "TC-PL17-[a-l] "
+  "TC-PL17-[a-m] "
  ],
  "build": "auto",
  "situations": [
@@ -30,6 +30,10 @@
   {
    "name": "online, sideways (812x375)",
    "match": "^w812h375 online: TC-PL17"
+  },
+  {
+   "name": "online, an iPad held sideways (1180x820)",
+   "match": "^w1180h820 online: TC-PL17"
   },
   {
    "name": "the row's words at three sizes",
@@ -84,6 +88,22 @@
    "mustFailIn": [
     "online (kunal761)",
     "online, sideways (812x375)"
+   ]
+  },
+  {
+   "name": "live-stands-at-a-finished-online-game",
+   "patch": "breaks/pl17-live-stands-at-a-finished-online-game.diff",
+   "why": "the tree before: on a phone held sideways the row under MOVES says LIVE at an online game that is over",
+   "mustFailIn": [
+    "online, sideways (812x375)"
+   ]
+  },
+  {
+   "name": "live-stands-at-a-finished-game-on-an-ipad",
+   "patch": "breaks/pl17-live-stands-at-a-finished-game-on-an-ipad.diff",
+   "why": "the tree before: on an iPad held sideways the way from an earlier move to the last one says LIVE in a game that is over",
+   "mustFailIn": [
+    "online, an iPad held sideways (1180x820)"
    ]
   }
  ],

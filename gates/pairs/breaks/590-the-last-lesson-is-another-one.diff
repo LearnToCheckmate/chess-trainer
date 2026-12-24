@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 58ba351e..90f359c4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6982,3 +6982,3 @@ const shiftLastLesson550=(n)=>shiftIdx(LIB_IDX_550,n);
+ const LIB_IDX_557={84:4,88:13,93:3,112:6,114:5,119:25,121:59,127:31,131:4,134:5,136:145,139:12,145:1,157:10};
+-const shiftLastLesson557=(n)=>shiftIdx(LIB_IDX_557,n);
++const shiftLastLesson557=(n)=>n;
+ /* #550 a13: the epochs run in order, each once per device behind its own flag, so a store from before #549 takes every shift and a #549 store takes the later ones only */
