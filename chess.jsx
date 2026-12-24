@@ -8298,25 +8298,27 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
    A reading is 64 answers AS THE PICTURE SHOWS THEM (row by row from its top left) with how sure the reader is of each. scanLocalFens gives the two
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
-   picture of something else, a frame set wrong): SCAN_POOR_N squares or more that it is less sure of than SCAN_POOR_AT, or hardly a piece.
+   picture of something else, a frame set wrong): SCAN_POOR_N squares or more whose own best answer has a chance under SCAN_POOR_AT, or hardly a piece.
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
-const READER_FILE='board-reader-1.js';
+const SCAN_OUT=true;   /* the owner's account still gets the outside reading (Gemini, through scanBoard). It becomes false, and that road goes, when the phone's own reader is as good as the job asks */
+const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
 const SCAN_SURE=0.9,SCAN_POOR_AT=0.6,SCAN_POOR_N=10;
-const SCAN_CANNOT='I could not read this board. I cannot read wooden boards yet: only screenshots, printed diagrams and photos of a screen.';
+const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen.';
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
   if(window.CTBoardReader)return Promise.resolve(window.CTBoardReader);
   if(_readerP)return _readerP;
   const p=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='./'+READER_FILE;sc.async=true;
-    sc.onload=()=>{if(window.CTBoardReader)res(window.CTBoardReader);else rej(new Error('reader-empty'));};
-    sc.onerror=()=>{try{sc.remove();}catch(e){}rej(new Error('reader-load'));};document.head.appendChild(sc);});
+    const no=(w)=>{clearTimeout(t);try{sc.remove();}catch(e){}rej(new Error(w));};const t=setTimeout(()=>no('reader-load'),READER_WAIT_MS);   /* a line that hangs is said to be one */
+    sc.onload=()=>{if(window.CTBoardReader){clearTimeout(t);res(window.CTBoardReader);}else no('reader-empty');};
+    sc.onerror=()=>no('reader-load');document.head.appendChild(sc);});
   _readerP=p;p.catch(()=>{if(_readerP===p)_readerP=null;});return p;}
 function scanRights(grid){let s='';if(grid[7][4]==='K'){if(grid[7][7]==='R')s+='K';if(grid[7][0]==='R')s+='Q';}if(grid[0][4]==='k'){if(grid[0][7]==='r')s+='k';if(grid[0][0]==='r')s+='q';}return s||'-';}
 function scanLocalFens(cells,sure){
   const one=(turn)=>{const g=[],u=[];let n=0;for(let r=0;r<8;r++){const row=[];for(let c=0;c<8;c++){const i=turn?63-(r*8+c):r*8+c;row.push(cells[i]||null);const m=!(sure[i]>=SCAN_SURE);u.push(m);if(m)n++;}g.push(row);}
     return {fen:scanPlacement(g)+' w '+scanRights(g)+' - 0 1',unsure:n?u:null,marked:n};};
   return {w:one(false),b:one(true)};}
-function scanPoor(cells,sure){let low=0,pcs=0;for(let i=0;i<64;i++){if(cells[i])pcs++;if(!(sure[i]>=SCAN_POOR_AT))low++;}return pcs<2||low>=SCAN_POOR_N;}
+function scanPoor(cells,top){let low=0,pcs=0;for(let i=0;i<64;i++){if(cells[i])pcs++;if(!(top[i]>=SCAN_POOR_AT))low++;}return pcs<2||low>=SCAN_POOR_N;}
 function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
   const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;let g=0,h=0;
   if(!((Math.abs(sx)<1e-12&&Math.abs(sy)<1e-12)||Math.abs(den)<1e-12)){g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den;}
@@ -9778,10 +9780,12 @@ function AppMain(){
      player leaves the phone. The owner's account is the one that has the developer tools above: its own document carries dev true, set by hand in the
      Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The
      function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
-     scanOn goes back to everybody when the phone reads a photo itself (SC5). Gate 569.
+     Gate 569.
+     THE SCAN BUTTONS ARE EVERYBODY'S AGAIN (batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; story US-R395, gate 580): what they start is the phone's
+     own reader (scanLocalFile), which sends nothing anywhere, so nobody is asked to sign in and no connection is needed after the first scan. scanOut is who still gets the
+     OUTSIDE reading: the owner's account, while SCAN_OUT is true.
      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
-  const [scanTry,setScanTry]=useState(false);
-  const scanOn=true,scanOut=devOn&&!scanTry,askOn=devOn||ASK_LIVE;
+  const scanOn=true,scanOut=devOn&&SCAN_OUT,askOn=devOn||ASK_LIVE;
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
@@ -10355,7 +10359,8 @@ function AppMain(){
   const [scanCheck,setScanCheck]=useState(null);
   /* batch 18 SC5: scanFind is the Find the board screen - {src,w,h,corners,found,moved,stage:'frame'|'poor'|'side',busy,drag,alt} - the picture as the reader
      got it (src, w x h), the frame's four corners in the picture's own points (top left, top right, bottom right, bottom left), and where it stands: the
-     frame to put right, a reading that was not one, or the question which side is at the bottom. The picture's greys stay out of the state (scanPicRef). */
+     frame to put right, a reading that was not one, or the question which side is at the bottom. The picture's greys stay out of the state (scanPicRef).
+     A corner let go near its place is put right by the crossings of the board's own squares (the reader's refine), so a rough drag is enough. */
   const [scanFind,setScanFind]=useState(null);const scanPicRef=useRef(null);const scanDragRef=useRef(null);
   const [scanGame,setScanGame]=useState(null);const scanGameRef=useRef(null);scanGameRef.current=scanGame;
   const [scanBest,setScanBest]=useState(null);
@@ -15986,7 +15991,7 @@ function AppMain(){
       readerLoad().then((R)=>{
         try{ URL.revokeObjectURL(url); }catch(_){}
         const max=1280; let w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
-        if(!w||!h){ setScanBusy(false); setScanMsg('Could not open that image.'); return; }
+        if(!w||!h){ setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); return; }
         const k=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
         const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d'); cx.drawImage(img,0,0,w,h);
         const g=R.grey(cx.getImageData(0,0,w,h).data,w,h); const F=R.find(g,w,h);
@@ -15997,10 +16002,10 @@ function AppMain(){
         try{ URL.revokeObjectURL(url); }catch(_){}
         setScanBusy(false);
         const lost=e&&(e.message==='reader-load'||e.message==='reader-empty');
-        setScanMsg(lost?(ctOffline()?'You are offline. The board reader is fetched once, at your first scan: connect and try again.':'The board reader did not load. Check your connection and try again.'):'Could not read that image. Try another one.');
+        setScanMsg(lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
       });
     };
-    img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that image.'); };
+    img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); };
     img.src=url;
   };
   const scanFile=(file)=>{if(scanOut)scanBoardFile(file);else scanLocalFile(file);};
@@ -16014,7 +16019,7 @@ function AppMain(){
     setScanFind(c=>c?{...c,busy:true}:c);
     setTimeout(()=>{let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners);}catch(e){out=null;}
       const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null;
-      if(!out||scanPoor(cells,out.sure)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
+      if(!out||scanPoor(cells,out.top)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
       const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
       setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
@@ -19865,7 +19870,7 @@ function AppMain(){
                   screen. Horizontal spill past the viewport is the unrecoverable one (CLAUDE.md), and the
                   shortest pure token that did it was 40 characters at 320x568. 200 characters of PROSE was
                   always safe, so the trigger is specifically an unbroken run. */}
-              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>Point at a board, or pick a screenshot.</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
+              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{scanOut?'Point at a board, or pick a screenshot.':'Reads screenshots, book diagrams and screens.' /* batch 18 SC5: what the phone's own reader can read; it cannot read wooden boards yet */}</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
               {!!scanMsg&&<div data-ct="scan-msg" style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',lineHeight:1.45,minWidth:0,overflowWrap:'anywhere',wordBreak:'break-word'}}>{scanMsg}</div>}
             </div>
             {/* #549 item (67): the two readings disagree about which way round the board is, so the player says. Shown
@@ -20183,7 +20188,7 @@ function AppMain(){
           Sideways (the app's own `wide`) the picture stands on the left and the title, the line and the buttons in one column on its right. */
         const sf=scanFind;const SF_TITLE=40,SF_LINE=54,SF_UNDER=SF_LINE+6+44;
         const SF_SIDE=!!wide,SF_PANEL=Math.max(280,Math.min(360,Math.round(vp.w*0.4))),SF_GAP=16;
-        const aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-48):(vp.w-24)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-24):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-24));
+        const aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-48-22):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
         const k=Math.min(aw/sf.w,ah/sf.h),dw=Math.max(1,Math.floor(sf.w*k)),dh=Math.max(1,Math.floor(sf.h*k));
         const P=sf.corners.map(c=>[c[0]*dw/sf.w,c[1]*dh/sf.h]);const at=scanQuad(P);
         const lines=[];for(let i=0;i<=8;i++){lines.push([at(i/8,0),at(i/8,1),i===0||i===8],[at(0,i/8),at(1,i/8),i===0||i===8]);}
@@ -20191,9 +20196,9 @@ function AppMain(){
         const move=(i,x,y)=>setScanFind(c=>{if(!c)return c;const cs=c.corners.map(p=>p.slice());cs[i]=[Math.max(0,Math.min(c.w,x)),Math.max(0,Math.min(c.h,y))];return {...c,corners:cs,moved:true,stage:'frame',alt:null};});
         const down=(i)=>(e)=>{if(sf.busy)return;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}scanDragRef.current={i,x:e.clientX,y:e.clientY,c:sf.corners[i].slice(),k:sf.w/dw};setScanFind(c=>c?{...c,drag:i}:c);};
         const drag=(e)=>{const d=scanDragRef.current;if(!d)return;move(d.i,d.c[0]+(e.clientX-d.x)*d.k,d.c[1]+(e.clientY-d.y)*d.k);};
-        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;setScanFind(c=>c?{...c,drag:null}:c);};
+        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;const pic=scanPicRef.current,R=window.CTBoardReader;setScanFind(c=>{if(!c)return c;let cs=c.corners;if(c.moved&&pic&&R){try{cs=R.refine(pic.g,pic.w,pic.h,c.corners).map(p=>[p[0],p[1]]);}catch(_){cs=c.corners;}}return {...c,corners:cs,drag:null};});};
         const key=(i)=>(e)=>{const st=e.shiftKey?10:1;const dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;if(!dx&&!dy)return;e.preventDefault();move(i,sf.corners[i][0]+dx*sf.w/dw,sf.corners[i][1]+dy*sf.h/dh);};
-        const line=sf.busy?'Reading the board…':sf.stage==='side'?'Which side is at the bottom of the picture?':sf.stage==='poor'?SCAN_CANNOT:(sf.found||sf.moved)?'Is the frame on the board? Drag a corner to move it.':'I could not find the board. Drag the four corners onto its corners.';
+        const line=sf.busy?'Reading the board…':sf.stage==='side'?'Which side is at the bottom of the picture?':sf.stage==='poor'?SCAN_CANNOT:(sf.found||sf.moved)?'Is the frame on the board? Drag a corner to move it.':"No board found. Drag the four corners onto the board's corners.";
         const warn=!sf.busy&&(sf.stage==='poor'||(sf.stage==='frame'&&!sf.found&&!sf.moved));
         const word=(ct,label,on,primary)=>(<button type="button" data-ct={ct} disabled={!!sf.busy} onClick={on} style={{...footBtnStyle({primary:!!primary,text:true,flex:'1 1 0'}),fontSize:16,opacity:sf.busy?.42:1,cursor:sf.busy?'default':'pointer'}}>{label}</button>);
         const sfTitle=(<div data-ct="scan-find-title" style={{...SHEET_TITLE,height:SF_TITLE,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>Find the board</div>);

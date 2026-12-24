@@ -3,6 +3,7 @@
    BUILT, NOT WRITTEN BY HAND: gates/board-reader/export.py joins gates/board-reader/reader.src.js and the trained weights. Change the source.
    Nothing here asks the network for anything, and nothing here is a library from outside: plain JavaScript over arrays of numbers.
      find(grey, w, h)            where the board is: its four corners (top left, top right, bottom right, bottom left), or a square to start from
+     refine(grey, w, h, corners) corners set nearly right, put right by the crossings of the board's own squares
      read(grey, w, h, corners)   what stands on each of the 64 squares as the picture shows them, and how sure it is of each
      side(grid)                  which side is at the bottom of the picture, from where the kings and pawns stand, or that it cannot tell
    A picture is one grey number a point (0.299 R + 0.587 G + 0.114 B, 0 to 255), row by row; a point's place is counted from the
@@ -148,40 +149,76 @@
     }
     throw new Error('board reader: the network has no last layer');
   }
-  /* WHAT A BOARD CAN HOLD: one king a side, no pawn on the first or last row. Where the 64 answers break that, the least costly change is
-     made (the square most like a king becomes the king; a second king, or a pawn on an end row, takes its next answer) and the changed
-     square is marked as not sure. grid and sure are changed in place; returns how many squares it changed. */
-  function tidy(grid, probs, sure) {
-    var changed = 0, i, c;
-    var next = function (i, bar) { var best = -1, bp = -1; for (var c = 0; c < 13; c++) { if (bar(c)) continue; if (probs[i * 13 + c] > bp) { bp = probs[i * 13 + c]; best = c; } } return best; };
-    for (var kc = 6; kc <= 12; kc += 6) {
-      var have = []; for (i = 0; i < 64; i++) if (grid[i] === kc) have.push(i);
-      if (have.length === 0) {
-        var bi = -1, bp = -1; for (i = 0; i < 64; i++) if (grid[i] !== 6 && grid[i] !== 12 && probs[i * 13 + kc] > bp) { bp = probs[i * 13 + kc]; bi = i; }
-        if (bi >= 0 && bp > 0.02) { grid[bi] = kc; sure[bi] = Math.min(sure[bi], 0.5); changed++; }
-      } else if (have.length > 1) {
-        have.sort(function (a, b) { return probs[b * 13 + kc] - probs[a * 13 + kc]; });
-        for (var j = 1; j < have.length; j++) { i = have[j]; c = next(i, function (c) { return c === 6 || c === 12; }); if (c >= 0) { grid[i] = c; sure[i] = Math.min(sure[i], 0.5); changed++; } }
+  /* THE 64 SQUARES READ AS ONE BOARD. The network names each square by itself, and a set of pieces it has never seen it names less surely. A board is
+     more than 64 squares, so what it holds together helps: a side has one king, at most eight pawns, seldom a second queen or a third rook, bishop or
+     knight; no pawn stands on an end row; a piece stands more often on some squares than on others (DATA.places, counted in real games, taken at three
+     tenths of its weight, White below and Black below both tried); and pieces that look alike to the network are the same piece. From each square's own
+     best answer single squares are changed, and pairs exchanged, for as long as that makes the whole more likely. What the network says of a square
+     counts most: a square it is sure of stays, whatever the rest say.
+     Returns the 64 answers, how sure of each (the chance of the answer given all the others; where the network alone would have said something
+     else, a half at most), and which way round fitted better. */
+  var LIMIT = [0, 8, 2, 2, 2, 1, 1], PLACES = 0.3, OVER = 3, ALIKE = 6, ALIKE_AT = 0.6;
+  function kind(c) { return (c - 1) % 6 + 1; }
+  function many(k, n) { if (k === 6) return n === 0 ? -12 : -14 * (n - 1); if (k === 1) return n > 8 ? -14 * (n - 8) : 0; return n > LIMIT[k] ? -OVER * (n - LIMIT[k]) : 0; }
+  function whole(probs) {
+    var lp = new Float64Array(832), like = new Float64Array(4096), mean = new Float64Array(64), size = new Float64Array(64), col = new Int8Array(64), num = [0, 0, 0], open = [], T = DATA && DATA.places, best = null, i, j, c;
+    for (i = 0; i < 64; i++) {
+      var top = 0, w = 0, k = 0, m = 0, q = 0;
+      for (c = 0; c < 13; c++) { var pr = probs[i * 13 + c]; if (pr > top) top = pr; if (c > 6) k += pr; else if (c > 0) w += pr; lp[i * 13 + c] = Math.log(pr > 1e-6 ? pr : 1e-6); m += lp[i * 13 + c] / 13; }
+      for (c = 0; c < 13; c++) q += (lp[i * 13 + c] - m) * (lp[i * 13 + c] - m);
+      mean[i] = m; size[i] = Math.sqrt(q); col[i] = probs[i * 13] >= 0.5 ? 0 : (w >= k ? 1 : 2); num[col[i]]++; if (top < 0.995) open.push(i);
+    }
+    for (i = 0; i < 64; i++) for (j = i + 1; j < 64; j++) {
+      if (!col[i] || col[i] !== col[j]) continue;
+      var s = 0; for (c = 0; c < 13; c++) s += (lp[i * 13 + c] - mean[i]) * (lp[j * 13 + c] - mean[j]);
+      like[i * 64 + j] = like[j * 64 + i] = ALIKE * (s / (size[i] * size[j]) - ALIKE_AT) / Math.sqrt(Math.max(1, num[col[i]] - 1));
+    }
+    for (var turn = 0; turn < 2; turn++) {
+      var U = new Float64Array(832), y = new Int8Array(64), n = new Int32Array(13);
+      for (i = 0; i < 64; i++) {
+        for (c = 0; c < 13; c++) U[i * 13 + c] = lp[i * 13 + c] + (T ? PLACES * T[c * 64 + (turn ? 63 - i : i)] : 0) - ((i < 8 || i >= 56) && (c === 1 || c === 7) ? 8 : 0);
+        var b = 0; for (c = 1; c < 13; c++) if (U[i * 13 + c] > U[i * 13 + b]) b = c;
+        y[i] = b; n[b]++;
       }
+      var link = function (i, c) { var s = 0; if (c) for (var k = 0; k < 64; k++) if (k !== i && y[k] === c) s += like[i * 64 + k]; return s; };
+      var gain = function (i, c) {
+        var a = y[i]; if (a === c) return 0;
+        var v = U[i * 13 + c] - U[i * 13 + a] + link(i, c) - link(i, a);
+        if (a) v += many(kind(a), n[a] - 1) - many(kind(a), n[a]);
+        if (c) v += many(kind(c), n[c] + 1) - many(kind(c), n[c]);
+        return v;
+      };
+      for (var round = 0; round < 12; round++) {
+        var moved = 0;
+        for (i = 0; i < 64; i++) { var bc = -1, bv = 1e-9; for (c = 0; c < 13; c++) { var g = gain(i, c); if (g > bv) { bv = g; bc = c; } } if (bc >= 0) { n[y[i]]--; y[i] = bc; n[bc]++; moved++; } }
+        for (var a = 0; a < open.length; a++) for (var d = a + 1; d < open.length; d++) {
+          i = open[a]; j = open[d]; var yi = y[i], yj = y[j]; if (yi === yj) continue;
+          if (U[i * 13 + yj] + U[j * 13 + yi] - U[i * 13 + yi] - U[j * 13 + yj] + link(i, yj) + link(j, yi) - link(i, yi) - link(j, yj) > 1e-9) { y[i] = yj; y[j] = yi; moved++; }
+        }
+        if (!moved) break;
+      }
+      var e = 0; for (i = 0; i < 64; i++) e += U[i * 13 + y[i]] + 0.5 * link(i, y[i]);
+      for (c = 1; c < 13; c++) e += many(kind(c), n[c]);
+      if (best && e <= best.e) continue;
+      var sure = new Float32Array(64);
+      for (i = 0; i < 64; i++) { var z = 0, own = 0; for (c = 0; c < 13; c++) { z += Math.exp(gain(i, c)); if (probs[i * 13 + c] > probs[i * 13 + own]) own = c; } sure[i] = own === y[i] ? 1 / z : Math.min(1 / z, 0.5); }
+      best = { e: e, grid: Array.prototype.slice.call(y), sure: sure, turn: turn };
     }
-    for (i = 0; i < 64; i++) if ((i < 8 || i >= 56) && (grid[i] === 1 || grid[i] === 7)) {
-      c = next(i, function (c) { return c === 1 || c === 7 || c === 6 || c === 12; }); if (c >= 0) { grid[i] = c; sure[i] = Math.min(sure[i], 0.5); changed++; }
-    }
-    return changed;
+    return best;
   }
-  /* THE 64 SQUARES OF A PICTURE, as the picture shows them (row by row from its top left): grid (0 to 12, see CLASSES), sure (the chance of
-     the answer given, 0 to 1; a square the rules changed is 0.5 at most), probs (64 x 13), placement (the FEN's first field read as if
-     White were at the bottom). */
-  function read(g, w, h, corners, opts) {
-    var t0 = Date.now(), rect = levels(rectify(g, w, h, corners)), grid = new Array(64), sure = new Float32Array(64), probs = new Float32Array(64 * 13), sq = new Float32Array(CROP * CROP);
+  /* THE 64 SQUARES OF A PICTURE, as the picture shows them (row by row from its top left), inside the corners given, which are first put right
+     by the board's own crossings (refine; not with exact): grid (0 to 12, see CLASSES), sure (how sure of the answer given, 0 to 1), raw (what the network says of each square by itself) and top (its chance for that), probs (64 x 13), changed (how many
+     squares the board as a whole changed), placement (the FEN's first field read as if White were at the bottom). */
+  function read(g, w, h, corners, exact) {
+    var t0 = Date.now(), frame = exact ? corners : refine(g, w, h, corners), rect = levels(rectify(g, w, h, frame)), raw = new Array(64), top = new Float32Array(64), probs = new Float32Array(64 * 13), sq = new Float32Array(CROP * CROP);
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       for (var i = 0; i < CROP; i++) for (var j = 0; j < CROP; j++) sq[i * CROP + j] = rect[(r * SQ + i) * RECT + c * SQ + j];
       var p = answer(sq), b = 0;
       for (var k = 1; k < 13; k++) if (p[k] > p[b]) b = k;
-      grid[r * 8 + c] = b; sure[r * 8 + c] = p[b]; probs.set(p, (r * 8 + c) * 13);
+      raw[r * 8 + c] = b; top[r * 8 + c] = p[b]; probs.set(p, (r * 8 + c) * 13);
     }
-    var raw = grid.slice(), changed = (opts && opts.raw) ? 0 : tidy(grid, probs, sure);
-    return { grid: grid, raw: raw, sure: sure, probs: probs, changed: changed, placement: placement(grid), ms: Date.now() - t0 };
+    var W = whole(probs), changed = 0; for (i = 0; i < 64; i++) if (W.grid[i] !== raw[i]) changed++;
+    return { grid: W.grid, sure: W.sure, raw: raw, top: top, probs: probs, changed: changed, corners: frame, placement: placement(W.grid), ms: Date.now() - t0 };
   }
   function placement(grid) {
     var rows = [];
@@ -189,14 +226,14 @@
     return rows.join('/');
   }
   function turned(grid) { var o = new Array(64); for (var i = 0; i < 64; i++) o[i] = grid[63 - i]; return o; }
-  /* WHICH SIDE IS AT THE BOTTOM, from where the pieces stand: how often each piece stood on each square in real games (DATA.side, counted
+  /* WHICH SIDE IS AT THE BOTTOM, from where the pieces stand: how often each piece stood on each square in real games (DATA.places, counted
      by gates/board-reader/positions.js) for the picture as it is, against the picture turned half round. down: 'w' White is at the bottom,
      'b' Black is, null it cannot tell (the app then asks). odds is the difference of the two sums of logs: above 0 means White below. */
   function side(grid) {
-    var S = DATA && DATA.side; if (!S) return { down: null, odds: 0 };
+    var T = DATA && DATA.places; if (!T) return { down: null, odds: 0 };
     var odds = 0, n = 0;
-    for (var i = 0; i < 64; i++) { var v = grid[i]; if (!v) continue; n++; odds += S.logp[(v - 1) * 64 + i] - S.logp[(v - 1) * 64 + (63 - i)]; }
-    return { down: odds > S.sure ? 'w' : (odds < -S.sure ? 'b' : null), odds: odds, pieces: n };
+    for (var i = 0; i < 64; i++) { var v = grid[i]; if (!v) continue; n++; odds += T[v * 64 + i] - T[v * 64 + (63 - i)]; }
+    return { down: odds > DATA.sideSure ? 'w' : (odds < -DATA.sideSure ? 'b' : null), odds: odds, pieces: n };
   }
 
   /* ── WHERE THE BOARD IS. The picture is made small (about 480 on its long side), and at every point a ring of 16 samples five points out
@@ -333,6 +370,43 @@
     var m0 = m[0] / 32, m1 = m[1] / 32, v0 = q[0] / 32 - m0 * m0, v1 = q[1] / 32 - m1 * m1;
     return { score: (m0 - m1) * (m0 - m1) / (v0 + v1 + 4), outside: outside / 9 };
   }
+  /* THE FRAME'S OWN FIT: the map is fitted again to the 49 places of one frame alone, each time taking for every place the nearest point of any
+     strength within a narrower reach. A stray point beyond the board, or a point on a piece, no longer pulls the corners. Returns the map
+     and how many of the 49 places it rests on (0: too few were found, and the map is the one that was given). */
+  function fitFrame(pts, h, i0, j0, reach, least) {
+    var n = 0;
+    for (var pass = 0; pass < reach.length; pass++) {
+      var src = [], dst = [];
+      for (var i = 0; i < 7; i++) for (var j = 0; j < 7; j++) {
+        var c0 = ap(h, i0 + i, j0 + j), c1 = ap(h, i0 + i + 1, j0 + j), c2 = ap(h, i0 + i, j0 + j + 1);
+        var step = Math.min(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]), Math.hypot(c2[0] - c0[0], c2[1] - c0[1])), lim = reach[pass] * step, bd = lim * lim, bm = -1;
+        for (var k = 0; k < pts.length; k++) { var ex = pts[k].x - c0[0], ey = pts[k].y - c0[1], ed = ex * ex + ey * ey; if (ed <= bd) { bd = ed; bm = k; } }
+        if (bm >= 0) { src.push([i0 + i, j0 + j]); dst.push([pts[bm].x, pts[bm].y]); }
+      }
+      if (src.length < least) break;
+      var h2 = fitH(src, dst); if (!h2) break;
+      h = h2; n = src.length;
+    }
+    return { h: h, n: n };
+  }
+  /* A FRAME PUT NEARLY RIGHT IS PUT RIGHT. The corners a finger set, or the finder's on a small picture, are a few hundredths of the board off; the 49
+     crossings inside the board say where it really is. The picture is cut to the frame and made as small as leaves a square about 26 points wide, the
+     crossings are looked for there, and the map is fitted to those that lie near their places. Where fewer than 20 are found, or a corner would move
+     by more than a third of a square, the corners stay as they were given. */
+  function refine(g0, w0, h0, corners) {
+    var d = function (a, b) { return Math.hypot(corners[a][0] - corners[b][0], corners[a][1] - corners[b][1]); }, sq = (d(0, 1) + d(1, 2) + d(2, 3) + d(3, 0)) / 32;
+    if (!(sq > 8)) return corners;
+    var f = Math.max(1, Math.round(sq / 26)), xs = corners.map(function (p) { return p[0]; }), ys = corners.map(function (p) { return p[1]; }), m = sq;
+    var x0 = Math.max(0, Math.floor(Math.min.apply(null, xs) - m)), y0 = Math.max(0, Math.floor(Math.min.apply(null, ys) - m)), x1 = Math.min(w0, Math.ceil(Math.max.apply(null, xs) + m)), y1 = Math.min(h0, Math.ceil(Math.max.apply(null, ys) + m));
+    var w = x1 - x0, h = y1 - y0; if (w < 48 || h < 48) return corners;
+    var cut = new Float32Array(w * h); for (var y = 0; y < h; y++) cut.set(g0.subarray((y0 + y) * w0 + x0, (y0 + y) * w0 + x1), y * w);
+    var b = boxDown(cut, w, h, f), cr = crossings(spread(b.g), b.w, b.h);
+    var map = fitH([[-1, -1], [7, -1], [7, 7], [-1, 7]], corners.map(function (p) { return [(p[0] - x0) / f, (p[1] - y0) / f]; })); if (!map) return corners;
+    var fit = fitFrame(cr.pts, map, 0, 0, [0.34, 0.2, 0.12, 0.08], 20); if (!fit.n) return corners;
+    var out = [[-1, -1], [7, -1], [7, 7], [-1, 7]].map(function (p) { var q = ap(fit.h, p[0], p[1]); return [q[0] * f + x0, q[1] * f + y0]; });
+    for (var i = 0; i < 4; i++) if (!(Math.hypot(out[i][0] - corners[i][0], out[i][1] - corners[i][1]) < 0.34 * sq)) return corners;
+    return out;
+  }
   /* the greys of a small picture spread so that the 2nd and the 98th hundredth are 0 and 255: glare and a dim room do not weaken the test */
   function spread(g) {
     var hist = new Int32Array(256), i, n = g.length;
@@ -357,23 +431,8 @@
       cand.push({ i: i, j: j, inside: inside, score: al.score, outside: al.outside, rank: al.score * (inside / L.list.length) / (1 + al.outside / 16) });
     }
     cand.sort(function (a, b) { return b.rank - a.rank; });
-    /* THE FRAME'S OWN FIT: the map is fitted again to the 49 places of the chosen frame alone, three times, each time taking for every
-       place the nearest point of any strength within a narrower reach. A stray point beyond the board, or a point on a piece, no longer
-       pulls the corners. */
-    var best = cand[0], hh = L.h, reach = [0.2, 0.12, 0.08], fitted = 0;
-    for (var pass = 0; pass < reach.length; pass++) {
-      var src = [], dst = [];
-      for (i = 0; i < 7; i++) for (j = 0; j < 7; j++) {
-        var c0 = ap(hh, best.i + i, best.j + j), c1 = ap(hh, best.i + i + 1, best.j + j), c2 = ap(hh, best.i + i, best.j + j + 1);
-        var step = Math.min(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]), Math.hypot(c2[0] - c0[0], c2[1] - c0[1])), lim = reach[pass] * step, bd = lim * lim, bm = -1;
-        for (k = 0; k < cr.pts.length; k++) { var ex = cr.pts[k].x - c0[0], ey = cr.pts[k].y - c0[1], ed = ex * ex + ey * ey; if (ed <= bd) { bd = ed; bm = k; } }
-        if (bm >= 0) { src.push([best.i + i, best.j + j]); dst.push([cr.pts[bm].x, cr.pts[bm].y]); }
-      }
-      if (src.length < 12) break;
-      var h2 = fitH(src, dst); if (!h2) break;
-      hh = h2; fitted = src.length;
-    }
-    if (fitted) { var al2 = alternates(cr.blur, W, H, hh, best.i, best.j); best.score = al2.score; best.inside = fitted; }
+    var best = cand[0], fit = fitFrame(cr.pts, L.h, best.i, best.j, [0.2, 0.12, 0.08], 12), hh = fit.h;
+    if (fit.n) { var al2 = alternates(cr.blur, W, H, hh, best.i, best.j); best.score = al2.score; best.inside = fit.n; }
     var c4 = [ap(hh, best.i - 1, best.j - 1), ap(hh, best.i + 7, best.j - 1), ap(hh, best.i + 7, best.j + 7), ap(hh, best.i - 1, best.j + 7)];
     /* the grid's own directions are not the picture's: the corners are named by where they lie */
     var sum = c4.map(function (p) { return p[0] + p[1]; }), dif = c4.map(function (p) { return p[0] - p[1]; });
@@ -399,7 +458,7 @@
     return pick;
   }
 
-  var api = { version: 1, CLASSES: CLASSES, grey: grey, find: find, read: read, side: side, placement: placement, turned: turned, tidy: tidy,
+  var api = { version: 1, CLASSES: CLASSES, grey: grey, find: find, refine: refine, read: read, side: side, placement: placement, turned: turned, whole: whole,
     bytes: DATA && DATA.bytes || 0, trained: DATA && DATA.trained || null,
     _rectify: rectify, _levels: levels, _answer: answer, _crossings: crossings, _boxDown: boxDown, SQ: SQ, PAD: PAD, CROP: CROP, RECT: RECT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

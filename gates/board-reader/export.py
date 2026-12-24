@@ -4,8 +4,9 @@
 #   python3 -I gates/board-reader/export.py <work> <state.npz> [--out board-reader-1.js] [--parity <file.json>]
 # What it does to the weights: batch norm is folded into each layer (its running mean and spread become part of the weights and the
 # offset), and every weight is stored as ONE BYTE with one scale for each output of a layer (the largest weight of that output is 127).
-# It also writes the table the reader uses to tell which side is at the bottom (how often each answer stood on each square in the
-# training games of positions.json, as logs) and the odds from which it says so, set here on the positions kept apart.
+# It also writes the table of places the reader uses to read the 64 squares as one board and to tell which side is at the bottom (how often
+# each answer stood on each square in the training games of positions.json, as logs) and the odds from which it says the side, set here on
+# the positions kept apart.
 # --parity writes one picture, its straightened levels and the 64 x 13 chances as numpy gets them WITH THE STORED BYTES, for
 # `node gates/board-reader/measure.js --parity` to hold the JavaScript against.
 import os, sys, json, base64, math, time
@@ -48,11 +49,12 @@ def forward(layers, x):
         else:
             z = h.reshape(h.shape[0], -1) @ W + b; z -= z.max(1, keepdims=True); p = np.exp(z); return p / p.sum(1, keepdims=True)
 
-def side_table(pos):
-    """log chance of each of the 13 answers on each of the 64 squares (seen from White's side), and the odds it is sure from."""
+def places(pos):
+    """How often each of the 13 answers stood on each of the 64 squares in the training games, seen from White's side, as logs (13 x 64, softened by
+    three of each everywhere, so that a square nobody used is unlikely and not forbidden), and the odds from which the reader says which side is at the bottom."""
     cnt = np.array(pos['side']['counts'], np.float64); n = float(pos['side']['positions'])
     full = np.vstack([n - cnt.sum(0, keepdims=True), cnt])                 # row 0: the empty square
-    logp = np.log((full + 0.5) / (n + 6.5))
+    logp = np.round(np.log((full + 3) / (n + 39)), 3)
     def odds(pl):
         g = np.zeros(64, np.int64); i = 0
         for ch in pl.replace('/', ''):
@@ -69,10 +71,8 @@ def side_table(pos):
     for t in cand:
         wrong = int((od < -t).sum()); told = int((np.abs(od) > t).sum())
         if told and wrong / told <= 0.002: sure = t; break
-    wrong = int((od < -sure).sum()); told = int((np.abs(od) > sure).sum())
-    # only the 12 pieces' rows are kept (the reader sums over the pieces that stand)
-    return {'logp': [float('%.4f' % v) for v in logp[1:].reshape(-1)], 'sure': float('%.3f' % max(sure, 2.0)),
-            'measured': {'positions': int(len(od)), 'told': told, 'wrong': wrong, 'asked': int(len(od) - told)}}
+    sure = max(sure, 2.0); wrong = int((od < -sure).sum()); told = int((np.abs(od) > sure).sum())
+    return [float(v) for v in logp.reshape(-1)], float('%.3f' % sure), {'positions': int(len(od)), 'told': told, 'wrong': wrong, 'asked': int(len(od) - told)}
 
 def main(argv):
     if len(argv) < 3: print(__doc__ or 'usage'); return 2
@@ -89,14 +89,15 @@ def main(argv):
             for ln in fh:
                 d = json.loads(ln)
                 if d.get('event') == 'start': sets = d.get('sets', sets)
-    data = {'layers': js, 'weights': base64.b64encode(blob).decode('ascii'), 'bytes': len(blob), 'side': side_table(pos),
+    table, side_sure, side_m = places(pos)
+    data = {'layers': js, 'weights': base64.b64encode(blob).decode('ascii'), 'bytes': len(blob), 'places': table, 'sideSure': side_sure, 'sideMeasured': side_m,
             'trained': {'round': extra.get('round'), 'sets': len(sets), 'weights': int(sum(v.size for v in net.P.values())), 'state': os.path.basename(os.path.dirname(state)) + '/' + os.path.basename(state)}}
     src = open(os.path.join(here, 'reader.src.js'), encoding='utf8').read()
     mark = '/*DATA*/null/*END*/'
     if src.count(mark) != 1: print('export: reader.src.js must hold ' + mark + ' exactly once'); return 1
     built = src.replace(mark, json.dumps(data, separators=(',', ':')))
     with open(out, 'w', encoding='utf8') as fh: fh.write(built)
-    print('export: %s  %d bytes in all (%d weights as %d bytes; the side table says the side from odds %.3f: %s)' % (out, len(built.encode('utf8')), data['trained']['weights'], len(blob), data['side']['sure'], json.dumps(data['side']['measured'])))
+    print('export: %s  %d bytes in all (%d weights as %d bytes; the side table says the side from odds %.3f: %s)' % (out, len(built.encode('utf8')), data['trained']['weights'], len(blob), side_sure, json.dumps(side_m)))
     if '--parity' in argv:
         pf = argv[argv.index('--parity') + 1]
         sets_ = make.load_sets(work, roles=['train'])[:3]; mk = make.Maker(sets_, pos['train']); rng = np.random.default_rng(5)
