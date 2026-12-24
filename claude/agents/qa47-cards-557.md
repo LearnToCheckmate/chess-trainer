@@ -112,6 +112,7 @@ strict. 468 is `gates/regress/468-gallery-cards-play-on-an-example-copy.js`; its
 | 250 | TC-GL-020 the card is in the queue | 468 gal-m (every step of every card is read, and no line of the gate is about a step that is gone); 15's pin of the 24 ids in order |
 | 250 | TC-GL-021 every step's caption showed, in order, with the words that name its check | 468 gal-b (each step's own words, SAY) and gal-d (order) |
 | 250 | TC-GL-023 it plays over the screen its caption names | 468 gal-b: each named thing drawn, under its own centre, nothing over it, on both phones (250 asked for a match anywhere in the page) |
+| 250 | TC-GL-023 as B14 re-keyed it on 24 Dec for LY26 (card DRL-8: the drill is up and a white dialog says Play and the move) | 468 gal-b BRX-4: the white bubble (pz-msg) begins with Play and the move, with the board, under nothing. The merged tree's change to gate 250 came after the set had retired it; the gate stays retired |
 | 250 | TC-GL-024 no lesson opening sheet over the lesson (QA37) | 468 gal-b NOINTRO on LES-1, LES-2, LSL-2, LSL-3, SLE-1, SLE-2 and SLE-5 |
 | 250 | TC-GL-022 the card reaches its end and the bar goes | 468 gal-d (RECORDING COMPLETE) and gal-h (the app starts again, no bar) |
 | 250, 328, 362, 373, 374, 393, 419, 420 | zero app errors | 468 gal-n, in every block |
@@ -135,6 +136,9 @@ strict. 468 is `gates/regress/468-gallery-cards-play-on-an-example-copy.js`; its
 | 393 | TC-R557qa48g the solved card's kind sentence, on the screen and what a finger hits | 468 gal-b BRX-1; gate 280 TC-R468d for every kind |
 | 393 | TC-R557qa47h the app plays the brilliant move, the line says its own step, a weak move is marked ?? | 468 gal-b BRX-1, BRX-2, BRX-3 |
 | 377 | TC-R556qa44e each iPhone item plays every card to its last step and RECORDING COMPLETE | 468 gal-d, on both phones, at the cards' own pace (377 ran them 25 times faster and could not see an unfinished one) |
+
+SC3's own look (signed out, Scan with camera opens the small sign-in pop-up) left the set on 24 Dec: since SC4 no player has a scan button, so no player can
+meet that pop-up. SOU-1 shows New game without the scan card (SC4), and the pop-up is shown where a player still meets it, on Friends (SOU-2, AC8).
 
 Their pairs jobs are in `gates/pairs/retired/` with the date and the reason. Gate 468's own breaks cover what theirs proved: a step that shows nothing, the
 bar over the thing, a trace left in his store.
