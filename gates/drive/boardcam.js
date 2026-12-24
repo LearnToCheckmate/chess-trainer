@@ -14,7 +14,7 @@
 //   o.cover: [squares] are half hidden under a thumb (shot); o.kingLess etc. are not offered: the placement is drawn as given.
 //   corners: the board's four corners in the picture's own points (top left, top right, bottom right, bottom left), read from four marks that were slanted with it.
 const fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'..','..');
-const DECL={classic:'PIECE_IMG',merida:'PIECE_MERIDA',chessnut:'PIECE_CHESSNUT',spatial:'PIECE_SPATIAL'};const _p={};
+const DECL={classic:'PIECE_IMG',chessnut:'PIECE_CHESSNUT',spatial:'PIECE_SPATIAL'};const _p={};
 function pieces(set){if(_p[set])return _p[set];const src=fs.readFileSync(path.join(ROOT,'chess.jsx'),'utf8'),d=DECL[set];const at=src.indexOf('const '+d);if(!d||at<0)throw new Error('boardcam: no pieces named '+set);
   const body=src.slice(at,d==='PIECE_IMG'?src.indexOf('};',at):src.indexOf('\n',at)),o={};for(const m of body.matchAll(/"([wb][kqrbnp])"\s*:\s*"(data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+)"/g))o[m[1]]=m[2];
   if(Object.keys(o).length!==12)throw new Error('boardcam: '+set+' has '+Object.keys(o).length+' pieces, 12 expected');return _p[set]=o;}
