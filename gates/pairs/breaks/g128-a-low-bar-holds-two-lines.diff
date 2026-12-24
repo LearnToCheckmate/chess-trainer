@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 47156d05..880d3733 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13765,5 +13765,5 @@ function AppMain(){
+      no list of screen sizes has to be right: barLow is the low bar's width, 0 where the bar is no low one. Nothing in a bar decides its height, so one reading settles it, before anything is painted. */
+   const [barLow,setBarLow]=useState(0);
+-  useLayoutEffect(()=>{if(mode!=='play'&&!inReview)return;const e=document.querySelector('[data-ct="pbar-bottom"]'),h=e?e.offsetHeight:0;if(!h)return;const w=h<40?e.clientWidth:0;if(w!==barLow)setBarLow(w);});
++  useLayoutEffect(()=>{if(mode!=='play'&&!inReview)return;const e=document.querySelector('[data-ct="pbar-bottom"]'),h=e?e.offsetHeight:0;if(!h)return;const w=0;if(w!==barLow)setBarLow(w);});
+   /* #550 formatting audit FMT-A-08/B-05 (Kunal's pick 12 Nov): TWO GUTTERS. A page with no board keeps its content 12 from each screen edge on a
+      phone upright (the Discover lists, Puzzles and the Review list sat 3.8 in, Home 18, the gallery and Play setup 16, the summary 18 and 14);

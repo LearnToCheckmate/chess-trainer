@@ -129,8 +129,9 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   board is the same size in the same place with the note and without it. (TC-RV55; RV55, batch 18, his pick of 23 Dec 2026)
 - Held sideways, the white bubble's tail is one short point: at the row of the move's square, and at the bubble's own nearer end where the
   square stands higher or lower than the bubble, as in Puzzles. No line runs from it beside Back. (TC-RV42g, TC-RV42t; batch 18, B4)
-- On a short phone (320x568, an iPhone SE in Safari) the lower player's name, the pieces he took and his rating stand in one line, so the board
-  cuts no name. The bar is no taller and the board stays where it was. (TC-R566g; batch 18, B4)
+- On a short phone (320x568, 360x640, an iPhone SE in Safari) the player's bar holds one line: name, captured pieces, rating. So the board cuts no
+  name. The bar is no taller and the board stays where it was. A game's low bar is the same, with the clock at its end (US-R136).
+  (TC-R566g, TC-R204k; batch 18, B4)
 - A pasted game is read move for move, whatever stands between its moves: side lines inside side lines to any depth, comments with brackets or
   moves in them, codes, marks, clock notes, results in odd places, a second game after it. Where the text cannot be followed (a bracket that
   never closes, a missing or repeated move, a word that is not a move) the reader stops there and the review says where and why; it never plays a
