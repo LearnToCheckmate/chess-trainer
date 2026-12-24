@@ -10085,7 +10085,9 @@ function IconGlyph({g,em,top}){return <span style={{fontSize:em+'em',lineHeight:
    read the long caption and 320 and 360 the short one. */
 /* From #553 B2 to batch 18 WB6 `w` carried Home's phone scale as well: Home was drawn at 0.85 at 320x568, where the room grew from 136 to 162 CSS px. A phone's Home is not
    scaled any more (_hf), so the room is the tile's own again and 320 and 360 wide read the short words. */
-function FitLine({long,short,w:w0,ct,style}){
+/* out: how far the short words may reach past the box on each side where even they are longer than it (the gap between two tiles and the page's own margin). The red of gate 148, 24 Dec 2026: since a phone's
+   Home is drawn at its own size (WB6), 'Openings & endgames' needs 159 of 136 at 320 wide with the text at 125 percent, and 127 of 126 on his phone's 300, and ended in dots. Where they fit nothing changes. */
+function FitLine({long,short,w:w0,ct,style,out}){
   const ref=useRef(null);const [st,setSt]=useState({w:null,cut:false});
   /* #553 B2 (amber flags/amber-553-discover-caption-re-measures-after-home-scales, its second note): the fit is measured again whenever the
      caption's TILE changes size (a ResizeObserver on the parent, which the caption's own long/short swap does not resize: both are one line)
@@ -10095,9 +10097,9 @@ function FitLine({long,short,w:w0,ct,style}){
     try{ro=new ResizeObserver(es=>{const r=es[0]&&es[0].contentRect;if(!r)return;const k=Math.round(r.width)+'x'+Math.round(r.height);if(last!==null&&k!==last)setGen(g=>g+1);last=k;});ro.observe(p);}catch(e){}
     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!dead)setGen(g=>g+1);});}catch(e){}
     return()=>{dead=true;try{if(ro)ro.disconnect();}catch(e){}};},[]);
-  const useShort=st.w===w&&st.cut;
-  useLayoutEffect(()=>{if(st.w===w)return;const e=ref.current;if(!e||e.clientWidth<=0)return;setSt({w,cut:e.scrollWidth>e.clientWidth});});
-  return <div ref={ref} data-ct={ct} data-fit={st.w===w?(st.cut?'short':'long'):'measuring'} style={style}>{useShort?short:long}</div>;
+  const useShort=st.w===w&&st.cut,far=useShort&&!!st.far;
+  useLayoutEffect(()=>{if(st.w===w&&!(out&&st.cut&&st.far===undefined))return;const e=ref.current;if(!e||e.clientWidth<=0)return;const c=e.scrollWidth>e.clientWidth;setSt(st.w===w?{...st,far:c}:{w,cut:c});});
+  return <div ref={ref} data-ct={ct} data-fit={st.w===w?(st.cut?'short':'long'):'measuring'} style={far?{...style,maxWidth:'calc(100% + '+2*out+'px)'}:style}>{useShort?short:long}</div>;
 }
 /* #554 AUD-R05 (jobs/the-review-top-player-name-is-cut-while-its-bar-has-room-aud-r05-2026-12-01): a player's name that steps its
    font down - one pixel at a time from `max` to `min` (never under 14, his floor) - before the ellipsis is allowed to cut it. It
@@ -14107,14 +14109,20 @@ function AppMain(){
      that runs (endRuns, in importGame, the one place a review starts): it stops at once, the groups it finished are kept (anaPart), and its game's card says how far it got, 'Reviewed 23 of
      79 moves', and goes on from there at a tap. The other way round, the new one waiting its turn, would hold him up on the game he has left, for minutes at the deeper levels, before the
      one he has just asked for. There are three kinds of run, each with its handle: the review of the waiting screen (anaStopRef), a deeper pass behind the open review (deepStopRef) and the
-     new moves of a game in progress (growStopRef). endRun ends one of them. */
+     new moves of a game in progress (growStopRef). endRun ends one of them.
+     A REVIEW HE ALREADY HAS ENDS NOTHING (the second reader's finding 3, 24 Dec 2026): it comes out of the store and asks no engine for anything. He started a Deep review, went to Play, where
+     a game he had reviewed still stood, and tapped Review: that review was there at once and the Deep one had stopped, with no word of it. Now it opens over the one that runs (revOver): the
+     other goes on under it, Back leads to its waiting screen, and when it is done the card says so, and what it opens is that game's review. What a kept review still likes to ask an
+     engine for (lines an older build did not keep, its one second look) waits for its next opening. A review that needs the engines and has no waiting screen to say what it ended (a deeper
+     level picked in the open one, a game a few moves on) says it in a line. */
   const endRun=(ref)=>{const d=ref.current;if(!d)return null;ref.current=null;d.on=true;d.ext=true;try{poolClose();}catch(e){}analyzingRef.current=false;return d;};
   const stopDeep=()=>{if(endRun(deepStopRef))setDeepRun(null);};
   /* the waiting screen's review, ended by his Stop or by the next review: the screen's own state goes with it. A game played here is in no list, and its board goes to the next game: when its
      review is ended it gets a row in Your games (kept), so the review can be gone on with. ck: the review that starts, when it is the same one again (Try again) */
-  const anaOff=(ck)=>{const d=endRun(anaStopRef);try{if(d&&d.kept&&d.ck!==ck)d.kept();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);return d;};
+  const anaOff=(ck)=>{const d=endRun(anaStopRef);try{if(d&&d.kept&&d.ck!==ck)d.kept();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);setRevOver(false);return d;};
   const endRuns=(ck)=>{let left=null;if(anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
-    setAnaLeft(left);stopDeep();stopGrow();};
+    keptEnd();setAnaLeft(left);stopDeep();stopGrow();return left;};
+  const keptEnd=()=>{const k=revKeptRef.current;revKeptRef.current=null;if(k)k.on=k.ext=true;};   /* a kept review on its way to the screen gives way to what he asked for after it */
   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
@@ -14292,6 +14300,7 @@ function AppMain(){
   const ANA_STEP_MS=300;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
   useEffect(()=>{if(!analyzing||!anaView)return;const t=setInterval(()=>setAnaShow(x=>x<anaTgtRef.current?x+1:x),ANA_STEP_MS);return ()=>clearInterval(t);},[analyzing,anaView]);
   const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);const [anaLeft,setAnaLeft]=useState(null);/* RV72: how far the review came that this one ended ({at,of} in moves), when its game has a card to go on from */
+  const [revOver,setRevOver]=useState(false),revOverRef=useRef(false),revKeptRef=useRef(null);revOverRef.current=revOver;   /* RV72: a review he already had is open over the one that runs; revKeptRef: its handle while it comes */
   /* batch 18 PZ11 (B4; jobs/puzzle-1-opened-upside-down-after-a-review-of-a-game-he-played-as-black-2026-12-20): a review that finishes while he is on
      another screen keeps its board's way round HERE until he opens Review - it used to setFlip on whatever board he was looking at, so Puzzle 1
      (White to move) turned upside down under the ready card after a game he played as Black (his #556 recording, PZS 5:31). */
@@ -14659,7 +14668,8 @@ function AppMain(){
   const gameRef=useRef(game); gameRef.current=game;
   const flipRef=useRef(flip); flipRef.current=flip;
   const modeRef=useRef(mode); modeRef.current=mode;
-  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(null);if(revFlipPendRef.current!=null){setFlip(revFlipPendRef.current);revFlipPendRef.current=null;}}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
+  useEffect(()=>{if(revReady&&revReady.over&&review&&review.pgn===revReady.pgn)setRevReady(null);},[review,revReady]);   /* RV72: a card over another review goes when its own is opened some other way */
+  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(r=>r&&r.over?r:null);if(revFlipPendRef.current!=null){setFlip(revFlipPendRef.current);revFlipPendRef.current=null;}}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
   /* #557 LY22 (batch 18, B6; jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20, his picture 1b 'Yes, as drawn', Sat 19 Dec):
      the "Your review is ready" card sits over the MIDDLE OF THE BOARD on the screen he is on (the top row stays clear), and stays until he taps
      Open the review or Later. rrAt is that board's painted centre and size, read off the board itself (the main board, a tactics or a puzzle
@@ -14683,7 +14693,7 @@ function AppMain(){
   /* RV72 (seen by B7, 23 Dec): A SHEET STANDS ABOVE THE CARD (the sheets' layers are 9990 and up, the card's is 520), so a review that ended while Go to a puzzle was open put its card under the
      sheet's dark veil. The card waits (rrHold) until nothing stands over its place, and comes then: never under a veil, and never over the sheet he is tapping in. The online game's call, which
      has a clock behind it, is drawn as before. */
-  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
   useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
@@ -14705,7 +14715,7 @@ function AppMain(){
     let pb=0;for(let a=el.parentElement;a&&a!==rt;a=a.parentElement)pb+=parseFloat(getComputedStyle(a).paddingBottom)||0;   /* the holding boxes' own bottom padding comes after it all */
     const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0,anaLeft?1:0].join('x');   /* RV87: with the line about another review or without it: two games of as many moves, one after the other, are fitted each for itself */
     const f=anaFitRef.current;const n=(f&&f.key===key)?f.n:0;if(n>=4||(room>=0&&room<=2)){anaFitRef.current={key,n:4};return;}anaFitRef.current={key,n:n+1};   /* #553 jobs/gate-15-exp-card-leaves-review-20px-over-for-11-to-13-seconds-at-375x679-2026-11-25: it stopped at |room|<=2, so a room of -1.8 kept the page 1.8px over for the whole review at 375x679 (680.75 in 679); a negative room is never close enough */
-    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView,anaLeft]);
+    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView,anaLeft,!review/* RV72: a review that stood over it has gone */]);
   const opponentRef=useRef(opponent); opponentRef.current=opponent;
   const onlineGameRef=useRef(onlineGame); onlineGameRef.current=onlineGame;
   const myColorRef=useRef(myColor); myColorRef.current=myColor;
@@ -14890,7 +14900,8 @@ function AppMain(){
   const rootRef=useRef(null);
 
   const inReview=mode==='analyze'&&review!==null;
-  const linkUp=inReview&&!!review.fromLink;   /* RV86: a game a friend sent (linkShow) */const anaBoardUp=inReview&&!!(review.fromDrill||review.fromLink);   /* a drill card's or a lesson's (LS19) analysis board: a review he left being worked out goes on behind it, so neither its waiting screen nor its end takes the board away */
+  const linkUp=inReview&&!!review.fromLink;   /* RV86: a game a friend sent (linkShow) */
+  const anaBoardUp=inReview&&(!!review.fromDrill||linkUp||revOver);   /* a drill card's or a lesson's (LS19) analysis board, a friend's game, or a review he already had (RV72): the review being worked out goes on behind it, so neither its waiting screen nor its end takes it away */
   const _glistOn=mode==='analyze'&&!inReview&&!analyzing;   // the screen the games list is drawn on (the import panel below)
   /* #555 B2 SPD-06's second half (jobs/speed-check-regressions-2026-11-12, "stays mounted across a tab switch"): THE GAMES LIST IS KEPT WHILE
      ANOTHER TAB IS UP. Leaving Review by the tab bar unmounted the list, so coming back mounted it again in two steps (40 rows, then the page a
@@ -16318,9 +16329,8 @@ function AppMain(){
   const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
     setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:outWipe});};
   const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
-    try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
+    try{if(C&&cloudSeen)await Promise.race([Promise.all([C.nearbyLeave&&C.nearbyLeave(),C.mmCancel&&C.mmCancel()/* AO-8: out of the queue while he is still signed in */].map(p=>Promise.resolve(p).catch(()=>{}))),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
     syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* #550 SYN-05: a backup queued before sign-out never fires after it */
-    try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
     try{if(C)await C.signOut();}catch(e){}
     setCloudUser(null);
     if(!wipe&&delGoneRef.current){docSeenPut('gone');setAcctLeft(true);}   /* AC19: he signs out after a deletion that stopped half way and keeps what is on this device: it is what the deleted account left (the Account sheet says so), and a sign-in starts empty */
@@ -17297,20 +17307,23 @@ function AppMain(){
     const _lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0)),_ck0=revCacheKey(evalCacheKey(res.plies,_st.fen),_lv0);
     const _anaStop={on:false,ck:_ck0};
     if(_grow&&[anaStopRef,deepStopRef].some(r=>r.current&&!r.current.on))return;
-    if(!_quiet&&!_deep&&!_grow){const r=anaStopRef.current;if(r&&!r.on&&r.ck===_ck0){_swGo();return;}
+    if(!_quiet&&!_deep&&!_grow){const r=anaStopRef.current;if(r&&!r.on&&r.ck===_ck0){if(revOverRef.current)resetReview();/* it is asked for: the review that stood over it goes */_swGo();return;}
       if(meta&&meta.played)_anaStop.kept=()=>{const k=pasteKeep(text,headers,res,_st.fen||'',_cut,undefined,{via:'play',here:meta.played/* RV79 */,uc:meta.userColor||null,day:dstr(new Date()).replace(/-/g,'.')});anaPartRow(_ck0,k);};}
-    if(!_quiet){endRuns(_ck0);(_deep?deepStopRef:_grow?growStopRef:anaStopRef).current=_anaStop;}
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
        already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
        waiting board (238 at 375x679, 320 at 375x761) for 550 to 700 ms before the review's own. The review is set as one step when it is ready;
-       if it fails, the failure panel still shows (catch, below). */
-    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
-      for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}
+       if it fails, the failure panel still shows (catch, below). 2: it is kept whole, so nothing is searched; 1: a search or two, and no waiting screen for it. */
+    const _cachedNow=(()=>{if(_grow||_deep)return 0;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
+      for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return evCacheWhole(c,res.plies.length,res.positions)?2:1;}
       /* batch 17 RV2: the same game a few moves on (a game in progress opened again from the list) - its earlier moves are cached, and what is
          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
          whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
-      const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
+      const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return 1;}catch(e){}return 0;})();
+    /* RV72 (the note at endRun): a kept review ends nothing. While another one runs it comes in beside it (_beside), and asks no engine for anything (_noEng); any other ends the one that runs */
+    const _beside=!_quiet&&_cachedNow===2&&!!anaStopRef.current&&!anaStopRef.current.on,_noEng=_quiet||_beside;
+    if(_beside){keptEnd();revKeptRef.current=_anaStop;}
+    else if(!_quiet){const l=endRuns(_ck0);(_deep?deepStopRef:_grow?growStopRef:anaStopRef).current=_anaStop;if(l&&(_deep||_cachedNow))toast('Your other review waits at move '+l.at+' of '+l.of+'.');}
     if(!_quiet)analyzingRef.current=true;
     if(!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0),res.plies.length)*REV_FIRST_SHARE);
       setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setAnaView({positions:res.positions,plies:res.plies,lv:_lv0,flip:!!(meta&&meta.userColor==='b')});}   /* RV72: gone on with, it starts at the move it had come to, not at the first; and its first picture is this game's - it was the last one's board and count, 'move 2 of 4' for a game of 60 */
@@ -17321,9 +17334,9 @@ function AppMain(){
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
        player on "Analyzing your game" for ever, or on a review graded by a different engine with nothing said. Now both end on the
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
-    const _main=!_deep&&!_grow&&!_quiet;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
+    const _main=!_deep&&!_grow&&!_noEng;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth, not one that comes in beside it */
     if(_main){anaMetaRef.current=meta||null;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
-    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u&&!_anaStop.on)?{...d,f}:d);}else if(!_quiet&&!_anaStop.on)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
+    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u&&!_anaStop.on)?{...d,f}:d);}else if(!_noEng&&!_anaStop.on)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
        DEPEND ON HOW BUSY THE PHONE IS. This read `sfReadyRef.current?await ensureAna():false`: if the play worker had not answered readyok
@@ -17412,7 +17425,7 @@ function AppMain(){
            kept (the grades do not move); what it lacks is the engine's LINES, so the positions around each slip (the move's before and after)
            are searched once on the pool at the review's depth, then each slip's null-move threat, and the lines are cached with the entry -
            the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
-        if(!_quiet&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
+        if(!_noEng&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
           const slips=[];for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}
             if(/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))slips.push(i);}
           const sl=slips.length?(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead):[];
@@ -17668,14 +17681,14 @@ function AppMain(){
           const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
           if(_prs().P[i].da)continue;   /* RV52: the position before it was searched deeper already: its sheet's line is that one and the first search's is the other depth (below) - no third search */
           const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
-        if(want.length&&!_anaStop.on&&!_quiet){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
+        if(want.length&&!_anaStop.on&&!_noEng){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
           const deeper=async(slot)=>{while(k<want.length&&!_anaStop.on){const i=want[k++];try{const pos=res.positions[i];const bm=uciToMove(pos,pvU[i][0]);if(!bm)continue;
               const r=await sfEvalOn(slot,toFEN(makeMove(pos,bm)),2000,true,_dx+FX_D2);
               if(r&&r.ok&&Array.isArray(r.pv)){d2U[i]=[pvU[i][0],...r.pv.slice(0,15)];_new++;}}catch(e){}}};
           if(sl.length)await Promise.all(sl.map(deeper));
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck);if(c)evalCacheSet(_ck,{...c,d2U});}}
       }catch(e){if(e&&e.ctStop)throw e;}
-      if(!_quiet&&!_anaStop.on/* RV72: not the engines of the review that ended this one */)poolClose();
+      if(!_noEng&&!_anaStop.on/* RV72: not the engines of the review that ended this one, nor of the one it comes in beside */)poolClose();
       for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
@@ -17837,7 +17850,7 @@ function AppMain(){
            engine's reply. Searching the card's position instead (#548) let a fresh search prefer a DIFFERENT move - measured on gate 51's
            fixture, 15...Qxd7 (e6d7) came back as f6d7 at 300ms and at 900ms, twice - and bestLineTail's own guard then dropped the card's
            line, so 1 of 2 cards carried none. Every card whose better move leaves a legal reply now gets its continuation. */
-        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){if(_anaStop.on)break;/* RV72 */try{
+        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_noEng){for(const c of caps.slice(0,12)){if(_anaStop.on)break;/* RV72 */try{
           const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;const fa=toFEN(makeMove(g0,m0));
           const tail=async(ms)=>{const pv=await sfBestLine(fa,ms);return pv&&pv.length?bestLineTail(c.fen,[c.uci,...pv],3,c.no,c.uci):'';};
           let t=await tail(300);if(!t)t=await tail(900);/* a 300ms pv can stop after one reply; one longer try */if(t)c.line=t;}catch(e){}}}
@@ -17888,7 +17901,7 @@ function AppMain(){
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
     const summary={w:_sideStats('w'),b:_sideStats('b'),userColor:(meta&&meta.userColor)||null,book:bookN};
     let skills=null;try{skills=gameSkills(res.positions,res.plies,out,bookN,_pb);}catch(e){skills=null;} /* #368 y17b */
-    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:meta?(({deeper,again,...m})=>(m.live&&m.live.grow)?{...m,live:(({grow,...l})=>l)(m.live)}:m)(meta):null,/* RV72: nor that it had grown by new moves - a deeper level picked after that ran as if it were new moves, with no 'Going deeper' line */coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
+    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:meta?(({deeper,again,behind,...m})=>(m.live&&m.live.grow)?{...m,live:(({grow,...l})=>l)(m.live)}:m)(meta):null,/* RV72: nor that it had grown by new moves - a deeper level picked after that ran as if it were new moves, with no 'Going deeper' line */coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
     const _bd=drillAnaRef.current;   /* LS19: a card's or a lesson's analysis board is up: this review takes its place behind it (dropAnaBoard brings it) */
     if(_grow){if(_anaStop.on)return;/* RV72: ended: whatever runs now is not this one's */analyzingRef.current=false;growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(p=>(p>=_was?_rv.plies.length:p));/* on the last move he follows the game; anywhere else he stays put */return;}
@@ -17897,32 +17910,39 @@ function AppMain(){
     if(_deep){if(deepStopRef.current!==_anaStop)return;deepStopRef.current=null;analyzingRef.current=false;setDeepRun(null);
       const _cur=_bd?_bd.review:revNowRef.current;if(!_cur||!_cur.plies||_cur.plies.length!==_rv.plies.length||_cur.pgn!==_rv.pgn)return;
       if(_bd)_bd.review=_rv;else setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;return;}
-    if(anaStopRef.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
-    anaStopRef.current=null;
+    const _held=_beside?revKeptRef:anaStopRef;if(_held.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
+    _held.current=null;
     const _swNow=!_swDone&&!!_sw;_swGo();   /* #554 B2: a deferred switch to Review lands with the review itself */
+    /* RV72 (the note at endRun): _under, this one had been kept and the other still runs (or has stopped on its failure panel): it opens over it. _over, this one is done while he reads a review
+       that stands over it: that one stays, and the card offers this one, on that screen too */
+    const _under=_beside&&!!anaStopRef.current,_over=!_beside&&!!revNowRef.current&&(revOverRef.current||!!(meta&&meta.behind))&&!_swNow&&!_bd&&modeRef.current==='analyze'&&!homeScreenRef.current;
     /* RV37 (batch 17, B6; jobs/a-game-in-progress-review-opens-at-its-last-move-2026-12-15), his words about 12:27pm EST 15 Dec 2026: "whenever
        this happens, like the review happens and the page opens, you should not start with the first move, you should start with the last move" -
        his pick A on question 200, games in progress only: a review of a game IN PROGRESS (meta.live, a game opened from the list of games being
        played) opens on the move screen at its last move, the position he is playing; Back still leads to its summary. A finished game is
        unchanged: its summary, then move 1. When a move arrives he still follows it from the last move (the _grow branch above). */
     const _liveLast=!!(meta&&meta.live),_openAt=!_liveLast&&meta&&meta.openAt!=null?Math.max(0,Math.min(meta.openAt,_rv.plies.length)):null;   /* DR15: from a list of Trouble spots a finished game opens on its move, on the move screen; Back leads to its summary, as for a game in progress */
-    if(_bd){_bd.review=_rv;_bd.reviewView=_liveLast||_openAt!==null?'moves':'summary';}else{setReview(_rv);setReviewView(_liveLast||_openAt!==null?'moves':'summary');}setLastReview(_rv);
+    const _view=_liveLast||_openAt!==null?'moves':'summary',_at=_liveLast?((meta.live.at!=null)?Math.max(0,Math.min(meta.live.at,_rv.plies.length)):_rv.plies.length):_openAt!==null?_openAt:0,_rf=!!(meta&&meta.userColor==='b');
+    const _put=()=>{resetReview();setReview(_rv);setReviewView(_view);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(_at);setFlip(_rf);};   /* from the card: whatever review is open gives way to this one */
+    if(_under)setRevOver(true);else if(_beside)setRevReady(r=>r?{...r,over:true}:r);   /* the other one was done while this came: its card stays */
+    if(_over){}else if(_bd){_bd.review=_rv;_bd.reviewView=_view;}else{setReview(_rv);setReviewView(_view);}if(!_over)setLastReview(_rv);
     /* #553 (card 71, mock-up 3): finished while he was on another screen - the "Your review is ready" banner, on whatever screen he is on */
-    if(!_swNow&&(modeRef.current!=='analyze'||homeScreenRef.current||_bd)){const _h=headers||{};const _uc=meta&&meta.userColor;
+    if(!_swNow&&(modeRef.current!=='analyze'||homeScreenRef.current||_bd||_over)){const _h=headers||{};const _uc=meta&&meta.userColor;
       /* #557 LY22: the card's second line names the game as his picture does - 'Game vs <opponent> · <time class> · you won' - the time class
          when the game came from his list (meta.tc), the result when his side is known */
       const _res=String(_h.Result||'');const _out=(_uc==='w'||_uc==='b')?(_res==='1/2-1/2'?'drawn':(_res==='1-0'||_res==='0-1')?(((_res==='1-0')===(_uc==='w'))?'you won':'you lost'):''):'';
       const _tcn=meta&&meta.tc?tcLabel(/^correspondence$/i.test(meta.tc)?'daily':meta.tc):'';
-      const _rdy={who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black')),sub:[_tcn,_out].filter(Boolean)};
+      const _rdy={who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black')),sub:[_tcn,_out].filter(Boolean),pgn:text,put:_put,over:_over};
       if(_bd&&modeRef.current==='analyze'&&!homeScreenRef.current)_bd.ready=_rdy;else if(GAL.on&&!GAL.show)GAL.ready=()=>setRevReady(_rdy);/* QA47: in a recording the card waits for the step that is about it */else setRevReady(_rdy);}   /* LS19: on the board he is told when he leaves it */
-    if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
-    {const _at=_liveLast?((meta.live.at!=null)?Math.max(0,Math.min(meta.live.at,_rv.plies.length)):_rv.plies.length):_openAt!==null?_openAt:0;if(_bd)_bd.ply=_at;else setPly(_at);}/* RV46 part 2: a game he swiped back to opens at the move he left it on (live.at); otherwise RV37's last move */{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current&&!_bd)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);analyzingRef.current=false;/* RV46 part 2, found by gate 427: a review that came up in one step from the store (_cachedNow) set this ref and never cleared it - the state it mirrors never changed, so its effect never ran - and the open review's check (liveTick) and the next swipe both read it as 'a review is still running': a game in progress opened from its store never took its new moves */setProgress(1);
+    if(typeof window!=='undefined'&&!_over)window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
+    if(_bd)_bd.ply=_at;else if(!_over)setPly(_at);/* RV46 part 2: a game he swiped back to opens at the move he left it on (live.at); otherwise RV37's last move */if(_over){}else if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current&&!_bd)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */if(_under)return _rv;setRevOver(false);setAnalyzing(false);analyzingRef.current=false;/* RV46 part 2, found by gate 427: a review that came up in one step from the store (_cachedNow) set this ref and never cleared it - the state it mirrors never changed, so its effect never ran - and the open review's check (liveTick) and the next swipe both read it as 'a review is still running': a game in progress opened from its store never took its new moves */setProgress(1);
     /* RV73 part 2: the review that has just come up owes its one look: it is made behind it, as a deeper pass at its own level (never over a card's or a lesson's analysis board) */
-    if(_owed&&!_bd){const _m2=(({switchTo,at,paste,...m})=>m)(meta||{});setTimeout(()=>{try{importGame(text,{..._m2,deeper:true,again:true});}catch(e){}},0);}
+    if(_owed&&!_bd&&!_beside&&!_over){const _m2=(({switchTo,at,paste,behind,...m})=>m)(meta||{});setTimeout(()=>{try{importGame(text,{..._m2,deeper:true,again:true});}catch(e){}},0);}
     return _rv;   /* RV46: the opened review, for the caller that opens a stored review and then adds the new moves */
     }catch(e){
       if(_quiet)return null;
       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
+      if(_beside){if(_anaStop.on||revKeptRef.current!==_anaStop)return;endRuns();}   /* a kept review that would not open: from here on as any other that fails */
       _anaStop.on=true;try{poolClose();}catch(_){}setAnaLoadAt(0);
       if(_deep){if(deepStopRef.current===_anaStop){deepStopRef.current=null;analyzingRef.current=false;setDeepRun(null);}return;}   /* #553: a deeper pass that failed leaves the open review as it was */
       if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;return;}   /* batch 13: a growth that failed leaves the open review as it is; the next check tries again */
@@ -17931,7 +17951,7 @@ function AppMain(){
       if(_cachedNow){_swGo();setAnalyzing(true);}   /* #554 B2: a cached review never raised the waiting screen, so the failure panel (shown under analyzing) is raised here */
     }
   };
-  const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();stopGrow();/* #553: leaving the review stops its deeper pass; RV72: and the new moves being added to it, which ran on under the next review he opened */anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
+  const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();stopGrow();/* #553: leaving the review stops its deeper pass; RV72: and the new moves being added to it, which ran on under the next review he opened */setRevOver(false);anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
      scrolling, that scroll moved him to the games line (347px down at 375x761, the top row and its back icon off screen), and on an upright phone
      it had moved nothing since #550's fixed page */};
   const playedPgn=()=>{let mvs,uc;if(opponent==='online'){const og=onlineGameRef.current;mvs=(og&&og.moves)||[];uc=myColorRef.current||'w';}else{mvs=((game&&game.history)||[]).map(h=>h.san);uc=(opponent==='computer')?pColor:'w';}if(mvs.length<2)return null;const _pm=pgnMovesFrom(mvs,opponent==='online'?null:playStartFenRef.current,coachLive?coachNotes:null);let pgn=_pm.text;   /* batch 13: a coach game's notes ride in as comments */   /* #550 item (88): numbered from the set-up position, its FEN in the tags below */
@@ -18482,7 +18502,7 @@ function AppMain(){
   useEffect(()=>{if(!srvJob||!srvJob.id||srvJob.done)return;let off=null;
     try{off=window.CTCloud.reviewWatch(srvJob.id,(d)=>{if(!d)return;const J=srvJobRef.current;if(!J||J.id!==srvJob.id)return;
       if(typeof d.progress==='number'&&analyzingRef.current!==false)setProgress(Math.max(0,Math.min(1,d.progress)));
-      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
+      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,{...J.meta,behind:revOverRef.current});}
       else if(d.status==='failed'){srvKeep(J,false);setSrvJob(null);anaStopRef.current=null;setAnaFail({pgn:J.pgn,meta:J.meta,why:'other'});}
       else if(d.status==='stopped'){srvKeep(J,false);setSrvJob(null);anaStopRef.current=null;setAnalyzing(false);setProgress(0);setAnaView(null);}});}catch(e){off=null;}
     return()=>{try{off&&off();}catch(e){}};},[srvJob&&srvJob.id,srvJob&&srvJob.done]);
@@ -19282,7 +19302,7 @@ function AppMain(){
     setOnlineInfo('Game created. Send '+((p&&p.name)||'them')+' your invite code to start.');
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
-  const onlineEndSearch=()=>{if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place
+  const mmOffRef=useRef(false),onlineEndSearch=()=>{mmOffRef.current=true;if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place. mmOffRef: one that was quicker than this is given up (onlineQuickMatch)
   /* the record of his online game, each time this phone hears it: read by his hand in the game first (onlineHand: whose clock starts when), then put on the screen */
   const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color,window.CTCloud);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
@@ -19308,10 +19328,12 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
+      if(mmOffRef.current){C.gamePush(m.id,{result:m.color==='w'?'0-1':'1-0',status:'over',endBy:'resign',resignedBy:m.color}).catch(()=>{});return;}   /* AO-8: he is in a game with a friend: nobody waits for him in this one (no move in it, so it is not rated) */
+      setOnlineErr('');setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
-      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
+      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -20344,7 +20366,7 @@ function AppMain(){
     const gaps=base.map(b=>Math.round(Math.max(b,g)*10)/10);
     setHomePh(f=>({...f,gaps,done:true}));
   });
-  const SUB_SHORT={learn:'Openings & endgames',puzzle:'890 puzzles',analyze:'Review your games',play:'Computer or a friend'};const SUB_FIT={learn:true,puzzle:true,analyze:true};   /* batch 18 HM21 (rows 4 and 5 of the word table): Puzzles and Review say '890 puzzles, easy to hard' and 'Learn from your own games' wherever that fits the tile's one line (FitLine), and these shorter words where it does not (a 320 phone, the sideways row) - 'tactical' is a chess word, and 'Free game reviews' did not say what a review is for */   /* batch 13 TXT-32: the captions whose long form is tried first on a phone (Review's long caption stays short by his a18 pick) */   // #550 AUD-H01: Home's tile captions on ONE line on a phone (the long Discover and Review captions wrapped to two)
+  const SUB_SHORT={learn:'Openings & endgames',puzzle:'890 puzzles',analyze:'Review your games',play:'Computer or a friend'};const SUB_FIT={learn:true,puzzle:true,analyze:true,play:true /* one length: only for the room it may take where it is longer than its box (FitLine's out) */};   /* batch 18 HM21 (rows 4 and 5 of the word table): Puzzles and Review say '890 puzzles, easy to hard' and 'Learn from your own games' wherever that fits the tile's one line (FitLine), and these shorter words where it does not (a 320 phone, the sideways row) - 'tactical' is a chess word, and 'Free game reviews' did not say what a review is for */   /* batch 13 TXT-32: the captions whose long form is tried first on a phone (Review's long caption stays short by his a18 pick) */   // #550 AUD-H01: Home's tile captions on ONE line on a phone (the long Discover and Review captions wrapped to two)
   const _devBtns=(_dz)=>(_dz===34?<><button data-ct="home-preview" onClick={()=>setPreview(true)} title="Preview gallery (dev)" aria-label="Preview gallery" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(255,255,255,.2)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>🎬</button><button data-ct="home-feedback" onClick={()=>{setFbText('');setFbSent(false);setFbCopied(false);openFeedback();}} title="Send feedback to Claude" aria-label="Send feedback" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(110,168,254,.45)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>{'\uD83D\uDCAC'}</button></>:<span data-ct="home-devrow" style={{display:'flex',gap:8,flexShrink:0}}><button data-ct="home-preview" onClick={()=>setPreview(true)} title="Preview gallery (dev)" aria-label="Preview gallery" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(255,255,255,.2)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>🎬</button><button data-ct="home-feedback" onClick={()=>{setFbText('');setFbSent(false);setFbCopied(false);openFeedback();}} title="Send feedback to Claude" aria-label="Send feedback" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(110,168,254,.45)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>{'\uD83D\uDCAC'}</button></span>);   // the 🎬 and 💬 buttons: their own row (34pt) on a tablet, inside the footer row (44pt) on a phone              // tablet PORTRAIT Home: scale up (landscape stays compact to fit the short height)
   /* #550 desktop check DSK-03/04 (Kunal accepted the rule: board pages wider than tall keep the sideways layout, centred in the window as one group; no pixel cap on the board): the row is centred, so a wide window splits its spare width evenly instead of leaving it all on the right, and SQ no longer caps the board at 1000 px. */
   const _grpEv=((inReview||(mode==='play'&&opponent==='computer'))&&!hideEval&&!evalTop)?EVAL_BAR_W(inReview):0;   /* #550 desktop check, corner slot: the eval bar beside the board is part of the centred row too - without it the pad was half the bar too wide and the anchored Home and menu sat 11px over the end of the top player bar (1280x600 against the computer: bar to 1116, Home from 1105) */
@@ -22169,7 +22191,7 @@ function AppMain(){
     :mode==='learn'?'learn'+(learnGroup?'/'+learnGroup:'')+(openIdx!==null?'/lesson':'')
     :mode==='puzzle'?(mistakeMode?(drillKindRef.current==='great'?'learn/great/play'/* LS45 */:lookFrom()==='puzzle'?'puzzle/look'/* DR18 */:'analyze/drill'):pzView==='roadmap'?'puzzle':headUp?'puzzle/head'/* PZ26 */:pzSet?'learn/tactics/play'/* TS11 */:'puzzle/play')
     :linkUp?(anaMode?'link/ana':'link')   // RV86: a friend's game, of no tab: Back from it goes to Home
-    :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
+    :mode==='analyze'?((analyzing&&!anaBoardUp)?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
     :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
   lookSpotRef.current=(navPlace||'home')+(menuOpen?' menu':'');   // DR18: a round waits for the reading of his games, and opens only where he tapped for it
   /* AC12, rule 7: the synced values that are on this screen. A board he is at shows the board settings, a list or a plan he is editing shows itself; the menu and the Look sheet show the
@@ -22845,12 +22867,12 @@ function AppMain(){
               const _tf=hSide?(homePh.low?_hs(30,26):30) /* HM13: 58 of the phone's 80 - it was drawn at the 80 square's size, 52 to 59 wide in a 58 square */:_hs(42,36)*(hbig?1.3:(hLand?1.64:1)); const _ts=inkScale(ic,"'Segoe UI',system-ui,sans-serif",1.1); /* #366 y3b: ink-matched on this device */
               const _tb=(!_noCoach&&(k==='analyze'||k==='play'))?_cl44:0;   /* the red of gate 177, 24 Dec 2026: the coach line under these two lay 2.5 over their tap boxes. It is that much of their empty foot, so nothing that is drawn moves */
               return(
-              <button key={label} data-ct={hSide?'home-tile-'+k:undefined} onClick={fn} style={{background:'transparent',border:'none',padding:hSide?_hs(4,1)+'px 2px':_hc?_hs(10,4)+'px 2px '+(_hs(10,4)-_tb)+'px':'10px 4px '+(10-_tb)+'px',minWidth:0,cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',color:'inherit'}}>
+              <button key={label} data-ct={hSide?'home-tile-'+k:undefined} onClick={fn} style={{background:'transparent',border:'none',padding:hSide?_hs(4,1)+'px 2px':_hc?_hs(10,4)+'px '+(vp.w<310?10:2)+'px '+(_hs(10,4)-_tb)+'px':'10px 4px '+(10-_tb)+'px',minWidth:0,cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',color:'inherit',...(_hc&&!hSide&&vp.w<310?{margin:'0 -8px'}:null) /* a phone at 125 percent text is 256 to 300 wide, where a caption can be longer than its column: there a tile's tap box takes half the 16 beside it, and the caption stands inside its own tile. Nothing that is drawn moves */}}>
                 <div style={{position:'relative',width:hSide?_side4:(_hc?_hs(80,68):84)*(hbig?1.32:(hLand?1.74:1)),height:hSide?_side4:(_hc?_hs(80,68):84)*(hbig?1.32:(hLand?1.74:1)),borderRadius:hSide?17:hbig?30:(hLand?30:_hs(24,20)),display:'flex',alignItems:'center',justifyContent:'center',marginBottom:hSide?_hs(5,3):hbig?14:(hLand?18:_hs(11,5)),fontSize:_tf,lineHeight:1,background:`linear-gradient(150deg,${tn[0]},${tn[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 5px 0 rgba(0,0,0,.28),0 13px 22px ${tn[1]}66,inset 0 2px 0 rgba(255,255,255,.5),inset 0 -5px 9px rgba(0,0,0,.28)`}}><span data-ct={'tile-ic-'+k} data-ink={_ts} style={{fontSize:Math.round(_tf*_ts),lineHeight:1,display:'block'}}>{ic}</span>{pro&&!isPro&&<span style={{position:'absolute',top:-7,right:-7,fontSize:'clamp(12px,1.7vw,12px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'2px 6px',boxShadow:'0 2px 5px rgba(0,0,0,.45)'}}>PRO</span>}</div>
                 <div style={{color:'rgba(255,255,255,.98)',fontSize:hSide?16:hbig?'clamp(25px,2.8vw,31px)':(hLand?'clamp(23px,2.9vw,31px)':'clamp(17.5px,4.7vw,22px)'),fontWeight:800,marginBottom:hSide?_hs(2,0):hbig?6:_hs(4,1),letterSpacing:.3}}>{label}</div>
-                {(()=>{const _ss={color:'rgba(255,255,255,.62)',fontSize:hSide?12:hbig?'clamp(15px,1.9vw,18px)':(hLand?'clamp(15px,1.9vw,18px)':'clamp(12.5px,3.2vw,15px)'),lineHeight:1.4,...(_hc?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}:null)};
+                {(()=>{const _ss={color:'rgba(255,255,255,.62)',fontSize:hSide||vp.w<280 /* a 320 phone at 125 percent: 12, his floor, so 'Openings & endgames' stands inside its tile there too */?12:hbig?'clamp(15px,1.9vw,18px)':(hLand?'clamp(15px,1.9vw,18px)':'clamp(12.5px,3.2vw,15px)'),lineHeight:1.4,...(_hc?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}:null)};
                   /* batch 13 TXT-32: on a phone Discover's caption names tactics wherever the long words fit on the one line (FitLine) */
-                  return (_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w} style={_ss}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
+                  return (_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w} style={_ss} out={hSide?0:12}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
               </button>);})}
           </div>);
             if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
@@ -23478,7 +23500,7 @@ function AppMain(){
           menu={lessonFocus?null:<TopMenu ct="top-menu" onClick={()=>setMenuOpen(true)}/>}/>);})()}
       {/* batch 18 LY35: the page-level house beside the menu (#435) is out of the code; it was switched off by LY24 (q3, his yes and his sideways pick G). On Home it led nowhere, a lesson goes back by its own
           chevron, and a sideways game has Home at the LEFT of its own top row (side-top, beside the bar). Gate 410 TC-LY35b. */}
-      {!pzLow&&wide&&!tacRail&&!(landPlay||landOn||landRev)/* batch 18 RV42: sideways Review's menu is in its own top row (rev-head data-side) */&&!lessonSide/* batch 18 LS12: a sideways lesson's menu is in its own top row (lesson-side-top) */ /* batch 18 LY24: a sideways game's menu is in its own top row (side-top) */ /* #550 jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13: sideways Tactics & strategy draws its own menu in its bar (TacticsTrainer onMenu), so this one was a second button - beside the group at 1920x1080, under the rail's Home tab on laptops (gate 149 TC-R225k) */&&!(inReview&&reviewView==='summary'&&review&&review.summary&&!analyzing)/* RV45 (batch 18, B1; jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20): the review summary is a full-screen layer with its own menu (rev-summary-menu), so this page-level one - still mounted at z60 underneath it - is a second 'Menu and settings' button in the sideways page; it is not drawn while the summary is up */&&(<button onClick={()=>setMenuOpen(true)} title="Menu and settings" aria-label="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+(pageRail?TAB_RAIL_W:0))+'px)',zIndex:60,fontSize:17}}>☰</button>)}
+      {!pzLow&&wide&&!tacRail&&!(landPlay||landOn||landRev)/* batch 18 RV42: sideways Review's menu is in its own top row (rev-head data-side) */&&!lessonSide/* batch 18 LS12: a sideways lesson's menu is in its own top row (lesson-side-top) */ /* batch 18 LY24: a sideways game's menu is in its own top row (side-top) */ /* #550 jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13: sideways Tactics & strategy draws its own menu in its bar (TacticsTrainer onMenu), so this one was a second button - beside the group at 1920x1080, under the rail's Home tab on laptops (gate 149 TC-R225k) */&&!(inReview&&reviewView==='summary'&&review&&review.summary&&(!analyzing||anaBoardUp))/* RV45 (batch 18, B1; jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20): the review summary is a full-screen layer with its own menu (rev-summary-menu), so this page-level one - still mounted at z60 underneath it - is a second 'Menu and settings' button in the sideways page; it is not drawn while the summary is up */&&(<button onClick={()=>setMenuOpen(true)} title="Menu and settings" aria-label="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+(pageRail?TAB_RAIL_W:0))+'px)',zIndex:60,fontSize:17}}>☰</button>)}
       {!netOn&&(<div data-ct="offline-edge" role="status" aria-label="You are offline. Lessons, puzzles and saved games still work." style={{position:'fixed',top:'env(safe-area-inset-top,0px)',left:0,right:0,height:2,zIndex:9995,pointerEvents:'none',background:'#f0b429'}}/>)}{!netOn&&offNote&&offAt&&!offAt.none&&(<div data-ct="offline-banner" aria-hidden="true" style={{position:'fixed',top:offAt.top,left:offAt.left,width:offAt.w,zIndex:9999,pointerEvents:'none',boxSizing:'border-box',padding:OFF_PAD,borderRadius:10,background:'rgba(52,40,16,.97)',border:'1px solid rgba(240,180,41,.6)',color:'#ffe7a8',fontSize:13,fontWeight:700,lineHeight:'18px',textAlign:'center',boxShadow:'0 4px 14px rgba(0,0,0,.5)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{offAt.short?OFF_SHORT:OFF_WORDS}</div>)}{/* #550 errors check ERR-08 (US-R154): an overlay, out of the flow - it moves nothing on the page and takes no tap. jobs/notices-cut-their-own-key-words-on-kunals-phone-2026-11-13: it was ONE nowrap pill over the top row, cut to 'You are offline \u00b7 lessons, puzzle...' at kunal761 and painted over the lesson prompt, the Puzzles title and Home's corner buttons, because no screen has a free band at the top. Now the words show WHOLE (they wrap) for 5 s in the app's toast place, like every other notice, and what STAYS is a 2px amber line along the top edge (above every top row: the corner buttons start 2px down), which covers no text and no control */}
       {acctOpen&&(<div onClick={()=>setAcctOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:['top','right','bottom','left'].map(d=>'max('+SHEET_EDGE+'px,env(safe-area-inset-'+d+',0px))').join(' ') /* LY3 FMT-A-04: was 16 */}}>
         {/* batch 18 AC9 (jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23; the audit's A7-06 and A7-09): THE SHEET IS NEVER TALLER THAN THE SCREEN LESS ITS
@@ -24310,7 +24332,7 @@ function AppMain(){
       {null}
       {railed&&learnVideoBox}{railed&&learnBranchesBox}
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
-      {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */
+      {inReview&&reviewView==='summary'&&review.summary&&(!analyzing||anaBoardUp)&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */
       /* RV77: a grade's name opens its line in the white bubble; the counts beside it keep their own tap. Best has Forced's line under it: a forced move is the engine's choice too, and no count holds it */
       const _sayOn=(e,lbl)=>{const sc=e.currentTarget.closest('.scroll');setGradeSay(gradeSayAt(e.currentTarget,lbl==='Best'?['Best','Forced']:[lbl],sc&&sc.firstElementChild));};
       const _say=(lbl)=>({role:'button',tabIndex:0,'aria-haspopup':'dialog','aria-label':lbl+': what it means',onClick:e=>_sayOn(e,lbl),onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();_sayOn(e,lbl);}}});
@@ -27455,7 +27477,7 @@ function AppMain(){
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>
           <div data-ct="rev-ready-game" style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{/* the whole line, wrapping: a long name must not hide the time class and the result */}{[revReady.who,...(revReady.sub||[])].join(' \u00b7 ')}</div>
           <div style={{display:'flex',gap:10,marginTop:10}}>
-            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={_go}>Open the review</button>
+            <button data-ct="rev-ready-open" onClick={()=>{const r=revReady,o=drillAnaRef.current?dropAnaBoard().review:review;setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');if(r.put&&(!o||o.pgn!==r.pgn))r.put();}} style={_go}>Open the review</button>
             <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={_not}>Later</button>
           </div>
         </div>);})()}

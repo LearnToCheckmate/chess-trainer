@@ -87,6 +87,30 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "cancel-leaves-the-search-running",
+   "patch": "breaks/622-cancel-leaves-the-search-running.diff",
+   "why": "index.html: Cancel deletes the entry and does not end the search, as it was: tapped in the first moment, the entry is written after it and the next player is paired with him",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "who-has-gone-is-paired",
+   "patch": "breaks/622-who-has-gone-is-paired.diff",
+   "why": "index.html: the queue is read without a look at the age of an entry, as it was: he is paired with a player who closed the app three days ago",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "his-place-is-written-once",
+   "patch": "breaks/622-his-place-is-written-once.diff",
+   "why": "index.html: an entry is not renewed while his phone looks: after a minute and a half nobody finds a player who is there",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300
