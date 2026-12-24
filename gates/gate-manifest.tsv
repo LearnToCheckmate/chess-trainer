@@ -518,3 +518,4 @@
 577-endgames-in-teaching-order-and-seven-plans.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothin	LS38: gate 577 (endgames in teaching order; seven gambits have a plan)
 578-novice-opens-with-the-simplest-boards.js	required	557	2026-12-24	build__1797783639411	PZ24 (batch 18 #557, seat B8), jobs/novice-opens-with-the-simplest-boards-2026-12-23, fr	PZ24: gate 578 (Novice opens with the simplest boards)
 601-no-name-is-used-and-defined-nowhere.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH: node only, no browser and no engine.	gate 601: no name in the app is used and defined nowhere
+542-his-pasted-games-are-kept-in-the-account.js	required	557	2026-12-24	build__1797783639411	gates/regress/542-his-pasted-games-are-kept-in-the-account.js - THE GAMES HE PASTED, AND	AC16: gate 542 (his pasted games are kept in the account)
