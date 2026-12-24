@@ -2059,7 +2059,7 @@ As a player learning an opening, a note does not tell me what the board beside i
 - A card that names a price in pawns, or an open or half-open file, has it right at the end of its own line. (TC-LS35-03, TC-LS35-04)
 - A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
 - A piece's move is written without a hyphen. (TC-LS35-07)
-- None of the 81 places the audit found untrue carries the words it quoted; the five the job rules may stand are named with the ruling. (TC-LS35-08)
+- None of the 80 places the audit found untrue carries the words it quoted; the six that stand are named with their ruling: five by the job's own, and the Englund card's "Black's ICBM", which is my own joke and no claim about the board. (TC-LS35-08)
 - At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
 - No note is longer than it was, and the moves of the lessons are the same.
 ### US-R344 A lesson I come back to agrees with itself, and what I play right counts
@@ -3582,6 +3582,7 @@ As somebody who has never played chess, I open First steps and learn each piece 
 As a brand new player, I am led from Home to First steps and, when I have finished it or said that I know the moves, on to my first opening.
 - Lessons 6 to 10 are walked as lessons 1 to 5 are: the same page, the same rules for what is right, the approved words, a line for every wrong tap. (TC-LS31)
 - In lesson 10 I win a king and queen ending against the app's own king, which holds out as long as it can. Any move that still wins is kept; a move that leaves the king no move, or lets it take my queen, says what happened and is taken back, so I try again. (TC-LS31)
+- The welcome's first answer, New to chess, says that I start with First steps: how the pieces move (it promised the Italian Game, which now follows the course). (TC-LS31)
 - On a brand new phone Home's blue card says "First steps: how the pieces move" and opens the course; the Today card's Next opens the lesson the course is on. The course's Back then comes back to Home. (TC-LS31)
 - Lesson 1 has one small line, "I know how the pieces move": it opens my first opening, and Home offers that opening from then on. (TC-LS31)
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
