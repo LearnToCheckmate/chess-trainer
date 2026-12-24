@@ -28,7 +28,8 @@
 //           counts as new, too.
 //  TC-HM11i with a lesson to go on with the card is as tall as without one and what stands under it has not moved: the three dots and Next are on one line, both Puzzles and Next whole, and the
 //           lesson's name ends in three dots where it is too long for its place, with four letters of it to read at least. Read with the Queen's Gambit and with the longest name of the library. (His
-//           pictures, 24 Dec 2026: Next fell on a line of its own, with a longer name a Puzzle too, and the page moved. A 320 wide phone says the name alone, without 'Continue:'.)
+//           pictures, 24 Dec 2026: Next fell on a line of its own, with a longer name a Puzzle too, and the page moved. A 320 wide phone, and a card that has half a sideways screen, say the
+//           name alone, without 'Continue:'.) Not read here: 568x320 with the New here card up, where the card has two lines with a name and without one.
 //  TC-HM11g tapped before the lessons have loaded (lessons.js held back) both cards still open a club player's own first lesson once it is there.
 //  TC-HM11h zero app errors.
 // His phone (kunal761) runs all of it; 320x568, his phone sideways (761x375) and the laptop (1280x800) run New to chess (a to d), e and i.
@@ -103,16 +104,17 @@ L.run(async()=>{
     // e: the app has been used - a walkthrough watched to its end, nothing to go on with
     if(ONLY!=='g'){await reset({ct_welcome:'new',ct_firstlesson:'0',ct_demodone:'1'});await libUp();const h=await look();
       L.say(!!h.today&&!h.nh&&!/Continue:/.test(h.today.txt),P+'TC-HM11e DENOMINATOR once the app has been used the New here card is gone and the streak card has no lesson to go on with',{today:h.today&&h.today.txt,nh:!!h.nh});
-      const r0=await row();
       if(h.today){await tap(h.today);const a=await look();
         L.say(a.discover&&!a.today&&a.ll==null,P+'TC-HM11e its streak card opens Discover, as before: '+where(a),{discover:a.discover,ll:a.ll});}
-      // i: the same Home with a lesson to go on with, the Queen's Gambit and then the longest name of the library
+      // i: Home without and with a lesson to go on with, the Queen's Gambit and then the longest name of the library: once the app has been used, and on his phone, upright and sideways, with the New here
+      // card still up (sideways it stands beside this card, which has half the screen then)
       const lib=await b.page.evaluate(()=>{const C=window.CTLESSONS||{},A=[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]).map(o=>o.name),long=A.slice().sort((x,y)=>y.length-x.length)[0];return [["Queen's Gambit",A.indexOf("Queen's Gambit")],[long,A.indexOf(long)]];});
-      for(const [name,at] of lib){await reset({ct_welcome:'new',ct_firstlesson:'0',ct_demodone:'1',ct_lastlesson:String(at),ct_libmig549:'1',ct_libmig550:'1',ct_libmig557:'1'});await libUp();const r=await row(),k=r?r.kids:[],bad=[];
+      for(const [who,used] of [['the app used',{ct_demodone:'1'}]].concat(geo==='kunal761'||geo==='w761h375'?[['New here still up',{}]]:[])){const as=async(o)=>{await reset(Object.assign({ct_welcome:'new',ct_firstlesson:'0',ct_libmig549:'1',ct_libmig550:'1',ct_libmig557:'1'},used,o));await libUp();return row();};const r0=await as({});
+       for(const [name,at] of lib){const r=await as({ct_lastlesson:String(at)}),k=r?r.kids:[],bad=[];
         if(!r||!r0)bad.push('no card to read');else{if(at<0||r.name!==name)bad.push('the card names '+r.name);if(k.length!==4||k[1].t!=='Puzzle'||k[2].t!=='Puzzle')bad.push('its pieces read '+k.map(x=>x.t).join(' | '));if(Math.abs(r.h-r0.h)>0.5)bad.push('the card is '+r.h+' tall, '+r0.h+' without a lesson');if(r.tile==null||Math.abs(r.tile-r0.tile)>0.5)bad.push('Discover stands at '+r.tile+', '+r0.tile+' without a lesson');
           if(k.some(x=>Math.abs(x.cy-k[0].cy)>1.5))bad.push('not on one line: '+k.map(x=>x.cy).join(', '));if(k.some((x,i)=>i&&x.l<k[i-1].r-0.5)||(k.length&&k[k.length-1].r>r.right-8))bad.push('a piece runs over the next or out of the card: '+k.map(x=>x.l+' to '+x.r).join(', '));if(k.slice(1).some(x=>!x.whole))bad.push('a Puzzle or Next is cut');
           if(r.cut&&!r.dots)bad.push('the name is cut without three dots');if(r.cut&&r.box<r.four)bad.push('fewer than four letters of the name to read ('+r.box+' points, they need '+r.four+')');}
-        L.say(!bad.length,P+'TC-HM11i with "'+name+'" to go on with the card is '+(r&&r.h)+' tall, as without a lesson, and the three dots and Next stand on one line; the name '+(r&&r.cut?'ends in three dots':'is whole')+(bad.length?' - NOT: '+bad.join('; '):''),{r,r0:r0&&[r0.h,r0.tile]});}}
+        L.say(!bad.length,P+'TC-HM11i '+who+', with "'+name+'" to go on with the card is '+(r&&r.h)+' tall, as without a lesson, and the three dots and Next stand on one line; the name '+(r&&r.cut?'ends in three dots':'is whole')+(bad.length?' - NOT: '+bad.join('; '):''),{r,r0:r0&&[r0.h,r0.tile]});}}}
     if(FULL[geo]){
       // f: a lesson to go on with - for a player the New here card still counts as new (opened and left), and for one who has used the app
       for(const [who,store] of ONLY==='g'?[]:[['a lesson opened and left, New here still up',{}],['the app used',{ct_demodone:'1'}]]){
