@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; no line reads an engine number.
-// gates/regress/605-from-your-games-names-an-opening-however-its-moves-came.js - DR17. TC-DR17a..k. ONE GAME HAS ONE OPENING EVERYWHERE: the Train page's list From your games, the box on a
+// gates/regress/605-from-your-games-names-an-opening-however-its-moves-came.js - DR17. TC-DR17a..l. ONE GAME HAS ONE OPENING EVERYWHERE: the Train page's list From your games, the box on a
 // lesson's first card and Your trouble spots count the same games, whatever the order the moves came in.
 //
 // WHY [batch 18 #557, seat B11; jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24]. The list went by the exact order of a game's moves, so a Colle with an early c3 was
@@ -19,11 +19,13 @@
 //   TC-DR17e the same over the 40 games of the repository, and over every line of every lesson played as a game with both colours.
 //   TC-DR17f how many games have no name, by the exact order as it was and now: over the made-up games and over the 40.
 //   TC-DR17g WHAT IT COSTS with 500 games: with the games played out ahead (a few milliseconds at a time, on the pages that lead here) the figures play out none and take no longer than the
-//            reading by the order of the moves did.
+//            reading by the order of the moves did; the trouble spots for the line over the list are found ahead too.
+//   TC-DR17l THE WEAK SPOT over the list (added 24 Dec 2026): with a trouble spot it is the first of them, by its name and its figure there, and not an opening of three games that scores
+//            lower; with none it is the opening he scores lowest in over five games or more; with neither there is none.
 //   ON THE SCREEN (his phone 375x761 with insets 51,31, and 320x568)
 //   TC-DR17h the page counts 69 of his games: not the ten of a friend's account he follows, nor one set up from a position. The first seven rows of the list are the ones by hand, the king in
 //            the colour he had; nothing is cut.
-//   TC-DR17i the weak spot it names is the row with the lowest score among those with three games or more.
+//   TC-DR17i the weak spot it names: this player has no trouble spot, so it is the row with the lowest score among those with five games or more.
 //   TC-DR17j a tap on a row opens that lesson, and its first card says the same number.
 //   TC-DR17k zero app errors.
 // SWITCHES: CT_G605_PARTS=node,screen (both by default; the node half always runs); CT_G605_GEOS=kunal761,se; CT_SHOTS=<dir> writes pictures.
@@ -35,6 +37,7 @@
 // CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=3 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-both-colours-on-one-row.diff, one row for both colours, as it was - red: TC-DR17c, d and one of e
 // CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=4 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-the-furthest-lesson-of-either-side.diff, his side does not come first - red: TC-DR17b, c, d and one of e
 // CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=3 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-a-pawn-that-is-taken-is-forgotten.diff, a set-up after a c- or e-pawn that is gone - red: TC-DR17b, c and d
+// CONTROL-RECORD: 20314a36 2026-12-24 total=10 red=1 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-three-games-are-a-weak-spot.diff, the line over the list as it was, the lowest score over three games or more - red: TC-DR17l (it names the Scotch, none of three); 10 of 10 without it in the same run
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/lesson');
 const ROOT=path.join(__dirname,'..','..'),PARTS=(process.env.CT_G605_PARTS||'node,screen').split(',').map(s=>s.trim()),GEOS=(process.env.CT_G605_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
 const C=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8'),c);return c.window.CTLESSONS;})(),O=C.OPENINGS,lesson=(n)=>O.find(o=>o.name===n)||null;
@@ -104,8 +107,14 @@ function nodeHalf(){
   // the cost: the 40 games' own texts, clock notes and all, as 500 games
   const five=Array.from({length:500},(_,i)=>HIS[i%40]),ms=(f)=>{const t=process.hrtime.bigint();f();return Number(process.hrtime.bigint()-t)/1e6;};
   const old=()=>{const by={};for(const g of five){const n=before(E.pgnSans(g.pgn,14));if(n)by[n]=(by[n]||0)+1;}return by;};const tOld=[ms(old),ms(old),ms(old)].sort((a,b)=>a-b)[1];
-  let R=null;const tRows=ms(()=>{R=five.map((g,i)=>E.gamesRow(g,'f'+i,g.side,g.res,O));}),tWarm=ms(()=>E.gamesWarm(R,1e9)),size=E.GAMES_LOOK.size;let P=null;const tNew=ms(()=>{P=E.gamesPlayed(R,O);});
-  L.say(P.n===500&&E.GAMES_LOOK.size===size&&tNew<=tOld,'TC-DR17g node with 500 games the figures play out none when they are asked for ('+(E.GAMES_LOOK.size-size)+' more) and take '+tNew.toFixed(1)+' ms, where the reading by the order of the moves took '+tOld.toFixed(1)+'; ahead of it, a few milliseconds at a time: the rows '+tRows.toFixed(0)+' ms and the playing out '+tWarm.toFixed(0)+' ms, '+(tWarm/500).toFixed(2)+' a game',{tOld,tRows,tWarm,tNew});
+  let R=null;const tRows=ms(()=>{R=five.map((g,i)=>E.gamesRow(g,'f'+i,g.side,g.res,O));}),tWarm=ms(()=>E.gamesWarm(R,1e9)),size=E.GAMES_LOOK.size;let P=null;const tNew=ms(()=>{P=E.gamesPlayed(R,O);}),tSpot=ms(()=>{E.spotFind(R,{},O);});
+  L.say(P.n===500&&E.GAMES_LOOK.size===size&&tNew<=tOld,'TC-DR17g node with 500 games the figures play out none when they are asked for ('+(E.GAMES_LOOK.size-size)+' more) and take '+tNew.toFixed(1)+' ms, where the reading by the order of the moves took '+tOld.toFixed(1)+'; ahead of it, a few milliseconds at a time: the trouble spots '+tSpot.toFixed(0)+' ms, the rows '+tRows.toFixed(0)+' ms and the playing out '+tWarm.toFixed(0)+' ms, '+(tWarm/500).toFixed(2)+' a game',{tOld,tRows,tWarm,tNew,tSpot});
+  // the weak spot over the list, in its three cases
+  const weak=(fam)=>{const r=rowsOf(fam),p=E.gamesPlayed(r,O),f=E.spotFind(r,{},O).spots,w=E.weakSpot(p,f);return {w:w&&[w.name,w.op,w.games,Math.round(w.score*100)],spots:f.map(x=>x.name+' '+x.n),low:p.openings.filter(x=>x.games>=3).sort((a,b)=>a.score-b.score).map(x=>x.name+' '+x.games)[0]||null};};
+  const G6=FAM[1][3],REST=FAM[0][3],SC='e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5',IT=FAM.find(f=>f[0]==='J')[3];
+  const one=weak([['S1','w','',G6,'LLLWLLDLLLWL'],['S2','w','',REST,'W'.repeat(24)+'L'.repeat(16)],['S3','b','',SC,'LLL'],['S4','b','',IT,'WLWLWLWLWL']]),two=weak(FAM.concat([['T','b','',SC,'LLL']])),none=weak([['S3','b','',SC,'LLL'],['S5','w','',REST,'LWLW']]);
+  L.say(JSON.stringify(one.w)==='["Colle against g6","Colle System",12,21]'&&one.spots[0]==='Colle against g6 12'&&one.low==='Scotch Game 3'&&JSON.stringify(two.w)==='["Rousseau Gambit","Rousseau Gambit",5,20]'&&!two.spots.length&&two.low==='Scotch Game 3'&&none.w===null&&none.low==='Scotch Game 3'&&!weak(FAM).spots.length,
+    'TC-DR17l node the weak spot over the list: with trouble spots the first of them, "'+(one.w&&one.w[0])+'", '+(one.w&&one.w[3])+'% over '+(one.w&&one.w[2])+' games (by hand 2 won, 1 drawn, 9 lost of 12), and not the Scotch, none of three; with no trouble spot the lowest score over five games or more, "'+(two.w&&two.w[0])+'", '+(two.w&&two.w[3])+'% over '+(two.w&&two.w[2])+', and again not the Scotch; with three games of one opening and four of another '+(none.w?'"'+none.w[0]+'"':'none'),{one,two,none});
   return rows;
 }
 const NONE40=[21,6];   // the 40 games of the repository with no name: by the exact order, and now
@@ -131,7 +140,7 @@ async function screenHalf(geo){const T=geo+' ';const b=await L.launch(L.geoOpts(
   const want=LIST.slice(0,7).map(x=>x[1]+' '+x[0]+' '+x[2]+' '+x[6]),got=r?r.rows.map(x=>x.king+' '+x.name+' '+x.n+' '+x.pct):[];
   L.say(!!r&&r.n==='69'&&got.join('|')===want.join('|'),'TC-DR17h '+T+'the Train page counts '+(r&&r.n)+' of his games, not a friend\'s ten nor the one set up from a position, and the list reads: '+got.join('; '),{err,n:r&&r.n,got,want});
   L.say(!!r&&r.rows.length===7&&r.rows.every(x=>x.h>=44&&x.in&&!x.cut.length),'TC-DR17h '+T+'each of the '+(r&&r.rows.length)+' rows is whole, on the screen and 44 tall or more'+(r?' ('+r.rows.map(x=>x.h).join(', ')+')':''),r&&r.rows.filter(x=>x.h<44||!x.in||x.cut.length));
-  L.say(!!r&&!!r.weak&&r.weak.name==='Rousseau Gambit'&&r.weak.n===5&&r.weak.pct===20,'TC-DR17i '+T+'the weak spot is the row with the lowest score of those with three games or more: "'+(r&&r.weak&&r.weak.name)+'", '+(r&&r.weak&&r.weak.pct)+'% over '+(r&&r.weak&&r.weak.n)+' games',r&&r.weak);
+  L.say(!!r&&!!r.weak&&r.weak.name==='Rousseau Gambit'&&r.weak.n===5&&r.weak.pct===20,'TC-DR17i '+T+'the weak spot is the row with the lowest score of those with five games or more: "'+(r&&r.weak&&r.weak.name)+'", '+(r&&r.weak&&r.weak.pct)+'% over '+(r&&r.weak&&r.weak.n)+' games',r&&r.weak);
   L.say(!err&&cards.length===2&&JSON.stringify(cards[0][1])==='[15,7,2,6]'&&JSON.stringify(cards[1][1])==='[5,1,0,4]','TC-DR17j '+T+'a tap on a row opens its lesson, and the first card says the same: '+cards.map(c=>c[0]+' '+(c[1]||[]).join(' ')).join('; '),{err,cards});
   L.say(b.errs.length===0,'TC-DR17k '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
 

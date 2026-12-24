@@ -109,8 +109,15 @@ two or more and its last day was yesterday. Not twice in one of his days (a coun
 nothing, and the push service gives an undelivered one up at nine. Not when the app is in front of him then: an app being looked at at 7:29 says so
 (`here`), because Home says the same thing. A tap opens Home from wherever he is; only a live game whose clock is running is not left.
 
+**One rule for a day that is done.** The evening run and Home read the same value: `ct_daily`, the last day that counted and the number. One function in the
+app writes it (`bumpDaily`), and Home's three dots with it. It is written after a finished lesson (First steps too), a puzzle (on the Journey, in Free play, in
+a Tactics set, in 3 minutes, with or without the answer shown), an online puzzle, a line of In your head, a round of Look twice and a new turn of Strategy.
+A card of a drill (his mistakes, his brilliant moves, his trouble spots, what he missed in 3 minutes) and a great game count for no day (#460), on Home and
+here alike: an evening on which he did only those still says "One puzzle keeps it going", as Home's card does. Gate 583 TC-ON7-22.
+
 **What it cannot know**: a puzzle solved with no connection reaches the account when the phone is online again. On such an evening the alert comes for a
-day that already counted.
+day that already counted. With a connection the first practice of a day goes to the account at once and not with the backup 2.5 seconds later, so an app
+closed on the heels of a puzzle does not bring one (TC-ON7-21, 24 Dec).
 
 **Words**: "Keep your streak" / "Day 12. One puzzle keeps it going." and the row "Keep your streak" / "One in the evening, if today is empty" are the
 picture's. New: "Your clock is running in this game. Your streak waits on Home." (a tap on the alert during a live game).
