@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7781,7 +7781,7 @@
+     out.push({r,c,C,t:q.t,w:(own?6:0)+t/3+(lookGot(g0,mv)?-4:0)});}
+   return out.sort((x,y)=>y.w-x.w);}
+ /* why it is none: what it costs to take the man (B, of lookBait). d is the move that takes back, or mates; mine: the move, and so d, is his own. null as well where they can win something anywhere else */
+-function lookFine(g0,mv,mine,B){const g1=makeMove(g0,mv),b=g1.board;if(_bestCapNet(g1,g1.turn)>0)return null;
++function lookFine(g0,mv,mine,B){const g1=makeMove(g0,mv),b=g1.board;
+   for(const x of B||lookBait(g0,mv)){const W=wrongWhy(g1,x.C);if(!W||!W.reply)continue;const v=b[x.C.fr][x.C.fc].t,g2=makeMove(g1,x.C),d=findMoveBySAN(g2,W.reply);if(!d)continue;
+     const on=rc2sq(x.r,x.c),lead='If '+(mine?'the ':'your ')+PNAME[v]+' takes the '+PNAME[x.t]+' on '+on+', '+(mine?'your ':'the ')+PNAME[g2.board[d.fr][d.fc].t]+' on '+rc2sq(d.fr,d.fc);
+     if(W.kind==='mate')return d.castle?null:{k:'mate',d,say:lead+(lookGot(g2,d)?' takes on ':' goes to ')+rc2sq(d.tr,d.tc)+', and that is mate.'};

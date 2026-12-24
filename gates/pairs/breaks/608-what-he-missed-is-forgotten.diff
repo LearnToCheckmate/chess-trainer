@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7826,7 +7826,7 @@
+   const s=all.find(o=>!W.ord.includes(o))||W.ord.find(o=>all.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
+ /* what a round leaves behind: lookBegin when it is dealt (its number and its order), lookMark at each answer (missed: it is in the next round) */
+ const lookBegin=(W,R)=>({...W,n:W.n+1,ord:W.ord.concat(lookOrd(R)).slice(-LOOK_KEEP)});
+-const lookMark=(W,id,missed)=>({...W,back:W.back.filter(x=>x!==id).concat(missed?[id]:[]),seen:{...W.seen,[id]:W.n}});
++const lookMark=(W,id,missed)=>({...W,back:W.back.filter(x=>x!==id),seen:{...W.seen,[id]:W.n}});
+ // the line under the buttons: the i-th look of n, and after its answer how many of the done ones were right (done 0 while he is asked, as his picture has it)
+ const lookLine=(i,n,done,right)=>i+' of '+n+(done<1?'':right===done?', all right so far':', '+right+' right so far');
+ /* WHAT IS KEPT, on this phone alone: ct_look, what the rounds leave behind (W above); and ct_lookg, the looks found in his games, {a game's key -> [[half-move, 1 fine, 1 'they', the best answer]]}, so that each

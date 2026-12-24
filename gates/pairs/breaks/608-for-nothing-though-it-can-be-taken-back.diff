@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7763,7 +7763,7 @@
+   if(getStatus(g2)==='checkmate')return rm.castle?null:{k:'mate',say:who+(cap?' takes on ':' goes to ')+to+', and that is mate.'};
+   const back=seeSq(g2,rm.tr,rm.tc,g2.turn);if(rm.castle||rm.epCap)return null;
+   if(rm.promo)return back?null:{k:'queen',say:who+(cap?' takes the '+PNAME[cap.t]+' on '+to:' goes to '+to)+' and is a new '+PNAME[rm.promo]+'.'};
+-  if(cap&&cap.t!=='p'){const free=!lookTake(g2,rm.tr,rm.tc).length,what='the '+PNAME[cap.t],got=(took?[took.t]:[]).concat(free?[]:[man.t]);
++  if(cap&&cap.t!=='p'){const free=true,what='the '+PNAME[cap.t],got=(took?[took.t]:[]).concat(free?[]:[man.t]);
+     if((!free&&back!==lookV(man.t))||lookV(cap.t)-got.reduce((s,t)=>s+lookV(t),0)<2)return null;
+     return got.length?{k:'less',say:who+' takes '+what+' on '+to+': '+_matWords([cap.t])+' for '+_matWords(got)+'.'}
+       :{k:'free',say:who+('brq'.includes(man.t)&&Math.max(Math.abs(rm.tr-rm.fr),Math.abs(rm.tc-rm.fc))>3?' sees all the way to '+to+' and takes '+what:' takes '+what+' on '+to)+' for nothing.'};}
