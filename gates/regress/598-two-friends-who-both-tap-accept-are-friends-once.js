@@ -87,7 +87,8 @@
 // CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=1 scope=env:CT_G598_ONLY=n,CT_INDEX=b920499a5c43 how=THE FALLBACK TAKEN AWAY (a write that is refused where nothing of the pair is found is not tried again under a new name; index.html edited by hand): TC-ON10r red (Kunal reads "already pending" and Peter is never asked)
 // Block a (the app's sentence and the double tap) ran once, 24 Dec 2026, in the no-browser tool on the job's own bundle (a82ff1aa9d96), 5 of 5: its logic, not evidence for a screen. No control of it is claimed until a
 // record stands here.
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const B=require('../drive/bridge');
 const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G598_ONLY||'').split(',').filter(Boolean);const on=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
@@ -210,7 +211,7 @@ const typeAdd=(b,text)=>b.page.evaluate((text)=>{const f=[...document.querySelec
 const waitFor=async(b,re,ms)=>{const t0=Date.now();for(;;){const t=await TEXTS(b);if((t&&t.some(x=>re.test(x)))||Date.now()-t0>(ms||6000))return t||[];await b.settle(250);}};
 async function blockA(){
   const b=await L.launch({geo:'kunal761',name:'g598a',store:{ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_welcome:'skip',ct_demodone:'1',ct_lastlesson:'3',ct_owner:KUNAL,ct_ccuser:'kunal'}});
-  await b.ctx.addInitScript(STUB,{uid:KUNAL,name:'Kunal Test',peter:PETER});await b.open();await b.settle(2500);const G='kunal761 ';
+  await standIn(b.ctx,STUB,{uid:KUNAL,name:'Kunal Test',peter:PETER});await b.open();await b.settle(2500);const G='kunal761 ';
   let ok=true;try{await b.home();await b.tile('Play');await b.settle(700);}catch(e){ok=false;L.note('route to the New game sheet: '+String(e.message||e).slice(0,140));}const o=ok&&await press(b,/^\u{1F465} Friends$/);await waitFor(b,/^@kunalm$/);
   const add=async()=>{const t=await typeAdd(b,'@Peter_P');await b.settle(200);const a=await press(b,/^Add$/);return t&&a;};
   const a1=await add();let t=await waitFor(b,/^Request sent/);let calls=await b.page.evaluate(()=>window.__on10.calls.slice());

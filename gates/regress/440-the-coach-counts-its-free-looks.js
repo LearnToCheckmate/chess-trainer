@@ -25,7 +25,8 @@
 // CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=6 scope=trial:da5fb87f61e0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break home-still-says-open: after the third look Home's coach line still ends in open though it no longer opens the Coach - red: TC-HM10c, TC-HM10g; the real code (bundle a77637c9371d) 70 of 70 in the same run
 // CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=9 scope=trial:861a14858405 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break no-notation-tile-on-discover: Read chess notation has no tile: its only door is the Coach page, which shuts - red: TC-HM10e, TC-HM10f; the real code (bundle a77637c9371d) 70 of 70 in the same run
 // CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=3 scope=trial:a2e79d4e1784 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break pro-flashes-for-a-subscriber: a player with Pro sees the line say PRO until the account has answered, at every launch - red: TC-HM10h; the real code (bundle a77637c9371d) 70 of 70 in the same run
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
 const ONLY=(process.env.CT_G440_CELLS||'').split(',').filter(Boolean);
 const STUB=(cfg)=>{const me={uid:'u-hm10',name:'Test Player',email:'test.player@example.test',photo:''};
@@ -73,7 +74,7 @@ const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').
   const tb=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>a.width*a.height-c.width*c.height)[0];
   out.bar=tb?{l:r1(tb.left),t:r1(tb.top),w:r1(tb.width),h:r1(tb.height)}:null;const rt=document.getElementById('root');out.scrolls=!!rt&&rt.scrollHeight>rt.clientHeight+1;return out;});
 async function launch(cell,name,cfg,store){const b=await L.launch(Object.assign({geo:cell.geo,name,store:Object.assign({ct_pool:'3'},store||{})},cell.ins?{realInsets:cell.ins}:{}));
-  await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(700);return b;}
+  await standIn(b.ctx,STUB,cfg);await b.open();await b.settle(700);return b;}
 L.run(async()=>{
   for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;const ins=(cell.ins||'0,0,0,0').split(',').map(Number);const up=!cell.ins;   // top, bottom, left, right
     { const T=cell.tag+' signed out: ';const b=await launch(cell,'g440-'+cell.tag+'-out',{user:false});await b.home();await b.settle(300);const s0=await LOOK(b);

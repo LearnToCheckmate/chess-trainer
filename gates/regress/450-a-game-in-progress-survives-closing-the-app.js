@@ -52,7 +52,8 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=58 red=7 scope=trial:7300cf82a1a1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json, break a-finished-game-is-kept: the end of a game no longer clears what was kept, so Home and New game offer a finished game back - red: TC-PL10-01, TC-PL10-05; the real code (bundle e16a9b537869) 58 of 58 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=58 red=9 scope=trial:9af26abb8f49 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json, break the-clock-runs-while-he-is-away: his clock goes on under Home as it did before, and the time the app was closed is taken off it - red: TC-PL10-01, TC-PL10-02, TC-PL10-03; the real code (bundle e16a9b537869) 58 of 58 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=58 red=1 scope=trial:2d1b4acf4876 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json, break a-record-is-not-checked: a kept game is opened without checking that its moves lead to the position written beside them, or that it is not already over - red: TC-PL10-02; the real code (bundle e16a9b537869) 58 of 58 in the same run
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const P=require('../drive/play');
 const S=require('../drive/scan');
 // ── TWO ARMS AT A TIME, THE ONES A CLOCK JUDGES ALONE [batch 18 QA51, #557] ── this gate read 418 s when it last ran: some thirty browsers one after another, nearly all of it
@@ -327,7 +328,7 @@ const CLOUD=()=>{const me={uid:'u-me',name:'Me'};const saves=window.__saves=[];c
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 async function itsOwn(){
   const T='TC-PL10-11 '+FULL+' ';
-  ST.play('11 account',async()=>{const b=await L.launch({geo:FULL,name:'pl10-cloud',store:{[KEY]:GOOD}});await b.ctx.addInitScript(CLOUD);await b.open('index.html?g=ABCDE');
+  ST.play('11 account',async()=>{const b=await L.launch({geo:FULL,name:'pl10-cloud',store:{[KEY]:GOOD}});await standIn(b.ctx,CLOUD);await b.open('index.html?g=ABCDE');
    try{await b.settle(1200);const on=await b.page.evaluate(()=>/Them/.test((document.querySelector('[data-ct="pbar-top"]')||{}).innerText||''));const k0=await rec(b);
      L.say(on&&!!k0&&k0.id==='g450',T+'an online game opened from a link does not take the kept game\'s place',{on,id:k0&&k0.id});
      await goHome(b);const r=await row(b);L.say(!!r&&r.say==='Game in progress, White to move',T+'and Home offers it still',r);await tapRow(b);await b.move('g1','f3',500);const s=await seen(b);L.say((await nMoves(b))===3&&!!s&&/White/.test(s.top+s.bot)&&/Black/.test(s.top+s.bot),T+'it opens, and it is the game against the person beside him (White and Black), not the one online',{top:s&&s.top,bot:s&&s.bot});

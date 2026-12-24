@@ -26,7 +26,8 @@
 //  TC-R557gal-o step MOV-1 says the seconds the three best lines took to come, and the number is within 2 s of this gate's own timing of them (RV29; gate 393's TC-R557qa48f before).
 // CT_G468_ONLY=<block,...> narrows a run (up@kunal761, up@se, sw@w761h375, sw@w568h320, pdu@w820h1180, pds@w1180h820, dsk@w1440h900, stop, closed, refuse, list); CT_G468_SEG=<card>:<n> plays n cards of a recording from that
 // card on (its id, TAC, or its place counted from 0).
-const L=require('../lib');const fs=require('fs');const path=require('path');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const fs=require('fs');const path=require('path');const {standIn}=require('../drive/stand-in-account');
 const ONLY=(process.env.CT_G468_ONLY||'').split(',').map(s=>s.trim()).filter(Boolean);const want=(b)=>!ONLY.length||ONLY.includes(b);
 const SEG1=(process.env.CT_G468_SEG||'').split(':').filter(Boolean);const X=process.env.CT_G468_X||'5';
 const SHOTS=process.env.CT_G468_SHOTS||'';
@@ -161,7 +162,7 @@ const READ=(W)=>{const vis=(e)=>{const q=e.getBoundingClientRect();if(q.width<2|
 const enc=(W)=>W.map(w=>{const o=Object.assign({},w);if(w.leaf){o.t=[w.leaf.source,w.leaf.flags];o.leaf=1;}else if(w.notText){o.t=[w.notText.source,w.notText.flags];o.notText=1;}else if(w.one){o.t=[w.one.source,w.one.flags];o.one=1;}else if(w.t)o.t=[w.t.source,w.t.flags];return o;});
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(400);};
 const log=(b,k)=>b.page.evaluate((k)=>(window.__ctGalLog||[]).slice(k),k).catch(()=>null);
-const launch=async(geo,name,extra)=>{const b=await L.launch({geo,name:'g468-'+name,store:Object.assign({},HIS,extra||{})});await b.ctx.addInitScript(NATIVE);const net=[];b.page.on('request',r=>{const u=r.url();if(/^https?:/.test(u)&&!u.startsWith(b.url))net.push(u.slice(0,140));});b.net=net;await b.open();await b.settle(600);return b;};
+const launch=async(geo,name,extra)=>{const b=await L.launch({geo,name:'g468-'+name,store:Object.assign({},HIS,extra||{})});await standIn(b.ctx,NATIVE);const net=[];b.page.on('request',r=>{const u=r.url();if(/^https?:/.test(u)&&!u.startsWith(b.url))net.push(u.slice(0,140));});b.net=net;await b.open();await b.settle(600);return b;};
 /* the end of a recording, however it came: the page loads again by itself, on his own store, and opens in the gallery */
 const back=async(b,ms)=>b.page.waitForFunction(()=>window.__nat&&Storage.prototype.getItem===window.__nat.get&&!!document.querySelector('[data-ct="gallery-panel"]'),null,{timeout:ms||30000}).then(()=>true).catch(()=>false);
 

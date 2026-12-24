@@ -33,7 +33,8 @@
 //  TC-PZ18-l the end card of a drill goes with the drill: left by the ready card's Open the review, it stood over the first card of the next drill, and no puzzle and
 //            no card after it said a word (Hint, a wrong move, the right move).
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const L=require('../lib');const Z=require('../drive/puzzles');const D=require('../drive/lesson');const P=require('../drive/play');const RV=require('../drive/review');const E=require('../engine-extract.js');const {tapName}=require('../drive/bubble');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const Z=require('../drive/puzzles');const {standIn}=require('../drive/stand-in-account');const D=require('../drive/lesson');const P=require('../drive/play');const RV=require('../drive/review');const E=require('../engine-extract.js');const {tapName}=require('../drive/bubble');
 const HOLD=()=>{const S=window.setTimeout.bind(window),C=window.clearTimeout.bind(window),q=[];let n=0;
   const W=window.__w={on:false,hold(){W.on=true;return true;},ms:()=>q.map(x=>x.ms),
     // the waits end, oldest first, `rounds` times over (what a wait starts is held again until the last round); then nothing is held any more unless keep
@@ -221,7 +222,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     const come=async(b,moves,more)=>{await b.page.evaluate(([m,x])=>window.__vc.push(Object.assign({moves:m,moveAt:Date.now()},x||{})),[moves,more||null]);await b.settle(500);};
     const train=async(b)=>{await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await Z.toPz(b,'g0');await learn(b,tr.st[0]);const d=await isAt(b,tr.st[0]);if(d)throw new Error('the training puzzle is not up: '+d);};
     const goOn=async(b)=>{await b.move(tr.mv[0][0],tr.mv[0][1],200);return !!(await until(b,async()=>(await isAt(b,tr.st[1]))===null,2500));};
-    const begin=async(name,o)=>{const b=await start('kunal761',name);await b.page.addInitScript(STUB,o);await b.open('index.html?g=ABCDE');if(!await until(b,async()=>(await isAt(b,START))===null,8000))throw new Error('the online game is not on the board');return b;};
+    const begin=async(name,o)=>{const b=await start('kunal761',name);await standIn(b.page,STUB,o);await b.open('index.html?g=ABCDE');if(!await until(b,async()=>(await isAt(b,START))===null,8000))throw new Error('the online game is not on the board');return b;};
     const words=(c,re)=>!!c&&re.test(c.t)&&/Your clock is running\./.test(c.t)&&/^Your move in the online game/.test(c.t)&&c.b.join('|')==='Go to the game|Later';
     const run=async(name,o,f)=>{let b=null;const r={};try{b=await begin(name,o);await f(b,r);}catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
       if(b){L.say(b.errs.length===0&&!(await down(b)),'kunal761: TC-PZ18-k zero app errors, '+name,b.errs.slice(0,3));}return [b,r];};
@@ -247,7 +248,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
       L.say(!r.err&&!!r.two&&r.same&&words(r.card,/Them played e5\./),T+' he is in a game against the computer: the card comes there too, and that board '+(r.same?'stays as it is':'is MOVED')+(r.err?' ('+r.err+')':''),r);
       L.say(!r.err&&r.game===null&&r.next===null&&!!r.kept&&r.kept.opp==='computer'&&r.kept.n>=2,T+' Go to the game: the online game after 1.e4 e5'+(r.game?' - NOT: '+r.game:'')+(r.next===null?', his move is played':', NO MOVE IS POSSIBLE: '+r.next)+', and the game against the computer is kept ('+JSON.stringify(r.kept)+')',r);if(b)await b.close();}
     { // a match found while he is on a puzzle
-      const c=await start('kunal761','g506-match');await c.page.addInitScript(STUB,{live:true});const m={};
+      const c=await start('kunal761','g506-match');await standIn(c.page,STUB,{live:true});const m={};
       try{await c.open();await c.settle(600);await P.states['online-continue'](c);await c.settle(600);await Z.tapBtn(c,/^\u26a1 Quick match/u,400);m.ask=await c.page.evaluate(()=>!!window.__vc.mm);await train(c);await c.page.evaluate(()=>window.__vc.mm&&window.__vc.mm({id:'g1',color:'w'}));await c.settle(650);
         m.pz=await isAt(c,tr.st[0]);m.card=await card(c);await Z.tapBtn(c,/^Later$/,300);m.mv=await goOn(c);await tap(c,'Back to Journey');await c.tab('Play');await c.settle(500);m.game=await isAt(c,START);}catch(e){m.err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
       L.say(!m.err&&m.ask&&m.pz===null&&!!m.card&&/^Match found You have White against Them\. Your clock is running\./.test(m.card.t)&&m.card.b.join('|')==='Go to the game|Later' /* RE-KEYED batch 18 PL16: the card says Match found and his side; "Match found: your game is in Play." is gone, it was not so after another game was started */&&m.mv,T+' a match is found while he is on a puzzle: '+(m.card?'"'+m.card.t+'"':'NO CARD')+'; the puzzle '+(m.pz?'is WRONG: '+m.pz:'stays as it is')+(m.mv?', and its next move is played':', and NO MOVE IS POSSIBLE')+(m.err?' ('+m.err+')':''),m);

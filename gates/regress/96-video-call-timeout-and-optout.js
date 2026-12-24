@@ -28,7 +28,8 @@
 // CONTROL-RECORD: f671638 2026-11-11 total=13 red=1 scope=trial:459f910ff381 how=#550 item (87): c87b, the no-ring branch removed - TC-PL-068b's decline line red (the call rang, no hangup); every other line green
 // CONTROL-RECORD: f671638 2026-11-11 total=6 red=3 scope=trial:3ab724514641 how=#550 item (87): origin/main's bundle - the invite link leaves Home over the joined game, so both DENOMINATORS (button on screen and taking the tap) and the switch line red; the gate stops there
 // CONTROL-RECORD: b9d70fa 2026-11-12 total=6 red=3 scope=trial:7793a14bcdb8 how=#550 BSA-P-01: the Chat & video call button does nothing (onClick no-op), so Video call stays in the closed sheet - the DENOMINATOR and its dependants red; on the built trial 13/0
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const fs=require('fs'),path=require('path');
 const SRC=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx');
 
@@ -64,7 +65,7 @@ L.run(async()=>{
   L.say(!!mm&&+mm[1]===20000,'TC-PL-068a the app\'s give-up time is 20 seconds (VC_TIMEOUT_MS in '+path.basename(SRC)+': '+(mm?mm[1]:'absent')+')',{m:mm&&mm[1]});
   // (a) timeout
   {
-    const b=await L.launch({geo:'kunal761',name:'vc-timeout',store:{ct_vc_timeout_ms:'1500'}});await b.ctx.addInitScript(STUB);await b.open('index.html?g=ABCDE');
+    const b=await L.launch({geo:'kunal761',name:'vc-timeout',store:{ct_vc_timeout_ms:'1500'}});await standIn(b.ctx,STUB);await b.open('index.html?g=ABCDE');
     const ok=await joined(b);L.say(ok,'TC-PL-068a DENOMINATOR the stand-in game was joined through ?g= and its Video call button is ON SCREEN and takes the tap (an invite link opens on the game, not under Home)',{ok});
     if(ok){await b.page.click('[data-ct="vc-start"]');await b.settle(400);
       const conn=await b.page.evaluate(()=>/Connecting/.test(document.body.innerText));
@@ -77,7 +78,7 @@ L.run(async()=>{
   }
   // (b) and (c) the switch, and the ring clearing
   {
-    const b=await L.launch({geo:'kunal761',name:'vc-noring',store:{}});await b.ctx.addInitScript(STUB);await b.open('index.html?g=ABCDE');
+    const b=await L.launch({geo:'kunal761',name:'vc-noring',store:{}});await standIn(b.ctx,STUB);await b.open('index.html?g=ABCDE');
     const ok=await joined(b);L.say(ok,'TC-PL-068b DENOMINATOR the stand-in game was joined and the call controls are on screen',{ok});
     const sw=ok&&await has(b,'[data-ct="vc-noring"]');
     const swt=sw?await txt(b,'[data-ct="vc-noring"]'):'';

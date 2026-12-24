@@ -36,6 +36,7 @@
 // CT_G593_GEOS, CT_G593_SCREENS narrow a run (a part, never the suite); CT_G593_KEEP=<folder> keeps a picture and the readings of every screen, CT_G593_FROM=<folder> runs the checks alone over
 // readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
 const fs=require('fs'),path=require('path');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js, put in by gate 591's walk]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home');const G591=require('./591-ipad-upright-one-rule-for-the-screens-with-a-board.js');
 const PADS=['w1180h820','w1024h768','w1440h900','w1366h1024','w1920h1080','w1180h820r'],PHONES=['w761h375','w812h375r','kunal761'],INS={w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const GEOS=(process.env.CT_G593_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G593_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G593_KEEP||'',FROM=process.env.CT_G593_FROM||'',TAG=process.env.CT_G593_TAG||'';
