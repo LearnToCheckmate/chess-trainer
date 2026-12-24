@@ -7789,7 +7789,7 @@ function RunBox({r,p,h,w,big}){
     :(<span key={i} style={{width:S.d,height:S.d,boxSizing:'border-box',borderRadius:'50%',border:'1.6px solid rgba(255,255,255,.5)'}}/>))}</span>;
   const num=(c)=>({fontSize:c,fontWeight:800,lineHeight:1,fontVariantNumeric:'tabular-nums',letterSpacing:0}),lab={fontSize:S.l,lineHeight:1.25,color:'rgba(255,255,255,.8)',whiteSpace:'nowrap'};
   const clock=<span data-ct="run-clock" style={{...num(S.c),color:ink}}><RunClock r={r}/></span>,n=<span data-ct="run-n" style={{...num(S.n),color:'#60de96'}}>{r.n}</span>;
-  return(<div data-ct="run-box" data-id={p.id} data-over={r.over||undefined} role="group" aria-label="Three minutes" style={{width:'100%',height:'100%',boxSizing:'border-box',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:S.p,display:'flex',flexDirection:thin?'row':'column',alignItems:thin?'center':'stretch',justifyContent:'space-between',gap:thin?8:0}}>
+  return(<div data-ct="run-box" data-id={p.id} data-over={r.over||undefined} role="group" aria-label="3 minutes" style={{width:'100%',height:'100%',boxSizing:'border-box',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:S.p,display:'flex',flexDirection:thin?'row':'column',alignItems:thin?'center':'stretch',justifyContent:'space-between',gap:thin?8:0}}>
     {thin?clock:null}<div data-ct="run-task" role={E?'status':undefined} style={{fontSize:S.f,fontWeight:800,color:'#fff',lineHeight:thin?1.15:1.25,flex:thin?'1 1 auto':'0 0 auto',minWidth:0,textAlign:thin?'center':undefined}}>{E?E.task:r.wait?'Paused':p.task}</div>
     {thin?<>{dots}{n}</>:(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto auto',columnGap:low?16:28,alignItems:'center'}}>{clock}<span style={{display:'flex',justifyContent:'center'}}>{dots}</span><span style={{display:'flex',justifyContent:'flex-end'}}>{n}</span><span/><span style={{...lab,textAlign:'center'}}>misses</span><span style={{...lab,textAlign:'right'}}>solved</span></div>)}
   </div>);}
@@ -15227,7 +15227,7 @@ function AppMain(){
   const runHere=mode==='puzzle'&&pzView==='browse'&&!homeScreen&&!coachOpen&&!!(curPuz&&curPuz.run),pzRun=runHere?run:null;
   const runSet=(r)=>{runRef.current=r;setRun(r);return r;};
   const runKeep=(r)=>{if(!r||r.demo||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};
-  const runEnd=(r)=>{runSet(r);runKeep(r);setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(r.over!=='stop')playSfx('end');repaint();};
+  const runEnd=(r)=>{runSet(r);runKeep(r);setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(r.over!=='stop'&&!document.hidden)playSfx('end');repaint();};
   const runGive=(r0)=>{if(r0.over){runEnd(r0);return;}const now=Date.now(),day=dayNo(now);let S=runSeenRef.current;if(!S){try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}}
     S=runSeenTidy(S,day);const p=(r0.list&&PZ[pzIx(r0.list[r0.ids.length])])||runPick(r0,S,day,Math.random());
     if(!r0.demo){S[p.id]=day;runSeenRef.current=S;try{localStorage.setItem(RUN_SEEN,JSON.stringify(S));}catch(e){}}
@@ -15247,7 +15247,7 @@ function AppMain(){
   const runLive=!!(run&&run.at!==null);
   useEffect(()=>{if(!runLive)return;const t=setInterval(()=>{const r=runRef.current;if(r&&!r.over&&runLeft(r,Date.now())<=0)runEnd(runDo(r,'tick',Date.now()));},100);return()=>clearInterval(t);},[runLive]);
   /* the app goes to the background: the clock stands, and Go on is offered when he is back. What he has solved so far is kept at once: the phone may close the app before he returns */
-  useEffect(()=>{const f=(e)=>{const r=runRef.current;if(!r||r.over||(e.type!=='pagehide'&&!document.hidden))return;const q=runDo(r,'away',Date.now());if(q===r)return;if(q.over){runEnd(q);return;}UI.current={sel:null,tgts:[],drag:null,dragging:false};runSet(q);runKeep(q);};
+  useEffect(()=>{const f=(e)=>{const r=runRef.current;if(!r||r.over||(e.type!=='pagehide'&&!document.hidden))return;const q=runDo(r,'away',Date.now());if(q===r)return;if(q.over){runEnd(q);return;}setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};runSet(q);runKeep(q);};
     document.addEventListener('visibilitychange',f);window.addEventListener('pagehide',f);return()=>{document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);};},[]);
   useEffect(()=>{if(run&&!runHere){runKeep(run);runSet(null);}if(!run&&curPuz&&curPuz.run){setCurPuz(null);if(pzView==='browse')setPzView('roadmap');}},[run,runHere,curPuz,pzView]);
   useEffect(()=>{if(runRankRef.current&&mode==='puzzle'&&pzView==='roadmap'&&!homeScreen&&!mistakeMode){setPzCelebrate(runRankRef.current);runRankRef.current=null;}},[mode,pzView,homeScreen,mistakeMode]);
