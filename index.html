@@ -10,24 +10,24 @@
        chess.com / Lichess imports reach hosts this sandbox cannot load, so a tighter list could not be proved before it shipped. -->
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Chess Trainer</title>
+  <title data-app="name">Chess Trainer</title>
   <meta name="description" content="Learn openings, solve puzzles, review your games move-by-move, and play the computer or a friend." />
   <meta name="theme-color" content="#0e0e12" />
-  <link rel="canonical" href="https://learntocheckmate.github.io/chess-trainer/" />
+  <link rel="canonical" href="https://learntocheckmate.github.io/chess-trainer/" data-app-href="{address}" />
 
   <!-- Social share (Open Graph + Twitter) -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Chess Trainer" />
-  <meta property="og:title" content="Chess Trainer: learn, solve, review, play" />
+  <meta property="og:site_name" content="Chess Trainer" data-app-content="{name}" />
+  <meta property="og:title" content="Chess Trainer: learn, solve, review, play" data-app-content="{name}: learn, solve, review, play" />
   <meta property="og:description" content="Learn openings move by move, solve puzzles, review your games with engine analysis, and play the computer or a friend. Free to start." />
-  <meta property="og:url" content="https://learntocheckmate.github.io/chess-trainer/" />
-  <meta property="og:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" />
+  <meta property="og:url" content="https://learntocheckmate.github.io/chess-trainer/" data-app-content="{address}" />
+  <meta property="og:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" data-app-content="{address}og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Chess Trainer: learn, solve, review, play" />
+  <meta name="twitter:title" content="Chess Trainer: learn, solve, review, play" data-app-content="{name}: learn, solve, review, play" />
   <meta name="twitter:description" content="Learn openings move by move, solve puzzles, review your games, and play the computer or a friend." />
-  <meta name="twitter:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" />
+  <meta name="twitter:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" data-app-content="{address}og-card.png" />
 
   <!-- PWA / installable -->
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Chess Trainer" />
+  <meta name="apple-mobile-web-app-title" content="Chess Trainer" data-app-content="{name}" />
   <meta name="mobile-web-app-capable" content="yes" />
 
   <style>
@@ -64,8 +64,10 @@
       display: flex; align-items: center; justify-content: center;
       color: #8fc4ec; background: #0e0e12;
       font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      letter-spacing: .5px;
+      letter-spacing: .5px; text-align: center;
     }
+    #boot-say { margin: 14px 24px 0; max-width: 300px; color: #e7ecf3; letter-spacing: 0; }
+    #boot-again { margin-top: 14px; min-width: 200px; min-height: 48px; border: 0; border-radius: 12px; background: #2b65a8; color: #fff; font: 700 16px/1.3 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac2,#9ec5ff);outline-offset:2px}
 *:focus:not(:focus-visible){outline:none}
@@ -248,7 +250,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
     function cloudRun(appMod, authMod, storeMod, fnMod){
     const { initializeApp } = appMod;
     const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } = authMod;
-    const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, writeBatch, FieldPath, query, where } = storeMod;
+    const { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, writeBatch, FieldPath, query, where } = storeMod;
     const { getFunctions, httpsCallable } = fnMod;
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
@@ -325,7 +327,16 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           const a=[]; Object.keys(v).forEach(function(k){ const x=v[k]; if(k==='ctProgress'||k==='hintprefs') Object.keys(x||{}).forEach(function(j){ a.push(new FieldPath(k,j), x[j]); }); else a.push(new FieldPath(k), x); });
           await updateDoc.apply(null, [ref].concat(a));
         }catch(e){ if(e&&e.code==='not-found'&&C._goneCb){ try{ C._goneCb(); }catch(e2){} } throw e; } };
-      C._load    = async function(){ if(C._holding) throw new Error('deleting'); const u=auth.currentUser; if(!u) return null; const snap=await getDoc(doc(db,'users',u.uid)); if(!snap.exists()) return null; seenDoc=u.uid; return snap.data(); };
+      /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): THE ACCOUNT IS READ FROM
+         THE SERVER, NEVER FROM THIS DEVICE'S OWN CACHE. getDoc on a line that carries nothing refuses only while nothing waits to go up. With one small save
+         waiting (the board colours, a solved puzzle) it ANSWERS, from the cache, with that save's fields and no others. The app took that for the whole account:
+         no progress in it, so nothing to merge, and it sent this device's whole older copy, which replaced the account's when the line came back. Now an answer
+         that did not come from the server is a failed read, as a dead line with nothing waiting always was: the app holds every save and asks again (chess.jsx,
+         the pull). getDocFromServer refuses by itself; the second test is for a build of the files that has no such call. Gate 573. */
+      C._load    = async function(){ if(C._holding) throw new Error('deleting'); const u=auth.currentUser; if(!u) return null; const ref=doc(db,'users',u.uid);
+        const snap=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref));
+        if(snap.metadata && snap.metadata.fromCache){ const e=new Error('The account was not read: the answer came from this device, not from the server.'); e.code='unavailable'; throw e; }
+        if(!snap.exists()) return null; seenDoc=u.uid; return snap.data(); };   /* AC15: seen, and by the server's own word (AC17), so a write may only change it from here on */
       C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await mine(u, Object.assign({}, d, {updatedAt:Date.now()})); };
       let _gu=null;
       /* #550 SEC-04: game codes come from crypto.getRandomValues, not Math.random, and creating a game can never overwrite one -
@@ -630,19 +641,34 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._emit(null);
     }
     }
-    let files = null, ran = false;
+    /* #557 WB12 (batch 18, B12; jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23, story US-R326): BACK ONLINE NEEDS NO RESTART.
+       An app opened with no connection gave up on these files until some tap needed them, so a signed-in player stayed signed out, and his progress
+       unsaved to his account, until he closed the app and opened it again. Now:
+       (1) with no connection nothing is asked for; the files are asked for when the phone is back online, when the app is looked at again, and in
+           between every AGAIN_MS, twice as long after each time that failed, up to five minutes (a network that comes back without telling the page);
+       (2) they are fetched before they are imported. A browser may keep a FAILED import for good, until the page is loaded again (the standard said so
+           until July 2026: whatwg/html pull 10327, read 23 Dec 2026); a failed fetch is forgotten, and the import then takes the browser's own copy. */
+    const FILES = ['app','auth','firestore','functions'].map(function(n){ return 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js'; });
+    const AGAIN_MS = 30000, FILE_WAIT_MS = 45000;
+    let files = null, ran = false, asked = false, wait = AGAIN_MS, timer = 0;
+    function cloudFetch(){
+      if (navigator.onLine === false) return Promise.reject(new Error('offline'));
+      const c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if (c) c.abort(); }, FILE_WAIT_MS);
+      return Promise.all(FILES.map(function(u){ return fetch(u, c ? {signal:c.signal} : undefined).then(function(r){ if (!r.ok) throw new Error('server ' + r.status); return r.arrayBuffer(); }); }))
+        .then(function(){ clearTimeout(t); }, function(e){ clearTimeout(t); throw e; });
+    }
     function cloudStart(){
+      asked = true;
       if (!files) {
-        files = Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js")
-        ]).then(function(m){ cloudRun(m[0], m[1], m[2], m[3]); ran = true; });
-        files.catch(function(){ files = null; });   // offline or blocked: as before nothing is said, and the next call that needs them asks again
+        clearTimeout(timer); timer = 0;
+        files = cloudFetch().then(function(){ return Promise.all(FILES.map(function(u){ return import(u); })); }).then(function(m){ cloudRun(m[0], m[1], m[2], m[3]); ran = true; });
+        files.catch(function(){ files = null; timer = setTimeout(function(){ timer = 0; cloudAgain(); }, wait); wait = Math.min(wait * 2, 300000); });   // nothing is said here: the part that needs an account says it
       }
       return files;
     }
+    function cloudAgain(){ if (asked && !ran && !files && !document.hidden) cloudStart(); }
+    window.addEventListener('online', function(){ wait = AGAIN_MS; cloudAgain(); });
+    document.addEventListener('visibilitychange', cloudAgain);
     window.CTCloud._when = function(){
       if (ran) return Promise.resolve();
       return new Promise(function(ok, no){
@@ -663,16 +689,40 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   </script>
 </head>
 <body>
-  <div id="root"><div id="boot">Loading Chess Trainer…</div></div>
+  <div id="root"><div id="boot"><div><span data-app="Loading {name}…">Loading Chess Trainer…</span><p id="boot-say" role="status" hidden></p><button id="boot-again" type="button" hidden>Try again</button></div></div></div>
   <noscript>This app needs JavaScript enabled.</noscript>
 
   <!-- batch 17 SP1: lessons.js is NOT loaded here: the app asks for it after Home's first paint (chess.jsx libLoad). -->
+  <script>
+    /* #557 WB12: "LOADING" HAS AN END. app.js is the one large file the app cannot start without, and a line that broke in the middle of it left that word on the screen until he closed
+       the app and opened it again. A file that did not arrive whole is asked for again by itself, after 1, 3 and 8 seconds and when the connection is back; where the worker keeps a copy
+       and the line is dead, that copy opens. A file that is only slow goes on coming, and after 20 seconds the screen says so. Gate 513, TC-WB12n. */
+    (function () {
+      var PAUSE = [1000, 3000, 8000], n = 0, broken = false, wait = 0;
+      function say(words, again) { var p = document.getElementById('boot-say'), b = document.getElementById('boot-again'); if (!p) return; p.textContent = words; p.hidden = false; b.hidden = !again; b.onclick = again; }
+      function ask() { clearTimeout(wait); broken = false; var s = document.createElement('script'); s.src = './app.js'; document.body.appendChild(s); }
+      function afresh() { if (broken) { n = 0; say('Trying again\u2026', null); ask(); } }
+      window.addEventListener('error', function (e) {   // a script that does not load tells only its own element, so it is caught on the way there
+        if (!e.target || !/\/app\.js$/.test(e.target.src || '')) return;
+        broken = true;
+        if (navigator.onLine === false) say('You are offline. The app opens as soon as there is a connection.', afresh);
+        else if (n < PAUSE.length) { say('The connection broke off. Trying again\u2026', null); wait = setTimeout(ask, PAUSE[n++]); }
+        else say('The app did not arrive. Check your connection.', afresh);
+      }, true);
+      window.addEventListener('online', afresh);
+      setTimeout(function () { if (!broken) say('Still loading. On a slow connection the first time takes a while.', function () { location.reload(); }); }, 20000);
+    })();
+  </script>
   <script src="./app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
       });
+      /* #557 WB12: the worker keeps the app first; the engine and the pages of text come behind it, asked for at every open and once the phone is back online
+         (sw.js keepRest: what is there is not asked for again) */
+      var keepRest = function () { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage({kind: 'keep'}); }).catch(function () {}); };
+      window.addEventListener('load', keepRest); window.addEventListener('online', keepRest);
     }
   </script>
 </body>

@@ -1,9 +1,9 @@
 {
  "job": "ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23",
- "about": "LY33 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A5-08 and A6-10): on an iPad held upright the lesson's board is the screen's width, as Tactics' is, with both its rows whole under it; and on Tactics and Strategy a piece fills nine tenths of its square or more on every board larger than a phone's. Phones are unchanged. Gate 493, every line. NOT COVERED: an iPad at larger text, an upright computer window wider than 900 (the lesson's board loses its 820 limit there, as Tactics' has none), and his look on his iPad.",
+ "about": "LY33 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A5-08 and A6-10): on an iPad held upright the lesson's board is the screen's width, as Tactics' is, with both its rows whole under it; and on Tactics and Strategy a piece fills nine tenths of its square or more on every board larger than a phone's. Phones are unchanged in that. Going from a lesson to Tactics the board does not jump: the two start at one height at every tablet size, and on a phone Tactics' board stands where Puzzles' does (Tactics gave up the 6 points it kept over a tab bar that is no longer drawn: 224 against the lesson's 226.13 on an iPad from its icon, 132 against Puzzles' 138 at 320x568). Gate 493, every line. NOT COVERED: an iPad at larger text, an upright computer window wider than 900 (the lesson's board loses its 820 limit there, as Tactics' has none), and his look on his iPad.",
  "gate": "gates/regress/493-ipad-lesson-board-and-tactics-pieces-fill-their-room.js",
  "checks": [
-  "TC-LY33[a-h] "
+  "TC-LY33[a-i] "
  ],
  "build": "auto",
  "situations": [
@@ -68,6 +68,16 @@
    "mustFailIn": [
     "kunal761",
     "812x375-sideways"
+   ]
+  },
+  {
+   "name": "tactics-keeps-the-gap-over-the-tab-bar",
+   "patch": "breaks/493-tactics-keeps-the-gap-over-the-tab-bar.diff",
+   "why": "the tree before the red of 23 Dec was mended: Tactics' fit keeps 6 points over a tab bar that is no longer drawn, so where the height decides its board stands 6 higher than a lesson's and Puzzles'",
+   "mustFailIn": [
+    "ipad-820x1180-home-screen",
+    "tablet-700x1000",
+    "320x568"
    ]
   }
  ],
