@@ -29,8 +29,8 @@
   {
    "name": "the-pill-cuts-its-tap-area-off",
    "patch": "breaks/475-the-pill-cuts-its-tap-area-off.diff",
-   "why": "the 'why' pill beside the move clips what hangs out of it again, so the unseen tap area round it is cut off and it answers over 27 points",
-   "mustFailIn": ["w812h375", "w820h1180"]
+   "why": "the 'why' pill beside the move clips what hangs out of it again, so the unseen tap area round it is cut off and it answers over 27 points (on an upright iPad the button stands in the white bubble since LY37, 44 tall by itself)",
+   "mustFailIn": ["w812h375"]
   }
  ],
  "timeoutSec": 1500

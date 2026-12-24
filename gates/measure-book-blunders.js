@@ -71,7 +71,7 @@ function lines(){
   for(const o of lessonOpenings()){
     const main=o.bookPlies>0?(o.line||[]).slice(0,o.bookPlies):(o.line||[]);
     if(main.length)out.push({src:'lesson',name:o.name,sans:main,book:Math.min(24,main.length)});
-    for(const v of (o.vars||[]))if(v.line&&v.line.length)out.push({src:'lesson',name:o.name+' / '+v.name,sans:v.line,book:Math.min(24,v.line.length)});
+    for(const v of (o.vars||[]))if(v.line&&v.line.length&&!v.noBook/* LS40, batch 18 */)out.push({src:'lesson',name:o.name+' / '+v.name,sans:v.line,book:Math.min(24,v.line.length)});
   }
   if(process.env.CT_ONLY!=='lessons')for(const f of 'abcde'){
     const txt=fs.readFileSync(path.join(ROOT,'gates','opening-book',f+'.tsv'),'utf8');
