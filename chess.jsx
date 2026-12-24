@@ -24497,12 +24497,12 @@ function AppMain(){
             <div style={{fontSize:'clamp(14px,3vw,16px)',fontWeight:800,color:'#fff',textAlign:'center'}}>Waiting for your opponent…</div>
             <div style={lbl}>Share this code with your friend</div>
             <div style={{fontSize:'clamp(28px,9vw,44px)',fontWeight:900,letterSpacing:8,textAlign:'center',color:'var(--ac2)',background:'rgba(0,0,0,.25)',borderRadius:12,padding:'10px 0'}}>{og.code||og.id}</div>
-            <div style={{display:'flex',gap:8,...(sideThin?{flexWrap:'wrap'} /* WB6: in a thin sideways column the three stand under each other as far as they must, whole */:null)}}>
-            <div style={{display:'flex',gap:8,...(sideThin?{flexWrap:'wrap',flex:'1 1 100%',minWidth:0}:null)}}>
-              <button onClick={()=>{try{const link=APP_SET.address+'?g='+(og.code||og.id);navigator.clipboard.writeText(link);setOnlineInfo('Invite link copied: send it to your friend!');}catch(e){setOnlineInfo('Could not copy the link: share the code instead.');}}} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),flex:sideThin?'1 1 auto':1,...(sideThin?{padding:'9px 8px'}:null),fontWeight:800}}>🔗 Copy invite link</button>
+            <div style={{display:'flex',gap:8,...(sideThin?{flexWrap:'wrap'} /* WB6: in a thin sideways column the link has a row, and the code and Cancel share the next */:null)}}>
+            <div style={{display:sideThin?'contents':'flex',gap:8}}>
+              <button onClick={()=>{try{const link=APP_SET.address+'?g='+(og.code||og.id);navigator.clipboard.writeText(link);setOnlineInfo('Invite link copied: send it to your friend!');}catch(e){setOnlineInfo('Could not copy the link: share the code instead.');}}} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),flex:sideThin?'1 1 100%':1,...(sideThin?{padding:'9px 8px'}:null),fontWeight:800}}>🔗 Copy invite link</button>
               <button onClick={()=>{try{navigator.clipboard.writeText(og.code||og.id);setOnlineInfo('Code copied!');}catch(e){}}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.2)','#fff'),...(sideThin?{flex:'1 1 auto',padding:'9px 8px'}:null)}}>📋 Code</button>
             </div>
-            <button onClick={onlineLeave} style={{...btn('rgba(236,154,144,.14)','1px solid rgba(236,154,144,.4)','#ec9a90'),width:'100%'}}>Cancel</button>
+            <button onClick={onlineLeave} style={{...btn('rgba(236,154,144,.14)','1px solid rgba(236,154,144,.4)','#ec9a90'),...(sideThin?{flex:'1 1 auto',padding:'9px 8px'}:{width:'100%'})}}>Cancel</button>
             </div>
             <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.58)',textAlign:'center',lineHeight:1.5}}>Your friend taps 🌐 Online → types this code → Join. You’re playing {myColor==='w'?'White':'Black'}.</div>
             
