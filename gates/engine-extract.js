@@ -82,8 +82,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'rtSay','revMover','revToughI',
   // batch 14, jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12: the line a wrong try on a Tactics card shows, so gate 175 TC-R246f runs the shipped function over every legal wrong move in node and TC-R246g holds the screen to it (no apostrophe here, gate 79 X1)
   'tacWrongLine',
-  // batch 18 LS30 and LS31 (gates 544 and 545): First steps - its positions and words, and the rules its right squares, its fewest moves and its lines for a wrong tap come from (no apostrophe here, gate 79 X1)
-  'FS_START','FSTEPS','FS_PLACE','fsGame','fsWhite','fsAt','fsMoves','FS_SQ','fsLine','fsMen','fsKing','fsHit','fsRight','fsDoes','fsWay','fsBetween','fsLight','fsWhy','FS_NOT','fsTapSay','fsMoveSay','fsDoneSay','fsPlaceRead','fsOpenAt','fsOn',
+  // batch 18 LS30 and LS31 (gates 544 and 545): First steps - the rules its right squares, its fewest moves and its lines for a wrong tap come from. FSTEPS is EMPTY here: the positions and words are in lessons.js (window.CTFIRST) and gates/drive/first-steps.js copies them in, as libFill does in the app (no apostrophe here, gate 79 X1)
+  'FSTEPS','FS_N','FS_PLACE','fsGame','fsWhite','fsAt','fsMoves','FS_SQ','fsLine','fsMen','fsKing','fsHit','fsRight','fsDoes','fsWay','fsBetween','fsLight','fsWhy','FS_NOT','fsTapSay','fsMoveSay','fsDoneSay','fsPlaceRead','fsOpenAt','fsOn',
   // batch 14, jobs/brilliancy-library-and-motif-coverage-2026-09-23: the account merge, so gate 181 TC-R250l runs the shipped rule for the followed players store (no apostrophe here, gate 79 X1)
   'SYNC_SETS','syncItemId','syncAlive','syncMetaRead','syncMetaMerge','syncIsDefault','SYNC_PREF_DEFAULT','RATING_START','COACH_KEEP','capMistakes','MISTAKES_CAP','MISTAKE_TYPE_CAP','syncMerge',
   // #555 B2 job 38 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01): the type every saved mistake card carries, so gate 990-mistake-types runs the shipped function over real cards (no apostrophe here, gate 79 X1)
