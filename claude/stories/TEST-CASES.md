@@ -3489,7 +3489,7 @@ node gates/trouble-spots.js <games>.pgn --fast. The controls are the six breaks 
 
 DR18 (batch 18, B24), gates/regress/608-look-twice-ten-quick-looks.js. The node lines read chess.jsx with no browser and no engine; the engine's numbers for the ready looks were written once, at
 depth 18, into gates/fixtures/608-ready-looks.json by node gates/look-twice.js --read-ready. Its controls are the breaks of gates/pairs/jobs/look-twice-ten-quick-looks-2026-12-24.json. Not covered
-here: the looks out of his own games, which node gates/look-twice.js <games.pgn> --check prints for a second reader, outside the repository. The page half has not run yet.
+here: the looks out of his own games, which node gates/look-twice.js <games.pgn> --check prints for a second reader, outside the repository. The page half ran on 24 Dec 2026 and found that a first round held two or four of his own looks where eight had room (TC-DR18v); mended the same evening.
 
 | id | story | what it asserts |
 |---|---|---|
