@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6e73b96..0662566 100644
+index 3ff71c9..1e230bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3685,3 +3685,3 @@ function rtLadder0(a,ctx,V,L,w8only){
-         const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,gv5=T.line.caps.filter(x=>x.side===M).map(x=>x.t);
--        if(T.line.net>=1)wc=(x5&&T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(x5&&gv5.length===1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+' for a '+RT_PW[gv5[0]]):
-+        if(false)wc=(x5&&T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(x5&&gv5.length===1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+' for a '+RT_PW[gv5[0]]):
-           (cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
+@@ -3826,3 +3826,3 @@ function rtLadder0(a,ctx,V,L,w8only){
+         const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,n5=fxNames(T.line,Ot,V.P(M)),m5=/^a (\w+) for a (\w+)$/.exec(n5);
+-        if(T.line.net>=1)wc=x5?((T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+V.P(M)+' '+RT_PW[x5.t])):
++        if(false)wc=x5?((T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+V.P(M)+' '+RT_PW[x5.t])):
+           (', which wins '+n5);
