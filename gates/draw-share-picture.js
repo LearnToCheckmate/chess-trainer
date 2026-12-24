@@ -6,7 +6,7 @@
 // gates/app-settings.js check, and gate 516, compare the two. It is refused when the name, the headline or the address runs under the phone or off the picture.
 // The letters are the machine's own (Inter), the ones the front page's pictures have; it draws in the harness's browser, so it goes through the run line like a gate.
 'use strict';
-process.env.CT_NOFC='1';
+const {end}=require('./drive/drawing');   // before the harness: the machine's own letters, and an end of its own
 const fs=require('fs'),path=require('path');const L=require('./lib'),A=require('./app-settings');
 const crc=(b)=>{let c=0xffffffff;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xedb88320:c>>>1;}return (c^0xffffffff)>>>0;};
 const chunk=(type,data)=>{const t=Buffer.from(type,'latin1'),n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(data.length);c.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([n,t,data,c]);};
@@ -28,4 +28,4 @@ const withNote=(png,key,text)=>{const end=8+12+png.readUInt32BE(8);return Buffer
     fs.writeFileSync(out,withNote(png,A.PICTURE.key,A.pictureFrom(L.ROOT)));
     console.log(path.relative(L.ROOT,out)+' drawn for "'+S.name+'", '+A.values(S).host+', the name '+r.size+', the headline ends at '+r.h1.r+' and the phone starts at '+r.phone+', '+fs.statSync(out).size+' bytes');
   }finally{await b.close();}
-})().then(()=>process.exit(0),e=>{console.error('draw-share-picture: '+e.message);process.exit(1);});
+})().then(()=>end(0),e=>{console.error('draw-share-picture: '+e.message);end(1);});

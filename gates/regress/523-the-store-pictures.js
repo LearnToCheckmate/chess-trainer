@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/523-the-store-pictures.js - ONE COMMAND MAKES EVERY PICTURE THE TWO STORES ASK FOR, AT THEIR SIZES, WITH NO REAL PERSON IN ONE. TC-WB10a..j.
+// gates/regress/523-the-store-pictures.js - ONE COMMAND MAKES EVERY PICTURE THE TWO STORES ASK FOR, AT THEIR SIZES, WITH NO REAL PERSON IN ONE. TC-WB10a..k.
 //
 // WHY [batch 18 #557 B3, WB10; jobs/store-pictures-made-by-script-2026-12-23; his question 217 (the website, then Google Play, then the App Store); his answer 298 A: the
 // pictures take the front page's dark look and its headline; US-R336]: a store page is pictures first, and they are made again after every change to a screen, a new name
@@ -11,6 +11,8 @@
 //  TC-WB10b the lines over the pictures (store/words.json, job WB11's, the list "pictures"): one for each of the seven screens, 34 letters at most.
 //  TC-WB10c the share picture's page says the front page's headline, so a shared link, the stores and the front page say one thing; and the command reads that headline from
 //           the front page and the name from app-settings.json: neither is typed in store/pictures.js.
+//  TC-WB10k the command draws with the machine's own letters (gates/drive/drawing.js takes the harness's pinned ones off), and no gate requires that file: a gate that did
+//           would measure in the wrong letters and not say so.
 //  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
 //           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
 // THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives the lines while WB11's file is not in the tree; without either, e and f
@@ -52,6 +54,8 @@ function theFiles(NAME){
   const head=plain((/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(read(path.join(ROOT,'site','index.html')).replace(/<!--[\s\S]*?-->/g,''))||[0,''])[1]),share=plain((/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(read(path.join(ROOT,A.PICTURE.page)).replace(/<!--[\s\S]*?-->/g,''))||[0,''])[1]);
   const src=read(path.join(STORE,'pictures.js')),code=src.split('\n').filter(l=>!/^\s*\/\//.test(l)).join('\n');const typed=[NAME,head].filter(x=>x&&code.includes(x));
   L.say(!!head&&share===head&&/site','index\.html'/.test(code)&&/appName\(\)/.test(code)&&!typed.length,'TC-WB10c the share picture\'s page says the front page\'s headline ("'+share+'"), and the command reads the headline from the front page and the name from app-settings.json'+(typed.length?' - BUT it types: '+typed.join(', '):''),{head,share,typed});
+  const own=fs.readdirSync(path.join(ROOT,'gates','regress')).filter(f=>/\.js$/.test(f)&&/require\([^)]*drive\/drawing/.test(read(path.join(ROOT,'gates','regress',f))));
+  L.say(!own.length&&/require\('\.\.\/gates\/drive\/drawing'\)/.test(src),'TC-WB10k the command draws with the machine\'s own letters (gates/drive/drawing.js), and no gate does'+(own.length?' - BUT: '+own.join(', '):''),own);
   // what is kept in the tree
   let list=null;try{list=JSON.parse(read(path.join(STORE,'pictures','list.json')));}catch(e){}
   if(!list||!Object.keys(list).length){L.note('TC-WB10d NOT CHECKED: no pictures are kept in store/pictures/ (they are made when the name and the icon are final: node store/pictures.js). The command is run below.');return {Z,lines,head};}

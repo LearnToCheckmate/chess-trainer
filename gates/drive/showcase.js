@@ -38,7 +38,9 @@ async function said(b,what,h){const t=await b.page.evaluate(PAINTED,h||0);const 
 // the example game reviewed: on its summary (ply null) or on one of its moves
 async function review(b,ply){
   if(b._ctReview!=='showcase'){R.shareAnalysis(true);await R.importPgn(b,GAME,120000);b._ctReview='showcase';}
-  if(ply==null){if(!(await R.onSummary(b))){await b.tapCt('rev-back',500);}await b.settle(500);return;}
+  if(ply==null){if(!(await R.onSummary(b))){await b.tapCt('rev-back',500);}await b.settle(500);
+    // Coach's take whole: the summary shows two lines of it and a "more" to tap, and a picture that ends "The toughest moment was 5......" tells nobody anything
+    if(await b.page.locator('[data-ct="sum-coach-more"][aria-expanded="false"]').count())await b.tapCt('sum-coach-more',400);return;}
   await R.startReview(b);await R.goPly(b,ply);await b.settle(1500);
 }
 const SCREENS={
@@ -48,7 +50,7 @@ const SCREENS={
   hint:async(b)=>{await Z.states['train-hint'](b);await b.settle(700);},
   lesson:async(b)=>{await LS.states['demo-m4'](b);await LS.fwd(b,1);await b.settle(900);},   // the first opening lesson, five moves in
   play:async(b)=>{await P.states['cpu-4ply'](b);await b.settle(900);},
-  mistakes:async(b)=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1300);},
+  mistakes:async(b)=>{await b.home();await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="mistakes-tile"]').last().scrollIntoViewIfNeeded();await b.tapCt('mistakes-tile',1800);await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1300);},
   road:async(b)=>{await b.page.evaluate((r)=>localStorage.setItem('chesstrainer.progress.v1',JSON.stringify(r)),ROAD);await b.open();await b.tile('Puzzles');await b.settle(900);},   // twelve solved: the first rank done, the second under way
 };
 module.exports={GAME,GAME_PLIES,THE_MOVE,MISSED,STORE,REAL,OPENINGS,realIn,SCREENS,PAINTED,said,review};

@@ -9,7 +9,7 @@
 // picture: gate 517 reads the words. A screen with a real person's name on it is not drawn (showcase.js, said). Run it again after a change to those screens.
 // The letters are the machine's own (Inter), the nearest here to a phone's; the harness's pinned DejaVu is for measuring.
 'use strict';
-process.env.CT_NOFC='1';
+const {end}=require('../gates/drive/drawing');   // before the harness: the machine's own letters, and an end of its own
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase');
 const OUT=path.join(__dirname,'pics'),LIST=path.join(OUT,'pictures.json');
 // h: the points of the screen kept, from its top (812 is the whole screen); w: the picture's own width in pixels; kb: the most it may weigh
@@ -44,5 +44,5 @@ const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
   }finally{await b.close();}
   const sum=Object.keys(CUT).reduce((s,n)=>s+(all[n]?all[n].bytes:0),0),have=Object.keys(CUT).filter(n=>all[n]&&fs.existsSync(path.join(OUT,n+'.webp')));
   console.log('pictures: '+have.length+' of '+Object.keys(CUT).length+' are there, '+Math.round(sum/102.4)/10+' KB together; build '+build+', bundle '+bundle+(failed.length?'; NOT DRAWN in this run: '+failed.join(', '):''));
-  if(failed.length)process.exit(1);
-})().then(()=>process.exit(0),e=>{console.error('pictures: '+(e&&e.message||e));process.exit(1);});
+  return failed.length?1:0;
+})().then(end,e=>{console.error('pictures: '+(e&&e.message||e));end(1);});

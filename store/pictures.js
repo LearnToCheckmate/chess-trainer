@@ -16,7 +16,7 @@
 // THE ICONS are store/icon.js's, the one drawing the two store apps have too (it refuses to draw when icon-512.png has become another icon); his own picture (job WB14) comes in there.
 // The letters are the machine's own (Inter), the nearest here to a phone's. It draws in the harness's browser: a run of it goes through the run line like a gate.
 'use strict';
-process.env.CT_NOFC='1';
+const {end}=require('../gates/drive/drawing');   // before the harness: the machine's own letters, and an end of its own
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),A=require('../gates/app-settings'),I=require('./icon');
 const ORDER=['review','summary','mistakes','lesson','puzzle','play','road'];
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1];};
@@ -90,5 +90,5 @@ function banner(png){
     }finally{await ctx.close();await b.close();}
   }
   console.log('store pictures: '+Object.keys(list).length+' in '+path.relative(L.ROOT,listF)+', made for "'+NAME+'", build '+build+', bundle '+bundle+(failed.length?'; NOT DRAWN in this run: '+failed.join(', '):''));
-  if(failed.length)process.exit(1);
-})().then(()=>process.exit(0),e=>{console.error('pictures: '+(e&&e.message||e));process.exit(1);});
+  return failed.length?1:0;
+})().then(end,e=>{console.error('pictures: '+(e&&e.message||e));end(1);});

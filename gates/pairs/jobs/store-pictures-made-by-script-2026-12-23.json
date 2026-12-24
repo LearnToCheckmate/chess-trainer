@@ -1,13 +1,13 @@
 {
  "job": "store-pictures-made-by-script-2026-12-23",
- "about": "batch 18 #557 B3, WB10 (his question 217 of 19 Dec: the website, then Google Play, then the App Store; his answer 298 A: the pictures take the front page's dark look and its headline): gate 523. Graded: store/sizes.json agrees with itself and with the limits it states; the lines of WB11 are there; the share picture's page says the front page's headline and the command types neither the name nor the headline; and the command itself, run for an Android phone, an iPad, the icons and the banner: its end, the size and kind of every file, the list beside them, no real person on a screen. NOT covered: how a picture looks, which is his to say (claude/agents/shots/557-wb10-*); the sets not made in the gate (the large iPhone, the two tablets, the folding phones), which the same lines make with other numbers; what a store decides. The lines are job WB11's file (store/words.json): until it is in the tree the real code is red on TC-WB10b and the command cannot run.",
+ "about": "batch 18 #557 B3, WB10 (his question 217 of 19 Dec: the website, then Google Play, then the App Store; his answer 298 A: the pictures take the front page's dark look and its headline): gate 523. Graded: store/sizes.json agrees with itself and with the limits it states; the lines of WB11 are there; the share picture's page says the front page's headline and the command types neither the name nor the headline; no gate takes the drawing commands' letters; and the command itself, run for an Android phone, an iPad, the icons and the banner: its end, the size and kind of every file, the list beside them, no real person on a screen. NOT covered: how a picture looks, which is his to say (claude/agents/shots/557-wb10-*); the sets not made in the gate (the large iPhone, the two tablets, the folding phones), which the same lines make with other numbers; what a store decides. The lines are job WB11's file (store/words.json): until it is in the tree the real code is red on TC-WB10b, TC-WB10e and TC-WB10f, and only the banner and the icons are made.",
  "gate": "gates/regress/523-the-store-pictures.js",
  "checks": [
   "^TC-WB10"
  ],
  "build": "always",
  "situations": [
-  { "name": "the-files", "match": "^TC-WB10[abcd] " },
+  { "name": "the-files", "match": "^TC-WB10[abcdk] " },
   { "name": "the-command", "match": "^TC-WB10[e-j] " }
  ],
  "breaks": [
