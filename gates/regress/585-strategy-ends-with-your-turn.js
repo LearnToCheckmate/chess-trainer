@@ -48,10 +48,13 @@
 //  TC-TS12p every bubble of the turn is the white bubble, whole, never over the board or a button (the lines of gates/drive/bubble.js), and no type on the page's turn is under 12 points.
 //  TC-TS12t the tablet (820x1180): the card holds the lesson and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
 //           a move, and The idea brings the lesson back.
+//  TC-TS12u [the lead's look at TS11's pictures, 24 Dec 2026] the count box of Tactics ('Motif 1 of 13' over 'Fork') and of Strategy, upright and sideways, read from its painted pixels
+//           at three to a point (block count): between the count's dotted underline and the tops of the small word under it there are 2 to 3 points of ground (there was 0.7), and the box
+//           is 44 tall as it was.
 //  TC-TS12z zero app errors.
 // KNOW ITS LIMIT: whether a start is the BEST lesson of its idea is his look, not a gate's. The engine block reads one position a turn (and the slip), not every position of a
 // table: the job's record has every move of every position. The computer's layout (no top bar) is not driven here. The test browser's type is wider than an iPhone's.
-// CT_G585_BLOCKS=rows,engine,screen, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
+// CT_G585_BLOCKS=rows,engine,screen,count, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
 // CT_G585_SHOTS=<dir> writes pictures.
 const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract');const fs=require('fs');const path=require('path');const crypto=require('crypto');const {spawn}=require('child_process');
 const {READ,same,byName,pt,shots,launch,sqOf,bubble}=require('../drive/bubble');
@@ -296,8 +299,23 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g585-'+G.k);let
   }
   L.say(b.errs.length===0,P+'TC-TS12z zero app errors',b.errs.slice(0,3));await b.close();};
 
+/* u: the count box's two lines, by their painted rows. The button is found by its name; its picture is taken at three pixels a point; a row has ink where a pixel stands out from the
+   box's own ground (its middle brightness) by three tenths of the brightest letter's. From the top: the count's letters, its dotted underline, the small word */
+const COUNTBOX=(s)=>{const re=new RegExp(s);const bt=[...document.querySelectorAll('button')].find(e=>re.test(e.getAttribute('aria-label')||'')&&e.getBoundingClientRect().width>1);if(!bt)return null;const q=bt.getBoundingClientRect();return {l:q.left,t:q.top,w:q.width,h:q.height,says:(bt.innerText||'').replace(/\s+/g,' ').trim()};};
+const BANDS=async(a)=>{const im=new Image();im.src='data:image/png;base64,'+a.png;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const lum=[];for(let i=0;i<d.length;i+=4)lum.push(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]);
+  const so=lum.slice().sort((p,q)=>p-q),gr=so[so.length>>1],hi=so[so.length-1],k=c.height/a.h;const out=[];for(let y=0;y<c.height;y++){let m=0;for(let x=0;x<c.width;x++)m=Math.max(m,lum[y*c.width+x]-gr);if(m>=0.3*(hi-gr)){if(out.length&&out[out.length-1][1]===y)out[out.length-1][1]=y+1;else out.push([y,y+1]);}}return {k,bands:out.map(z=>[z[0]/k,z[1]/k].map(v=>Math.round(v*100)/100))};};
+const countBox=async(G)=>{const P=G.k+': ';const b=await L.launch(Object.assign({geo:G.geo,name:'g585-count-'+G.k,dpr:3,store:{ct_pool:'3'}},G.ins?{realInsets:G.ins}:{}));let err=null;const got={};
+  try{await b.open();await D.states['tactics'](b);await b.settle(700);
+    for(const [tab,re] of [['Tactics','^Motif \\d+ of \\d+'],['Strategy','^Idea \\d+ of \\d+']]){if(tab==='Strategy'){await b.tapText(/^Strategy$/,{wait:500});await b.settle(300);}
+      const q=await b.page.evaluate(COUNTBOX,re);if(!q)continue;const png=(await b.page.screenshot({clip:{x:q.l,y:q.t,width:q.w,height:q.h}})).toString('base64');got[tab]={q,...(await b.page.evaluate(BANDS,{png,h:q.h}))};}
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  for(const tab of ['Tactics','Strategy']){const x=got[tab];const z=x?x.bands:[];const gap=z.length>=3?Math.round((z[2][0]-z[1][1])*100)/100:null;const line=z.length>=3&&z[1][1]-z[1][0]<=2.5;   /* a taller second band is the underline and the word grown together */
+    L.say(!err&&!!x&&x.k>=2.9&&line&&gap>=1.9&&gap<=3.1&&Math.abs(x.q.h-44)<=0.6,P+'TC-TS12u the count box of '+tab+' "'+(x?x.q.says:'NOT FOUND')+'" is '+(x?Math.round(x.q.h*10)/10:'-')+' tall and has '+(line?gap+' points of ground':'NO GROUND')+' between the count\'s dotted underline and the small word under it (2 to 3; ink from its top: '+z.map(v=>v.join(' to ')).join(', ')+')'+(err?' ('+err+')':''),x);}
+  L.say(b.errs.length===0,P+'TC-TS12z zero app errors',b.errs.slice(0,3));await b.close();};
+
 L.run(async()=>{const on=(k)=>!ONLYB.length||ONLYB.includes(k);
   if(on('rows'))rows();
   if(on('engine'))await engine();
   if(on('screen'))for(const G of ALLG){if(ONLYG.length&&!ONLYG.includes(G.k))continue;await screen(G);}
+  if(on('count'))for(const G of ALLG.filter(x=>x.k==='kunal761'||x.side)){if(ONLYG.length&&!ONLYG.includes(G.k))continue;await countBox(G);}
 },'585-strategy-ends-with-your-turn');
