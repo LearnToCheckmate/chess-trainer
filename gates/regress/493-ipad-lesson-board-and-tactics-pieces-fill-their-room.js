@@ -19,7 +19,13 @@
 //  TC-LY33c (tablets) both rows are under the board and on the screen: every button in them is 44 or more tall, owns its own centre, and ends above the
 //           home indicator's strip; the note over the board is under the top row and over no square.
 //  TC-LY33d the board's place and size are the same in every one of those states.
-//  TC-LY33e (tablets) it is as wide as Tactics' board on the same screen, and at 820x1180 it starts at the same height.
+//  TC-LY33e (tablets) it is as wide as Tactics' board on the same screen and starts at the same height (within 1), at every tablet size. [Thu 24 Dec 2026, this line's red on an
+//           upright iPad opened from its Home Screen icon, 226.13 against 224: it was THE APP, and Tactics, not the lesson. Tactics' fit still kept the 6 points that stood over
+//           the tab bar - 14 under its two rows where Puzzles and a lesson keep the column's 8 - so wherever the height decides its board stood 6 higher than theirs. The
+//           height was asked at 820x1180 only; it is asked at 700x1000 too now, where the two stood 5.63 apart (189.63 against 184) and the line passed.]
+//  TC-LY33i (upright phones) Tactics' board stands where Puzzles' stands on the same screen (within 1): 226 on his phone, and 138 at 320x568, where the height decides (it was
+//           132 against Puzzles' 138). DENOMINATOR: both boards were read. On an iPad from its icon Puzzles' own board is not at Tactics' height yet (807 wide at 243: its top
+//           block keeps 207 under the inset) - that is the job for one rule on an upright iPad (LY37), so this pair is read on phones.
 //  TC-LY33f (tablets and the computer window) on Tactics and on Strategy every piece is 90 percent of its square or more and inside it.
 //  TC-LY33g (phones) nothing changed: the pieces are 37 on both tabs and the lesson's board is the screen's width.
 //  TC-LY33h zero app errors.
@@ -28,7 +34,7 @@
 // (320x568) and w812h375r (his phone sideways with its real insets; the pieces). CT_G493_GEOS narrows a run (a subset is never the whole gate).
 // CT_G493_SHOT=<folder> also saves pictures of the lesson in practice and of Tactics.
 // CONTROLS: gates/pairs/jobs/ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23.json.
-const L=require('../lib');const D=require('../drive/lesson');
+const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
 const LESSON=['w820h1180','w820h1180r','w700h1000','kunal761','se'],PIECES=['w820h1180','w1180h820','w1360h900','kunal761','se','w812h375r'],PHONE=['kunal761','se','w812h375r'];
 const GEOS=(process.env.CT_G493_GEOS||[...new Set(LESSON.concat(PIECES))].join(',')).split(',').filter(Boolean);
 const INS={w820h1180r:'24,20',w812h375r:'0,21,47,47'};
@@ -58,6 +64,10 @@ L.run(async()=>{
       for(const [n,m] of T){const p=m?m.pcs:[];
         if(!phone)L.say(!!m&&m.cells===64&&p.length>=3&&p.every(x=>x.part>=0.9&&x.in),P+'TC-LY33f on '+n+' every piece fills its square: '+p.length+' pieces, '+span(p)+' of a square of '+(m?Math.round(m.board.w/8*10)/10:'-')+(p.every(x=>x.in)?'':', NOT all inside it'),{board:m&&m.board,pcs:p.slice(0,4)});
         else L.say(!!m&&m.cells===64&&p.length>=3&&p.every(x=>Math.abs(x.w-37)<=0.5&&x.in),P+'TC-LY33g on '+n+' the pieces are the 37 they were: '+p.length+' pieces, '+(p.length?Math.min(...p.map(x=>x.w))+' to '+Math.max(...p.map(x=>x.w)):'none')+' in a square of '+(m?Math.round(m.board.w/8*10)/10:'-'),{board:m&&m.board,pcs:p.slice(0,4)});}}
+    if(phone&&!real){let pz=null;try{await Z.states.train(b);await b.settle(700);pz=await b.page.evaluate(read);}catch(e){L.note(P+'Puzzles: '+String(e.message||e).slice(0,140));}
+      const tb=tac&&tac.board,pb=pz&&pz.board;
+      L.say(!!tb&&!!pb&&tac.cells===64&&pz.cells===64,P+'TC-LY33i DENOMINATOR Tactics\' board and Puzzles\' were both read: '+(tb?tb.w+' at '+tb.t:'none')+' and '+(pb?pb.w+' at '+pb.t:'none'),{tactics:tb,puzzles:pb});
+      L.say(!!tb&&!!pb&&Math.abs(tb.t-pb.t)<=1&&Math.abs(tb.w-pb.w)<=1&&Math.abs(tb.l-pb.l)<=1,P+'TC-LY33i Tactics\' board stands where Puzzles\' stands on the same screen: '+(tb?tb.w+' at '+tb.t:'-')+' against '+(pb?pb.w+' at '+pb.t:'-'),{tactics:tb,puzzles:pb});}
     if(LESSON.includes(geo)){const S={};
       try{await D.states['demo-m1'](b);await b.settle(700);S['demo first move']=await b.page.evaluate(read);
         await D.toEnd(b);await b.settle(700);S['demo end']=await b.page.evaluate(read);
@@ -77,7 +87,7 @@ L.run(async()=>{
           if(!m.over.length)low.push(n+': no note over the board');}
         L.say(got.length===4&&nb>=15&&low.length===0,P+'TC-LY33c both rows under the board are whole on the screen, and the note stands over no square ('+nb+' buttons'+(got[0]?', the last ends at '+Math.max(...got[0][1].under.map(x=>x.b))+' of '+(got[0][1].vh-ib):'')+')'+(low.length?': '+low.slice(0,4).join('; '):''),low);
         const lb=got[0]&&got[0][1].board,tb=tac&&tac.board;
-        L.say(!!lb&&!!tb&&Math.abs(lb.w-tb.w)<=1&&(!/^w820h1180/.test(geo)||Math.abs(lb.t-tb.t)<=1),P+'TC-LY33e the lesson board is as wide as Tactics\' on the same screen: '+(lb?lb.w+' at '+lb.t:'-')+' against '+(tb?tb.w+' at '+tb.t:'-'),{lesson:lb,tactics:tb});
+        L.say(!!lb&&!!tb&&Math.abs(lb.w-tb.w)<=1&&Math.abs(lb.t-tb.t)<=1,P+'TC-LY33e the lesson board is as wide as Tactics\' on the same screen and starts at its height: '+(lb?lb.w+' at '+lb.t:'-')+' against '+(tb?tb.w+' at '+tb.t:'-'),{lesson:lb,tactics:tb});
       }else{const bad=got.filter(([,m])=>Math.abs(m.board.w-m.vw)>0.5);
         L.say(got.length===4&&bad.length===0,P+'TC-LY33g the lesson board is the screen\'s width as it was: '+got.map(([,m])=>m.board.w+' of '+m.vw).join(', '),bad.map(([n])=>n));}
       L.say(got.length===4&&got.every(([,m])=>same(m.board,got[0][1].board)),P+'TC-LY33d the lesson board does not move or change size from the demo to Complete!: '+got.map(([,m])=>m.board.w+' at '+m.board.t).join(', '),{states:k});}

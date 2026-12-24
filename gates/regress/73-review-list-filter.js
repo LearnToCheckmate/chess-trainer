@@ -1608,19 +1608,29 @@ function mkTap(b,READ){
   // count beside it is untouched. Found by what it says to a screen reader and by its text, not by the hook this build adds (#432):
   // main has no marker at all, so the presence line reds there for the right reason. g1 (own bril 1) gets obril:1; g2 gets obril:0.
   {
-    const T=JSON.parse(JSON.stringify(TALLY));T[gk(G[0])].obril=1;T[gk(G[1])].obril=0;
+    const T=JSON.parse(JSON.stringify(TALLY));T[gk(G[0])].obril=1;T[gk(G[1])].obril=0;T[gk(G[3])].obril=0;   /* g4 too: see the two lines at the end of this block */
     const b=await L.launch({geo:L.geoKey(GEO),name:'G-oppbril',store:Object.assign({},STORE,{ct_gamestats:T})});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const r=await b.page.evaluate(()=>{const rows=[...document.querySelectorAll('[data-ct="game-row"]')];
       return rows.map(x=>{const t=(x.innerText||'').replace(/\s+/g,' ');const m=[...x.querySelectorAll('[aria-label]')].filter(e=>/opponent played a brilliant/i.test(e.getAttribute('aria-label')));
         const o=x.querySelector('[data-ct="game-opp"]');const on=o?(o.textContent||'').replace(/\u00a0/g,' ').replace(/^vs\s+/,'').trim():'';   /* batch 13, the three row card: the opponent from the name box, the player's own brilliant count from the first move box ('!! N'); the old card's 'vs <name>' and '!! N brilliant' are still read */
-        return {opp:(on&&!/[\s!]/.test(on))?on:((t.match(/vs ([^\s!]+)/)||[])[1]||null),mark:m.length,markText:m.length?(m[0].innerText||'').trim():null,own:(t.match(/!! (\d+) brilliant/)||[])[1]||((((x.querySelector('[data-ct="gstat-bril"]')||{}).textContent||'').match(/^!! (\d+)$/)||[])[1])||null};});});
+        const ob=x.querySelector('[data-ct="gstat-bril"]');   /* what the player's own brilliant count says to a screen reader: '2 brilliant' when a review counted the game, '0 brilliant, a first guess' while the counts are the background pass's (RV60) */
+        return {opp:(on&&!/[\s!]/.test(on))?on:((t.match(/vs ([^\s!]+)/)||[])[1]||null),mark:m.length,markText:m.length?(m[0].innerText||'').trim():null,own:(t.match(/!! (\d+) brilliant/)||[])[1]||((((x.querySelector('[data-ct="gstat-bril"]')||{}).textContent||'').match(/^!! (\d+)$/)||[])[1])||null,ownSays:ob?ob.getAttribute('aria-label'):null};});});
     const g1=r.find(x=>x.opp==='opp1'),g2=r.find(x=>x.opp==='opp2');
     L.say(!!g1&&!!g2,'TC-R101 PRECONDITION the rows for g1 (obril 1) and g2 (obril 0) are on the list',{rows:r.length,g1,g2});
     L.say(!!g1&&g1.mark===1,'TC-R101 the row of a game where the opponent played a brilliant carries ONE marker that says so',g1);
     L.say(!!g1&&g1.mark===1&&!/\d/.test(g1.markText||''),'TC-R101 and the marker carries no number ("'+(g1&&g1.markText)+'")',g1);
     L.say(!!g1&&g1.own==='1','TC-R101 and the player\'s own brilliant count beside it is untouched (reads 1)',g1);
     L.say(!!g2&&g2.mark===0,'TC-R101 a game with obril 0 carries no marker',g2);
+    // batch 18, QA49 [B17; jobs/the-full-test-can-end-green-on-this-batch-2026-12-23]: THE LINE ABOVE CANNOT SEE A MARKER ON EVERY ROW ANY MORE. Since RV60 (307a3665,
+    // jobs/game-card-first-guess-looks-like-a-guess-2026-12-23) the marker waits for a review's count as well (_real), and g2's tally is the background
+    // pass's guess (src 'est'): its row has no marker whatever obril says, so with `st.obril>=0` in the app this block stayed green, 5 of 5 (the proof
+    // run on 7c7b51e7, bundle 7a26cb7ddd30, gates/pairs/breaks/73-the-opponent-marker-is-on-every-row.diff: BLIND, 189 of 189). The row where obril
+    // alone decides is one a review has counted. g4 is that row (src 'review', the player's own count 2) and holds obril 0. That a review counted it
+    // is read from the screen, by what its own count says to a screen reader, and not taken from the fixture.
+    const g4=r.find(x=>x.opp==='opp4');
+    L.say(!!g4&&g4.own==='2'&&g4.ownSays==='2 brilliant','TC-R101 PRECONDITION g4 is on the list as a game a review has counted (its own count 2 says "'+(g4&&g4.ownSays)+'", not a first guess; g2\'s says "'+(g2&&g2.ownSays)+'")',{g4,g2});
+    L.say(!!g4&&g4.mark===0,'TC-R101 a game a review has counted, with obril 0, carries no marker either',g4);
     await b.close();
   }
   // ── H, TC-R104 [#548 item (123); jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's
@@ -1747,6 +1757,8 @@ function mkTap(b,READ){
       return {n:rows.length,three:rows.length>0&&rows.every(x=>!!x.querySelector('[data-ct="game-names"]')),draw:out.some(o=>o.badge&&o.badge.t==='DRAW'),rows:out,seeded,words};},H25);
     L.say(r.n>=3&&r.draw&&r.rows.every(o=>o.opp&&o.sub&&o.badge),'TC-R153 '+dim+' DENOMINATOR the Review list shows the seeded games ('+r.n+' rows, a DRAW among them), and in every row the name line, the line under it and the badge were found by their text',{n:r.n,draw:r.draw});
     // CONTROL-RECORD: c9819db 2026-11-12 total=189 red=9 scope=blocks:TC-R153 how=[scope repaired #550 test-system helper B: written 'block:TC-R153 trial:315c163e', two tokens and 'block' for 'blocks', which made the line unparsable; the trial bundle is 315c163e (8 hex, as written)] #550 a7 re-key (one line, a drawn ellipsis): t145, the tree where the card lines reflow - TC-R153a/b/c red at 320x568, 375x761 and 440x956 (the 25-character handle wraps to 2 lines); on t146 49b5f01b 189/0, TC-R76 included (the tally's slot is held on every card)
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=189 red=2 scope=trial:672481283bc8 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/opponent-brilliancies-on-the-games-list-2026-09-30.json, break the-opponent-marker-is-never-shown: the row never shows the marker, so a game with the opponent's brilliant looks ordinary (the job's defect) - red: TC-R101; the real code (bundle 540a1bfbe00f) 189 of 189 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=189 red=1 scope=trial:7483c95d93fb how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/opponent-brilliancies-on-the-games-list-2026-09-30.json, break the-opponents-brilliant-joins-his-count: the opponent's brilliant is added to the player's own brilliant count on the row (the widening theFix forbids) - red: TC-R101; the real code (bundle 540a1bfbe00f) 189 of 189 in the same run
     /* RE-KEYED AT #550 [run-answers build__1794388896663-a7, Kunal 11 Nov: "keep it as the three dots towards the end of the name"; formatting
        audit FMT-B-09: "Names stay on one line and are cut with an ellipsis; the detail line is one line; every game card is the same height"].
        #549 item (100) made these lines REFLOW; his answer reverses that. So a/b/c now assert ONE line, cut (if at all) by a drawn ellipsis

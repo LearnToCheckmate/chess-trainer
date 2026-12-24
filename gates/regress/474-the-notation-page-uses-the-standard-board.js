@@ -22,6 +22,9 @@
 //  (j) no words under 12 points on the three tabs; (k) zero app errors.
 // CT_G474_SHOT=<path prefix> takes a picture of each tab at each size it runs. CT_G474_CELLS=<a,b> runs some sizes.
 // KNOW ITS LIMIT: the target square is drawn by chance, so the squares tapped are chosen from the task on the screen; headless DejaVu is wider than his phone's face.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=118 red=16 scope=trial:9ce7430d6d01 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json, break the-board-is-300-wide-again: the board is no wider than 300 again, as before the job - red: TC-LS20b, TC-LS20c; the real code (bundle 04773baa79c6) 118 of 118 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=118 red=18 scope=trial:a17e94fb8c27 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json, break a-wrong-tap-says-nothing: a wrong tap flashes red and does not say which square it was, as before the job - red: TC-LS20e, TC-LS20g; the real code (bundle 04773baa79c6) 118 of 118 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=118 red=18 scope=trial:32d4d265c139 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json, break tabs-38-and-answers-36-again: the tabs are 38 tall and the quiz's answers 36 again, as before the job - red: TC-LS20d, TC-LS20h; the real code (bundle 04773baa79c6) 118 of 118 in the same run
 const L=require('../lib');
 const CELLS=[{tag:'w375h812'},{tag:'se'},{tag:'kunal761'},{tag:'w375h667'},{tag:'w360'},{tag:'w820h1180'},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'},{tag:'w568h320'},{tag:'w1280h800'}];
 const ONLY=(process.env.CT_G474_CELLS||'').split(',').filter(Boolean),SHOT=process.env.CT_G474_SHOT||'';

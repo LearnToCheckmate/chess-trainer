@@ -24,8 +24,79 @@
 //            White's light fill is the one drawn from the bottom, flipped as well as not (kunal761; sideways draws no graph under its cards);
 //  TC-RV47-f the bar's COLOURS follow the board: its light fill is anchored at the bottom (left when the bar is horizontal) with White at the
 //            bottom, and at the top (right) once flipped, and the light fill is the larger share at the White-edge position either way; zero errors.
+//
+// THE RED OF 23 DEC 2026, AND WHY THE LINES BELOW EXIST. The orchestrator's recheck met it on one card: in the mistakes drill, on his game k050 (he is
+// Black, White is winning), the bar read -6.4 -> -9.9. The drill's bar still counted from the side to move on the card (#547 item (111)), and this gate
+// read Review only: a place the test does not read is how it got through. So every place of chess.jsx that writes a score was read once more
+// (24 Dec 2026, tree c3d44714), and each is listed here with what it writes and the line that holds it:
+//   PLACE (hook)                                            WHAT IT WRITES                                              HELD BY
+//   Review, the bar's number (eval-bar-num)                 White's: +3.0, -M6, 1-0; 'White is winning' on a built-in review  -a -b -c -d
+//   Review, the three line cards (rev-line-score)           White's (also in each card's accessible name)               -a -b -c -d
+//   Review, an open card's bubble (rev-line-bubble-score,   White's                                                     -a -b -c -d
+//     rev-side-bubble-score)
+//   Review, the graph (eval-graph, rev-why-graph-plot, the  no number: White's edge is drawn upward, light from the bottom   -e
+//     bar's small graph, Play's sideways graph)
+//   Review, the bar's fill (eval-bar-v, eval-bar-h)         light is White's share, on White's side of the board        -f
+//   the drills' bar (drill-eval: -before, -after, -num,     WAS THE MOVER'S; White's now. Its light part is White's     -g -h -i -j -k -l,
+//     -fill, -was, and its accessible name)                 share on White's end of the bar; its name says whose side   gate 185 card Y, gate 72 D6
+//   a Brilliant card's sentence ('the position still        White's since RV74 (a stored '+3.1 for you' of a Black card  -m, gate 535
+//     read -3.1'), and Show move's words                    is said as '-3.1')
+//   the Brilliant drill's play-on line ('Black answers      WAS THE REPLYING SIDE'S ('+2.3 for Black'); White's now     -g -n
+//     Kxh7, and the engine rates the position -8.1.')
+//   Review, the engine line's number (rev-engline)          White's                                                     NOT READ HERE YET
+//   Review on a computer or iPad, the move list's column    White's: +1.3, mate, -mate                                  NOT READ HERE YET
+//     (rev-list-eval) and the comparison strip (rev-cmp)
+//   a coach game, the engine's view (coach-engine-txt)      White's: 'Engine: -1.3. Best move: Nf6.'                    NOT READ HERE YET
+//   a game from a photo, the best three (scan-best)         White's: +0.4, -M2, and # or -# from the app's own search   NOT READ HERE YET
+//   the developer's rule readout (loss, sac, evAfter,       the MOVER's, as the Brilliant rule's own fields are; behind  not a score for the player
+//     evBefore under Review, developer switch on)           the developer switch only
+//   words that name a side ('White is better by about a pawn', 'Black has a forced mate'), a loss said as a size ('about 1.3 pawns', '1.1 pawns
+//   worse') and results (1-0) carry no sign and are not held here. Puzzles, lessons, Tactics, Strategy and online play write no score.
+// THE DRILLS (kunal761 and sideways 761x375; two cards with BLACK to move, so each opens with Black at the bottom):
+//   K  the mistakes drill, the shape of his game k050: White a queen up (Qd1 and three pawns against three pawns), he plays ...h6.
+//   B  the Brilliant drill: Black a queen up (Qb7 against a bare king), he plays ...Qb2; its stored sentence is an older card's '+9.0 for you'.
+//  TC-RV47-g (node, the shipped functions through gates/engine-extract.js) the bar's label and fill value take a reading from White's side as it
+//            is (+640 reads +6.4, a mate in six for Black -M6, the mate on the board # for White and -# for Black), and the play-on line writes
+//            White's number ('-2.3.' when he is White and 2.3 down; '+2.3 for White.' when he is Black and 2.3 down);
+//  TC-RV47-h DENOMINATOR for each drill and size: no bar before his move, Black at the bottom; after his move two values and a light part; after
+//            Flip (White at the bottom) again; and flipped back (its own L.say, so (i) to (m) cannot pass over nothing);
+//  TC-RV47-i the numbers are White's: card K reads PLUS before and after (5 or more), card B MINUS (-5 or under), whichever way the board faces;
+//  TC-RV47-j Flip changes no number;
+//  TC-RV47-k the light part is White's share and follows the board: on the right with Black at the bottom, on the left after Flip, over half on
+//            card K and under half on card B both ways;
+//  TC-RV47-l the bar's accessible name says whose side the numbers are counted from ('Evaluation from White's side: ... before your move, ...
+//            after it'), never 'for you';
+//  TC-RV47-m card B's sentence and its bar agree: the sentence says the position still read -9.0 (no 'for you') and the bar reads minus;
+//  TC-RV47-n the play-on line on the screen: Edward Lasker v Thomas, 11.Qxh7+ Kxh7 and he castles (12.O-O) instead of the double check - White
+//            is a queen down for a pawn, so the engine's number in '... Black answers X, and the engine rates the position N.' is MINUS and no
+//            side is named after it (kunal761).
 // CONTROL-RECORD: b5e38902 2026-12-22 total=16 red=7 scope=trial:0f8073709d91 how=THE TREE BEFORE (the old flip restored: povTxt, _revPov and EvalGraph pov back, chess.jsx with 002a27b8's change reversed): flipped, the cards read -3.0 -1.3 -0.4, the bar and bubble -3.0, the short game's mate reads M1 and the graph mark moved 16.97 -> 34.53 with the dark fill at the bottom: TC-RV47-b, -c, -d, -e red at kunal761 and -b, -c, -d at sideways. The fix (trial 850144f560e0) 16/0
-const L=require('../lib');const R=require('../drive/review');
+const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
+// CT_G414_ONLY=<blocks> narrows a run to some of: node, review, drill, playon (a narrowed run is never the whole gate, and says so in its first line)
+const ONLY=(process.env.CT_G414_ONLY||'').split(',').filter(Boolean);const on=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
+// ── THE DRILLS (TC-RV47-g..m). Two cards with BLACK to move, so the board opens with Black at the bottom and a count from the mover's side has the other sign:
+//    K, the mistakes drill, the shape of his game k050: White a queen up (Qd1 and three pawns against three pawns). Whatever Black plays White is winning:
+//       plus before the move and plus after it.
+//    B, the Brilliant drill: Black a queen up (Qb7 against a bare king): minus before and after. Its stored sentence is an older card's, '+9.0 for you',
+//       which the app says as the bar has it since RV74: '-9.0'.
+const CARD_K={fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 b - - 0 1',uci:'h7h6',label:'Blunder',played:'Kh8',ts:1791000000000,last:null,why:'The pawn makes room for the king.',hint:'look at the king',wc:{g:'Blunder',drop:25}};
+const CARD_K2={fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000001000,last:null,why:'the queen cuts the king off',hint:'look up the file',wc:{g:'Blunder',drop:25}};
+const CARD_B={fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',uci:'b7b2',label:'Brilliant',ts:1791000000000,last:null,why:'You gave up the rook for a knight and the position still read +9.0 for you. Hard to see, and it holds.'};
+const CARD_B2={fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7',label:'Brilliant',ts:1791000001000,last:null,why:'White card.'};
+const DRILLS=[{k:'mistakes',card:CARD_K,from:'h7',to:'h6',sign:1,enter:/find the move you missed/,store:{ct_mymistakes:[CARD_K,CARD_K2],ct_pool:'3'},fact:'White a queen up, Black to move (his game k050\'s shape)'},
+              {k:'brilliant',card:CARD_B,from:'b7',to:'b2',sign:-1,enter:/can you spot them again\?/,store:{ct_mybrilliancies:[CARD_B,CARD_B2],ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'},fact:'Black a queen up, Black to move'}];
+// the drill bar as it is painted: its two values, its name, where its light part is anchored and how much of the bar it takes, where the tick stands
+const barRead=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="drill-eval"]');if(!e)return null;const q=(k)=>e.querySelector('[data-ct="'+k+'"]');
+  const f=q('drill-eval-fill'),n=q('drill-eval-num'),bf=q('drill-eval-before'),af=q('drill-eval-after'),w=q('drill-eval-was');const c=e.getBoundingClientRect(),fr=f?f.getBoundingClientRect():null,wr=w?w.getBoundingClientRect():null;
+  const near=(a,d)=>Math.abs(a-d)<1.5;const R=(x)=>Math.round(x*1000)/1000;
+  return {num:n?(n.innerText||'').replace(/\s+/g,' ').trim():null,before:bf?(bf.innerText||'').trim():null,after:af?(af.innerText||'').trim():null,label:e.getAttribute('aria-label')||'',w:R(c.width),h:R(c.height),
+    anchor:fr?(near(fr.left,c.left)&&!near(fr.right,c.right)?'left':(near(fr.right,c.right)&&!near(fr.left,c.left)?'right':'?')):null,share:fr&&c.width>0?R(fr.width/c.width):null,
+    was:wr&&c.width>0?R(((wr.left+wr.right)/2-c.left)/c.width):null,on:c.width>0&&c.height>0&&c.left>=-0.5&&c.right<=innerWidth+0.5};});
+// read until the two values parse and three reads in a row agree (the fill glides for 0.35 s and the after value is searched after the before one)
+async function barSettled(b){let last=null,same=0,r=null;const t0=Date.now();while(Date.now()-t0<25000){r=await barRead(b);const k=r?JSON.stringify([r.before,r.after,r.anchor,r.share,r.was]):'';
+    if(r&&NUM(r.before)!=null&&NUM(r.after)!=null&&k===last){if(++same>=2)return r;}else same=0;last=k;await b.page.waitForTimeout(450);}return r;}
+const drillSaid=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&/still read/.test(e.textContent||''));
+  const t=((bub||top||document.body).textContent||'').replace(/\s+/g,' ');const m=/the position still reads? ([+\-\u2212]?\d+\.\d)( for you)?/.exec(t);return m?{n:m[1].replace('\u2212','-'),you:!!m[2],where:bub?'bubble':(top?'card':'page')}:null;});
 const FOOL=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.12.21"]
@@ -46,7 +117,7 @@ const read=(b)=>b.page.evaluate(()=>{
   let gr=null;if(svg){const H=+svg.getAttribute('height');const cur=[...svg.querySelectorAll('circle')].find(c=>c.getAttribute('fill')==='#ffd84d');
     const path=svg.querySelector('path[data-ct^="eval-graph-"]');gr={H,cy:cur?+cur.getAttribute('cy'):null,bottomFill:path?path.getAttribute('data-ct'):null};}
   return {sc,bar:bar?(bar.innerText||'').trim():null,bub:bub[0]||null,anchor,share,gr};});
-const NUM=(t)=>{if(t==null)return null;const m=String(t).match(/^([+-]?)(\d+(?:\.\d+)?)$/);if(m)return (m[1]==='-'?-1:1)*parseFloat(m[2]);const k=String(t).match(/^(-?)M(\d+)$/);if(k)return (k[1]?-1:1)*(100+ +k[2]);return null;};
+const NUM=(t)=>{if(t==null)return null;const m=String(t).match(/^([+-]?)(\d+(?:\.\d+)?)$/);if(m)return (m[1]==='-'?-1:1)*parseFloat(m[2]);const k=String(t).match(/^(-?)M(\d+)$/);if(k)return (k[1]?-1:1)*(100+ +k[2]);const h=String(t).match(/^(-?)#$/);if(h)return (h[1]?-1:1)*100;return null;};
 async function flipBoard(b){if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-flip',400);}else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}await b.settle(700);
   if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-more-sheet"],[data-ct="sheet-x"]')))await b.page.keyboard.press('Escape').catch(()=>{});await b.settle(300);}
 async function snap(b,G){const t0=Date.now();let r=null;
@@ -57,7 +128,16 @@ async function snap(b,G){const t0=Date.now();let r=null;
     if(await b.page.locator('[data-ct="rev-line-close"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-line-close',500);}}catch(e){r.bubErr=String(e).slice(0,80);}
   return r;}
 L.run(async()=>{
-  for(const geo of ['kunal761','w761h375']){const T=(geo==='kunal761'?'kunal761: ':'sideways: ');const G=geo==='kunal761';
+  if(ONLY.length)L.note('*** NARROWED by CT_G414_ONLY='+ONLY.join(',')+' - NOT the whole gate ***');
+  // ── NODE: the shipped functions the drill writes with (gates/engine-extract.js reads them out of chess.jsx) ──
+  if(on('node')){const lb=E.drillBarLbl,vl=E.drillBarVal,po=E.playOnRateTxt;const has=typeof lb==='function'&&typeof vl==='function'&&typeof po==='function';
+    const got=has?[{cp:640},{cp:988},{cp:-310},{cp:0},{mate:-6},{mate:3},{mate:0.5},{mate:-0.5},null].map(lb):null;
+    L.say(has&&got.join(' ')==='+6.4 +9.9 -3.1 0.0 -M6 M3 # -# \u2026'&&vl({cp:640})===6.4&&vl({cp:-310})===-3.1&&vl({mate:-6})===-10&&vl({mate:2})===10&&vl(null)===null,
+      'node: TC-RV47-g the drill bar\'s label and the value its fill is drawn from take a reading from White\'s side as it is, whoever is to move on the card: +640 and +988 (his game k050) read '+(got?got.slice(0,2).join(' and '):'(no such function in this source)')+', a mate in six for Black '+(got?got[4]:'-')+', the mate on the board '+(got?got[6]+' for White and '+got[7]+' for Black':'-')+' (source '+E.SOURCE_MD5+')',got);
+    const p1=has?po('Black','Qxg2',-230,'w'):null,p2=has?po('White','Rxe5',-230,'b'):null,p3=has?po('Black','Kg8',300,'w'):null;
+    L.say(has&&p1==='Black answers Qxg2, and the engine rates the position -2.3.'&&p2==='White answers Rxe5, and the engine rates the position +2.3 for White.'&&p3==='Black answers Kg8, and the engine rates the position +3.0.',
+      'node: TC-RV47-g the Brilliant drill\'s play-on line writes the score from White\'s side: he is White and 2.3 down "'+p1+'"; he is Black and 2.3 down "'+p2+'"; he is White and still 3.0 up "'+p3+'"',[p1,p2,p3]);}
+  if(on('review'))for(const geo of ['kunal761','w761h375']){const T=(geo==='kunal761'?'kunal761: ':'sideways: ');const G=geo==='kunal761';
     const out={};
     for(const game of ['opera','fool']){
       const b=await L.launch({geo,name:'g414-'+game+'-'+geo,store:{ct_pool:'3'}});await b.open();let u=null,f=null;
@@ -77,4 +157,35 @@ L.run(async()=>{
     const vert=!!O.u&&(O.u.anchor==='bottom'||O.u.anchor==='top');const uA=vert?'bottom':'left',fA=vert?'top':'right';
     L.say(!!O.u&&!!O.f&&O.u.anchor===uA&&O.f.anchor===fA&&O.u.share>0.5&&O.f.share>0.5,T+'TC-RV47-f the bar\'s colours follow the board: the light fill anchored '+(O.u&&O.u.anchor)+' ('+(O.u&&O.u.share&&O.u.share.toFixed(2))+') with White at the bottom, '+(O.f&&O.f.anchor)+' ('+(O.f&&O.f.share&&O.f.share.toFixed(2))+') flipped',{u:O.u&&[O.u.anchor,O.u.share],f:O.f&&[O.f.anchor,O.f.share]});
   }
+  // ── DRILL: the advantage bar of the mistakes drill and of the Brilliant drill, on a card with Black to move, as it opens and after Flip ──
+  if(on('drill'))for(const geo of ['kunal761','w761h375'])for(const d of DRILLS){const T=(geo==='kunal761'?'kunal761: ':'sideways: ')+d.k+' drill: ';
+    const b=await L.launch({geo,name:'g414-drill-'+d.k+'-'+geo,store:d.store});await b.open();let ok=true,r0=null,bd0=null,r1=null,bd1=null,r2=null,bd2=null,r3=null,say=null;
+    try{await b.tile('Review');await b.settle(700);await b.tapText(d.enter,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);
+      r0=await barRead(b);bd0=await b.board();await b.move(d.from,d.to,900);r1=await barSettled(b);bd1=await b.board();say=await drillSaid(b);
+      await b.tapCt('drill-flip',500);await b.settle(700);r2=await barSettled(b);bd2=await b.board();
+      await b.tapCt('drill-flip',500);await b.settle(700);r3=await barSettled(b);}catch(e){ok=false;L.note(T+'drive: '+String(e).slice(0,200));}
+    const v=(r)=>r?[NUM(r.before),NUM(r.after)]:[null,null];const two=(r)=>!!r&&NUM(r.before)!=null&&NUM(r.after)!=null&&(r.anchor==='left'||r.anchor==='right')&&r.share>0&&r.on;
+    const txt=(r)=>r?(r.before+' -> '+r.after):'no bar';
+    L.say(ok&&r0===null&&!!bd0&&bd0.flip===true&&two(r1)&&!!bd1&&bd1.flip===true&&two(r2)&&!!bd2&&bd2.flip===false&&two(r3),
+      T+'TC-RV47-h DENOMINATOR the card ('+d.fact+') opens with Black at the bottom and no bar; after his move the bar shows two values and a light part ('+txt(r1)+'); after Flip, White at the bottom, again ('+txt(r2)+'); and flipped back ('+txt(r3)+')',{r0,r1,r2,r3,flips:[bd0&&bd0.flip,bd1&&bd1.flip,bd2&&bd2.flip]});
+    const side=(r)=>two(r)&&v(r).every(x=>d.sign>0?x>=5:x<=-5);
+    L.say(side(r1)&&side(r2),T+'TC-RV47-i the numbers are White\'s: '+d.fact+' reads '+(d.sign>0?'PLUS (5 or more, or a mate for White)':'MINUS (-5 or under, or a mate for Black)')+' before and after his move, with Black at the bottom ('+txt(r1)+') and with White there ('+txt(r2)+')',{r1:r1&&[r1.before,r1.after],r2:r2&&[r2.before,r2.after]});
+    L.say(two(r1)&&two(r2)&&two(r3)&&r1.before===r2.before&&r1.after===r2.after&&r3.before===r1.before&&r3.after===r1.after,T+'TC-RV47-j Flip changes no number: '+txt(r1)+' | '+txt(r2)+' | '+txt(r3),null);
+    const wide=(r)=>d.sign>0?r.share>0.5:r.share<0.5;
+    L.say(two(r1)&&two(r2)&&two(r3)&&r1.anchor==='right'&&r2.anchor==='left'&&r3.anchor==='right'&&wide(r1)&&wide(r2)&&Math.abs(r1.share-r2.share)<0.02,
+      T+'TC-RV47-k the light part is White\'s share and follows the board: on the right with Black at the bottom ('+(r1&&r1.anchor)+', '+(r1&&r1.share)+' of the bar), on the left after Flip ('+(r2&&r2.anchor)+', '+(r2&&r2.share)+'), back on the right ('+(r3&&r3.anchor)+'); '+(d.sign>0?'over':'under')+' half both ways',{r1:r1&&[r1.anchor,r1.share,r1.was],r2:r2&&[r2.anchor,r2.share,r2.was]});
+    L.say(!!r1&&/^Evaluation from White's side: /.test(r1.label)&&r1.label.indexOf(r1.before+' before your move, '+r1.after+' after it')>=0&&!/for you/.test(r1.label),T+'TC-RV47-l its name says whose side the numbers are counted from: "'+(r1&&r1.label)+'"',r1&&r1.label);
+    if(d.k==='brilliant')L.say(!!say&&NUM(say.n)!=null&&NUM(say.n)<0&&!say.you&&side(r1),T+'TC-RV47-m the card\'s sentence and its bar agree: the sentence says the position still read '+(say?say.n+(say.you?' for you':''):'(not found)')+' and the bar '+txt(r1)+', both minus on a card Black is winning',{say,bar:r1&&[r1.before,r1.after]});
+    L.say(b.errs.length===0,T+'TC-RV47-f zero app errors',b.errs.slice(0,3));await b.close();}
+  // ── PLAYON: the Brilliant drill's play-on line. Edward Lasker v Thomas, 11.Qxh7+ Kxh7, and he castles instead of the double check: White is a queen down ──
+  if(on('playon')){const T='kunal761: play-on: ';const r=(E.BRIL_CLASSICS||[]).find(x=>x[0]==='lasker-thomas:11Qxh7');const LAS=r?{fen:r[2],uci:r[3],label:'Brilliant',ts:1791000000000,last:null,why:r[6],no:r[4],line:String(r[5]).split(' ')}:null;
+    const b=await L.launch({geo:'kunal761',name:'g414-playon',store:{ct_mybrilliancies:LAS?[LAS]:[],ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();let ok=!!LAS,s0=null,s1=null;
+    const box=()=>b.page.evaluate(()=>{const g=(q)=>{const e=document.querySelector(q);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;};return {on:g('[data-ct="pz-on-say"]'),lost:!!document.querySelector('[data-ct="pz-on-say"][data-lost="1"]'),say:g('[data-ct="pz-line-say"]')};});
+    try{await b.tile('Review');await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(1500);await b.move('h5','h7',0);await b.settle(2500);
+      await b.page.locator('[data-ct="pz-line-fwd"]').first().click({timeout:3000});await b.settle(700);s0=await box();
+      await b.move('e1','g1',0);const t0=Date.now();while(Date.now()-t0<20000){s1=await box();if(s1&&s1.on&&/^\u2717|works too|could not judge/.test(s1.on))break;await b.settle(300);}}catch(e){ok=false;L.note(T+'drive: '+String(e).slice(0,200));}
+    const m=s1&&s1.on?/^\u2717 12\.O-O gives no check, and it loses\. Black answers ([^,]+), and the engine rates the position ([+\-\u2212]?\d+\.\d)( for Black| for White)?\./.exec(s1.on):null;
+    L.say(ok&&!!s0&&/^1 of 14: 11\u2026Kxh7\.$/.test(s0.say||'')&&!!m,T+'TC-RV47-n DENOMINATOR the Lasker card stepped to 11...Kxh7 ("'+(s0&&s0.say)+'"), he castles, and the line names Black\'s answer and the engine\'s number: "'+(s1&&s1.on)+'"',{s0,s1});
+    L.say(!!m&&NUM(m[2].replace('\u2212','-'))<=-2&&!m[3],T+'TC-RV47-n the number is White\'s: a queen down for a pawn, White reads MINUS (-2 or under) and no side is named after it: '+(m?m[2]+(m[3]||''):'(no number)'),m&&[m[1],m[2],m[3]||'']);
+    L.say(b.errs.length===0,T+'TC-RV47-f zero app errors',b.errs.slice(0,3));await b.close();}
 },'414-scores-from-whites-side-whichever-way-the-board-faces');
