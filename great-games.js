@@ -132,7 +132,7 @@ window.CTGAMES=[
   34:'Your queen took the rook on h8, and now Black\'s knight has come to e5.',
   36:'The knight went back to f7, where it attacks your queen and your bishop on g5.',
   46:'The king had to come to e7, and Black\'s bishop on b7 looks straight at g2.',
-  50:'The bishops are traded, and Black\'s knight, pawn and king stand in a row on the e-file.',
+  50:'One pair of bishops is traded, and Black\'s knight, pawn and king stand in a row on the e-file.',
   52:'The knight jumped to d3 and attacks your rook on e1 and your pawn on b2.',
   54:'The king went to f8, and Black\'s knight on d3 still attacks your rook.',
   56:'The pawn took back, and now Black\'s king stands in the open.',
