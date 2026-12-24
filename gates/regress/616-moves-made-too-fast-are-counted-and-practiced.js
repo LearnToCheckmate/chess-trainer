@@ -46,6 +46,7 @@
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=5 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-the-dearest-move-is-the-one-that-lost-most-pawns.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20j, k
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=1 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-a-forced-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20j; the real code 51 of 51
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=3 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-the-move-is-named-on-a-light-number.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20k
+// CONTROL-RECORD: 528077e3 2026-12-24 total=47 red=2 scope=env:CT_G616_ONLY=node,CT_G616_HIS=0 how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-games-he-did-not-lose-are-counted.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20l; the real code 47 of 47
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=1 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-half-a-minute-is-rounded-away.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20m
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/fast-games.js');const WG=require('../drive/whole-games.js');   // WG: the player of gate 606, whose games fill the rest of the page (r, s)
