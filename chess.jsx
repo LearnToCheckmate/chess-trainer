@@ -6084,8 +6084,8 @@ function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups
    it from HIS side:
      a  how far he is ahead after move 10, b after move 20; a game that was over sooner answers with its last position;
      m  his moves from move 3 to move 20 that were more than 0.3 under the best (SPOT_NEAR, the same 0.3 that a right move may miss the best by when he practices), each
-        [half-move, best move, how much, the best move as it is written, the man of the other side it goes for ('Bg4') or '']. Left out where he was lost before it (SPOT_OUT) or
-        still winning after it. From move 3 and not 6: his own 3.Bb5 games ask for ...Qd4 at move 5, and the first moves of a spot are the same position in most of its games.
+        [half-move, best move, how much, the best move as it is written, the piece of the other side it goes for ('Bg4') or '', the position without its move counters]. Left out
+        where he was lost before it (SPOT_OUT) or still winning after it. From move 3 and not 6: his own 3.Bb5 games ask for ...Qd4 at move 5, and the first moves of a spot are the same position in most of its games.
    Without whole only a is read. null: the engine gave no answer (it was stopped), and nothing is kept. */
 const SPOT_FROM=3;
 const SPOT_TO=20;
@@ -6093,9 +6093,8 @@ const SPOT_NEAR=30;
 const SPOT_OUT=500;
 const SPOT_WORTH={Q:9,R:5,B:3,N:3};
 // the most valuable piece of the other side that the man just moved attacks, by square, or '' (h3 with a bishop on g4: 'Bg4'); no pawn and no king, and a capture names none
-function spotAims(g,mv){if(g.board[mv.tr][mv.tc]||mv.epCap)return '';const nb=applyMove(g.board,mv),me=g.turn;let x='';
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c===me||q.t==='k'||q.t==='p')continue;const one=nb.map((row,i)=>row.map((p,j)=>p&&p.c===me&&(i!==mv.tr||j!==mv.tc)?{...p,c:'x'}:p));   // his other men stand in the way but do not attack
-    if(!isAttacked(one,r,c,me))continue;const s=q.t.toUpperCase()+rc2sq(r,c);if(!x||SPOT_WORTH[s[0]]>SPOT_WORTH[x[0]])x=s;}
+function spotAims(g,mv){if(g.board[mv.tr][mv.tc]||mv.epCap)return '';const nb=applyMove(g.board,mv);let x='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c===g.turn||q.t==='k'||q.t==='p'||!moveHits(nb,mv.tr,mv.tc,r,c))continue;const s=q.t.toUpperCase()+rc2sq(r,c);if(!x||SPOT_WORTH[s[0]]>SPOT_WORTH[x[0]])x=s;}
   return x;}
 async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.length,me=r.side==='b'?-1:1,got={};if(!N)return {a:null,b:null,m:[]};
   const at=async(i)=>{if(got[i])return got[i];const g=R.positions[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);return v&&typeof v.cp==='number'&&isFinite(v.cp)?(got[i]=v):null;};
@@ -6104,7 +6103,7 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
   const e=await at(Math.min(40,N));if(!e)return null;const m=[];
   for(let i=2*(SPOT_FROM-1)+(me<0?1:0);i<2*SPOT_TO&&i<N;i+=2){const q=await at(i);if(!q)return null;if(!q.best||_mvUci(R.plies[i].move)===q.best)continue;const z=await at(i+1);if(!z)return null;
     const was=his(q),is=his(z);if(was-is<=SPOT_NEAR||was<=-SPOT_OUT||is>=SPOT_OUT)continue;const g=R.positions[i],bm=uciToMove(g,q.best);
-    if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm)]);}
+    if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
   return {a,b:his(e),m};}
 /* what the readings of a spot's games say together: a and b, the middle of the games after move 10 and after move 20; ok, how many were level or better after move 10; miss, the best move
    he missed in most games when that is three or more: {san, times, games (their keys), at [[key, half-move]], on, the man it goes for in more than half of those} */
@@ -6123,19 +6122,6 @@ const spotWhen=(on)=>on?', when the '+SPOT_MAN[on[0]]+' sits on '+on.slice(1):''
 function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(v)=>v<=-SPOT_LEVEL?-1:v>=SPOT_LEVEL?1:0,x=w(s.a),y=w(s.b===null?s.a:s.b),W=['level','ahead'];
   const t=x<0?'After 10 moves you are '+spotPawns(-s.a)+' behind.':(x?'Ahead':'Level')+' after 10 moves'+(y<0?', behind after 20.':(y===x?' and after 20.':', '+W[y]+' after 20.'));
   return t+(s.miss?' The move you miss most is '+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
-/* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
-   again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
-   when what is kept of a game changes. */
-const SPOT_K='ct_spots';
-const SPOT_V=1;
-const spotLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_K)||'null');return o&&o.v===SPOT_V&&skObj(o.g)!==SK_BAD?{...o.g}:{};}catch(e){return {};}};
-const spotSave=(g)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,g}));}catch(e){}};
-const SPOT_GAMES=500;      // the newest so many games are looked at: what he played before them says little about now
-const SPOT_DEPTH=12;       // the light search: this deep,
-const SPOT_NODES=300000;   // and never more than this many positions
-const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
-const SPOT_FEW=4;          // and reads so many games,
-const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
