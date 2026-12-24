@@ -12481,6 +12481,12 @@ const GAL_CARDS=[
     {l:'The answer is one sentence, and you can check it on the board',fn:()=>galMove('g5','f7'),on:()=>[galCt('pz-msg',/Knight takes f7\. Right\./),galCt('twice-next'),galBoard()]},
     {l:'The other kind: an arrow shows the move you want. Is it safe?',fn:()=>galTap('twice-next'),on:()=>[galCt('pz-msg',/Is it safe\?/),galCt('twice-fine'),galCt('twice-slip'),galBoard()]},
     {l:'Wrong: a sentence and an arrow say why. This look comes back',fn:()=>galTap('twice-slip'),on:()=>[galCt('pz-msg',/It is safe\. You said not safe\./),galCt('twice-next'),galBoard()]}]},
+  {id:'TMN',g:'up',jobs:'PZ25',c:'Three minutes: how many puzzles can you solve',steps:[
+    {l:'Puzzles has a third small tile, 3 minutes, with your best under it',fn:(A)=>{A.puzzles();},on:()=>[galCt('pz-three'),galCt('pz-freeplay'),galCt('pz-online')]},
+    {l:'The clock stands while you look, and starts with your first move',fn:async(A)=>{A.three();await galWait(()=>galCt('run-box'),6000);},on:()=>[galCt('run-box'),galCt('run-clock',/3:00/),galBoard()],max:20000},
+    {l:'Solved: the next one is there at once. Skip or a wrong move puts a red mark',fn:async()=>{await galMove('d1','d8');await galWait(()=>galCt('run-n',/^1$/),6000);await galSleep(700);await galTap('run-skip');await galSleep(500);},on:()=>[galCt('run-n',/^1$/),galAll('[data-ct="run-misses"] [data-miss="1"]')[0],galBoard()],max:20000},
+    {l:'Three marks, 0:00 or Stop end it: your number, and whether it is your best',fn:()=>galTap('run-stop'),on:()=>[galCt('run-pop'),galCt('run-head'),galCt('run-again'),galCt('run-practice')]},
+    {l:'The ones you missed open on the drill\u2019s screen, with hints and with no clock',fn:()=>galTap('run-practice'),on:()=>[galCt('top-title',/The ones you missed/),galCt('drill-hint'),galBoard()],max:20000}]},
   {id:'MND',g:'up',jobs:'PZ26',c:'In your head: see the board when the pieces have moved',steps:[
     {l:'Puzzles has a new row, In your head. It is there once you have solved twenty puzzles',fn:(A)=>{A.puzzles();},on:()=>[galCt('pz-head')]},
     {l:'The board stands still: two moves come in words, and you play the next one',fn:()=>galTap('pz-head'),on:()=>[galCt('head-say',/Now play the mate/),galGrid(),galCt('head-row')]},
@@ -12495,13 +12501,14 @@ const GAL_CARDS=[
     {l:'Found: the move in words, why it works, and the answer to it. Then it is your move again',fn:async()=>{await galMove('c3','b5');await galWait(()=>galCt('pz-msg',/Your move again\./),9000);},on:()=>[galCt('pz-msg',/You found it\..*Your move again\./),galBoard()],max:20000},
     {l:'Back leads to the shelves. The row says which move you are at, and you go on there',fn:async()=>{await galTap('pz-back');await galWait(()=>galCt('great-state',/^Move 2 of/),5000);const e=galCt('great-state',/^Move 2 of/);if(e&&!galSee(e)){e.scrollIntoView({block:'center'});await galSleep(250);}},on:()=>[galCt('great-state',/^Move 2 of 8$/)]},
     {l:'The end: how many you found, why the game is famous, and Play it through',fn:async(A)=>{await A.great('anand-2013','1111111011');await galWait(()=>galCt('great-play'),6000);},on:()=>[galCt('pz-msg',/You found 9 of 10\./),galCt('great-play'),galBoard()],max:20000}]},
-  {id:'SEV',g:'sw',w:'spots',jobs:'LS45,DR15,DR16,DR18,PZ26',c:'The new trainings, sideways',steps:[
+  {id:'SEV',g:'sw',w:'spots',jobs:'LS45,DR15,DR16,DR18,PZ26,PZ25',c:'The new trainings, sideways',steps:[
     {l:'Great games, sideways: the shelves in two columns',fn:async(A)=>{A.learn('great');await galWait(()=>galCt('great-row'),12000);},on:()=>[galCt('great-shelf',/From India/),galCt('great-name'),galCt('great-state',/moves$/)],max:20000},
     {l:'A great game, sideways: the board as tall as the screen, the question beside it',fn:async(A)=>{await A.great('opera-1858','');await galWait(()=>galCt('pz-msg',/What did he play\?/),9000);},on:()=>[galCt('pz-msg',/What did he play\?/),galBoard()],max:20000},
     {l:'Trouble spots, sideways: Wins that got away on top',fn:async(A)=>{A.spots();await galWait(()=>galCt('away-n',/games: /),9000);const p=galCt('spots');if(p)p.scrollTop=0;},on:()=>[galCt('away-name'),galCt('away-n',/games: /),galCt('away-play')],max:20000},
     {l:'Win them now, sideways: what happened in your game stands beside the board',fn:()=>galTap('away-play',9000),on:()=>[galCt('pz-msg',/You are winning here\./),galBoard()],max:20000},
     {l:'Look twice, sideways: the question and its two buttons',fn:async(A)=>{await A.twice(['r20','r13','r3','r22','r36','r39','r10','r1','r48','r35']);},on:()=>[galCt('pz-msg',/Did they slip\?/),galCt('twice-slip'),galCt('twice-fine'),galBoard()],max:20000},
-    {l:'In your head, sideways: the moves stand beside the board',fn:async(A)=>{A.puzzles();await galTap('pz-head');},on:()=>[galCt('head-say',/Now play the mate/),galGrid(),galCt('head-row')],max:20000}]},
+    {l:'In your head, sideways: the moves stand beside the board',fn:async(A)=>{A.puzzles();await galTap('pz-head');},on:()=>[galCt('head-say',/Now play the mate/),galGrid(),galCt('head-row')],max:20000},
+    {l:'Three minutes, sideways: the task, the clock and your count beside the board',fn:async(A)=>{A.three();await galWait(()=>galCt('run-box'),6000);},on:()=>[galCt('run-box'),galCt('run-clock',/3:00/),galBoard()],max:20000}]},
 
   /* the iPad and the computer have a card of their own, played first in their recordings: what a phone does not have */
   {id:'PAD',g:'pd',w:'all',jobs:'LY37,LY38,LY40',c:'An iPad held upright',steps:[
@@ -22011,6 +22018,8 @@ function AppMain(){
       list(){go('analyze');if(review)resetReview();},spots(){GAL.api.list();openSpots();},
       /* DR16, DR19: the practice of a list of its own, as the two buttons of Trouble spots open theirs */
       again(l,k){clear();awayPlayRef.current.open(l,k);},
+      /* PZ25: a run of three minutes over four puzzles the card knows; nothing of it is kept (demo) */
+      three(){clear();runOpen({demo:1,list:['c0','g0','c1','g35']});},
       /* DR18: a round of Look twice as its door opens one, with the looks the card names in the place of the ones that were dealt */
       async twice(ids){clear();await startLook('puzzle');const X=lookRunRef.current,C=ids.map(k=>lookRead(lookReady.find(x=>x.id===k))).filter(Boolean);lookRunRef.current={...X,cards:C};mistakeQueueRef.current=C;drillPlayRef.current=C.map((_,i)=>i);lookAt(0);},
       /* LS45: a great game opened as a tap on its row opens it, once its file is there; f, what he has found in it so far, is written into the copy first */
