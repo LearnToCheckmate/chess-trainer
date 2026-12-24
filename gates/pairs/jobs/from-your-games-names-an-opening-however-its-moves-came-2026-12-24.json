@@ -1,0 +1,55 @@
+{
+ "job": "from-your-games-names-an-opening-however-its-moves-came-2026-12-24",
+ "about": "DR17 (#557, batch 18 B11; found by the build on 24 Dec 2026 while it built LS40). The Train page's list From your games went by the exact order of a game's moves; it asks the one function now that names a game for a lesson's box and for Your trouble spots (gameLesson): the furthest lesson for his side that the game reached, in any order of moves, the set-ups by where his men stand, and only where there is none the furthest of the other side's. Gate 605 reads the app's own functions in Node over 69 made-up games whose figures are written by hand, over the 40 games of the repository and over every lesson's lines played as games: the list row by row, the three places' counts side by side, the games with no name before and now, and what 500 games cost; and on the screen at 375x761 with his insets and at 320x568 the list, the weak spot and the card a row opens. NOT covered: his own games (neither they nor the figures over them are in the repository; node gates/trouble-spots.js <his games>.pgn --openings prints the list), his own phone.",
+ "gate": "gates/regress/605-from-your-games-names-an-opening-however-its-moves-came.js",
+ "checks": ["^TC-DR17[a-k] "],
+ "build": "auto",
+ "situations": [
+  {"name": "the opening of each game", "match": "^TC-DR17b "},
+  {"name": "the list by hand", "match": "^TC-DR17c "},
+  {"name": "the three places", "match": "^TC-DR17[de] "},
+  {"name": "games with no name", "match": "^TC-DR17f "},
+  {"name": "what it costs", "match": "^TC-DR17g "},
+  {"name": "on his phone", "match": "^TC-DR17[h-k] kunal761 "},
+  {"name": "on the smallest phone", "match": "^TC-DR17[h-k] se "}
+ ],
+ "breaks": [
+  {
+   "name": "by-the-exact-order-of-the-moves",
+   "patch": "breaks/605-by-the-exact-order-of-the-moves.diff",
+   "why": "the list goes by the exact order of a game's moves, as before: a Colle with an early c3 is on no row, and the list says other numbers than the lesson's box",
+   "mustFailIn": ["the list by hand", "the three places", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "the-box-counts-what-came-through",
+   "patch": "breaks/605-the-box-counts-what-came-through.diff",
+   "why": "a lesson's box counts every game that came through its position, as before, also one that went on into a deeper lesson for his side, so it says more than the list",
+   "mustFailIn": ["the three places", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "both-colours-on-one-row",
+   "patch": "breaks/605-both-colours-on-one-row.diff",
+   "why": "an opening he has had with both colours is one row, as before, where the box and a trouble spot are about one of them",
+   "mustFailIn": ["the list by hand", "the three places", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "the-furthest-lesson-of-either-side",
+   "patch": "breaks/605-the-furthest-lesson-of-either-side.diff",
+   "why": "the furthest lesson names the game whichever side it teaches: his Sicilian is White's Alapin when White plays 2.c3",
+   "mustFailIn": ["the opening of each game", "the list by hand", "on his phone", "on the smallest phone"]
+  },
+  {
+   "name": "a-pawn-that-is-taken-is-forgotten",
+   "patch": "breaks/605-a-pawn-that-is-taken-is-forgotten.diff",
+   "why": "a set-up counts as soon as its men stand, also in a Queen's Gambit whose pawn was taken or a Scandinavian with Bf4",
+   "mustFailIn": ["the opening of each game", "the list by hand"]
+  },
+  {
+   "name": "a-friends-games-are-his",
+   "patch": "breaks/605-a-friends-games-are-his.diff",
+   "why": "the games of an account he follows are counted as his own",
+   "mustFailIn": ["on his phone", "on the smallest phone"]
+  }
+ ],
+ "timeoutSec": 900
+}

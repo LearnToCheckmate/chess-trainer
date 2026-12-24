@@ -75,7 +75,7 @@ const {COMP,LOW}=require('../contrast');
 const ONLY=(process.env.CT_G582_ONLY||'').split(',').filter(Boolean);const on=k=>!ONLY.length||ONLY.includes(k);
 const FN=process.env.CT_FUNCTIONS||path.join(L.ROOT,'functions'),SW=process.env.CT_SW||path.join(L.ROOT,'sw.js'),RULES=process.env.CT_RULES||path.join(L.ROOT,'firestore.rules'),IDX=process.env.CT_INDEX||path.join(L.ROOT,'index.html');
 const KEY='GATE-582-STAND-IN-KEY';   // not a key: the words a stand-in messaging module is handed where his Web Push key will stand
-const ME='bN5uXtBdTaVCuwpdznw4MwJWRcP2',SAM='Xk29fLmQ0aTzR7vBn3uYw8cHd1Ep',ALEX='Qw7ErTy1UiOp2AsDf3GhJk4LzXc5';
+const ME='Gt7RzKw3NqXb5LmVc9YhJs2DfPa8',SAM='Xk29fLmQ0aTzR7vBn3uYw8cHd1Ep',ALEX='Qw7ErTy1UiOp2AsDf3GhJk4LzXc5';
 const THIS='TOK-THIS-PHONE',OTHER='TOK-HIS-OTHER-PHONE';
 const J=JSON.stringify;
 
@@ -89,7 +89,7 @@ const mkStore=(o)=>{o=o||{};const S={docs:JSON.parse(J(o.docs||{})),sent:[],drop
   S.friends=async(a,b)=>{S.reads++;return S.pals.some(p=>p.includes(a)&&p.includes(b));};
   S.wait=async(ms)=>{S.waits.push(ms);if(S.onWait)S.onWait(S);};return S;};
 const DAYS=(n)=>({label:n+' days / move',kind:'corr',days:n});
-const game=(o)=>Object.assign({code:'DAYS3',status:'active',moves:[],result:null,chat:[],tc:DAYS(3),w:{uid:ME,name:'Kunal Mehta'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:1},o);
+const game=(o)=>Object.assign({code:'DAYS3',status:'active',moves:[],result:null,chat:[],tc:DAYS(3),w:{uid:ME,name:'Kunal Board'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:1},o);
 const M27=['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O','Be7','Re1','b5','Bb3','d6','c3','O-O','h3','Nb8','d4','Nbd7','c4','c6','cxb5','axb5','Nc3','Bb7','Bg5'];   // 27 plies: Black to make move 14
 const TOK2={[ME]:{tokens:[THIS,OTHER],move:[THIS,OTHER],ask:[THIS,OTHER]},[SAM]:{tokens:['TOK-SAM'],move:['TOK-SAM'],ask:['TOK-SAM']}};
 async function fnPart(){const T='fn ';let AL=null;try{AL=require(path.join(FN,'alerts.js'));}catch(e){L.note('functions/alerts.js did not load: '+e.message);}
@@ -255,7 +255,7 @@ const local=(b,k)=>b.page.evaluate((k)=>localStorage.getItem(k),k);
 const tokDoc=(st)=>st.docs['pushTokens/'+ME]||null;const tokWrites=(st)=>st.log.filter(x=>x.path==='pushTokens/'+ME);
 const contrast=async(b)=>{try{await b.page.evaluate(COMP);const r=await b.page.evaluate(LOW);return {seen:r.seen,low:r.low.map(x=>x.t+' '+x.ratio+' (line '+x.line+', '+x.px+'px)')};}catch(e){return {seen:0,low:['the measure threw: '+String(e.message||e).slice(0,80)]};}};
 async function launch(geo,name,o){o=o||{};const b=await L.launch({geo,name,store:Object.assign({ct_owner:ME},o.flag===false?{}:{ct_alertson:'1'},o.store||{})});
-  await AC.route(b,{uid:ME,name:'Kunal Mehta',seed:o.seed||{},tok:THIS});
+  await AC.route(b,{uid:ME,name:'Kunal Board',seed:o.seed||{},tok:THIS});
   const html=fs.readFileSync(IDX,'utf8');const keyed=o.key===false?html:html.replace("const CT_VAPID_KEY='';",()=>"const CT_VAPID_KEY='"+KEY+"';");b.keyed=keyed!==html;
   await b.ctx.route(u=>/\/index\.html$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'text/html',body:keyed}));
   await b.ctx.addInitScript((c)=>{const P=window.__perm={state:c.state,answer:c.answer,asks:0,inTap:null};let tap=false;window.addEventListener('click',()=>{tap=true;setTimeout(()=>{tap=false;},0);},true);
@@ -336,9 +336,9 @@ async function refusedPart(){const T='kunal761 ';
     L.say(!!before&&before.move.includes(THIS)&&res==='ok'&&!tokDoc(st)&&(await owner(b))===''&&(await local(b,'ct_alerts'))===null,T+'TC-ON6-22 deleting the account deletes the document its alerts went by, and the phone keeps no record ('+res+'; before: '+J(before&&before.move)+'; after: '+J(tokDoc(st))+')');await b.close();}
 }
 // ── a tap, the open screen's word, a challenge ──
-const GAME=(o)=>Object.assign({code:'DAYS3',status:'active',moves:['e4'],result:null,chat:[],tc:{label:'3 days / move',kind:'corr',days:3},clk:null,w:{uid:ME,name:'Kunal Mehta'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:Date.now()},o);
+const GAME=(o)=>Object.assign({code:'DAYS3',status:'active',moves:['e4'],result:null,chat:[],tc:{label:'3 days / move',kind:'corr',days:3},clk:null,w:{uid:ME,name:'Kunal Board'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:Date.now()},o);
 const LIVE=GAME({code:'LIVE5',moves:['e4','e5'],tc:{label:'10 min',init:600,inc:0},clk:{w:600000,b:600000}});
-const SEED_T={['users/'+ME]:{games:['DAYS3','LIVE5']},'games/DAYS3':GAME(),'games/LIVE5':LIVE,'friends/F1':{users:[SAM,ME],names:{[SAM]:'Sam Carter',[ME]:'Kunal Mehta'},at:1,req:'R0'},
+const SEED_T={['users/'+ME]:{games:['DAYS3','LIVE5']},'games/DAYS3':GAME(),'games/LIVE5':LIVE,'friends/F1':{users:[SAM,ME],names:{[SAM]:'Sam Carter',[ME]:'Kunal Board'},at:1,req:'R0'},
   'friendReqs/R1':{from:ALEX,fromName:'Alex Kim',to:ME,status:'pending',at:2}};
 // what is in front: the words on screen, whether a board is there, which game the bridge watches
 const FRONT=(b)=>b.page.evaluate(()=>{const norm=(s)=>(s||'').replace(/\s+/g,' ').trim();const grid=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).filter(r=>r.width>120)[0]||null;
@@ -396,7 +396,7 @@ async function tapPart(){const T='kunal761 ';
 // PICTURES, NOT A GATE RUN: CT_G582_SHOT=<path prefix> takes the Alerts page at his phone's size, two device pixels to the point - <prefix>-1-page.png as it opens (every switch off)
 // and <prefix>-2-on.png with both kinds on - and stops. No line is asserted in this mode.
 const SHOT=process.env.CT_G582_SHOT||'';
-async function pictures(){const b=await L.launch({geo:'kunal761',name:'g582-shot',dpr:2,store:{ct_owner:ME,ct_alertson:'1'}});await AC.route(b,{uid:ME,name:'Kunal Mehta',seed:{},tok:THIS});
+async function pictures(){const b=await L.launch({geo:'kunal761',name:'g582-shot',dpr:2,store:{ct_owner:ME,ct_alertson:'1'}});await AC.route(b,{uid:ME,name:'Kunal Board',seed:{},tok:THIS});
   const html=fs.readFileSync(IDX,'utf8').replace("const CT_VAPID_KEY='';",()=>"const CT_VAPID_KEY='"+KEY+"';");await b.ctx.route(u=>/\/index\.html$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'text/html',body:html}));
   await b.ctx.addInitScript(()=>{const N=function(){};let s='default';Object.defineProperty(N,'permission',{get(){return s;}});N.requestPermission=function(){s='granted';return Promise.resolve(s);};try{Object.defineProperty(window,'Notification',{configurable:true,writable:true,value:N});}catch(e){}});
   await b.open();const {page:p}=await openPage(b);await b.settle(500);await b.page.screenshot({path:SHOT+'-1-page.png'});L.note('picture: '+SHOT+'-1-page.png ('+(p.open?'the page':'NO PAGE')+')');

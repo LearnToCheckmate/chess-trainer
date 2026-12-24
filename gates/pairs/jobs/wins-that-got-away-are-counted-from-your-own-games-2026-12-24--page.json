@@ -1,0 +1,41 @@
+{
+ "job": "wins-that-got-away-are-counted-from-your-own-games-2026-12-24",
+ "about": "DR15 (#557, batch 18 B22), THE CARD Wins that got away on top of Trouble spots, in a browser, over the made-up player of gates/drive/whole-games.js: its words and its bar, the lists behind its six numbers, a game that opens on its slip, the place kept while games are still being read, each game read once, and a review that stops the reading. The rule and the words are in the first file. Neither break has been seen red yet: no test ran in a browser before the last job of the batch was built.",
+ "gate": "gates/regress/606-wins-that-got-away-are-counted-from-your-own-games.js",
+ "env": {
+  "CT_G606_ONLY": "page",
+  "CT_G606_PARTS": "t,v"
+ },
+ "checks": [
+  "^TC-DR15[t-w] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the lists and the game behind a number",
+   "match": "^TC-DR15[tu] "
+  },
+  {
+   "name": "while games are being read",
+   "match": "^TC-DR15[vw] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-game-from-the-list-opens-on-its-summary",
+   "patch": "breaks/606-a-game-from-the-list-opens-on-its-summary.diff",
+   "why": "a tap on a game of the list opens its review on the summary and not on the slip",
+   "mustFailIn": [
+    "the lists and the game behind a number"
+   ]
+  },
+  {
+   "name": "the-card-grows-as-it-comes",
+   "patch": "breaks/606-the-card-grows-as-it-comes.diff",
+   "why": "the card has the height of its words at that moment, so the spots under it move down when its numbers come",
+   "mustFailIn": [
+    "while games are being read"
+   ]
+  }
+ ]
+}

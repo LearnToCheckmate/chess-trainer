@@ -13,7 +13,7 @@ SEEN: sideways 812x375 with his insets the Skills row and its two buttons are at
 Upright 375x761 and in the Home Screen app 4 whole grade rows show, not 6; at 320x568, 1. Mend: put its sentence behind the coach's take's "more".
 
 **3. Older, common since RV48, P1 (with B1, RV65). A game between two listed accounts turns from WON to LOST when the app is opened again.**
-SEEN: "vs jsmiller1112 WON", then "vs dukekarlcountisouard99 (not mine) LOST", and its review says Black YOU, "That blunder cost you".
+SEEN: "vs" White's account, WON, then "vs dukekarlcountisouard99 (not mine) LOST", and its review says Black YOU, "That blunder cost you".
 Mend: the account marked mine wins the tie, never the order.
 
 **4. RV33, P1 (with B1, RV65). Games reviewed while "Is X your account?" waits give no drill card, and Yes later does not bring them.** TRIED: before the batch 1 card; now 0, still 0 after Yes, 1 only when the game is opened again.

@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index be3b75e..9cc1cd2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -24991,3 +24991,3 @@
+@@ -25969,3 +25969,3 @@ function AppMain(){
              {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
 -            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.</div>
 +            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your chess.com or Lichess name on Review, and this page finds where you lose most.</div>
-             :few?<div data-ct="spots-say" style={say}>{'Not enough games yet. A spot needs six games that went the same way, and the most you have is '+S.most+'.'}</div>
+             :(<>
