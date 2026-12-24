@@ -3,7 +3,7 @@
 // real insets), where the sentence is beside the board. CT_G540_GEOS picks them.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. The game's review is recorded; what the live engine is asked is counted (its timed 'go' messages: a line's search
 // is one; the evaluation bar's own 'go depth 12' at each position shown is not), never what it answers.
-// gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js - RV76. TC-RV76a..e. US-R354.
+// gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js - RV76. TC-RV76a..h. US-R354.
 //
 // WHY [batch 18, jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23; run question q27, item 8, the orchestrator's answer A]: on a move where he missed a brilliant one, Show
 // me played it behind the grade sheet, waited for a search of its own although the review holds the line, and switched the best move's green arrow on, which stood on the board after the line had
@@ -13,8 +13,14 @@
 //   c  when it ends the board is the game's again and there is no arrow of the best move on it; the row under the move still names the line
 //   d  stopped by Next in the middle, no arrow is left, there or on the move he goes back to
 //   e  a review from before the lines were kept has none: then the engine is asked, and the line plays
+// AND THE OTHER LINES A TAP PUTS ON THE BOARD [the second reader's findings 1 and 2, 24 Dec 2026], upright at both sizes:
+//   f  one of the three best moves open and stepped into, then More, Show the engine's line (or Hide): the card closes and the board is the game's again. It stayed three moves on in a line nobody
+//      had played, with the game's own move marked in the strip
+//   g  Best on a slip: its line plays, then its green arrow and the engine's line stand on that move; on the next move that has a better one there is neither, nor on the way back. One tap left
+//      the arrow on every later move, and the engine's line with it
+//   h  (must still) the two switches in More are his: Show best move and Show the engine's line stay on from move to move until he turns them off
 // THE INSTRUMENT: the chip by its spoken name, the board by the pieces on its squares, the arrow by its colour in the board's own drawing; no hook this change added (#432).
-// NOT COVERED: the drill of missed brilliants (gate 185, 413), Best and Play it out, which still search (gates 477, 501), real touch.
+// NOT COVERED: the drill of missed brilliants (gate 185, 413), what Best and Play it out search for (gates 477, 501), the next game (gate 557 TC-RV83f and g), real touch.
 // CONTROLS: gates/pairs/jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23.json.
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
@@ -37,7 +43,8 @@ const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\
   const over=['rev-grade-sheet','rev-side-bubble','rev-line-bubble','rev-sheet'].map(k=>[k,document.querySelector('[data-ct="'+k+'"]')]).filter(([,e])=>{if(!e||getComputedStyle(e).visibility==='hidden')return false;const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&q.left<b.right-1&&q.right>b.left+1&&q.top<b.bottom-1&&q.bottom>b.top+1;}).map(([k])=>k);
   const green=[...document.querySelectorAll('svg *')].filter(e=>/^(#5bd16a|rgb\(91, 209, 106\))$/i.test(e.getAttribute('fill')||e.getAttribute('stroke')||'')).length;
   const row=[...document.querySelectorAll('[data-ct="rev-bestline"]')].find(e=>e.getBoundingClientRect().height>0);
-  return {occ:o.join(''),over,green,row:row?(row.innerText||'').replace(/\s+/g,' ').trim():null,go:window.__go,any:window.__any,cards:[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(e=>e.getBoundingClientRect().height>0).every(e=>e.getAttribute('data-state')==='ready'),ply:(document.querySelector('[data-ct="rev-compact"]')||{getAttribute(){return null;}}).getAttribute('data-ply'),t:Math.round(performance.now())};};
+  const cmp=document.querySelector('[data-ct="rev-compact"]');
+  return {eng:cmp?cmp.getAttribute('data-eng'):null,card:!!document.querySelector('[data-ct="rev-line-close"]'),occ:o.join(''),over,green,row:row?(row.innerText||'').replace(/\s+/g,' ').trim():null,go:window.__go,any:window.__any,cards:[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(e=>e.getBoundingClientRect().height>0).every(e=>e.getAttribute('data-state')==='ready'),ply:(document.querySelector('[data-ct="rev-compact"]')||{getAttribute(){return null;}}).getAttribute('data-ply'),t:Math.round(performance.now())};};
 const CELLS={kunal761:{geo:'kunal761'},se:{geo:'se'},side:{geo:'w812h375',realInsets:'0,21,47,47'}};
 L.run(async()=>{
   L.say(PRE[0]==='e1b1'&&states.length===6&&new Set(states).size>=5,'TC-RV76 PRECONDITION the kept line starts with the missed 23.Reb1 and is five legal moves ('+PRE.slice(0,5).join(' ')+')');
@@ -61,6 +68,16 @@ L.run(async()=>{
         // stopped in the middle: played again, and Next while it plays
         await chip.click();await b.page.waitForTimeout(1500);const mid=await rd();await b.page.locator('[aria-label="Next move"]').first().click();await b.settle(900);const n1=await rd();await b.page.locator('[aria-label="Previous move"]').first().click();await b.settle(900);const n2=await rd();
         L.say(mid.occ!==m0.occ&&n1.occ===occ(res.positions[AT+1])&&n2.occ===m0.occ&&n1.green===0&&n2.green===0,P+'TC-RV76d stopped by Next, the game\'s next position is on the board and no arrow is left, there or back at 23.bxc6 ('+n1.green+', '+n2.green+')',{mid:mid.occ!==m0.occ,ply:[n1.ply,n2.ply]});
+        if(cn!=='side'){const more=async(re)=>{await b.tapCt('rev-more',400);await b.tapText(re,{wait:600});},step=async(t,n)=>{for(let i=0;i<n;i++){await b.page.locator('[aria-label="'+t+' move"]').first().click();await b.settle(140);}await b.settle(400);};
+          await R.gradeSheet(b,false);await b.page.waitForFunction(()=>document.querySelectorAll('[data-ct="rev-line-card"][role="button"]').length>=2,null,{timeout:20000}).catch(()=>{});
+          const f=[];for(const re of [/^Show the engine\u2019s line$/,/^Hide the engine\u2019s line$/]){await b.page.locator('[data-ct="rev-line-card"][role="button"]').first().click();await b.settle(250);for(let i=0;i<2;i++){await b.page.locator('[data-ct="rev-line-next"]').first().click();await b.settle(250);}const o=await rd();await more(re);const c=await rd();f.push({moved:o.card&&o.occ!==m0.occ,back:!c.card&&c.occ===m0.occ,eng:c.eng});}
+          L.say(f.length===2&&f.every(x=>x.moved&&x.back)&&f[0].eng==='1'&&f[1].eng==='0',P+'TC-RV76f a best move open, two steps into its line, then the engine\'s line switched on, and once more switched off: each time the card closes and the game\'s own position is on the board ('+f.map(x=>x.moved+'/'+x.back).join(', ')+')',f);
+          const at=await b.page.evaluate(()=>{const A=window.__ctReview.analysis,sl=(a)=>/^(Inaccuracy|Mistake|Blunder)$/.test(a.sel||'')&&a.bestMove&&a.bestSan&&!a.mbril;for(let i=1;i<A.length-1;i++)if(sl(A[i]))for(let j=i+1;j<A.length;j++)if(A[j].bestMove)return [i+1,j+1];return null;});
+          await R.goPly(b,at[0]);await R.gradeSheet(b,true);await b.settle(300);const g0=await rd();await R.gradeTap(b,'rev-best',300);let g1=null;for(let t=0;t<24000;t+=300){g1=await rd();if(g1.occ===g0.occ&&g1.green)break;await b.page.waitForTimeout(300);}
+          await step('Next',at[1]-at[0]);const g2=await rd();await step('Previous',at[1]-at[0]);const g3=await rd();
+          L.say(g0.green===0&&g1.occ===g0.occ&&g1.green>0&&g1.eng==='1'&&+g2.ply===at[1]&&g2.green===0&&g2.eng==='0'&&+g3.ply===at[0]&&g3.green===0&&g3.eng==='0'&&!g3.row,P+'TC-RV76g Best at half move '+at[0]+': its arrow and the engine\'s line stand on that move ('+g1.green+', '+g1.eng+'); at '+at[1]+', which has a better move too, there is neither ('+g2.green+', '+g2.eng+'), nor back at '+at[0]+' ('+g3.green+', '+g3.eng+')',{at,g1:[g1.green,g1.eng],g2:[g2.green,g2.eng],g3:[g3.green,g3.eng,g3.row]});
+          await more(/^Show best move$/);await more(/^Show the engine\u2019s line$/);const h1=await rd();await step('Next',at[1]-at[0]);const h2=await rd();await more(/^Hide best move$/);await more(/^Hide the engine\u2019s line$/);const h3=await rd();
+          L.say(h1.green>0&&h1.eng==='1'&&+h2.ply===at[1]&&h2.green>0&&h2.eng==='1'&&h3.green===0&&h3.eng==='0',P+'TC-RV76h (must still) switched on in More both stay on from half move '+at[0]+' to '+at[1]+' ('+h2.green+', '+h2.eng+') and go when he switches them off ('+h3.green+', '+h3.eng+')',{h1:[h1.green,h1.eng],h2:[h2.green,h2.eng],h3:[h3.green,h3.eng]});}
       }else L.say(!!first&&z.go>m0.go&&z.green===0,P+'TC-RV76e the engine is asked ('+(z.go-m0.go)+' searches), the line plays from 23.Reb1 and no arrow is left',{go:[m0.go,z.go],first:!!first,green:z.green});
     }catch(e){L.say(false,P+'the walk stopped: '+String(e&&e.message||e).slice(0,200));}
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,P+'zero app errors',b.errs.slice(0,3));await b.close();}

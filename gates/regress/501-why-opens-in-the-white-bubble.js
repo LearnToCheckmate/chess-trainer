@@ -9,7 +9,7 @@
 //   larger system text.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. The reviews are recorded; the play-out's words, the engine's line and the best three moves are the app's live engine's, waited for:
 // what they say is not asserted, only where they stand.
-// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..i. US-R311.
+// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..j. US-R311.
 //
 // WHY [batch 18, jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; Kunal's answer A, 'white bubble', on question 274, Wed 23 Dec 2026, from the app audit's A3-12]: Review
 // spoke in two boxes. The best moves' lines (RV39) and sideways Review (RV42) use a white bubble whose tail points at the move; upright, 'why' opened a dark sheet with no tail, two pills in
@@ -23,6 +23,8 @@
 //   g  one white bubble at a time: 'why' with a best move's line open closes that line
 //   h  where there is room (375x667, 360x640, the Home Screen app) both buttons are in view with the first three lines, nothing scrolled
 //   i  sideways the sentence is in its own bubble as before, and this one is not on the screen
+//   j  [the second reader's finding 3, 24 Dec 2026] with it up, the menu, then Look and feel, then Style: it is on none of them, and it is back when they are closed. It lay over Look and feel's
+//      piece sets, none of which took a tap at its middle (375x761 and 320x568)
 // THE INSTRUMENT finds the box by the hooks the sheet had (rev-grade-sheet, rev-why-txt, rev-ask-open), the tail by the pixels under the board's edge and the grounds by computed style, never
 // by a hook the change added (#432). RV61's own lines on the same box are gate 477's.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=54 red=21 scope=trial:f0d5bbe89fd1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23.json, break the-bubble-stands-over-the-board: the bubble's top is 30 points higher, over the board's bottom rank, and its tail points at nothing - red: TC-RV64b, TC-RV64d, TC-RV64f, TC-RV64a; the real code (bundle 91c70d4d9986) 54 of 54 in the same run
@@ -107,6 +109,10 @@ L.run(async()=>{
     let turned=null;try{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false))await b.tapCt('rev-flip',500);else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}await b.settle(600);turned=await rd();}catch(e){L.note(P+String(e).slice(0,140));}
     const u5=turned?await tail(turned):[];if(turned)await st('22.f3 turned',turned);L.say(!!turned&&turned.flip===true&&n1.flip===false&&inFile(turned,u5),P+'TC-RV64f with the board turned the tail is in the '+(turned&&fl(turned))+' file where it stands now ('+JSON.stringify(u5)+')',{flip:turned&&turned.flip,runs:u5});
     // ── one bubble at a time (where the why chip is over the board) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+    if(cn==='kunal761'||cn==='se'){await RV.gradeSheet(b,true);const j0=!!(await rd()).b,on=[];let j1=null;try{
+        for(const [nm,go] of [['the menu',()=>b.tapCt('rev-menu',450)],['Look and feel',()=>b.tapCt('menu-look',500)],['Style',()=>b.tapText(/^Style \u00b7 fonts/,{wait:500})]]){await go();const m=await rd();on.push([nm,!!m.b]);if(nm!=='Style')await st('under '+nm,m);}
+        await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button[aria-label="Close"]')].filter(x=>x.getBoundingClientRect().width>1).pop();if(e)e.click();});await b.settle(500);j1=await rd();}catch(e){L.note(P+'the sheets: '+String(e&&e.message||e).slice(0,160));}
+      L.say(j0&&on.length===3&&on.every(x=>!x[1])&&!!j1&&!!j1.b,P+'TC-RV64j with it up, '+on.map(x=>x[0]+' opens '+(x[1]?'UNDER IT':'clear of it')).join(', ')+'; closed again, it is '+(j1&&j1.b?'back':'NOT back'),{j0,on});}
     if(cn==='kunal761'){await RV.gradeSheet(b,false);let p1=null;try{await b.page.waitForFunction(()=>{const e=[...document.querySelectorAll('[data-ct="rev-lines"]')].find(x=>x.getBoundingClientRect().height>0);return e&&e.getAttribute('data-state')==='ready';},null,{timeout:60000});await b.page.locator('[data-ct="rev-line-card"]').first().click();await b.settle(600);p1=await rd();
         // the line's bubble stands over the pill, how much of it depends on its words: a tap where the pill shows, and its own click where none of it does
         const at=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-chip"]');if(!e)return null;const q=e.getBoundingClientRect();for(let y=q.top+3;y<q.bottom;y+=5)for(let x=q.left+4;x<q.right;x+=8){const h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h)))return {x,y};}e.click();return {covered:true};});
