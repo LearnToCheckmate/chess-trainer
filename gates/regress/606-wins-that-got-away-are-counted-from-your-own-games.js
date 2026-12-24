@@ -21,6 +21,10 @@
 //   TC-DR15l what the engine is asked: a third of the positions of a game where nothing happens, no position twice, and nothing is kept of a game where it did not answer.
 //   TC-DR15m what is kept goes through the store and comes back; one that is not whole is read again.
 //   TC-DR15n which words of a game's text say that the clock ended it.
+//   TC-DR15o when the card stands: from ten such games with three that got away; under that not; while so many games are still to be read that it can come about, its place is kept.
+//   TC-DR15p its words, and what they say where nothing went on the clock, all of it did, or the players he met had fewer than ten such games.
+//   TC-DR15q every number of the card opens its list, and the list holds just the games the number counts.
+//   TC-DR15r what the list says of a game of each kind, every number from White's side, and the half-move its review opens on.
 const L=require('../lib');const E=require('../engine-extract.js');
 console.log('606-wins-that-got-away-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G606_ONLY||'';
@@ -111,6 +115,26 @@ L.run(async()=>{
    const ok=(x)=>E.wholeKeep(x)===x,bad=[{...back,h:back.h.slice(0,5)},{...back,h:[14,'slept',...back.h.slice(2)]},{...back,o:'0'},{h:0,o:0,e:0},null,{...back,e:[26,10,'x']}];
    L.say(ok(back)&&j(back)===j(v)&&ok({n:0,h:0,o:0,e:0})&&bad.every(x=>!ok(x)),'TC-DR15m a reading comes back out of the store as it went in, and one that is cut short, has a word of its own or no length is not taken ('+bad.filter(x=>!ok(x)).length+' of '+bad.length+' refused)',{});
    L.say(j(v).length<200,'TC-DR15m what is kept of a game that got away is '+j(v).length+' letters long (under 200), and of a quiet one '+j((await read('colle','w','draw',false,{})).v).length,{});}
+
+  // ── o, p: the card
+  {const T=(n,d,l,of,read,o)=>Object.assign({n,w:n-d-l,d,l,clock:0,them:{n:0,w:0},of,read:read===undefined?of:read},o||{}),c=E.awayCard;
+   L.say(c(T(10,0,3,20))==='on'&&c(T(10,1,2,20))==='on'&&c(T(9,0,9,20))===''&&c(T(10,0,2,20))===''&&c(T(40,1,1,99))===''&&c(null)==='','TC-DR15o ten such games with three lost, or two lost and one drawn, make a card; nine, or two that got away, do not, however many were won',{});
+   L.say(c(T(4,0,1,30,12))==='reading'&&c(T(10,0,2,30,29))==='reading'&&c(T(4,0,1,30,25))===''&&c(T(0,0,0,9,0))===''&&c(T(12,2,2,30,14))==='on','TC-DR15o while it can still come about the place is kept (4 of the first 12 games, 18 to go); once it cannot (4 of 25, 5 to go) it is not; a player with nine games never sees it; what is there already is shown while the rest is read',{});
+   const t=T(40,2,10,90,90,{clock:3,them:{n:30,w:26}});
+   L.say(E.spotCount(t)==='40 games: 28 won, 2 drawn, 10 lost'&&E.awayClock(t)==='3 of them on the clock'&&E.awaySay(t)==='Games where you were three pawns ahead. You win 70 in 100 of them, the players you meet 87.','TC-DR15p the words: "'+E.spotCount(t)+', '+E.awayClock(t)+'. '+E.awaySay(t)+'" (by hand 28 of 40 is 70, 26 of 30 is 86.7)',{});
+   L.say(E.awayClock(T(40,0,10,90))===''&&E.awayClock(T(40,0,2,90,90,{clock:2}))==='all of them on the clock'&&E.awayClock(T(40,2,1,90,90,{clock:1}))==='on the clock'&&E.awaySay(T(40,2,10,90,90,{them:{n:9,w:9}}))==='Games where you were three pawns ahead. You win 70 in 100 of them.','TC-DR15p nothing on the clock is not mentioned, all of it says so, and nine such games of the players he met are too few to name ("'+E.awaySay(T(40,2,10,90,90,{them:{n:9,w:9}}))+'")',{});}
+
+  // ── q, r: the lists behind the numbers
+  {const at={slip:{12:400,18:380,19:-300},clock:{12:400,29:520},end:{12:400,30:450},won:{12:400},they:{12:-400},gave:{12:-420,17:-420,18:200},mate:{12:400,18:99900,19:-1200}},K=[['r1','w','loss','slip',0],['r2','w','loss','clock',1],['r3','w','draw','end',0],['r4','w','win','won',0],['r5','w','loss','they',0],['r6','w','win','gave',0],['r7','b','loss','slip',0],['r8','w','loss','mate',0],['r9','w','win','quiet',0]];at.quiet={};
+   const rows=K.map((x,i)=>({k:x[0],side:x[1],res:x[2],at:i+1})),W={};for(const [k,s,r,e,t] of K)W[k]=(await read('colle',s,r,!!t,at[e])).v;const t=E.awayTally(rows,W),P=E.wholePicks(t),L1=(p)=>rows.filter(r=>E.wholeIs('wins',p,r,W[r.k])).map(r=>r.k);
+   L.say(P.map(x=>x[1]+' '+x[2]).join(', ')==='All 6, Won 1, Drawn 1, Lost 4, On the clock 1, Theirs 5','TC-DR15q nine made-up games, the numbers that open a list: '+P.map(x=>x[1]+' '+x[2]).join(', ')+' (by hand: his r1 to r4, r7, where the other side threw it away first and he was winning when he gave up, and r8; theirs r1, r5, r6, r7 and r8)',{t});
+   L.say(P.every(([k,,n])=>L1(k).length===n)&&L1('lost').join()==='r1,r2,r7,r8'&&L1('clock').join()==='r2'&&L1('drawn').join()==='r3'&&L1('won').join()==='r4'&&L1('them').join()==='r1,r5,r6,r7,r8','TC-DR15q each list holds the games its number counts: '+P.map(x=>x[1]+' '+L1(x[0]).join(' ')).join('; '),{});
+   L.say(E.wholePicks({n:3,w:3,d:0,l:0,clock:0,them:{n:0,w:0}}).map(x=>x[0]).join()==='all,won'&&!E.wholeIs('wins','all',rows[0],undefined),'TC-DR15q a number that is nothing has no list, and a game not read yet is in none',{});
+   const S=(k,p)=>E.wholeRow('wins',p||'all',rows.find(r=>r.k===k),W[k]);
+   L.say(S('r1').say==='You let it go with 10.Qe2, from +3.8 to -3.0.'&&S('r1').at===19&&S('r2').say==='Your time ran out at +5.2.'&&S('r2').at===30&&S('r3').say==='The game ended at +4.5, with the win still there.'&&S('r3').at===30&&S('r4').say==='Three pawns ahead by move 7.'&&S('r4').at===14,'TC-DR15r one line a game: '+['r1','r2','r3','r4'].map(k=>'"'+S(k).say+'" opens at half-move '+S(k).at).join('; '),{});
+   L.say(S('r8').say==='You let it go with 10.Qe2, from over +10 to under -10.','TC-DR15r a mate, and ten pawns or more, are no number: "'+S('r8').say+'"',{});
+   L.say(S('r6','them').say==='They let it go with 9...Qc7, from -4.2 to +2.0.'&&S('r6','them').at===18&&S('r5','them').say==='They were three pawns ahead by move 7.'&&S('r7').say==='The game ended at -3.0, with the win still there.','TC-DR15r the players he met: "'+S('r6','them').say+'"; "'+S('r5','them').say+'"; and with Black, given up while winning: "'+S('r7').say+'"',{});
+   const say=E.wholeSay('wins',t);L.say(say==='Winning here is three pawns ahead or more for three moves in a row, yours and theirs counted. You won 1 of 6 such games, the players you met 4 of their 5.','TC-DR15r over the list stands what winning means and both counts whole: "'+say+'"',{});}
 
   // ── n: the clock's words
   {const T=(s)=>E.awayTimed('[White "a"]\n[Termination "'+s+'"]\n\n1. e4 e5'),yes=['sam_rivers won on time','Time forfeit','Game drawn by timeout vs insufficient material'],no=['sam_rivers won by resignation','Normal','timeoutking won by checkmate','sam_rivers won - game abandoned','Game drawn by repetition'];
