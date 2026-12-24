@@ -7651,6 +7651,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tactics-idea"]>*,'+U+'[data-ct="tactics-strat-text"]>*{flex:0 0 auto}',
   ct('tactics-head')+'{order:2;margin:7px 0 0!important;font-size:14px}',
   U+'[data-ct="tactics-head"]>span:empty{display:none}',
+  U+':is([data-ct="tactics-board"],[data-ct="fs-board"]) img{transform:scale(1.06)}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it on the same line, so a capture never moves the name */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:12px}',
   U+'[data-pcol="1"]>div:first-child{flex:0 1 auto}',
@@ -7663,7 +7664,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   /* what he reads in a game and in a lesson's folded note */
   ct('lesson-note-line','play-opening')+'{font-size:17px!important}',
   U+'[data-ct="moves-panel"] .scroll>div{font-size:17px!important}',
-  /* a game: its row of buttons 4 in from the board's edges, as every row */
+  /* a game: its row of buttons 4 in from the board's edges, as every row; an online game's too */
+  U+'[data-ct="online-actions"]>button,'+U+'[data-ct="online-over-actions"]>button{min-height:'+R+'!important}',
   ct('play-toolbar')+'{padding-left:'+PAD_GUT+'px;padding-right:'+PAD_GUT+'px;box-sizing:border-box}',
   /* a lesson: its bubble as wide as the board's rows, its moves line readable */
   ct('lesson-bubble-move')+'{font-size:20px!important}',
@@ -8880,7 +8882,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick,tfs]);
   /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
      iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
-  const psz=padU?Math.round(cap/8*1.06) /* LY37: on an upright iPad the pieces are the size they have on every other board (a square, drawn 1.06) */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
+  const psz=padU?Math.floor(cap/8) /* LY37: on an upright iPad the pieces are the size they have on every other board: a square, drawn 1.06 (PAD_UP_CSS), so the square itself does not grow */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
   const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
   useEffect(()=>{
     if(!demo)return;
@@ -9360,7 +9362,7 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
       const n=pageBoard(u.getBoundingClientRect().top+(root?root.scrollTop:0),window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(p=>(p.cap===n.cap&&p.up===n.up)?p:n);};
     fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
     return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
-  const cap=land?LB:pb.cap,sz=cap/8,psz=(!land&&padPage())?Math.round(sz*1.06) /* LY37 */:cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
+  const cap=land?LB:pb.cap,sz=cap/8,psz=(!land&&padPage())?Math.floor(sz) /* LY37 */:cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
   const N=FSTEPS.length,g=S.g||fsGame('8/8/8/8/8/8/8/8');
   const cell=(r,c)=>{const s=rc2sq(r,c),lt=(r+c)%2===0,p=g.board[r][c],hit=S.found.includes(s),wrong=msg&&msg.s===s,ls=S.last&&S.last.includes(s),star=st&&st.k==='go'&&st.to===s&&!p;
     const bg=wrong?'#e05a52':hit?'#52b788':sel===s?'#d8b24a':lt?light:dark;
@@ -22362,7 +22364,7 @@ function AppMain(){
       {mode==='play'&&opponent==='online'&&(()=>{
         const og=onlineGame;
         const _ogLive=!!onlineGame&&(onlineGame.status==='active'||!!onlineGame.result);   /* #550 FMT-B-02: game over gets the live game's tight panel too */   /* #550 BSA-P-01: a live game's panel is tight, so the board gets the height */
-         const card={width:boardPx,maxWidth:_edge?'100vw':'98vw',marginTop:_ogLive?4:10,...(_onUp?{order:2,flexShrink:0,marginBottom:SAFE_B_EXTRA}:null) /* batch 17 ON1: at the foot, after the spare (play-foot), as the other games' button row */,background:'rgba(110,168,254,.08)',border:'1px solid rgba(110,168,254,.28)',borderRadius:14,padding:_ogLive?'8px 10px':'14px 15px',display:'flex',flexDirection:'column',gap:_ogLive?6:10,alignItems:'stretch',...((_onUp&&playFit.tight)?{marginTop:0,padding:'0',border:'none',background:'none',gap:4}:null) /* batch 17 ON1: on a short phone, the step that closes the gaps also drops the card's frame round the one button row (22px), as the other games' rows */};
+         const card={width:boardPx,maxWidth:_edge?'100vw':'98vw',marginTop:_ogLive?4:10,...(_onUp?{order:2,flexShrink:0,marginBottom:SAFE_B_EXTRA}:null) /* batch 17 ON1: at the foot, after the spare (play-foot), as the other games' button row */,background:'rgba(110,168,254,.08)',border:'1px solid rgba(110,168,254,.28)',borderRadius:14,padding:_ogLive?'8px 10px':'14px 15px',display:'flex',flexDirection:'column',gap:_ogLive?6:10,alignItems:'stretch',...((_onUp&&(playFit.tight||padUp))?{marginTop:0,padding:padUp?('0 '+PAD_GUT+'px') /* LY37: no frame round the one row of buttons, 4 in from the board's edges as every row */:'0',border:'none',background:'none',gap:4}:null) /* batch 17 ON1: on a short phone, the step that closes the gaps also drops the card's frame round the one button row (22px), as the other games' rows */};
         const lbl=SEC_LABEL;   /* #550 cg6 FMT-B-08: the lobby's labels are the one section label (they were 14/700/0.5) */
         const _off=!netOn&&<NetOff k="online"/>;   /* WB12 */
         if(!cloudUser)return(<div style={card}>
