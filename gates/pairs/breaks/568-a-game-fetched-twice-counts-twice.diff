@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6672,7 +6672,7 @@
+ const SPOT_SINCE=3;     // under so many games since the practice nothing is said
+ const SPOT_HOLD=90;
+ const spotHeld=(W,now)=>Object.keys(W.s).filter(id=>Math.max(0,...Object.values(W.s[id].p).map(x=>x.t))>now-SPOT_HOLD*864e5);
+-function spotSince(rows,at){const A=[],B=[],seen=new Set();for(const r of rows||[]){if(seen.has(r.k))continue;seen.add(r.k);(r.at>at?A:B).push(r);}const a=spotTally(A),b=spotTally(B);return {...a,before:b,better:a.n>=SPOT_SINCE&&b.n>0&&a.score>b.score};}
++function spotSince(rows,at){const A=[],B=[],seen=new Set();for(const r of rows||[])(r.at>at?A:B).push(r);const a=spotTally(A),b=spotTally(B);return {...a,before:b,better:a.n>=SPOT_SINCE&&b.n>0&&a.score>b.score};}
+ const spotSinceTxt=(x)=>!x||x.n<SPOT_SINCE?'':'Since you practiced: '+x.w+' won'+(x.d?' and '+x.d+' drawn':'')+' of '+x.n;
+ const spotDueTxt=(n)=>n>0?n+' due today':'';   // the words of the mistakes drill's row
+ function spotSay(s){const op=spotShort(s.op),In=(/^1\./.test(op)?' in ':' in the ')+op,n=spotName(s).slice(op.length),t=/^: takes (.+)$/.exec(n);

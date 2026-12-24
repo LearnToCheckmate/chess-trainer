@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17329,7 +17329,7 @@
+   /* DR14: HOME NAMES A NEW TROUBLE SPOT ONCE, in the coach's line and never over the page: at the first opening of Home after it was found (spotTell), until he leaves Home or taps it; the tap opens the
+      page. The last day of his streak goes before it, and where the line has no place (_noCoach) the spot waits. */
+   const [homeSpot,setHomeSpot]=useState(null);
+-  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(homeSpot||_noCoach||streakRisk())return;const K=spotKept();if(!K.f.length)return;const W=spotWork(),x=spotTell(K.f,W,Date.now());if(!x)return;W.said[x.id]=Date.now();spotWorkSave(W);setHomeSpot(x);},[homeScreen,_noCoach,streakDismiss]);
++  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(homeSpot||_noCoach||streakRisk())return;const K=spotKept();if(!K.f.length)return;const W=spotWork(),x=spotTell(K.f,W,Date.now());if(!x)return;setHomeSpot(x);},[homeScreen,_noCoach,streakDismiss]);
+   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachUsed/* AC20 */<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
+   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
+     if(!(mode==='play'&&playSetup&&!homeScreen&&_sw2))return;
