@@ -4335,6 +4335,8 @@ As a player who plays on while a review runs, I get the review I asked for last 
 - When it is done, "Your review is ready" comes for it as for any other. (TC-RV72f, TC-RV72g)
 - That card never comes up under a sheet I have open; it waits until I close the sheet. (TC-RV72p)
 - A game I played here gets a card in Your games, "Played here", when its review did not finish. (TC-RV72h)
+- A review I already have stops nothing: it opens over the one that runs, which goes on under it. Back leads to that one's waiting screen, and when it is done the card "Your review is ready" comes over the review I am reading, which stays until I tap Open the review. (TC-RV72q, TC-RV72r, TC-RV72s, TC-RV72t)
+- When I pick a deeper level in a review that stands over a running one, that one stops, and a note says where it waits: "Your other review waits at move 23 of 79." (TC-RV72u)
 - As the developer, a game in progress that I reviewed at Deep stays at Deep when a move comes in, its new moves are counted in moves, as the list counts them, and they stop being added when I leave it and go on when I am back. (TC-RV72i, TC-RV72j, TC-RV72k, TC-RV72l, TC-RV72m, TC-RV72o)
 ### US-R351 A day streak that has ended is not shown as if I still had it
 *Added in batch 18 (#557, builder seat B13), jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*

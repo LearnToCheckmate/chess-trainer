@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 3dfc1c8d..48da672b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12093,3 +12093,3 @@ function AppMain(){
+@@ -17179,3 +17179,3 @@ function AppMain(){
             the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
--        if(!_quiet&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
-+        if(false&&!_quiet&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
+-        if(!_noEng&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
++        if(false&&!_noEng&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
            const slips=[];for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}
