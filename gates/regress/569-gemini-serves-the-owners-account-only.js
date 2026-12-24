@@ -36,6 +36,7 @@
 // KNOW ITS LIMIT: the Functions emulator is not in this container (no firebase-tools, and a build run may not fetch it), so "the function" here is its own handler called in
 // Node with the three stand-ins - its logic and its order, not Google's runtime. That a real second account is refused by the deployed function is seen the day he deploys
 // it (his steps: claude/agents/sc4/his-steps.md). The camera and the phone's own file sheet are not exercised. What Google keeps is not the app's to read.
+// CONTROL-RECORD: 371839ed 2026-12-24 total=27 red=23 scope=blocks:server,page how=THE TREE BEFORE (c3d44714's functions/index.js 9d0b604cb495 by CT_FN_SRC and its privacy.html 38e28c9cf1e5 by CT_PRIVACY, CT_G569_ONLY=server,page): every refusal of TC-SC4a (each account was answered, counted and sent to Gemini), its one-sentence line, its before-the-request line, its no-callable line and its line on the file's text; both owner lines of TC-SC4b (nobody was asked whose account it is); and the three sentences of TC-SC4c. The load, the signed-out refusal, the owner's own bad request and the page's denominator stay green. The two browser halves have no record yet: their controls are the breaks of gates/pairs/jobs/gemini-serves-the-owners-account-only-2026-12-23.json
 const fs=require('fs'),path=require('path'),Module=require('module');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..');
 const SRC=process.env.CT_FN_SRC||path.join(ROOT,'functions','index.js'),PAGE=process.env.CT_PRIVACY||path.join(ROOT,'privacy.html');
