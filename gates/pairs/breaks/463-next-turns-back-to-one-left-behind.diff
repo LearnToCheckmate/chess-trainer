@@ -1,10 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 02cff164..98998fbf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5059,5 +5059,5 @@
+@@ -8055,7 +8055,7 @@ function pzNextInTier(solved,t){const tier=PZ_TIERS[t];for(let i=tier.start;i<ti
+    (t null): the next puzzle ahead that is not solved; with none ahead, the next puzzle; from the last one nowhere (null - Next is switched off there, as Previous is on the
     first). Next used to turn back to an unsolved puzzle before the one on screen, and go round from the last puzzle to the first, without a word; Previous had been stopped at
     the first since #554 item 117 (his Q27) and #547 item (120), where going round landed a beginner on 890 of 890. */
 -function pzNextFrom(solved,t,idx){const tier=t!=null?PZ_TIERS[t]:null,end=tier?tier.end:PZ.length;if(idx+1>=end)return null;for(let i=idx+1;i<end;i++)if(!solved[PZ[i].id])return i;return idx+1;}
 +function pzNextFrom(solved,t,idx){const tier=t!=null?PZ_TIERS[t]:null,end=tier?tier.end:PZ.length;if(idx+1>=end)return null;for(let i=idx+1;i<end;i++)if(!solved[PZ[i].id])return i;for(let i=tier?tier.start:0;i<idx;i++)if(!solved[PZ[i].id])return i;return idx+1;}
- const pzTotalSolved=solved=>Object.keys(solved).length;
+ const pzTotalSolved=solved=>Object.keys(solved).filter(id=>!/^(t\d+|h\d[cg]\d+)$/.test(id)).length;   /* PZ26: h, a step and a puzzle is a line found on In your head (headKey) */   /* TS11: a practice set's own position (t and its number) is kept solved with the others, and is no puzzle of the Journey's count */
  // ── Lichess puzzle loading (CORS is open, so a deployed static site can fetch directly) ──
+ function uciToMove(game,uci){const fc=FILES.indexOf(uci[0]),fr=8-(+uci[1]),tc=FILES.indexOf(uci[2]),tr=8-(+uci[3]),promo=uci[4];for(const m of getLegal(game)){if(m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc){if(promo){if(m.promo&&m.promo.toLowerCase()===promo.toLowerCase())return m;}else if(!m.promo)return m;}}return null;}

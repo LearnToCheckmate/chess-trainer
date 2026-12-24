@@ -12,7 +12,8 @@
  "build": "never",
  "situations": [
   {
-   "name": "node"
+   "name": "node",
+   "match": "^TC-QA52[a-g] "
   }
  ],
  "breaks": [
