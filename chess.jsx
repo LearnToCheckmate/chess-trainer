@@ -7887,25 +7887,32 @@ function runBestOf(a,b){const A=runBestTidy(a),B=runBestTidy(b);if(!A||!B)return
 // the end in words: task, the line in the box; head and say, the pop-up's; best, his best is this one; practice, the button for the ones he missed ('' where there is none)
 function runEndTxt(r){const b=runBestTidy(r.was),m=r.miss.length,best=r.n>(b?b.n:0);
   return {task:{time:'Time is up',miss:'Three misses',stop:'You stopped',gone:'You left the app'}[r.over]||'',head:r.n+' solved',best,practice:!m?'':m===1?'Practice the one you missed':'Practice the '+m+' you missed',
-    say:best?'Your best so far.'+(b?' It was '+b.n+'.':''):!b?'Try again: the first ones are the easiest.':r.n===b.n?'As many as your best.':'Your best is '+b.n+(b.d?', from '+glDay(b.d+'T12:00:00'):'')+'.'};}
+    say:best?'Your best so far.'+(b?' It was '+b.n+'.':''):!b?'Try again: the first ones are easy.':r.n===b.n?'As many as your best.':'Your best is '+b.n+(b.d?', from '+glDay(b.d+'T12:00:00'):'')+'.'};}
+/* the box over the board by the room it has (w by h): the sizes of its words, its marks and its edges, and whether the task takes one line or two. The longest task ("White to move: find the best move") is
+   19.6 times its size wide in the widest face a phone may draw it in; 13.5 is the smallest it gets on one line. tall: as drawn. big: an iPad's, from 360 wide. low: 320x568, and two lines where the box is
+   narrow (a small phone sideways). row: there is room for one line only (360x512), and all stands beside each other. The heights: each edge y and 1, the task's lines at 1.25, the clock, the names at 1.25 */
+function runForm(w,h,big){
+  const low={k:'low',y:6,x:12,f:15,c:30,n:26,d:15,l:12,g:6,s:14,lines:1};
+  for(const s of [{k:'big',y:12,x:18,f:20,c:48,n:42,d:21,l:15,g:9,s:28,lines:1},{k:'tall',y:10,x:14,f:16,c:39,n:34,d:17,l:12.5,g:7,s:28,lines:1},low,{...low,lines:2}].slice(big&&w>=360?0:1)){
+    const f=s.lines===1?Math.min(s.f,Math.floor((w-2*s.x-2)/19.8*2)/2):s.f;if(f>=13.5&&2*s.y+2+s.lines*f*1.25+s.c+s.l*1.25<=h)return {...s,f};}
+  return {k:'row',y:0,x:10,f:13,c:21,n:21,d:13,l:12,g:3,s:8,lines:2};}
 // PZ25: the end of the plain functions
 /* PZ25, WHAT A RUN DRAWS ON THE PUZZLES SCREEN, as his picture has it: the box over the board (the task; then the clock, the misses and the count, with their names), Skip and Stop under it, and the
    pop-up on the board (the end, or Go on after he has left the app). THE SCREEN UNDER IT STAYS WHOLE: Puzzles' card and its rows of buttons keep their places, unseen (RUN_CSS), and these parts are laid
    over them by their own measure (room), so the board stands where it stands on Puzzles at every size and text size, and no rule of the screen has to know of the run. The box stands 8 above the board, in
-   the room between the top row and it: 108 tall as drawn, less where there is less (80 at 320x568), and one line where there is no more than that (360x512). Sideways it is under the top row, and Skip
+   the room between the top row and it: 108 tall as drawn, less where there is less (80 at 320x568), and one line where there is no more than that (360x512; runForm). Sideways it is under the top row, and Skip
    and Stop are over the buttons' first row. */
 const RUN_CSS='[data-ct="pz-card"],[data-ct="pz-head-room"],[data-ct="pz-bottom"]{visibility:hidden!important}';
 function RunClock({r}){const say=()=>fmtClock(runLeft(r,Date.now()));const [,set]=useState('');useEffect(()=>{if(r.at===null)return;const t=setInterval(()=>set(say()),100);return()=>clearInterval(t);},[r.at,r.left]);return say();}
 function RunBox({r,p,h,w,big}){
-  const thin=h<74,low=!thin&&(h<98||w<236),E=r.over?runEndTxt(r):null,ink=r.at===null&&(r.over||r.wait)?'#aab0b8':'#fff';
-  const S=big?{p:'12px 18px',f:20,c:48,n:42,d:21,l:15,g:9}:low?{p:'6px 12px',f:15,c:30,n:26,d:15,l:12,g:6}:thin?{p:'0 10px',f:13,c:21,n:21,d:13,l:12,g:3}:{p:'10px 14px',f:16,c:39,n:34,d:17,l:12.5,g:7};
+  const S=runForm(w,h,big),thin=S.k==='row',E=r.over?runEndTxt(r):null,ink=r.at===null&&(r.over||r.wait)?'#aab0b8':'#fff';
   const dots=<span data-ct="run-misses" style={{display:'flex',gap:S.g}}>{Array.from({length:RUN_MISS},(_,i)=>i<r.miss.length?(<span key={i} data-miss="1" style={{width:S.d,height:S.d,borderRadius:'50%',background:'#d43e54',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}><svg width={S.d*.46} height={S.d*.46} viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 1.2 8.8 8.8M8.8 1.2 1.2 8.8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"/></svg></span>)
     :(<span key={i} style={{width:S.d,height:S.d,boxSizing:'border-box',borderRadius:'50%',border:'1.6px solid rgba(255,255,255,.5)'}}/>))}</span>;
   const num=(c)=>({fontSize:c,fontWeight:800,lineHeight:1,fontVariantNumeric:'tabular-nums',letterSpacing:0}),lab={fontSize:S.l,lineHeight:1.25,color:'rgba(255,255,255,.8)',whiteSpace:'nowrap'};
   const clock=<span data-ct="run-clock" style={{...num(S.c),color:ink}}><RunClock r={r}/></span>,n=<span data-ct="run-n" style={{...num(S.n),color:'#60de96'}}>{r.n}</span>;
-  return(<div data-ct="run-box" data-id={p.id} data-over={r.over||undefined} role="group" aria-label="3 minutes" style={{width:'100%',height:'100%',boxSizing:'border-box',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:S.p,display:'flex',flexDirection:thin?'row':'column',alignItems:thin?'center':'stretch',justifyContent:'space-between',gap:thin?8:0}}>
-    {thin?clock:null}<div data-ct="run-task" role={E?'status':undefined} style={{fontSize:S.f,fontWeight:800,color:'#fff',lineHeight:thin?1.15:1.25,flex:thin?'1 1 auto':'0 0 auto',minWidth:0,textAlign:thin?'center':undefined}}>{E?E.task:r.wait?'Paused':p.task}</div>
-    {thin?<>{dots}{n}</>:(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto auto',columnGap:low?16:28,alignItems:'center'}}>{clock}<span style={{display:'flex',justifyContent:'center'}}>{dots}</span><span style={{display:'flex',justifyContent:'flex-end'}}>{n}</span><span/><span style={{...lab,textAlign:'center'}}>misses</span><span style={{...lab,textAlign:'right'}}>solved</span></div>)}
+  return(<div data-ct="run-box" data-id={p.id} data-over={r.over||undefined} role="group" aria-label="3 minutes" style={{width:'100%',height:'100%',boxSizing:'border-box',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:S.y+'px '+S.x+'px',display:'flex',flexDirection:thin?'row':'column',alignItems:thin?'center':'stretch',justifyContent:'space-between',gap:thin?S.s:0}}>
+    {thin?clock:null}<div data-ct="run-task" role={E?'status':undefined} style={{fontSize:S.f,fontWeight:800,color:'#fff',lineHeight:thin?1.15:1.25,whiteSpace:S.lines===1?'nowrap':undefined,flex:thin?'1 1 auto':'0 0 auto',minWidth:0,textAlign:thin?'center':undefined}}>{E?E.task:r.wait?'Paused':p.task}</div>
+    {thin?<>{dots}{n}</>:(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto auto',columnGap:S.s,alignItems:'center'}}>{clock}<span style={{display:'flex',justifyContent:'center'}}>{dots}</span><span style={{display:'flex',justifyContent:'flex-end'}}>{n}</span><span/><span style={{...lab,textAlign:'center'}}>misses</span><span style={{...lab,textAlign:'right'}}>solved</span></div>)}
   </div>);}
 /* room() reads the screen: card, row and board are boxes {l,t,w,h} of the window, top and floor what the box over the board may use, low: it stands on the floor. on: what the buttons do; btn: the app's
    own button style */
@@ -7918,7 +7925,7 @@ function RunScreen({r,p,big,room,on,btn}){const ref=useRef(null),[m,setM]=useSta
     <div data-ct="run-row" style={at(m.row,{display:'flex',gap:12,alignItems:'stretch'})}><RowBtn ct="run-skip" label="Skip. It counts as a miss" dis={off} onClick={on.skip} pzw><span style={word}>Skip</span></RowBtn><RowBtn ct="run-stop" label="Stop" dis={off} onClick={on.stop} pzw><span style={word}>Stop</span></RowBtn></div>
     {off&&<div data-ct="run-veil" style={at(m.board,{display:'flex',alignItems:'center',justifyContent:'center'})}><div data-ct="run-pop" role="dialog" aria-label={E?'The end of the run':'The clock stands'} style={{width:Math.min(Math.round(m.board.w*.88),big?380:294),boxSizing:'border-box',background:'#181c22',border:'2px solid var(--ac2)',borderRadius:16,padding:big?22:16,textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)'}}>
       <div data-ct="run-head" role="status" style={{fontSize:big?32:25,fontWeight:800,color:'#fff',lineHeight:1.2}}>{E?E.head:'Paused'}</div>
-      <div data-ct="run-say" style={{fontSize:big?17:14,fontWeight:500,color:E&&E.best?'#60de96':'rgba(255,255,255,.82)',marginTop:4,lineHeight:1.35}}>{E?E.say:'You have '+fmtClock(r.left)+' left. You can go on once.'}</div>
+      <div data-ct="run-say" style={{fontSize:big?17:14,fontWeight:500,color:E&&E.best?'#60de96':'rgba(255,255,255,.82)',marginTop:4,lineHeight:1.35}}>{E?E.say:fmtClock(r.left)+' left. You can go on once.'}</div>
       {E?<><button data-ct="run-again" onClick={on.again} style={b(1)}>Again</button>{E.practice&&<button data-ct="run-practice" onClick={on.practice} style={b(0)}>{E.practice}</button>}</>
         :<><button data-ct="run-go" onClick={on.go} style={b(1)}>Go on</button><button data-ct="run-end" onClick={on.stop} style={b(0)}>Stop</button></>}
     </div></div>}</>}

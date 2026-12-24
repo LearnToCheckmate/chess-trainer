@@ -1,6 +1,6 @@
 {
  "job": "three-minutes-how-many-puzzles-can-you-solve-2026-12-24",
- "about": "PZ25 (#557, batch 18 B27), THE RUN AS PLAIN FUNCTIONS, in node, without a browser or an engine: which puzzles a run draws and how it climbs, that nothing comes twice in a week, that a move after 0:00 is too late, and that of two phones' bests the higher stands. The second file, --page.json, has the screen.",
+ "about": "PZ25 (#557, batch 18 B27), THE RUN AS PLAIN FUNCTIONS, in node, without a browser or an engine: which puzzles a run draws and how it climbs, that nothing comes twice in a week, that a move after 0:00 is too late, that of two phones' bests the higher stands, and that the box over the board holds its words at every size. The second file, --page.json, has the screen.",
  "gate": "gates/regress/612-three-minutes-how-many-puzzles.js",
  "env": {
   "CT_G612_BLOCKS": "n"
@@ -52,6 +52,14 @@
    "name": "the-later-best-wins",
    "patch": "breaks/612-the-later-best-wins.diff",
    "why": "of two phones' bests the one written later stands, also when it is the lower one",
+   "mustFailIn": [
+    "the plain functions"
+   ]
+  },
+  {
+   "name": "the-longest-task-runs-out-of-its-box",
+   "patch": "breaks/612-the-longest-task-runs-out-of-its-box.diff",
+   "why": "the box over the board does not fit its words to its room, so at 320 by 568 the longest task runs out of its box",
    "mustFailIn": [
     "the plain functions"
    ]
