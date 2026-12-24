@@ -6748,7 +6748,7 @@ function pzWon(p){
   const pm=mv.filter(e=>e.promo).find(e=>{let sq=e.to;mv.forEach(x=>{if(x.k>e.k&&x.from===sq)sq=x.to;});return fresh[sq];});   // his new queen, on the board to the end
   const win=!mate&&!pm&&!end&&net>0,main=win?won.find(e=>e.cap===a[0]):null,back=main?gave.find(e=>e.to===main.to&&e.k>=main.k):null,price=!!back&&b.length===1&&V(back.cap)===V(b[0]),one=win&&a.length===1&&(!b.length||price);
   if(!mate&&!pm&&!end&&!win)return null;
-  const nx=mv[1],ft=nx&&nx.cap&&nx.from===first.to?forkTargets(g0,first.d.m):[],fork=ft.length>1&&ft.indexOf(nm(nx.cap))>=0?'forks '+and([...new Set(ft)].map(x=>ft.filter(y=>y===x).length>1?'two '+x+'s':'the '+x)):'';
+  const nx=mv[1],ft=nx&&nx.cap&&nx.from===first.to?forkTargets(g0,first.d.m):[],fork=!ft.length||ft.indexOf(nm(nx.cap))<0?'':ft.length>1?'forks '+and(ft.map(x=>'the '+x)):'forks two '+ft[0]+'s';   // one name: two of a kind
   const thing=(e)=>e.newQ?'new queen':nm(e.cap),paid=price?' for the '+nm(back.cap):'',sum=' That wins '+count(a)+(b.length?' for '+count(b):'')+'.',at=(k)=>(k===n-1&&n>2)?', and in the end ':', and ';
   if(one&&main.k===0&&!mv.some(e=>e.k>0&&e.cap))return S[0]+' wins the '+thing(main)+paid+(chk&&n>1?', with check':'')+'.';
   const does=[first.cap?'takes the '+thing(first):'',first.promo?'makes a '+nm(first.promo):'',fork].filter(Boolean);
@@ -6807,6 +6807,10 @@ function pzHintAt(p,k){
   }catch(e){return PZ_FINISH;}
 }
 
+// 8 ranks as contiguous difficulty slices → always populated, always ramping (PZ_RANK says which puzzle stands in which).
+const _RANKS=[['Novice','🌱'],['Apprentice','♟️'],['Student','♞'],['Adept','♝'],['Skilled','♜'],['Expert','♛'],['Master','👑'],['Grandmaster','🏆']];
+const PZ_TIERS=(()=>{const out=[];let a=0;for(let k=0;k<_RANKS.length;k++){const sl=PZ.filter(p=>PZ_RANK[p.id]===k),b=a+sl.length;out.push({name:_RANKS[k][0],icon:_RANKS[k][1],start:a,end:b,count:sl.length,need:Math.max(1,Math.min(sl.length,10)),ids:sl.map(p=>p.id)});a=b;}return out;})();
+const pzIx=(id)=>PZ.findIndex(p=>p.id===id);   // a puzzle's place in the pack by its own id: the preview cards play certain ones
 /* PZ23, the second half (B3-15): WHAT A LABEL MEANS, one plain line each: under the solved line, and in the white bubble at a tap on the label before the solve, so no line gives a move away. The kinds of
    the Brilliant library keep the line he approved there. PZ_TEACH: the label whose idea stands on another card's name in Tactics; pzLabelOf gives the card's place (tac), or -1. */
 const PZ_LABEL={'Fork':BRIL_KIND_MEANING.fork,'Back-rank mate':BRIL_KIND_MEANING['back-rank'],'Deflection':BRIL_KIND_MEANING.deflection,'Sacrifice':BRIL_KIND_MEANING.sacrifice,'Smothered mate':BRIL_KIND_MEANING['smothered-mate'],
@@ -6830,11 +6834,6 @@ const PZ_LABEL={'Fork':BRIL_KIND_MEANING.fork,'Back-rank mate':BRIL_KIND_MEANING
   'Crushing attack':'The right moves leave you far ahead, in pieces or against their king.','Endgame':'Few pieces are left, so pawns and kings decide the game.'};
 const PZ_TEACH={'Knight fork':'Fork','Attraction':'Decoy'};
 function pzLabelOf(p){const name=p&&!p.mine&&p.motif,say=name&&PZ_LABEL[name];return say?{name,say,tac:p.set?-1:TACTICS.findIndex(t=>t.motif===(PZ_TEACH[name]||name))}:null;}   // in a tactic's practice set he came from its card
-
-// 8 ranks as contiguous difficulty slices → always populated, always ramping (PZ_RANK says which puzzle stands in which).
-const _RANKS=[['Novice','🌱'],['Apprentice','♟️'],['Student','♞'],['Adept','♝'],['Skilled','♜'],['Expert','♛'],['Master','👑'],['Grandmaster','🏆']];
-const PZ_TIERS=(()=>{const out=[];let a=0;for(let k=0;k<_RANKS.length;k++){const sl=PZ.filter(p=>PZ_RANK[p.id]===k),b=a+sl.length;out.push({name:_RANKS[k][0],icon:_RANKS[k][1],start:a,end:b,count:sl.length,need:Math.max(1,Math.min(sl.length,10)),ids:sl.map(p=>p.id)});a=b;}return out;})();
-const pzIx=(id)=>PZ.findIndex(p=>p.id===id);   // a puzzle's place in the pack by its own id: the preview cards play certain ones
 // Endgame & theory lessons. Same shape as openings but each starts from a custom position (fen).
 // Validated every build with python-chess: every fen is a LEGAL position (side-not-to-move is NOT in check), every line is legal from its fen, and mating lines end in checkmate. selectOpening also guards this at load.
 const ENDGAMES=[]; // #311 split; filled by libFill
@@ -9007,6 +9006,10 @@ function GradeSay({m,onClose}){const ref=useRef(null);const [at,setAt]=useState(
    beside it, as his picture draws it; it is about no move, so the bubble has no tail. Its text reads as it was written: the bulb, a space, the words.
    under: it stands under a wrong move's line (the hint he asked for stays readable until he closes it or its move is played). */
 function MvHint({words,under}){return(<div data-ct="mvb-hint" style={{display:'flex',alignItems:'flex-start',gap:7,...(under?{marginTop:6}:null)}}><span style={{flex:'0 0 auto'}}>{'\u{1F4A1} '}</span><span style={{minWidth:0}}>{sanTx(words,true)}</span></div>);}
+/* batch 18 PZ23: WHAT THE PUZZLE'S LABEL MEANS (pzLabelOf), in the same bubble: its name, one plain line and, where a card in Tactics teaches the idea, the way to it. first: it stands alone (his tap on the
+   label before the solve). The way there is a word in the text with the shared 44 tap area; the 12 under it are room for that area inside the box, which scrolls. */
+const PzLabel=({p,onClick,style})=>pzLabelOf(p)?(<button type="button" data-ct="pz-label" className="ct-hit44" aria-label={p.motif+': what it means'} onClick={onClick} style={{...style,margin:0,fontFamily:'inherit',lineHeight:'inherit',textAlign:'left',cursor:'pointer'}}>{p.motif}</button>):(<span style={style}>{p.motif}</span>);   // the label on the task card, as it was drawn; a drill card's is no button
+function PzLabelLine({name,say,tac,first,onLearn}){return(<div data-ct="pz-label-line" style={{marginTop:first?0:6,...(tac>=0?{paddingBottom:12}:null)}}><span style={{fontWeight:800,color:'#0b6478'}}>{name+(/:/.test(name)?'. ':': ')}</span><span>{say}</span>{tac>=0&&(<>{' '}<button type="button" data-ct="pz-learn" className="ct-hit44" aria-label={'Learn more about '+TAC_MANY[tac]+' in Tactics'} onClick={(e)=>{e.stopPropagation();onLearn(tac);}} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:MVB_INK.info,textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>{'Learn more \u203a'}</button></>)}</div>);}
 const TT_MORE_W=68;   /* TS9: also the room a Strategy lesson's folded line keeps for its own. #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
 /* batch 18 TS7 (jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23, idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12: leaving lost the
@@ -9917,6 +9920,7 @@ const navGone=(p)=>/(^|\/)(lesson|play|drill|ana|game|signin)$/.test(p);
 /* the screens he has come through since Home, oldest first (t), once screen p is up. how: 'back' after a press of Back, 'pass' when no tap came between the last
    screen and this one (it was only passed on the way), '' else. v marks a screen he was not on but the arrow of the next one leads to: it stands in where the
    board he came from cannot be shown again. */
+const navSame=(t)=>t.map(e=>e.k?{p:e.p}:e);   // PZ23: k, a board that can be shown again, holds for the one way there
 function navTrail(t,p,how){
   if(p===null)return t.length?[]:t;
   const n=t.length,last=n?t[n-1].p:null,tab=(q)=>q.split('/')[0];if(last===p)return t[n-1].v?t.slice(0,-1).concat({p}):t;
@@ -9924,7 +9928,8 @@ function navTrail(t,p,how){
   if(how)return (o.length===n&&n&&!(how==='back'&&navIn(p,last))?o.slice(0,-1):o).concat({p});   // back somewhere else than expected (a review has finished since): p takes that place
   if(last==='game'&&p==='new')return o.concat({p});                                    // New game opened over a game: the game is on the board under it
   if(n&&tab(last)!==tab(p)){                                                           // from one tab to another
-    while(o.length&&(o[o.length-1].v||navGone(o[o.length-1].p)))o.pop();
+    if(p!=='learn/tactics')o=navSame(o);
+    while(o.length&&(o[o.length-1].v||(navGone(o[o.length-1].p)&&!o[o.length-1].k)))o.pop();
     o=o.filter(e=>tab(e.p)!==tab(p)&&!(p==='game'&&tab(e.p)==='new'));                 // one visit a tab is kept; New game is over once the game is on
     if(!o.length)for(let q=navUpOf(p);q;q=navUpOf(q))o.unshift({p:q,v:1});
   }else if(n&&o.length===n&&!navIn(p,last)&&(navGone(last)||last==='analyze/run'))o.pop();   // a review that has finished: its summary is where the wait was
@@ -13936,6 +13941,14 @@ function AppMain(){
     if(tacSetN(s,t)>=TAC_SETS[t].length){setPzSetFin(true);setPuzMsg('\u{1F389} '+tacSetSay(t,s)+'Here they are again, from the first.');}};
   const tacSetBack=()=>{if(tacFromRef.current)tacFromRef.current.go=true;setPzView('roadmap');setMode('learn');setOpenIdx(null);setLearnGroup('tactics');};
   const tacSetFrom=()=>{const b=tacFromRef.current;if(!b||!b.go)return null;tacFromRef.current=null;return b;};
+  /* batch 18 PZ23: FROM A PUZZLE'S LABEL TO THE CARD THAT TEACHES IT, AND BACK TO THE PUZZLE. Tactics opens at that tactic (tacFromRef, as after a practice set), and its arrow and the browser's Back lead to
+     the puzzle as he left it: tacPzRef keeps which one it was and the board it was on. Once another puzzle or a game has been put up it is no longer that, and Back does what it always did. In the
+     trail of screens the puzzle is marked k, a board that can be shown again (navTrail). */
+  const tacPzRef=useRef(null);
+  const pzLearn=(m)=>{tacPzRef.current={p:curPuz,v:pzView,g:gameRef.current};tacFromRef.current={m,go:true};const v=navRef.current,t=v.trail,n=t.length;if(n&&t[n-1].p==='puzzle/play')v.trail=t.slice(0,-1).concat({p:'puzzle/play',k:1});
+    setMode('learn');setOpenIdx(null);setLearnGroup('tactics');};
+  const tacPzBack=()=>{const b=tacPzRef.current;tacPzRef.current=null;if(!b||!b.p||b.p!==curPuz||b.g!==gameRef.current)return false;setMistakeMode(false);setOpenIdx(null);setPzView(b.v);setMode('puzzle');return true;};
+  const tacBack=()=>{if(!tacPzBack()){setLearnGroup(null);return;}const v=navRef.current,t=v.trail,n=t.length;if(n&&t[n-1].p==='learn/tactics'){v.trail=navSame(t.slice(0,-1));v.back=true;}};
 
   // ── Import + analyze ──
   // Dedicated analysis worker, created lazily on first review and kept warm. Resolves true once Stockfish is ready, false if Workers aren't available (sandbox/preview).
@@ -16003,7 +16016,7 @@ function AppMain(){
              flags/amber-460-drill-solves-stop-earning-puzzle-xp-and-the-daily-bump. Stores written before
              #460 keep their polluted onlineIds rows and their inflated count; deleting a player's recorded
              numbers is not a build default, so there is deliberately no migration here. */
-          if(p.ext){const _prac=pzPractice(p);const _mb=_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+String(p.explain||'').replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?(((p.mine&&pzShownRef.current)?'👁 ':'🎉 ')+_mb):'';   /* HM21 (the orchestrator's word): a card finished after Show move is no win of his, so its line opens with the eye, as Puzzles' does, and not with the party popper */   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
+          if(p.ext){const _prac=pzPractice(p);const _ex=(p.mine?p.explain:pzText(p).explain)||'';/* PZ23 */const _mb=_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+_ex.replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":_ex));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?(((p.mine&&pzShownRef.current)?'👁 ':'🎉 ')+_mb):'';   /* HM21 (the orchestrator's word): a card finished after Show move is no win of his, so its line opens with the eye, as Puzzles' does, and not with the party popper */   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
             /* #475 KEYED ON THE QUEUE INDEX, NOT ON THE CARD ID. The id is 'lichess:mine:<fen>', so two queue
                rows in the SAME position shared one key: antagonist B solved row A and row B then arrived
                already solved, with row A's move on the board and row A's sentence under it. A review batch does
@@ -17483,16 +17496,19 @@ function AppMain(){
   const _pzShut=_pzSaid&&pzBubOff,_pzSayOn=_pzSaid&&!pzBubOff;
   const pzShowSay=(p)=>{let m=null;try{const H=pzHistRef.current;const g=(pzAtRef.current!=null&&H.length)?H[H.length-1].g:game;m=findMoveBySAN(g,p.sol[puzStep]);}catch(e){m=null;}setPzSaySq(m?[m.tr,m.tc]:null);setPzBubOff(false);pzShownUsed.current=null;/* PZ20: shown again */};   /* Show move names the next move: the tail points at the square it goes to */
   const pzSayHint=(h)=>{const m='\u{1F4A1} '+h;setPzHintMsg(m);setPuzMsg(m);setPzSaySq(null);setPzBubOff(false);};   /* PZ13: every Hint button, Puzzles' and the drills' - the hint in the bubble, about no move, in place of whatever it holds */
+  /* PZ23: a tap on the label. Before the solve its line opens in the bubble, about no move, as a hint does; after it the line stands under the solved line, so the tap opens that again */
+  const pzLab=pzLabelOf(curPuz||(pzView==='browse'?PZ[puzIdx]:null));
+  const pzSayLabel=()=>{if(!pzLab)return;if(!puzSolved){setPuzMsg('\u{1F3F7} '+pzLab.name+': '+pzLab.say);setPzSaySq(null);}setPzBubOff(false);};
   const _pzSay=(side)=>{if(!_pzSayOn)return null;
-    const isHint=/^\u{1F4A1}/u.test(puzMsg),under=puzMsg[0]==='\u2717'&&!puzSolved?pzHintMsg:'';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
+    const isLab=/^\u{1F3F7}/u.test(puzMsg),isHint=/^\u{1F4A1}/u.test(puzMsg),under=puzMsg[0]==='\u2717'&&!puzSolved?pzHintMsg:'';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
     const hintWords=(m)=>String(m).replace(/^\u{1F4A1}\s*/u,'');
     const q=(ct)=>()=>{const t=pzTopRef.current;return t?t.querySelector('[data-ct="'+ct+'"]'):null;};
     const line=!!(pzLine&&pzLine.i!=null&&puzSolved);   /* the mate or the brilliant line on the board: the bubble holds the line, its tail at the move on the board */
     const sq=line?(lastMv?[lastMv.tr,lastMv.tc]:null):pzSaySq;
-    const lost=!!(pzOn&&pzOn.lost);const w=isHint?{head:'',body:''}:mvSplit(under?puzMsg.replace(/, or tap \u{1F4A1}\.$/u,'.').replace(/ \(Tap \u{1F4A1} Hint\.\)$/u,''):puzMsg);   /* with the hint under it the line no longer says to tap for one */
-    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);
+    const lost=!!(pzOn&&pzOn.lost);const w=(isHint||isLab)?{head:'',body:''}:mvSplit(under?puzMsg.replace(/, or tap \u{1F4A1}\.$/u,'.').replace(/ \(Tap \u{1F4A1} Hint\.\)$/u,''):puzMsg);   /* with the hint under it the line no longer says to tap for one */
+    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=puzSolved&&!kind&&!line?pzLab:null;
     const _nx=(pzSetFin&&pzSet)?tacSetAfter(pzSolvedMap,pzSet.t):-1;   /* TS11: the finished set's offer */
-    return(<MvBubble key="pz-say" foot={_nx>=0?<TacPractice t={_nx} ct="pz-set-next" onClick={()=>tacSetOpen(_nx)}/>:null} ct="pz-msg" txtCt="pz-msg-text" label={isHint?'Hint':'About the move'} closeLabel={isHint?'Close the hint':'Close'} solo={!line&&!w.body&&!kind&&!under} head={(!line&&w.head)?sanTx(w.head,true):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':(!pzShownFin&&/^(\u2713|\u{1F389})/u.test(puzMsg))?'ok':'info'} onClose={()=>{setPzBubOff(true);setPzHintMsg('');}} side={side} z={60}
+    return(<MvBubble key="pz-say" foot={_nx>=0?<TacPractice t={_nx} ct="pz-set-next" onClick={()=>tacSetOpen(_nx)}/>:null} ct="pz-msg" txtCt="pz-msg-text" label={isHint?'Hint':isLab?'What the label means':'About the move'} closeLabel={isHint?'Close the hint':'Close'} solo={!line&&!w.body&&!kind&&!under&&!lab} head={(!line&&w.head)?sanTx(w.head,true):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':(!pzShownFin&&/^(\u2713|\u{1F389})/u.test(puzMsg))?'ok':'info'} onClose={()=>{setPzBubOff(true);setPzHintMsg('');}} side={side} z={60}
       sq={sq?('abcdefgh'[sq[1]]+(8-sq[0])):undefined}
       sqAt={()=>{const b=boardRef.current;if(!b||!sq)return null;const r=b.getBoundingClientRect(),n=r.width/8;const c=flip?7-sq[1]:sq[1],k=flip?7-sq[0]:sq[0];return {x:r.left+(c+0.5)*n,y:r.top+(k+0.5)*n};}}
       topAt={side?(()=>{const c=card();return c?c.getBoundingClientRect().top:null;}):(()=>{const t=q('pz-toprow')();return t?t.getBoundingClientRect().bottom+2:null;})}
@@ -17504,7 +17520,8 @@ function AppMain(){
           <div data-ct="pz-line-moves" style={{fontWeight:600,color:'#3c3f47'}}>{c.kind==='line'?'The line: ':('Mate in '+c.n+': ')}{ws.flatMap((w1,k)=>[k?' ':'',(<span key={k} data-ct="pz-line-move" data-cur={k===pzLine.i?'1':undefined} ref={(el)=>{/* the move on the board is kept in the bubble's window: only its text scrolls, never the page */if(!el||k!==pzLine.i)return;const bx=el.closest('[data-ct="pz-msg-text"]');if(!bx)return;const r=el.getBoundingClientRect(),z=bx.getBoundingClientRect();if(r.top<z.top)bx.scrollTop-=z.top-r.top;else if(r.bottom>z.bottom)bx.scrollTop+=r.bottom-z.bottom;}} onClick={(e)=>{e.stopPropagation();setPzPlay(false);pzLineGo(k);}} style={{cursor:'pointer',whiteSpace:'nowrap',borderRadius:5,padding:'0 3px',...(k===pzLine.i?{background:'rgba(0,0,0,.14)',color:'#15171c'}:null)}}>{sanTx(w1)}</span>)])}</div>
           {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
         :isHint?(<MvHint words={hintWords(puzMsg)}/>)
-        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}</>)}
+        :isLab?(pzLab&&<PzLabelLine {...pzLab} first onLearn={pzLearn}/>)
+        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}</>)}
     </MvBubble>);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
   /* #554 seat B4: a LAYOUT effect, not a plain one, so the stack is measured after the DOM changes and BEFORE the frame is painted, and the
@@ -18736,7 +18753,7 @@ function AppMain(){
   const navShow=(p)=>{const g=p.split('/')[1]||null;setHomeScreen(p==='coach');    // a screen of another tab again: as a tap on that tab, and the list he was on
     if(p==='coach')setCoachOpen(true);
     else if(navIn(p,'learn')){setMode('learn');setOpenIdx(null);setLearnGroup(g);}
-    else if(p==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}
+    else if(p==='puzzle'||p==='puzzle/play'){if(p==='puzzle/play'){navRef.current.trail=navSame(navRef.current.trail);if(tacPzBack())return;}setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}   // PZ23: play, the puzzle a label was opened from
     else if(navIn(p,'analyze'))setMode('analyze');
     else if(p==='new'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}
     else if(p==='game')setMode('play');};                                      // from New game, which navLeave has just closed over it
@@ -23117,7 +23134,7 @@ function AppMain(){
         <div data-ct="pz-card" style={{width:'100%',background:pzShownFin?'rgba(110,168,254,.12)':puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${pzShownFin?'rgba(110,168,254,.45)':puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:_pzS?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>
           <div ref={pzGoalRef} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:6,...((puzSolved&&_pzS&&pzGoalHRef.current>0)?{minHeight:pzGoalHRef.current,boxSizing:'border-box'}:null) /* #555 B1: 'Solved' keeps the height the prompt had (two lines at a larger text size), so the board does not move up on a solve */}}>{pzShownFin?'\u{1F441} ':(puzSolved&&!_pzS)?(<span style={{color:'#86d99a'}}>{'\u2713 '}</span>):'\u{1F3AF} '}{(puzSolved&&_pzS)?(pzShownFin?'Answer shown':'Solved'):p.goal}</div>{/* #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (1)): on a short phone the card stays (a42) while the verdict shows over the board, and it went on reading the prompt ('White to move: mate in 2') beside 'Solved!' - two boxes telling two states. It says Solved now; same box, so the board does not move */}
           {!_pzS&&<div data-ct="pz-chips" style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-            <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 9px'}}>{p.motif}</span>
+            <PzLabel p={p} onClick={pzSayLabel} style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 9px'}}/>
             <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'rgba(255,255,255,.6)',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.15)',borderRadius:20,padding:'2px 9px'}}>{p.level}</span>
           </div>}
         </div>
@@ -23363,7 +23380,7 @@ function AppMain(){
                   <button data-ct="drill-goal-bubble-close" aria-label="Close the task" onClick={(e)=>{e.stopPropagation();setDrGoalBub(false);}} style={{flex:'0 0 auto',width:44,height:44,margin:'-8px 0 -8px 0',background:'none',border:'none',fontSize:20,color:'#1b1d22',cursor:'pointer'}}>{'\u2715'}</button></div>)}
               </div>);})()}{/* #554 n108: the solved goal line is NOT where the kind's meaning goes - the solved message box floats over it at every phone height (seen in the Desk picture; a text-only check had passed it). The meaning follows the explanation in the box instead. */}{/* #550 gate 77 TC-S07 (Kunal's 60px empty-band rule): on a phone at least 740 tall the BRILLIANT drill takes the same goal reserve as the mistakes drill, so the two drills put the board and the controls in the same place - its one-line goal left an 86px empty band under the controls at 375x761 (588-674) where the mistakes drill leaves 50. Not below 740: there the board is height-bound and the reserve took it from 320 to 302 wide at 320x568 (gate 123 TC-R199c) */}{/* #548 item (160): the MISTAKES drill's goal names the played move and its grade, so it wraps to 2 or 3 lines card by card and the board below moved 9px between cards (162.5 -> 153.5 -> 162.5). Three lines are reserved below 380px wide and two above it - measured, the longest goal (no `played`, an inaccuracy with exd8=Q+) is 2 lines at 390, 414 and 440, so reserving 3 there would cost the board 9-20px for nothing; the brilliancy goal is one line and reserves nothing. */}
             {(p.motif||p.level||_solvedBefore)&&(<div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-              {p.motif&&(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'#cfe0ff',background:'rgba(110,168,254,.16)',border:'1px solid rgba(110,168,254,.3)',borderRadius:20,padding:'2px 9px'}}>{p.motif}</span>)}
+              {p.motif&&<PzLabel p={p} onClick={pzSayLabel} style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'#cfe0ff',background:'rgba(110,168,254,.16)',border:'1px solid rgba(110,168,254,.3)',borderRadius:20,padding:'2px 9px'}}/>}
               {p.level&&(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'rgba(255,255,255,.6)',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.15)',borderRadius:20,padding:'2px 9px'}}>{p.level}{p.rating?(' · '+p.rating):''}</span>)}
               {_solvedBefore&&(<span data-ct="pz-solved-before" style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'#86d99a',background:'rgba(123,216,143,.13)',border:'1px solid rgba(123,216,143,.35)',borderRadius:20,padding:'2px 9px'}}>✓ solved before</span>)}
             </div>)}
@@ -23567,8 +23584,8 @@ function AppMain(){
           </div>
         ):(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(
           <div style={tacRail?{position:'fixed',left:_safeX('left',Math.max(3,_tacPad)) /* batch 18 TS11: the board stands 3 inside the left strip, where the boards of Puzzles, the drill, a lesson, Review and a game stand sideways. It stood at the strip (47 on his phone, theirs 50), so it jumped 3 to the right when a practice set opened from its example. The column gives the 3. Gate 543 TC-TS11q */,top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
-            {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
-            {learnGroup==='first'?<FirstSteps light={TH.light} dark={TH.dark} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={fsBack} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onDone={firstDone} onItalian={()=>fsLeave(true)} onSkip={(fsNew()&&!recCap)?()=>fsLeave(false):null}/>:learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} guest={!!recCap} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid} onPractice={tacSetOpen} takeBack={tacSetFrom} onTurn={(n)=>bumpDaily('puz','strat'+n)/* batch 18 TS12: a Strategy turn finished for the first time is one of the day's puzzles */}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+            {wide&&!tacRail&&<button onClick={()=>learnGroup==='tactics'?tacBack():setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
+            {learnGroup==='first'?<FirstSteps light={TH.light} dark={TH.dark} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={fsBack} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onDone={firstDone} onItalian={()=>fsLeave(true)} onSkip={(fsNew()&&!recCap)?()=>fsLeave(false):null}/>:learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} guest={!!recCap} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:tacBack} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid} onPractice={tacSetOpen} takeBack={tacSetFrom} onTurn={(n)=>bumpDaily('puz','strat'+n)/* batch 18 TS12: a Strategy turn finished for the first time is one of the day's puzzles */}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
         ):learnGroup==='train'?((()=>{
           const trainable=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});

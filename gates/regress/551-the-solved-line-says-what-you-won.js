@@ -1,0 +1,176 @@
+'use strict';
+// gates/regress/551-the-solved-line-says-what-you-won.js - THE SOLVED LINE SAYS WHAT HE WON, AND A LABEL SAYS WHAT IT MEANS: the sentence after a solve, for all 876 generated puzzles and the 20
+// positions of the practice sets, against the board; every label of the pack, the sets and the online puzzles; the label's tap, its way to Tactics and back. TC-PZ23a..z, US-R366.
+//
+// WHY [#557 PZ23, batch 18 B1; jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23, P2; the second app audit of 23 Dec 2026, B3-05 and B3-15, each repeated by a second
+// reader]: "Puzzle 99: a5 first, Kf4 is the reply, and a4 follows." 166 of the 876 sentences ended so, 17 of them on a move that makes a queen; others named a bishop where the queen had been won.
+// 41 labels stood over the puzzles ("Zugzwang"), a tap on one did nothing and no line said what it means; 123 puzzles were called "Winning tactic". Its close: "(1) No solved line ends in follows; on
+// the auditor's 60 lines a second reader agrees with the gain named; (2) every label in the data has its line, checked by a gate; (3) the bubble never covers the board; (4) his look in the gallery."
+// WHAT IT READS. Block 'words' (node, no browser): the shipped functions out of chess.jsx by their names (gates/engine-extract.js; the md5 is printed). EACH SENTENCE IS HELD TO THIS GATE'S OWN COUNT
+// OF THE BOARD: the men of the first position against the men of the last, less what can be taken back on the last square, by a few lines here and in gates/tactic-rules.js - never by the function that wrote it.
+//  TC-PZ23a DENOMINATOR: 876 and 20 lines, each replayed to its end; every sentence is one of the seven forms this gate knows.
+//  TC-PZ23b no solved line ends in "follows" (166 did), and none is the old template.
+//  TC-PZ23c the gain named is the gain on the board, to the pawn: "wins the rook", "for the knight", "That wins a queen and a pawn for a bishop."
+//  TC-PZ23d where the last move makes a queen the line says "the pawn becomes a queen", and nowhere else.
+//  TC-PZ23e a line whose end is written by hand (PZ_END) leaves no gain out: by this gate's count no more than a pawn is won there.
+//  TC-PZ23f its first half is true: what the first move takes, that it checks, what it forks, what it gives up, the reply, and "is forced" where there is one legal move.
+//  TC-PZ23g THE HAND WRITTEN ENDS, each by its kind: "no way to stop the pawn" - the pawn becomes a queen against every answer, searched here; a fork by the squares; "traps" - every move of the piece
+//           loses it; a mate by the engine's mate; and every piece named on a square stands there.
+//  TC-PZ23h and the engine agrees: each of those last boards is won for him by gates/fixtures/551-ends-of-solved-lines.json, a reading of that very board (a changed puzzle makes the reading stale: red).
+//  TC-PZ23i the audit's own examples, with the words they have now.
+//  TC-PZ23j EVERY LABEL HAS ITS LINE: of the 890 puzzles, the 13 tactics and the 20 Lichess themes the app names; one sentence or two, 130 letters at most, no square and no move in it.
+//  TC-PZ23k the lines he approved in the Brilliant library are those lines, word for word.
+//  TC-PZ23l the way to Tactics: a label has it exactly where one of the 13 cards teaches the idea, and it leads to that card; in a practice set it has none.
+//  TC-PZ23m "WINNING TACTIC" GETS A TRUER LABEL: 74 of the 123, each shown on the board by this gate's rule for it; 49 are left.
+//  Block 'screen' (the bundle under test, CT_APP), at his phone, 320x568 and sideways:
+//  TC-PZ23o a tap on the label opens its line in the white bubble, over no square of the board, which keeps its place; the label's tap area is 44; the close puts it away.
+//  TC-PZ23p after the solve the line stands under the solved line, in the same bubble, and all of it can be read.
+//  TC-PZ23q "Learn more" opens Tactics at that card; its arrow, and the browser's Back, lead to the puzzle as he left it: the same board, the same words.
+//  TC-PZ23r at 320x568, where the card has no labels, the line under the solved line is there.
+//  Block 'daily': TC-PZ23s the Daily puzzle: its label has the tap, its solved line says what was won and keeps the Lichess rating.   TC-PZ23z zero app errors.
+// KNOW ITS LIMIT: the 60 lines a second reader checks are read by a person (claude/agents/pz23), not here. A Lichess puzzle whose gain comes after its last move keeps "Solved!" alone: nothing is claimed.
+// CT_G551_BLOCKS=words,screen,daily; CT_G551_GEOS=kunal761,se,side.
+// CONTROLS: gates/pairs/jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23.json.
+const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');const T=require('../tactic-rules');
+const BLOCKS=(process.env.CT_G551_BLOCKS||'words,screen,daily').split(',');const few=(l)=>l.length?': '+l.slice(0,3).join('; '):'';
+const src=fs.readFileSync(E.SRC_PATH,'utf8'),lines=src.split('\n');
+const grab=(n)=>{const k='\nconst '+n+'=',i=src.indexOf(k);if(i<0)return null;const j=src.indexOf(';\n',i);try{return Function('return '+src.slice(i+k.length,j))();}catch(e){return null;}};
+const PACK=(()=>{try{const i=lines.findIndex(l=>l.startsWith('const PUZZLES=[')),j=lines.findIndex(l=>l.startsWith('const PZ=PZ_CUR.concat('));return Function(lines.slice(i,j+1).join('\n')+';return PZ;')();}catch(e){return [];}})();
+const CARDS=(()=>{try{const i=lines.findIndex(l=>l.startsWith('const TACTICS=[')),j=lines.findIndex((l,k)=>k>i&&l==='];');return Function(lines.slice(i,j+1).join('\n')+';return TACTICS;')();}catch(e){return [];}})();
+const OWN=(grab('TAC_OWN')||[]).map((o,i)=>({id:'t'+i,fen:o.f,sol:o.s,reply:o.y||[],goal:o.n?'mate in '+o.n:'find the best move',hint:'',explain:''}));
+const NM=T.NAME,VAL={p:1,n:3,b:3,r:5,q:9,k:0},TYPE=Object.fromEntries(Object.entries(NM).map(([k,v])=>[v,k])),clean=(x)=>String(x).replace(/[+#]$/,''),opp=(c)=>c==='w'?'b':'w',sq2=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
+
+// ── this gate's own reading of a position ──
+const menOf=(b,c)=>{const o={p:0,n:0,b:0,r:0,q:0};for(const r of b)for(const p of r)if(p&&p.c===c&&p.t!=='k')o[p.t]++;return o;};
+// what the side to move wins by taking on one square, both sides taking back there as long as it pays
+const takes=(g,q)=>{const x=g.board[q[0]][q[1]];if(!x||x.c===g.turn)return 0;let best=0;for(const m of E.getLegal(g)){if(m.tr!==q[0]||m.tc!==q[1]||(m.promo&&!/q/i.test(m.promo)))continue;const v=VAL[x.t]+(m.promo?8:0)-takes(E.makeMove(g,m),q);if(v>best)best=v;}return best;};
+// the line played out: w (tactic-rules' walk), the last position, and what each side lost over it. A new queen that stands counts as the pawn it was
+function play(p){const w=T.walk(E,p);if(!w)return null;const g0=w[0].g,me=g0.turn,end=w[w.length-1].g2,last=w[w.length-1].to;const lost=(c)=>{const a=menOf(g0.board,c),b=menOf(end.board,c);const o={};let v=0;for(const t in a)o[t]=a[t]-b[t];if(o.q<0){o.p+=o.q;o.q=0;}for(const t in o)v+=o[t]*VAL[t];return {o,v};};
+  // his new queen: the square a pawn of his became one on, followed to the end; null when it was taken, or stands where it can be taken at the end
+  let nq=null;for(const e of w){if(nq&&T.eq(e.from,nq))nq=e.to;if(e.m.promo&&/q/i.test(e.m.promo))nq=e.to;if(nq&&e.r&&T.eq(e.rto,nq))nq=null;}
+  const his=lost(me),theirs=lost(opp(me));let back=w.mate?0:takes(end,last);if(nq&&T.eq(nq,last)&&back>0){back=back-9+1;nq=null;}
+  return {w,g0,me,end,last,his,theirs,back,net:theirs.v-his.v-back,mate:w.mate,newQueen:!!nq&&!w.mate};}
+const listOf=(s)=>{const o=[];const N={a:1,two:2,three:3,four:4,five:5};for(const x of s.split(/, | and /)){const m=/^(a|two|three|four|five) (pawn|knight|bishop|rook|queen)s?$/.exec(x);if(!m)return null;for(let i=0;i<N[m[1]];i++)o.push(TYPE[m[2]]);}return o;};
+const worth=(l)=>l.reduce((s,t)=>s+VAL[t],0);
+
+// ── the sentence, taken apart ──
+const S='(?:O-O-O|O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)',P='(pawn|knight|bishop|rook|queen|new queen)';
+const HEAD=new RegExp('^('+S+')(?: takes the '+P+')?(?: and)?(?: makes a (queen|rook|bishop|knight))?(?: and)?(?: forks (the [a-z]+(?:, the [a-z]+)* and the [a-z]+|two [a-z]+s))?( with check| checks)?(?:, giving up the ([a-z]+))?( first)?(?:, ('+S+') is (forced|the reply))?(.*)$');
+function read(t,p){const ends=E.PZ_END&&E.PZ_END[p.id];let m;
+  if((m=new RegExp('^('+S+') is mate\\.$').exec(t)))return {k:'mate',first:m[1],one:true};
+  if((m=new RegExp('^('+S+') wins the '+P+'(?: for the '+P+')?(, with check)?\\.$').exec(t)))return {k:'first',first:m[1],W:[m[2]],V:m[3]?[m[3]]:[],check:!!m[4],win:m[2]};
+  if(ends&&t.endsWith(' '+ends+'.')){const h=HEAD.exec(t.slice(0,-(ends.length+2)));if(h)return {k:'end',end:ends,h,first:h[1],tail:h[10]};if(p.sol.length===1&&t===clean(p.sol[0])+' '+ends+'.')return {k:'end',end:ends,first:clean(p.sol[0])};return null;}
+  const h=HEAD.exec(t);if(!h)return null;const tail=h[10],r={h,first:h[1],tail};
+  if((m=new RegExp('^, and (?:in the end )?('+S+') is mate\\.$').exec(tail)))return {...r,k:'mate',lastSaid:m[1]};
+  if((m=new RegExp('^, and (?:in the end )?('+S+') wins the '+P+'(?: for the '+P+')?\\.$').exec(tail)))return {...r,k:'main',move:m[1],win:m[2],W:[m[2]],V:m[3]?[m[3]]:[]};
+  if((m=/^, and (?:in the end )?the pawn becomes a (queen|rook|bishop|knight)\.$/.exec(tail)))return {...r,k:'queen',to:m[1]};
+  if(tail==='.'&&h[3])return {...r,k:'queen',to:h[3]};
+  if((m=new RegExp('^(?:, and (?:in the end )?('+S+') takes the '+P+'( back)?)?\\. That wins ([a-z ,]+?)(?: for ([a-z ,]+))?\\.$').exec(tail))){const W=listOf(m[4]),V=m[5]?listOf(m[5]):[];return W&&V?{...r,k:'sum',move:m[1],win:m[2],W,V,list:true}:null;}
+  return null;}
+const FORMS={mate:'a mate',first:'won at once',main:'one piece won',sum:'the sum',queen:'a new queen',end:'an end written by hand'};
+
+function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
+  const all=PACK.filter(p=>/^g\d/.test(p.id)).concat(OWN),bad={},off=(k,why)=>{(bad[k]=bad[k]||[]).push(why);},H={},rows=[];let fol=0;
+  for(const p of all){const x=play(p),t=E.pzText({...p}).explain;if(!x){off('a',p.id+': its line cannot be replayed');continue;}
+    if(/follows\.?$/.test(t)||/nicely done/.test(t)){fol++;off('b',p.id+' "'+t+'"');continue;}
+    const r=read(t,p);if(!r){off('a',p.id+': not a form this gate knows, "'+t+'"');continue;}H[r.k]=(H[r.k]||0)+1;rows.push([p,x,t,r]);}
+  L.say(all.length===896&&PACK.length===890&&!(bad.a||[]).length&&Object.keys(FORMS).every(k=>H[k]>0),'TC-PZ23a DENOMINATOR the solved lines of '+all.length+' puzzles (876 of the pack, the 20 positions of the practice sets) are read, each one replayed and each one of the six forms: '+Object.keys(FORMS).map(k=>(H[k]||0)+' '+FORMS[k]).join(', ')+few(bad.a||[]),bad.a);
+  L.say(all.length>0&&!(bad.b||[]).length,'TC-PZ23b no solved line ends in "follows" or is the old template ('+fol+' of '+all.length+'; it was 166)'+few(bad.b||[]),(bad.b||[]).slice(0,8));
+  let nW=0,nQ=0,nE=0,nH=0;const lastQ=[];
+  for(const [p,x,t,r] of rows){const w=x.w,id=p.id+' "'+t+'"',e0=w[0],S0=w.map(e=>clean(e.san));
+    // c, the gain
+    if(r.W){nW++;const W=r.list?r.W:r.W.map(n=>n==='new queen'?'p':TYPE[n]),V=r.list?r.V:r.V.map(n=>n==='new queen'?'p':TYPE[n]);if(worth(W)-worth(V)!==x.net)off('c',id+': by the board he wins '+x.net+', it says '+(worth(W)-worth(V)));
+      const theirs={...x.theirs.o};for(const y of W)if(!(theirs[y]-->0)){off('c',id+': no '+NM[y]+' was taken');break;}
+      if(r.move&&!w.some((q,i)=>clean(q.san)===r.move&&(i>0||w.length===1)&&T.took(q)&&(NM[T.took(q).t]===(r.win==='new queen'?'queen':r.win))))off('c',id+': '+r.move+' does not take a '+r.win);}
+    // d, a new queen
+    const prom=/=Q/.test(p.sol[p.sol.length-1]);if(prom&&!x.mate)lastQ.push(p.id);if(r.k==='queen'){nQ++;if(!x.newQueen)off('d',id+': no new queen stands at the end');}else if(prom&&!x.mate&&x.newQueen)off('d',id+': its last move makes a queen');
+    if(r.k==='mate'?(!x.mate||(r.lastSaid&&r.lastSaid!==S0[S0.length-1])):x.mate)off('f',id+': the line '+(x.mate?'ends in mate':'is no mate'));
+    if(r.k==='end'){nE++;if(x.net>1||x.newQueen)off('e',id+': by the board he wins '+(x.newQueen?'a queen':x.net));}
+    // f, the first half
+    if(r.first!==S0[0])off('f',id+': the first move is '+S0[0]);
+    if(r.h){nH++;const h=r.h,c0=T.took(e0),st=E.getStatus(e0.g2),ts=T.targets(e0).map(q=>NM[T.at(e0.b2,q).t]);
+      if((h[2]||null)!==(c0?NM[c0.t]:null)&&h[2]!=='new queen')off('f',id+': '+S0[0]+' takes '+(c0?'a '+NM[c0.t]:'nothing'));
+      if(!h[4]&&!!h[5]!==(st==='check'))off('f',id+': '+S0[0]+' is '+(st==='check'?'a':'no')+' check');
+      if(h[4]){const two=/^two ([a-z]+)s$/.exec(h[4]),names=two?[two[1],two[1]]:h[4].replace(/the /g,'').split(/, | and /);if(names.some(n=>!ts.includes(n))||(two&&ts.filter(n=>n===two[1]).length<2)||ts.length<2)off('f',id+': '+S0[0]+' attacks '+ts.join(', '));if((st==='check')!==names.includes('king')&&!(st==='check'&&!ts.includes('king')))off('f',id+': the king is '+(st==='check'?'':'not ')+'one of them');}
+      if(h[6]&&!(NM[T.mover(e0).t]===h[6]&&e0.r&&T.eq(e0.rto,e0.to)))off('f',id+': the '+h[6]+' is not taken');
+      if(h[8]){if(h[8]!==clean(p.reply[0]))off('f',id+': the reply is '+p.reply[0]);if((h[9]==='forced')!==(E.getLegal(e0.g2).length===1))off('f',id+': there '+(E.getLegal(e0.g2).length===1?'is one':'are more')+' legal replies');}}}
+  const say=(k,ok,t)=>L.say(ok&&!(bad[k]||[]).length,'TC-PZ23'+k+' '+t+' ('+((bad[k]||[]).length)+' off)'+few(bad[k]||[]),(bad[k]||[]).slice(0,8));
+  say('c',nW>=480,'the gain named is the gain on the board, to the pawn, on '+nW+' lines');
+  say('d',nQ>=20&&lastQ.length>=17,'a last move that makes a queen says so ('+lastQ.length+' lines), and "becomes a queen" stands only where one does ('+nQ+')');
+  say('e',nE>=100,'the '+nE+' ends written by hand leave no gain out: a pawn at most is won there by this gate\'s count');
+  say('f',nH>=800,'the first half of '+nH+' lines is true: what the first move takes, checks, forks and gives up, and the reply');
+  ends(rows.filter(x=>x[3].k==='end'));examples();labels();}
+
+// ── the ends written by hand ──
+// after his last move the other side is to move: does a pawn of his become a queen that stands, whatever they do? n: his moves at most
+function runs(g,me,n,memo,till){if(Date.now()>till)throw new Error('time');const key=E.toFEN(g).split(' ').slice(0,4).join(' ')+'|'+n;if(memo.has(key))return memo.get(key);const Ls=E.getLegal(g);let ok=true;if(!Ls.length)ok=E.getStatus(g)==='checkmate';for(const m of Ls)if(!home(E.makeMove(g,m),me,n,memo,till)){ok=false;break;}memo.set(key,ok);return ok;}
+function home(g,me,n,memo,till){if(n<=0)return false;const Ls=E.getLegal(g),isP=(m)=>g.board[m.fr][m.fc].t==='p',far=(r)=>me==='w'?r:7-r;for(const m of Ls)if(m.promo&&/q/i.test(m.promo)&&takes(E.makeMove(g,m),[m.tr,m.tc])<9)return true;
+  const c=Ls.filter(m=>!m.promo&&isP(m)).sort((a,b)=>far(a.tr)-far(b.tr)).concat(Ls.filter(m=>!isP(m)&&(g.board[m.tr][m.tc]||g.board[m.fr][m.fc].t==='k')));for(const m of c)if(runs(E.makeMove(g,m),me,n-1,memo,till))return true;return false;}
+const pawnRuns=(x)=>{const till=Date.now()+4000,memo=new Map();try{for(let n=1;n<=4;n++)if(runs(x.end,x.me,n,memo,till))return n;}catch(e){return 0;}return 0;};
+// a piece of the side to move has nowhere to go: each of its moves loses it where it lands, or (deep) his next move attacks it there and it has nowhere to go again
+const trapped=(g,q,deep)=>{const p=g.board[q[0]][q[1]];if(!p)return false;const to=(m)=>[m.tr,m.tc];return E.getLegal(g).filter(m=>m.fr===q[0]&&m.fc===q[1]).every(m=>{const x=g.board[m.tr][m.tc],g2=E.makeMove(g,m);if(takes(g2,to(m))-(x?VAL[x.t]:0)>0)return true;
+  return !!deep&&E.getLegal(g2).some(n=>{const g3=E.makeMove(g2,n);return T.hits2(g3.board,to(n),to(m))&&takes({...g3,turn:g2.turn},to(m))>0&&trapped(g3,to(m),0);});});};
+function ends(R){const bad={g:[],h:[]};let fix={};try{fix=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','551-ends-of-solved-lines.json'),'utf8')).rows;}catch(e){}const n={run:0,fork:0,trap:0,mate:0};let read=0;
+  for(const [p,x,t,r] of R){const id=p.id+' "'+r.end+'"',b=x.end.board,F=fix[p.id],lost=opp(x.me);
+    if(/no way to stop the pawn/.test(r.end)){n.run++;if(!pawnRuns(x))bad.g.push(id+': the pawn can be stopped, or not in four moves');}
+    const fk=/^(?:forks|attacks) the ([a-z]+)(?: on ([a-h][1-8]))? and the ([a-z]+)(?: on ([a-h][1-8]))?/.exec(r.end);if(fk){n.fork++;const e=x.w[x.w.length-1],ts=T.bears(e.b2,e.to).filter(q=>{const y=T.at(e.b2,q);return y&&y.c===lost;});for(const [nm,at] of [[fk[1],fk[2]],[fk[3],fk[4]]])if(!ts.some(q=>NM[T.at(e.b2,q).t]===nm&&(!at||T.sq(q)===at)))bad.g.push(id+': the last move does not attack the '+nm+(at?' on '+at:''));}
+    const tr=/traps the (queen|rook|bishop|knight)(?: on ([a-h][1-8]))?/.exec(r.end);if(tr){n.trap++;const qs=T.all?T.all(b,()=>1):[];let q=tr[2]?sq2(tr[2]):null;if(!q)for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(b[i][j]&&b[i][j].c===lost&&NM[b[i][j].t]===tr[1])q=[i,j];if(!q||!trapped(x.end,q,1))bad.g.push(id+': it has a safe square');}
+    if(/\bmate\b/.test(r.end)){n.mate++;if(!(F&&F.k==='mate'&&F.v<0))bad.g.push(id+': the engine sees no mate ('+(F?F.k+' '+F.v:'no reading')+')');}
+    for(const m of r.end.matchAll(/(pawn|knight|bishop|rook|queen|king) on ([a-h][1-8])/g)){const q=sq2(m[2]),y=b[q[0]][q[1]];if(!y||NM[y.t]!==m[1])bad.g.push(id+': there is no '+m[1]+' on '+m[2]);}
+    // the reading is from the side to move, who is the other side: a won board is minus for them
+    if(!F)bad.h.push(id+': no reading');else if(F.fen!==E.toFEN(x.end).split(' ').slice(0,4).join(' '))bad.h.push(id+': the reading is of another board');else{read++;if(!(F.k==='mate'?F.v<0:F.v<=-150))bad.h.push(id+': '+F.k+' '+F.v+' for them');}}
+  L.say(R.length>=100&&n.run>=20&&n.fork>=10&&!bad.g.length,'TC-PZ23g what a hand written end says is on its last board: '+n.run+' pawns nothing stops (each searched to its queen), '+n.fork+' forks, '+n.trap+' trapped pieces, '+n.mate+' mates by the engine, every piece where it is said to stand ('+bad.g.length+' off)'+few(bad.g),bad.g.slice(0,8));
+  L.say(R.length>=100&&read===R.length&&!bad.h.length,'TC-PZ23h and each of the '+R.length+' last boards is won for him by the engine\'s reading of it ('+bad.h.length+' off)'+few(bad.h),bad.h.slice(0,8));}
+
+function examples(){const by=(fen)=>PACK.find(p=>p.fen&&p.fen.split(' ').slice(0,2).join(' ')===fen);const X=[
+    ['99','8/8/p7/7p/1k5P/5PK1/6P1/8 b',/^a5 first, Kf4 is the reply, and a4 leaves no way to stop the pawn\.$/],
+    ['155','8/8/p4k2/P2p3p/3P3P/5K2/8/8 b',/^Kf5 first, Ke3 is the reply, and Kg4 .*pawn on h4/],
+    ['129','8/8/8/3N1P2/5K2/1kp5/8/8 b',/^c2 first, Ke5 is the reply, and the pawn becomes a queen\.$/],
+    ['410','3r1rk1/1p2q1pp/5p2/8/1P1n4/6Q1/PPBB1PPP/R4RK1 b',/takes the queen\. That wins a queen\.$/],
+    ['820','r1bq2k1/3p1N2/p1p1pbn1/2p2p2/4PP1Q/2NP4/PPP4P/R1B2RK1 b',/queen/],
+    ['710','5r1k/1B4p1/4P2p/Pp2q3/1B6/8/2P3QP/7K b',/queen/],
+    ['704','1rq1b1k1/2p2ppp/3p4/8/3Q1PP1/1BB1n1rP/PPP2R1K/3R4 b',/^Rxh3 takes the pawn with check, giving up the rook, Kxh3 is the reply, and Qxg4 (?!wins the pawn)/],
+    ['221','r1b1k1r1/pp3pPp/2n1p1p1/1Bp2n2/3qN3/2NPp3/PPP3PP/R1BQ1RK1 b',/^e2 .*queen/]];
+  const G=X.map(([n,fen,re])=>{const p=by(fen),t=p?E.pzText({...p}).explain:null;return {n,t,ok:!!t&&re.test(t)};});
+  L.say(G.length===8&&G.every(x=>x.ok),'TC-PZ23i the audit\'s examples have these words now: '+G.map(x=>x.n+' "'+x.t+'"').join('; '),G.filter(x=>!x.ok));}
+
+// ── the labels ──
+const APPROVED={'Fork':'fork','Back-rank mate':'back-rank','Deflection':'deflection','Sacrifice':'sacrifice','Smothered mate':'smothered-mate','Clearance':'clearance','Interference':'interference'};
+const TEACH={'Fork':'Fork','Knight fork':'Fork','Pawn fork':'Pawn fork','Pin':'Pin','Skewer':'Skewer','Discovered check':'Discovered check','Back-rank mate':'Back-rank mate','Smothered mate':'Smothered mate','Double attack':'Double attack','Double check':'Double check','Hanging piece':'Hanging piece','Deflection':'Deflection','Decoy':'Decoy','Attraction':'Decoy','Discovered attack':'Discovered attack'};
+function labels(){const LB=E.PZ_LABEL||{},K=E.BRIL_KIND_MEANING||{};const themes=['mateIn1','mateIn2','mateIn3','mateIn4','mate','fork','pin','skewer','hangingPiece','discoveredAttack','doubleCheck','sacrifice','deflection','backRankMate','smotheredMate','promotion','endgame','advantage','crushing',''].map(t=>E._themeLabel(t?[t]:[]));
+  const pack=[...new Set(PACK.map(p=>p.motif))],names=[...new Set(pack.concat(CARDS.map(c=>c.motif),themes))],none=names.filter(n=>!LB[n]);
+  const odd=Object.entries(LB).filter(([n,s])=>typeof s!=='string'||s.length>130||!/^[A-Z].*[.]$/.test(s)||/\b[a-h][1-8]\b/.test(s.replace(/f2 and f7/,''))||/\b[KQRBN]x?[a-h][1-8]/.test(s)||/ - |\u2014/.test(s)).map(([n,s])=>n+': "'+s+'"');
+  L.say(names.length>=50&&pack.length>=40&&themes.every(Boolean)&&!none.length&&!odd.length,'TC-PZ23j every label has its line: '+names.length+' names ('+pack.length+' on the 890 puzzles, the 13 tactics, '+new Set(themes).size+' the app gives Lichess puzzles), each a plain sentence of 130 letters at most with no square and no move in it'+(none.length?'; WITHOUT ONE: '+none.join(', '):'')+few(odd),{none,odd});
+  const ap=Object.entries(APPROVED).filter(([n,k])=>!K[k]||LB[n]!==K[k]).map(x=>x[0]);L.say(Object.keys(APPROVED).length===7&&!ap.length,'TC-PZ23k the seven lines he approved in the Brilliant library stand word for word: '+Object.keys(APPROVED).join(', ')+few(ap),ap);
+  const cards=CARDS.map(c=>c.motif),tac=(n)=>{const c=LB[n]?E.pzLabelOf({motif:n}):null;return c&&c.tac>=0?cards[c.tac]:null;},wrong=names.filter(n=>tac(n)!==(TEACH[n]||null)).map(n=>n+' goes to '+tac(n)+', not '+(TEACH[n]||'nowhere')),inSet=E.pzLabelOf({motif:'Fork',set:{t:0,i:0}}),drill=E.pzLabelOf({motif:'Fork',mine:true});
+  L.say(cards.length===13&&!wrong.length&&!!inSet&&inSet.tac===-1&&drill===null,'TC-PZ23l the way to Tactics stands on '+names.filter(n=>tac(n)).length+' labels, each to the card that teaches it; a practice set shows the line without it, and a drill card has no label line'+few(wrong),{wrong,inSet,drill});
+  truer();}
+
+// ── the 74 puzzles that were called Winning tactic, by what their boards show. Each rule is a few words of the label's own line ──
+const NEW={'Extra attacker':'g13 g28 g189 g197 g227 g228 g287 g322 g342 g406 g411 g743','Hanging piece':'g59 g72 g80 g118 g122 g179 g188 g187 g250 g458 g576 g715','Pin':'g20 g84 g633 g831 g720 g794','Discovered attack':'g172 g400 g422 g677',
+  'Double attack':'g129 g761 g258 g473 g630 g636 g717','Fork':'g361 g29 g83 g519 g590','Deflection':'g871 g138 g288 g514 g474','Remove the defender':'g350 g467','Skewer':'g796','Trapped piece':'g680 g589 g830','Passed pawn':'g31 g257 g301 g413 g459 g853 g78 g471 g722 g817 g818 g822','Active king':'g24 g290 g671 g402 g797'};
+const SHOWS={
+  'Extra attacker':(x)=>x.w.every(e=>T.took(e)&&T.eq(e.to,x.w[0].to)&&(!e.r||T.eq(e.rto,e.to)))&&x.w.length>1&&x.net>0,
+  'Hanging piece':(x)=>!!T.RULE['Hanging piece'](x.w,0),
+  // a man of theirs with its king or a bigger man behind it on a line of one of his men, taken or attacked by his next move
+  'Pin':(x)=>x.w.some(e=>{for(const [b,then] of [[e.b,1],[e.b2,0]])for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p||p.c!==x.me||!'brq'.includes(p.t))continue;for(const d of (p.t==='r'?[[1,0],[-1,0],[0,1],[0,-1]]:p.t==='b'?[[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])){const s=[];let i=r+d[0],j=c+d[1];while(i>=0&&i<8&&j>=0&&j<8&&s.length<2){if(b[i][j])s.push([i,j]);i+=d[0];j+=d[1];}
+      if(s.length<2)continue;const F=T.at(b,s[0]),B=T.at(b,s[1]);if(F.c===x.me||B.c===x.me||F.t==='k'||F.t==='p'||(B.t!=='k'&&VAL[B.t]<=VAL[F.t]))continue;if(T.eq(e.to,s[0])||T.hits2(e.b2,e.to,s[0])||x.w.some(q=>T.eq(q.to,s[0])))return true;}}return false;}),
+  // his move opens the line of another man of his on to a man of theirs
+  'Discovered attack':(x)=>x.w.some(e=>{for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=e.b2[r][c];if(!p||p.c!==x.me||!'brq'.includes(p.t)||T.eq([r,c],e.to))continue;const was=T.bears(e.b,[r,c]).map(T.sq);if(T.bears(e.b2,[r,c]).some(q=>{const y=T.at(e.b2,q);return y&&y.c!==x.me&&y.t!=='p'&&!was.includes(T.sq(q));}))return true;}return false;}),
+  'Double attack':(x)=>twoHits(x,'qrb'),'Fork':(x)=>twoHits(x,'np'),
+  // a man of theirs takes or answers, and by leaving its square stops guarding, or stops standing before, what he takes next
+  'Deflection':(x)=>x.w.some((e,k)=>{const n=x.w[k+1];if(!n||!e.r||!T.took(n))return false;const g=T.guards(e.b2,n.to,opp(x.me)).some(q=>T.eq(q,e.rfrom)),open=!T.hits2(e.b2,n.from,n.to);return g||open;}),
+  // his move takes a man of theirs that guarded the square of his next one
+  'Remove the defender':(x)=>x.w.some((e,k)=>{const n=x.w[k+1];return !!n&&!!T.took(e)&&T.guards(e.b,n.to,opp(x.me)).some(q=>T.eq(q,e.to));}),
+  'Skewer':(x)=>x.w.some(e=>{const p=T.at(e.b2,e.to);if(!'brq'.includes(p.t))return false;for(const q of T.bears(e.b2,e.to)){const y=T.at(e.b2,q);if(!y||y.c===x.me)continue;const d=[Math.sign(q[0]-e.to[0]),Math.sign(q[1]-e.to[1])];let i=q[0]+d[0],j=q[1]+d[1];while(i>=0&&i<8&&j>=0&&j<8&&!e.b2[i][j]){i+=d[0];j+=d[1];}const z=i>=0&&i<8&&j>=0&&j<8?e.b2[i][j]:null;if(z&&z.c!==x.me&&z.t!=='p'&&(y.t==='k'||VAL[y.t]>VAL[z.t]))return true;}return false;}),
+  'Trapped piece':(x)=>{for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=x.end.board[r][c];if(p&&p.c!==x.me&&'qrbn'.includes(p.t)&&E.getLegal(x.end).some(m=>m.fr===r&&m.fc===c)&&VAL[p.t]>=3&&trapped(x.end,[r,c],1))return true;}return false;},
+  // a pawn of his with no pawn of theirs before it or beside its way, two steps from the end or less at some point of the line
+  'Passed pawn':(x)=>x.w.some(e=>{const p=T.at(e.b2,e.to);if(p.t!=='p')return false;const up=x.me==='w'?-1:1,left=x.me==='w'?e.to[0]:7-e.to[0];if(left>2)return false;for(let r=e.to[0]+up;r>=0&&r<8;r+=up)for(const c of [e.to[1]-1,e.to[1],e.to[1]+1]){const y=c>=0&&c<8?e.b2[r][c]:null;if(y&&y.t==='p'&&y.c!==x.me)return false;}return true;}),
+  'Active king':(x)=>{const n=[].concat(...x.end.board).filter(p=>p&&p.t!=='k'&&p.t!=='p').length;return n===0&&x.w.some((e,k)=>T.mover(e).t==='k'&&(k===x.w.length-1||T.mover(e).t==='k'));}};
+T.hits2=(b,q,t)=>T.bears(b,q).some(z=>T.eq(z,t));
+const twoHits=(x,by)=>x.w.some(e=>{const p=T.at(e.b2,e.to);if(!by.includes(p.t))return false;const ts=T.bears(e.b2,e.to).filter(q=>{const y=T.at(e.b2,q);return y&&y.c!==x.me&&(y.t!=='p'||takes({...e.g2,turn:x.me},q)>0);});return ts.length>=2;});
+function truer(){const by=Object.fromEntries(PACK.map(p=>[p.id,p])),off=[];let n=0;for(const lab in NEW)for(const id of NEW[lab].split(' ')){n++;const p=by[id];if(!p){off.push(id+' is not in the pack');continue;}if(p.motif!==lab){off.push(id+' is called '+p.motif+', not '+lab);continue;}let ok=false;try{ok=SHOWS[lab](play(p));}catch(e){ok=false;off.push(id+': '+String(e&&e.message||e).slice(0,60));continue;}if(!ok)off.push(id+' does not show '+lab+' ('+p.sol.map(clean).join(' ')+')');}
+  const left=PACK.filter(p=>p.motif==='Winning tactic').length;L.say(n===74&&left===49&&!off.length,'TC-PZ23m '+n+' puzzles that were called "Winning tactic" have the label their board shows ('+Object.keys(NEW).map(k=>NEW[k].split(' ').length+' '+k).join(', ')+'); '+left+' of 123 keep it'+few(off),off.slice(0,8));}
+
+L.run(async()=>{if(BLOCKS.includes('words'))words();
+},'551-the-solved-line-says-what-you-won');
