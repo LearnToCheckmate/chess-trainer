@@ -4158,13 +4158,27 @@ function revStaleSay(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[
     if(best&&s*a.evalBefore>=3){const mt=af&&af.mate&&af.mate.side===m&&af.line&&af.line.sans&&String(af.line.sans[0]||'').replace(/[+#]$/,'')===String(a.bestSan).replace(/[+#]$/,'')?af.mate.n:0;
       miss=', and '+best+(mt===1?' was mate':mt>0&&mt<=FX_MATE_SAY_MAX?(' was mate in '+fxN(mt)):s*a.evalBefore>=90?' was a forced mate':' was winning');}
     return 'Drawn by stalemate: '+nm+' left '+who+' no legal move'+miss+'.';}catch(e){return '';}}
+/* #557 RV84 (batch 18, B12; jobs/coachs-take-reads-the-part-of-the-game-off-the-board-2026-12-23, the second app audit's finding B1-11): THE PART OF THE GAME IS READ OFF THE
+   BOARD. The take counted moves - up to 8 the opening, up to 25 the middlegame, the rest the endgame - so it said "endgame" of an attack with queens, rooks and bishops on, and
+   "middlegame" of a rook and bishop ending that began at move 14. Now the board says it, at the move each slip was made:
+     the endgame     six pieces or fewer besides kings and pawns, both sides together (queens off alone is not it: nine other pieces may still be on);
+     the opening     at least eleven of those fourteen pieces still on, and BOTH sides still bringing pieces out: each has a knight or a bishop on its first square, or its king still
+                     on its own, and between them at least three of these (two sides that have castled with one bishop each at home are past it);
+     the middlegame  the rest.
+   A part that is over does not come back: a pawn that queens makes no middlegame of an ending, and a knight that goes home no opening. A game from a set-up position (RV74) is read
+   the same way from its first board, whatever its move numbers say. boardPart reads one board; revParts the game, one entry for the board each move was made on. Pure: gate 564. */
+const PART_NAME=['the opening','the middlegame','the endgame'];
+function boardPart(pos){let big=0;const u={w:0,b:0};try{const B=pos.board;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=B[r][c];if(!q||q.t==='p')continue;const first=r===(q.c==='w'?7:0);
+      if(q.t==='k'){if(first&&c===4)u[q.c]++;continue;}big++;if(first&&((q.t==='n'&&(c===1||c===6))||(q.t==='b'&&(c===2||c===5))))u[q.c]++;}}catch(e){return 1;}
+  return big<=6?2:(big>=11&&u.w>=1&&u.b>=1&&u.w+u.b>=3)?0:1;}
+function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map(p=>{at=Math.max(at,boardPart(p));return at;});}
 /* Coach's take, the words (the summary's first sentence, upright and sideways). Pure, so gate 444 reads the sentences of whole games in node. */
 function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return '';const S=rv.summary||{},uc=S.userColor;
   const _R=rv.headers&&rv.headers.Result,_ended=String((rv.headers&&rv.headers.CTEnded)||''),_youLost=!!uc&&((_R==='1-0'&&uc==='b')||(_R==='0-1'&&uc==='w'));   // #549 item (49)
   const mine=(i)=>{const mc=revMover(rv,i);return uc?mc===uc:true;};
-  /* RV74 (RW11): a game from a set-up position is counted from that position's own move, and by the men on the board where the count cannot say it (a photo of an ending starts at move 1): 42.d5 of a game set up at move 41 was 'in the opening' */
-  const pb=revBase(rv),p0=(rv.positions||[])[0],setUp=!!p0&&toFEN(p0).split(' ')[0]!==START_PLACEMENT;
-  const part=(i)=>{const k=i+pb;if(setUp){let men=0,big=0;for(const row of (rv.positions[i]||p0).board)for(const q of row)if(q){men++;if(q.t!=='p'&&q.t!=='k')big++;}if(big<=6)return 2;if(k<16&&men<28)return 1;}return k<16?0:k<50?1:2;};
+  /* RV84: the part each slip fell in is read off the board it was made on (revParts, above). RV74 (RW11) had mended the count of moves for a game from a set-up position, where
+     42.d5 of a game set up at move 41 was 'in the opening'; the board says that too, and its cases stand (gate 535, TC-RV74e) */
+  const _P=revParts(rv),part=(i)=>_P[i]==null?1:_P[i];
   let op=0,mid=0,end=0,blun=0;
   an.forEach((a,i)=>{if(!mine(i))return;const L=a.cls&&a.cls.label;const bad=(L==='Blunder'||L==='Mistake');if(L==='Blunder')blun++;
     if(bad){const w=part(i);if(w===0)op++;else if(w===1)mid++;else end++;}});
@@ -4175,10 +4189,14 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
   const psan=(i)=>{const p=rv.plies&&rv.plies[i];return (p&&(p.san||p))||('ply '+(i+1));};
   const stale=revStaleSay(rv,uc);let msg;
   if(!phases.length){msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the game never left the opening book.':(uc?(_youLost?(/ resigned$/.test(_ended)&&/^You /.test(_ended)?'You resigned, yet none of your moves was graded a mistake or a blunder: the position may still have held. Step through it below before resigning next time.':'No mistakes or blunders on your side, but the game was still lost.' /* batch 13, q9: it went on to point at a list of key moments under it, which the summary does not show - there is no such list; the bubble under it points at the counts */):(_selN>0?('No move of yours is labelled a mistake or a blunder, but '+(_selN===1?'one':_selN)+' cost enough to go into Practice your mistakes. Try '+(_selN===1?'it':'them')+' there.'):'A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.')):'A clean game on both sides.');}   /* #550 item (57), Kunal's reword-coach (11 Oct): the labels say clean, the practice list (sel) does not - say both, SHOW FIRST */   /* #549 item (49): a game you lost - resigned above all - is not 'a clean game' */   /* #547 item (108): 'clean' is a verdict on graded moves, and there were none */
-  else{const ph=phases[0][0];msg=(uc?'Most of your trouble came in ':'Most trouble came in ')+ph+'.';
+  else{/* RV84: a part is named where two thirds or more of the slips fell in it. Spread over the game, none is named: 'most' of seven and five is no help */
+    const _tot=op+mid+end,ph=phases[0][1]*3>=_tot*2?phases[0][0]:'',_pI=PART_NAME.indexOf(ph);msg=ph?((uc?'Most of your trouble came in ':'Most trouble came in ')+ph+'.'):'';
     const tI=revToughI(rv,uc);if(tI>=0&&!(stale&&tI===rv.plies.length-1)){const _cw=coachWorst(rv,tI,uc),_l=(an[tI]&&an[tI].loss)||0;   /* batch 13, HEX-R-07: the move with its number, and what the board proves it lost */
       /* RV53: a size in pawns says something up to 8 (a mate is scored as 15); past that the reason says it, unless the move decided the game */
-      msg+=' The toughest moment was '+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}
+      /* RV84: the words that follow agree with the part named. A toughest moment from another part than the one named says which: 'came earlier, in the opening: 7...Ne5' */
+      const _tp=part(tI),_where=(ph&&_tp!==_pI)?(' came '+(_tp<_pI?'earlier':'later')+', in '+PART_NAME[_tp]+': '):' was ';
+      msg+=(msg?' ':'')+'The toughest moment'+_where+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}
+    if(!msg)msg=uc?'Your mistakes were spread over the game.':'The mistakes were spread over the game.';
     if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
   if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
   if(stale)msg=stale+' '+msg;
