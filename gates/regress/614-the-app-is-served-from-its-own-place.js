@@ -40,6 +40,11 @@
 //  TC-WB15r the steps page and the 404 page fit the phone.
 //  TC-WB15s zero app errors.
 // CT_G614_ONLY=<blocks> runs some of node, app, move, pages. CT_SW=<path>, CT_G614_STEPS=<path>, CT_G614_HOST=<folder>: another worker, steps page, host folder for the node block (the controls).
+// CONTROL-RECORD: b6a392e6 2026-12-24 total=54 red=5 scope=env:CT_G614_ONLY=node,CT_SW=sw.js@614-the-worker-keeps-what-was-sent-on how=the break the-worker-keeps-what-was-sent-on (sw.js keeps an answer the host has sent on as it came): TC-WB15g twice - the second opening does not open, nor anything with no connection - and h twice, and a (sw.js has another size than the list says). The real tree 54 of 54 (77970058)
+// CONTROL-RECORD: 77970058 2026-12-24 total=54 red=5 scope=env:CT_G614_ONLY=node,CT_G614_HOST=host@614-our-remarks-go-along how=the break our-remarks-go-along (host/strip.js leaves a page's remarks in): TC-WB15c and d, and a, f and j with them
+// CONTROL-RECORD: 77970058 2026-12-24 total=54 red=1 scope=env:CT_G614_ONLY=node,CT_G614_HOST=host@614-a-file-nobody-has-looked-at-gets-in how=the break a-file-nobody-has-looked-at-gets-in (host/build.js does not stop at a file that is not on the list): TC-WB15b red alone
+// CONTROL-RECORD: 77970058 2026-12-24 total=54 red=2 scope=env:CT_G614_ONLY=node,CT_G614_HOST=host@614-a-header-parts-the-two-windows how=the break a-header-parts-the-two-windows (_headers sends Cross-Origin-Opener-Policy): TC-WB15e, and a (the size of _headers)
+// CONTROL-RECORD: b6a392e6 2026-12-24 total=54 red=1 scope=env:CT_G614_ONLY=node,CT_G614_STEPS=host/steps.html@614-the-project-is-closed-before-the-small-one-is-there how=the break the-project-is-closed-before-the-small-one-is-there (steps 7 and 8 of his page change places): TC-WB15l red alone. The page blocks (app, move, pages) have no control yet: nothing of them has run
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
 const L=require('../lib'),A=require('../app-settings'),H=require('../drive/place'),SWD=require('../drive/worker'),MS=require('../drive/moved-store');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=(process.env.CT_G614_ONLY||'').split(',').filter(Boolean),want=(k)=>!ONLY.length||ONLY.includes(k),GEOS=(process.env.CT_G614_GEOS||'kunal761,se').split(',');
