@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2fd97c79..a0a3f625 100644
+index dca25f6b..5803041e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8382,3 +8382,3 @@ function moveOpen(done){const to=moveOrigin(MOVE.to);if(_moveOn)window.removeEve
+@@ -8564,3 +8564,3 @@ function moveOpen(done){const to=moveOrigin(MOVE.to);if(_moveOn)window.removeEve
    _moveSent=0;_moveT=movePack();_moveW=window.open(MOVE.to+'#move','_blank');if(!_moveW){_moveT.catch(()=>{});return false;}
 -  _moveOn=(e)=>{if(e.source!==_moveW||e.origin!==to||!e.data)return;if(e.data.ct==='move-ready'){if(Date.now()-_moveSent<3000)return;_moveSent=Date.now();/* the page there asks until it has it: one answer is on its way */_moveT.then(text=>{_moveW.postMessage({ct:'move',text},to);}).catch(()=>{});}else if(e.data.ct==='move-done'){if(e.data.ok)moveSay({at:Date.now()});done(!!e.data.ok);}};
 +  _moveOn=(e)=>{if(e.source!==_moveW||e.origin!==to||!e.data)return;if(e.data.ct==='move-ready'){if(Date.now()-_moveSent<3000)return;_moveSent=Date.now();/* the page there asks until it has it: one answer is on its way */_moveT.then(text=>{_moveW.postMessage({ct:'move',text},to);}).catch(()=>{});}else if(e.data.ct==='move-done'){if(e.data.ok){Object.keys(moveKeys()).forEach(k=>localStorage.removeItem(k));moveSay({at:Date.now()});}done(!!e.data.ok);}};

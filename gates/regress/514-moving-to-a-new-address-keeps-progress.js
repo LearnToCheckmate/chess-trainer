@@ -39,6 +39,7 @@
 //  TC-WB4s [node] two lists of followed accounts that add up to more than eight: eight stay, his own among them (the cut is told his answers, AC18), the one put out is named for
 //          the line under Add games (RV70, ct_acctout), its games do not come and the ones here go; a name that waited at either address is kept unless it is on the list again; and
 //          an account he took off himself is not named.
+// CONTROL-RECORD: 8a4659c9 2026-12-24 total=11 red=3 scope=env:CT_G514_ONLY=J,CT_SRC=chess.jsx@8f58b57c how=WB4's join as it stood before it followed AC18 and RV70 (#557, seat B12; chess.jsx md5 dab0ece7a90d, read through CT_SRC by gates/engine-extract.js): three of TC-WB4s red - his own account put out by the count, the one put out named nowhere, a waiting name lost; o, p, q, r and the fourth s line green there. The pairs file's four breaks that reach the join each redden one line of block J (tried in node, 24 Dec). The browser blocks have no control yet: nothing of them has run
 // CT_G514_ONLY=<letters> runs some blocks: S the settings and J the join (both in node: with only these no page is opened and no bundle read), N today's app, T the tap, V a second
 //   visit, B the broken ones, F the file, G the three sizes. CT_SRC=<path> runs block J against another chess.jsx (the control). CT_G514_GEOS names block G's sizes.
 const fs=require('fs'),path=require('path'),os=require('os'),http=require('http');const L=require('../lib');const A=require('../app-settings');const E=require('../engine-extract.js');
