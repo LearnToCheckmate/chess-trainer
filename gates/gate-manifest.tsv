@@ -514,3 +514,4 @@
 559-one-name-for-one-thing-and-words-a-newcomer-knows.js	required	557	2026-12-24	build__1797783639411	gates/regress/559-one-name-for-one-thing-and-words-a-newcomer-knows.js - ONE NAME FOR ON	HM21: gate 559 (one name for one thing)
 599-the-next-player-on-a-shared-phone-starts-with-his-own.js	required	557	2026-12-24	build__1797783639411	gates/regress/599-the-next-player-on-a-shared-phone-starts-with-his-own.js - ON A SHARED	AC20 and AC14: gates 599 and 512
 576-a-side-line-says-what-it-is-before-it-plays.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; a less	LS37: gate 576 (a side line says what it is before it plays)
+555-the-reason-for-a-slip-says-what-it-cost.js	required	557	2026-12-24	build__1797783639411	GEOMETRY: none. The sentences do not depend on the screen; this gate has no browser in i	RV81: gate 555 (the reason for a slip is true and says what it cost)
