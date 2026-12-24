@@ -57,7 +57,7 @@ const rd=(b)=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')
 // and kunal761. MEASURED before it was written (trial 6b1f1c5560e7): at x1.25 the scaler reached 40 (Play) and 98..112 (Review) elements and the text
 // height grew 18-26%, and the board's top and width and the six-button row did not move a pixel (Review at kunal761: top 225.5 -> 226). So:
 //   TC-R430e the board is the same width and at the same top (within 1px) at x1.25 as at x1 - the larger text neither trims it nor pushes it down;
-//   TC-R430f the control row under the board is whole: the six buttons, each at least 44 tall, on one line, inside the screen's width, at or below the
+//   TC-R430f the control row under the board is whole: its six buttons (Review's seven at 360 wide and up, since LY20), each at least 44 tall, on one line, inside the screen's width, at or below the
 //            board's bottom and at or above the floor (the tab bar, else the viewport's foot), and at the same place as at x1;
 // plus gate 241's own (a)..(d) at each launch. TC-R429's PRECONDITION here asks only that the text grew (these boards are not sized from text).
 // CT_G241_ONLY applies (on 'play <geo>' / 'review <geo>'); CT_G241_PR_ONLY=1 runs this block alone.
@@ -83,10 +83,12 @@ async function blockPR(){
         L.say(m1.sh<=m1.ch+1&&m2.sh<=m2.ch+1,'TC-R430d '+tag+': the screen needs no scrolling - #root holds its content ('+m2.sh+' of '+m2.ch+')',{m1,m2});
         if(S>1&&base.m)L.say(Math.abs(m2.w-base.m.w)<=1&&Math.abs(m2.top-base.m.top)<=1,'TC-R430e '+tag+': the larger text neither trims nor moves the board - '+m2.w+' wide at '+m2.top+' against '+base.m.w+' at '+base.m.top+' at x1',{x1:base.m,now:m2});
       }
-      if(r1&&r1.length===6&&m2){
-        const oneLine=r1.every(x=>Math.abs(x.t-r1[0].t)<=1),tall=r1.every(x=>x.h>=44-0.5),inW=r1.every(x=>x.l>=-0.5&&x.r<=m2.iw+0.5),below=r1.every(x=>x.t>=m2.bottom-0.5),above=r1.every(x=>x.b<=m2.floor+0.5);
-        const same=S===1||!base.r||(base.r.length===6&&r1.every((x,i)=>Math.abs(x.t-base.r[i].t)<=1&&Math.abs(x.l-base.r[i].l)<=1));
-        L.say(oneLine&&tall&&inW&&below&&above&&same,'TC-R430f '+tag+': the board is never trimmed below its controls - its six buttons ('+r1.map(x=>x.n).join(', ')+') are whole, on one line at '+r1[0].t+', 44 tall, inside the width, under the board ('+m2.bottom+') and above the '+m2.floorIs+' ('+m2.floor+')'+(S>1?', where they were at x1':''),{oneLine,tall,inW,below,above,same,row:r1});
+      /* ASKED AT EVERY LAUNCH [batch 18 QA49, B17; B21 found it in QA51]: this line stood behind "if the row has six buttons", and since LY20 Review's row has seven at 360 wide and up, so at 375x667 and on his
+         phone, at both text sizes, it was left out without a word and nothing was red. It holds the row to its own number, and a row or a board that cannot be read is this line's red, with the reason in it */
+      {const row=r1||[],n=row.length,read=!!m2&&n===_nRow;
+        const oneLine=read&&row.every(x=>Math.abs(x.t-row[0].t)<=1),tall=read&&row.every(x=>x.h>=44-0.5),inW=read&&row.every(x=>x.l>=-0.5&&x.r<=m2.iw+0.5),below=read&&row.every(x=>x.t>=m2.bottom-0.5),above=read&&row.every(x=>x.b<=m2.floor+0.5);
+        const same=S===1||!base.r||(base.r.length===n&&row.every((x,i)=>Math.abs(x.t-base.r[i].t)<=1&&Math.abs(x.l-base.r[i].l)<=1));
+        L.say(oneLine&&tall&&inW&&below&&above&&same,'TC-R430f '+tag+': the board is never trimmed below its controls - '+(read?'its '+n+' buttons ('+row.map(x=>x.n).join(', ')+') are whole, on one line at '+row[0].t+', 44 tall, inside the width, under the board ('+m2.bottom+') and above the '+m2.floorIs+' ('+m2.floor+')'+(S>1?', where they were at x1':''):'NOT READ: '+(m2?n+' buttons in the row, '+_nRow+' expected':'no board on the screen')),{oneLine,tall,inW,below,above,same,row:r1});
       }
       L.say(b.errs.length===0,'TC-R429 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
 }
