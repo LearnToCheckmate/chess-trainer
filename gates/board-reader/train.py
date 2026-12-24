@@ -19,7 +19,7 @@
 # THE SUMS: numpy, or the same in C (fast.c, compiled into <work>/train at the start where there is a gcc). A step of 128 squares takes the wide network 160 ms of
 # processor in numpy, 59 in C, and 30 with the processor's unit for matrices where there is one (the deep network 62); a picture is made in 44 ms instead of 71.
 # --arch wide is the same network with more answers a layer (WIDE, 170,000 weights); --arch deep has a fifth layer of windows at the finer grid and more answers still
-# (DEEP, 272,000 weights, 13.8 million products a square). --from starts from a trained state; where the new network is wider or has that layer more, the old one is
+# (DEEP, 272,000 weights, 13.8 million products a square), and --arch deeper one more at the end (DEEPER, 716,000 weights, 26 million). --from starts from a trained state; where the new network is wider or has that layer more, the old one is
 # laid into it so that it answers as before on its first step, and the added part starts by lot.
 # While it learns, a quarter of what the last layer reads is left out by lot at every step, so that no answer hangs on one detail of a piece.
 # WHAT IS MEASURED AND KEPT is the slow mean of the weights (each step moves it a thousandth of the way), which reads new pictures better
@@ -33,6 +33,7 @@ import make
 ARCH = [('conv', 16, 5, 2), ('conv', 32, 3, 2), ('conv', 64, 3, 1), ('pool',), ('conv', 96, 3, 1), ('dense', 13)]
 WIDE = [('conv', 16, 5, 2), ('conv', 40, 3, 2), ('conv', 80, 3, 1), ('pool',), ('conv', 128, 3, 1), ('dense', 13)]
 DEEP = [('conv', 24, 5, 2), ('conv', 32, 3, 1), ('conv', 64, 3, 2), ('conv', 96, 3, 1), ('pool',), ('conv', 160, 3, 1), ('dense', 13)]
+DEEPER = [('conv', 24, 5, 2), ('conv', 32, 3, 1), ('conv', 64, 3, 2), ('conv', 128, 3, 1), ('pool',), ('conv', 192, 3, 1), ('conv', 192, 3, 1), ('dense', 13)]
 DROP = 0.25
 EPS = 1e-5
 
@@ -230,7 +231,7 @@ def samecheck():
     global FAST
     if not fast(tempfile.mkdtemp()): print('samecheck: no compiler here, numpy does it all'); return 0
     lib = FAST; bad = 0; worst = {}; lib.amx(0)
-    for arch, n in ((ARCH, 7), (WIDE, 128), ([('conv', 24, 3, 1), ('pool',), ('conv', 40, 5, 2), ('conv', 100, 3, 1), ('dense', 13)], 5)):
+    for arch, n in ((ARCH, 7), (WIDE, 128), (DEEPER, 5), ([('conv', 24, 3, 1), ('pool',), ('conv', 40, 5, 2), ('conv', 100, 3, 1), ('dense', 13)], 5)):
         rng = np.random.default_rng(3); x = rng.random((n, make.CROP, make.CROP, 1)).astype(np.float32) - 0.5; y = rng.integers(0, 13, n); got = []
         for FAST in (None, lib):
             net = Net(arch, seed=4); s = net.forward(x, train=True, drop=np.random.default_rng(8)); _, d, _ = loss_and_slope(s, y); G = net.backward(d)
@@ -262,6 +263,7 @@ def speed(arch=ARCH):
     if '--numpy' not in sys.argv: fast(tempfile.mkdtemp())
     if 'wide' in sys.argv: arch = WIDE
     if 'deep' in sys.argv: arch = DEEP
+    if 'deeper' in sys.argv: arch = DEEPER
     net = Net(arch); rng = np.random.default_rng(0)
     x = rng.random((128, make.CROP, make.CROP, 1)).astype(np.float32) - 0.5; y = rng.integers(0, 13, 128)
     t = time.time(); n = 0
@@ -354,7 +356,7 @@ def run(argv):
     def opt_(name, default):
         return a[a.index(name) + 1] if name in a else default
     rounds = int(opt_('--rounds', 300)); roles = opt_('--roles', 'train').split(','); devroles = opt_('--dev', 'dev').split(',')
-    name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE, 'deep': DEEP}[opt_('--arch', 'small')]; first = opt_('--from', None)
+    name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE, 'deep': DEEP, 'deeper': DEEPER}[opt_('--arch', 'small')]; first = opt_('--from', None)
     per_round = int(opt_('--pictures', 400)); steps = int(opt_('--steps', 500)); batch = 128; store_max = 220000
     out = os.path.join(work, 'train', name); os.makedirs(out, exist_ok=True); quick = fast(os.path.join(work, 'train'))
     state = os.path.join(out, 'state.npz'); prog = os.path.join(out, 'progress.jsonl'); stopf = os.path.join(out, 'STOP')
