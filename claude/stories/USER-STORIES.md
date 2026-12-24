@@ -3500,6 +3500,17 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
+### US-R365 A wrong move in a puzzle gets its true reason
+*Added in batch 18 (#557, builder seat B4), jobs/a-wrong-move-gets-its-true-reason-2026-12-23 (PZ22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, findings B3-03, B3-04 and B3-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. A fair queen trade was told "hangs the queen"; a bishop was said to hang where taking it allows mate; and a move that lets the win go read only "isn't it. Try again" on the first try.*
+As a player who tries a wrong move in a puzzle, I am told the real reason it fails, the first time.
+- An even trade says so: "Qxg3 only trades queens." A piece given up for less names what I get for it: "gives up the queen for a rook". A move that has won something is not told it lost it. (TC-PZ22b, TC-PZ22c, TC-PZ22j)
+- When the line names a capture, it is one they would make. Where taking my piece lets me mate, or leaves my answer standing, no piece is said to hang. (TC-PZ22d, TC-PZ22j)
+- When the engine names the reply, a piece taken back is a trade or "taking back", never "winning the queen"; a pawn that becomes a queen is called a new queen. (TC-PZ22e)
+- A move that lets the win go says that, and how I stand now: "Rbd1 lets the win go: the game is level." On a puzzle that asks for mate: "Bh6 lets the mate go: you are clearly worse." (TC-PZ22f, TC-PZ22m)
+- The first wrong move already gets a reason. Only a move that is as good as the answer to within half a pawn still reads "isn't it". (TC-PZ22g)
+- The second try says something new and whose piece it is about: "misses their queen on f6". (TC-PZ22h, TC-PZ22n)
+- Tactics, the lessons and the mistakes drill read the same reasons. (TC-PZ22j, TC-PZ22k)
+- The line is one line or two in the white bubble on my phone. (TC-PZ22l)
 ### US-R393 The first puzzles I get are the simplest boards
 *Added in batch 18 (#557, builder seat B8), jobs/novice-opens-with-the-simplest-boards-2026-12-23 (PZ24), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, finding B3-11, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Ten solves open the next rank, and the 14 puzzles written by hand stood at 96 to 723 of 890, so a player on the road never met one.*
 As a player new to puzzles, I start with the basic pictures every other puzzle builds on, each with a hint and an explanation somebody wrote for it.

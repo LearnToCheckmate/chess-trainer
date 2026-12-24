@@ -2419,7 +2419,7 @@ function wrongWhy(pos,mv,A){
     for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
       const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
       for(const c of caps){const back=seeSq(makeMove(g2,c),tr,tc,me),lose=(SEEVAL[L.t]||0)-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
-        if(lose===0&&!(cap0&&!back))continue;   // even only after more is taken there: no word for it here, the engine's reply is asked
+        if(lose===0&&!(cap0&&!back&&L.moved))continue;   // even only after more is taken there, or in another place: no word for it here, the engine's reply is asked
         if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
@@ -2553,7 +2553,7 @@ function replyWhy(g2,r,sc,base,pv,was,took){
     /* #553 jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 (checker GAP, 15 Nov): the fork test ran BEFORE the
        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
-    const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?(seeSq(g2,r.tr,r.tc,g2.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
+    const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
     let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;let back=false;try{back=getLegal(g3).some(m=>m&&m.tr===r.tr&&m.tc===r.tc);}catch(e){back=false;}
       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
       else if(cv>=3)capW='taking your '+PNAME[cap.t];
@@ -6587,12 +6587,12 @@ function pzMissNote(p,g,mv){
 /* batch 18 PZ22 (the second app audit's B3-10): THE FIRST WRONG MOVE GETS A REASON IN PUZZLES TOO. 44 of the recheck's 130 natural wrong moves read only "isn't it. Try again": they lose nothing at
    once, they let the win go, and only the mistakes drill knew how good the position had been. sc: the engine's score after the move (the other side's frame); base: its score for the puzzle's own
    position, asked only here (a mate puzzle needs none); t: the engine's reply where it names nothing but the reply and the standing ("allows g6 and leaves you clearly worse": g6 is no fault of
-   the move, the mate that is gone is); n: the moves the answer still needs. In order: the win, or the mate, that is gone; the reply and the standing; a slower mate; what the second try says
+   the move, the mate that is gone is); p: the puzzle from here on, its answer the moves still to play. In order: the mate, the win (three pawns or more, "winning" everywhere in the app) or the lead that is gone; the reply and the standing; a slower mate; what the second try says
    (pzMissNote); and what he still has. null where the engine sees no difference worth a word between the move and the answer: the line then says no more than that this is not it. */
 const PZ_BAND=/^allows [^,:]+ and leaves you /;
-function pzLetsGo(p,g,mv,sc,base,t,n){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
-  if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':'win')+' go: '+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
-  if(t)return t;if(mate&&v>=99)return 1-sc.mate>(n||0)?'mates too, but there is a quicker mate':null;
+function pzLetsGo(p,g,mv,sc,base,t){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
+  if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go: '+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
+  if(t)return t;if(mate&&v>=99)return 1-sc.mate>((p.sol||[]).length)?'mates too, but there is a quicker mate':null;
   const q=pzMissNote(p,g,mv);if(q)return q;
   if(v==null||b==null)return null;
   if(v>=1.5&&b-v>=0.5)return mate?('lets the mate go: you are still '+whyBand(v)):('keeps you '+whyBand(v)+', but there is more to win');
@@ -15569,11 +15569,11 @@ function AppMain(){
         /* #550 item (24) say-why: the line names one reason in words where the board proves one (wrongWhy), else where the engine's reply
            proves one (replyWhy: the analysis engine warmed if it is not (ensureAna, 5 s ceiling), asked once for 300ms, and written only if the line has not changed since); no reason leaves _old as it was.
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
-        const _A={sol:(p.sol||[]).slice(step),reply:(p.reply||[]).slice(step)},_tk=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),_took=_tk?{t:_tk.t,tr:mv.tr,tc:mv.tc}:null;   /* PZ22: the answer still to play, and what this move took */
-        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv,_A);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv,_A)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
+        const _A={...p,sol:(p.sol||[]).slice(step),reply:(p.reply||[]).slice(step)},_tk=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),_took=_tk?{t:_tk.t,tr:mv.tr,tc:mv.tc}:null;   /* PZ22: the puzzle from here on (the answer still to play), and what this move took */
+        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv,_A);}catch(e){}if(w)return w.text;return pzMissNote(_A,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv,_A)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
         setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
         if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);const _put=(t)=>{if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);};
-          if(!r){if(!p.mine)_put(pzMissNote(p,g,mv));return;}   /* PZ22: no engine to ask: what the second try would have said */
+          if(!r){if(!p.mine)_put(pzMissNote(_A,g,mv));return;}   /* PZ22: no engine to ask: what the second try would have said */
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
@@ -15583,7 +15583,7 @@ function AppMain(){
              plain line stays. Written only if the line on screen is still the one this move put there. */
           if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took);}
           /* PZ22 (B3-10): nothing of theirs to name, so in Puzzles the line says what the move let go; the puzzle's own score is asked first, but a mate puzzle's is known */
-          if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}t=pzLetsGo(p,g,mv,_sc,b,t,_A.sol.length);}
+          if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}t=pzLetsGo(_A,g,mv,_sc,b,t);}
           _put(t);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }

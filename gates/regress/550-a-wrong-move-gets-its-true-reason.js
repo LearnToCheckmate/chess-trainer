@@ -44,7 +44,7 @@ const mateIn1=(g)=>E.getLegal(g).some(m=>E.getStatus(E.makeMove(g,m))==='checkma
 // THE LINE AS THE APP MAKES IT, in the app's order (doMove): the board's reason; the engine's reply; and where that names nothing but itself and the standing, what the move let go
 function first(p,g,w,b){const m=E.uciToMove(g,w.m),ng=E.makeMove(g,m),san=E.toSAN(g,m,ng.board),tk=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),took=tk?{t:tk.t,tr:m.tr,tc:m.tc}:null,A={sol:p.sol,reply:p.reply||[]};
   const sc=w.mate!=null?{mate:w.mate}:{cp:w.cp},r=E.wrongWhy(g,m,A);let t=r?r.text:null,how=r?'board':'engine';
-  if(!r&&w.pv){const u=E.uciToMove(ng,w.pv[0]);t=u?E.replyWhy(ng,u,sc,null,w.pv,san,took):null;if(E.pzLetsGo&&(!t||E.PZ_BAND.test(t))){const t0=t;t=E.pzLetsGo(p,g,m,sc,/mate in/i.test(p.goal)?null:b,t,p.sol.length);if(t!==t0)how='let go';}}
+  if(!r&&w.pv){const u=E.uciToMove(ng,w.pv[0]);t=u?E.replyWhy(ng,u,sc,null,w.pv,san,took):null;if(E.pzLetsGo&&(!t||E.PZ_BAND.test(t))){const t0=t;t=E.pzLetsGo(p,g,m,sc,/mate in/i.test(p.goal)?null:b,t);if(t!==t0)how='let go';}}
   return {p,g,m,ng,san,w,A,took,b,v:w.mate!=null?(w.mate>0?-99:99):-w.cp/100,how:t?how:'none',t:t||'',kind:r?r.kind:''};}
 
 // what is wrong with one line, clause by clause; met counts what was looked at
@@ -68,7 +68,7 @@ function judge(x,met){const out=[],bad=(k,why)=>out.push({k,why}),n=(k)=>{met[k]
   if((q=new RegExp('^only trades (?:'+PN+'s|the '+PN+' for an? '+PN+')$').exec(t))){n('trade');const on=ng.board[m.tr][m.tc],X=PT[q[1]||q[2]],Y=PT[q[1]||q[3]];if(!on||on.t!==X||!x.took||x.took.t!==Y){bad('trade','the '+(on&&on.t)+' took '+(x.took?x.took.t:'nothing'));return out;}
     const cs=E.getLegal(ng).filter(c=>c.tr===m.tr&&c.tc===m.tc);const even=cs.filter(c=>V[X]-T.swap(E,E.makeMove(ng,c),m.tr,m.tc)-tv===0&&T.swap(E,E.makeMove(ng,c),m.tr,m.tc)===0);if(!even.length||T.swap(E,ng,m.tr,m.tc)!==V[X]||V[X]!==tv)bad('trade','counted '+(V[X]-tv)+', they win '+T.swap(E,ng,m.tr,m.tc)+' there');
     n('named');if(even.length&&even.every(c=>mateIn1(E.makeMove(ng,c))))bad('mate-after','whoever takes back is mated in one');return out;}
-  if((q=/^lets the (win|mate) go: (?:the game is (level)|you are (still )?([a-z ]+))$/.exec(t))){n('let-go');const mt=/mate in/i.test(x.p.goal||''),b=mt?99:x.b;if((q[1]==='mate')!==mt)bad('let-go','a '+(mt?'mate':'win')+' is what the answer has');if(b<1.5)bad('let-go','the position was only '+b);
+  if((q=/^lets the (win|lead|mate) go: (?:the game is (level)|you are (still )?([a-z ]+))$/.exec(t))){n('let-go');const mt=/mate in/i.test(x.p.goal||''),b=mt?99:x.b;if((q[1]==='mate')!==mt)bad('let-go','a '+(mt?'mate':'win')+' is what the answer has');if(b<1.5||(!mt&&(q[1]==='win')!==(b>=3)))bad('let-go','the position was '+b);
     if(q[3]?x.v<1.5:x.v>=1.5)bad('let-go','the score after it is '+x.v);if((q[2]||q[4])!==band(x.v))bad('let-go','says '+(q[2]||q[4])+' at '+x.v);return out;}
   if(t==='mates too, but there is a quicker mate'){n('slower-mate');if(!(x.w.mate<0&&1-x.w.mate>x.p.sol.length))bad('slower-mate','the engine: mate '+x.w.mate+', the answer needs '+x.p.sol.length);return out;}
   if((q=new RegExp('^misses their '+PN+' on ([a-h][1-8])$').exec(t))){n('misses');const y=at(g,q[2]);let gg=g,takes=false;for(let k=0;k<x.p.sol.length&&!takes;k++){const s=E.findMoveBySAN(gg,x.p.sol[k]);if(!s)break;takes=E.rc2sq(s.tr,s.tc)===q[2]&&T.takes(gg,s)===PT[q[1]];gg=E.makeMove(gg,s);const r=(x.p.reply||[])[k]&&E.findMoveBySAN(gg,x.p.reply[k]);if(!r)break;gg=E.makeMove(gg,r);}
@@ -116,7 +116,7 @@ L.run(async()=>{
   claim('TC-PZ22e','the engine\'s reply is the one it gave, and does what it is said to do',n('reply','mate','mate-in'),'reply','reply-standing','reply-check','fork','winning','taking','trading','promotes','hits','pins','line-wins','mate','mate-in');
   claim('TC-PZ22e','a piece taken back is never called a piece won',n('winning','taking'),'take-back-called-a-win');
   claim('TC-PZ22f','a move that lets the win or the mate go says so, and the standing it says is the score\'s',n('let-go','slower-mate','standing'),'let-go','slower-mate','standing');
-  {const m2=(x)=>/mate in/i.test(x.p.goal||''),went=rows.filter(x=>x.how!=='board'&&(m2(x)||x.b>=1.5)&&x.v<1.5&&!/^(allows|lets the (win|mate) go)/.test(x.t)),band2=rows.filter(x=>(m2(x)||x.b>=1.5)&&x.v<1.5&&/^allows \S+ and leaves you /.test(x.t));
+  {const m2=(x)=>/mate in/i.test(x.p.goal||''),went=rows.filter(x=>x.how!=='board'&&(m2(x)||x.b>=1.5)&&x.v<1.5&&!/^(allows|lets the (win|lead|mate) go)/.test(x.t)),band2=rows.filter(x=>(m2(x)||x.b>=1.5)&&x.v<1.5&&/^allows \S+ and leaves you /.test(x.t));
    L.say(went.length===0&&band2.length===0,'TC-PZ22f wherever the win went, the line says that or names what their reply does ('+went.length+' say neither, '+band2.length+' give only the reply and the standing)',went.concat(band2).slice(0,6).map(x=>x.p.id+' '+x.say));}
   {const none=rows.filter(x=>!x.t),far=none.filter(x=>!(Math.abs(x.b-x.v)<0.5||(x.v>=99&&1-x.w.mate<=x.p.sol.length)));
    L.say(far.length===0&&(PART||none.length<rows.length*0.05),'TC-PZ22g every wrong move gets a reason on the first try, but where the engine sees under half a pawn between it and the answer: '+none.length+' of '+rows.length+' get none',far.slice(0,6).map(x=>x.p.id+' '+x.san+' from '+x.b+' to '+x.v));
@@ -158,7 +158,7 @@ L.run(async()=>{
     const CASES=[
       {f:'5r1k/5rp1/p7/1b2B2p/1P1P1Pq1/2R3Q1/P3p1P1/2R3K1 b',mv:'Qxg3',re:/^\u2717 Qxg3 only trades queens\.$/,what:'an even queen trade, at once from the board'},
       {f:'rnb1k2r/p2pppbp/6p1/1q2P3/3P4/2Q2N2/PP3PPP/R1B1K2R w',mv:'Bh6',re:/^\u2717 Bh6 (?:lets the mate go: (?:the game is level|you are [a-z ]+)|allows \S+, .+)\.$/,what:'the mate is let go, and no bishop hangs'},
-      {f:'2r5/p4pk1/1p2pqp1/3b4/6Q1/1P4N1/P1r2PPP/1R3RK1 w',mv:'Rbd1',re:/^\u2717 Rbd1 lets the win go: (?:the game is level|you are slightly (?:better|worse))\.$/,what:'the win is let go',second:['a3',/^\u2717 a3 misses their queen on f6\. Tap \u{1F441} to see the move\.$/u]},
+      {f:'2r5/p4pk1/1p2pqp1/3b4/6Q1/1P4N1/P1r2PPP/1R3RK1 w',mv:'Rbd1',re:/^\u2717 Rbd1 lets the (?:win|lead) go: (?:the game is level|you are slightly (?:better|worse))\.$/,what:'the win is let go',second:['a3',/^\u2717 a3 misses their queen on f6\. Tap \u{1F441} to see the move\.$/u]},
       {f:'3r4/pk6/bpnbQ1r1/2q5/8/P1P1B3/2P3PP/R2R3K w',mv:'Bxc5',re:/^\u2717 Bxc5 (?:allows|lets) .+\.$/,what:'a bishop that took a queen: the engine\'s reason'}];
     for(const c of (phone?CASES:CASES.slice(0,2))){let w=null,err='';try{const {g}=await open(b,byFen(c.f));await play(b,g,c.mv);w=await until(b,t=>!PLAIN.test(t),9000);}catch(e){err=String(e.message||e).slice(0,160);}
       L.say(!!w&&c.re.test(w.t)&&!/hangs|drops/.test(w.t),'TC-PZ22m '+geo+' '+c.mv+' ('+c.what+') reads "'+(w&&w.t)+'"'+err,w&&{t:w.t,sh:w.sh,ch:w.ch});
