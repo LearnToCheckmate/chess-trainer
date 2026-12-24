@@ -32,7 +32,7 @@ S='read through the search tool';O='opened'
 his=[
  dict(id='email',ask='The support email and the legal name of the company that sells the app. Both stores show them.',pick='',where='app-settings.json, "email" and "seller". Both stay empty until the address is yours and the company exists; the orchestrator writes them then',covers=['who-we-are','del-ask','cho-rights','contact','s-reach','s-reach-for']),
  dict(id='duns',ask='The company\'s D-U-N-S number. Both stores ask an organization for it.',pick='',where='both store accounts, on the day you open them. Never written in this folder',covers=[]),
- dict(id='account',ask='A Google account for the stores\' reviewers only, without two-step sign-in: its name and password.',pick='',where='the notes for the reviewers. Never write it in this folder: everybody can read it',covers=[]),
+ dict(id='account',ask='A Google account for the stores\' reviewers only, without two-step sign-in: its name and password.',pick='',where='the notes for the reviewers, and nowhere in this folder',covers=[]),
  dict(id='contact',ask='Your name and a phone number for Apple\'s reviewers. Only Apple sees them.',pick='',where='App Store Connect, App Review Information. Never written in this folder',covers=[]),
  dict(id='trader',ask='Google asks every account by 1 February 2027: are you a trader? Only you can say it.',pick='',where='the Play Console, your account. No answer is filled in here',covers=[]),
 ]

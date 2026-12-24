@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index ff51886..7b2e175 100644
+index 2393596..fcc855b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25253,3 +25253,3 @@ function AppMain(){
+@@ -25398,3 +25398,3 @@ function AppMain(){
                :(<div ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="0" data-ct="drill-count" aria-label={_Card+' '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
--            <RowBtn ct="drill-next" label={'Next '+_card} flex="0 0 44px" onClick={()=>{_stp();nextOnline();}}><NavTri dir="right"/></RowBtn>
-+            <RowBtn ct="drill-next" label={'Next '+_card} flex="0 0 44px" onClick={()=>{_stp();}}><NavTri dir="right"/></RowBtn>
+-            <RowBtn ct="drill-next" label={'Next '+_card} dis={_great&&greatEnd} flex="0 0 44px" onClick={()=>{_stp();nextOnline();}}><NavTri dir="right"/></RowBtn>
++            <RowBtn ct="drill-next" label={'Next '+_card} dis={_great&&greatEnd} flex="0 0 44px" onClick={()=>{_stp();}}><NavTri dir="right"/></RowBtn>
            </>);

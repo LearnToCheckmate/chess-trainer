@@ -113,7 +113,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Menu <b>Build</b>, then <b>Generate Signed Bundle / APK</b>, then <b>Android App Bundle</b>.</li>
 <li>Under Key store path tap <b>Create new</b>. Pick a password. Set 25 years or more. The signing key is yours alone to make, at the store sitting.</li>
 <li>Save that key file outside the project, and keep it and its password in your password manager.</li>
-<li>Never put the key file on GitHub. The project is public.</li>
+<li>Never put the key file on GitHub or in a chat. Nobody else may have it.</li>
 <li>Choose <b>release</b> and tap <b>Create</b>. You get app-release.aab.</li>
 </ul></section>
 
@@ -132,7 +132,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>In the Play Console open <b>App signing</b>.</li>
 <li>Copy the code called <b>SHA-256 certificate fingerprint</b> of the app signing key.</li>
 <li>Send it to Claude. It goes into the file assetlinks.json, which has to stand at {{domain}}/.well-known/assetlinks.json.</li>
-<li>With today's address that is another GitHub project, named {{domain}}. With an address of your own it is this one.</li>
+<li>At the address GitHub gave the app it goes into another GitHub project. At an address of your own the next build puts it there by itself.</li>
 <li>Open the test app again. The bar with the address is gone.</li>
 </ul></section>
 

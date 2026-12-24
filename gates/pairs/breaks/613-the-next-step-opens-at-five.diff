@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 91ac46f1..1e76f3eb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11415,3 +11415,3 @@ const headKey=(n,id)=>'h'+n+id;   // h2g0: puzzle g0 found at two moves ahead, w
+ const headFound=(solved,n)=>Object.keys(solved||{}).filter(k=>/^h\d[cg]\d+$/.test(k)&&+k[1]===n).length;
+-const headOpen=(solved)=>{let n=2;while(n<HEAD_TOP&&headFound(solved,n)>=HEAD_TEN)n++;return n;};
++const headOpen=(solved)=>{let n=2;while(n<HEAD_TOP&&headFound(solved,n)>=5)n++;return n;};
+ const headList=(n,pack)=>{const a=pack.filter(p=>p.sol.length*2-2>=n&&HEAD_PZ.includes(p.id));return a.slice(0,a.length-a.length%HEAD_TEN);};   // the puzzles of a step, in whole tens

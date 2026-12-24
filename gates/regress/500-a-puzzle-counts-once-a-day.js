@@ -87,7 +87,7 @@ L.run(async()=>{
           try{await Z.tapAria(b,'Next puzzle',900);d=await play(b,2);
             await Z.tapAria(b,'Previous puzzle',900);c=await play(b,1);
             await reset(b);await b.move('b6','b7',0);await Z.waitMsg(b,/^✗/,3000);w=await read(b);wr=await play(b,1);
-            await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^🧩 Free play/,900);fp=await shows(b);
+            await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,Z.FREE,900);fp=await shows(b);
             for(let i=0;i<4&&!/\b1 ?(of|\/) ?890\b/.test(fp);i++){await Z.tapAria(b,'Previous puzzle',500);fp=await shows(b);}
             g=await play(b,1);for(let i=0;i<3&&!/\b3 ?(of|\/) ?890\b/.test(await shows(b));i++)await Z.tapAria(b,'Next puzzle',700);h={a:await play(b,3)};   // Next goes to the next one not solved yet
             await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,900);await Z.tapAria(b,'Previous puzzle',700);h.b=await play(b,3);}catch(e){L.note(P+'other ways in: '+String(e.message||e).slice(0,200));}
@@ -118,8 +118,8 @@ L.run(async()=>{
       const b=await open('online',null,async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle\/daily/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
         await b.ctx.addInitScript((d)=>{const f=window.fetch;window.fetch=(u,o)=>/lichess\.org\/api\/puzzle\/daily/.test(String(u&&u.url||u))?Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(JSON.parse(JSON.stringify(d)))}):f(u,o);},DAILY);});
       const one=async()=>{await b.move('a7','a6',0);const w=await Z.waitMsg(b,/^🎉/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};};let f=null,g=null,h=null;
-      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,2200);f=await one();await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();   /* after the first solve the button's name ends with a count */   // solved, that screen has no Reset: the puzzle is opened again
-        await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,900);await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);h=await one();}catch(e){L.note(P+'online: '+String(e.message||e).slice(0,160));}
+      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,Z.ONLINE,2200);f=await one();await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();   /* after the first solve the button's name ends with a count */   // solved, that screen has no Reset: the puzzle is opened again
+        await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,Z.ONLINE,900);await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);h=await one();}catch(e){L.note(P+'online: '+String(e.message||e).slice(0,160));}
       L.say(!!f&&/^🎉 Solved!/.test(f.said)&&f.s.online===1&&f.s.streak===1&&f.s.xp===150&&f.s.steps===1,P+'TC-PZ17h an online puzzle counts: "'+(f?f.said.slice(0,50):'')+'"; '+(f?tell(f.s)+', '+f.s.online+' online':'not solved'),f&&f.s);
       L.say(!!f&&!!g&&!!h&&[g,h].every(x=>PRACTICE.test(x.said)&&same(x.s,f.s)),P+'TC-PZ17h opened again, there and after a walk back to Puzzles, it is practice: "'+(g?g.said.slice(0,60):'')+'", "'+(h?h.said.slice(0,60):'')+'"; '+(h?tell(h.s):'not solved'),{g:g&&g.s,h:h&&h.s});
       errs(b,'an online puzzle');await b.close();}

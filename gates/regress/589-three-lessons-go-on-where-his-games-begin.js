@@ -11,7 +11,7 @@
 // most when Black plays an early ...g6: 14 of 18."
 //
 // THE PLAYER HERE IS MADE UP (FAM below), and so are his results: 115 games in families, each family one sequence of moves and a row of results. The sentences are built as the picture's are,
-// with this player's numbers. Kunal's own games and the figures over them are not in the repository, which is public; claude/agents/LS40-557.md has the line that reads them.
+// with this player's numbers. Kunal's own games and the figures over them are not in the repository; claude/agents/LS40-557.md has the line that reads them.
 //
 //   IN NODE
 //   TC-LS40a DENOMINATOR the seven side lines are there, at the end of their lessons' side lines, with a first text, a plan and a note under every move, marked noBook; and each plays the

@@ -20,14 +20,14 @@
 // #550 SEC-10 [docs/security-privacy-2026-11-12, Kunal "All 20, serious first"]: AS FIRST WRITTEN THIS MUST NOT BE DEPLOYED, and it has
 // been changed so that it can be. It took unauthenticated POSTs from any origin, its only guard was a shared key the app would have had
 // to ship in its public bundle (and the check was skipped when the key was empty), callers' newlines went straight into the file so a
-// caller could forge whole entries and headings, and it wrote to the MAIN branch of the PUBLIC app repository - a file the build runs
+// caller could forge whole entries and headings, and it wrote to the MAIN branch of the app's own repository - a file the build runs
 // read as input. Now:
 //   - a caller must be a SIGNED-IN player: the Authorization header carries their Firebase ID token, verified here (no shared key);
 //   - one player may send at most RELAY_PER_DAY reports a day (a counter document per uid, written with admin rights only);
 //   - every field is flattened to one line, heading and markup characters are removed, and each is size-capped, so no caller text
 //     can start a heading or a new entry; each entry is labelled as untrusted player text;
 //   - the target is INBOX_REPO, a SEPARATE repository Kunal names at deploy time (a private one); the function refuses to run while
-//     INBOX_REPO is unset or names the public app repository;
+//     INBOX_REPO is unset or names the app's own repository;
 //   - CORS is limited to the app's own origins.
 //
 // One secret and one parameter are required before deploy:
@@ -42,14 +42,14 @@ if (!admin.apps.length) admin.initializeApp();
 const GH_PAT = defineSecret("GH_PAT");
 const INBOX_REPO = defineString("INBOX_REPO", {default: ""});
 
-const APP_REPO = "LearnToCheckmate/chess-trainer";   // the PUBLIC app repository: never a target
+const APP_REPO = "LearnToCheckmate/chess-trainer";   // the app's own repository: never a target
 const FILE = "FEEDBACK-INBOX.md";
 const BRANCH = "main";
 const RELAY_PER_DAY = 20;
 // WB1 (batch 18): the app's address is app-settings.json's, at the root of the repository. gates/app-settings.js writes the next line from it on every build: never change it
 // here, and never type the address anywhere else in this folder (gate 516).
 const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
-const ORIGINS = [new URL(APP_SET.address).origin];   // where the app is served from; while it moves to a new address (WB4), the old one belongs in this list too
+const ORIGINS = [APP_SET.address, APP_SET.formerAddress].filter((a) => /^https:/.test(a || "")).map((a) => new URL(a).origin);   // where the app is served from: its address and, once it has moved (WB4), its former one, which goes on being used
 
 // one line, no markdown structure, capped
 function flat(v, n) {
@@ -76,7 +76,7 @@ exports.feedbackRelay = onRequest(
     if (req.method !== "POST") { res.status(405).json({ok: false, err: "POST only"}); return; }
     const REPO = String(INBOX_REPO.value() || "").trim();
     if (!REPO || REPO.toLowerCase() === APP_REPO.toLowerCase()) {
-      logger.error("INBOX_REPO is unset or names the public app repository; refusing");
+      logger.error("INBOX_REPO is unset or names the app's own repository; refusing");
       res.status(503).json({ok: false, err: "relay not configured"}); return;
     }
     const authz = String(req.get("authorization") || "");
