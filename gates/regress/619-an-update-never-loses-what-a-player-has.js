@@ -29,6 +29,10 @@
 //  TC-QA53l one of the later build's three files does not come: the version before stays, whole; and when it comes, the later one shows.
 //  TC-QA53m zero app errors.
 // CT_G619_ONLY=store,way runs one block. CT_G619_OLD=<commit>: another landing before; CT_G619_OLDAPP=<bundle>: its app.js. CT_SW=<path>: another worker for this tree's files (the control).
+// CONTROL-RECORD: 8e804b28 2026-12-24 total=9 red=2 scope=env:CT_G619_ONLY=store,CT_APP=042b2d8e0468 how=the break a-key-is-renamed-and-nothing-moves-it (the puzzles' key gets another name): TC-QA53d and i - puzzles 10 -> 0, points 600 -> 0, ranks 1 -> 0, read off the screens
+// CONTROL-RECORD: 8e804b28 2026-12-24 total=9 red=2 scope=env:CT_G619_ONLY=store,CT_APP=cbb5e66fca75 how=the break a-kept-review-is-not-read-any-more (the name a review is kept under changes): TC-QA53g - with no engine it is made anew by the rough one, other grades - and i
+// CONTROL-RECORD: 8e804b28 2026-12-24 total=9 red=4 scope=env:CT_G619_ONLY=store,CT_APP=08b40ea3dee6 how=the break a-store-is-set-aside (another shape of the solved puzzles is expected, and nothing is moved into it): TC-QA53b, d, f and i
+// CONTROL-RECORD: 8e804b28 2026-12-24 total=4 red=2 scope=env:CT_G619_ONLY=way,CT_SW=c76546f27e1c how=the break the-worker-before-the-mend (sw.js without fresh): TC-QA53k - page later, app after, three times, out of the browser's own memory - and l
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),vm=require('vm');
 const L=require('../lib'),H=require('../drive/place'),E=require('../engine-extract');
 const MOVED={
@@ -54,8 +58,8 @@ function after(){const dir=path.join(TMP,'after');for(const f of fs.readFileSync
   return {dir,stamp:stamp(fs.readFileSync(APP,'utf8'))};}
 // a list out of an older chess.jsx: its own declaration and whatever it leans on, found by name
 function pick(file,name){const ls=fs.readFileSync(file,'utf8').split('\n'),at=ls.map((l,i)=>/^(async\s+function|function|const|let|var)\s/.test(l)?i:-1).filter(i=>i>=0),bl=new Map();
-  at.forEach((a,k)=>{const m=/^(?:async\s+function|function|const|let|var)\s+([\w$]+)/.exec(ls[a]);if(m&&!bl.has(m[1]))bl.set(m[1],{a,t:ls.slice(a,at[k+1]===undefined?ls.length:at[k+1]).join('\n')});});const use=new Set([name]);
-  for(let n=0;n<80;n++){const miss=[...use].find(x=>!bl.has(x));if(miss)throw new Error('no '+miss+' in it');const c={window:{},navigator:{},localStorage:{getItem:()=>null,setItem(){}},console};try{vm.runInNewContext([...use].map(x=>bl.get(x)).sort((x,y)=>x.a-y.a).map(x=>x.t).join('\n')+'\n;this.out='+name+';',c);return c.out;}catch(e){const m=/([\w$]+) is not defined/.exec(e.message);if(!m)throw e;use.add(m[1]);}}
+  at.forEach((a,k)=>{const m=/^(?:async\s+function|function|const|let|var)\s+([\w$]+)/.exec(ls[a]);if(m&&!bl.has(m[1]))bl.set(m[1],{a,t:ls.slice(a,at[k+1]===undefined?ls.length:at[k+1]).join('\n')});});const use=new Set([name]),of=(x)=>bl.get(x)||[...bl.values()].find(v=>new RegExp('^(?:const|let|var)\\s[^;]*[\\s,{\\[]'+x+'\\s*[=,}\\]]').test(v.t.split('\n')[0]));   // a name of its own, or the second one of a line
+  for(let n=0;n<80;n++){const miss=[...use].find(x=>!of(x));if(miss)throw new Error('no '+miss+' in it');const c={window:{},navigator:{},localStorage:{getItem:()=>null,setItem(){}},console};try{vm.runInNewContext([...new Set([...use].map(of))].sort((x,y)=>x.a-y.a).map(x=>x.t).join('\n')+'\n;this.out='+name+';',c);return c.out;}catch(e){const m=/([\w$]+) is not defined/.exec(e.message);if(!m)throw e;use.add(m[1]);}}
   throw new Error(name+' leans on too much');}
 
 // ── WHAT THE SCREENS SAY, in the words of either app. A reading that finds nothing is null; new words for an old thing get a second form here ──
@@ -65,7 +69,7 @@ const READ={
   Puzzles:(t)=>({'puzzles solved':num(t,/([\d,]+) solved/),'points':num(t,/⭐ ([\d,]+) (?:XP|points)/),'ranks reached':num(t,/Rank (\d+) \/ \d|(\d+) of \d+ ranks? reached/),'the rank worked on':((m)=>m?m[1]+' '+m[2]:null)(/([A-Z][a-z]+) puzzles (?:· )?(\d+ of \d+)/.exec(t)),'the best run':num(t,/🔥 \d+ best (\d+)/)}),
   Review:(t)=>({'games reviewed':num(t,/(\d+) reviewed/),'puzzles solved, on Review':num(t,/reviewed · (\d+) solved/),'mistakes to practise':num(t,/(\d+) positions? from your reviewed games/),'brilliant moves':num(t,/(\d+) brilliant moves? you found/)}),
   // a review's summary: the grades stand there as a name and two numbers, his side's and the other's
-  Summary:(t)=>({'the game':(/sam_rivers vs Opponent_\d · [\d½]-[\d½]/.exec(t)||[null])[0],'the opening':((m)=>m?m[1]:null)(/📖 (.+?) (?:Coach|White|Black)/.exec(t)),'the accuracy':((m)=>m?m[1]+' and '+m[2]:null)(/([\d.]+)% ACCURACY .*? ([\d.]+)% ACCURACY/i.exec(t)),
+  Summary:(t)=>({'the game':(/sam_rivers vs Opponent_\d · [\d½]-[\d½]/.exec(t)||[null])[0],'the opening':((m)=>m?m[1]:null)(/📖 (.+?) (?:Coach|White|Black|The )/.exec(t)),'the accuracy':((m)=>m?m[1]+' and '+m[2]:null)(/([\d.]+)% ACCURACY .*? ([\d.]+)% ACCURACY/i.exec(t)),
     'the grades':((l)=>l.length>=6?l.map(m=>m[1]+' '+m[2]+'-'+m[3]).join(', '):null)([...t.matchAll(/\b(Brilliant|Great|Best|Excellent|Good|Book|Inaccuracy|Miss|Mistake|Blunder) (\d+) (\d+)\b/g)])}),
 };
 
@@ -121,7 +125,7 @@ async function store(B,A){const T='store: ',srv=await H.serve(H.github({'chess-t
   let sum0=null,men0=[],left0=null,board0=null;await b.open();
   await step('another board and other pieces',async()=>{await D('menu').states['menu-look'](b);for(const s of ['look-pc-chessnut','look-th-3']){await b.page.evaluate((s)=>document.querySelector('[data-ct="'+s+'"]').click(),s);await b.settle(350);}});
   await step('a lesson to its end',()=>D('lesson').states['practice-complete'](b));
-  await step('two games reviewed',async()=>{sum0=await summary('Opponent_1');await b.open();await summary('Opponent_2');});
+  await step('two games reviewed',async()=>{await b.tile('Review');await b.settle(900);if(await press(/Yes, it.s mine/))await b.settle(500);/* asked since batch 18: only his own games leave mistakes */await b.open();sum0=await summary('Opponent_1');await b.open();await summary('Opponent_2');});
   await step('a mistake answered wrong and one right',async()=>{const l=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_mymistakes')||'[]'));if(l.length<2)throw new Error('the two games left '+l.length+' mistakes');await b.tile('Review');await b.settle(900);if(!await press(/Practice (your )?mistakes/))throw new Error('no way into the mistakes');await b.settle(1200);
     const g=E.fromFEN(l[0].fen),m=E.findMoveBySAN(g,l[0].played);await b.move(sq(m.fr,m.fc),sq(m.tr,m.tc),1100);if(!await press(/Next card/))throw new Error('no next card');await b.settle(800);await b.move(l[1].uci.slice(0,2),l[1].uci.slice(2,4),1500);});
   await step('ten puzzles to a new rank',async()=>{const Z=D('puzzles');let PZ=null;try{PZ=pick(path.join(B.dir,'chess.jsx'),'PZ');}catch(e){L.note('the last landing\'s puzzles could not be read ('+one(e)+'): nine are put into its store by its own driver, and the tenth is solved');await Z.states['rankup'](b);return;}
@@ -143,10 +147,11 @@ async function store(B,A){const T='store: ',srv=await H.serve(H.github({'chess-t
     const D1=await dump(),gone=keys(D0.ls).filter(k=>!(k in D1.ls)&&!MOVED[k]).concat(keys(D0.idb).filter(k=>!(k in D1.idb)&&!MOVED[k])),h=his(D0.ls),miss=less(h,his(D1.ls));
     L.say(keys(D0.ls).length>=40&&keys(D0.idb).length>=1&&!gone.length,T+'TC-QA53c every key of the store is there: '+keys(D0.ls).length+' and '+keys(D0.idb).length+' in the games\' own store'+(gone.length?' - gone, and not named in MOVED: '+gone.join(', '):'')+' (moved on purpose: '+some(keys(MOVED).filter(k=>k in D0.ls||k in D0.idb))+')',gone);
     L.say(keys(h).length>=9&&!miss.length,T+'TC-QA53f and nothing in it is missing or counts less: '+keys(h).map(k=>k.replace(/^ct_|^chesstrainer\./,'')+' '+((h[k].ids||h[k].n||[]).length)).join(', ')+(miss.length?' - not: '+some(miss):''),miss);
-    const old=keys(MOVED).filter(k=>!(k in D0.ls)&&!(k in D0.idb));if(old.length)L.note('named in MOVED, and the last landing\'s app has no such key any more, so the line can go: '+old.join(', '));
+    const stale=keys(MOVED).filter(k=>!(k in D0.ls)&&!(k in D0.idb));
     // a kept review, with every engine refused
     await b.page.evaluate(()=>sessionStorage.setItem('g619_no_engine','1'));await b.open();const s1=await summary('Opponent_1'),refused=await b.page.evaluate(()=>window.__refused||0),say=(t)=>READ.Summary(t);await b.page.evaluate(()=>sessionStorage.removeItem('g619_no_engine'));const sd=diff(say(sum0.t),say(s1.t));
     L.say(s1.ms<=3000&&refused>0&&keys(say(sum0.t)).length>=3&&keys(say(sum0.t)).every(k=>say(sum0.t)[k]!==null)&&!sd.length,T+'TC-QA53g a review that was kept opens in '+s1.ms+' ms with no engine to be had ('+refused+' refused), and says the same: '+keys(say(s1.t)).map(k=>k+' '+say(s1.t)[k]).join(', ')+meant(say(sum0.t),say(s1.t))+(sd.length?' - not: '+sd.join('; '):''),sd);
+    for(const k of keys(SAYS))if(!parted({...S0,...say(sum0.t)},{...S1,...say(s1.t)}).includes(k))stale.push(k);if(stale.length)L.note('named at the head as changed on purpose, and nothing about it changes in this landing, so its line can go: '+stale.join(', '));
     await b.open();if(!left0)L.note('TC-QA53h did not run: the last landing\'s app keeps no game that was left standing, so there is none to go on with');
     else{const K=require('../drive/kept'),P=require('../drive/play'),row=await K.row(b);let at=null,n=0;if(row){await K.tapRow(b);at=await K.seen(b);await b.move('a2','a3',0);n=await P.waitPlies(b,6,20000).then(()=>6,()=>0);}L.say(!!row&&row.say===left0.say&&K.same(left0.at,at)&&n===6,T+'TC-QA53h the game left standing: Home gives it back ('+(row?row.say:'no row')+'), it stands as it stood, a move is made and the computer answers',{was:left0.say,row,d:K.diff(left0.at,at)});}
     const d2=diff(S0,await screens());L.say(!d2.length,T+'TC-QA53i opened once more, the screens still say so'+(d2.length?' - not: '+d2.join('; '):''),d2);
