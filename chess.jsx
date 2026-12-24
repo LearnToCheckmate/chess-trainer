@@ -8811,12 +8811,13 @@ const GAL_CARDS=[
   /* the long review runs on behind the next four cards, about two minutes, which is what it takes; RDY shows it done, so nothing stands and waits */
   {id:'WAI',g:'up',w:'all',jobs:'RV26,QA36,RV18',c:'A long review starts and goes on by itself',steps:[
     {l:'A long game goes into review: the line counts the moves as they are read, and the board plays the game from the start',fn:(A)=>{A.review(GAL_LONG);},on:()=>[galCt('ana-board'),galCt('ana-progress')],t:6500}]},
-  {id:'LSL',g:'up',jobs:'LS7,LS14,LS16,LS18,LS19,LS21,LS32,LY21,LY24',c:'The list of lessons',steps:[
+  {id:'LSL',g:'up',jobs:'LS7,LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24',c:'The list of lessons',steps:[
     {l:'Gambits & Traps, the one name everywhere: a long list has a search box, here asked for trap',fn:async(A)=>{A.learn('gambits');await galType('lib-filter','trap');},on:()=>[galCt('lib-filter'),galLeaf(/^Gambits & Traps$/),galBtn(/Trap/)]},
     {l:'Lesson 38 of 92: the number follows the order of the page, and so do Previous and Next',fn:async(A)=>{await A.lesson('Sicilian Defense',1);await galSleep(300);if(!galCt('lesson-count'))await galTap(/^More for this lesson$/);/* on a short phone the number is in the More sheet */},on:()=>[galCt('lesson-count',/38 of 92/),galCt('lesson-prev-lesson'),galCt('lesson-next-lesson')]},
     {l:'Leave a lesson part way, tap Continue on Home: it opens where you stopped',fn:async(A)=>{A.demoAt(3);await galSleep(700);A.home();await galSleep(900);await galTap('home-today');},on:()=>[galCt('lesson-bubble',/White develops and prepares d4/),galBoard()]},
     {l:'Analyze this line: the board opens at the lesson\u2019s move at once, with a way back',fn:async()=>{if(galCt('lesson-row-analyze'))await galTap('lesson-row-analyze');else{await galTap(/^More for this lesson$/);await galTap(/^Analyze this line/);}},on:()=>[galBoard(),galBtn(/^Back to the lesson$/)]},
     {l:'The way back: the lesson again, at the same move',fn:()=>galTap(/^Back to the lesson$/),on:()=>[galCt('lesson-bubble',/White develops and prepares d4/),galBoard()]},
+    {l:'A long note shows whole in the white bubble: where it does not fit, more opens the rest',fn:async(A)=>{A.demoAt(10);await galSleep(600);if(galCt('lesson-bubble-more'))await galTap('lesson-bubble-more');},on:()=>[galCt('lesson-bubble',/The Najdorf!/),galBoard()]},
     {l:'Openings: once you have learned a line, one row at the top opens Train your openings',fn:(A)=>{A.learn('openings');},on:()=>[galCt('lib-train'),galCt('lib-filter')]},
     {l:'A tap on that row: the trainer, which counts the openings you have learned',fn:()=>galTap('lib-train'),on:()=>[galLeaf(/^1 learned/),galLeaf(/^1\/\d+$/)]}]},
   {id:'KEP',g:'up',jobs:'PL10,PL11,PL5,LY6,LY13,LY27,LY8,LY14,LY23,HM4',c:'The game you left, and out of time against a lone king',steps:[
