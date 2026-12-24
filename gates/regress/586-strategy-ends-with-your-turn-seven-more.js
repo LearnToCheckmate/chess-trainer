@@ -1,0 +1,58 @@
+'use strict';
+// gates/regress/586-strategy-ends-with-your-turn-seven-more.js - SEVEN MORE IDEAS OF STRATEGY END WITH HIS TURN: develop and castle (2), king safety (6), rooks on the seventh (7), the queen stays home early (10),
+// rooks behind passed pawns (13), connected passed pawns (17) and the active king (18). US-R401 / TC-TS13a..z.
+//
+// WHY [batch 18 #557 B14; jobs/strategy-your-turn-seven-more-ideas-2026-12-23 (TS13); his answer A on question 278, 3:49pm ET Wed 23 Dec 2026: 'yes, all 18 ideas end with your turn']: TS12 made the turn itself
+// and the first five ideas (gate 585, where every line below is explained); this job adds seven starts, their words and their tables, and changes nothing of the page.
+// ITS CLOSE is TS12's: (1) each turn is played to its goal twice, along the engine's best line and along another good one, and one slip gets its sentence; (2) each start is checked on the job's record
+// (claude/agents/ts13/tables/: every move of every position with the engine's score); (3) a reply within a second, the board's box the same reading and playing, at his size, 375 by 667, 320 by 568 and sideways;
+// (4) leaving and coming back keeps the place; (5) his look in the gallery set (the gallery job's, not read here).
+// THE LINES ARE gates/drive/strategy-turn.js's, the ones gate 585 asks of the first five:
+//  in node (block rows): TC-TS13a the seven turns are there; b each is played to its goal twice; c one slip is refused with a sentence whose reply is legal; d the whole of each turn, every position he can reach;
+//  e what a refusal says of the board is true of it, and the goal is on the board at every end; f every claim of a turn's own words holds.
+//  with the engine (block engine, one thread, depth 18): TC-TS13g the moves that keep the goal are its best, the next is worse by a pawn or more, after a slip the goal is gone, Black's answers give nothing away.
+//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets and 820x1180: TC-TS13h..t and z as TC-TS12h..t and z.
+// THE ENGINE BRANCH: as gate 585 - the page runs no engine in a turn, every launch passes ct_pool '3', and the block 'engine' asks the repository's own Stockfish in node.
+// KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
+// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
+const L=require('../lib');
+const rook7=(g)=>g.board[1].filter(p=>p&&p.c==='w'&&p.t==='r').length;
+/* a white rook behind the black passed pawn: on its file, on the side it comes from, nothing between them */
+const behind=(g)=>{for(let r=1;r<7;r++)for(let c=0;c<8;c++){const p=g.board[r][c];if(!p||p.c!=='b'||p.t!=='p')continue;for(let q=r-1;q>=0;q--){const x=g.board[q][c];if(!x)continue;if(x.c==='w'&&x.t==='r')return true;break;}}return false;};
+const TURN=require('../drive/strategy-turn')({gate:'586',code:'TS13',words:'seven more ideas',ideas:[2,6,7,10,13,17,18],keep:18,
+ goals:({find,E,material})=>{const queened=(g)=>find(g,'w','q').length===1&&!(g.turn==='b'&&E.getLegal(g).some(m=>g.board[m.tr][m.tc]&&g.board[m.tr][m.tc].t==='q'));
+  /* castled: the king stands on g1 or c1 with a rook beside it on the side it came from */
+  const castled=(g)=>{const k=find(g,'w','k')[0],R=(c)=>!!g.board[7][c]&&g.board[7][c].c==='w'&&g.board[7][c].t==='r';return !!k&&k.r===7&&((k.c===6&&R(5))||(k.c===2&&R(3)));};
+  return {2:castled,6:castled,7:(g)=>rook7(g)===2,10:(g)=>material(g)>=0,13:behind,17:queened,18:(g)=>find(g,'b','p').length===0};},
+ says:({E,sq,find,cheb,asBlack,at,is})=>[/*SAYS*/],
+ claims:({E,rc,sq,find,cheb,inSquare,facing,material,asBlack,judgeAll,playLine,whole,mainEnd,pushes,ends,bearsN,bearsL,at,is,never})=>{
+  const files=(g)=>[0,1,2,3,4,5,6,7].filter(c=>!g.board.some(r=>r[c]&&r[c].t==='p'));   /* the files with no pawn on them */
+  const after=(T,u)=>E.turnAt(T,[u]);const play=(g,us)=>us.reduce((h,u)=>{const m=h&&E.uciToMove(h,u);return m?E.makeMove(h,m):null;},g);
+  const home=(g)=>is(g,'a8','b','r')&&is(g,'b8','b','n')&&is(g,'c8','b','b')&&is(g,'e8','b','k')&&is(g,'f8','b','b')&&is(g,'g8','b','n')&&is(g,'h8','b','r');
+  const keptMoves=(T)=>{const o=[];const q=[[]],seen=new Set();while(q.length){const mv=q.shift();const J=judgeAll(T,mv);const k=E.toFEN(J.g);if(seen.has(k))continue;seen.add(k);for(const j of J.acc){o.push({g:J.g,u:j.u,mv});if(!j.done)q.push([...mv,j.u,j.reply]);}}return o;};   /* every move a turn takes, with the position it is played in */
+  return {
+  7:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Two files are open/,(g)=>files(g).length===2&&files(g).join()==='2,3'],['say',/Black’s rook on h8 is still shut in/,(g)=>is(g,'h8','b','r')&&E.getLegal(asBlack(g)).filter(m=>m.fr===0&&m.fc===7).length<=1],
+     ['say',/Send both your rooks to the seventh rank before it gets out/,(g,T)=>ends(T).every(e=>rook7(e)===2&&is(e,'h8','b','r'))],
+     ['hint',/Either rook can go in first/,(g,T)=>{const a=judgeAll(T,[]).acc.map(x=>x.u);return a.length===2&&a.every(u=>/^[cd]1/.test(u)&&/[cd]7$/.test(u))&&new Set(a.map(u=>u.slice(0,2))).size===2;}],
+     ['hint',/From c7 or d7 it looks along the whole rank at a7 and f7/,(g,T)=>judgeAll(T,[]).acc.every(x=>{const h=after(T,x.u),s=at(x.u.slice(2,4));return bearsL(h,s,at('a7'),false)&&bearsL(h,s,at('f7'),false)&&is(h,'a7','b','p')&&is(h,'f7','b','p');})],
+     ['won',/Both rooks stand on the seventh rank/,(g,T)=>ends(T).every(e=>rook7(e)===2)],['won',/They attack a7 and f7 from the side/,(g,T)=>ends(T).every(e=>is(e,'a7','b','p')&&is(e,'f7','b','p')&&['a7','f7'].every(q=>find(e,'w','r').some(r=>r.r===1&&bearsL(e,r,at(q),false))))],
+     ['won',/only the black king guards f7/,(g,T)=>ends(T).every(e=>{const b=find(e,'b','k')[0];if(cheb(b,at('f7'))!==1)return false;const h={...e,board:e.board.map(r=>r.slice()),turn:'b',ep:null};h.board[1][5]={c:'w',t:'n'};return !E.getLegal(h).some(m=>m.tr===1&&m.tc===5&&h.board[m.fr][m.fc].t!=='k');})]],
+  10:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black’s queen came out alone and took a pawn on c4/,(g)=>is(g,'c4','b','q')&&home(g)&&material(g)===-1],
+     ['say',/Hit her as you bring your pieces out/,(g,T)=>judgeAll(T,[]).acc.every(x=>{const h=after(T,x.u);return E.getLegal({...h,turn:'w',ep:null}).some(m=>is(h,sq(m.tr,m.tc),'b','q'));})],['say',/win the pawn back/,(g,T)=>ends(T).every(e=>material(e)>=0)],
+     ['hint',/One pawn move opens your bishop’s path to her and attacks d5 as well/,(g,T)=>{const a=judgeAll(T,[]).acc;if(a.length!==1||!is(g,a[0].u.slice(0,2),'w','p'))return false;const h={...after(T,a[0].u),turn:'w',ep:null};return E.getLegal(h).some(m=>sq(m.fr,m.fc)==='f1'&&sq(m.tr,m.tc)==='c4')&&E.getLegal(h).some(m=>sq(m.tr,m.tc)==='d5'&&h.board[m.fr][m.fc].t==='p');}],
+     ['hint',/take on d5/,(g,T)=>whole(T).goals.every(mv=>mv.some((u,i)=>i%2===0&&u.slice(2,4)==='d5'))],['won',/The pawn is back/,(g,T)=>ends(T).every(e=>material(e)>=0)],
+     ['won',/Black has moved only his queen and pawns/,(g,T)=>ends(T).every(home)]],
+  13:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black’s pawn is one step from becoming a queen/,(g)=>is(g,'a2','b','p')&&!g.board[7][0]],['say',/his knight stands there to be taken/,(g)=>E.getLegal(g).some(m=>E.turnUci(m)==='b4b5')&&is(g,'b5','b','n')],
+     ['say',/Stop the pawn first: put your rook behind it/,(g,T)=>judgeAll(T,[]).no.some(x=>x.u==='b4b5'&&/a1=Q/.test(x.head+x.body))&&ends(T).every(behind)],
+     ['hint',/From a4 your rook looks down the a-file at the pawn/,(g)=>{const h=play(g,['b4a4']);return !!h&&bearsL(h,at('a4'),at('a2'),false);}],['hint',/If the pawn goes to a1, the rook takes the new queen/,(g)=>{const h=play(g,['b4a4','a2a1q']);return !!h&&E.getLegal(h).some(m=>E.turnUci(m)==='a4a1');}],
+     ['won',/Your rook stands behind the pawn and attacks it/,(g,T)=>ends(T).every(e=>behind(e)&&is(e,'a2','b','p')&&find(e,'w','r').some(r=>bearsL(e,r,at('a2'),false)))],['won',/If it steps to a1 you take the new queen/,(g,T)=>ends(T).every(e=>{const h=play({...e,turn:'b',ep:null},['a2a1q']);return !!h&&E.getLegal(h).some(m=>sq(m.tr,m.tc)==='a1');})]],
+  17:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Your pawns on b6 and c5/,(g)=>is(g,'b6','w','p')&&is(g,'c5','w','p')&&find(g,'w','p').length===2],['say',/have no black pawn in their way/,(g)=>find(g,'b','p').length===0],['say',/one rook cannot stop both/,(g,T)=>find(g,'b','r').length===1&&ends(T).every(e=>find(e,'w','q').length===1)],
+     ['say',/Push them and waste no move/,(g,T)=>keptMoves(T).every(x=>x.g.board[rc(x.u)[0]][rc(x.u)[1]].t==='p')&&judgeAll(T,[]).no.length>0],['hint',/Push a pawn every time/,(g,T)=>keptMoves(T).length>4&&keptMoves(T).every(x=>x.g.board[rc(x.u)[0]][rc(x.u)[1]].t==='p')],
+     ['won',/You have a queen against a rook/,(g,T)=>ends(T).every(e=>find(e,'w','q').length===1&&find(e,'b','r').length===1&&find(e,'b','q').length===0)]],
+  18:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/The queens are gone/,(g)=>find(g,'w','q').length+find(g,'b','q').length===0],['say',/take it before the black king gets there/,(g,T)=>ends(T).every(e=>find(e,'b','p').length===0)],
+     ['hint',/Go up the board toward c5, one step each move/,(g,T)=>whole(T).goals.every(mv=>{const K=mv.filter((u,i)=>i%2===0);return K[K.length-2].slice(2,4)==='c5'&&K.every((u,i)=>i===0||+u[3]>+u[1]||u===K[K.length-1]);})],
+     ['hint',/A single slow step lets the black king arrive in time/,(g,T)=>{let n=0;for(const x of keptMoves(T))for(const y of judgeAll(T,x.mv).no){n++;if(!/with best play it is a draw/.test(y.body))return false;}return n>10;}],
+     ['won',/Your king won the pawn/,(g,T)=>whole(T).goals.every(mv=>/^c5b5$/.test(mv[mv.length-1]))],['won',/now your own pawn has a clear road/,(g,T)=>ends(T).every(e=>find(e,'w','p').length===1&&find(e,'b','p').length===0)]],
+/*MORE*/  };}
+});
+L.run(()=>TURN.run(),'586-strategy-ends-with-your-turn-seven-more');
