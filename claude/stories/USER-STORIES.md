@@ -3417,6 +3417,13 @@ As a player who has just read an idea of Strategy, I play it on the board agains
 - The board, the count and every control stand where they stood while I read, at his size, on shorter phones and sideways; on a tablet the card holds the words. (TC-TS12j, TC-TS12p, TC-TS12t)
 - When I leave in the middle I find the turn as I left it. (TC-TS12o)
 - In the count box of Tactics and of Strategy the small word stands clear of the dotted line over it. (TC-TS12u)
+### US-R401 Seven more ideas of Strategy end with my turn
+*Added in batch 18 (#557, builder seat B14), jobs/strategy-your-turn-seven-more-ideas-2026-12-23 (TS13), on the turn US-R400 made: Kunal's answer A on question 278 at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. The seven: develop and castle early, king safety first, rooks on the seventh rank, the queen stays home early, rooks behind passed pawns, connected passed pawns, and the active king.*
+As a player who has just read one of these ideas, I play it on the board against the app, in a position where the idea wins and the plan I would try first does not.
+- Each of the seven has a start, one line that says the goal, a hint, and words at the goal; every sentence that says something of the board is so. (TC-TS13a, TC-TS13f)
+- Each can be won in more than one way, and every good way is taken; a move that lets it slip is told in one sentence what the other side does now. (TC-TS13b, TC-TS13c, TC-TS13d, TC-TS13e)
+- The engine holds the moves the app takes as the best, by a pawn or more over the next, and the other side's answers as good as it has. (TC-TS13g)
+- On the screen the turn is the one the first five ideas have: the board and the buttons stand still, the reply comes within a second, a finished idea is ticked and counts once for the day, and leaving in the middle keeps my place. (TC-TS13h, TC-TS13i, TC-TS13j, TC-TS13k, TC-TS13l, TC-TS13m, TC-TS13n, TC-TS13o, TC-TS13p, TC-TS13t)
 ### US-R402 The last six ideas of Strategy end with my turn
 *Added in batch 18 (#557, builder seat B10), jobs/strategy-your-turn-the-last-six-ideas-2026-12-23 (TS14), on the turn US-R400 made: Kunal's answer A on question 278 at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. The six: the center, the bishop pair, doubled pawns, a knight on the rim, good and bad bishops, and space. In a real game they win slowly, so each goal is the first thing the idea wins; doubled pawns (which piece takes back), good and bad bishops (which square for the queen) and space (which pawn move) are one good decision each.*
 As a player who has just read one of these ideas, I play it once on the board, in a position where the idea wins something I can see, so that I know what it is good for.
