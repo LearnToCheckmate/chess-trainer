@@ -1,31 +1,24 @@
 diff --git a/chess.jsx b/chess.jsx
+index f99e087..25ca54d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12203,5 +12203,5 @@
-      run of the drill, Go again. */
+@@ -13266,3 +13266,3 @@ function AppMain(){
    const pzShownLeft=useRef(new Set()),pzShownUsed=useRef(null);
 -  const pzKeyOn=(k)=>{const was=pzKeyRef.current,sh=!!pzShownRef.current;if(was&&was!==k&&sh&&pzShownUsed.current!==was)pzShownLeft.current.add(was);pzShownRef.current=(was===k&&sh)||pzShownLeft.current.has(k);if(was!==k)pzShownUsed.current=null;pzKeyRef.current=k;};
 +  const pzKeyOn=(k)=>{const was=pzKeyRef.current,sh=!!pzShownRef.current;if(was&&was!==k&&sh&&pzShownUsed.current!==was)pzShownLeft.current.delete(was);pzShownRef.current=(was===k&&sh)||pzShownLeft.current.has(k);if(was!==k)pzShownUsed.current=null;pzKeyRef.current=k;};
    const pzShownSpend=()=>{if(!pzShownRef.current)return;pzShownLeft.current.delete(pzKeyRef.current);pzShownUsed.current=pzKeyRef.current;};
-   /* #555 B2, jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18 (its gap: the Preview
-@@ -18521,5 +18521,5 @@
-   const learnFeedbackBox=_lessonNm?(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:10,padding:'8px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>{fbMap[_lessonNm]?(<span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700}}>🙏 Thanks for the feedback!</span>):(<><span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)'}}>Was this lesson helpful?</span><button onClick={()=>sendLessonFb(_lessonNm,'up')} title="Helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👍</button><button onClick={()=>sendLessonFb(_lessonNm,'down')} title="Not helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👎</button></>)}</div>):null;
+@@ -19630,3 +19630,3 @@ function AppMain(){
    // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
 -  const pzEnterBrowse=(idx,tier)=>{pzKeyOn('');/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
 +  const pzEnterBrowse=(idx,tier)=>{/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
    // ── Lichess online puzzles ──
-   const onlineSolved=(p)=>{const ids=pzOSolvedIdsRef.current,already=!!ids[p.id];const nids=already?ids:{...ids,[p.id]:1};const nstreak=pzStreakRef.current+1,nbest=Math.max(pzBestRef.current,nstreak),nxp=pzXPRef.current+(already?3:Math.max(8,Math.round((p.rating||1200)/10))),nc=already?pzOSolvedRef.current:pzOSolvedRef.current+1;pzStreakAtRef.current=Date.now();setPzOSolvedIds(nids);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);setPzOSolved(nc);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:nc,onlineIds:nids}));bumpDaily('puz',pzDayKey(p));};
-@@ -24103,5 +24103,5 @@
-               #553): number and fill from the side to move on the card, so on a card he played as Black a won position for White read minus. */}
+@@ -24835,3 +24835,3 @@ function AppMain(){
            {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
 -            const _val=drillBarVal,_lbl=drillBarLbl;
 +            const _ps=(p.side==='b')?-1:1,_his=(e)=>(e&&_ps<0)?(e.mate!=null?{...e,mate:-e.mate}:{...e,cp:-e.cp}):e;const _val=(e)=>drillBarVal(_his(e)),_lbl=(e)=>drillBarLbl(_his(e));
              const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
-             const _cur=_two?_aE:_bE;const _v=_val(_cur),_vb=_val(_bE);
-@@ -24133,5 +24133,5 @@
-             </div>);
+@@ -24865,3 +24865,3 @@ function AppMain(){
              return(<>{_dTitle}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}
 -          if(!_drill)return(<><div data-ct="top-title" style={TOP_TITLE}>Online puzzles</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */
 +          if(!_drill)return(<><span style={{color:'rgba(255,255,255,.62)'}}>{'Lichess · ✓ '+pzOSolved+' solved'}</span><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */
            /* batch 16 #555 B3, jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17
-              ('since we're putting the arrows of previous and next puzzle on the top why not keep it consistent here too and all other places')

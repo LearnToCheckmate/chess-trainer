@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 754e5f8..bf97d4a 100644
+index f99e087..90487ac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12511,5 +12511,5 @@ function AppMain(){
-       const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
+@@ -15976,3 +15976,3 @@ function AppMain(){
      if(!_quiet)analyzingRef.current=true;
--    if(!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0,_gb),res.plies.length)*REV_FIRST_SHARE);
-+    if(false&&!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0,_gb),res.plies.length)*REV_FIRST_SHARE);
+-    if(!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0),res.plies.length)*REV_FIRST_SHARE);
++    if(false&&!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0),res.plies.length)*REV_FIRST_SHARE);
        setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setAnaView({positions:res.positions,plies:res.plies,lv:_lv0,flip:!!(meta&&meta.userColor==='b')});}   /* RV72: gone on with, it starts at the move it had come to, not at the first; and its first picture is this game's - it was the last one's board and count, 'move 2 of 4' for a game of 60 */
-     if(_quiet){}else if(_cachedNow)setAnaFail(null);else _swGo();

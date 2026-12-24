@@ -2310,10 +2310,24 @@ first, so all he does is record.*
 As the person who checks on my own phone what a sandbox cannot see, I open one card in the Preview gallery for a part of the app and
 it plays every check that waits on me, one step at a time, with the bar at the top naming each check as it plays, so a recording I
 send shows each check under its own caption and nothing is left for me to set up.
-- Each card is in the gallery's ask queue, labelled '<n> · <ID> · ' (LSN, DRL, PLY, RVW, LST). (TC-GL-020)
-- Every step's caption shows, in the card's order, with words that name its check. (TC-GL-021)
-- The card runs to its end: 'End of card' shows last and then the bar goes. (TC-GL-022)
-- The screen under each caption is the screen that check is about. (TC-GL-023)
+- Every step's caption shows, in the card's order, with words that name its check. (TC-R557gal-b, TC-R557gal-d; TC-GL-021 until #557)
+- The recording runs to its end and says RECORDING COMPLETE. (TC-R557gal-d; TC-GL-022 until #557)
+- The screen under each caption is the screen that check is about, with nothing over it. (TC-R557gal-b; TC-GL-023 until #557)
+- Every change that waits on my look has a card, or a line in the hands-on list where only my hands can look. (TC-R557gal-m; TC-GL-020 until #557)
+
+### US-R280 The Preview gallery plays on example games, and leaves everything of mine alone
+*Added in batch 18 (#557, builder seat B7), jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20 (QA47) with
+jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15 (QA36). Until then the cards ran on the phone's own storage: a step that shows a review being made showed
+nothing on a phone that had already reviewed that game, and a card that solved a puzzle needed a switch so the solve was not written as mine.*
+As the person who records the gallery on his own phone, I press one button and put the phone down, and nothing of mine is read, changed or sent.
+- One press plays every card to RECORDING COMPLETE: the app makes every move, upright and sideways. (TC-R557gal-d, TC-R557qa47f)
+- The games and the account in it are examples. My storage and my imported games read the same, byte for byte, after every card, and nothing is asked of another site or of my
+  account. (TC-R557gal-e, TC-R557gal-g)
+- The bar is on the screen the whole time, whole, and moves out of the way of what the step is about. (TC-R557gal-c, TC-R557gal-f)
+- At the end, or when I tap Stop, the app starts again on my own storage, in the gallery, and the next thing I change is saved. Closing the page half way does no harm either.
+  (TC-R557gal-h, TC-R557gal-i, TC-R557gal-j)
+- Where a browser will not hold the examples, the recording does not start, and says so. (TC-R557gal-k)
+- The step that shows a review being made shows it on a phone that has already reviewed that game, also when its storage is full. (TC-R557qa36a to TC-R557qa36e)
 
 ### US-R74 Only my own accounts feed my drills
 *Added #547, from jobs/games-list-card-whose-game-and-layout-2026-09-21 and Kunal's Desk answer 'per-account' on drill-own-games-only (22 Sep 2026).*
