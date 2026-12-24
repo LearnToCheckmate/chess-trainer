@@ -33,5 +33,5 @@ called that ("their new queen on h8 takes it", "their pawn went to h8 and is a q
 ## What was checked, and what was not
 Gate 613's node half: 11 of 11, over 950 lines and 502,524 sentences (49 seconds); its five breaks are red. Its page half is written and HAS NOT RUN (no test ran in a browser that day). The screen was looked at
 once, with a small script, at 375x812 from the Home Screen icon, 375x761, 375x667, 320x568, 761x375, 820x1180 and 1280x800: no app error, the board as wide as an upright screen and as tall as a sideways one, the
-bubble on none of its squares. Pictures: claude/agents/shots/557-PZ26-in-your-head-375x761.png (the sentence above four moves was shortened to one line after them).
+bubble on none of its squares. Pictures: claude/agents/shots/557-PZ26-in-your-head-375x761.png and 557-PZ26-other-sizes.png (the sentence above four moves was shortened to one line on his phone after them).
 At five and six moves the moves are set in 13-point letters; a long red sentence over them can push the last move under the bubble's edge, where it scrolls, and the next tap on a piece of his brings all of them back.
