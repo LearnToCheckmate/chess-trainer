@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 96193351..e01dcfb3 100644
+index 9a53bedb..e15234e7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21975,3 +21975,3 @@ function AppMain(){
+@@ -22535,3 +22535,3 @@ function AppMain(){
                secondary path and now sit below the button, inside the card's own scroller, so nothing is lost and the button is on arrival. */}
 -          <button data-ct="lesson-intro-go" onClick={()=>setIntroCard(false)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:15,...(_ig&&_ig.o?{position:'sticky',bottom:0,zIndex:1,boxShadow:btn('','','').boxShadow+',0 '+SHEET_PAD+'px 0 #111218,0 -10px 12px 2px #111218'}:null) /* LS37: a side line's button stays at the card's foot while the words scroll under it. LS40: bottom 0 and not SHEET_PAD - a held box stops at the card's own padding, which the shadow covers; 14 higher, a strip of the words showed under the button */}}>Watch the moves</button>
 +          <button data-ct="lesson-intro-go" onClick={()=>setIntroCard(false)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:15,...(_ig&&_ig.o?{position:'sticky',bottom:SHEET_PAD,zIndex:1,boxShadow:btn('','','').boxShadow+',0 '+SHEET_PAD+'px 0 #111218,0 -10px 12px 2px #111218'}:null) /* LS37: a side line's button stays at the card's foot while the words scroll under it. LS40: bottom 0 and not SHEET_PAD - a held box stops at the card's own padding, which the shadow covers; 14 higher, a strip of the words showed under the button */}}>Watch the moves</button>

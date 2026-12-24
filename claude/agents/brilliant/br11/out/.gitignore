@@ -1,2 +1,5 @@
-recs*.json
-app16-grades.json
+# what these scripts write names his games: kept here are the engine's numbers, with the games by number (../ids.js), and the tables of totals
+*
+!.gitignore
+!app16.jsonl
+!totals-*.txt

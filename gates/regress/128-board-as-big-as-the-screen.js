@@ -9,8 +9,9 @@
 // Play) and 360 (Puzzles) against a 375 limit at 761x375, and the online game upright at 192 of 375 on his phone.
 // WHAT IT READS: the bundle under test (CT_APP). The board is the widest repeat(8,...) grid, or [data-ct=tactics-board] on Tactics. Each
 // screen is reached by its driver (the online game by gate 103's stand-in cloud, ?g=ABCDE) at 761x375 and 667x375, and the online game
-// upright at kunal761. LIMIT: sideways the viewport height; a sideways game keeps a 300pt rail from 600 wide (its six 44pt controls), so
-// there it is min(vp.h, vp.w-340); sideways Review keeps 292 for its column, min(vp.h, vp.w-292); a sideways lesson keeps 290 for its footer, min(vp.h, vp.w-290); Puzzles keeps its 196 rail (beside the 62 tab rail until #555, which takes the tab rail off board screens), min(vp.h, vp.w-216) at 568; Tactics keeps a 240 column beside the 62 tab rail, min(vp.h, vp.w-318); upright the viewport width. Every screen must also not scroll the page and keep its buttons on screen.
+// upright at kunal761. LIMIT: sideways the viewport height, on every screen and at every size here [RE-KEYED batch 18 WB6, B5: the orchestrator's read of 24 Dec 2026 beside his approved pictures]. A game's column
+// kept 340 of the width, Review's 292, a lesson's 290 and Tactics' 256, so at 667x375 a game's board was 327 of 375 and at 568x320 the boards were 228, 276, 278 and 312 of 320, and this gate said so was
+// right; the column gives way now (chess.jsx SIDE_COL_MIN, sideBoardOf). Upright the viewport width. Every screen must also not scroll the page and keep its buttons on screen.
 // KNOW ITS LIMIT: the short upright screens (320x568, 375x667) are not asserted - their job is open (short-upright-boards-sized-to-height).
 // batch 17 ON1 (jobs/online-game-board-full-size-2026-11-12, Kunal's q42 B): the ONLINE game upright IS asserted at 375x667, 320x568 and 390x844
 // (TC-R204i) - it takes the other games' order (moves box above with the turn in its head row, five icons at the foot) and their fixed steps.
@@ -22,12 +23,18 @@
 // 375x667 and 320x568, the same; Pass and Play at 320x568; the game against the computer at 360x640. Name, rating, pieces, count and clock level with the bar's middle, inside it, in that order, none over
 // another, no word cut, nothing painted over the name, the picture in both bars or in neither; the bar still 32 and the board the screen's width. The low bar of Review is gate 315's (TC-R566g).
 // NOT RUN YET: TC-R204k and the break g128-a-low-bar-holds-two-lines. Seen painted once, at 360x640, 320x568 and 375x761.
+// NO CONTROL HAS RUN YET for the full height at 667x375 and 568x320 (RE-KEYED 24 Dec 2026): its two breaks are in gates/pairs/jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23--the-sideways-board.json.
 // CONTROL-RECORD: 53dd89b 2026-11-12 total=86 red=22 scope=trial:075881d048e1 how=#550 a38: the tree before the full-height boards - all sixteen TC-R204a lines red (Review 216, the game 344, Puzzles 360, Tactics 176, lessons 280, online 216), TC-R204b and TC-R204d (online 192, its 2x2 panel) and the overflow lines it caused; on t113 86/0
 // CONTROL-RECORD: 98d67ef 2026-11-12 total=172 red=9 scope=trial:68f5d4c48fd9 how=#550 the antagonist pair's tree before their fixes (t118): the TC-R204c player-bar lines red - Review's bottom bar under the engine line, the top bar cutting captured pieces at 667 and 568 - and TC-R204a Review at 568x320 (320 against 276); on t123 cad11bccef38 the gate is green
 // CONTROL-RECORD: 8ae08b39 2026-12-14 total=210 red=11 scope=trial:292011995a53 how=batch 17 ON1, THE SUBJECT REMOVED: the #556 bundle before this change (the lead's app.js, the online board under the top bar) - TC-R204f 103 against Pass and Play's 226; TC-R204d the row is four, Chat & video call not in it; TC-R204g no turn in the head row and 'vs Them / Your move' under the board; TC-R204h the board 103 -> 102 at the end; TC-R204i 283 of 375 at 375x667 and 208 of 320 at 320x568, both growing at the end (331, 256); the se and kunal five-action PRECONDITIONs (four found). Green there as guards: TC-R204b (375 wide), Analyze/Copy on screen, the sheet opens with Video call, the finished game's buttons on screen, 390x844 at 390, no scroll. Trial 60b7774a3389: 210 pass, 0 fail
 // CONTROL-RECORD: 58659cf7 2026-12-14 total=231 red=9 scope=trial:6683d709c9a5 how=batch 17 LY2, THE SUBJECT REMOVED: this branch's chess.jsx with landRev off for a drill's analysis (&&!(review&&review.fromDrill)) - the nine Drill analysis lines red: TC-R204a 216 of 375 at 761x375 and 667x375, 192 of 276 at 568x320; TC-R204c the bars above and below the board; TC-R204j the bars at x 25, left of the board's right edge (219, 195). Every other line green. Trial 843bb0fc8a6b (the branch tree, unchanged): 231 pass, 0 fail
 const L=require('../lib');
 const P=require('../drive/play'),R=require('../drive/review'),Z=require('../drive/puzzles'),D=require('../drive/lesson');const LY=require('../drive/layout');   /* batch 17 LY2: the drill-analysis state (gate 177's driver: three stored blunders, the first card solved, its Analyze button) */
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 408 s when it last ran: some forty-five browsers, one a screen and size, one after another, nearly all of it fixed
+// settles with the machine idle, and the Opera Game analysed again for each of its nine Review screens. Each launch goes on gates/drive/stage.js now, two wide, in the order they
+// always ran in, through the same steps and settles, and the game is analysed once and shared (drive/review.js shareAnalysis: nothing here is about the analysis). No L.say line and
+// no wait is changed. CT_STAGE_SERIAL=1 drives one screen at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});R.shareAnalysis();
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'103-online-flag-auto-end.js'),'utf8');
 const STUB=new Function('return ('+src.slice(src.indexOf('const STUB=')+'const STUB='.length,src.indexOf('\nconst results=')).trim().replace(/;$/,'')+')')();
@@ -61,21 +68,35 @@ const open=async(geo,go,friend)=>{const b=await L.launch({geo:L.geoKey(geo),name
   else{await b.open();try{await go(b);}catch(e){ok=false;}await b.settle(2000);}return {b,ok};};
 const LOW=process.env.CT_G128_ONLY==='low';   // CT_G128_ONLY=low: the low bars' lines (TC-R204k) and the online games they stand on, for their proof file; never the whole gate
 L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC-R204k only - this run cannot stand for the gate');
-  for(const [nm,go,kind] of LOW?[]:SCREENS)for(const [w,h] of [[761,375],[667,375],[568,320]]){   /* 568x320 added on antagonist A F1/F2: the SE sideways is where the rails ran out */const tag=nm+' '+w+'x'+h;
+  await L.serve();   // two first launches at once would each start the bundle's server
+  for(const [nm,go,kind] of LOW?[]:SCREENS)for(const [w,h] of [[761,375],[667,375],[568,320]])ST.play(nm+' '+w+'x'+h,async()=>{   /* 568x320 added on antagonist A F1/F2: the SE sideways is where the rails ran out */const tag=nm+' '+w+'x'+h;
     const {b,ok}=await open({w,h,safe:'',label:w+'x'+h},go);const r=await read(b);
-    const lim=kind==='game'?Math.min(h,w-340):kind==='les'?Math.min(h,w-290):kind==='rev'?Math.min(h,w-292):kind==='pz'?Math.min(h,w-Math.max(196,Math.round(w*0.2))-20):kind==='tac'?Math.min(h,Math.floor(w-16-240)):h;   /* #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): Puzzles and Tactics draw no tab rail now, so neither keeps its 62 */   // Tactics keeps a 240 column beside the 62 tab rail
+    const lim=h;   /* WB6: the whole height, on every screen (these sizes have no safe strip) */
     L.say(ok&&!!r.board&&r.board.w>100,'TC-R204 '+tag+' PRECONDITION the screen is open with its board ('+(r.board&&r.board.w)+')',r.board);
-    L.say(!!r.board&&Math.abs(r.board.w-lim)<=1,'TC-R204a '+tag+' sideways the board is as big as the screen allows: '+(r.board&&r.board.w)+' against '+lim+(lim<h?' (the screen height less what the right-hand column needs)':' (the screen height)'),r.board);
+    L.say(!!r.board&&Math.abs(r.board.w-lim)<=1,'TC-R204a '+tag+' sideways the board is as big as the screen allows: '+(r.board&&r.board.w)+' against '+lim+' (the screen height)',r.board);
     L.say(r.sh<=r.ch+1&&r.sw<=r.vw,'TC-R204c '+tag+' the page does not scroll ('+r.sh+' of '+r.ch+')',{sh:r.sh,ch:r.ch,sw:r.sw});
     L.say(r.off.length===0,'TC-R204c '+tag+' no button is off the screen outside a scroller'+(r.off.length?(': '+r.off.join(', ')):''),r.off);
     L.say(r.pb.every(p=>(p.sc||(p.t>=-0.5&&p.b<=r.vh+0.5))&&p.r<=r.vw+0.5&&p.sp<=0),'TC-R204c '+tag+' every player bar is on screen (or inside the column\'s own scroller, as the buttons are) and shows all its captured pieces (antagonist B F1/F2: the engine line pushed the bottom bar 18px off; the top bar cut the pieces with no ellipsis)'+(r.pb.length?(': '+r.pb.map(p=>p.ct+' '+p.t+'-'+p.b+(p.sc?' (in a scroller)':'')+(p.sp>0?' cut '+p.sp:'')).join(', ')):' (no player bar on this screen)'),r.pb);
     if(nm==='Drill analysis')L.say(!!r.board&&r.pb.length===2&&r.pb.every(p=>p.l>=r.board.r-0.5),'TC-R204j '+tag+' both player bars are in the right-hand column, beside the board and not above or below it (board right '+(r.board&&r.board.r)+'; bars from '+r.pb.map(p=>p.ct+' '+p.l).join(', ')+')',{board:r.board,pb:r.pb});
+    /* TC-WB6q (batch 18, B5; the lead's word of 24 Dec 2026, by his Desk 232 B for Review's slot): A BUTTON THAT DOES NOTHING STANDS NOWHERE. Against the computer with the graph on, Moves changed nothing that
+       could be seen. The one button for the moves - Moves in the row, or, where the row has none (568x320), the switch in the place itself - swaps the graph for the list of moves and back; the phone keeps
+       the choice; the board, the bars, the moves line and the row of buttons stay where they are. */
+    if(nm==='Play vs computer'){const at=()=>b.page.evaluate(()=>{const r1=v=>Math.round(v*10)/10,vis=e=>{if(!e)return null;const q=e.getBoundingClientRect(),c=getComputedStyle(e);return q.width>1&&q.height>1&&c.visibility!=='hidden'?[r1(q.left),r1(q.top),r1(q.right),r1(q.bottom)]:null;};
+        const bs=[...document.querySelectorAll('button')].filter(x=>/^(Moves|Show the moves|Show the graph)$/.test(x.getAttribute('aria-label')||'')&&vis(x)),p=document.querySelector('[data-ct="moves-panel"]');
+        const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
+        return {graph:vis(document.querySelector('[data-ct="play-graph"]')),list:vis(p),txt:vis(p)?(p.innerText||'').replace(/\s+/g,' ').trim().slice(0,60):'',btn:bs.map(x=>({n:x.getAttribute('aria-label'),box:vis(x)})),still:JSON.stringify([vis(bd),...['pbar-top','play-moverow','pbar-bottom','play-ctlrow'].map(k=>vis(document.querySelector('[data-ct="'+k+'"]')))]),kept:localStorage.getItem('ct_sideslot')};});
+      const tap=async o=>{const q=o.btn[0]&&o.btn[0].box;if(q){await b.page.mouse.click((q[0]+q[2])/2,(q[1]+q[3])/2);await b.settle(600);}};
+      const a=await at();await tap(a);const m=await at();await tap(m);const z=await at();const say1=a.btn.map(x=>'"'+x.n+'"').join(', ')||'NONE';
+      L.say(a.btn.length===1&&a.btn[0].box[2]-a.btn[0].box[0]>=43.5&&a.btn[0].box[3]-a.btn[0].box[1]>=43.5&&!!a.graph&&!a.list,'TC-WB6q '+tag+' PRECONDITION the graph stands ('+a.graph+') and one button of 44 is there for the moves: '+say1,a);
+      L.say(!m.graph&&!!m.list&&/1\. ?e4/.test(m.txt)&&m.kept==='moves'&&m.still===a.still,'TC-WB6q '+tag+' a tap on '+say1+' puts the list of moves in the graph\'s place ("'+m.txt+'", '+m.list+'), the phone keeps it ('+m.kept+') and nothing round it moves',{a:a.still,m:m.still,graph:m.graph});
+      L.say(!!z.graph&&!z.list&&String(z.graph)===String(a.graph)&&z.kept==='graph'&&z.still===a.still,'TC-WB6q '+tag+' and another tap brings the graph back where it was ('+z.graph+')',{list:z.list,kept:z.kept});}
     L.say(b.errs.length===0,'TC-R204 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   /* batch 17 ON1 (jobs/online-game-board-full-size-2026-11-12; Kunal's q42 pick B, Thu 10 Dec 2026): upright the online game takes the other
      games' order - the moves box above the opponent's bar with 'Your move' in its head row, the board at the one height (BOARD_AT, 226 on his
      phone), and one row of FIVE icons at the foot, Chat & video call the fifth. TC-R204f reads Pass and Play's board on the same bundle and
      geometry rather than a literal, so the comparison follows the other games; the 226 is asserted beside it as the target they share. */
-  if(!LOW){const pp=await open('kunal761',b=>P.states['pp-1'](b));const rp=await read(pp.b);await pp.b.close();
+  if(!LOW)ST.play('Online game 375x761',async()=>{const pp=await open('kunal761',b=>P.states['pp-1'](b));const rp=await read(pp.b);await pp.b.close();
    const {b,ok}=await open('kunal761',null,true);const r=await read(b);   /* ON8 (#557): a friend, because the button and the sheet read below are Chat & video call for a friend and Chat for a stranger */
    L.say(ok&&!!r.board,'TC-R204 online game 375x761 PRECONDITION the stand-in game is open with its board',r.board);
    L.say(pp.ok&&!!rp.board&&rp.board.w>300,'TC-R204f PRECONDITION Pass and Play is open on his phone with its board ('+(rp.board&&rp.board.t)+', '+(rp.board&&rp.board.w)+' wide)',rp.board);
@@ -107,9 +128,10 @@ L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC
    L.say(!!m2.an&&!!m2.cp&&!!m.cp&&[m2.an,m2.cp].every(q=>q.t>=0&&q.b<=m2.vh&&q.r<=m2.vw+0.5)&&m2.an.t===m2.cp.t&&m2.cp.l===m.cp.l&&m2.cp.t===m.cp.t&&m2.an.r<=m2.cp.l+1,'TC-R204g online game 375x761: when it is over the magnifier stands in that row, left of Copy, and Copy has not moved ('+(m.cp&&m.cp.l)+' to '+(m2.cp&&m2.cp.l)+')',{live:m.cp,over:m2});
    L.say(g.on&&r2.sh<=r2.ch+1&&r2.off.length===0,'TC-R204h online game 375x761: the finished game\'s buttons are all on screen and the page does not scroll ('+r2.sh+' of '+r2.ch+')',{g,off:r2.off});
    L.say(b.errs.length===0,'TC-R204 online game 375x761 zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   /* batch 17 ON1: the shorter and wider phones - the online board reaches the width by the other games' fixed steps (bars at 32, gaps and the
      card's frame closed); it was 283 at 375x667 and 208 at 320x568 before. */
-  for(const geo of LOW?['w375h667','se']:['w375h667','se','390']){const {b,ok}=await open(geo,null);const r=await read(b);
+  for(const geo of LOW?['w375h667','se']:['w375h667','se','390'])ST.play('Online game '+geo,async()=>{const {b,ok}=await open(geo,null);const r=await read(b);
    L.say(ok&&!!r.board&&r.board.w>100,'TC-R204 online game '+geo+' PRECONDITION the stand-in game is open with its board ('+(r.board&&r.board.w)+')',r.board);
    L.say(!!r.board&&Math.abs(r.board.w-r.vw)<=1,'TC-R204i online game upright '+geo+': the board is the screen width ('+(r.board&&r.board.w)+' of '+r.vw+')',r.board);
    /* batch 18 PL17's look (24 Dec 2026): the picture in each player's bar - the king, or a face - stands inside it. It was 38 in a bar of 32, 3 out at both ends, at 320x568. Found by the king it holds: the stand-in's players have no photo */
@@ -124,26 +146,31 @@ L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC
    L.say(ov>=4,'TC-R204i online game upright '+geo+' PRECONDITION the game is over and its buttons are on screen ('+ov+')',ov);
    L.say(!!r.board&&!!r2.board&&r2.board.t===r.board.t&&Math.abs(r2.board.w-r.board.w)<=0.5&&r2.sh<=r2.ch+1&&r2.off.length===0,'TC-R204i online game upright '+geo+': the board does not move when the game ends and nothing goes off the screen ('+(r.board&&r.board.t)+'/'+(r.board&&r.board.w)+' -> '+(r2.board&&r2.board.t)+'/'+(r2.board&&r2.board.w)+')',{live:r.board,over:r2.board,off:r2.off});
    L.say(b.errs.length===0,'TC-R204 online game '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   /* TC-R204k, batch 18 B4: a game over days on his phone (B2 saw the low bar there), Pass and Play at 320x568 and the computer at 360x640 (B3's store pictures) */
-  {const {b,ok}=await open('kunal761',null);await twelve(b,{tc:{kind:'corr',days:3,label:'3 days'},clk:null});await b.settle(1200);const r=await read(b);
+  ST.play('Online game over days',async()=>{const {b,ok}=await open('kunal761',null);await twelve(b,{tc:{kind:'corr',days:3,label:'3 days'},clk:null});await b.settle(1200);const r=await read(b);
    L.say(ok&&!!r.board&&Math.abs(r.board.w-r.vw)<=1,'TC-R204k over days, 375x761 PRECONDITION the game is open and its board is the screen width ('+(r.board&&r.board.w)+')',r.board);
    lowSay('over days, 375x761',await inBar(b),12);await b.shot('g128-days');L.say(b.errs.length===0,'TC-R204k over days, 375x761: zero app errors',b.errs.slice(0,3));await b.close();}
-  for(const [nm,go,w,h] of [['Pass and Play',b=>P.states['pp-1'](b),320,568],['against the computer',b=>P.states['cpu-4ply'](b),360,640]]){const {b,ok}=await open({w,h,safe:'',label:w+'x'+h},go);const r=await read(b);
+  );
+  for(const [nm,go,w,h] of [['Pass and Play',b=>P.states['pp-1'](b),320,568],['against the computer',b=>P.states['cpu-4ply'](b),360,640]])ST.play('low bars '+nm+' '+w+'x'+h,async()=>{const {b,ok}=await open({w,h,safe:'',label:w+'x'+h},go);const r=await read(b);
    L.say(ok&&!!r.board&&Math.abs(r.board.w-w)<=1,'TC-R204k '+nm+', '+w+'x'+h+' PRECONDITION the game is open and its board is the screen width ('+(r.board&&r.board.w)+')',r.board);
    lowSay(nm+', '+w+'x'+h,await inBar(b));L.say(b.errs.length===0,'TC-R204k '+nm+', '+w+'x'+h+': zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   /* #550 short upright boards (BSA-P-27/36, BSA-L-22..24; q42): where the board is sized to the height, Pass and Play and Puzzles at 375x667
      reach the width; what still falls short (Puzzles and lessons at 320x568, Tactics) is his call in q42 and is not asserted here. */
-  for(const [nm,go,geos] of LOW?[]:[['Pass and Play',b=>P.states['pp-1'](b),[[320,568],[375,667]]],['Puzzles',b=>Z.states['train'](b),[[375,667]]]])for(const [w,h] of geos){const tag=nm+' upright '+w+'x'+h;
+  for(const [nm,go,geos] of LOW?[]:[['Pass and Play',b=>P.states['pp-1'](b),[[320,568],[375,667]]],['Puzzles',b=>Z.states['train'](b),[[375,667]]]])for(const [w,h] of geos)ST.play(nm+' upright '+w+'x'+h,async()=>{const tag=nm+' upright '+w+'x'+h;
     const {b,ok}=await open({w,h,safe:'',label:w+'x'+h},go);const r=await read(b);
     L.say(ok&&!!r.board&&r.board.w>100,'TC-R204 '+tag+' PRECONDITION the screen is open with its board ('+(r.board&&r.board.w)+')',r.board);
     L.say(!!r.board&&Math.abs(r.board.w-w)<=1,'TC-R204e '+tag+': upright on a short phone the board is the screen width ('+(r.board&&r.board.w)+' of '+w+')',r.board);
     L.say(r.sh<=r.ch+1&&r.sw<=r.vw&&r.off.length===0,'TC-R204e '+tag+': the page does not scroll and no button is off the screen ('+r.sh+' of '+r.ch+(r.off.length?'; off: '+r.off.join(', '):'')+')',{sh:r.sh,ch:r.ch,off:r.off});
     L.say(b.errs.length===0,'TC-R204 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-  for(const geo of LOW?[]:['se','kunal']){const {b,ok}=await open(geo,null,true);   /* antagonist A F3: at 320x568 the four words spilled their buttons by up to 17px; batch 17 ON1: five, as icons */
+  );
+  for(const geo of LOW?[]:['se','kunal'])ST.play('Online actions '+geo,async()=>{const {b,ok}=await open(geo,null,true);   /* antagonist A F3: at 320x568 the four words spilled their buttons by up to 17px; batch 17 ON1: five, as icons */
    const q=await b.page.evaluate(()=>{const a=document.querySelector('[data-ct="online-actions"]')||[...document.querySelectorAll('div')].find(d=>/Resign/.test(d.innerText||'')&&d.querySelectorAll('button').length>=4);if(!a)return null;return [...a.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return {n:(x.getAttribute('aria-label')||x.innerText).trim(),w:Math.round(r.width),h:Math.round(r.height),sp:x.scrollWidth-x.clientWidth}});});
    L.say(ok&&!!q&&q.length===5&&q.some(x=>/^Chat & video call/.test(x.n)),'TC-R204d online game '+geo+' PRECONDITION the five in-game actions (batch 17 ON1: Chat & video call the fifth) are found by their words or names',q);
    L.say(!!q&&q.every(x=>x.w>=43.5&&x.h>=43.5&&x.sp<=0),'TC-R204d online game '+geo+': each action is 44pt or more and its label fits inside it ('+(q&&q.map(x=>x.n+' '+x.w+'x'+x.h+(x.sp>0?' spills '+x.sp:'')).join(', '))+')',q);
-   await b.close();}
+   await b.close();});
+  await ST.all();
 },'128-board-as-big-as-the-screen');
 // SELECTOR-OPENED: online-actions reading=fallback round 2: the row is also found by its Resign button and four buttons
 // SELECTOR-OPENED: online-talk-open reading=presence round 2: the talk button must be at least 43.5 tall; missing is red

@@ -5,16 +5,17 @@
 // THE GRADER IS THE APP'S OWN, never a copy: gates/engine-extract.js reads the declarations out of a chess.jsx. engine(null) reads this tree's
 // own file unpatched; engine(file) reads the one named (a patched copy for the trade options, or an older build's file for the history). Every
 // caller prints the md5 of the file it read.
-// THE ENGINE NUMBERS ARE BR11'S, never searched here: ../br11/out/app16.jsonl (md5 6ae07d87030a), every position of the 42 saved-review games
+// THE ENGINE NUMBERS ARE BR11'S, never searched here: ../br11/out/app16.jsonl (md5 6ae07d87030a as it was searched, baecc765bc4e since the games in it go by
+// number), every position of the 42 saved-review games
 // searched the way a Quick review searches (64 MB table, cleared every 4 positions, the app's own second look where a mate begins).
-// THE GAMES are not in the repo (tracker docs/chesscom-reviewed-games-kunal2023-since-2026-09-01 as pgns/<id>.pgn, and
-// docs/chesscom-saved-reviews-kunal2023-2026-11-10 as reviews.json): put both beside this file or name their folder in BR11_DATA.
+// THE GAMES are not in the repo, and what these scripts print and write (out/) names them, so out/ is not kept either (the tracker's collection docs: his reviewed games since
+// 2026-09-01 as pgns/<id>.pgn, and his 42 saved reviews of 2026-11-10 as reviews.json): put both beside this file or name their folder in BR11_DATA.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const W=process.env.BR8_W||path.resolve(__dirname,'../../../..');
 const DATA=process.env.BR11_DATA||__dirname;
 const APP16=process.env.BR11_APP16||path.join(W,'claude/agents/brilliant/br11/out/app16.jsonl');
 const OUT=process.env.BR8_OUT||path.join(__dirname,'out');
-const ME=(process.env.BR8_PLAYER||'Kunal2023').toLowerCase();
+const IDS=require('../br11/ids.js')(DATA);const me=()=>(process.env.BR8_PLAYER||IDS.me()).toLowerCase();   // the kept numbers name a game by 1 to 42; games42 names it by chess.com's number, as pgns/ and reviews.json do
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 const md5f=(f)=>md5(fs.readFileSync(f)).slice(0,12);
 // the pure engine of one chess.jsx. srcFile null: this tree's, exactly as the gates read it (CT_SRC unset, so a missing name throws)
@@ -30,7 +31,7 @@ function drillMerge(E,srcFile){const L=fs.readFileSync(srcFile||path.join(W,'che
   const code=[/^function cardRunFollows\(/,/^const _cardRunMemo=/,/^function cardRuns\(/,/^const brilRunKey=/].map(grab).join('\n');
   const names=['fromFEN','findMoveBySAN','makeMove','getLegal','toFEN','brilKind'];return new Function(...names,code+'\nreturn {cardRuns,brilRunKey};')(...names.map(n=>E[n]));}
 // BR11's numbers: game id -> position -> {w1,w2,b,alt,pv,pv2}; a mate-boundary second look replaces the first, as the app does (br11/grade-app.js)
-function app16(){const H={};let fixes=0,groups=0;for(const l of fs.readFileSync(APP16,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(o.fixesDone){(H[o.gid]=H[o.gid]||{}).__fixed=true;continue;}const h=H[o.gid]=H[o.gid]||{};
+function app16(){const H={};let fixes=0,groups=0;for(const l of fs.readFileSync(APP16,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);o.gid=IDS.idOf(o.gid);if(o.fixesDone){(H[o.gid]=H[o.gid]||{}).__fixed=true;continue;}const h=H[o.gid]=H[o.gid]||{};
     if(o.fix!=null){if(o.r){h[o.fix]=Object.assign({},o.r,{refixed:true});fixes++;}}else{groups++;for(const p of Object.keys(o.rs))if(!h[p])h[p]=o.rs[p];}}
   return {H,fixes,groups};}
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};
@@ -42,7 +43,7 @@ function games42(E,only){const CC=JSON.parse(fs.readFileSync(path.join(DATA,'rev
     if(!h||!h.__fixed)throw new Error(gid+': not wholly searched');for(let i=0;i<=N;i++)if(!h[i])throw new Error(gid+': no numbers at position '+i);
     if(CC[gid].grades.length!==N)throw new Error(gid+': '+N+' moves read, '+CC[gid].grades.length+' chess.com grades');
     const col=(f)=>{const a=[];for(let i=0;i<=N;i++)a.push(f(h[i]));return a;};positions+=N+1;
-    const white=tagOf(pgn,'White'),black=tagOf(pgn,'Black'),uc=white.toLowerCase()===ME?'w':black.toLowerCase()===ME?'b':null;if(!uc)throw new Error(gid+': he is neither side');
+    const white=tagOf(pgn,'White'),black=tagOf(pgn,'Black'),uc=white.toLowerCase()===me()?'w':black.toLowerCase()===me()?'b':null;if(!uc)throw new Error(gid+': he is neither side');
     out.push({gid,pgn,white,black,uc,opp:uc==='w'?black:white,res,sans:res.plies.map(p=>p.san),evW:col(x=>x.w1),ev2W:col(x=>x.w2),bU:col(x=>x.b).slice(0,N),aU:col(x=>x.alt).slice(0,N),pv:col(x=>x.pv),pv2:col(x=>x.pv2),cc:CC[gid].grades.split('').map(c=>LET[c]||null),
       date:tagOf(pgn,'Date'),tc:tagOf(pgn,'TimeClass'),result:tagOf(pgn,'Result'),eW:tagOf(pgn,'WhiteElo'),eB:tagOf(pgn,'BlackElo')});}
   return {games:out,positions,fixes:A.fixes,groups:A.groups};}
@@ -79,4 +80,4 @@ function missedFast(E,g,who,rule){const out=[];const N=g.res.plies.length;
 const cardOf=(m)=>({fen:m.fen,uci:m.uci,label:'Brilliant',missed:true,played:m.played,no:m.no});
 // a line of moves in words, from a position and engine moves
 function sanLine(E,fen,ucis,max){let g=E.fromFEN(fen);const out=[];for(const u of (ucis||[]).slice(0,max||8)){const m=E.uciToMove(g,u);if(!m)break;out.push(E.toSAN(g,m,E.applyMove(g.board,m)));g=E.makeMove(g,m);}return out;}
-module.exports={W,DATA,APP16,OUT,md5,md5f,engine,OPENINGS,drillMerge,app16,games42,gradePly,gradeGame,missedOf,missedFast,cardOf,uciOf,no,LET,tagOf,readPgn,sanLine,ME};
+module.exports={W,DATA,APP16,OUT,IDS,md5,md5f,engine,OPENINGS,drillMerge,app16,games42,gradePly,gradeGame,missedOf,missedFast,cardOf,uciOf,no,LET,tagOf,readPgn,sanLine,get ME(){return me();}};

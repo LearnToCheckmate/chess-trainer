@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/572-the-store-apps-read-the-age-the-store-sends.js - WHERE A STATE ASKS FOR IT, THE STORE APPS READ THE AGE GROUP THE STORE SENDS, USE IT FOR TWO THINGS, AND KEEP IT NOWHERE. TC-WB13a..k, US-R387.
+// gates/regress/572-the-store-apps-read-the-age-the-store-sends.js - WHERE A STATE ASKS FOR IT, THE STORE APPS READ THE AGE GROUP THE STORE SENDS, USE IT FOR TWO THINGS, AND KEEP IT NOWHERE. TC-WB13a..l, US-R387.
 //
 // WHY [batch 18 #557 B5, WB13; jobs/the-store-apps-read-the-age-the-store-sends-2026-12-23; question 301, his answer of Wed 23 Dec 2026: the United States first]: some US states make the app stores tell an
 // app the age group of its user, and make the app read it (claude/agents/wb13/NOTES.md names each rule with its source and its date). Under 13, a parent's yes that is missing and an age that has to be known
@@ -9,12 +9,14 @@
 //  words (plain Node): the app's own AGE block, cut out of chess.jsx and run in a page made here.
 //    TC-WB13a  each answer of a store is the one word it should be: 0 to 12, 13 to 15, 16 to 17, 18 and over, a parent who has not answered, a parent who said no, not shared, not known, an age group that
 //              runs across 13, nothing at all. And only the browser's channel in this page's own name is heard: another page's message, one without a channel and one that is no answer change nothing.
+//    TC-WB13l  EACH APP SAYS ITS OWN STORE'S NAME AND NO OTHER [batch 18, B5, after gate 520's TC-WB7d and TC-WB7m]: what to do is said in the store by the name its app sent with the word (the Android app: Google
+//              Play), and where none was sent, as from the iPhone app, on the iPhone or in its Settings; the web app's own words name no store, since the iPhone app has the same file (Apple's rule 2.3.10).
 //  android (plain Node, and Java where it is): android/.../Age.java and LauncherActivity.java themselves, compiled with stand-ins for Google Play and the browser (gates/drive/play-store.js).
 //    TC-WB13b  WHERE NO RULE HOLDS GOOGLE PLAY IS ASKED ONE QUESTION AND NOTHING IS SAID; where one does, each of its answers reaches the page, once for every page load, only once the page has loaded,
 //              only to the app's own address, and comes out as the right word of TC-WB13a. With no network, or an answer that fails half way, nothing is said. Switched off, Google Play is not asked at all and
 //              the app opens as it did before.
 //  iphone (plain Node): ios/shell/shell.js itself with a stand-in for the phone; ShellPlugin.swift is read, for there is no Swift here.
-//    TC-WB13c  switched off the phone is not asked; on, what it answers reaches the page and is the right word. The Swift asks Apple whether the rule holds before it asks for the age, with the three ages
+//    TC-WB13c  switched off the phone is not asked; on, what it answers reaches the page by the same message as from any store's app, once the page has loaded, and is the right word. The Swift asks Apple whether the rule holds before it asks for the age, with the three ages
 //              13, 16 and 18, and an iPhone that is too old, no network and an unknown answer say nothing.
 //  quiet (plain Node, and the browser part 'signed'):
 //    TC-WB13d  THE AGE GROUP IS IN NO STORAGE, NO REQUEST AND NO LOG: none of the four pieces of code that hold it stores, sends or prints anything, and the word is read in chess.jsx at the places that close the
@@ -37,7 +39,7 @@
 // CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=1 scope=blocks:words,android,iphone,quiet,paper how=the break 572-google-play-is-asked-where-no-rule-holds on 47fe228e's tree (Age.java no longer looks which rules hold): TC-WB13b's line on a user no rule holds for, who is asked three questions and whose age group is told
 // CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=2 scope=blocks:words,android,iphone,quiet,paper how=the break 572-the-age-group-is-kept-on-the-phone on 47fe228e's tree (the app's reader writes the word into localStorage): both lines of TC-WB13d that watch the reader, run and read
 // CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=12 scope=blocks:words,android,iphone,quiet,paper how=the break 572-the-answer-goes-to-whatever-page-is-open on 47fe228e's tree (the channel is opened to any website). The other five breaks of the node parts were seen red too, one line each; the two of the browser parts have not run
-// NO CONTROL HAS RUN YET for the parts doors and signed (batch 18 builds first and runs the browser gates afterwards).
+// NO CONTROL HAS RUN YET for the parts doors and signed (batch 18 builds first and runs the browser gates afterwards), nor for TC-WB13l and the iphone part's new way in (24 Dec 2026: the node parts read 68 pass, 0 fail with them, and gate 520's node part 54 pass, 0 fail, its TC-WB7d and TC-WB7m green again).
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_SRC||path.join(ROOT,'chess.jsx'),IOS=process.env.CT_IOS_SRC||path.join(ROOT,'ios');
 const ONLY=(process.env.CT_G572_ONLY||'words,android,iphone,quiet,paper,doors,signed').split(',');
@@ -45,11 +47,13 @@ const read=f=>fs.readFileSync(path.isAbsolute(f)?f:path.join(ROOT,f),'utf8');con
 const src=read(APP);
 // ── the app's own reader of the answer ──
 function block(){const i=src.indexOf('\nconst AGE='),k=src.indexOf('\nconst AGE_SHUT='),j=src.indexOf('})();',i);if(i<0||k<0||j<0)return null;return src.slice(k,src.indexOf('\n',k+1))+src.slice(i,j+5);}
+// what each word says to do, cut out of chess.jsx too: how(word, the store's name or '')
+function sayings(){const i=src.indexOf('\nconst AGE_SAYS='),j=src.indexOf('\nfunction AgeSays(',i);if(i<0||j<0)return null;const box={};vm.createContext(box);vm.runInContext(src.slice(i,j)+'\n;this.T=AGE_SAYS;this.how=ageHow;',box);return {how:(w,at)=>box.how(box.T[w],at),text:src.slice(i,j)};}
 // a page of the app's, with nothing in it but that block. tell(answer, how) is what the browser does: the page gets a message that carries the end of a channel, and then the answer over the channel
-function page(shell){const hear=[],kept=[];const no=n=>new Proxy({},{get:(o,k)=>typeof k==='symbol'?undefined:(...a)=>{kept.push(n+'.'+k);}});
-  const window={location:{origin:'https://app.example'},addEventListener:(t,f)=>{if(t==='message')hear.push(f);},CTShell:shell};const box={window,localStorage:no('localStorage'),sessionStorage:no('sessionStorage'),console:no('console'),fetch:()=>kept.push('fetch'),JSON,setTimeout};
+function page(){const hear=[],kept=[];const no=n=>new Proxy({},{get:(o,k)=>typeof k==='symbol'?undefined:(...a)=>{kept.push(n+'.'+k);}});
+  const window={location:{origin:'https://app.example'},addEventListener:(t,f)=>{if(t==='message')hear.push(f);}};const box={window,localStorage:no('localStorage'),sessionStorage:no('sessionStorage'),console:no('console'),fetch:()=>kept.push('fetch'),JSON,setTimeout};
   vm.createContext(box);vm.runInContext(block()+'\n;this.AGE=AGE;this.SHUT=AGE_SHUT;',box);
-  return {AGE:box.AGE,shut:box.SHUT,kept,heard:hear.length,tell(answer,how){const h=Object.assign({origin:'https://app.example',port:true},how||{}),port={};for(const f of hear)f({origin:h.origin,ports:h.port?[port]:[],data:h.port?'':answer});if(port.onmessage)port.onmessage({data:answer});return box.AGE.now();}};}
+  return {AGE:box.AGE,shut:box.SHUT,kept,heard:hear.length,hears:e=>{for(const f of hear)f(e);},tell(answer,how){const h=Object.assign({origin:'https://app.example',port:true},how||{}),port={};for(const f of hear)f({origin:h.origin,ports:h.port?[port]:[],data:h.port?'':answer});if(port.onmessage)port.onmessage({data:answer});return box.AGE.now();}};}
 const wordOf=t=>page().tell(t);
 const CASES=[['0 to 12',{lower:0,upper:12},'under13'],['0 to 12, its lower end not named',{lower:null,upper:12},'under13'],['13 to 15',{lower:13,upper:15,change:''},'teen'],['16 to 17',{lower:16,upper:17},'teen'],['18 and over',{lower:18,upper:null},'adult'],
   ['13 to 15, a parent has not answered yet',{lower:13,upper:15,change:'pending'},'wait'],['16 to 17, a parent said no',{lower:16,upper:17,change:'declined'},'no'],['0 to 12, a parent has not answered yet',{lower:0,upper:12,change:'pending'},'under13'],['not shared',{say:'hidden'},'hidden'],
@@ -62,7 +66,11 @@ function words(){
   L.say(page().tell(J({lower:0,upper:12}),{port:false})==='','node TC-WB13a a message of this page that brings no channel is not taken for an answer');
   const q=page();let threw='';try{q.tell('{not an answer');q.tell('7');q.tell('"under13"');}catch(e){threw=String(e.message);}L.say(!threw&&q.AGE.now()==='','node TC-WB13a words that are no answer change nothing and break nothing',threw||q.AGE.now());
   const r=page(),told=[];r.AGE.on(w=>told.push(w));r.tell(J({lower:13,upper:15}));r.tell(J({lower:13,upper:15}));r.tell(J({lower:18,upper:null}));L.say(told.join()==='teen,adult','node TC-WB13a the app is told when the word changes, and only then ('+told.join(', ')+')',told);
-  L.say(r.kept.length===0&&q.kept.length===0,'node TC-WB13d the reader itself, run, touches no storage, no console and no address',r.kept);}
+  L.say(r.kept.length===0&&q.kept.length===0,'node TC-WB13d the reader itself, run, touches no storage, no console and no address',r.kept);
+  const Y=sayings(),shut=['wait','no','hidden','unknown'];L.say(!!Y&&shut.every(w=>/Google Play/.test(Y.how(w,'Google Play'))&&!/iPhone|Settings|[{}]/.test(Y.how(w,'Google Play'))),'node TC-WB13l the store\'s app sent its name: what to do is in Google Play, in all four ("'+(Y&&Y.how('hidden','Google Play'))+'")',Y&&shut.map(w=>Y.how(w,'Google Play')));
+  L.say(!!Y&&shut.every(w=>/iPhone|Settings/.test(Y.how(w,''))&&!/Google|Play|[{}]/.test(Y.how(w,'')))&&!/[{}]|Google/.test(Y.how('under13','')),'node TC-WB13l it sent none, as the iPhone app does: what to do is on the iPhone or in its Settings, in all four ("'+(Y&&Y.how('hidden',''))+'")',Y&&shut.map(w=>Y.how(w,'')));
+  L.say(!!Y&&!/Google Play|Play Store|App Store|\bAndroid\b/.test(bare(Y.text)+bare(b)),'node TC-WB13l (must not) the app\'s own words name no store: the name comes from outside');
+  const s=page();s.tell(J({lower:0,upper:12,store:'Google Play'}));const n1=s.AGE.store();s.tell(J({say:'hidden',store:'<b>x</b>'}));const n2=s.AGE.store();s.tell(J({say:'hidden',store:7}));L.say(n1==='Google Play'&&n2===''&&s.AGE.store()==='','node TC-WB13l a name is letters and spaces, 24 at most; anything else is no name',[n1,n2,s.AGE.store()]);}
 
 // ── the Android app ──
 function android(){
@@ -78,6 +86,7 @@ function android(){
   L.say(!R.off.asked.length&&!R.off.sent.length&&R.off.session===1,'node TC-WB13b switched off, Google Play is not asked at all and the app opens as Google\'s own launcher opens it',R.off);
   for(const [k,nm,want] of [['u13','0 to 12','under13'],['teen','13 to 15','teen'],['t16','16 to 17','teen'],['adult','18 and over','adult'],['wait','a parent has not answered a change yet','wait'],['no','a parent said no to a change','no'],['yes','a parent said yes to a change','teen'],['hidden','not shared','hidden'],['unknown','the age has not been checked','unknown']])
     L.say(R[k].sent.length===1&&word(k)===want&&R[k].sent[0].to==='https://app.example'&&R[k].from==='https://app.example','node TC-WB13b Google Play says '+nm+': the page is told once, and it is "'+want+'"',R[k]);
+  L.say(['u13','teen','adult','wait','no','hidden','unknown'].every(k=>JSON.parse(R[k].sent[0].text).store==='Google Play'),'node TC-WB13l each answer of the Android app carries the name of its store',R.hidden.sent);
   for(const [k,nm] of [['net1','with no network'],['net2','when Google Play fails at the second question'],['net3','when it fails at the third'],['odd','an answer Google Play does not have today'],['empty','an answer with nothing in it']])L.say(!R[k].sent.length,'node TC-WB13b '+nm+' nothing is said, and the app is as it always is',R[k]);
   L.say(R.slow.sent.length===1,'node TC-WB13b an answer that comes after the page has loaded reaches it',R.slow);L.say(R.loads.sent.length===3&&new Set(said('loads')).size===1,'node TC-WB13b a page that is loaded again is told again (three loads, '+R.loads.sent.length+' times)',R.loads);
   L.say(R.out.sent.length===1,'node TC-WB13b another website on the screen is told nothing; the app\'s own page after it is',R.out);L.say(R.starts.asked.join()==='features,access,check,features,access,check','node TC-WB13b every start of the app asks again, so a parent\'s yes counts from the next one',R.starts.asked);
@@ -85,11 +94,14 @@ function android(){
 
 // ── the iPhone app ──
 async function iphone(){
-  const js=read(path.join(IOS,'shell/shell.js')),fn=/function age\(\)\{[^\n]*\}\n/.exec(js);L.say(!!fn&&/window\.CTShell=\{[^}]*\bage:age\b/.test(js),'node TC-WB13c the iPhone app\'s shell hands the page one way to ask');
-  const run=async(on,phone)=>{let asked=0;const box={SW:{ageRange:on},phone:()=>phone===null?null:{age:()=>{asked++;return Promise.resolve(phone);}},Promise};vm.createContext(box);vm.runInContext((fn||[''])[0]+'this.age=age;',box);const p=page({app:'ios',age:box.age});await new Promise(r=>setTimeout(r,5));return {asked,word:p.AGE.now()};};
+  const js=read(path.join(IOS,'shell/shell.js')),part=ageOf(js);L.say(/function age\(\)\{/.test(part)&&/addEventListener\('load'/.test(part)&&!/\bage:age\b/.test(js),'node TC-WB13c the iPhone app\'s shell tells the page once it has loaded, and hands it nothing to ask with');
+  /* the shell's own lines run here: a phone that answers, a page that loads, a channel of two ends and the event that carries one of them to the app's reader */
+  const run=async(on,phone)=>{let asked=0;const p=page(),load=[];function Ev(t,o){Object.assign(this,{type:t},o);}function Chan(){const a={},z={};a.postMessage=d=>setTimeout(()=>{if(z.onmessage)z.onmessage({data:d});},0);this.port1=a;this.port2=z;}
+    const box={SW:{ageRange:on},phone:()=>phone===null?null:{age:()=>{asked++;return Promise.resolve(phone);}},Promise,JSON,location:{origin:'https://app.example'},MessageChannel:Chan,MessageEvent:Ev,window:{addEventListener:(t,f)=>{if(t==='load')load.push(f);},dispatchEvent:e=>{if(e.type==='message')p.hears(e);}}};
+    vm.createContext(box);vm.runInContext(part,box);const before=asked;for(const f of load)f();await new Promise(r=>setTimeout(r,15));return {asked,before,word:p.AGE.now(),store:p.AGE.store()};};
   const off=await run(false,{lower:0,upper:12});L.say(off.asked===0&&off.word==='','node TC-WB13c switched off, the phone is not asked and nothing changes',off);
   for(const [nm,a,want] of [['0 to 12',{upper:12},'under13'],['13 to 15',{lower:13,upper:15},'teen'],['16 to 17',{lower:16,upper:17},'teen'],['18 and over',{lower:18},'adult'],['not shared',{say:'hidden'},'hidden'],['no Apple Account it can ask',{say:'unknown'},'unknown'],['no rule holds, no network or an older iPhone',{},'']]){
-    const r=await run(true,a);L.say(r.asked===1&&r.word===want,'node TC-WB13c the phone answers '+nm+': '+(want?'"'+want+'"':'nothing changes'),r);}
+    const r=await run(true,a);L.say(r.asked===1&&r.before===0&&r.word===want&&r.store==='','node TC-WB13c the phone answers '+nm+': '+(want?'"'+want+'"':'nothing changes'),r);}
   const s=read(path.join(IOS,'App/App/ShellPlugin.swift')),i=s.indexOf('@objc func age('),f=s.slice(i,s.indexOf('// MARK: - Google',i)).replace(/^\s*\/\/.*$/gm,'');const at=t=>f.indexOf(t);
   L.say(i>0&&/CAPPluginMethod\(name: "age", returnType: CAPPluginReturnPromise\)/.test(s)&&at('#available(iOS 26.4, *)')>0&&at('service.requiredRegulatoryFeatures, rules.contains(.declaredAgeRangeRequired)')>at('#available')&&at('requestAgeRange(ageGates: 13, 16, 18, in: front)')>at('.declaredAgeRangeRequired'),
     'node TC-WB13c the Swift asks Apple if the rule holds for this person, and only then for the age group, by the ages 13, 16 and 18');
@@ -98,13 +110,14 @@ async function iphone(){
     'node TC-WB13c and says nothing where no rule holds, on an older iPhone and with no network; "not shared" and "no account it can ask" are said',{no,old});}
 
 // ── nothing keeps it ──
+const ageOf=js=>js.slice(js.indexOf('  // 6. the age group'),js.indexOf('  window.CTShell={'));   // the shell's own part of it
 const bare=t=>t.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g,'$1');
 function quiet(){
-  const a=bare(read('android/app/src/main/java/app/twa/Age.java')),js=/function age\(\)\{[^\n]*\}\n/.exec(read(path.join(IOS,'shell/shell.js'))),sw=read(path.join(IOS,'App/App/ShellPlugin.swift')),i=sw.indexOf('@objc func age('),s=bare(sw.slice(i,sw.indexOf('// MARK: - Google',i)));
+  const a=bare(read('android/app/src/main/java/app/twa/Age.java')),js=ageOf(read(path.join(IOS,'shell/shell.js'))),sw=read(path.join(IOS,'App/App/ShellPlugin.swift')),i=sw.indexOf('@objc func age('),s=bare(sw.slice(i,sw.indexOf('// MARK: - Google',i)));
   const bad=(t,re)=>(t.match(re)||[]).join(', ');
   const A=bad(a,/\bLog\b|System\.(?:out|err)|printStackTrace|SharedPreferences|SQLite|FileOutput|openFile|HttpURL|URLConnection|Socket|Toast|installId|ageRangeSource|putExtra|startActivity/g),I=bad(s,/\bprint\(|NSLog|os_log|Logger|UserDefaults|URLSession|SecItem|FileManager|\.write\(/g),
-    W=bad(bare(block()||''),/localStorage|sessionStorage|indexedDB|caches|cookie|fetch|XMLHttp|sendBeacon|CTCloud|console|location\.(?:href|hash|search)|history/g),H=bad((js||[''])[0],/localStorage|sessionStorage|fetch|XMLHttp|console|cookie/g);
-  L.say(!A&&!I&&!W&&!H&&a.length>1500&&s.length>400,'node TC-WB13d none of the four pieces that hold it stores, sends or prints: Age.java, ShellPlugin.swift\'s part, shell.js\'s part and the app\'s reader',[A,I,W,H]);
+    W=bad(bare(block()||''),/localStorage|sessionStorage|indexedDB|caches|cookie|fetch|XMLHttp|sendBeacon|CTCloud|console|location\.(?:href|hash|search)|history/g),H=bad(bare(js),/localStorage|sessionStorage|fetch|XMLHttp|console|cookie/g);
+  L.say(!A&&!I&&!W&&!H&&a.length>1500&&s.length>400&&js.length>300,'node TC-WB13d none of the four pieces that hold it stores, sends or prints: Age.java, ShellPlugin.swift\'s part, shell.js\'s part and the app\'s reader',[A,I,W,H]);
   // every place of the app that reads the word, by what stands around it
   const t=bare(src),odd=[];let n=0;const OK=[/useState\(AGE\.now\)/,/AGE\.on\(setAgeWord\);setAgeWord\(AGE\.now\(\)\);return\(\)=>AGE\.on\(null\)/,/AGE_SHUT\.includes\(ageWord\)/,/ageNoAsk=!!ageWord&&ageWord!=='adult'/,/\[ageWord,setAgeWord\]/,/AGE_SAYS\[ageWord\]\[0\]/,/<AgeSays w=\{ageWord\}/];
   for(const m of t.matchAll(/\bageWord\b|\bsetAgeWord\b|\bAGE\.(?:now|on)\b/g)){n++;const near=t.slice(Math.max(0,m.index-90),m.index+90);const hit=OK.some(re=>{const g=new RegExp(re.source,'g');let x;while((x=g.exec(near)))if(Math.max(0,m.index-90)+x.index<=m.index&&m.index<Math.max(0,m.index-90)+x.index+x[0].length)return true;return false;});if(!hit)odd.push(near.slice(60,130).replace(/\s+/g,' '));}
@@ -127,6 +140,7 @@ function paper(){
 // ── in the app ──
 const tell=(b,o)=>b.page.evaluate(o=>{const c=new MessageChannel();window.postMessage('',window.location.origin,[c.port2]);c.port1.postMessage(JSON.stringify(o));},o);
 const ANSWER={under13:{lower:0,upper:12,change:''},wait:{lower:13,upper:15,change:'pending'},no:{lower:13,upper:15,change:'declined'},hidden:{say:'hidden'},unknown:{say:'unknown'},teen:{lower:13,upper:15,change:''},adult:{lower:18,upper:null,change:''}};
+const ofStore=(o,at)=>at?Object.assign({},o,{store:at}):o;   // as the Android app sends it, with its store's name; the iPhone app sends none
 const HEAD={under13:/^No account under 13/,wait:/^A parent has to say yes first/,no:/^A parent said no/,hidden:/^Your age group is not shared/,unknown:/^Your age is not known yet/};
 const GOES=/Lessons, puzzles and games against the computer work without an account\.$/;
 // a place that offers to sign in, found by the words he reads: the box, its texts, whether one is cut, its smallest letters, and any button to sign in
@@ -141,13 +155,14 @@ const fine=(v,want)=>!!v&&HEAD[want].test(v.t)&&GOES.test(v.t)&&v.cut===0&&v.fs>
 const signins=b=>b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();if(r.width<2||r.height<2)return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return (h===x||x.contains(h))&&/^(G\s*)?Sign in( with|$)|Sign-in unavailable/.test((x.innerText||'').trim());}).map(x=>(x.innerText||'').trim()));
 async function doors(){
   const M=require('../drive/menu'),P=require('../drive/play'),LS=require('../drive/lesson');
-  for(const g of (process.env.CT_G572_GEOS||'kunal761,se,w812h375').split(',')){const {b}=await launch({name:'doors-'+g,geo:GEO[g]});
+  for(const g of (process.env.CT_G572_GEOS||'kunal761,se,w812h375').split(',')){const {b}=await launch({name:'doors-'+g,geo:GEO[g]});const at=g==='se'?'Google Play':'';   /* 320x568 is told as by the Android app, the two sizes of his iPhone as by the iPhone app (TC-WB13l) */
     await M.fromTile(b,'Discover');const m0=await look(b,'[data-ct="menu-sheet"]');await M.closeSheet(b);
     L.say(!!m0&&/Sign in with Google/.test(m0.t),g+' TC-WB13h with no word the menu offers to sign in, as today');
-    for(const w of ['under13','wait','no','hidden','unknown']){await tell(b,ANSWER[w]);await b.settle(300);
+    for(const w of ['under13','wait','no','hidden','unknown']){await tell(b,ofStore(ANSWER[w],at));await b.settle(300);
       await M.tapHeaderMenu(b);await b.settle(300);const m=await look(b,'[data-ct="menu-sheet"]'),mb=m&&m.btn.find(x=>HEAD[w].test(x.t));
       L.say(!!mb&&mb.h>=40&&!/Sign in with|Sign-in unavailable/.test(m.t)&&m.h<=m0.h+0.6&&m.cut===0,g+' TC-WB13f '+w+': the menu says "'+(mb&&mb.t)+'" where it offered to sign in, and is no taller ('+(m&&m.h)+', was '+(m0&&m0.h)+')',m&&{h:m.h,cut:m.cut,btn:m.btn.slice(0,4)});
       if(mb){await M.tapRow(b,HEAD[w],500);const a=await says(b);L.say(fine(a,w)&&!(await signins(b)).length,g+' TC-WB13f '+w+': the Account sheet says what to do, whole, and has no button to sign in: "'+(a&&a.t.slice(0,96))+'..."',{a,left:await signins(b)});
+        if(w!=='under13')L.say(!!a&&(at?/Google Play/.test(a.t)&&!/iPhone|Settings/.test(a.t):/iPhone|Settings/.test(a.t)&&!/Google Play/.test(a.t)),g+' TC-WB13l '+w+': and sends him to '+(at||'the iPhone\'s own place for it')+', no other store named',a&&a.t);
         if(w==='under13'||w==='unknown')await b.shot('557-wb13-account-'+w+'-'+g);}
       await M.closeOverlays(b);await M.closeSheet(b);}
     // the small window over a door of New game, and Play online

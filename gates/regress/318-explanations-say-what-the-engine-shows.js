@@ -47,14 +47,26 @@
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const T=require('../explain-truth.js');
+// ── IN TWO THREADS [batch 18 QA51, #557] ── this gate read 354 s when it last ran, all of it one processor walking his 40 games and judging every sentence, with three idle. Two threads do
+// it now, half his moves and half the engine lines each (gates/explain-truth.js share: every answer is the call this file made itself, kept on its row), and every question below is
+// asked once, here, of all the rows in their own order. The second thread loads the same chess.jsx (CT_SRC with it). No L.say line is changed. CT_STAGE_SERIAL=1 does it in one, as it was.
+const {Worker}=require('worker_threads');
+const inThread=(opts)=>new Promise((yes,no)=>{const w=new Worker('const {parentPort,workerData:d}=require("worker_threads");const E=require(d.E),T=require(d.T);parentPort.postMessage(T.share(E,d.opts));',{eval:true,execArgv:[],workerData:{E:require.resolve('../engine-extract.js'),T:require.resolve('../explain-truth.js'),opts}});
+  w.on('message',yes);w.on('error',no);w.on('exit',(c)=>no(new Error('the second thread ended with '+c+' and no answer')));});   // after its answer this no is heard by nobody; execArgv: the suite preloads gates/lib.js, which would say its line of inputs once more from the second thread
+const got=(o,k)=>{const t=o.threw&&o.threw[k];if(t){const e=new Error(t.m);if(t.s)e.stack=t.s;throw e;}return o[k];};   // a call that threw, in either thread, throws here: at the question that asks for it
+const walkAll=async(n,lines)=>{const one=process.env.CT_STAGE_SERIAL==='1',k=one?n:T.halfOf(n),of=(i)=>lines&&(one?[0,1]:[i,2]);
+  const other=one?null:inThread({part:[k,n],lines:of(1)});const a=T.share(E,{part:[0,k],lines:of(0)}),b=await other;   // this thread's half first, so that this file has read every fixture itself
+  if(!b)return {...a,lines:()=>got(a,'lines')};const sum=(x,y)=>Object.fromEntries(Object.keys(x).map(q=>[q,Array.isArray(x[q])?x[q].concat(y[q]):x[q]+y[q]]));
+  return {rows:a.rows.concat(b.rows),games:a.games+b.games,plies:a.plies+b.plies,noFacts:a.noFacts+b.noFacts,lines:()=>sum(got(a,'lines'),got(b,'lines'))};};
+const addMet=(met,r)=>{got(r,'claims');for(const k of Object.keys(r.met))met[k]=(met[k]||0)+r.met[k];};
 console.log('318-explanations-say-what-the-engine-shows: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const NG=process.env.CT_G318_GAMES?parseInt(process.env.CT_G318_GAMES,10):0;
 L.run(async()=>{
   if(NG)L.note('CT_G318_GAMES='+NG+': the first '+NG+' games only - a probe, never the suite');
-  const t0=Date.now();const w=T.walk(E,{games:NG||undefined});
+  const t0=Date.now();const w=await walkAll(NG||40,!NG);
   const slips=w.rows.filter(r=>r.slip);
   L.say(w.games===(NG||40)&&w.noFacts===0&&slips.length>0,'TC-R570 PRECONDITION his games walked with engine facts on every ply: '+w.games+' games, '+w.plies+' plies, '+slips.length+' slips, '+w.noFacts+' plies with no facts ('+Math.round((Date.now()-t0)/1000)+' s)');
-  const J=w.rows.map(r=>({r,c:T.judge(E,r)}));const by=(re)=>J.filter(x=>x.c.some(k=>re.test(k)));
+  const J=w.rows.map(r=>({r,c:got(r,'judged')}));const by=(re)=>J.filter(x=>x.c.some(k=>re.test(k)));
   const show=(xs)=>xs.slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.c,line:x.r.line.slice(0,150),more:x.r.more.slice(0,120)}));
   const mm=by(/^missed-mate/);L.say(mm.length===0,'TC-R570a no slip passes over a forced mate the engine shows ('+mm.length+' do)',show(mm));
   const th=by(/^threat-/);const thAll=slips.filter(r=>/threaten/.test(r.line+' '+r.more+' '+r.coach));
@@ -62,18 +74,18 @@ L.run(async()=>{
   const ml=by(/^mate-length$/);L.say(ml.length===0,'TC-R570c every "mate in N" is the engine\'s N ('+ml.length+' are not)',show(ml));
   const wn=by(/^wins-not-won$/);L.say(wn.length===0,'TC-R570d every ladder sentence that says material is won is won along the engine\'s line ('+wn.length+' are not)',show(wn));
   // RV81 (batch 18, B4): what a slip's sentence says of the better move, the best reply, a threat and the standing, each clause judged by slipClaims; gate 555 reads the same slips in his voice
-  {const sc=by(/^slip-/),met={};slips.forEach(r=>T.slipClaims(E,r,met));const need=['reply','standing','better','missed','missed-wins','threat-prize','line-wins'];
+  {const sc=by(/^slip-/),met={};slips.forEach(r=>addMet(met,r));const need=['reply','standing','better','missed','missed-wins','threat-prize','line-wins'];
    if(!NG)L.say(need.every(k=>met[k]>0),'TC-RV81n DENOMINATOR the slips of his 40 games make every one of these claims: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
    L.say(slips.length>0&&sc.length===0,'TC-RV81n every clause of a slip\'s sentence, read as nobody\'s game, is what the board, the recorded lines and the recorded scores show ('+sc.length+' of '+slips.length+' slips have one that is not)',show(sc));}
   // e. not vacuous
   const mates=slips.filter(r=>r.eng&&((r.eng.raw.post&&r.eng.raw.post.mate>0)||(r.eng.raw.pre&&r.eng.raw.pre.mate>0&&!(r.eng.raw.post&&r.eng.raw.post.mate<0))));
-  const said=mates.filter(r=>/\bmate\b/.test(r.line+' '+r.more));const rung={};slips.forEach(r=>{rung[r.rung]=(rung[r.rung]||0)+1;});
+  const said=mates.filter(r=>/\bmates?\b/.test(r.line+' '+r.more));const rung={};slips.forEach(r=>{rung[r.rung]=(rung[r.rung]||0)+1;});   // 'mates' too: 'Black mates at once: ...Rd1.' ends with the move (batch 18, B12)
   L.say(mates.length>0&&said.length===mates.length,'TC-R570e every slip whose engine facts hold a forced mate says mate ('+said.length+' of '+mates.length+')');
   L.say(thAll.length>0&&(rung.W5||0)>0&&(rung.W7||0)>0&&(rung.W1||0)>0&&(rung.W3||0)>0,'TC-R570e the engine rungs are met over his games (W1 '+(rung.W1||0)+', W3 '+(rung.W3||0)+', W5 '+(rung.W5||0)+', W7 '+(rung.W7||0)+'; '+thAll.length+' threat sentences)',rung);
   // f. the checker refuses a smaller sentence
   let tried=0,missed=[];
   if(typeof E.ladderEngineCheck==='function'){
-    for(const r of slips){const a=r.eng?{fx:E.factSheet(r.pos,r.move,r.eng)}:null;if(!a||!a.fx)continue;const F=a.fx;const ctx={pos:r.pos,nextPos:r.post};
+    for(const r of slips){const a=r.eng?{fx:got(r,'sheet')}:null;if(!a||!a.fx)continue;const F=a.fx;const ctx={pos:r.pos,nextPos:r.post};
       const muts=[];
       if(F.after.mate&&F.after.mate.side===F.Ot)muts.push({w:'W8',t:'Nothing is lost at once.'},{w:'W1',t:'It allows mate in '+(F.after.mate.n+1)+': x.',engine:true});
       if(F.best.mate&&F.best.mate.side===F.M&&!(F.after.mate&&F.after.mate.side===F.M)&&!(F.after.mate&&F.after.mate.side===F.Ot))muts.push({w:'W2',t:'A rook on a1 can be won by a cheaper piece.'});
@@ -89,19 +101,19 @@ L.run(async()=>{
   for(const [g,mv,re] of named){const r=w.rows.find(x=>x.id===g&&x.mv===mv);
     if(!r){L.say(!!NG,'TC-R570g '+g+' '+mv+' is in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));continue;}
     L.say(re.test(r.line+' '+r.more),'TC-R570g '+g+' '+mv+' says what the engine shows: "'+(r.line+' || '+r.more).slice(0,220)+'"');}
-  const missing=typeof E.factSheet==='function'?w.rows.filter(r=>r.eng&&!E.factSheet(r.pos,r.move,r.eng)).length:w.rows.length;
+  const missing=typeof E.factSheet==='function'?w.rows.filter(r=>r.eng&&!got(r,'sheet')).length:w.rows.length;
   L.say(missing===0,'TC-R570h every ply with engine facts gets a fact sheet ('+missing+' of '+w.rows.length+' do not)');
   // i. #555 B2 part 3: the move's own gist says 'wins' only when the engine's line lets it keep what it took
   const gw=by(/^gist-wins-not-won$/);const gwAll=w.rows.filter(r=>/\bIt (?:wins|takes) (?:the|a|your|their|White’s|Black’s) (?:pawn|knight|bishop|rook|queen)\b/.test(r.line));
   L.say(gwAll.length>0&&gw.length===0,'TC-R570i every "It wins the X" a move\'s own line says is won along the engine\'s line, a trade is said "takes" ('+gw.length+' of '+gwAll.length+' capture lines say wins for a trade)',show(gw));
   // RV58 (batch 18, B4): what a good move's own sentence says - a mate it forces or passed up, a double check, a passed pawn and its steps, an open file, a guard, the grade's opening word,
   // nothing said twice - judged by goodClaims, its own reading of the board beside the same engine facts
-  {const met={},bad=[];let n=0;for(const r of w.rows){if(r.slip)continue;n++;for(const x of T.goodClaims(E,r,met))bad.push({g:r.id,ply:r.mv,cause:x.k,read:x.q,line:r.line.slice(0,150)});}
+  {const met={},bad=[];let n=0;for(const r of w.rows){if(r.slip)continue;n++;addMet(met,r);for(const x of got(r,'claims'))bad.push({g:r.id,ply:r.mv,cause:x.k,read:x.q,line:r.line.slice(0,150)});}
    const need=['mate-next','mate-said','quicker-mate','quicker-said','passed-made','passed-steps','open-file','backs up','opening-word','great-second' /* RV74 */];
    if(!NG)L.say(need.every(k=>met[k]>0),'TC-RV58k DENOMINATOR his 40 games hold every one of these claims: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
    L.say(n>0&&bad.length===0,'TC-RV58k no good move\'s sentence says one of them falsely, and no mate within five moves, quicker mate in one or two or double check is left out ('+bad.length+' flagged over '+n+' good moves)',bad.slice(0,6));}
   // l. #555 B2 part 7: the mistakes drill - every card the review would make of his slips, its stored why and the verdict it shows
-  {const D=T.drillRows(E,w);const DJ=D.map(r=>{const c=T.drillCard(E,r);return {r,c,j:T.drillJudge(E,r,c)};});const bad=DJ.filter(x=>x.j.length);
+  {const D=T.drillRows(E,w);const DJ=D.map(r=>({r,c:got(r,'card'),j:got(r,'cardJudged')}));const bad=DJ.filter(x=>x.j.length);
     const sh=(xs)=>xs.slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.j,card:x.c.why,verdict:x.c.verdict}));
     const withFx=DJ.filter(x=>x.c.D).length;
     L.say(D.length>0&&withFx===D.length,'TC-R570l PRECONDITION every drill card of his slips carries the engine lines (drillFx): '+withFx+' of '+D.length);
@@ -119,7 +131,7 @@ L.run(async()=>{
     const MW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};const overN=(t)=>{const out=[];const re=/\bmate in (\w+)/g;let m;while((m=re.exec(String(t))))if((MW[m[1]]||parseInt(m[1],10)||0)>5)out.push(m[0]);return out;};
     const longSaid=[...slips.map(r=>({g:r.id,ply:r.mv,t:r.line+' || '+r.more})),...DJ.map(x=>({g:x.r.id,ply:x.r.mv,t:x.c.why+' || '+x.c.verdict}))].filter(x=>overN(x.t).length);
     L.say(longSaid.length===0,'TC-R555q3r no review line or drill card says a mate count over five ('+longSaid.length+' do)',longSaid.slice(0,6));
-    const longL=slips.filter(r=>(r.rung==='W1'||r.rung==='W3')&&r.eng).map(r=>({r,F:E.factSheet(r.pos,r.move,r.eng)})).filter(x=>x.F&&((x.r.rung==='W1'&&x.F.after.mate&&x.F.after.mate.side===x.F.Ot&&x.F.after.mate.n>5)||(x.r.rung==='W3'&&x.F.best.mate&&x.F.best.mate.side===x.F.M&&x.F.best.mate.n>5)));
+    const longL=slips.filter(r=>(r.rung==='W1'||r.rung==='W3')&&r.eng).map(r=>({r,F:got(r,'sheet')})).filter(x=>x.F&&((x.r.rung==='W1'&&x.F.after.mate&&x.F.after.mate.side===x.F.Ot&&x.F.after.mate.n>5)||(x.r.rung==='W3'&&x.F.best.mate&&x.F.best.mate.side===x.F.M&&x.F.best.mate.n>5)));
     const longLok=longL.filter(x=>/\ba forced mate\b/.test(x.r.line+' '+x.r.more));
     L.say(longL.length>0,'TC-R555q3r DENOMINATOR his games hold ladder rungs (W1 or W3) over a mate of more than five: '+longL.length);
     L.say(longL.length>0&&longLok.length===longL.length,'TC-R555q3r every such rung says "a forced mate", without the count ('+longLok.length+' of '+longL.length+')',longL.filter(x=>!longLok.includes(x)).slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,line:x.r.line})));
@@ -127,6 +139,7 @@ L.run(async()=>{
     L.say(longD.length>0,'TC-R555q3r DENOMINATOR his games hold drill cards whose move allows a mate of more than five: '+longD.length);
     L.say(longD.length>0&&longDok.length===longD.length,'TC-R555q3r every such card says "allows a forced mate" in its why and its verdict ('+longDok.length+' of '+longD.length+')',longD.filter(x=>!longDok.includes(x)).slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.c.why,verdict:x.c.verdict})));}
   // j. #555 B2 part 4: the line cards' ideas - a 'hits the X' row only where the engine line follows the hit up
+  if(!NG)T.lineJudge=()=>w.lines();   // both threads' halves, judged above; the lines below ask for them as they always did
   if(!NG){const LJ=T.lineJudge(E);L.say(LJ.lines>2000&&LJ.hits>0&&LJ.bad.length===0,'TC-R570j every line-card idea "hits the X on sq" over the engine lines of his positions is followed up by that line ('+LJ.bad.length+' of '+LJ.hits+' hits in '+LJ.lines+' lines are not)',LJ.bad.slice(0,5));
     // k. #555 B2 part 6: the line cards' 'chases' and 'pins' ideas, the same engine-line rule
     L.say(LJ.chases>0&&LJ.badChase.length===0,'TC-R570k every line-card idea "chases the X off sq" is borne out by that line: the piece leaves sq before anything takes it there ('+LJ.badChase.length+' of '+LJ.chases+' chases are not)',LJ.badChase.slice(0,5));
