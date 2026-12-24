@@ -90,7 +90,7 @@ async function screen(at,opt,up){const T=at+' Italian Game: ';const b=await L.la
   const bad=S.filter(([,x])=>x.live.length||x.arrows.length);say(S.length===4&&S.every(([,x])=>x.n>=5)&&!bad.length,T+'TC-LS22b no LIVE and no second row of move buttons ('+S.map(([n,x])=>n+': '+(x.live.length||x.arrows.length?[...x.live,...x.arrows].join(' '):'none')).join('; ')+')',S);
   const W=w?(w.side?w.foot:w.vw):0,ana=W>=360,flip=!w||!w.side||W>=310;const want=['Back a move','Hints','Next lesson',...(ana?['Analyze this line']:[]),'More for this lesson',...(flip?['Flip board']:[]),'Forward a move'],got=(row||[]).map(x=>x.a.replace(/^Next lesson: .*/,'Next lesson'));
   const L0=row&&row[0],Z=row&&row[row.length-1];
-  say(!err&&JSON.stringify(got)===JSON.stringify(want)&&L0.ic==='step-left'&&Z.ic==='step-right'&&L0.solid&&Z.solid&&!L0.off&&Z.off&&row.every(x=>Math.abs(x.h-44)<=0.6&&x.w>=43.5)&&!!sh&&sh.flip&&sh.analyze===!ana,
+  say(!err&&JSON.stringify(got)===JSON.stringify(want)&&L0.ic==='step-left'&&Z.ic==='step-right'&&L0.solid&&Z.solid&&!L0.off&&Z.off&&row.every(x=>Math.abs(x.h-(at==='1280x800'?50 /* RE-KEYED batch 18 LY39 (B20; his A on question 284, 'yes, one right column on every screen with a board'; gate 593): in a window 600 or more tall, an iPad's or a computer's, the rows are 50 tall */:44))<=0.6&&x.w>=43.5)&&!!sh&&sh.flip&&sh.analyze===!ana,
     T+'TC-LS22c after practice the row, '+W+' wide, is ['+got.join(', ')+'], '+(row||[]).map(x=>x.w).join(', ')+' wide, the triangles solid at its ends, Forward off and Back on; the More sheet '+(sh&&sh.analyze?'carries':'does not carry')+' Analyze this line',{err,want,row,sh});
   await steps(b,T,R,box,up);say(b.errs.length===0,at+' TC-LS22 zero app errors',b.errs.slice(0,3));await b.close();}
 
