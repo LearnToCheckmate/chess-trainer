@@ -113,13 +113,14 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p class="read">Read in their source text: <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">Cloudflare, your address</a><a href="https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/">Cloudflare, HTTPS</a></p></section>
 
 <section class="step" data-opens="former"><h3><i>5</i>Allow signing in there</h3>
-<div class="chips"><span>You</span><span>2 minutes</span><span class="tap">Add domain</span></div>
+<div class="chips"><span>You</span><span>3 minutes</span><span class="tap">Add domain</span></div>
 <ul>
 <li>At console.firebase.google.com open the app's project.</li>
 <li>Tap <b>Authentication</b>, then <b>Settings</b>, then <b>Authorized domains</b>.</li>
 <li>Tap <b>Add domain</b>. Type your address without https:// and without a / at its end.</li>
 <li>Leave the ones that stand there, {{formerDomain}} above all.</li>
 </ul>
+<p class="look"><b>Look:</b> open your own address and sign in there. If it says no, stop here and tell Claude. Google's key for the app can have a list of addresses too, and yours then goes on it.</p>
 <p class="where"><b>The app opens at</b> {{formerHost}}, as before.</p>
 <p class="back"><b>The way back:</b> take that line out again.</p>
 <p class="read">Google's page could not be opened from here, so these names were not checked. They are the ones in our list of June, for today's address. If one reads differently, send Claude a picture. <a href="https://firebase.google.com/docs/auth/web/google-signin">Google, signing in</a></p></section>
@@ -130,7 +131,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Send Claude: "The new address opens", and the address.</li>
 <li>Claude writes it into one file, builds, runs every test and lands it.</li>
 <li>Then open the app at {{formerHost}} on your phone. It says <b>We have a new home</b>.</li>
-<li>Tap <b>Open it with my progress</b>. Your lessons, puzzles, games and settings are at your own address now. Sign in there once.</li>
+<li>Tap <b>Open it with my progress</b>. Your lessons, puzzles, games and settings are at your own address now. Sign in there once on each device.</li>
 <li>From the icon on your Home Screen the app says three steps instead. Follow them.</li>
 </ul>
 <p class="where"><b>The app opens at</b> your own address, and at {{formerHost}} too.</p>

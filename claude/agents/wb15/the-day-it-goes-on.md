@@ -1,0 +1,93 @@
+# WB15: the day the app gets its own place
+
+Job the-app-is-served-from-its-own-place-and-the-code-goes-private-2026-12-24, his answer A to question 315 (private, together with the new address). Story US-R431, gate 614.
+Batch 18, #557, builder seat B29, 24 Dec 2026. HIS steps are the page `host/steps.html`; this file is for whoever builds on that day.
+
+## What stands, all of it off
+
+| what | where | made by |
+|---|---|---|
+| the folder for the host, 285 files, 11.5 MB | `host/www` (not in git) | `node host/build.js`; Cloudflare runs the same line in the folder `host` |
+| the list of its files, with sizes | `host/files.tsv` | every real build writes the sizes; a new name only `node host/build.js accept`, by somebody who has looked |
+| what the host is told | `_headers` in that folder | `host/build.js`, which says why each line is there |
+| the files of the small public repository | sent, never kept here | `node host/build.js old` |
+| his page | `host/steps.html` from `steps.html.tpl` | `node gates/app-settings.js write` |
+
+ONE SWITCH: `app-settings.json`, `address` and `formerAddress` (WB4's pair). Today nothing in the app or on a page names another host, and `old` refuses to run.
+
+## On the day, in this order
+
+1. He does steps 1 to 5 of his page. At the end his address answers with the app, as a copy that starts empty, and he has signed in there once.
+2. `app-settings.json`: `address` = his address with a slash at its end, `formerAddress` = `https://learntocheckmate.github.io/chess-trainer/`. The seller, the email and the package name too, if they exist.
+3. Build. It writes the pages, `app.js` and `host/files.tsv`. Commit all of it.
+4. `node gates/draw-share-picture.js`: the picture a shared link shows has the address drawn on it, and the build says that it is old.
+5. The suite, then the landing. Both places are served from that one landing: Cloudflare builds the folder, GitHub's page of this repository serves the root as it does today.
+6. He opens today's address: "We have a new home", one tap. That is step 6 of his page. THE CODE IS STILL OPEN then, and so is the new address in it; from here on that is no secret.
+7. He makes the small repository (step 7) and gives Claude access to it. Then `node host/build.js old`: it takes a copy, writes the finished app, commits and pushes. It refuses a repository that holds our code.
+8. He closes this repository (step 8) and looks at today's address. GitHub takes this repository's page down, and the small one answers there.
+
+AFTER EVERY LANDING FROM THEN ON: `node host/build.js old`. Without it today's address goes on with the build before; nothing breaks, and the two addresses differ by one build. This line belongs in
+`prompts/build-run`, which is the orchestrator's.
+
+Not urgent, but on the list of that day:
+- The functions go on working as they are deployed: the app calls them in a way that is open to every address. An alert leads to `address` in `functions/index.js`, so until they are deployed again a tapped alert
+  opens the former address, which works.
+- `telemetry/logReport.js` has the address typed in (`ORIGINS`). The app never calls it (`LOG_ENDPOINT` in chess.jsx is empty). If it is ever used, both addresses go in.
+- `android/assetlinks.json` goes into the folder by itself, as `/.well-known/assetlinks.json`, once it has his package name and the code of the signing key.
+
+## What stops working when the repository is private
+
+| what | what happens | where it was found |
+|---|---|---|
+| GitHub's page of this repository | goes down at once (free plan). The small repository takes over; step 8 has the look and the way back | GitHub, "What is GitHub Pages", "Setting repository visibility" |
+| GitHub's machines | free for a public repository. Private: 12 dollars' worth a month for free, about 2,000 minutes on Linux (the Android test build) or about 190 on a Mac (the iPhone test build). With no card on file they then stop, they do not charge | GitHub, "GitHub Actions" billing and "Actions runner pricing", read in source 24 Dec 2026 |
+| links to commits and files in our records | open for him and Claude, signed in; a 404 for everybody else. Only `claude/agents/PROVENANCE-486.md` and the logs have any | search of the tree |
+| anything of ours that is read by a public address | NOTHING. No page, test, form or gallery card reads one (gate 614, TC-WB15m keeps it so) | search for raw.githubusercontent.com, github.com/<account>, <account>.github.io |
+| four small pictures `android/twa-manifest.json` names by address (`android/shortcut-icons/*.png`) | they are not in the folder for the host. Only Bubblewrap would fetch them, when somebody makes the Android project anew; the build does not | search of the tree |
+| `deploy.py` and every push | go on: they sign in | |
+| stars, watchers and copies | stars and watchers are lost; a copy somebody has made stays his | GitHub, "Setting repository visibility" |
+| the engine's own code | stays where it is, at its makers; the link on `licenses.html` leads there | |
+
+STILL OPEN, not this job's: Classic's drawings stand under the GPL on our licenses page until LY41's twelve pages are read (`claude/agents/LY41-557.md`). With the code closed that answer matters more than before.
+
+## Where our words said that everybody can read the code
+
+Mended with words that are true on both days: `android/.gitignore`, `ios/.gitignore`, `android/steps.html.tpl` (steps 6 and 8), `ios/steps.html.tpl` (steps 7 and 8), `store/forms/answers.json` and `check.js`,
+`functions/index.js` (four remarks), `gates/trouble-spots.js`, gate 589's header, `claude/agents/DR12-trouble-spots-557.md`, `claude/agents/LS40-557.md`, `claude/agents/wb-b15/forms.py`. Behind the switch: the
+privacy page's line on who serves the app (`servedBy` in `gates/app-settings.js`). Left alone, because they are the days as they were: RUN-LOG, FEEDBACK-INBOX, DECISIONS-LOG, HANDOFF, CLAUDE.md, the
+backlog, the process log, the gate logs. `telemetry/README.md` says that a public repository would publish the reports: true on both days, about another repository.
+
+## What the app needs of a host, and where it comes from
+
+| what | why | GitHub's pages today | Cloudflare |
+|---|---|---|---|
+| an ETag | the worker sees by it that nothing is new (`sw.js`, `tag`) | yes | yes, the file's own md5; lost when anything on the way changes the page, so our pages carry `no-transform` |
+| the right kind for `.wasm` and `.js` | the engine is read while it comes in; a page takes a program only as a program | yes | yes |
+| no `Cross-Origin-Opener-Policy` | with it the new page cannot reach the old one that hands the progress over, nor Google's window the app | none | none unless we write it. We do not |
+| no `Cross-Origin-Embedder-Policy` | it would shut out Google's files. The engine runs on one thread and never asks for shared memory | none | none unless we write it |
+| a page at its own address | Cloudflare sends `/privacy.html` on to `/privacy`, and `/index.html` on to `/` | both answer | sent on (308). A BROWSER OPENS NO PAGE FROM A KEPT ANSWER THAT WAS SENT ON, so the app would not have opened a second time there. The worker keeps a plain copy now (`sw.js`, `plain`) |
+| its own 404 page | without one Cloudflare answers every missing address with the app | ours is in the small repository | `404.html` |
+
+How long: the pages and the app are asked for every time (the worker does the keeping), the engine, the reader and the front page's pictures for a year. The pages of text also say that no program may run in
+them, so Cloudflare's own counter could not run there even if somebody switched it on.
+
+CLOUDFLARE'S OWN PROGRAM AGREES WITH OUR STAND-IN. `compare-with-cloudflare.js` in this folder gave the folder and 320 requests to the program Cloudflare publishes (github.com/cloudflare/workers-sdk, wrangler
+4.177.0) and to `gates/drive/place.js`: 320 of 320 the same in status, place, headers and bytes, and `_headers` read the same, 13 blocks. Two controls went red (307 for 308; the 404's no-store left out).
+
+Read 24 Dec 2026, in the source both publish on github.com, because developers.cloudflare.com and docs.github.com cannot be opened from the build machine. Cloudflare, under
+developers.cloudflare.com/pages/: configuration/serving-pages, configuration/headers, configuration/build-configuration, configuration/branch-build-controls, configuration/custom-domains,
+configuration/git-integration/github-integration, get-started/git-integration, functions/get-started, platform/limits; and ssl/edge-certificates/additional-options/always-use-https,
+web-analytics/get-started, waf/tools/scrape-shield/email-address-obfuscation, waf/analytics/security-analytics. GitHub: the pages his steps name. Google's page on signing in could not be read at all.
+
+## What GitHub does not say in words
+
+That a folder `chess-trainer` in the account's own repository, `learntocheckmate.github.io`, answers at `learntocheckmate.github.io/chess-trainer/` once the project of that name has no page any more. Its
+pages say that the account's own site is served at the root and each project's at its folder, and that a page goes down when its repository goes private. The rest follows and is not written. So step 8 has
+the look right after the click, and beside it the way back: make the repository public again and switch its page on. The way he was first to go, renaming this repository, was dropped (the lead's
+answer B, 24 Dec): a renamed repository's redirects end as soon as the old name is used again, and every clone, link and record would have had to follow.
+
+## Not proven
+
+- Nothing of this has met Cloudflare, GitHub or Firebase. The page half of gate 614 and Cloudflare's rules in `place.js` are the nearest this machine gets.
+- Cloudflare advises Workers for new projects; Pages, which his steps use, is still offered. The folder fits both: Workers reads `_headers` and `404.html` too, with a file of settings beside it.
+- A Home Screen icon and Safari on his phone.

@@ -4757,3 +4757,11 @@ As a player who had Merida, I find Classic on my boards and nothing asks me abou
 - My phone changes by itself as the app starts, and my account does not bring the old style back. (TC-LY41d, TC-LY41e, TC-LY41i, TC-LY41k, TC-LY41l)
 - A style I picked later on another phone stands. (TC-LY41f, TC-LY41g, TC-LY41h)
 - No file of the app holds one of its drawings. (TC-LY41a, TC-LY41b, TC-LY41c)
+### US-R431 The app is served from its own place, and nobody else can read what is behind it
+*Added in batch 18 (#557, builder seat B29), jobs/the-app-is-served-from-its-own-place-and-the-code-goes-private-2026-12-24 (WB15), his answer A to question 315, Thu 24 Dec 2026: private, together with the new address. Until then the app is a page of the project itself, so whoever opens the project reads the code, the notes and his games. Off until a new address is set.*
+As the one whose app it is, I give it an address of its own and close the project, and whoever uses the app notices nothing but the new address.
+- What goes to the host is one folder with what a phone loads and nothing else: every file stands on a list with its size, and no note, no game of mine and no test is in it. (TC-WB15a, TC-WB15b, TC-WB15c, TC-WB15d)
+- The app from there opens, opens with no connection, finds a new version and lets me sign in, as today. (TC-WB15e, TC-WB15f, TC-WB15g, TC-WB15h, TC-WB15i, TC-WB15n, TC-WB15o, TC-WB15p)
+- Today's address goes on working when the project is closed: a small project holds the finished app, says that we have a new home, and is filled by one command. Everything saved comes along by one tap. (TC-WB15k, TC-WB15q)
+- A page gives me the steps in order, one button each, about 15 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
+- Until the address is mine nothing of it shows, not in the app and not on its pages, and nothing of ours says that everybody can read the code. (TC-WB15j, TC-WB15m)
