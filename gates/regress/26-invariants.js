@@ -687,7 +687,7 @@ const PIN_ROWS=[
      visits (demo, practice, complete) at the 375 phones 700 tall and over, 19 / 32 / 19 at kunal730 and kunal761 alike (bundle 3a66da2ff9dd). WHAT IT DOES NOT: a 320 phone, where the
      arrows lose their word and are icons - this gate's 320 phones are 540 and 568 tall and keep the whole row in the More sheet; and Tactics and Strategy, which are not among
      this gate's screens. Gate 430 holds the count box itself on lessons and Strategy at every one of those sizes. */
-  {sig:'Lesson 1 of 98, Openings: choose a|Next lesson: Ruy López (Spanish)|Previous lesson (this is the first' /* LS41 (#557): six openings more, it was of 92 */, h:{375:[19,19,32]}, spread:13,
+  {sig:'Lesson 1 of 88, Openings: choose a|Next lesson: Ruy López (Spanish)|Previous lesson (this is the first' /* LS42 (#557): ten openings are a line of another now, it was of 98; LS41 made it 98, of 92 */, h:{375:[19,19,32]}, spread:13,
    vh:'tall',
    at:['kunal730/lesson-demo','kunal730/lesson-practice','kunal730/lesson-complete'],
    why:"Lesson count row under the buttons on a tall phone (LY21): the count's two text lines (32) between Previous and Next lesson's 19 triangles; the triangles are the size every arrow beside a word has (invariant 3's set)."},

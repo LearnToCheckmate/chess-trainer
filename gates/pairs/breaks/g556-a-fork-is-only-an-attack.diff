@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 692c5bd..8c863e1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4417,3 +4417,3 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
+   const f=mv.promo?[]:rtForkT(post.board,mv.tr,mv.tc,Ot);
+-  if(f.length>=2&&F&&F.after.line.ucis.length){const S=fxSure(pos,[fxU(mv)].concat(F.after.line.ucis),1),got=S.caps.some(x=>x.k>0&&x.side===M&&f.some(y=>y.sq===S.ucis[x.k].slice(2,4)));
++  if(false&&f.length>=2&&F&&F.after.line.ucis.length){const S=fxSure(pos,[fxU(mv)].concat(F.after.line.ucis),1),got=S.caps.some(x=>x.k>0&&x.side===M&&f.some(y=>y.sq===S.ucis[x.k].slice(2,4)));
+     if(S.low-(cap?(SEEVAL[cap.t]||0):0)>=1&&got){const w=take?'':fxNames(S,M,V.P(Ot)),fk='forks '+rtTwo(V.P(Ot),f[0],f[1])+(ck?' with check':'')+(w?(', and wins '+w):'');return take?[take,fk]:[fk];}}
