@@ -5,8 +5,11 @@
 // his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
-// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games] | --wins [--reviews <file>] [--games]
+// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games] | --wins [--reviews <file>] [--games]
 //   --me      his names in the file; left out, the name that stands in most games
+//   --openings  (batch 18 DR17, jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24) the Train page's list From your games over every game of his in the file, each row beside
+//             what the two other places count for it - the box on the lesson's first card (LS40) and Your trouble spots -, the weak spot the page names, and how many games have no name, now and
+//             by the exact order of the moves, as the list went before. Nothing else is printed; seconds, no engine
 //   --engine  reads the games as the app does (spotRead: the app's own engine, stockfish-18-lite-single, depth SPOT_DEPTH, at most SPOT_NODES), about 1 to 2 seconds a game that is
 //             read whole; without it only the figures that need no engine are printed
 //   --practice  (batch 18 DR13, jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23) with --engine: the positions each spot is practiced from, made as the app makes them
@@ -26,7 +29,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_p
 const E=require('./engine-extract');
 const ROOT=path.join(__dirname,'..');
 const src=fs.readFileSync(E.SRC_PATH,'utf8'),num=(n)=>+new RegExp('^const '+n+'=(\\d+);','m').exec(src)[1],DEPTH=num('SPOT_DEPTH'),NODES=num('SPOT_NODES'),KEEP=num('SPOT_GAMES');
-const OPENINGS=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8'),c);return c.window.CTLESSONS.OPENINGS;})();   // the lessons' own names
+const CT=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8'),c);return c.window.CTLESSONS;})(),OPENINGS=CT.OPENINGS;   // the lessons' own names
 
 // a PGN file as the rows of the app (myGameRows): his colour, the result from his side, the date, the moves. A game that starts from a set-up position is left out, as there
 const tag=(p,k)=>{const m=new RegExp('^\\s*\\[\\s*'+k+'\\s+"([^"]*)"','mi').exec(p);return m?m[1]:'';};
@@ -72,15 +75,28 @@ async function wins(T,rows,reviews,every){const W={},t=Date.now(),en=reviews?nul
   for(const x of N)console.log('   '+x.gid+' '+day(x.date)+' '+(x.side==='w'?'White':'Black')+' '+x.res+', it began at half-move '+x.ply+' at '+p1(x.lead)+x.slips.map(s=>'; '+no(s.ply)+s.san+' '+p1(s.lead)+' to '+p1(s.after)+(s.best?' (best '+s.best+')':'')).join('')+' | '+x.fen);
   if(every){console.log('\nEVERY GAME: key, side, result, half-moves, his wins, theirs, the ending');for(const r of rows)if(W[r.k])console.log('   '+r.k+' '+r.side+' '+r.res+' '+W[r.k].n+' | '+JSON.stringify(W[r.k].h&&W[r.k].h.slice(0,5))+' | '+JSON.stringify(W[r.k].o&&W[r.k].o.slice(0,5))+' | '+JSON.stringify(W[r.k].e&&W[r.k].e.slice(0,2)));}
   if(en)en.stop();}
+// DR17: the list, and whether the three places agree on it
+function openingsList(rows){
+  const P=E.gamesPlayed(rows,OPENINGS),all=[...CT.OPENINGS,...(CT.ENDGAMES||[]),...(CT.MORE||[])],t3=(a)=>({n:a.length,w:a.filter(r=>r.res==='win').length,d:a.filter(r=>r.res==='draw').length,l:a.filter(r=>r.res==='loss').length}),same=(a,b)=>['n','w','d','l'].every(k=>a[k]===b[k]);
+  // the rule before this job: the lesson whose own first moves the game made, in that very order, the one whose name starts latest
+  const before=(s)=>{const q=s.slice(0,24).map(E.cleanSAN);let best=null,x=0;for(const o of OPENINGS){const at=E.OPEN_AT[o.name]||0;if(at<=x||q.length<at)continue;let m=0;while(m<at&&q[m]===E.cleanSAN(o.line[m]))m++;if(m===at){best=o.name;x=at;}}return best;};
+  console.log('\nFROM YOUR GAMES, the Train page\'s list, over '+P.n+' games (the page shows the first seven rows)');let off=0;const told=new Set();
+  for(const x of P.openings){const me={n:x.games,w:x.win,d:x.draw,l:x.loss},o=OPENINGS.find(q=>q.name===x.name),l=E.spotLessons(OPENINGS).find(q=>q.name===x.name),his=(o.side==='b'?'b':'w')===x.side,g=his?E.lessonGames(o,rows,OPENINGS):null,s=t3(rows.filter(r=>r.side===x.side&&E.spotOpening(r,OPENINGS)===l.fam)),bad=!same(me,s)||(his&&(me.n>=E.LESSON_FEW?!g||!same(me,g):!!g));if(bad)off++;if(g)told.add(o.name);
+    console.log('  '+(x.name+' ('+(x.side==='w'?'White':'Black')+')').padEnd(42)+tell(me)+', '+Math.round(x.score*100)+'%; the lesson\'s box: '+(!his?'none, the lesson is for the other side':g?tell(g):'none under '+E.LESSON_FEW+' games')+'; Your trouble spots: '+tell(s)+(bad?'   <-- NOT THE SAME':''));}
+  console.log(off?off+' ROWS DO NOT AGREE':'the three places agree on all '+P.openings.length+' rows');
+  for(const o of all){const g=told.has(o.name)?null:E.lessonGames(o,rows,OPENINGS);if(g)console.log('  a box of its own, for a place inside an opening: '+o.name+': '+tell(g));}
+  const w=P.openings.filter(x=>x.games>=3).sort((a,b)=>a.score-b.score)[0];console.log('the weak spot the page names: '+(w?w.name+' ('+(w.side==='w'?'White':'Black')+'), '+Math.round(w.score*100)+'% over '+w.games+' games':'none of the openings (three games are asked for)'));
+  console.log('games with no name: '+rows.filter(r=>!E.gameLesson(r,OPENINGS)).length+' of '+rows.length+'; by the exact order of the moves, as before DR17: '+rows.filter(r=>!before(r.sans)).length);}
 
 const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');
 const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
   const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--me <name>[,<name>]] [--reviews <file>] [--games]');process.exit(2);}
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--me <name>[,<name>]] [--reviews <file>] [--games]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
+  if(a.includes('--openings')){openingsList(T.rows);return;}
 
   if(a.includes('--wins'))return wins(T,rows,val('--reviews'),a.includes('--games'));
   console.log('\nTHE THREE FIGURES OF QUESTION 293, asked straight (no finder, no engine)');
@@ -90,8 +106,7 @@ const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
   console.log('                                        the finder\'s group w|reply|Colle System|g6: '+grp('w|reply|Colle System|g6'));
   console.log('2 Black, 3.Bb5, takes c6 and then e5    the finder\'s group '+ES+': '+grp(ES));
   {const sp=rows.filter(r=>r.side==='b'&&/Spanish/.test(E.spotOpening(r,OPENINGS)||''));for(const w of [6,8,10,12,15])console.log('                                        the same two captures by White\'s move '+String(w).padStart(2)+': '+tell(E.spotTally(sp.filter(r=>{const t=[];for(let i=0;i<w*2&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)t.push(x[1]);}const c=t.indexOf('c6');return c>=0&&t.indexOf('e5',c+1)>c;}))));}
-  {const x=ask(eng('Englund Gambit')),y=ask(eng('Englund Gambit: Rosen Trap')),z={};for(const k of ['n','w','d','l'])z[k]=x[k]+y[k];
-    console.log('3 1.d4 e5 2.dxe5                        gamesAsk '+JSON.stringify(eng('Englund Gambit'))+' and the same with op "Englund Gambit: Rosen Trap": '+tell(z));
+  {console.log('3 1.d4 e5 2.dxe5                        gamesAsk '+JSON.stringify(eng('Englund Gambit'))+': '+tell(ask(eng('Englund Gambit'))));
     console.log('                                        the finder\'s group b|reply|Englund Gambit|dxe5: '+grp('b|reply|Englund Gambit|dxe5'));
     console.log('                                        by the moves alone, d4 e5 dxe5: '+tell(E.spotTally(rows.filter(r=>r.side==='b'&&r.sans.slice(0,3).join(' ')==='d4 e5 dxe5'))));}
 

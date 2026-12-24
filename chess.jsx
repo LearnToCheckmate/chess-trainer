@@ -226,9 +226,11 @@ function toSAN(game,move,nb){const piece=game.board[move.fr][move.fc];const tgt=
   // #358 SAN has always rendered checkmate as '+'. It is wrong notation, and it quietly broke #357:
   // a mate reached through the engine's own best move (bestSan, which comes from here) read as an
   // ordinary check, so "Nxb8 Rd8# is mate" degraded to "Nxb8 Rd8+ follows" on exactly the lines
-  // that most needed the word. Stale castling or ep rights on the probe can only ADD an escape,
-  // so this can under-report mate but never invent one.
-  let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c)}).length===0;}catch(e){}}
+  // that most needed the word.
+  // batch 18 (B12, 24 Dec 2026): the probe kept the square behind the LAST move's two-square pawn step, so after 1.f3 e5 2.Nc3 Nc6 3.g4 White's h pawn could "take" on g3 and
+  // Black's mate was written Qh4+ on every line, beside Qh4# in the move list; and a two-square step that checks left no square of its own, so g4+ that only a capture in passing
+  // answers read as mate. The probe has the square THIS move leaves, so a move that mates is written with # wherever it is written, and makeMove asks no second time.
+  let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c),ep:piece.t==='p'&&Math.abs(move.tr-move.fr)===2?[(move.fr+move.tr)/2,move.fc]:null}).length===0;}catch(e){}}
   let san='';if(move.castle)san=move.castle==='K'?'O-O':'O-O-O';   // batch 18 PL14: and a castle that gives check or mate has its + or # like any other move (it had none)
   else if(piece.t==='p'){if(isCap)san=FILES[move.fc]+'x';san+=tgt;if(move.promo)san+='='+move.promo.toUpperCase();}else{san=piece.t.toUpperCase()+disambig(game,move);if(isCap)san+='x';san+=tgt;}san+=chk?(_mate?'#':'+'):'';return san;}
 function makeMove(game,move){
@@ -239,8 +241,7 @@ function makeMove(game,move){
   if(move.tr===7&&move.tc===7)ca.wK=false;if(move.tr===7&&move.tc===0)ca.wQ=false;if(move.tr===0&&move.tc===7)ca.bK=false;if(move.tr===0&&move.tc===0)ca.bQ=false;
   const nextTurn=opp(game.turn);const newEP=move.dp?[move.fr+dir,move.fc]:null;
   const next={board:nb,turn:nextTurn,castling:ca,ep:newEP,history:game.history};
-  let san=toSAN(game,move,nb);
-  const nL=getLegal(next);if(isInCheck(nb,nextTurn)&&nL.length===0)san=san.replace(/\+$/,'#');
+  const san=toSAN(game,move,nb);
   return{...next,history:[...game.history,{san,move}]};
 }
 function getStatus(game){const l=getLegal(game);const chk=isInCheck(game.board,game.turn);if(l.length===0)return chk?'checkmate':'stalemate';return chk?'check':'playing';}
@@ -4052,13 +4053,13 @@ function rtLadder0(a,ctx,V,L,w8only){
   // W1, from the engine: the move allows a forced mate of ANY length (its line when the line reaches it)
   if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
     const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
-    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};
+    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+'.',engine:true};   /* the sentence ends with the move: it read 'Black mates at once: ...Qh4 mate.' */
     const run=(n<=FX_MATE_SAY_MAX&&L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';   /* q3: over five, no count and no run */
     if(R0){const st1='It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.';   /* RV81 (the audit's B1-09): the run of a mate in five is 144 letters with its verdict and was dropped whole, so the worst blunders read 'A blunder.'; the short form stands in its place and the run waits behind the tap */
       return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):st1,...(run?{short:st1}:null),engine:true};}}
   // W1
   if(rep&&!F){let cr=null;try{cr=rtConcrete(post,rep);}catch(e){}
-    if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
+    if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+'.'};
     if(cr&&cr.k==='mate2'){let run='';try{const g3=makeMove(post,rep),rs=getLegal(g3);if(rs.length===1){const g4=makeMove(g3,rs[0]);const mm=getLegal(g4).find(m=>getStatus(makeMove(g4,m))==='checkmate');
         if(mm)run=rtRun([toSAN(post,rep,applyMove(post.board,rep)),toSAN(g3,rs[0],applyMove(g3.board,rs[0])),toSAN(g4,mm,applyMove(g4.board,mm))],Ot,rNum,true)+' mate';}}catch(e){}
       return {w:'W1',t:'It allows mate in two: '+(run||RN)+'.'};}}
@@ -4205,7 +4206,7 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
   const engR=!!(r.engine&&a&&a.fx);   // an engine rung quotes the engine's move, which need not be the review's stored reply
   for(const t of texts){
     if(r.w==='W1'&&engR){
-      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
+      if((m=/ at once: (\S+(?: with check)?)\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
       else if((m=/^It allows mate in (\w+): (.+)\.$/.exec(t))){const e=replay(post,runOf(m[2]));if(!e)return no('W1 mate line does not replay');if(!mate1(e))return no('W1 mate line does not end in mate');
         if(runOf(m[2]).length!==2*(MATE_WORDS[m[1]]||+m[1])-1)return no('W1 mate line is not mate in '+m[1]);}
       else if((m=/^It allows a forced mate(?: in \w+)?, starting (\S+(?: with check)?)\.$/.exec(t))){if(!legalAt(post,m[1]))return no('W1 starts with '+m[1]+', not a legal move');}
@@ -4217,7 +4218,7 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
       else return no('W3 sentence not read: '+t);}
     else if(r.w==='W7'){const q=/(?:: |, starting )(.+)\.$/.exec(t);if(!q)return no('W7 quotes no line');if(!replay(post,runOf(q[1])))return no('W7 line does not replay from the position after the move');}
     else if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
-      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
+      if((m=/ at once: (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
       else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
         if(!isMv(post,rep,ms[0]))return no('W1 mate in two starts '+ms[0]+', not the reply');if(!forced2(g3))return no('W1 says '+ms[0]+' forces mate in two and it does not');
         if(ms.length===3){let g=g3;for(const s of ms.slice(1)){const x=getLegal(g).find(z=>say(g,z)===s);if(!x)return no('W1 mate line move '+s+' is not legal');g=makeMove(g,x);}if(!mate1(g))return no('W1 mate line does not end in mate');}}
@@ -4348,7 +4349,7 @@ const fxThreatReal=(T)=>!!(T&&T.u&&T.line&&T.line.sans.length&&(T.mate||(typeof 
 /* THE ONE ENGINE CHECK for a ladder rung (the board check, ladderClaimCheck, runs first): the sentence must be no smaller than the sheet. */
 function ladderEngineCheck(a,ctx,r,F){const why=[];const no=(s)=>{why.push(s);return {ok:false,why};};
   try{if(!r||!r.t)return {ok:true,why};if(!F)return {ok:true,why,unchecked:true};const M=F.M,Ot=F.Ot;
-  const all=[r.t].concat(r.short?[r.short]:[]).join(' ');const saysMate=/\bmate\b/.test(all);
+  const all=[r.t].concat(r.short?[r.short]:[]).join(' ');const saysMate=/\bmates?\b/.test(all);
   const allowsMate=F.after.mate&&F.after.mate.side===Ot,missedMate=F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M);
   if(allowsMate&&!saysMate)return no('the engine shows mate in '+F.after.mate.n+' after the move and the sentence does not say mate');
   if(missedMate&&!allowsMate&&!saysMate)return no('the mover had mate in '+F.best.mate.n+' and the sentence does not say mate');
@@ -4882,7 +4883,7 @@ function takeStale(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N]
 /* the three parts of a review's take, the second left out where there is nothing to say; [] for a review with no moves. les: the name of the opening's lesson, or '' */
 function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [];const Q=rv.summary||{},uc=(Q.userColor==='w'||Q.userColor==='b')?Q.userColor:null,V=rtV(uc),bk=Q.book||0,ended=String((rv.headers&&rv.headers.CTEnded)||'');
   const lab=(i)=>effLabel(an[i]&&an[i].cls,i,bk),n=(c)=>an.filter((a,i)=>a&&revMover(rv,i)===c&&lab(i)!=='Book').length,win=revWinner(rv),won=!!uc&&win===uc,lost=!!uc&&!!win&&win!==uc,go='Start the review to step through the game.';
-  const stale=takeStale(rv,uc);if(!stale&&(uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
+  const stale=takeStale(rv,uc),told=n('w')+n('b');if(!stale&&(uc?n(uc):told)===0)return [told?'Your moves are all from the opening book so far.' /* the table beside it scores the other side: after 1.e4 Nc6 2.Nf3 Nf6 it gave Black 71 percent and an Inaccuracy under 'the game never left the opening book' */:rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
   const who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
     S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
   /* the positions this game put into Practice mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
@@ -6619,13 +6620,6 @@ function nameOpening(playedSans,labs,openings){
 }
 // What a review calls the game after its first n moves; a name without the list by move is the whole game's.
 function openingAt(nm,n){if(!nm||!nm.by)return nm||null;const s=nm.by[Math.min(n,nm.by.length-1)];return s?{name:s}:null;}
-// The lesson a game's moves alone lead into, for the Train page's counts over every stored game (playing each one out would take seconds): the lesson
-// whose name starts latest among those whose line the game followed to that move.
-function openingByMoves(playedSans,openings){
-  const played=playedSans.slice(0,OPEN_PLIES).map(cleanSAN);let best=null,bestAt=0;
-  for(const o of openingLessons(openings)){const at=OPEN_AT[o.name]||0;if(at<=bestAt||played.length<at)continue;let m=0;while(m<at&&played[m]===cleanSAN(o.line[m]))m++;if(m===at){best=o.name;bestAt=at;}}
-  return best;
-}
 /* #549 item (98), jobs/opening-book-coverage-gap; Kunal, decisions/desk-round-1-2026-09-19 d05: "Widen the opening table, KEYED BY
    POSITION rather than by move prefix, so it survives transpositions." HOW MANY LEADING PLIES OF A GAME ARE BOOK is now the larger of
    two readings, capped at 24 as before:
@@ -6770,8 +6764,8 @@ function pgnSans(pgn,max){
 }
 /* batch 18 DR12, first part (jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23; the lead's word of 24 Dec: DR12 to DR14 and LS40 ask ONE question of his games, in
    one shape). A ROW is one finished game of his as the question reads it, {k, side, res, at, sans, op}: k its key in the games list (gkey), side his colour, res 'win' | 'draw' |
-   'loss' from his side, at its date, sans its first 40 half-moves, op the app's name for it (openingByMoves, what the Train page counts by). Whose account a game comes from is the
-   caller's to know (myGameRows, beside realOpeningStats): a row is never made of a followed account's game or of a pasted one.
+   'loss' from his side, at its date, sans its first 40 half-moves, op the lesson it goes under, worked out when it is asked for (gameLesson, the one name a game has in the app: DR17), or
+   null. Whose account a game comes from is the caller's to know (myGameRows, beside realOpeningStats): a row is never made of a followed account's game or of a pasted one.
    gamesAsk(rows,q) IS PURE: no engine, no store, no caller's threshold and no words. q = {side, op?, has?, pos?, reply?}:
      side   his colour, 'w' or 'b';
      op     that name;
@@ -6783,7 +6777,7 @@ function pgnSans(pgn,max){
    WHAT IT COSTS: has and pos need a game's first sixteen half-moves played out - measured in node on his 40 games in a fresh process on a busy machine, 3 ms a game, where the first
    version, which looked at every move of a position to find the one that was played, took 10 to 17 in the same minutes (LS40, 24 Dec 2026) - so a game is played out once (gamesLook
    keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
-function gamesRow(g,k,side,res,openings){const sans=pgnSans(g&&g.pgn,40);return {k,side,res,at:+(g&&g.date)||0,sans,op:sans.length?(openingByMoves(sans,openings)||null):null};}
+function gamesRow(g,k,side,res,openings){return {k,side,res,at:+(g&&g.date)||0,sans:pgnSans(g&&g.pgn,40),get op(){const l=gameLesson(this,openings);return l?l.name:null;}};}
 const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
 const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
@@ -6835,10 +6829,13 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
    TWO GROUPS THAT SHARE MORE THAN HALF OF THE GAMES OF THE SMALLER ONE ARE ONE, and the stronger is kept: strength is what the group costs him against the usual, in 100, times the
    square root of its games, so twenty games at 20 in 100 stand over eight at 5. For a group found by its positions the cost is the winning chance it has given away after move 10. Of a
    pawn move and the piece move that goes with it (...g6 and ...Bg7) the pawn move names the spot. The strongest three are shown (SPOT_MAX), the one furthest under his usual first.
-   HIS OPENING AS THE APP NAMES IT: the names are the lessons' (the Openings page). With White a d4 system without c4 - the Colle, the London, the Torre, the Stonewall, the
-   Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. Every other game is called by
-   the furthest lesson whose name-giving position (OPEN_AT) it stood in, in any order of moves; a trap goes under its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game
-   that no lesson knows is called by its first two moves. */
+   HIS OPENING AS THE APP NAMES IT: the names are the lessons' (the Openings page), and gameLesson below is the one function that gives them - to Your trouble spots, to a lesson's box
+   Your games (LS40) and to the Train page's list From your games (DR17), so a game has one opening everywhere. With White a d4 system without c4 - the Colle, the London, the Torre, the
+   Stonewall, the Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. In a game where his
+   c-pawn or his e-pawn had come to the fourth row before that it is none of them: a Queen's Gambit whose pawn was taken is no Colle, a Scandinavian with Bf4 no London. Every other game is
+   called by the lessons whose name-giving position (OPEN_AT) it stood in, in any order of moves: the furthest of those that teach HIS side, and where there is none the furthest of the
+   other side's. So the Sicilian he plays stays his Sicilian when White answers 2.c3, and the lesson the name leads to is one for the side he has, wherever there is one. A trap goes under
+   its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game that no lesson knows has no name here; Your trouble spots call it by its first two moves (spotOpening). */
 const SPOT_MIN=6;       // a spot needs six games or more
 const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
 const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
@@ -6856,19 +6853,21 @@ function spotLessons(openings){const O=openingLessons(openings);let T=SPOT_LESSO
     const d4=w&&/^1\. d4/.test(o.cat||''),men=d4||(w&&/^Flank/.test(o.cat||''))?(SPOT_MEN[o.name]||Object.keys(L.own[Math.ceil(at/2)-1]).filter(m=>!spotAtHome(m))):null;
     T.push({name:o.name,fam:o.name.replace(/: [^:]*Trap$/,''),side:w?'w':'b',at,pos:L.all[at-1],men,sys:d4&&men.indexOf('Pc4')<0});}
   SPOT_LESSONS.set(O,T);return T;}
-function spotLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.l;const L=gamesLook(r);
-  const byMen=(sys)=>{let x=null;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m])&&!(sys&&(S.Pe4||S.Pc4)));if(i>=0&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
-  let l=r.side==='w'?byMen(true):null;if(!l)for(const x of T)if((!l||x.at>l.at||(x.at===l.at&&x.side===r.side))&&L.all.indexOf(x.pos)>=0)l=x;if(!l&&r.side==='w')l=byMen(false);
+function gameLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.l;const L=gamesLook(r);
+  const byMen=(sys)=>{let x=null;const four=sys?L.own.findIndex(S=>S.Pe4||S.Pc4):-1;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m]));if(i>=0&&(four<0||i<four)&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
+  const far=(his)=>{let x=null;for(const l of T)if((l.side===r.side)===his&&(!x||l.at>x.at)&&L.all.indexOf(l.pos)>=0)x=l;return x;};
+  let l=(r.side==='w'&&byMen(true))||far(true)||far(false)||(r.side==='w'&&byMen(false))||null;
   l=l&&l.fam!==l.name&&T.find(x=>x.name===l.fam)||l;SPOT_OPEN.set(r,{T,l});return l;}   // a trap is played inside its opening, where the opening is a lesson too
-const spotOpening=(r,openings)=>{const l=spotLesson(r,openings);return l?l.fam:r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;};
+const spotOpening=(r,openings)=>{const l=gameLesson(r,openings);return l?l.fam:r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;};
 /* a move that made the game his opening is his choice and no slip, whatever the engine would rather play there: 3...f5 when the opening is the Rousseau, e3 when it is the Colle (3.Bf4
    is a London). i is its half-move */
-const spotOwn=(r,i,openings)=>{const l=spotLesson(r,openings);if(!l)return false;if(!l.men||r.side!=='w')return i<l.at;const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(cleanSAN(r.sans[i]||''));return !!m&&l.men.indexOf((m[1]||'P')+m[2])>=0;};
+const spotOwn=(r,i,openings)=>{const l=gameLesson(r,openings);if(!l)return false;if(!l.men||r.side!=='w')return i<l.at;const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(cleanSAN(r.sans[i]||''));return !!m&&l.men.indexOf((m[1]||'P')+m[2])>=0;};
 /* batch 18 LS40 (jobs/his-three-main-openings-go-on-where-his-games-begin-2026-12-23; his picture on question 286, answered A on 23 Dec 2026): A LESSON'S FIRST CARD READS HIS OWN
    GAMES. "You have reached this 40 times: 21 won, 4 drawn, 15 lost. You lose most when Black plays an early ...g6: 8 of 10."
-   REACHED: he had the side the lesson teaches, and the game stood in the position the lesson's name starts at (OPEN_AT, or LESSON_MET), in any order of moves and whatever it became
-   later. The set-ups that are known by where his men stand - the Colle, the London, the Torre, the Stonewall, the Trompowsky - are found by spotLesson, so the card and Your trouble
-   spots count the same games. A lesson with no such place (an endgame, a line deep inside another opening) has no box.
+   REACHED: he had the side the lesson teaches, and the game goes under this lesson (gameLesson, above: in any order of moves, the set-ups by where his men stand), so the card, Your
+   trouble spots and the Train page's list count the same games (DR17). A game that went on into a deeper lesson for his side is one of that lesson's: an Evans Gambit is not one of the
+   Italian Game's. A few lessons stand for a place that is no name of a game (LESSON_MET: the Rosen Trap's 2...Bc5 inside the Englund, the ones against one opening each); theirs are the
+   games that stood there. A lesson with no such place (an endgame, a line deep inside another opening) has no box.
    THE ANSWER of lessonGames is null under LESSON_FEW games; else what gamesAsk says of them (n, w, d, l, keys) and worst, the reply he loses to, or null. It is found as a trouble spot
    is: one of the other side's first five moves, in SPOT_MIN games or more, more than half of them lost and SPOT_UNDER in 100 more than he loses in all his games of this opening; of
    several the strongest (what it is over, times the square root of its games), so that of these no other has both more lost games and a larger share of them lost; and of a pawn move and
@@ -6879,7 +6878,7 @@ const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Against the Caro-Kann":2,"Agai
   "Against the London":(L)=>L.all.some(p=>{const r=p.split('/')[4].replace(/\d/g,d=>'.'.repeat(+d));return r[3]==='P'&&r[5]==='B'&&r[2]!=='P'&&r[4]!=='P';})};   // White's London by his men, whatever the order: the pawn on d4 and the bishop on f4, and no pawn on c4 or e4 beside them (the fourth row of the board)
 const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.name]||OPEN_AT[op.name])||null;
 function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
-  if(!LESSON_MET[op.name]&&spotLessons(openings).some(l=>l.name===op.name&&l.sys))return r=>r.side===side&&(spotLesson(r,openings)||{}).name===op.name;
+  if(!LESSON_MET[op.name])return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
   const at=gamesLook({k:'lesson:'+op.name,side,sans:op.line.slice(0,k)}).all[k-1];return at?r=>r.side===side&&gamesLook(r).all.indexOf(at)>=0:null;}
 const lessonRows=(openings)=>openingLessons(openings).filter(o=>OPEN_AT[o.name]).map(o=>({k:'lesson:'+o.name,side:o.side==='b'?'b':'w',sans:(o.line||[]).slice(0,OPEN_AT[o.name])}));   // the openings as rows, the way spotLessons plays them out, so that a page can have that done with his games, a few milliseconds at a time
 function lessonGames(op,rows,openings){const met=lessonMet(op,openings);if(!met)return null;const hit=(rows||[]).filter(r=>r&&met(r));if(hit.length<LESSON_FEW)return null;
@@ -6889,6 +6888,15 @@ function lessonGames(op,rows,openings){const met=lessonMet(op,openings);if(!met)
   return {n:a.n,w:a.w,d:a.d,l:a.l,keys:a.keys,worst:w&&{reply:w.reply,n:w.n,l:w.l}};}
 const lessonGamesSay=(g,op)=>{const w=g.worst,b=!op||op.side!=='b';return 'You have reached this '+g.n+' times: '+g.w+' won, '+(g.d?g.d+' drawn, ':'')+g.l+' lost.'
   +(w?' You lose most when '+(b?'Black':'White')+(/^O-O/.test(w.reply)?' castles early':' plays an early '+(b?'\u2026':'')+w.reply)+': '+w.l+' of '+w.n+'.':'');};
+/* batch 18 DR17 (jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24): THE TRAIN PAGE'S FIGURES, over the rows of myGameRows, the very games Your trouble spots and a
+   lesson's box count: n, how many; byBucket, by his colour and the first move ('w|d4'); openings, by the lesson a game goes under (gameLesson) and his colour, most games first, with the
+   score from his side. It went by the exact order of a game's moves before, so a Colle with an early c3 was not on the list, nor any opening come to by another road. AN OPENING HE HAS
+   HAD WITH BOTH COLOURS IS TWO ROWS: the box on the lesson's card and a trouble spot are about one of them. A game that no lesson knows is in n and on no row. */
+const gamesFirst=(s)=>!s?'other':s.indexOf('e4')===0?'e4':s.indexOf('d4')===0?'d4':'other';
+function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({games:0,win:0,draw:0,loss:0}),add=(o,r)=>{o.games++;o[r.res==='win'?'win':r.res==='draw'?'draw':'loss']++;};
+  for(const r of rows||[]){if(!r||!r.sans.length)continue;n++;const b=r.side+'|'+gamesFirst(r.sans[0]);add(B[b]||(B[b]=none()),r);
+    const l=gameLesson(r,openings),k=l&&r.side+'|'+l.name;if(l)add(O[k]||(O[k]={name:l.name,side:r.side,...none()}),r);}
+  return {n,byBucket:B,openings:Object.values(O).map(o=>({...o,score:(o.win+0.5*o.draw)/o.games})).sort((a,b)=>b.games-a.games)};}
 const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
 const spotMid=(v)=>{const a=v.filter(x=>typeof x==='number').sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};   // the middle one: half are above it and half below
 const spotTakes=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<16&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)a.push(x[1]);}return a;};   // the squares the other side took on in its first eight moves, in order
@@ -8356,6 +8364,9 @@ function waitAllTxt(lv,moves){const s=[20,60,180,480][revLevel(lv)]*moves/35;if(
    review shows, and the two ways to a first one. Two of them have the icon they speak of beside them, the magnifier of a finished game's row and the arrow of the name box. The panel reaches down
    to the tab bar (room, measured again when something above it grows), so nothing above it moves; where there is less room than the lines need, the page scrolls, as it does with games. */
 const REV_FIRST=[['turn','See where your games turned, move by move.'],['review','Play the computer, then tap the magnifier when the game ends.'],['fetch','Or type your Chess.com or Lichess name above.']];
+/* batch 18 LS40's leftover (seat B11, 24 Dec 2026): A BOX OF WORDS THAT SCROLLS ENDS ON A WHOLE LINE. The two boxes of a lesson's first card may take 40 and 26 parts in 100 of the screen's
+   height, and at 320x568 that cut the last line in half. h the screen's height, part the share of it, line the height of one line in points, over the box's own padding and border. */
+const wholeLines=(h,part,line,over)=>Math.max(2,Math.floor((h*part-over+.5)/line))*line+over;
 /* batch 18 LS40: the box YOUR GAMES, on a lesson's first card and in its More sheet (lessonGames; the words are lessonGamesSay's) */
 function LessonGames({g,op,top}){return(<div data-ct="lesson-games" style={{marginTop:top||0,padding:'10px 12px 11px',borderRadius:12,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.55)',textAlign:'left'}}>
   <div style={{fontSize:13,lineHeight:1.3,fontWeight:800,letterSpacing:.5,textTransform:'uppercase',color:'var(--ac2)',marginBottom:4}}>Your games</div>
@@ -18603,7 +18614,6 @@ function AppMain(){
   const GPAY={"Légal Trap":'mate',"Scholar's Mate":'mate',"Stafford Gambit: Mating Trap":'mate',"Budapest Gambit: Kieninger Trap":'mate',"Fishing Pole Trap":'mate',"Tennison Gambit":'win',"Blackburne Shilling Gambit":'win',"Albin Counter-Gambit: Lasker Trap":'win',"Englund Gambit: Rosen Trap":'win'};
   const payoffOf=(op)=>GPAY[op.name]||'edge';
   const firstWhiteMove=(pgn)=>{if(!pgn)return null;const t=String(pgn).replace(/\{[^}]*\}/g,' ').replace(/\[[^\]]*\]/g,' ');const m=t.match(/(?:^|\s)1\.+\s*([a-hKQRBNOx0-8+#=!?-]+)/);return m?m[1]:null;};
-  const fkOf=(s)=>!s?'other':(s.indexOf('e4')===0?'e4':(s.indexOf('d4')===0?'d4':'other'));
 
   const showBoard=mode==='play'||(mode==='puzzle'&&(pzView==='browse'||(pzView==='online'&&!!(curPuz&&curPuz.ext))))||(mode==='learn'&&openIdx!==null)||inReview;
   const railed=wide&&(showBoard||(mode==='puzzle'&&pzView==='online'&&!mistakeMode));   // only use the board+rails layout when a board is actually shown - or, in Online puzzles with none up, the outline where it lands (AUD-L20): it stood alone in the middle of a sideways screen, with the header, the way back and the words under the fold, and the board then landed at the left
@@ -19169,11 +19179,14 @@ function AppMain(){
   useEffect(()=>{const s=achvStats();const got=ACHV.filter(a=>{try{return a.test(s);}catch(e){return false;}}).map(a=>a.id);setAchv(prev=>{const set=new Set(prev||[]);let ch=false;got.forEach(id=>{if(!set.has(id)){set.add(id);ch=true;}});return ch?[...set]:prev;});},[pzSolvedMap,pzOSolved,daily,pzBest,trainMastery,gsVer,myBrilliant]);
   useEffect(()=>{try{localStorage.setItem('ct_achv',JSON.stringify(achv));}catch(e){}},[achv]);
   /* SP3 (batch 18; jobs/review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29): THE TRAIN PAGE'S FIGURES ARE WORKED OUT
-     WHILE THE TRAIN PAGE IS UP, not whenever the games list changes. This reads the opening moves of EVERY stored game (pgnSans and openingByMoves
-     over each whole PGN) and nothing but that page shows the answer, yet it ran before Review's list could draw its first row and again, twice
-     for each account, every time a refresh landed. libReady is in the list because the names come from the lesson library, which arrives after
-     Home's first paint: worked out before it, the page had no opening names until the list next changed. New games that wait behind the list's
-     button (glWaitRef) are his games all the same, so they are counted here; glNew is in the list for the ones that land while this page is up. */
+     WHILE THE TRAIN PAGE IS UP, not whenever the games list changes. This reads the opening moves of EVERY stored game and nothing but that page
+     shows the answer, yet it ran before Review's list could draw its first row and again, twice for each account, every time a refresh landed.
+     libReady is in the list because the names come from the lesson library, which arrives after Home's first paint: worked out before it, the
+     page had no opening names until the list next changed. New games that wait behind the list's button (glWaitRef) are his games all the same,
+     so they are counted here (myGameRows); glNew is in the list for the ones that land while this page is up.
+     DR17: the figures are gamesPlayed's, over myGameRows, so the page counts the games a lesson's box and Your trouble spots count: a friend's
+     account he follows, and a game set up from a position, are not among them. The games are played out ahead, a few milliseconds at a time,
+     while the coach's page or a page of Discover is up (the roads to this one; LS40's warming, further down), and what is missing here at once. */
   /* DR12, first part: THE ROWS THE QUESTION OF HIS GAMES IS ASKED OF (gamesAsk, beside pgnSans), made once for a games list and shared by everyone who asks: his own finished games,
      the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a game of an account he marked as not his and never a pasted game.
      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
@@ -19321,21 +19334,7 @@ function AppMain(){
             <span aria-hidden="true" style={{flexShrink:0,fontSize:18,color:'var(--ac2)',opacity:.6}}>{'\u203a'}</span></button>);})}
       </div></div></div>);};
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
-  const realOpeningStats=useMemo(()=>{
-    const _all=glWaitRef.current||ccGames;
-    if(!_trainUp||!_all||!_all.length)return null;
-    const byBucket={},byOpening={};let n=0;
-    for(const g of _all){
-      const info=gameInfo(g);if(!info.userColor||!info.code)continue;
-      const sans=pgnSans(g.pgn,14);if(!sans.length)continue;
-      const fk=fkOf(sans[0]);const bk=info.userColor+'|'+fk;
-      const rb=byBucket[bk]||(byBucket[bk]={games:0,win:0,draw:0});rb.games++;if(info.code==='win')rb.win++;else if(info.code==='draw')rb.draw++;
-      const base=openingByMoves(sans);if(base){const ro=byOpening[base]||(byOpening[base]={name:base,games:0,win:0,draw:0});ro.games++;if(info.code==='win')ro.win++;else if(info.code==='draw')ro.draw++;}
-      n++;
-    }
-    const openings=Object.values(byOpening).map(o=>({name:o.name,games:o.games,score:(o.win+0.5*o.draw)/o.games})).sort((a,b)=>b.games-a.games);
-    return {byBucket,openings,n};
-  },[ccGames,_trainUp,libReady,glNew]);
+  const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];return rows.length?gamesPlayed(rows):null;},[ccGames,_trainUp,libReady,glNew,acctMine]);
   const learnFeedbackBox=_lessonNm?(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:10,padding:'8px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>{fbMap[_lessonNm]?(<span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700}}>🙏 Thanks for the feedback!</span>):(<><span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)'}}>Was this lesson helpful?</span><button onClick={()=>sendLessonFb(_lessonNm,'up')} title="Helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👍</button><button onClick={()=>sendLessonFb(_lessonNm,'down')} title="Not helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👎</button></>)}</div>):null;
   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
   const pzEnterBrowse=(idx,tier)=>{pzKeyOn('');/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
@@ -20090,14 +20089,16 @@ function AppMain(){
     if(!g.t&&!g.r&&h&&h.width>1&&k.left<h.right&&k.right>h.left&&k.top<h.bottom+6&&k.bottom>h.top)setIntroGap({...g,...((lessonSide&&h.left-6-SHEET_EDGE>=300)?{r:Math.round(window.innerWidth-h.left)+6}:{t:Math.round(h.bottom)+6})});
     else if(!g.o&&c.scrollHeight>c.clientHeight+1)setIntroGap({...g,o:1});});
   /* batch 18 LS40 (jobs/his-three-main-openings-go-on-where-his-games-begin-2026-12-23; his picture on question 286): THE LESSON'S FIRST CARD READS HIS OWN GAMES, from five on
-     (lessonGames; the counts, the words and the rule are there). His games of the lesson's side are played out once for the session, a few milliseconds at a time while a page of
-     Discover is up, so the answer is there when a lesson opens; what is missing then is worked out before the card is drawn, for LESSON_WAIT at the most. An answer that comes later
+     (lessonGames; the counts, the words and the rule are there). His games are played out once for the session, a few milliseconds at a time while a page of Discover or the coach's
+     page is up (from there one tap leads to the Train page: DR17), so the answer is there when a lesson opens; what is missing then is worked out before the card is drawn, for LESSON_WAIT at the most. An answer that comes later
      goes into the More sheet alone, and the card says it the next time: nothing on the card moves while he reads it.
      HE HAS OPENED THESE LESSONS BEFORE, and LS18 shows the first card on a first visit only. So the card comes once more, over the place he left, when it has his games and he has not
      seen it with them on this phone (ct_lineintro, as a side line's card, LS37) - never over a practice he comes back to. After that the More sheet has the box. */
   const [lessonGm,setLessonGm]=useState(null),lessonGmAt=useRef(null);   // {k: the lesson, v: the answer, now: it was there before the card was drawn}
-  const _lgUp=mode==='learn'&&!homeScreen&&libReady;
-  useEffect(()=>{if(!_lgUp||openIdx!==null)return;let rows=null,t=setTimeout(function go(){if(!rows){const mine=myGameRows();if(mine.length<LESSON_FEW)return;rows=lessonRows().concat(mine);}if(gamesWarm(rows,8)>0)t=setTimeout(go,16);},400);return()=>clearTimeout(t);},[_lgUp,openIdx===null,ccGames,glNew,acctMine]);
+  const _lgUp=libReady&&(coachOpen||(mode==='learn'&&!homeScreen&&openIdx===null));
+  useEffect(()=>{if(!_lgUp)return;const all=glWaitRef.current||ccGames||[];let rows=null,i=0,t=setTimeout(function go(){const t0=Date.now();
+      if(!rows){while(i<all.length&&Date.now()-t0<8)if(all[i++])myRow(all[i-1]);if(i<all.length){t=setTimeout(go,16);return;}const mine=myGameRows();if(!mine.length)return;rows=lessonRows().concat(mine);}
+      if(gamesWarm(rows,8)>0)t=setTimeout(go,16);},400);return()=>clearTimeout(t);},[_lgUp,ccGames,glNew,acctMine]);
   useLayoutEffect(()=>{const op=(mode==='learn'&&openIdx!==null)?LIB[openIdx]:null,first=lessonGmAt.current!==(op?openIdx:null);lessonGmAt.current=op?openIdx:null;const none=()=>setLessonGm(p=>p?null:p);
     const mine=lessonPlace(op)?myGameRows().filter(r=>r.side===(op.side==='b'?'b':'w')):[];if(mine.length<LESSON_FEW){none();return;}const rows=lessonRows().concat(mine);
     let t=null;const go=(ms,now)=>{if(gamesWarm(rows,ms)>0){if(now&&first)none();t=setTimeout(()=>go(8,false),16);return;}
@@ -22716,9 +22717,9 @@ function AppMain(){
       {mode==='learn'&&openIdx!==null&&introCard&&(<div onClick={()=>setIntroCard(false)} style={{position:'fixed',inset:0,zIndex:472,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'center',justifyContent:'center',padding:18,paddingLeft:(_ig&&_ig.r)?'max('+SHEET_EDGE+'px, env(safe-area-inset-left,0px))':SHEET_EDGE,paddingRight:(_ig&&_ig.r)||SHEET_EDGE /* LY3 FMT-A-04: the card 12 from the edge (was 92% wide, 15 at 375) */,paddingTop:Math.max(18+safeTop,(_ig&&_ig.t)||0) /* batch 18 LS37: under the top row, or beside the column the row heads, where a side line's card would cover it (introGap) */,paddingBottom:18+safeBot}}>
         <div className="scroll" data-ct="lesson-intro" data-side-line={_sideVar?'1':undefined} {...wordOn(wordOpen,e=>{e.stopPropagation();introHoldRef.current=true;})/* LS43 */} onScrollCapture={e=>{const _p=e.currentTarget;if(_p.scrollHeight>_p.clientHeight+1)introHoldRef.current=true;}} style={{maxWidth:380,width:'100%',boxSizing:'border-box',background:'linear-gradient(150deg,#1b1d24,#101116)',border:'1px solid rgba(var(--acr),.5)',borderRadius:SHEET_R,padding:SHEET_PAD /* LY3 FMT-A-04: was 92% wide, padding 18 18 16 */,boxShadow:'0 20px 60px rgba(0,0,0,.6)',position:'relative',maxHeight:'calc(100vh - '+(Math.max(18+safeTop,(_ig&&_ig.t)||0)+18+safeBot)+'px)',overflowY:'auto',overflowX:'hidden'}}/* #547 item (98): the cap leaves the status-bar and home-indicator bands, from the app's own safeTop/safeBot (which ct_safe drives in a test, where env() is always 0) */>
           {(lessonTitle||learnLabel)&&<div data-ct="lesson-intro-name" style={{...SHEET_TITLE,marginBottom:8,paddingRight:40 /* #550 FMT-A-04: the one sheet title (was 15 to 20 point weight 800 in the body font) */}}>{lessonTitle||learnLabel /* batch 18 LS37: the title's own words, so a side line's card says both names as the top row does (LS26); on the lesson's own line they are its name, as before */}</div>}
-          <div data-wordbox="1" style={{fontSize:'clamp(14px,3.2vw,16px)',color:'rgba(255,255,255,.9)',lineHeight:1.55,...(_sideVar?null /* LS37: a side line's card scrolls as one */:{maxHeight:'40vh',overflowY:'auto'})}}>{wordTx(learnIdea||LIB[openIdx].idea,{dark:1})}</div>
+          <div data-wordbox="1" style={{fontSize:'clamp(14px,3.2vw,16px)',color:'rgba(255,255,255,.9)',lineHeight:1.55,...(_sideVar?null /* LS37: a side line's card scrolls as one */:{maxHeight:wholeLines(vp.h,.4,Math.min(16,Math.max(14,vw*.032))*1.55,0),overflowY:'auto'})}}>{wordTx(learnIdea||LIB[openIdx].idea,{dark:1})}</div>
           {_lgCard&&<LessonGames g={_lgCard} op={LIB[openIdx]} top={12}/>/* batch 18 LS40 */}
-          {(learnPlans||LIB[openIdx].plans)&&(<div data-wordbox="1" style={{fontSize:'clamp(14px,3vw,15px)',color:'rgba(255,255,255,.7)',lineHeight:1.5,marginTop:13,paddingTop:13,borderTop:'1px solid rgba(255,255,255,.13)',...(_sideVar?null:{maxHeight:'26vh',overflowY:'auto'})}}>{wordTx(learnPlans||LIB[openIdx].plans,{dark:1})}</div>)}
+          {(learnPlans||LIB[openIdx].plans)&&(<div data-wordbox="1" style={{fontSize:'clamp(14px,3vw,15px)',color:'rgba(255,255,255,.7)',lineHeight:1.5,marginTop:13,paddingTop:13,borderTop:'1px solid rgba(255,255,255,.13)',...(_sideVar?null:{maxHeight:wholeLines(vp.h,.26,Math.min(15,Math.max(14,vw*.03))*1.5,14),overflowY:'auto'})}}>{wordTx(learnPlans||LIB[openIdx].plans,{dark:1})}</div>)}
           {/* #548 item (163), jobs/intro-card-got-it-below-the-fold-on-arrival-at-320x568-2026-11-03: THE PRIMARY BUTTON COMES BEFORE THE RELATED
               LESSONS. Measured at 320x568: Petroff's Got it sat at 591.5-635.5 in a panel ending at 550 and King's Gambit's at 523.8-567.8, with the
               Related chips (105 and 142px) between the text and the button; Italian in 730x375 at 349.9-393.9 against 357. The chips are the
@@ -24630,12 +24631,12 @@ function AppMain(){
             <div style={{fontSize:'clamp(14px,3vw,16px)',fontWeight:800,color:'#fff',textAlign:'center'}}>Waiting for your opponent…</div>
             <div style={lbl}>Share this code with your friend</div>
             <div style={{fontSize:'clamp(28px,9vw,44px)',fontWeight:900,letterSpacing:8,textAlign:'center',color:'var(--ac2)',background:'rgba(0,0,0,.25)',borderRadius:12,padding:'10px 0'}}>{og.code||og.id}</div>
-            <div style={{display:'flex',gap:8,...(sideThin?{flexWrap:'wrap'} /* WB6: in a thin sideways column the three stand under each other as far as they must, whole */:null)}}>
-            <div style={{display:'flex',gap:8,...(sideThin?{flexWrap:'wrap',flex:'1 1 100%',minWidth:0}:null)}}>
-              <button onClick={()=>{try{const link=APP_SET.address+'?g='+(og.code||og.id);navigator.clipboard.writeText(link);setOnlineInfo('Invite link copied: send it to your friend!');}catch(e){setOnlineInfo('Could not copy the link: share the code instead.');}}} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),flex:sideThin?'1 1 auto':1,...(sideThin?{padding:'9px 8px'}:null),fontWeight:800}}>🔗 Copy invite link</button>
+            <div style={{display:'flex',gap:8,...(sideThin?{flexWrap:'wrap'} /* WB6: in a thin sideways column the link has a row, and the code and Cancel share the next */:null)}}>
+            <div style={{display:sideThin?'contents':'flex',gap:8}}>
+              <button onClick={()=>{try{const link=APP_SET.address+'?g='+(og.code||og.id);navigator.clipboard.writeText(link);setOnlineInfo('Invite link copied: send it to your friend!');}catch(e){setOnlineInfo('Could not copy the link: share the code instead.');}}} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),flex:sideThin?'1 1 100%':1,...(sideThin?{padding:'9px 8px'}:null),fontWeight:800}}>🔗 Copy invite link</button>
               <button onClick={()=>{try{navigator.clipboard.writeText(og.code||og.id);setOnlineInfo('Code copied!');}catch(e){}}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.2)','#fff'),...(sideThin?{flex:'1 1 auto',padding:'9px 8px'}:null)}}>📋 Code</button>
             </div>
-            <button onClick={onlineLeave} style={{...btn('rgba(236,154,144,.14)','1px solid rgba(236,154,144,.4)','#ec9a90'),width:'100%'}}>Cancel</button>
+            <button onClick={onlineLeave} style={{...btn('rgba(236,154,144,.14)','1px solid rgba(236,154,144,.4)','#ec9a90'),...(sideThin?{flex:'1 1 auto',padding:'9px 8px'}:{width:'100%'})}}>Cancel</button>
             </div>
             <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.58)',textAlign:'center',lineHeight:1.5}}>Your friend taps 🌐 Online → types this code → Join. You’re playing {myColor==='w'?'White':'Black'}.</div>
             
@@ -25328,7 +25329,7 @@ function AppMain(){
             {cta&&<button onClick={()=>selectOpening(cta.idx)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',marginTop:9,padding:'12px 13px',borderRadius:12,background:'linear-gradient(135deg,rgba(224,168,58,.2),rgba(224,168,58,.06))',border:'1px solid rgba(224,168,58,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}><span style={{flexShrink:0,fontSize:24,lineHeight:1}}>🧩</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(13px,2.3vw,13px)',color:'#e9bd6a',fontWeight:800,letterSpacing:.4,textTransform:'uppercase'}}>{realGap?`Your weak spot · ${Math.round(realGap.score*100)}% over ${realGap.games} games`:'Start here next'}</span><span style={{display:'block',fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800,marginTop:1}}>{LIB[cta.idx].name}{(!cta.opening&&cta.lab)?<span style={{color:'rgba(255,255,255,.6)',fontWeight:600}}> · {cta.lab}</span>:null}</span></span><span style={{flexShrink:0,fontSize:20,color:'#e9bd6a'}}>›</span></button>}
             {playedOpenings.length>0&&(<>{sec('From your games')}
             <div style={{display:'flex',flexDirection:'column',gap:7}}>
-              {playedOpenings.slice(0,7).map((o,oi)=>{const li=LIB.findIndex(x=>x.name===o.name);const tap=li>=0;const side=tap?LIB[li].side:null;const pct=Math.round(o.score*100);const col=pct<45?'#ec8a82':pct<55?'#e0a83a':'#6cc78a';return(<button key={oi} disabled={!tap} onClick={()=>tap&&selectOpening(li)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'10px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:tap?'pointer':'default',textAlign:'left',boxShadow:tap?SHADOW_BTN:'none',opacity:tap?1:.7,fontFamily:'"Segoe UI",system-ui,sans-serif'}}><span style={{flexShrink:0,width:30,height:30,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',background:side==='b'?'linear-gradient(145deg,#3a4150,#1c2029)':'linear-gradient(145deg,#f4f6fb,#cfd6e2)',border:'1px solid rgba(255,255,255,.18)',fontSize:16,color:side==='b'?'#fff':'#1a1d24'}}>{side==='b'?'♚':'♔'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{o.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)'}}>{tap?'Tap to practice':'Not in the library yet'}</span></span><span style={{flexShrink:0,fontSize:'clamp(14px,2.5vw,14px)',fontWeight:800,color:col}}>{o.games}g · {pct}%</span></button>);})}
+              {playedOpenings.slice(0,7).map((o,oi)=>{const li=LIB.findIndex(x=>x.name===o.name);const tap=li>=0;const side=o.side;/* DR17: the king is the colour he had */const pct=Math.round(o.score*100);const col=pct<45?'#ec8a82':pct<55?'#e0a83a':'#6cc78a';return(<button key={oi} disabled={!tap} onClick={()=>tap&&selectOpening(li)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'10px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:tap?'pointer':'default',textAlign:'left',boxShadow:tap?SHADOW_BTN:'none',opacity:tap?1:.7,fontFamily:'"Segoe UI",system-ui,sans-serif'}}><span style={{flexShrink:0,width:30,height:30,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',background:side==='b'?'linear-gradient(145deg,#3a4150,#1c2029)':'linear-gradient(145deg,#f4f6fb,#cfd6e2)',border:'1px solid rgba(255,255,255,.18)',fontSize:16,color:side==='b'?'#fff':'#1a1d24'}}>{side==='b'?'♚':'♔'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{o.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)'}}>{tap?'Tap to practice':'Not in the library yet'}</span></span><span style={{flexShrink:0,fontSize:'clamp(14px,2.5vw,14px)',fontWeight:800,color:col}}>{o.games}g · {pct}%</span></button>);})}
             </div></>)}
             {sec('Good openings to start with')}
             <div style={{display:'flex',flexDirection:'column',gap:7}}>{repIdx.map(row)}</div>

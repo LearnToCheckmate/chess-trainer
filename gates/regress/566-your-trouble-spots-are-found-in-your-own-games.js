@@ -9,8 +9,8 @@
 // lessons.js's own list. The page lines (q to y) drive the app in a browser. EVERY GAME IS MADE UP HERE, apart from the 40 of gates/fixtures/kunal that h and p read, and every figure a
 // line expects is worked out by hand from those games: none is asked of the function first.
 //   ONE QUESTION, gamesAsk(rows,q), for this page and for LS40's first card of an opening (the lead's word of 24 Dec):
-//   TC-DR12a a row: the first 40 half-moves of a stored game read out of a movetext with clock notes and a variation, its date, and the app's name for it by the order of its
-//            moves. A set-up reached by another order of moves has no name: that is what `has` is for.
+//   TC-DR12a a row: the first 40 half-moves of a stored game read out of a movetext with clock notes and a variation, its date, and the lesson it goes under, whatever the order of its
+//            moves (re-keyed at DR17, batch 18 B11: it went by the exact order, and the same set-up begun with 1.Nf3 had no name).
 //   TC-DR12b his colour: won, drawn and lost from his side, and all twelve with no colour named.
 //   TC-DR12c an opening by the app's name for it.
 //   TC-DR12d a set-up, whatever the order of moves: the men stood there together after one of his first eight moves. A bishop traded off at move 5 still counts; a set-up
@@ -67,7 +67,7 @@ const OPEN=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(path.joi
 const G=[
  // White, the Colle by the lesson's own order of moves: the app names it
  ['w1','w','win',10,'1. d4 d5 2. Nf3 Nf6 3. e3 e6 4. Bd3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. O-O O-O 8. Re1 Qc7'],
- // White, the same set-up by another order (1.Nf3, c3 before e3) against ...g6 at move 1: no name
+ // White, the same set-up by another order (1.Nf3, c3 before e3) against ...g6 at move 1: a Colle too
  ['w2','w','loss',20,'1. Nf3 g6 2. d4 Bg7 3. c3 d6 4. e3 Nf6 5. Bd3 O-O 6. O-O Nbd7 7. Nbd2 e5 8. e4 Re8'],
  // White, ...g6 at move 2
  ['w3','w','loss',30,'1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. Bd3 d6 5. c3 O-O 6. O-O Nbd7 7. Nbd2 e5 8. e4 Re8'],
@@ -111,7 +111,7 @@ L.run(async()=>{
    const want=Array.from({length:40},(_,i)=>['Nf3','Nf6','Ng1','Ng8'][i%4]);
    L.say(!!r&&r.k==='cc:1796000000000:gatefriend:Stranger'&&r.side==='w'&&r.res==='win'&&r.at===1796000000000&&r.sans.length===40&&r.sans.join(' ')===want.join(' '),'TC-DR12a a row keeps the game\'s key, his colour, the result from his side and its date, and its first 40 half-moves of 60, read past the clock notes, a variation and a mark ('+(r?r.sans.length:'?')+' moves, the first four "'+(r?r.sans.slice(0,4).join(' '):'')+'")',{sans:r&&r.sans.slice(0,8)});
    const op=(k)=>rows.find(x=>x.k===k).op;
-   L.say(op('w1')==='Colle System'&&op('b4')==='Englund Gambit'&&op('b1')==='Ruy López (Spanish)'&&op('w2')===null,'TC-DR12a the app\'s name for a game goes by the order of its moves: w1 is "'+op('w1')+'", b4 "'+op('b4')+'", b1 "'+op('b1')+'", and w2, the same set-up as w1 begun with 1.Nf3, has '+(op('w2')===null?'none':'"'+op('w2')+'"'),{w1:op('w1'),w2:op('w2')});}
+   L.say(op('w1')==='Colle System'&&op('b4')==='Englund Gambit'&&op('b1')==='Ruy López (Spanish)'&&op('w2')==='Colle System'&&op('w6')==="Queen's Gambit",'TC-DR12a the app\'s name for a game, whatever the order of its moves: w1 is "'+op('w1')+'", b4 "'+op('b4')+'", b1 "'+op('b1')+'", w2, the same set-up as w1 begun with 1.Nf3, "'+op('w2')+'", and w6, with a pawn on c4, "'+op('w6')+'"',{w1:op('w1'),w2:op('w2'),w6:op('w6')});}
 
   // ── b: his colour
   {const w=ask({side:'w'}),b=ask({side:'b'}),all=ask({});
@@ -120,11 +120,11 @@ L.run(async()=>{
 
   // ── c: the app's name
   {const c=ask({side:'w',op:'Colle System'}),e=ask({side:'b',op:'Englund Gambit'}),x=ask({side:'b',op:'Colle System'});
-   L.say(is(c,3,2,0,1)&&sorted(c)==='w1,w5,w7'&&is(e,1,0,1,0)&&keys(e)==='b4'&&is(x,0,0,0,0),'TC-DR12c by the app\'s name: Colle System with White is '+fig(c)+' ('+sorted(c)+'; w1, w5 and w7 by hand, the three that begin 1.d4 d5 2.Nf3 Nf6 3.e3), Englund Gambit with Black '+fig(e)+', and Colle System with Black '+fig(x),{c,e});}
+   L.say(is(c,6,2,1,3)&&sorted(c)==='w1,w2,w3,w4,w5,w7'&&is(e,1,0,1,0)&&keys(e)==='b4'&&is(x,0,0,0,0),'TC-DR12c by the app\'s name: Colle System with White is '+fig(c)+' ('+sorted(c)+'; by hand all but w6, which has its pawn on c4), Englund Gambit with Black '+fig(e)+', and Colle System with Black '+fig(x),{c,e});}
 
   // ── d: a set-up, whatever the order of moves
   {const four=['Pd4','Pe3','Nf3','Bd3'],a=ask({side:'w',has:four}),b=ask({side:'w',has:four.concat(['Pc3'])}),o=ask({side:'w',has:['Bd3','Nf3','Pe3','Pd4']});
-   L.say(is(a,6,2,1,3)&&sorted(a)==='w1,w2,w3,w4,w5,w6','TC-DR12d pawns on d4 and e3, a knight on f3 and a bishop on d3 together after one of his first eight moves: '+fig(a)+' ('+sorted(a)+'). By hand six: w2 began 1.Nf3 and has no name, w4 had them after move 4 and lost the bishop at move 5, w6 had them at move 7; w7, whose bishop comes at move 9, is not one',{a});
+   L.say(is(a,6,2,1,3)&&sorted(a)==='w1,w2,w3,w4,w5,w6','TC-DR12d pawns on d4 and e3, a knight on f3 and a bishop on d3 together after one of his first eight moves: '+fig(a)+' ('+sorted(a)+'). By hand six: w2 began 1.Nf3, w4 had them after move 4 and lost the bishop at move 5, w6 had them at move 7; w7, whose bishop comes at move 9, is not one',{a});
    L.say(is(b,4,2,0,2)&&sorted(b)==='w1,w2,w3,w5','TC-DR12d with a pawn on c3 as well: '+fig(b)+' ('+sorted(b)+'). By hand four: w4 played c3 when the bishop was gone, w6 has its pawn on c4',{b});
    L.say(keys(o)===keys(a)&&is(o,6,2,1,3),'TC-DR12d the men may be named in any order: the same '+o.n+' games',{});}
 
@@ -221,8 +221,8 @@ L.run(async()=>{
   // ── l: his opening as the app names it, and the names of the spots
   {const nm=(side,mv)=>E.spotOpening(E.gamesRow({pgn:mv,date:1},'n:'+side+mv,side,'win',OPEN),OPEN);
    const got=[['w','Nf3 d5 d4 Nf6 c3 g6 e3 Bg7 Bd3 O-O','Colle System'],['w','d4 f5 Nf3 Nf6 e3 e6 Bd3 d5','Colle System'],['w','d4 d5 Nf3 Nf6 Bf4 e6 e3 Bd6','London System'],['w','d4 d5 e3 Nf6 Bd3 e6 Nf3 c5','Colle System'],['w','d4 d5 e3 Nf6 Bd3 e6 f4 c5','Stonewall Attack'],
-     ['w','d4 d5 c4 e6 Nf3 Nf6 e3 Be7',"Queen's Gambit Declined"],['w','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7','French Defense'],['b','e4 e5 Bc4 Nc6 Nf3 f5 d3 Nf6','Rousseau Gambit'],['b','d4 e5 dxe5 Bc5 Nf3 d6 exd6 Ne7','Englund Gambit'],['b','Nf3 Nc6 e4 e5 Bb5 a6','Ruy L\u00f3pez (Spanish)'],['w','a3 a6 b3 b6','1.a3 a6']].map(x=>[x[2],nm(x[0],x[1])]);
-   const bad=got.filter(x=>x[0]!==x[1]);L.say(got.length===11&&bad.length===0,'TC-DR12l his opening by the lessons\' names, whatever the order of moves: eleven openings, among them a Colle against the Dutch, a London that has the Colle\'s men too, a Stonewall by its f4, a French where Bg5 is no Trompowsky, a Rousseau from the Bishop\'s Opening, a trap under its opening, and 1.a3 a6 that no lesson knows ('+(got.length-bad.length)+' right)',{bad});
+     ['w','d4 d5 c4 e6 Nf3 Nf6 e3 Be7',"Queen's Gambit"],['b','d4 d5 c4 e6 Nf3 Nf6 e3 Be7',"Queen's Gambit Declined"],['w','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7','French Defense'],['w','e4 e6 d4 d5 Nc3 Nf6 Bg5 dxe4 Nxe4 Be7','French Defense'],['b','e4 e5 Bc4 Nc6 Nf3 f5 d3 Nf6','Rousseau Gambit'],['b','d4 e5 dxe5 Bc5 Nf3 d6 exd6 Ne7','Englund Gambit'],['b','Nf3 Nc6 e4 e5 Bb5 a6','Ruy L\u00f3pez (Spanish)'],['w','a3 a6 b3 b6','1.a3 a6']].map(x=>[x[2],nm(x[0],x[1])]);
+   const bad=got.filter(x=>x[0]!==x[1]);L.say(got.length===13&&bad.length===0,'TC-DR12l his opening by the lessons\' names, whatever the order of moves and by his side first (DR17): thirteen openings, among them a Colle against the Dutch, a London that has the Colle\'s men too, a Stonewall by its f4, the same moves a Queen\'s Gambit with White and a Queen\'s Gambit Declined with Black, a French where Bg5 is no Trompowsky, also when the pawn on e4 is taken, a Rousseau from the Bishop\'s Opening, a trap under its opening, and 1.a3 a6 that no lesson knows ('+(got.length-bad.length)+' right)',{bad});
    const g=(o)=>E.spotName(Object.assign({side:'w',rows:[{sans:'e4 e5 Nf3 Nc6 Bc4 Bc5'.split(' ')}]},o));const names=[g({kind:'reply',op:'Colle System',reply:'g6'}),g({kind:'reply',op:'London System',reply:'O-O'}),g({kind:'reply',op:'Italian Game',reply:'Nxe4'}),g({kind:'reply',op:'Scotch Game',reply:'d4',whole:true}),g({kind:'pos',op:'Italian Game',at:6}),g({kind:'pos',op:"Bishop's Opening",at:3}),g({kind:'takes',op:'Slav Defense',takes:['c4','d5']})];
    const want=['Colle against g6','London against early castling','Italian: takes e4','Scotch','Italian: after 3...Bc5',"Bishop's Opening: after 2.Nf3",'Slav: takes c4, then d5'];
    L.say(names.join('|')===want.join('|'),'TC-DR12l the names by rule: '+names.map(x=>'"'+x+'"').join(', '),{want});}
