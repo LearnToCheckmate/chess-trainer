@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 09cf4b7..4a76bd3 100644
+index 81a86718..07d45f16 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7823,5 +7823,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -8449,5 +8449,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
             kept 14, so wherever the screen's height decides, its board stood 6 higher than theirs: 132 against Puzzles' 138 at 320x568, and 224 against the lesson's 226.13 on
             an upright iPad opened from its Home Screen icon (820x1180, insets 24 and 20), where the lesson still reaches 226. The gap is kept only over a bar that is drawn. */
 -        const R=Math.floor((bar?bar.getBoundingClientRect().top-6:(window.innerHeight-(safeB||0)))-upTop-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
 +        const R=Math.floor((bar?bar.getBoundingClientRect().top:(window.innerHeight-(safeB||0)))-upTop-6-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
-         const _cr=TOP_SZ+6;   /* batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A answers): the count row under the buttons (44 and its 6) is under the board on every upright phone now, short ones too, so the room counts it - the card box above the board gives it (its text scrolls, as on lessons), never the board */
-         const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-_cr));setCap(c3);   /* so the board is the size it was */
+         /* batch 18 WB6: where the board would be short of the width with that row under it (360 by 512, what Chrome leaves of a 360x640 phone: 282; 375 by 568: 338; an open foldable, 673 by
+            673: 443), Previous, the count and Next stand in the top row, as Puzzles folds them there (gate 408 TC-LY24s7), and the card box takes the 12 it needs for one whole line of its task,

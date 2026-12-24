@@ -139,7 +139,8 @@ async function walk(geo,name,go,must,one,store){
 }
 const DAY=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const home=async()=>{for(const geo of ['kunal761','se']){
-  await walk(geo,'Home for a new player who knows how the pieces move',async(b)=>{await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Then play it yourself from memory.','Any one of these counts for your streak','890 puzzles, easy to hard','Learn from your own games'],['Any one of these counts for your streak','890 puzzles, easy to hard','Learn from your own games']);
+  const T2=geo==='se'?['890 puzzles','Review your games']:['890 puzzles, easy to hard','Learn from your own games'];   /* WB6: at 320x568 Home is not scaled any more, so a tile's line is 136 wide there and the shorter words of rows 4 and 5 stand (the long ones are 142.4 and 155.6) */
+  await walk(geo,'Home for a new player who knows how the pieces move',async(b)=>{await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Then play it yourself from memory.','Any one of these counts for your streak',...T2],['Any one of these counts for your streak',...T2]);
   await walk(geo,'Home, a streak that ends today',async(b)=>{await H.states['home'](b);},['Keep your streak: do a lesson or puzzle today'],[],{ct_daily:JSON.stringify({date:DAY(-1),streak:3,count:1}),ct_demodone:'1'});}
   await walk('kunal761','Discover',async(b)=>{await H.states['discover'](b);},['13 tactics, 18 ideas'],['13 tactics, 18 ideas']);};
 // one lesson of one line, learned on 1 December and due again since the 2nd
