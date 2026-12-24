@@ -7734,8 +7734,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   ct('lesson-icon-row','tactics-row')+','+U+'[data-nav3="1"]{height:'+R+'!important}',
   /* and their words */
   U+'[data-navword="1"],'+ct('pz-prev-word','pz-next-word')+'{font-size:16px!important}',
-  ct('pz-count-txt','drill-count-txt','lesson-count-txt','tactics-count-txt')+'{font-size:17px!important;line-height:20px!important}',
-  ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child{font-size:13px!important;line-height:16px!important}',
+  ct('pz-count-txt','drill-count-txt','lesson-count-txt','tactics-count-txt','fs-count-txt')+'{font-size:17px!important;line-height:20px!important}',
+  ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child,'+U+'[data-ct="fs-count-txt"]+span{font-size:13px!important;line-height:16px!important}',
   /* Puzzles and the drills: the card and the rows as wide as the board, the card's words larger */
   ct('pz-top','pz-bottom')+'{width:var(--bdw)!important;padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important;box-sizing:border-box}',
   U+'[data-pzgoal="1"]{font-size:20px!important;line-height:1.25!important;min-height:0!important}',
