@@ -30,11 +30,13 @@
 // document ('get', cur null when it is not there); a false is refused 'permission-denied', as the service refuses. A query is not asked.
 // A DELETE of a document that is not there is asked too, with cur null (the rules' own `resource` is null then), so a rule that reads the
 // document refuses it: two phones that delete the same document are one delete and one refusal.
+// AND THE LISTS [ON8]: store(seed, {rules, lists: (q, who, docs) => true|false}) - a query or a listener on a collection is asked too, when a gate gives lists (gates/drive/rules.js
+// reads both out of firestore.rules itself); without it a query is not asked, as before.
 // With no rules given everything is allowed. Two writes of one new document made in the same moment are a create and then an UPDATE.
 // A PHONE THAT CAN SHOW ALERTS, AND ITS CLOCK [ON7, B6]: phone(S, user, {push:{tok:'<its address>', perm:'granted'}, key:'<a stand-in Web Push key>', ls:{name:value}}) has a
 // messaging module that hands out that address (P.msg: what it was asked, how often it was told to forget it), a Notification with that permission, a worker that is ready and a
 // cache; key is put where index.html's own is empty. P.zone(minutes): its clock stands so many minutes east of UTC; P.at(ms): what that clock reads, or null for the
-// machine's. P.ls: its store. Without push it has none of these, as before.
+// machine's. P.ls: its store, P.nav: its navigator (onLine, AC22). Without push it has none of these, as before.
 // WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
 // machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
 // {wait:ms} to phone() to hold one).
@@ -44,7 +46,7 @@ const idOf=(p)=>p.slice(p.lastIndexOf('/')+1);
 const fail=(code,msg)=>Object.assign(new Error(msg||code),{code,name:'FirebaseError'});
 
 // ── THE SERVER: documents by path, and every write that reached it ──
-function store(seed,opt){const docs=new Map(Object.entries(clone(seed||{}))),log=[],phones=[],denied=[];let auto=0,txn=0;const rules=(opt&&opt.rules)||null;
+function store(seed,opt){const lists=(opt&&opt.lists)||null;const docs=new Map(Object.entries(clone(seed||{}))),log=[],phones=[],denied=[];let auto=0,txn=0;const rules=(opt&&opt.rules)||null;
   const allow=(op,p,cur,next,who)=>{if(!rules)return;let ok=false;try{ok=!!rules(op,p,cur,next,who,docs);}catch(e){ok=false;}if(!ok){denied.push({who,op,path:p});throw fail('permission-denied','Missing or insufficient permissions.');}};
   const merged=(cur,data,merge)=>{const base=(merge&&cur)?clone(cur):{};for(const k of Object.keys(data||{})){const v=data[k];
       if(v&&v.__op==='union'){const a=Array.isArray(base[k])?base[k]:[];for(const it of v.items)if(!a.some(e=>JSON.stringify(e)===JSON.stringify(it)))a.push(clone(it));base[k]=a;}
@@ -59,7 +61,8 @@ function store(seed,opt){const docs=new Map(Object.entries(clone(seed||{}))),log
       else{const nx=merged(cur,o.data,!!o.merge);allow(cur?'update':'create',o.path,cur,nx,who);plan.push({op:cur?'update':'create',path:o.path,data:nx});}}
     for(const w of plan){if(w.op==='delete')docs.delete(w.path);else docs.set(w.path,w.data);log.push({who,op:w.op,path:w.path,tx:tx||null});}
     for(const p of phones)p._heard();};
-  const S={docs,log,phones,denied,allow,match,commit,merged,newId:()=>'auto'+(++auto),newTx:()=>++txn,
+  const mayList=(q,who)=>{if(!lists||lists(q,who,docs))return true;denied.push({who,op:'list',path:q.path});return false;};
+  const S={docs,log,phones,denied,allow,mayList,match,commit,merged,newId:()=>'auto'+(++auto),newTx:()=>++txn,
     put(p,v){docs.set(p,clone(v));log.push({who:'(the gate)',op:'put',path:p,tx:null});for(const x of phones)x._heard();},
     del(p){docs.delete(p);log.push({who:'(the gate)',op:'del',path:p,tx:null});for(const x of phones)x._heard();},
     dump(){const o={};for(const [p,v] of docs)o[p]=clone(v);return o;},
@@ -82,13 +85,14 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w)}),
     arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),
     getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
-    getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}return qsnap(S.match(q),S.docs,false);},
+    getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}if(!S.mayList(q,who))throw fail('permission-denied','Missing or insufficient permissions.');return qsnap(S.match(q),S.docs,false);},
     setDoc:(r,d,o)=>{asked.push('setDoc '+r.path);return write([{k:'set',path:r.path,data:d,merge:!!(o&&(o.merge||o.mergeFields))}]);},
     updateDoc:(r,d)=>{asked.push('updateDoc '+r.path);return write([{k:'update',path:r.path,data:d}]);},
     deleteDoc:(r)=>{asked.push('deleteDoc '+r.path);return write([{k:'delete',path:r.path}]);},
     addDoc:(c,d)=>{const p=c.path+'/'+S.newId();asked.push('addDoc '+p);return write([{k:'set',path:p,data:d}]).then(()=>({path:p,id:idOf(p)}));},
     // the default listener: a first answer (the server's on a line that is up; memory's, marked so, when the SDK is offline), then only when its documents change
     onSnapshot:(t,cb,no)=>{if(typeof cb!=='function')throw new Error('bridge.js: this stand-in knows onSnapshot(target, next, error) only');
+      if(t.coll&&line==='up'&&!S.mayList(t,who)){setImmediate(()=>{if(typeof no==='function')no(fail('permission-denied','Missing or insufficient permissions.'));});return ()=>{};}
       const s={t,cb,last:null,told:0};subs.add(s);asked.push('onSnapshot '+t.path);
       setImmediate(()=>{if(!subs.has(s)||s.told)return;if(line==='up')say(s,view(t),false);else say(s,new Map(),true);});return ()=>{subs.delete(s);};},
     // a transaction asks the server: its reads see the store as it is, a read after a write is refused as the SDK refuses it, a throw inside writes nothing
@@ -120,11 +124,11 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     box.caches={open:async(n)=>({put:async(k,v)=>{kept.set(n+' '+k,await v.text());},match:async(k)=>kept.has(n+' '+k)?new Response(kept.get(n+' '+k)):undefined})};msg.kept=kept;}
   win.localStorage=box.localStorage;vm.createContext(box);
   vm.runInContext('(z,t)=>{const o=Date.prototype.getTimezoneOffset,n=Date.now;Date.prototype.getTimezoneOffset=function(){const v=z();return v===null?o.call(this):-v;};Date.now=()=>{const v=t();return v===null?n():v;};}',box)(()=>zone,()=>at);
-vm.runInContext(s1,box,{filename:'index.html (the facade)'});
+  vm.runInContext(s1,box,{filename:'index.html (the facade)'});
   if(!/\bimport\(/.test(s2))throw new Error('bridge.js: cloudRun\'s script imports nothing - the page loads the SDK another way now, and this driver does not follow it');
   vm.runInContext(s2.replace(/\bimport\(/g,'__imp('),box,{filename:'index.html (cloudRun)'});
   const C=box.window.CTCloud;await C._when();
-  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,msg,ls,zone(m){zone=m;return P;},at(ms){at=ms;return P;},
+  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,msg,ls,nav:win.navigator,zone(m){zone=m;return P;},at(ms){at=ms;return P;},
     line(v){if(v===undefined)return line;if(['up','mem','dead'].indexOf(v)<0)throw new Error('bridge.js: a line is up, mem or dead');const was=line;line=v;
       if(v==='up'&&was!=='up'){for(const go of queue.splice(0))go();P._heard();}return was;},
     // the server changed, or this phone's line came back: a listener speaks when its documents are not what it last told (and never for a line that is not up)
