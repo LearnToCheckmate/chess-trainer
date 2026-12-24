@@ -135,6 +135,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','KEEP_PHONE','KEEP_HIS','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
   // batch 18 AC16 (gate 542): his pasted and played games in the account - the name a row has there, two lists put together, what goes up and with which reviews (no apostrophe here, gate 79 X1)
   'PASTE_ACCT','PASTE_REV_ROOM','pasteKind','pasteSyncId','pasteFull','pasteByAge','pasteTold','pasteJoin','pasteMerge','pasteReview','utf8Len','pasteReviewsOf','pasteWith','pasteForSync','REV_DEPTHS','revCacheKey','revLevel',
+  // batch 18 AC20, second part (gate 599): clear the phone and start the page again, the one function for it, with the clearing it calls (no apostrophe here, gate 79 X1)
+  'NAV_LIVE','_startOver','ctStartOver','storeFreeze','ctDeviceWipe','ctDeviceWipeKeys','acctIdbOpen','_acctIdbP','syncUnkept','LEFT_K',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
@@ -196,6 +198,7 @@ else if(STALE.length&&!process.env.CT_EXTRACT_ALLOW_STALE) throw new Error('engi
 const code=need(TAKE)+'\nmodule.exports={'+TAKE.join(',')+'};';
 const mod={exports:{}};
 // `window` is referenced by declarations we did not take; give the sandbox a stub so a stray
-// reference throws a clear error rather than a ReferenceError from nowhere.
-new Function('module','window',code)(mod,{});
+// reference throws a clear error rather than a ReferenceError from nowhere. A test of what the app does to its page gives a window of its own, before it requires this file
+// (globalThis.__extractWindow; gate 599's part again); without one the stub is empty, as before.
+new Function('module','window',code)(mod,globalThis.__extractWindow||{});
 module.exports=Object.assign({},mod.exports,{SOURCE_MD5,SRC_PATH,NAMES:NAMES.slice(),ABSENT:ABSENT.slice(),staleRefs});

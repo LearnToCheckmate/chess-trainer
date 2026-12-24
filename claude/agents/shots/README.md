@@ -5,6 +5,10 @@ be pointed at from a job. The build lane's definition of done requires "a before
 375x730 with a red box on the change, its path named on the job", which is impossible against an ignored
 directory. So renders that are EVIDENCE for a closed job are copied here, named `<item>-<before|after>-<geo>.png`.
 
+## 864 old pictures left this folder and its neighbours (#557, 24 December 2026)
+
+They left the tree because no document in it named them (QA52). A record elsewhere that still names one can be followed: at commit `135b2e43` (main before #557) all of them are in their places, so `git show 135b2e43:claude/agents/shots/<file name> > look.png` brings one back to look at. The same goes for `claude/agents/renders/` and `claude/agents/pl2-q/`; `git ls-tree -r --name-only 135b2e43 claude/agents` lists the paths.
+
 ## #424, the lesson demo row's "Other lines" button
 
 Red box = the button. Green box = ITS OWN ROW, which is the box the defect was against and the box no

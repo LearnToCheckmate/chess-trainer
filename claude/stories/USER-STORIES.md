@@ -3577,6 +3577,7 @@ As a player with an iPad held upright, I find the board, the card and the button
 - On my phone nothing changes. (TC-LY37j)
 - On every iPad, the 13-inch one too, and each time I turn it, the page comes to rest at once and the board lies on nothing. (TC-LY37m, TC-LY37n)
 - While the app says something in the white bubble - a hint, what my move was, the solved line - the task stands over it, under the top row, and I can read both; the board does not move. On the shortest iPads the board has most of that room: a hint leaves the task to be read there, a long line may lie on it until I close it. (TC-LY37o)
+- With the engine on, its best line on the analysis board and the three best moves in Review can be read on every iPad. On the two shortest they stand over the other player's bar while the engine is on, and the board does not move. (TC-LY37p)
 ### US-R408 On an iPad held sideways and on a computer every board has the same right column
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
 As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
@@ -4670,6 +4671,8 @@ As a player who signs in on a phone somebody else has signed out of, I get what 
 - While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back, his hint choices too. (TC-AC20c, TC-AC20m, TC-AC20o)
 - What I chose and used before I made my account goes into it, as before. (TC-AC20n)
 - What a cleared phone keeps is one list, and each thing in it is either the phone's own or a player's. (TC-AC20a)
+- When he signs out with "Remove my data", the app starts again from nothing, every time: also when the browser is taking a step back at that moment, or the page comes slowly. So nothing of his is left in memory for my new account, and what I change is kept. (TC-AC20p, TC-AC20q, TC-AC20r, TC-AC20s)
+- Every other way to clear the phone does it in the same way: my sign-in over his data, a finished deletion, "Remove it from this device", the other open tab, and the reset on the error screen. (TC-AC20t)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
