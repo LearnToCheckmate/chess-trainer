@@ -40,6 +40,11 @@
 // CONTROL-RECORD: e5967c82 2026-12-23 total=87 red=28 scope=env:CT_G378_ONLY=ov-achievements,trial:6bd02ce3c9cc how=batch 18 B2 LY24's second part, THE TREE BEFORE IT, block (k) on Achievements: at all seven sizes the top row (a grey '‹ Back' pill 63.7x32 at y 24, 51 on his phone's Home Screen app, and no menu), its left control, its title (a row lower, y 70, 97 in the app) and the menu line red (4 x 7); the badge grid lines green there, which is where their pins come from; the real tree's trial ffdd1c4c4d17 reads 87/0
 // CONTROL-RECORD: e5967c82 2026-12-23 total=57 red=8 scope=env:CT_G378_ONLY=ov,CT_G378_OVCELLS=w761h375-insets,w812h375-insets,trial:4b6831c20163 how=batch 18 B2 LY24's second part, THE SIDE INSETS IGNORED (TopRow's padding 8 whatever the insets, as Review's summary row still has it): with the real insets 0,21,47,47 the corners stand at 8 and 709 (761x375) and 8 and 760 (812x375), under the notch bands - the top-row line and the side-bands line red on both screens at both sizes, every other line green
 const L=require('../lib');const LS=require('../drive/lesson'),P=require('../drive/play'),Z=require('../drive/puzzles'),H=require('../drive/home'),RV=require('../drive/review');
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 543 s when it last ran: one browser a screen and size, one after another, nearly all of it fixed settles
+// with the machine idle, and the Opera Game analysed again for each of its six Review screens. Each browser goes on gates/drive/stage.js now, two wide, in the order they
+// always ran in, through the same steps and settles, and the game is analysed once and shared (drive/review.js shareAnalysis: nothing here is about the analysis). No L.say
+// line and no wait is changed. CT_STAGE_SERIAL=1 drives one browser at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});RV.shareAnalysis();
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
 // Online puzzles with a daily puzzle served from here (gate 72's), so the screen holds its board
@@ -92,8 +97,9 @@ const readCnt=(b,c)=>b.page.evaluate((c)=>{
   const tx=(re)=>{const r=new RegExp(re[0],re[1]);return [...document.querySelectorAll('div,span')].filter(e=>vis(e)&&e.getBoundingClientRect().top>=gb&&[...e.childNodes].some(x=>x.nodeType===3)&&r.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w-q.w)[0]||null;};
   return {prev:by(c.prev),next:by(c.next),hint,txt:tx(c.txt),sub:tx(c.sub),board:g?R(g):null};},{prev:c.prev,next:c.next,txt:[c.txt.source,c.txt.flags],sub:[c.sub.source,c.sub.flags]});   /* a RegExp does not cross into the page: its source and flags do */
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   const GEOS=(process.env.CT_G378_GEOS||'kunal761,390,se').split(',');const ONLY=(process.env.CT_G378_ONLY||'').split(',').filter(Boolean);
-  for(const geo of GEOS)for(const sc of SCREENS){if(ONLY.length&&!ONLY.includes(sc.k))continue;
+  for(const geo of GEOS)for(const sc of SCREENS){if(ONLY.length&&!ONLY.includes(sc.k))continue;ST.play(geo+' '+sc.k,async()=>{
     const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
     try{await sc.go(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+(e&&e.message||e).toString().split('\n')[0]);}
     const m=await read(b);const vh=await b.page.evaluate(()=>innerHeight);const tallOnly=sc.tall&&vh<700;
@@ -119,14 +125,15 @@ L.run(async()=>{
       const mid=x=>!!x&&!!c.prev&&!!c.next&&x.l>=c.prev.r-0.5&&x.r<=c.next.l+0.5&&x.t>=c.prev.t-1&&x.b<=c.prev.b+1;
       L.say(mid(c.txt)&&mid(c.sub),'TC-LY24e '+tag+' the count "'+(c.txt&&c.txt.txt)+'" and its second line "'+(c.sub&&c.sub.txt)+'" are between them, in their row',{txt:c.txt,sub:c.sub});}
     L.say(b.errs.length===0,'TC-LY24g '+tag+' zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    await b.close();});}
   // (f) the longest lesson name, whole on two lines at se
-  if(!ONLY.length||ONLY.includes('longname')){const geo=GEOS.includes('se')?'se':GEOS[0];const b=await L.launch({geo,name:'g378-longname-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+  if(!ONLY.length||ONLY.includes('longname'))ST.play('longname',async()=>{const geo=GEOS.includes('se')?'se':GEOS[0];const b=await L.launch({geo,name:'g378-longname-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await LS.openLesson(b,'Gambits',/^Albin Counter-Gambit: Lasker Trap/);await b.settle(600);const g=b.page.locator('button',{hasText:/^Watch the moves/});if(await g.count()){await g.first().click({timeout:3000});}await b.settle(1200);}catch(e){ok=false;L.note('longname: '+(e&&e.message||e).toString().split('\n')[0]);}
     const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(x=>[...x.childNodes].some(c=>c.nodeType===3&&/^Albin Counter-Gambit: Lasker Trap$/.test(c.textContent.trim()))&&x.getBoundingClientRect().top<50);if(!e)return null;const q=e.getBoundingClientRect();const cs=getComputedStyle(e);
       const lh=parseFloat(cs.lineHeight);return {h:q.height,t:q.top,b:q.bottom,sh:e.scrollHeight,ch:e.clientHeight,lines:Math.round(e.scrollHeight/lh),ff:cs.fontFamily,col:cs.color};});
     L.say(ok&&!!r&&r.sh<=r.ch+1&&r.lines<=2&&r.b<=50&&/Playfair/.test(r.ff)&&r.col==='rgb(255, 255, 255)','TC-LY24f '+geo+' the longest lesson name is whole in the top row ('+(r&&(r.lines+' lines, scroll '+r.sh+' in '+r.ch+', '+r.t+'..'+r.b))+'), white, in the heading face',r);
     L.say(b.errs.length===0,'TC-LY24g '+geo+' longname zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   // (h) SIDEWAYS [batch 18 B2, LY24's sideways part, the lead's ruling of 20 Dec: q3 asks about the Home on Home and on a lesson, so those stay]:
   // at 812x375 (his phone turned) and 667x375 (a narrow rail) Puzzles, the drill and Tactics have the one header in their column - Back, the title,
   // the menu - with the tier on the line under it (Puzzles), the counter under the buttons (the drill) and the switch off the top row with the motif
@@ -141,7 +148,7 @@ L.run(async()=>{
     {k:'home',go:b=>H.states['home'](b)}];
   const drillGo=async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});};
   const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,327]}};
-  for(const geo of (process.env.CT_G378_SIDE||'w812h375,w667h375').split(',').filter(Boolean))for(const sc of SIDE){if(ONLY.length&&!ONLY.includes('side-'+sc.k))continue;
+  for(const geo of (process.env.CT_G378_SIDE||'w812h375,w667h375').split(',').filter(Boolean))for(const sc of SIDE){if(ONLY.length&&!ONLY.includes('side-'+sc.k))continue;ST.play('side '+geo+' '+sc.k,async()=>{
     const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378s-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
     try{await (sc.k==='drill'?drillGo(b):sc.go(b));await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
     const m=await b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
@@ -179,10 +186,10 @@ L.run(async()=>{
     if(sc.k==='lesson')L.say(!!m.close&&m.close.svg&&!/\u2715/.test(m.close.txt),'TC-LY24h '+tag+' the lesson\'s way back is the chevron, not an X ("'+(m.close&&m.close.txt)+'", svg '+(m.close&&m.close.svg)+')',m.close);
     const w=(SWANT[geo]||{})[sc.k];if(w)L.say(!!m.board&&Math.abs(m.board.t-w[0])<=0.6&&Math.abs(m.board.w-w[1])<=0.6,'TC-LY24h '+tag+' the board top and width are as before the change ('+(m.board&&(m.board.t+' / '+m.board.w))+', want '+w.join(' / ')+')',m.board);
     L.say(b.errs.length===0,'TC-LY24h '+tag+' zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    await b.close();});}
   // (j) q3 answered (his B): stepping through a game review the header holds Back, More and the menu - More just left of the menu - at kunal761, 390
   // and se (where Back and More sit in the top player's bar).
-  for(const geo of (process.env.CT_G378_REVGEOS||'kunal761,390,se').split(',').filter(Boolean)){if(ONLY.length&&!ONLY.includes('revmoves'))continue;
+  for(const geo of (process.env.CT_G378_REVGEOS||'kunal761,390,se').split(',').filter(Boolean))if(!ONLY.length||ONLY.includes('revmoves'))ST.play(geo+' review-moves',async()=>{
     const tag=geo+' review-moves';const b=await L.launch({geo,name:'g378r-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await RV.states['moves-ply5'](b);await b.settle(1000);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
     const r=await b.page.evaluate(()=>{const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';};
@@ -193,6 +200,7 @@ L.run(async()=>{
     const {back,more,menu}=r;
     L.say(ok&&!!back&&!!more&&!!menu&&Math.abs(back.t-more.t)<=1&&Math.abs(more.t-menu.t)<=1&&back.r<=more.l&&more.r<=menu.l&&menu.l-more.r<=8&&menu.r<=r.vw-7,'TC-LY24j '+tag+' the header is Back, then More just left of the menu, on one line ('+[back&&('Back@'+back.l),more&&('More@'+more.l),menu&&('Menu@'+menu.l)].join(' | ')+')',r);
     L.say(b.errs.length===0,'TC-LY24j '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  );
   // (k) THE COACH SCREEN AND ACHIEVEMENTS TAKE THE ONE HEADER [batch 18 B2, LY24's second part; the lead's items A and B of 23 Dec 2026, from the
   // orchestrator's audit of a trial of 356f686c (run-answers-2 v95 item 4 and v96 item 5): two misses against his one-header pick]. Both are
   // full-screen layers over another page (the coach's plan over Home, Achievements over the Review list) and each drew a top row of its own: a grey
@@ -331,11 +339,12 @@ L.run(async()=>{
     await b.page.evaluate(()=>{let l=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim()));while(l&&getComputedStyle(l).position!=='fixed')l=l.parentElement;if(l)l.scrollTop=0;});await b.settle(200);};
   for(const cell of OVCELLS){if(OVONLY.length&&!OVONLY.includes(cell.tag))continue;
     for(const sc of OV){if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
-      const b=await ovOpen(cell,'g378k-'+sc.k,sc.store);await ovCheck(b,cell,sc);await b.close();}
+      ST.play('ov '+cell.tag+' '+sc.k,async()=>{const b=await ovOpen(cell,'g378k-'+sc.k,sc.store);await ovCheck(b,cell,sc);await b.close();});}
     const mine=(process.env.CT_G378_SKIP==='ov-signed')?[]:SIGNED.filter(sc=>!ONLY.length||ONLY.includes('ov')||ONLY.includes('ov-signed')||ONLY.includes('ov-'+sc.k));
-    if(mine.length){const b=await ovOpen(cell,'g378k-signed',null,{pro:true});let ok=true;try{await P.states['setup'](b);await b.settle(500);}catch(e){ok=false;L.note('TC-LY24k '+cell.tag+' New game not reached: '+String(e&&e.message||e).split('\n')[0]);}
+    if(mine.length)ST.play('ov '+cell.tag+' signed-in',async()=>{const b=await ovOpen(cell,'g378k-signed',null,{pro:true});let ok=true;try{await P.states['setup'](b);await b.settle(500);}catch(e){ok=false;L.note('TC-LY24k '+cell.tag+' New game not reached: '+String(e&&e.message||e).split('\n')[0]);}
       const n=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(\u{1F465} Friends|\u{1F4CD} Play nearby|\u{1F3C6} Tournaments)$/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1).length);
       L.say(ok&&n===3,'TC-LY24k '+cell.tag+' signed-in DENOMINATOR signed in on the stand-in, New game shows the three tiles these screens open from ('+n+' of 3)',{n});
       for(const sc of mine)await ovCheck(b,cell,sc);
-      await b.close();}}
+      await b.close();});}
+  await ST.all();
 },'378-one-header-pattern');
