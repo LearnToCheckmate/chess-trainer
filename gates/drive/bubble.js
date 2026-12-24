@@ -72,7 +72,7 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
   let show=null;if(a.show){const re=new RegExp(a.show);const e=[...document.querySelectorAll('div,span')].find(x=>shown(x)&&re.test(norm(own(x))));if(e){const f=firstLine(e);const h=f?hitOf(f.left+Math.min(20,f.width/2),f.top+f.height/2):null;show={...R(e),hit:!!h&&(h===e||e.contains(h)||h.contains(e))};}}
   const root=document.getElementById('root');
   const pd=document.querySelector('[data-pad]');
-  return {vw:innerWidth,vh:innerHeight,pad:pd?pd.getAttribute('data-pad'):null,root:[root.scrollHeight,root.clientHeight],board:R(g),n64:sqs.length,bub,btns,task,card:R(card),gone,show};};
+  return {vw:innerWidth,vh:innerHeight,pad:pd?pd.getAttribute('data-pad'):null,root:[root.scrollHeight,root.clientHeight],board:R(g),n64:sqs.length,bub,btns,task,card:R(card),above:R(card&&card.previousElementSibling),gone,show};};
 const same=(p,q)=>!!p&&!!q&&['l','t','w','h'].every(k=>Math.abs(p[k]-q[k])<=0.5);
 const byName=(m,re)=>m.btns.filter(x=>re.test(x.n));
 const pt=(r)=>r?[r.l,r.t,r.r,r.b].join(','):'none';
@@ -112,9 +112,13 @@ const bubble=(P,what,m,m0,at,G,words,id='TC-LY26')=>{const u=m&&m.bub;
   const more=!!m&&m.btns.some(x=>x.card&&x.n==='Show the whole task');
   /* RE-KEYED [#557 LY37, B20, Thu 24 Dec 2026; the lead's word on B3's store pictures, gate 591 TC-LY37o]: on an upright iPad the card stands under the top row while the bubble is open, so the bubble never lies on
      the task there: the card is as wide as it was and its task's first line is under its own centre. Everywhere else the card is where the fresh screen had it */
-  const up=!!m&&m.pad==='up',kept=!!m&&!!m0&&!!m.card&&!!m0.card&&(up?(Math.abs(m.card.l-m0.card.l)<=0.5&&Math.abs(m.card.w-m0.card.w)<=0.5&&m.card.t>=44&&m.card.t<=66&&!!m.task&&m.task.hit===true):same(m.card,m0.card));
+  /* TWO BOXES [24 Dec 2026, gates 585 to 587]: sideways the card of Strategy is two boxes, one with the switch and the idea's name and one with the words (the gate says so by naming the controls of both, G.own). The
+     bubble covers the first one whole, as his picture H2 has it, and ends under a whole line of the second; the second is as tall as its words, which are others while he reads than while he plays, so of it the
+     place and the width are kept. With one box nothing is asked less than before */
+  const two=!!G.own,foot=m&&(two?m.above:m.card);
+  const up=!!m&&m.pad==='up',kept=!!m&&!!m0&&!!m.card&&!!m0.card&&(up?(Math.abs(m.card.l-m0.card.l)<=0.5&&Math.abs(m.card.w-m0.card.w)<=0.5&&m.card.t>=44&&m.card.t<=66&&!!m.task&&m.task.hit===true):two?['l','t','w'].every(k=>Math.abs(m.card[k]-m0.card[k])<=0.5):same(m.card,m0.card));
   L.say(!!m&&!!m.task&&(m.task.shown||more)&&kept,P+id+'j '+what+': the task stays in its card - its words are '+(m&&m.task?(m.task.shown?'drawn':more?'one tap away, behind the more tap in the card':'NOT DRAWN'):'NOT THERE')+(up?(m.task&&m.task.hit===true?' and uncovered':' and COVERED')+', the card under the top row':'')+', the card '+pt(m&&m.card)+' (fresh '+pt(m0&&m0.card)+')',{task:m&&m.task,card:m&&m.card});
-  L.say(!!u&&!!m.card&&u.cut.length===0&&(!G.side||u.box.b>=m.card.b-1),P+id+'l '+what+': no line of the card, nor any beside it, is cut by the bubble\'s edge - '+(u?(u.cut.length?('CUT: '+u.cut.join(' | ')):'none')+(G.side?', its foot '+u.box.b+' against the card\'s '+(m.card&&m.card.b):', its top '+u.box.t+', the card from '+(m.card&&m.card.t)):'no bubble'),u&&{cut:u.cut,box:u.box,card:m.card});};
+  L.say(!!u&&!!m.card&&u.cut.length===0&&(!G.side||(!!foot&&u.box.b>=foot.b-1)),P+id+'l '+what+': no line of the card, nor any beside it, is cut by the bubble\'s edge - '+(u?(u.cut.length?('CUT: '+u.cut.join(' | ')):'none')+(G.side?', its foot '+u.box.b+' against '+(two?'the first box\'s ':'the card\'s ')+(foot&&foot.b):', its top '+u.box.t+', the card from '+(m.card&&m.card.t)):'no bubble'),u&&{cut:u.cut,box:u.box,card:m.card});};
 const closed=(P,what,c,m0,id='TC-LY26')=>{
   const more=!!c&&c.btns.find(x=>x.card&&x.n==='Show the whole task');
   L.say(!!c&&!c.bub&&!!c.task&&(c.task.hit===true||(!c.task.shown&&!!more&&more.hit)),P+id+'f '+what+': x closes it and the task card is back - '+(c?(c.bub?'the words are STILL in a box ("'+c.bub.text.slice(0,40)+'")':'the words are gone')+', the task\'s first line '+(c.task?(c.task.shown?((c.task.hit?'is under its own centre':'is NOT under its own centre')+' ('+(c.task.first&&[c.task.first.l,c.task.first.t].join(','))+')'):(more?'is behind the more tap, which '+(more.hit?'is under its own centre':'is NOT under its own centre'):'is NOT DRAWN')):'NOT FOUND'):'not read'),c&&{bub:c.bub&&c.bub.box,task:c.task});
