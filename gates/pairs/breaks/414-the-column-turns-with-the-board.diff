@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index fc9d33a3..a927a0b6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19902,7 +19902,7 @@ function AppMain(){
+                     <span data-ct="rev-list-no" style={{flex:'0 0 auto',minWidth:'4.2ch',color:'#a6a9ae',fontFamily:'monospace'}}>{revNo(review,i)}{mv==='w'?'.':'\u2026'}</span>
+                     <span data-ct="rev-list-san" style={{flex:'0 0 auto',fontWeight:isCur?800:600,color:isKey&&c.c?GRADE_INK(c.c):(mv==='w'?'#e0e0e0':'var(--ac2)')}}>{sanTx(review.plies[i].san)}</span>
+                     <span data-ct="rev-list-grade" style={{flex:'1 1 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',color:c.c?GRADE_INK(c.c):'rgba(255,255,255,.7)',fontSize:13.5,fontWeight:700}}>{c.i?c.i+' ':''}{c.label||''}</span>
+-                    <span data-ct="rev-list-eval" style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontSize:13.5,color:'rgba(255,255,255,.78)'}}>{evPawnsTxt(a0.evalAfter)}</span>
++                    <span data-ct="rev-list-eval" style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontSize:13.5,color:'rgba(255,255,255,.78)'}}>{evPawnsTxt((flip?-1:1)*a0.evalAfter)}</span>
+                   </div>
+                   {note&&<div data-ct="rev-list-note" style={{marginTop:2,paddingLeft:'calc(4.2ch + 8px)',fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.78)',whiteSpace:'normal'}}>{note}</div>}
+                 </div>);})}

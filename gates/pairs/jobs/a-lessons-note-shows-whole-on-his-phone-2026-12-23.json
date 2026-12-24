@@ -1,0 +1,70 @@
+{
+ "job": "a-lessons-note-shows-whole-on-his-phone-2026-12-23",
+ "about": "LS34 (batch 18, B5; P1; the orchestrator's read of LS13 and LS14 at his phone's size, 23 Dec 2026): upright, a lesson's note of up to three lines shows whole in its white bubble - the bubble may grow up to 4 under the top row and its lines close up, 16 apart at the least - and a longer note shows three whole lines and ends in a more tap that opens it over the top row; the board and the moves line do not move. Gate 558 opens every line of lessons.js the way a player does, steps each demo a move at a time and reads the bubble where it is drawn, by hooks older than the job and the more tap by the word it draws. HERE THE GATE RUNS ON THE ENDGAMES GROUP ONLY (CT_G558_GROUPS: 21 lessons, 28 lines with the seven that show what goes wrong, 269 notes of one to six lines), which is a quarter of the whole run's time for the same lines of the gate; TC-LS34a, the denominator over the whole file, is red on a scoped run by construction and is not graded here, and TC-LS34j (practice, the Italian Game) is not run on it. Graded: TC-LS34b (up to three lines whole), c (a longer note: three whole lines and a more tap), d (the tap takes a finger), e (a press shows the rest), f (opened, over the top row at most, its foot unmoved; less closes it), g (the board and the moves line where they were), h (nothing under 12 points), i (the readings are of a screen at rest), k (the record) and m (no app errors), each at his phone in the Home Screen app (375x761, real insets 51 and 31), at 375x667 and at 320x568. NOT covered: sideways lessons (gates 398, 429), a wide screen, his phone's own font (where a note's lines break is the browser's), his look.",
+ "gate": "gates/regress/558-a-lessons-note-shows-whole.js",
+ "cmd": [
+  "node",
+  "gates/regress/558-a-lessons-note-shows-whole.js"
+ ],
+ "env": {
+  "CT_G558_GROUPS": "Endgames"
+ },
+ "checks": [
+  "TC-LS34[b-i] ",
+  "TC-LS34[km] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his-phone-home-screen-app",
+   "match": "^375x761\\+51,31 "
+  },
+  {
+   "name": "375x667",
+   "match": "^375x667 "
+  },
+  {
+   "name": "small",
+   "match": "^320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-keeps-inside-the-room",
+   "patch": "breaks/558-the-bubble-keeps-inside-the-room.diff",
+   "why": "the bubble's old height: it stops at the room's own top edge again and leaves the spacer above it empty, so in the Home Screen app its text has 32 and a note of three lines shows two with a more tap",
+   "mustFailIn": [
+    "his-phone-home-screen-app"
+   ]
+  },
+  {
+   "name": "the-more-tap-is-gone",
+   "patch": "breaks/558-the-more-tap-is-gone.diff",
+   "why": "a note longer than the room shows its three whole lines and nothing says there is more: no more tap, so the rest cannot be opened",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "375x667",
+    "small"
+   ]
+  },
+  {
+   "name": "the-lines-stay-19-apart",
+   "patch": "breaks/558-the-lines-stay-19-apart.diff",
+   "why": "the lines do not close up: three lines need 57 and the text has 48.5 to 56.5, so every note of three lines shows two with a more tap",
+   "mustFailIn": [
+    "his-phone-home-screen-app",
+    "375x667",
+    "small"
+   ]
+  },
+  {
+   "name": "an-opened-note-pushes-the-board-down",
+   "patch": "breaks/558-an-opened-note-pushes-the-board-down.diff",
+   "why": "a note opened by its more tap takes 24 more for its room from the page, so the room grows and what is under it gives way: the moves line or the board is not where it was",
+   "mustFailIn": [
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index baaf9238..8796490b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8746,5 +8746,5 @@ function AppMain(){
+         if((cat>lat||(!cat&&!lat&&cs>(+pzStreakRef.current||0)))&&cs!==pzStreakRef.current){pzStreakAtRef.current=cat;pzStreakRef.current=cs;setPzStreak(cs);applied++;}else if(cat>lat)pzStreakAtRef.current=cat;
+         const cb=Math.max(+cp.best||0,cs);if(cb>(+pzBestRef.current||0)){pzBestRef.current=cb;setPzBest(b=>Math.max(b,cb));}
+-        pzIn(cp);}}catch(e){}   /* AC17: and his solved puzzles, with every read of the account */
++        }}catch(e){}   /* AC17: and his solved puzzles, with every read of the account */
+       if(cloudTopRef.current!==cloudUser.uid){try{cloudTopInRef.current(d,true);}catch(e){}cloudTopRef.current=cloudUser.uid;}   /* AC17: the read at sign-in failed, so what it takes in is taken in here, before a save of this phone's goes up */
+       syncQuietRef.current=false;

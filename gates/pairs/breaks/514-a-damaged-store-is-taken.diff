@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index dca25f6b..15ba5902 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1211,4 +1211,4 @@ async function movePack(){const games=(await moveGames())||{};acctFqLoad().forEa
+ function moveRead(text){const t=String(text||''),n=t.indexOf('\n');let h=null;try{h=JSON.parse(t.slice(0,n));}catch(e){}
+-  if(!h||!h.progress)return {why:'kind'};if(h.progress!==1)return {why:'newer'};const b=t.slice(n+1).replace(/\s+$/,'');if(moveSum(b)!==h.sum)return {why:'cut'};
+-  try{const o=JSON.parse(b);if(skObj(o)!==SK_BAD&&skObj(o.keys)!==SK_BAD&&skObj(o.games)!==SK_BAD)return {b:o};}catch(e){}return {why:'cut'};}
++  if(!h||!h.progress)return {why:'kind'};if(h.progress!==1)return {why:'newer'};const b=t.slice(n+1).replace(/\s+$/,'');
++  try{const o=JSON.parse(b.endsWith('}}')?b:b+'}');if(skObj(o)!==SK_BAD&&skObj(o.keys)!==SK_BAD&&skObj(o.games)!==SK_BAD)return {b:o};}catch(e){}return {why:'cut'};}
+ const moveObj=(t)=>{let o;try{o=JSON.parse(t);}catch(e){}return o;};

@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..7739de0 100644
+index 6b97b1ca..e97cc918 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13895,3 +13895,3 @@ function AppMain(){
+@@ -13897,3 +13897,3 @@ function AppMain(){
        const _now=Date.now(),_out=onlineOut(og,auth,_now);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
--      if(_out){setGame(auth);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});repaint();return;}
-+      if(_out&&getStatus(makeMove(auth,authMv))!=='checkmate'){setGame(auth);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});repaint();return;}
+-      if(_out){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});still();return;}
++      if(_out&&getStatus(makeMove(auth,authMv))!=='checkmate'){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});still();return;}
        const nb=applyMove(auth.board,authMv);const san=toSAN(auth,authMv,nb);const ng=makeMove(auth,authMv);
-@@ -21732,3 +21732,3 @@ function AppMain(){
+@@ -21906,3 +21906,3 @@ function AppMain(){
                        would play from. */}
 -                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame)),no=Math.floor(((boardGame.history||[]).length+(LIB[openIdx].fen?fenPlyBase(LIB[openIdx].fen):0))/2)+1;setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);lvlRef.current.g=null;/* AC12, rule 6: a game of his own setting, not of the last game's */fullReset(pos);if(playStartFenRef.current)playStartFenRef.current=fenWithMove(playStartFenRef.current,no);/* PL15 (PA13): the lesson's own move number, as Review's position carries it - the first move after 1.e4 e5 2.Nf3 Nc6 read 1, not 3 */setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
 +                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame)),no=Math.floor(((boardGame.history||[]).length+(LIB[openIdx].fen?fenPlyBase(LIB[openIdx].fen):0))/2)+1;setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);lvlRef.current.g=null;/* AC12, rule 6: a game of his own setting, not of the last game's */fullReset(pos);/* PL15 (PA13): the lesson's own move number, as Review's position carries it - the first move after 1.e4 e5 2.Nf3 Nc6 read 1, not 3 */setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>

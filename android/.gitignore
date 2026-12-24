@@ -1,0 +1,17 @@
+# This repository is public. The key that signs the app must never be in it.
+*.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+service-account*.json
+
+# what a build makes
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+*.aab
+*.apk
+*.iml

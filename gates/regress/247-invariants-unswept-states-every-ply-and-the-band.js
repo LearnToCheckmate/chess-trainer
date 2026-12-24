@@ -297,7 +297,7 @@ L.run(async()=>{
       // to 19.5 of ink grows its box to ~33.5. So the row is pinned, both measures, exactly (moves either way is red), like the hair row; whether
       // the bubble should paint taller is the question in this repair's reply. Measured on the head 6e02e303 (trial 0075dfcc49e3) at se,
       // kunal730 and short375, in menu-discover and menu-coach.
-      const SHARE_SIG='Send feedback|Share Chess Trainer', SHARE_BOX={'Share Chess Trainer':24.5,'Send feedback':25.9}, SHARE_INK={'Share Chess Trainer':19.5,'Send feedback':15.1};
+      const SHARE='Share '+require('../app-settings').appName() /* WB1 (batch 18): from app-settings.json */, SHARE_SIG='Send feedback|'+SHARE, SHARE_BOX={[SHARE]:24.5,'Send feedback':25.9}, SHARE_INK={[SHARE]:19.5,'Send feedback':15.1};
       if(L.say(menuRows.length>=2, g+': TC-INV-02g PRECONDITION the menu sheet\'s states gave invariant 2 at least two control rows to measure ('+menuRows.length+': '+menuRows.map(x=>x.state+' '+x.r.sig).join(' ; ')+')',{rows:menuRows.map(x=>({state:x.state,sig:x.r.sig}))})){
         const sharePin=menuRows.filter(x=>x.r.sig===SHARE_SIG), shareMoved=[];
         for(const {state,r} of sharePin) for(const k of r.kids){ if(Math.abs(k.gh-SHARE_BOX[k.lab])>0.6||typeof k.ink!=='number'||Math.abs(k.ink-SHARE_INK[k.lab])>0.6) shareMoved.push({state,lab:k.lab,box:k.gh,ink:k.ink,wantBox:SHARE_BOX[k.lab],wantInk:SHARE_INK[k.lab]}); }

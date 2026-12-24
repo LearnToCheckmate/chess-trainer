@@ -24,6 +24,9 @@
 // THE SWITCH'S OTHER SIDE, NOT THE SUITE: CT_G438_SALE=1 on a bundle built with PRO_ON_SALE=true (the pairs break the-switch-is-on) reads the day Pro goes on sale -
 // both plan buttons with a price printed on each, a tap asking for one checkout with that plan's price id, and signed out 'Sign in first to upgrade.' instead.
 // KNOW ITS LIMIT: the live payment service is not reachable from here and is never asked; index.html's bridge still defines proCheckout for that day.
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=94 red=48 scope=trial:239d2d149c16 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pro-is-coming-until-it-is-on-sale-2026-12-23.json, break the-switch-is-on: PRO_ON_SALE is true before Pro is on sale: the two plan buttons are back and a tap signed in asks for a checkout - red: TC-AC7b, TC-AC7c, TC-AC7d, TC-AC7e; the real code (bundle 4e1f6b45a5e5) 94 of 94 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=94 red=30 scope=trial:ee3cfc82b974 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pro-is-coming-until-it-is-on-sale-2026-12-23.json, break the-buttons-stay-beside-the-line: the card says Pro is coming but Monthly and Annual are still drawn under it, with no price, and still start a checkout - red: TC-AC7c, TC-AC7e, TC-AC7b; the real code (bundle 4e1f6b45a5e5) 94 of 94 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=94 red=6 scope=trial:fa5c0d635e2d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pro-is-coming-until-it-is-on-sale-2026-12-23.json, break a-subscriber-cannot-manage-pro: the coming line replaces Manage subscription too, so someone who already has Pro has no way to manage or cancel it - red: TC-AC7f; the real code (bundle 4e1f6b45a5e5) 94 of 94 in the same run
 const L=require('../lib');const H=require('../drive/home'),P=require('../drive/play');
 const SALE=process.env.CT_G438_SALE==='1';
 const CELLS=[{tag:'kunal761',geo:'kunal761'},{tag:'se',geo:'se'},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
@@ -38,7 +41,7 @@ const STUB=(cfg)=>{const me={uid:'u-ac7',name:'Test Player',email:'test.player@e
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 const PLAYFUL='Bright, rounded and friendly';
 // the sheet, read by its words
-const SHEET=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const r1=x=>Math.round(x*10)/10;
+const SHEET=(b)=>b.page.evaluate((NAME)=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const r1=x=>Math.round(x*10)/10;
   const vis=e=>{const q=e.getBoundingClientRect();const cs=getComputedStyle(e);return q.width>1&&q.height>1&&cs.visibility!=='hidden'&&cs.display!=='none';};
   const leaf=(re)=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&vis(e)&&re.test(norm(e.textContent)));
   const R=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
@@ -47,7 +50,7 @@ const SHEET=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').
   const plan=btns.filter(x=>/^(Monthly|Annual)\b/.test(norm(x.innerText))).map(x=>norm(x.innerText));
   // text only: a price in any currency sign, on any element the player sees
   const price=[...document.querySelectorAll('div,span,button')].filter(e=>vis(e)&&[...e.childNodes].some(c=>c.nodeType===3&&/[$\u20ac\u00a3]\s?\d/.test(c.textContent))).map(e=>norm(e.textContent).slice(0,40));
-  const head=leaf(/^Chess Trainer Pro$/)[0]||null;if(!head)return {open:false,plan,price};
+  const head=leaf({test:t=>t===NAME+' Pro'})[0]||null;if(!head)return {open:false,plan,price};
   let card=head;while(card&&!(parseFloat(getComputedStyle(card).borderTopWidth)>0))card=card.parentElement;
   let lay=card;while(lay&&getComputedStyle(lay).position!=='fixed')lay=lay.parentElement;if(!card||!lay)return {open:false,plan,price};
   head.scrollIntoView({block:'center'});
@@ -58,7 +61,7 @@ const SHEET=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').
   const cq=card.getBoundingClientRect();
   return {open:true,onTop:top(head),coming,nothing,promise,below:coming&&last?one(/^Pro is coming\.$/).t>=R(last).b-1:null,plan,price,
     cardBtns:[...card.querySelectorAll('button')].filter(vis).map(x=>({...R(x),t:norm(x.innerText)})),active:leaf(/^ACTIVE$/).length>0,
-    card:R(card),words:norm(lay.innerText)};});
+    card:R(card),words:norm(lay.innerText)};},require('../app-settings').appName());   // WB1 (batch 18): the name from app-settings.json
 // a tap on a visible thing found by its words, scrolled into view first and hit-tested
 const tapWords=async(b,src,sel,wait)=>{const h=await b.page.evaluate(([src,sel])=>{const re=new RegExp(src,'u');const norm=s=>(s||'').replace(/\s+/g,' ').trim();
     const el=[...document.querySelectorAll(sel)].filter(x=>re.test(norm(x.innerText||x.textContent)||x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>1).sort((p,q)=>p.getBoundingClientRect().width*p.getBoundingClientRect().height-q.getBoundingClientRect().width*q.getBoundingClientRect().height)[0];
