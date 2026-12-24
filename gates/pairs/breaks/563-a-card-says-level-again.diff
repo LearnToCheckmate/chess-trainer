@@ -1,0 +1,9 @@
+diff --git a/lessons.js b/lessons.js
+index 00fe44b6..a3f0cd54 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -314,3 +314,3 @@ const OPENINGS=[
+       { name:"Solid best (4.d3)", line:["e4","e5","Nf3","Nc6","Bc4","f5","d3","Nf6","O-O","Bc5","Nc3","d6"],
+-        idea:"White's calm, solid best. You finish developing into an aggressive setup, but White is about a pawn better.",
++        idea:"White's calm, solid best. You finish developing into a comfortable, aggressive setup. Roughly equal.",
+         notes:["White opens with the king's pawn, the most popular first move.","Black mirrors and fights for the center: the Open Game.","White develops a knight and hits the e5-pawn.","Black defends e5 and develops.","The Italian bishop, aiming at the soft f7-square. White looks harmless.","The gambit reached. Here White plays solidly.","4.d3, the soundest move, propping up e4.","Develop and add pressure to e4.","White castles.","The reversed King's Gambit setup, bishop eyeing f2.","White develops the other knight.","White is about a pawn better, but Black has an aggressive game: finish developing and play on the f-file."],

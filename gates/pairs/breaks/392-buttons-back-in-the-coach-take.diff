@@ -1,15 +1,15 @@
 diff --git a/chess.jsx b/chess.jsx
-index be295b2..df54432 100644
+index f1c5e36..5603f4b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18869,2 +18869,6 @@ function AppMain(){
-             {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
+@@ -21638,2 +21638,6 @@ function AppMain(){
+             {_CO&&<SumCoach text={wordTx(_CO.msg,{san:1,whole:1,dark:1})} onWord={wordOpen}/>}
 +            {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
 +              {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}
 +              <button data-ct="sum-chip" onClick={()=>{setMode('puzzle');}} style={{background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.25)',borderRadius:9,color:'#ddd',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Sharpen with puzzles</button>{/* #554 B4 AUD-R09 (jobs/the-review-summarys-grade-row-is-not-the-tap-target-aud-r09-2026-12-01): the two chips now DRAW 44 (the audit: a 28 box with a 44 reach reads as a 28 button); the summary is an overlay over a hidden board, so the 16 points it grows cost the board nothing. WAS: #550 helper B, FMT-B-06 (jobs/fmt-a11-menu-rows-and-fmt-b06-summary-chips-still-under-44-2026-11-13): the two coach chips keep their 28 box and get a 44 tap area from an invisible 8px reach above and below the border box (-9 from the padding box; the 8 gap over them and the card's 10 padding under), so nothing on the summary moves; gate 139 TC-R215z */}
 +            </div>)}
              {review.again&&review.again.moved&&review.again.moved.length>0&&<RevAgain key={review.again.moved.map(m=>m.i+m.to).join()} moved={review.again.moved}/>}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
-@@ -18920,6 +18924,2 @@ function AppMain(){
+@@ -21689,6 +21693,2 @@ function AppMain(){
              </>)}
 -            {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
 -              {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}

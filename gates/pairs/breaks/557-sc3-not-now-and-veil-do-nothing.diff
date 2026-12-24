@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4a75d6a8..4fef4ca0 100644
+index 96734d4..300e54c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15663,3 +15663,3 @@ function AppMain(){
+@@ -20602,3 +20602,3 @@ function AppMain(){
        </div>)}
 -      {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
 +      {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>{}} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
-         <div data-ct="scan-signin" role="dialog" aria-label={signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
-@@ -15667,3 +15667,3 @@ function AppMain(){
-           <button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>
--          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
-+          <button data-ct="scan-signin-no" onClick={()=>{}} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
+         <div data-ct="scan-signin" role="dialog" aria-label={ageShut?AGE_SAYS[ageWord][0]:signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+@@ -20606,3 +20606,3 @@ function AppMain(){
+           {ageShut?<div style={{marginBottom:16}}><AgeSays w={ageWord} head={false}/></div>:<button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>}
+-          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>{ageShut?'OK':'Not now'}</button>
++          <button data-ct="scan-signin-no" onClick={()=>{}} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>{ageShut?'OK':'Not now'}</button>
          </div>

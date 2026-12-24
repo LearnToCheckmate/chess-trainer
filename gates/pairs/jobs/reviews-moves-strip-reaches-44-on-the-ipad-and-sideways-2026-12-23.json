@@ -1,24 +1,50 @@
 {
  "job": "reviews-moves-strip-reaches-44-on-the-ipad-and-sideways-2026-12-23",
- "about": "batch 18 #557 B8, LY34 (filed from seat B8's own list while building LY31): gate 475's block 'strip' at four sizes (820x1180, 1180x820, 812x375 sideways with his insets, 375x761). The record's premise was wrong - the list counted only the move's own box, and the two clear bands of #555 already hand a tap on to the move - so there is no tree before to be red; the one break takes the bands away. On his phone gate 325 reads the same bands with its own break. NOT covered: a real finger; larger text sizes; 568x320, where the strip stands in the shared slot.",
+ "about": "batch 18 #557 B8, LY34 (filed from seat B8's own list while building LY31): gate 475's block 'strip' at four sizes (820x1180, 1180x820, 812x375 sideways with his insets, 375x761). The record's premise was wrong - the list counted only the move's own box, and the two clear bands of #555 already hand a tap on to the move - so there is no tree before to be red; the one break takes the bands away. On his phone gate 325 reads the same bands with its own break. NOT covered: a real finger; larger text sizes; 568x320, where the strip stands in the shared slot. SINCE LY40 (B20; his A on question 285, the moves are written once): on an iPad held sideways (1180x820) the strip is not drawn and the full list stands in its place, so the three lines of that situation read the list's rows, 44 tall under a finger; the bands' break no longer reaches it and it has one of its own.",
  "gate": "gates/regress/475-every-control-reaches-44-points.js",
- "env": { "CT_G475_BLOCKS": "strip" },
+ "env": {
+  "CT_G475_BLOCKS": "strip"
+ },
  "checks": [
   "^TC-LY34"
  ],
  "build": "auto",
  "situations": [
-  { "name": "w820h1180", "match": "^TC-LY34[a-c] w820h1180 " },
-  { "name": "w1180h820", "match": "^TC-LY34[a-c] w1180h820 " },
-  { "name": "w812h375", "match": "^TC-LY34[a-c] w812h375 " },
-  { "name": "kunal761", "match": "^TC-LY34[a-c] kunal761 " }
+  {
+   "name": "w820h1180",
+   "match": "^TC-LY34[a-c] w820h1180 "
+  },
+  {
+   "name": "w1180h820",
+   "match": "^TC-LY34[a-c] w1180h820 "
+  },
+  {
+   "name": "w812h375",
+   "match": "^TC-LY34[a-c] w812h375 "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-LY34[a-c] kunal761 "
+  }
  ],
  "breaks": [
   {
    "name": "strip-no-tap-bands",
    "patch": "breaks/555-strip-no-tap-bands.diff",
-   "why": "the strip without the two clear bands over and under it: only the move's own box answers, 36 points on an iPad, 42 sideways and 34 on a phone",
-   "mustFailIn": ["w820h1180", "w1180h820", "w812h375", "kunal761"]
+   "why": "the strip without the two clear bands over and under it: only the move's own box answers, 36 points on an iPad held upright, 42 on a phone held sideways and 34 upright",
+   "mustFailIn": [
+    "w820h1180",
+    "w812h375",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "review-list-rows-32-to-a-finger",
+   "patch": "breaks/475-review-list-rows-32-to-a-finger.diff",
+   "why": "the rule that makes a row of the full list 44 tall under a finger is gone: on an iPad held sideways, where the list is all there is to tap, its rows are 32 again",
+   "mustFailIn": [
+    "w1180h820"
+   ]
   }
  ],
  "timeoutSec": 900

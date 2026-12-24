@@ -1,0 +1,15 @@
+10191,10194c10191
+<   /* batch 18 WB6 (jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23): the rows round an upright board give way to it on a phone (under 600 wide) AND on a page nearly
+<      as wide as it is tall, which is what Chrome leaves of an open foldable (673 by 673): there a game's board was 377 and Review's 369, with the rows of a tablet round them. */
+<   const upFit=!wide&&(vp.w<600||vp.h<vp.w*1.3);
+<   const revStream=inReview&&revCompact&&upFit;   // A3-9: phones only - a portrait tablet keeps its own review
+---
+>   const revStream=inReview&&revCompact&&!wide&&vp.w<600;   // A3-9: phones only - a portrait tablet keeps its own review
+10326c10323
+<   const playUp=mode==='play'&&opponent==='computer'&&!_psLay&&upFit&&evalUnder&&!hideEval;
+---
+>   const playUp=mode==='play'&&opponent==='computer'&&!wide&&!_psLay&&vp.w<600&&evalUnder&&!hideEval;
+10334c10331
+<   const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!_psLay&&upFit;
+---
+>   const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
