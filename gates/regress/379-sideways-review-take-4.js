@@ -1,7 +1,7 @@
 'use strict';
 // gates/regress/379-sideways-review-take-4.js - SIDEWAYS REVIEW AS DRAWN IN TAKE 4: the sentence in a light bubble whose tail is at the move's
 // square, Back / More / the menu on a top row of their own, both player bars 44, the three best moves, a taller graph, the buttons at the foot.
-// TC-RV42a..k.
+// TC-RV42a..t.
 //
 // WHY [#557 batch 18 B2; jobs/sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20,
 // his pick on picture 4d 'Sideways Review, take 4' ('Yes, take 4', Sat 19 Dec)]: sideways Review read, top to bottom, the top player's bar
@@ -25,7 +25,10 @@
 //  e  the three best moves: three cards in one row, three DIFFERENT first moves, none cut (move and score each whole), labelled for the side
 //  f  the bubble at 6...Nf6: light, in the right-hand column (clear of the board), holding the move and a sentence; its tail's tip is inside the
 //     f6 square's row, between the board's right edge and the bubble (the tip read as the leftmost point of the tail's painted shapes)
-//  g  the same at a rank-1 move (12.O-O-O, c1) and a rank-8 move (16.Qb8+, b8): the tip inside that square's row
+//  g  a rank-1 move (12.O-O-O, c1) and a rank-8 move (16.Qb8+, b8) stand lower and higher than the bubble. RE-KEYED [batch 18 B4, Thu 24 Dec 2026: the finished screens laid beside
+//     his picture H2]: the tail is one short point at the bubble's own nearer end, by the rule of Puzzles' bubble (mvTailTop), and nothing of it is drawn past the bubble; it was asked
+//     for inside the square's row, where a thin line ran to it (a square beside the bubble still has the tip in its row: f, and i where the row is beside it)
+//  t  the same at 17.Rd8#, the picture's own move: the tail at the bubble's top end, no line beside Back
 //  h  (#557 B4, his Desk 231 A: was 'closed until asked') it is up on landing on a move; the x closes it, a tap on the move in the move line
 //     opens it again, and the next move has it up (g is read after stepping). Where it may lie and what it never covers: n and o
 //  i  a tap on best move 1 puts that line's sentence in the bubble, its tail at that move's square
@@ -87,7 +90,8 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
   // the tail (#557 B4, Desk 231 A: an svg since the bubble sits under the top row): its painted shapes in the bubble's colour; the TIP is their
   // leftmost painted point, read through the shapes' screen transforms (not from any attribute the app writes about the square)
   let tail=null;if(bub){let best=null;bub.querySelectorAll('svg polygon').forEach(pg=>{if(getComputedStyle(pg).fill!=='rgb(245, 243, 238)')return;const M=pg.getScreenCTM();if(!M)return;const P=pg.points;for(let i=0;i<P.numberOfItems;i++){const pt=P.getItem(i);const x=M.a*pt.x+M.c*pt.y+M.e,y=M.b*pt.x+M.d*pt.y+M.f;if(!best||x<best.x)best={x,y};}});
-    if(best){const tl=document.elementFromPoint(best.x+2,best.y);tail={x:r1(best.x),y:r1(best.y),painted:!!tl&&!!tl.closest&&!!tl.closest('svg')&&bub.contains(tl)};}}
+    if(best){const tl=document.elementFromPoint(best.x+2,best.y);const ss=[...bub.querySelectorAll('svg *')].filter(e=>/^(polygon|rect|path|line|polyline)$/i.test(e.tagName)&&(getComputedStyle(e).fill==='rgb(245, 243, 238)'||getComputedStyle(e).stroke==='rgb(245, 243, 238)')).map(e=>e.getBoundingClientRect());
+      tail={x:r1(best.x),y:r1(best.y),t:r1(Math.min(...ss.map(q=>q.top))),b:r1(Math.max(...ss.map(q=>q.bottom))) /* everything painted of it */,painted:!!tl&&!!tl.closest&&!!tl.closest('svg')&&bub.contains(tl)};}}
   const colBelow=(()=>{const c=document.querySelector('.ctside');if(!c||!pb)return null;const lim=Math.max(...steps.map(s=>s.box?s.box.b:0));let n=0;c.querySelectorAll('*').forEach(e=>{if(!vis(e))return;const q2=e.getBoundingClientRect();if(q2.top>=lim+0.5&&q2.height>0)n++;});return n;})();
   return {vw:innerWidth,vh:innerHeight,board:R(g),sq,back:R(back),more:R(more),menu:R(menu),backInBar:!!(back&&pt&&pt.contains(back)),moreInBar:!!(more&&pt&&pt.contains(more)),menuInBar:!!(menu&&pt&&pt.contains(menu)),
     title:title?{box:R(title),cut:title.scrollWidth>title.clientWidth+1}:null,pt:R(pt),pb:R(pb),steps,cards,label,graph,strip,ml:R(ml),
@@ -101,12 +105,17 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
 const waitReady=async b=>{let st=null;for(let i=0;i<50;i++){await b.page.waitForTimeout(400);st=await b.page.evaluate(()=>(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'));if(st==='ready')break;}return st;};
 const SQI=(name)=>{const f='abcdefgh'.indexOf(name[0]),rk=+name[1];return (8-rk)*8+f;};   // the board is not flipped here (White at the bottom)
 const tipIn=(m,name)=>{if(!m||!m.tail||!m.sq||!m.board)return false;const s=m.sq[SQI(name)];if(!s)return false;return m.tail.y>=s.t-0.5&&m.tail.y<=s.b+0.5&&m.tail.x>=m.board.r-0.5&&!!m.bub&&m.tail.x<=m.bub.l+0.5;};
-const TS=m=>m&&m.tail?('tip '+m.tail.x+','+m.tail.y):'no tail';
+/* one short point on the bubble's own edge: nothing of it past the bubble's top or foot, its tip in the square's row where that row's centre is beside the bubble (clear of its rounded corners), else at the
+   bubble's nearer end */
+const tailOk=(m,name)=>{if(!m||!m.tail||!m.sq||!m.board||!m.bub)return false;const s=m.sq[SQI(name)];if(!s)return false;const t=m.tail,u=m.bub,c=(s.t+s.b)/2;
+  if(!(t.x>=m.board.r-0.5&&t.x<=u.l+0.5&&u.l-t.x<=14&&t.t>=u.t+4&&t.b<=u.b-4&&t.b-t.t<=22))return false;
+  return c<u.t+19?t.y<=u.t+26:c>u.b-19?t.y>=u.b-26:tipIn(m,name);};
+const TS=m=>m&&m.tail?('tip '+m.tail.x+','+m.tail.y+' of a tail '+m.tail.t+'..'+m.tail.b+(m.bub?', the bubble '+m.bub.t+'..'+m.bub.b:'')):'no tail';
 const SQS=(m,n)=>{const s=m&&m.sq&&m.sq[SQI(n)];return s?(n+' rows '+s.t+'..'+s.b):n+' not read';};
 L.run(async()=>{
   for(const geo of GEOS){const P=geo+' ';const up=geo==='kunal761';
     const b=await L.launch(L.geoOpts({geo,name:'379-'+geo,store:{ct_pool:'3',ct_bril_reset_v1:'1'}}));await b.open();
-    let m0=null,m=null,mc=null,mo=null,m23=null,m31=null,ml=null,err=null;
+    let m0=null,m=null,mc=null,mo=null,m23=null,m31=null,m33=null,ml=null,err=null;
     let sd=null,ms=null;
     try{await R.ensureReview(b,'opera');await R.startReview(b);
       if(!up){sd=await waitReady(b);await b.settle(400);ms=await b.page.evaluate(READ);}   /* (s): the start position, straight from the summary, before any step */
@@ -118,6 +127,7 @@ L.run(async()=>{
         if(await say.count()){await say.first().click();await b.settle(500);}mo=await b.page.evaluate(READ);
         await R.goPly(b,23);await b.settle(700);m23=await b.page.evaluate(READ);
         await R.goPly(b,31);await b.settle(700);m31=await b.page.evaluate(READ);
+        await R.goPly(b,33);await b.settle(700);m33=await b.page.evaluate(READ);
         await R.goPly(b,12);await b.settle(700);await waitReady(b);
         if(await cl.count()){await cl.first().click();await b.settle(400);}   /* the bubble lies over the three cards (as drawn); closed, they take the tap */
         await b.page.locator('[data-ct="rev-line-card"]').first().click();await b.settle(900);ml=await b.page.evaluate(READ);}
@@ -158,12 +168,13 @@ L.run(async()=>{
     const cs=m?m.cards:[];const firsts=cs.map(c=>c.first);
     L.say(cs.length===3&&cs.every(c=>Math.abs(c.box.t-cs[0].box.t)<=0.5&&c.box.l>col)&&new Set(firsts).size===3&&firsts.every(f=>/[a-h][1-8]|O-O/.test(f))&&cs.every(c=>!c.cut&&/\d/.test(c.score))&&/^(White|Black)'s best 3$/.test(m.label),
       P+'TC-RV42e the three best moves in one row, three different, none cut: '+cs.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')+' @'+(c.box&&c.box.l)+','+(c.box&&c.box.t)).join(' | ')+'; label "'+(m&&m.label)+'"');
-    L.say(!!m&&!!m.bub&&m.bub.l>col&&/Nf6/.test(m.bubTxt)&&m.bubTxt.length>30&&tipIn(m,'f6'),P+'TC-RV42f the bubble at 6...Nf6: '+JSON.stringify(m&&m.bub)+' "'+(m&&m.bubTxt.slice(0,60))+'"; '+TS(m)+' in '+SQS(m,'f6'));
-    L.say(!!m23&&!!m23.bub&&/O-O-O/.test(m23.bubTxt)&&tipIn(m23,'c1'),P+'TC-RV42g at 12.O-O-O the tail at c1: '+TS(m23)+' in '+SQS(m23,'c1')+' "'+(m23&&m23.bubTxt.slice(0,30))+'"');
-    L.say(!!m31&&!!m31.bub&&/Qb8/.test(m31.bubTxt)&&tipIn(m31,'b8'),P+'TC-RV42g at 16.Qb8+ the tail at b8: '+TS(m31)+' in '+SQS(m31,'b8')+' "'+(m31&&m31.bubTxt.slice(0,30))+'"');
+    L.say(!!m&&!!m.bub&&m.bub.l>col&&/Nf6/.test(m.bubTxt)&&m.bubTxt.length>30&&tailOk(m,'f6'),P+'TC-RV42f the bubble at 6...Nf6: '+JSON.stringify(m&&m.bub)+' "'+(m&&m.bubTxt.slice(0,60))+'"; '+TS(m)+' in '+SQS(m,'f6'));
+    L.say(!!m23&&!!m23.bub&&/O-O-O/.test(m23.bubTxt)&&tailOk(m23,'c1'),P+'TC-RV42g at 12.O-O-O, c1 lower than the bubble, the tail is one short point at the bubble\'s foot: '+TS(m23)+', '+SQS(m23,'c1')+' "'+(m23&&m23.bubTxt.slice(0,30))+'"');
+    L.say(!!m31&&!!m31.bub&&/Qb8/.test(m31.bubTxt)&&tailOk(m31,'b8'),P+'TC-RV42g at 16.Qb8+, b8 higher than the bubble, the tail is one short point at the bubble\'s top end: '+TS(m31)+', '+SQS(m31,'b8')+' "'+(m31&&m31.bubTxt.slice(0,30))+'"');
+    L.say(!!m33&&!!m33.bub&&/Rd8/.test(m33.bubTxt)&&!!m33.sq&&m33.bub.t>m33.sq[SQI('d8')].t+4&&tailOk(m33,'d8'),P+'TC-RV42t at 17.Rd8#, on the last rank, the tail is one short point at the bubble\'s top end and no line of it runs up beside Back: '+TS(m33)+', '+SQS(m33,'d8')+' "'+(m33&&m33.bubTxt.slice(0,30))+'"');
     L.say(!!m0&&!!m0.bub&&!!mc&&!mc.bub&&!!mo&&!!mo.bub&&mo.bubTxt===m0.bubTxt&&!!m23&&!!m23.bub,P+'TC-RV42h open on every move (his Desk 231 A): up on landing ('+(m0?(m0.bub?'up':'NOT UP'):'not read')+'), the x closes it ('+(mc?(mc.bub?'still up':'gone'):'not read')+'), a tap on the move opens it again ('+(mo?(mo.bub?'up':'not up'):'not read')+') and the next move has it up ('+(m23?(m23.bub?'up':'NOT UP'):'not read')+')');
     const c1=m&&m.cards[0]?m.cards[0].first:'';const c1sq=(c1.match(/([a-h][1-8])[+#]?$/)||[])[1]||'';
-    L.say(!!ml&&!!ml.bub&&!!c1sq&&ml.bubTxt!==m.bubTxt&&ml.bubTxt.indexOf(c1)>=0&&tipIn(ml,c1sq),P+'TC-RV42i best move 1 ('+c1+') open: the bubble holds its line, '+TS(ml)+' in '+SQS(ml,c1sq||'a1')+' "'+(ml&&ml.bubTxt.slice(0,50))+'"');
+    L.say(!!ml&&!!ml.bub&&!!c1sq&&ml.bubTxt!==m.bubTxt&&ml.bubTxt.indexOf(c1)>=0&&tailOk(ml,c1sq),P+'TC-RV42i best move 1 ('+c1+') open: the bubble holds its line, '+TS(ml)+' in '+SQS(ml,c1sq||'a1')+' "'+(ml&&ml.bubTxt.slice(0,50))+'"');
     const gNeed=geo==='w761h375'||geo==='w667h375';
     L.say(bOk&&(gNeed?(!!m.graph&&m.graph.h>46):(!!m.graph&&m.graph.h>=34)),P+'TC-RV42j the board where it was ('+JSON.stringify(B0)+'): '+JSON.stringify(m&&m.board)+'; the graph '+(m&&m.graph?m.graph.h:'not drawn')+(gNeed?' (taller than 46)':' (at least 34, his LY2 floor)'));
     const J=x=>JSON.stringify(x);const bt=x=>x&&x.bub?(x.bub.t+'..'+x.bub.b):'none';
