@@ -45,7 +45,8 @@
 // SIZES: his phone (375x761), 320x568, 375x667, sideways (812x375 with its real insets) and an iPad upright (820x1180); s, u, v and y at his phone; x2 at the five it names.
 // Alone: CT_G616_ONLY=node (CT_G616_HIS=0 without the forty games) or page; CT_G616_PARTS=r,s,t,u,v,w,x,x2,y; CT_G616_GEOS=kunal761,se,w375h667,w812h375,w820h1180 (x2 reads CT_G616_X2=kunal761,390,w375h667,se,w761h375). A whole page half is longer than 140 seconds: one part at a time in the short line.
 // THE PAGE HALF HAS NOT RUN YET [24 Dec 2026]: no test runs in a browser before the last job of the day is built. Its screens were looked at once, with a script of the seat's own, and its lines were tried once without a browser
-//   (jsdom: words, order, taps, what is kept): green, but for the ones that measure, which no such try can judge.
+//   (jsdom: words, order, taps, what is kept): green, but for the ones that measure, which no such try can judge. Part x2's reading and its condition were used in a
+//   look at its five sizes: 18 readings, none under the fade; with the break 616-the-fade-lies-on-the-line three of four at 375x761 are.
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=5 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-the-dearest-move-is-the-one-that-lost-most-pawns.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20j, k
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=1 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-a-forced-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20j; the real code 51 of 51
 // CONTROL-RECORD: 3a2f5747 2026-12-24 total=51 red=3 scope=env:CT_G616_ONLY=node how=#557 DR20 (batch 18, B22), gates/pairs/breaks/616-card-the-move-is-named-on-a-light-number.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR20k
