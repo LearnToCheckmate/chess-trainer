@@ -961,7 +961,7 @@ function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i
 // in the moment before the reload (measured: the puzzle mirror did exactly that 400ms after a wipe).
 async function ctDeviceWipe(opts){opts=opts||{};
   let idb=false;try{const db=await acctIdbOpen();if(db)idb=await new Promise(res=>{try{const tx=db.transaction(ACCT_IDB_OS,'readwrite');tx.objectStore(ACCT_IDB_OS).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});}catch(e){}
-  const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});try{Object.keys(syncUnkept).forEach(k=>{delete syncUnkept[k];});}catch(e){}   /* AC17: and what the store never took */
   Object.keys(opts.set||{}).forEach(k=>{try{localStorage.setItem(k,opts.set[k]);}catch(e){}});
   if(opts.freeze){try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}}
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
@@ -989,6 +989,14 @@ async function ctDeviceWipe(opts){opts=opts||{};
 // start-up is not a change - and, for the two lists and the followed accounts, a per-item [addedAt, removedAt] pair (s), so a card solved on
 // one device stays gone on the other and a card made on either survives. It rides up inside ctProgress as one JSON string.
 const SYNC_META='ct_syncmeta';
+/* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-2): WHAT A FULL PHONE'S STORE REFUSED IS STILL HIS, AND
+   STILL GOES TO THE ACCOUNT. The store's wrap threw before a refused change was timed, counted or sent, and the backup read only the store: on a full phone a signed-in player's new
+   lesson, streak day or card was neither here nor in the account, and Sign out then cleared the phone as if all of it had been sent. syncUnkept holds the text of each synced value
+   the store would not take, and the change times (SYNC_META) when those did not fit either. syncGet reads it before the store, and the pull and the backup read through it; a write
+   that fits later takes its entry out, and every pull tries once more. It lives as long as the page: what it holds is in the account, or he is told that it is not. Gate 573. */
+const syncUnkept={};
+const syncGet=(k)=>{if(Object.prototype.hasOwnProperty.call(syncUnkept,k))return syncUnkept[k];try{return localStorage.getItem(k);}catch(e){return null;}};
+const syncUnkeptAny=()=>Object.keys(syncUnkept).some(k=>k!==SYNC_META);
 /* batch 18 AC11 (jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23): THE STORE'S OWN setItem, kept before the app wraps it. A property put on localStorage is an
    ITEM in it (Object.defineProperty in every browser, an assignment by the letter of the standard), and an item is there again at the next open: the mark that said "wrapped" was
    one, so from the second open on nothing was wrapped, and no change was timed, sent to the account or warned about when the phone was full. Nothing is put on a store any more:
@@ -1026,11 +1034,12 @@ const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbr
    (followBrilMerge) - so two cards from one position are never collapsed into one; it is capped at FOLLOW_BRIL_MAX as the device caps it. */
 const syncItemId=(x,k)=>(k==='ct_followbril'&&x&&typeof x==='object'&&x.fen&&x.uci)?(String(x.fen)+'|'+String(x.uci)):typeof x==='string'?x:(x&&typeof x==='object'&&x.fen)?String(x.fen):(x&&typeof x==='object'&&typeof x.id==='string'&&x.id)?('coach:'+x.id):'';
 function syncMetaRead(s){try{const o=typeof s==='string'?JSON.parse(s):s;if(o&&typeof o==='object')return {t:(o.t&&typeof o.t==='object')?o.t:{},s:(o.s&&typeof o.s==='object')?o.s:{}};}catch(e){}return {t:{},s:{}};}
-function syncMetaLoad(){let v=null;try{v=localStorage.getItem(SYNC_META);}catch(e){}return syncMetaRead(v);}
+function syncMetaLoad(){return syncMetaRead(syncGet(SYNC_META));}   /* AC17: the times a full store refused are read first */
 function syncMetaPrune(m){const old=Date.now()-120*24*3600*1000;Object.keys(m.s).forEach(k=>{const S=m.s[k]||{};
   Object.keys(S).forEach(id=>{const p=S[id];if(!Array.isArray(p)||((+p[1]||0)>(+p[0]||0)&&(+p[1]||0)<old))delete S[id];});   // a tombstone older than 120 days has reached every device that matters
   const left=Object.keys(S);if(left.length>600)left.sort((a,b)=>Math.max(+S[a][0]||0,+S[a][1]||0)-Math.max(+S[b][0]||0,+S[b][1]||0)).slice(0,left.length-600).forEach(id=>delete S[id]);});return m;}
-function syncMetaSave(m,raw){try{const s=JSON.stringify(syncMetaPrune(m));if(raw)raw(SYNC_META,s);else localStorage.setItem(SYNC_META,s);}catch(e){}}
+function syncMetaPut(s,raw){try{if(raw)raw(SYNC_META,s);else localStorage.setItem(SYNC_META,s);delete syncUnkept[SYNC_META];}catch(e){syncUnkept[SYNC_META]=s;}}   /* AC17: change times the store will not take are kept beside it: without them a change made on a full phone is older than the account's copy and loses to it */
+function syncMetaSave(m,raw){let s;try{s=JSON.stringify(syncMetaPrune(m));}catch(e){return;}syncMetaPut(s,raw);}
 /* batch 18 AC12, rule 5: WHAT COULD NOT BE READ AT THIS START WAS NOT CHANGED HERE. A value the start check set aside (HM12, STORE_SET_ASIDE) kept its old change time, equal to the
    account's, so the default the app then wrote counted as the same change and went up over the account's good copy. Its time goes with it: the account's copy is the newer one. */
 function syncTimeDrop(ks){try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
@@ -8585,14 +8594,14 @@ function AppMain(){
   const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n){res(true);return;}if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
-    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
+    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:syncGet(k) /* AC17: what a full store refused goes up from beside it */;if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
-      const pzToo=done?C.save({pz:{solved:pzSolvedRef.current,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along */
-      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
+      const pzToo=done?C.save({pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along */
+      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
   useEffect(()=>{const on=()=>{if(syncDirtyRef.current){syncDirtyRef.current=false;syncPushRef.current();}};try{window.addEventListener('online',on);}catch(e){}return ()=>{try{window.removeEventListener('online',on);}catch(e){}};},[]);
@@ -8661,6 +8670,38 @@ function AppMain(){
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
       default:break;}};
+  /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): WHAT THE ACCOUNT KEEPS BESIDE ctProgress - the board
+     colours and style, the hint choices, the free Coach looks, his puzzles - WAS READ ONCE, at sign-in, by a read that is never made again when it fails. After a start on a dead line
+     the pull came through later, his progress was merged, and then this phone's own colours and its puzzles' XP and counts went up over the account's, unmerged. Now the pull takes
+     them in when the read at sign-in did not (cloudTopIn, once a sign-in; `late` is that case), and takes his puzzles in at every read (pzIn): the solved puzzles of two phones are
+     put together id by id and the XP and counts are the larger of the two - sign-in's own rules, and nothing in the app ever takes a solve away. So a puzzle his other phone solved
+     an hour ago is solved here after this phone's next backup, where it used to be 'counted today' (the day's list comes with ctProgress) and not solved until the next opening. */
+  const cloudTopRef=useRef(null);   // the uid whose account's values were taken in on this sign-in
+  const lookAtRef=useRef(null);     // the board colours and style this phone had when he was signed in: changed since, they are his choice of now and stand
+  const pzIn=(cp)=>{if(!cp||typeof cp!=='object')return;const un=(m,c)=>{if(!c||typeof c!=='object'||Array.isArray(c))return m;let o=null;Object.keys(c).forEach(id=>{if(c[id]&&!(m&&m[id])){o=o||{...m};o[id]=c[id];}});return o||m;};
+    const sm=un(pzSolvedRef.current,cp.solved);if(sm!==pzSolvedRef.current){pzSolvedRef.current=sm;setPzSolvedMap(m=>un(m,cp.solved));}
+    const om=un(pzOSolvedIdsRef.current,cp.onlineIds);if(om!==pzOSolvedIdsRef.current){pzOSolvedIdsRef.current=om;setPzOSolvedIds(m=>un(m,cp.onlineIds));}
+    if(typeof cp.best==='number'&&cp.best>(+pzBestRef.current||0)){pzBestRef.current=cp.best;setPzBest(b=>Math.max(b,cp.best));}
+    if(typeof cp.xp==='number'&&cp.xp>(+pzXPRef.current||0)){pzXPRef.current=cp.xp;setPzXP(x=>Math.max(x,cp.xp));}
+    if(typeof cp.online==='number'&&cp.online>(+pzOSolvedRef.current||0)){pzOSolvedRef.current=cp.online;setPzOSolved(o=>Math.max(o,cp.online));}};
+  const cloudTopIn=(data,late)=>{if(!data||typeof data!=='object')return;const at=late?lookAtRef.current:null,cur=syncRef.current;
+    if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length&&!(at&&cur.theme!==at.theme))setTheme(data.theme);if(typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin))setSkin(data.skin);
+    /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
+       them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
+    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
+    /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
+       clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
+    if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
+    pzIn(data.pz);};
+  const cloudTopInRef=useRef(cloudTopIn);cloudTopInRef.current=cloudTopIn;
+  /* his puzzles as they go up, read at the moment they go: what the pull has just brought is in it. An EMPTY map is left out: set-with-merge joins a map field by field, but an empty
+     one replaces the whole map, and a phone that has solved nothing would wipe the account's solved puzzles with it. */
+  const pzForSync=()=>{const o={streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current},m=pzSolvedRef.current,i=pzOSolvedIdsRef.current;
+    if(m&&Object.keys(m).length)o.solved=m;if(i&&Object.keys(i).length)o.onlineIds=i;return o;};
+  const pzForSyncRef=useRef(pzForSync);pzForSyncRef.current=pzForSync;
+  /* what a backup that could not be made says. With the store full the usual words would be false: what it refused is not on this device. */
+  const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
+    return off?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.';};
   const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
     let dead=false,retry=null;
@@ -8668,10 +8709,10 @@ function AppMain(){
     C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
-      let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
+      let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
-        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=localStorage.getItem(k);
+        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=syncGet(k);   /* AC17: this phone's value is what its store refused, where it refused one */
         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
@@ -8684,7 +8725,7 @@ function AppMain(){
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
         const mv=syncOne(k,localV,cloudV,lm,cm,mm);
-        if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
+        if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);delete syncUnkept[k];}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
           if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
         /* #550 SYN-01: the followed accounts. The merged list (both devices' accounts, less the ones removed on either) is compared with
@@ -8695,13 +8736,16 @@ function AppMain(){
           add.forEach(id=>{const S=mm.s.ct_accts||(mm.s.ct_accts={});const p=S[id]||[0,0];if(!(+p[0]>0))S[id]=[1,+p[1]||0];});   // kept alive in the meta until its games arrive, so a push before the fetch does not lose it
           if(add.length||del.length){if(wait.indexOf('ct_accts')>=0)held.push('ct_accts');else{cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}}catch(e){}}
       over[SYNC_META]=JSON.stringify(syncMetaPrune(mm));held.forEach(k=>{['t','s'].forEach(p=>{if(lm[p][k]!==undefined)mm[p][k]=lm[p][k];else delete mm[p][k];});});syncHeldRef.current=held.filter(k=>wait.indexOf(k)>=0);   /* AC12, rule 7: what waits keeps this phone's own times, so the next pull brings it again */
-      try{raw(SYNC_META,JSON.stringify(mm));}catch(e){}
+      syncMetaPut(JSON.stringify(mm),raw);
+      Object.keys(syncUnkept).forEach(k=>{if(k===SYNC_META||held.indexOf(k)>=0)return;try{raw(k,syncUnkept[k]);delete syncUnkept[k];}catch(e){}});   /* AC17: what the store refused is offered to it again at every pull; it stays beside the store until it fits */
       /* #550 cg5 SYN-11 (accounts-devices check): THE PUZZLE STREAK FOLLOWS THE ACCOUNT. It was never pulled, so a fresh device showed 0 and
          its backup then wrote 0 over the account's 5. The newer real change wins (streakAt: when a device last solved or missed - a fresh
          device has none, so its 0 never does); two copies that were never stamped keep the longer streak; best is the max of both. */
       try{const cp=d&&d.pz;if(cp&&typeof cp==='object'){const cs=Math.max(0,+cp.streak||0),cat=+cp.streakAt||0,lat=+pzStreakAtRef.current||0;
         if((cat>lat||(!cat&&!lat&&cs>(+pzStreakRef.current||0)))&&cs!==pzStreakRef.current){pzStreakAtRef.current=cat;pzStreakRef.current=cs;setPzStreak(cs);applied++;}else if(cat>lat)pzStreakAtRef.current=cat;
-        const cb=Math.max(+cp.best||0,cs);if(cb>(+pzBestRef.current||0)){pzBestRef.current=cb;setPzBest(b=>Math.max(b,cb));}}}catch(e){}
+        const cb=Math.max(+cp.best||0,cs);if(cb>(+pzBestRef.current||0)){pzBestRef.current=cb;setPzBest(b=>Math.max(b,cb));}
+        pzIn(cp);}}catch(e){}   /* AC17: and his solved puzzles, with every read of the account */
+      if(cloudTopRef.current!==cloudUser.uid){try{cloudTopInRef.current(d,true);}catch(e){}cloudTopRef.current=cloudUser.uid;}   /* AC17: the read at sign-in failed, so what it takes in is taken in here, before a save of this phone's goes up */
       syncQuietRef.current=false;
       changed.forEach(([k,v])=>{try{syncApplyState(k,v);}catch(e){}});
       if(namesIn.cc)setChessUser(namesIn.cc);if(namesIn.li)setLichessUser(namesIn.li);
@@ -8712,23 +8756,25 @@ function AppMain(){
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
       syncViaPushRef.current=false;syncSaveRef.current(over);
     }).catch(()=>{if(dead)return;syncQuietRef.current=false;if(syncSeqRef.current.done)syncSeqRef.current.done(false);
-      if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
+      if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(syncFailMsg(),'err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
       const again=()=>{if(!dead)setSyncTry(n=>n+1);};syncAgainRef.current={at:Date.now(),go:again};retry=setTimeout(again,20000*Math.pow(2,Math.min(4,syncFailRef.current++)));try{window.addEventListener('online',again,{once:true});}catch(e){}});
     return ()=>{dead=true;if(retry)clearTimeout(retry);};
   },[cloudUser,syncTry]);
   // push on any progress-shaped localStorage write: wrap setItem once a page, at every open (AC11, see STORE_OWN_SET)
   useEffect(()=>{try{STORE_STRAYS.forEach(k=>localStorage.removeItem(k));if(window.__ctStoreWrapped||!STORE_OWN_SET)return;window.__ctStoreWrapped=true;const orig=rawSet;
-    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null;if(sk){try{old=localStorage.getItem(k);}catch(e){}}try{storePut(orig,k,v);/* RV71 */}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}throw e;}
-      if(!sk||syncQuietRef.current||old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
-      if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v)))return;}   /* AC12: the same accounts in another order: every visit to Review does that */
+    /* AC17: A SYNCED VALUE THE FULL STORE REFUSES IS KEPT BESIDE IT (syncUnkept), and is timed, counted and sent like any other change. The caller is still told that the store did
+       not take it (`no` is thrown at the end, as it was at once), so what each writer does about a refusal is unchanged. */
+    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}if(!(sk&&storeFull(e)))throw e;no=e;syncUnkept[k]=String(v);}
+      if(!sk||syncQuietRef.current||old===String(v)){if(no)throw no;return;}   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
+      if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v))){if(no)throw no;return;}}   /* AC12: the same accounts in another order: every visit to Review does that */
       else try{syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
-      syncSeqRef.current.n++;try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
+      syncSeqRef.current.n++;try{syncPushRef.current();}catch(e){}if(no)throw no;};}catch(e){}},[]);
   /* #550 ERR-07 (errors-offline check): NOTHING CAN BE SAVED, AND IT SAYS SO. With storage blocked (every call throws, or the property
      itself throws) or full (a quota error), the app ran normally and lost every lesson, review and game in progress on the next reload,
      silently. A probe at start - write, read back, remove - and any quota error after it show one warning a session. */
   const storageWarnedRef=useRef(false);
   const storageWarn=(why)=>{if(storageWarnedRef.current)return;storageWarnedRef.current=true;try{window.__ctStorageWarn=why;}catch(e){}
-    setTimeout(()=>{try{toastRef.current(why==='full'?'This device is out of storage space, so new progress is not being saved. Free some space, or sign in to keep a copy in your account.':'This browser is not saving your progress (storage is blocked, for example in a private window). It will be gone when the app is closed.','err');}catch(e){}},why==='full'?0:1500);};
+    setTimeout(()=>{try{toastRef.current(why==='full'?(cloudUser?'This device is out of storage space, so nothing new is being saved on it. Your progress still goes to your account. Free some space to save here again.' /* AC17: he IS signed in, and since AC17 what the store refuses does go up */:'This device is out of storage space, so new progress is not being saved. Free some space, or sign in to keep a copy in your account.'):'This browser is not saving your progress (storage is blocked, for example in a private window). It will be gone when the app is closed.','err');}catch(e){}},why==='full'?0:1500);};
   const storageWarnRef=useRef(storageWarn);storageWarnRef.current=storageWarn;
   useEffect(()=>{let ok=false;try{const ls=window.localStorage;const k='ct_probe_'+Date.now();ls.setItem(k,'1');ok=ls.getItem(k)==='1';ls.removeItem(k);}catch(e){ok=false;try{if(e&&(e.name==='QuotaExceededError'||e.code===22)){storageWarn('full');return;}}catch(_e){}}
     if(!ok)storageWarn('blocked');},[]);
@@ -11396,27 +11442,14 @@ function AppMain(){
       if(u&&u.uid){let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
         if(own&&own!==u.uid){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
         if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}}
+      cloudTopRef.current=null;lookAtRef.current=u?{theme:syncRef.current.theme,skin:syncRef.current.skin}:null;   /* AC17: nothing of this account's has been taken in yet on this sign-in */
       setCloudUser(u);
       if(!u){setProSaid(true);return;}
       try{
         const data=await C.load();
-        if(data){
-          if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length)setTheme(data.theme);if(typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length)setSkin(data.skin);
-          /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
-             them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
-          if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
-          /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
-             clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
-          if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
-          if(data.pz&&typeof data.pz==='object'){const cp=data.pz;
-            if(cp.solved&&typeof cp.solved==='object')setPzSolvedMap(m=>({...m,...cp.solved}));
-            if(cp.onlineIds&&typeof cp.onlineIds==='object')setPzOSolvedIds(m=>({...m,...cp.onlineIds}));
-            if(typeof cp.best==='number')setPzBest(b=>Math.max(b,cp.best));
-            if(typeof cp.xp==='number')setPzXP(x=>Math.max(x,cp.xp));
-            if(typeof cp.online==='number')setPzOSolved(o=>Math.max(o,cp.online));
-          }
-        }else{
-          const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:{solved:pzSolvedRef.current,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
+        if(data){cloudTopInRef.current(data,false);cloudTopRef.current=u.uid;   /* AC17: the same take-in the pull makes when this read fails (cloudTopIn) */
+        }else{cloudTopRef.current=u.uid;
+          const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
         }
       }catch(e){}
     });
@@ -11424,7 +11457,9 @@ function AppMain(){
   useEffect(()=>{
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C||!cloudUser)return;
-    const t=setTimeout(()=>{try{const p=C.save({theme,skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
+    /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
+       the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme,skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
     return ()=>clearTimeout(t);
   },[theme,skin,cloudUser]);
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
@@ -11434,7 +11469,7 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #550 cg5 SYN-11: the puzzle backup waits for the account's copy to come down (syncPulledRef, as the progress push does), so a fresh
        device's streak 0 is never written over the account's streak before the pull has merged it */
-    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{C.save({pz:{...o,streakAt:pzStreakAtRef.current}});}catch(e){}},1000);};go();}
+    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
     return ()=>{clearTimeout(t1);if(t2)clearTimeout(t2);};
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
