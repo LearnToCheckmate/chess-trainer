@@ -20773,7 +20773,7 @@ function AppMain(){
                 </div>)}
                 {hSug.length>0&&(<div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8,fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.4}}>
                   <span>Suggested:</span>
-                  {hSug.map(x=>(<button key={x.src} disabled={handleBusy} onClick={()=>{setHandleErr(null);setHandleEdit(x.h);}} style={{...hBtn2,minHeight:44 /* LY31: drawn 44, for these wrap in rows 8 apart */,padding:'7px 10px',maxWidth:'100%',overflowWrap:'anywhere',textAlign:'left',fontWeight:600}}>@{x.h}<span style={{color:'rgba(255,255,255,.62)',fontWeight:400}}>{x.src==='cc'?' · your chess.com name':x.src==='li'?' · your Lichess name':' · your first name'}</span></button>))}
+                  {hSug.map(x=>(<button key={x.src} disabled={handleBusy} onClick={()=>{setHandleErr(null);setHandleEdit(x.h);}} style={{...hBtn2,minHeight:44 /* LY31: drawn 44, for these wrap in rows 8 apart */,padding:'7px 10px',maxWidth:'100%',overflowWrap:'anywhere',textAlign:'left',fontWeight:600}}>@{x.h}<span style={{color:'rgba(255,255,255,.62)',fontWeight:400}}>{x.src==='cc'?' · your Chess.com name':x.src==='li'?' · your Lichess name':' · your first name'}</span></button>))}
                 </div>)}
                 <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.4}}>3 to 20 letters, digits or _ (underscore). Capital and small letters count as the same. Changing it frees your old username for someone else.</div>
               </div>)}
@@ -25116,7 +25116,7 @@ function AppMain(){
           <TopRow ct="spots-top" title="Your trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
             {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
-            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your chess.com or Lichess name on Review, and this page finds where you lose most.</div>
+            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.</div>
             :few?<div data-ct="spots-say" style={say}>{'Not enough games yet. A spot needs six games that went the same way, and the most you have is '+S.most+'.'}</div>
             :(<>
               <div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')}</div>
