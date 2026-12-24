@@ -111,6 +111,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
+  'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
   'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
