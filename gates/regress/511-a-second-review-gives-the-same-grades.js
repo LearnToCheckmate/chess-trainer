@@ -41,7 +41,7 @@ const fs=require('fs'),path=require('path');const L=require('../lib');const R=re
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','445-a-forced-reply-and-a-big-slip.json'),'utf8')).audit,Q=FX.levels.find(l=>l.lv===0);
 const E=require('../engine-extract.js'),GEOS=(process.env.CT_G511_GEOS||'node,paths,lost').split(',');
 const HIS=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','445-a-forced-reply-and-a-big-slip.json'),'utf8')).his,GOOD=['Good','Excellent','Best','Great','Brilliant'];   // his recorded game: its second look asks 51, 59 and 84 (pinned by hand in gate 445)
-const HARD='4Q3/kp6/p1p5/2b5/7P/1B3q2/P6K/8 b - - 0 1';   // his game 174055211202 at ply 96, whose last depth said nothing for 10.7 s here (#553 B2)
+const HARD='4Q3/kp6/p1p5/2b5/7P/1B3q2/P6K/8 b - - 0 1';   // his game 29 of gates/fixtures/kunal/kunal-40.pgn at ply 96, whose last depth said nothing for 10.7 s here (#553 B2)
 /* in the page, before its own scripts: the first search of the second look at the position `mute` goes silent (its answer comes only when it is stopped); every one at `bare` ends without
    a score while st.on. A search of the second look is one with a bound on its nodes. */
 const lose=({mute,bare})=>{const W=window,RW=W.Worker;if(!RW)return;const st=W.__lost={on:true,muted:0,bared:0,looks:[],secs:0},key=(f)=>String(f).split(' ').slice(0,4).join(' ');

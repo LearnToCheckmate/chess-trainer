@@ -1,12 +1,12 @@
 {
  "job": "strategy-your-turn-the-first-five-ideas-2026-12-23",
- "about": "Batch 18 TS12 (his answer A on question 278, Wed 23 Dec 2026: 'all 18 ideas end with your turn'), gate 585's screen lines TC-TS12h..z on two of the five ideas (3 open files, 16 the opposition), at his size, at 320x568 and held sideways with the real insets: the lesson's bubble ends with Your turn; that tap or the lesson's x puts the turn's own position on the board, with the task in the bubble, the goal on the card's first line and Hint and Show me in the two places left of Flip; the board, Back, the menu, Flip, Previous, Next and the count stand where they stood while he read; a slip gets the judge's own sentence and is not played; the goal is said, ticked in the list and counted for the day once, and not ticked after Show me; leaving in the middle keeps the place; and in the count box the small word stands 2 to 3 points clear of the dotted line over it. NOT covered here: the other three ideas and the other sizes (the gate's whole run has them), what the judge accepts and what its sentences say of the board (the job file ending --the-judge), his look on his own phone.",
+ "about": "Batch 18 TS12 (his answer A on question 278, Wed 23 Dec 2026: 'all 18 ideas end with your turn'), gate 585's screen lines TC-TS12h..z on two of the five ideas (3 open files, 16 the opposition), at his size, at 320x568 and held sideways with the real insets: the lesson's bubble ends with Your turn; that tap or the lesson's x puts the turn's own position on the board, with the task in the bubble, the goal on the card's first line and Hint and Show me in the two places left of Flip; the board, Back, the menu, Flip, Previous, Next and the count stand where they stood while he read; a slip gets the judge's own sentence and is not played; the goal is said, ticked in the list and counted for the day once, and not ticked after Show me; leaving in the middle keeps the place; in the count box the small word stands 2 to 3 points clear of the dotted line over it; and on all 18 ideas Your turn is one line with room round it, 44 tall to the tap, clear of the lesson's words, every one of which can be read. NOT covered here: the other three ideas and the other sizes (the gate's whole run has them), what the judge accepts and what its sentences say of the board (the job file ending --the-judge), his look on his own phone.",
  "gate": "gates/regress/585-strategy-ends-with-your-turn.js",
  "checks": [
   "TC-TS12[h-z]"
  ],
  "env": {
-  "CT_G585_BLOCKS": "screen,count",
+  "CT_G585_BLOCKS": "screen,count,button",
   "CT_G585_GEOS": "kunal761,se,side-ins",
   "CT_G585_IDEAS": "3,16"
  },
@@ -43,6 +43,18 @@
   {
    "name": "the count box, sideways",
    "match": "^side-ins: TC-TS12u "
+  },
+  {
+   "name": "the button, his phone",
+   "match": "^kunal761: TC-TS12v "
+  },
+  {
+   "name": "the button, 320x568",
+   "match": "^se: TC-TS12v "
+  },
+  {
+   "name": "the button, sideways",
+   "match": "^side-ins: TC-TS12v "
   }
  ],
  "breaks": [
@@ -107,6 +119,18 @@
    "why": "at 320 wide the more tap stands at the end of the goal line, so 'Get your rook to the seventh' is drawn without its last word",
    "mustFailIn": [
     "open files, 320x568"
+   ]
+  },
+  {
+   "name": "your-turn-on-two-lines-again",
+   "patch": "breaks/585-your-turn-on-two-lines-again.diff",
+   "why": "the button as the lead saw it on the finished screens: 34 wide, its two lines touching its edges",
+   "mustFailIn": [
+    "the button, his phone",
+    "the button, 320x568",
+    "the button, sideways",
+    "open files, his phone",
+    "the opposition, his phone"
    ]
   }
  ],

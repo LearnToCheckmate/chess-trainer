@@ -79,10 +79,10 @@ const fs=require('fs'),path=require('path');
 const {COMP,LOW}=require('../contrast');   // gate 144's compositor and the under-its-line list, as gate 290 and the sweep use them
 const ONLY=(process.env.CT_G428_ONLY||'').split(',').filter(Boolean);const on=k=>!ONLY.length||ONLY.includes(k);
 const GS='https://www.gstatic.com/firebasejs/10.12.2/';
-// account IDs shaped like Firebase's: 28 letters and digits (ME is the one in his screenshot)
-const ME='bN5uXtBdTaVCuwpdznw4MwJWRcP2',MAGNUS='Xk29fLmQ0aTzR7vBn3uYw8cHd1Ep',ALEX='Qw7ErTy1UiOp2AsDf3GhJk4LzXc5',ISHAN='Mn8BvCx6ZaSd9FgHj0KlPo1IuYt2',
+// account IDs shaped like Firebase's: 28 letters and digits, all of them made up
+const ME='Gt7RzKw3NqXb5LmVc9YhJs2DfPa8',MAGNUS='Xk29fLmQ0aTzR7vBn3uYw8cHd1Ep',ALEX='Qw7ErTy1UiOp2AsDf3GhJk4LzXc5',SAM='Mn8BvCx6ZaSd9FgHj0KlPo1IuYt2',
   O1='A1b2C3d4E5f6G7h8I9j0K1l2M3n4',O2='Zz9Yy8Xx7Ww6Vv5Uu4Tt3Ss2Rr1Q',PASTE='Hh3Jj4Kk5Ll6Mm7Nn8Pp9Qq0Rr1S';
-const LONG='kunal_mehta_chess_99',ISHAN_H='ishan_bhansali_chess';   // two usernames of the full 20 characters
+const LONG='kunal_board_chess_99',SAM_H='sam_rivers_chess_fan';   // two usernames of the full 20 characters
 // ── THE STAND-IN FIRESTORE (a module served at the address index.html imports). No template literal and no ${ inside it.
 const FS_SRC=`
 const CFG=__CFG__;
@@ -226,7 +226,7 @@ const settled=(s)=>!!btn(s,'Copy');
 const until=async(b,pred,ms)=>{const t0=Date.now();let s=await SHEET(b);while(!pred(s)&&Date.now()-t0<(ms||10000)){await b.settle(250);s=await SHEET(b);}return s;};
 const IDX=process.env.CT_INDEX||'';
 async function launch(geo,name,cfg,st,dpr){
-  const b=await L.launch(Object.assign({geo,name,store:st||{}},dpr?{dpr}:{}));const mods=STUB(Object.assign({uid:ME,name:'Kunal Mehta'},cfg));
+  const b=await L.launch(Object.assign({geo,name,store:st||{}},dpr?{dpr}:{}));const mods=STUB(Object.assign({uid:ME,name:'Kunal Board'},cfg));
   await b.ctx.route(u=>u.href.startsWith(GS),r=>{const f=r.request().url().slice(GS.length);const body=mods[f];return body!=null?r.fulfill({status:200,contentType:'application/javascript',body}):r.abort();});
   if(IDX){const html=fs.readFileSync(IDX,'utf8');await b.ctx.route(u=>/\/index\.html(\?|$)/.test(u.pathname+u.search),r=>r.fulfill({status:200,contentType:'text/html',body:html}));}
   // the clipboard is a stand-in too: what the app asked to copy is kept, so Copy is read without a real clipboard permission
@@ -239,16 +239,16 @@ async function openFriends(b){let signed=false;try{await b.page.waitForSelector(
     if(!el)return {found:false};el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {found:true,x:r.left+r.width/2,y:r.top+r.height/2};}):{found:false};
   if(h.found){await b.page.mouse.click(h.x,h.y);await b.settle(600);}
   return {signed,tile:h.found};}
-const SEED_FRIENDS={['usernames/magnus_fan']:{uid:MAGNUS,at:1},['usernames/alex_k']:{uid:ALEX,at:1},['usernames/'+ISHAN_H]:{uid:ISHAN,at:1},
-  ['friends/F1']:{users:[ISHAN,ME],names:{[ISHAN]:'Ishan Bhansali',[ME]:'Kunal Mehta'},at:1,req:'R0'}};
+const SEED_FRIENDS={['usernames/magnus_fan']:{uid:MAGNUS,at:1},['usernames/alex_k']:{uid:ALEX,at:1},['usernames/'+SAM_H]:{uid:SAM,at:1},
+  ['friends/F1']:{users:[SAM,ME],names:{[SAM]:'Sam Rivers Jr.',[ME]:'Kunal Board'},at:1,req:'R0'}};
 const read=(p)=>{try{return fs.readFileSync(path.isAbsolute(p)?p:path.join(L.ROOT,p),'utf8');}catch(e){return '';}};
 
 // PICTURES, NOT A GATE RUN: CT_G428_SHOT=<path prefix> takes the Friends sheet's pictures at his phone's size, two device pixels to the
 // point, and stops - <prefix>-1-opened.png, and where the sheet has them <prefix>-2-change-taken.png (the Change field with a taken name
 // and its offer) and <prefix>-3-usernames-refused.png (the cloud refusing the usernames). No line is asserted in this mode.
 const SHOT=process.env.CT_G428_SHOT||'';
-async function pictures(){const seed=Object.assign({},SEED_FRIENDS,{['usernames/ishan']:{uid:ISHAN,at:1},['usernames/kunal']:{uid:O1,at:1},['friends/F2']:{users:[ALEX,ME],names:{[ALEX]:'Alex',[ME]:'Kunal Mehta'},at:2,req:'R1'},
-    ['friendReqs/R9']:{from:MAGNUS,fromName:'Magnus Fan',to:ME,status:'pending',at:3}});delete seed['usernames/'+ISHAN_H];
+async function pictures(){const seed=Object.assign({},SEED_FRIENDS,{['usernames/sam_rivers']:{uid:SAM,at:1},['usernames/kunal']:{uid:O1,at:1},['friends/F2']:{users:[ALEX,ME],names:{[ALEX]:'Alex',[ME]:'Kunal Board'},at:2,req:'R1'},
+    ['friendReqs/R9']:{from:MAGNUS,fromName:'Magnus Fan',to:ME,status:'pending',at:3}});delete seed['usernames/'+SAM_H];
   const snapTo=async(b,f)=>{await b.settle(500);await b.page.screenshot({path:f});L.note('picture: '+f);};
   { const b=await launch('kunal761','g428shot',{seed},{ct_ccuser:'KunalPlays',ct_liuser:'Kunal-Li'},2);await openFriends(b);const s=await until(b,settled);await b.settle(800);await snapTo(b,SHOT+'-1-opened.png');
     if(btn(s,'Change')){await tap(b,'Change',500);await type(b,'new username','kunal');await tap(b,'Save',400);await until(b,x=>has(x,'@kunal is taken.'),6000);await snapTo(b,SHOT+'-2-change-taken.png');
@@ -256,41 +256,41 @@ async function pictures(){const seed=Object.assign({},SEED_FRIENDS,{['usernames/
     else await b.close(); }}
 L.run(async()=>{
   if(SHOT){await pictures();return;}
-  const ids=[ME,MAGNUS,ALEX,ISHAN,O1,O2,PASTE];
+  const ids=[ME,MAGNUS,ALEX,SAM,O1,O2,PASTE];
   // ════════ A: the sheet, at his phone and the small phone ════════
   if(on('a'))for(const g of ['kunal761','se']){
     const b=await launch(g,'g428a-'+g,{seed:SEED_FRIENDS});const o=await openFriends(b);
-    let s0=await until(b,settled);if(has(s0,'Your username'))s0=await until(b,s=>has(s,'@'+ISHAN_H),4000);const st0=await store(b);
-    L.say(ids.every(x=>/^[A-Za-z0-9]{28}$/.test(x))&&new Set(ids).size===ids.length&&LONG.length===20&&ISHAN_H.length===20,g+' TC-ON4-01 DENOMINATOR the stand-in\'s seven account IDs are 28 letters and digits each, all different, and the two long usernames are 20 characters');
-    L.say(o.signed&&o.tile&&s0.open&&st0!==EMPTY,g+' TC-ON4-01 PRECONDITION signed in on the stand-in (Kunal Mehta), the New game sheet\'s Friends tile opens the Friends sheet, and the stand-in store answers',{o,open:s0.open,store:st0!==EMPTY});
+    let s0=await until(b,settled);if(has(s0,'Your username'))s0=await until(b,s=>has(s,'@'+SAM_H),4000);const st0=await store(b);
+    L.say(ids.every(x=>/^[A-Za-z0-9]{28}$/.test(x))&&new Set(ids).size===ids.length&&LONG.length===20&&SAM_H.length===20,g+' TC-ON4-01 DENOMINATOR the stand-in\'s seven account IDs are 28 letters and digits each, all different, and the two long usernames are 20 characters');
+    L.say(o.signed&&o.tile&&s0.open&&st0!==EMPTY,g+' TC-ON4-01 PRECONDITION signed in on the stand-in (Kunal Board), the New game sheet\'s Friends tile opens the Friends sheet, and the stand-in store answers',{o,open:s0.open,store:st0!==EMPTY});
     L.say(has(s0,'Your username')&&has(s0,'@kunal')&&!!btn(s0,'Copy')&&!!btn(s0,'Change')&&has(s0,'Friends add you by this name.'),g+' TC-ON4-01 the sheet shows \'Your username\', \'@kunal\', Copy and Change ('+saysAll(s0).slice(0,200)+')');
     L.say(s0.open&&!has(s0,'Your ID')&&!s0.texts.some(x=>x.t.indexOf(ME)>=0)&&!field(s0,'Paste their ID'),g+' TC-ON4-01 and the 28-character ID is nowhere on it: no \'Your ID\', no ID text, no \'Paste their ID\' field');
     L.say(!!field(s0,'@username')&&has(s0,'Add a friend')&&has(s0,'Type their username, with or without the @. They get a request to accept.')&&!!btn(s0,'Add'),g+' TC-ON4-01 Add a friend takes a username: the field says \'@username\' and the helper says username',s0.inputs);
-    { const nm=s0.open?s0.texts.find(x=>x.t==='Ishan Bhansali'):null,hd=s0.open?s0.texts.find(x=>x.t==='@'+ISHAN_H):null;
-      L.say(!!nm&&!!hd&&hd.top>=nm.bot-1&&hd.top-nm.bot<12&&Math.abs(hd.l-nm.l)<=1&&!hd.cut&&!hd.ell&&!nm.cut&&!nm.ell,g+' TC-ON4-01 the friend\'s row shows @'+ISHAN_H+' under the name Ishan Bhansali, both whole (name bottom '+(nm&&nm.bot)+', username top '+(hd&&hd.top)+', lefts '+(nm&&nm.l)+' and '+(hd&&hd.l)+'; the username\'s ink is '+(hd?(hd.r-hd.l).toFixed(1)+' wide and '+(hd.bot-hd.top).toFixed(1)+' tall':'not found')+')',{nm,hd}); }
+    { const nm=s0.open?s0.texts.find(x=>x.t==='Sam Rivers Jr.'):null,hd=s0.open?s0.texts.find(x=>x.t==='@'+SAM_H):null;
+      L.say(!!nm&&!!hd&&hd.top>=nm.bot-1&&hd.top-nm.bot<12&&Math.abs(hd.l-nm.l)<=1&&!hd.cut&&!hd.ell&&!nm.cut&&!nm.ell,g+' TC-ON4-01 the friend\'s row shows @'+SAM_H+' under the name Sam Rivers Jr., both whole (name bottom '+(nm&&nm.bot)+', username top '+(hd&&hd.top)+', lefts '+(nm&&nm.l)+' and '+(hd&&hd.l)+'; the username\'s ink is '+(hd?(hd.r-hd.l).toFixed(1)+' wide and '+(hd.bot-hd.top).toFixed(1)+' tall':'not found')+')',{nm,hd}); }
     { const u=dget(st0,'usernames/kunal');const w1=wrote(st0,'usernames/kunal'),w2=setHandle(st0,'kunal');const tx=w1.length?w1[0].tx:null;const t=tx!=null?st0.txs.find(x=>x.n===tx):null;
       L.say(!!u&&u.uid===ME&&typeof u.at==='number'&&Object.keys(u).sort().join(',')==='at,uid'&&handleOf(st0)==='kunal',g+' TC-ON4-01 the claim reached the store: usernames/kunal is {uid: this player, at: a number} and users/{uid}.handle is \'kunal\'',{u,handle:handleOf(st0)});
       L.say(w1.length===1&&w1[0].op==='create'&&tx!=null&&w2.length===1&&w2[0].tx===tx&&!!t&&t.ok&&t.ops.length===2,g+' TC-ON4-01 written in ONE transaction: the username\'s create and the account\'s handle carry the same transaction, which wrote those two documents and nothing else ('+(t?t.ops.join(' + '):'no transaction')+')',{w1:w1.map(x=>[x.op,x.tx]),w2:w2.map(x=>[x.op,x.tx]),t}); }
-    const f0=fit(s0,['@kunal','@'+ISHAN_H]);L.say(f0.ok,g+' TC-ON4-02 as opened, the sheet fits: nothing past the screen\'s sides, no text cut, both usernames whole, no text under 12 points ('+fitSay(f0)+')',f0);
+    const f0=fit(s0,['@kunal','@'+SAM_H]);L.say(f0.ok,g+' TC-ON4-02 as opened, the sheet fits: nothing past the screen\'s sides, no text cut, both usernames whole, no text under 12 points ('+fitSay(f0)+')',f0);
     { const k=await contrast(b);L.say(k.seen>=12&&k.low.length===0,g+' TC-ON4-02 as opened, every text on the sheet reads at or over its line, 4.5 to 1 or 3 to 1 large ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     const c0=await tap(b,'Copy',500);const s1=await SHEET(b);
     L.say(c0.found&&c0.onTop&&s1.open&&s1.clip.length===1&&s1.clip[0]==='@kunal'&&has(s1,'Your username is copied. Send it to a friend so they can add you.'),g+' TC-ON4-01 Copy copies \'@kunal\' and says so (copied: '+JSON.stringify(s1.clip||[])+')',{c0});
     // Change: the field opens with the name in it
     const ch=await tap(b,'Change',600);const s2=await SHEET(b);const ed=field(s2,'new username');
     L.say(ch.found&&ch.onTop&&!!ed&&ed.val==='kunal'&&!!btn(s2,'Save')&&!!btn(s2,'Cancel')&&hasRe(s2,/^3 to 20 letters, digits or _ \(underscore\)\./),g+' TC-ON4-03 PRECONDITION Change opens a field holding \'kunal\' with Save and Cancel and the rule in words',{ch,ed});
-    const f1=fit(s2,['@kunal','@'+ISHAN_H]);L.say(f1.ok&&!!ed,g+' TC-ON4-02 with the Change field open, the sheet fits ('+fitSay(f1)+')',f1);
+    const f1=fit(s2,['@kunal','@'+SAM_H]);L.say(f1.ok&&!!ed,g+' TC-ON4-02 with the Change field open, the sheet fits ('+fitSay(f1)+')',f1);
     // a rename to a 20-character username
-    const before=await store(b);await type(b,'new username','Kunal_Mehta_CHESS_99');await tap(b,'Save',400);const s3=await until(b,s=>has(s,'@'+LONG),6000);const st3=await store(b);
+    const before=await store(b);await type(b,'new username','Kunal_Board_CHESS_99');await tap(b,'Save',400);const s3=await until(b,s=>has(s,'@'+LONG),6000);const st3=await store(b);
     { const nw=dget(st3,'usernames/'+LONG),old=dget(st3,'usernames/kunal');const wn=wrote(st3,'usernames/'+LONG),wo=wrote(st3,'usernames/kunal').filter(x=>x.op==='delete'),wu=setHandle(st3,LONG);
       const tx=wn.length?wn[0].tx:null;const t=tx!=null?st3.txs.find(x=>x.n===tx):null;
-      L.say(owner(before,'kunal')===ME&&has(s3,'@'+LONG)&&!has(s3,'@kunal')&&!field(s3,'new username'),g+' TC-ON4-03 Change to \'Kunal_Mehta_CHESS_99\' (typed with capitals): the sheet shows @'+LONG+' and the field is shut',{shown:s3.open&&s3.texts.filter(x=>/^@/.test(x.t)).map(x=>x.t)});
+      L.say(owner(before,'kunal')===ME&&has(s3,'@'+LONG)&&!has(s3,'@kunal')&&!field(s3,'new username'),g+' TC-ON4-03 Change to \'Kunal_Board_CHESS_99\' (typed with capitals): the sheet shows @'+LONG+' and the field is shut',{shown:s3.open&&s3.texts.filter(x=>/^@/.test(x.t)).map(x=>x.t)});
       L.say(!!nw&&nw.uid===ME&&owner(before,'kunal')===ME&&!old&&handleOf(st3)===LONG,g+' TC-ON4-03 the rename frees the old name: the store holds usernames/'+LONG+' for this player, usernames/kunal (his before the rename) is GONE, and users/{uid}.handle is the new one (old document now: '+JSON.stringify(old)+')',{names:names(st3),handle:handleOf(st3)});
       L.say(wn.length===1&&wo.length===1&&wu.length===1&&tx!=null&&wo[0].tx===tx&&wu[0].tx===tx&&!!t&&t.ok&&t.ops.length===3,g+' TC-ON4-03 in ONE transaction: the new username\'s create, the old one\'s delete and the account\'s handle carry the same transaction ('+(t?t.ops.join(' + '):'no transaction')+')',{wn:wn.map(x=>[x.op,x.tx]),wo:wo.map(x=>[x.op,x.tx]),wu:wu.map(x=>[x.op,x.tx])}); }
-    const f2=fit(s3,['@'+LONG,'@'+ISHAN_H]);L.say(f2.ok,g+' TC-ON4-02 with a 20-character username, the sheet fits and the username is whole ('+fitSay(f2)+')',f2);
+    const f2=fit(s3,['@'+LONG,'@'+SAM_H]);L.say(f2.ok,g+' TC-ON4-02 with a 20-character username, the sheet fits and the username is whole ('+fitSay(f2)+')',f2);
     // an error line and its offer, with the Change field open and the long name showing
     await tap(b,'Change',500);await type(b,'new username','magnus_fan');const n0=nameWrites(await store(b));await tap(b,'Save',400);const s4=await until(b,s=>has(s,'@magnus_fan is taken.'),6000);const st4=await store(b);
     L.say(has(s4,'@magnus_fan is taken.')&&!!btn(s4,'Use @magnus_fan2')&&!!field(s4,'new username'),g+' TC-ON4-02 PRECONDITION an error line and its offer are showing: \'@magnus_fan is taken.\' and \'Use @magnus_fan2\', the Change field still open',{btns:s4.open&&s4.btns.map(x=>x.t)});
-    const f3=fit(s4,['@'+LONG,'@'+ISHAN_H,'@magnus_fan is taken.']);L.say(f3.ok,g+' TC-ON4-02 with the error line and its offer showing, the sheet fits ('+fitSay(f3)+')',f3);
+    const f3=fit(s4,['@'+LONG,'@'+SAM_H,'@magnus_fan is taken.']);L.say(f3.ok,g+' TC-ON4-02 with the error line and its offer showing, the sheet fits ('+fitSay(f3)+')',f3);
     { await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^(\u{1F465} )?Friends$/u.test((e.textContent||'').trim()));if(t)t.scrollIntoView({block:'start'});});await b.settle(200);
       const k=await contrast(b);L.say(has(s4,'@magnus_fan is taken.')&&k.seen>=16&&k.low.length===0,g+' TC-ON4-02 with the Change field, the error line and its offer showing, every text reads at or over its line ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     L.say(has(s4,'@magnus_fan is taken.')&&nameWrites(st4)===n0&&owner(st4,'magnus_fan')===MAGNUS&&handleOf(st4)===LONG&&owner(st4,LONG)===ME,g+' TC-ON4-06 a Change to a taken username writes nothing: @magnus_fan is still the other player\'s and this player still holds @'+LONG+' ('+(nameWrites(st4)-n0)+' writes)');
@@ -314,7 +314,7 @@ L.run(async()=>{
     L.say(has(s4,'That is your own username.')&&reqs(st4).length===2,g+' TC-ON4-04 his own username sends nothing: \'That is your own username.\' ('+reqs(st4).length+' requests)');
     await type(b,'@username','@ab');await tap(b,'Add',500);const s5=await SHEET(b);const st5=await store(b);
     L.say(has(s5,'A username is 3 to 20 letters, digits or _ (underscore).')&&reqs(st5).length===2,g+' TC-ON4-04 \'@ab\' is neither a username nor an ID: the rule is said and nothing is sent ('+reqs(st5).length+' requests)');
-    await type(b,'@username','@'+ISHAN_H);await tap(b,'Add',400);const s6=await until(b,s=>has(s,'You are already friends.'),6000);
+    await type(b,'@username','@'+SAM_H);await tap(b,'Add',400);const s6=await until(b,s=>has(s,'You are already friends.'),6000);
     L.say(has(s6,'You are already friends.')&&reqs(await store(b)).length===2,g+' TC-ON4-04 a friend\'s username resolves to the friend\'s account: \'You are already friends.\' and nothing is sent');
     // the ID still works
     const r0=nameReads(await store(b)),k0=lookups(await store(b)).length;await type(b,'@username',PASTE);await tap(b,'Add',400);const s7=await until(b,s=>has(s,'Request sent. They need to accept it.'),6000);const st7=await store(b);const q7=reqs(st7);
@@ -349,7 +349,7 @@ L.run(async()=>{
     { const r=await first('li',{ct_liuser:'Li_Kunal'});
       L.say(r.shown.join()==='@li_kunal'&&r.names.join()==='li_kunal'&&r.handle==='li_kunal',g+' TC-ON4-07 holding only the Lichess name \'Li_Kunal\', the suggestion is @li_kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
     { const r=await first('g',{});
-      L.say(r.shown.join()==='@kunal'&&r.names.join()==='kunal'&&r.handle==='kunal',g+' TC-ON4-07 holding neither, the suggestion is the Google first name of \'Kunal Mehta\': @kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
+      L.say(r.shown.join()==='@kunal'&&r.names.join()==='kunal'&&r.handle==='kunal',g+' TC-ON4-07 holding neither, the suggestion is the Google first name of \'Kunal Board\': @kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
     { const r=await first('notmine',{ct_ccuser:'peter-patzer',ct_acctmine:JSON.stringify({'cc:peter-patzer':false})});
       L.say(r.shown.join()==='@kunal'&&r.names.join()==='kunal',g+' TC-ON4-07 a chess.com account he said is not his (peter-patzer) is not suggested: @kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
     // a new device: the chess.com name is in the ACCOUNT and has not come down yet when Friends opens (the stand-in holds the account's
@@ -371,7 +371,7 @@ L.run(async()=>{
     L.say(has(s0,'Your ID')&&has(s0,ME)&&!!btn(s0,'Copy')&&!has(s0,'Your username')&&!btn(s0,'Change'),g+' TC-ON4-08 the sheet falls back to the ID box as it was: \'Your ID\', the 28-character ID and Copy; no \'Your username\', no Change');
     L.say(has(s0,'Usernames are not available right now, so share this ID instead: a friend pastes it to add you. You both have to accept.')&&!!field(s0,'Paste their ID')&&has(s0,'Add a friend by ID'),g+' TC-ON4-08 with one plain line saying usernames are not available, and the Add field asking for an ID',s0.inputs);
     L.say(st0.denied.length>0&&names(st0).length===0&&!handleOf(st0)&&st0.txs.filter(x=>x.ok).length===0,g+' TC-ON4-08 nothing was written: no usernames document, no handle on the account, no transaction committed ('+st0.txs.length+' tried, '+st0.txs.filter(x=>x.ok).length+' committed)');
-    const f=fit(s0,[ME]);L.say(f.ok&&has(s0,'Ishan Bhansali'),g+' TC-ON4-08 the fallback sheet fits and the friend\'s row is there with the name alone ('+fitSay(f)+')',f);
+    const f=fit(s0,[ME]);L.say(f.ok&&has(s0,'Sam Rivers Jr.'),g+' TC-ON4-08 the fallback sheet fits and the friend\'s row is there with the name alone ('+fitSay(f)+')',f);
     { const k=await contrast(b);L.say(has(s0,'Your ID')&&k.seen>=8&&k.low.length===0,g+' TC-ON4-08 and every text on it reads at or over its line ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     const c=await tap(b,'Copy',500);const s1=await SHEET(b);L.say(c.found&&s1.open&&s1.clip.length===1&&s1.clip[0]===ME,g+' TC-ON4-08 Copy copies the ID ('+JSON.stringify(s1.clip||[])+')');
     await type(b,'Paste their ID',PASTE);await tap(b,'Add',400);const s2=await until(b,s=>has(s,'Request sent. They need to accept it.'),6000);const st2=await store(b);

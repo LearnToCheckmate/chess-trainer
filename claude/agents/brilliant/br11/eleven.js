@@ -2,7 +2,7 @@
 // BR11: THE ELEVEN MOVES our rule calls Brilliant and chess.com does not - the harness's nine and the two more on the app's own numbers - with
 // the numbers behind each reading, per set of engine numbers and level. usage: node eleven.js
 const L=require('./lib11');const H=L.loadSet('H');let B4=null,APP=null;try{B4=L.loadSet('B4');}catch(e){}try{APP=L.loadSet('APP');}catch(e){}
-const K=['184869895938:47','174433078044:28','185887758904:35','185958880758:33','1035761290:28','185328827408:58','185887758904:39','186035936376:34','1035761290:58','173897575624:42','174037540186:21'];
+const K=['27:47','15:28','36:35','37:33','4:28','32:58','36:39','38:34','4:58','6:42','8:21'].map(k=>k.replace(/^\d+/,(n)=>L.IDS.idOf(n)));   // the game by number (ids.js), the half move
 const P=L.PICKED(),A=L.RULES.A;
 const line=(S,D,k)=>{const x=S.R.K[D].find(z=>L.key(z)===k),q=S.Q16[k];if(!x||x.miss)return null;
   return (S.name==='H'?'harness':S.name==='B4'?'app (B4)':'app (all)').padEnd(9)+' '+L.LEVEL[D].padEnd(7)+' A '+L.yn(A(x,q))+' picked '+L.yn(P(x,q))+' | mover '+L.sg(x.evB)+' > '+L.sg(x.evA)+' | best other move '+L.sg(x.evN)+' | gave up '+L.r2(x.lossWin)+'% ('+x.loss+' cp)'+(x.wasBest?', the engine\'s first choice':', engine prefers '+x.best);};

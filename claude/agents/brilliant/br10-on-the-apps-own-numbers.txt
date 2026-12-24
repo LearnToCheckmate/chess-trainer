@@ -1,4 +1,5 @@
 BR10 ON THE APP'S OWN NUMBERS - the Brilliant rules graded on numbers searched as a real review searches them
+(the games go by number here, 1 to 42 in the order of their chess.com numbers: br11/ids.js; no names, no dates)
 written 2026-12-23T09:25:15Z by seat B4 (build__1797783639411), chess.jsx a5b5b8295d0e (the tree's own brilliantGate, each rule by its switch)
 
 THE NUMBERS. The app's engine (stockfish-18-lite-single) driven by the server review's own search (functions/review-run.js on functions/sfnode.js, which gate 356
@@ -36,14 +37,14 @@ HIS REPORTED GAME (26...Qxa2; the position of his screenshots entered as a six-p
 
 EVERY MOVE ON WHICH THE RULES DIFFER on the app's numbers (B Brilliant, - not, ? not measured; four letters are Quick, Deep, Deeper, Deepest):
 move | chess.com | A as it stood | E built | D | D with the waiver | winning chances given up on the level's own numbers (Quick, Deep, Deeper, Deepest); centipawn loss against the cap where the cap or its waiver decides
-  22.f3 (Kunal2023-mahmoudkamel77 173897575624) | Inaccuracy | B--? | BBB? | BBB? | BBB? | 3.43, 4.27, 6.06, ?
-  11...Nb3 (ooelon-Kunal2023 174037540186) | Inaccuracy | B--? | BBB? | BBB? | BBB? | 1.19, 5.32, 4.39, ?
-  13.Qf3 (ooelon-Kunal2023 174037540186) | Good | ---? | ---? | BBB? | BBB? | 7.34, 7.3, 5.79, ?
-  38...Kb5 (Kunal2023-KyokaSuigetsu_0 174331795882) | Inaccuracy | ---- | ---- | ---B | BBBB | 6.55, 6.15, 4.88, 4.57 | cap: Quick 220 against 220 (mover +5.27 after: waived); Deep 249 against 220 (mover +5.75 after: waived); Deeper 223 against 220 (mover +6.25 after: waived)
-  17.Bxh7+ (Kunal2023-madefrom_WAR 174386847848) | Good | ---? | ---? | BBB? | BBB? | 6.32, 5.23, 5.41, ?
-  10...Nxe5 (abdallah050195-Kunal2023 184628225358) | Good | -B-? | ---? | BBB? | BBB? | 3.77, 2.39, 4.96, ?
-  19.Nf1 (Kunal2023-homfran 184766858946) | Brilliant | ---B | ---- | BBBB | BBBB | 5.15, 4.87, 5.14, 3.12
-  20.Bxa6 (Kunal2023-WataGwaan76 186474370120) | Brilliant | B-BB | BBBB | BBBB | BBBB | 1.87, 3.97, 3.08, 0
+  22.f3 (game 6) | Inaccuracy | B--? | BBB? | BBB? | BBB? | 3.43, 4.27, 6.06, ?
+  11...Nb3 (game 8) | Inaccuracy | B--? | BBB? | BBB? | BBB? | 1.19, 5.32, 4.39, ?
+  13.Qf3 (game 8) | Good | ---? | ---? | BBB? | BBB? | 7.34, 7.3, 5.79, ?
+  38...Kb5 (game 12) | Inaccuracy | ---- | ---- | ---B | BBBB | 6.55, 6.15, 4.88, 4.57 | cap: Quick 220 against 220 (mover +5.27 after: waived); Deep 249 against 220 (mover +5.75 after: waived); Deeper 223 against 220 (mover +6.25 after: waived)
+  17.Bxh7+ (game 13) | Good | ---? | ---? | BBB? | BBB? | 6.32, 5.23, 5.41, ?
+  10...Nxe5 (game 24) | Good | -B-? | ---? | BBB? | BBB? | 3.77, 2.39, 4.96, ?
+  19.Nf1 (game 26) | Brilliant | ---B | ---- | BBBB | BBBB | 5.15, 4.87, 5.14, 3.12
+  20.Bxa6 (game 42) | Brilliant | B-BB | BBBB | BBBB | BBBB | 1.87, 3.97, 3.08, 0
 
 CHESS.COM BRILLIANTS A RULE DOES NOT KEEP, by rule and level (app's numbers):
   A at Quick: 19.Nf1 (5.15)
@@ -73,10 +74,10 @@ OTHERS GRADED BRILLIANT (chess.com grades them otherwise), by rule and level (ap
   Dw at Deepest (1): 38...Kb5 [Inaccuracy]
 
 EVERY DIFF AGAINST THE MEASURING HARNESS, the built rule E, level by level (app's numbers against the harness's; a move one set calls Brilliant and the other does not):
-  30.Nxe5 (kvigchess-Kunal2023 1035761290) [Inaccuracy]: app ---? | harness BB-B | given up on the app's numbers 0, 7.88, 6.7, ?
-  22.f3 (Kunal2023-mahmoudkamel77 173897575624) [Inaccuracy]: app BBB? | harness ---- | given up on the app's numbers 3.43, 4.27, 6.06, ?
-  11...Nb3 (ooelon-Kunal2023 174037540186) [Inaccuracy]: app BBB? | harness ---- | given up on the app's numbers 1.19, 5.32, 4.39, ?
-  19.Nf1 (Kunal2023-homfran 184766858946) [Brilliant]: app ---- | harness BBBB | given up on the app's numbers 5.15, 4.87, 5.14, 3.12
+  30.Nxe5 (game 4) [Inaccuracy]: app ---? | harness BB-B | given up on the app's numbers 0, 7.88, 6.7, ?
+  22.f3 (game 6) [Inaccuracy]: app BBB? | harness ---- | given up on the app's numbers 3.43, 4.27, 6.06, ?
+  11...Nb3 (game 8) [Inaccuracy]: app BBB? | harness ---- | given up on the app's numbers 1.19, 5.32, 4.39, ?
+  19.Nf1 (game 26) [Brilliant]: app ---- | harness BBBB | given up on the app's numbers 5.15, 4.87, 5.14, 3.12
 
 STILL UNMEASURED: the app's numbers of 8 moves at Deeper, 42 moves at Deepest (the low-priority search is filling them in: f-b4c/app51.json); every move outside these 51 (a Brilliant on the app's numbers that was never a candidate on the harness's - seat B6's every-position Quick search will name those at Quick; none is searched at the deeper levels); the famous games on the app's cadence (their 77 was counted on kept per-position numbers); his own 26...Qxa2 game, which is not in the repo. A real review stops at eight second looks a game; this search takes one wherever the rule fires.
 

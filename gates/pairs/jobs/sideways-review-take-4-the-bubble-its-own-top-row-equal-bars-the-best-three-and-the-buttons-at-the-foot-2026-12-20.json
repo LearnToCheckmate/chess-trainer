@@ -1,6 +1,6 @@
 {
  "job": "sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20",
- "about": "#557 RV42 (batch 18 B2). Gate 379 on the Opera Game at four sideways geometries (761x375, 667x375, 568x320, 730x375 with the 51,31 insets) and upright at kunal761: the top row (Back, 'Game review', More, the menu), both bars 44, the rows in order, the button row at the foot, three different best moves whole, the sentence's light bubble its tail one short point at the bubble's edge (batch 18 B4, by Puzzles' rule: in the square's row at f6, at the bubble's foot for c1 at 12.O-O-O, at its top end for b8 at 16.Qb8+ and d8 at 17.Rd8#, and for the open best move's square), its x and its reopening, the board unmoved and the graph over 46 where there is room; upright nothing moved. NOT COVERED: real touch, iOS Safari, the bubble's shadow, Drill analysis sideways, tablets and laptops, his look on his phone. #557 B4 (the rest of RV42, his Desk 231 A and call 3, Desk 232 B and call 4): the bubble is up on every move and its x hides it until the next move (m, h), with it up it ends at the three cards and the graph, the moves, the bottom bar and the step buttons take their taps (n), it starts under the top row and grows over it only when its sentence needs the room, then scrolls (o), at 568x320 the top row is its own and one slot holds the graph with a 44 switch to the moves, kept across a reload (p), the move line stays one line there (q), and the three cards' text shrinks to keep Bxd7+ +8.2 whole in a 250 column (r). #557 the lead: at the start position, straight from the summary, the three best moves fill before any step (s). NOT COVERED by B4's lines: the bubble's growing over the top row is read at the plies drawn here, not every ply.",
+ "about": "#557 RV42 (batch 18 B2). Gate 379 on the Opera Game at four sideways geometries (761x375, 667x375, 568x320, 730x375 with the 51,31 insets) and upright at kunal761: the top row (Back, 'Game review', More, the menu), both bars 44, the rows in order, the button row at the foot, three different best moves whole, the sentence's light bubble its tail one short point at the bubble's edge (batch 18 B4, by Puzzles' rule: in the square's row at f6, at the bubble's foot for c1 at 12.O-O-O, at its top end for b8 at 16.Qb8+ and d8 at 17.Rd8#, and for the open best move's square), its x and its reopening, the board unmoved and the graph over 46 where there is room; upright nothing moved. NOT COVERED: real touch, iOS Safari, the bubble's shadow, Drill analysis sideways, tablets and laptops, his look on his phone. #557 B4 (the rest of RV42, his Desk 231 A and call 3, Desk 232 B and call 4): the bubble is up on every move and its x hides it until the next move (m, h), with it up it ends at the three cards and the graph, the moves, the bottom bar and the step buttons take their taps (n), it starts under the top row and grows over it only when its sentence needs the room, then scrolls (o), at 568x320 the top row is its own and one slot holds the graph with a 44 switch to the moves, kept across a reload (p), the move line stays one line there (q), and the three cards hold Bxd7+ +8.2 whole in a 250 column (r; since WB6, 24 Dec 2026, by two lines of 12 points and not by smaller letters). #557 the lead: at the start position, straight from the summary, the three best moves fill before any step (s). NOT COVERED by B4's lines: the bubble's growing over the top row is read at the plies drawn here, not every ply.",
  "gate": "gates/regress/379-sideways-review-take-4.js",
  "env": {},
  "checks": [
@@ -94,9 +94,9 @@
    ]
   },
   {
-   "name": "cards-not-shrunk",
-   "patch": "breaks/557-rv42-cards-not-shrunk.diff",
-   "why": "the three cards' text is not shrunk in a 250 column (his call 4 undone): Bxd7+ +8.2 cuts the score",
+   "name": "cards-on-one-line-again",
+   "patch": "breaks/557-wb6-cards-on-one-line-again.diff",
+   "why": "the score stands beside its move at every size (WB6 undone): in a 250 column a card is 61 wide, and 'Bxd7+ +8.2' at full size cuts the score",
    "mustFailIn": [
     "667x375",
     "568x320"

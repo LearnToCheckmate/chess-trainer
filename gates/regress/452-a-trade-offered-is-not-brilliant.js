@@ -47,15 +47,15 @@ const F17=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','417-br
 const GEOS=(process.env.CT_G452_GEOS||'node,kunal761,se').split(',');
 const G=(id)=>FX.games.find(g=>g.id===id),GV=E.GRADE_VER;
 /* THE PINS, by hand. ply: the move's index; from the rule before it was Brilliant; now: what it reads with the two tests. */
-const FIVE=[{id:'185887758904',ply:35,name:'18...Bd5',say:'18... Bd5',now:'Excellent'},{id:'185887758904',ply:39,name:'20...Ra8',say:'20... Ra8',now:'Excellent'},{id:'174433078044',ply:28,name:'15.b5',say:'15. b5',now:'Excellent'},
-  {id:'184869895938',ply:47,name:'24...Qxf1+',say:'24... Qxf1+',now:'Great'},{id:'185328827408',ply:58,name:'30.Qf6+',say:'30. Qf6+',now:'Excellent'}];
-const STAY=[{id:'174087094684',ply:64,name:'33.Reg6+'},{id:'185328827408',ply:48,name:'25.Nxf7'}];
+const FIVE=[{id:'g36',ply:35,name:'18...Bd5',say:'18... Bd5',now:'Excellent'},{id:'g36',ply:39,name:'20...Ra8',say:'20... Ra8',now:'Excellent'},{id:'g15',ply:28,name:'15.b5',say:'15. b5',now:'Excellent'},
+  {id:'g27',ply:47,name:'24...Qxf1+',say:'24... Qxf1+',now:'Great'},{id:'g32',ply:58,name:'30.Qf6+',say:'30. Qf6+',now:'Excellent'}];
+const STAY=[{id:'g9',ply:64,name:'33.Reg6+'},{id:'g32',ply:48,name:'25.Nxf7'}];
 // the marker: each of these he played another move; `best` is the Brilliant that was there. gone: only offered a trade
-const MARK=[{id:'184869895938',ply:45,name:'23...Rf8',best:'exf4',gone:true},{id:'174087094684',ply:34,name:'18.Bxg6',best:'Bg5',gone:true},{id:'173897575624',ply:26,name:'14.Be4',best:'Re4',gone:true},
-  {id:'174433078044',ply:48,name:'25.Bb4',best:'Qa4',gone:false},{id:'173897575624',ply:32,name:'17.Ne5',best:'Bxf5',gone:false}];
+const MARK=[{id:'g27',ply:45,name:'23...Rf8',best:'exf4',gone:true},{id:'g9',ply:34,name:'18.Bxg6',best:'Bg5',gone:true},{id:'g6',ply:26,name:'14.Be4',best:'Re4',gone:true},
+  {id:'g15',ply:48,name:'25.Bb4',best:'Qa4',gone:false},{id:'g6',ply:32,name:'17.Ne5',best:'Bxf5',gone:false}];
 const MISSED_STAY=['d1a4','h6g4','d3f5','e4e5'],MISSED_GO=['e5f4','e1e4','d2g5','e1e6'];   // the missed cards, by their answer: Qa4, Ng4, Bxf5, Rxe5 stay; exf4, Re4, Bg5, Rxe6 go
 const PLAYED_STAY=['c5f2','g5f7','f2f3','a1e1','e6g6'],PLAYED_GO=['e6d5','c8a8','b4b5','f6f1','g5f6'];
-const BRIL_AFTER={'185887758904':1,'174433078044':0,'184869895938':0,'185328827408':1,'173897575624':2,'174087094684':1};   // his Brilliants, a game: 3 1 1 2 2 1 before
+const BRIL_AFTER={'g36':1,'g15':0,'g27':0,'g32':1,'g6':2,'g9':1};   // his Brilliants, a game: 3 1 1 2 2 1 before
 const LBL=[...L.GRADES,'Forced'];const SACR=/\b(give|gives|gave) up\b|\b(leave|leaves|left) the \w+ on\b|to be taken|sacrific/i;
 const res={};const rep=(id)=>res[id]||(res[id]=E.loadSANs(E.parsePGN(G(id).pgn)));
 const board=(pos,mv,t)=>E.brilliantGate(pos,mv,0,1,1,null,3,Object.assign({lossWin:0,playedIsBest:true},t===false?{tradeTests:false}:null));   // every other test passes, so the answer is the sacrifice alone
@@ -96,7 +96,7 @@ L.run(async()=>{
     // ── b. the swap test ──
     for(const x of FIVE.filter(x=>x.name!=='24...Qxf1+')){const r=rep(x.id),pos=r.positions[x.ply],mv=r.plies[x.ply].move,n=board(pos,mv),o=board(pos,mv,false);
       L.say(r.plies[x.ply].san===x.name.replace(/^\d+\.+/,'')&&o.isSac===true&&o.arm==='hang'&&n.isSac===false&&!!n.take&&n.take.back+0>=0&&n.take.counter===true,'TC-BR452b node '+x.name+' leaves the '+E.PNAME[o.gT]+' on '+o.gSq+' to be taken, and the taker loses as much to a capture the move set up (wins '+(n.take&&n.take.won)+', '+(n.take&&n.take.back)+' comes back): no sacrifice (a sacrifice of '+o.sac+' without the test)',{now:n.isSac,before:o.isSac,take:n.take});}
-    {const r=rep('173897575624'),i=58,n=board(r.positions[i],r.plies[i].move);L.say(r.plies[i].san==='Rae1'&&n.isSac===true&&n.arm==='hang'&&n.gSq==='e4','TC-BR452b node and 30.Rae1 (v Opponent5; Chess.com Brilliant), which leaves the rook on e4 with less to come back, is still a sacrifice ('+n.gT+' on '+n.gSq+', '+n.sac+')',{sac:n.sac,take:n.take});}
+    {const r=rep('g6'),i=58,n=board(r.positions[i],r.plies[i].move);L.say(r.plies[i].san==='Rae1'&&n.isSac===true&&n.arm==='hang'&&n.gSq==='e4','TC-BR452b node and 30.Rae1 (v Opponent5; Chess.com Brilliant), which leaves the rook on e4 with less to come back, is still a sacrifice ('+n.gT+' on '+n.gSq+', '+n.sac+')',{sac:n.sac,take:n.take});}
     // ── c. what the move took counts ──
     {const m=MARK[0],r=rep(m.id),pos=r.positions[m.ply],mv=E.uciToMove(pos,'e5f4'),n=board(pos,mv),o=board(pos,mv,false),g2=mv&&E.makeMove(pos,mv),rc=E.sq2rc(o.gSq||'f6'),t=mv?E.brilTakeFree(g2,rc[0],rc[1],pos):{};
      L.say(!!mv&&o.isSac===true&&o.gT==='q'&&t.back<t.won&&t.back+1>=t.won&&n.isSac===false,'TC-BR452c node 23...exf4 takes a pawn and leaves the queen: taking it wins '+t.won+', '+t.back+' comes back and the pawn makes it level, so it is a queen trade and no sacrifice (without the count of the pawn it was one)',{t,now:n.isSac,before:o.isSac});}
@@ -145,7 +145,7 @@ L.run(async()=>{
     await b.tile('Review');const s=await waitSheet(b);L.say(s.shown&&s.lines.length===5,'TC-BR452f '+geo+' the Grading changed sheet lists his five moves ('+s.lines.length+' lines)',s.lines);
     if(s.shown){await answer(b,'Not now');await b.settle(600);}const c1=await cards(b),st1=await stats(b);
     L.say(s.shown&&!(await sheet(b)).shown&&same(c1.played,PLAYED_STAY.concat(PLAYED_GO))&&FX.games.filter(g=>g.tally.bril!==BRIL_AFTER[g.id]).every(g=>(st1[gk(g)]||{}).bril===g.tally.bril),'TC-BR452h '+geo+' Not now keeps every card of a move he played ('+c1.played.length+') and every count',c1.list);
-    const g=G('185887758904');let st=null;try{st=await openGame(b,g);}catch(e){L.note(geo+' '+g.opp+' did not open: '+String(e).slice(0,160));}
+    const g=G('g36');let st=null;try{st=await openGame(b,g);}catch(e){L.note(geo+' '+g.opp+' did not open: '+String(e).slice(0,160));}
     const c2=await cards(b),st2=await stats(b);L.say(!!st&&st.path==='cache'&&same(c2.played,PLAYED_STAY.concat(PLAYED_GO.filter(u=>u!=='e6d5'&&u!=='c8a8')))&&(st2[gk(g)]||{}).bril===1,'TC-BR452h '+geo+' opening the review v Opponent1 takes its own two cards out, 18...Bd5 and 20...Ra8, and leaves the other games\' three ('+c1.played.length+' played to '+c2.played.length+'; its count '+g.tally.bril+' to '+(st2[gk(g)]||{}).bril+')',c2.list);
     if(st){const o=await readAt(b,35);L.say(o.label==='Excellent'&&!!o.words&&!SACR.test(o.words),'TC-BR452i '+geo+' 18...Bd5 reads "'+(o.label||o.err)+'" and its sentence says nothing about giving up a piece ("'+o.words+'")',o);await R.gradeSheet(b,false).catch(()=>{});}
     await R.toList(b).catch(()=>{});await b.settle(300);if((await sheet(b)).shown){await answer(b,'Not now');await b.settle(400);}

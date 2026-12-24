@@ -20,8 +20,8 @@ RW3 | RV52 | P2 | The LAST move of a game does not get the carried score, and a 
  legal reply, search past it.
 RW4 | RV52 | P2 | A review he already has never gets the second look, and no control starts one: the stored path (12062) never calls it, and picking the same depth does nothing. TRIED at the tip: his own example
  42...Qg3+ is still "Mistake, Qe3+ was better" in his stored review, Excellent in a fresh one, and its drill card stays. Mend: one quiet look when such a review is opened.
-RW5 | BR13, RV53 | P2 | "No move of yours is labelled a mistake or a blunder, but 2 cost enough to go into Practice your mistakes. Try them there." Nothing was put there: 2 of his 40 games (174360652272,
- 174229880710), 0 cards kept. TRIED at the tip. The drill saves by the grade (12425), the take counts by a.sel (3883), so with today's grades the sentence is always false. Mend: count by the grade there too.
+RW5 | BR13, RV53 | P2 | "No move of yours is labelled a mistake or a blunder, but 2 cost enough to go into Practice your mistakes. Try them there." Nothing was put there: 2 of his 40 games (games 11 and 20
+ of kunal-40.pgn, counted from 0), 0 cards kept. TRIED at the tip. The drill saves by the grade (12425), the take counts by a.sel (3883), so with today's grades the sentence is always false. Mend: count by the grade there too.
 RW6 | BR13 | P2 | Mistakes saved before #549 (6 Nov 2026) never merge: three cards of one chance stay three. TRIED: with a move number 3 become 1, without it 3 stay 3. mvOf (4539) falls back to the position's last
  field, which is always 1 on those cards, so they look like one move. A new review never adds the number to them. Mend: no number means unknown, as BR13's first version had it.
 RW7 | RV49 | P2 | At the last move of a game in progress a swap still reads as a win: 5...Qxd4 "It takes back on d4 and gets a queen for a pawn" (once retaken: "It trades queens"), 4.Bxc6 "It takes Black's
@@ -32,8 +32,8 @@ RW8 | RV47 | P2 | The Brilliant drill still writes the score from his side: as B
 RW9 | RV2, RV46, developer switch | P2 | A game in progress reviewed at Deep falls back to Quick when a move comes in while it is open. TRIED (live-deep.js, r8.js): 46 s later level 0, depth 16, all 9 positions
  searched again. liveTick passes no depth (12990). REASONED: after any such move the open review's meta keeps `grow`, so picking Deep then shows no "Going deeper" line while it searches (11953, 12016).
  Mend: pass the open review's level; drop `grow` from the kept meta.
-RW10 | older | P2 | "The only good move." is said where a second move still wins: of the 83 Great moves in his 40 games, 7 leave the second choice 3 pawns or more ahead, the app's own "winning" (174331506570
- 19...Nxd3 6.1 against 3.5; 174007494568 15.Bxh6 6.6 against 3.9). TRIED (3772). Mend: other words when the second still wins.
+RW10 | older | P2 | "The only good move." is said where a second move still wins: of the 83 Great moves in his 40 games, 7 leave the second choice 3 pawns or more ahead, the app's own "winning" (game 12 of
+ kunal-40.pgn, 19...Nxd3 6.1 against 3.5; game 33, 15.Bxh6 6.6 against 3.9). TRIED (3772). Mend: other words when the second still wins.
 RW11 | RV53, older | P2 | A game from a set-up position at move 41 reads "Most of your trouble came in the opening. The toughest moment was 42.d5". TRIED at the tip. The part of the game is counted from ply 0
  (3879). Mend: add plyBase.
 RW12 | RV46, RV62 | small | The list says "13 moves played", then "Adding 20 new moves: 0 of 20" for ten moves (9157). TRIED. "Going deeper: ..., 14 of 33" counts half moves too (9150). REASONED.
