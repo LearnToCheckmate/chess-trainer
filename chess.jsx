@@ -1314,7 +1314,7 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
     txt+=td.decode();return {ok:true,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
   }finally{clearTimeout(t);}}
 /* WB12: WHAT NEEDS A CONNECTION SAYS SO AT THE TAP, in one sentence, with Try again (needNet in AppMain; the sheet is net-ask). */
-const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection'};
+const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
@@ -5441,6 +5441,21 @@ function mistakesFollow(list,gone,fresh){if(!Array.isArray(list))return list;con
    off whatever this says. localStorage ct_srvreview '1' turns the sheet on for the gates (and shows only the sheet: the server still says no). */
 const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
+/* ON6 (#557, batch 18, B19; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279 on the Desk, Wed 23 Dec 2026, with its picture): THE ALERTS ARE OFF.
+   With them on, the account card in the menu has an Alerts button, which opens the Alerts page: one switch for each kind, all off, and the phone is asked for its permission only when he
+   turns one on. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
+   nothing on a screen promises an alert that cannot come. With them off the app is as it was: no button, no page, no word to the cloud that a game's screen is open, no `invite` on a
+   challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
+const ALERTS_DEFAULT=false;
+const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_alertson'):null;return v==='1'?true:v==='0'?false:ALERTS_DEFAULT;}catch(e){return ALERTS_DEFAULT;}})();
+/* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
+   "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
+const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
+  const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);return (ios&&navigator.standalone!==true)?'home':'no';}catch(e){return 'no';}};
+const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'}];   // the two kinds of ON6, in his picture's words; ON7 adds the third
+const ALERT_SAY={home:'On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there.',
+  no:'This browser cannot show alerts.',perm:"Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again.",
+  fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.'};
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
 /* batch 18 RV83 (jobs/a-review-line-never-comes-from-the-game-before-2026-12-23; the second app audit's B1-04): WHOSE LINES A REVIEW KEEPS. The second sentence of a Great or Brilliant
@@ -9969,6 +9984,24 @@ function AppMain(){
   const [achvOpen,setAchvOpen]=useState(false);
   const [progOpen,setProgOpen]=useState(false); // #549 item (27): the Review screen's YOUR PROGRESS panel, one line until tapped
   const [friendsOpen,setFriendsOpen]=useState(false);
+  /* ON6 (ALERTS): the Alerts page. alertsOn: this phone's switches, as the account's document has them; alertsSay: which line stands under the rows (a key of ALERT_SAY, or none);
+     alertsBusy: the kind whose switch is being changed. alertsShow opens the page with what this browser can do and asks the account for the switches. alertsTap changes one: THE PHONE IS
+     ASKED FOR ITS PERMISSION HERE, IN THE TAP ITSELF and before anything is waited for (an iPhone shows its question only from a tap), and only when a switch is turned ON. */
+  const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState({move:false,ask:false});const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
+  const alertsShow=()=>{const can=alertsCan();let denied=false;try{denied=can==='yes'&&Notification.permission==='denied';}catch(e){}
+    setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);
+    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn({move:!!st.move,ask:!!st.ask});},()=>{});}catch(e){}};
+  const alertsTap=async(kind)=>{const C=window.CTCloud;if(alertsBusy||!C||!C.alertsSet)return;const want=!alertsOn[kind];
+    const can=alertsCan();if(want&&can!=='yes'){setAlertsSay(can);return;}
+    if(want&&C.alertsReady&&C.alertsReady()===false){setAlertsSay('nokey');return;}   /* no Web Push key in the page yet: the phone is not asked for a permission nothing could use */
+    if(needNet('alerts',()=>{}))return;
+    let perm='granted';if(want){try{perm=(Notification.permission==='granted')?'granted':Notification.requestPermission();}catch(e){perm='denied';}}
+    setAlertsBusy(kind);setAlertsSay('');
+    try{if(want&&(await perm)!=='granted'){setAlertsSay('perm');return;}
+      const st=await netWait(C.alertsSet(kind,want));setAlertsOn({move:!!(st&&st.move),ask:!!(st&&st.ask)});
+    }catch(e){const m=(e&&e.message)||'';setAlertsSay(m==='perm'?'perm':(m==='nokey'?'nokey':'fail'));}
+    finally{setAlertsBusy('');}};
+  useEffect(()=>{if(!cloudUser)setAlertsOpen(false);},[cloudUser]);   // signed out with the page up: its switches are an account's
   const [friendsData,setFriendsData]=useState({incoming:[],friends:[]});
   const [friendIdInput,setFriendIdInput]=useState('');
   const [friendMsg,setFriendMsg]=useState('');
@@ -15186,11 +15219,11 @@ function AppMain(){
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
   const onlineEndSearch=()=>{if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place
-  const onlineCreate=async(color)=>{const C=window.CTCloud;
+  const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
-    if(needNet('online',()=>onlineCreate(color)))return;
+    if(needNet('online',()=>onlineCreate(color,invite)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
-    try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(color);
+    try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,Object.assign({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n},(ALERTS&&typeof invite==='string'&&invite)?{invite}:null)));setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
       setOnlineInfo('');if(opponentRef.current==='online')/* PL16: not over another game he has started meanwhile */fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
@@ -15253,6 +15286,41 @@ function AppMain(){
     setPendingJoin(null);
     try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}   /* HM16: the step keeps its number */
   },[pendingJoin,cloudUser,onlineGame]);
+  /* ON6 (ALERTS): A TAP ON AN ALERT. With the app closed the tap opens it at ?g=<code> - the invite link's own road, just above: his seat in the game, or the free seat of a challenge - or
+     at ?friends=1, which opens Friends, where the request waits. With the app open the worker tells it instead (a message of kind 'alert', sw.js) and the same is done from wherever he
+     is: the steps of the online card's Go to the game (the game in hand is kept), then the game is joined unless it is the one already here. A live game whose clock is running is not
+     left for another game: one line says where the other one waits. */
+  const [pendingFriends,setPendingFriends]=useState(()=>{try{return ALERTS&&new URL(window.location.href).searchParams.get('friends')==='1';}catch(e){return false;}});
+  useEffect(()=>{if(!pendingFriends||!cloudUser)return;setPendingFriends(false);setFriendMsg('');setFriendsOpen(true);
+    try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingFriends,cloudUser]);
+  const alertGo=(open,code)=>{setMenuOpen(false);setAlertsOpen(false);
+    if(open==='request'){setFriendMsg('');openDoor('friends');return;}
+    if(open!=='move'&&open!=='ask')return;
+    const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4)return;
+    const og=onlineGameRef.current,same=!!og&&og.id===c;
+    if(og&&!same&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk){toast('Your clock is running in this game. The other game waits under Play, Online.');return;}
+    const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setCoachOpen(false);setFriendsOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+    if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}
+    setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');
+    if(!same){setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(c);}};
+  const alertGoRef=useRef(null);alertGoRef.current=alertGo;
+  useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alert'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
+    try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
+    return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[]);
+  /* ON6 (ALERTS): THE OPEN SCREEN'S WORD. While a game over days is the board in front of him and the app is being looked at, the app says so to the cloud, with the number of moves the
+     screen shows (CTCloud.gameHere, written again at each move), and takes it back when he leaves the board or the app (gameAway). functions/alerts.js reads it: a move he is looking at
+     brings no alert. A finished game in front keeps its word, so its last move is not announced to the player watching it. A live game says nothing: it sends no alert. */
+  const [pageUp,setPageUp]=useState(()=>{try{return !document.hidden;}catch(e){return true;}});
+  useEffect(()=>{if(!ALERTS)return;const f=(e)=>{try{setPageUp(!(e&&e.type==='pagehide')&&!document.hidden);}catch(x){}};
+    document.addEventListener('visibilitychange',f);window.addEventListener('pagehide',f);window.addEventListener('pageshow',f);
+    return()=>{document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);window.removeEventListener('pageshow',f);};},[]);
+  const _hereId=(ALERTS&&pageUp&&!!cloudUser&&!!onlineGame&&!!onlineGame.id&&onlineGame.status!=='waiting'&&!!onlineGame.tc&&onlineGame.tc.kind==='corr'&&mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)?onlineGame.id:'';
+  const _hereN=_hereId?((onlineGame.moves||[]).length):0;
+  useEffect(()=>{if(!_hereId)return;try{const C=window.CTCloud;if(C&&C.gameHere)C.gameHere(_hereId,_hereN);}catch(e){}},[_hereId,_hereN]);
+  useEffect(()=>{if(!_hereId)return;const id=_hereId;return()=>{try{const C=window.CTCloud;if(C&&C.gameAway)C.gameAway(id);}catch(e){}};},[_hereId]);
+  /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
+     phone that has none on) */
+  useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.catch)p.catch(()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh
@@ -18630,13 +18698,35 @@ function AppMain(){
                       {friendHandles[f.uid]&&<span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.25,overflowWrap:'anywhere'}}>@{friendHandles[f.uid]}</span>}{/* batch 18 ON4: the friend's username under the name, whole (a long one wraps) */}
                     </span>
                     <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
-                    <button className="ct-hit44" onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w');}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
+                    <button className="ct-hit44" onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w',f.uid);}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
                     <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
                     </span>
                   </div>))}
                 </div>
               )}
             </div>
+          </div>
+        </div>);})()}
+      {alertsOpen&&(()=>{/* ON6: THE ALERTS PAGE, as his picture on question 279: the one header, a row for each kind with its switch, and the line under them. A row is the switch (the
+          whole row takes the tap, 64 tall); the line in amber says why a switch cannot be turned on here, when it cannot. Over Friends and Achievements (546), under the menu (1000). */
+        const _row={display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,width:'100%',minHeight:64,boxSizing:'border-box',padding:'11px 14px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',cursor:'pointer',textAlign:'left',fontFamily:'inherit'};
+        const _say=ALERT_SAY[alertsSay]||'';return(
+        <div data-ct="alerts-page" style={{position:'fixed',inset:0,zIndex:546,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          <TopRow ct="alerts-top" sides title="Alerts" style={LAYER_TOP} back={<TopBack ct="alerts-back" onClick={()=>setAlertsOpen(false)}/>} menu={<TopMenu ct="alerts-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:10}}>
+            {!netOn&&<NetOff k="alerts"/>}
+            {ALERT_KINDS.map(a=>{const on=!!alertsOn[a.k],busy=alertsBusy===a.k;return(
+              <button key={a.k} data-ct={'alerts-'+a.k} role="switch" aria-checked={on?'true':'false'} aria-busy={busy?'true':undefined} onClick={()=>alertsTap(a.k)} style={_row}>
+                <span style={{display:'flex',flexDirection:'column',gap:2,minWidth:0}}>
+                  <span style={{fontSize:'clamp(15px,4.2vw,17px)',fontWeight:700,color:'#fff',lineHeight:1.25}}>{a.t}</span>
+                  <span style={{fontSize:'clamp(13px,3.4vw,14px)',color:'rgba(255,255,255,.66)',lineHeight:1.3}}>{a.s}</span>
+                </span>
+                <span aria-hidden="true" style={{flexShrink:0,position:'relative',width:51,height:31,borderRadius:999,background:on?'#2f9e5f':'rgba(255,255,255,.22)',opacity:busy?.6:1}}>
+                  <span style={{position:'absolute',top:2,left:on?22:2,width:27,height:27,borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,.4)'}}/>
+                </span>
+              </button>);})}
+            {_say&&<div data-ct="alerts-say" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px'}}>{_say}</div>}
+            <div style={{textAlign:'center',fontSize:'clamp(13px,3.4vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,marginTop:6}}>Off until you turn them on.</div>
           </div>
         </div>);})()}
       {achvOpen&&(()=>{const earned=new Set(achv||[]);return(
@@ -19236,7 +19326,11 @@ function AppMain(){
                 <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
             </div>
-              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+              {ALERTS?(<div style={{display:'flex',gap:8}}>{/* ON6: Alerts beside Sign out, each half the row, so the menu is no taller with the alerts on and still fits one screen (gate 47 TC-MN-054, gate 582) */}
+                <button data-ct="menu-alerts" onClick={()=>{setMenuOpen(false);alertsShow();}} style={{flex:'1 1 0',minWidth:0,minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Alerts</button>
+                <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{flex:'1 1 0',minWidth:0,minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+              </div>):(
+              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>)}
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>

@@ -216,6 +216,18 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       reviewStop:function(id){ return this._reviewStop ? this._reviewStop(id) : this._late('_reviewStop',[id]); },
       reviewWatch:function(id,cb){ return this._reviewWatch ? this._reviewWatch(id,cb) : this._lateWatch('_reviewWatch',[id,cb]); },
       pushEnable:function(){ return this._pushEnable ? this._pushEnable() : Promise.resolve(false); },
+      /* ON6 (#557 batch 18, NOT LIVE - chess.jsx shows the Alerts page only with ALERTS on; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23,
+         his answer A to question 279): THIS PHONE'S ALERTS. alertsState: {move, ask} - which kinds this phone is sent, by the account's own document.
+         alertsSet(kind, on): turns one kind on or off FOR THIS PHONE and answers the new state; on, it needs the permission already given (the app asks,
+         in the tap itself) and rejects 'perm', 'nokey' (no Web Push key in this file yet), 'signin' or what the cloud said. alertsFresh: once a day, for
+         a phone that has a kind on, checks its address with the push service is still the one the account holds. gameHere(id, n) and gameAway(id): this
+         player's own word that a game's screen is open in front of him and shows n moves, so no alert is sent for a move he is looking at. */
+      alertsReady:function(){ return this._alertsReady ? this._alertsReady() : null; },   /* true once this file carries the Web Push key; false: no switch can be turned on yet, and the app does not ask the phone for nothing; null: not known yet */
+      alertsState:function(){ return this._alertsState ? this._alertsState() : this._late('_alertsState',[]); },
+      alertsSet:function(k,on){ return this._alertsSet ? this._alertsSet(k,on) : this._late('_alertsSet',[k,on]); },
+      alertsFresh:function(){ return this._alertsFresh ? this._alertsFresh() : this._late('_alertsFresh',[]); },
+      gameHere:function(id,n){ return this._gameHere ? this._gameHere(id,n) : Promise.resolve(); },
+      gameAway:function(id){ return this._gameAway ? this._gameAway(id) : Promise.resolve(); },
       nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : this._late('_nearbyJoin',[geo,name]); },
       nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : Promise.resolve(); },
       nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : this._lateWatch('_nearbyList',[geo,cb]); },
@@ -355,7 +367,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const now=Date.now();
         const _live = tc && tc.kind!=='corr' && tc.init;
         code=await _createFresh(function(cd){ const data={code:cd,status:'waiting',moves:[],result:null,chat:[],tc:tc||null,clk:_live?{w:tc.init*1000,b:tc.init*1000}:null,createdAt:now,updatedAt:now,moveAt:now};
-          data[color==='b'?'b':'w']=me; return data; });
+          data[color==='b'?'b':'w']=me;
+          if(meta&&typeof meta.invite==='string'&&meta.invite&&meta.invite!==u.uid) data.invite=meta.invite;   /* ON6: the friend this game was made for (the Friends list's Challenge, only with the alerts on); functions/alerts.js tells that friend */
+          return data; });
         try{ await mine(u, {games:arrayUnion(code), updatedAt:now}); }catch(e){}
         return {id:code,code:code}; };
       C._gameJoin = async function(code, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');
@@ -618,8 +632,65 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js"); const reg=await navigator.serviceWorker.ready;
           const tok=await M.getToken(M.getMessaging(app),{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) return true;
           const ref=doc(db,'pushTokens',u.uid); const cur=await getDoc(ref); const t=(cur.exists()&&Array.isArray(cur.data().tokens))?cur.data().tokens:[];
-          if(!t.includes(tok)) await setDoc(ref,{tokens:[tok].concat(t).slice(0,10),at:Date.now()});
+          if(!t.includes(tok)) await setDoc(ref,{tokens:[tok].concat(t).slice(0,10),at:Date.now()},{merge:true});   /* ON6: merged, so the alert kinds this account's phones turned on (move, ask) stay */
           return true; }catch(e){ return false; } };
+      // ---- Alerts (ON6, #557 batch 18, NOT LIVE; functions/alerts.js sends them, sw.js shows them) ----
+      /* pushTokens/{uid} = {tokens, move, ask, at}: `tokens` every phone of the account that asked for any notification, `move` and `ask` the phones that
+         turned that alert ON - so two phones of one account each have their own switches, and a phone is sent a kind only by its own. A phone's address
+         is its FCM token, kept here in ct_alerts with the account it belongs to and the last state the account's document gave ({uid, tok, on}): the
+         page shows that at once and the document's answer when it comes. EVERY CHANGE IS ONE TRANSACTION on the account's document (two phones may
+         change it at the same moment), and the whole document is written in the shape firestore.rules allows.
+         WHO IS SIGNED IN HERE is also told to the service worker, through the cache 'ct-alerts' (sw.js reads it at each push): the account's ID while
+         its alerts are on at this phone, '' once it has signed out. A SIGN-OUT ENDS THIS PHONE'S ALERTS three ways, so that one that cannot be done
+         (no connection) does not leave them coming: the phone's address comes off the account, the push service is told to forget the address, and
+         the worker shows nothing addressed to an account that is not signed in here. DELETING THE ACCOUNT deletes the document (_deleteAccount below). */
+      const A_KINDS=['move','ask'], A_ALL=['tokens','move','ask'], A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false}; };
+      const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };
+      function _aLocal(){ try{ const o=JSON.parse(localStorage.getItem(A_KEY)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
+      function _aKeep(o){ try{ if(o) localStorage.setItem(A_KEY,JSON.stringify(o)); else localStorage.removeItem(A_KEY); }catch(e){} }
+      function _aOwner(uid){ try{ return caches.open('ct-alerts').then(function(c){ return c.put('./__alerts-owner',new Response(String(uid||''))); }).catch(function(){}); }catch(e){ return Promise.resolve(); } }
+      function _aOwnerNow(){ try{ return caches.open('ct-alerts').then(function(c){ return c.match('./__alerts-owner'); }).then(function(r){ return r?r.text():null; }).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
+      let _aM=null;
+      async function _aMsg(){ if(!_aM){ const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js"); _aM={M:M,m:M.getMessaging(app)}; } return _aM; }   /* loaded only by a phone that turns an alert on (or has one on) */
+      async function _aToken(fresh){ const x=await _aMsg();
+        const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){ setTimeout(function(){ no(new Error('nosw')); },8000); })]);
+        if(fresh){ try{ await x.M.deleteToken(x.m); }catch(e){} }
+        const tok=await x.M.getToken(x.m,{vapidKey:CT_VAPID_KEY,serviceWorkerRegistration:reg}); if(!tok) throw new Error('notoken'); return tok; }
+      const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
+      function _aWrite(uid,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const L=_aLists(sn.exists()?sn.data():null); fn(L);
+        L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
+        tx.set(ref,{tokens:L.tokens,move:L.move,ask:L.ask,at:Date.now()}); return L; }); }
+      const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };
+      const _aPerm=function(){ try{ return typeof Notification!=='undefined'&&Notification.permission==='granted'; }catch(e){ return false; } };
+      C._alertsReady=function(){ return !!CT_VAPID_KEY; };
+      C._alertsState=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok) return A_OFF();
+        if(!_aPerm()) return A_OFF();   /* the permission was taken back in the phone's settings: nothing reaches it, so nothing reads as on */
+        try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)); const on=_aOn(_aLists(sn.exists()?sn.data():null),me.tok); _aKeep(Object.assign({},me,{on:on})); return on; }
+        catch(e){ return Object.assign(A_OFF(),me.on||{}); } };
+      C._alertsSet=async function(kind,on){ const u=auth.currentUser; if(!u) throw new Error('signin'); if(A_KINDS.indexOf(kind)<0) throw new Error('kind');
+        let me=_aLocal(); if(me&&me.uid!==u.uid) me=null;
+        if(!on){ if(!me||!me.tok) return A_OFF();
+          const L0=await _aWrite(u.uid,function(L){ L[kind]=L[kind].filter(function(t){ return t!==me.tok; }); }); const s0=_aOn(L0,me.tok); _aKeep(Object.assign({},me,{on:s0})); return s0; }
+        if(!CT_VAPID_KEY) throw new Error('nokey');
+        if(!_aPerm()) throw new Error('perm');
+        const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
+        const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
+        const L1=await _aWrite(u.uid,function(L){ if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
+          L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
+        const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now()}); await _aOwner(u.uid); return s1; };
+      C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
+        if(!(me.on&&(me.on.move||me.on.ask))||Date.now()-(me.chk||0)<86400000) return false;
+        const tok=await _aToken(false); await _aOwner(u.uid);
+        if(tok===me.tok){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
+        const L=await _aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now()}); return true; };
+      function _alertsForget(){ _aKeep(null); return _aOwnerNow().then(function(own){ return own===null?null:_aOwner(''); }); }
+      function _alertsEnd(){ const u=auth.currentUser; const me=_aLocal(); const jobs=[_alertsForget()];
+        if(u&&me&&me.uid===u.uid&&me.tok){ jobs.push(_aWrite(u.uid,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));
+          jobs.push(_aMsg().then(function(x){ return x.M.deleteToken(x.m); }).catch(function(){})); }
+        return Promise.race([Promise.all(jobs),new Promise(function(r){ setTimeout(r,3000); })]).catch(function(){}); }   /* it never holds a sign-out up for more than 3 s */
+      { const _so=C._signOut; C._signOut=function(){ return _alertsEnd().then(_so,_so); }; }
+      C._gameHere=function(id,n){ const u=auth.currentUser; if(!u||!id) return Promise.resolve(); try{ return setDoc(doc(db,'games',id,'call','here_'+u.uid),{n:n,at:Date.now()}).catch(function(){}); }catch(e){ return Promise.resolve(); } };
+      C._gameAway=function(id){ const u=auth.currentUser; if(!u||!id) return Promise.resolve(); try{ return deleteDoc(doc(db,'games',id,'call','here_'+u.uid)).catch(function(){}); }catch(e){ return Promise.resolve(); } };
       // ---- Play nearby (opt-in, coarse location) ----
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
@@ -644,6 +715,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           const ref=doc(db,'games',code); let s; try{ s=await getDoc(ref); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
           const g=s.data()||{}; const seat=(g.w&&g.w.uid===uid)?'w':((g.b&&g.b.uid===uid)?'b':null); if(!seat) return;
           try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}
+          try{ await deleteDoc(doc(db,'games',code,'call','here_'+uid)); }catch(e){}   /* ON6: his own word that this game's screen was open */
           if(g.status==='waiting'){ await deleteDoc(ref); return; }
           const upd={updatedAt:Date.now()}; upd[seat]={uid:'',name:'Deleted player',photo:''};
           upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });
@@ -658,6 +730,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         /* ON4: the account's username is freed. Before firestore.rules is published the usernames collection is refused to everyone - and
            then no account has a username to free - so that refusal is not a failure (it must never stop an account being deleted). */
         await step('usernames', async function(){ try{ await delAll(query(collection(db,'usernames'),where('uid','==',uid))); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
+        /* ON6: where his alerts went (the phones' addresses and the kinds each turned on). As with the usernames, a refusal before firestore.rules is
+           published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
+        await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
+        try{ if(typeof _alertsForget==='function') _alertsForget(); }catch(e){}
         await step('tournaments', async function(){ const sn=await getDocs(collection(db,'tournaments')); const ps=[];
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; });

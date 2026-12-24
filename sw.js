@@ -105,7 +105,7 @@ self.addEventListener('message', (e) => { if (e.data && e.data.kind === 'keep') 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.startsWith(SETS)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ALERTS /* ON6: who turned alerts on at this phone */ && !k.startsWith(SETS)).map((k) => caches.delete(k))))
       .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET).map((u) => c.delete(u))))   // the worker before this one kept the app here, file by file
       .catch(() => {}).then(() => self.clients.claim())
   );
@@ -155,18 +155,50 @@ self.addEventListener('fetch', (e) => {
 
 // #555 B2 (job 51, NOT LIVE): the "Your review is ready" notification of a server review. FCM delivers it as a push whose JSON carries
 // notification {title, body} and data {kind, jobId}; it is shown here, and a tap opens the app at ?review=<jobId>, which opens that review.
+// ON6 (#557 batch 18, NOT LIVE; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23, his answer A to question 279): THE ALERTS. The same
+// road carries "Your move" (data.kind 'move', data.code the game), "<name> challenges you" ('ask', the game) and a friend request ('request').
+//  - EVERY PUSH SHOWS SOMETHING. A push that shows nothing costs an iPhone its permission (Apple: "Safari doesn't support invisible push
+//    notifications ... If you don't, Safari revokes the push notification permission for your site"), so whether an alert is wanted at all is decided
+//    where it is sent (functions/alerts.js), never by dropping it here; a message this worker does not know is shown with the words it carries.
+//  - AT MOST ONE A GAME: an alert's tag is its game, and the one still waiting for that game is closed before the newer one is shown (the tag alone
+//    replaces it where the system honours tags; closing it does not rely on that).
+//  - AN ALERT FOR AN ACCOUNT THAT IS NO LONGER SIGNED IN HERE IS NOT SHOWN. The page keeps who turned alerts on at this phone in the cache ALERTS
+//    (index.html alertsOwner: the account's ID, or '' once it signed out). An alert addressed to somebody else says only that alerts are off here;
+//    and when nobody is signed in, the phone takes itself off the push service, so nothing more is sent to it. With no record at all the alert is shown.
+//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge) or Friends (./?friends=1).
+//    An app that is open is told instead (a message of kind 'alert') and brought to the front.
+const ALERTS = 'ct-alerts';   // not swept at activate (see there): it outlives every version of CACHE
+const OWNER = './__alerts-owner';
+const owner = () => caches.open(ALERTS).then((c) => c.match(OWNER)).then((r) => (r ? r.text() : null)).catch(() => null);
+const ICON = './icon-192.png';
+const tagOf = (data) => (data.kind === 'request' ? 'req' : (data.code ? 'g-' + data.code : 'alert-' + (data.kind || 'x')));
+const showAlert = (n, data) => owner().then((own) => {
+  if (data.to && own !== null && own !== data.to) {
+    const off = () => self.registration.showNotification('Alerts are off on this phone', {body: 'Sign in and turn them on again under Menu, Alerts.', icon: ICON, tag: 'alerts-off', data: {kind: 'off'}});
+    if (own !== '') return off();
+    return self.registration.pushManager.getSubscription().then((s) => (s ? s.unsubscribe() : null)).catch(() => {}).then(off);
+  }
+  const tag = tagOf(data);
+  return self.registration.getNotifications({tag}).then((old) => { old.forEach((o) => o.close()); }).catch(() => {})
+    .then(() => self.registration.showNotification(n.title || data.title || 'Open the app', {body: n.body || data.body || '', icon: ICON, tag, renotify: true,
+      data: {kind: data.kind || '', code: data.code || ''}}));
+});
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const n = d.notification || {}, data = d.data || {};
-  if (data.kind !== 'review-ready') return;
-  e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: './icon-192.png', tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}}));
+  if (data.kind === 'review-ready') { e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: ICON, tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}})); return; }
+  e.waitUntil(showAlert(n, data));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const id = (e.notification.data && e.notification.data.jobId) || '';
-  const url = './?review=' + encodeURIComponent(id);
+  const nd = e.notification.data || {};
+  const alert = nd.kind !== undefined;   // an alert carries its kind; the review's notification carries its job
+  const id = nd.jobId || '';
+  const url = !alert ? './?review=' + encodeURIComponent(id)
+    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : './';
+  const msg = alert ? {kind: 'alert', open: nd.kind, code: nd.code || ''} : {kind: 'review-ready', jobId: id};
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((cs) => {
-    for (const c of cs) { if ('focus' in c) { c.postMessage({kind: 'review-ready', jobId: id}); return c.focus(); } }
+    for (const c of cs) { if ('focus' in c) { c.postMessage(msg); return c.focus(); } }
     return self.clients.openWindow(url);
   }));
 });

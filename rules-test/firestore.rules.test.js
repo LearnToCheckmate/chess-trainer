@@ -113,6 +113,19 @@ test('call: only the two players read or write the offer, answer and ICE candida
   await assertFails(setDoc(doc(as('u-a'), 'games/G1/call/signal'), {rtc: {from: 'u-x', offer: {sdp: 'v=0'}}}));
   await assertSucceeds(setDoc(doc(as('u-b'), 'games/G1/call/signal'), {rtcC_b: ['{}']}, {mergeFields: ['rtcC_b']}));
 });
+// ── the open screen's word (ON6, batch 18): games/{code}/call/here_<uid> is that player's alone - the other player of the game cannot write it (and so
+// silence his alerts), read it (and see whether his screen is open) or delete it. Written, not run here (no emulator); gate 582 TC-ON6-14 and TC-ON6-25.
+test('call: here_<uid> is read, written and deleted by that player alone', async () => {
+  await seed(async (db) => { await setDoc(doc(db, 'games/G1'), game()); });
+  await assertSucceeds(setDoc(doc(as('u-a'), 'games/G1/call/here_u-a'), {n: 3, at: 1}));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'games/G1/call/here_u-a')));
+  await assertFails(setDoc(doc(as('u-b'), 'games/G1/call/here_u-a'), {n: 99, at: 1}));       // the other player says his screen is open
+  await assertFails(getDoc(doc(as('u-b'), 'games/G1/call/here_u-a')));                        // or looks whether it is
+  await assertFails(deleteDoc(doc(as('u-b'), 'games/G1/call/here_u-a')));
+  await assertFails(setDoc(doc(as('u-x'), 'games/G1/call/here_u-x'), {n: 1, at: 1}));        // a stranger to the game
+  await assertSucceeds(setDoc(doc(as('u-b'), 'games/G1/call/here_u-b'), {n: 3, at: 1}));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'games/G1/call/here_u-a')));
+});
 
 // ── mm (SEC-06)
 test('mm: own entry only; waiting entries listable; another entry may be marked matched only with a game seating both', async () => {
@@ -314,4 +327,18 @@ test('pushTokens: owner only, the app\'s shape', async () => {
   await assertFails(getDocs(collection(as('u-a'), 'pushTokens')));                                           // nobody lists them
   await assertFails(deleteDoc(doc(as('u-b'), 'pushTokens/u-a')));
   await assertSucceeds(deleteDoc(doc(as('u-a'), 'pushTokens/u-a')));
+});
+// ── pushTokens with the alert kinds (ON6, batch 18): the same document also says which of the account's phones want which alert - `move` and `ask`,
+// each a list of at most 10 - and it is still the owner's alone. Written, not run here (no emulator); gate 582 TC-ON6-14 checks the rules TEXT and
+// gate 582's stand-in store applies the same rules to the app's own writes.
+test('pushTokens: the alert kinds are the owner\'s own, in the app\'s shape', async () => {
+  const ok = {tokens: ['t1', 't2'], move: ['t1'], ask: ['t1', 't2'], at: 1};
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), ok));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: ['t1'], move: [], ask: [], at: 2}));    // a switch turned off
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: ['t1'], at: 3}));                       // the review's own shape still passes
+  await assertFails(setDoc(doc(as('u-b'), 'pushTokens/u-a'), ok));                                               // another player turns his alerts on, or off
+  await assertFails(getDoc(doc(as('u-b'), 'pushTokens/u-a')));                                                   // or reads where they go
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {move: 't1'})));              // a kind that is not a list
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {ask: Array.from({length: 11}, (_, i) => 't' + i)})));   // 11
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {streak: ['t1']})));          // a kind these rules do not know
 });

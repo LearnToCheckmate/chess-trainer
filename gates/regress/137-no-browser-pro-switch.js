@@ -129,6 +129,7 @@ const FOOT={
   'tournaments/T2':{host:'u-op',players:[{uid:'u-op',name:'Op'},{uid:'u-me',name:'Me',photo:''}]},
   'customers/u-me/checkout_sessions/S1':{price:'p'},
   'usernames/me_plays':{uid:'u-me',at:1},'usernames/op_plays':{uid:'u-op',at:1},   /* batch 18 ON4: the @username a friend is added by; the account's own is freed with it */
+  'pushTokens/u-me':{tokens:['t-me'],move:['t-me'],ask:[],at:1},'pushTokens/u-op':{tokens:['t-op'],move:['t-op'],ask:[],at:1},'games/G1/call/here_u-me':{n:1,at:1},   /* batch 18 ON6: where his alerts went, and his word that a game's screen was open; both go with the account, the other player's stays */
 };
 
 L.run(async()=>{
@@ -164,8 +165,8 @@ L.run(async()=>{
   {const src=fs.readFileSync(IDX,'utf8');const body=liftDelete(src);
     L.say(!!body,'TC-R213e DENOMINATOR index.html under test ('+path.basename(IDX)+') defines C._deleteAccount',{len:body?body.length:0});
     if(body){const r=await runDelete(body,FOOT,false);const D=r.D;const ops=r.log.map(x=>x.join(' '));
-      const gone=['users/u-me','mm/u-me','nearby/u-me','friendReqs/R1','friendReqs/R2','friends/F1','tournaments/T1','customers/u-me/checkout_sessions/S1','games/G2','games/G1/call/signal','usernames/me_plays'];
-      const kept=['mm/u-op','nearby/u-op','friendReqs/R3','friends/F2','tournaments/T2','games/G1','games/G3','usernames/op_plays'];
+      const gone=['users/u-me','mm/u-me','nearby/u-me','friendReqs/R1','friendReqs/R2','friends/F1','tournaments/T1','customers/u-me/checkout_sessions/S1','games/G2','games/G1/call/signal','usernames/me_plays','pushTokens/u-me','games/G1/call/here_u-me'];
+      const kept=['mm/u-op','nearby/u-op','friendReqs/R3','friends/F2','tournaments/T2','games/G1','games/G3','usernames/op_plays','pushTokens/u-op'];
       L.say(!r.err&&ops[0]==='reauth'&&ops[ops.length-1]==='deleteUser','TC-R213e Google confirms identity FIRST and the Auth user is deleted LAST ('+ops[0]+' ... '+ops[ops.length-1]+(r.err?', error '+r.err:'')+')',{err:r.err,first:ops[0],last:ops[ops.length-1]});
       L.say(gone.every(p=>!D.has(p)),'TC-R213e every document keyed to the player is deleted: '+gone.filter(p=>D.has(p)).length+' of '+gone.length+' left',gone.filter(p=>D.has(p)));
       L.say(kept.every(p=>D.has(p)),'TC-R213e and nobody else\'s is: '+kept.filter(p=>!D.has(p)).length+' of '+kept.length+' removed',kept.filter(p=>!D.has(p)));
