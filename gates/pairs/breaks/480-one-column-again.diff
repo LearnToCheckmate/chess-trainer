@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9e56298f..b0d55bab 100644
+index 38cec4f..b46b71a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9868,5 +9868,5 @@ function AppMain(){
-      named by the line over each (as on the smallest phone, his q50 answer): a pick shows on the board at once and nothing scrolls. The sheet keeps out of both
+@@ -12268,3 +12268,3 @@ function AppMain(){
       side strips and the home bar. How wide it is only the page can say (the strips are env()), so the room inside is measured before it is painted. */
 -  const look2=wide&&vp.h<=500;
 +  const look2=false;
-   useLayoutEffect(()=>{if(!lookOpen||!look2)return;const e=lkRef.current;if(!e)return;const c=getComputedStyle(e),n=(k)=>parseFloat(c[k])||0;const w=Math.floor(e.clientWidth-n('paddingLeft')-n('paddingRight')),h=Math.floor(e.clientHeight-n('paddingTop')-n('paddingBottom'));setLkBox(o=>(o&&o.w===w&&o.h===h)?o:{w,h});},[lookOpen,look2,vp.w,vp.h]);
-   const lessonSide=wide&&mode==='learn'&&openIdx!==null;   /* #550 BSA-L-03 (job lesson-sideways-board-full-height-2026-11-12): a sideways lesson - the board takes the full height, its footer sits under the right-hand column only */   // #550 a8: sideways Puzzles - tabs as a right rail, the board the full height
+   /* batch 18 LY36 (jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23; his pick A on question 307, Thu 24 Dec 2026, with its picture
