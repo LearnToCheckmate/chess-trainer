@@ -91,16 +91,17 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
     await errs(b,T,'a game in the middle, as '+name);}
   // ---- online ----
   if(on('online')){const T='kunal761 online: TC-PL17-',b=await start('kunal761','online',{},{}),r={};
-    const back=async()=>{await b.tapCt('rev-summary-back');await b.settle(700);await b.home();await b.tile('Play');await b.settle(900);};
-    try{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});await b.tapCt('moves-analyze',150);r.mid=await summary(b);await b.shot('552-online-middle');await back();
-      await come(b,{result:'1-0',status:'over',endBy:'resign',resignedBy:'b'});await P.tapBtn(b,/^Review this game$/,150);r.end=await summary(b);await back();await b.tapCt('moves-analyze',150);r.chip=await summary(b);await b.shot('552-online-end');
+    // each door from the game's own screen: the page is opened again and the record comes again, as it does when he opens the app at his game
+    const over={result:'1-0',status:'over',endBy:'resign',resignedBy:'b'},at=async(end)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});if(end)await come(b,over);};
+    try{await at(false);await b.tapCt('moves-analyze',150);r.mid=await summary(b);await b.shot('552-online-middle');
+      await at(true);await b.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});r.end=await summary(b);await at(true);await b.tapCt('moves-analyze',150);r.chip=await summary(b);await b.shot('552-online-end');
     }catch(e){r.err=why(e);}
     const m=r.mid,e=r.end,c=r.chip,bad=r.err?' ('+r.err+')':'';
     L.say(!!m&&m.players==='Me vs Them'&&m.ended===null&&m.uc==='w'&&m.you.join()==='White'&&m.ratings.join()==='1200,1250'&&m.n===10,T+'f in the middle, by the magnifier beside MOVES: "'+(m&&m.players)+'", ratings '+(m&&m.ratings.join(' and '))+', YOU on '+(m&&m.you.join('+')||'nobody')+', no result'+bad,m);
     L.say(!!e&&!!c&&e.players==='Me vs Them \u00b7 1-0'&&e.ended==='Them resigned'&&e.uc==='w'&&e.you.join()==='White'&&same(e,c),T+'g at the end the button in the row and the magnifier beside MOVES open the same review: "'+(e&&e.players)+'", "'+(e&&e.ended)+'", YOU on '+(e&&e.you.join('+')||'nobody')+(e&&c&&!same(e,c)?' - UNLIKE: '+unlike(e,c).join('; '):'')+bad,{end:e,chip:c});
     await errs(b,T,'an online game');
     const s=await start('kunal761','online-short',{},{}),q={};
-    try{await s.open('index.html?g=ABCDE');await s.settle(900);await come(s,{moves:TEN_SAN.slice(0,6)});await come(s,{result:'1-0',status:'over',endBy:'resign',resignedBy:'b'});await P.tapBtn(s,/^Review this game$/,150);q.rev=await summary(s);q.rows=await rows(s);}catch(x){q.err=why(x);}
+    try{await s.open('index.html?g=ABCDE');await s.settle(900);await come(s,{moves:TEN_SAN.slice(0,6)});await come(s,over);await s.page.locator('[data-ct="online-over-actions"] button[aria-label="Review this game"]').first().click({timeout:8000});q.rev=await summary(s);q.rows=await rows(s);}catch(x){q.err=why(x);}
     const h=q.rev;L.say(!!h&&h.n===6&&h.players==='Me vs Them \u00b7 1-0'&&h.ended==='Them resigned'&&h.you.join()==='White'&&!!q.rows&&q.rows.length===0,T+'h six half moves, which have no card in Your games ('+(q.rows&&q.rows.length)+'): "'+(h&&h.players)+'", "'+(h&&h.ended)+'"'+(q.err?' ('+q.err+')':''),h);
     await errs(s,T,'a short online game');}
   // ---- the row's words, and the tip's ----
