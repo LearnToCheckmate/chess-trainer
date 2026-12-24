@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -27429,7 +27429,7 @@
+@@ -27431,7 +27431,7 @@
              :!S.n?<>{Y}<div data-ct="spots-say" style={say}>{acctAsk?'Is '+acctAsk.slice(acctAsk.indexOf(':')+1)+' your account? Say so on Review, and this page looks through its games.':'No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.'}</div></>
              :(<>
                {!(few&&!A&&!B&&!Z)&&<div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')+(_due>0?' \u00b7 '+spotDueTxt(_due):'')}</div>}
