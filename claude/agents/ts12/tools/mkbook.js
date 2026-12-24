@@ -1,7 +1,7 @@
 'use strict';
 // node mkbook.js <spec.json> : MAKES AND CHECKS THE TABLE OF ONE STRATEGY TURN (batch 18 TS12), with the repository's own Stockfish, one process, one thread, a fixed depth.
 // spec: {n: the idea, fen (White to play), goal: 'rook7' | 'knight:<square>' | 'noqueens' | 'js:<an expression>', depth (18), max: his moves at most (3), band (0.75), gap (1.0),
-// force: {'<moves so far>': [moves kept]}, words: {'<a reply>': ' what it does, in words'}, first: {'<moves so far>': [the kept moves in the order Show me takes them, where they are level]}}
+// force: {'<moves so far>': [moves kept]}, words: {'<a reply>': ' what it does, in words'} (at one place alone: '<moves so far>|<a reply>', '' for no words there; TS14), first: {'<moves so far>': [the kept moves in the order Show me takes them, where they are level]}}
 // slips: a lower depth (13) for the moves that are refused, where the position has more than six: the best six are read at the full depth and decide what is kept and how clear it is. Without it a search with every
 // move at depth 18 takes 5 to 20 seconds in a middlegame.
 // reply: {'<moves so far, his with it>': '<the other side's answer>'}: names the answer at one place, where it is level with the engine's first choice (0.35); where it is worse the table is not written (B10's wish, TS14).
@@ -50,7 +50,7 @@ const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);}
     const reps={};const lines=[];for(const x of rest){const m=E.uciToMove(g,x.m);const w=E.wrongWhy(g,m);const g1=E.makeMove(g,m);const an=(x.pv[1]&&!w)?await answer(g1,x.pv[1],x.mate!=null?null:-x.v,[...mv,x.m].join(' '),SD||D):{u:x.pv[1],how:''},ru=an.u;const ok=!!ru&&!!E.uciToMove(g1,ru);
       if(w){lines.push(san(g,x.m)+' '+(x.mate!=null?'#'+x.mate:x.v.toFixed(2))+' board: '+w.text);continue;}if(!ok){lines.push(san(g,x.m)+' '+x.v.toFixed(2)+' NO REPLY');amb++;continue;}
       (reps[ru]=reps[ru]||[]).push(x.m);lines.push(san(g,x.m)+' '+(x.mate!=null?'#'+x.mate:x.v.toFixed(2))+' reply '+san(g1,ru)+an.how);}
-    const top=Object.keys(reps).sort((a,b)=>reps[b].length-reps[a].length)[0];if(top){n.x=top;const w={};for(const ru of Object.keys(reps))if(spec.words&&spec.words[ru])w[ru]=spec.words[ru];if(Object.keys(w).length)n.w=w;const o={};for(const ru of Object.keys(reps))if(ru!==top)for(const u of reps[ru])o[u]=ru;if(Object.keys(o).length)n.o=o;}
+    const top=Object.keys(reps).sort((a,b)=>reps[b].length-reps[a].length)[0];if(top){n.x=top;const w={};for(const ru of Object.keys(reps)){const wd=spec.words&&(spec.words[key+'|'+ru]!=null?spec.words[key+'|'+ru]:spec.words[ru]);if(wd)w[ru]=wd;}if(Object.keys(w).length)n.w=w;const o={};for(const ru of Object.keys(reps))if(ru!==top)for(const u of reps[ru])o[u]=ru;if(Object.keys(o).length)n.o=o;}
     /* the default reply must be a legal move after every slip that uses it */
     say('  slips: '+lines.join('; '));
     return n;};

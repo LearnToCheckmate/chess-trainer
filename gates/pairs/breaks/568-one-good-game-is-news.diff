@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6816,7 +6816,7 @@
+ /* DR14 (US-R383): IT COMES BACK, AND SHOWS IF IT HELPED. spotHeld: the spots he practices, each for SPOT_HOLD days after the last time. spotSince counts the games of a spot that he played after he first
+    practiced it, each once however often it was fetched, and the ones before apart: better, when three or more score higher than those before. spotSay is the sentence Home says of a spot, and
+    spotTell picks the one it says, if any: the strongest he has neither been told of nor practiced (work.said), and never two on one day. */
+-const SPOT_SINCE=3;     // under so many games since the practice nothing is said
++const SPOT_SINCE=1;     // under so many games since the practice nothing is said
+ const SPOT_HOLD=90;
+ const spotHeld=(W,now)=>Object.keys(W.s).filter(id=>Math.max(0,...Object.values(W.s[id].p).map(x=>x.t))>now-SPOT_HOLD*864e5);
+ function spotSince(rows,at){const A=[],B=[],seen=new Set();for(const r of rows||[]){if(seen.has(r.k))continue;seen.add(r.k);(r.at>at?A:B).push(r);}const a=spotTally(A),b=spotTally(B);return {...a,before:b,better:a.n>=SPOT_SINCE&&b.n>0&&a.score>b.score};}

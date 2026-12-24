@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6466,7 +6466,7 @@
- const SPOT_MISS=70;     // and a move is missed when the one he played is this much worse
- function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-   for(const r of A)for(const q of reads[r.k].m){if(q[2]<SPOT_MISS||spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+@@ -6559,7 +6559,7 @@
+ const spotMisses=(r,q,c,openings)=>q[2]>=SPOT_MISS&&(q[0]>=2*(SPOT_FROM-1)||(!!c&&c.kind==='reply'&&spotCame(r,c.reply)<q[0]))&&(/x/.test(q[3])||!spotOwn(r,q[0],openings));
+ function spotSlip(rows,reads,openings,c){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+   for(const r of A)for(const q of reads[r.k].m){if(!spotMisses(r,q,c,openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
 -  const all=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
 +  const all=Object.values(by).filter(o=>o.games.length>=2).sort((x,y)=>(y.loss-x.loss)||(y.games.length-x.games.length)||(x.san<y.san?-1:1)),miss=all[0]||null;
    if(miss){miss.most=!all.some(o=>o.games.length>miss.games.length);const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}

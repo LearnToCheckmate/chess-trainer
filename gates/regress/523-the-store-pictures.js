@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/523-the-store-pictures.js - ONE COMMAND MAKES EVERY PICTURE THE TWO STORES ASK FOR, AT THEIR SIZES, WITH NO REAL PERSON IN ONE. TC-WB10a..k.
+// gates/regress/523-the-store-pictures.js - ONE COMMAND MAKES EVERY PICTURE THE TWO STORES ASK FOR, AT THEIR SIZES, WITH NO REAL PERSON IN ONE. TC-WB10a..m.
 //
 // WHY [batch 18 #557 B3, WB10; jobs/store-pictures-made-by-script-2026-12-23; his question 217 (the website, then Google Play, then the App Store); his answer 298 A: the
 // pictures take the front page's dark look and its headline; US-R336]: a store page is pictures first, and they are made again after every change to a screen, a new name
@@ -13,6 +13,9 @@
 //           the front page and the name from app-settings.json: neither is typed in store/pictures.js.
 //  TC-WB10k the command draws with the machine's own letters (gates/drive/drawing.js takes the harness's pinned ones off), and no gate requires that file: a gate that did
 //           would measure in the wrong letters and not say so.
+//  TC-WB10l a picture that does not come stops the command with the picture's name and the exit code 1: store/pictures.js, site/pictures.js and store/forms/draw.js, each run
+//           here with a page that answers nothing in place of the browser's (that is what a screen which never comes to rest does), after one second in place of the minute.
+//  TC-WB10m the minute is each picture's own: three pictures that together take longer than the limit are not stopped, and nothing is stopped after the last one.
 //  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
 //           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
 // THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives other lines than WB11's store/words.json; without any, e and f are red with
@@ -31,6 +34,7 @@
 // The five sets not made here (the large iPhone, the two tablets, the folding phones) are made by the same lines of the same command with other numbers. What a store
 // decides when it looks at a picture is the store's.
 // CONTROL-RECORD: 126a6279 2026-12-24 total=4 red=1 scope=env:CT_G523_ONLY=files how=the break 523-the-banner-has-a-headline-of-its-own (the command types a headline in place of reading the front page's): TC-WB10c red, the other three green; and the break 523-a-set-says-the-wrong-size: TC-WB10a red, the other three green. The lines that run the command, and the third break, are the pairs run's.
+// CONTROL-RECORD: 722a2356 2026-12-24 total=6 red=2 scope=env:CT_G523_ONLY=files how=the break 523-one-minute-for-the-whole-command (the minute is begun once and never again): TC-WB10l names "ipad, opening the app" in place of the puzzle and TC-WB10m stops at the first of three pictures that all come; the other four green.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),W=require('../drive/showcase'),I=require('../../store/icon');
 const ROOT=L.ROOT,STORE=path.join(ROOT,'store'),ONLY=process.env.CT_G523_ONLY||'',WORDS=path.resolve(process.env.CT_G523_WORDS||path.join(STORE,'words.json'));
 const SCREENS=['review','summary','mistakes','lesson','puzzle','play','road'];
@@ -57,11 +61,24 @@ function theFiles(NAME){
   L.say(!!head&&share===head&&/site','index\.html'/.test(code)&&/appName\(\)/.test(code)&&!typed.length,'TC-WB10c the share picture\'s page says the front page\'s headline ("'+share+'"), and the command reads the headline from the front page and the name from app-settings.json'+(typed.length?' - BUT it types: '+typed.join(', '):''),{head,share,typed});
   const own=fs.readdirSync(path.join(ROOT,'gates','regress')).filter(f=>/\.js$/.test(f)&&/require\([^)]*drive\/drawing/.test(read(path.join(ROOT,'gates','regress',f))));
   L.say(!own.length&&/require\('\.\.\/gates\/drive\/drawing'\)/.test(src),'TC-WB10k the command draws with the machine\'s own letters (gates/drive/drawing.js), and no gate does'+(own.length?' - BUT: '+own.join(', '):''),own);
+  stuck();
   // what is kept in the tree
   let list=null;try{list=JSON.parse(read(path.join(STORE,'pictures','list.json')));}catch(e){}
   if(!list||!Object.keys(list).length){L.note('TC-WB10d NOT CHECKED: no pictures are kept in store/pictures/ (they are made when the name and the icon are final: node store/pictures.js). The command is run below.');return {Z,lines,head};}
   L.say(...checkList(path.join(STORE,'pictures'),list,Z,NAME,'TC-WB10d the '+Object.keys(list).length+' pictures kept in store/pictures/'));
   return {Z,lines,head};
+}
+// a picture that never comes, without a browser: the harness's launch is replaced, in the command's own process, by one whose page takes an address and a size and answers nothing else
+function stuck(){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ct523-')),pre=path.join(dir,'stuck.js'),IN=path.join(ROOT,'gates','drive','in-time');tmp.push(dir);
+  fs.writeFileSync(pre,'const L=require('+JSON.stringify(path.join(ROOT,'gates','lib'))+'),never=()=>new Promise(()=>{}),soon=async()=>{},only=(o)=>new Proxy(o,{get:(t,k)=>k in t?t[k]:k==="then"?undefined:never}),page=async()=>only({goto:soon,setViewportSize:soon});'+
+    'L.launch=async()=>{setInterval(()=>{},1000);return only({errs:[],open:soon,settle:soon,page:await page(),ctx:only({newPage:page,addInitScript:soon}),browser:{newContext:async()=>only({newPage:page})}});};');
+  const go=(secs,args)=>{const t=Date.now(),r=cp.spawnSync(process.execPath,args,{cwd:ROOT,env:Object.assign({},process.env,{CT_DRAW_SECS:secs,CT_DRAW_OUT:dir}),encoding:'utf8',timeout:30000});return {rc:r.status,at:(/^STOPPED at (.*?): no picture /m.exec(r.stdout||'')||[0,null])[1],secs:Math.round((Date.now()-t)/100)/10,said:((r.stdout||'')+(r.stderr||'')).trim().slice(-300)};};
+  const S=[['store/pictures.js','ipad/5-puzzle.jpg',['--out',dir,'--words',WORDS,'--set','ipad','--screen','puzzle']],['site/pictures.js','puzzle.webp',['puzzle']],['store/forms/draw.js','friends.jpg',['friends']]].map(([f,want,a])=>Object.assign({f,want},go('1',['-r',pre,f,...a])));
+  const off=S.filter(x=>x.rc!==1||x.at!==x.want),most=require(IN).SECS;
+  L.say(S.length===3&&!off.length&&(most===60||!!process.env.CT_DRAW_SECS),'TC-WB10l a picture that does not come stops the command with its name and the exit code 1, after '+most+' seconds (one here): '+S.map(x=>x.f+' at '+(x.at||'NOTHING')+', '+x.rc).join('; '),off);
+  const own=go('.5',['-e','const t=require('+JSON.stringify(IN)+'),w=()=>new Promise(r=>setTimeout(r,300));(async()=>{for(const p of ["one","two","three"]){t(p);await w();}t();await w();await w();console.log("all three came");})()']);
+  L.say(own.rc===0&&own.at===null&&/all three came/.test(own.said),'TC-WB10m the time is each picture\'s own: three pictures of 0.3 seconds under a limit of 0.5 all came, and nothing was stopped after the last'+(own.at?' - BUT it stopped at "'+own.at+'"':''),own);
 }
 // each picture of a list against the file, its set's size, its kind, its weight, the name and the words: [ok, text, detail]
 function checkList(dir,list,Z,NAME,what){const bad=[];

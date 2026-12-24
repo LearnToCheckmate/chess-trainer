@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6812,7 +6812,7 @@
+   const D=[...(P.back||[]),...P.cards].filter(due);if(D.length)return {k:'due',cards:D,at:0,done:none(D)};const i=P.cards.findIndex(c=>!did(c));
+   return i<0?{k:'again',cards:P.cards,at:0,done:none(P.cards)}:{k:P.cards.some(did)?'on':'new',cards:P.cards,at:i,done:P.cards.map(did)};}
+ function spotMark(x,fen,now,missed){const today=dayNo(now);if(x&&x.again&&againState(x,today)==='wait')return {...x,t:now};
+-  return missed?{t:now,again:{at:againAt(x||{},now),day:today,due:today+againDays(fen)}}:{t:now,ok:1};}
++  return missed||x?{t:now,again:{at:againAt(x||{},now),day:today,due:today+againDays(fen)}}:{t:now,ok:1};}
+ /* DR14 (US-R383): IT COMES BACK, AND SHOWS IF IT HELPED. spotHeld: the spots he practices, each for SPOT_HOLD days after the last time. spotSince counts the games of a spot that he played after he first
+    practiced it, each once however often it was fetched, and the ones before apart: better, when three or more score higher than those before. spotSay is the sentence Home says of a spot, and
+    spotTell picks the one it says, if any: the strongest he has neither been told of nor practiced (work.said), and never two on one day. */

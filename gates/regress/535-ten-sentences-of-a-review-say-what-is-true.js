@@ -36,12 +36,15 @@ function say(G,i,label,o){o=o||{};const pos=G.positions[i],post=G.positions[i+1]
 const setUp=(fen,moves,res)=>{const txt='[White "A"]\n[Black "B"]\n[Result "'+(res||'0-1')+'"]\n[SetUp "1"]\n[FEN "'+fen+'"]\n\n'+moves;const st=E.pgnStart(txt),G=E.loadSANs(E.parsePGN(txt),st.game);return {txt,G,base:st.plyBase};};
 const row=(o)=>Object.assign({cls:{label:'Good'},loss:0,wdrop:0,sel:'Best',evalBefore:0,evalAfter:0,bestMove:null,bestSan:'',gist:null,motifs:[]},o);
 
+const TAKE=(rv)=>{try{return E.takeParts(rv,'').join(' ');}catch(e){return 'NOT SAID: '+String(e&&e.message||e).slice(0,80);}};   // Coach's take, its parts in a row (RV85)
 function unit(){
   // a: a clean game by its grades, two of whose moves lost enough by the raw score
   {const G=play(['e4','e5','Nf3','Nc6','Bc4','Nf6','d3','Be7','O-O','O-O','h3','d6']);const best=(i)=>E.getLegal(G.positions[i])[0];
     const rv=(lab)=>({positions:G.positions,plies:G.plies,headers:{Result:'1-0'},plyBase:0,summary:{w:{moves:6,counts:{}},b:{moves:6,counts:{}},userColor:'w',book:0},analysis:G.plies.map((p,i)=>(i===4||i===8)?row({cls:{label:lab},loss:190,wdrop:lab==='Mistake'?14:6,sel:'Mistake',bestMove:best(i)}):row({}))});
-    eq('a','a game with no mistake of his, two of whose moves lost much by the raw score, promises no cards',E.coachTakeMsg(rv('Inaccuracy')),'A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.');
-    L.say(/^Most of your trouble came in the opening\. The toughest moment was 3\.Bc4/.test(E.coachTakeMsg(rv('Mistake'))),'TC-RV74a and with the same two graded mistakes it says where they were: "'+E.coachTakeMsg(rv('Mistake'))+'"');}
+    /* RE-KEYED RV85 (batch 18, B12): Coach's take is three parts - the move and what it cost, what the slips had in common, one thing to do; "Keep testing yourself against stronger opposition" is the third
+       of a clean win, and where the mistakes were is the second */
+    eq('a','a game with no mistake of his, two of whose moves lost much by the raw score, promises no cards',TAKE(rv('Inaccuracy')),'A clean game: no mistakes or blunders on your side. Try a stronger opponent next.');
+    const two=TAKE(rv('Mistake'));L.say(/^You won, but 3\.Bc4 .* Both of your mistakes came in the opening\. /.test(two),'TC-RV74a and with the same two graded mistakes it says where they were: "'+two+'"');}
   // b: the last move of a game in progress
   {const Q=play(['e4','e5','d4','exd4','Nf3','Qf6','Qxd4','Qxd4','Nxd4']),q={pre:['f6d4','f3d4','b8c6'],post:['f3d4','b8c6','d4b5']};
     eq('b','4...Qxd4, the last move played, White to take back',say({positions:Q.positions.slice(0,9),plies:Q.plies.slice(0,8)},7,'Best',{last:1,...q}),'Black’s best move. It trades queens.');
@@ -61,17 +64,18 @@ function unit(){
   {const G=play(['e4','e5','Nf3','Nc6','Bc4','Nd4','Nxe5']);const a=(alt)=>({altEv:alt,evalAfter:-6.1,evalBefore:-6.1,altSan:'d6',altDrop:260});const head=(uc,alt)=>(/^[^.]*\./.exec(say(G,5,'Great',{uc,a:a(alt)}))||[''])[0];
     eq('d','Black 6.1 ahead, the second choice 3.5 ahead',head(null,-3.5),'The best move by far.');
     eq('d','his opponent\'s',head('w',-3.5),'Your opponent finds the best move by far.');
-    eq('d','the second choice 2.9 ahead',head(null,-2.9),'The only good move.');
+    eq('d','the second choice 2.9 ahead',head(null,-2.9),'The best move by far.');   // RE-KEYED [batch 18 RV82, the second audit's B1-10]: a second choice that is clearly better all the same is a good move too; it read 'The only good move.'
+    eq('d','the second choice 1.4 ahead',head(null,-1.4),'The only good move.');   // the lead goes with it
     eq('d','the second choice losing',head('b',3.5),'The only good move.');
     eq('d','no second choice kept (an older review)',head('w',null),'Your opponent finds the only good move.');}
-  // e: Coach's take on games from a set-up position, one blunder at the second White move
-  {const take=(fen,moves)=>{const s=setUp(fen,moves);return E.coachTakeMsg({positions:s.G.positions,plies:s.G.plies,plyBase:s.base,headers:{Result:'0-1'},summary:{w:{moves:4,counts:{}},b:{moves:4,counts:{}},userColor:'w',book:0},
-      analysis:s.G.plies.map((p,i)=>i===2?row({cls:{label:'Blunder'},loss:320,wdrop:28,sel:'Blunder',evalAfter:-3.4}):row(i>2?{evalBefore:-3.4,evalAfter:-3.4}:{}))});};
-    const ROOK='8/5pk1/6p1/3r4/3P4/4K1P1/5P2/R7 w - - 0 ';
-    eq('e','a rook ending set up at move 41',take(ROOK+'41','41. Ra7 Rb5 42. d5 Rxd5 43. Ra4 Rb5 0-1'),'Most of your trouble came in the endgame. The toughest moment was 42.d5 (a game-deciding swing).');
-    eq('e','the same from a photo, numbered from 1',take(ROOK+'1','1. Ra7 Rb5 2. d5 Rxd5 3. Ra4 Rb5 0-1'),'Most of your trouble came in the endgame. The toughest moment was 2.d5 (a game-deciding swing).');
-    eq('e','a middlegame from a photo',take('r4rk1/ppp2ppp/2n1bq2/3p4/3P4/2N1PN2/PPQ2PPP/R3K2R w KQ - 0 1','1. O-O Rad8 2. b4 Nxb4 3. Qe2 0-1'),'Most of your trouble came in the middlegame. The toughest moment was 2.b4 (a game-deciding swing).');
-    eq('e','a lesson\'s position after 2...Nc6',take('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','3. Bc4 Nf6 4. Ng5 Bc5 5. d3 0-1'),'Most of your trouble came in the opening. The toughest moment was 4.Ng5 (a game-deciding swing).');}
+  // e: Coach's take on games from a set-up position. RE-KEYED RV85: the part of the game is said of two slips or more, so the two first White moves are blunders, the second the dearer
+  {const take=(fen,moves)=>{const s=setUp(fen,moves);return TAKE({positions:s.G.positions,plies:s.G.plies,plyBase:s.base,headers:{Result:'0-1'},summary:{w:{moves:4,counts:{}},b:{moves:4,counts:{}},userColor:'w',book:0},
+      analysis:s.G.plies.map((p,i)=>i===0?row({cls:{label:'Blunder'},loss:120,wdrop:12,evalAfter:-1.2}):i===2?row({cls:{label:'Blunder'},loss:320,wdrop:28,sel:'Blunder',evalBefore:-1.2,evalAfter:-4.4}):row(i>2?{evalBefore:-4.4,evalAfter:-4.4}:{evalBefore:-1.2,evalAfter:-1.2}))});};
+    const ROOK='8/5pk1/6p1/3r4/3P4/4K1P1/5P2/R7 w - - 0 ',END=' left you losing. Both of your blunders came in the endgame. Do one lesson from Endgames, in Discover.';
+    eq('e','a rook ending set up at move 41',take(ROOK+'41','41. Ra7 Rb5 42. d5 Rxd5 43. Ra4 Rb5 0-1'),'42.d5'+END);
+    eq('e','the same from a photo, numbered from 1',take(ROOK+'1','1. Ra7 Rb5 2. d5 Rxd5 3. Ra4 Rb5 0-1'),'2.d5'+END);
+    eq('e','a middlegame from a photo',take('r4rk1/ppp2ppp/2n1bq2/3p4/3P4/2N1PN2/PPQ2PPP/R3K2R w KQ - 0 1','1. O-O Rad8 2. b4 Nxb4 3. Qe2 0-1'),'2.b4 left you losing. Both of your blunders came in the middlegame. Tap the Blunder count below to step through both.');
+    eq('e','a lesson\'s position after 2...Nc6',take('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','3. Bc4 Nf6 4. Ng5 Bc5 5. d3 0-1'),'4.Ng5 left you losing. Both of your blunders came in the opening. Bring your knights and bishops out first, then castle.');}
   // f: the drill's words for the engine's line
   {const g=E.fromFEN('4k3/pp1p4/2n5/1B2P3/8/8/8/4K3 b - - 0 20'),g2=E.makeMove(g,E.findMoveBySAN(g,'d5')),pv=['e5d6','a7a6','b5c6','b7c6','e1e2','e8d7'];
     eq('f','20...d5 21.exd6 en passant wins the pawn; the bishop and the knight are a trade',E.replyWhy(g2,E.uciToMove(g2,'e5d6'),{cp:60,mate:null},0.1,pv),'allows exd6, winning a pawn');
@@ -89,7 +93,7 @@ function unit(){
   // k: what he could have won against what he now loses (RV51 put the loss first whatever the two were worth)
   {const g=E.fromFEN('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19'),G=play(['Bh4','Qh5'],g);const o=(bm)=>({base:36,uc:'w',a:{loss:430,evalBefore:0.6,evalAfter:-3.7,bestMove:E.findMoveBySAN(g,bm)},next:{bestMove:E.findMoveBySAN(G.positions[1],'Qh5')}});
     eq('k','19.Bh4 with 19.Nxg5 on the board, a queen for a knight',say(G,0,'Blunder',o('Nxg5')),'A blunder. Your knight could take their queen: 19.Nxg5.');
-    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: Bishop and queen both aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
+    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: a bishop and a queen now aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
 }
 
 // ── the screen: a review that stops, its words, and what Try again starts from; a set-up game's graph and take; a Black player's old card ───────────────────────────────────
@@ -117,7 +121,7 @@ async function graph(){
     await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(500);const take=await b.page.evaluate(()=>{const m=/Coach.s take\s*([^\n]+)/.exec((document.querySelector('[data-ct="rev-summary"]')||{}).innerText||'');return m?m[1].trim():'';});
     await R.startReview(b);await b.settle(500);const marks=await b.page.evaluate(()=>[...new Set([...document.querySelectorAll('svg [aria-label]')].map(e=>e.getAttribute('aria-label')).filter(x=>/, move \d+ \((?:White|Black)\)$/.test(x)))]);
     L.say(marks.length>0&&marks.some(x=>/^(?:Blunder|Mistake|Miss|Inaccuracy), move 41 \(Black\)$/.test(x))&&marks.every(x=>+/move (\d+)/.exec(x)[1]>=41),T+'the graph names its first mark for 41...Rxd4: '+marks.join('; '),{marks});
-    L.say(/^Most trouble came in the endgame\./.test(take),T+'and Coach\'s take says "'+take.slice(0,90)+'"',{take});
+    L.say(/^41\.\.\.Rxd4 lost a rook for a pawn to 42\.Kxd4\./.test(take),T+'and Coach\'s take says "'+take.slice(0,90)+'"',{take});   /* RE-KEYED RV85: it counts the move from 41 too; it named the endgame, of one slip */
   }catch(e){L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();
 }

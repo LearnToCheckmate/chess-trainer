@@ -1,0 +1,64 @@
+{
+ "job": "the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23--the-screens",
+ "about": "PZ23 (#557, batch 18 B1), THE SCREENS: gate 551's blocks 'screen' and 'daily' in a browser: a Fork puzzle at his phone, 320x568 and sideways, its label's tap and the white bubble, the way to Tactics and back by the page's arrow and the browser's Back, the label's line under the solved line; the Daily puzzle with a stand-in for Lichess. NOT COVERED: a real phone's Back gesture.",
+ "gate": "gates/regress/551-the-solved-line-says-what-you-won.js",
+ "env": {
+  "CT_G551_BLOCKS": "screen,daily"
+ },
+ "checks": [
+  "TC-PZ23[o-z]"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  },
+  {
+   "name": "sideways",
+   "match": "^side: "
+  },
+  {
+   "name": "the Daily puzzle",
+   "match": "^kunal761 daily: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-label-does-nothing",
+   "patch": "breaks/551-the-label-does-nothing.diff",
+   "why": "the label over the puzzle is drawn and a tap on it does nothing, as before",
+   "mustFailIn": [
+    "kunal761",
+    "sideways",
+    "the Daily puzzle"
+   ]
+  },
+  {
+   "name": "back-from-tactics-forgets-the-puzzle",
+   "patch": "breaks/551-back-from-tactics-forgets-the-puzzle.diff",
+   "why": "Tactics opened from a puzzle leads back to the Learn page, and the browser's Back to the Journey",
+   "mustFailIn": [
+    "kunal761",
+    "sideways",
+    "320x568"
+   ]
+  },
+  {
+   "name": "no-line-under-the-solved-line",
+   "patch": "breaks/551-no-line-under-the-solved-line.diff",
+   "why": "after the solve the bubble says what was won and not what the label means",
+   "mustFailIn": [
+    "kunal761",
+    "sideways",
+    "320x568",
+    "the Daily puzzle"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

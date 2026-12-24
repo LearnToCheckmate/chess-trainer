@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..8e3bb4f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17230,3 +17230,3 @@ function AppMain(){
+@@ -18859,3 +18859,3 @@ function AppMain(){
      const warn=lessonWarn?(showHint?'Hints are on, so this try does not count.':'You can use a hint, but then this try does not count.'):'';
--    const parts=look?[sanTx(look.txt)]:demo?[demoPly===0?'Tap the round play button to watch':sanTx(curNote||'')]:[lessonHintTxt?sanTx(lessonHintTxt):'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
-+    const parts=look?[sanTx(look.txt)]:demo?[demoPly===0?'Tap the round play button to watch':sanTx((curNote||'').slice(0,210))]:[lessonHintTxt?sanTx(lessonHintTxt):'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
+-    const parts=look?[look.txt]:demo?[demoPly===0?'Tap the round play button to watch':(curNote||'')]:[lessonHintTxt||'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
++    const parts=look?[look.txt]:demo?[demoPly===0?'Tap the round play button to watch':((curNote||'').slice(0,210))]:[lessonHintTxt||'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
      const line=(mv?mv+(parts[0]?': ':''):'')+parts.filter(Boolean).join(' ');

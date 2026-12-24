@@ -1,5 +1,5 @@
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, the column its pinned counts were measured at, kept since R19), kunal761 (375x761, R19), 320x568 (se) and a 700x1000 window: the grade counts must agree with the moves they name wherever the list is drawn.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, the column its pinned counts were measured at, kept since R19), kunal761 (375x761, R19), 320x568 (se) and a page of 700x1200 (700x1000 until #557 LY37): the grade counts must agree with the moves they name wherever the list is drawn.
 //   VISITS: the short constructed games of its FIX table, each loaded whole and reviewed at pool 3 (ct_book_table 0), at least one with a
 //   book prefix of zero and one above zero; the counts read from the painted badges and the summary.
 //   NEVER VISITS: a full-length real game (his kunal-40 corpus), the single-worker pool (pool 1), a game started from a set-up position,
@@ -146,7 +146,7 @@ const OPENING_LINES=(()=>{
   try{ require(LESSONS_JS); } finally { global.window=prev; }
   const OP=(g.CTLESSONS&&g.CTLESSONS.OPENINGS)||[];
   const out=[];
-  for(const o of OP){ if(o.line)out.push(o.line); if(o.vars)for(const v of o.vars)if(v.line&&!v.noBook/* LS40, batch 18: such a side line is no book */)out.push(v.line); }
+  for(const o of OP){ if(o.line)out.push(o.bookPlies>0?o.line.slice(0,o.bookPlies):o.line/* LS42, batch 18: as the app reads it, a lesson's line can go on past its book */); if(o.vars)for(const v of o.vars)if(v.line&&!v.noBook/* LS40, batch 18: such a side line is no book */)out.push(v.line); }
   return out;
 })();
 
@@ -472,12 +472,13 @@ async function classicRun(acc){
 
 // A7c [#550 helper app A, jobs/grade-ladder-has-five-independent-copies - its last raw-grade painter]: the BOTTOM PLAYER BAR's own small eval
 // graph (svg[data-ct="eval-graph"] inside pbar-bottom; drawn where the review is upright but not the phone streamlined view - a window
-// 600+ wide and taller than wide, here 700x1000) marked Blunder and Brilliant by the RAW grade, so on SCHOLAR its book ply 3...Nf6 (index
+// 600+ wide and taller than wide, here 700x1200: RE-KEYED from 700x1000 at #557 LY37 (B20), which counts as an upright iPad now and has the phone's Review; the bar draws its graph
+// only where a page is 600 or more wide and 1.6 or more times as tall) marked Blunder and Brilliant by the RAW grade, so on SCHOLAR its book ply 3...Nf6 (index
 // 5, raw grade Blunder, badge Book) carried a red Blunder line. It reads effLabel now. The ply of a mark comes off its x (n points over
 // the graph's width, the app's own xs()); a mark is found by its ink (#ec5c4e), not by any hook.
 async function barGraphRun(){
-  const tag='SCHOLAR-700x1000';
-  const b=await L.launch({geo:L.geoKey({w:700,h:1000,safe:'',label:'700x1000'}),name:'rgc-bar-graph',store:{ct_pool:'3'}});
+  const tag='SCHOLAR-700x1200';
+  const b=await L.launch({geo:L.geoKey({w:700,h:1200,safe:'',label:'700x1200'}),name:'rgc-bar-graph',store:{ct_pool:'3'}});
   await openReview(b,FIX.SCHOLAR);
   await b.tapText(/^Start review/,{wait:900}).catch(()=>{});await b.settle(900);
   const g=await b.page.evaluate(()=>{const bar=document.querySelector('[data-ct="pbar-bottom"]');const sv=bar&&bar.querySelector('svg[data-ct="eval-graph"]');if(!sv)return null;

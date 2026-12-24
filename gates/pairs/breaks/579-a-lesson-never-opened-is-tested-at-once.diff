@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 58ba351..b4d4bdf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17160,3 +17160,3 @@
-      way to Mastered (Practice). Opened: the lesson's place on this phone (LS18), a side line's first card (LS37). */
--  const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
-+  const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:false};};
-   const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+@@ -17598,3 +17598,3 @@ function AppMain(){
+   /* LS42: only - the one line that the plan asks for, by its name ('' the lesson's own), where the plan holds the old name of a lesson that is a line now (LIB_FOLDED) */
+-  const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
++  const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:false};};
+   const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);

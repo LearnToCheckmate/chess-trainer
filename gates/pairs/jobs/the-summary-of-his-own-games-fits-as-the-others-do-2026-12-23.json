@@ -43,7 +43,7 @@
   {
    "name": "what-he-found-stands-behind",
    "patch": "breaks/rv69-what-he-found-stands-behind.diff",
-   "why": "what he found is put behind the take on a clean win too, so the two lines open with 'A clean game' and his three brilliant moves are only there after a tap on more",
+   "why": "a game he won no longer opens with his best moment (RV85; before it, with the brilliant moves he found), so the two lines say 'A clean game' or name his slip, and what he did well is nowhere",
    "mustFailIn": [
     "812x375-his-insets",
     "844x390-real-insets",

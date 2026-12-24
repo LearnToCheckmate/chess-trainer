@@ -25,7 +25,8 @@
 //   TC-HM21g the Review More sheet at 320x568 still ends on the screen with nothing to scroll: its rows did not grow by a line (the row that starts a
 //            game there reads "Play vs Computer" in the sheet of two columns, "Play the computer from here" in the sheet of one).
 //   TC-HM21h the Train page's rows add up to the count at its top (the gambits had no row: 0/145 over rows that came to 92).
-//   TC-HM21i the coach's plan: a lesson with a long word in its name keeps clear of the button beside it, which reads Practice where it read Run (320x568).
+//   TC-HM21i the coach's plan: a lesson with a long word in its name keeps clear of the button beside it, which reads Practice where it read Run (320x568), and no word of the name is
+//            broken inside: at his phone, 320x568 and 360x672 (the look of 24 Dec 2026 read 'Scandinavi|an Defense').
 //   TC-HM21l the count box of a puzzle: its number says what it is ('level 600') and stands whole beside the rank at his phone, where the rank's picture
 //            gives way to it when both have no room; at 320x568 the rank stands with its picture and the number has gone, as before.
 //   TC-HM21k zero app errors on every screen walked.
@@ -76,9 +77,10 @@ const TABLE=[
   ['B4-03','Puzzles, the count box: a tick, or the puzzle\'s number and what it is',['?"\u2713 solved":"rating "+'],['?"\u2713":"level "+','?"\u2713 solved":"level "+']],
   ['57-59','The mistakes drill',['Mistakes drill','quiet:"Quiet"'],['Practice your mistakes','Your mistakes','Calm move']],
   ['60-64,66','Review list, whose account and the Add games box',['your mistakes drill','Fetch, paste a PGN','"Paste a PGN"','Chess.com username"','Lichess username"','Getting your game from Chess.com'],['Only your own games go into Practice your mistakes','Not your account: this game stays out of Practice your mistakes','From Chess.com or Lichess','Paste a game','"Username"','Copying a game from Chess.com or Lichess:']],
+  ['-','Your trouble spots and the @name, the site\'s name as Review writes it',['your chess.com name','Add your chess.com or Lichess name'],['your Chess.com name','Add your Chess.com or Lichess name']],
   ['67-71','Review list, messages and the count',['No moves found: paste a PGN','"Could not read any moves."','paste a PGN below','Paste a PGN below','check just now','" loaded"'],['No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3','Could not read any moves there. Copy the whole game and paste it again.','or paste a game below.','Could not look for new games','" games"']],
   ['72-76','Review, the engine and the ratings note',['Stockfish engine','with Stockfish','Stockfish is not loaded','recorded in the game'],['Starting the chess engine','You are offline, so the chess engine could not start.','The chess engine took too long to start.','Review it again in full','The ratings come from the game itself.']],
-  ['77-79','Review, the summary and the key moments',['outright blunders','labelled a mistake','was book or a good move'],['There were a few big mistakes. A few puzzles a day is the quickest way to cut them.','is called a mistake or a blunder','every move was a known opening move or a good one.']],
+  ['77-79','Review, the summary and the key moments',['outright blunders','labelled a mistake','was book or a good move'],['is called a mistake or a blunder','every move was a known opening move or a good one.']],   /* RE-KEYED RV85 (batch 18): row 77's new words, 'There were a few big mistakes. A few puzzles a day ...', left with the old take, which says no puzzle habit any more */
   ['80-84','Review and Play, the More sheets',['Analyze with the engine','Engine line: on','Copy PGN','"Play from here"','ct:"moves-analyze",icon:"analyze",label:"Analyze"'],['Show the engine\u2019s line','Hide the engine\u2019s line','Copy this game','ct:"moves-analyze",icon:"analyze",label:"Review this game"','Play the computer from here','Play vs Computer']],
   ['85,86','Play, after a game against the computer',['Strength now','strength stays'],[' is now ',', a little easier',', a little harder',' stays at ']],
   ['87-90','Play, a drawn game',['Insufficient material','Dead position','dead position','Threefold repetition','Fifty-move rule','fifty-move rule','threefold repetition','insufficient material'],['Too few pieces left to checkmate','Nobody can checkmate any more','Same position three times','50 moves with no capture or pawn move']],
@@ -198,19 +200,22 @@ const play=async()=>{for(const geo of ['kunal761','se']){
       L.say(m.sw<=m.cw+1&&m.sh<=m.ch+1,tag+'TC-HM21f the line is whole in its slot ('+m.sw+' in '+m.cw+' wide, '+m.sh+' in '+m.ch+' tall, white-space '+m.ws+')',m);}
     if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}}};
 const toCoach=async(b)=>{await b.open();await b.settle(1000);await H.fresh(b);await H.tapBtn(b,/^\u{1F393} .* open$/u,1500);};
+const planName=async()=>{
+  for(const geo of ['kunal761','se','w360h672']){const tag=(GEO[geo]||'360x672')+', the plan with the Scandinavian Defense on it: ';let b=null,err='',m=null;   // TC-HM21i
+    try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-plan-'+geo,store:{ct_pool:'3',ct_coachtargets:JSON.stringify(['Scandinavian Defense']),ct_lessonplace:JSON.stringify({'Scandinavian Defense':{}}) /* HM22: as above */}}));await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);
+      m=await b.page.evaluate(()=>{const B=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1),run=B.find(x=>/^Practice$/.test((x.innerText||'').trim()));if(!run)return null;run.scrollIntoView({block:'center'});const row=run.parentElement;
+        const nm=[...row.querySelectorAll('span')].filter(x=>/^Scandinavian Defense$/.test((x.innerText||'').replace(/\s+/g,' ').trim())||/^Scandinavian Defense$/.test((x.textContent||'').trim())).pop();if(!nm)return null;const g=document.createRange();g.selectNodeContents(nm);const q=[...g.getClientRects()].filter(z=>z.width>0.5),r=run.getBoundingClientRect(),w=row.getBoundingClientRect();
+        const t=[...nm.childNodes].find(c=>c.nodeType===3),broken=[];for(const w of (t?t.data:'').matchAll(/\S+/g)){g.setStart(t,w.index);g.setEnd(t,w.index+w[0].length);if(new Set([...g.getClientRects()].filter(z=>z.width>0.5).map(z=>Math.round(z.top))).size!==1)broken.push(w[0]);}
+        return {broken,words:(t?t.data:'').split(/\s+/).length,right:+Math.max(...q.map(z=>z.right)).toFixed(1),lines:new Set(q.map(z=>Math.round(z.top))).size,run:[+r.left.toFixed(1),+r.right.toFixed(1),+r.height.toFixed(1)],row:[+w.left.toFixed(1),+w.right.toFixed(1),+w.height.toFixed(1)]};});}
+    catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
+    L.say(!!m,tag+'TC-HM21i DENOMINATOR the lesson stands on the plan with its button'+(err?' - '+err:''),{err});
+    if(m)L.say(m.right<=m.run[0]+0.5&&m.run[1]<=m.row[1]+0.5&&m.run[2]>=43.5,tag+'TC-HM21i its name ends at '+m.right+', before its button at '+m.run[0]+' ('+m.lines+' lines, the row '+m.row[2]+' tall)',m);
+    if(m)L.say(m.words===2&&!m.broken.length,tag+'TC-HM21i and each of its '+m.words+' words stands whole on one line'+(m.broken.length?', NOT: '+m.broken.join(', '):''),m);
+    if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}};
 const coach=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move','Open it and pick 5 lessons you want to learn.'],[]);
   await walk(geo,'the coach\'s Mastery plan, open',async(b)=>{await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);},['(every line of each played once with no mistakes) to reach the next level','King\u2019s pawn first (1.e4)','Queen\u2019s pawn first (1.d4)','Choose lessons for me (5)'],['Choose lessons for me (5)']);
   await walk(geo,'the coach\'s Mastery plan with a lesson on it',async(b)=>{await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);},['Practice','learned at this level'],['Practice'],{ct_coachtargets:JSON.stringify(['Italian Game']),ct_lessonplace:JSON.stringify({'Italian Game':{}})});   // HM22: opened on this phone before, so its button reads Practice; Learn, on a lesson never opened, is gate 579's
-  {const tag=GEO[geo]+', the plan with the Scandinavian Defense on it: ';let b=null,err='',m=null;   // TC-HM21i
-    try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-plan-'+geo,store:{ct_pool:'3',ct_coachtargets:JSON.stringify(['Scandinavian Defense']),ct_lessonplace:JSON.stringify({'Scandinavian Defense':{}}) /* HM22: as above */}}));await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);
-      m=await b.page.evaluate(()=>{const B=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1),run=B.find(x=>/^Practice$/.test((x.innerText||'').trim()));if(!run)return null;run.scrollIntoView({block:'center'});const row=run.parentElement;
-        const nm=[...row.querySelectorAll('span')].filter(x=>/^Scandinavian Defense$/.test((x.innerText||'').replace(/\s+/g,' ').trim())||/^Scandinavian Defense$/.test((x.textContent||'').trim())).pop();if(!nm)return null;const g=document.createRange();g.selectNodeContents(nm);const q=[...g.getClientRects()].filter(z=>z.width>0.5),r=run.getBoundingClientRect(),w=row.getBoundingClientRect();
-        return {right:+Math.max(...q.map(z=>z.right)).toFixed(1),lines:new Set(q.map(z=>Math.round(z.top))).size,run:[+r.left.toFixed(1),+r.right.toFixed(1),+r.height.toFixed(1)],row:[+w.left.toFixed(1),+w.right.toFixed(1),+w.height.toFixed(1)]};});}
-    catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
-    L.say(!!m,tag+'TC-HM21i DENOMINATOR the lesson stands on the plan with its button'+(err?' - '+err:''),{err});
-    if(m)L.say(m.right<=m.run[0]+0.5&&m.run[1]<=m.row[1]+0.5&&m.run[2]>=43.5,tag+'TC-HM21i its name ends at '+m.right+', before its button at '+m.run[0]+' ('+m.lines+' lines, the row '+m.row[2]+' tall)',m);
-    if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}
   await walk(geo,'Train your openings with a lesson due again',async(b)=>{await toCoach(b);await H.tapBtn(b,/Train your openings/,1200);await b.settle(500);},['1 learned \u00b7 1 to repeat','Time to repeat','1/10 clean runs','Good openings to start with'],['1 learned \u00b7 1 to repeat','Time to repeat','1/10 clean runs','Good openings to start with'],KNOWN);
   {const tag=GEO[geo]+', Train your openings: ';let b=null,err='',m=null;   // TC-HM21h
     try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-train-'+geo,store:{ct_pool:'3'}}));await toCoach(b);await H.tapBtn(b,/Train your openings/,1200);await b.settle(600);
@@ -241,4 +246,4 @@ const side=async()=>{const g='w568h320';
   await walk(g,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move'],[]);
   await walk(g,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture'],['Raised squares & texture']);};
 
-L.run(async()=>{const B={bundle,pages,home,learn,puzzles,drill,review,play,coach,menu,side};for(const k of Object.keys(B))if(on(k))await B[k]();},'559-one-name-for-one-thing-and-words-a-newcomer-knows');
+L.run(async()=>{const B={bundle,pages,home,learn,puzzles,drill,review,play,coach:async()=>{await coach();await planName();},menu,side};for(const k of Object.keys(B))if(on(k))await B[k]();},'559-one-name-for-one-thing-and-words-a-newcomer-knows');

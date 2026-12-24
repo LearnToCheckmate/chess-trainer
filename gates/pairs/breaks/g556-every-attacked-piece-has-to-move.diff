@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 16c36897..40ae5b0d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4272,5 +4272,5 @@ function reviewText0(a,ctx){
+   const _must=(sq)=>{try{const g=ctx.nextPos;if(!g||isInCheck(g.board,Ot))return false;const r=8-(+sq[1]),c=FILES.indexOf(sq[0]);if(!getLegal(g).some(m=>m.fr===r&&m.fc===c))return false;
+     const L1=a.fx&&a.fx.after&&a.fx.after.line,b=(L1&&L1.ucis[0])?uciToMove(g,L1.ucis[0]):(ctx.next&&ctx.next.bestMove)||null;return !!b&&b.fr===r&&b.fc===c;}catch(e){return false;}};
+-  const _d=d.map(x=>{const m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x);return m&&(_XW||!_must(m[2]))?('hits the '+m[1]+' on '+m[2]):x;});
++  const _d=d.map(x=>{const m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x);return m&&_XW?('hits the '+m[1]+' on '+m[2]):x;});
+   let did=uniq(_d.map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V))).slice(0,2);
+   if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V,num))).slice(0,2);

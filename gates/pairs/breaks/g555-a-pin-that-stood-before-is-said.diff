@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b0167467..36e94384 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2450,5 +2450,5 @@ function moveGist(pos,mv){
+               const was=!!f0&&(()=>{const a=pos.board[f0[0]][f0[1]],b=pos.board[r][c];if(!a||!b||a.t!==first.t||b.t!==p.t||a.c!==them||b.c!==them)return false;for(let y=f0[0]+dr,x=f0[1]+dc;y!==r||x!==c;y+=dr,x+=dc)if(pos.board[y][x])return false;
+                 for(let y=f0[0]-dr,x=f0[1]-dc;inB(y,x);y-=dr,x-=dc){const z=pos.board[y][x];if(z)return z.c===me&&(z.t==='q'||z.t===(dr&&dc?'b':'r'));}return false;})();
+-              if(was)break;
++              if(false)break;
+               if(fv>=3){                                     // pinning a pawn is true and pointless
+                 if(p.t==='k'){D.push({r:80,s:'pins the '+PNAME[first.t]+' to the king'});pinned=true;}

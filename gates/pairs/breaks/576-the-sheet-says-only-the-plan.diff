@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7474a7a9..65b8b310 100644
+index f1c5e36..159ff11 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22936,5 +22936,5 @@ function AppMain(){
-             <div style={{fontSize:13,color:'var(--ac2)',fontWeight:700,marginBottom:6}}>{learnLabel.includes(' → ')?"♟ Other ways this can go":"♟ Other ways this can go. Tap a line to watch it through"}</div>
+@@ -24775,3 +24775,3 @@ function AppMain(){
              <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{LIB[openIdx].vars.map((v,vi)=>{const active=learnLabel.endsWith(v.name);const got=lineDays(LIB[openIdx].name+'§'+v.name).length>=1;return(<button key={vi} onClick={()=>{setLessonMore(false);pickVariation(v);}} style={{minHeight:44 /* batch 18 LY31: was 33; drawn 44, as the failure lines under them, for in rows 7 apart an unseen area would run over the next row's */,padding:'8px 13px',borderRadius:18,border:active?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.22)',background:active?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',color:active?'var(--ac2)':'#fff',fontWeight:800,fontSize:13,cursor:'pointer'}}>{got?'✓ ':''}{v.name}</button>);})}</div>
--            {_sideVar&&_sideVar.idea&&(<div data-ct="lesson-sheet-line-idea" style={{fontSize:14,color:'rgba(255,255,255,.9)',lineHeight:1.5,marginTop:9}}>{_sideVar.idea}</div>)}{/* batch 18 LS37: the introduction of the line that is on, the words of its first card, for a second read */}
-+            {_sideVar&&!_sideVar.idea&&(<div data-ct="lesson-sheet-line-idea" style={{fontSize:14,color:'rgba(255,255,255,.9)',lineHeight:1.5,marginTop:9}}>{_sideVar.idea}</div>)}{/* batch 18 LS37: the introduction of the line that is on, the words of its first card, for a second read */}
+-            {_sideVar&&_sideVar.idea&&(<div data-ct="lesson-sheet-line-idea" style={{fontSize:14,color:'rgba(255,255,255,.9)',lineHeight:1.5,marginTop:9}}>{wordTx(_sideVar.idea,{dark:1})}</div>)}{/* batch 18 LS37: the introduction of the line that is on, the words of its first card, for a second read */}
++            {_sideVar&&!_sideVar.idea&&(<div data-ct="lesson-sheet-line-idea" style={{fontSize:14,color:'rgba(255,255,255,.9)',lineHeight:1.5,marginTop:9}}>{wordTx(_sideVar.idea,{dark:1})}</div>)}{/* batch 18 LS37: the introduction of the line that is on, the words of its first card, for a second read */}
            </div>)}
-           {Array.isArray(LIB[openIdx].fails)&&LIB[openIdx].fails.length>0&&(<div data-ct="lesson-sheet-fails" style={{background:'rgba(236,92,78,.10)',border:'1px solid rgba(236,92,78,.35)',borderRadius:12,padding:'9px 11px'}}>{/* LS5: the technique's named failure lines */}

@@ -86,13 +86,13 @@ async function sideways(geo){
   const dc=a.cnt&&c.cnt?Math.max(Math.abs(a.cnt.l-c.cnt.l),Math.abs(a.cnt.w-c.cnt.w)):99;
   L.say(dc<0.5,tag+': TC-R219d the counter itself keeps its box ('+JSON.stringify(a.cnt)+' -> '+JSON.stringify(c.cnt)+')',{a:a.cnt,c:c.cnt});
   const rd=()=>b.page.evaluate(()=>{const g=(k)=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:Math.round(r.top*100)/100,h:Math.round(r.height*100)/100};};
-    return {why:g('rev-why')||g('rev-compact') /* #557 RV42 (take 4): sideways the explanation is in its bubble (opened on a tap) and the band that holds its place is rev-compact - the move and the three best moves; it is what must keep one height */,graph:g('eval-graph'),strip:g('strip-row'),cmp:!!document.querySelector('[data-ct="rev-cmp"]')};});
+    return {why:g('rev-why')||g('rev-compact') /* #557 RV42 (take 4): sideways the explanation is in its bubble (opened on a tap) and the band that holds its place is rev-compact - the move and the three best moves; it is what must keep one height */,graph:g('eval-graph'),strip:g('strip-row')||g('rev-list') /* RE-KEYED [#557 LY40, batch 18 B20; jobs/review-on-ipad-sideways-and-computer-2026-12-23, his A on question 285: the moves are written once]: in a computer's window 600 tall or taller the one line strip is not drawn and the full list stands in its place under the graph, so it is the list's top that must not move there; on a phone held sideways it is the strip, as before */,cmp:!!document.querySelector('[data-ct="rev-cmp"]')};});
   const rows=[];for(const n of [0,1,2,3,4,5,6]){await R.goPly(b,n);await b.settle(400);rows.push({n,...(await rd())});}
   const k=(f)=>[...new Set(rows.map(f))];
   const wh=k(r=>r.why&&r.why.h),gt=k(r=>r.graph&&r.graph.t),st=k(r=>r.strip&&r.strip.t);
   L.note(tag+': comparison strip rendered at plies '+rows.filter(r=>r.cmp).map(r=>r.n).join(',')+' of 0..6');
   L.say(rows.every(r=>r.why)&&wh.length===1,tag+': TC-R219e the explanation box keeps one height at plies 0..6 (heights '+wh.join('/')+')',rows.map(r=>[r.n,r.why&&r.why.h]));
-  L.say(rows.every(r=>r.strip)&&st.length===1&&(gt.length===1),tag+': TC-R219e and the eval graph and the move strip under it do not move (graph tops '+gt.join('/')+', strip tops '+st.join('/')+')',rows);
+  L.say(rows.every(r=>r.strip)&&st.length===1&&(gt.length===1),tag+': TC-R219e and the eval graph and the moves under it (the strip; in a computer\'s window the full list) do not move (graph tops '+gt.join('/')+', tops of the moves '+st.join('/')+')',rows);
   L.say(b.errs.length===0,tag+': TC-R219 zero app errors',b.errs.slice(0,3));await b.close();
 }
 // (C) MOV-05: the sideways lesson in practice - Flip, Hints and Try again keep their place after the first correct move
