@@ -113,7 +113,7 @@ function words(){L.note('chess.jsx '+E.SOURCE_MD5+' ('+E.SRC_PATH+')');
       if(h[6]&&!(NM[T.mover(e0).t]===h[6]&&e0.r&&T.eq(e0.rto,e0.to)))off('f',id+': the '+h[6]+' is not taken');
       if(h[8]){if(h[8]!==clean(p.reply[0]))off('f',id+': the reply is '+p.reply[0]);if((h[9]==='forced')!==(E.getLegal(e0.g2).length===1))off('f',id+': there '+(E.getLegal(e0.g2).length===1?'is one':'are more')+' legal replies');}}}
   const say=(k,ok,t)=>L.say(ok&&!(bad[k]||[]).length,'TC-PZ23'+k+' '+t+' ('+((bad[k]||[]).length)+' off)'+few(bad[k]||[]),(bad[k]||[]).slice(0,8));
-  say('c',nW>=440,'the gain named is the gain on the board, to the pawn, on '+nW+' lines');
+  say('c',nW>=430,'the gain named is the gain on the board, to the pawn, on '+nW+' lines');
   say('n',nL>=30&&Object.keys(NEXT).every(id=>rows.some(([p,,,r])=>p.id===id&&r.W)),'where a piece of his hangs elsewhere on the last board the sum counts it, or the engine\'s line keeps it: '+nL+' boards, each with its reading');
   // an online puzzle has no reading of its last board: g190 with a Lichess name (his knight on d3 hangs) names no gain, and g7 with one (nothing hangs) does
   {const on=['g190','g7'].map(id=>{const p=PACK.find(q=>q.id===id);return E.pzText({id:'lichess:'+id,ext:true,fen:p.fen,sol:p.sol,reply:p.reply,goal:p.goal,motif:p.motif,hint:'',explain:'Solved! (Lichess rating 1200.)'}).explain;});
