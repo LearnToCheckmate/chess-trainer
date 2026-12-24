@@ -7661,14 +7661,18 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tabbar"] button{gap:0!important}',
   ct('tab-label')+'{font-size:14px!important;line-height:16px!important}',
   /* what he reads in a game and in a lesson's folded note */
-  ct('lesson-note-line')+'{font-size:17px!important}',
+  ct('lesson-note-line','play-opening')+'{font-size:17px!important}',
+  U+'[data-ct="moves-panel"] .scroll>div{font-size:17px!important}',
+  /* a game: its row of buttons 4 in from the board's edges, as every row */
+  ct('play-toolbar')+'{padding-left:'+PAD_GUT+'px;padding-right:'+PAD_GUT+'px;box-sizing:border-box}',
   /* a lesson: its bubble as wide as the board's rows, its moves line readable */
   ct('lesson-bubble-move')+'{font-size:20px!important}',
   U+'[data-ct="lesson-moves-line"]>div{font-size:17px!important}',
   /* Review: the buttons 4 in from the board's edges, as every row */
   ct('rev-toolbar')+'{padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important}',
   U+'[data-ct="rev-grade-sheet"] button[data-ct="rev-playout"],'+U+'[data-ct="rev-grade-sheet"] button[data-ct="rev-best"],'+U+'[data-ct="rev-grade-sheet"] button[data-ct="rev-ask-open"]{padding:0 16px!important}',
-  /* the white bubble: its head and its words */
+  /* the white bubble: as wide as the rows; its head and its words */
+  U+'[data-mvb="up"]{left:'+PAD_GUT+'px!important;right:'+PAD_GUT+'px!important}',
   U+'[data-mvb="up"] [data-ct$="-head"]{font-size:20px!important;line-height:26px!important}',
   U+'[data-mvb="up"] .ct-bubscroll{font-size:18px!important;line-height:25px!important}',
 ].join('\n');})();
@@ -18344,7 +18348,7 @@ function AppMain(){
            'none due today', the words Review's card has for the same thing (DR10). */
         const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t));})():[];
         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};
-        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:padUp?('0 0 '+_rh+'px'):('0 1 '+_rh+'px'),minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
+        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:padUp?0 /* LY37: over the card, so the card rests on the board */:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:padUp?('0 0 '+_rh+'px'):('0 1 '+_rh+'px'),minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
           {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:5,overflowX:'auto',overflowY:'hidden',padding:'0 4px',boxSizing:'border-box',scrollbarWidth:'none',...(_pzSayOn?{visibility:'hidden'}:null) /* batch 18 LY26: the bubble stands on the board's edge, where this row is, so the row is not drawn behind it (its chips showed at the bubble's sides); its room stays, and it is back when the bubble closes */}}>
             {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0)].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;return(
               <button key={t} type="button" data-ct="pz-type" data-type={t} data-n={n} aria-pressed={on?'true':'false'} aria-label={_tyL[t]+': '+n+' card'+(n===1?'':'s')} onClick={()=>{if(!on)pickDrillType(t==='all'?null:t);}}
@@ -23051,7 +23055,7 @@ function AppMain(){
       </div>);})()}
 
       {/* ── Learn controls ── */}
-      {mode==='learn'&&(<div style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
+      {mode==='learn'&&(<div style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(padUp?vp.w /* LY37: as wide as every board, so the card and the rows are too */:_npW(boardPx)):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
         {openIdx!==null?(
           (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
             const nav=(on)=>({...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),opacity:on?1:.35,cursor:on?'pointer':'default'});
