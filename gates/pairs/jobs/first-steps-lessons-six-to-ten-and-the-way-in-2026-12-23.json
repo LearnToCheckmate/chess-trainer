@@ -1,9 +1,9 @@
 {
  "job": "first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23",
- "about": "batch 18 #557 B9, LS31 (his pick A on question 277): First steps, lessons 6 to 10 and the way in - the words are the approved ones and what is right comes from the app's move rules; lesson 10 is won against the app's own king, a move that leaves the king no move or gives it the queen says so and is taken back; on a brand new phone Home's card and the Today card's Next open the course, the small line on lesson 1 goes to the first opening and ends the course as Home's next step, after lesson 10 the Italian Game is next; with progress saved Home is the same box by box whatever the course's place (TC-LS31a..w, gate 545). Graded in node, the walk on his phone and at 320x568, the way in on his phone, at 320x568 and on his phone held sideways with its real insets; the gate itself also walks 375x667, 820x1180, 812x375 and 568x320. NOT covered: Home against the tree before the job, box by box (the gate compares Home across the course's places); his look in the gallery set; whether a player who told the welcome that he plays should be offered the course (this seat reads: no).",
+ "about": "batch 18 #557 B9, LS31 (his pick A on question 277): First steps, lessons 6 to 10 and the way in - the words are the approved ones and what is right comes from the app's move rules; lesson 10 is won against the app's own king, a move that leaves the king no move or gives it the queen says so and is taken back; on a brand new phone Home's card and the Today card's Next open the course, the small line on lesson 1 goes to the first opening and ends the course as Home's next step, after lesson 10 the Italian Game is next; with progress saved Home is the same box by box whatever the course's place; a tap on the card before the lessons file is here says Loading the lessons and the course opens by itself when it comes (its words are in lessons.js) (TC-LS31a..x, gate 545). Graded in node, the walk on his phone and at 320x568, the way in on his phone, at 320x568 and on his phone held sideways with its real insets; the gate itself also walks 375x667, 820x1180, 812x375 and 568x320. NOT covered: Home against the tree before the job, box by box (the gate compares Home across the course's places); his look in the gallery set; whether a player who told the welcome that he plays should be offered the course (this seat reads: no).",
  "gate": "gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js",
  "checks": [
-  "^TC-LS31[a-w] "
+  "^TC-LS31[a-x] "
  ],
  "build": "auto",
  "situations": [
@@ -86,6 +86,14 @@
     "node",
     "walk-kunal761",
     "walk-se"
+   ]
+  },
+  {
+   "name": "the-course-does-not-wait-for-its-words",
+   "patch": "breaks/545-the-course-does-not-wait-for-its-words.diff",
+   "why": "the course's words are in lessons.js; opened before that file is here, the page neither asks for it nor says so, and he looks at an empty screen",
+   "mustFailIn": [
+    "wayin-kunal761"
    ]
   }
  ],
