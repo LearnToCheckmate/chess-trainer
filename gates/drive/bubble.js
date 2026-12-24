@@ -25,7 +25,8 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
     for(let e=te&&te.parentElement;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(parseFloat(cs.borderTopWidth)>0&&parseFloat(cs.borderTopLeftRadius)>0){card=e;break;}}
     if(te){const f=firstLine(te);let hit=null;if(f){const h=hitOf(f.left+Math.min(20,f.width/2),f.top+f.height/2);hit=!!h&&(h===te||te.contains(h)||(h.contains(te)&&!(box&&box.contains(h))));}task={...R(te),shown:shown(te),hit,first:f?{l:r1(f.left),t:r1(f.top),r:r1(f.right),b:r1(f.bottom)}:null};}}
   let bub=null;if(box){
-    const tail=[...box.querySelectorAll('*')].find(e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&((q.top>=bq.bottom-0.5&&q.bottom>bq.bottom+0.5)||(q.right<=bq.left+0.5&&q.left<bq.left-0.5));})||null;
+    /* a line of the text that is scrolled out of sight inside the bubble is not its tail (PZ23 at 320x568: the label's line under the solved line) */const outOfSight=(e,q)=>{for(let a=e.parentElement;a&&a!==box;a=a.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(a).overflowY)&&q.top>=a.getBoundingClientRect().bottom-0.5)return true;return false;};
+    const tail=[...box.querySelectorAll('*')].find(e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&!outOfSight(e,q)&&((q.top>=bq.bottom-0.5&&q.bottom>bq.bottom+0.5)||(q.right<=bq.left+0.5&&q.left<bq.left-0.5));})||null;
     const sc=[box,...box.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||null;
     /* CAN ALL OF IT BE READ [batch 18 QA49, the final read's T4: 'whole' was true of any box that scrolls, and the box is found by its scrolling]: the first character of its words with the text at its top,
        and the last with the text really scrolled to its end (then put back where it was), each inside everything that cuts it - the scroller, any clipping box between it and the bubble, the bubble's own edge
