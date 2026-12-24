@@ -3,8 +3,8 @@
 // evidence is from #424/#427 and #434/#435 later rewrote the status-line behaviour harm 3 is about [R35].
 'use strict';
 const L=require('../lib'), R=require('../drive/review');
-const MATE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Jsmiller1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "0-1"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. f3 e5 2. g4 Qh4# 0-1';
-const STALE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.03"]\n[White "Jsmiller1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "1/2-1/2"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. Qxc7 Rah6 5. h4 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2';
+const MATE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Jfiddler1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "0-1"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. f3 e5 2. g4 Qh4# 0-1';
+const STALE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.03"]\n[White "Jfiddler1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "1/2-1/2"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. Qxc7 Rah6 5. h4 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2';
 
 async function arm(b,pgn,kind){
   await R.importPgn(b,pgn,180000);

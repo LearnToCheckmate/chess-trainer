@@ -11,7 +11,7 @@
 // made the mistakes drill's why and verdict read the card's engine lines (drillFx, kept on the card as `fx`). Gate 318 TC-R570l holds the
 // SENTENCES to the recorded engine facts in node, with the card built by hand from the recorded facts; nothing held THE APP to storing the
 // lines on the card it makes, or the drill screen to reading them. This gate does both, through the real producer and the real consumer:
-//  - a review of one of his games (183973696270, the 17.Nd4 / 18.Kd2 game of gates 318 and 319) through a stored chess.com account as the
+//  - a review of one of his games (841217380733, the 17.Nd4 / 18.Kd2 game of gates 318 and 319) through a stored chess.com account as the
 //    WHITE player (wooden_rain) - White's slips are the ones whose card sentences change with the lines (10.Bb5, 14.Qc1, 18.Kd2, 19.Kd1,
 //    25.Nf5 over the recorded facts) - so the app's own capture writes ct_mymistakes;
 //  - each card then seeded alone and solved on the drill screen, and the verdict read off the screen.
@@ -38,7 +38,7 @@ const L=require('../lib');const E=require('../engine-extract');const T=require('
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const GAMES=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
-const PGN=GAMES.find(g=>/183973696270/.test(g));
+const PGN=GAMES.find(g=>/841217380733/.test(g));
 const FACTS=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts;
 const key=(fen)=>fen.split(' ').slice(0,4).join(' ');
 const uci=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
@@ -63,7 +63,7 @@ L.run(async()=>{
     cards=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){return [];}});}catch(e){L.note('capture: '+String(e).slice(0,160));}
   await b.close();
   L.note('cards the review saved: '+cards.length+'  '+JSON.stringify(cards.map(c=>({uci:c.uci,played:c.played,label:c.label,why:c.why,fx:c.fx?{bu:c.fx.bu,bl:(c.fx.bl||[]).join(' '),al:(c.fx.al||[]).join(' '),bm:c.fx.bm,am:c.fx.am}:null}))));
-  L.say(cards.length>=3,'TC-R576a DENOMINATOR the review of 183973696270 as White saved '+cards.length+' card(s) to the mistakes drill (at least 3)');
+  L.say(cards.length>=3,'TC-R576a DENOMINATOR the review of 841217380733 as White saved '+cards.length+' card(s) to the mistakes drill (at least 3)');
   if(!cards.length)return;
   const noFx=cards.filter(c=>!(c.fx&&c.fx.v===1&&c.fx.bu===c.uci&&Array.isArray(c.fx.bl)&&Array.isArray(c.fx.al)&&c.fx.bl[0]===c.uci));
   L.say(noFx.length===0,'TC-R576b every card the review saved keeps its engine lines, best line starting with the card\'s move ('+(cards.length-noFx.length)+' of '+cards.length+')',noFx.map(c=>({played:c.played,uci:c.uci,fx:c.fx||null})));

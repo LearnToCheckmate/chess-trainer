@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21149,7 +21149,6 @@
+   useEffect(()=>{if(!lookOn)return;let dead=false;const t=setTimeout(()=>{lookFind(()=>!dead).catch(()=>{});},1500);return()=>{dead=true;clearTimeout(t);};},[lookOn]);
+   const startLook=async(from)=>{if(lookBusyRef.current)return;lookBusyRef.current=true;const at=lookSpotRef.current,here=()=>lookSpotRef.current===at,say=setTimeout(()=>setLookWait(true),150);try{
+       if(!acctLoadedRef.current)await Promise.race([acctReady(),new Promise(r=>setTimeout(r,800))]);   // the app was just opened: his games are not off the phone's store yet
+-      if(!lookFull())await lookFind(here,true);
+       if(!here())return;   // he has gone elsewhere meanwhile
+       const G=lookGames(),R=new Map(),P=lookList();
+       const make=(x)=>{if(!x.gid)return lookRead(x);try{if(!R.has(x.gid))R.set(x.gid,loadSANs(parsePGN(G.get(x.gid)[1].pgn)));const g=R.get(x.gid);return lookRead({...x,fen:toFEN(g.positions[x.i]).split(' ').slice(0,4).join(' '),mv:_mvUci(g.plies[x.i].move)});}catch(e){return null;}};

@@ -58,9 +58,9 @@ print('chosen floor %d minus %d (train MAE %.2f); held-out n=%d MAE %.2f signed 
 ev(lambda p:agg(*p,F=F,shift=sh),'ALL 388 at the chosen floor %d minus %d'%(F,sh))
 # the job's game
 for r in rows:
-    if '185163502752' in r['link']:
+    if '866310656647' in r['link']:
         for s in 'wb':
-            p=pp(r,s);print('185163502752',s,'shipped %.1f chosen %.1f chess.com %s'%(agg(*p),agg(*p,F=F,shift=sh),r['ccW' if s=='w' else 'ccB']))
+            p=pp(r,s);print('866310656647',s,'shipped %.1f chosen %.1f chess.com %s'%(agg(*p),agg(*p,F=F,shift=sh),r['ccW' if s=='w' else 'ccB']))
 # ordering agreement
 oa=0;on=0
 for r in rows:

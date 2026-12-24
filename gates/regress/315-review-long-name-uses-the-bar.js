@@ -16,7 +16,7 @@
 //           at its smallest step: font 14px, text-overflow ellipsis.
 //  TC-R566c each bar's rating is on its captured-pieces line, uncut, inside the bar and the screen, and clear of the pieces and the +N count.
 //  TC-R566d the bars keep their heights and the board its width and top - the figures of the tree before, read from de6b994922db.
-//  TC-R566e a name that fits is whole at its full step: the bottom bar's short White name ('Jsmiller1112').
+//  TC-R566e a name that fits is whole at its full step: the bottom bar's short White name ('Jfiddler1112').
 //  TC-R566f zero app errors.
 //  TC-R566g [batch 18 B4, Thu 24 Dec 2026: the finished screens laid beside his pictures, and B3's store picture at 360x640] where the bar under the board is a low one (32 at 320x568 and 375x568, 38 at
 //           360x640) two lines reach from edge to edge, and the board cut the top of the name: there the lower player's name, the pieces he took and his rating stand in ONE line, the name's ink inside
@@ -38,7 +38,7 @@ const BEFORE={kunal761:{bt:46,bb:46,w:375,top:225.5},kunal730:{bt:46,bb:46,w:375
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const gr=g&&g.getBoundingClientRect();
   const bar=(k)=>{const e=document.querySelector('[data-ct="pbar-'+k+'"]');if(!e)return null;const br=e.getBoundingClientRect();
-    const nm=[...e.querySelectorAll('span')].find(s=>s.children.length===0&&/Duke|Karl|Jsmiller/.test(s.textContent||''));
+    const nm=[...e.querySelectorAll('span')].find(s=>s.children.length===0&&/Duke|Karl|Jfiddler/.test(s.textContent||''));
     const ra=e.querySelector('[data-ct^="pbar-rating-"]');const tk=e.querySelector('[data-ct^="pbar-taken-"]');
     const rr=ra&&ra.getBoundingClientRect();const tkr=tk&&tk.getBoundingClientRect();
     const others=tk?[...tk.children].filter(c=>c!==ra).map(c=>c.getBoundingClientRect().right):[];

@@ -993,19 +993,19 @@ PASS TC-R194g K1 rule 3: the rook on c1 is left to the CHECKING knight (chk 5), 
 PASS TC-R194g K2 not clearly best (next best +0.4, gap 0.91): not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194g K3 not the engine's first line: not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":2.72,"gapWin":-2.72,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194g K4 taking a piece that is not the checker but leaving nothing the checker can win: chk 0, not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":29.7,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT01 17.Bxh7+ (174386847848) is Brilliant under rule 3: land sac 2, lossWin 4.86  [{"ok":true,"arm":"land","gT":"b","gSq":"h7","sac":2,"lossWin":4.86,"gapWin":-4.86,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT02 19...Bxh3 (184024052818) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"h3","sac":2,"lossWin":0,"gapWin":0.17,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT03 22...Qxc3 (184222697658) is Brilliant under rule 3: land sac 8, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"c3","sac":8,"lossWin":0,"gapWin":3.46,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT04 25.Bxg6 (184267782076) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g6","sac":2,"lossWin":0,"gapWin":14.87,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT05 18...Bxg2 (185958880758) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g2","sac":2,"lossWin":0,"gapWin":16.01,"originPre":2,"hangAge":null,"chk":0}]
-PASS TC-R194h FT06 19.Nf1 (184766858946) is Brilliant under rule 3: hang sac 4, lossWin 3.4  [{"ok":true,"arm":"hang","gT":"r","gSq":"h5","sac":4,"lossWin":3.4,"gapWin":-3.4,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT07 7...Nf6 (185721181566) is Brilliant under rule 3: hang sac 5, lossWin 0  [{"ok":true,"arm":"hang","gT":"r","gSq":"h8","sac":5,"lossWin":0,"gapWin":7.19,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT08 22...Qh3 (184628225358) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"c5","sac":3,"lossWin":0,"gapWin":75.18,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT09 20.Bxa6 (186474370120) is Brilliant under rule 3: land sac 2, lossWin 2.28  [{"ok":true,"arm":"land","gT":"b","gSq":"a6","sac":2,"lossWin":2.28,"gapWin":-2.28,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT10 21.g3 (186474370120) is Brilliant under rule 3: hang sac 2, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a6","sac":2,"lossWin":0,"gapWin":6.47,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT11 29.c6 (186474370120) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a3","sac":3,"lossWin":0,"gapWin":-0.91,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT12 18.Rxe4 (185163502752) is Brilliant under rule 3: land sac 2, lossWin 2.27  [{"ok":true,"arm":"land","gT":"r","gSq":"e4","sac":2,"lossWin":2.27,"gapWin":-2.27,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT13 30...Qf1+ (185163502752) is Brilliant under rule 3: land sac 4, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"f1","sac":4,"lossWin":0,"gapWin":60.52,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT01 17.Bxh7+ (834144112187) is Brilliant under rule 3: land sac 2, lossWin 4.86  [{"ok":true,"arm":"land","gT":"b","gSq":"h7","sac":2,"lossWin":4.86,"gapWin":-4.86,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT02 19...Bxh3 (842181539640) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"h3","sac":2,"lossWin":0,"gapWin":0.17,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT03 22...Qxc3 (848639339156) is Brilliant under rule 3: land sac 8, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"c3","sac":8,"lossWin":0,"gapWin":3.46,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT04 25.Bxg6 (850114747015) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g6","sac":2,"lossWin":0,"gapWin":14.87,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT05 18...Bxg2 (885960125775) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g2","sac":2,"lossWin":0,"gapWin":16.01,"originPre":2,"hangAge":null,"chk":0}]
+PASS TC-R194h FT06 19.Nf1 (859415310523) is Brilliant under rule 3: hang sac 4, lossWin 3.4  [{"ok":true,"arm":"hang","gT":"r","gSq":"h5","sac":4,"lossWin":3.4,"gapWin":-3.4,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT07 7...Nf6 (878854692085) is Brilliant under rule 3: hang sac 5, lossWin 0  [{"ok":true,"arm":"hang","gT":"r","gSq":"h8","sac":5,"lossWin":0,"gapWin":7.19,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT08 22...Qh3 (856766735316) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"c5","sac":3,"lossWin":0,"gapWin":75.18,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT09 20.Bxa6 (898557615294) is Brilliant under rule 3: land sac 2, lossWin 2.28  [{"ok":true,"arm":"land","gT":"b","gSq":"a6","sac":2,"lossWin":2.28,"gapWin":-2.28,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT10 21.g3 (898557615294) is Brilliant under rule 3: hang sac 2, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a6","sac":2,"lossWin":0,"gapWin":6.47,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT11 29.c6 (898557615294) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a3","sac":3,"lossWin":0,"gapWin":-0.91,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT12 18.Rxe4 (866310656647) is Brilliant under rule 3: land sac 2, lossWin 2.27  [{"ok":true,"arm":"land","gT":"r","gSq":"e4","sac":2,"lossWin":2.27,"gapWin":-2.27,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT13 30...Qf1+ (866310656647) is Brilliant under rule 3: land sac 4, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"f1","sac":4,"lossWin":0,"gapWin":60.52,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194h F-ALL 13 of 13 named chess.com Brilliants are Brilliant under rule 3 (13 of 13)
 PASS TC-R194i G1 the review grader, second leave: Brilliant (Brilliant)  [{"ok":true,"arm":"hang","gT":"b","gSq":"c4","sac":3,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":2,"chk":0}]
 PASS TC-R194i G2 the review grader, third leave: stale, not Brilliant (Best, age 3)  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":3,"chk":0}]
@@ -1217,7 +1217,7 @@ PASS TC-R118 375x761: DENOMINATOR the coach sentence was measured at 85 of 85 pl
 PASS TC-R118 375x761: at every ply the sentence's unclamped height fits its box (tightest: ply 23, 50.67 in 51)  [{"over":[],"tightest":{"ply":23,"ch":51,"sh":50.67,"clamp":3,"lh":16.9,"txt":"Fine. It brings a knight out, and backs up White’s pawn on c"}}]
 PASS TC-R118 375x730: DENOMINATOR the coach sentence was measured at 85 of 85 plies of Kunal's game (at least 80)  [{"n":85}]
 PASS TC-R118 375x730: at every ply the sentence's unclamped height fits its box (tightest: ply 23, 50.67 in 51)  [{"over":[],"tightest":{"ply":23,"ch":51,"sh":50.67,"clamp":3,"lh":16.9,"txt":"Fine. It brings a knight out, and backs up White’s pawn on c"}}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/120-coach-sentence-fits-portrait.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/120-coach-sentence-fits-portrait.js
 COVERAGE 120-coach-sentence-fits-portrait geos=kunal761,kunal730 configs=store=ct_pool
 120-coach-sentence-fits-portrait: 5 pass, 0 fail
     120-coach-sentence-fits-portrait: green (5 PASS)
@@ -1232,7 +1232,7 @@ PASS TC-R118 320x568: DENOMINATOR the coach sentence was measured at 85 of 85 pl
 PASS TC-R118 320x568: the sentence is cut at 1 of 85 plies, and at every one the line clamp does the cutting: a clamp is set and the box is no taller than the clamped lines  [{"bad":[],"cutPlies":[42]}]
 PASS TC-R118 761x375 landscape: DENOMINATOR the coach sentence was measured at 85 of 85 plies of Kunal's game (at least 80)  [{"n":85}]
 PASS TC-R118 761x375 landscape: the sentence is cut at 79 of 85 plies, and at every one the line clamp does the cutting: a clamp is set and the box is no taller than the clamped lines  [{"bad":[],"cutPlies":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/121-coach-sentence-clamps-small.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/121-coach-sentence-clamps-small.js
 COVERAGE 121-coach-sentence-clamps-small geos=se,inline:761x375 configs=store=ct_pool
 121-coach-sentence-clamps-small: 5 pass, 0 fail
     121-coach-sentence-clamps-small: green (5 PASS)
@@ -5062,7 +5062,7 @@ PASS TC-R10/S14 #504 refuteTxt renders the multi-ply form with its verdict, byte
 PASS TC-R10/S15 #504 an EMPTY replyLine falls back to replySan rather than printing "If Nxd7, ."  [If Nxd7, Bxe7.]
 PASS TC-R10/S16a #504 the deep-recovery input class EXISTS and is legal - a four-ply pv whose FORCING recovery is the fourth ply - so S16b below is a real reading and not a vacuous one  [{"pv":["Bxe7","Rc8","Bd8","Rxc2+"]}]
 PASS TC-R10/S16b #504 THE RULE LOSES A RECOVERY THAT SITS AT PLY 4: the cap drops it, the trim then pops the two quiet plies, and the line falls back to the single pre-#504 ply. Asserted as the KNOWN LIMIT of the trim rule, not as a success - the comment that claimed the rule "ends on the recovery" was withdrawn on this measurement  [{"got":["Bxe7"],"fullPv":["Bxe7","Rc8","Bd8","Rxc2+"]}]
-PASS TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 184024052818 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list  [{"san":"Rf7","cap":"Qxf7+","pv":["g7f7","a1f1"]}]
+PASS TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 842181539640 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list  [{"san":"Rf7","cap":"Qxf7+","pv":["g7f7","a1f1"]}]
 PASS TC-R10/S23 #504 THE VETO CASE: an EVEN-length forcing pv is trimmed back to the MOVER OWN last forcing ply, so Kunal ply 74 reads ["Kxf7"] and not ["Kxf7","Rf1+"]. Before the parity term this returned two plies and the sentence ended on WHITE checking his king while concluding "and Black is winning"  [{"got":["Kxf7"],"fullPv":["g7f7","a1f1"]}]
 PASS TC-R10/S23b #504 and the rendered sentence for that ply is byte-identical to what the PREVIOUS bundle printed, so the parity fix removes the degradation rather than papering over it  [If Qxf7+, Kxf7 and Black is winning.]
 PASS TC-R10/S24 #504 EVERY non-empty line this gate constructs is ODD in length, which is the mechanical statement of "it ends on the mover own move" - out[0] is always the mover reply, so an odd length is necessary and sufficient. Asserted over the whole constructed population rather than one case, with the population size in the payload so it cannot pass over an empty set  [{"inputs":6,"nonEmpty":6,"odd":6,"lengths":[3,3,1,1,1,1]}]
@@ -5163,10 +5163,10 @@ PASS TC-R10 geo 375x761: nothing the gate reads is cut off at 375 - no element r
 PASS TC-R10 geo 375x761: the independent eval bar agrees in SIGN AND SCALE with the 375x679 column (both >= +2.0 and < 20 on a position White is winning) - two heights, one verdict  [{"at679":"+2.8","at761":"+2.8"}]
 PASS TC-R10 geo 375x761: the play-out still moves a piece within ~4 s at the taller viewport
 PASS TC-R10 geo 375x761: no app error beyond the one allowed engine trap - asserted with the same strength as the 375x679 column  [{"allowed":0,"other":[]}]
-PASS TC-R10b pool 3: the sweep walked Kunal’s whole game (184024052818, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
+PASS TC-R10b pool 3: the sweep walked Kunal’s whole game (842181539640, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
 PASS TC-R10b pool 3: the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress  [{"missing":[],"clauses":0}]
 PASS TC-R10b pool 3: NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on  [{"selfNamed":0,"ofClauses":0,"plies":[]}]
-PASS TC-R10b pool 1: the sweep walked Kunal’s whole game (184024052818, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
+PASS TC-R10b pool 1: the sweep walked Kunal’s whole game (842181539640, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
 PASS TC-R10b pool 1: the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress  [{"missing":[],"clauses":0}]
 PASS TC-R10b pool 1: NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on  [{"selfNamed":0,"ofClauses":0,"plies":[]}]
 PASS TC-R10s se ply 12 PRECONDITION the more sheet opened from the line under the board and carries text lines  [{"open":true,"span":[327,504],"lines":[{"y":349,"ok":true},{"y":369,"ok":true},{"y":396,"ok":true},{"y":416,"ok":true},{"y":436,"ok":true},{"y":456,"ok":true},{"y":483,"ok":true}]}]
@@ -5177,7 +5177,7 @@ PASS TC-R10s kunal761 ply 12 PRECONDITION the more sheet opened from the line un
 PASS TC-R10s kunal761 ply 12 every text line of the open sheet hit-tests to the sheet - nothing sits over it (covered at y none, sheet 540,697)  [{"open":true,"span":[540,697],"lines":[{"y":562,"ok":true},{"y":583,"ok":true},{"y":609,"ok":true},{"y":629,"ok":true},{"y":649,"ok":true},{"y":676,"ok":true}]}]
 PASS TC-R10s kunal761 ply 19 PRECONDITION the more sheet opened from the line under the board and carries text lines  [{"open":true,"span":[561,697],"lines":[{"y":583,"ok":true},{"y":603,"ok":true},{"y":629,"ok":true},{"y":649,"ok":true},{"y":676,"ok":true}]}]
 PASS TC-R10s kunal761 ply 19 every text line of the open sheet hit-tests to the sheet - nothing sits over it (covered at y none, sheet 561,697)  [{"open":true,"span":[561,697],"lines":[{"y":583,"ok":true},{"y":603,"ok":true},{"y":629,"ok":true},{"y":649,"ok":true},{"y":676,"ok":true}]}]
-     inputs observed (8 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/engine-extract.js gates/fonts.conf gates/lib.js gates/regress/21-review-brilliant.js
+     inputs observed (8 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/engine-extract.js gates/fonts.conf gates/lib.js gates/regress/21-review-brilliant.js
 COVERAGE REVIEW-BRILLIANT geos=kunal,kunal730,se,kunal761 configs=store=ct_pool
 REVIEW-BRILLIANT: 112 pass, 0 fail
     21-review-brilliant: green (112 PASS)
@@ -5315,7 +5315,7 @@ PASS TC-R117 at ply 38 NOTHING SHOWN IS REMOVED: every one of 60 samples (100 ms
 PASS TC-R117 PRECONDITION ply 74 of Kunal’s game reached, a Brilliant or Great move (the classes that take a refutation)  [{"atT":"37… Rf7 ! Great ▶ why 74/85"}]
 PASS TC-R117 DENOMINATOR at ply 74 the refutation clause really arrived inside the 6 s watched ("The only good move. If 38.Qxf7, Kxf7.")  [{"last":"The only good move. If 38.Qxf7, Kxf7.","distinct":2}]
 PASS TC-R117 at ply 74 NOTHING SHOWN IS REMOVED: every one of 60 samples (100 ms apart from the landing tap) is a prefix of the next - 2 distinct sentence(s), 0 rewrite(s)  [{"bad":[],"distinct":["The only good move.","The only good move. If 38.Qxf7, Kxf7."]}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/22-engline-recovery.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/22-engline-recovery.js
 COVERAGE ENGLINE-RECOVERY geos=kunal730,se,kunal761,short375,w375h667 configs=store=ct_pool,store=ct_acctgames+ct_accts,store=ct_acctgames+ct_accts+ct_pool,store=ct_mymistakes+ct_pool,store=ct_pool+ct_safe
 ENGLINE-RECOVERY: 113 pass, 0 fail
     22-engline-recovery: green (113 PASS)
@@ -12214,7 +12214,7 @@ PASS D5  the material HANDED OVER is a queen, which is what the sentence ladder 
 PASS D6  so the review still says "You give up the queen" and not "a rook": got "the queen" want "the queen"
 PASS D7  and the two quantities are genuinely different here (net 7 < handed over 9) - which is why one expression could not serve both
 
--- A6. 174540842570 37.Qf6+, a queen trade offered with check (no promotion)
+-- A6. 837883427478 37.Qf6+, a queen trade offered with check (no promotion)
 PASS A6a  37.Qf6+ is present in the fixture (the input class is really here)
 PASS A6b  f6 is EMPTY before 37.Qf6+ - same branch as the promotions above
 PASS A6c  37.Qf6+ is NOT a promotion, so a promotion-only fix could not reach it
@@ -12223,11 +12223,11 @@ PASS A6e  37.Qf6+ net material given up is ONE PAWN (shipped #439 read 9): got 1
 PASS A6f  37.Qf6+ is not a sacrifice at all (isSac=false)
 
 -- B. real sacrifices still fire (GREEN on the shipped source too - that is the point)
-PASS B1a  184024052818 19...Bxh3 is present in the fixture
+PASS B1a  842181539640 19...Bxh3 is present in the fixture
 PASS B1b  Bxh3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B1c  Bxh3: sac is UNCHANGED from the shipped measure: got 2 want 2
 PASS B1d  Bxh3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
-PASS B2a  184222697658 22...Qxc3 is present in the fixture
+PASS B2a  848639339156 22...Qxc3 is present in the fixture
 PASS B2b  Qxc3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B2c  Qxc3: sac is UNCHANGED from the shipped measure: got 8 want 8
 PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
@@ -12235,14 +12235,14 @@ PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positi
 -- B3. the corpus-wide count and identities
 PASS B3a  the corpus is the nine games the answer key covers (got 9)
 PASS B3b  all 697 plies scored (got 697) - the denominator is pinned, not assumed
-     fires on: 184024052818 19...Bxh3 | 184222697658 22...Qxc3
+     fires on: 842181539640 19...Bxh3 | 848639339156 22...Qxc3
 PASS B3c  the gate fires on exactly two moves across the corpus: got 2 want 2
-PASS B3d  one of them is 184024052818 19...Bxh3
-PASS B3e  the other is 184222697658 22...Qxc3
+PASS B3d  one of them is 842181539640 19...Bxh3
+PASS B3e  the other is 848639339156 22...Qxc3
 PASS B3f  37.Qf6+ is NOT among them
 
 68-brilliant-sac-empty-square: 78 pass, 0 fail
-     inputs observed (16 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn claude/agents/bench/pgn/174331795882.pgn claude/agents/bench/pgn/174386847848.pgn claude/agents/bench/pgn/174431023868.pgn claude/agents/bench/pgn/174433078044.pgn claude/agents/bench/pgn/174540842570.pgn claude/agents/bench/pgn/180000436342.pgn claude/agents/bench/pgn/184024052818.pgn claude/agents/bench/pgn/184222697658.pgn claude/agents/bench/pgn/184267782076.pgn gates/engine-extract.js gates/fonts.conf gates/lib.js gates/regress/68-brilliant-sac-empty-square.js
+     inputs observed (16 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn claude/agents/bench/pgn/832583963961.pgn claude/agents/bench/pgn/834144112187.pgn claude/agents/bench/pgn/835112200744.pgn claude/agents/bench/pgn/835337296617.pgn claude/agents/bench/pgn/837883427478.pgn claude/agents/bench/pgn/839246648186.pgn claude/agents/bench/pgn/842181539640.pgn claude/agents/bench/pgn/848639339156.pgn claude/agents/bench/pgn/850114747015.pgn gates/engine-extract.js gates/fonts.conf gates/lib.js gates/regress/68-brilliant-sac-empty-square.js
     68-brilliant-sac-empty-square: green (78 PASS)
 === 69-setup-sheet-live-game ===
      bundle: app.js  md5 e26a2b329de9  stamp #550 - 2026-11-14 18:22 ET  (CT_APP)
@@ -14579,19 +14579,19 @@ PASS TC-R126 F0 PRECONDITION Nf6+ is a fork by moveMotifs
 PASS TC-R126 F1 the fork sentence names both targets: "It forks the king and the queen."  [["king","queen"]]
 PASS TC-R126 F2 a lone check is not a fork: no targets
 PASS TC-R127 G0 DENOMINATOR the fixture holds the thirteen chess.com Brilliants the job names (got 13)
-PASS TC-R127 FT01 174386847848 17.Bxh7+: Brilliant on the app engine (ok=true loss=53 sac=2 arm=land after=-0.53 next=0)
-PASS TC-R127 FT02 184024052818 19...Bxh3: Brilliant on the app engine (ok=true loss=0 sac=2 arm=land after=1.41 next=1.39)
-PASS TC-R127 FT03 184222697658 22...Qxc3: Brilliant on the app engine (ok=true loss=0 sac=8 arm=land after=0.76 next=0.38)
-PASS TC-R127 FT04 184267782076 25.Bxg6: Brilliant on the app engine (ok=true loss=0 sac=2 arm=land after=-0.55 next=-2.29)
-PASS TC-R127 FT05 185958880758 18...Bxg2: Brilliant on the app engine (ok=true loss=0 sac=2 arm=land after=4.43 next=2)
-PASS TC-R127 FT06 184766858946 19.Nf1: Brilliant on the app engine (ok=true loss=37 sac=4 arm=hang after=-0.34 next=0.03)
-PASS TC-R127 FT07 185721181566 7...Nf6: Brilliant on the app engine (ok=true loss=0 sac=5 arm=hang after=1.21 next=0.41)
-PASS TC-R127 FT08 184628225358 22...Qh3: Brilliant on the app engine (ok=true loss=0 sac=3 arm=hang after=99 next=-3.01)
-PASS TC-R127 FT09 186474370120 20.Bxa6: Brilliant on the app engine (ok=true loss=33 sac=2 arm=land after=2.82 next=3.15)
-PASS TC-R127 FT10 186474370120 21.g3: Brilliant on the app engine (ok=true loss=0 sac=2 arm=hang after=2.74 next=1.9)
-PASS TC-R127 FT11 186474370120 29.c6: Brilliant on the app engine (ok=true loss=0 sac=3 arm=hang after=4.75 next=4.95)
-PASS TC-R127 FT12 185163502752 18.Rxe4: Brilliant on the app engine (ok=true loss=25 sac=2 arm=land after=0.46 next=0.71)
-PASS TC-R127 FT13 185163502752 30...Qf1+: Brilliant on the app engine (ok=true loss=0 sac=4 arm=land after=99 next=-1.16)
+PASS TC-R127 FT01 834144112187 17.Bxh7+: Brilliant on the app engine (ok=true loss=53 sac=2 arm=land after=-0.53 next=0)
+PASS TC-R127 FT02 842181539640 19...Bxh3: Brilliant on the app engine (ok=true loss=0 sac=2 arm=land after=1.41 next=1.39)
+PASS TC-R127 FT03 848639339156 22...Qxc3: Brilliant on the app engine (ok=true loss=0 sac=8 arm=land after=0.76 next=0.38)
+PASS TC-R127 FT04 850114747015 25.Bxg6: Brilliant on the app engine (ok=true loss=0 sac=2 arm=land after=-0.55 next=-2.29)
+PASS TC-R127 FT05 885960125775 18...Bxg2: Brilliant on the app engine (ok=true loss=0 sac=2 arm=land after=4.43 next=2)
+PASS TC-R127 FT06 859415310523 19.Nf1: Brilliant on the app engine (ok=true loss=37 sac=4 arm=hang after=-0.34 next=0.03)
+PASS TC-R127 FT07 878854692085 7...Nf6: Brilliant on the app engine (ok=true loss=0 sac=5 arm=hang after=1.21 next=0.41)
+PASS TC-R127 FT08 856766735316 22...Qh3: Brilliant on the app engine (ok=true loss=0 sac=3 arm=hang after=99 next=-3.01)
+PASS TC-R127 FT09 898557615294 20.Bxa6: Brilliant on the app engine (ok=true loss=33 sac=2 arm=land after=2.82 next=3.15)
+PASS TC-R127 FT10 898557615294 21.g3: Brilliant on the app engine (ok=true loss=0 sac=2 arm=hang after=2.74 next=1.9)
+PASS TC-R127 FT11 898557615294 29.c6: Brilliant on the app engine (ok=true loss=0 sac=3 arm=hang after=4.75 next=4.95)
+PASS TC-R127 FT12 866310656647 18.Rxe4: Brilliant on the app engine (ok=true loss=25 sac=2 arm=land after=0.46 next=0.71)
+PASS TC-R127 FT13 866310656647 30...Qf1+: Brilliant on the app engine (ok=true loss=0 sac=4 arm=land after=99 next=-1.16)
 PASS TC-R127 G1 the one rule takes 13 of 13 (pinned 13)
 PASS TC-R127 G2 the rule it replaced takes 2 of the same 13 on the same numbers (pinned 2) - the job's "today it takes 3 of the 11"
 PASS TC-R130 Z1 the app grades by rule 3 since #550 (BRIL_RULE_DEFAULT 3)
@@ -14653,7 +14653,7 @@ PASS TC-R134 B5 no engine best move recorded: nothing is marked (mbril null)
 PASS TC-R135 C0 DENOMINATOR the 3 Nov game and its cached engine output are all there (plies 69, evals 70)
 PASS TC-R135 C1 rule 2 marks exactly one missed brilliant in the game: 23.bxc6>Reb1
 PASS TC-R135 C2 rule 1 marks none in the same game on the same numbers: none
-PASS TC-R135 C3 DENOMINATOR the 173995307022 game and its cached engine output are all there (plies 104, evals 105)
+PASS TC-R135 C3 DENOMINATOR the 807672704861 game and its cached engine output are all there (plies 104, evals 105)
 PASS TC-R135 C4 rule 1 marks exactly 24...Qg4>Qxd6, 46.Rf7+>Rxc4+ (got 24...Qg4>Qxd6, 46.Rf7+>Rxc4+)
 PASS TC-R135 C5 rule 2 marks exactly 24...Qg4>Qxd6, 42.g3>Rxc4+, 43.Kg2>Rxc4+, 44.Kf2>Rxc4+, 46.Rf7+>Rxc4+ (got 24...Qg4>Qxd6, 42.g3>Rxc4+, 43.Kg2>Rxc4+, 44.Kf2>Rxc4+, 46.Rf7+>Rxc4+)
 PASS TC-R137 D2 a grader not asked for the mark (wantMiss absent, which is what the review passes while MISSED_BRIL is off) spends nothing on it and returns none, on the position A1 marks (mbril null)
@@ -14861,31 +14861,31 @@ PASS TC-R157 B1 the book key is the position's, not the move order's: 051p4i1 = 
 PASS TC-R157 B2 that position is a named opening position, and the app finds it by both roads (true, true)
 PASS TC-R157 B3 castling rights are part of the key (kq v KQkq)
 PASS TC-R158 C0 DENOMINATOR all seven answer-key games load whole (85,59,147,65,44,73,97 plies)
-PASS TC-R158 C1 184024052818: the app's Book count is the oracle's (3 v 3)
-PASS TC-R158 C2 184024052818: never more than one ply longer than chess.com's book (3 v 2)
-PASS TC-R158 C6 184024052818: never shorter than the lesson lines alone (3 v 2)
-PASS TC-R158 C1 180000436342: the app's Book count is the oracle's (6 v 6)
-PASS TC-R158 C2 180000436342: never more than one ply longer than chess.com's book (6 v 8)
-PASS TC-R158 C6 180000436342: never shorter than the lesson lines alone (6 v 6)
-PASS TC-R158 C1 174540842570: the app's Book count is the oracle's (4 v 4)
-PASS TC-R158 C2 174540842570: never more than one ply longer than chess.com's book (4 v 4)
-PASS TC-R158 C6 174540842570: never shorter than the lesson lines alone (4 v 0)
-PASS TC-R158 C1 174433078044: the app's Book count is the oracle's (3 v 3)
-PASS TC-R158 C2 174433078044: never more than one ply longer than chess.com's book (3 v 3)
-PASS TC-R158 C6 174433078044: never shorter than the lesson lines alone (3 v 3)
-PASS TC-R158 C1 174431023868: the app's Book count is the oracle's (7 v 7)
-PASS TC-R158 C2 174431023868: never more than one ply longer than chess.com's book (7 v 7)
-PASS TC-R158 C6 174431023868: never shorter than the lesson lines alone (7 v 3)
-PASS TC-R158 C1 174386847848: the app's Book count is the oracle's (2 v 2)
-PASS TC-R158 C2 174386847848: never more than one ply longer than chess.com's book (2 v 8)
-PASS TC-R158 C6 174386847848: never shorter than the lesson lines alone (2 v 1)
-PASS TC-R158 C1 174331795882: the app's Book count is the oracle's (4 v 4)
-PASS TC-R158 C2 174331795882: never more than one ply longer than chess.com's book (4 v 5)
-PASS TC-R158 C6 174331795882: never shorter than the lesson lines alone (4 v 4)
-     184024052818 ours 3 oracle 3 chess.com 2 (lessons alone 2) | 180000436342 ours 6 oracle 6 chess.com 8 (lessons alone 6) | 174540842570 ours 4 oracle 4 chess.com 4 (lessons alone 0) | 174433078044 ours 3 oracle 3 chess.com 3 (lessons alone 3) | 174431023868 ours 7 oracle 7 chess.com 7 (lessons alone 3) | 174386847848 ours 2 oracle 2 chess.com 8 (lessons alone 1) | 174331795882 ours 4 oracle 4 chess.com 5 (lessons alone 4)
-PASS TC-R158 C3 within one ply of chess.com's Book count on 5 of 7 (3 of 7 before); total 29 v 37 (lessons alone 19)  [["184024052818 ours 3 oracle 3 chess.com 2 (lessons alone 2)","180000436342 ours 6 oracle 6 chess.com 8 (lessons alone 6)","174540842570 ours 4 oracle 4 chess.com 4 (lessons alone 0)","174433078044 ours 3 oracle 3 chess.com 3 (lessons alone 3)","174431023868 ours 7 oracle 7 chess.com 7 (lessons alone 3)","174386847848 ours 2 oracle 2 chess.com 8 (lessons alone 1)","174331795882 ours 4 oracle 4 chess.com 5 (lessons alone 4)"]]
-PASS TC-R158 C4 KNOWN RESIDUAL 174386847848 reads 2 against chess.com's 8, as measured when the table was vendored (2): a change here is a change to the table, to be re-measured, not absorbed
-PASS TC-R158 C4 KNOWN RESIDUAL 180000436342 reads 6 against chess.com's 8, as measured when the table was vendored (6): a change here is a change to the table, to be re-measured, not absorbed
+PASS TC-R158 C1 842181539640: the app's Book count is the oracle's (3 v 3)
+PASS TC-R158 C2 842181539640: never more than one ply longer than chess.com's book (3 v 2)
+PASS TC-R158 C6 842181539640: never shorter than the lesson lines alone (3 v 2)
+PASS TC-R158 C1 839246648186: the app's Book count is the oracle's (6 v 6)
+PASS TC-R158 C2 839246648186: never more than one ply longer than chess.com's book (6 v 8)
+PASS TC-R158 C6 839246648186: never shorter than the lesson lines alone (6 v 6)
+PASS TC-R158 C1 837883427478: the app's Book count is the oracle's (4 v 4)
+PASS TC-R158 C2 837883427478: never more than one ply longer than chess.com's book (4 v 4)
+PASS TC-R158 C6 837883427478: never shorter than the lesson lines alone (4 v 0)
+PASS TC-R158 C1 835337296617: the app's Book count is the oracle's (3 v 3)
+PASS TC-R158 C2 835337296617: never more than one ply longer than chess.com's book (3 v 3)
+PASS TC-R158 C6 835337296617: never shorter than the lesson lines alone (3 v 3)
+PASS TC-R158 C1 835112200744: the app's Book count is the oracle's (7 v 7)
+PASS TC-R158 C2 835112200744: never more than one ply longer than chess.com's book (7 v 7)
+PASS TC-R158 C6 835112200744: never shorter than the lesson lines alone (7 v 3)
+PASS TC-R158 C1 834144112187: the app's Book count is the oracle's (2 v 2)
+PASS TC-R158 C2 834144112187: never more than one ply longer than chess.com's book (2 v 8)
+PASS TC-R158 C6 834144112187: never shorter than the lesson lines alone (2 v 1)
+PASS TC-R158 C1 832583963961: the app's Book count is the oracle's (4 v 4)
+PASS TC-R158 C2 832583963961: never more than one ply longer than chess.com's book (4 v 5)
+PASS TC-R158 C6 832583963961: never shorter than the lesson lines alone (4 v 4)
+     842181539640 ours 3 oracle 3 chess.com 2 (lessons alone 2) | 839246648186 ours 6 oracle 6 chess.com 8 (lessons alone 6) | 837883427478 ours 4 oracle 4 chess.com 4 (lessons alone 0) | 835337296617 ours 3 oracle 3 chess.com 3 (lessons alone 3) | 835112200744 ours 7 oracle 7 chess.com 7 (lessons alone 3) | 834144112187 ours 2 oracle 2 chess.com 8 (lessons alone 1) | 832583963961 ours 4 oracle 4 chess.com 5 (lessons alone 4)
+PASS TC-R158 C3 within one ply of chess.com's Book count on 5 of 7 (3 of 7 before); total 29 v 37 (lessons alone 19)  [["842181539640 ours 3 oracle 3 chess.com 2 (lessons alone 2)","839246648186 ours 6 oracle 6 chess.com 8 (lessons alone 6)","837883427478 ours 4 oracle 4 chess.com 4 (lessons alone 0)","835337296617 ours 3 oracle 3 chess.com 3 (lessons alone 3)","835112200744 ours 7 oracle 7 chess.com 7 (lessons alone 3)","834144112187 ours 2 oracle 2 chess.com 8 (lessons alone 1)","832583963961 ours 4 oracle 4 chess.com 5 (lessons alone 4)"]]
+PASS TC-R158 C4 KNOWN RESIDUAL 834144112187 reads 2 against chess.com's 8, as measured when the table was vendored (2): a change here is a change to the table, to be re-measured, not absorbed
+PASS TC-R158 C4 KNOWN RESIDUAL 839246648186 reads 6 against chess.com's 8, as measured when the table was vendored (6): a change here is a change to the table, to be re-measured, not absorbed
 PASS TC-R158 C7 PRECONDITION on the lessons' Evans Gambit line the lesson prefix (19) is longer than the table's reading (14)
 PASS TC-R158 C8 there the Book count keeps the lesson line's 19 plies, not the table's 14 (got 19)
 PASS TC-R158 C5 the 1.b3 game, which no lesson line starts: 0 Book plies on the lessons alone, 4 with the table, chess.com 4
@@ -14902,13 +14902,13 @@ PASS TC-R160 E3 with the table off (ct_book_table=0) the count is the lesson lin
 PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
      text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
      NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
-PASS TC-R161 F0 PRECONDITION the review of 174540842570 reaches its summary
+PASS TC-R161 F0 PRECONDITION the review of 837883427478 reaches its summary
 PASS TC-R161 F1 the summary paints Book 2 for White and 2 for Black on the 1.b3 game with ct_book_table=1, chess.com's own count (painted [2,2]; 0 and 0 before)
 PASS TC-R161 F2 zero app errors  [[]]
 PASS TC-R160 G1 on a fresh store the menu's New features section shows Opening book table ON (no key stored: the default)  [{"t":"Opening book table more of your opening counts as Book, as on chess.com ON","x":187.5,"y":380.5625,"key":null}]
 PASS TC-R160 G2 a tap turns it OFF: ct_book_table is written 0 and, after the reload, the row reads OFF  [{"t":"Opening book table more of your opening counts as Book, as on chess.com OFF","x":187.5,"y":380.5625,"key":"0"}]
 PASS TC-R160 G3 a second tap turns it back ON (written 1)  [{"t":"Opening book table more of your opening counts as Book, as on chess.com ON","x":187.5,"y":380.5625,"key":"1"}]
-     inputs observed (22 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn/174331795882.pgn claude/agents/bench/pgn/174386847848.pgn claude/agents/bench/pgn/174431023868.pgn claude/agents/bench/pgn/174433078044.pgn claude/agents/bench/pgn/174540842570.pgn claude/agents/bench/pgn/180000436342.pgn claude/agents/bench/pgn/184024052818.pgn gates/drive/menu.js gates/engine-extract.js gates/fonts.conf gates/lib.js gates/opening-book/a.tsv gates/opening-book/answerkey-book.json gates/opening-book/b.tsv gates/opening-book/build.js gates/opening-book/c.tsv gates/opening-book/d.tsv gates/opening-book/e.tsv gates/regress/87-opening-book.js lessons.js
+     inputs observed (22 repository files read through fs or require): app.js chess.jsx claude/agents/bench/pgn/832583963961.pgn claude/agents/bench/pgn/834144112187.pgn claude/agents/bench/pgn/835112200744.pgn claude/agents/bench/pgn/835337296617.pgn claude/agents/bench/pgn/837883427478.pgn claude/agents/bench/pgn/839246648186.pgn claude/agents/bench/pgn/842181539640.pgn gates/drive/menu.js gates/engine-extract.js gates/fonts.conf gates/lib.js gates/opening-book/a.tsv gates/opening-book/answerkey-book.json gates/opening-book/b.tsv gates/opening-book/build.js gates/opening-book/c.tsv gates/opening-book/d.tsv gates/opening-book/e.tsv gates/regress/87-opening-book.js lessons.js
 COVERAGE 87-opening-book geos=kunal761 configs=store=ct_book_table+ct_pool,default
 87-opening-book: 50 pass, 0 fail
     87-opening-book: green (50 PASS)
@@ -14943,7 +14943,7 @@ PASS TC-R173 C5  rule 1: primary motifs his brilliants span: got 4 want 4
 PASS TC-R173 C6  rule 2 (the one rule, off by default): his own brilliants: got 81 want 81
 PASS TC-R173 C7  rule 2: primary motifs: got 6 want 6
 PASS TC-R173 C8  rule 2: greek-gift share, percent (45 under rule 1): got 17 want 17
-PASS TC-R173 C9  his named bishop-on-the-king moves are each tagged greek-gift (174086914134 5...Bxf2+, 185887758904 6...Bxf2+, 184024052818 19...Bxh3, 184924183572 18.Bxh6, 185951559686 16.Bxh6): got 5 want 5
+PASS TC-R173 C9  his named bishop-on-the-king moves are each tagged greek-gift (816573499555 5...Bxf2+, 883527621189 6...Bxf2+, 842181539640 19...Bxh3, 862896128125 18.Bxh6, 885464545400 16.Bxh6): got 5 want 5
      rule 1: greek-gift 9, sacrifice 5, exchange-sac 4, quiet-sac 2 | rule 2: quiet-sac 36, sacrifice 19, greek-gift 14, exchange-sac 6, queen-sac 3, fork 3
      inputs observed (7 repository files read through fs or require): chess.jsx gates/engine-extract.js gates/fixtures/brilliancy-motif-sample.json gates/fonts.conf gates/lib.js gates/measure-brilliancy-motifs.js gates/regress/89-brilliancy-motifs.js
 COVERAGE 89-brilliancy-motifs geos=- configs=-

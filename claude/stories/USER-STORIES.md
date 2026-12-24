@@ -210,7 +210,7 @@ work, and I can watch that line on the board.
   Bxb5+ ...") and the next-best comparison (#357, #365). (TC-R10)
 - The "why" / play-out button (rev-playout) exists on Brilliant, Great, Best and Excellent moves and animates
   the line on the board without a console error (#354, #356). (TC-R10)
-- The next-best comparison never names the move I actually played as its own alternative. Kunal found the review telling him "Bxh3 was as good on paper, but nothing like as forcing" about the Bxh3 he had just played (#420): whenever the played move is the engine's second choice, the runner-up IS the played move. This holds on every ply of the Opera Game (TC-R10), and on every ply of Kunal's own game 184024052818, where the played move is the runner-up at 19...Bxh3, 24.c4 and 41...Qh3+, at both worker-pool sizes (TC-R10b, added at #545).
+- The next-best comparison never names the move I actually played as its own alternative. Kunal found the review telling him "Bxh3 was as good on paper, but nothing like as forcing" about the Bxh3 he had just played (#420): whenever the played move is the engine's second choice, the runner-up IS the played move. This holds on every ply of the Opera Game (TC-R10), and on every ply of Kunal's own game 842181539640, where the played move is the runner-up at 19...Bxh3, 24.c4 and 41...Qh3+, at both worker-pool sizes (TC-R10b, added at #545).
 
 - THE LINE RUNS TO MY OWN RECOVERY (#547, item (63), landing #512's work from claude/cool-noether-9p0hf1). Where the
   engine's line has a forcing continuation of the player who moved, the reason shows up to three of its plies and
@@ -1275,15 +1275,15 @@ worked, so that the one grade the app gives out most sparingly still means somet
    `2r4k/1P6/8/8/8/8/8/K7 w` - so a beginner who queened a pawn and lost it was congratulated for a brilliant
    nine-pawn queen sacrifice. Queening a pawn and losing it gives up A PAWN; the app now reads `sac=1`.
 2. **And it is not a rule about promotions.** The same expression, with no promotion anywhere, scored
-   `174540842570 37.Qf6+` at `sac=9 ok=true` - a queen trade offered with check, in a game chess.com records
+   `837883427478 37.Qf6+` at `sac=9 ok=true` - a queen trade offered with check, in a game chess.com records
    zero Brilliants in. Promotions and that queen check are ONE defect, so the app decides this by asking
    whether the landing square was empty, not by asking whether a pawn was promoted. A fix that special-cased
    promotions would have left the queen check exactly as it was.
 3. **And en passant is a capture.** Its landing square is empty, so a rule written only around "was the square
    empty" routes it to the wrong arm. A pawn taking a pawn en passant gives up nothing and must read `sac=0`.
 4. **And a real sacrifice is still a real sacrifice.** The two moves this project agrees with chess.com about
-   must be untouched: `184024052818 19...Bxh3` (the one Kunal found by hand at #420) still reads `sac=2` and
-   `184222697658 22...Qxc3` still reads `sac=8`, both still Brilliant. Clause 1 could be satisfied by a measure
+   must be untouched: `842181539640 19...Bxh3` (the one Kunal found by hand at #420) still reads `sac=2` and
+   `848639339156 22...Qxc3` still reads `sac=8`, both still Brilliant. Clause 1 could be satisfied by a measure
    that returned 0 for everything, and clause 4 is what stops that: over all 697 plies of the nine-game answer
    key corpus the gate fires on EXACTLY those two, where #439 fired on three.
 
@@ -3728,7 +3728,7 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 - I cannot answer without looking. The two buttons look the same, four to six moves of every ten are fine and look like slips, and no two rounds have the same order of answers. (TC-DR18g, TC-DR18q)
 - Then the board shows why with one arrow and one sentence, and the sentence is true on the board: "The knight on g5 takes the pawn on f7 and hits the queen on d8 and the rook on h8 at once." "If the bishop takes the pawn on a6, your pawn on b7 takes the bishop." Where no such sentence is true I am not asked. (TC-DR18b, TC-DR18c, TC-DR18d, TC-DR18r)
 - After a right "Yes, a slip" I play the move that makes use of it. A wrong move goes back with its reason, and Show me plays it for me; either way the look comes back. (TC-DR18s)
-- The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. With no reviewed game sixty-four ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
+- The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. A round holds as many of my own as the other rules allow, from the first round on; a ready one takes only a place that is left, and the row says "Reading your games" where that takes longer than a moment. With no reviewed game sixty-four ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
 - The ones I missed come back in the very next round, and a round counts as one of the day's puzzles. (TC-DR18g, TC-DR18u)
 - The board keeps its place and its full size from the first look to the last. (TC-DR18q, TC-DR18t)
 ### US-R423 Wins that got away are counted from my own games
@@ -3751,7 +3751,7 @@ As a player who had the game in hand and did not win it, I play it on from one s
 - I can leave and come back, on my other phone too: it goes on at the first one I have not won. A set I began while my games were still being read fills up to ten. (TC-DR16f, TC-DR16t)
 - A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
 - The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
-- With no engine to answer, my move goes back and the bubble says so. (TC-DR16v)
+- Hint and Show answer from the first second on, also while the engine is still busy with the board. With no engine to answer, my move goes back and the bubble says so. (TC-DR16v, TC-DR16y)
 ### US-R426 My level endings are played again
 *Added in batch 18 (#557, builder seats B22, the count and the card, and B23, the practice), jobs/level-endings-are-played-again-2026-12-24 (DR19), the picture on question 317, his yes at 12:53pm ET on 24 Dec 2026: as drawn. The screen it is played on is US-R424's.*
 As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
@@ -3829,8 +3829,8 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 ### US-R430 In your head: I follow moves I do not see and play the next one
 *Added in batch 18 (#557, builder seat B28), jobs/see-the-board-in-your-head-2026-12-24 (PZ26), from question 313 with its picture and Kunal's answer of 12:07pm ET, 24 Dec 2026: "yes, as drawn". Seeing two moves ahead is what most games turn on, and nothing in the app trained it.*
 As a player who can solve puzzles on a board, I learn to see the board when the pieces have moved in my head only.
-- A row "In your head" stands on the Puzzles page, under the tiles, once I have solved twenty puzzles. Until then I do not see it. (TC-PZ26l)
-- The board stands still. The white bubble says the moves in words, one a line - "White: rook e1 to e8, check", "Black: rook f7 to f8" - and asks: "Now play the mate." The board keeps its full size and the bubble never covers it. (TC-PZ26b, TC-PZ26m, TC-PZ26n, TC-PZ26o)
+- A row "In your head", with "Follow moves you do not see" under it, stands on the Puzzles page, under the tiles, once I have solved twenty puzzles. Until then I do not see it. (TC-PZ26l)
+- The board stands still. The white bubble says the moves in words, one a line - "White: rook e1 to e8, check", "Black: rook f7 to f8" - and asks: "Now play the mate." The board keeps its full size, the bubble never covers it, and nothing of a board I had open before stands on the page. (TC-PZ26b, TC-PZ26m, TC-PZ26n, TC-PZ26o, TC-PZ26x)
 - I tap the square the piece stands on now, also where the board shows nothing, and then the square it goes to. Both are framed, and nothing on the board changes until I have answered. (TC-PZ26p)
 - When I am right the moves run on the board and one line says why it works: "The rook on f8 cannot be taken and the king has no square." (TC-PZ26d, TC-PZ26q)
 - When I am wrong the bubble names the square I have wrong and what stands there now - "Nothing stands on e1 now: your rook went to e8." - and the moves stay where I can read them. Every such sentence is true of the board I should have in my head. (TC-PZ26e, TC-PZ26f, TC-PZ26g, TC-PZ26h, TC-PZ26r)
@@ -4297,7 +4297,7 @@ As a player reviewing one of my long games, the review reaches its summary even 
 - The check holds one engine search silent for longer than the app's limit, and the review still reaches its summary. (TC-R448)
 - A search that is silent but still answering is waited for, not searched again. (TC-R449)
 - An engine that answers nothing is still given up on at the limit. (TC-R450)
-- His long endgame game (chess.com 174055211202, 103 plies) is reviewed with a bounded amount of engine work: every review worker has the 64 MB table his q10 answer B chose, the whole game costs at most 240 M nodes and its costliest position at most 81 M. Added #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); the time is reported, the work is what is checked. (TC-R535)
+- His long endgame game (chess.com 815423510804, 103 plies) is reviewed with a bounded amount of engine work: every review worker has the 64 MB table his q10 answer B chose, the whole game costs at most 240 M nodes and its costliest position at most 81 M. Added #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); the time is reported, the work is what is checked. (TC-R535)
 ### US-R254 Starting a new review while another is open never shrinks the board on the way
 *Added #553 B1, jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25 (re-titled: Review's analysis-wait flash at the board floor). Amber: flags/amber-553-review-fit-loop-off-while-analysing.*
 As a player who reviews a game and then starts another analysis, the waiting screen shows its board at its own size and the review's board comes in at its own size; no frame in between paints a board smaller than the waiting screen's, however the new analysis was started.

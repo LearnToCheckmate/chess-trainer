@@ -9,7 +9,7 @@
 // chips keep their size; an icon-only gear on the Review list (44pt target, accessible name 'Manage accounts') opens an Accounts sheet
 // listing each account with its game count, a Remove at least 44 tall, and Done; Remove asks 'Remove <user> and its N games?' with
 // Keep and Remove and says it is removed on his other devices too, and only Remove deletes.
-// WHAT IT ASSERTS, at kunal761, 320x568 and 390x844, two seeded accounts (jsmiller1112 with 3 games, kunal2023 with 5). Controls are found
+// WHAT IT ASSERTS, at kunal761, 320x568 and 390x844, two seeded accounts (jfiddler1112 with 3 games, kunal2023 with 5). Controls are found
 // by WHAT THEY SAY (aria-label, role, text), and a chip by the mine toggle it already carried, so the tree before reddens for the
 // defect and not for a missing hook:
 //  a  no control labelled 'Remove ...' is on screen with the sheet closed, and nothing in a chip is a button but its mine toggle;
@@ -19,14 +19,14 @@
 //     when it is hidden;
 //  d  the gear opens a dialog 'Accounts' listing both accounts by name with their game counts as the store holds them ('3 games',
 //     '5 games'), each with a Remove at least 44 tall, and a Done;
-//  e  Remove asks 'Remove jsmiller1112 and its 3 games?', says other devices, offers Keep and Remove (each at least 44 tall), and has
+//  e  Remove asks 'Remove jfiddler1112 and its 3 games?', says other devices, offers Keep and Remove (each at least 44 tall), and has
 //     deleted nothing yet;
 //  f  Keep deletes nothing: the account is still listed, on ct_accts and its 3 games in the store;
 //  g  Remove deletes: off ct_accts, no games in the store, gone from the sheet and the chips, and kunal2023 untouched with its 5;
 //  h  Done closes the sheet; Escape closes it too.
 // KNOW ITS LIMIT: headless Chromium; the board is not on this screen and is not read. The other-device removal is the existing SYN-04
 // tombstone (acctForget's syncMark), not re-tested here; the sentence saying so is.
-// CONTROL-RECORD: 9ef6c6f0 2026-12-02 total=79 red=66 scope=trial:c1fafe63e407 how=#554 B2 AUD-R11, on the merge of lead 6464ef4c: the tree before (6464ef4c's chess.jsx: the x on every chip, no gear, no sheet) - TC-R570a (Remove jsmiller1112 and Remove kunal2023 on screen, a second button in each chip) and every c..h line red at kunal761, 320x568 and 390x844; b and the chip denominator green; the fix 79/0 on trial 2b7c21a3137e
+// CONTROL-RECORD: 9ef6c6f0 2026-12-02 total=79 red=66 scope=trial:c1fafe63e407 how=#554 B2 AUD-R11, on the merge of lead 6464ef4c: the tree before (6464ef4c's chess.jsx: the x on every chip, no gear, no sheet) - TC-R570a (Remove jfiddler1112 and Remove kunal2023 on screen, a second button in each chip) and every c..h line red at kunal761, 320x568 and 390x844; b and the chip denominator green; the fix 79/0 on trial 2b7c21a3137e
 // CONTROL-RECORD: 9ef6c6f0 2026-12-02 total=79 red=24 scope=trial:6d5d538e1c9c how=#554 B2 AUD-R11 break, on the merge: the sheet's Remove calls acctForget at once (no question) - TC-R570e x4, f, g x3 red at all three sizes
 // CONTROL-RECORD: 9ef6c6f0 2026-12-02 total=79 red=1 scope=trial:ea7c59b555a7 how=#554 B2 AUD-R11 break, on the merge: ct-hit44 taken off the gear - TC-R570c at 320x568 (drawn 44x36, 7 of 9 points; at 44 tall elsewhere the drawing is the target)
 const L=require('../lib');
@@ -34,7 +34,7 @@ const GEOS=(process.env.CT_G311_GEOS||'kunal761,se,390').split(',');
 const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0';
 const pg=(w,b)=>['[Event "Live Chess"]','[Site "Chess.com"]','[Date "2026.09.01"]','[White "'+w+'"]','[Black "'+b+'"]','[Result "1-0"]','[TimeControl "180"]',''].join('\n')+MOVES+'\n';
 const rows=(a,n,d0)=>Array.from({length:n},(_,i)=>({src:'cc',acct:a,white:a,black:'opp'+i,wr:'win',tc:'blitz',date:d0+i*1000,pgn:pg(a,'opp'+i)}));
-const U1='jsmiller1112',U2='kunal2023',ID1='cc:'+U1,ID2='cc:'+U2,N1=3,N2=5;
+const U1='jfiddler1112',U2='kunal2023',ID1='cc:'+U1,ID2='cc:'+U2,N1=3,N2=5;
 const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[ID1,ID2],ct_acctgames:{[ID1]:rows(U1,N1,1757000001000),[ID2]:rows(U2,N2,1757100001000)},ct_acctasked:{[ID1]:1,[ID2]:1}};
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';
