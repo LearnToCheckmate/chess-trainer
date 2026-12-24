@@ -390,3 +390,5 @@
 511	510	raise	2026-12-24	557	build__1797783639411	PZ22: gate 550 (a wrong move in a puzzle gets its true reason)	-	7840ad9fa6e1
 512	511	raise	2026-12-24	557	build__1797783639411	LY40: gate 594 (Review on the iPad sideways and the computer)	-	36be7d1713d9
 513	512	raise	2026-12-24	557	build__1797783639411	LS43: gate 560 (tap a chess word to see what it means)	-	c2ce4fc68d97
+514	513	raise	2026-12-24	557	build__1797783639411	RV82: gate 556 (the reason for a good move says what it does)	-	e3cc54327377
+515	514	raise	2026-12-24	557	build__1797783639411	LS42: gate 590 (seven lessons go deeper and fourteen are a line of their parent)	-	7d6a8f827dd1

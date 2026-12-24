@@ -71,7 +71,8 @@ const APP=(()=>{try{const a=SRC.indexOf('const LIB_RENAMED='),b=SRC.indexOf('con
   const M=new Function('LIB',SRC.slice(a,b)+';return {migLearnProg,migTrain,migSlate,LIB_RENAMED};')(LIB),G=new Function('LIB',SRC.slice(g0,g1)+';return {libGroups};')(LIB);return {...M,...G};}catch(e){return {err:String(e&&e.message||e)};}})();
 const KEPT=[['Fishing Pole Trap',null],['Nakhmanson Gambit',null],['Halloween Gambit','Critical (5...Ng6 6.e5)'],['Rousseau Gambit','Popular mistake (4.Nc3)']];
 // the places the lessons had in the library before this job (LIB indexes, which ct_lastlesson stores): four pins, the last lesson's among them, and the count
-const PLACE=[["Swallow's Tail Mate",148],['Queen Mate: the Box Method',165],['Nakhmanson Gambit',161],['Fishing Pole Trap',47]],WERE=166;
+// LS42 (#557, batch 18, B9): fourteen lessons are a line of another now, so the numbers after them are lower (148, 165, 161 and 166 before); the app moves a stored number once (LIB_IDX_557, gate 590)
+const PLACE=[["Swallow's Tail Mate",135],['Queen Mate: the Box Method',151],['Nakhmanson Gambit',147],['Fishing Pole Trap',47]],WERE=152;
 // ── TC-LS36-07 and 08: THE ENGINE'S READINGS. Nothing is searched here: the fixture holds the app's own engine (stockfish-18-lite-single, one thread) at depth 18 for every position of the seven lessons'
 // lines, by its FEN, in hundredths of a pawn from White's side, and for the few other positions the words speak of. A line whose moves change has a position without a reading, which is a red line: read it again.
 const FXF=process.env.CT_LS36_FX||path.join(__dirname,'..','fixtures','563-engine-depth-18.json');

@@ -2049,7 +2049,7 @@ As a player with a Mastery plan, I tap Practice beside a lesson and practise it 
 As a player learning an opening, what the note says is what I see on the board.
 - A pin is a pin: behind the man stands his king, his queen or a dearer man, with nothing between. With his own pawn right behind him the note says hit, or pressure. (TC-LS28-02)
 - A fork hits two men, a hit hits, a guard guards, and a man named on a square stands there. (TC-LS28-03, TC-LS28-04, TC-LS28-05)
-- An open file has none of my pawns on it, and pawns up or down, the bishop pair and "developed" are counted right. (TC-LS28-06, TC-LS28-07)
+- An open file has no pawn on it and a half-open one pawns of the other side only, and pawns up or down, the bishop pair and "developed" are counted right. *(LS43: an "open" file could hold the other side's pawn till a tap on the word said that it has none.)* (TC-LS28-06, TC-LS28-07)
 - A move named in a note can be played there, with its right number; "forced" and "symmetrical" are true. (TC-LS28-08, TC-LS28-09)
 - The first card and the plans keep to the same boards. (TC-LS28-10)
 ### US-R377 The words the second audit found untrue in the lesson notes are corrected
@@ -2059,7 +2059,7 @@ As a player learning an opening, a note does not tell me what the board beside i
 - A card that names a price in pawns, or an open or half-open file, has it right at the end of its own line. (TC-LS35-03, TC-LS35-04)
 - A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
 - A piece's move is written without a hyphen. (TC-LS35-07)
-- None of the 80 places the audit found untrue carries the words it quoted; the six that stand are named with their ruling: five by the job's own, and the Englund card's "Black's ICBM", which is my own joke and no claim about the board. (TC-LS35-08)
+- None of the 81 places the audit found untrue carries the words it quoted; the five that stand are named with their ruling: four by the job's own, and the Englund card's "Black's ICBM", which is my own joke and no claim about the board. (TC-LS35-08)
 - At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
 - No note is longer than it was, and the moves of the lessons are the same.
 ### US-R378 Five gambit lessons teach the right move and tell me the true score
@@ -2082,6 +2082,15 @@ As a player who has learned one opening, I find a simple, sound lesson for the r
 - Every move I am taught is the engine's best or within half a pawn of it, and where a card says who stands better the engine agrees. (TC-LS41h, TC-LS41i)
 - None of the six only repeats another lesson. (TC-LS41f)
 - I can watch each one and practice it: the taught move is taken and another is refused. (TC-LS41o, TC-LS41p)
+### US-R405 No lesson only repeats another, and nothing I learned is lost
+*Added in batch 18 (#557, builder seat B9), jobs/six-known-lessons-go-deeper-and-the-rest-fold-in-2026-12-23 (LS42). His answer A on question 286, 23 Dec 2026, part 3 of its picture; the second app audit's finding B2-14 and its recheck. 21 lessons played only moves that another lesson plays. The lead settled two of them on 24 Dec 2026: the Falkbeer Counter-Gambit, Black's only answer to the King's Gambit, stays and goes deeper as a seventh, and Ruy Lopez: Closed went into White's own Ruy López. Every reading is in claude/agents/LS42-557.md.*
+As a player who opens a new lesson, I get moves I do not know yet, and what I learned before is still mine.
+- The Najdorf, the Dragon, the Berlin, the Exchange Ruy López, the French Advance, the Two Knights and the Falkbeer go four to six moves past the point where the other lesson stops, each with a plan from there. (TC-LS42)
+- No lesson's moves are all in one other lesson: fourteen lessons are a side line, or the main line, of the lesson that already had them. The library has 159 lessons: 88 openings, 49 gambits, 22 endgames, and every page, tile and "Lesson N of M" counts them. (TC-LS42)
+- The clean runs I had on any of the 21 are there: under the lesson's own name, or on the line it is now, together with the runs I had on that line. So are the trainer's marks, my place in the lesson, Home's Continue and my coach's plan, on this phone and through my account from an older one. (TC-LS42)
+- I type the old name in the list's filter and find it: the lesson's row says which of its lines it is, and opens the lesson on that line. (TC-LS42)
+- Every move I am taught is the engine's best or within half a pawn of it, and what a note says is what the board shows. One move is a real gift, the Falkbeer's 3...e4, which is that opening; its plan says that White is a little better. (TC-LS42)
+- The Book moves of my old reviews do not change. (TC-LS42)
 ### US-R344 A lesson I come back to agrees with itself, and what I play right counts
 *Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
 As a player practising a lesson over more than one day, I can trust what it says and what it counts.
@@ -2533,6 +2542,7 @@ As a player, whatever I am doing and however I hold the phone, the board is the 
 - Upright on my phone the online game's board is the screen's width. (TC-R204b)
 - No page scrolls and no button sits off the screen outside a scroller. (TC-R204c)
 - The online game's four actions are one row and chat and video call open from one button. (TC-R204d)
+- On a short phone, where each player's bar in a game is a third shorter, the picture in it stands inside the bar. (TC-R204i)
 
 ### US-R137 The Tactics and Strategy cards show chess that is true
 *Added #550, run-answers build__1794388896663-a37 and -hold-landing; docs/hint-audit-2026-11-12 HEX-T-10 and HEX-T-11; Kunal, 12 Nov: "All of it in this batch", the wrong chess first.*
@@ -3556,8 +3566,22 @@ As a player reading the review of a game, the sentence on a mistake tells me wha
 - A threat is named only when the best answer does not simply take the piece that threatens, and the piece it is said to win is the piece the threatening move takes: "...Qe2, threatening 31...Qxf3, which wins your knight", "which wins their queen for a rook"; where the line gives as much back it only says what the move takes. (TC-RV81d)
 - A Miss opens with the move I missed and what it wins or does: "You missed 10.Nxf5, which wins their bishop.", "You missed 13.Nd4: it attacks their queen on c6.", "You missed a mate in three that starts 18...Rxd4 with check." My opponent's reply is behind the more tap. An opponent's Miss that gave the whole lead away says "and let the win go". What a move is said to win is what the engine's line leaves at its end, like for like taken away: a bishop that takes a knight, is taken, and wins two pawns after it wins two pawns. A better move that wins something, or is worth a pawn and a half, is never called the steadier move. (TC-RV81e)
 - No Mistake, Miss or Blunder is a verdict and nothing more: a forced mate or an engine line too long for the card says "It allows a forced mate in five, starting ...hxg3 with check." and the whole line is behind the more tap. (TC-RV81f)
-- When the move I played took something and a better capture was there, the two are set side by side: what I took, what the reply takes, and the count of the pieces. (TC-RV81g)
+- When the move I played took something and a better capture was there, the two are set side by side: what I took, what the reply takes, and the count of the pieces. When both take the same piece, or a piece of the same kind, that is said in one line: "Taking your rook with the queen was better: 14.Qxf3.", "Taking the other rook was better: 21...Qxb6." (TC-RV81g)
+- When the best reply attacks a piece that can be won, the sentence names that piece ("27.Rfd1, attacking your queen on d3"), and two pieces attacked at once are both named. A quiet threat is named only where I can see what it attacks. A pin is one the move itself makes, and an open file is a reason only while most files are closed. (TC-RV81c, TC-RV81d, TC-RV81k)
+- When my opponent's small slip attacks a piece of mine, I am told that and my best reply, and not that there is nothing to win. (TC-RV81c)
+- The words are plain: a pawn won is "a pawn", a knight and a bishop taken for a bishop is "a piece", and the cost reads "This move cost about 5.3 pawns by the engine's count." (TC-RV81j, TC-RV81k)
 - No grade changes, every sentence fits its place, and no sentence says a thing the test cannot check. (TC-RV81h, TC-RV81i, TC-RV81k)
+### US-R371 The reason for a good move says what it does
+*Added in batch 18 (#557, builder seat B4), jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23 (RV82), from the second app audit of 23 Dec 2026 (docs/app-audit-2-review, findings B1-03, B1-06, B1-07, B1-08 and B1-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Over 31 of his games no good move was ever called a fork, though the summaries counted 115; a move that took the queen read "The only good move. If 41.exf4, a5."; and a check was said to back up a pawn.*
+As a player reading the review of a move I played well, I am told the main thing it did, first.
+- A fork that wins something is called one, with both pieces and what I get: "It forks their king on g6 and queen on f7 with check, and wins a queen for a knight." (TC-RV82c, TC-RV82l)
+- "So it has to move" is said only of a piece that really has to: not in check, not pinned, and moved by the best answer. (TC-RV82b)
+- A check is called a check, with what it does: "It gives check, and their king has to go to e7." (TC-RV82d)
+- What the move takes comes first, also in a Great move, and "If they take, ..." follows only when that line ends in a capture, a check or mate. (TC-RV82e)
+- When the sentence on the slip before named what this move threatens or attacks, the move itself says it too: "It threatens 23.Rxh3, which wins their queen.", "It attacks your queen on d3 and knight on f3 at once". A swap on two squares is called one: "It takes their queen in return." (TC-RV82f, TC-RV82l)
+- No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. With nothing to say, the sentence stops after the verdict. (TC-RV82g)
+- "The only good move" is said when it is the only one; else "The best move by far" or "A great move". (TC-RV82h)
+- My grades stay as they were. (TC-RV82i)
 ### US-R355 A brilliant card says what the sacrifice wins
 *Added in batch 18 (#557, builder seat B6), jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23 (BR15): run question q27, item 9, the orchestrator's answer A of 23 Dec 2026. 32 of his 33 missed cards ended on the same words, "and the position still read +1.2 for you. Hard to see, and it holds." The review already holds the engine's line for each of them; the approved sentences are in claude/agents/br15/list.md.*
 As a player practising my brilliant moves, the ones I missed and the ones I played, I read what the sacrifice wins in that position.
@@ -3989,6 +4013,7 @@ As a player who has just finished a game, I get the same review whatever I tap.
 - In the middle of a game against the computer the review knows my side too, and Back to your game gives me the game as I left it. (TC-PL17)
 - Online the button at the end and the magnifier beside the moves open the same review as well, with both ratings, however short the game was. (TC-PL17)
 - While a game with a person online runs there is no magnifier and nothing else that asks the engine, on my phone and on another phone of mine that has the game open. The moment it is over both are there, and nothing else on the row has moved. (TC-PL17)
+- On a phone held sideways the row under an online game's moves says LIVE only while the game runs; when it is over it says which move is on the board. (TC-PL17)
 - Before there is anything to review the row is dimmed, and a game without a result shows no star for one. (TC-PL17)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*

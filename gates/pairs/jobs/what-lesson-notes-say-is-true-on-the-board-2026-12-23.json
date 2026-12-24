@@ -34,6 +34,12 @@
    "patch": "breaks/562-a-shut-file-on-a-card-the-audit-did-not-list.diff",
    "why": "the Colle System's plan names a half-open e-file, where both sides have their e-pawn at the end of the line; the audit's list does not have this card",
    "mustFailIn": ["a file a card names"]
+  },
+  {
+   "name": "a-half-open-file-on-a-card-called-open",
+   "patch": "breaks/562-a-half-open-file-on-a-card-called-open.diff",
+   "why": "the tree before LS43: the plan of the Bishop's Gambit plays for an open f-file, with black pawns on f7 and f4 at the end of its line; the audit's list does not have this card",
+   "mustFailIn": ["a file a card names"]
   }
  ],
  "timeoutSec": 300
