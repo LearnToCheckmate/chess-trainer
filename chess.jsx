@@ -7758,6 +7758,7 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   U+'[data-ct="pz-chips"]>span{font-size:14px!important}',
   ct('tactics-idea','tactics-strat-text','tactics-strat-title')+'{font-size:17px!important;line-height:1.4!important}',
   ct('tactics-status')+' span{font-size:16px!important}',
+  ct('tactics-strat-text')+'{flex:0 1 auto!important}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it (as LY37) */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:10px}',
   U+'[data-pcol="1"]>div:first-child{flex:0 1 auto}',
@@ -7766,6 +7767,7 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   U+'[data-ct^="pbar-rating"]{font-size:14px!important}',
   /* a lesson: its foot as wide as the column, its bubble and its moves in the same words as every screen's */
   U+'[data-ct="lesson-footer"][data-side="1"]{padding-left:0!important;padding-right:0!important;border-top-color:transparent!important;background:none!important}',
+  ct('lesson-progress')+'{left:0!important;right:0!important}',
   ct('lesson-bubble-move')+'{font-size:18px!important}',
   ct('lesson-note-line')+'{font-size:17px!important}',
   U+'[data-ct="moves-panel"] .scroll>div{font-size:17px!important}',
