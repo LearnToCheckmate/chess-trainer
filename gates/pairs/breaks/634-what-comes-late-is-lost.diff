@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d5df57d8..e6a622ba 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1675,5 +1675,5 @@ const TOUR_GUESS=['1-0','0-1','1/2-1/2'];
+    after the other (2.5 seconds a place), so that one write is enough. */
+ const tourDue=(t,at,g,now,seen)=>{const n=t.players.length,r=t.round,ps=tourPairs(n,r).filter(p=>!tourRes(t,p,r)),late=now-(t.roundAt+TOUR_COME_MS),mine=ps.find(p=>p.indexOf(at)>=0);if(!ps.length)return {};
+-  if(mine&&g&&g.result!=null)return {key:tourKey(mine),v:g.result};
++  if(mine&&g&&g.result!=null&&late<0)return {key:tourKey(mine),v:g.result};
+   if(mine&&g!==undefined&&late>1000&&(!g||g.status==='waiting'))return {key:tourKey(mine),v:tourAbsent(g)};
+   if(late<2000+2500*at)return null;

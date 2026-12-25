@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d5df57d8..4cdc705d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1738,5 +1738,5 @@ function useTour(user,netOn,ARef){
+   const play=()=>{const t=rec;if(!t)return;const m=tourMe(t,uid,H.g),k=t.id+'-'+(m.p?tourKey(m.p):'');if(m.is==='on'){ARef.current.enter(k,m.white?'w':'b',true);return;}if(!m.p)return;
+     return doing(c=>c.tourPlay(t,m.p,m.white,ARef.current.rating()),e=>{const c=(e&&(e.code||e.message))||'';return c==='permission-denied'?'This game cannot be started any more.':c==='ct/full'?'Your game is running on another device.':'Could not open the game. Try again.';});};
+-  const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
++  const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);go('list');};
+   // a round has opened and he is somewhere else in the app
+   const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;

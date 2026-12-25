@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 5af017ff..e1297526 100644
+--- a/index.html
++++ b/index.html
+@@ -630,5 +630,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       C._srvOff = function(){ return _offs.length ? Math.max.apply(null,_offs) : 0; };
+       /* are our rules there? _open/tournaments may be read by the new ones alone, and _open/closed by none of ours: a database that lets both be read is an open one, and not ours */
+-      C._tourHas = async function(){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc, can=async function(k){ try{ await ask(doc(db,'_open',k)); return true; }catch(e){ if(e&&e.code==='permission-denied') return false; throw e; } }; return (await can('tournaments'))&&!(await can('closed')); };
++      C._tourHas = async function(){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc, can=async function(k){ try{ await ask(doc(db,'_open',k)); return true; }catch(e){ if(e&&e.code==='permission-denied') return false; throw e; } }; return await can('tournaments'); };
+       /* what the page's list costs: the 30 newest that wait and the 15 newest of his own, once, and one reading for each that changes while he looks at it. A tournament that has waited for a day is not shown */
+       C._tourList = function(cb){ const u=auth.currentUser, col=collection(db,'tournaments'); let a=null,b=null; const out=function(){ if(a&&b) cb({open:a,mine:b}); }, read=function(s){ const l=[], day=Date.now()+C._srvOff()-86400000; s.forEach(function(d){ const t=_tourOf(d.data(),d.id); if(t&&(t.status!=='open'||!t.createdAt||t.createdAt>day)) l.push(t); }); return l; };

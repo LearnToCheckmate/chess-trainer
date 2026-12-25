@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 5af017ff..631e7390 100644
+--- a/index.html
++++ b/index.html
+@@ -1123,5 +1123,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         await step('tournaments', async function(){ const T=collection(db,'tournaments'), ps=[];
+           (await all(query(T,where('ids','array-contains',uid)))).forEach(function(d){ const t=d.data()||{}; ps.push((t.status==='open' ? C._tourLeave(d.id) : _tchange(d.id, function(t,raw){ const i=t.ids.indexOf(uid); if(i<0) return null;
+-              const put=function(l,v){ const a=l.slice(); a[i]=v; return a; }, w=['by',i, 'ids',put(raw.ids,''), 'players',put(raw.players,{uid:'',name:'Deleted player',photo:''})]; if(t.host===uid) w.push('host','');
++              const put=function(l,v){ const a=l.slice(); a[i]=v; return a; }, w=['by',i, 'ids',raw.ids.filter(function(x){ return x!==uid; }), 'players',raw.players.filter(function(p){ return p.uid!==uid; })]; if(t.host===uid) w.push('host','');
+               if(t.status==='live'&&typeof t.out[i]!=='number') w.push(new FieldPath('out',String(i)),t.round); return w; })).catch(function(e){ if(!denied(e)) throw e; left++; })); });
+           const sn=await all(query(T,where('format','in',['roundrobin','knockout','swiss'])));   /* the older kind, which no app makes any more */

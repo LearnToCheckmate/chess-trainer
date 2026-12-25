@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 5af017ff..858b5144 100644
+--- a/index.html
++++ b/index.html
+@@ -628,5 +628,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       let _probed=null; const _probe=function(id){ const u=auth.currentUser; if(_offs.length||_probed||!u||!_srvNow) return; const r=doc(db,'tournaments',id,'here',u.uid), ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+         _probed=setDoc(r,{at:_srvNow()}).then(async function(){ const got=Date.now(), s=await ask(r), ms=s.exists()?_ms(s.data().at):0; if(ms) _offs.push(ms-got); deleteDoc(r).catch(function(){}); }).catch(function(){ _probed=null; }); };
+-      C._srvOff = function(){ return _offs.length ? Math.max.apply(null,_offs) : 0; };
++      C._srvOff = function(){ return 0; };
+       /* are our rules there? _open/tournaments may be read by the new ones alone, and _open/closed by none of ours: a database that lets both be read is an open one, and not ours */
+       C._tourHas = async function(){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc, can=async function(k){ try{ await ask(doc(db,'_open',k)); return true; }catch(e){ if(e&&e.code==='permission-denied') return false; throw e; } }; return (await can('tournaments'))&&!(await can('closed')); };
