@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3e6d8b5c..83c3193a 100644
+index ac3ed739..b10d8aa9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11764,3 +11764,3 @@ function PracBox({ct,cct,hue,pic,art,name,n,say,faint,shadow,onClick,...rest}){c
+@@ -11767,3 +11767,3 @@ function PracBox({ct,cct,hue,pic,art,name,n,say,faint,shadow,onClick,...rest}){c
      <span style={{flex:1,minWidth:0}}>
 -      <span style={{display:'block',fontSize:13.5,fontWeight:700,lineHeight:'14.5px'}}>{name}</span>
 +      <span style={{display:'block',fontSize:16,fontWeight:700,lineHeight:'20px'}}>{name}</span>

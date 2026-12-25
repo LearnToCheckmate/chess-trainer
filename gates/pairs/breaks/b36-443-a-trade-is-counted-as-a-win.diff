@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3e6d8b5c..4cdeb191 100644
+index ac3ed739..88e86e96 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -4611,4 +4611,3 @@ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try

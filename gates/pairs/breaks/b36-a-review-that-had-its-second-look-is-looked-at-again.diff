@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3e6d8b5c..cb710f47 100644
+index ac3ed739..630b714a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18321,3 +18321,3 @@ function AppMain(){
+@@ -18362,3 +18362,3 @@ function AppMain(){
          const _ag0=_ag,_left=_ag&&Array.isArray(_ag.left)?_ag.left.length:0,_agSet=(a)=>{_ag=a;_prs0=null;for(let i=0;i<N;i++)_grC[i]=undefined;};
 -        if(!_quiet&&!(meta&&meta.live)&&(!_ag||_left)&&!_anaStop.on){let _n=_left;if(!_ag)try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
 +        if(!_quiet&&!(meta&&meta.live)&&!_anaStop.on){let _n=_left;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
