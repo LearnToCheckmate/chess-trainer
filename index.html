@@ -884,12 +884,13 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       /* HM27: with the numbers of the notes this phone sent with nobody signed in (ct_notes_out): only the phone knows that they were his */
       C._leftovers=async function(){ let ids=null; try{ ids=JSON.parse(localStorage.getItem('ct_notes_out')||'null'); }catch(e){} const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})(Array.isArray(ids)&&ids.length?{notes:ids}:{}); return !!(r&&r.data&&r.data.ok===true); };
       /* HM27 (batch 18, B48; jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327; gate 628): THE NOTES PLAYERS SEND, AS HIS LIST READS THEM. The database answers his account alone.
-         _notesNew: the ones that are open, in no order and a hundred at most. _notesPage: every note, the newest first, NOTES_PAGE at a time; more: the next ones after the last answer. Both ask the server and
+         _notesNew: the ones that are open, in no order, a hundred of them; where there are more, the newest hundred of all notes are asked for too, so the newest open ones are always among them. _notesPage: every note, the newest first, NOTES_PAGE at a time; more: the next ones after the last answer. Both ask the server and
          never take the SDK's memory for its answer; where the database refuses (another account, or its rules are not published yet) they end in 'permission-denied'.
          _noteDone: open becomes done, or done open again. _notePicture: one picture as a Blob; Storage lets nobody read from the app, so the server's function hands it over after it has looked who asks. */
       const NOTES_PAGE=40; let notesLast=null;
       const _notesOf=function(sn){ const out=[]; _fromMem(sn).forEach(function(d){ out.push(Object.assign({},d.data()||{},{id:d.id})); }); return out; };
-      C._notesNew=async function(){ return _notesOf(await getDocs(query(collection(db,'feedback'),where('status','==','open'),storeMod.limit(100)))); };
+      C._notesNew=async function(){ const col=collection(db,'feedback'), a=_notesOf(await getDocs(query(col,where('status','==','open'),storeMod.limit(100)))); if(a.length<100) return a;
+        const b=_notesOf(await getDocs(query(col,storeMod.orderBy('ts','desc'),storeMod.limit(100)))); return b.filter(function(n){ return n.status==='open'; }).concat(a.filter(function(n){ return !b.some(function(x){ return x.id===n.id; }); })); };
       C._notesPage=async function(more){ if(!more) notesLast=null; const q=[collection(db,'feedback'),storeMod.orderBy('ts','desc')]; if(notesLast) q.push(storeMod.startAfter(notesLast)); q.push(storeMod.limit(NOTES_PAGE));
         const sn=await getDocs(query.apply(null,q)), out=_notesOf(sn); if(sn.size) notesLast=sn.docs[sn.size-1]; return {notes:out,more:sn.size===NOTES_PAGE}; };
       C._noteDone=function(id,done){ return updateDoc(doc(db,'feedback',id),{status:done?'done':'open'}); };
