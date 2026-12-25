@@ -536,7 +536,13 @@ const alertStore = {
     const v = d && d.exists ? ((d.data() || {}).ctProgress || {}).ct_daily : null; if (typeof v !== "string") return null; try { return JSON.parse(v); } catch (e) { return null; } },
   once: async (key, day) => { const ref = _fs().collection("_limits").doc(key);
     return _fs().runTransaction(async (tx) => { const d = await tx.get(ref); if (d.exists && (d.data() || {}).day === day) return false; tx.set(ref, {day: day}); return true; }); },
-  friends: async (a, b) => { const q = await _fs().collection("friends").where("users", "array-contains", a).get(); return q.docs.some((d) => ((d.data() || {}).users || []).includes(b)); },
+  // AO-16 (batch 18 B44). A friendship's document is named by the two IDs in order since ON10; an older one has a name of its own and is found by asking
+  friend: async (a, b) => { const c = _fs().collection("friends"), of = (d) => (d && d.exists !== false && d.data()) || {}, both = (d) => (of(d).users || []).includes(a) && (of(d).users || []).includes(b);
+    const one = await c.doc(a < b ? a + "_" + b : b + "_" + a).get(), d = one.exists && both(one) ? one : (await c.where("users", "array-contains", a).get()).docs.find(both);
+    return d ? {name: (of(d).names || {})[a] || ""} : null; },
+  blocked: async (a, b) => { const c = _fs().collection("blocks"); return (await Promise.all([c.doc(a + "_" + b).get(), c.doc(b + "_" + a).get()])).some((d) => d.exists); },
+  holds: async (uid, code) => { const [d] = await _fs().getAll(_fs().collection("users").doc(uid), {fieldMask: ["games"]}); const g = d && d.exists ? (d.data() || {}).games : null; return Array.isArray(g) && g.includes(code); },
+  username: async (uid) => { const q = await _fs().collection("usernames").where("uid", "==", uid).get(); const h = q.docs.map((d) => ({id: d.id, at: Number((d.data() || {}).at) || 0})).filter((x) => /^[a-z0-9_]{3,20}$/.test(x.id)).sort((x, y) => y.at - x.at)[0]; return h ? h.id : null; },
 };
 const _wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const _data = (ch, k) => (ch && ch[k] && ch[k].exists) ? ch[k].data() : null;
@@ -563,7 +569,8 @@ exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC",
 
 // ---- What a deleted account leaves behind (AC23, #557 batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24; behind his answer 302 A) ----
 // The app calls this in the middle of Delete account, after every step of its own and before the sign-in account goes (index.html, C._deleteAccount), and waits ten seconds at the most.
-// It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts. Who may call it, when, and the one list of the
+// It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts; and it takes him out of a game or a tournament of another player that
+// would not let go of him (B44, AO-14). Who may call it, when, and the one list of the
 // counts are in ./leftovers.js; this is only the wiring to Firestore. NOT DEPLOYED BY ANY BUILD RUN: firebase deploy --only functions:accountLeftovers (README.md, "What a deleted account
 // leaves behind"). Until then the call finds nothing there, and the deletion goes on as it did before.
 const leftStore = {
@@ -575,6 +582,13 @@ const leftStore = {
     if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);
   }),
   removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
+  // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field; a player of a tournament stands in a list of records, which no query reaches, so those
+  // are read whole, as the app's own page of tournaments does
+  gamesOf: async (uid) => { const g = _fs().collection("games"), out = {};
+    (await Promise.all(["w.uid", "b.uid"].map((f) => g.where(f, "==", uid).get()))).forEach((q) => q.docs.forEach((d) => { out[d.id] = {id: d.id, d: d.data() || {}}; })); return Object.values(out); },
+  tournamentsOf: async (uid) => (await _fs().collection("tournaments").get()).docs.map((d) => ({id: d.id, d: d.data() || {}}))
+    .filter((x) => x.d.host === uid || (Array.isArray(x.d.players) && x.d.players.some((p) => p && p.uid === uid))),
+  change: (col, id, f) => _fs().runTransaction(async (tx) => { const ref = _fs().collection(col).doc(id), d = await tx.get(ref), up = d.exists ? f(d.data() || {}) : null; if (up) tx.update(ref, up); }),
 };
 exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
   try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }

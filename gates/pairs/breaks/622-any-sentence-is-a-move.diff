@@ -1,12 +1,11 @@
 diff --git a/firestore.rules b/firestore.rules
-index 35bad38..a20b780 100644
+index 95c68ab..86c2883 100644
 --- a/firestore.rules
 +++ b/firestore.rules
-@@ -124,6 +124,5 @@ service cloud.firestore {
-         return was != null
-           ? (is == was && !('moves' in changed()) && !('endBy' in changed())) || (is == null && m == 0 && request.resource.data.status == 'active')
--          : (!('moves' in changed()) || (m == n + 1 && request.resource.data.moves[n] is string
--                && request.resource.data.moves[n].matches('^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$')))
-+          : (!('moves' in changed()) || (m > n))
-             && (is == null || request.resource.data.get('endBy', '') != 'time' || is == '1/2-1/2' || is == (n % 2 == 0 ? '0-1' : '1-0'));
+@@ -123,5 +123,5 @@ service cloud.firestore {
+         let m = request.resource.data.get('moves', []);
+         return !('moves' in changed()) || m.size() == 0
+-          || (m is list && m[m.size() - 1] is string && m[m.size() - 1].matches('(O-O(-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|([a-h]x)?[a-h][1-8](=[QRBN])?)[+#]?'));
++          || (m is list && m[m.size() - 1] is string);
        }
+       // batch 18 (the final read's AO-E and AO-Q; gate 622): A RESULT STANDS. A phone whose line is gone keeps its writes and sends them when the line is back, minutes later, and a phone that has just

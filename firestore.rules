@@ -65,15 +65,17 @@ service cloud.firestore {
       // out in one way only: whoever deletes the account takes their own along, in the write that leaves "Deleted player" in their seat. AO-18 (the final read of batch 18): any write that only made the
       // list shorter was taken, so either player could take out the other's messages, or their own insults a second later, and what a report says could not be looked up. A rule cannot look at each line that
       // goes, so a changed client may still take the other's along - as "Deleted player", which its seat then stays (stays).
+      // The lists are only looked at when the chat changes: a game whose chat is no list (made by a changed client before `create`, below, asked for one) refused every write of the player who
+      // sat in it, the one that takes him out of it when he deletes his account among them (batch 18 B44, the final read's AO-14).
       function chatOk() {
-        let o = resource.data.get('chat', []);
-        let n = request.resource.data.get('chat', []);
+        return !('chat' in changed()) || chatStep(resource.data.get('chat', []), request.resource.data.get('chat', []));
+      }
+      function chatStep(o, n) {
         let added = n.removeAll(o);
-        return !('chat' in changed())
-          || (n is list && n.size() <= 500
-              && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
-                   && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
-               || (added.size() == 0 && n.size() < o.size() && (leaves('w') || leaves('b')))));
+        return n is list && n.size() <= 500
+          && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
+               && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
+           || (added.size() == 0 && n.size() < o.size() && (leaves('w') || leaves('b'))));
       }
       function leaves(s) { return seatUid(resource.data, s) == me() && request.resource.data[s].get('name', '') == 'Deleted player'; }
       function stays(s) { return !renames(s) || !(resource.data.get(s, null) is map) || resource.data[s].get('name', '') != 'Deleted player'; }
@@ -112,13 +114,20 @@ service cloud.firestore {
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed()) && !('tc' in changed())
           && (request.resource.data.status != 'waiting' || resource.data.status == 'waiting')
-          && resultStands() && chatOk() && noticeOk()
+          && resultStands() && moveOk() && chatOk() && noticeOk()
           && (!reaches() || !apart(seatUid(resource.data, 'w'), seatUid(resource.data, 'b')));
+      }
+      // batch 18 B44 (the final read's AO-16; gate 582): A MOVE HAS THE FORM OF ONE, as the app writes it (chess.jsx toSAN). Any text could stand there, past the chat's own checks and past a block, and it
+      // reached the other player's list of moves and, once the alerts are on, his lock screen. Whether the move is legal is not looked at here (RESIDUAL below).
+      function moveOk() {
+        let m = request.resource.data.get('moves', []);
+        return !('moves' in changed()) || m.size() == 0
+          || (m is list && m[m.size() - 1] is string && m[m.size() - 1].matches('(O-O(-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|([a-h]x)?[a-h][1-8](=[QRBN])?)[+#]?'));
       }
       // batch 18 (the final read's AO-E and AO-Q; gate 622): A RESULT STANDS. A phone whose line is gone keeps its writes and sends them when the line is back, minutes later, and a phone that has just
       // woken up wrote by the record from before it slept: so a mate went over a loss on time, and a player who had moved long ago lost on time. Once a game has its result nothing takes it away, changes
       // its end or its moves, but the start of another game between the two (no move, no result). Until then the list of moves gets longer by one move at a time (a write that arrives twice does not take
-      // the answer to it away), and by one that reads like a move (AO-15: anything went in as one, words of one's own among them, past the chat's checks and past a block), and a loss on time is the loss of the player whose move it is by the record as it stands here. The app does the same by itself, in a transaction (index.html _gameEnd); this holds it for
+      // the answer to it away; what a move looks like is moveOk's to say), and a loss on time is the loss of the player whose move it is by the record as it stands here. The app does the same by itself, in a transaction (index.html _gameEnd); this holds it for
       // the older app as well, which writes blind. RESIDUAL: what the older app sends in one go when its line is back - its late move and, right behind it, the other's loss on time - still goes through.
       function resultStands() {
         let was = resource.data.get('result', null);
@@ -127,8 +136,7 @@ service cloud.firestore {
         let m = request.resource.data.get('moves', []).size();
         return was != null
           ? (is == was && !('moves' in changed()) && !('endBy' in changed())) || (is == null && m == 0 && request.resource.data.status == 'active')
-          : (!('moves' in changed()) || (m == n + 1 && request.resource.data.moves[n] is string
-                && request.resource.data.moves[n].matches('^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$')))
+          : (!('moves' in changed()) || m == n + 1)
             && (is == null || request.resource.data.get('endBy', '') != 'time' || is == '1/2-1/2' || is == (n % 2 == 0 ? '0-1' : '1-0'));
       }
       // ON8: WHAT A BLOCK STOPS IN A GAME THE TWO ARE IN ALREADY: a message, an offer of another game, starting one again, and a new name or picture in a
@@ -153,11 +161,15 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || isPlayerOf(resource.data) || resource.data.status == 'waiting');
       allow list: if false;
       // create: only a code that does not exist yet (a write to an existing code is an UPDATE, so it cannot overwrite someone's game),
-      // with the creator in a seat. Quick match creates the game with BOTH seats filled (the matched opponent in the other).
+      // with the creator in a seat. Quick match creates the game with BOTH seats filled (the matched opponent in the other), and
+      // only a player who is waiting in its queue at that moment may be put there (batch 18 B44, the final read's AO-16): anybody
+      // could make a game with any account in it, whose app and lock screen then showed what the maker wrote.
+      function waits(uid) { return exists(/databases/$(database)/documents/mm/$(uid)) && get(/databases/$(database)/documents/mm/$(uid)).data.get('status', '') == 'waiting'; }
+      function pairedInQueue(d) { return seatUid(d, 'w') == '' || seatUid(d, 'b') == '' || waits(seatUid(d, 'w') == me() ? seatUid(d, 'b') : seatUid(d, 'w')); }
       allow create: if signedIn() && isPlayerOf(request.resource.data)
         && request.resource.data.code == code
         && request.resource.data.status in ['waiting', 'active']
-        && kindsOk(request.resource.data.keys())
+        && kindsOk(request.resource.data.keys())   // AO-14: a record in the place of the chat or of the moves also has a size
         && request.resource.data.get('chat', []).size() == 0
         // a game begins with no move and no result (ACCOUNT3-5, the final read of batch 18: anybody could write a finished game with another player in it, and that
         // player's app then counted it in their rating; what is left of that is under RESIDUAL below)
@@ -165,6 +177,7 @@ service cloud.firestore {
         // ON8: not with a player one of the two has blocked, neither in the other seat (Quick match) nor as the friend the game is made for (ON6's invite)
         && (seatUid(request.resource.data, 'w') == '' || seatUid(request.resource.data, 'b') == ''
             || !apart(seatUid(request.resource.data, 'w'), seatUid(request.resource.data, 'b')))
+        && pairedInQueue(request.resource.data)
         && (!('invite' in request.resource.data)
             || (request.resource.data.invite is string && request.resource.data.invite.size() > 0 && !apart(me(), request.resource.data.invite)));
       allow update: if (isJoin() || isPlayerUpdate()) && kindsOk(changed());
@@ -231,9 +244,10 @@ service cloud.firestore {
         let n = players(request.resource.data);
         let added = n.removeAll(o);
         let gone = o.removeAll(n);
-        return signedIn() && changed().hasOnly(['players', 'updatedAt']) && n is list && n.size() <= 256
-          && ((added.size() == 1 && gone.size() == 0 && added[0].uid == me() && shortStr(added[0].get('name', ''), 80))
-           || (added.size() == 0 && gone.size() == 1 && gone[0].uid == me()));
+        // AO-14 (batch 18 B44): whoever leaves takes out his entry however often the host has written it there, and from a list of any length: a player could be kept from deleting his account by either
+        return signedIn() && changed().hasOnly(['players', 'updatedAt']) && n is list
+          && ((added.size() == 1 && gone.size() == 0 && n.size() <= 256 && added[0].uid == me() && shortStr(added[0].get('name', ''), 80))
+           || (added.size() == 0 && gone.toSet().size() == 1 && gone[0].uid == me()));
       }
       // AO-15 (the final read of batch 18): the list is on every player's page, and one tournament whose status was a number, or whose name its host had made a record, stopped the page for everybody
       function runs(d) { return d.status in ['upcoming', 'live', 'over'] && shortStr(d.get('rounds', ''), 200000); }
