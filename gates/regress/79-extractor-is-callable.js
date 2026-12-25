@@ -60,6 +60,14 @@ const SRCPATH=process.env.CT_SRC||path.join(ROOT,'chess.jsx');
   L.say(unsafe.length===0, 'X1 every one of the '+NAMES.length+' exported names bundles everything its own block references'
         +(unsafe.length?' - OFFENDERS: '+unsafe.join('; '):''));
 
+  // ---- X1b [REDS, batch 18, B60]: AND A NAME THAT STANDS SECOND IN ITS LINE. ------------------
+  // `const COACHES=[..],coachOf=..` starts one block, COACHES, so X1 and the extractor's own check at require were both blind to coachOf:
+  // HM28 made syncIsDefault ask it, and test 514 threw at its first merge of two phones. The extractor is asked here with
+  // the two lines such names stand in taken out of its list (COACHES, and NOTES_K with NOTES_DB behind it): it has to name both, and nothing on the whole list.
+  const EX=require(EEPATH), HELD=['COACHES','NOTES_K'], seen=EX.staleRefs(EX.NAMES.filter(n=>!HELD.includes(n))), whole=EX.staleRefs(EX.NAMES);
+  L.say(HELD.every(n=>NAMES.includes(n))&&['syncIsDefault -> coachOf','ctDeviceWipe -> NOTES_DB'].every(w=>seen.some(x=>x.startsWith(w)))&&whole.length===0,
+        'X1b and a name that stands second in its line is seen too: with '+HELD.join(' and ')+' taken off the list the extractor names '+(seen.join('; ')||'nothing')+', with the whole list '+(whole.join('; ')||'nothing'));
+
   // ---- X2: EVERY EXPORTED FUNCTION IS CALLABLE. Executed, not read. --------------------------
   // Arity-zero-safe invocation: a TypeError from bad arguments is fine, a ReferenceError is not.
   const E=require(EEPATH);
