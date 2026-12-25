@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d13629c..aba678d 100644
+index d2d4683..746d3bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23872,3 +23872,3 @@ function AppMain(){
+@@ -23990,3 +23990,3 @@ function AppMain(){
          {hbig&&homeFit.z<1&&<style>{hitScaled('[data-ct="home-col"]',homeFit.z)}</style>}{/* batch 18 LY31 */}
 -        <div data-ct="home-col" data-pgs={(padUp&&(!homeFit.done||homeFit.z<7/6))?'1':undefined /* LY38: where Home grows by less than a sixth, its small words are set at 14 on the glass (PAD_PG_CSS); while it is measured they are set for 0.95 */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{...(padUp?{'--pgz':String(homeFit.done?homeFit.z:0.95)}:null) /* LY38 */,width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z!==1)?{zoom:homeFit.z}:null)}}>
 +        <div data-ct="home-col" data-pgs={(padUp&&(!homeFit.done||homeFit.z<7/6))?'1':undefined /* LY38: where Home grows by less than a sixth, its small words are set at 14 on the glass (PAD_PG_CSS); while it is measured they are set for 0.95 */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{...(padUp?{'--pgz':String(homeFit.done?homeFit.z:0.95)}:null) /* LY38 */,width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z!==1)?{zoom:homeFit.z}:vp.w<=320?{zoom:.85}:null)}}>
-           {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} fit={_hf} force={introN>0} whole={hb}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0} whole={hb}/></div>
+           {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%',...(_ip44?{padding:_ip44+'px 0 0',margin:(-_ip44)+'px 0 0'}:null)}}><HomeIntro key={'p'+introN} big={false} compact={true} fit={_hf} force={introN>0} whole={hb}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0} whole={hb}/></div>
