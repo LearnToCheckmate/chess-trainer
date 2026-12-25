@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index cc1a857e..3ed17a5c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11560,3 +11560,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u
+   const k=h/92,N=START_PARTS.length-1,m=end?0:-side;
+-  return(<div ref={box} data-ct="home-elephant" data-end={end?'1':undefined} aria-hidden="true" style={{position:'absolute',left:m,right:m,top:-60*k,height:172*k,overflow:end?'visible':'hidden'}}>
++  return(<div ref={box} data-ct="home-elephant" data-end={end?'1':undefined} aria-hidden="true" style={{position:'absolute',left:m,right:m,top:-60*k,height:172*k,overflow:end?'visible':'hidden',zIndex:9,pointerEvents:'auto'}}>
+     {START_PARTS.map(([w,t,x,b,look],i)=>end&&i>1&&i<N?null:(<div key={i} style={{position:'absolute',left:'calc(50% - '+x*k+'px)',bottom:(20+b)*k,width:w*k,height:t*k,opacity:end?1:0,willChange:end?undefined:'transform,opacity',...look(k)}}>

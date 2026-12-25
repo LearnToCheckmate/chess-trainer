@@ -5150,6 +5150,7 @@ As a player I see the elephant when I open the app: it walks in from the right, 
 - It runs smoothly on a slow phone, and on one that is too slow for it the elephant just stands there. When it has ended nothing of it costs anything any more. (TC-HM30e)
 - If I have asked my phone for less motion, the elephant just stands there, too. (TC-HM30f)
 - Home does not wait for the pictures. If they are not there in two seconds the queen plays as before, and the elephant comes the next time. (TC-HM30g)
+- Once I have opened the app with a connection it plays without one, too. (TC-HM30m)
 - A new player sees it when the welcome is gone, not under it. (TC-HM30k)
 - NOT PROVEN HERE: how it looks and runs on a real phone.
 ### US-R449 My own picture is the app's icon, everywhere

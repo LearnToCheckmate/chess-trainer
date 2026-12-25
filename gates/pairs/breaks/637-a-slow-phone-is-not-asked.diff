@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index cc1a857e..14a87e9f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11554,3 +11554,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u
+       const S=at(t);if(t<.5){const p=performance.now();if(was)gaps.push(p-was);was=p;S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;put(S,.004);}
+-      else{if(gaps){const g=gaps;gaps=null;if(g.length>9&&startLate(g)){_startSlow=true;return stop();}}put(S);}raf=requestAnimationFrame(step);};
++      else{if(gaps){const g=gaps;gaps=null;if(g.length<0&&startLate(g)){_startSlow=true;return stop();}}put(S);}raf=requestAnimationFrame(step);};
+     window.addEventListener('pointerdown',touch,true);window.addEventListener('keydown',touch,true);window.addEventListener('resize',fit.current);fit.current();
