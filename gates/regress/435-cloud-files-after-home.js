@@ -91,7 +91,7 @@ const blocks={
   N:async()=>{const T='bridge N: ';const settle=(ms)=>new Promise(r=>setTimeout(r,ms));
     {const C=bridge();const have=!!C&&WAITS.concat(Object.keys(WATCHES)).every(k=>typeof C[k]==='function');L.say(have,T+'TC-SP4C-8 PRECONDITION the bridge is made and has the '+WAITS.length+' calls and the '+Object.keys(WATCHES).length+' watches',have?null:{missing:C?WAITS.concat(Object.keys(WATCHES)).filter(k=>typeof C[k]!=='function'):'no bridge'});if(!have)return;}
     const C=bridge();let come;C._when=()=>C.__p||(C.__p=new Promise(ok=>{come=ok;}));const got={},made={};
-    for(const k of WAITS){const a=[k+'-1',k+'-2',k+'-3'].slice(0,C[k].length);const o=got[k]={a,st:'waiting'};Promise.resolve().then(()=>C[k](...a)).then(v=>{o.st='answered';o.v=v;},e=>{o.st='refused';o.v=String(e&&e.message||e);});}
+    for(const k of WAITS){const a=[k+'-1',k+'-2',k+'-3',k+'-4'/* PL19: tourPlay has four */].slice(0,C[k].length);const o=got[k]={a,st:'waiting'};Promise.resolve().then(()=>C[k](...a)).then(v=>{o.st='answered';o.v=v;},e=>{o.st='refused';o.v=String(e&&e.message||e);});}
     await settle(80);const early=WAITS.filter(k=>got[k].st!=='waiting');
     L.say(early.length===0,T+'TC-SP4C-8 made before the files are in, none of the '+WAITS.length+' calls has answered yet (answered early: '+(early.map(k=>k+' '+got[k].v).join(', ')||'none')+')',early);
     for(const k of WAITS)C['_'+k]=function(...a){(made[k]=made[k]||[]).push({a,self:this===C});return Promise.resolve('answer '+k);};if(come)come();await settle(80);
