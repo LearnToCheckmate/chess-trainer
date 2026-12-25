@@ -27,7 +27,7 @@
 //           The day's list marks it shown at the first finish and solved after the second (the two marks the app writes are read here and used in TC-PZ17i).
 //  TC-PZ17h an online puzzle counts once; opened again, twice, it is practice.
 //  TC-PZ17l an online puzzle finished after Show move (the final read of batch 18, puzzles-tactics-6): nothing counts, and the line says so, with the eye and not with the party popper ("Solved! (Lichess rating
-//           1500.)" stood there); solved without it the same day it counts.
+//           1500.)" stood there); opened again with the Daily button and solved without it the same day, it counts (until then it stayed a shown one unless another puzzle had been opened between).
 //  TC-PZ17i A SECOND PHONE: signed in to an account whose first phone SOLVED one puzzle today while this one counted a lesson and another, the day is a lesson and two puzzles;
 //           the first phone's puzzle is practice here, and what this phone backs up holds both, each marked solved - this phone's own too, which the first phone had only
 //           finished with the answer shown (a solve stands over a finish with the answer shown). THE OTHER HALF [Thu 24 Dec, the red of this line: the app took the other
@@ -127,8 +127,8 @@ L.run(async()=>{
       errs(b,'an online puzzle');await b.close();}
     if(full&&on('online')){const DAILY={game:{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5'},puzzle:{id:'ctgate500',initialPly:5,solution:['a7a6','b5a4'],rating:1500,themes:['mix']}};
       const b=await open('online-shown',null,async(b)=>{await b.ctx.addInitScript((d)=>{const f=window.fetch;window.fetch=(u,o)=>/lichess\.org\/api\/puzzle\/daily/.test(String(u&&u.url||u))?Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(JSON.parse(JSON.stringify(d)))}):f(u,o);},DAILY);});
-      const one=async()=>{await b.move('a7','a6',0);const w=await Z.waitMsg(b,/^(🎉|👁 You saw the answer)/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};};let f=null,g=null;
-      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,Z.ONLINE,2200);await Z.tapBtn(b,/^(👁 Show|Show move)$/,600);f=await one();if(SHOT)await b.shot('500-online-shown-'+geo);await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();}catch(e){L.note(P+'online, the answer shown: '+String(e.message||e).slice(0,160));}
+      const one=async()=>{await b.move('a7','a6',0);const w=await Z.waitMsg(b,/^(🎉|👁 (?!Play ))/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};};let f=null,g=null;
+      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,Z.ONLINE,2200);await Z.tapBtn(b,/Show move$/,600);f=await one();if(SHOT)await b.shot('500-online-shown-'+geo);await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();}catch(e){L.note(P+'online, the answer shown: '+String(e.message||e).slice(0,160));}
       L.say(!!f&&/^👁 You saw the answer, so this one does not count\. (?!Solved)/.test(f.said)&&/\(Lichess rating 1500\.\)/.test(f.said)&&f.s.online===0&&f.s.streak===0&&f.s.xp===0&&f.s.steps===0,P+'TC-PZ17l an online puzzle finished after Show move says that it does not count: "'+(f?f.said.slice(0,110):'')+'"; '+(f?tell(f.s)+', '+f.s.online+' online':'not solved'),f&&f.s);
       L.say(!!g&&/^🎉 Solved!/.test(g.said)&&g.s.online===1&&g.s.streak===1,P+'TC-PZ17l and solved without it the same day it counts: "'+(g?g.said.slice(0,50):'')+'"',g&&g.s);
       errs(b,'an online puzzle, the answer shown');await b.close();}

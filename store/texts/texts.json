@@ -689,8 +689,8 @@
    "see": {
     "at": "great",
     "words": [
-     "From India",
-     "Classics of the world"
+     "The Immortal Game",
+     "The Opera Game"
     ],
     "many": [
      [
@@ -708,7 +708,7 @@
      "code",
      "great-games.js",
      "window.CTGAMES=[",
-     "the games on the two shelves"
+     "the games on the page"
     ],
     [
      "code",
@@ -873,10 +873,10 @@
     "at": "spots",
     "words": [
      "Trouble spots",
-     "Colle System",
      "Practice this"
     ],
     "ct": [
+     "spot-name",
      "spot-practice"
     ]
    },

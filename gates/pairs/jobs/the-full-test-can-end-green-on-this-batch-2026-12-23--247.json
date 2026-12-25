@@ -9,6 +9,10 @@
   {
    "name": "his phone",
    "match": "^kunal761 "
+  },
+  {
+   "name": "his phone in a browser tab, the white bubble",
+   "match": "^kunal730 TC-R239e "
   }
  ],
  "breaks": [
@@ -17,7 +21,8 @@
    "patch": "breaks/g247-slot-graph-drawn-over-the-reason.diff",
    "why": "the eval graph that stands in the room over the board is drawn fixed at top 640, over everything: on his phone it lies on the move's explanation",
    "mustFailIn": [
-    "his phone"
+    "his phone",
+    "his phone in a browser tab, the white bubble"
    ]
   }
  ],

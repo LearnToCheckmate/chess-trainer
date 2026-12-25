@@ -81,8 +81,12 @@ const entryOf=(g,lv,q)=>{const d=g.depth[String(LEVELS[lv].d)],N=g.plies;const e
 const keyOf=(g,lv)=>lv>0?(g.key+'-d'+LEVELS[lv].d):g.key;
 const cacheOf=(ids,lv,mode,set)=>{const o={};for(const g of set){if(ids.indexOf(g.id)<0)continue;if(lv===0||mode==='quick')o[g.key]=entryOf(g,0);if(lv>0)o[keyOf(g,lv)]=entryOf(g,lv,mode==='kept'?'kept':null);}return o;};
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__ctGo)return;window.__ctGo=[];
-  const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)$/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
+  const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)\b/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
   W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
+// THE EAR IS TRIED FIRST [#557 B36, 24 Dec 2026]: "no review search was asked" passed as well with an ear that hears nothing, and it could not hear the second look (RV52), whose command ends in a
+// bound ('go depth 21 nodes 3000000'). In every page, before the app has asked anything, a worker of the engine's file is given the two commands a review sends and taken away again, and the ear has
+// to have heard both; and over the whole gate it has to have heard the app itself, whose board asks for a reading of its own wherever it stands
+const TRY=(b)=>b.page.evaluate(()=>{const g=window.__ctGo;if(!Array.isArray(g))return null;const n=g.length;let w=null;try{w=new window.Worker('./stockfish-18-lite-single.js');w.postMessage('go depth 16');w.postMessage('go depth 21 nodes 3000000');}catch(e){}const got=g.splice(n);if(w)w.terminate();return got.join();});
 const BADGE=(labels)=>{const row=document.querySelector('[data-ct="rev-move-line"]');if(!row)return {err:'no rev-move-line'};const line=(row.innerText||'').replace(/\s+/g,' ').trim();
   for(const s of row.querySelectorAll('span')){const t=(s.textContent||'').replace(/\s+/g,'').trim();if(!t)continue;
     for(const l of labels){if(t===l||(t.length>l.length&&t.length-l.length<=2&&t.slice(-l.length)===l))return {label:l,line};}}
@@ -96,7 +100,7 @@ const want=(n)=>!ONLY.length||ONLY.indexOf(n)>=0;
 // one block: a launch with its cache, then each game's review opened and each named move read
 async function block(geo,gn,lv,mode,ids,out,set){
   const store={ct_pool:'3',ct_bril_reset_v1:'1',ct_evalcache:cacheOf(ids,lv,mode,set)};
-  const b=await L.launch(L.geoOpts({geo,name:'g417-'+gn+'-'+LEVELS[lv].n+'-'+mode,store}));await b.ctx.addInitScript(recordGo);await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'g417-'+gn+'-'+LEVELS[lv].n+'-'+mode,store}));await b.ctx.addInitScript(recordGo);await b.open();(out.ears=out.ears||[]).push(await TRY(b));
   try{await b.tile('Review');await b.settle(900);
     for(const g of set){if(ids.indexOf(g.id)<0)continue;
       let opened=false;try{await R.importPgn(b,g.pgn,60000);await R.startReview(b);opened=true;}catch(e){L.note(gn+' '+LEVELS[lv].n+' '+mode+' '+g.id+' did not open: '+String(e).slice(0,140));}
@@ -146,13 +150,14 @@ L.run(async()=>{
     const id=r.h?'TC-BR417j':r.mode==='kept'?'TC-BR417f':r.mode==='none'?'TC-BR417g':r.c.name==='26...Qxa2'?'TC-BR417b':r.c.name==='33.Reg6+'?'TC-BR417c':(never||r.c.cc!=='Brilliant')?'TC-BR417e':'TC-BR417d';
     L.say(read&&isB===exp&&(!r.c.reads||r.seen.label===r.c.reads)&&(!r.h||(!!r.st&&!!r.st.gate&&r.st.gate.capWaived===true&&r.st.gate.loss>=r.st.gate.cap)),id+' '+gn+' '+(r.h?'THE CAP\'S WAIVER, on the measuring harness\'s numbers of this move (not a review\'s own): ':'')+(r.mode==='none'?'THE FALLBACK ':'')+LN+' ('+where+'): '+nm(r.c)+' (chess.com '+r.c.cc+') reads '+tell(r)+' - pinned '+(r.c.reads||(exp?'Brilliant':'not Brilliant'))+(never&&r.c.cc==='Brilliant'?' (chess.com calls it Brilliant; the app\'s own Quick numbers put it over the 3.6754 line)':''),{seen:r.seen,gate:r.st&&r.st.gate});
   }};
-  for(const [geo,gn,lv,mode,ids,tag,set] of BLOCKS){if(!want(tag))continue;const out=[];await block(geo,gn,lv,mode,ids,out,set||FX.games);for(const r of out){r.gn=gn;r.tag=tag;r.h=!!set;rows.push(r);}rows.go=(rows.go||[]).concat(out.go||[]);rows.errs=(rows.errs||[]).concat(out.errs||[]);
+  for(const [geo,gn,lv,mode,ids,tag,set] of BLOCKS){if(!want(tag))continue;const out=[];await block(geo,gn,lv,mode,ids,out,set||FX.games);for(const r of out){r.gn=gn;r.tag=tag;r.h=!!set;rows.push(r);}rows.go=(rows.go||[]).concat(out.go||[]);rows.ears=(rows.ears||[]).concat(out.ears||[]);rows.errs=(rows.errs||[]).concat(out.errs||[]);
     tellRows(out);await new Promise(res=>process.stdout.write('',res));}
   L.say(rows.length>0,'TC-BR417a kunal761 PRECONDITION the gate read at least one move ('+rows.length+')',{n:rows.length});
   const go=rows.go||[],errs=rows.errs||[];
   /* a review searches at 16 (Quick) or deeper; the moves view's own live reading of the position on the board is a 'go depth 12' and decides no grade */
-  const rev=go.filter(d=>d>=16);
-  L.say(rev.length===0,'TC-BR417h kunal761 no review search was asked of the engine in this gate ("go depth 16" or deeper posted to a Stockfish worker: '+rev.length+(rev.length?' at depths '+[...new Set(rev)].join(','):'')+'; the board\'s own live readings, which grade nothing: '+(go.length-rev.length)+(go.length-rev.length?' at depth '+[...new Set(go.filter(d=>d<16))].join(','):'')+')',{go:go.slice(0,20)});
+  const rev=go.filter(d=>d>=16),ears=rows.ears||[],deaf=ears.filter(x=>x!=='16,21').length;
+  L.say(ears.length>0&&deaf===0&&go.length>0,'TC-BR417h kunal761 DENOMINATOR the ear on the engine hears: in each of the '+ears.length+' pages it heard a review\'s search and a second look\'s given on purpose ('+deaf+' did not), and it heard the app ask '+go.length+' times',{ears,go:go.length});
+  L.say(rev.length===0,'TC-BR417h kunal761 no review search was asked of the engine in this gate ("go depth 16" or deeper, with a bound or without, posted to a Stockfish worker: '+rev.length+(rev.length?' at depths '+[...new Set(rev)].join(','):'')+'; the board\'s own live readings, which grade nothing: '+(go.length-rev.length)+(go.length-rev.length?' at depth '+[...new Set(go.filter(d=>d<16))].join(','):'')+')',{go:go.slice(0,20)});
   L.say(errs.length===0,'TC-BR417h kunal761 zero app errors ('+errs.length+')',errs.slice(0,5));
   await new Promise(res=>process.stdout.write('',res));   // the last lines reach the pipe before the harness exits
 });

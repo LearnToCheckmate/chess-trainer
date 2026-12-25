@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 747ccdf0..6c6315e8 100644
+index 28b87d0..66df2b1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16598,7 +16598,7 @@ function AppMain(){
-   useEffect(()=>{if(runRankRef.current&&mode==='puzzle'&&pzView==='roadmap'&&!homeScreen&&!mistakeMode){setPzCelebrate(runRankRef.current);runRankRef.current=null;}},[mode,pzView,homeScreen,mistakeMode]);
-   const modeS=(c)=>({...btn(c?'rgba(var(--acr),.42)':'rgba(255,255,255,.1)',c?'2px solid var(--ac2)':'1px solid rgba(255,255,255,.24)','#fff'),backgroundImage:'none',boxShadow:'none',textShadow:'none',letterSpacing:0,padding:c?'7px 4px':'8px 5px',minHeight:58,flex:'1 1 0px',minWidth:'min-content',flexDirection:'column',gap:3,lineHeight:1.2}),modeW=(a,b)=>(<><span data-ct="pz-mode-name" style={{fontWeight:800,whiteSpace:'nowrap',...(_npG(boardPx)<300?{fontSize:13}:null)}}>{a}</span><span data-ct="pz-mode-say" style={{fontSize:12.5,fontWeight:500,color:'rgba(255,255,255,.82)',whiteSpace:'nowrap'}}>{b}</span></>);   // the three small tiles on Puzzles (pz-modes): the box, blue for 3 minutes, and its two lines
+@@ -17967,3 +17967,3 @@ function AppMain(){
    /* what the run draws (RunScreen), once, over the screen: where its parts go is read off the screen itself */
 -  const runRoom=()=>{const f=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};},T=pzTopRef.current,q=T&&T.querySelector('[data-ct="pz-toprow"]'),c=T&&T.querySelector('[data-ct="pz-card"]'),B=pzBotRef.current,w=B&&((padSide&&B.querySelector('[data-ct="pz-count-row"]') /* LY39: beside the board of an iPad or a computer the last row stands on the foot, as on every screen */)||B.firstElementChild);if(!q||!c||!w||!boardRef.current)return null;
 +  const runRoom=()=>{const f=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};},T=pzTopRef.current,q=T&&T.querySelector('[data-ct="pz-toprow"]'),c=T&&T.querySelector('[data-ct="pz-card"]'),B=pzBotRef.current,w=B&&((false&&B.querySelector('[data-ct="pz-count-row"]') /* LY39: beside the board of an iPad or a computer the last row stands on the foot, as on every screen */)||B.firstElementChild);if(!q||!c||!w||!boardRef.current)return null;
      const card=f(c),row=f(w),board=f(boardRef.current),t=f(q);return {card,row,board,top:t.t+t.h+((pzShort||pzSideLow)?4:8),floor:(wide?row.t:board.t)-8,low:!wide};};
-   const runEl=()=><RunScreen r={pzRun} p={curPuz} big={padUp||padSide} room={runRoom} btn={btn} on={{skip:runSkip,stop:runStop,go:runGo,again:()=>runOpen(),practice:runPractice}}/>;
-   /* the ones he missed, in the mistakes drill's own screen (drillKindRef 'run'): the puzzle whole, with its hint, its answer and its reasons, and no clock. As on every card of the drill nothing is counted there */

@@ -1,0 +1,33 @@
+{
+ "job": "puzzle-finished-with-answer-shown-pays-streak-and-xp-2026-11-03--39",
+ "about": "#557 B36 (batch 18), after the final reading of the tests: the closing line of a puzzle finished with the answer shown, on the puzzle page itself (gate 39 block R, CT_G39_ONLY=shown): the two sentences HM21 wrote are held word for word, and no XP is named in them. With 'streak' anywhere in the line, one that said the streak was lost passed. The words against what the store pays are gate 218's.",
+ "gate": "gates/regress/39-pz-streak.js",
+ "checks": [
+  "R4[bc]? "
+ ],
+ "env": {
+  "CT_G39_ONLY": "shown"
+ },
+ "situations": [
+  {
+   "name": "his phone in a browser tab",
+   "match": "^kunal730 shown: "
+  },
+  {
+   "name": "his phone",
+   "match": "^kunal761 shown: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-line-says-no-xp-is-paid",
+   "patch": "breaks/b36-the-revealed-line-says-no-xp-is-paid.diff",
+   "why": "the line says that the finish does not count toward his XP, which is paid",
+   "mustFailIn": [
+    "his phone in a browser tab",
+    "his phone"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

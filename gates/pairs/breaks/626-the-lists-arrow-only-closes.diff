@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c1bcad8..9456309 100644
+index dcf115b..5df2071 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21167,3 +21167,3 @@ function AppMain(){
+@@ -22238,3 +22238,3 @@ function AppMain(){
    const gmapNavOut=(p)=>{const v=navRef.current,t=v.trail,n=t.length;if(n>1&&p(t[n-1].p))v.trail=navSame(t.slice(0,-1));v.back=true;};
--  const gmapReturn=()=>{if(!gmap)return;setGFil(f=>f.at?{...f,at:null}:f);if(gmap.from==='train'){gmapNavOut(p=>p==='analyze');setMode('learn');setLearnGroup('train');setOpenIdx(null);}else setSpotsOpen(true);setGmap({from:gmap.from});};
-+  const gmapReturn=()=>{if(!gmap)return;if(gmap.gone==='list'){setGFil(f=>({...f,at:null}));setGmap(null);return;}setGFil(f=>f.at?{...f,at:null}:f);if(gmap.from==='train'){gmapNavOut(p=>p==='analyze');setMode('learn');setLearnGroup('train');setOpenIdx(null);}else setSpotsOpen(true);setGmap({from:gmap.from});};
+-  const gmapReturn=()=>{if(!gmap)return;setGFil(f=>f.at?{...f,at:null}:f);if(gmap.from==='train'){gmapNavOut(p=>p==='analyze');setMode('learn');setLearnGroup('train');setOpenIdx(null);}else if(gmap.from==='spots')setSpotsOpen(true);setGmap({from:gmap.from});};
++  const gmapReturn=()=>{if(!gmap)return;if(gmap.gone==='list'){setGFil(f=>({...f,at:null}));setGmap(null);return;}setGFil(f=>f.at?{...f,at:null}:f);if(gmap.from==='train'){gmapNavOut(p=>p==='analyze');setMode('learn');setLearnGroup('train');setOpenIdx(null);}else if(gmap.from==='spots')setSpotsOpen(true);setGmap({from:gmap.from});};
    /* the arrow of a lesson the page opened from Trouble spots: a lesson leads to Discover, this one back to the page. From Train your openings the lesson's own way back is that already */
