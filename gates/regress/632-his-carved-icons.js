@@ -34,6 +34,14 @@
 //  TC-HM28p Achievements: each badge is 72 points, the ones not earned are the same badge in grey with no lock, and the page scrolls to its last one.
 //  TC-HM28z zero app errors.
 // CT_G632_ONLY=<blocks> runs some (node, on, off, asked, slow, line, styles, look, coach, photo), CT_G632_GEOS=<names> some sizes, CT_G632_SCREENS=<names> some screens (parts of a run); CT_SW=<path> reads another sw.js (the control).
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=1 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:00437b2cb8f7 how=the break a-picture-stands-in-a-second-frame (the tile keeps its color ramp and its rim: TC-HM28f)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=2 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:92a90c2ab5f6 how=the break a-picture-pushes-its-row (in a row the picture stands beside the room of the sign: TC-HM28d and e)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=1 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:a00060e3dc1d how=the break a-lost-picture-leaves-a-hole (a refused picture is not noticed: TC-HM28i)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=1 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:023929076bd7 how=the break the-old-sign-shines-through (the sign of before is painted under the picture: TC-HM28g)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=7 red=4 scope=env:CT_G632_ONLY=node,CT_SW=sw.js@632-the-worker-keeps-no-picture how=the break the-worker-keeps-no-picture (sw.js does not ask for the pictures: TC-HM28a and b three times)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=11 red=4 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=puzzles,trial:f0f93318a2c1 how=the break the-road-keeps-its-discs (the road goes on drawing the discs with their check marks: TC-HM28d, f, g and o)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=9 red=1 scope=env:CT_G632_ONLY=on,CT_G632_GEOS=se,CT_G632_SCREENS=review,week,achv,trial:1f76d0d2ee8f how=the break a-badge-not-earned-is-in-color (a badge he has not earned is in its colors: TC-HM28p)
+// CONTROL-RECORD: f2ae057e 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=asked,CT_G632_GEOS=kunal761,trial:3541d0ab2ac9 how=the break the-portraits-are-small (the portraits are 40 points: TC-HM28n)
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),{standIn}=require('../drive/stand-in-account');const SWD=require('../drive/worker'),MD=require('../drive/menu'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review');
 const ONLY=process.env.CT_G632_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k);
