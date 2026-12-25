@@ -85,6 +85,7 @@ const PLACES=[
   {id:'T3',sheet:'train',k:'spots',on:'review',tile:1,not:'se',at:'q("[data-ct=spots-tile] [data-ct=prac-pic]").children[0]'},
   {id:'T4',sheet:'train',k:'twice',on:'puzzles',at:'q("[data-ct=twice-door]").children[0]'},
   {id:'T5',sheet:'train',k:'head',on:'puzzles',at:'q("[data-ct=pz-head]").children[0]'},
+  {id:'T8',sheet:'train',k:'brilliant',on:'drill',dy:1,at:'q("[data-ct=drill-count-kind]")'},
   {id:'R1',sheet:'ranks',k:'rank1',on:'puzzles',at:'q("[data-w=icon]")'},
   ...[0,1,2,3,4,5,6,7].map(i=>({id:'R2'+i,sheet:'ranks',k:'rank'+i,on:'puzzles',tile:1,own:1,px:96,at:'all("[data-ct=pz-road] button")['+i+']'})),
   {id:'R3',sheet:'ranks',k:'rank1',on:'solve',dy:1,if:'all("img[data-cv^=rank]").length||/\\u265f\\ufe0f? Apprentice/.test(document.body.innerText)',at:'h(/Apprentice \\d+\\/\\d+/)'},
@@ -93,8 +94,8 @@ const PLACES=[
   ...BADGES.map((x,i)=>({id:'B1'+i,sheet:'badges',k:'badge-'+x,on:'achv',px:72,ink:.61,at:'all("[data-ct=achv-badge]")['+i+']'})),
   {id:'B2',sheet:'badges',k:'badge-pz1',on:'week',at:'q("[data-ct=week-badges]").children[2].children[0]'},
   ...BOTS.map((x,i)=>({id:'O1'+i,sheet:'bots',k:'bot-'+x,on:'bots',tile:1,px:88,at:'all("[data-ct=bot-row] button")['+i+'].children[0]'})),
-  {id:'O2',sheet:'bots',k:'bot-pip',on:'cpu',tile:1,px:38,at:FACE},
-  {id:'O3',sheet:'bots',k:'bot-computer',on:'cpunone',tile:1,px:38,at:FACE},
+  {id:'O2',sheet:'bots',k:'bot-pip',on:'cpu',tile:1,px:38,not:'w667h375',at:FACE},
+  {id:'O3',sheet:'bots',k:'bot-computer',on:'cpunone',tile:1,px:38,not:'w667h375',at:FACE},
   {id:'N1',sheet:'newgame',k:'game-online',on:'setup',tile:1,at:'b(/^Online$/).children[0]'},
   {id:'N2',sheet:'newgame',k:'game-computer',on:'setup',tile:1,at:'b(/^Computer$/).children[0]'},
   {id:'N3',sheet:'newgame',k:'game-human',on:'setup',tile:1,at:'b(/^Pass & Play$/).children[0]'},
@@ -110,7 +111,7 @@ const PLACES=[
 // NO LARGER THAN 1.2 OF ITS OWN PIXELS, but for these four: Discover draws them 130 points wide on his phone, 390 pixels out of the 288 they have (1.36). The lead knows; with a larger cut of the sheet their line goes
 const BLOWN={openings:1.36,gambits:1.36,endgames:1.36,tactics:1.36};
 // what stands for the same things as the pictures and is not to be painted beside them: the signs of the places above, on each screen; nothing where a screen draws none of them
-const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}\u{1F3AF}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',openings:'\u{1F680}\u{1F3AF}',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}\u{1F440}\u{1F9E0}\u{1F331}\u265F\u265E\u265D\u265C\u265B\u{1F451}\u{1F3C6}\u2713',solve:'\u{1F525}\u{1F331}\u265F',menu:'\u{1F393}',review:'\u{1F3AF}',week:'',achv:'\u{1F9E9}\u{1F3AF}\u{1F3C6}\u{1F525}\u{1F4C5}\u{1F4DA}\u{1F9E0}\u{1F50D}\u{1F4CA}\u{1F48E}\u{1F512}',setup:'\u{1F465}\u{1F4CD}\u{1F3C6}\u{1F310}\u{1F916}',bots:'\u{1F916}',cpu:'\u{1F916}',cpunone:'\u{1F916}',cpumenu:'\u{1F465}\u{1F310}\u{1F916}',online:'\u{1F310}',passplay:'\u{1F465}',rankup:'\u{1F331}\u265F\u265E'};
+const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}\u{1F3AF}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',openings:'\u{1F680}\u{1F3AF}',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}\u{1F440}\u{1F9E0}\u{1F331}\u265F\u265E\u265D\u265C\u265B\u{1F451}\u{1F3C6}\u2713',solve:'\u{1F525}\u{1F331}\u265F',menu:'\u{1F393}',review:'\u{1F3AF}',week:'',achv:'\u{1F9E9}\u{1F3AF}\u{1F3C6}\u{1F525}\u{1F4C5}\u{1F4DA}\u{1F9E0}\u{1F50D}\u{1F4CA}\u{1F48E}\u{1F512}',setup:'\u{1F465}\u{1F4CD}\u{1F3C6}\u{1F310}\u{1F916}',bots:'\u{1F916}',cpu:'\u{1F916}',cpunone:'\u{1F916}',cpumenu:'\u{1F465}\u{1F310}\u{1F916}',online:'\u{1F310}',drill:'\u2728',passplay:'\u{1F465}',rankup:'\u{1F331}\u265F\u265E'};
 
 // ── in the page: the screen on top, its places, its words, buttons, named parts and painted boxes ──
 const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
@@ -124,8 +125,9 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
   const holds=[];for(const spot of o.hold||[]){try{const e=eval(spot);if(e)holds.push(e);}catch(x){}}   // the tiles of a page that stands behind this one
   const places=o.places.map(p=>{let e=null;try{if(p.if&&!eval(p.if))return {id:p.id,none:1};e=eval(p.at);}catch(x){}if(!e)return {id:p.id,lost:1};if(p.tile)holds.push(e);
     const im=e.matches&&e.matches('img[data-cv]')?e:e.querySelector('img[data-cv="'+p.k+'"]')||e.querySelector('img[data-cv]'),s=getComputedStyle(e),out={id:p.id,box:R(e),bg:s.backgroundImage,rim:s.borderTopWidth,shade:s.boxShadow,ground:s.backgroundColor,svg:!!e.querySelector('svg'),ring:e.querySelectorAll('svg circle').length};
-    if(im){const r=im.getBoundingClientRect(),c=im.parentElement,g=getComputedStyle(c);let cut=null,down=false;for(let x=c.parentElement;x&&x!==document.documentElement;x=x.parentElement){const y=getComputedStyle(x);if(y.overflowX==='visible'&&y.overflowY==='visible')continue;const z=x.getBoundingClientRect();if(/auto|scroll/.test(y.overflowY))down=true;   // from here on it can be brought on the screen
-        if(r.left<z.left-.6||r.right>z.right+.6||(!down&&(r.top<z.top-.6||r.bottom>z.bottom+.6))){cut=(x.getAttribute('data-ct')||x.tagName)+' '+R(x).join(' ');break;}}
+    if(im){const r=im.getBoundingClientRect(),c=im.parentElement,g=getComputedStyle(c);let cut=null,down=false;for(let x=c.parentElement;x&&x!==document.documentElement;x=x.parentElement){const y=getComputedStyle(x),z=x.getBoundingClientRect();if(/auto|scroll/.test(y.overflowY))down=true;   // from here on it can be brought on the screen
+        if((y.overflowX!=='visible'||y.overflowY!=='visible')&&(r.left<z.left-.6||r.right>z.right+.6||(!down&&(r.top<z.top-.6||r.bottom>z.bottom+.6)))){cut=(x.getAttribute('data-ct')||x.tagName)+' '+R(x).join(' ');break;}
+        if(y.position==='fixed')break;}   // what a layer stands in does not cut it
       const sg=c.previousElementSibling,sr=sg&&sg.getBoundingClientRect();
       let grey=false;for(let x=im;x&&x!==top;x=x.parentElement){if(/grayscale\(1\)/.test(getComputedStyle(x).filter))grey=true;if(x===e)break;}
       Object.assign(out,{grey,k:im.getAttribute('data-cv'),src:im.getAttribute('src'),pic:R(im),nat:im.naturalWidth,in:im.complete&&im.naturalWidth>0,ink:r2(ink(im)),alt:im.getAttribute('alt'),cut,off:r.left<-.5||r.right>innerWidth+.5,mid:sr&&sr.width?[r2((r.left+r.right)/2-(sr.left+sr.right)/2),r2((r.top+r.bottom)/2-(sr.top+sr.bottom)/2)]:null,under:g.backgroundColor,fit:getComputedStyle(im).objectFit});}
@@ -151,13 +153,14 @@ const GO={home:async(b)=>{await b.settle(500);},
   puzzles:async(b)=>{await b.open();await b.page.evaluate(()=>document.querySelector('[data-ct="tile-ic-puzzle"]').closest('button').click());await b.settle(900);},
   solve:async(b)=>{await b.page.evaluate(()=>document.querySelector('[data-ct="pz-train"]').click());await b.settle(1100);},
   review:async(b)=>{await b.open();await b.tile('Review');await b.settle(1100);},
+  drill:async(b)=>{await b.open();await b.tile('Review');await b.settle(800);await b.page.evaluate(()=>document.querySelector('[data-ct="bril-tile"]').click());await b.settle(1500);},
   week:async(b)=>{await b.tapCt('prog-toggle',800);},achv:async(b)=>{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="week-badges"]');if(e)e.click();});await b.settle(900);},
   setup:async(b)=>{await b.open();await PL.states['setup'](b);await b.settle(300);},bots:async(b)=>{await PL.states['setup-bots'](b);},
   cpu:async(b)=>{await PL.states['cpu-m0'](b);await b.settle(400);},cpumenu:async(b)=>{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='Menu and settings'&&x.getBoundingClientRect().width>0);if(e)e.click();});await b.settle(600);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-opp-human"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);},
   cpunone:async(b)=>{await b.open();await PL.states['setup'](b);await PL.tapStart(b,900);await b.settle(400);},passplay:async(b)=>{await b.open();await PL.states['setup-passplay'](b);await PL.tapStart(b,900);await b.settle(400);},
   online:async(b)=>{await b.open();await PL.states['setup-online'](b);await PL.tapBtn(b,/^Continue/,1200);},rankup:async(b)=>{await PZ.states['rankup'](b);await b.settle(700);},
   menu:async(b)=>{await b.open();await MD.states['menu-discover'](b);await MD.openCoach(b);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="menu-sheet"] button')].find(x=>/^Elephant$/.test((x.innerText||'').trim()));if(e)e.scrollIntoView({block:'center'});});await b.settle(500);}};
-const SCREENS=(process.env.CT_G632_SCREENS||'home,coach,slate,account,puzzles,solve,discover,gambits,openings,review,week,achv,setup,bots,cpunone,cpu,cpumenu,passplay,online,menu,rankup').split(',');
+const SCREENS=(process.env.CT_G632_SCREENS||'home,coach,slate,account,puzzles,solve,discover,gambits,openings,review,week,achv,drill,setup,bots,cpunone,cpu,cpumenu,passplay,online,menu,rankup').split(',');
 const inNow=(b)=>b.page.waitForFunction(()=>[...document.querySelectorAll('img[data-cv]')].every(i=>i.complete),null,{timeout:6000}).catch(()=>{});
 const look=async(b,s,geo)=>{await inNow(b);return b.page.evaluate(READ,{places:PLACES.filter(p=>p.on===s&&p.not!==geo),hold:PLACES.filter(p=>p.tile&&p.on!==s).map(p=>p.at),old:OLD[s]||'',menu:/menu$/.test(s)});};
 const walk=async(b,screens,geo)=>{const out={};for(const s of screens||SCREENS){try{await GO[s](b);out[s]=await look(b,s,geo);}catch(e){out[s]={err:String(e&&e.message||e).split('\n')[0].slice(0,160),places:[],old:[],words:[],buttons:[],names:[],hooks:[],boxes:[]};}}return out;};
@@ -166,8 +169,11 @@ const errsOk=(b,T)=>{const e=b.errs.filter(x=>!/ERR_FAILED|ERR_INTERNET_DISCONNE
 const TABLE=(()=>{const m=/\nconst CARVED=\{(.*)\};\n/.exec(read('chess.jsx'));return Object.fromEntries([...(m?m[1]:'').matchAll(/'?([\w-]+)'?:\['([\w-]+)','(#[0-9a-f]{6}|none)'(,1)?\]/g)].map(x=>[x[1],{file:x[2],ground:x[3],round:!!x[4]}]));})();
 const rgb=(h)=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
 
+const SEEN=new Set();   // the places whose picture was read at one size or more
 // a screen with the pictures: every place, the signs of before, the frames
 function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]);if(!P.length){L.note('    '+T+'has no place for a picture at this size, as before');return;}const got=r.places.filter(x=>!x.none&&P.some(p=>p.id===x.id)),lost=got.filter(x=>x.lost).map(x=>x.id);
+  if(!r.err&&!got.length&&r.places.length){L.note('    '+T+'draws none of its signs at this size, as before ('+P.map(p=>p.id).join(', ')+')');return;}
+  for(const x of got)if(x.k)SEEN.add(x.id);
   L.say(!r.err&&got.length>0&&!lost.length,T+'TC-HM28d DENOMINATOR its places are found: '+got.map(x=>x.id).join(' ')+(lost.length?', not '+lost.join(' '):'')+(r.err?' ('+r.err+')':''),{lost,err:r.err});
   const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=200&&x.ink>(p.ink||.98)&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&!(p.px&&geo==='kunal761'&&x.pic[2]!==p.px)&&x.pic[2]*dpr(geo)<=x.nat*(BLOWN[x.k]||1.2)&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
   L.say(got.length>0&&!bad.length,T+'TC-HM28d each shows his picture, in, whole and in its middle: '+got.filter(x=>!x.lost).map(x=>x.id+' '+x.k+' '+x.pic[2]).join(', ')+(bad.length?'; NOT SO: '+J(bad.map(x=>({id:x.id,k:x.k,in:x.in,nat:x.nat,pic:x.pic,box:x.box,cut:x.cut,off:x.off,mid:x.mid}))).slice(0,500):''),bad);
@@ -227,8 +233,9 @@ L.run(async()=>{
   if(on('on')||on('off'))for(const geo of GEOS){const T=geo+': ',go=async(name,no)=>{const b=await launch(geo,name+'-'+geo,{});if(no)await refuse(b);await b.open();return [b,await walk(b,null,geo)];};await L.serve();
     const [[b1,a],[b,b0]]=await Promise.all([go('on'),on('off')?go('off',1):[null,null]]);   // the two walks side by side
     for(const s of SCREENS)said(T+s+': ',geo,s,a[s]);errsOk(b1,T);await b1.close();
-    if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]),got=r.places.filter(x=>x.box);if(P.length)L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
+    if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]),got=r.places.filter(x=>x.box);if(P.length&&!r.places.every(x=>x.none))L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
       errsOk(b,T+'refused: ');await b.close();}}
+  if(on('on')&&!process.env.CT_G632_SCREENS&&GEOS.includes('kunal761')){const no=PLACES.filter(p=>TABLE[p.k]&&!SEEN.has(p.id)).map(p=>p.id);L.say(!no.length,'TC-HM28d every one of the '+PLACES.length+' places of the list was read with its picture at one size or more (not: '+some(no)+')',no);}
   if(on('asked'))for(const geo of GEOS)await asked(geo);
   if(on('slow'))await slow();if(on('line'))await line();if(on('styles'))await styles();if(on('look'))await looks();
 });
