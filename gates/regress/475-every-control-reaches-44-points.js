@@ -113,15 +113,18 @@ const open=async(g,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({nam
 const errs=(b,tag,what)=>L.say(b.errs.length===0,'TC-LY31 '+tag+' '+what+': zero app errors',b.errs.slice(0,3));
 
 // ── home ──
-// TC-LY31n: from the tiles to the foot row, in the column's own points, on the tree before the line was drawn 44 (b18-int 4f1de103): the line's 39, and 18 under it on an iPad held upright, 12 in the low column of an iPad held sideways and of a computer
-const ROOM={w820h1180:57,w1180h820:51,w1280h800:51};
+// TC-LY31n: from the words under the lower tiles to the foot row, in the column's own points, on the tree before the line was drawn 44 (b18-int 4f1de103): the tile's empty foot of 10, the line's 39, and 18 under it on an iPad held
+// upright, 12 in the low column of an iPad held sideways and of a computer
+// RE-KEYED [batch 18 B60, for WB6's 06a4edc6]: it was read from the lower edge of the tiles' tap boxes, 57 and 51. There the line lay 2.5 over those boxes, and since then the two tiles end 2.5 higher and it lies on nothing: that
+// is room in their empty foot, and nothing that is drawn moved. So it is read from what is drawn, the tiles' own words, and the line may not lie over a tile's tap box again.
+const ROOM={w820h1180:67,w1180h820:61,w1280h800:61};
 async function home(g){const b=await open(g,'home');await guard('a',g,async()=>{await H.states['home'](b);await b.settle(500);
     /* RE-KEYED batch 18 B8: since WB6 the line gives its place where Home has no room for it - a new player's Home at 320x568 - and the foot row carries the coach's door, by the same tap; so there the door is read, and nowhere else may the line be gone */
     const door=await b.page.evaluate(()=>!!document.querySelector('[data-ct="home-coach-door"]')),line={k:'the coach line',q:'button',re:'^\\u{1F393} .* (open|PRO)$'};
     reach('a',g,await b.page.evaluate(READ,[(door&&g==='se')?{k:'the coach\'s door, where the line has no place',q:'[data-ct="home-coach-door"]',re:'Coach'}:line,{k:'Look and feel',q:'button',re:'^Look and feel$'}]));await census(b,g+' Home');
     if(ROOM[g]){const c=await b.page.evaluate(()=>{const B=[...document.querySelectorAll('[data-ct="home-col"] button')].filter(e=>{const q=e.getBoundingClientRect();return q.width>2&&q.height>2;}),l=B.find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())),t=B.filter(e=>/^(Review|Play)$/m.test(e.innerText||'')),f=document.querySelector('[data-ct="home-footrow"]');if(!l||t.length<2||!f)return null;
-        const z=__ctDrawn.scale(l),q=l.getBoundingClientRect(),up=Math.max(...t.map(e=>e.getBoundingClientRect().bottom)),r1=v=>Math.round(v*10)/10;return {h:r1(q.height),z:Math.round(z*1000)/1000,room:r1((f.getBoundingClientRect().top-up)/z),above:r1((q.top-up)/z),below:r1((f.getBoundingClientRect().top-q.bottom)/z)};});
-      L.say(!!c&&c.h>=43.9&&Math.abs(c.room-ROOM[g])<=0.7,'TC-LY31n '+g+' the coach line is drawn '+(c&&c.h)+' tall (44 or more; Home is drawn at '+(c&&c.z)+'), and the room from the tiles to the foot row is '+(c&&c.room)+', the '+ROOM[g]+' it was ('+(c&&c.above)+' over the line, '+(c&&c.below)+' under it)',c);}
+        const z=__ctDrawn.scale(l),q=l.getBoundingClientRect(),low=(L)=>Math.max(...L.map(e=>e.getBoundingClientRect().bottom)),up=low(t.map(e=>e.lastElementChild)),box=low(t),r1=v=>Math.round(v*10)/10;return {h:r1(q.height),z:Math.round(z*1000)/1000,room:r1((f.getBoundingClientRect().top-up)/z),above:r1((q.top-up)/z),below:r1((f.getBoundingClientRect().top-q.bottom)/z),over:r1((box-q.top)/z),words:t.map(e=>(e.lastElementChild.textContent||'').trim())};});
+      L.say(!!c&&c.words.every(Boolean)&&c.h>=43.9&&Math.abs(c.room-ROOM[g])<=0.7&&c.over<=0.1,'TC-LY31n '+g+' the coach line is drawn '+(c&&c.h)+' tall (44 or more; Home is drawn at '+(c&&c.z)+'), and the room from the words under the tiles to the foot row is '+(c&&c.room)+', the '+ROOM[g]+' it was ('+(c&&c.above)+' over the line, '+(c&&c.below)+' under it); over the tiles\' tap boxes it lies '+(c&&c.over)+' (0 or less)',c);}
     if(g==='w820h1180'||g==='w812h375')await b.shot('557-ly31-home-'+g);});errs(b,g,'Home');await b.close();}
 
 // ── new game and choose your opponent ──
@@ -260,12 +263,13 @@ async function legal(g){const b=await open(g,'legal');
   await b.close();}
 
 // ── the three screens only a signed-in player sees ──
+const TOUR=require('../drive/tour');   // PL19: the made-up tournaments
 const PEOPLE=()=>{try{const now=Date.now();const C=window.CTCloud;C.friendId=()=>'u-gate-pro';
   C.handleMine=async()=>'gateplayer';C.handleClaim=async h=>h;C.handleResolve=async()=>null;C.handlesOf=async()=>({u2:'astrid_99'});
   C.friendsWatch=(cb)=>{setTimeout(()=>{try{cb({incoming:[{id:'r1',from:'u5',fromName:'Rosa'}],friends:[{id:'f1',uid:'u2',name:'Astrid'}]});}catch(e){}},0);return ()=>{};};
   C.nearbyJoin=async()=>{};C.nearbyLeave=async()=>{};C.nearbyList=(geo,cb)=>{setTimeout(()=>{try{cb([{uid:'u9',name:'Viktor',geo,at:Date.now()}]);}catch(e){}},0);return ()=>{};};
-  C.tourList=(cb)=>{setTimeout(()=>{try{cb([{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+3600000,status:'upcoming',host:'u-gate-pro',players:[{uid:'u-gate-pro',name:'Gate'},{uid:'u2',name:'Rosa'}]},{id:'t2',name:'Sunday rapid',format:'swiss',tc:{init:300,inc:0},startAt:now+7200000,status:'upcoming',host:'u2',players:[{uid:'u2',name:'Rosa'}]}]);}catch(e){}},0);return ()=>{};};}catch(e){}};
-async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,store:{ct_pool:'3',ct_ccuser:'NorthPole77',ct_liuser:'southpole_1'}});
+  }catch(e){}};
+async function people(g){const b=await open(g,'people',{pro:true,init:{content:'('+PEOPLE+')();('+TOUR.put+')({uid:"u-gate-pro",name:"Gate"});'},store:{ct_pool:'3',ct_ccuser:'NorthPole77',ct_liuser:'southpole_1'}});
   const tile=async(re)=>{await b.page.evaluate(src=>{const re=new RegExp(src,'u');const x=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(!x)throw new Error('no tile '+src);x.scrollIntoView({block:'center'});x.click();},re);await b.settle(700);};
   // every button and box of the open layer, found from a word of its own; its header's two (44 already, gate 378) with them
   const all=async(word,tag,min)=>{const n=await b.page.evaluate(w=>{document.querySelectorAll('[data-g475]').forEach(e=>e.removeAttribute('data-g475'));const re=new RegExp(w);const a=[...document.querySelectorAll('div,span,button')].filter(e=>e.children.length===0&&re.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);
@@ -275,10 +279,9 @@ async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,sto
     await P.tapBtn(b,/^Change$/,500);await all('^Your friends$','Friends, a new username',13);});
   await guard('j',g+' Play nearby',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F4CD} Play nearby$');await all('^Find other players in your area','Play nearby',5);
     await b.page.locator('input[placeholder="ZIP or postcode"]').fill('10001');await P.tapBtn(b,/^Use$/,700);await all('^Players near you$','Play nearby on',4);});
-  await guard('j',g+' Tournaments',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F3C6} Tournaments$');await all('^Friday blitz$','Tournaments',5);
-    await tile('^Friday blitz');await all('^PLAYERS','A tournament you host',3);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(500);
-    await tile('^Sunday rapid');await all('^PLAYERS','A tournament to join',3);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(500);
-    await tile('Create a tournament$');await all('^Format$','Create a tournament',9);});
+  await guard('j',g+' Tournaments',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F3C6} Tournaments$');await all('^Friday blitz$','Tournaments',7);const to=async(name,word,tag,min)=>{await TOUR.open(b,name);await all(word,tag,min);await b.tapCt('tour-back',500);};
+    await to('Friday blitz','^PLAYERS','A tournament you host',5);await to('Sunday rapid','^PLAYERS','A tournament to join',6);await to('Office league','^YOUR GAME NOW$','Your game of the round',5);await to('Thursday three','^You win!$|wins!$','A tournament that is over',4);
+    await b.tapCt('tour-create',500);await all('^CLOCK FOR EVERY GAME$','Create a tournament',13);});
   errs(b,g,'Friends, Play nearby and Tournaments');await b.close();}
 
 L.run(async()=>{

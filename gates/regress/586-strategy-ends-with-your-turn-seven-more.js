@@ -11,14 +11,15 @@
 //  in node (block rows): TC-TS13a the seven turns are there; b each is played to its goal twice; c one slip is refused with a sentence whose reply is legal; d the whole of each turn, every position he can reach;
 //  e what a refusal says of the board is true of it, and the goal is on the board at every end; f every claim of a turn's own words holds.
 //  with the engine (block engine, one thread, depth 18): TC-TS13g the moves that keep the goal are its best, the next is worse by a pawn or more, after a slip the goal is gone, Black's answers give nothing away.
-//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets, 820x1180, and the two shorter upright iPads (810x1080, 768x1024): TC-TS13h..t, w and z as TC-TS12h..t, w and z.
+//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets, 820x1180, the two shorter upright iPads (810x1080, 768x1024), and those two in Safari (810x1010, 768x954): TC-TS13h..t, w, x and z as TC-TS12h..t, w, x and z.
 // THE ENGINE BRANCH: as gate 585 - the page runs no engine in a turn, every launch passes ct_pool '3', and the block 'engine' asks the repository's own Stockfish in node.
 // CONTROLS: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json (one castling alone is taken; the black king stands nearer; taking the knight is called right) and the
 // file of the same name without --the-judge (a slip is refused without a word). Those of the judge have run in Node (the lines under this); the browser's has not (24 Dec 2026).
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
-// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
+// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768,ipad810s,ipad768s> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=36 red=3 scope=env:CT_G586_BLOCKS=rows,trial:23002e7f8fd6 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json, break one-castling-alone-is-taken: castling long is refused, though it saves the king and the bishop as well as castling short - red: TC-TS13b, TC-TS13e, TC-TS13f; the code as it stands 36 of 36 in the same scope
+// CONTROL-RECORD: 37e565f8 2026-12-25 total=4 red=2 scope=env:CT_G586_BLOCKS=rook,CT_G586_GEOS=kunal761,trial:e6212081ff9c how=#557 the final read (batch 18, B45), in Chromium: breaks/586-the-king-on-his-rook-picks-the-rook-up.diff - red: TC-TS13x and TC-TS13y (the king tapped on his own rook picks the rook up, and the goal is not reached); the real bundle 4 of 4 at 375x761
 const L=require('../lib');
 const rook7=(g)=>g.board[1].filter(p=>p&&p.c==='w'&&p.t==='r').length;
 /* a white rook behind the black passed pawn: on its file, on the side it comes from, nothing between them */
@@ -102,7 +103,10 @@ const D=require('../drive/lesson'),E=require('../engine-extract');
 async function rook(G){const P=G.k+': ',b=await L.launch(L.geoOpts(Object.assign({geo:G.geo,name:'g586-rook-'+G.k,store:{ct_pool:'3',ct_demodone:'1',ct_tacplace:{t:'strategy',m:0,s:5}}},G.realInsets?{realInsets:G.realInsets}:null)));
   // the men of White on his first rank, by the board as it is painted against the turn's own positions
   const pics=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('[data-ct="tactics-board"]')].find(e=>e.getBoundingClientRect().width>100);return g?[...g.children].slice(0,64).map(c=>{const m=c.querySelector('img');return m?(m.currentSrc||m.src).slice(-60):'';}):null;});
-  const start=async(s)=>{await b.page.evaluate((n)=>{try{localStorage.setItem('ct_tacplace',JSON.stringify({t:'strategy',m:0,s:n}));}catch(e){}},s);await b.open();await D.states['tactics'](b);await b.settle(700);await b.tapCt('strat-turn-go',500);};
+  const start=async(s)=>{await b.page.evaluate((n)=>{try{localStorage.setItem('ct_tacplace',JSON.stringify({t:'strategy',m:0,s:n}));}catch(e){}},s);await b.open();await D.states['tactics'](b);await b.settle(700);
+    // Your turn as his finger finds it: at 320x568 the card under the lesson's bubble has the word too, below its fold
+    const at=()=>b.page.evaluate(()=>{for(const e of document.querySelectorAll('[data-ct="strat-turn-go"]')){const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);if(h&&e.contains(h))return [x,y];}return null;});const go=await at();if(go)await b.page.mouse.click(go[0],go[1]);else await b.page.locator('[aria-label="Close the lesson"]').first().click({timeout:8000});   // where the word stands below the fold: the lesson's x starts the turn too (TS12)
+    const x=b.page.locator('[data-ct="strat-turn-close"]').first();await x.waitFor({state:'visible',timeout:8000});await x.click();await b.settle(400);};   // the turn's own words are read and closed, so nothing of them lies on the board
   const row1=(a)=>a.slice(56),said=()=>b.page.evaluate(()=>{const t=(k)=>{const e=[...document.querySelectorAll('[data-ct="'+k+'"]')].find(x=>x.getBoundingClientRect().height>0);return e?(e.innerText||'').replace(/\s+/g,' ').trim():'';};return {done:t('strat-done'),slip:t('strat-slip'),goal:t('strat-goal')};});
   let err='';const r={};
   try{await b.open();await start(5);const a0=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('h1');await b.settle(900);const a1=await pics();r.x={a0,a1,w:await said()};

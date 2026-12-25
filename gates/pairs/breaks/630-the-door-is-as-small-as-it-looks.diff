@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..d14b0a1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13222,3 +13222,3 @@ const RIVAL_FONT="800 12px 'Segoe UI',system-ui,sans-serif";   // the picture ha
+ const rivalPillW=(n)=>Math.max(44,Math.ceil(textW(gmapGames(n),RIVAL_FONT)+textW('\u203a',RIVAL_FONT))+15);
+-function RivalPill({n,name,onClick,up,style}){const u=up||22;return(<button type="button" data-ct="rival-door" data-n={n} aria-label={'You and '+name+': '+gmapGames(n)} onClick={e=>{e.stopPropagation();onClick();}} style={{flexShrink:0,position:'relative',zIndex:2,boxSizing:'border-box',minWidth:44,height:22+u,padding:u+'px 0 0',margin:(-u-1)+'px 0 -1px',background:'none',border:'none',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",...style}}>
++function RivalPill({n,name,onClick,up,style}){const u=2;return(<button type="button" data-ct="rival-door" data-n={n} aria-label={'You and '+name+': '+gmapGames(n)} onClick={e=>{e.stopPropagation();onClick();}} style={{flexShrink:0,position:'relative',zIndex:2,boxSizing:'border-box',minWidth:44,height:22+u,padding:u+'px 0 0',margin:(-u-1)+'px 0 -1px',background:'none',border:'none',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",...style}}>
+   <span data-ct="rival-n" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:3,height:22,boxSizing:'border-box',padding:'0 6px',borderRadius:11,background:'rgba(74,137,220,.3)',color:'#a9cff1',fontSize:12,fontWeight:800,lineHeight:1,whiteSpace:'nowrap'}}>{gmapGames(n)}<span aria-hidden="true">{'\u203a'}</span></span></button>);}

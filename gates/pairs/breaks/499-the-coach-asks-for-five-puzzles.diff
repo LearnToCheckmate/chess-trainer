@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..da51353 100644
+index d13629cd..f0ca97e7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16573,3 +16573,4 @@ function AppMain(){
+@@ -21728,3 +21728,4 @@ function AppMain(){
      const _stk=_d3.streak>=1?' '+_d3.streak+'-day streak.':'';
--    plan.push(_d3.done?{ic:'✅',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
-+    const _dT=((daily&&daily.date===dstr(new Date()))?(daily.count||0):0);if(_dT<5)plan.push({ic:'🧩',text:'Solve '+(5-_dT)+' more puzzle'+((5-_dT)>1?'s':'')+" to finish today's goal.",goLabel:'Solve',go:goPz});
-+    if(false)plan.push(_d3.done?{ic:'✅',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
-     if(noGames)plan.push({ic:'📥',text:"Add one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
+-    plan.push(_d3.done?{ic:'✅',cv:'great',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',cv:_d3.P2?'discover':'puzzles',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
++    const _dT=((daily&&daily.date===dstr(new Date()))?(daily.count||0):0);if(_dT<5)plan.push({ic:'🧩',cv:'puzzles',text:'Solve '+(5-_dT)+' more puzzle'+((5-_dT)>1?'s':'')+" to finish today's goal.",goLabel:'Solve',go:goPz});
++    if(false)plan.push(_d3.done?{ic:'✅',cv:'great',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',cv:_d3.P2?'discover':'puzzles',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
+     if(noGames)plan.push({ic:'📥',cv:'review',text:"Add one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});

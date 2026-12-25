@@ -32,7 +32,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 </head>
 <body>
 <!-- The operator and the contact come from app-settings.json (gates/app-settings.js writes them): the maker until the company exists, then the company. Nothing on this page is open any more
-     (25 Dec 2026); the terms and the refunds page still have a gap each, and the app's Menu says so (chess.jsx, search LEGAL_DRAFT).
+     (25 Dec 2026), nor on the terms and the refunds page, and the app's Menu no longer calls the pages drafts.
      batch 18 WB3: EVERY SENTENCE HERE HAS ITS PROOF. data-s names the sentence; store/pages/proof.tsv says which line of the code makes it true, or
      which service's own page says so, or that it is Kunal's to say. Change a sentence and gate 518 goes red until its proof has been read again.
      data-kind names a kind of data (the answers for the stores' forms use the same names), data-host the addresses the app talks to.
@@ -181,11 +181,11 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind" data-kind="tournaments" data-store="tournaments">
 <h3>Tournaments</h3>
-<p data-s="to-what"><b>What:</b> The tournament's name, its host, and the name and photo of each player who joins.</p>
-<p data-s="to-why"><b>Why:</b> To show who plays and to pair the players.</p>
+<p data-s="to-what"><b>What:</b> The tournament's name, who made it, the name and photo of each player, and the result of each game.</p>
+<p data-s="to-why"><b>Why:</b> To show who plays, who meets whom, and the table.</p>
 <p data-s="to-where"><b>Where:</b> In Google Cloud Firestore. Every signed-in player can see it.</p>
-<p data-s="to-long"><b>How long:</b> Until you delete your account.</p>
-<p data-s="to-remove"><b>To remove it:</b> Delete your account. The tournaments you host are then deleted, and so is your place in others.</p>
+<p data-s="to-long"><b>How long:</b> One that nobody starts, up to three days. One that was started has no end date, because its table is the other players' too.</p>
+<p data-s="to-remove"><b>To remove it:</b> Before it starts, open it and tap <strong>Leave</strong>. Later, delete your account: your name and photo then go from it, and its table says "Deleted player".</p>
 </div>
 
 <div class="kind" data-kind="nearby" data-store="nearby">

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d13629cd..0f064c6e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -23,3 +23,3 @@ const carvedTell=(k,v)=>{if(_cvAt[k]!==v){_cvAt[k]=v;_cvOn.forEach(f=>f(k));}};
+ function carvedAsk(k){if(!CARVED[k]||_cvIm[k]||typeof Image==='undefined')return;const i=_cvIm[k]=new Image(),t=setTimeout(()=>{if(!_cvAt[k])carvedTell(k,2);},CARVED_WAIT);
+-  i.onload=()=>{clearTimeout(t);carvedTell(k,1);};i.onerror=()=>{clearTimeout(t);_cvIm[k]=null;carvedTell(k,2);};i.src=carvedUrl(k);}
++  i.onload=()=>{clearTimeout(t);carvedTell(k,1);};i.onerror=()=>{clearTimeout(t);_cvIm[k]=null;};i.src=carvedUrl(k);}
+ if(typeof window!=='undefined'){for(const k of ['discover','puzzles','review','play','coach','streak'])carvedAsk(k);window.addEventListener('online',()=>{for(const k in _cvAt)if(_cvAt[k]===2)carvedAsk(k);});}

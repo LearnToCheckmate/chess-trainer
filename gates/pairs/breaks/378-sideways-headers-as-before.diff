@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3545336..a988347 100644
+index 0f17f39..215f366 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12020,3 +12020,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+@@ -12257,3 +12257,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
            <TopBack ct="tactics-back" onClick={onBack}/>
 -          <div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/>
 +          {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}<span aria-hidden="true" style={{flex:'1 1 auto'}}/>
            {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
-@@ -27144,3 +27144,3 @@ function AppMain(){
+@@ -27471,3 +27471,3 @@ function AppMain(){
                on a 4-digit rating). nowrap on both, so the row height does not change. Gate 39 TC-PZ-CHIP asserts not-cut at every geometry. */}
 -          {wide?(<><div data-ct="top-title" style={TOP_TITLE}>{pzTitle}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2, 'Sideways follows the same'): sideways the top row is Back, 'Puzzles', the menu; the tier moves to the line under it (pz-head-room), beside the rating */
 +          {false?(<><div data-ct="top-title" style={TOP_TITLE}>{pzTitle}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2, 'Sideways follows the same'): sideways the top row is Back, 'Puzzles', the menu; the tier moves to the line under it (pz-head-room), beside the rating */
-           :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>)}<TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}
-@@ -27306,3 +27306,3 @@ function AppMain(){
+           :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?<>{rankSign(pzTrainTier)}{' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzTierN(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need}</>:('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>)}<TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}
+@@ -27633,3 +27633,3 @@ function AppMain(){
              </div>);
 -            return(<>{_dTitle}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}
 +            _drNavEl=null;return(<div data-ct="drill-count" style={{..._ms,background:'none',flex:'1 1 auto'}}>{_mid}</div>);}

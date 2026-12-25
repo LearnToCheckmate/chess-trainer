@@ -867,7 +867,7 @@ if(blk('S')){
    for(const g of [L.GEOS.kunal730,{w:320,h:568,safe:''}]){
     const b=await L.launch({geo:L.geoKey(g),name:'menu-owl-'+g.w});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
-    const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Side part|Short back|Smooth top|Combed back|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('svg'),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
+    const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Elephant|Professor|Teacher|Trainer|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('img[data-cv^="coach-"]') /* RE-KEYED batch 18 HM28 (his answer to question 344): five carved portraits take the place of the drawn faces */,l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
     const tag=g.w+'x'+g.h;
     L.say(ok&&looks.length===5&&looks.some(x=>x.t==='Owl'),tag+': TC-MN-049 the Coach look picker offers five looks, Owl among them',looks.map(x=>x.t));
     L.say(looks.length===5&&looks.every(x=>x.svg&&x.l>=0&&x.r<=x.vw),tag+': TC-MN-049 every look is a drawing inside its button and inside the screen\'s width',looks);
@@ -886,7 +886,7 @@ if(blk('S')){
   // reads ct_coachstyle back; then the five tiles' svgs (found by their labels, not a hook) must be the SAME size and pairwise DIFFERENT.
   // Size and theme are held fixed; the look is the only thing varied. Reviving the Home card is NOT this job (mustNotDo: no new place).
   if(blk('O')){const MD=require('../drive/menu');
-   const LOOKS=[['side','Side part'],['recede','Short back'],['bald','Smooth top'],['comb','Combed back'],['owl','Owl']];
+   const LOOKS=[['professor','Professor'],['teacher','Teacher'],['trainer','Trainer'],['elephant','Elephant'],['owl','Owl']];   /* RE-KEYED batch 18 HM28: his five portraits */
    const b=await L.launch({geo:'kunal761',name:'menu-owl-reload'});await b.open();
    for(const [k,t] of LOOKS){let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(400);const tl=b.page.locator('button',{hasText:new RegExp('^'+t+'$')}).first();
@@ -896,7 +896,7 @@ if(blk('S')){
     L.say(ok&&st===k,'375x761: TC-MN-050 '+t+' picked in the menu reads back as ct_coachstyle '+k+' after a reload (read '+st+')',{k,st,ok});}
    let ok=true;try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
    const got=await b.page.evaluate((names)=>names.map(t=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===t);
-      const sv=x&&x.querySelector('svg');if(!sv)return {t,svg:null};const q=sv.getBoundingClientRect();return {t,svg:sv.innerHTML,w:Math.round(q.width),h:Math.round(q.height)};}),LOOKS.map(l=>l[1]));
+      const sv=x&&x.querySelector('svg,img[data-cv]');if(!sv)return {t,svg:null};const q=sv.getBoundingClientRect();return {t,svg:sv.innerHTML||sv.getAttribute('src'),w:Math.round(q.width),h:Math.round(q.height)};}),LOOKS.map(l=>l[1]));
    const sz=got.filter(g=>g.svg).map(g=>g.w+'x'+g.h);
    L.say(ok&&sz.length===5&&new Set(sz).size===1,'375x761: TC-MN-050 PRECONDITION all five look tiles carry a drawing, every one at the same size ('+[...new Set(sz)].join(',')+')',got.map(g=>g.t+':'+(g.svg?g.w+'x'+g.h:'none')));
    const n=new Set(got.filter(g=>g.svg).map(g=>g.svg)).size;
@@ -908,7 +908,7 @@ if(blk('S')){
   // label) lies inside the menu sheet's own box horizontally, no two overlap, no label is cut (its scrollWidth fits its clientWidth),
   // each tile is at least 40 by 40 CSS px (the floor gate 30 holds the piece chips to), and no tile sits alone on a later row.
   if(blk('O2')){const MD=require('../drive/menu');
-   const NAMES=['Side part','Short back','Smooth top','Combed back','Owl'];
+   const NAMES=['Elephant','Professor','Teacher','Trainer','Owl'];   /* RE-KEYED batch 18 HM28 */
    for(const geo of ['se','kunal','390']){
     const b=await L.launch({geo:L.geoKey(geo),name:'menu-owl-'+geo});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
@@ -982,8 +982,8 @@ if(blk('T'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){
 // =========================================================================================================
 // MN-L  The legal links (Privacy, Terms, Refunds, Delete account) are 44 tap areas.  TC-MN-057.
 // #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: each link was a 40 box with a 40.5 tap. The box stays 40
-// (ct-hit44 grows the TAP to 44); at 320x568 the four links take two rows and the 4px the tap areas need between them comes from the
-// draft note's margin, so the sheet's height does not change. Each link is hit-tested down its centre line; the sheet must still fit
+// (ct-hit44 grows the TAP to 44); at 320x568 the four links take two rows with the 4px the tap areas need between them. The note over them that called the pages drafts
+// has gone (#557, his answer 345 A): under the row above they keep 2 at 320 and 6 elsewhere, so no tap area covers another. Each link is hit-tested down its centre line; the sheet must still fit
 // one screen and the foot button under the links keep its own 44.
 // =========================================================================================================
 if(blk('L'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){

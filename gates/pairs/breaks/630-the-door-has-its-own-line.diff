@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..d6f23ea 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -26745,3 +26745,3 @@ function AppMain(){
+                    door has a line of its own the date stands on that one and leaves the names theirs; so it does for a pasted game and one played here, whose date is in that line on every phone. On a short phone the rows are 4 apart, so the door's finger room starts higher and the depth button's ends lower: each has its own 44 and neither lies on the other. */
+-                const _rv=rivalMet(rivals().of.get(_k)),_rvW=_rv?rivalPillW(_rv.G.length):0,_rvR=(revSide?vp.w-132:Math.min(_npG(boardPx+22),vp.w-24))-26,_f15=(t,b)=>textW(t,(b||'')+"15px 'Segoe UI',system-ui,sans-serif"),_rvIn=!!_rv&&(_pg?_f15((info.opp||(g.white||'White')+' vs '+(g.black||'Black'))+'\u00a0\u00b7 '+_acct+(_pgUp&&_dt?'\u00a0\u00b7 '+_dt:'')):_f15(info.opp||'')+_f15('vs')+_f15(_acct)+12+((_real&&st.obril>0&&!_tight)?_f15('!!','700 ')+6:0))+8+_rvW<=_rvR,_dtIn=_nar&&_rvIn&&!_pg&&!!_dt,_dtUn=(_pg?_pgUp:_nar)&&!!_rv&&!_rvIn&&!!_dt,_tcOff=_dtIn&&28+_f15(_tc)+_f15(_dt)>_rvR-Math.max(56,(_rvR-30)/4)-106;
++                const _rv=rivalMet(rivals().of.get(_k)),_rvW=_rv?rivalPillW(_rv.G.length):0,_rvR=(revSide?vp.w-132:Math.min(_npG(boardPx+22),vp.w-24))-26,_f15=(t,b)=>textW(t,(b||'')+"15px 'Segoe UI',system-ui,sans-serif"),_rvIn=!!_rv&&_pg&&(_pg?_f15((info.opp||(g.white||'White')+' vs '+(g.black||'Black'))+'\u00a0\u00b7 '+_acct+(_pgUp&&_dt?'\u00a0\u00b7 '+_dt:'')):_f15(info.opp||'')+_f15('vs')+_f15(_acct)+12+((_real&&st.obril>0&&!_tight)?_f15('!!','700 ')+6:0))+8+_rvW<=_rvR,_dtIn=_nar&&_rvIn&&!_pg&&!!_dt,_dtUn=(_pg?_pgUp:_nar)&&!!_rv&&!_rvIn&&!!_dt,_tcOff=_dtIn&&28+_f15(_tc)+_f15(_dt)>_rvR-Math.max(56,(_rvR-30)/4)-106;
+                 return(

@@ -131,14 +131,18 @@ L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC
   );
   /* batch 17 ON1: the shorter and wider phones - the online board reaches the width by the other games' fixed steps (bars at 32, gaps and the
      card's frame closed); it was 283 at 375x667 and 208 at 320x568 before. */
-  for(const geo of LOW?['w375h667','se']:['w375h667','se','390'])ST.play('Online game '+geo,async()=>{const {b,ok}=await open(geo,null);const r=await read(b);
+  /* RE-KEYED [batch 18 WB6, B50; jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23, 24 Dec 2026]: the bars are low where the board needs their room and nowhere else. At 375x667 a game
+     with a clock has room for the full bars (46, two lines) and full gaps now, so its low bars are read at 375x647, and those of a game over days at 375x667 (on his phone it has the full bars from the first
+     move to the last: they went from 46 to 32 at the first turn and stayed there). */
+  const LOWBAR=['w375h647','se'];
+  for(const geo of LOW?LOWBAR:['w375h667','w375h647','se','390'])ST.play('Online game '+geo,async()=>{const {b,ok}=await open(geo,null);const r=await read(b);
    L.say(ok&&!!r.board&&r.board.w>100,'TC-R204 online game '+geo+' PRECONDITION the stand-in game is open with its board ('+(r.board&&r.board.w)+')',r.board);
    L.say(!!r.board&&Math.abs(r.board.w-r.vw)<=1,'TC-R204i online game upright '+geo+': the board is the screen width ('+(r.board&&r.board.w)+' of '+r.vw+')',r.board);
    /* batch 18 PL17's look (24 Dec 2026): the picture in each player's bar - the king, or a face - stands inside it. It was 38 in a bar of 32, 3 out at both ends, at 320x568. Found by the king it holds: the stand-in's players have no photo */
    {const pic=await b.page.evaluate(()=>['pbar-top','pbar-bottom'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');const g=e&&[...e.querySelectorAll('*')].find(x=>x.children.length===0&&/^[\u2654\u265a]$/.test((x.textContent||'').trim()));if(!g)return {k,pic:false};const p=g.parentElement.getBoundingClientRect(),q=e.getBoundingClientRect();const r1=(v)=>Math.round(v*10)/10;return {k,pic:true,bar:r1(q.height),side:r1(p.height),up:r1(p.top-q.top),down:r1(q.bottom-p.bottom)};}));
     /* RE-KEYED [batch 18 B4]: in a low bar of 320 wide, one line with the clock in it, the picture has no room and gives way, in both bars; at 375x667 and 390x844 it stands in both, as before */
     L.say(pic.length===2&&(geo==='se'?pic.every(x=>!x.pic):pic.every(x=>x.pic&&x.side>=24&&x.up>=0&&x.down>=0)),'TC-R204i online game upright '+geo+': '+(geo==='se'?'no picture where one line of 320 holds the clock too':'the picture in each player\'s bar stands inside it')+' ('+pic.map(x=>x.pic?x.side+' in a bar of '+x.bar+', '+x.up+' and '+x.down+' to its edges':x.k+' HAS NONE').join('; ')+')',pic);}
-   if(geo!=='390'){await twelve(b,{clk:{w:59000,b:48000}});await b.settle(900);lowSay('online with a clock, '+geo,await inBar(b),12);const r1=await read(b);
+   if(LOWBAR.includes(geo)){await twelve(b,{clk:{w:59000,b:48000}});await b.settle(900);lowSay('online with a clock, '+geo,await inBar(b),12);const r1=await read(b);
      L.say(!!r1.board&&!!r.board&&r1.board.t===r.board.t&&Math.abs(r1.board.w-r.board.w)<=0.5,'TC-R204k online with a clock, '+geo+': the board has not moved for the long names and the pieces ('+(r1.board&&r1.board.t)+'/'+(r1.board&&r1.board.w)+')',{was:r.board,is:r1.board});}
    L.say(r.sh<=r.ch+1&&r.sw<=r.vw&&r.off.length===0,'TC-R204i online game upright '+geo+': the page does not scroll and no button is off the screen ('+r.sh+' of '+r.ch+(r.off.length?'; off: '+r.off.join(', '):'')+')',{sh:r.sh,ch:r.ch,off:r.off});
    await b.page.evaluate(()=>window.__vc.push({result:'1-0',status:'over',endBy:'resign',w:Object.assign({},window.__vc.doc.w,{rating:1500}),b:Object.assign({},window.__vc.doc.b,{rating:1480})}));await b.settle(2500);
@@ -148,9 +152,10 @@ L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC
    L.say(b.errs.length===0,'TC-R204 online game '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
   );
   /* TC-R204k, batch 18 B4: a game over days on his phone (B2 saw the low bar there), Pass and Play at 320x568 and the computer at 360x640 (B3's store pictures) */
-  ST.play('Online game over days',async()=>{const {b,ok}=await open('kunal761',null);await twelve(b,{tc:{kind:'corr',days:3,label:'3 days'},clk:null});await b.settle(1200);const r=await read(b);
-   L.say(ok&&!!r.board&&Math.abs(r.board.w-r.vw)<=1,'TC-R204k over days, 375x761 PRECONDITION the game is open and its board is the screen width ('+(r.board&&r.board.w)+')',r.board);
-   lowSay('over days, 375x761',await inBar(b),12);await b.shot('g128-days');L.say(b.errs.length===0,'TC-R204k over days, 375x761: zero app errors',b.errs.slice(0,3));await b.close();}
+  for(const [geo,full] of LOW?[['w375h667',0]]:[['w375h667',0],['kunal761',1]])ST.play('Online game over days '+geo,async()=>{const {b,ok}=await open(geo,null);await twelve(b,{tc:{kind:'corr',days:3,label:'3 days'},clk:null});await b.settle(1200);const r=await read(b),T='TC-R204k over days, '+(full?'375x761':'375x667');
+   L.say(ok&&!!r.board&&Math.abs(r.board.w-r.vw)<=1,T+' PRECONDITION the game is open and its board is the screen width ('+(r.board&&r.board.w)+')',r.board);
+   if(full){const h=(await inBar(b)).map(x=>x&&x.h);L.say(h.length===2&&h.every(v=>v===46),T+': both player bars are as tall as in his other games ('+h.join(' and ')+' of 46)',h);}else lowSay('over days, 375x667',await inBar(b),12);
+   await b.shot('g128-days-'+geo);L.say(b.errs.length===0,T+': zero app errors',b.errs.slice(0,3));await b.close();}
   );
   for(const [nm,go,w,h] of [['Pass and Play',b=>P.states['pp-1'](b),320,568],['against the computer',b=>P.states['cpu-4ply'](b),360,640]])ST.play('low bars '+nm+' '+w+'x'+h,async()=>{const {b,ok}=await open({w,h,safe:'',label:w+'x'+h},go);const r=await read(b);
    L.say(ok&&!!r.board&&Math.abs(r.board.w-w)<=1,'TC-R204k '+nm+', '+w+'x'+h+' PRECONDITION the game is open and its board is the screen width ('+(r.board&&r.board.w)+')',r.board);

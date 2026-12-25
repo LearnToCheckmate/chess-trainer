@@ -190,6 +190,7 @@ DukeKarl
 DukeKarlCountIsouard99
 Else
 Eve
+Example
 example-player
 example_player
 Finn
@@ -201,6 +202,7 @@ GateMe
 GateMine
 Gateplayer
 Grinder
+Kim
 magnus
 Max
 Max Okafor
@@ -243,6 +245,7 @@ Queen Down
 Queen Up
 Reader
 Robin
+robin_b
 Rook_Lift
 Sam
 Sam Rivers
@@ -282,6 +285,8 @@ Milo
 Astrid
 Viktor
 Computer (1500)
+White
+Black
 You
 me
 

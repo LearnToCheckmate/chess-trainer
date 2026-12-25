@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..f3ceb3a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8301,3 +8301,3 @@ const RIVAL_ROWS=3;
+ const RIVAL_LAST=10;
+-const RIVAL_SAY=5;
++const RIVAL_SAY=3;
+ const RIVAL_WAY=3;

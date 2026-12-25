@@ -1,20 +1,86 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 301 files, 12849 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	85291	page	the app's page
-app.js	2585042	ask	the app
-sw.js	11610	ask	the worker: no connection, and a new build whole or not at all
-manifest.webmanifest	976	ask	the name and icon on a Home Screen
+# 369 files, 14274 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	93052	page	the app's page
+app.js	2546958	ask	the app
+sw.js	13400	ask	the worker: no connection, and a new build whole or not at all
+manifest.webmanifest	980	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
-badge-96.png	912	ask	the icon
-lessons.js	292088	ask	the lessons
-support.html	7185	page	a page of text
-privacy.html	34229	page	a page of text
-terms.html	7361	page	a page of text
-refund.html	4536	page	a page of text
-delete-account.html	9906	page	a page of text
-licenses.html	51505	page	a page of text
+badge-96.png	1543	ask	the icon
+lessons.js	292243	ask	the lessons
+support.html	7120	page	a page of text
+privacy.html	34334	page	a page of text
+terms.html	7229	page	a page of text
+refund.html	4452	page	a page of text
+delete-account.html	9831	page	a page of text
+licenses.html	51508	page	a page of text
 great-games.js	29611	ask	the great games, when their page is opened
+icons/home-discover-1.webp	20182	year	one of his carved icons
+icons/home-puzzles-1.webp	18634	year	one of his carved icons
+icons/home-review-1.webp	19140	year	one of his carved icons
+icons/home-play-1.webp	17940	year	one of his carved icons
+icons/home-coach-1.webp	21818	year	one of his carved icons
+icons/home-streak-1.webp	15182	year	one of his carved icons
+icons/learn-openings-1.webp	23088	year	one of his carved icons
+icons/learn-gambits-1.webp	16600	year	one of his carved icons
+icons/learn-endgames-1.webp	15422	year	one of his carved icons
+icons/learn-tactics-1.webp	18620	year	one of his carved icons
+icons/learn-first-steps-1.webp	17898	year	one of his carved icons
+icons/learn-notation-1.webp	21076	year	one of his carved icons
+icons/learn2-great-games-1.webp	17234	year	one of his carved icons
+icons/learn2-your-openings-1.webp	20932	year	one of his carved icons
+icons/train-mistakes-1.webp	23508	year	one of his carved icons
+icons/train-brilliant-1.webp	15838	year	one of his carved icons
+icons/train-trouble-spots-1.webp	19280	year	one of his carved icons
+icons/train-look-twice-1.webp	20490	year	one of his carved icons
+icons/train-in-your-head-1.webp	19424	year	one of his carved icons
+icons/train-three-minutes-1.webp	17236	year	one of his carved icons
+icons/train-your-week-1.webp	19316	year	one of his carved icons
+icons/train-one-opponent-1.webp	18048	year	one of his carved icons
+icons/ranks-novice-1.webp	21804	year	one of his carved icons
+icons/ranks-apprentice-1.webp	20556	year	one of his carved icons
+icons/ranks-student-1.webp	22822	year	one of his carved icons
+icons/ranks-adept-1.webp	23340	year	one of his carved icons
+icons/ranks-skilled-1.webp	24614	year	one of his carved icons
+icons/ranks-expert-1.webp	24668	year	one of his carved icons
+icons/ranks-master-1.webp	25172	year	one of his carved icons
+icons/ranks-grandmaster-1.webp	27964	year	one of his carved icons
+icons/badges-first-solve-1.webp	15564	year	one of his carved icons
+icons/badges-sharp-eye-1.webp	15746	year	one of his carved icons
+icons/badges-tactician-1.webp	16148	year	one of his carved icons
+icons/badges-on-a-roll-1.webp	17428	year	one of his carved icons
+icons/badges-habit-forming-1.webp	15818	year	one of his carved icons
+icons/badges-student-1.webp	17588	year	one of his carved icons
+icons/badges-theorist-1.webp	15432	year	one of his carved icons
+icons/badges-self-aware-1.webp	16112	year	one of his carved icons
+icons/badges-analyst-1.webp	15976	year	one of his carved icons
+icons/badges-brilliant-1.webp	15614	year	one of his carved icons
+icons/bots-pip-1.webp	23180	year	one of his carved icons
+icons/bots-rosa-1.webp	22214	year	one of his carved icons
+icons/bots-milo-1.webp	20750	year	one of his carved icons
+icons/bots-astrid-1.webp	23732	year	one of his carved icons
+icons/bots-viktor-1.webp	25386	year	one of his carved icons
+icons/bots-computer-1.webp	23046	year	one of his carved icons
+icons/home-large-discover-1.webp	36156	year	one of his carved icons
+icons/home-large-puzzles-1.webp	34244	year	one of his carved icons
+icons/home-large-review-1.webp	34476	year	one of his carved icons
+icons/home-large-play-1.webp	32246	year	one of his carved icons
+icons/learn-large-openings-1.webp	39980	year	one of his carved icons
+icons/learn-large-gambits-1.webp	31360	year	one of his carved icons
+icons/learn-large-endgames-1.webp	27162	year	one of his carved icons
+icons/learn-large-tactics-1.webp	32736	year	one of his carved icons
+icons/coach-elephant-1.webp	27564	year	one of his carved icons
+icons/coach-professor-1.webp	23490	year	one of his carved icons
+icons/coach-teacher-1.webp	21904	year	one of his carved icons
+icons/coach-trainer-1.webp	21256	year	one of his carved icons
+icons/coach-owl-1.webp	27002	year	one of his carved icons
+icons/coach-no-photo-1.webp	18742	year	one of his carved icons
+icons/newgame-online-1.webp	21784	year	one of his carved icons
+icons/newgame-computer-1.webp	20564	year	one of his carved icons
+icons/newgame-pass-and-play-1.webp	19336	year	one of his carved icons
+icons/newgame-friends-1.webp	17146	year	one of his carved icons
+icons/newgame-nearby-1.webp	18080	year	one of his carved icons
+icons/newgame-tournaments-1.webp	21114	year	one of his carved icons
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
@@ -285,20 +351,22 @@ apple-touch-icon-152.png	16854	ask	the icon
 icon-512.png	179380	ask	the icon
 icon-maskable-192.png	14054	ask	the icon
 icon-maskable-512.png	77005	ask	the icon
-og-card.png	268692	ask	the picture a shared link shows
-site/index.html	10416	page	the front page
-site/pics/review.webp	44176	year	a picture of the front page
+og-card.jpg	133599	ask	the picture a shared link shows
+site/index.html	10837	page	the front page
+site/pics/top-wide.webp	118586	year	a picture of the front page
+site/pics/top-phone.webp	53926	year	a picture of the front page
+site/pics/review.webp	38652	year	a picture of the front page
 site/pics/summary.webp	32274	year	a picture of the front page
 site/pics/puzzle.webp	19466	year	a picture of the front page
 site/pics/lesson.webp	34914	year	a picture of the front page
 site/pics/play.webp	28444	year	a picture of the front page
-store/forms/reviewers.html	4680	page	a page for the stores' reviewers, who have its address
+store/forms/reviewers.html	4835	page	a page for the stores' reviewers, who have its address
 store/forms/pics/online-start.jpg	127078	ask	a picture on it
 store/forms/pics/online-game.jpg	118816	ask	a picture on it
 store/forms/pics/chat.jpg	104685	ask	a picture on it
 store/forms/pics/friends.jpg	80399	ask	a picture on it
 store/forms/pics/nearby.jpg	50111	ask	a picture on it
-store/forms/pics/tournaments.jpg	50483	ask	a picture on it
+store/forms/pics/tournaments.jpg	71213	ask	a picture on it
 store/forms/pics/account.jpg	105525	ask	a picture on it
-404.html	1063	page	for an address that is not there
-_headers	1753	-	for the host: how long each file may be kept
+404.html	1064	page	for an address that is not there
+_headers	1815	-	for the host: how long each file may be kept

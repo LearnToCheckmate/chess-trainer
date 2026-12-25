@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index 57a2ac5..08be19a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12051,3 +12051,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+         const minUp=TT_BELOW.phone-ACT_H-8-10+ln,maxUp=R-c3-6-8-ACT_H-_cr;
+-        const _u=Math.max(minUp,Math.min(want,maxUp)),_lw=padU&&(!nf||wmax>=700)&&_u<PAD_LOW;setUpLow(_lw);setUpH(_u+(_lw?6:0));const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
++        const _u=Math.max(minUp,Math.min(want,maxUp)),_lw=padU&&!nf&&_u<PAD_LOW;setUpLow(_lw);setUpH(_u+(_lw?6:0));const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
+         /* TS11: the room left under the count row, down to the home bar's strip and the page's own 8. From the Home Screen icon the app paints his whole screen (812) while the window still says 761
+@@ -12234,3 +12234,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+     const _tight=land&&(Math.min(520,lvp.w-LB-12-16)<300);   /* batch 18 TS3: a sideways column under 300 (568x320: 236) - the chips' sides 7, not 10, so Tactics, Strategy and the level fit the card's first line */
+-    const pairTop=padU&&upH>0&&upH<PAD_PAIR&&(!tFold||window.innerWidth>=700);   /* the two tabs in the top row: see PAD_PAIR. In Safari, whose bars leave a shorter iPad about 70 points less, Previous, the count and Next stand there as well (tFold); from 700 wide the row holds both */
++    const pairTop=padU&&upH>0&&upH<PAD_PAIR&&!tFold;   /* the two tabs in the top row: see PAD_PAIR. In Safari, whose bars leave a shorter iPad about 70 points less, Previous, the count and Next stand there as well (tFold); from 700 wide the row holds both */
+     const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className={'ct-hit44'+((!land&&!pairTop&&(_tb||tFold))?' ct-hitdn':'') /* WB6 (#557 B50): in a short box, which starts 5 over them and cuts what stands higher, their 44 reach further down: 40 of them took a tap at 360x512 */} aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:pairTop?38:28,padding:pairTop?'0 20px':_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:pairTop?19:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:pairTop?17:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);

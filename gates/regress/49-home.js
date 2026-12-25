@@ -36,7 +36,7 @@
 //   US-HM-05  each tile opens ITS screen and Home comes down with it
 //   US-HM-06  the ☰ and the 👋 open the menu sheet and the account sheet OVER Home, without dismounting it
 //   [#550 jobs/build-home-one-today-card, Kunal's Desk yes to bench-home-one-today-card + orchestratorRuling_2026_11_07: US-HM-07's streak
-//   card (the 🔥/⭐/🎯 1/5 strip) and US-HM-08's Daily 3 card are ONE Today card now - 'Today n of 3' with the streak on it and Next. Block E
+//   card (the streak, points and goal 1/5 strip) and US-HM-08's Daily 3 card are ONE Today card now - 'Today n of 3' with the streak on it and Next. Block E
 //   asserts the strip ABSENT on every store and the Today card's words; block G drives three store shapes. Proposal measurements:
 //   claude/agents/BENCHMARK-HOME-2026-09-18.md. The two lines below are kept as the history of what these stories said.]
 //   US-HM-07  the streak card: it is absent on a fresh store, present once anything is earned, and its three
@@ -318,7 +318,7 @@ const TILES=(b)=>b.page.evaluate(()=>{
     if(!btn)return {k,found:false};
     const r=btn.getBoundingClientRect(),br=box.getBoundingClientRect();
     const lines=(btn.innerText||'').trim().split('\n').map(x=>x.trim()).filter(Boolean);
-    return {k,found:true,glyph:(ic.innerText||'').trim(),ink:ic.getAttribute('data-ink'),
+    return {k,found:true,glyph:(ic.innerText||'').trim(),ink:ic.getAttribute('data-ink'),pic:((box.querySelector('img[data-cv]')||{}).complete&&box.querySelector('img[data-cv]').naturalWidth>0)?box.querySelector('img[data-cv]').getAttribute('data-cv'):'',
       label:lines[1]||'',sub:lines[2]||'',
       x:r1(r.left),y:r1(r.top),w:r1(r.width),h:r1(r.height),right:r1(r.right),bottom:r1(r.bottom),
       boxW:r1(br.width),boxH:r1(br.height)};});});
@@ -523,13 +523,13 @@ const SUBS_AT=(geo)=>geo==='se'?[SUBS[0],'890 puzzles','Review your games',SUBS[
 // RE-PINNED at #553 card 92 (his pick '(a) Pawn'; Amber: flags/amber-553-classic-play-tile-pawn): Classic's Play is the pawn ♟️ now, MEASURED
 // 1.11 at all four widths (se, kunal730, 390, 430) on trial t4 (d249426cfb0c) - the value Playful's same pawn read at #550, re-measured here
 // rather than carried. The other three are unchanged.
-const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'};
+const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'},PICS={learn:'discover',puzzle:'puzzles',analyze:'review',play:'play'};
 // The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether its words survived was a question
 // about the WIDTH. Measured with the fresh-store recommendation it carried until HM18, "New to chess? Lock in the endgame basics":
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
 const CLIP={se:{clipped:false},kunal730:{clipped:false}};   // #553: at se Home is scaled to 0.85, so the sentence now fits (257 of 257); re-pinned with the fit
 // #550 AUD-H01: on a phone the 🎬/💬 pair sits INSIDE the look row (one 44pt row), so it is no longer a card of its own in the column
-// #550 jobs/build-home-one-today-card: the 🔥/⭐/🎯 strip ('streak') and the Daily 3 card ('daily3') are ONE card now, 'today'. The earned
+// #550 jobs/build-home-one-today-card: the streak, points and goal strip ('streak') and the Daily 3 card ('daily3') are ONE card now, 'today'. The earned
 // column is therefore one card SHORTER than the fresh one - the strip no longer takes a slot when anything is earned.
 const FRESH_SIG=['intro','today','newhere','tiles','coachline','lookrow','home-build'];
 const EARNED_SIG=['intro','today','tiles','coachline','lookrow','home-build'];
@@ -635,8 +635,12 @@ const blkB=async(geo)=>{
     geo+': TC-HM-013 and each carries its own subtitle - the only text on this screen that says what is behind a tile',t.map(x=>x.sub));
   L.say(t.every(x=>near(x.boxW,ICONBOX[geo])&&near(x.boxH,ICONBOX[geo])),
     geo+': TC-HM-014 every tile\'s icon box is '+ICONBOX[geo]+'x'+ICONBOX[geo]+' - 80x80 at full size (84 until #550 AUD-H01\'s 80pt icons), scaled with the column where Home is fitted to the window (#553) - the tiles do not grow with the phone, the gaps do',t.map(x=>x.k+':'+x.boxW+'x'+x.boxH).join(' '));
-  L.say(t.every(x=>x.ink===INK[x.k]),
-    geo+': TC-HM-015 and each glyph carries its measured ink scale (#366 y3b: the app measures the glyph on THIS device rather than trusting the font) - 📖 1.06, 🧩 1, 📈 0.99, ♟️ 1.11 (Classic, #550 item (68); the pawn since #553 card 92), identical at all four widths',t.map(x=>x.k+':'+x.ink).join(' '));
+  /* RE-KEYED batch 18 HM28 (his answer to question 333, 24 Dec 2026): each tile holds his carved picture, and the app no longer measures a glyph nobody sees. The scales are read where the pictures do not come, below */
+  L.say(t.every(x=>x.pic===PICS[x.k]&&x.ink===null),
+    geo+': TC-HM-015 each tile holds his carved picture - discover, puzzles, review, play (HM28) - and the sign under it is not measured',t.map(x=>x.k+':'+x.pic+' '+x.ink).join(' '));
+  {const o=await launch({geo,name:'home-b-signs-'+geo});await o.ctx.route(/\/icons\//,r=>r.abort());await o.open();await H.states['home'](o);const u=await TILES(o);
+  L.say(u.length===4&&u.every(x=>x.ink===INK[x.k]&&!x.pic),
+    geo+': TC-HM-015 where his pictures do not come each glyph carries its measured ink scale (#366 y3b: the app measures the glyph on THIS device rather than trusting the font) - 📖 1.06, 🧩 1, 📈 0.99, ♟️ 1.11 (Classic, #550 item (68); the pawn since #553 card 92), identical at all four widths',u.map(x=>x.k+':'+x.ink).join(' '));await o.close();}
   L.say(t.every(x=>near(x.x,W[x.k].x)&&near(x.y,W[x.k].y)&&near(x.w,W[x.k].w)&&near(x.h,W[x.k].h,1)),
     geo+': TC-HM-016 and each tile is the rect measured for THIS geometry, before any tap - '+JSON.stringify(W),{measured:t.map(x=>x.k+' '+x.x+','+x.y+' '+x.w+'x'+x.h),want:W});
   L.say(t.every(x=>x.x>=-0.5&&x.right<=vw+0.5),
@@ -1169,7 +1173,7 @@ if(blk('F'))for(const geo of ['se','kunal730'].filter(g=>GEOS.includes(g)))ST.pl
 //   fresh   ☰ · 👋 · "Daily 3 … 1 lesson" · "NEW HERE? START HERE" · 🔭 · 🧩 · 🔍 · ♟ · 🎓 · Colours & pieces
 //           · Style · 🎬 · 💬 · intro(div)                                                        = 14
 //   earned  ☰ · 👋 · "Daily 3 … Continue: …" ·        (NEW HERE GONE)        · 🔭 · 🧩 · 🔍 · ♟ · 🎓
-//           · Colours & pieces · Style · 🎬 · 💬 · intro(div) · "🔥 4 DAYS ⭐ 120 XP 🎯 2/5 TODAY"(div) = 14
+//           · Colours & pieces · Style · 🎬 · 💬 · intro(div) · "🔥 4 DAYS ⭐ 120 XP 2/5 TODAY"(div) = 14
 // So the earned shape is not "the fresh shape plus two": it TRADES newhere for streak, and the counts are
 // equal by coincidence. Asserting a count would have been green on either roster; the population assertion
 // compares the id SET, which is why it can tell them apart.

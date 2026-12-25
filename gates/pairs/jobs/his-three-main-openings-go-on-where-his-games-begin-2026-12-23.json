@@ -65,7 +65,8 @@
    "mustFailIn": ["on the smallest phone"]
   },
   {"name": "more-lines-take-the-mark", "patch": "breaks/589-more-lines-take-the-mark.diff", "why": "the tree before: a lesson is learned only while each of its lines has a clean run, so the Colle, the Rosen Trap and the Rousseau fall from Mastered to In progress with their new lines, and a lesson that is a line now loses its star", "mustFailIn": ["a mark he had stays", "no mark is given away", "the mark on two phones", "the marks on his phone", "the marks on the smallest phone"]},
-  {"name": "the-mark-is-lost-between-two-phones", "patch": "breaks/589-the-mark-is-lost-between-two-phones.diff", "why": "the pull keeps this phone's own word on whether the lesson was learned, so a clean run made on a new phone before his days had come takes the mark away", "mustFailIn": ["the mark on two phones"]}
+  {"name": "the-mark-is-lost-between-two-phones", "patch": "breaks/589-the-mark-is-lost-between-two-phones.diff", "why": "the pull keeps this phone's own word on whether the lesson was learned, so a clean run made on a new phone before his days had come takes the mark away", "mustFailIn": ["the mark on two phones"]},
+  {"name": "watch-the-moves-moves-nothing", "patch": "breaks/589-watch-the-moves-moves-nothing.diff", "why": "the tree before: over a lesson he had left, the first card's button Watch the moves only closes the card, and nothing moves", "mustFailIn": ["on his phone", "on the smallest phone"]}
  ],
  "timeoutSec": 1800
 }

@@ -41,7 +41,8 @@ const TAKES=[   // [the game, the voice, the take]: RE-KEYED RV85, the whole tak
   ['g5-long-endgame',null,'56.f5 turned an even game into a losing one. Both of White’s mistakes came in the endgame. Tap the Mistake count below to step through both.'],
   ['g5-long-endgame','w','56.f5 turned an even game into a losing one. Both of your mistakes came in the endgame. Do one lesson from Endgames, in Discover.'],
   ['g5-long-endgame','b','65...f4, a brilliant move, won the game. Tap the Mistake count below to see your one mistake.'],
-  ['g4-club-b',null,'11.Qb3 lost a knight for a pawn after ...c4. All three of White’s mistakes and blunders came in the middlegame. Tap the Blunder count below to step through both.'],
+  ['g4-club-b',null,'11.Qb3 lost White’s knight after ...c4. All three of White’s mistakes and blunders came in the middlegame. Tap the Blunder count below to step through both.'],
+  /* RE-KEYED [24 Dec 2026, the final read's review-words-1]: 'a knight for a pawn' is the engine's line, 12.Qc2 cxd3 13.Bxd3; in the game 12.Qb7 cxd3 13.Nd1 the knight went for nothing */
   ['g4-club-b','b','19...Bc8, a brilliant move, won the game. Tap the Blunder count below to see your one blunder.'],
   ['g3-club-a',null,'15...g5 missed 15...Rxa4, which wins White’s queen. Four times Black left a piece where it could be taken. Tap the Blunder count below to step through all 3.'],
   ['g3-club-a','w','28.Bxh6 won their knight and the game. Three times you left a piece where it could be taken. Open “Hanging piece” in Tactics: it trains your eye for this.'],
@@ -56,7 +57,7 @@ const SLIP=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
 const chance=(cp)=>100/(1+Math.exp(-0.00368208*cp));   // this file's own: Lichess's published curve, the share of the point a score is worth
 const take=(rv,uc)=>{rv.summary.userColor=uc;return typeof E.takeParts==='function'?E.takeParts(rv,'').join(' '):'NO takeParts in this source';};
 // the slip a take leads with; '' for one that leads with a best moment, a stalemate or no move
-const named=(t)=>{const m=/^(?:You won, but )?(\d+\.(?:\.\.)?\S+) (?:allowed|lost|missed|let|turned|threw|gave|left|made|cost) /.exec(t);return m?m[1]:'';};
+const named=(t)=>{const m=/^(?:You won, but )?(\d+\.(?:\.\.)?\S+) (?:allowed|lost|(?:could|would) have lost|could lose|missed|let|turned|threw|gave|left|made|cost) /.exec(t);return m?m[1]:'';};   // 'could have lost' [24 Dec 2026, the final read's review-words-1]: the reply was not played
 const res=(pgn)=>(/\[Result "([^"]*)"\]/.exec(pgn)||[])[1]||'*';
 // one game as a review: the audit's from its recorded review, his from the recorded numbers (a ply that lost under 4 points of winning chances and allowed no mate cannot be a slip, so it
 // is not graded here, which is most of this gate's time)

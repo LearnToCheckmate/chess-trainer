@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10698,3 +10698,3 @@
+ const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
+-const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_TURNED=0.75,SCAN_MEN=3,SCAN_CLEAR=0.85;
++const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_TURNED=0.75,SCAN_MEN=2,SCAN_CLEAR=0.85;
+ const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)

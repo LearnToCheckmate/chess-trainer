@@ -1,15 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 57a2ac5..afb4172 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11203,5 +11203,5 @@
-     const pairTop=padU&&!tFold&&upH>0&&upH<PAD_PAIR;   /* the two tabs in the top row: see PAD_PAIR. Not where Previous, the count and Next stand there (tFold: a low window) */
-     const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:pairTop?38:28,padding:pairTop?'0 20px':_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:pairTop?19:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:pairTop?17:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
+@@ -12236,3 +12236,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+     const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className={'ct-hit44'+((!land&&!pairTop&&(_tb||tFold))?' ct-hitdn':'') /* WB6 (#557 B50): in a short box, which starts 5 over them and cuts what stands higher, their 44 reach further down: 40 of them took a tap at 360x512 */} aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:pairTop?38:28,padding:pairTop?'0 20px':_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:pairTop?19:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:pairTop?17:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
 -    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{position:'relative',zIndex:1 /* batch 18 LY31: the tabs' 44 tap area reaches over the first lines of the text under them, which paints after them when it fades (a mask) */,display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:_tb?3:4 /* a short box: see _tb */,...(_tight?{flexWrap:'wrap',rowGap:4,flexShrink:0}:null) /* batch 18 TS3: in a sideways column under 300 a long level ('Medium', 74 wide) takes the line under the switch, at the right, rather than run past the card */,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={{..._chip,...(_tight?{padding:'2px 7px',marginLeft:'auto'}:null)}}>{c}</span>:null}</div>);
 +    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{position:'relative',zIndex:1 /* batch 18 LY31: the tabs' 44 tap area reaches over the first lines of the text under them, which paints after them when it fades (a mask) */,display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:_tb?3:4 /* a short box: see _tb */,...(_tight?{flexWrap:'wrap',rowGap:4,flexShrink:0}:null) /* batch 18 TS3: in a sideways column under 300 a long level ('Medium', 74 wide) takes the line under the switch, at the right, rather than run past the card */,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Plans')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={{..._chip,...(_tight?{padding:'2px 7px',marginLeft:'auto'}:null)}}>{c}</span>:null}</div>);
      const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
-     const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
-@@ -11381,8 +11381,8 @@
-       <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)',marginTop:3}}>The patterns that win games, and the ideas behind good moves.</div>
+@@ -12414,6 +12414,6 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
      </div>
 -    <div style={{display:'flex',gap:6,marginBottom:12}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div></>)}
 +    <div style={{display:'flex',gap:6,marginBottom:12}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Plans')}</div></>)}
@@ -18,11 +16,8 @@ diff --git a/chess.jsx b/chess.jsx
 -        {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div>):(<span style={{fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800,color:'#fff'}}>{cur.motif}</span>)}
 +        {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Plans')}</div>):(<span style={{fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800,color:'#fff'}}>{cur.motif}</span>)}
          {mCount({fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'},(_bar?cur.motif+' \u00b7 ':'')+cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length)}{/* batch 18 LY24 (his A2 'the motif moves into the count box'): with the switch on this line the motif's name joins the count */}
-       </div>
-@@ -11412,5 +11412,5 @@
-     {tab==='strategy'&&(<div style={land?{display:'contents'}:undefined}>
+@@ -12445,3 +12445,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
        <div ref={rowRef} style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:land?6:8,minHeight:rowH||undefined,..._lr}}>
 -        {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div>):(<span style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'#fff'}}>{cstr.title}</span>)}
 +        {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Plans')}</div>):(<span style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'#fff'}}>{cstr.title}</span>)}
          <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'}}>{(si%STRAT.length)+1}/{STRAT.length}</span>
-       </div>

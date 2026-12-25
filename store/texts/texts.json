@@ -54,6 +54,12 @@
      "h": true
     },
     {
+     "t": "• First steps: ten short lessons for somebody who has never played",
+     "c": [
+      "firststeps"
+     ]
+    },
+    {
      "t": "• 159 lessons on openings, gambits and endgames",
      "c": [
       "lessons"
@@ -67,10 +73,22 @@
      ]
     },
     {
+     "t": "• 3 minutes against the clock: how many puzzles can you solve?",
+     "c": [
+      "run3"
+     ]
+    },
+    {
      "t": "• 13 tactics and 18 ideas of strategy, each shown on a board",
      "c": [
       "tactics",
       "strategy"
+     ]
+    },
+    {
+     "t": "• Twelve great games to play through yourself",
+     "c": [
+      "greatgames"
      ]
     },
     {
@@ -84,6 +102,12 @@
      "t": "• Practice mistakes: the positions you got wrong come back as exercises",
      "c": [
       "drill"
+     ]
+    },
+    {
+     "t": "• Trouble spots: the openings that cost you the most, found in your own games, with practice",
+     "c": [
+      "spots"
      ]
     },
     {
@@ -234,10 +258,28 @@
      ]
     },
     {
+     "t": "• Trouble spots: the openings that cost you the most, found in your own games, with practice",
+     "c": [
+      "spots"
+     ]
+    },
+    {
      "t": "• 890 puzzles, each with a hint",
      "c": [
       "puzzles",
       "hint"
+     ]
+    },
+    {
+     "t": "• 3 minutes against the clock: how many puzzles can you solve?",
+     "c": [
+      "run3"
+     ]
+    },
+    {
+     "t": "• First steps: ten short lessons for somebody who has never played",
+     "c": [
+      "firststeps"
      ]
     },
     {
@@ -252,6 +294,12 @@
      "c": [
       "tactics",
       "strategy"
+     ]
+    },
+    {
+     "t": "• Twelve great games to play through yourself",
+     "c": [
+      "greatgames"
      ]
     },
     {
@@ -319,7 +367,141 @@
    ]
   }
  ],
+ "front": {
+  "about": "WB16: what is new, on the front page, in its own words. The panel is written into site/index.html by \"node store/texts/check.js write\".",
+  "title": "More in the app",
+  "lines": [
+   {
+    "b": "First steps",
+    "t": "Ten short lessons for somebody who has never played.",
+    "c": [
+     "firststeps"
+    ]
+   },
+   {
+    "b": "3 minutes against the clock",
+    "t": "How many puzzles can you solve?",
+    "c": [
+     "run3"
+    ]
+   },
+   {
+    "b": "Twelve great games",
+    "t": "Play through them yourself and find the winner's moves.",
+    "c": [
+     "greatgames"
+    ]
+   },
+   {
+    "b": "Trouble spots",
+    "t": "The openings that cost you the most, found in your own games, with practice.",
+    "c": [
+     "spots"
+    ]
+   }
+  ]
+ },
+ "waiting": [
+  {
+   "id": "realboard",
+   "on": false,
+   "why": "His own words for the fifth line of question 332 (yes, 24 Dec 2026). Not true yet: of a wooden board the app says itself that it cannot read it. While those words stand in the app the line cannot be switched on; when the reader for wooden boards is ready, it takes the place of the line below.",
+   "not": [
+    "chess.jsx",
+    "Wooden boards cannot be read yet"
+   ],
+   "after": "spots",
+   "line": "• A real board: take a photo and play on from there",
+   "front": {
+    "b": "A real board",
+    "t": "Take a photo and play on from there."
+   },
+   "claim": {
+    "id": "realboard",
+    "say": "A photo of a real board can be played on from",
+    "screen": "Play, New game: the two photo buttons",
+    "see": {
+     "at": "setup",
+     "words": [
+      "Scan with camera",
+      "Upload a photo"
+     ],
+     "ct": [
+      "scan-camera",
+      "scan-upload"
+     ]
+    },
+    "proof": [
+     [
+      "code",
+      "chess.jsx",
+      "const READER_FILE='",
+      "the reader on the phone"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "bookboard",
+   "on": true,
+   "why": "The fifth line of question 332 in the words the app keeps today; the orchestrator said yes to them at 8:19pm ET on 24 Dec 2026. It goes off on the day the line above comes on: only one of the two is ever on.",
+   "after": "spots",
+   "line": "• A board in a book or on a screen: take a photo and play on from there",
+   "front": {
+    "b": "A board in a book or on a screen",
+    "t": "Take a photo and play on from there."
+   },
+   "claim": {
+    "id": "bookboard",
+    "say": "A photo of a board in a book or on a screen can be played on from",
+    "screen": "Play, New game: the two photo buttons",
+    "see": {
+     "at": "setup",
+     "words": [
+      "Scan with camera",
+      "Upload a photo",
+      "Reads screenshots, diagrams and screens."
+     ],
+     "ct": [
+      "scan-camera",
+      "scan-upload"
+     ]
+    },
+    "proof": [
+     [
+      "code",
+      "chess.jsx",
+      "Reads screenshots, diagrams and screens.",
+      "what the app says under its two photo buttons"
+     ]
+    ]
+   }
+  }
+ ],
  "claims": [
+  {
+   "id": "firststeps",
+   "say": "10 short lessons for somebody who has never played",
+   "screen": "Discover, First steps",
+   "see": {
+    "at": "firststeps",
+    "words": [
+     "1 of 10"
+    ]
+   },
+   "count": {
+    "n": 10,
+    "of": "firstSteps"
+   },
+   "proof": [
+    [
+     "code",
+     "lessons.js",
+     "window.CTFIRST=[",
+     "the ten lessons the page goes through"
+    ]
+   ]
+  },
   {
    "id": "lessons",
    "say": "159 lessons on openings, gambits and endgames",
@@ -429,6 +611,32 @@
    ]
   },
   {
+   "id": "run3",
+   "say": "3 minutes of puzzles against the clock",
+   "screen": "Puzzles, 3 minutes",
+   "see": {
+    "at": "run3",
+    "words": [
+     "3 minutes"
+    ],
+    "ct": [
+     "run-box"
+    ]
+   },
+   "count": {
+    "n": 3,
+    "of": "runMinutes"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const RUN_MS=180000",
+     "three minutes, in thousandths of a second"
+    ]
+   ]
+  },
+  {
    "id": "tactics",
    "say": "13 tactics, each shown on a board",
    "screen": "Discover, Tactics & strategy",
@@ -471,6 +679,42 @@
      "chess.jsx",
      "const STRAT=[",
      "the list the page goes through"
+    ]
+   ]
+  },
+  {
+   "id": "greatgames",
+   "say": "12 great games to play through: you find the winner's moves",
+   "screen": "Discover, Great games",
+   "see": {
+    "at": "great",
+    "words": [
+     "The Immortal Game",
+     "The Opera Game"
+    ],
+    "many": [
+     [
+      "great-row",
+      12
+     ]
+    ]
+   },
+   "count": {
+    "n": 12,
+    "of": "greatGames"
+   },
+   "proof": [
+    [
+     "code",
+     "great-games.js",
+     "window.CTGAMES=[",
+     "the games on the page"
+    ],
+    [
+     "code",
+     "chess.jsx",
+     "const greatAsk=(G,x)=>",
+     "the question at each move of the winner"
     ]
    ]
   },
@@ -618,6 +862,36 @@
      "chess.jsx",
      "text:'Practice mistakes: '",
      "the Coach leads there too"
+    ]
+   ]
+  },
+  {
+   "id": "spots",
+   "say": "The openings that cost a player the most, found in his own games, with practice",
+   "screen": "Review, Trouble spots",
+   "see": {
+    "at": "spots",
+    "words": [
+     "Trouble spots",
+     "Practice this"
+    ],
+    "ct": [
+     "spot-name",
+     "spot-practice"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const SPOT_MIN=6;",
+     "a spot is found in six games or more of his own"
+    ],
+    [
+     "code",
+     "chess.jsx",
+     "data-ct=\"spot-practice\" data-k",
+     "the button under it"
     ]
    ]
   },

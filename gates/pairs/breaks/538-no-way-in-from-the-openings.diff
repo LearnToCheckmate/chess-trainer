@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..7802f2d 100644
+index d13629c..5626e40 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22344,3 +22344,3 @@ function AppMain(){
+@@ -27953,3 +27953,3 @@ function AppMain(){
                  lines he knows, so before that there is nothing in it): until then the page is as it was. Over the filter, which is the list's, so typing in it moves nothing. Gate 538. */}
 -            {learnGroup==='openings'&&LIB.some(o=>groupOf(o.cat)!=='endgames'&&lessonStats(o).linesLearned>0)&&<button data-ct="lib-train" onClick={()=>{trainFromRef.current='openings';setLearnGroup('train');}} style={{display:'flex',alignItems:'center',gap:11,width:'100%',boxSizing:'border-box',margin:'0 0 12px',padding:'11px 12px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif'}}>
 +            {false&&<button data-ct="lib-train" onClick={()=>{trainFromRef.current='openings';setLearnGroup('train');}} style={{display:'flex',alignItems:'center',gap:11,width:'100%',boxSizing:'border-box',margin:'0 0 12px',padding:'11px 12px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif'}}>
-               <span aria-hidden="true" style={{flexShrink:0,boxSizing:'border-box',width:34,height:34,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,lineHeight:1,background:'linear-gradient(145deg,#14b8a6,#0f766e)',border:'1px solid rgba(255,255,255,.18)'}}>🎯</span>
+               <Portrait k="yours" s={34}/>

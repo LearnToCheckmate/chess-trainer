@@ -295,8 +295,8 @@ L.run(async()=>{
     if(geo!=='430'){
       L.say(S.some(f=>f.ov),geo+': TC-PZ-BURST DENOMINATOR the verdict bubble was on screen during the burst ('+S.filter(f=>f.ov).length+' frames)',{frames:S.length});
       L.say(ovMet.length===0,geo+': TC-PZ-BURST no confetti paints on the verdict: '+ovMet.length+' frame(s) where a piece meets the bubble',{bad:ovMet.length,first:ovMet[0]||null});
-      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];return e?(e.textContent||'').trim():null;});
-      L.say(!!card&&/^\u{1F3AF} Solved$/u.test(card),geo+': TC-PZ-BURST once solved on a short phone the goal card says Solved, not the prompt ("'+card+'")',{card});
+      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^(Solved$|Answer shown$|(White|Black) to move)/.test((d.textContent||'').trim()) /* RE-KEYED batch 18 HM28: the bullseye before the goal is gone, the words stay */&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];return e?(e.textContent||'').trim():null;});
+      L.say(!!card&&/^Solved$/.test(card),geo+': TC-PZ-BURST once solved on a short phone the goal card says Solved, not the prompt ("'+card+'")',{card});
     }
     L.say(b.errs.length===0,geo+': TC-PZ-BURST no console errors',{errs:b.errs.slice(0,2)});
     await b.close();

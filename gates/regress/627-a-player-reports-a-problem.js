@@ -5,7 +5,8 @@
 // of Home'. His question: 'should we have a way for users to give us feedback conveniently if they find an issue?']. Most of it stood since #554 and showed on his account only, and nothing of it was ever sent.
 // WHAT IT ASSERTS. The page is the bundle under test with index.html; the server is a stand-in in the page (window.CTCloud.feedbackSend and feedbackOn), which keeps what arrives over a reload of the tab.
 //  a  from Home, a review, a lesson, a puzzle, a game against the computer, the page Your openings and a game a friend sent, by the menu's button: the picture that arrives is the screen as it was before the menu opened - compared point by point with a
-//     photograph of the page taken before, and against one of the page with the menu open, which it must not be - and drawn at twice the screen's points;
+//     photograph of the page taken before, and against one of the page with the menu open, which it must not be - and drawn at twice the screen's points; his carved icons are files, which a page inside a
+//     picture may not load, so the app puts them in: on Home they are a tenth of the screen, and without them the comparison is red (the break his-carved-icons-are-holes-in-the-picture);
 //  b  the position that arrives is the one on the board, read piece by piece from the pictures on its squares ('' from Home, where there is no board, and from a friend's game, which goes to nobody); the line says the screen, and in its place the lesson, the
 //     puzzle's number, the move, its grade and the sentence; and no name of a player stands in it;
 //  c  with the picture's tick out no picture leaves, with the email tick out no address; ticked, the account's own address goes, or signed out the one typed in; what is no address is asked for again and
@@ -32,6 +33,7 @@
 // CONTROL-RECORD: d8604dd6 2026-12-24 total=12 red=1 scope=trial:033ba3e74ff5 how=#557 HM26 (batch 18, B47), the break the-pictures-tick-takes-nothing-out, CT_G627_PART=ticks CT_G627_GEO=kunal761: with the tick out a picture of 1218101 bytes went - TC-HM26c red, nothing else
 // CONTROL-RECORD: d8604dd6 2026-12-24 total=10 red=4 scope=trial:45477998c8f6 how=#557 HM26 (batch 18, B47), the break a-note-goes-again-after-a-restart, CT_G627_PART=line CT_G627_GEO=kunal761: the note waits on after it has arrived and went three times, its picture stays on the device - the four TC-HM26d lines red that say it goes once and waits no more
 // CONTROL-RECORD: d8604dd6 2026-12-24 total=7 red=3 scope=trial:d8b4265ee2a3 how=#557 HM26 (batch 18, B47), the break a-player-sees-the-button-before-sending-is-on, CT_G627_PART=switch CT_G627_GEO=kunal761: the button on Home and in the menu, a picture taken at every menu, and still there after three days without a yes - three TC-HM26g lines red
+// CONTROL-RECORD: 90e81335 2026-12-24 total=6 red=1 scope=trial:3345eb98bdea how=#557 HM26 (batch 18, B47), the break his-carved-icons-are-holes-in-the-picture, CT_G627_PART=places CT_G627_GEO=kunal761 CT_G627_PLACE=Home: 92.4 percent of the points as on the page where 98.9 are with his icons in it - TC-HM26a red, nothing else
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),M=require('../drive/map-games');
 const SHAPE=JSON.parse(fs.readFileSync(path.join(L.ROOT,'functions','note-shape.json'),'utf8'));
@@ -87,6 +89,9 @@ const PLACES=[
   {k:'a lesson',short:1,go:async b=>{await D.states['demo-m4'](b);await b.settle(700);},screen:/screen=Lesson(?!,)/,has:[/lesson=[A-Z]/,/phase=demo/,/step=4/,/said=\S/,/number=\d|number=Lesson \d/],board:true},
   {k:'a puzzle',go:async b=>{await Z.states['train'](b);await b.settle(700);},screen:/screen=Puzzle(?!s)/,has:[/number=g0 \(/,/said=\S/],board:true},
   {k:'a game against the computer',short:1,go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true},
+  /* a drill is named as its page is titled (batch 18 B60, the red of gate 559): Brilliant moves, a trouble spot and Look twice all stood in a note as the mistakes drill */
+  {k:'Brilliant moves',short:1,store:()=>({ct_mybrilliancies:[{fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Brilliant',ts:1791000000000,last:null,why:'The rook takes the queen.',no:21}],ct_bril_reset_v1:'1',ct_bril_lib:'0'}),
+    go:async b=>{await b.tile('Review');await b.settle(900);await b.tapText(/can you spot them again\?/,{wait:900});await b.settle(700);},screen:/screen=Brilliant moves(?!,)/,has:[/said=\S/],board:true},
   /* DR22's page over the list has a board of its own; its door is the harness's, so it is opened as his account */
   {k:'your openings',short:1,dev:true,store:()=>M.STORE(),go:async b=>{await until(b,()=>!!window.__ctSpots&&!!window.__ctGmap,8000);await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots"]').waitFor({state:'visible',timeout:9000});await b.settle(700);
     await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6','Nf3','g6']));await b.page.locator('[data-ct="gmap-move"]').first().waitFor({state:'visible',timeout:9000});await b.settle(1500);},screen:/screen=Your openings/,has:[/move=2\u2026 g6/,/moves=d4 Nf6 Nf3 g6$/],board:true},

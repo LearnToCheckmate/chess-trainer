@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d13629cd..05d4e8c6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24327,3 +24327,3 @@ function AppMain(){
+         const _botG=_setSd?_sdG:vp.w<350?8:10,_botW=Math.floor(((_sw2?319:Math.min(420,vp.w-24))-2*_botG)/3),
+-          _botZ=Math.min(88,_setSd?Math.max(36,vp.h-(safeFake?0:safeTop+Math.max(0,safeBot-8))-(devOn&&BUILD_INFO?16:0)-(_sdS?260:264)):_botW-11);
++          _botZ=Math.min(40,_setSd?Math.max(36,vp.h-(safeFake?0:safeTop+Math.max(0,safeBot-8))-(devOn&&BUILD_INFO?16:0)-(_sdS?260:264)):_botW-11);
+         const setOpponent=(v)=>_setDraft({opponent:v}),setPColor=(v)=>_setDraft({pColor:v}),setTimeCtrl=(v)=>_setDraft({timeCtrl:v}),setCpuElo=(v)=>_setDraft({cpuElo:v}),setSelBot=(v)=>_setDraft({selBot:v});

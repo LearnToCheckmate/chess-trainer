@@ -261,7 +261,7 @@ L.run(async()=>{
   const SIGNED=[
     {k:'friends',left:'back',title:/^Friends$/,anchor:'^Your friends$',titleLoose:'Friends$',go:TILE('^\\u{1F465} Friends$'),back:ONSETUP('^Your friends$'),backWords:'New game is on top (a finger meets its Friends tile)'},
     {k:'nearby',left:'back',title:/^Play nearby$/,anchor:'^Find other players in your area',titleLoose:'Play nearby$',go:TILE('^\\u{1F4CD} Play nearby$'),back:ONSETUP('^Find other players in your area'),backWords:'New game is on top (a finger meets its Friends tile)'},
-    {k:'tournaments',left:'back',title:/^Tournaments$/,anchor:'^No tournaments yet',titleLoose:'Tournaments$',go:TILE('^\\u{1F3C6} Tournaments$'),back:ONSETUP('^No tournaments yet'),backWords:'New game is on top (a finger meets its Friends tile)'}];
+    {k:'tournaments',left:'back',title:/^Tournaments$/,anchor:'^No tournament is waiting for players' /* PL19 (batch 18): the page's new words */,titleLoose:'Tournaments$',go:TILE('^\\u{1F3C6} Tournaments$'),back:ONSETUP('^No tournament is waiting for players'),backWords:'New game is on top (a finger meets its Friends tile)'}];
   const OVCELLS=[{tag:'kunal761',geo:'kunal761',it:0,il:0,ir:0},{tag:'se',geo:'se',it:0,il:0,ir:0},{tag:'app',app:true,it:51,il:0,ir:0},
     {tag:'w761h375-bare',geo:'w761h375',it:0,il:0,ir:0},{tag:'w761h375-insets',geo:'w761h375',ins:'0,21,47,47',it:0,il:47,ir:47},
     {tag:'w812h375-bare',geo:'w812h375',it:0,il:0,ir:0},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',it:0,il:47,ir:47}];

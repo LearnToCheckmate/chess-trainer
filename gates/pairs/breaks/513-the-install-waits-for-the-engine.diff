@@ -1,9 +1,8 @@
 diff --git a/sw.js b/sw.js
-index cd96473..7de1e93 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -22,3 +22,3 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long the app may tak
- // Screen's are his picture now and weigh 200 KB together; a phone asks for them only when the app is put on a Home Screen, which needs a connection anyway.
+@@ -24,3 +24,3 @@
+ // opened the app once kept the old one for good, for this worker does not change with it. (A picture that changes has another address besides: the mark behind it, WB14.)
 -const ASSETS = ['./manifest.webmanifest','./icon-192.png','./badge-96.png'];
 +const ASSETS = ['./manifest.webmanifest','./icon-192.png','./badge-96.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
  // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.

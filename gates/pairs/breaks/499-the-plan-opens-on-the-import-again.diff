@@ -1,17 +1,17 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9602e77..0ba67a9 100644
+index d13629cd..6af74cd3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18841,4 +18841,3 @@ function AppMain(){
-     const noGames=gReviewed===0&&gAny===0,opens=noGames?(first||due||{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc}):null;
+@@ -21723,4 +21723,3 @@ function AppMain(){
+     const noGames=gReviewed===0&&gAny===0,opens=noGames?(first||due||{ic:'🔭',cv:'discover',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc}):null;
 -    if(opens)plan.push(opens);
--    else if(gReviewed===0)plan.push({ic:'📥',text:"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
-+    if(gReviewed===0)plan.push({ic:'📥',text:noGames?"Add one of your games so I can show you where it turned.":"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
+-    else if(gReviewed===0)plan.push({ic:'📥',cv:'review',text:"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
++    if(gReviewed===0)plan.push({ic:'📥',cv:'review',text:noGames?"Add one of your games so I can show you where it turned.":"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
      /* PZ16: Home's Today card in the coach's words - the same count, what is left of it and the same day streak. Done, it stays as a ticked line with nothing to tap, above the
-@@ -18847,6 +18846,5 @@ function AppMain(){
-     plan.push(_d3.done?{ic:'✅',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
--    if(noGames)plan.push({ic:'📥',text:"Add one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
-     if(mineN>0)plan.push({ic:'🔎',text:'Practice mistakes: '+mineN+' position'+(mineN>1?'s':'')+' from your games.',goLabel:'Practice',go:()=>{setCoachOpen(false);startMistakes();}});
+@@ -21729,6 +21728,5 @@ function AppMain(){
+     plan.push(_d3.done?{ic:'✅',cv:'great',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',cv:_d3.P2?'discover':'puzzles',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
+-    if(noGames)plan.push({ic:'📥',cv:'review',text:"Add one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
+     if(mineN>0)plan.push({ic:'🔎',cv:'mistakes',text:'Practice mistakes: '+mineN+' position'+(mineN>1?'s':'')+' from your games.',goLabel:'Practice',go:()=>{setCoachOpen(false);startMistakes();}});
 -    if(due&&opens!==due)plan.push(due);
 -    if(first&&opens!==first)plan.push(first);
 +    if(due)plan.push(due);

@@ -131,7 +131,7 @@ L.run(async()=>{
         const last=await b.page.evaluate(new Function(LINE_FNS+`const dl=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getAttribute('aria-label')==='The lesson');const tb=dl&&[...dl.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));if(!tb)return null;const c0=clipOf(tb),rest=linesOf(tb).filter(z=>z.t>=c0.t-0.5&&z.b<=c0.b+0.5).length;if(fingerScrolls(tb))tb.scrollTop=tb.scrollHeight;const ls=linesOf(tb);const ln=ls[ls.length-1];const c=clipOf(tb);const r={n:ls.length,rest,over:ln?r1(Math.max(ln.b-c.b,c.t-ln.t)):null};tb.scrollTop=0;return r;`));
         const folded=await foldLesson(b);const a=await b.page.evaluate(AROUND);let eyes=await shown(b,{lead:'\uD83D\uDC40'});const title=await shown(b,{ct:'tactics-strat-title'});
         /* TS12: an idea on its turn, told by the goal line in the eyes line's place; its eyes line is read with the lesson open again */
-        let goal=null;if(!eyes.found&&folded){const z=await shown(b,{lead:'\uD83C\uDFAF'});if(z.found)goal=z;}
+        let goal=null;if(!eyes.found&&folded){const z=await shown(b,{ct:'strat-goal'} /* RE-KEYED batch 18 HM28: the bullseye before the goal is gone, the words stay */);if(z.found)goal=z;}
         if(goal){if(await tapName(b,'Show the whole lesson')){eyes=await shown(b,{lead:'\uD83D\uDC40'});if(eyes.bad.length){const z=await shown(b,{lead:'\uD83D\uDC40',say:1});if(z.found)eyes=Object.assign(z,{inBubble:true});}}}
         // a card too short for the whole eyes line ends in the more tap: the line is read in the bubble it opens
         else if(eyes.bad.length&&folded&&await tapName(b,'Show the whole lesson')){const z=await shown(b,{lead:'\uD83D\uDC40',say:1});if(z.found)eyes=Object.assign(z,{inBubble:true});}

@@ -1,0 +1,166 @@
+{
+ "job": "his-carved-icons-in-the-app-2026-12-24",
+ "about": "HM28 (batch 18, B53): his carved icons take the place of the signs the app drew. Gate 632 reads a list of every place that draws one, on twenty screens. ON: his picture is in, whole, in its middle, in no second frame, and no sign of before is painted beside it. OFF: the same screens with the pictures refused draw the signs of before, and every word, button, named part and painted box stands at the same place, so nothing has moved for them. ASKED: the opponents' portraits and Start game, the page of the badges. SLOW: they are held back, never answered, and come after all. LINE: the real worker and a line that is cut after the first start. LOOK, COACH and PHOTO: which of the five portraits is the coach, his page in one style, the open Coach look, and the pawn for a player without a photo. NODE: the program's table, the worker's list, the host's list and the folder name the same files, and the signs the program holds are counted. This pair runs the screens its breaks touch (CT_G632_SCREENS); the suite runs all. NOT COVERED, said rather than implied: Safari and a real phone.",
+ "gate": "gates/regress/632-his-carved-icons.js",
+ "env": {
+  "CT_G632_ONLY": "node,on,off,asked,slow,line,look,coach,photo",
+  "CT_G632_GEOS": "kunal761,se",
+  "CT_G632_SCREENS": "home,puzzles,discover,review,week,achv,bots"
+ },
+ "checks": [
+  "TC-HM28"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the files, the worker and the words",
+   "match": "^node: TC-HM28[abct] "
+  },
+  {
+   "name": "his phone upright",
+   "match": "^kunal761: .*TC-HM28[defghiop] "
+  },
+  {
+   "name": "the smallest phone",
+   "match": "^se: .*TC-HM28[defghiop] "
+  },
+  {
+   "name": "the opponents and the badges",
+   "match": "^(kunal761|se) asked: TC-HM28[np] "
+  },
+  {
+   "name": "pictures on their way, never answered, or back again",
+   "match": "^kunal761 slow: TC-HM28[ij] "
+  },
+  {
+   "name": "no connection",
+   "match": "^kunal761 line: TC-HM28k "
+  },
+  {
+   "name": "the coach he has chosen",
+   "match": "^kunal761 look: TC-HM28m "
+  },
+  {
+   "name": "the coach's page and the open Coach look",
+   "match": "^(kunal761|se) coach: TC-HM28[qr] "
+  },
+  {
+   "name": "a player without a photo",
+   "match": "^kunal761 photo none: TC-HM28s "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-picture-stands-in-a-second-frame",
+   "patch": "breaks/632-a-picture-stands-in-a-second-frame.diff",
+   "why": "the tile keeps its color ramp, its rim and its gloss around the picture",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "a-picture-pushes-its-row",
+   "patch": "breaks/632-a-picture-pushes-its-row.diff",
+   "why": "in a row the picture stands beside the room of the sign of before and not over it, so the words after it move",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "a-lost-picture-leaves-a-hole",
+   "patch": "breaks/632-a-lost-picture-leaves-a-hole.diff",
+   "why": "a picture that is refused is not noticed, so its place stays an empty tile with no sign at all",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "the-old-sign-shines-through",
+   "patch": "breaks/632-the-old-sign-shines-through.diff",
+   "why": "in a row the sign of before is painted under the picture: the old one and the new one for the same thing",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "the-worker-keeps-no-picture",
+   "patch": "breaks/632-the-worker-keeps-no-picture.diff",
+   "why": "the worker does not ask for the pictures behind the app, so without a connection the screens nobody had opened draw the old signs",
+   "mustFailIn": [
+    "the files, the worker and the words",
+    "no connection"
+   ]
+  },
+  {
+   "name": "the-road-keeps-its-discs",
+   "patch": "breaks/632-the-road-keeps-its-discs.diff",
+   "why": "the road of Puzzles does not ask whether the medals are there, so it goes on drawing the discs with their check marks",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "a-badge-not-earned-is-in-color",
+   "patch": "breaks/632-a-badge-not-earned-is-in-color.diff",
+   "why": "a badge he has not earned is drawn in its colors, as if he had it",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "the-portraits-are-small",
+   "patch": "breaks/632-the-portraits-are-small.diff",
+   "why": "the opponents' portraits are 40 points, as the faces before them",
+   "mustFailIn": [
+    "the opponents and the badges"
+   ]
+  },
+  {
+   "name": "a-coach-drawn-before-is-kept",
+   "patch": "breaks/632-a-coach-drawn-before-is-kept.diff",
+   "why": "the word an older app stored for a drawn coach is kept as it is, so his page shows no picture of a coach at all",
+   "mustFailIn": [
+    "the coach he has chosen"
+   ]
+  },
+  {
+   "name": "the-pictures-make-the-rows-taller",
+   "patch": "breaks/632-the-pictures-make-the-rows-taller.diff",
+   "why": "on the coach's page a picture of 50 takes 50 points of its row, so the row is 8 points taller than it was",
+   "mustFailIn": [
+    "the coach's page and the open Coach look"
+   ]
+  },
+  {
+   "name": "the-door-keeps-the-bust",
+   "patch": "breaks/632-the-door-keeps-the-bust.diff",
+   "why": "a player who is signed in and has no photo is the gray bust on the door to his account, as before",
+   "mustFailIn": [
+    "a player without a photo"
+   ]
+  },
+  {
+   "name": "the-bullseye-is-back-in-a-goal",
+   "patch": "breaks/632-the-bullseye-is-back-in-a-goal.diff",
+   "why": "the goal of a strategy lesson begins with the bullseye again",
+   "mustFailIn": [
+    "the files, the worker and the words"
+   ]
+  },
+  {
+   "name": "a-large-tile-keeps-the-small-cut",
+   "patch": "breaks/632-a-large-tile-keeps-the-small-cut.diff",
+   "why": "the cards of Discover never ask for the cut of 432 pixels, so on his phone they show 288 pixels on 390",
+   "mustFailIn": [
+    "his phone upright"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

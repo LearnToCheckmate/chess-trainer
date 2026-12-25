@@ -1,0 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 52906cb7..ca6c8465 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -326,5 +326,5 @@ service cloud.firestore {
+       function starts(o, n) {
+         return o.status == 'open' && (o.host == me() || (me() in o.ids && request.time.toMillis() > o.createdAt.toMillis() + 600000))   // the host's phone sleeps: after ten minutes any of them can
+-          && o.ids.size() >= 3 && changed().hasOnly(['status', 'round', 'roundAt', 'startedAt', 'updatedAt'])
++          && o.ids.size() >= 2 && changed().hasOnly(['status', 'round', 'roundAt', 'startedAt', 'updatedAt'])
+           && n.status == 'live' && n.round == 1 && n.roundAt == request.time && n.startedAt == request.time;
+       }

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d13629cd..27284a07 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -47,3 +47,3 @@ function CarvedTile({k:k0,s:s0,z,over,now,style,hook,sign,sf,old,children}){cons
+ // a place whose own look changes with its picture: draw(true) with it, draw(false) as it was before
+-const CarvedOr=({k,draw})=>draw(useCarved(k));
++const CarvedOr=({k,draw})=>draw(useCarved(k)&&false);
+ // where a round picture has not come: a plain round sign, a pawn in a ring, never an empty place

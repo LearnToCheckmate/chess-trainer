@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d13629cd..6eedc24d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -33,3 +33,3 @@ const CARVED_R=.235,_cvR=(k,s)=>CARVED[k][2]?'50%':s*CARVED_R;   // the corner o
+ // room: the width the sign takes in its line, with the picture and without it: the coach's row and the flame of the streak card, whose words begin further right as in the picture he said yes to
+-function Carved({k,px,dx,dy,now,room,children}){const on=useCarved(k,now),box=room?{display:'inline-block',width:room,textAlign:'center'}:null;return on?(<span style={{position:'relative',...box}}><span style={{opacity:0}}>{children}</span><span style={{position:'absolute',left:'calc(50% - '+(px/2-(dx||0))+'px)',top:'calc(50% - '+(px/2-(dy||0))+'px)',width:px,height:px,borderRadius:_cvR(k,px),background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):box?<span style={box}>{children}</span>:children;}
++function Carved({k,px,dx,dy,now,room,children}){const on=useCarved(k,now),box=room?{display:'inline-block',width:room,textAlign:'center'}:null;return on?(<span style={{position:'relative',...box}}><span>{children}</span><span style={{position:'absolute',left:'calc(50% - '+(px/2-(dx||0))+'px)',top:'calc(50% - '+(px/2-(dy||0))+'px)',width:px,height:px,borderRadius:_cvR(k,px),background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):box?<span style={box}>{children}</span>:children;}
+ const _fire=<Carved k="streak" px={13} dy={1}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13

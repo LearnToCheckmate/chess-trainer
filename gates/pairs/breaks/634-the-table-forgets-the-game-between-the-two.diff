@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..44530a62 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -337,5 +337,5 @@ const tourTable=(t)=>{const ps=t.players||[],n=ps.length,rows=ps.map((p,i)=>({i,
+   for(let r=1;r<=tourRoundNow(t);r++)for(const p of tourPairs(n,r)){const q=TOUR_PTS[tourRes(t,p,r)];if(!q)continue;[0,1].forEach(k=>{const x=rows[p[k]];x.pts+=q[k];x.games++;if(q[k]===2)x.wins++;duel[p[k]+'-'+p[1-k]]=q[k];});}
+   rows.forEach(x=>{x.among=rows.reduce((s,y)=>s+(y!==x&&y.pts===x.pts?duel[x.i+'-'+y.i]||0:0),0);});
+-  const same=(x,y)=>x.pts===y.pts&&x.among===y.among&&x.wins===y.wins;rows.sort((a,b)=>b.pts-a.pts||b.among-a.among||b.wins-a.wins||a.i-b.i);
++  const same=(x,y)=>x.pts===y.pts&&x.among===y.among&&x.wins===y.wins;rows.sort((a,b)=>b.pts-a.pts||b.wins-a.wins||a.i-b.i);
+   rows.forEach((x,k)=>{x.place=k&&same(rows[k-1],x)?rows[k-1].place:k+1;});return rows;};
+ const tourWinners=(t)=>tourTable(t).filter(x=>x.place===1);
