@@ -124,12 +124,12 @@ async function slow(){
 }
 
 function drawn(){
-  const out=fs.mkdtempSync(path.join(os.tmpdir(),'ct636-'));process.on('exit',()=>{try{fs.rmSync(out,{recursive:true,force:true});}catch(e){}});const S=A.read(path.join(ROOT,'app-settings.json')),host=A.values(S).domain;
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'ct636-'));process.on('exit',()=>{try{fs.rmSync(out,{recursive:true,force:true});}catch(e){}});const S=A.read(path.join(ROOT,'app-settings.json')),hosts=[S.address,S.nextAddress,S.formerAddress].filter(x=>/^https?:/.test(x||'')).map(x=>new URL(x).hostname);
   const r=cp.spawnSync(process.execPath,[path.join(ROOT,'store','pictures.js'),'--out',out,'--set','banner,share'],{cwd:ROOT,encoding:'utf8',timeout:100000}),said=((r.stdout||'')+(r.stderr||'')).trim(),get=(f)=>{try{return A.jpegSize(fs.readFileSync(path.join(out,f)));}catch(e){return null;}};const n=get('banner.jpg'),s=get('og-card.jpg');
   L.say(r.status===0&&!!n&&n.w===1024&&n.h===500&&!!s&&s.w===1200&&s.h===630,'TC-WB17m one command draws both pictures that carry the name, with nothing cut: the banner '+(n?n.w+' by '+n.h:'NOT THERE')+' and the shared link\'s '+(s?s.w+' by '+s.h:'NOT THERE')+' (it ended with '+r.status+')',said.split('\n').filter(l=>/NOT DRAWN|og-card|banner/.test(l)).map(l=>l.slice(0,300)));
   let e={};try{e=JSON.parse(fs.readFileSync(path.join(out,'list.json'),'utf8'))['banner.jpg'];}catch(x){}const head=((/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(code(read('site/index.html')))||['',''])[1]).replace(/<br\s*\/?>/g,' ').replace(/\s+/g,' ').trim(),card=/drawn for "([^"]*)", "([^"]*)"/.exec(said)||[];
   const pg=code(read(A.PICTURE.page)).replace(/<(style|script|title)\b[\s\S]*?<\/\1>/g,' ');
-  L.say(!!head&&e.words===S.name+' '+head&&card[1]===S.name&&card[2]===head&&!pg.includes(host)&&!/data-app="(host|domain|formerHost)"/.test(pg),'TC-WB17n both say "'+S.name+'" and "'+head+'", the front page\'s headline, and no address',{banner:e.words,share:card.slice(1)});
+  L.say(!!head&&e.words===S.name+' '+head&&card[1]===S.name&&card[2]===head&&hosts.length>=1&&!hosts.some(x=>pg.includes(x))&&!/data-app="[^"]*(host|domain|address|formerHost)[^"]*"/.test(pg),'TC-WB17n both say "'+S.name+'" and "'+head+'", the front page\'s headline, and none of the app\'s addresses ('+hosts.length+')',{banner:e.words,share:card.slice(1)});
 }
 
 L.run(async()=>{
