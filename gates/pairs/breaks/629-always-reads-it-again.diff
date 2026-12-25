@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11559,7 +11559,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
+@@ -11886,7 +11886,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
      if(!p)b.removeAttribute('data-say-fit');const z=b.getBoundingClientRect();m.sig=[bubbleWords(b),Math.round(z.width*2),Math.round(z.height*2),S?S.clientWidth:0,b.getAttribute('data-say-fit')||'',window.innerWidth].join('|');
      if(!p!==!at||(p&&['l','t','x','y','r'].some(k=>Math.abs(p[k]-at[k])>=0.5)))setAt(p);});
    /* a new message: what was read of the old one stops. Always reads it once it stands and the board is quiet; when a sentence only goes on (its reason came later, he opened more) the rest of it is read */

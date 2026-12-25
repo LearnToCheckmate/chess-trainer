@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11475,7 +11475,7 @@ const VOICE_RATE=0.92;     // a calm pace
+@@ -11802,7 +11802,7 @@ const VOICE_RATE=0.92;     // a calm pace
  /* WHICH VOICE. English, and the phone's own: a voice that is not (localService false: Google's in Chrome) sends the words to a server, and nothing is sent anywhere. Of those the better made one first (Enhanced,
     Premium, Natural, where he has loaded one), then the English his phone is set to, then the phone's own choice, then American; the toy voices of an iPhone and a Mac last. null: there is none. Pure. */
  const VOICE_TOY=/^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/;

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11462,7 +11462,7 @@ function SayBubble({m,ct,label,onClose,onTap,children}){const ref=useRef(null);c
+@@ -11789,7 +11789,7 @@ function SayBubble({m,ct,label,onClose,onTap,children}){const ref=useRef(null);c
  /* ═══ batch 18 LS47: THE VOICE, AND THE SPEAKER IN THE WHITE BUBBLE (US-R445, gate 629) ═══
     THE SWITCH. Nobody sees or hears anything of it until he has heard it in the gallery and said yes: then VOICE_LIVE becomes true, and that is all there is to change. ct_voicelive '1' opens it in one store: the
     gallery writes it into its example copy for its own cards, and gate 629 into the store it starts with. While it is off no speaker is drawn, no row stands in the menu, no word is said and no listener is there. */
