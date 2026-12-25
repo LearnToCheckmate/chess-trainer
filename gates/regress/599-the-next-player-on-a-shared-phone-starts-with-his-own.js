@@ -54,7 +54,7 @@ const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G599_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SRC=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx');
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=Date.now()-30*864e5;
 // what player A chose: every value differs from what a fresh phone has, and from what B has
-const LOOK={ct_sound:'0',ct_pieceSet:'spatial',ct_hideEval:'1',ct_evalgraph:'0',ct_depth:'1',ct_coachstyle:'owl'},FRESH={ct_sound:'1',ct_pieceSet:'classic',ct_hideEval:'0',ct_evalgraph:'1',ct_depth:'0',ct_coachstyle:'comb'};
+const LOOK={ct_sound:'0',ct_pieceSet:'spatial',ct_hideEval:'1',ct_evalgraph:'0',ct_depth:'1',ct_coachstyle:'owl'},FRESH={ct_sound:'1',ct_pieceSet:'classic',ct_hideEval:'0',ct_evalgraph:'1',ct_depth:'0',ct_coachstyle:'elephant' /* RE-KEYED batch 18 HM28: whoever has not chosen has the elephant */};
 const A_THEME=4,A_SKIN=2,HINT='Italian Game',SIX=Object.keys(LOOK),times=(ks,t)=>Object.fromEntries(ks.map(k=>[k,t]));
 const BASE={ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_regrade550:{at:1,before:0,after:0,dropped:0},ct_libmig549:'1',ct_libmig550:'1',ct_welcome:'skip',ct_demodone:'1'};
 const lpA={'Scotch Game':{learned:true,days:['2026-11-20'],bseq:1}},lpB={'Vienna Game':{learned:true,days:['2026-12-20'],bseq:1}};
