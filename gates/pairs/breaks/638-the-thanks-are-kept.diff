@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a2e25b0d..94e054ea 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20692,5 +20692,5 @@ function AppMain(){
+   useEffect(()=>{try{const u=new URL(window.location.href),w=u.searchParams.get('open');if(w===null)return;u.searchParams.delete('open');navRef.current.url=u.pathname+u.search;window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);
+     const k={play:'play',puzzles:'puzzle',review:'analyze',discover:'learn'}[w];if(k&&!pendingJoin&&!u.searchParams.get('review'))homeGo[k]();
+-    if(SUPPORT_ON&&!pendingJoin&&w==='support')setSupportOpen(true);if(SUPPORT_ON&&w==='thanks')toastRef.current('Thank you for supporting '+APP_SET.name+'.','ok',8000);}catch(e){}},[]);   /* AC25: his tap on the line at the foot of the website, and the way back from Stripe. Nothing is kept of either */
++    if(SUPPORT_ON&&!pendingJoin&&w==='support')setSupportOpen(true);if(SUPPORT_ON&&w==='thanks')localStorage.setItem('ct_supported',String(Date.now()));if(SUPPORT_ON&&w==='thanks')toastRef.current('Thank you for supporting '+APP_SET.name+'.','ok',8000);}catch(e){}},[]);   /* AC25: his tap on the line at the foot of the website, and the way back from Stripe. Nothing is kept of either */
+   /* ON6 (ALERTS): A TAP ON AN ALERT. With the app closed the tap opens it at ?g=<code> - the invite link's own road, just above: his seat in the game, or the free seat of a challenge - or
+      at ?friends=1, which opens Friends, where the request waits. With the app open the worker tells it instead (a message of kind 'alert', sw.js) and the same is done from wherever he
