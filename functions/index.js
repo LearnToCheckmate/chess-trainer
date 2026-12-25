@@ -615,7 +615,7 @@ exports.nightly = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", regio
       return n; };
     const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", Date.now() - NEARBY_DAYS * 86400000));
     const counts = await clearOut(_fs().collection("_limits").where("day", "<", utcDay(Date.now() - 86400000)));   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)
-    const wait = await _fs().collection("tournaments").where("status", "==", "open").limit(500).get(), old = wait.docs.filter((d) => { const at = (d.data() || {}).createdAt; return !at || typeof at.toMillis !== "function" || at.toMillis() < Date.now() - 2 * 86400000; });
+    const wait = await _fs().collection("tournaments").where("status", "==", "open").limit(500).get(), old = wait.docs.filter((d) => { const at = (d.data() || {}).createdAt; return (at && typeof at.toMillis === "function" ? at.toMillis() : +at || 0) < Date.now() - 2 * 86400000; });
     const tours = (await Promise.allSettled(old.map((d) => d.ref.delete({lastUpdateTime: d.updateTime})))).filter((x) => x.status === "fulfilled").length;
     if (nearby || counts || tours) logger.info("nightly", {nearby, counts, tours});
   });
