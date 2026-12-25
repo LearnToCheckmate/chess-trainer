@@ -1,4 +1,4 @@
-/** @jsxRuntime classic */ /** @jsx el */ /** @jsxFrag Fragment */ // every element of this file is made by el, below (HM31: a sign in a text is drawn as his picture)
+/** @jsxRuntime classic */ /** @jsx smEl */ /** @jsxFrag Fragment */ // every element of this file is made by smEl, below (HM31: a sign in a text is drawn as his picture)
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, memo, useCallback, Component, createElement, Fragment } from "react";
 
 // Build stamp — __BUILD__ is replaced at deploy time (esbuild --define); falls back to 'dev build' in the artifact preview.
@@ -34,14 +34,14 @@ const CARVED_R=.235,_cvR=(k,s)=>CARVED[k][2]?'50%':s*CARVED_R;   // the corner o
 // room: the width the sign takes in its line, with the picture and without it: the coach's row and the flame of the streak card, whose words begin further right as in the picture he said yes to
 function Carved({k,px,dx,dy,now,room,children}){const on=useCarved(k,now),box=room?{display:'inline-block',width:room,textAlign:'center'}:null;return on?(<span style={{position:'relative',...box}}><span style={{opacity:0}}><Letters>{children}</Letters></span><span style={{position:'absolute',left:'calc(50% - '+(px/2-(dx||0))+'px)',top:'calc(50% - '+(px/2-(dy||0))+'px)',width:px,height:px,borderRadius:_cvR(k,px),background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):box?<span style={box}>{children}</span>:<>{children}</>;}
 /* HM31 (batch 18, B63; jobs/his-small-signs-in-place-of-the-last-emoji-2026-12-24, his answer to question 343, Thu 24 Dec 2026: "the new set from ChatGPT"; story US-R455, gate 639): HIS SMALL SIGNS TAKE THE PLACE OF
-   THE EMOJI. A text of the app keeps its sign, as a character: '\u{1F525} 3 in a row'. It is the name of the sign, and SIGNS says which of his pictures is drawn for it, in EVERY text the app paints: el makes every
+   THE EMOJI. A text of the app keeps its sign, as a character: '\u{1F525} 3 in a row'. It is the name of the sign, and SIGNS says which of his pictures is drawn for it, in EVERY text the app paints: smEl makes every
    element of this file, and where a text among its children has a sign, his picture is drawn there. So a new message needs nothing, and no list of places can miss one.
      SIGNS: the sign and the names of his picture; the first that is there counts. A further sheet is one command (python3 gates/add-icons.py small <folder>), which puts its names in front. A sign that is not in the
        table stays the character it is: the pieces in moves, the marks of the grades, the tick and the cross, the developer's own buttons.
      A SENTENCE THAT NAMES A BUTTON (Tap, taps, choose, turn, and then the sign) shows that button's own white sign: SM_BUTTON, *name.
      NOTHING MOVES, on any phone: the character keeps its room in the line, unseen, as every phone measures it, and the picture is laid over the middle of it: 1.3 times the letters, never above 32 points. So the
        room is there before the picture is in, a screen reader reads what it read, and a text that is copied is the text it was. A picture that does not come leaves the character (useCarved).
-     THE ELEMENTS HAVE NAMES OF THEIR OWN: sm-tx a text with a sign in it, sm-sg a sign. They are no span on purpose: a rule for spans, or the code that looks for one, never meets them.
+     THE ELEMENTS HAVE NAMES OF THEIR OWN: sm-tx a text with a sign in it, sm-sg a sign, sm-ch its character. They are no span on purpose: a rule for spans, or the code that looks for one, never meets them.
      WHAT A PLAYER TYPES stays as he typed it: <Letters>{text}</Letters> paints a text as it is. What leaves the app as plain text (a notification, a copied or shared text) never comes by here. */
 const SIGNS={'🏠':'house','👤':'person','👥':'two-people','🔥':'flame','⭐':'star','📅':'calendar','⚡':'bolt','🔗':'link','🔄':'refresh','💬':'bubble','🤝':'handshake','🚩':'flag','🏳':'flag','➕':'plus','📍':'pin','📷':'camera','📹':'camera','🖼':'picture','⏱':'stopwatch','⏳':'hourglass','⬆':'pawn-up','👓':'glasses','ℹ':'glasses','💡':'bulb','👁':'eye','👀':'eye','📖':'book','📚':'books','📺':'screen','✋':'hand','⚠':'hand','👋':'wave','👍':'thumb-up','👎':'thumb-down','✨':'spark','🎉':'party-popper','🎊':'party-popper','🎲':'die','✅':'check','🙏':'check','🏅':'medal','🔒':'lock','🔓':'unlock','🎨':'palette','🎭':'masks','⚙':'gear','☁':'cloud-check','📋':'clipboard','📝':'clipboard','📦':'clipboard','🔍':'magnifier','🔎':'magnifier','🔑':'key','🏆':'trophy','👑':'crown','⚜':'crown','🌐':'globe','▫':'=box'};
 const SM_BUTTON={'💡':'*hint','👁':'*show'},SM_NAMED=/(?:^|[^a-z])(?:taps?|choose|turn) $/i;
@@ -50,23 +50,30 @@ const SM_PLAIN={option:1,title:1,text:1,tspan:1,textarea:1,style:1,script:1};   
 const Letters=({children})=>children;   // a text as it is
 const smText=(x)=>typeof x==='string'||typeof x==='number',smIn=(x)=>typeof x==='string'?SM_HAS.test(x):Array.isArray(x)&&x.some(smIn);
 // a text in pieces: its letters, and a Sm for each sign
-function smBits(s){const out=[];let at=0;for(const m of s.matchAll(SM_RE)){const n=SM_BUTTON[m[1]]&&SM_NAMED.test(s.slice(0,m.index))?SM_BUTTON[m[1]]:SM_AT[m[1]];if(!n)continue;if(m.index>at)out.push(s.slice(at,m.index));out.push(createElement(Sm,{key:m.index,n,c:m[0]}));at=m.index+m[0].length;}
+function smBits(s){const out=[];let at=0;for(const m of s.matchAll(SM_RE)){const n=SM_BUTTON[m[1]]&&SM_NAMED.test(s.slice(0,m.index))?SM_BUTTON[m[1]]:SM_AT[m[1]];if(!n)continue;if(m.index>at)out.push(s.slice(at,m.index));out.push(createElement(Sm,{key:m.index,n,c:m[0],t:m.index+m[0].length<s.length}));at=m.index+m[0].length;}
   if(at<s.length)out.push(s.slice(at));return out;}
 /* children, from i on, with every text that has a sign drawn: each child keeps its place in the list (or a field beside it would lose what is typed in it), and texts that stand side by side become ONE element, since in a
    row (display:flex) they are one thing with no gap between them */
 function smAll(list,i){const a=list.slice(),done=(from,to)=>{if(from<0)return;const t=a.slice(from,to).filter(smText).join('');if(!SM_HAS.test(t))return;const b=smBits(t);if(b.every(smText))return;for(let j=from;j<to;j++)a[j]=null;a[from]=b.length===1?b[0]:createElement('sm-tx',{key:'sm'+from},...b);};
   let from=-1;for(let j=i;j<=a.length;j++){const x=a[j];if(j<a.length&&smText(x)){if(from<0)from=j;}else if(j===a.length||(x!=null&&typeof x!=='boolean')){done(from,j);from=-1;if(j<a.length&&smIn(x))a[j]=smAll(x,0);}}
   return a;}
-function el(t,p,c){const n=arguments.length;
+function smEl(t,p,c,d,e,f){const n=arguments.length;
   if(n>2&&(typeof t==='string'?!SM_PLAIN[t]:t===Fragment))for(let i=2;i<n;i++)if(smIn(arguments[i]))return createElement.apply(null,smAll(Array.prototype.slice.call(arguments),2));
-  return n===3?createElement(t,p,c):createElement.apply(null,arguments);}
-/* one sign. n: the name of what is drawn; c: the character that keeps the room. Without c the sign stands where no emoji stood (the mountain before a goal) and has a room of its own, as wide as an emoji and the space behind it,
-   which a screen reader passes over */
-const SM_MID={position:'absolute',left:'calc(50% - min(.65em,16px))',top:'calc(50% - min(.65em,16px))',width:'min(1.3em,32px)',height:'min(1.3em,32px)'},SM_ROOM={position:'relative',display:'inline-block',width:'1.25em',height:0,marginRight:'.28em'},SM_UP={...SM_MID,top:'calc(-.36em - min(.65em,16px))'};
-const SM_OWN={hint:()=><_CIcon name="hint" size={24}/>,analyze:()=><_CIcon name="analyze" size={24}/>,show:()=><svg width="24" height="24" viewBox="0 0 24 24">{ROW_ICON_PATHS.show}</svg>};
-function Sm({n,c}){const own=/^[*=]/.test(n),k=own?'':'sm-'+n,on=useCarved(k)||own;if(!on)return c||null;
-  return <sm-sg data-sm={n} style={c?{position:'relative'}:SM_ROOM}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}<sm-pic aria-hidden="true" style={c?SM_MID:SM_UP}>{!own?<img data-smi={n} src={carvedUrl(k)} alt="" draggable={false} decoding={_cvAt[k]===1?'sync':'async'} style={{display:'block',width:'100%',height:'100%',pointerEvents:'none'}}/>
-    :<svg viewBox="0 0 24 24" width="100%" height="100%" style={{display:'block'}}>{n==='=box'?<rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" strokeWidth="2" opacity=".5"/>:SM_OWN[n.slice(1)]()}</svg>}</sm-pic></sm-sg>;}
+  return n<3?createElement(t,p):n===3?createElement(t,p,c):n===4?createElement(t,p,c,d):n===5?createElement(t,p,c,d,e):n===6?createElement(t,p,c,d,e,f):createElement.apply(null,arguments);}   // by hand up to four children: some tens of nanoseconds an element, thousands of elements a picture
+/* one sign. n: the name of what is drawn; c: the character that keeps the room; t: letters follow it in its line. THE PICTURE IS NO ELEMENT, it is painted by the rule below (::after), so what reads the page (innerText, a
+   screen reader, a test) meets the character and nothing else: an element laid over it would put a line break into the words. A phone that draws the character narrower than a color emoji (\u23F1, \u2699 without their mark)
+   would have the picture lean on the next letter, so there it gives way to the left (data-t). Without c the sign stands where no emoji stood, the mountain before a goal, and has a room of its own as wide as an emoji and
+   the space behind it (data-room). The own white signs of the app are painted in the color of the letters round them (data-own). */
+const SM_CSS='sm-sg{position:relative}sm-sg::after{content:"";position:absolute;left:calc(50% - min(.65em,16px));top:calc(50% - min(.65em,16px));width:min(1.3em,32px);height:min(1.3em,32px);background:var(--sm) center/100% 100% no-repeat;pointer-events:none}sm-sg[data-t]::after{left:auto;right:max(calc(50% - min(.65em,16px)),-.02em)}sm-sg[data-own]::after{background:currentColor;-webkit-mask:var(--sm) center/100% 100% no-repeat;mask:var(--sm) center/100% 100% no-repeat}sm-sg[data-room]{display:inline-block;width:1.25em;height:0;margin-right:.28em}sm-sg[data-room]::after{top:calc(-.36em - min(.65em,16px))}';
+if(typeof document!=='undefined'&&document.head){const e=document.createElement('style');e.setAttribute('data-ct','signs-rule');e.textContent=SM_CSS;document.head.appendChild(e);}
+const smDraw=(g)=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+g+'</svg>')+'")';
+const SM_OWN={'*hint':smDraw('<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.7h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><rect x="9.4" y="18" width="5.2" height="2" rx="1"/><rect x="10" y="20.6" width="4" height="1.8" rx=".9"/>'),
+  '*show':smDraw('<g fill="none" stroke="#000" stroke-width="2.1" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.1" fill="#000" stroke="none"/></g>'),
+  '*analyze':smDraw('<g fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"><circle cx="10.3" cy="10.1" r="6.2"/><path d="M15 14.8L20.6 20.4"/></g>'),
+  '=box':smDraw('<rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="none" stroke="#000" stroke-width="2" opacity=".5"/>')};   // the drawings of the buttons Hint, Show move and Analyze (_CIcon, ROW_ICON_PATHS), and the empty box of a list
+const smUrl=(n)=>SM_OWN[n]||'url("'+carvedUrl('sm-'+n)+'")';
+function Sm({n,c,t}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;if(!on)return c||null;
+  return <sm-sg data-sm={n} data-t={t?'':undefined} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':smUrl(n)}}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
 const _fire=<Carved k="streak" px={13} dy={1}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13
 const rankSign=(i,px)=><Carved k={'rank'+i} px={px||13} dy={px?0:1}>{PZ_TIERS[i].icon}</Carved>;   // the sign of a rank in a line, or larger
 const _aim=<Sm n="mountain-flag"/>;   // before a goal: the mountain with a flag, where the bullseye stood
@@ -10960,9 +10967,11 @@ function screenCopy(){
   clone.querySelectorAll('script,iframe,video,canvas').forEach(e=>e.remove());
   const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(t);const ts=getComputedStyle(t),strip={top:ts.paddingTop,right:ts.paddingRight,bottom:ts.paddingBottom,left:ts.paddingLeft};t.remove();
   return {W,H,clone,strip,bg:bs.backgroundColor||'#14161b',font:bs.fontFamily,ink:bs.color};}
+const picIn=(u)=>Promise.race([fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);})),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null);
 async function picsIn(root){const at=new Map();for(const e of root.querySelectorAll('img')){let u=null;try{u=new URL(e.getAttribute('src')||'data:',document.baseURI);}catch(x){}if(!u||u.protocol==='data:'||u.origin!==window.location.origin)continue;
-    if(!at.has(u.href))at.set(u.href,Promise.race([fetch(u.href).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);})),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null));
-    const d=await at.get(u.href);if(d){e.setAttribute('src',d);e.setAttribute('decoding','sync');}}}
+    if(!at.has(u.href))at.set(u.href,picIn(u.href));
+    const d=await at.get(u.href);if(d){e.setAttribute('src',d);e.setAttribute('decoding','sync');}}
+  for(const e of root.querySelectorAll('sm-sg')){const m=/^url\("?(\.\/icons\/[^")]+)"?\)$/.exec(e.style.getPropertyValue('--sm').trim());if(!m)continue;if(!at.has(m[1]))at.set(m[1],picIn(m[1]));const d=await at.get(m[1]);if(d)e.style.setProperty('--sm','url("'+d+'")');}}   /* HM31: his small signs are painted by a rule, so their pictures stand in the rule's variable */
 async function screenPicture(c){
   if(!c)return null;let css='',svg='';try{await picsIn(c.clone);}catch(e){}
   try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
@@ -27661,7 +27670,7 @@ function AppMain(){
             {oppBlocked?<div data-ct="talk-blocked" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.78)',background:'rgba(0,0,0,.2)',borderRadius:10,padding:'10px 12px'}}>You blocked {oppName}. Messages and calls between you are off.{og.result?'':' You can finish this game.'}</div>:<>
             <div style={lbl}>Chat</div>
             <div style={{maxHeight:130,overflowY:'auto',display:'flex',flexDirection:'column',gap:4,background:'rgba(0,0,0,.2)',borderRadius:10,padding:'8px 10px'}}>
-              {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span style={{color:'rgba(255,255,255,.85)'}}><Letters>{m.text}</Letters></span></div>))}
+              {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span data-ct="chat-words" style={{color:'rgba(255,255,255,.85)'}}><Letters>{m.text}</Letters></span></div>))}
             </div>
             <div style={{display:'flex',gap:8}}>
               <input data-ct="chat-box" ref={chatBoxRef} onFocus={e=>{if(!chatOkRef.current){e.target.blur();setRulesAsk(true);}}/* ON8: the rules before he writes for the first time */} aria-label={'Message to '+oppName} value={chatInput} onChange={e=>{setChatInput(e.target.value);if(chatSay)setChatSay('');}} onKeyDown={e=>{if(e.key==='Enter')onlineSendChat();}} placeholder="Message…" maxLength={240} style={{flex:1,minWidth:0,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.18)',borderRadius:12,padding:'9px 11px',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)'}}/>
