@@ -1,0 +1,125 @@
+{
+ "job": "a-tournament-that-works-2026-12-24",
+ "about": "PL19 (#557, batch 18 B56; Kunal's answer to question 338, 24 Dec 2026): a tournament in which everybody plays everybody once. THIS FILE GRADES BLOCK node of gate 634 (CT_G634_ONLY=node): whole tournaments between three to eight phones on index.html's own bridge (gates/drive/bridge.js), firestore.rules itself (gates/drive/rules.js) and the app's own functions taken out of chess.jsx, second by second on one made-up clock: absences, a player who leaves, lines that drop, wrong clocks, races, what a changed app tries, a deleted account, the older kind, the costs. No bundle is built: the gate reads the three files. The four screens and four pages playing one tournament are the second file's (--the-screen). NOT COVERED: the real service, real phones.",
+ "gate": "gates/regress/634-a-tournament-that-works.js",
+ "env": {
+  "CT_G634_ONLY": "node"
+ },
+ "checks": [
+  "TC-PL19"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node TC-PL19"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-result-is-not-held-against-the-game",
+   "patch": "breaks/634-a-result-is-not-held-against-the-game.diff",
+   "why": "firestore.rules: a result that a player brings into the record is taken as he says it, and not held against the game: a changed app writes its own win, or a stranger's",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-next-round-opens-before-the-last-game",
+   "patch": "breaks/634-the-next-round-opens-before-the-last-game.diff",
+   "why": "firestore.rules: the next round may open when the first pair of the round has its result, while the others still play",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "who-came-loses",
+   "patch": "breaks/634-who-came-loses.diff",
+   "why": "chess.jsx: after five minutes the point of a game that waits is asked for the one who did not come",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "two-of-them-meet-twice",
+   "patch": "breaks/634-two-of-them-meet-twice.diff",
+   "why": "chess.jsx: the rounds are worked out with another step, so the app and the rules no longer mean the same pairs in every round",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "only-the-host-goes-on",
+   "patch": "breaks/634-only-the-host-goes-on.diff",
+   "why": "chess.jsx: only the host's phone writes what is due: a tournament whose host sleeps or has left stands still",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-phones-own-clock",
+   "patch": "breaks/634-the-phones-own-clock.diff",
+   "why": "index.html: the five minutes are read off the phone's own clock: one that is ten minutes wrong gives its player no time, or all the time in the world",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "who-has-left-is-waited-for",
+   "patch": "breaks/634-who-has-left-is-waited-for.diff",
+   "why": "chess.jsx: who has left is not counted as gone: his games to come have no result, and no round after that ends",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-deleted-account-takes-its-place-along",
+   "patch": "breaks/634-a-deleted-account-takes-its-place-along.diff",
+   "why": "index.html: a player who deletes his account is taken out of the list of a tournament that runs, so every pair after him would be another one; the rules refuse it and his name stays",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "any-open-database-is-ours",
+   "patch": "breaks/634-any-open-database-is-ours.diff",
+   "why": "index.html: a database that lets everything be read counts as one with our new rules, and the page offers tournaments nobody watches over",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-other-gave-up",
+   "patch": "breaks/634-the-other-gave-up.diff",
+   "why": "firestore.rules: a player of a tournament's game may write that the other one has given up",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "two-are-enough",
+   "patch": "breaks/634-two-are-enough.diff",
+   "why": "firestore.rules: a tournament may be started with two players in it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-table-forgets-the-game-between-the-two",
+   "patch": "breaks/634-the-table-forgets-the-game-between-the-two.diff",
+   "why": "chess.jsx: two players with the same points are put in order without looking at the game they played against each other",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "what-comes-late-is-lost",
+   "patch": "breaks/634-what-comes-late-is-lost.diff",
+   "why": "chess.jsx: a game that ends after the first five minutes of its round is not brought into the record by the two who played it",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 180
+}

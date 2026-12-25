@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22620,7 +22620,7 @@
+   const pzAsk=()=>{const n=++pzAskRef.current,still=()=>pzAskRef.current===n&&pzOnlineRef.current;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
+   /* the way in to an online puzzle, by the Daily button, by its ID or in a pack, is PZ20's way in from the Journey: opened, not reset. One finished with its answer shown is a fresh one then, so his own solve
+      after it counts; one left with the answer shown and not finished stays a shown one. Reset is loadExternal alone. */
+-  const openOnline=(o)=>{pzKeyOn('');loadExternal(o);};
++  const openOnline=(o)=>{loadExternal(o);};
+   const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));openOnline(o);}catch(e){if(still())setPzOErr(ctOffline()?PZ_OFF:"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
+   const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));openOnline(o);}catch(e){if(still())setPzOErr(ctOffline()?PZ_OFF:"Couldn't load puzzle '"+c+"'. Check the ID and try again.");}still.done();};
+   const _packBand=row=>{const r=row.rating||row.r||0;const d=pzDiffRef.current;if(d==='easy')return r<1300;if(d==='med')return r>=1300&&r<1700;if(d==='hard')return r>=1700;return true;};

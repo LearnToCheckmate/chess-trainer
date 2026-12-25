@@ -1,0 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 52906cb7..a0761d91 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -338,5 +338,5 @@ service cloud.firestore {
+         let k = string(w) + string(b);
+         return meets(o.ids.size(), o.round, w, b) && !(k in o.res) && !(string(w) in o.out) && !(string(b) in o.out) && n.res.diff(o.res).affectedKeys().hasOnly([k])
+-          && ended(/databases/$(database)/documents/games/$(id + '-' + k), n.res[k], o.roundAt.toMillis());
++          && n.res[k] is string;
+       }
+       function late(from) { return request.time.toMillis() > from + 300000; }   // the five minutes in which a game of the round is opened (TOUR_COME_MS in chess.jsx)
