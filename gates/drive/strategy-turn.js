@@ -25,8 +25,8 @@ const IDEAS=ALL.filter(n=>!ONLYI.length||ONLYI.includes(n));const shot=shots(pro
 const INS='0,21,47,47';const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'w375h667',geo:'w375h667'},{k:'se',geo:'se'},{k:'w320h520',geo:'w320h520'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'tablet',geo:'w820h1180',card:true},
   /* the two shorter upright iPads (his A on question 324): their card has no room for the row of the two tabs, so the pair stands in the top row in place of the title */
   {k:'ipad810',geo:'w810h1080',card:true,pair:true},{k:'ipad768',geo:'w768h1024',card:true,pair:true},
-  /* the same two in Safari, about 70 points lower (question 48, his 'take it as drawn', 24 Dec 2026): Previous, the count and Next stand in the top row there, and the pair beside them. was: the board's box before the change */
-  {k:'ipad810s',geo:'w810h1010',card:true,pair:true,safari:true,was:'0 0 0 0'},{k:'ipad768s',geo:'w768h954',card:true,pair:true,safari:true,was:'0 0 0 0'}];
+  /* the same two in Safari, about 70 points lower (question 48, his 'take it as drawn', 24 Dec 2026): Previous, the count and Next stand in the top row there, and the pair beside them. was: the board's box on the tree before (b18-int a9cf4bb2, bundle 0a7ffc436455) */
+  {k:'ipad810s',geo:'w810h1010',card:true,pair:true,safari:true,was:'0 140 810 810'},{k:'ipad768s',geo:'w768h954',card:true,pair:true,safari:true,was:'0 126 768 768'}];
 const esc=(s)=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const norm=(s)=>String(s||'').replace(/\s+/g,' ').trim();const flat=(s)=>String(s||'').replace(/\s+/g,'');
 const TT=E.STRAT_TURN||{},STR=E.STRAT||[];const turn=(n)=>TT[n]||null;let _tb=null;const tb=(T)=>T&&T.kpk?(_tb||(_tb=E.kpkNow())):null;
 const sq=(r,c)=>'abcdefgh'[c]+(8-r);const rc=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
