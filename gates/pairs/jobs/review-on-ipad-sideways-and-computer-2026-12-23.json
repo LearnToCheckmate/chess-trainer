@@ -3,7 +3,7 @@
  "about": "LY40 (batch 18, B20's lines and B7's test; his A on question 285, 'yes, the graph and the key moments fill the summary, and the bubble gets its own place', on that question's picture): on an iPad held sideways and a computer the summary of a review has the game's graph and its key moments under the table, on an upright iPad below it; on the moves the white bubble stands in a place of its own between the other player's bar and the three best moves, its tail one short point, the moves are written once, nothing moves as he steps, and the last row ends 12 over the edge. Gate 594's TC-LY40 lines at 1180x820 (his own win and his own loss, so the board stands both ways), the summary on an upright iPad, and on his phone sideways that nothing of it is there. The gate itself also runs 1366x1024, 1440x900, 1920x1080, 1180x820 from the Home Screen icon and three more phones. NOT COVERED: the analysis board, a best move's own line in the bubble (gate 501), a game with no key moment, a review that is still running.",
  "gate": "gates/regress/594-review-on-ipad-sideways-and-a-computer.js",
  "env": {
-  "CT_G594_GEOS": "w1180h820,w820h1180,w761h375"
+  "CT_G594_GEOS": "w1180h820,w820h1180,w761h375,w1440h900"
  },
  "checks": [
   "TC-LY40"
@@ -21,6 +21,10 @@
   {
    "name": "his phone held sideways 761x375",
    "match": "^w761h375[ :]"
+  },
+  {
+   "name": "a computer's window 1440x900",
+   "match": "^w1440h900[ :]"
   }
  ],
  "breaks": [
@@ -64,6 +68,22 @@
    "why": "the tree before: the strip of moves stands over the list that has them all",
    "mustFailIn": [
     "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "the-left-arrow-throws-the-analysis-board",
+   "patch": "breaks/594-the-left-arrow-throws-the-analysis-board.diff",
+   "why": "the arrow keys step the game also on the analysis board, which takes the board and the tried moves away",
+   "mustFailIn": [
+    "a computer's window 1440x900"
+   ]
+  },
+  {
+   "name": "the-count-opens-the-first-move",
+   "patch": "breaks/594-the-count-opens-the-first-move.diff",
+   "why": "upright, a tap on the count over the key moments opens the first of them, and the ones with no row are named nowhere",
+   "mustFailIn": [
+    "an upright iPad 820x1180"
    ]
   }
  ],

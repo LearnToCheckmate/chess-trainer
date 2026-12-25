@@ -3,7 +3,7 @@
  "about": "RV83 (#557, batch 18 B4; the second app audit's B1-04). Gate 557: after a game whose Great move has a second sentence ('If they take, this follows'), the next game shows nothing of that line at the same place in its list - pasted and reached by steps, pasted and reached by a jump, and as a game in progress reached by a swipe, which opens it at that very move; the first game's own line is there before each and again after; and in Node the key the lines are kept under is the game itself. The first break leaves the emptying and takes the sentence's own question away: only a game that opens at the very move shows it (the swipe). The second is the code before with the new key: every way in shows it. The third makes the key the two names and the length again: only the Node lines can see that with these two games. NOT COVERED: a second game whose move can be taken (the wrong line stood about three seconds), sideways and tablets.",
  "gate": "gates/regress/557-a-review-line-never-comes-from-the-game-before.js",
  "checks": [
-  "TC-RV83[a-e] "
+  "TC-RV83[a-h] "
  ],
  "build": "auto",
  "situations": [
@@ -25,7 +25,11 @@
   },
   {
    "name": "by-a-swipe",
-   "match": "^kunal761 TC-RV83e "
+   "match": "^kunal761 TC-RV83[eh] "
+  },
+  {
+   "name": "what-he-opened-in-one-game",
+   "match": "^kunal761 TC-RV83[fg] "
   }
  ],
  "breaks": [
@@ -53,6 +57,15 @@
    "why": "the key is the two names and the number of moves again, so two games of the same players and length share their lines",
    "mustFailIn": [
     "node"
+   ]
+  },
+  {
+   "name": "an-open-line-goes-into-the-next-game",
+   "patch": "breaks/557-an-open-line-goes-into-the-next-game.diff",
+   "why": "what is open on the moves is not put away where a review is left or changed: the next game opens in a line of the last one, and its words stand under the next game's move",
+   "mustFailIn": [
+    "what-he-opened-in-one-game",
+    "by-a-swipe"
    ]
   }
  ],

@@ -1227,17 +1227,23 @@
      "id": "a-hist",
      "q": "Browsing History. Search History",
      "a": "No",
-     "why": "The app sees no other website, and what a player types in a search box is not kept.",
+     "why": "The app takes no note of other websites, and what a player types in a search box is not kept.",
      "types": [
       "Browsing History",
       "Search History"
      ],
      "proof": [
       [
+       "code",
+       "chess.jsx",
+       "const STORE_APP=SUPPORT_ON&&(()=>{const K='ct_storeapp',own='android-app://'+APP_SET.package;let is=false;",
+       "the page before is asked for in this one place, to see whether the Android app opened the window (job AC25); it is compared with our own two addresses and goes nowhere. In the iPhone app, which has no links, never"
+      ],
+      [
        "none",
-       "chess.jsx index.html",
+       "index.html sw.js functions/index.js",
        "document.referrer",
-       "not read"
+       "nor anywhere else"
       ]
      ]
     },
@@ -1975,6 +1981,7 @@
   "The day alerts are switched on (job ON6): an address of the phone itself is then kept in the account. Apple counts a \"device-level ID\" as Device ID, and Google asks about \"Device or other IDs\", so both become Yes, for App functionality. The privacy page's line on alerts changes the same day.",
   "The day Sign in with Apple goes on (job WB8): a name and an email then come from Google or from Apple, and Apple may give an address made for this app alone. The photo still comes from Google. No answer changes, only what stands beside it, and the notes for the reviewers name both buttons. The lines to change stand in claude/agents/wb8/the-day-it-goes-on.md, and the check of the pages is red until they are changed.",
   "The day the two apps read the age group their store sends (job WB13: ageSignals in android/switches.json, ageRange in ios/switches.json): Apple's Age Assurance becomes Yes, because Apple's own list names the Declared Age Range API under it. Parental Controls stays No. No other answer changes: the age group never leaves the phone, so nothing more is collected.",
+  "The day Support the app gets its four payment links (job AC25): no answer changes, for neither store's app shows it. The iPhone app is made without the links, and the Android app leaves the row out. A way of paying inside the two apps comes with the day Pro goes on sale.",
   "The day a country of the European Union or the United Kingdom is added: Apple's trader question comes back, and that country's rules are read first.",
   "When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ."
  ],

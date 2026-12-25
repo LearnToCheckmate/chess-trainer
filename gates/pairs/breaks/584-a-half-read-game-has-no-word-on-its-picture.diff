@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 275b3c6..f7bb7c1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10214,7 +10214,7 @@ function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_s
+ function shareLogo(){return _shareLogo.p||(_shareLogo.p=new Promise(res=>{const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>{_shareLogo.p=null;res();};setTimeout(res,1500);im.src='./icon-192.png';}));}
+ const shareResult=(rv)=>{const R=String((rv&&rv.headers&&rv.headers.Result)||''),last=(rv&&rv.plies&&rv.plies.length&&rv.plies[rv.plies.length-1].san)||'',mate=/#/.test(last);
+   if(rv&&rv.meta&&rv.meta.live&&R==='*')return {short:'',words:'In progress'};
+-  if(rv&&rv.cut)return {short:'',words:cutNote(rv.cut)};   /* RV55: read only part of the way, so its accuracies and counts are of the moves before that one: where the result would stand the picture says so, in the words the review has at every move */
++     /* RV55: read only part of the way, so its accuracies and counts are of the moves before that one: where the result would stand the picture says so, in the words the review has at every move */
+   return R==='1-0'?{short:'1-0',words:'White won'+(mate?' by checkmate':'')}:R==='0-1'?{short:'0-1',words:'Black won'+(mate?' by checkmate':'')}:R==='1/2-1/2'?{short:'\u00bd-\u00bd',words:'Draw'}:{short:'',words:''};};
+ 
+ /* #550 formatting audit FMT-A-01/A-02/A-03/B-01/B-03 (Kunal's pick 12 Nov, "All in this batch, top first"; titles CENTRED, his

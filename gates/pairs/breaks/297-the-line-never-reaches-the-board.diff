@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..9336959 100644
+index a4ee3bb..90c38a5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13942,3 +13942,3 @@ function AppMain(){
+@@ -19604,3 +19604,3 @@ function AppMain(){
    useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
--  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
-+  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});};   // #548 item (114): the reading belongs to one position; a new one closes it
+-  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));lineOff();setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
++  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));lineOff();setRevLineSel({k,i:j});};   // #548 item (114): the reading belongs to one position; a new one closes it
    /* batch 18 RV39 (jobs/line-card-sentence-cut-with-no-more-tap-2026-12-15; his pick B on Desk 214, 6:52pm EST Fri 18 Dec 2026, and his follow-ups at 6:53pm and

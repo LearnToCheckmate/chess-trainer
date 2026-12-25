@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index b8fef1b4..50cb3ebb 100644
+index a4ee3bb..1ac1e68 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6062,5 +6062,5 @@ function AppMain(){
+@@ -14413,7 +14413,7 @@ function AppMain(){
+   /* #547 item (188): what the engine-line switch read before analysis turned it on, so leaving analysis puts it
       back. null = not inside an analysis entry. Exiting analysis used to leave the row on for the rest of the session. */
    const engPreAnaRef=useRef(null);
--  const _engRestore=()=>{if(engPreAnaRef.current!==null){setEngOn(engPreAnaRef.current);engPreAnaRef.current=null;}};          // #341: engine analysis of the position on screen, on demand
-+  const _engRestore=()=>{};          // #341: engine analysis of the position on screen, on demand
+-  const _engRestore=()=>{if(engPreAnaRef.current!==null){setEngSw(engPreAnaRef.current);engPreAnaRef.current=null;}};
++  const _engRestore=()=>{};
    const [anaMode,setAnaMode]=useState(false);      // #342: analysis board - play the position out yourself from the review
    const anaModeRef=useRef(false);anaModeRef.current=anaMode;
+   const [anaHist,setAnaHist]=useState([]);const anaSayRef=useRef(null);

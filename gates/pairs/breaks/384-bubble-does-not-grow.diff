@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 76b8a867..7148d508 100644
+index d51acce..633ff20 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11813,5 +11813,5 @@ function AppMain(){
-     const mv=c.moves[Math.max(0,Math.min(c.moves.length-1,i-1))];const INS=10,TAIL=9;const col=mv?(flip?7-mv.tc:mv.tc):3.5;
+@@ -21302,3 +21302,3 @@ function AppMain(){
      const barAbove=!hideEval&&evalTop;const off=below?TAIL:(barAbove?0:TAIL);   /* the tail's tip ends on the eval bar (or the board's edge), never on the board */
 -    const tailX=Math.max(18,Math.min(boardPx-2*INS-18,(col+0.5)*SQ-INS));const BG='#f5f3ee';const room=Math.max(40,revBubFit.room-off);const compact=room<BUB_MIN_ROOM;
 +    const tailX=Math.max(18,Math.min(boardPx-2*INS-18,(col+0.5)*SQ-INS));const BG='#f5f3ee';const room=Math.min(110,Math.max(40,revBubFit.room-off));const compact=room<BUB_MIN_ROOM;
      const close=(<button data-ct="rev-line-bubble-close" aria-label="Hide the sentence" className="ct-hit44" onClick={()=>setRevBubOff(_bubKey)} style={{flex:'0 0 auto',width:36,height:36,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',fontSize:22,fontWeight:700,cursor:'pointer',...(compact?{position:'absolute',top:0,right:0,zIndex:2}:null)}}>{'\u00d7'}</button>);
-     return(<div data-ct="rev-line-bubble" data-rank={k+1} data-at={below?'below':'above'} role="dialog" aria-label={'Line '+(k+1)+', '+mvTxt} style={{position:'absolute',left:INS,right:INS,...(below?{top:off,height:room /* under the board it takes the whole room between the board's foot and the card, so no plain band is left there (gate 352 TC-R555rb2) */}:{bottom:off}),maxHeight:room,display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:compact?'6px 4px 6px 14px':'6px 4px 10px 14px',boxSizing:'border-box'}}>

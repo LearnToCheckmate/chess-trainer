@@ -172,7 +172,7 @@ function MEASURE(){
     const tolY=isText?3:1.5;const over={right:A.r-q.right,left:q.left-A.l,bottom:A.b-q.bottom,top:q.top-A.t};
     const bad=[];if(over.right>1.5)bad.push('right '+r1(over.right));if(over.left>1.5)bad.push('left '+r1(over.left));if(over.bottom>tolY)bad.push('bottom '+r1(over.bottom));if(over.top>tolY)bad.push('top '+r1(over.top));
     if(bad.length){add('spill',d,{past:bad.join(', '),box:desc(bx,'')});return;}
-    if(isText&&A.s.replace(/[^A-Za-z]/g,'').length>=3&&bordered(bx)&&bx.getBoundingClientRect().width<0.6*vw){const c=cs(bx);const il=q.left+parseFloat(c.borderLeftWidth),ir=q.right-parseFloat(c.borderRightWidth);
+    if(isText&&A.s.replace(/[^A-Za-z]/g,'').length>=3&&bordered(bx)&&bx.getBoundingClientRect().width<0.6*vw&&!(A.cutX&&says(A.el,bx)) /* [WB6, 24 Dec 2026] a line that ends in an ellipsis is as long as its own box, whatever its letters would need */){const c=cs(bx);const il=q.left+parseFloat(c.borderLeftWidth),ir=q.right-parseFloat(c.borderRightWidth);
       if(A.ql-il<-0.5||ir-A.qr<-0.5)add('spill',d,{tight:'the text runs into the border of its own box',left:r1(A.ql-il),right:r1(ir-A.qr),box:desc(bx,'')});}};
   for(const T of texts)spill(T,true);
   for(const C of controls){if(C.ink===undefined)C.ink=inkOf(C.el);   // [WB6] a control that paints no box is read by what it draws here too: its tap place may hang over an edge that nothing of it is seen to cross

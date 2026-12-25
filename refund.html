@@ -23,11 +23,12 @@ ul{padding-left:1.2em}li{margin:.3em 0}
 nav.legal{display:flex;gap:0 14px;flex-wrap:wrap;margin-top:36px;padding-top:8px;border-top:1px solid var(--bd);font-size:14px}
 nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}/* LY31: 44 to a finger, the rows touching */
 footer{color:var(--mut);font-size:13px;margin-top:26px}
+li:empty{display:none}/* AC25: the sentence about a payment to support the app, which is there only while its links are */
 </style>
 </head>
 <body>
 <!-- The facts here are the owner's, none is made up: the 14 days are his answer 345 A of 24 Dec 2026. The email comes from app-settings.json (gates/app-settings.js writes it).
-     Nothing on this page is open any more. -->
+     Nothing on this page is open any more. The sentence about a payment to support the app (AC25) comes and goes with its links in that file; its words stand in gates/app-settings.js, supportRefund. -->
 <div class="wrap">
 <header class="top"><div class="logo" data-app="logo">Chess<span>Sidekick</span></div><a href="./">‹ Back to app</a></header>
 
@@ -51,6 +52,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <ul>
 <li>Because you can cancel anytime and keep access through the paid period, we generally do not provide refunds for partial periods.</li>
 <li>As a courtesy, if you are charged for a renewal you did not intend and contact us within 14 days of that charge, we will review a refund request in good faith.</li>
+<li data-app="supportRefund" data-app-else=""></li>
 <li>Nothing here limits refund or cancellation rights you have under the consumer laws that apply to you (for example, statutory withdrawal rights in the EU/UK). Those rights still apply.</li>
 </ul>
 

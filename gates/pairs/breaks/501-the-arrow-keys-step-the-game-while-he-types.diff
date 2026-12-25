@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index 275b3c6..f5edc84 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18094,8 +18094,7 @@ function AppMain(){
+      he types in the keys are the box's own, and with Alt, Command, Control or Shift the browser's. As with the buttons, a step stops Auto-play. */
+   useEffect(()=>{
+     if(!inReview||anaMode||homeScreen||reviewView==='summary')return;
+-    const h=(e)=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,t=e.target;if(!d||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||(t&&(t.isContentEditable||/^(?:INPUT|TEXTAREA|SELECT)$/.test(t.tagName||''))))return;
+-      if(navSheetsRef.current.some(r=>r[0]&&!/^rev-(?:grade-sheet|why-sheet|engwhy|ready)$/.test(r[1]||'')&&(!r[1]||document.querySelector('[data-ct="'+r[1]+'"]'))))return;
++    const h=(e)=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,t=e.target;if(!d||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+       setRevAuto(false);setPly(p=>Math.max(0,Math.min(review.plies.length,p+d)));};
+     window.addEventListener('keydown',h);return()=>window.removeEventListener('keydown',h);
+   },[inReview,review,anaMode,homeScreen,reviewView]);

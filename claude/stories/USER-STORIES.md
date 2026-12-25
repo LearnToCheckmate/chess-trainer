@@ -129,6 +129,8 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   board is the same size in the same place with the note and without it. (TC-RV55; RV55, batch 18, his pick of 23 Dec 2026)
 - Held sideways, the white bubble's tail is one short point: at the row of the move's square, and at the bubble's own nearer end where the
   square stands higher or lower than the bubble, as in Puzzles. No line runs from it beside Back. (TC-RV42g, TC-RV42t; batch 18, B4)
+- Held sideways, the bubble that opens by itself at a move never covers Back, More or the menu: it stands under that row and its text scrolls. One I open myself, by a best move's card or by its cross and then the
+  move, may stand over the row. No move in its sentence is cut over two lines. (TC-RV42o, TC-RV42u, TC-RV42v; batch 18, B46: the second reader's findings 7 and 18)
 - On a short phone (320x568, 360x640, an iPhone SE in Safari) the player's bar holds one line: name, captured pieces, rating. So the board cuts no
   name. The bar is no taller and the board stays where it was. A game's low bar is the same, with the clock at its end (US-R136).
   (TC-R566g, TC-R204k; batch 18, B4)
@@ -2922,6 +2924,9 @@ As a player reading why a move got its grade on my upright phone, I see one bubb
 - The rest of a long explanation, and what the engine's line means, open inside the bubble; no dark sheet comes up. (TC-RV64e)
 - It stays up while I step through the game, its tail goes to each move, also with the board turned; the cross closes it and "why" opens it. (TC-RV64f)
 - Only one white bubble is on the screen: with a best move's line open, "why" closes that line. (TC-RV64g)
+- It lies over nothing I open: while the menu, Look and feel, Style or any other sheet is up it is away, and it is back when that closes. (TC-RV64j) [batch 18, B46: the second reader's finding 3]
+- When I close it, what stood under it is free to tap again: the three best moves, also on a short phone. (TC-RV64l) [batch 18, B46]
+- While I type a question to Ask why, the arrow keys move in the box and the game stays on the move I ask about. (TC-RV64k) [batch 18, B46: the second reader's finding 9]
 - Where the phone has the room I see the sentence and both buttons at once; on a shorter one the text scrolls inside, with a fade while there is more. (TC-RV64h, TC-RV61c, TC-RV61d, TC-RV61e)
 - Held sideways nothing changes: the sentence is in the bubble beside the board. (TC-RV64i)
 
@@ -3558,13 +3563,14 @@ As a player on Review, I always see where the moves I missed go, also before I h
 As a player reading a review on an iPad held sideways or at a computer, I see the whole game at once and nothing hides anything.
 - Under the summary's table stand the game's graph and its key moments: a move, its grade and one short sentence, as many as fit, with the count of all of them. (TC-LY40a, TC-LY40b, TC-LY40c, TC-LY40d)
 - A tap on a key moment, or on the graph, opens that move; a tap on the count opens the list of all of them. (TC-LY40d, TC-LY40e, TC-LY40f)
-- On an iPad held upright the same stands below today's summary. (TC-LY40b, TC-LY40e)
+- On an iPad held upright the same stands below today's summary, and a tap on the count opens the rest of the moves there. (TC-LY40b, TC-LY40d, TC-LY40e) [batch 18, B46: the second reader's finding 14]
 - On the moves the white bubble has a place of its own under the other player's bar, on every move of the game. It covers neither the bar nor the three best moves, and as I step nothing moves. (TC-LY40g, TC-LY40k)
 - A sentence too long for its place scrolls in it, and shows that it goes on. (TC-LY40h)
 - Its tail is one short point toward the move's square; no line runs beside the board. (TC-LY40i)
 - The moves are written once, in the list. (TC-LY40j)
 - The last row ends 12 over the edge. (TC-LY40l)
 - When I close the bubble it folds to one line with the move, which opens it again. (TC-LY40m)
+- With a keyboard the left and right arrows are Previous and Next on the moves. On the analysis board, and with a sheet open, they leave the game and the moves I tried as they are. (TC-LY40p) [batch 18, B46: the second reader's finding 9]
 - On my phone, held either way, nothing changes: sideways the bubble opens over the three best moves, as I picked. (TC-LY40n)
 
 ### US-R337 The summary of my own game fits my screen, and says what it has to say once
@@ -3582,6 +3588,7 @@ As a player looking at a review, I can send the move I am on, or the whole revie
 - A move's picture says the grade and the move, then the review's own line about it, with "White" or "Black" for the side and never "You". Under it is the board as it is on my screen: my way round, my colours and my pieces, the move's two squares marked, the square it went to framed with the grade's sign, a king in check on red. (TC-RV80g, TC-RV80h, TC-RV80i)
 - It reads whole whatever the move: a mate, Black's move, a promotion, the longest line the review can say, the longest move there can be. Nothing in a picture is smaller than 12 points when the picture is as wide as my phone. (TC-RV80a, TC-RV80k, TC-RV80p)
 - The whole review's picture has the result in figures and words, the opening, both accuracies, the graph from White's side whoever I was, and each grade's count for both sides. (TC-RV80l)
+- When the app could read a game only part of the way, the picture says so where the result would stand: "Not read past move 4". (TC-RV80s) [batch 18, B46: the second reader's finding 15]
 - Add names is off every time the sheet opens. Off, no player's name is in the picture, in the file's name or in the words that go with it; on, both names are in the picture, whole. (TC-RV80d, TC-RV80j)
 - At the foot are the app's icon, the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
 - Where a browser cannot share a file the picture is saved instead, and one line says so. If the share list does not open, one line says so and my next tap saves the picture; if I close the list myself, nothing happens. (TC-RV80m)
@@ -3659,6 +3666,10 @@ As a player looking at a move where I missed a brilliant one, a tap on Show me s
 - The line plays on the open board; the words stand in the bubble under it, or beside it when I hold the phone sideways. (TC-RV76a)
 - It is the line the review already has, and it starts at once. A review from before the lines were kept asks the engine first. (TC-RV76b, TC-RV76e)
 - When it has played, or when I go on to another move in the middle, my game's position is back and no arrow is left; the row under the move still names the line. (TC-RV76c, TC-RV76d)
+- What Best or Play it out shows me - the green arrow, the engine's line - is for that move: on the next one, and in the next game I open, it is gone. What I switch on in More stays until I switch it off. (TC-RV76g, TC-RV76h, TC-RV83f) [batch 18, B46: the second reader's finding 2]
+- When a best move's line closes, by its cross or by something I open over it, the board is my game's again. (TC-RV76f, TC-RV83g) [batch 18, B46: the second reader's finding 1]
+- When I leave the moves while the game plays by itself, it stops, and no move is heard behind another screen. A Brilliant's own sound comes once each time I come to the move. (TC-RV76i, TC-RV76j) [batch 18, B46: the second reader's finding 8 and 17]
+- The review's analysis board is as I left it when I come back from a game I played from there, or from any other screen. (TC-RV76k) [batch 18, B46]
 ### US-R368 A tap on a grade tells me what it means
 *Added in batch 18 (#557, builder seat B8), jobs/each-grade-explains-itself-on-a-tap-2026-12-23 (RV77), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words, finding B4-01, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. The summary of every review listed ten grades and nothing said what one meant.*
 As a player reading a review, I tap a word I do not know and read one plain line about it.
@@ -3717,6 +3728,7 @@ As a player practising my brilliant moves, the ones I missed and the ones I play
 As a player who opens one review after another, every sentence is about the game on the board.
 - After a game whose great move had a line "If they take, this follows", the next game I open shows nothing of that line at the same move: when I step to it from the start, when I jump to it, and when I swipe to it from another game in progress. (TC-RV83b, TC-RV83c, TC-RV83e)
 - The first game has its own line again when I go back to it. (TC-RV83d)
+- Nor do the words of a line I had played out go with me into the next game. (TC-RV83h) [batch 18, B46: the second reader's finding 2]
 - Two games are one game only when they are the same moves from the same start, whatever the names and the number of moves. (TC-RV83a)
 ### US-R349 The same missed chance is asked once, however old the cards are
 *Added in batch 18 (#557, builder seat B8), jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23 (DR11), from the final read of batch 18: "Mistake cards saved before build 549 carry no move number, so three cards of the same missed chance stay three." One card for a chance is his pick (Desk 225 A, one card per chance, gate 386). In his 40 recorded games eight chances stay open for two or three of his moves.*
@@ -4022,6 +4034,7 @@ As a player on an Android phone, a foldable or a tablet, I see every screen whol
 - *The same:* on an open fold and a small tablet Discover shows all seven of its pictures with their words above the tab bar, Puzzles is as wide as my screen and no wider, the rows round a puzzle's board give way before the board does, and New game held sideways on a small tablet has its two halves at full size. (TC-WB6b, TC-WB6c, TC-WB6d, TC-WB6e)
 - Back closes the sheet I opened, then goes back one screen at a time to Home, and then leaves the app. (TC-WB6f, TC-WB6g, TC-WB6h)
 - When I fold or open my phone I am where I was: the same game, lesson, puzzle or review, the same words, the whole board. (TC-WB6n, TC-WB6o, TC-WB6p)
+- *The same:* when I turn my phone, or the browser's bar comes or goes, the page I am on stays, whichever it is; Read chess notation ended in "Something went wrong". (TC-WB6a, TC-WB6m)
 - An entry of the app's icon can open New game, Puzzles, Review or Discover at once. (TC-WB6i to TC-WB6l)
 - On a short phone Home shows everything without small print: the pawns at the top and the gaps make the room, and the four pictures keep their size. (TC-LY27b)
 - Held sideways, Home and the row of my game in progress stay clear of the camera strip and of the two corner buttons. (TC-R555hs-h)
@@ -4214,6 +4227,7 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 - A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
 - The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. The same when I open it again in the same tab, however soon. (TC-WB12p-x) *Added by the lead's order of 23 Dec 2026 on the landing; the same tab on 24 Dec.*
 - The pages of text I read with no connection, the privacy page first, are of the app I have, from the first opening after an update; and a phone whose clock was wrong for a while gets the next builds like any other. (TC-WB12s, TC-WB12y) *From the final read of 24 Dec 2026, SS1 and SS5.*
+- Where a network shows a page of its own instead of a file, as a hotel's sign in page does, nothing of it takes a file's place on my phone: on a good line again the app, its engine and the photo reader are there. (TC-WB12aa, TC-SC-062)
 - On a line that hangs the app's words are true: a tournament I send twice is one tournament; Play nearby is off when the app says so (US-R331); Delete my account ends, says that my account is not deleted yet, and finishes at the next tap; and what did not work with a friend is said. (TC-WB12z, TC-WB12o) *From the final read, SS7.*
 ### US-R388 A phone that could not reach my account never writes over it, and a full phone loses nothing
 *Added in batch 18 (#557, builder seat B2), jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23 (AC17), from the batch's final read (findings ACCOUNT2-1 and ACCOUNT2-2, claude/agents/handover-557/account2.md). On a line that carries nothing the account was read from the phone's own cache, which held only the one small save that was waiting to go up; the app took that for the whole account and sent the phone's old copy over it. And on a phone whose store is full, a signed-in player's new progress was kept nowhere. What was tried is in claude/agents/AC17-offline-start-557.md.*
@@ -4307,8 +4321,11 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - The line about storage comes only when something of mine really could not be saved; the oldest kept reviews make room first. (TC-RV71)
 - Several games in one paste are all read: the first is reviewed, the others are in Your games, and a line says how many could not be read. (TC-RV71)
 - A result written only after the moves is the game's result; a game typed in long notation (e2e4, Bb5xc6) is the same game; a half-read game is replaced by its own corrected text and by no other game. (TC-RV71)
+- However else its moves are written it is the same game too: Nbd2 where Nd2 is enough, a capture without its x, a check without its +. (TC-RV71) [batch 18, B46: the second reader's finding 11]
+- Two games pasted as plain moves, one under the other with no result between them, are two games. Where the second begins in the middle of a line the app says that move 1 is there twice. (TC-RV71) [batch 18, B46: the second reader's finding 10]
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
+- When that account goes off my list, the game's pasted card is back with its counts. (TC-RV71) [batch 18, B46: the second reader's finding 12]
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
 ### US-R367 After a game every door opens the same review
 *Added in batch 18 (#557, builder seat B10), jobs/after-a-game-every-door-opens-the-same-review-2026-12-23 (PL17), from the second app audit's finding B4-02, 23 Dec 2026. A finished game had two doors to its review: the magnifier said "You vs Pip, 0-1" and "You resigned", marked my side and kept my mistake for practice; the row Analyze in the More sheet said "White vs Black", marked nobody and kept nothing.*
@@ -4325,6 +4342,7 @@ As a player who has just finished a game, I get the same review whatever I tap.
 As a player who plays here, I find the games I have finished in Your games, with their reviews.
 - A finished game of ten half moves or more is one card in Your games, under the words Played here: against the computer, on one device, online. (TC-RV79)
 - The card names the other side and says Won, Lost or Draw from my side; a game on one device shows both names and the bare result. (TC-RV79)
+- The card of a game on one device counts the moves of both players, as a pasted game's does. (TC-RV79) [batch 18, B46: the second reader's finding 16]
 - Review from the game's last screen is that card's review, and the card carries its counts when I am back at the list; after I close the app the card is still there, and a tap opens the stored review with nothing analysed again. (TC-RV79)
 - The list keeps my last 30 games played here, apart from the 200 pasted ones. (TC-RV79)
 - The bin on the card asks first and removes it for good; an online game is kept once, and one I removed does not come back. (TC-RV79)
@@ -4448,6 +4466,7 @@ As a player who plays on while a review runs, I get the review I asked for last 
 - A game I played here gets a card in Your games, "Played here", when its review did not finish. (TC-RV72h)
 - A review I already have stops nothing: it opens over the one that runs, which goes on under it. Back leads to that one's waiting screen, and when it is done the card "Your review is ready" comes over the review I am reading, which stays until I tap Open the review. (TC-RV72q, TC-RV72r, TC-RV72s, TC-RV72t)
 - When I pick a deeper level in a review that stands over a running one, that one stops, and a note says where it waits: "Your other review waits at move 23 of 79." (TC-RV72u)
+- Stop review leads to my games list, and so does Back to games when a review has failed, also when another game's review was still open when I asked for this one. (TC-RV72v) [batch 18, B46: the second reader's finding 4]
 - As the developer, a game in progress that I reviewed at Deep stays at Deep when a move comes in, its new moves are counted in moves, as the list counts them, and they stop being added when I leave it and go on when I am back. (TC-RV72i, TC-RV72j, TC-RV72k, TC-RV72l, TC-RV72m, TC-RV72o)
 ### US-R351 A day streak that has ended is not shown as if I still had it
 *Added in batch 18 (#557, builder seat B13), jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*
@@ -4503,7 +4522,7 @@ As a player who leaves a lesson half way, I find the list and the lesson as I le
 ### US-R291 Sideways, Look and feel shows the board and the choices together
 *Added in batch 18 (#557, builder seat B5), jobs/look-and-feel-sideways-in-two-columns-2026-12-23 (LY32): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A1-04). Until then the sideways sheet was the upright one: no colour showed when it opened, and with the last colours in view less than half of the board did.*
 As a player holding the phone sideways, I pick a colour or a piece set and see it on the whole board at once.
-- The board stands at the left, as high as the sheet; the twelve colours, the five piece sets and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
+- The board stands at the left, as high as the sheet; the twelve colours, the four piece sets, the four carved sets (US-R451) and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
 - Each choice is 44 points or more both ways, and nothing of the sheet is in a side strip or under the home bar. (TC-LY32d)
 - A tap on a colour or a piece set changes the board at once, and the line over the choices names it. (TC-LY32e, TC-LY32f)
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
@@ -4631,9 +4650,11 @@ As a player who plays on Chess.com and looks at my games here, I find my games, 
 *Added in batch 18 (#557, builder seat B1), jobs/five-small-faults-of-the-review-list-2026-12-23 (RV75), from the orchestrator's answer A to run question 27; the five were found while RV48 was built. The games a check brings in are counted at once for the four numbers on their cards, and the list stood still for up to a quarter of a second at a time, forty times over, while forty of them were. Every check of a Lichess account downloaded its newest 200 games again. What Load older games could not do was said at the top of the page, far above the button. The line under Add games was cut on a small phone. The fifth, the accounts changing places, was mended with RV70 (US-R340).*
 As a player who opens the list to look at my last games, I can scroll and tap at once, and a tap that cannot do its work tells me so there.
 - While new games are counted the page answers me: no piece of the count holds it for longer than a tenth of a second, and the numbers are the ones it gave before. (TC-RV75a, TC-RV75b, TC-RV75c, TC-RV75e)
-- Lichess is asked only for what is new since my newest game there, and for all of them once a week, or once a day while I have a daily game there. An answer with nothing new says nothing and takes nothing away. (TC-RV75d, TC-RV75f, TC-RV75g, TC-RV75h, TC-RV75i)
+- When the list looks by itself, Lichess is asked only for what is new since my newest game there, and for all of them once a week, or once a day while I have a daily game there. An answer with nothing new says nothing and takes nothing away. (TC-RV75d, TC-RV75f, TC-RV75g, TC-RV75h, TC-RV75i)
+- When I ask myself, by the download button, Lichess is asked for all my newest games: a daily game that began weeks ago is there on the day it ends. (TC-RV75o) [batch 18, B46: the second reader's finding 6]
 - When older games cannot be loaded the button I tapped says so, and tells me when I am offline; I tap it again to try again. No card moves. (TC-RV75j, TC-RV75k, TC-RV75l)
 - A game of the list that cannot be reviewed says so over the list, in plain words. (TC-RV75m)
+- Such a game is not said to be waiting for its grades when I use a grade filter. (TC-RV75p) [batch 18, B46: the second reader's finding 13]
 - The line under Add games is whole on my phone and on a small phone, with three accounts. (TC-RV75n)
 
 ### US-R389 My own account stays on the list on both my phones
@@ -4706,6 +4727,20 @@ As somebody new to chess, I find out what a chess word means where I meet it, wi
 - A word that one of Strategy's ideas explains (the bishop pair, doubled pawns, a good or bad bishop, open files, the opposition, outposts, passed pawns) ends with the way there. The idea opens over what I was reading, and Back returns me to it; my own place in Strategy does not move. (TC-LS43d, TC-LS43m, TC-LS43n)
 - Read chess notation has a fourth tab, Words, with the whole list from A to Z. (TC-LS43n)
 - *Left as it is:* develop, a verb in every second note, and Tactics, whose cards explain their own word. Coach's take prints none of the 27 today (861 of its sentences over 46 stored games read, 24 Dec 2026); its words are marked the day one of them does.
+### US-R445 The coach reads the white bubble aloud
+*Added in batch 18 (#557, builder seat B49), jobs/the-coach-reads-aloud-2026-12-24 (LS47), from question 330 with its picture and Kunal's answer of 6:38pm ET, 24 Dec 2026: "Build it, off until he has heard it". The app speaks in short sentences in one white bubble, and nobody could listen to them. OFF FOR EVERYBODY: only the preview gallery has it, until he has heard it there.*
+As a player who looks at the board and not at the text, I let the coach read his sentence to me.
+- A small speaker stands in the white bubble wherever it holds a sentence: Review, lessons, First steps, Tactics, Strategy, puzzles, the drills, the great games. A tap reads it, a second tap stops it, and it is lit while it reads. (TC-LS47n)
+- It costs nothing: no line of the text moves for it, the bubble is as tall as before, and it is 44 by 44 for my finger and lies on no word, no other button and no part of the board. (TC-LS47l, TC-LS47m)
+- I hear moves in words: "queen to b3", "bishop takes f7, check", "castles", "pawn to e8 and becomes a queen", "knight from b to d2". No signs, no numbers in brackets, no letters where a word belongs, and grades by their names. (TC-LS47a, TC-LS47b, TC-LS47c, TC-LS47d, TC-LS47e)
+- It is my phone's own voice, in English, a little slower than usual. Nothing is sent anywhere: a voice that would send the words to a server is not used. (TC-LS47g)
+- The menu has a row Coach's voice under Sound, with On tap, Always and Off. Always reads each new bubble once as it comes up. My choice stays on this phone. (TC-LS47s, TC-LS47q)
+- The next bubble, a move, a sound of the app, another screen, the app in the background and a call stop it. Nothing is read twice, and nothing of the bubble before. (TC-LS47o, TC-LS47q)
+- With Always, a line that plays by itself waits until its sentence is read. (TC-LS47q)
+- On an iPhone nothing may speak before I have touched the page, so Always begins with my first tap. (TC-LS47p)
+- Where the phone has no voice, or it stays silent for two seconds, the speaker is gone and nothing else has changed. With a screen reader on there is no speaker, from its first press on: it reads the bubble itself. (TC-LS47i, TC-LS47r, TC-LS47u)
+- A screen reader hears the same words for a move as the coach's voice says. (TC-LS47t)
+- NOT PROVEN HERE: how his iPhone's own voice sounds. That is for his ear, in the gallery.
 ### US-R391 A side line tells me what it is before it plays
 *Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
 As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.
@@ -5194,6 +5229,20 @@ As a player who practices to get better, I want one page a week that tells me ho
 - My totals and my badges, which that line opened before, stand under the week. (TC-HM25p, TC-HM25v)
 - From Monday on the line says that my week is ready, until I have opened it. No alert, no mail, and nothing of it leaves the phone. (TC-HM25m, TC-HM25t, TC-HM25u)
 
+### US-R451 Four carved sets, pieces and board together, are extra choices
+*Added in batch 18 (#557, builder seat B57), jobs/four-carved-sets-in-look-and-feel-2026-12-24 (HM29), question 336 with its picture, his answer A at 7:17pm ET on 24 Dec 2026: The Fort is free, the other three come with Pro. And at 7:16pm: he likes the look the app has now, and it stays what everybody sees until they pick something else. He made the pictures himself.*
+As a player I can put on a carved set, its pieces and its board together, and as long as I pick none nothing about my app is different.
+- Whoever picks nothing sees what he saw, to the pixel, and his phone fetches no picture of a set. (TC-HM29c)
+- Look and feel has a row Carved sets right under the small board: The Fort, Royal Court, Wood and Marble, each with its white knight on its own squares and its name. The sheet still stands on one screen: its last row holds Raised squares and Style side by side. (TC-HM29d)
+- A tap puts on the pieces and the board, and the small board shows them. A tap in Board colors or in Pieces changes that half alone, so I can have a carved board under the pieces of today, or the other way round. Only a whole set is marked as a set. (TC-HM29e, TC-HM29f)
+- Every board of the app has them: play, puzzles, lessons, Review, the drills, Tactics, Strategy, First steps, Read chess notation, In your head, Your openings, a scanned board, the board while a game is analyzed, the choice of a promotion, the pieces taken and the picture I share. (TC-HM29g, TC-HM29p)
+- The board is one picture: no seam between two squares, no blur, and a light square at my right hand, also when it is turned. (TC-HM29g, TC-HM29h)
+- Every piece stands out from both squares, and I see the last move, the square I tapped, the dots, an arrow, a check and a grade's mark as well as on the boards of today. (TC-HM29i, TC-HM29j)
+- Until all the pictures are there I play with the pieces of today on the set's two colors, never with an empty square; then the board changes over at once. If one does not come it stays like that until the connection is back. (TC-HM29k)
+- Without a connection the set I had on is there. (TC-HM29b, TC-HM29l)
+- The Fort is free. Royal Court, Wood and Marble have a gold PRO on their chip. Without Pro a tap shows one on the small board alone, with one line that it comes with Pro and that Pro is coming; nothing is kept, and no other board ever shows it, whatever my phone, my account or another tab have stored. When Pro ends, the look of today is back. (TC-HM29m, TC-HM29n)
+- Dragging a piece and playing out a line are as smooth as with the pieces of today. (TC-HM29q)
+
 ### US-R452 The website opens with my own picture
 *Added in batch 18 (#557, builder seat B58), jobs/the-front-page-gets-his-elephant-at-the-top-2026-12-24 (WB17): his question 335, answered at 7:13pm ET on 24 Dec 2026: "Your fort and the elephant on a chessboard". He made the picture himself. The page is the one of US-R330, with its words; only its top and its colors changed.*
 As the owner, I want the front page to open with my picture, a fort at sunset and an elephant on a chessboard, in the colors of the app icon, so that somebody who gets the address remembers it, and still reads at once what the app does.
@@ -5205,3 +5254,16 @@ As the owner, I want the front page to open with my picture, a fort at sunset an
 - The page and the picture's description say a fort at sunset and an elephant on a chessboard. No text names a country: the app is for everybody. (TC-WB17b)
 - The colors are the icon's: a ground almost black, brown panels, cream words, a golden button. (TC-WB17c)
 - Google Play's banner and the picture a shared link shows are cut from the same picture, with the app's name and one line. One command draws both when the name is final: node store/pictures.js --set banner,share. (TC-WB17m, TC-WB17n)
+
+### US-R454 One quiet line to support the app
+*Added in batch 18 (#557, builder seat B61), jobs/support-the-app-one-quiet-line-2026-12-24 (AC25): his idea of 7:44pm ET on 24 Dec 2026, question 342 with its picture, his answer at 8:22pm ET: "One quiet line in the menu and at the foot of the website, switched on when the company can take money." His word at 8:21pm ET: "no ads" is true today, and nothing promises that there never will be any.*
+As a player whom the app helps, I can pay a little for it if I want to, in one place, and nobody ever asks me.
+- Until the company can take money there is nothing of it anywhere: no row, no sheet, no line on the website, and not a point of any screen or page differs. The switch is four payment links in app-settings.json, all four or none. (TC-AC25a, TC-AC25b, TC-AC25g)
+- Support the app stands in the menu under Share the app, in the same size, with a heart drawn as a line. The other rows stay where they are. (TC-AC25g)
+- A tap opens a small sheet over the menu, as in his picture: the app's icon, "Free lessons, and no ads.", why, 5, 10 and 25 dollars or another amount, paid once, and that it is no gift to a charity and not tax deductible. (TC-AC25h, TC-AC25f)
+- An amount opens a page of Stripe's beside the app, and the app stays as I left it. The app sees no card, asks no server and keeps nothing; no money and no amount passes through our own functions or database. With no connection it says so. (TC-AC25d, TC-AC25i, TC-AC25m)
+- After the payment Stripe brings me to Home, where one line says thank you and goes by itself. (TC-AC25j)
+- At the foot of the website one small line leads to the same sheet. (TC-AC25k)
+- It unlocks nothing, and it never comes up by itself. (TC-AC25d, TC-AC25h)
+- In the two store apps it does not show, for the stores want their own way of paying: the iPhone app is made without the links, and the Android app is known by its window. An age group comes from those apps alone, so nobody the app knows to be under 18 is asked for money. (TC-AC25e, TC-AC25l)
+- The refunds page says in one sentence what happens when somebody paid by mistake, and the privacy page who sees a payer; both come and go with the links. (TC-AC25b, TC-AC25c)

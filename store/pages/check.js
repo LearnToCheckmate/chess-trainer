@@ -15,6 +15,8 @@
 // WHY THE WORDS ARE KEPT: a table of proofs is only as good as the day it was made. Somebody changes a sentence and the proof beside it is about the old one. So
 // a changed sentence is red until its proof has been read again. And the other way round: a proof in the code is found by its words, not by a line number,
 // so moving the line changes nothing, and changing the line is red until the sentence has been read again.
+// WORDS THAT COME WITH A SWITCH [AC25, batch 18]: what the privacy page says of a payment to support the app is there only while its four links are in app-settings.json. Its mark is made of the words
+// as they read with the links, so it is the same on both sides of the switch, a change of the words is red today, and their proofs are read today and not on the day the links come.
 // Gate 518 runs this file and draws the pages; what a script cannot hold is whether a sentence reads well and whether a proof really proves it.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -46,8 +48,11 @@ const mark=(s)=>crypto.createHash('sha1').update(s).digest('hex').slice(0,10);
 function sentences(html){const out=[];const h=bare(html);const re=/<([a-z][a-z0-9]*)\b([^>]*\sdata-s="([^"]+)"[^>]*)>/g;let m;
   while((m=re.exec(h))){const same=new RegExp('<(/?)'+m[1]+'\\b[^>]*>','g');same.lastIndex=re.lastIndex;let d=1,c;while(d&&(c=same.exec(h)))d+=c[1]?-1:1;
     const inner=h.slice(re.lastIndex,c?c.index:h.length);const said=words(inner.replace(/<([a-z]+)\b[^>]*\sdata-app="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g,'{$2}'));
-    out.push({id:m[3],tag:m[1],attrs:m[2],html:inner,words:words(inner),said});}
+    const own=/\sdata-app="([a-zA-Z]+)"/.exec(m[2]);   // the element is one value whole (AC25): it reads as that value's key too, also while it is empty
+    out.push({id:m[3],tag:m[1],attrs:m[2],html:inner,words:words(inner),said:own?'{'+own[1]+'}':said});}
   return out;}
+// what the mark of a sentence is made from: its words, and for a value whose words come with the links the words themselves (SET.COMES)
+const toMark=(s)=>s.said+SET.COMES.filter(k=>s.said.includes('{'+k+'}')).map(k=>'|'+words(SET.comes(k,{}))).join('');
 function tsv(t,cols){return (t||'').split('\n').filter(l=>l&&l[0]!=='#').map(l=>{const c=l.split('\t');const o={};cols.forEach((k,i)=>{o[k]=c[i]===undefined?'':c[i];});return o;});}
 const lineOf=(src,i)=>src.slice(0,i).split('\n').length;
 function load(root){const P={};for(const f of PAGES)P[f]=read(root,f);const proof=tsv(read(root,HERE+'proof.tsv'),['id','kind','where','proof','why']);proof.forEach(r=>{r.proof=r.proof.replace(/\\n/g,'\n').replace(/\\\\/g,'\\');});
@@ -76,7 +81,7 @@ function run(root){
     else if(r.kind==='page'){if(!/^https:\/\/\S+$/.test(r.where)||!/\d{1,2} [A-Z][a-z]{2} \d{4}/.test(r.why))bad.push(r.id+': a page needs its address and the day it was read');}}
   say(!bad.length&&code>100,'TC-WB3e','each proof still holds: '+code+' lines of code stand where the table says, once each'+(bad.length?'; not: '+bad.join(' | '):''),bad);
   // d. the words are the ones the proof was read for, and the day on the page is not older than they are
-  const by={};D.said.forEach(r=>{by[r.id]=r;});const changed=D.S.filter(s=>!by[s.id]||by[s.id].mark!==mark(s.said)).map(s=>s.id),gone=D.said.filter(r=>!ids.includes(r.id)).map(r=>r.id);
+  const by={};D.said.forEach(r=>{by[r.id]=r;});const changed=D.S.filter(s=>!by[s.id]||by[s.id].mark!==mark(toMark(s))).map(s=>s.id),gone=D.said.filter(r=>!ids.includes(r.id)).map(r=>r.id);
   say(!changed.length&&!gone.length&&D.said.length>0,'TC-WB3f','no sentence has changed since its proof was read'+(changed.length?'; read the proof again, then "node store/pages/check.js accept <id>": '+changed.join(', '):'')+(gone.length?'; no longer on a page: '+gone.join(', '):''));
   const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];const iso=(t)=>{const m=/(\d{1,2}) ([A-Z][a-z]+) (\d{4})/.exec(t||'');const k=m?MON.indexOf(m[2]):-1;return k<0?'':m[3]+'-'+String(k+1).padStart(2,'0')+'-'+m[1].padStart(2,'0');};
   const old=[];for(const f of PAGES){const d=iso((D.S.find(s=>s.page===f&&/updated$/.test(s.id))||{}).words),last=D.S.filter(s=>s.page===f&&by[s.id]).map(s=>by[s.id].day).sort().pop()||'9999';if(!d||d<last)old.push(f+' says '+(d||'no day')+', its words are of '+last);}
@@ -86,7 +91,7 @@ function run(root){
   let self='';try{self=new URL(JSON.parse(read(root,'app-settings.json')).address).host;}catch(e){}
   const hosts={},plain=[];for(const f of codeFiles){const src=(read(root,f)||'').replace(/data:[a-z]+\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,'');let m;const re=/(?:(https?|wss?):\/\/|(stun):)([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi;while((m=re.exec(src))){const h=m[3].toLowerCase();(hosts[h]=hosts[h]||new Set()).add(f);if(/^http$|^ws$/i.test(m[1]||'')&&h!=='www.w3.org')plain.push(h+' in '+f);}
     const g=/["'`\\]([a-z0-9-]+\.(?:firebaseapp\.com|firebasestorage\.app))["'`]/g;while((m=g.exec(src)))(hosts[m[1]]=hosts[m[1]]||new Set()).add(f);if(/googleusercontent\\\.com/.test(src))(hosts['lh3.googleusercontent.com']=hosts['lh3.googleusercontent.com']||new Set()).add(f);}
-  const named=((D.P['privacy.html']||'').match(/data-host="[^"]*"/g)||[]).flatMap(a=>a.slice(11,-1).split(/\s+/)).filter(Boolean);
+  const named=[...(D.P['privacy.html']||'').matchAll(/\sdata-host="([^"]*)"/g)].flatMap(m=>m[1].split(/\s+/)).filter(Boolean);   // \s before it: data-app-data-host is the mark that writes one (AC25)
   const fits=(n,h)=>n==='self'?h===self:n.startsWith('*.')?h.endsWith(n.slice(1)):n===h;
   const unsaid=Object.keys(hosts).filter(h=>!NOT_ASKED[h]&&!named.some(n=>fits(n,h))),idle=named.filter(n=>!Object.keys(hosts).some(h=>fits(n,h))&&n!=='self');
   say(Object.keys(hosts).length>=8&&!unsaid.length&&!idle.length&&!plain.length,'TC-WB3h','every address the app and its server talk to is named on the privacy page ('+Object.keys(hosts).filter(h=>!NOT_ASKED[h]).length+' addresses), all by https'+(unsaid.length?'; not named: '+unsaid.map(h=>h+' ('+[...hosts[h]].join(', ')+')').join(', '):'')+(idle.length?'; named and not used: '+idle.join(', '):'')+(plain.length?'; without https: '+plain.join(', '):''));
@@ -122,8 +127,8 @@ const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 // a sentence with the values of app-settings.json as marks, not as words: the settings' own tool fills them (gate 516: the name and the address are typed nowhere)
 const GAP={seller:'[to be added: operator name or company]',mailto:'[to be added: contact email]',email:'[to be added: contact email]'};
 // while a value is empty the page may have words of its own for the place (data-app-else): the copy says what the page says
-const elseOf=(s,k)=>(new RegExp('\\sdata-app="'+k+'"[^>]*?\\sdata-app-else="([^"]*)"').exec(s.html)||[])[1];
-const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>{const e=elseOf(s,k);return '<span data-app="'+k+'"'+(e?' data-app-else="'+e+'"':GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>';});
+const elseOf=(s,k)=>(new RegExp('\\sdata-app="'+k+'"[^>]*?\\sdata-app-else="([^"]*)"').exec(s.html+' <'+s.tag+s.attrs+'>')||[])[1];
+const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>{const e=elseOf(s,k);return '<span data-app="'+k+'"'+(e!==undefined?' data-app-else="'+e+'"':GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>';});
 const KIND_SAY={code:'The code',none:'Not in the code',page:'The service\'s own page',gate:'A check of ours',his:'Yours to say',text:'Nothing to prove'};
 const PAGE_SAY={'privacy.html':'Privacy page','delete-account.html':'Delete page','support.html':'Support page'};
 function proofHtml(root,cache,r){let at='';if(r.kind==='code'){const q=find(root,cache,r.where,r.proof);at='<code class="f">'+esc(r.where)+'</code> <span class="ln">line '+(q.line||'?')+'</span><code class="c">'+esc(r.proof.length>150?r.proof.slice(0,147)+'...':r.proof)+'</code>';}
@@ -143,12 +148,12 @@ function render(root){const D=load(root),cache={};const by={};D.S.forEach(s=>{by
     +'<h2>Yours to fill in</h2>\n<p>These three come from app-settings.json. What is still open stands in brackets.</p>\n<ul>\n'+[['The operator\'s name','seller',GAP.seller],['The support email','email',GAP.email],['The package name for Google Play (not on these pages)','package','[to be added: package name]']].map(([t,k,g])=>'<li>'+t+': <span data-app="'+k+'" data-gap="'+g+'"></span></li>')
       .concat(o.gaps.filter(g=>!/contact email|operator name/.test(g)).map(g=>'<li>'+esc(g)+'</li>')).join('\n')+'\n</ul>\n'
     +'<h2>What the stores ask, and the sentence that answers it</h2>\n'+asksHtml+'\n'
-    +PAGES.map(f=>'<h2>'+PAGE_SAY[f]+', sentence by sentence</h2>\n'+D.S.filter(s=>s.page===f).map(s=>'<div class="s"><p class="say">'+marked(s)+'</p><ul>'+(rows[s.id]||[]).map(r=>proofHtml(root,cache,r)).join('')+'</ul></div>').join('\n')).join('\n')+'\n</div>\n</body>\n</html>\n';
+    +PAGES.map(f=>'<h2>'+PAGE_SAY[f]+', sentence by sentence</h2>\n'+D.S.filter(s=>s.page===f).map(s=>'<div class="s"><p class="say">'+marked(s)+'</p>'+(SET.COMES.some(k=>s.said.includes('{'+k+'}'))?'<p class="w">With the links of Support the app in app-settings.json it says: '+esc(words(SET.comes(SET.COMES.find(k=>s.said.includes('{'+k+'}')),{})))+'</p>':'')+'<ul>'+(rows[s.id]||[]).map(r=>proofHtml(root,cache,r)).join('')+'</ul></div>').join('\n')).join('\n')+'\n</div>\n</body>\n</html>\n';
   return SET.fillHtml(html,SET.read(path.join(root,'app-settings.json')),HERE+'index.html').text;}
 module.exports={PAGES,PAGE_SAY,run,open,sentences,words,bare,load,find,mark,marked,render,proofHtml,esc};
 if(require.main===module){const root=path.resolve(__dirname,'..','..'),a=process.argv.slice(2);
   if(a[0]==='accept'){const D=load(root),by={};D.said.forEach(r=>{by[r.id]=r;});const day=new Date().toISOString().slice(0,10);let n=0;const all=a[1]==='all';for(const i of all?[]:a.slice(1))if(!D.S.some(s=>s.id===i)){console.error('no sentence "'+i+'"');process.exit(2);}
-    const out=D.S.map(s=>{const m=mark(s.said),o=by[s.id];if(o&&o.mark===m)return [s.id,m,o.day];if(all||a.includes(s.id)){n++;return [s.id,m,day];}return o?[s.id,o.mark,o.day]:null;}).filter(Boolean);
+    const out=D.S.map(s=>{const m=mark(toMark(s)),o=by[s.id];if(o&&o.mark===m)return [s.id,m,o.day];if(all||a.includes(s.id)){n++;return [s.id,m,day];}return o?[s.id,o.mark,o.day]:null;}).filter(Boolean);
     fs.writeFileSync(path.join(root,HERE+'said.tsv'),'# store/pages/said.tsv - the words of each sentence on the day its proof in proof.tsv was last read (check.js accept writes it)\n# id, a mark made from the words, the day\n'+out.map(r=>r.join('\t')).join('\n')+'\n');console.log(n+' sentences taken as they stand on '+day);}
   else if(a[0]==='write'){fs.writeFileSync(path.join(root,HERE+'index.html'),render(root));console.log('store/pages/index.html written');}
   else{const r=run(root);for(const x of r.results)console.log((x.ok?'PASS ':'FAIL ')+x.id+' '+x.msg);const o=open(root);console.log('     still his: '+o.empty.join(', ')+(o.gaps.length?'; gaps on the pages: '+o.gaps.join(' '):''));process.exitCode=r.results.every(x=>x.ok)?0:1;}}

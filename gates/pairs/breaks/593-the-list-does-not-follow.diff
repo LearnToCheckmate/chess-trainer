@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 22663ab5..26235016 100644
+index d51acce..a74ef98 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8016,7 +8016,7 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
- function SideMoves({hist,base,cur,onGo,right,notes,hidden,empty}){
-   const box=useRef(null);
+@@ -10524,3 +10524,3 @@ function SideMoves({hist,base,cur,onGo,right,notes,hidden,empty}){
    useLayoutEffect(()=>{const b=box.current;if(!b)return;const c=b.querySelector('[data-cur="1"]');if(!c){b.scrollTop=0;return;}
 -    const q=b.getBoundingClientRect(),r=c.getBoundingClientRect();if(r.top<q.top+2)b.scrollTop+=r.top-q.top-2;else if(r.bottom>q.bottom-2)b.scrollTop+=r.bottom-q.bottom+2;},[cur,hist.length]);
 +    const q=b.getBoundingClientRect(),r=c.getBoundingClientRect();void q;void r;},[cur,hist.length]);
    const rows=[];for(let j=0;j<hist.length;){const i=j+base;if(i%2===0){rows.push([Math.floor(i/2)+1,j,j+1<hist.length?j+1:-1]);j+=2;}else{rows.push([Math.floor(i/2)+1,-2,j]);j+=1;}}
-   const cell=(j,k)=>j<0?(<span key={k} style={{padding:'0 10px',color:'rgba(255,255,255,.62)',fontSize:17}}>{j===-2?'\u2026':''}</span>):(<button key={k} type="button" data-ct="side-move" data-ply={j+1} data-cur={cur===j+1?'1':undefined} data-note={notes&&notes[j+1]?'1':undefined} aria-label={'Move '+(Math.floor((j+base)/2)+1)+((j+base)%2?', Black: ':', White: ')+hist[j].san} aria-current={cur===j+1?'true':undefined} onClick={(e)=>{e.stopPropagation();onGo(j+1);}} style={{minWidth:0,height:44,boxSizing:'border-box',padding:'0 10px',borderRadius:9,border:'none',textAlign:'left',background:cur===j+1?'rgba(var(--acr),.34)':'transparent',color:cur===j+1?'#fff':(j+base)%2?'var(--ac2)':'#e8e8ea',fontFamily:'inherit',fontSize:17,fontWeight:700,whiteSpace:'nowrap',cursor:'pointer',...(notes&&notes[j+1]?{textDecoration:'underline dotted',textUnderlineOffset:3}:null)}}>{sanTx(hist[j].san)}</button>);
-   return(<div data-ct="side-moves" role="group" aria-label="Moves" style={{order:1,flex:'1 1 0px',minHeight:0,width:'100%',display:'flex',flexDirection:'column',visibility:hidden?'hidden':'visible',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>

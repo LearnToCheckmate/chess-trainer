@@ -1,0 +1,93 @@
+{
+ "job": "the-coach-reads-aloud-2026-12-24",
+ "about": "Batch 18 LS47, gate 629's lines on the page, TC-LS47k to t, on the bundle under test and with a stand-in voice: nothing shows while the switch is off; the speaker's place and the bubble's height on seven screens; a tap, a second tap and what else stops it; Always; a voice that stays silent; the menu's row; the names for a screen reader.",
+ "gate": "gates/regress/629-the-coach-reads-aloud.js",
+ "checks": [
+  "TC-LS47[k-t]"
+ ],
+ "env": {
+  "CT_G629_BLOCKS": "page"
+ },
+ "situations": [
+  {
+   "name": "his phone, the places",
+   "env": {
+    "CT_G629_GEOS": "kunal761",
+    "CT_G629_PARTS": "off,place"
+   }
+  },
+  {
+   "name": "his phone, the voice",
+   "env": {
+    "CT_G629_GEOS": "kunal761",
+    "CT_G629_PARTS": "tap,always,gone,menu,names"
+   }
+  },
+  {
+   "name": "320x568",
+   "env": {
+    "CT_G629_GEOS": "se",
+    "CT_G629_PARTS": "place,menu"
+   }
+  },
+  {
+   "name": "sideways",
+   "env": {
+    "CT_G629_GEOS": "w667h375",
+    "CT_G629_PARTS": "place,tap,menu,names"
+   }
+  },
+  {
+   "name": "an iPad upright",
+   "env": {
+    "CT_G629_GEOS": "w820h1180",
+    "CT_G629_PARTS": "place,menu"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-speaker-takes-a-line",
+   "patch": "breaks/629-the-speaker-takes-a-line.diff",
+   "why": "the speaker stands in the flow of the bubble, so the bubble is a line higher and covers more of what is over the board",
+   "mustFailIn": [
+    "his phone, the places",
+    "320x568"
+   ]
+  },
+  {
+   "name": "always-reads-it-again",
+   "patch": "breaks/629-always-reads-it-again.diff",
+   "why": "Always does not remember what it has read and looks at the bubble anew each time the page is drawn, so one bubble is read again and again",
+   "mustFailIn": [
+    "his phone, the voice"
+   ]
+  },
+  {
+   "name": "always-does-not-wait-for-the-board",
+   "patch": "breaks/629-always-does-not-wait-for-the-board.diff",
+   "why": "Always begins the moment a bubble comes up, so three quick moves begin three sentences and cut two of them",
+   "mustFailIn": [
+    "his phone, the voice"
+   ]
+  },
+  {
+   "name": "it-reads-on-in-the-background",
+   "patch": "breaks/629-it-reads-on-in-the-background.diff",
+   "why": "the voice goes on when the app is put away",
+   "mustFailIn": [
+    "his phone, the voice",
+    "sideways"
+   ]
+  },
+  {
+   "name": "the-long-name-on-a-narrow-phone",
+   "patch": "breaks/629-the-long-name-on-a-narrow-phone.diff",
+   "why": "the menu's row keeps its long name on a phone 320 wide, so its last choice, Off, sticks out of the row",
+   "mustFailIn": [
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

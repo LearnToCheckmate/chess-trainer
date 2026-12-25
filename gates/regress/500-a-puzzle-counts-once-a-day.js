@@ -40,6 +40,7 @@
 // Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 run a, one replay and j. CT_G500_GEOS narrows a
 // run (a subset is never the whole gate), CT_G500_ONLY takes the blocks same, day, shown, online and account. CT_G500_SHOT (or CT_SHOTS)=<folder> saves the practice line.
 // CONTROLS: gates/pairs/jobs/a-solved-puzzle-counts-once-a-day-2026-12-23.json.
+// CONTROL-RECORD: 5f0afe30 2026-12-25 total=7 red=1 scope=env:CT_G500_ONLY=online,CT_G500_GEOS=kunal761,trial:6107b32ecf94 how=#557 the final read (batch 18, B45), in Chromium: breaks/500-an-online-puzzle-shown-stays-shown.diff - red: the second line of TC-PZ17l (the daily puzzle opened again by its button and solved by himself says 'You saw the answer' and counts for nothing); the real bundle 7 of 7 in the same scope
 process.env.TZ='America/New_York';   // before anything reads a date: this process and the browser it starts
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G500_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);
@@ -128,7 +129,7 @@ L.run(async()=>{
     if(full&&on('online')){const DAILY={game:{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5'},puzzle:{id:'ctgate500',initialPly:5,solution:['a7a6','b5a4'],rating:1500,themes:['mix']}};
       const b=await open('online-shown',null,async(b)=>{await b.ctx.addInitScript((d)=>{const f=window.fetch;window.fetch=(u,o)=>/lichess\.org\/api\/puzzle\/daily/.test(String(u&&u.url||u))?Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(JSON.parse(JSON.stringify(d)))}):f(u,o);},DAILY);});
       const one=async()=>{await b.move('a7','a6',0);const w=await Z.waitMsg(b,/^(🎉|👁 (?!Play ))/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};};let f=null,g=null;
-      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,Z.ONLINE,2200);await Z.tapBtn(b,/Show move$/,600);f=await one();if(SHOT)await b.shot('500-online-shown-'+geo);await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();}catch(e){L.note(P+'online, the answer shown: '+String(e.message||e).slice(0,160));}
+      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,Z.ONLINE,2200);await Z.tapBtn(b,/Show move$/,600);f=await one();if(SHOT)await b.shot('500-online-shown-'+geo);await Z.sayClose(b);/* these words are longer and lie over the Daily button: closed first, so a second word is a new one */await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();}catch(e){L.note(P+'online, the answer shown: '+String(e.message||e).slice(0,160));}
       L.say(!!f&&/^👁 You saw the answer, so this one does not count\. (?!Solved)/.test(f.said)&&/\(Lichess rating 1500\.\)/.test(f.said)&&f.s.online===0&&f.s.streak===0&&f.s.xp===0&&f.s.steps===0,P+'TC-PZ17l an online puzzle finished after Show move says that it does not count: "'+(f?f.said.slice(0,110):'')+'"; '+(f?tell(f.s)+', '+f.s.online+' online':'not solved'),f&&f.s);
       L.say(!!g&&/^🎉 Solved!/.test(g.said)&&g.s.online===1&&g.s.streak===1,P+'TC-PZ17l and solved without it the same day it counts: "'+(g?g.said.slice(0,50):'')+'"',g&&g.s);
       errs(b,'an online puzzle, the answer shown');await b.close();}

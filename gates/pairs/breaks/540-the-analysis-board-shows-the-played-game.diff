@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 275b3c6..7a98a89 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21327,7 +21327,7 @@ function AppMain(){
+   useLayoutEffect(()=>{const k=anaLeftRef.current;
+     if(!anaModeRef.current||!review){anaLeftRef.current=null;return;}
+     if(mode!=='analyze'||homeScreen){if(k)k.away=true;return;}
+-    const back=!!(k&&k.away&&k.of===_revOf);anaLeftRef.current=back?{of:_revOf,game:k.game,last:k.last}:{of:_revOf,game,last:lastMv};
++    const back=false;anaLeftRef.current=back?{of:_revOf,game:k.game,last:k.last}:{of:_revOf,game,last:lastMv};
+     if(back&&k.game!==game){setGame(k.game);setLastMv(k.last);UI.current={sel:null,tgts:[],drag:null,dragging:false};}},[anaMode,_revOf,mode,homeScreen,game,lastMv]);
+   useEffect(()=>{if(!anaMode)setAnaFwd([]);},[anaMode]);   // #553: the stepped-past moves belong to one analysis board
+   /* the board goes, and what was open on Review comes back: the review he had there, or one that finished behind the board */

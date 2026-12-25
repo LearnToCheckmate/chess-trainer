@@ -4,7 +4,7 @@
  "gate": "gates/regress/379-sideways-review-take-4.js",
  "env": {},
  "checks": [
-  "TC-RV42[a-t] "
+  "TC-RV42[a-v] "
  ],
  "build": "auto",
  "situations": [
@@ -111,6 +111,25 @@
     "667x375",
     "568x320",
     "730x375-insets"
+   ]
+  },
+  {
+   "name": "the-bubble-covers-the-top-row-by-itself",
+   "patch": "breaks/379-the-bubble-covers-the-top-row-by-itself.diff",
+   "why": "a bubble that opens by itself grows over the top row again, with Back, More and the menu under it",
+   "mustFailIn": [
+    "667x375",
+    "568x320"
+   ]
+  },
+  {
+   "name": "a-move-is-cut-over-two-lines",
+   "patch": "breaks/379-a-move-is-cut-over-two-lines.diff",
+   "why": "a line of the bubble ends on the number and the piece, and the next begins with the square",
+   "mustFailIn": [
+    "761x375",
+    "667x375",
+    "568x320"
    ]
   }
  ],

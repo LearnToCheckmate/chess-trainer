@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..7c85cd2 100644
+index a4ee3bb..41356e1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14187,3 +14187,3 @@ function AppMain(){
-      square away. Gate 296 TC-R537a..c. */
--  useEffect(()=>{bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setBestLineBoard(null);setBestLineSan('');setBestSay('');setPlayWhy('');setAnaMode(false);setAnaHist([]);_engRestore();},[ply]);
-+  useEffect(()=>{bestLineTokenRef.current++;setBestLineBoard(null);setBestLineSan('');setBestSay('');setPlayWhy('');setAnaMode(false);setAnaHist([]);_engRestore();},[ply]);
-   useEffect(()=>{if(!anaMode)setAnaFwd([]);},[anaMode]);   // #553: the stepped-past moves belong to one analysis board
+@@ -19567,7 +19567,7 @@ function AppMain(){
+   /* batch 18 RV39 and RV76 (the second reader's finding 1): lineOff TAKES A LINE OFF THE BOARD, whatever put it there (an open best move, Best, Play it out, Show me): its play stops, the piece it was
+      sliding and the open card go with it, and the board is the game's again. The card of an open best move closes with the switches and the screens below, and it closed alone: More, Show the engine's line left the
+      board three moves on in a line nobody had played, with the game's move marked in the strip. */
+-  const lineOff=()=>{bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setRevLineSel(null);setBestLineBoard(null);};
++  const lineOff=()=>{bestLineTokenRef.current++;setRevLineSel(null);setBestLineBoard(null);};
+   const lineAway=()=>{lineOff();setBestLineSan('');setBestSay('');setPlayWhy('');setLineMiss(false);setOneAt(null);};   /* and with it its words, and what Best or Play it out showed beside it */
+   useEffect(()=>{if(revLineSel)lineOff();},[ply,anaMode,engOn,mode]);
+   useEffect(()=>{

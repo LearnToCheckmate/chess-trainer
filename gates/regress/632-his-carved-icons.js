@@ -47,6 +47,7 @@
 // CONTROL-RECORD: 1ba7e123 2026-12-24 total=11 red=8 scope=env:CT_G632_ONLY=look,trial:3d2c3c4d3b91 how=the break a-coach-drawn-before-is-kept (the word an older app stored is kept as it is: TC-HM28m for side, recede, bald and comb, and the menu's list falls over; the owl and nobody's choice stay green)
 // CONTROL-RECORD: 1ba7e123 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=photo,trial:0e154e4ee93a how=the break the-door-keeps-the-bust (signed in with no photo the door shows the gray bust: TC-HM28s)
 // CONTROL-RECORD: 1ba7e123 2026-12-24 total=8 red=2 scope=env:CT_G632_ONLY=node,trial:fcc73245a7c1 how=the break the-bullseye-is-back-in-a-goal (a strategy lesson's goal begins with the bullseye: TC-HM28t and c)
+// CONTROL-RECORD: 05642fd2 2026-12-24 total=4 red=1 scope=env:CT_G632_ONLY=coach,CT_G632_GEOS=se,trial:5fc82307fcec how=the break five-coaches-in-one-row-on-a-small-phone (on a 320 wide phone the five portraits of 50 stand in fifths of 49: TC-HM28q)
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),{standIn}=require('../drive/stand-in-account');const SWD=require('../drive/worker'),MD=require('../drive/menu'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review');
 const ONLY=process.env.CT_G632_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k);
@@ -162,7 +163,9 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
       const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const r=g.getBoundingClientRect();if(r.width>.01)words.push([m[0],r2(r.left),r2(r.top),r2(r.width),r2(r.height)].join(' '));}}
   const pic=(e)=>!!e.querySelector(':scope>img[data-cv]')||e.matches('img[data-cv]'),paints=(e)=>{const s=getComputedStyle(e);return s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none'||s.boxShadow!=='none'||parseFloat(s.borderTopWidth)>0;};
   let earned=[];try{earned=JSON.parse(localStorage.getItem('ct_achv')||'[]');}catch(e){}
-  return {places,old,words,earned,buttons:all('button').map(e=>[(e.getAttribute('aria-label')||own(e)).slice(0,70),...R(e)].join(' ')),names:all('button').map(e=>e.getAttribute('aria-label')||(e.textContent||'').replace(/\s+/g,' ').trim()),hooks:all('[data-ct]').filter(e=>!inTile(e)).map(e=>[e.getAttribute('data-ct'),...R(e)].join(' ')),
+  // what a screen reader says of a button that has no name of its own: its words and what its pictures say (their alt), without what is hidden from it
+  const said=(e)=>{let t='';const go=(n)=>{for(const c of n.childNodes){if(c.nodeType===3)t+=c.nodeValue;else if(c.nodeType===1&&c.getAttribute('aria-hidden')!=='true'){if(c.tagName==='IMG')t+=' '+(c.hasAttribute('alt')?c.getAttribute('alt'):'a picture without an alt')+' ';else go(c);}}};go(e);return t.replace(/\s+/g,' ').trim();};
+  return {places,old,words,earned,buttons:all('button').map(e=>[(e.getAttribute('aria-label')||own(e)).slice(0,70),...R(e)].join(' ')),names:all('button').map(e=>e.getAttribute('aria-label')||said(e)),hooks:all('[data-ct]').filter(e=>!inTile(e)).map(e=>[e.getAttribute('data-ct'),...R(e)].join(' ')),
     boxes:all('div,span,button,svg').filter(e=>!inTile(e)&&!pic(e)&&paints(e)).map(e=>R(e).join(' ')),vw:innerWidth,vh:innerHeight};};
 const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g632-'+name,dpr:dpr(geo) /* the screen's own pixels: which cut of a picture is asked for depends on them */},opt||{},{store:Object.assign({},STORE,(opt&&opt.store)||{})})));
 const wide=(geo)=>(L.GEOS[geo]||{w:0}).w>=700,dpr=(geo)=>wide(geo)?2:3;
@@ -289,7 +292,7 @@ async function slow(){const T='kunal761 slow: ',H=PLACES.filter(p=>p.on==='home'
     const r=await b.page.evaluate(READ,{places:H,old:OLD.home}),at=await b.page.evaluate(()=>Math.round(window.__home)),got=r.places.filter(x=>x.box);
     L.say(got.length===H.length&&got.every(x=>x.k&&!x.in)&&at>0,T+'TC-HM28j DENOMINATOR Home is drawn ('+at+' ms) and none of the pictures of its '+got.length+' places is there yet ('+b.held.length+' asked for)',got);
     const asked=b.held.map(r=>new URL(r.request().url()).pathname.split('/').pop()).sort();L.say(asked.length>=6&&asked.every(f=>/^(home|start)-/.test(f))&&new Set(asked).size===asked.length,T+'TC-HM28j as it opens the page asks for the pictures of Home and for no other, each once ('+asked.join(', ')+')',asked);
-    L.say(got.length>0&&got.every(x=>(PLACES.find(p=>p.id===x.id).tile?x.ground:x.under)===rgb(TABLE[x.k].ground))&&!r.old.length,T+'TC-HM28j each place shows the ground of its picture, and no sign of before flashes up (painted: '+some(r.old)+')',{old:r.old,g:got.map(x=>[x.id,x.ground,x.under])});
+    L.say(got.length>0&&got.every(x=>TABLE[x.k]&&(PLACES.find(p=>p.id===x.id).tile?x.ground:x.under)===rgb(TABLE[x.k].ground))&&!r.old.length,T+'TC-HM28j each place shows the ground of its picture, and no sign of before flashes up (painted: '+some(r.old)+')',{old:r.old,g:got.map(x=>[x.id,x.ground,x.under])});
     const n=await go(b);await inNow(b);await b.settle(400);const z=await b.page.evaluate(READ,{places:H,old:OLD.home});
     L.say(n>=6&&z.places.every(x=>x.in)&&J(z.words)===J(r.words)&&J(z.buttons)===J(r.buttons)&&J(z.boxes)===J(r.boxes),T+'TC-HM28j the pictures come ('+n+' answered) and nothing moves for them',z.places.filter(x=>!x.in));errsOk(b,T);await b.close();}
   {const b=await launch('kunal761','never',{});await hold(b);await b.open();await b.settle(9200);const r=await b.page.evaluate(READ,{places:H,old:OLD.home}),got=r.places.filter(x=>x.box);

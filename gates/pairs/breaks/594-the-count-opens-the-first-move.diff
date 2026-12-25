@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2cd1c09..aa36c53 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10717,3 +10717,3 @@ function SumMoments({graph,rows,total,onGo,onAll,fit,narrow}){
+     {graph}
+-    {rows.length>0&&(<div data-ct="sum-moments-head" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,height:32}}><span style={{...SEC_LABEL,fontSize:14}}>Key moments</span>{(fit||rows.length>L.length)?<button type="button" data-ct="sum-moments-all" className="ct-hit44" onClick={fit?onAll:()=>setAll(true)} aria-label={'All '+total+' key moments'} style={{...cnt,background:'none',border:'none',cursor:'pointer'}}>{total+' in all \u203a'}</button>:<span data-ct="sum-moments-all" style={cnt}>{total+' in all'}</span>}</div>)}
++    {rows.length>0&&(<div data-ct="sum-moments-head" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,height:32}}><span style={{...SEC_LABEL,fontSize:14}}>Key moments</span>{(fit||rows.length>L.length)?<button type="button" data-ct="sum-moments-all" className="ct-hit44" onClick={onAll} aria-label={'All '+total+' key moments'} style={{...cnt,background:'none',border:'none',cursor:'pointer'}}>{total+' in all \u203a'}</button>:<span data-ct="sum-moments-all" style={cnt}>{total+' in all'}</span>}</div>)}
+     <div ref={ref} data-ct="sum-moments-rows" data-n={n} style={{display:'flex',flexDirection:'column',gap:SUM_MOM_GAP}}>

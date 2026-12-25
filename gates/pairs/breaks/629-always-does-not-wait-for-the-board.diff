@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12200,7 +12200,7 @@ const voiceMode=()=>{let v='';try{v=localStorage.getItem(VOICE_K);}catch(e){}ret
+ const VOICE_WAIT=2000;     // a voice that has said nothing after so long is silent, and the speaker goes
+ const VOICE_AGAIN=800;     // after so long it is asked once more where the browser has lost the words: some do when they are asked in the same moment as a cancel
+ const VOICE_LATE=4000;     // a voice that begins after all, so long after it was called silent, brings its speaker back
+-const VOICE_SETTLE=700;    // Always: the words have stood, and the board has been quiet, for so long
++const VOICE_SETTLE=0;    // Always: the words have stood, and the board has been quiet, for so long
+ const VOICE_RATE=0.92;     // a calm pace
+ /* WHICH VOICE. English, and the phone's own: a voice that is not (localService false: Google's in Chrome) sends the words to a server, and nothing is sent anywhere. Of those the better made one first (Enhanced,
+    Premium, Natural, where he has loaded one), then the English his phone is set to, then the phone's own choice, then American; the toy voices of an iPhone and a Mac last. null: there is none. Pure. */

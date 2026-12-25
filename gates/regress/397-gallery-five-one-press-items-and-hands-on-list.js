@@ -107,7 +107,7 @@ L.run(async()=>{
   }
   // THE THREE NEWER ITEMS, played whole at their own screens
   for(const k of ['pdu','pds','dsk']){if(ONLY.length&&!ONLY.includes(k)&&!ONLY.includes('play'))continue;
-    const b=await L.launch({geo:GEO[k],name:'g397-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galstay:'1'}});await b.open();await openGallery(b);
+    const b=await L.launch({geo:GEO[k],name:'g397-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galstay:'1'}});await b.ctx.addInitScript(require('../drive/aloud').VOICE({ms:60}));/* #557 LS47: headless Chromium has no voice, and five of the cards are about one: a stand-in */await b.open();await openGallery(b);
     const want=await b.page.evaluate((k)=>((window.__ctGalItems||[]).find(x=>x.k===k)||{cards:[]}).cards.map(id=>({id,steps:((window.__ctGallery||[]).find(c=>c.id===id)||{steps:[]}).steps.map(s=>s.id)})),k);
     await b.page.evaluate(()=>{window.__g397done=false;new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c&&/RECORDING COMPLETE/.test(c.innerText||''))window.__g397done=true;}).observe(document.body,{subtree:true,childList:true,characterData:true});});
     await b.page.locator('[data-ct="gal-rec-'+k+'"]').click();

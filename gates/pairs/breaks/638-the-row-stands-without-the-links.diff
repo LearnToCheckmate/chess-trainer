@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 52071a34..89b16992 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11081,5 +11081,5 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+ const SUPPORT_PAY=[['5','$5'],['10','$10'],['25','$25'],['Another','Another amount']].map(([k,t])=>({k,t,to:APP_SET['support'+k]||''}));
+-const SUPPORT_ON=SUPPORT_PAY.every(p=>p.to);
++const SUPPORT_ON=SUPPORT_PAY.length===4;
+ /* NOT IN THE STORES' APPS, whose stores have a way of paying of their own. The iPhone app's copy of this file holds no link (ios/build-web.js), so there the switch is off. The other one is this very
+    website in a window of its own, and the browser names who opened that window: the address before its first page is android-app:// and the app's package. The next page no longer says so, so it is kept

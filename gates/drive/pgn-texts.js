@@ -60,8 +60,9 @@ ok('long dash castling','1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O\u2013O Nf6','e4 e5 
 ok('small letters castling','1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. o-o Nf6','e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6');
 ok('small piece letters','1. e4 e5 2. nf3 nc6 3. Bc4','e4 e5 Nf3 Nc6 Bc4');
 ok('a phone\'s capital','1. E4 e5 2. D4 exd4 3. C3','e4 e5 d4 exd4 c3');
-ok('words for check','1. e4 e5 2. Qh5 Ke7 3. Qxe5 mate','e4 e5 Qh5 Ke7 Qxe5');
-ok('check written ch','1. e4 e5 2. Qh5 g6 3. Qxe5 ch Be7','e4 e5 Qh5 g6 Qxe5 Be7');
+// [RE-KEYED 25 Dec 2026, batch 18 RV71 (B46): every move is kept as the app writes it, so a check or a mate written in words has its sign; these two were kept without it]
+ok('words for check','1. e4 e5 2. Qh5 Ke7 3. Qxe5 mate','e4 e5 Qh5 Ke7 Qxe5#');
+ok('check written ch','1. e4 e5 2. Qh5 g6 3. Qxe5 ch Be7','e4 e5 Qh5 g6 Qxe5+ Be7');
 ok('en passant written out','1. e4 a6 2. e5 d5 3. exd6 e.p. cxd6','e4 a6 e5 d5 exd6 cxd6');
 ok('en passant stuck on','1. e4 a6 2. e5 d5 3. exd6e.p. cxd6','e4 a6 e5 d5 exd6 cxd6');
 ok('promotion with no sign','1. a4 b5 2. axb5 a6 3. bxa6 Bb7 4. axb7 Nc6 5. bxa8Q Qxa8','a4 b5 axb5 a6 bxa6 Bb7 axb7 Nc6 bxa8=Q Qxa8');
