@@ -79,7 +79,7 @@ function few(pic){const n=pic.w*pic.h,see=pic.a.some(v=>v<0.998),D=see?4:3,c=new
   const K=boxes.length,M=new Float64Array(K*4);boxes.forEach((b,i)=>{for(let k=0;k<4;k++)M[i*4+k]=b.m[k];});
   const nearest=(x0,x1,x2,x3)=>{let at=0,least=Infinity;for(let k=0,o=0;k<K;k++,o+=4){const d0=x0-M[o];let d=d0*d0;if(d>=least)continue;const d1=x1-M[o+1],d2=x2-M[o+2],d3=x3-M[o+3];d+=d1*d1+d2*d2+d3*d3;if(d<least){least=d;at=k;}}return at;};
   for(let t=0;t<8;t++){const S=new Float64Array(K*5);for(let i=0;i<N;i++){const k=nearest(X[i*4],X[i*4+1],X[i*4+2],X[i*4+3]);for(let q=0;q<4;q++)S[k*5+q]+=X[i*4+q]*W[i];S[k*5+4]+=W[i];}for(let k=0;k<K;k++)if(S[k*5+4])for(let q=0;q<4;q++)M[k*4+q]=S[k*5+q]/S[k*5+4];}
-  const col=[];for(let k=0;k<K;k++){const a=Math.max(0,Math.min(255,Math.round(M[k*4+3]/0.8))),q=a?255/a:0,y=M[k*4]*q,b=M[k*4+1]*q/0.42+y,r=M[k*4+2]*q/0.55+y,g=(y-0.299*r-0.114*b)/0.587,v=(z)=>Math.max(0,Math.min(255,Math.round(z)));col.push({k,c:a?[v(r),v(g),v(b)]:[0,0,0],a});}
+  const col=[];for(let k=0;k<K;k++){const see1=M[k*4+3]/0.8,a=Math.max(0,Math.min(255,Math.round(see1))),q=a?255/see1:0,y=M[k*4]*q,b=M[k*4+1]*q/0.42+y,r=M[k*4+2]*q/0.55+y,g=(y-0.299*r-0.114*b)/0.587,v=(z)=>Math.max(0,Math.min(255,Math.round(z)));col.push({k,c:a?[v(r),v(g),v(b)]:[0,0,0],a});}
   // the see-through colours first (a file names the clearness of its first colours only), then from dark to light
   col.sort((p,q)=>(p.a<255?0:1)-(q.a<255?0:1)||(p.a<255||q.a<255?p.a-q.a:0)||(p.c[0]+2*p.c[1]+p.c[2])-(q.c[0]+2*q.c[1]+q.c[2])||p.k-q.k);const place=new Uint8Array(K);col.forEach((q,i)=>{place[q.k]=i;});
   const at=Buffer.alloc(n),known=new Map(),t=new Float64Array(4);
@@ -215,7 +215,7 @@ function standing(W,H,k,ox,oy,withShade){const p=piece(),l=shrink(p.l,p.w,p.h,4,
   const pic=canvas(W,H),s=shade();for(let y=0;y<H;y++)for(let x=0;x<W;x++)pic.a[y*W+x]=Math.min(0.9,s((x+0.5-ox)/k,(y+0.5-oy)/k));return pic.lay(top);}
 // THE ICON A PHONE CUTS ITS OWN SHAPE OUT OF: the smallest circle round the piece fills the circle that no phone cuts, r points of a picture of `size`
 const held=(size,r)=>{const c=piece().circle,k=r/c.r;return {k,x:size/2-k*c.x,y:size/2-k*c.y};};
-function cuttable(size){const f=held(size,size*0.4*0.99),pic=canvas(size,size);return pic.over(null,(x,y)=>red((x+0.5-f.x)/f.k,(y+0.5-f.y)/f.k)).lay(standing(size,size,f.k,f.x,f.y,true));}
+function cuttable(size){const f=held(size,size*0.4*0.97),pic=canvas(size,size);return pic.over(null,(x,y)=>red((x+0.5-f.x)/f.k,(y+0.5-f.y)/f.k)).lay(standing(size,size,f.k,f.x,f.y,true));}
 // the piece in one colour, a plain outline filled: white on nothing, `part` of the picture tall
 function sign(size,share){const p=piece(),k=size*share/(p.box.b-p.box.t),l=shrink(p.a,p.w,p.h,1,size,size,k,size/2-k*(p.box.l+p.box.r)/2,size/2-k*(p.box.t+p.box.b)/2),pic=canvas(size,size);for(let i=0;i<size*size;i++){pic.a[i]=Math.min(1,l[i]);for(let j=0;j<3;j++)pic.c[i*3+j]=255;}return pic;}
 
