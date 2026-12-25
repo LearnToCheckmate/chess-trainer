@@ -36,6 +36,7 @@
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=16 scope=trial:696a5237e765 how=pairs break banner-back-over-the-top-row (the card in the banner's place, safeTop+56): rr1 and rr3 red at every size, rr5 and rr6 where the board sits low
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=12 scope=trial:46467c2338b5 how=pairs break card-goes-by-itself (the card puts itself away after 3 s): rr5 red in all four situations
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=4 scope=trial:6f212fc89702 how=pairs break buttons-under-44 (Open the review and Later 36 tall): rr2 red in all four situations
+// CONTROL-RECORD: 2b3c5213 2026-12-25 total=6 red=3 scope=env:CT_G388_BLOCKS=clock,trial:c8882632ac11 how=#557 the final read (batch 18, B45): gates/pairs/breaks/388-the-card-lies-over-a-game-with-a-clock.diff - red: TC-R557rr9 (the card is up while his clock runs, and the steps after it are not reached); the real bundle 6 of 6
 // HOW TO RUN A PART: CT_G388_BLOCKS=card or clock (both by default); CT_G388_GEOS for the card's sizes.
 const L=require('../lib');const RV=require('../drive/review');const D=require('../drive/lesson'),K=require('../drive/kept');
 const BLOCKS=(process.env.CT_G388_BLOCKS||'card,clock').split(',');

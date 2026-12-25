@@ -32,6 +32,7 @@
 // CONTROL-RECORD: f37831de 2026-12-24 total=8 red=1 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-the-longer-puzzle-comes-first how=of two with one number the longer comes first: TC-PZ24d red alone
 // CONTROL-RECORD: f37831de 2026-12-24 total=8 red=1 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-a-moved-board-no-longer-counts-where-it-stood how=a moved board counts in Novice alone, also for a solve from before: TC-PZ24g red alone (2,122 of 22,000 sets lose a rank)
 // CONTROL-RECORD: f37831de 2026-12-24 total=8 red=1 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-a-new-solve-counts-in-the-later-rank-too how=every solve is marked as an old one: TC-PZ24h red alone (Apprentice starts at 1, Adept at 3)
+// CONTROL-RECORD: 9f56b695 2026-12-25 total=9 red=4 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-the-fork-board-is-a-dead-draw how=the fork board without its pawn (the final read, B45): TC-PZ24n red (puzzle 7 leaves him a knight), and b, f and h, which find that board by its position; the real tree 9 of 9
 // CT_G578_BLOCKS=order,rank,road,kept CT_G578_GEOS=kunal761,se run parts of it (never the graded run).
 // THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', and no line depends on it: a puzzle's answers are the pack's own. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 const L=require('../lib');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
