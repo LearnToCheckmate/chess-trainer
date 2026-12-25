@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20771,7 +20771,7 @@
+      sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column.
+      WB6 (#557 B50; the final read of 24 Dec 2026, layout-home-9): and so has every window under 528 tall, however wide it is. A small tablet held sideways leaves 1007 by 433 in Chrome, and there
+      the 660 column was drawn at 0.75 to 0.85: words of 9.7 to 11.4 on the glass, buttons of 36 to 39. From 528 up the column stands at its full size. */
+-  const _setSd=vp.w>vp.h&&(vp.h<528||(vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000))&&vp.w>=560;
++  const _setSd=vp.w>vp.h&&((vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000))&&vp.w>=560;
+   const _sw2=!_setSd&&vp.w>vp.h&&vp.w>=720;
+   const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;const _psN=_sw2&&padSide;   /* batch 18 LY39 (his A on question 284: 'New game keeps its two halves, with even rows'): the opponents and the scan card at the left, White or Black, Coach mode and Time at the right, as his pick on question 268 for a phone held sideways. The right half's three rows are 52 and 12 apart, the two rows of tiles 86 and 8 apart: both halves end on one line */
+   const setupSheetRef=useRef(null);
