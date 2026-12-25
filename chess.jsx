@@ -23018,6 +23018,8 @@ function AppMain(){
       again(l,k){clear();awayPlayRef.current.open(l,k);},
       /* PZ25: a run of three minutes over four puzzles the card knows; nothing of it is kept (demo) */
       three(){clear();runOpen({demo:1,list:['c0','g0','c1','g35']});},
+      /* PZ27: the same four, as a friend's link opens them: the pop-up with n to beat, and Start */
+      versus(n){clear();runOpen({demo:1,list:['c0','g0','c1','g35'],vs:{n},ask:true});},
       /* DR18: a round of Look twice as its door opens one, with the looks the card names in the place of the ones that were dealt */
       async twice(ids){clear();await startLook('puzzle');const X=lookRunRef.current,C=ids.map(k=>lookRead(lookReady.find(x=>x.id===k))).filter(Boolean);lookRunRef.current={...X,cards:C};mistakeQueueRef.current=C;drillPlayRef.current=C.map((_,i)=>i);lookAt(0);},twiceAt(i,right){const X=lookRunRef.current;X.done=i;X.right=right;lookAt(i);}/* further on in the same round */,
       /* LS45: a great game opened as a tap on its row opens it, once its file is there; f, what he has found in it so far, is written into the copy first */

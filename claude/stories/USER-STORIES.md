@@ -3913,6 +3913,24 @@ As a player with a few minutes, I solve as many puzzles as I can in three minute
 - My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
 - On the card above the tiles a count is never broken over two lines and no line begins or ends with a dot, on any phone and with any rank. (TC-PZ25m, TC-PZ25y)
 
+### US-R447 Three minutes against a friend
+*Added in batch 18 (#557, helper B59), jobs/three-minutes-against-a-friend-2026-12-24 (PZ27), from question 329 with its picture; his answer in chat at 6:30pm ET on Thu 24 Dec 2026: "Yes, as drawn." A run of 3 minutes was a game against my own best. Now it is one with a friend too, and it shows the app to somebody new, who plays before he makes an account. Everything is in the link: no server, no account, nothing about me.*
+As a player who has just solved 14, I send a friend the same puzzles and my score to beat. As the friend, I play at once and send it back.
+- At the end of a run Send to a friend stands under Again. It hands my phone's share list one line, "I solved 14 in 3 minutes. Same puzzles, your turn.", and a link. (TC-PZ27p, TC-PZ27q)
+- The link holds the puzzles I was shown, in their order, thirty more that get harder, my score and my clock. No name is in it. It is about 200 letters long and never 400. (TC-PZ27a, TC-PZ27b, TC-PZ27q)
+- My friend sees the first puzzle under "14 to beat" and Start. The clock starts with his first move, as always. (TC-PZ27h, TC-PZ27r, TC-PZ27t)
+- Somebody who has never been here plays at once, and nothing lies over the run. What he solves before Home has greeted him counts for nothing on Puzzles, so he is shown the way in afterwards like anybody new. (TC-PZ27t, TC-PZ27v)
+- At the end one line says who won: "You beat your friend's 14.", "A draw. You both solved 14." or "Your friend won with 16." Send it back sends my friend's own score with the same puzzles, and Again starts a run with new ones. (TC-PZ27f, TC-PZ27g, TC-PZ27r, TC-PZ27v, TC-PZ27w)
+- My best is made in runs with new puzzles only, so a friend's run never changes it. What I solve in it counts on Puzzles as any puzzle does, once a day. (TC-PZ27w)
+- A run in which nothing was solved is not sent: there is nothing to beat. (TC-PZ27b, TC-PZ27g)
+- A link that is cut, changed or claims what cannot be opens Puzzles and says "This link is cut or damaged." (TC-PZ27d, TC-PZ27y)
+- A puzzle my app does not have, or has changed since, is left out, and it is not in the link I send back. (TC-PZ27e)
+- A game, a drill or a lesson I had open is still there after the run. While my clock runs the link waits, and one line says so. (TC-PZ27x)
+- If the phone loads the page again before the end, the run is offered again from its start. (TC-PZ27u)
+- Where a browser has no share list the line and the link are copied, and one line says so. (TC-PZ27y)
+- The board stands where it stands on Puzzles, as large, and the pop-up with its three buttons fits on it: on my phone, a small one, sideways and on an iPad. (TC-PZ27p, TC-PZ27s)
+- A link sent today opens in five years: the way it is written is fixed, and links of the first day are opened on every test. (TC-PZ27c)
+
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
 As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.
