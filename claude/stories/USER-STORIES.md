@@ -3586,6 +3586,7 @@ As a player who shares a move or a review, I send a link that opens the game its
 - The share sheet ends in "The link that goes with it opens this game. Nothing is uploaded." With one move the link opens the game at that move, my way round; with the whole review it opens at the start. (TC-RV86g, TC-RV86h)
 - No name is in the link unless I switched Add names on for this picture. (TC-RV86e, TC-RV86g)
 - My friend sees the game on Review's own moves screen: the board as it was on mine, the grade on the move, a white bubble "A friend sent you this move." with one line on what the move did, and "Review the whole game". (TC-RV86i)
+- On that board a gold arrow shows the best answer of the other side, as in Review. It goes when my friend walks on and is there again at the move I sent. (TC-RV86q)
 - If the phone loads the page again while the game is up, as an iPhone does when my friend comes back from the chat, the game is still there. (TC-RV86i)
 - The arrows go through the whole game. The other moves have no grade, because nobody has reviewed the game on that phone, and away from the move that was sent the bubble names it. Nothing jumps. (TC-RV86j)
 - The board is as large as the screen allows, the sentence stands whole in its bubble, no word is cut or under 12 points and every button takes a tap of 44, on his phone, on a small, a short and a tall one, sideways and on an iPad. (TC-RV86k)

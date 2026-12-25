@@ -32,6 +32,7 @@
 //      open
 //   o  Review the whole game reviews it on this phone, and it is then a pasted game of his; before that tap nothing is kept
 //   p  zero app errors
+//   q  on the board of the move that was sent stands one gold arrow, the best answer of the other side, as Review draws its first one, with no number; it is gone on every other move and back with this one
 // CONTROL-RECORD: 1e43a91a 2026-12-24 total=11 red=3 scope=env:CT_G618_ONLY=node,trial:1ec62dd51b4f how=RV86 (batch 18, B32): break the-moves-are-not-sorted, its chess.jsx through CT_SRC: TC-RV86b twice and c red
 // CONTROL-RECORD: bbff7aa0 2026-12-24 total=10 red=6 scope=env:CT_G618_ONLY=bad,trial:c1693c75e7f9 how=RV86 (batch 18, B32): break the-check-is-not-asked: a cut and a changed link open as games, TC-RV86m red; in Node (1e43a91a, trial:4f25d3c5c54a) TC-RV86d red
 // CONTROL-RECORD: 1e43a91a 2026-12-24 total=8 red=2 scope=env:CT_G618_ONLY=sheet,trial:147cc20da59d how=RV86 (batch 18, B32): break the-names-always-go: TC-RV86g and h red, both names in links that were sent without them
@@ -187,6 +188,18 @@ async function friendBlock(){const o=await sender(),P='kunal761 TC-RV86',W=o.whi
   }finally{S.close();await b.close();}}
 /* 8...Qe7 of a game the repository holds, sent as a Mistake: of 552 slips read, the one whose reason is the longest (136 letters where there is room for all of it) */
 const LONG='#g=AGf7_EAQNIJIiOQbRaLYdeGofiCHaVWJIPcgWWOHdMhBaaLJfZXClNRZcEIAIDEZBogbHBFJqifBHSDJAcAKAKCDDKCKENRDiBNFADDPADCQACCJ';
+// q: the arrow of the answer, as the picture of question 319 has it (batch 18 B59, 24 Dec 2026: it had gone with the three best moves). Read off the drawing itself: the squares its line starts and its point ends on.
+// The answers are the game's own: 16...Nxb8 is Black's one legal move, and after 15...Nxd7 16.Qb8+ is the only mate in two. Both links are of the list SENT
+const ARROWS=()=>{const vis=(e)=>getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>40,g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&vis(d)).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
+  const q=g.getBoundingClientRect(),flip=/h/.test((g.children[56]||{}).innerText||'');return [...document.querySelectorAll('svg')].filter(v=>{const r=v.getBoundingClientRect();return Math.abs(r.width-q.width)<2&&Math.abs(r.top-q.top)<2&&Math.abs(r.left-q.left)<2;}).flatMap(v=>{const S=v.getBoundingClientRect().width/8,nm=(x,y)=>{const c=Math.floor(x/S),r=Math.floor(y/S);return 'abcdefgh'[flip?7-c:c]+(flip?r+1:8-r);};
+    return [...v.querySelectorAll('line')].map(l=>{const p=l.nextElementSibling,t=p?(p.getAttribute('points')||'').split(' ')[0].split(',').map(Number):[NaN,NaN],n=l.closest('[data-arrow-n]');return nm(+l.getAttribute('x1'),+l.getAttribute('y1'))+' to '+nm(t[0],t[1])+' '+l.getAttribute('stroke')+(n?' number '+n.getAttribute('data-arrow-n'):'');});});};
+async function replyBlock(){const G=LK.game(E,RV.PGN_OPERA),only=E.getLegal(G.positions[31]).length===1,GOLD='#f0b429';
+  for(const [geo,LS] of [['kunal761',[[0,'d7 to b8 '+GOLD],[1,'b3 to b8 '+GOLD],[2,'']]],['w667h375',[[0,'d7 to b8 '+GOLD]]],['w820h1180',[[0,'d7 to b8 '+GOLD]]]]){const P=geo+' TC-RV86q ',b=await L.launch({geo,store:null,name:'g618-reply-'+geo,dev:false}),arr=()=>b.page.evaluate(ARROWS),step=async(t)=>{await b.page.locator('button[title="'+t+'"]').last().click();await b.settle(300);},here=async()=>{for(let t=0;t<25000;t+=350){const a=await arr();if(a&&a.length)return true;await b.settle(350);}return false;};
+    try{for(const [k,want] of LS){await b.page.goto('about:blank');await b.open('index.html#g='+SENT[k][0]);const came=want?await here():(await b.settle(4000),true);await b.settle(300);const a=await arr();if(k===0)await b.shot('618-reply-'+geo);
+        if(!want){L.say(Array.isArray(a)&&!a.length,P+'the whole game sent opens at its start with no arrow',a);continue;}
+        await step('Next move');const n0=await arr();await b.settle(2600);const n1=await arr();await step('Previous move');const c=await arr();await step('Previous move');await b.settle(2600);const p=await arr();
+        L.say((k!==0||only)&&!!came&&!!a&&a.join()===want&&!n0.length&&!n1.length&&c.join()===want&&!p.length,P+SENT[k][1].what+': one arrow, '+want+', the answer; none on the move after it and none on the move before, and it is back with the move that was sent',{came,a,next:[n0,n1],back:c,before:p});}
+      L.say(!b.errs.length,geo+' TC-RV86p zero app errors beside the arrow',b.errs.slice(0,3));}finally{await b.close();}}}
 async function sizesBlock(){const o=await sender();if(!o.white)return L.say(false,'TC-RV86k PRECONDITION the sender\'s links were made');
   for(const geo of (process.env.CT_G618_GEOS||'kunal761,se,w375h667,390,w667h375,w820h1180').split(',')){const P=geo+' TC-RV86k ',b=await L.launch({geo,store:null,name:'g618-'+geo,dev:false});
     try{for(const [nm,u] of [['a Brilliant',o.white.named.url],['a slip',o.black.move.url],['the longest sentence',LONG]]){await b.page.goto('about:blank');await b.open('index.html'+hashOf(u));if(u===LONG)await until(b,40000,(n)=>[...document.querySelectorAll('[role="dialog"]')].some(e=>/^A friend sent you /.test((e.innerText||'').trim())&&e.innerText.replace(/\s+/g,' ').trim().length>n),HEAD.length+40);await b.settle(900);const s=await b.page.evaluate(SCREEN),f=await b.page.evaluate(FAULTS),up=s.vh>s.vw;
@@ -246,6 +259,6 @@ async function reviewBlock(){const o=await sender(),P='kunal761 TC-RV86o ';if(!o
     await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Back to games$/.test((x.innerText||'').trim()));if(e)e.click();});await b.settle(900);const list=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].filter(e=>e.getBoundingClientRect().height>0).map(e=>e.innerText.replace(/\s+/g,' ')));
     L.say(list.length===1&&/Pasted/.test(list[0]),P+'it stands in the list as a pasted game, which its card can remove again',list);L.say(!b.errs.length,'kunal761 TC-RV86p zero app errors around the review',b.errs.slice(0,3));}finally{await b.close();}}
 L.run(async()=>{if(want('node')){nodeBlock();await workerBlock();}
-  if(K){if(want('sheet'))await sheetBlock();if(want('friend'))await friendBlock();if(want('sizes'))await sizesBlock();if(want('bad'))await badBlock();if(want('over')){await overBlock();await ownBlock();}if(want('review'))await reviewBlock();}
+  if(K){if(want('sheet'))await sheetBlock();if(want('friend'))await friendBlock();if(want('reply'))await replyBlock();if(want('sizes'))await sizesBlock();if(want('bad'))await badBlock();if(want('over')){await overBlock();await ownBlock();}if(want('review'))await reviewBlock();}
   if(ONLY.length)L.note('CT_G618_ONLY='+ONLY.join(',')+': a part, never the suite');
 });
