@@ -1,9 +1,9 @@
 diff --git a/sw.js b/sw.js
-index d65ce0f..74639b8 100644
+index f0c814f..3691b17 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -64,3 +64,3 @@ const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((
+@@ -68,3 +68,3 @@ const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((
  let resting = null;   // one round at a time
--const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, CHIPS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
-+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(ICONS, CHIPS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, CHIPS, ENGINE).map((u) => c.match(u).then((hit) => hit && fits(hit, u) ? null : keep(c, u)).catch(() => {}))))
++const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(ICONS, CHIPS, ENGINE).map((u) => c.match(u).then((hit) => hit && fits(hit, u) ? null : keep(c, u)).catch(() => {}))))
    .catch(() => {}).then(() => { resting = null; }));
