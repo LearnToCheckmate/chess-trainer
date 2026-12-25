@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index af83dbff..4d8ef0e3 100644
+index 1331e2d6..300073ba 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -31,3 +31,3 @@ const CARVED_R=.235;   // the corner of a tile is the picture's own, so nothing
- // px: the side of the picture, drawn over the middle of the sign of before (children)
--function Carved({k,px,now,children}){const on=useCarved(k,now);return on?(<span style={{position:'relative'}}><span style={{opacity:0}}>{children}</span><span style={{position:'absolute',left:'calc(50% - '+(px/2)+'px)',top:'calc(50% - '+(px/2)+'px)',width:px,height:px,borderRadius:px*CARVED_R,background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):children;}
-+function Carved({k,px,now,children}){const on=useCarved(k,now);return on?(<span style={{position:'relative'}}><span style={{opacity:0}}>{children}</span><span style={{display:'inline-block',verticalAlign:'middle',width:px,height:px,borderRadius:px*CARVED_R,background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):children;}
- const _fire=<Carved k="streak" px={15}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13
+ // px: the side of the picture, drawn over the middle of the sign of before (children); dx, dy: so much beside the middle, where a word or the edge of its line is near
+-function Carved({k,px,dx,dy,now,children}){const on=useCarved(k,now);return on?(<span style={{position:'relative'}}><span style={{opacity:0}}>{children}</span><span style={{position:'absolute',left:'calc(50% - '+(px/2-(dx||0))+'px)',top:'calc(50% - '+(px/2-(dy||0))+'px)',width:px,height:px,borderRadius:px*CARVED_R,background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):children;}
++function Carved({k,px,dx,dy,now,children}){const on=useCarved(k,now);return on?(<span style={{position:'relative'}}><span style={{opacity:0}}>{children}</span><span style={{display:'inline-block',verticalAlign:'middle',width:px,height:px,borderRadius:px*CARVED_R,background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):children;}
+ const _fire=<Carved k="streak" px={13} dy={1}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13

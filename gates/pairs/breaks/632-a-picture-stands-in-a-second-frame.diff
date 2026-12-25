@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index af83dbff..ad59dba6 100644
+index 1331e2d6..6ecce76b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -40,3 +40,3 @@ const CARVED_SHADE='0 6px 14px rgba(0,0,0,.3)';   // the shadow his pick for Dis
