@@ -5,7 +5,8 @@
 // of Home'. His question: 'should we have a way for users to give us feedback conveniently if they find an issue?']. Most of it stood since #554 and showed on his account only, and nothing of it was ever sent.
 // WHAT IT ASSERTS. The page is the bundle under test with index.html; the server is a stand-in in the page (window.CTCloud.feedbackSend and feedbackOn), which keeps what arrives over a reload of the tab.
 //  a  from Home, a review, a lesson, a puzzle, a game against the computer, the page Your openings and a game a friend sent, by the menu's button: the picture that arrives is the screen as it was before the menu opened - compared point by point with a
-//     photograph of the page taken before, and against one of the page with the menu open, which it must not be - and drawn at twice the screen's points;
+//     photograph of the page taken before, and against one of the page with the menu open, which it must not be - and drawn at twice the screen's points; his carved icons are files, which a page inside a
+//     picture may not load, so the app puts them in: on Home they are a tenth of the screen, and without them the comparison is red (the break his-carved-icons-are-holes-in-the-picture);
 //  b  the position that arrives is the one on the board, read piece by piece from the pictures on its squares ('' from Home, where there is no board, and from a friend's game, which goes to nobody); the line says the screen, and in its place the lesson, the
 //     puzzle's number, the move, its grade and the sentence; and no name of a player stands in it;
 //  c  with the picture's tick out no picture leaves, with the email tick out no address; ticked, the account's own address goes, or signed out the one typed in; what is no address is asked for again and
