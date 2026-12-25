@@ -1,9 +1,9 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 306 files, 12616 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 346 files, 13400 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	82357	page	the app's page
-app.js	2472868	ask	the app
-sw.js	11814	ask	the worker: no connection, and a new build whole or not at all
+app.js	2475671	ask	the app
+sw.js	12654	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	789	ask	the name and icon on a Home Screen
 icon-192.png	4270	ask	the icon
 icon-512.png	8556	ask	the icon
@@ -28,6 +28,46 @@ icons/learn-endgames-1.webp	15422	year	one of his carved icons
 icons/learn-tactics-1.webp	18620	year	one of his carved icons
 icons/learn-first-steps-1.webp	17898	year	one of his carved icons
 icons/learn-notation-1.webp	21076	year	one of his carved icons
+icons/learn2-great-games-1.webp	17234	year	one of his carved icons
+icons/learn2-your-openings-1.webp	20932	year	one of his carved icons
+icons/train-mistakes-1.webp	23508	year	one of his carved icons
+icons/train-brilliant-1.webp	15838	year	one of his carved icons
+icons/train-trouble-spots-1.webp	19280	year	one of his carved icons
+icons/train-look-twice-1.webp	20490	year	one of his carved icons
+icons/train-in-your-head-1.webp	19424	year	one of his carved icons
+icons/train-three-minutes-1.webp	17236	year	one of his carved icons
+icons/train-your-week-1.webp	19316	year	one of his carved icons
+icons/train-one-opponent-1.webp	18048	year	one of his carved icons
+icons/ranks-novice-1.webp	21804	year	one of his carved icons
+icons/ranks-apprentice-1.webp	20556	year	one of his carved icons
+icons/ranks-student-1.webp	22822	year	one of his carved icons
+icons/ranks-adept-1.webp	23340	year	one of his carved icons
+icons/ranks-skilled-1.webp	24614	year	one of his carved icons
+icons/ranks-expert-1.webp	24668	year	one of his carved icons
+icons/ranks-master-1.webp	25172	year	one of his carved icons
+icons/ranks-grandmaster-1.webp	27964	year	one of his carved icons
+icons/badges-first-solve-1.webp	15564	year	one of his carved icons
+icons/badges-sharp-eye-1.webp	15746	year	one of his carved icons
+icons/badges-tactician-1.webp	16148	year	one of his carved icons
+icons/badges-on-a-roll-1.webp	17428	year	one of his carved icons
+icons/badges-habit-forming-1.webp	15818	year	one of his carved icons
+icons/badges-student-1.webp	17588	year	one of his carved icons
+icons/badges-theorist-1.webp	15432	year	one of his carved icons
+icons/badges-self-aware-1.webp	16112	year	one of his carved icons
+icons/badges-analyst-1.webp	15976	year	one of his carved icons
+icons/badges-brilliant-1.webp	15614	year	one of his carved icons
+icons/bots-pip-1.webp	23180	year	one of his carved icons
+icons/bots-rosa-1.webp	22214	year	one of his carved icons
+icons/bots-milo-1.webp	20750	year	one of his carved icons
+icons/bots-astrid-1.webp	23732	year	one of his carved icons
+icons/bots-viktor-1.webp	25386	year	one of his carved icons
+icons/bots-computer-1.webp	23046	year	one of his carved icons
+icons/newgame-online-1.webp	21784	year	one of his carved icons
+icons/newgame-computer-1.webp	20564	year	one of his carved icons
+icons/newgame-pass-and-play-1.webp	19336	year	one of his carved icons
+icons/newgame-friends-1.webp	17146	year	one of his carved icons
+icons/newgame-nearby-1.webp	18080	year	one of his carved icons
+icons/newgame-tournaments-1.webp	21114	year	one of his carved icons
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
