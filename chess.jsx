@@ -3206,8 +3206,9 @@ function replyWhy(g2,r,sc,base,pv,was,took,p0){
        hits a piece in a position that stays level is not a reason, and TC-R200b B4 keeps "a level band is not a reason" */
     const _cost=!!band||(sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=1.0);
     /* PZ22: the reason and the standing in two lines of the white bubble on his phone (75 letters with the move before them): a longer one ends ': you are losing', then a capture with check leaves
-       its check to the + it is written with, and then the reason itself is said shorter ('a bishop for a knight', 'pinning the bishop to the queen'). */
-    const say=(w)=>{const f=(x,b)=>'allows '+s+', '+x+(b?(b.charAt(0)===':'?b:(','+b)):''),ok=(t)=>('x '+(was||'')+' '+t+'.').length<=75;const t0=f(w,band);if(!band||band.charAt(0)===':'||!was||ok(t0))return t0;
+       its check to the + it is written with, and then the reason itself is said shorter ('a bishop for a knight', 'pinning the bishop to the queen').
+       'your queen' is all wide letters: with ', and then you are losing' behind it 74 and 75 of them took a third line on puzzles 705 and 825. */
+    const say=(w)=>{const f=(x,b)=>'allows '+s+', '+x+(b?(b.charAt(0)===':'?b:(','+b)):''),ok=(t)=>('x '+(was||'')+' '+t+'.').length<=(/ your queen\b.*, and then /.test(t)?73:75);const t0=f(w,band);if(!band||band.charAt(0)===':'||!was||ok(t0))return t0;
       const b2=': you are '+whyBand(-sc.cp/100),w2=w.replace(/ with check$/,''),w3=w2.replace(/^trading their (\w+) for your (\w+)$/,'a $1 for a $2').replace(/^which pins /,'pinning ').replace(/^which hits /,'hitting ').replace(/^which chases /,'chasing ');return [f(w,b2),f(w2,b2)].find(ok)||f(w3,b2);};
     if(capW&&_cost)return say(capW);
     if(gist&&_cost)return say('which '+gist);
