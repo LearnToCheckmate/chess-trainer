@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 28b87d06..efa2ac6d 100644
+index 74cd3c40..e25f713e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17939,5 +17939,5 @@ function AppMain(){
+@@ -18141,5 +18141,5 @@ function AppMain(){
    const runHere=mode==='puzzle'&&pzView==='browse'&&!homeScreen&&!coachOpen&&!!(curPuz&&curPuz.run),pzRun=runHere?run:null;
    const runSet=(r)=>{runRef.current=r;setRun(r);return r;};
 -  const runKeep=(r)=>{if(!r||r.demo||r.vs||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};

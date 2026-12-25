@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 28b87d06..1d7d77f9 100644
+index 74cd3c40..8794f783 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9751,5 +9751,5 @@ const runSign=(p)=>{const m=/^([cg])(\d+)$/.exec(p.id),n=m?+m[2]+(m[1]==='g'?64:
+@@ -9953,5 +9953,5 @@ const runSign=(p)=>{const m=/^([cg])(\d+)$/.exec(p.id),n=m?+m[2]+(m[1]==='g'?64:
  function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.list||[]).slice(k)).slice(0,RUN_ROOM);if(!r.n||k>RUN_ROOM)return '';
    while(ids.length<Math.min(k+RUN_MORE,RUN_ROOM))ids.push(runPick({n:r.n+ids.length-k+1,ids},seen,today,rnd()).id);   // as if each had been solved
 -  return linkSeal(LINK_RUN,linkTwo(r.n)+linkTwo(Math.ceil(r.left/1000))+ids.map(id=>runSign(PZ[pzIx(id)])).join('')+LINK_ABC[RUN_ENDS.indexOf(r.over)]);}

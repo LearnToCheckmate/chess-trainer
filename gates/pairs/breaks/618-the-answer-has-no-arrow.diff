@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 28b87d06..2dbe554b 100644
+index 74cd3c40..b571f7ff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -28581,5 +28581,5 @@ function AppMain(){
+@@ -28750,5 +28750,5 @@ function AppMain(){
                  copying the pattern onto the board is what produced this.
                  SCOPE IS REVIEW ONLY. The lesson screen's note box sits ABOVE its board, not on it. */}
 -            {linkArrow&&<Arrows arrows={linkArrow} SQ={SQ} flip={flip} boardPx={boardPx}/>/* RV86 */}
