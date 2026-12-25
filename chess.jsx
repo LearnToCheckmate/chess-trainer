@@ -15874,9 +15874,11 @@ function AppMain(){
   /* #550 desktop check DSK-12 (US-R157): a DEAD BAND AT SQUARE. The layout used to flip the instant the width passed the height, so dragging a
      window edge across square swapped the whole page back and forth. Inside 4 percent of square (|w - h| <= 4% of the shorter side) the
      layout keeps whichever it already had; outside the band, and on the first render, it is the plain w > h rule. A phone turning between
-     375x761 and 761x375 never enters the band. */
+     375x761 and 761x375 never enters the band.
+     WB6 (#557 B50): AND A PHONE THAT TURNS OR UNFOLDS IS NO DRAG. An open fold is 841x505 sideways and 673x673 upright in Chrome: square, so in the band, and turned upright it kept the sideways page, its
+     board 333 where the upright page has 521. The memory holds from one size to the next only where neither side changed by more than 15 percent, which an edge being dragged never does in one step. */
   const wideMemRef=useRef(null);
-  let _sideways=vp.w>vp.h;if(wideMemRef.current!==null&&Math.abs(vp.w-vp.h)<=Math.round(Math.min(vp.w,vp.h)*0.04))_sideways=wideMemRef.current;wideMemRef.current=_sideways;
+  let _sideways=vp.w>vp.h;{const m=wideMemRef.current,near=(a,b)=>Math.abs(a-b)<=b*0.15;if(m!==null&&near(vp.w,m.w)&&near(vp.h,m.h)&&Math.abs(vp.w-vp.h)<=Math.round(Math.min(vp.w,vp.h)*0.04))_sideways=m.side;wideMemRef.current={side:_sideways,w:vp.w,h:vp.h};}
   const wide=_sideways&&(vp.w-RAIL-48)>=Math.min(360,Math.round(vp.h*0.75));   // one sidebar + board; board fills the rest
   const padSide=wide&&vp.h>=600,sideBar=(padSide&&!safeFake)?safeTop:0;SIDE_BAR=sideBar;   /* batch 18 LY39 (his A on question 284): an iPad held sideways, or a computer's window - the one right column of every screen with a board (PAD_SIDE_CSS). A phone held sideways is under 500 tall and has none of it */
   const padUp=!wide&&isPadUp(vp.w,vp.h);   /* batch 18 LY37 (his A on question 282): an upright iPad, or a window as tall and as wide as one - the one rule for a screen with a board (PAD_UP_CSS) */
