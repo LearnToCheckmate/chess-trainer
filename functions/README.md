@@ -115,8 +115,9 @@ words, and they arrive in the app under his own account: menu, Feedback. Files:
 - `nightly` removes a note and its picture after twelve months; `accountLeftovers` removes them with a deleted account.
 
 How many: five a day for one player, five for one device that is not signed in, twenty for one internet address, two hundred an hour from everybody (a hundred and fifty of them not signed in, so that a
-stranger cannot shut the door on players with an account). The numbers are at the top of `notes.js`. To count, a device's address and its browser's line are made into a code with a secret of that day; the
-address itself is written nowhere, and the codes are thrown away the next morning at the latest.
+stranger cannot shut the door on players with an account). The numbers are at the top of `notes.js`. To count, a device's address and its browser's line are made into a code with a secret of that day; we
+write the address itself nowhere, and the codes are thrown away the next morning at the latest. (Google's own log of requests holds the caller's address and browser for 30 days, for this function as for every
+other; the privacy page says so.)
 
 **What a stranger can cost in a day**, with a program that calls it from midnight to midnight:
 

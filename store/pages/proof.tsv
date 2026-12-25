@@ -274,6 +274,9 @@ note-remove	his	-	we remove a note when asked	he does it by hand in the Firebase
 note-count	code	functions/notes.js	const mark = (s) => crypto.createHmac("sha256", salt)	the code, made with the day's secret
 note-count	code	functions/notes.js	await store.endDay(new Date(now).toISOString().slice(0, 10));	the day's book goes, every night, or with the next day's first note
 note-count	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27i	no address and no account stands in it, tried
+note-count	code	functions/notes.js	[[mark("device " + at + " " + who.line), NOTE.perDay]	signed out: the address and the line every browser sends about itself, together
+note-count	page	https://docs.cloud.google.com/run/docs/logging	request logs are created by themselves for every request; one holds the caller's address and browser (httpRequest.remoteIp, userAgent)	read through the search tool on 25 Dec 2026; so it is with every function of ours
+note-count	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in the _Default bucket are kept for 30 days unless another time is set	read through the search tool on 23 Dec 2026
 photo-here	code	chess.jsx	const READER_FILE='board-reader-1.js'	the reader is a file of the app itself and runs in the page (SC5)
 photo-here	code	chess.jsx	const scanFindClose=()=>{setScanFind(null);scanPicRef.current=null;	the picture is held while its screen is up and let go with it
 photo-here	none	board-reader-1.js	fetch(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|new Image|http:|https:|localStorage|indexedDB|caches	the reader sends nothing and keeps nothing
