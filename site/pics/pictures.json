@@ -53,5 +53,23 @@
   "build": "#557",
   "bundle": "242002eaaddd",
   "words": "🏠 Play The knight on f6 attacks your pawn on e4. ☰ +1.1 Pip 500 6 5 4 3 MOVES 1 . e4 c6 2 . f3 f6"
+ },
+ "top-wide": {
+  "file": "pics/top-wide.webp",
+  "md5": "0812bf2453d26dd36dc04f86d67fb8ba",
+  "bytes": 118586,
+  "w": 1672,
+  "h": 941,
+  "his": "question 335, 24 Dec 2026",
+  "shows": "a fort at sunset and an elephant on a chessboard"
+ },
+ "top-phone": {
+  "file": "pics/top-phone.webp",
+  "md5": "f934b9238de214aa07182fa64bccb123",
+  "bytes": 77072,
+  "w": 792,
+  "h": 881,
+  "his": "question 335, 24 Dec 2026",
+  "shows": "a fort at sunset and an elephant on a chessboard"
  }
 }
