@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2b4bed3..967d727 100644
+index 3b0378c..204048b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10383,5 +10383,5 @@ const HisThumb=memo(function HisThumb({path,load}){const ref=useRef(null),[st,se
+@@ -10675,5 +10675,5 @@ const HisThumb=memo(function HisThumb({path,load}){const ref=useRef(null),[st,se
      const draw=(url)=>{const im=new Image();im.onload=()=>{if(dead)return;try{const k=Math.min(3,window.devicePixelRatio||1),W=HIS_TH.w*k,H=HIS_TH.h*k,s=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,g=c.getContext('2d');c.width=W;c.height=H;
          g.drawImage(im,(W-w)/2,(H-h)/2,w,h);setTimeout(()=>{if(!dead)try{g.drawImage(im,(W-w)/2,(H-h)/2,w,h);}catch(e){}},150);   /* Safari has the pieces inside a picture of a page only the second time (screenPicture) */setSt('on');}catch(e){setSt('none');}};im.onerror=()=>{if(!dead)setSt('none');};im.src=url;};
--    const io=new IntersectionObserver(es=>{clearTimeout(t);if(!es[es.length-1].isIntersecting)return;t=setTimeout(()=>{io.disconnect();HIS_PICS.get(path,load).then(p=>{if(!dead)draw(p.url);},()=>{if(!dead)setSt('none');});},150);});
-+    const io=new IntersectionObserver(es=>{clearTimeout(t);t=setTimeout(()=>{io.disconnect();HIS_PICS.get(path,load).then(p=>{if(!dead)draw(p.url);},()=>{if(!dead)setSt('none');});},150);});
+-    const io=new IntersectionObserver(es=>{clearTimeout(t);if(!es[es.length-1].isIntersecting)return;t=setTimeout(()=>{io.disconnect();HIS_PICS.get(path,load).then(p=>{if(!dead)draw(p.url);},()=>{if(!dead)setSt('none');});},250);});
++    const io=new IntersectionObserver(es=>{clearTimeout(t);t=setTimeout(()=>{io.disconnect();HIS_PICS.get(path,load).then(p=>{if(!dead)draw(p.url);},()=>{if(!dead)setSt('none');});},250);});
      io.observe(c);return()=>{dead=true;clearTimeout(t);io.disconnect();};},[path]);
    return(<canvas ref={ref} data-ct="notes-thumb" data-st={st} aria-hidden="true" style={{width:HIS_TH.w,height:HIS_TH.h,flexShrink:0,borderRadius:6,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.22)',boxSizing:'border-box'}}/>);});

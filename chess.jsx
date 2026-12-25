@@ -10644,7 +10644,7 @@ function NavRow3({ct,prev,next,mid,midCt,midLabel,midClick,midRef,midAttrs,style
    picture (functions/index.js notePicture).
    WHAT A PLAYER WROTE IS SHOWN AS TEXT, never as markup or as a link, and a picture as an image, in which nothing can run. Share and Copy for Claude put everything that came from the player's phone between
    two lines that say so, each line of it behind '> ' (hisText).
-   FORTY NOTES WITHOUT A STUTTER: a picture is fetched only once its row has stood on the screen for a moment, three at a time, and is drawn once onto a small canvas, so scrolling moves finished bitmaps and
+   FORTY NOTES WITHOUT A STUTTER: a picture is fetched only once its row has been on the screen for a quarter of a second, so none for the rows that fly by, three at a time, and is drawn once onto a small canvas, so scrolling moves finished bitmaps and
    never lays out a page inside a picture again.
    ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const HIS_KIND=Object.fromEntries(PROBLEM_KINDS.concat([['error','The app stopped']])),hisKind=(n)=>HIS_KIND[n.kind]||'A note';
@@ -10674,7 +10674,7 @@ const HisThumb=memo(function HisThumb({path,load}){const ref=useRef(null),[st,se
   useEffect(()=>{const c=ref.current;if(!c||typeof IntersectionObserver==='undefined')return;let dead=false,t=0;
     const draw=(url)=>{const im=new Image();im.onload=()=>{if(dead)return;try{const k=Math.min(3,window.devicePixelRatio||1),W=HIS_TH.w*k,H=HIS_TH.h*k,s=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,g=c.getContext('2d');c.width=W;c.height=H;
         g.drawImage(im,(W-w)/2,(H-h)/2,w,h);setTimeout(()=>{if(!dead)try{g.drawImage(im,(W-w)/2,(H-h)/2,w,h);}catch(e){}},150);   /* Safari has the pieces inside a picture of a page only the second time (screenPicture) */setSt('on');}catch(e){setSt('none');}};im.onerror=()=>{if(!dead)setSt('none');};im.src=url;};
-    const io=new IntersectionObserver(es=>{clearTimeout(t);if(!es[es.length-1].isIntersecting)return;t=setTimeout(()=>{io.disconnect();HIS_PICS.get(path,load).then(p=>{if(!dead)draw(p.url);},()=>{if(!dead)setSt('none');});},150);});
+    const io=new IntersectionObserver(es=>{clearTimeout(t);if(!es[es.length-1].isIntersecting)return;t=setTimeout(()=>{io.disconnect();HIS_PICS.get(path,load).then(p=>{if(!dead)draw(p.url);},()=>{if(!dead)setSt('none');});},250);});
     io.observe(c);return()=>{dead=true;clearTimeout(t);io.disconnect();};},[path]);
   return(<canvas ref={ref} data-ct="notes-thumb" data-st={st} aria-hidden="true" style={{width:HIS_TH.w,height:HIS_TH.h,flexShrink:0,borderRadius:6,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.22)',boxSizing:'border-box'}}/>);});
 const HisRow=memo(function HisRow({n,when,act}){const s=hisWords(n),scr=hisScreen(n);return(
