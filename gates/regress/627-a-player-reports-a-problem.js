@@ -36,13 +36,13 @@ const MAIL='sam.rivers@example.com';
 /* the stand-in server. ct-test-line: 'up', 'dead' (no answer), 'lost' (the note arrives, the answer does not), 'day' (it takes no more today). What arrived is kept for the tab, its pictures by size and kind; the
    last picture itself is window.__pic. a.on: what the function says to 'is it on?' (null: it is not there); a.user: who is signed in */
 const SRV=(a)=>{const K='ct-test-notes',S=()=>JSON.parse(sessionStorage.getItem(K)||'{"notes":{},"tries":0,"asks":0}'),put=(s)=>sessionStorage.setItem(K,JSON.stringify(s));window.__srv=S;window.__pic=null;
-  const err=(c)=>Object.assign(new Error(c),{code:c});const on=()=>{const C=window.CTCloud;if(!C||C.__n627)return;C.__n627=true;
+  const err=(c)=>Object.assign(new Error(c),{code:c});let real=null;const on=()=>{const C=real;if(!C||C.__n627)return;C.__n627=true;
     C.feedbackOn=async()=>{const s=S();s.asks++;put(s);const v=sessionStorage.getItem('ct-test-on');if(!(v?v==='yes':a.on))throw err('functions/not-found');return true;};
     C.feedbackSend=async(d,f,uid)=>{const line=sessionStorage.getItem('ct-test-line')||'up';let s=S();s.tries++;put(s);if(line==='dead'||!navigator.onLine)throw err('unavailable');if(line==='day')throw err('day');
       if(f){const b=new Uint8Array(await f.arrayBuffer());let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));window.__pic=btoa(t);}
       s=S();const was=s.notes[d.id];s.notes[d.id]={d,uid:uid||'',pic:f?{type:f.type,size:f.size}:null,times:((was&&was.times)||0)+1};put(s);if(line==='lost')throw err('unavailable');return {ok:true,out:!uid};};
     if(a.user){C.onAuth=(cb)=>{setTimeout(()=>cb(sessionStorage.getItem('ct-test-out')?null:a.user),50);return()=>{};};C.load=async()=>({});C.save=async()=>true;C.signOut=async()=>{sessionStorage.setItem('ct-test-out','1');};}};
-  on();document.addEventListener('DOMContentLoaded',on);};
+  Object.defineProperty(window,'CTCloud',{configurable:true,get:()=>real,set:(v)=>{real=v;on();}});};   // index.html makes its bridge before the app's file runs, and the app asks it who is signed in as it starts
 /* the two halves of question i: when the page is copied, and whether the menu stood in it by then */
 const WATCH=()=>{window.__copies=[];const o=Node.prototype.cloneNode;Node.prototype.cloneNode=function(d){if(d&&this.id==='root')window.__copies.push({menu:!!document.querySelector('[data-ct="menu-sheet"]'),frames:window.__menuFrames||0});return o.call(this,d);};
   const f=()=>{if(document.querySelector('[data-ct="menu-sheet"]'))window.__menuFrames=(window.__menuFrames||0)+1;else window.__menuFrames=0;requestAnimationFrame(f);};requestAnimationFrame(f);};
