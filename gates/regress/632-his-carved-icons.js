@@ -44,7 +44,7 @@ const STORE={ct_pool:'3',ct_libmig549:'1',ct_libmig550:'1',ct_daily:{date:day(0)
 const LEARNED={ct_learnprog:{'Italian Game':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'Italian Game':{learned:true,reps:1,last:Date.UTC(2026,11,1,12),due:Date.UTC(2026,11,2,12)}}};
 
 /* THE LIST OF PLACES [the job's point 4: "read by a list of every place that draws one"]. id: the row of the list. k: the picture. on: the screen. at: how the place is found, in the page. tile: the picture fills a tile
-   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. px: its side on his phone, as he saw or asked for it. ink: how clear it is at least, where what it stands for is not there yet (nothing to practice, a badge not earned).
+   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. px: its side on his phone, as he saw or asked for it. ink: how clear it is at least, where what it stands for is not there yet (nothing to practice, a badge not earned). not: the size at which the place has no room for a picture, as before.
    sheet: the sheet it is of. own: an svg of its own stands in the tile (the ring of a rank). */
 const BADGES=['pz1','pz25','pz100','streak10','day3','op1','op5','rv1','rv10','br1'],BOTS=['pip','rosa','milo','astrid','viktor'];
 const FACE='[...q("[data-ct=pbar-top]").querySelectorAll("div")].find(e=>getComputedStyle(e).overflow==="hidden"&&Math.abs(e.getBoundingClientRect().width-e.getBoundingClientRect().height)<.1&&e.getBoundingClientRect().width>20)';   // the picture before the name in the bar over the board
@@ -80,9 +80,9 @@ const PLACES=[
   {id:'L13a',sheet:'learn2',k:'yours',on:'coach',tile:1,at:'b(/Train your openings/).children[0]'},
   {id:'L13b',sheet:'learn2',k:'yours',on:'openings',tile:1,at:'q("[data-ct=lib-train]").children[0].children[0]'},
   {id:'L8b',sheet:'learn',k:'openings',on:'openings',if:'all("span").some(e=>own(e)==="Openings"&&e.previousElementSibling&&e.previousElementSibling.textContent==="\u{1F680}")',at:'all("span").find(e=>own(e)==="Openings"&&e.previousElementSibling).previousElementSibling'},
-  {id:'T1',sheet:'train',k:'mistakes',on:'review',tile:1,ink:.44,at:'q("[data-ct=mistakes-tile] [data-ct=prac-pic]").children[0]'},
-  {id:'T2',sheet:'train',k:'brilliant',on:'review',tile:1,at:'q("[data-ct=bril-tile] [data-ct=prac-pic]").children[0]'},
-  {id:'T3',sheet:'train',k:'spots',on:'review',tile:1,at:'q("[data-ct=spots-tile] [data-ct=prac-pic]").children[0]'},
+  {id:'T1',sheet:'train',k:'mistakes',on:'review',tile:1,not:'se',ink:.44,at:'q("[data-ct=mistakes-tile] [data-ct=prac-pic]").children[0]'},
+  {id:'T2',sheet:'train',k:'brilliant',on:'review',tile:1,not:'se',at:'q("[data-ct=bril-tile] [data-ct=prac-pic]").children[0]'},
+  {id:'T3',sheet:'train',k:'spots',on:'review',tile:1,not:'se',at:'q("[data-ct=spots-tile] [data-ct=prac-pic]").children[0]'},
   {id:'T4',sheet:'train',k:'twice',on:'puzzles',at:'q("[data-ct=twice-door]").children[0]'},
   {id:'T5',sheet:'train',k:'head',on:'puzzles',at:'q("[data-ct=pz-head]").children[0]'},
   {id:'R1',sheet:'ranks',k:'rank1',on:'puzzles',at:'q("[data-w=icon]")'},
@@ -151,7 +151,7 @@ const GO={home:async(b)=>{await b.settle(500);},
   puzzles:async(b)=>{await b.open();await b.page.evaluate(()=>document.querySelector('[data-ct="tile-ic-puzzle"]').closest('button').click());await b.settle(900);},
   solve:async(b)=>{await b.page.evaluate(()=>document.querySelector('[data-ct="pz-train"]').click());await b.settle(1100);},
   review:async(b)=>{await b.open();await b.tile('Review');await b.settle(1100);},
-  week:async(b)=>{await b.tapCt('prog-toggle',800);},achv:async(b)=>{await b.tapCt('week-badges',900);},
+  week:async(b)=>{await b.tapCt('prog-toggle',800);},achv:async(b)=>{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="week-badges"]');if(e)e.click();});await b.settle(900);},
   setup:async(b)=>{await b.open();await PL.states['setup'](b);await b.settle(300);},bots:async(b)=>{await PL.states['setup-bots'](b);},
   cpu:async(b)=>{await PL.states['cpu-m0'](b);await b.settle(400);},cpumenu:async(b)=>{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='Menu and settings'&&x.getBoundingClientRect().width>0);if(e)e.click();});await b.settle(600);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-opp-human"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);},
   cpunone:async(b)=>{await b.open();await PL.states['setup'](b);await PL.tapStart(b,900);await b.settle(400);},passplay:async(b)=>{await b.open();await PL.states['setup-passplay'](b);await PL.tapStart(b,900);await b.settle(400);},
@@ -159,15 +159,15 @@ const GO={home:async(b)=>{await b.settle(500);},
   menu:async(b)=>{await b.open();await MD.states['menu-discover'](b);await MD.openCoach(b);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="menu-sheet"] button')].find(x=>/^Elephant$/.test((x.innerText||'').trim()));if(e)e.scrollIntoView({block:'center'});});await b.settle(500);}};
 const SCREENS=(process.env.CT_G632_SCREENS||'home,coach,slate,account,puzzles,solve,discover,gambits,openings,review,week,achv,setup,bots,cpunone,cpu,cpumenu,passplay,online,menu,rankup').split(',');
 const inNow=(b)=>b.page.waitForFunction(()=>[...document.querySelectorAll('img[data-cv]')].every(i=>i.complete),null,{timeout:6000}).catch(()=>{});
-const look=async(b,s)=>{await inNow(b);return b.page.evaluate(READ,{places:PLACES.filter(p=>p.on===s),hold:PLACES.filter(p=>p.tile&&p.on!==s).map(p=>p.at),old:OLD[s]||'',menu:/menu$/.test(s)});};
-const walk=async(b,screens)=>{const out={};for(const s of screens||SCREENS){try{await GO[s](b);out[s]=await look(b,s);}catch(e){out[s]={err:String(e&&e.message||e).split('\n')[0].slice(0,160),places:[],old:[],words:[],buttons:[],names:[],hooks:[],boxes:[]};}}return out;};
+const look=async(b,s,geo)=>{await inNow(b);return b.page.evaluate(READ,{places:PLACES.filter(p=>p.on===s&&p.not!==geo),hold:PLACES.filter(p=>p.tile&&p.on!==s).map(p=>p.at),old:OLD[s]||'',menu:/menu$/.test(s)});};
+const walk=async(b,screens,geo)=>{const out={};for(const s of screens||SCREENS){try{await GO[s](b);out[s]=await look(b,s,geo);}catch(e){out[s]={err:String(e&&e.message||e).split('\n')[0].slice(0,160),places:[],old:[],words:[],buttons:[],names:[],hooks:[],boxes:[]};}}return out;};
 const refuse=(b)=>b.ctx.route(/\/icons\//,(r)=>r.abort());
 const errsOk=(b,T)=>{const e=b.errs.filter(x=>!/ERR_FAILED|ERR_INTERNET_DISCONNECTED|Failed to load resource|Failed to fetch/.test(x));L.say(e.length===0,T+'TC-HM28z zero app errors',e.slice(0,3));};
 const TABLE=(()=>{const m=/\nconst CARVED=\{(.*)\};\n/.exec(read('chess.jsx'));return Object.fromEntries([...(m?m[1]:'').matchAll(/'?([\w-]+)'?:\['([\w-]+)','(#[0-9a-f]{6}|none)'(,1)?\]/g)].map(x=>[x[1],{file:x[2],ground:x[3],round:!!x[4]}]));})();
 const rgb=(h)=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
 
 // a screen with the pictures: every place, the signs of before, the frames
-function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.places.filter(x=>!x.none&&P.some(p=>p.id===x.id)),lost=got.filter(x=>x.lost).map(x=>x.id);
+function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]);if(!P.length){L.note('    '+T+'has no place for a picture at this size, as before');return;}const got=r.places.filter(x=>!x.none&&P.some(p=>p.id===x.id)),lost=got.filter(x=>x.lost).map(x=>x.id);
   L.say(!r.err&&got.length>0&&!lost.length,T+'TC-HM28d DENOMINATOR its places are found: '+got.map(x=>x.id).join(' ')+(lost.length?', not '+lost.join(' '):'')+(r.err?' ('+r.err+')':''),{lost,err:r.err});
   const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=200&&x.ink>(p.ink||.98)&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&!(p.px&&geo==='kunal761'&&x.pic[2]!==p.px)&&x.pic[2]*dpr(geo)<=x.nat*(BLOWN[x.k]||1.2)&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
   L.say(got.length>0&&!bad.length,T+'TC-HM28d each shows his picture, in, whole and in its middle: '+got.filter(x=>!x.lost).map(x=>x.id+' '+x.k+' '+x.pic[2]).join(', ')+(bad.length?'; NOT SO: '+J(bad.map(x=>({id:x.id,k:x.k,in:x.in,nat:x.nat,pic:x.pic,box:x.box,cut:x.cut,off:x.off,mid:x.mid}))).slice(0,500):''),bad);
@@ -177,7 +177,7 @@ function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.pl
   if(s==='puzzles'){const R=got.filter(x=>/^R2/.test(x.id)),at=R.findIndex(x=>x.ring>0);L.say(R.length===8&&at===1&&R.every((x,i)=>x.grey===(i>at)&&(x.ring>0)===(i===at)),T+'TC-HM28o the road shows eight medals: the rank reached in its colors, the one he is in with its ring, and '+R.filter(x=>x.grey).length+' not reached yet in grey',R.map(x=>[x.id,x.grey,x.ring]));}
   if(s==='achv'){const A=got.filter(x=>/^B1/.test(x.id)),has=(i)=>r.earned.includes(BADGES[i]),n=A.filter((x,i)=>has(i)).length;L.say(A.length===10&&n>0&&n<10&&A.every((x,i)=>x.grey===!has(i)),T+'TC-HM28p of the ten badges the '+n+' he has are in color and the '+(A.length-n)+' he has not are the same in grey',{earned:r.earned,A:A.map(x=>[x.id,x.grey])});}}
 // the same screen with the signs of before: nothing stands elsewhere
-function still(T,a,b){const diff=(x,y)=>{const n={};x.forEach(z=>n[z]=(n[z]||0)+1);y.forEach(z=>n[z]=(n[z]||0)-1);return Object.keys(n).filter(z=>n[z]);};const d={};for(const k of ['words','buttons','hooks','boxes']){const l=diff(a[k],b[k]);if(l.length)d[k]=l.slice(0,6);}
+function still(T,a,b){const diff=(x,y)=>{const n={};x.forEach(z=>n[z]=(n[z]||0)+1);y.forEach(z=>n[z]=(n[z]||0)-1);return [Object.keys(n).filter(z=>n[z]>0),Object.keys(n).filter(z=>n[z]<0)];};const d={};for(const k of ['words','buttons','hooks','boxes']){const [is,was]=diff(a[k],b[k]);if(is.length||was.length)d[k]={is:is.slice(0,4),was:was.slice(0,4)};}
   const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);return !y||!y.box||PLACES.find(p=>p.id===x.id).tile&&x.box.join()!==y.box.join();}).map(x=>x.id);
   L.say(a.words.length>8&&a.buttons.length>1&&!Object.keys(d).length&&!size.length,T+'TC-HM28e nothing stands elsewhere than with the signs of before ('+a.words.length+' words, '+a.buttons.length+' buttons, '+a.hooks.length+' named parts, '+a.boxes.length+' painted boxes, '+a.places.filter(x=>x.box).length+' places)'+(Object.keys(d).length||size.length?': '+J({d,size}).slice(0,400):''),{d,size});
   L.say(a.names.length>1&&J(a.names)===J(b.names),T+'TC-HM28h its '+a.names.length+' buttons have the names for a screen reader they had',a.names.filter((x,i)=>x!==b.names[i]).slice(0,4));}
@@ -224,10 +224,10 @@ const COUNT={
 
 L.run(async()=>{
   if(on('node'))await node();
-  if(on('on')||on('off'))for(const geo of GEOS){const T=geo+': ',go=async(name,no)=>{const b=await launch(geo,name+'-'+geo,{});if(no)await refuse(b);await b.open();return [b,await walk(b)];};await L.serve();
+  if(on('on')||on('off'))for(const geo of GEOS){const T=geo+': ',go=async(name,no)=>{const b=await launch(geo,name+'-'+geo,{});if(no)await refuse(b);await b.open();return [b,await walk(b,null,geo)];};await L.serve();
     const [[b1,a],[b,b0]]=await Promise.all([go('on'),on('off')?go('off',1):[null,null]]);   // the two walks side by side
     for(const s of SCREENS)said(T+s+': ',geo,s,a[s]);errsOk(b1,T);await b1.close();
-    if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.places.filter(x=>x.box);L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
+    if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]),got=r.places.filter(x=>x.box);if(P.length)L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
       errsOk(b,T+'refused: ');await b.close();}}
   if(on('asked'))for(const geo of GEOS)await asked(geo);
   if(on('slow'))await slow();if(on('line'))await line();if(on('styles'))await styles();if(on('look'))await looks();
