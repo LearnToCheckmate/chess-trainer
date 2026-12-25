@@ -4019,10 +4019,11 @@ As a player using the keyboard or a screen reader, I meet only what is on the sc
 ### US-R329 One file holds the app's name, its address and who sells it
 *Added in batch 18 (#557, builder seat B3), jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23 (WB1): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and question 219, the name; he picked it on 24 Dec 2026 (question 321), with a short one for the place under the icon. The name itself stands in app-settings.json and in what is written from it. The name stood in ten places of the app and on six pages, the address in three files.*
 As the owner, I change the name, the address, the seller, the support email or the package name in one small file, build, and every place says the new one.
-- app-settings.json holds the six values. Building writes them into the app, its pages, the manifest and the functions, and a check names any file that is out of date. (TC-WB1a, TC-WB1b, TC-WB1c, TC-WB1e, TC-WB1h)
+- app-settings.json holds the values. Building writes them into the app, its pages, the manifest and the functions, and a check names any file that is out of date. (TC-WB1a, TC-WB1b, TC-WB1c, TC-WB1e, TC-WB1h)
 - A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
 - What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
-- Until there is a company the pages name the makers of the app, and no sentence says that the app is made by itself. (TC-WB1g, TC-WB1q)
+- Until the company exists the pages name the maker, by my word of 23 Dec 2026; the day it exists one value changes and every place says the company. No sentence says that the app is made by itself. (TC-WB1g, TC-WB1q)
+- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1r, TC-WB1s)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
 - The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
 - With today's values nothing on a screen is different from before.

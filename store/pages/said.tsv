@@ -1,8 +1,8 @@
 # store/pages/said.tsv - the words of each sentence on the day its proof in proof.tsv was last read (check.js accept writes it)
 # id, a mark made from the words, the day
-updated	bba52c2562	2026-12-24
+updated	22285be89e	2026-12-25
 intro	680bcd0402	2026-12-23
-who-we-are	3a3bfbf237	2026-12-23
+who-we-are	859b3399fd	2026-12-25
 short-free	7ec0a4b230	2026-12-23
 short-account	395b324e16	2026-12-23
 short-ads	9f0f0e7505	2026-12-23
@@ -156,9 +156,8 @@ cred-open	5121cd9802	2026-12-24
 cred-letters	673b5a63be	2026-12-24
 cred-licenses	8170b48814	2026-12-24
 contact	ee22768712	2026-12-23
-d-updated	bba52c2562	2026-12-24
+d-updated	22285be89e	2026-12-25
 d-intro	d14b108ed8	2026-12-23
-d-draft	1235d9ee71	2026-12-23
 d-open	dc2bba8266	2026-12-23
 d-account	167d2d5e59	2026-12-23
 d-pro	b9c0bfeaaa	2026-12-24
@@ -190,7 +189,7 @@ p-block	6ea6e5c82a	2026-12-24
 p-nearby	abb18823ee	2026-12-23
 d-ask	dc2b8ceb1f	2026-12-24
 d-more	8c0995bc80	2026-12-23
-s-updated	bba52c2562	2026-12-24
+s-updated	22285be89e	2026-12-25
 s-reach	09c612a963	2026-12-24
 s-reach-for	05783154b0	2026-12-23
 s-send-what	a2d0790835	2026-12-23

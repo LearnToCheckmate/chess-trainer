@@ -4,13 +4,13 @@ import { useState, useMemo, useRef, useEffect, useLayoutEffect, memo, useCallbac
 const BUILD_INFO = (typeof __BUILD__ !== "undefined") ? __BUILD__ : null;
 /* WB1 (batch 18; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23): THE APP'S NAME AND ADDRESS ARE IN ONE PLACE, app-settings.json at the root of the
    repository, and gates/app-settings.js writes the next line from it on every build. Never change it here, and never type the name or the address anywhere else in the app
-   (gate 516 refuses it): use APP_SET.name, and APP_SET.address, which ends in a slash. seller, email and package stay empty until Kunal gives them. */
-const APP_SET={"name":"Chess Sidekick","shortName":"Sidekick","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
+   (gate 516 refuses it): use APP_SET.name, and APP_SET.address, which ends in a slash: today's address, so every link the app hands out opens today. The next address is not in this line, on purpose. seller is empty until the company exists. */
+const APP_SET={"name":"Chess Sidekick","shortName":"Sidekick","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"help@chesssidekick.com","package":"com.chesssidekick.app"};   // app-settings.json
 const APP_FILE=APP_SET.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';   // the name as the start of a file's name
 const appNameFs=(f)=>APP_SET.name.length>14?'calc('+f+' * '+(14/APP_SET.name.length).toFixed(3)+')':f;   // Home's wide title: a name longer than 14 letters is drawn smaller, to stay on its one line
-/* #550 wording check TXT-01..04 (Kunal "Batch 10"; run-answers a43): the four legal pages still carry marked placeholders (contact email,
-   operator, governing law, numbers of days, minimum age) because those facts are not given yet. While this is true the Menu says the
-   pages are drafts rather than linking them as finished. Set it false once every [to be added: ...] in the pages is filled in. */
+/* #550 wording check TXT-01..04 (Kunal "Batch 10"; run-answers a43): two of the legal pages still carry a marked placeholder, because the fact is not given yet: the terms the state and
+   country whose laws count, the refunds page the number of days for a refund given as a courtesy. (The email and the operator are in since 25 Dec 2026.) While this is true the Menu says
+   the pages are drafts rather than linking them as finished. Set it false once every [to be added: ...] in the pages is filled in. */
 const LEGAL_DRAFT = true;
 // Telemetry relay URL (a Cloud Function that forwards reports to a GitHub repo Claude can read). Empty = autonomous send off; the in-app copy-to-clipboard still works.
 const LOG_ENDPOINT = "";

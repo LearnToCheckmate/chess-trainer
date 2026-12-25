@@ -1,5 +1,5 @@
 rules_version = '2';
-// Chess Trainer - Cloud Storage security rules.
+// Cloud Storage security rules.
 //
 // #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): the only thing the app
 // stores in Storage is the picture of the screen that goes with a feedback note, under feedback/{uid}/{file}. A signed-in player may only

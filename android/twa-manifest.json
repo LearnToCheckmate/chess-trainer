@@ -1,6 +1,6 @@
 {
-  "packageId": "com.example.app",
-  "host": "learntocheckmate.github.io",
+  "packageId": "com.chesssidekick.app",
+  "host": "chesssidekick.com",
   "name": "Chess Sidekick",
   "launcherName": "Sidekick",
   "display": "standalone",
@@ -12,9 +12,9 @@
   "navigationDividerColorDark": "#0E1626",
   "backgroundColor": "#0E1626",
   "enableNotifications": false,
-  "startUrl": "/chess-trainer/",
-  "iconUrl": "https://learntocheckmate.github.io/chess-trainer/icon-512.png",
-  "maskableIconUrl": "https://learntocheckmate.github.io/chess-trainer/icon-512.png",
+  "startUrl": "/",
+  "iconUrl": "https://chesssidekick.com/icon-512.png",
+  "maskableIconUrl": "https://chesssidekick.com/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -26,30 +26,30 @@
     {
       "name": "Play a game",
       "shortName": "Play",
-      "url": "https://learntocheckmate.github.io/chess-trainer/?open=play",
-      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/play.png"
+      "url": "https://chesssidekick.com/?open=play",
+      "chosenMonochromeIconUrl": "https://chesssidekick.com/android/shortcut-icons/play.png"
     },
     {
       "name": "Solve puzzles",
       "shortName": "Puzzles",
-      "url": "https://learntocheckmate.github.io/chess-trainer/?open=puzzles",
-      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/puzzles.png"
+      "url": "https://chesssidekick.com/?open=puzzles",
+      "chosenMonochromeIconUrl": "https://chesssidekick.com/android/shortcut-icons/puzzles.png"
     },
     {
       "name": "Review a game",
       "shortName": "Review",
-      "url": "https://learntocheckmate.github.io/chess-trainer/?open=review",
-      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/review.png"
+      "url": "https://chesssidekick.com/?open=review",
+      "chosenMonochromeIconUrl": "https://chesssidekick.com/android/shortcut-icons/review.png"
     },
     {
       "name": "Openings and endgames",
       "shortName": "Discover",
-      "url": "https://learntocheckmate.github.io/chess-trainer/?open=discover",
-      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/discover.png"
+      "url": "https://chesssidekick.com/?open=discover",
+      "chosenMonochromeIconUrl": "https://chesssidekick.com/android/shortcut-icons/discover.png"
     }
   ],
   "generatorApp": "unknown",
-  "webManifestUrl": "https://learntocheckmate.github.io/chess-trainer/manifest.webmanifest",
+  "webManifestUrl": "https://chesssidekick.com/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -58,7 +58,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://learntocheckmate.github.io/chess-trainer/",
+  "fullScopeUrl": "https://chesssidekick.com/",
   "minSdkVersion": 24,
   "orientation": "any",
   "fingerprints": [],

@@ -65,7 +65,8 @@ say(prints(m.fingerprints)&&m.signingKey&&words(m.signingKey.path,6,200)&&words(
 
 // 2. the same values as everywhere else
 const scope=whole(m.fullScopeUrl);
-say(m.host===V.domain&&m.startUrl===V.path&&m.fullScopeUrl===S.address&&m.webManifestUrl===S.address+'manifest.webmanifest'&&m.name===S.name&&m.launcherName===S.shortName&&m.packageId===(S.package||STAND_IN),
+// the address is the NEXT one: the app comes into the store after the website has moved (gates/app-settings.js, THE THREE ADDRESSES)
+say(m.host===V.nextDomain&&m.startUrl===V.nextPath&&m.fullScopeUrl===V.nextAddress&&m.webManifestUrl===V.nextAddress+'manifest.webmanifest'&&m.name===S.name&&m.launcherName===S.shortName&&m.packageId===(S.package||STAND_IN),
   'name, address and package name are the ones of app-settings.json',JSON.stringify([m.host,m.startUrl,m.name,m.launcherName,m.packageId]));
 say(m.themeColor===String(web.theme_color).toUpperCase()&&m.backgroundColor===String(web.background_color).toUpperCase()&&m.display===web.display&&m.orientation===web.orientation,'colours, display and orientation are the ones of the app\'s own manifest.webmanifest',JSON.stringify([web.theme_color,web.background_color,web.display,web.orientation]));
 say(s4.every(s=>scope&&s.url.startsWith(m.fullScopeUrl)),'every entry opens a place inside the app\'s own address',s4.map(s=>s.url).join(', '));
@@ -84,7 +85,7 @@ say(!drawn.length,'every picture is at its size and as store/icon.js draws it',d
 {const p=I.PAWN,far=Math.max(...p.map(q=>Math.max(Math.hypot(...I.inLayer(q).map(v=>v-I.LAYER/2)),Math.hypot(...I.inLayer(q,I.SHADE.x,I.SHADE.y).map(v=>v-I.LAYER/2))))),tall=I.K*0.43*(I.BOX.t-I.BOX.b);
   say(far<=33&&tall>=48,'the icon\'s pawn is 48 tall or more and inside the middle circle of 66 that no phone cuts (it is '+tall.toFixed(1)+' tall and reaches '+far.toFixed(1)+' of 33)');
   const wide=Math.max(...p.map(q=>{const [x,y]=I.in512(q);return Math.max(Math.hypot(x-256,y-256),Math.hypot(x+I.SHADE.x-256,y+I.SHADE.y-256));}));say(wide<=512*0.4,'the app\'s own icon can be cut to any shape as it is ("maskable"): its pawn reaches '+wide.toFixed(0)+' of the 205 points that are never cut');}
-{const size=I.readPng(fs.readFileSync(at('icon-512.png'))),file=(u)=>u&&String(u).startsWith(S.address)?String(u).slice(S.address.length):null;
+{const size=I.readPng(fs.readFileSync(at('icon-512.png'))),file=(u)=>u&&String(u).startsWith(V.nextAddress)?String(u).slice(V.nextAddress.length):null;
   const icons=[m.iconUrl,m.maskableIconUrl].map(file);say(icons.every(f=>f&&has(f))&&size.w>=512&&size.h>=512,'the two icon addresses are files of the app, 512 points or more',JSON.stringify([m.iconUrl,m.maskableIconUrl]));
   const pics=s4.map(s=>file(s.chosenMonochromeIconUrl||s.chosenIconUrl));say(pics.every(f=>f&&has(f)&&I.readPng(fs.readFileSync(at(f))).w>=96),'the four entries\' pictures are files here, 96 points or more',none(pics.filter(f=>!f||!has(f))));}
 
