@@ -12,7 +12,7 @@
 const COUNTS = {
   relay: "",                    // feedbackRelay: notes and errors he sent (telemetry/logReport.js would count in the same document)
   scan: "_scan",                // scanBoard: photos he sent, while players could
-  ask: "_ask",                  // askWhy: questions
+  ask: "_ask",                  // askWhy: questions. Under personOf's code since SS3, not under his ID (below)
   alerts: "_alerts",            // alerts.js: alerts sent to him
   asks: "_asks",                // alerts.js: challenges and friend requests of his that somebody was alerted to
   streak: "_streak",            // alerts.js: the day of his last evening alert
@@ -24,15 +24,31 @@ const countOf = (kind, uid) => {
   return uid + COUNTS[kind];
 };
 
+// SS3 (batch 18, the final read; gate 617 TC-AC23t, u): WHO ASKS, FOR A LIMIT THAT COSTS MONEY. Our own ID is the account's, and who deletes it and signs in again gets a new one: so a changed app had twenty
+// questions as often as it liked, and one person used up the two hundred of the whole app. Behind the sign-in stands his Google or Apple account, whose own number the service puts into every signed-in call
+// (the token's firebase.identities) and which stays the same. The count's name is a code made from that number (SHA-256), so neither the number nor our ID stands in our database, and the count is
+// gone within three days (index.js, nightly). A sign-in with neither (none is offered) counts under our ID.
+const crypto = require("crypto");
+const personOf = (auth) => {
+  const ids = (((auth && auth.token) || {}).firebase || {}).identities || {};
+  for (const by of ["google.com", "apple.com"]) {
+    const no = Array.isArray(ids[by]) ? ids[by][0] : null;
+    if (typeof no === "string" && no) return "p-" + crypto.createHash("sha256").update("day count|" + by + "|" + no).digest("hex").slice(0, 40);
+  }
+  return auth.uid;
+};
+
 // accountLeftovers. auth: who is signed in ({uid}), as Firebase has checked it. The store is index.js's:
 //   store.inUse(uid)          true while his progress is still in the account (users/{uid})
 //   store.remove(col, id)     removes one document; one that is not there is no error
 //   store.removeAll(col, id)  removes one document with everything under it
+//   store.removePast(id)      removes one count, unless it is of today
 //   store.gamesOf(uid)        [{id, d}] - every game with his ID in a seat;  store.tournamentsOf(uid)  the same of the tournaments that have him as host or in the list of players
 //   store.change(col, id, f)  in one transaction: f gets the document as it stands and answers what to write into it, or null for nothing
 // FOR HIMSELF ONLY: the ID is the caller's own. Nothing is read from what he sends, so no other account can be named.
-// ONLY ONCE HIS PROGRESS HAS LEFT THE ACCOUNT, which is the last step the app makes before it asks. Without that, anybody could set his own counts back to nothing as often as he liked, and
-// they are what limits the questions and reviews that cost money.
+// ONLY ONCE HIS PROGRESS HAS LEFT THE ACCOUNT, which is the last step the app makes before it asks. That alone does not hold a changed app: it deleted his progress, called this, and wrote it again, and
+// all his limits stood at nothing (SS3 of the final read: ten rounds, all of the day's questions). So THE COUNT OF THE DAY ITSELF STAYS; it goes by itself within three days (index.js, nightly), and the pages
+// say so.
 // Called twice it does no harm. When one removal fails the others are made all the same, and the answer is an error, so the app does not say that all is gone.
 // Stripe's own customer is not touched: delete-account.html says what Stripe keeps.
 //
@@ -62,7 +78,8 @@ async function clear(store, auth) {
   const done = await Promise.allSettled([
     store.removeAll("customers", uid),
     store.remove("ownerGrants", uid),
-    ...Object.keys(COUNTS).map((kind) => store.remove("_limits", countOf(kind, uid))),
+    ...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),
+    store.removePast(countOf("ask", personOf(auth))),
   ]);
   let out; try { out = await takeOut(store, uid); } catch (e) { out = [{status: "rejected", reason: e}]; }
   done.push(...out);
@@ -71,4 +88,4 @@ async function clear(store, auth) {
   return {ok: true};
 }
 
-module.exports = {COUNTS, countOf, clear, gameWithout};
+module.exports = {COUNTS, countOf, personOf, clear, gameWithout};

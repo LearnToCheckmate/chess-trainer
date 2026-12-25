@@ -255,9 +255,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameHere:function(id,n){ return this._gameHere ? this._gameHere(id,n) : Promise.resolve(); },
       gameAway:function(id){ return this._gameAway ? this._gameAway(id) : Promise.resolve(); },
       nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : this._late('_nearbyJoin',[geo,name]); },
-      nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : Promise.resolve(); },
+      /* SS6 (batch 18, the final read; gate 518 TC-WB3t to y): his own entry as the SERVER has it, {geo, at}, or null when he is not on the list; it rejects where nobody answers */
+      nearbyMine:function(){ return this._nearbyMine ? this._nearbyMine() : this._late('_nearbyMine',[]); },
+      nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : this._late('_nearbyLeave',[]); },   /* it waits for the files as nearbyJoin does, so that a late join is still followed by it */
       nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : this._lateWatch('_nearbyList',[geo,cb]); },
-      tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : this._late('_tourCreate',[d]); },
+      tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : this._late('_tourCreate',[d]); },   /* SS7 (batch 18, the final read): d.id and d.createdAt, where the app gives them: a second try writes the same tournament */
+      tourDrop:function(id){ return this._tourDrop ? this._tourDrop(id) : this._late('_tourDrop',[id]); },   /* his own tournament is taken back */
       tourList:function(cb){ return this._tourList ? this._tourList(cb) : this._lateWatch('_tourList',[cb]); },
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
@@ -267,7 +270,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          rest (Google wanting a fresh sign-in, a line that dropped before the last step, a second try he closed): _docGone is set by the step that removes the document and never taken
          back. Where the document is still there (nothing was deleted, or not all: no sign-in, the files not in, the confirmation closed or impossible, a step refused) the hold ends
          and the backup goes on. The error tells the app which it is (docGone), so its words say what was really removed. */
-      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(C._docGone){ try{ e.docGone=true; }catch(x){} } else C._holding=false; throw e; }); },
+      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(C._docGone){ try{ e.docGone=true; }catch(x){} } else if(!(e&&e.sent)) C._holding=false; throw e; }); },   /* SS7: sent - the removal of the document is on its way and nobody has answered: it may land when the line is back, so the hold stays */
       onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
       onDocGone:function(cb){ this._docGoneCb=cb; },   /* AC19: called the moment this device's own deletion has removed the account's document, with the account's id, so the app can mark it before anything else can happen */
       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
@@ -567,8 +570,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         return {t0:t0,t1:t1,srv:(v&&typeof v.toMillis==='function')?v.toMillis():null}; };
       // ---- Tournaments (collection "tournaments") ----
       C._tourCreate = async function(d){ const u=auth.currentUser; if(!u) throw new Error('signin');
-        const now=Date.now(); const data=Object.assign({}, d, {host:u.uid, createdAt:now, updatedAt:now, status:(d&&d.status)||'upcoming'});
+        const now=Date.now(); const data=Object.assign({createdAt:now}, d, {host:u.uid, updatedAt:now, status:(d&&d.status)||'upcoming'}); const id=data.id; delete data.id;
+        if(id){ await setDoc(doc(db,'tournaments',id), data); return id; }
         const ref=await addDoc(collection(db,'tournaments'), data); return ref.id; };
+      C._tourDrop = function(id){ return deleteDoc(doc(db,'tournaments',id)); };
       C._tourList = function(cb){ if(C._tu){try{C._tu();}catch(e){}} C._tu=onSnapshot(collection(db,'tournaments'), function(s){ const arr=[]; s.forEach(function(d){ const v=d.data(); v.id=d.id; arr.push(v); }); arr.sort(function(a,b){ return (a.startAt||0)-(b.startAt||0); }); cb(arr); }, function(){ cb([]); }); return C._tu; };
       C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ if(!s.exists()){ cb(null); return; } var v=s.data(); v.id=id; cb(v); }, function(){ cb(null); }); };
       C._tourJoin = function(id,p){ return updateDoc(doc(db,'tournaments',id), {players:arrayUnion(p), updatedAt:Date.now()}); };
@@ -951,7 +956,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._gameAway=function(id){ const u=auth.currentUser; if(!u||!id) return Promise.resolve(); try{ return deleteDoc(doc(db,'games',id,'call','here_'+u.uid)).catch(function(){}); }catch(e){ return Promise.resolve(); } };
       // ---- Play nearby (opt-in, coarse location) ----
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
-      C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
+      /* SS6 (batch 18, the final read): WHAT HE SHARED ENDS WHEN HE STOPS IT, ALSO AFTER A RESTART. The app knew only in memory that he is on the list: closed and opened again it had no Stop, and
+         others went on seeing his name and his area. So his own entry is asked of the server (never of this device's memory). And _nearbyLeave says so when the entry could not be removed; it kept
+         that to itself, and the app told him that he was gone. Of a player who never comes back our server removes it (functions/index.js, nightly). */
+      C._nearbyMine=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); const s=await (typeof getDocFromServer==='function' ? getDocFromServer : getDoc)(doc(db,'nearby',u.uid)); const d=s.exists()?s.data():null; return d?{geo:d.geo, at:d.at}:null; };
+      C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'nearby',u.uid)); };
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
       /* AO-7: the doors that leave something of his where other players see it, and the one where he pays */
       ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
@@ -971,20 +980,25 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
           let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
           if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
-        /* AO-6 of the final read: WHAT THE DELETION READS IS THE SERVER'S. On a line that drops for a moment a query is answered from the SDK's own memory, which is empty: his requests, his friendships, his
-           username and his blocks looked like none, the last steps went through when the line was back a second later, and he read that all is deleted while those stayed for good. An answer from memory fails
-           its step now (_fromMem), so nothing of the last steps is done and the app says that it could not finish. */
+        /* AO-6 and SS7 of the final read: WHAT THE DELETION READS IS THE SERVER'S. On a line that drops for a moment a query is answered from the SDK's own memory, which is empty: his requests, his friendships,
+           his username and his blocks looked like none, the last steps went through when the line was back a second later, and he read that all is deleted while those stayed for good. An answer from memory
+           fails its step now (_fromMem), so nothing of the last steps is done and the app says that it could not finish. */
         const one=async function(ref){ return _fromMem(await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref))); }, all=async function(qy){ return _fromMem(await getDocs(qy)); };
         const denied=function(e){ return !!e&&e.code==='permission-denied'; }, stop=function(c){ const e=new Error(c); e.code=c; throw e; };
+        /* SS7 (US-R326, gate 596 TC-WB12o): IT HAS AN END ON A LINE THAT HANGS. A removal there is neither done nor refused, and "Deleting your account…" stood for as long as he looked. What nobody answers in
+           twenty seconds, or what finds no line, is the last step tried, and he is told that the account is not deleted yet (late). */
+        const inTime=function(p){ let t=0; const r=Promise.race([p, new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, (typeof window!=='undefined'&&window.__ctNetLateMs)||20000); })]), end=function(){ clearTimeout(t); }; r.then(end,end); return r; };
         /* AC14, and AO-13 of the final read: NOBODY IS CHARGED FOR A DELETED ACCOUNT. The app keeps the button off while a subscription runs, by an answer that can be minutes old; it is asked once more now
            that he has confirmed, before anything is removed. No answer: nothing is deleted, and the app says so. */
-        let subs=null; try{ subs=_subsOf(await all(collection(db,'customers',uid,'subscriptions'))); }catch(e){ if(!denied(e)) stop('ct/no-answer'); }
+        let subs=null; try{ subs=_subsOf(await inTime(all(collection(db,'customers',uid,'subscriptions')))); }catch(e){ if(!denied(e)) stop('ct/no-answer'); }
         if(subs&&subs.runs) stop('ct/subscribed');
         /* AO-14 of the final read: A GAME AND A TOURNAMENT ARE SOMEBODY ELSE'S TOO, and a changed client could write one so that every write of his is refused (his entry in a tournament twice; a chat that is no
            list). The deletion then never finished, however often he tapped. A refusal there does not stop it now: left counts them, our own function takes him out with its own rights (functions/leftovers.js),
            and where that is not done the app says what is left. */
         let left=0;
-        const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
+        const fails=[]; let late=false, sent=false;
+        const step=async function(label,fn){ if(late){ fails.push(label+': not tried'); return; }
+          try{ await inTime(fn()); }catch(e){ const c=(e&&e.code)||(e&&e.message)||e; if(c==='ct/late'||c==='unavailable') late=true; fails.push(label+': '+c); } };
         let codes=[]; await step('users read', async function(){ const s=await one(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
         for(let i=0;i<codes.length;i++){ const code=String(codes[i]); await step('game '+code, async function(){
           const ref=doc(db,'games',code); let s; try{ s=await one(ref); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
@@ -1010,7 +1024,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         /* ON6: where his alerts went (the phones' addresses and the kinds each turned on). As with the usernames, a refusal before firestore.rules is
            published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
         await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
-        try{ if(typeof _alertsForget==='function') _alertsForget(); }catch(e){}
+        try{ if(!late&&typeof _alertsForget==='function') _alertsForget(); }catch(e){}
         await step('tournaments', async function(){ const sn=await all(collection(db,'tournaments')); const ps=[];
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; }), said=mine.map(function(p){ return JSON.stringify(p); }); let no=0;   /* two entries that are the same go at once */
@@ -1018,8 +1032,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
             if(one.length) ps.push(Promise.all(one).then(function(){ left+=no; })); });
           await Promise.all(ps); });
         await step('checkout_sessions', function(){ return delAll(collection(db,'customers',uid,'checkout_sessions')); });
-        if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
-        if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; throw e; }
+        if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
+        if(fails.length){ const e=new Error('partial ('+fails.slice(0,3).join('; ')+')'); e.code='partial'; e.fails=fails; e.late=late; e.sent=late&&sent; throw e; }
         /* batch 18 AC23: WHAT ONLY OUR SERVER MAY REMOVE GOES NOW: his daily counts, what the payments wrote about his subscription, a note that gave him Pro (functions/leftovers.js). It is asked
            after every step of ours, because the function removes nothing while his progress is still in the account, and before the sign-in account goes, because it answers only the player
            himself. Ten seconds at the most. Where it is not deployed, refuses or does not answer, the deletion goes on as it did without it, and serverLeft keeps the app's words true. */
@@ -1117,6 +1131,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          (sw.js keepRest: what is there is not asked for again) */
       var keepRest = function () { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage({kind: 'keep'}); }).catch(function () {}); };
       window.addEventListener('load', keepRest); window.addEventListener('online', keepRest);
+      navigator.serviceWorker.addEventListener('controllerchange', keepRest);   /* SS1 (batch 18, the final read): a new worker took over while the app is open: what it promises offline is kept in this opening, not in the next one */
     }
   </script>
 </body>

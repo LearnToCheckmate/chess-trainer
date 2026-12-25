@@ -328,13 +328,16 @@ service cloud.firestore {
 
     // ── nearby/{uid}: Play nearby (SEC-16). Your own entry only, under your own uid. Signed-in players can read entries (the client
     // asks for its own cell); the stored cell is coarse (0.1 degree, or the AREA part of a postcode only - chess.jsx nearbyArea), and
-    // the entry is removed on sign-out and account deletion. RESIDUAL: rules cannot force a reader to filter by cell; a time limit
-    // needs a Firestore TTL policy on the 'at' field, set in the console.
+    // the entry is removed by Stop, on sign-out and on account deletion. It counts for 14 days ('at', the phone's time as a number): after
+    // that the app shows it to nobody and removes its player's own, and our server removes what is left once a day (functions/index.js,
+    // nightly, once it is deployed). An entry without a time would stand for ever, so 'at' is asked for (batch 18, SS6 of the final
+    // read; every app so far writes it). RESIDUAL: rules cannot force a reader to filter by cell or by age.
     match /nearby/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && me() == uid && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'geo', 'at'])
-        && shortStr(request.resource.data.get('name', ''), 80) && shortStr(request.resource.data.get('geo', ''), 40);
+        && shortStr(request.resource.data.get('name', ''), 80) && shortStr(request.resource.data.get('geo', ''), 40)
+        && request.resource.data.get('at', null) is number;
       allow delete: if signedIn() && me() == uid;
     }
 

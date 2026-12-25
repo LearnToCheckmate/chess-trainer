@@ -3,13 +3,17 @@
  "about": "batch 18 #557 B15, SC7 (his answer A to question 292, Wed 23 Dec 2026): Ask why is answered by Claude for players who say they are 18 or older, built and not open. Gate 571 reads the function's own handler in Node with stand-ins for the two Firebase packages and for Claude (who is refused, what is sent, the three caps, the failures, the log); the pages against the app's switch; and the app at 375x761 with the page's real bridge on a stand-in for Google and the function's real handler behind the callable: the window, a second phone, the switch, the caps' words, no connection, who sees it today, signed out; and the window and the switch at four sizes.",
  "gate": "gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js",
  "checks": [
-  "TC-SC7[a-p] "
+  "TC-SC7[a-q] "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "the function",
    "match": "^TC-SC7[a-f] "
+  },
+  {
+   "name": "however it is written",
+   "match": "^TC-SC7q "
   },
   {
    "name": "the pages",
@@ -67,6 +71,14 @@
    "why": "the app sends the game as it was pasted, with both players' names, its notes and its clock times, against what the privacy page says",
    "mustFailIn": [
     "his phone"
+   ]
+  },
+  {
+   "name": "the-server-takes-out-only-what-it-knows",
+   "patch": "breaks/571-the-server-takes-out-only-what-it-knows.diff",
+   "why": "the server takes whole lines of one shape out of the game and lets the rest through, so a game pasted as one line, in curly quotes or with a remark behind a semicolon sends the players' names to Anthropic",
+   "mustFailIn": [
+    "however it is written"
    ]
   },
   {

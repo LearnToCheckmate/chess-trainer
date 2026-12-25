@@ -1,9 +1,8 @@
 diff --git a/functions/index.js b/functions/index.js
-index 956a952..5fe0a3c 100644
 --- a/functions/index.js
 +++ b/functions/index.js
-@@ -568,3 +568,3 @@ const leftStore = {
-   remove: (col, id) => _fs().collection(col).doc(id).delete(),
+@@ -576,3 +576,3 @@
+   }),
 -  removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
 +  removeAll: (col, id) => _fs().collection(col).doc(id).delete(),
-   // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field; a player of a tournament stands in a list of records, which no query reaches, so those
+ };
