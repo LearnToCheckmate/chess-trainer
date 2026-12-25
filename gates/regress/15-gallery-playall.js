@@ -299,7 +299,7 @@ const WALK_EXCUSE={
   LKT:{scroll:'Puzzles with its journey is longer than a phone and scrolls (LKT-1 1142 over at 375x761 on the card walk of 24 Dec 2026)'},
   TMN:{scroll:'Puzzles with its journey is longer than a phone and scrolls (TMN-1 1251 over at 375x761 on the card walk of 24 Dec 2026)'},
   MND:{scroll:'Puzzles with its journey is longer than a phone and scrolls (MND-1 1142 over at 375x761 on the card walk of 24 Dec 2026)'},
-  GRT:{scroll:'the two shelves are longer than a phone and scroll (GRT-2 230, GRT-6 230 over at 375x761 on the card walk of 24 Dec 2026)'}
+  GRT:{scroll:'the list of twelve games is longer than a phone and scrolls (GRT-2 230, GRT-6 230 over at 375x761 on the card walk of 24 Dec 2026, with the two titles it had then)'}
 };
 const NO_EXCUSE=(process.env.CT_G15_NO_EXCUSE||'').split(',').map(x=>x.trim()).filter(Boolean);
 const capId=(cap)=>{const m=/\s\d+\/\d+\s\u00b7\s([A-Z][A-Z0-9]*)(?:-\d+)?\s/.exec(String(cap||''));return m?m[1]:null;};   // the caption is '🎬 #553 · 3/5 · AUD · 375x679 ...'

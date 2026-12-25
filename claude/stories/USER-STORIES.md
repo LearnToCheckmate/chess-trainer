@@ -2091,6 +2091,7 @@ As a player who plays the same few openings, I learn what to do against the repl
 - A lesson I had opened before shows me the card once with my games, over the place where I left; after that the More sheet has them. It never covers a practice I come back to. (TC-LS40n, TC-LS40p)
 - With no games nothing is different. (TC-LS40q)
 - No review counts one Book move more or less because of the new lines. (TC-LS40d)
+- A mark I have earned stays when a lesson gets more lines or becomes a line of another lesson: it is still Learned or Mastered, and its row and first card say how many lines are new. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS40t, TC-LS40u, TC-LS40v, TC-LS40w)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
 As a player who has learned one opening, I find a simple, sound lesson for the replies I meet most.
@@ -4135,6 +4136,7 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
 - When my own Chess.com or Lichess account is linked and has games, or I have finished a game here, the app takes it that I know how the pieces move: Home's blue card and Next offer my first opening, also before my first lesson or puzzle. An account that I said is somebody else's says nothing of me. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
+- A course I have begun is my next lesson until it is done, by Next on Home and by Learn in the coach's plan, whatever else I have done meanwhile. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the tiles are one row, seven since Great games stands there too (US-R427). (TC-LS30, gates 108, 158, 440)
 ### US-R419 My place in First steps is the same on every phone
 *Added in batch 18 (#557, builder seat B9), jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24 (LS44): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The course kept its place and its ticks on one device (US-R358), and Sign out ended them, while the ticks in Tactics follow the account.*
@@ -4984,9 +4986,9 @@ As somebody who has used the app for a while, I open it after an update and find
 - The new version comes whole or not at all: never its page beside the old app, not when I open the app again in the same tab right after the update, and not when one of its files does not come. (TC-QA53j, TC-QA53k, TC-QA53l, TC-QA53m)
 
 ### US-R427 I find the moves of a famous game
-*Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games, six of India's first and six classics. The games themselves are US-R428.*
+*Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games. The games themselves are US-R428. One list since his word of 7:14pm ET the same day (batch 18, B42): the app is international, no text names a country for its look or its order.*
 As a player who likes famous games, I take the winner's side in one and find the moves myself.
-- Great games has a door in Discover beside Read chess notation. The page has two shelves, From India first, then Classics of the world; each row says the game's name, the players and the year, and how many moves there are to find. (TC-LS45p)
+- Great games has a door in Discover beside Read chess notation. The page is one list of twelve games by year, the oldest first, with no title over a part of it; held sideways it stands in two columns, by year down the left one and then the right. Each row says the game's name, the players and the year, and how many moves there are to find. (TC-LS45g, TC-LS45p)
 - A game opens where it gets sharp, never in the opening. The white bubble tells me who I am and what is going on, and asks: What did he play? The box under the board counts the moves and how many I found. (TC-LS45a, TC-LS45q)
 - The move that was played is right, and so is one the engine finds as good; if mine is stronger, it says so. The game goes on with the move that was played, and the moves between play by themselves, one at a time. (TC-LS45b, TC-LS45d, TC-LS45q, TC-LS45r)
 - A wrong move goes back with its true reason, and I try again. Hint says what is going on first; Show me names the move, and then it does not count as found; Next goes on without me. (TC-LS45r, TC-LS45s)
@@ -4996,9 +4998,9 @@ As a player who likes famous games, I take the winner's side in one and find the
 - The board keeps its place and its full size from the first question to the end, on my phone, on small ones, sideways and on an iPad. (TC-LS45q)
 
 ### US-R428 The great games are the ones that were played, and what is said of them is so
-*Added in batch 18 (#557, builder seat B26), jobs/great-games-six-of-indias-2026-12-24 (LS46), with the six classics of LS45: his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026: twelve games, six of India's first and six classics. The page and the screen are US-R427.*
+*Added in batch 18 (#557, builder seat B26), jobs/great-games-six-of-indias-2026-12-24 (LS46), with the six classics of LS45: his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026: twelve games. The page and the screen are US-R427.*
 As a player who learns from famous games, I can trust the game on the board and every sentence beside it.
-- From India has six games: Aronian against Anand (2013), Sultan Khan against Capablanca (1930), the last game of Ding against Gukesh (2024), Praggnanandhaa against Carlsen (2024), Humpy against Gunina (2020) and Divya against Abdinova (2024). Classics of the world has six: the Opera Game (1858), the Immortal Game (1851), the Evergreen Game (1852), Rotlewi against Rubinstein (1907), Byrne against Fischer (1956) and Kasparov against Topalov (1999). (TC-LS46a)
+- The twelve games, by year: the Immortal Game (1851), the Evergreen Game (1852), the Opera Game (1858), Rotlewi against Rubinstein (1907), Sultan Khan against Capablanca (1930), Byrne against Fischer (1956), Kasparov against Topalov (1999), Aronian against Anand (2013), Humpy against Gunina (2020), Praggnanandhaa against Carlsen, Divya against Abdinova and the last game of Ding against Gukesh (all 2024). (TC-LS46a)
 - Every score is the same, move for move, in two sources, and each game's entry names both. (TC-LS46b)
 - I find 6 to 12 of the winner's moves in each, from the point where the game gets sharp; the moves between play by themselves, never a long stretch of them. (TC-LS46c)
 - Before each move one sentence says what is going on, after it one says why the move works, in plain words, and every square and every man they name is as they say on the board I see. (TC-LS46d, TC-LS46r)

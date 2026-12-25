@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f6f4eb6..f67067d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1423,3 +1423,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+     Object.keys(co).forEach(x=>{if(!lo[x])return;const a=lo[x]||{},b=co[x]||{};const days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();
+-      out[x]={...b,...a,learned:days.length>=1||!!a.learned||!!b.learned,days,...((typeof a.bseq==='number'||typeof b.bseq==='number')?{bseq:Math.max(a.bseq||0,b.bseq||0)}:null),...lpMarks(a,b)};});
++      out[x]={...b,...a,learned:days.length>=1||!!a.learned||!!b.learned,days,...((typeof a.bseq==='number'||typeof b.bseq==='number')?{bseq:Math.max(a.bseq||0,b.bseq||0)}:null)};});
+     const s=JSON.stringify(out);return s===lv?null:s;}
