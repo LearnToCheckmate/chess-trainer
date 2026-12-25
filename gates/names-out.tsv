@@ -1,5 +1,5 @@
 # gates/names-out.tsv - THE EDITS OF ARCHIVED RECORDS IN WHICH NAMES OF OTHER PLAYERS, AND NOTHING ELSE, WERE REPLACED.
-# The repository is public. On 24 Dec 2026 the name of every person Kunal played became an invented one, the same in every file, and
+# No file here names a real player. On 24 Dec 2026 the name of every person Kunal played became an invented one, the same in every file, and
 # the number chess.com gave each of those games an invented one of the same length (jobs/names-of-other-players-leave-the-repository-
 # 2026-12-24, QA52). gates/records-gate.sh refuses any edit of an archived gate log and any rewriting of an append-only record; it
 # accepts the pairs below, after a check of its own that no number, sha, md5, verdict or count changed with them (names_judge there).
