@@ -43,6 +43,9 @@ const STORE={ct_pool:'3',ct_libmig549:'1',ct_libmig550:'1',ct_daily:{date:day(0)
 // one line of one opening is learned: the row Train your openings stands over the list of openings from then on
 const LEARNED={ct_learnprog:{'Italian Game':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'Italian Game':{learned:true,reps:1,last:Date.UTC(2026,11,1,12),due:Date.UTC(2026,11,2,12)}}};
 
+// two moves he missed, so that the drill of his mistakes can start
+const MISSED={ct_mymistakes:[['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','b2b7'],['4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','c2c7']].map(([fen,uci],i)=>({fen,uci,label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}))};
+
 /* THE LIST OF PLACES [the job's point 4: "read by a list of every place that draws one"]. id: the row of the list. k: the picture. on: the screen. at: how the place is found, in the page. tile: the picture fills a tile
    (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. px: its side on his phone, as he saw or asked for it. ink: how clear it is at least, where what it stands for is not there yet (nothing to practice, a badge not earned). not: the size at which the place has no room for a picture, as before.
    sheet: the sheet it is of. own: an svg of its own stands in the tile (the ring of a rank). */
@@ -85,7 +88,7 @@ const PLACES=[
   {id:'T3',sheet:'train',k:'spots',on:'review',tile:1,not:'se',at:'q("[data-ct=spots-tile] [data-ct=prac-pic]").children[0]'},
   {id:'T4',sheet:'train',k:'twice',on:'puzzles',at:'q("[data-ct=twice-door]").children[0]'},
   {id:'T5',sheet:'train',k:'head',on:'puzzles',at:'q("[data-ct=pz-head]").children[0]'},
-  {id:'T8',sheet:'train',k:'brilliant',on:'drill',dy:1,at:'q("[data-ct=drill-count-kind]")'},
+  {id:'T8',sheet:'train',k:'mistakes',on:'drill',dy:1,at:'q("[data-ct=drill-count-kind]")'},
   {id:'R1',sheet:'ranks',k:'rank1',on:'puzzles',at:'q("[data-w=icon]")'},
   ...[0,1,2,3,4,5,6,7].map(i=>({id:'R2'+i,sheet:'ranks',k:'rank'+i,on:'puzzles',tile:1,own:1,px:96,at:'all("[data-ct=pz-road] button")['+i+']'})),
   {id:'R3',sheet:'ranks',k:'rank1',on:'solve',dy:1,if:'all("img[data-cv^=rank]").length||/\\u265f\\ufe0f? Apprentice/.test(document.body.innerText)',at:'h(/Apprentice \\d+\\/\\d+/)'},
@@ -111,7 +114,7 @@ const PLACES=[
 // NO LARGER THAN 1.2 OF ITS OWN PIXELS, but for these four: Discover draws them 130 points wide on his phone, 390 pixels out of the 288 they have (1.36), and 246 on an iPad upright, 492 pixels (1.71). A larger cut is asked for; with it this line goes
 const BLOWN={openings:1,gambits:1,endgames:1,tactics:1};
 // what stands for the same things as the pictures and is not to be painted beside them: the signs of the places above, on each screen; nothing where a screen draws none of them
-const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}\u{1F3AF}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',openings:'\u{1F680}\u{1F3AF}',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}\u{1F440}\u{1F9E0}\u{1F331}\u265F\u265E\u265D\u265C\u265B\u{1F451}\u{1F3C6}\u2713',solve:'\u{1F525}\u{1F331}\u265F',menu:'\u{1F393}',review:'\u{1F3AF}',week:'',achv:'\u{1F9E9}\u{1F3AF}\u{1F3C6}\u{1F525}\u{1F4C5}\u{1F4DA}\u{1F9E0}\u{1F50D}\u{1F4CA}\u{1F48E}\u{1F512}',setup:'\u{1F465}\u{1F4CD}\u{1F3C6}\u{1F310}\u{1F916}',bots:'\u{1F916}',cpu:'\u{1F916}',cpunone:'\u{1F916}',cpumenu:'\u{1F465}\u{1F310}\u{1F916}',online:'\u{1F310}',drill:'\u2728',passplay:'\u{1F465}',rankup:'\u{1F331}\u265F\u265E'};
+const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}\u{1F3AF}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',openings:'\u{1F680}\u{1F3AF}',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}\u{1F440}\u{1F9E0}\u{1F331}\u265F\u265E\u265D\u265C\u265B\u{1F451}\u{1F3C6}\u2713',solve:'\u{1F525}\u{1F331}\u265F',menu:'\u{1F393}',review:'\u{1F3AF}',week:'',achv:'\u{1F9E9}\u{1F3AF}\u{1F3C6}\u{1F525}\u{1F4C5}\u{1F4DA}\u{1F9E0}\u{1F50D}\u{1F4CA}\u{1F48E}\u{1F512}',setup:'\u{1F465}\u{1F4CD}\u{1F3C6}\u{1F310}\u{1F916}',bots:'\u{1F916}',cpu:'\u{1F916}',cpunone:'\u{1F916}',cpumenu:'\u{1F465}\u{1F310}\u{1F916}',online:'\u{1F310}',drill:'\u{1F50E}',passplay:'\u{1F465}',rankup:'\u{1F331}\u265F\u265E'};
 
 // ── in the page: the screen on top, its places, its words, buttons, named parts and painted boxes ──
 const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
@@ -154,7 +157,7 @@ const GO={home:async(b)=>{await b.settle(500);},
   puzzles:async(b)=>{await b.open();await b.page.evaluate(()=>document.querySelector('[data-ct="tile-ic-puzzle"]').closest('button').click());await b.settle(900);},
   solve:async(b)=>{await b.page.evaluate(()=>document.querySelector('[data-ct="pz-train"]').click());await b.settle(1100);},
   review:async(b)=>{await b.open();await b.tile('Review');await b.settle(1100);},
-  drill:async(b)=>{await b.open();await b.tile('Review');await b.settle(800);await b.page.evaluate(()=>document.querySelector('[data-ct="bril-tile"]').click());await b.settle(1500);},
+  drill:async(b)=>{await b.page.evaluate((o)=>{for(const k in o)localStorage.setItem(k,JSON.stringify(o[k]));},MISSED);await b.open();await b.tile('Review');await b.settle(800);await b.page.evaluate(()=>document.querySelector('[data-ct="mistakes-tile"]').click());await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);},
   week:async(b)=>{await b.tapCt('prog-toggle',800);},achv:async(b)=>{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="week-badges"]');if(e)e.click();});await b.settle(900);},
   setup:async(b)=>{await b.open();await PL.states['setup'](b);await b.settle(300);},bots:async(b)=>{await PL.states['setup-bots'](b);},
   cpu:async(b)=>{await PL.states['cpu-m0'](b);await b.settle(400);},cpumenu:async(b)=>{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='Menu and settings'&&x.getBoundingClientRect().width>0);if(e)e.click();});await b.settle(600);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-opp-human"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);},
