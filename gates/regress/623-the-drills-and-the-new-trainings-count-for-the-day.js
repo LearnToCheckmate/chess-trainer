@@ -41,6 +41,9 @@
 // CONTROL-RECORD: 099cfc4b 2026-12-24 total=9 red=1 scope=env:CT_G623_PARTS=great CT_G623_GEOS=kunal761,trial:a0a826c3ac84 how=#557 HM24 (batch 18, B38), break a-game-opened-at-its-end-counts: a great game he has been through counts again each day he only opens it - red: TC-HM24h; the real code (bundle 5a99e9b3da5f, src 09cd8f710949) has none
 // CONTROL-RECORD: 099cfc4b 2026-12-24 total=7 red=2 scope=env:CT_G623_PARTS=node,trial:src-91d98e87612b how=#557 HM24 (batch 18, B38), break the-other-phones-cards-are-lost: of a drill he worked on with two phones only this phone's cards stay - red: TC-HM24a; the real code (bundle 5a99e9b3da5f, src 09cd8f710949) has none
 process.env.TZ='America/New_York';   // before anything reads a date: this process and the browser it starts
+/* IT NEVER RUNS ACROSS MIDNIGHT. Its stores are written for the day it starts on, and it takes seven minutes: started twelve seconds before midnight (25 Dec 2026) its "yesterday" was two days ago for the app, and
+   78 lines were red on a program that was right. In the last ten minutes of a day it waits for the next one. */
+{const d=new Date(),m=new Date(d);m.setHours(24,0,2,0);const left=m-d;if(left<600000){console.log('     waiting '+Math.round(left/1000)+' s for the new day to begin');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,left);}}
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const L=require('../lib'),E=require('../engine-extract.js'),PA=require('../drive/play-again.js'),FG=require('../drive/fast-games.js');
 const AL=require('../../functions/alerts.js');
