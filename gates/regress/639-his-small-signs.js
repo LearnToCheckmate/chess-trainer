@@ -16,7 +16,7 @@
 //  TC-HM31c (node) every kind of emoji the finished program holds has its picture, or stands on the list WITHOUT with the reason why it needs none.
 //  TC-HM31d (node) each sign's picture is the one his sheet names for it.
 //  TC-HM31e on every screen (must not): no character of the emoji range is painted.
-//  TC-HM31f each sign shows the picture of the sheet for its character: in, with three pixels a point (two on an iPad and a computer), as wide as 1.3 of its letters, never over 32 points and never wider than its character's room and a fifth of a letter, in the middle of the character's
+//  TC-HM31f each sign shows the picture of the sheet for its character: in, with three pixels a point (two on an iPad and a computer), as wide as 1.3 of its letters, never over 32 points and never wider than its character's room and a seventh of a letter, in the middle of the character's
 //           room, whole, the character unseen under it.
 //  TC-HM31g nothing moves: every element and every word stands where it stands with the plain characters.
 //  TC-HM31h the buttons have the names for a screen reader they had, and the pictures say nothing.
@@ -28,6 +28,16 @@
 //  TC-HM31n a text that is marked and copied has its character as before.
 //  TC-HM31z zero app errors.
 // CT_G639_ONLY=<blocks> runs some (node, off, named, line, walk, online); CT_G639_SCREENS=<names, | between them, or #from-to of the list> some screens; CT_G639_GEOS=<names> some sizes (parts of a run).
+// CONTROL-RECORD: c446992f 2026-12-24 total=14 red=4 scope=env:CT_G639_ONLY=node,walk,CT_G639_SCREENS=New game,CT_G639_GEOS=kunal761,trial:b2b0487d9372 how=the break a-sign-has-no-picture (one sign has lost its row in the table SIGNS: the camera of Scan with camera is the phone's emoji again: TC-HM31c, TC-HM31d, TC-HM31e, TC-HM31f)
+// CONTROL-RECORD: c446992f 2026-12-24 total=14 red=2 scope=env:CT_G639_ONLY=node,walk,CT_G639_SCREENS=New game,CT_G639_GEOS=kunal761,trial:91b6e86effff how=the break two-pictures-change-places (the house of every page shows the person: TC-HM31d, TC-HM31f)
+// CONTROL-RECORD: c446992f 2026-12-24 total=7 red=2 scope=env:CT_G639_ONLY=walk,CT_G639_SCREENS=New game,CT_G639_GEOS=kunal761,trial:d68e337f6b90 how=the break the-picture-stands-in-the-line (the picture takes a room of its own in the line instead of lying over the character's, so the words behind it move: TC-HM31f, TC-HM31g)
+// CONTROL-RECORD: c446992f 2026-12-24 total=7 red=2 scope=env:CT_G639_ONLY=walk,CT_G639_SCREENS=New game,CT_G639_GEOS=kunal761,trial:806ab99dfb60 how=the break the-character-shines-through (the character is painted under its picture: TC-HM31e, TC-HM31f)
+// CONTROL-RECORD: c446992f 2026-12-24 total=7 red=2 scope=env:CT_G639_ONLY=walk,CT_G639_SCREENS=New game,CT_G639_GEOS=kunal761,trial:86cba30e20f8 how=the break texts-side-by-side-fall-apart (a text with a sign is no longer one element: in a row (display:flex) the sign and its words are two things with a gap between them: TC-HM31g, TC-HM31h)
+// CONTROL-RECORD: c446992f 2026-12-24 total=12 red=2 scope=env:CT_G639_ONLY=walk,CT_G639_SCREENS=New game|the account,CT_G639_GEOS=kunal761,trial:03fce9c24434 how=the break the-pictures-grow-with-the-letters (a picture is 1.9 times as wide as its letters, with no end at 32 points: TC-HM31f)
+// CONTROL-RECORD: c446992f 2026-12-24 total=4 red=1 scope=env:CT_G639_ONLY=off,trial:f38b170d0814 how=the break a-lost-picture-leaves-a-hole (a picture that does not come is not noticed: the room stays empty: TC-HM31k)
+// CONTROL-RECORD: c446992f 2026-12-24 total=5 red=2 scope=env:CT_G639_ONLY=named,trial:a4f417ed0a78 how=the break a-sentence-shows-the-colored-bulb (a sentence that names the button Hint shows the colored bulb instead of the button's own white sign: TC-HM31i)
+// CONTROL-RECORD: c446992f 2026-12-24 total=8 red=1 scope=env:CT_G639_ONLY=online,CT_G639_SCREENS=the chat, with words,CT_G639_GEOS=kunal761,trial:7279a698602c how=the break the-chat-is-painted-over (what a player typed in the chat is drawn over with his pictures: TC-HM31j)
+// CONTROL-RECORD: c446992f 2026-12-24 total=15 red=6 scope=env:CT_G639_ONLY=node,line,trial:bdea91df7f77 how=the break the-worker-keeps-no-small-sign (the worker does not ask for the small signs, so without a connection they are not there: TC-HM31a, TC-HM31b, TC-HM31e, TC-HM31f, TC-HM31l)
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const A=require('../drive/android'),SWD=require('../drive/worker'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review'),H=require('../drive/home'),D=require('../drive/lesson'),MD=require('../drive/menu');
 const ONLY=process.env.CT_G639_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k),J=JSON.stringify,some=(l)=>l.length?l.slice(0,6).join('; '):'none';
@@ -62,7 +72,7 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100,TEXT=/[\u2654-\u265f\u2194\
     const fs=parseFloat(getComputedStyle(e).fontSize),name=e.dataset.sm,ch=c?own(c):'',why=[],px=r.width/z,file=(/url\("?([^")]+)"?\)/.exec(getComputedStyle(e).getPropertyValue('--sm'))||[])[1]||'',mine='own' in e.dataset,paint=mine?(a.maskImage&&a.maskImage!=='none'?a.maskImage:a.webkitMaskImage||''):a.backgroundImage;
     if(a.content==='none'||a.position!=='absolute'||a.display==='none')why.push('nothing is painted for it');if(!mine&&!new RegExp('icons/small-'+name+'-\\d+\\.webp$').test(file))why.push('its file is '+file.slice(0,60));if(!paint.includes(mine?'data:image/svg':file.replace(/^\.\//,'')))why.push('it paints '+(paint||'nothing').slice(0,60));if(mine&&a.backgroundColor==='rgba(0, 0, 0, 0)')why.push('it has no color');
     if(!mine){const w=o.pics[file]||0;if(!w)why.push('it is not in');else if(w<r.width*o.dpr-1)why.push(w+' pixels on '+r2(r.width)+' points');}
-    const room=cr.width/z;if(!turned&&(Math.abs(px-Math.min(1.3*fs,32,room+.2*fs))>.6||Math.abs(r.height/z-Math.min(1.3*fs,32))>.6))why.push('it is '+r2(px)+' for letters of '+r2(fs)+' and a room of '+r2(room));if(c&&ink(c)>.02)why.push('the character shines through');
+    const room=cr.width/z;if(!turned&&(Math.abs(px-Math.min(1.3*fs,32,room+.14*fs))>.6||Math.abs(r.height/z-Math.min(1.3*fs,32))>.6))why.push('it is '+r2(px)+' for letters of '+r2(fs)+' and a room of '+r2(room));if(c&&ink(c)>.02)why.push('the character shines through');
     const up=c?0:.36*fs*z,mx=(r.left+r.right-cr.left-cr.right)/2,my=(r.top+r.bottom-cr.top-cr.bottom)/2+up;
     if(!turned&&(Math.abs(mx)>.7||Math.abs(my)>.7))why.push('it stands '+r2(mx)+', '+r2(my)+' beside the middle');
     const sq=Math.min(r.width,r.height),k=sq*4/96,cy=(r.top+r.bottom)/2,R={l:r.left+k,t:cy-sq/2+k,r:r.right-k,b:cy+sq/2-k};let down=false,side=false;   // the drawing itself takes 88 of its 96; a list that scrolls brings it on the screen

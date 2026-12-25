@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index ab3e5df..3bd20c9 100644
+index d794aba..48cc523 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -45,3 +45,3 @@ function Carved({k,px,dx,dy,now,room,children}){const on=useCarved(k,now),box=ro
