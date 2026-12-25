@@ -9617,7 +9617,7 @@ function spoken(text){
   sub(/\bvs\b\.?/g,'against');sub(/\be\.g\.,?/g,'for example,');sub(/\bi\.e\.,?/g,'that is,');sub(/ ?& ?/g,' and ');sub(/([A-Za-z\u00c0-\u024f0-9]) ?\/ ?\u2026?(?=[A-Za-z\u00c0-\u024f0-9])/g,'$1 or ');
   sub(/\s+[-\u2013\u2014]\s+|\s*\u2014\s*|\s\u00b7\s/g,', ');sub(/\u2026(?=\s*$)/g,'.');sub(/\u2026/g,',');
   sub(/["\u201c\u201d\u00ab\u00bb]/g,'');sub(/(^|[\s,(])['\u2018](?=\S)/g,'$1');sub(/['\u2019](?=[\s.,;:!?]|$)/g,'');
-  sub(/\u2192/g,' to ');sub(/[\u2190-\u2bff\u3000-\u303f\ufe0f\u200d]|[\ud800-\udbff][\udc00-\udfff]/g,' ');sub(/!/g,'.');sub(/[*_~^|<>@=+#\\\u00b7\u2022\u00d7]/g,' ');sub(/\s*\n\s*/g,'. ');
+  sub(/\u2192/g,' to ');sub(/[\u2190-\u2bff\u3000-\u303f\ufe0f\u200d]|[\ud800-\udbff][\udc00-\udfff]/g,' ');sub(/!/g,'.');sub(/[\\*_~^|<>@=+#\u00b7\u2022\u00d7]/g,' ');sub(/\s*\n\s*/g,'. ');
   sub(/\s+/g,' ');sub(/ (?=[.,;:?])/g,'');sub(/([.,;:?])(?:[,;:]+)/g,'$1');sub(/[,;:]+(?=[.?])/g,'');sub(/([.?])\.+/g,'$1');sub(/^[\s.,;:]+|[\s,;:]+$/g,'');
   return s;}
 const SPOKEN_ALSO=/^(?:II|III|IV|VI|VII|ICBM|PGN|FEN|ECO|AI|TV|USA|UK|US|GM|IM|FIDE)s?$/;   /* said letter by letter */
