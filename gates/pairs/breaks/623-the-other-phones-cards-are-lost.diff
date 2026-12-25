@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1284,7 +1284,7 @@
+     const s=JSON.stringify({...n,count:a===b?Math.max(+lo.count||0,+co.count||0):+n.count||0,streak:a===b?Math.max(ns,es):(x>0&&ns>0&&es>0&&x>=d-ns)?Math.max(ns,d-(x-es)):ns});return s===lv?null:s;}
+   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
+     const ids={...(lo.ids||{}),...(co.ids||{})};for(const x in (lo.ids||{}))if(lo.ids[x]===1)ids[x]=1;const ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps; a puzzle one phone solved (1) and the other only finished with the answer shown (2) is solved */
+-    const cards={...(lo.cards||{})};for(const x in (co.cards||{}))cards[x]={...(cards[x]||{}),...co.cards[x]};   /* HM24: and the cards of a drill, so three here and two on his other phone are five */
++    const cards={...(lo.cards||{})};for(const x in (co.cards||{}))if(!cards[x])cards[x]=co.cards[x];   /* HM24: and the cards of a drill, so three here and two on his other phone are five */
+     const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null),...(Object.keys(cards).length?{cards}:null)});return s===lv?null:s;}
+   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
+   if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify(tacTicks([...lo,...co]));return s===lv?null:s;}   // AC13: every tick of both

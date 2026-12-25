@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12977,7 +12977,7 @@
+        dayFull    two phones, or a pull: what each of them had together is DAY_CARDS. Then it counts here.
+      The day is the phone's own at the moment of the answer, also in an app left open over midnight. */
+   const dayStep=(k,card)=>{const t=dstr(new Date()),d=daily3Ref.current,D=(d&&d.date===t)?d:{date:t,lesson:0,puz:0},key='drill:'+k;if(D.ids&&D.ids[key])return;
+-    if(card){const C=(D.cards||{})[k]||{};if(C[card])return;if(Object.keys(C).length+1<DAY_CARDS){const nx={...D,cards:{...(D.cards||{}),[k]:{...C,[card]:1}}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}return;}}
++    if(card){const C=(D.cards||{})[k]||{};if(Object.keys(C).length+1<DAY_CARDS){const nx={...D,cards:{...(D.cards||{}),[k]:{...C,[card+(C[card]?' '+Object.keys(C).length:'')]:1}}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}return;}}
+     bumpDaily('puz',key);};
+   const dayCard=()=>{const c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],q=drillKindRef.current,k=q==='mistake'||q==='brilliant'?q:q!=='spot'||!c?'':c.fast?'fast':'spot';if(k&&c&&c.fen)dayStep(k,c.fen+(c.uci?' '+c.uci:''));};
+   const dayFull=()=>{const d=daily3Ref.current;if(d&&d.date===dstr(new Date()))for(const k in (d.cards||{}))if(Object.keys(d.cards[k]).length>=DAY_CARDS&&!(d.ids&&d.ids['drill:'+k]))bumpDaily('puz','drill:'+k);};

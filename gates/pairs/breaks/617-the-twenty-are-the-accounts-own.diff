@@ -1,0 +1,8 @@
+diff --git a/functions/index.js b/functions/index.js
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -409,3 +409,3 @@
+     if (a.err) throw new HttpsError("invalid-argument", a.err);
+-    if (!(await underLimit(countOf("ask", personOf(req.auth)), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
++    if (!(await underLimit(countOf("ask", uid), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
+     if (!(await underLimit("all_ask", ASK_PER_DAY_ALL))) {

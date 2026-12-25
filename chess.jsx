@@ -51,8 +51,8 @@ const STORE_KIND={
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
-  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
-  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_hintdue:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum),cards:skMap(skMap(skNum)) /* HM24 */}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
   ct_firststeps:skRec({l:skNum,s:skNum,d:skList(skNum),k:skNum},['l','s']) /* LS44: it goes to the account, so a bad one must not travel */,
@@ -180,6 +180,15 @@ const onlineAt=(og)=>({n:(og.moves||[]).length,g:og.rematches||0});   // the pos
 const REMATCH_MS=5*60000;
 const onlineAsks=(og,now)=>og.rematchBy&&now-(og.updatedAt||now)<REMATCH_MS?og.rematchBy:null;   // the color that asks for another game, or null
 const onlineCounts=(og)=>(og.moves||[]).length>1;
+/* AO-10 (the final read): THE WAY BACK INTO A GAME THE APP WAS CLOSED IN. The online game lived in the page alone: opened again, Home had not a word of it while its clock ran, and one that had ended meanwhile was
+   counted in his rating only if he found it in the list, so whoever closed the app in a lost game kept his points. Once an opening, signed in, the last two games of his list are looked at (index.html
+   _gameLast): the one that runs on a clock, else an invite of his that still waits, else one that has ended and is not counted yet (done: ct_rated), all of the last week. The app listens to it again,
+   wherever he is, and what it had says the rest: his move comes with the card of PZ18, and an end is told in a line (onlineEndSay). */
+const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)&&age(g)<7*864e5),rated=(s)=>!!s&&typeof s.rating==='number';
+  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
+  return g?{id:g.id,color:me(g)}:null;};
+// an online game that ended while its board was not in front of him
+const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};
 function onlineTakeBack(C,og,me,there,again){if(!C||!C.gameBack||!og||!(og.status==='waiting'||og.result!=null&&og.rematchBy===me))return;let n=0;
   const go=()=>{Promise.resolve(C.gameBack(og.id)).then(r=>{if(r==='on')there(og.id,me);},e=>{if(e&&e.code==='unavailable'&&n++<240)setTimeout(go,again||5000);});};go();}
 // one move as the fields of the record: the move, the time of the tap, both clocks (left: his own, before the seconds a move adds), and the end where it ends the game
@@ -238,7 +247,7 @@ function onlineHand(clock,noLine){
       return mine(og)-(K.sent!=null?Math.max(0,ran(K.sent)-free(K)):0);},   // and mine goes on while my move waits here
     busy:(og)=>holds(og)&&K.sent!=null&&behind(og),   // a move of mine is on its way, and this copy of the record does not have it
     // my move goes out
-    send(C,og,push){const t=now(),was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
+    send(C,og,push){const t=push.moveAt||now()/* the one moment of the tap, which his clock was read at too */,was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
       k.at=push.moveAt=t+Math.max(0,K.ahead);K=k;
       return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
           if(K===k)K={...k,sent:null,had:a,gone:k.gone+give,left};
@@ -840,7 +849,9 @@ const ACCT_F='ct_acctfresh';
    without saying so to the account; the next pull brought that one back, which put the next one out, and so on without end, a removal of stored games each time. One rule now, for a
    ninth account followed on one phone and for two phones whose lists add up to more: the names in his own two boxes stay first, then every account he has not marked as someone else's,
    then the ones followed last (equal times: by name, so two phones choose alike). An account in the store but on no list goes before any of them. What is put out is marked as removed
-   at the time it was followed: it stays away on every phone, and following it again brings it back.
+   by the count (followed now, put out one later): it stays away on every phone, and following it again brings it back.
+   AO-11 of the final read: the mark used to say put out one after it was FOLLOWED. For an account followed more than 120 days ago, or before #550 (no time) or brought by his other phone
+   (1), that lay so far back that the same pull threw the mark away (syncMetaPrune): the account left with its games and nobody named it to him, and the two lists could stay unlike.
    who: {box: his own names, mine: ct_acctmine, asked: ct_acctasked, pend: the accounts whose question is still open on this phone}. opt: {keep: the one being stored now, list: the
    list in use}. Answers the ones that go. */
 /* batch 18 AC18 (jobs/his-own-account-stays-in-the-list-on-both-phones-2026-12-23; the final read's ACCOUNT2-5, tried in node): HIS OWN ACCOUNT LEFT THE LIST ON BOTH PHONES. The cut knew two
@@ -1106,13 +1117,16 @@ async function acctIdbWrite(puts,dels,why){
 // ── #550 SEC-16: A POSTCODE IS STORED AS ITS AREA ONLY. nearby/{uid} is readable by every signed-in player, and a full postcode
 // (a UK one names a few dozen houses) under a display name says where a person lives. A US ZIP keeps its first three digits (the
 // sectional centre), a code written with a space keeps the part before it (a UK or Canadian outward code), a code of five or more
-// characters without one loses its last three (the UK inward code), and anything shorter keeps at most four characters.
+// characters without one loses its last three (the UK inward code), and anything shorter keeps at most four characters. A code of
+// up to four digits (Switzerland, Norway, Australia; the Dutch one has two letters behind) is often one village, so of it only the
+// first two are kept (batch 18, the final read; it was stored whole).
 // ── #550 SEC-07: AN AVATAR URL WRITTEN BY ANOTHER PLAYER'S CLIENT IS ONLY LOADED WHEN IT IS A GOOGLE PROFILE PHOTO. Seats in online
 // games and tournament entries carry a client-written photo URL, and every viewer's phone fetched whatever it said - which shows the
 // viewer's IP address to any server a stranger names. Anything that is not https on googleusercontent.com renders the fallback.
 const safePhoto=(u)=>(typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(u)&&u.length<1000)?u:'';
-function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '';if(/^\d{5}(-?\d{4})?$/.test(t))return t.slice(0,3);
+function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '';if(/^\d{5}(-?\d{4})?$/.test(t))return t.slice(0,3);if(/^\d{3,4}(\s*[a-z]{2})?$/.test(t))return t.slice(0,2);
   const sp=t.split(/\s+/);if(sp.length>1)return sp[0].slice(0,4);const c=t.replace(/[^a-z0-9]/g,'');return c.length>=5?c.slice(0,c.length-3).slice(0,4):c.slice(0,4);}
+const NEARBY_MS=14*24*3600*1000;   // SS6: how long somebody stands in Play nearby after he turned it on. Older entries are shown to nobody; his own phone removes his, and of a player who never comes back the server does (functions/index.js NEARBY_DAYS)
 // ── #550 SEC-15 and SEC-13: WHAT A DEVICE FORGETS WHEN ITS PLAYER LEAVES. Signing out used to clear nothing, and the next account to
 // sign in on the same phone inherited the last player's ratings, streaks, mistakes, brilliancies, linked chess.com and Lichess
 // usernames and imported games - and the sync pull then pushed them up into the NEW account. ctDeviceWipe removes every ct_ key except
@@ -1296,10 +1310,11 @@ function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
     if(k==='ct_pasted')a=a.filter(x=>!pasteFull(b,x)||b.some(y=>pasteSyncId(y)===pasteSyncId(x)));   /* AC16: the oldest game that gave way to a newer one on a full list was not taken off by him: his other phone may have room for it */
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
+  if(k==='ct_gdepth'){const P=(t)=>{try{return JSON.parse(t||'{}')||{};}catch(e){return {};}},a=P(oldV),b=P(newV),S=m.s[k]||(m.s[k]={});Object.keys({...a,...b}).forEach(id=>{if(a[id]!==b[id])S[id]=[now,0];});}   /* AO-23: when the depth of which game was picked */
   syncMetaSave(m,raw);}
 // an explicit add or removal of one item (the followed accounts: an account leaves the list only when he removes it, not when a store
 // filters out one whose games have not arrived yet)
-function syncMark(k,id,what){if(!id)return;const m=syncMetaLoad();const S=m.s[k]||(m.s[k]={});const p=S[id]||[0,0];const now=Date.now();S[id]=what==='del'?[+p[0]||0,now]:[now,+p[1]||0];m.t[k]=now;syncMetaSave(m);}
+function syncMark(k,id,what){if(!id)return;const m=syncMetaLoad();const S=m.s[k]||(m.s[k]={});const p=S[id]||[0,0];const now=Date.now();S[id]=what==='del'?[+p[0]||0,now]:[Math.max(now,(+p[1]||0)+2),+p[1]||0];m.t[k]=now;syncMetaSave(m);}   /* followed again counts, also where the clock of the phone that put it out is ahead; not +1, which is another mark (acctBack) */
 function syncMetaMerge(a,b){const out={t:{...a.t},s:{}};Object.keys(b.t).forEach(k=>{out.t[k]=Math.max(+out.t[k]||0,+b.t[k]||0);});
   new Set([...Object.keys(a.s),...Object.keys(b.s)]).forEach(k=>{const A=a.s[k]||{},B=b.s[k]||{};const S={};
     new Set([...Object.keys(A),...Object.keys(B)]).forEach(id=>{const p=A[id]||[0,0],q=B[id]||[0,0];S[id]=[Math.max(+p[0]||0,+q[0]||0),Math.max(+p[1]||0,+q[1]||0)];});out.s[k]=S;});return out;}
@@ -1374,7 +1389,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
-    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
+    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={}),now=Date.now();go.forEach(id=>{const p=M[id]||[0,0],a=Math.max(now,+p[0]||0,+p[1]||0);M[id]=[a,a+1];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut. The mark says followed now and put out one later (AC18, AO-11) */
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
@@ -1391,7 +1406,8 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     const s=JSON.stringify({...n,count:a===b?Math.max(+lo.count||0,+co.count||0):+n.count||0,streak:a===b?Math.max(ns,es):(x>0&&ns>0&&es>0&&x>=d-ns)?Math.max(ns,d-(x-es)):ns});return s===lv?null:s;}
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
     const ids={...(lo.ids||{}),...(co.ids||{})};for(const x in (lo.ids||{}))if(lo.ids[x]===1)ids[x]=1;const ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps; a puzzle one phone solved (1) and the other only finished with the answer shown (2) is solved */
-    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null)});return s===lv?null:s;}
+    const cards={...(lo.cards||{})};for(const x in (co.cards||{}))cards[x]={...(cards[x]||{}),...co.cards[x]};   /* HM24: and the cards of a drill, so three here and two on his other phone are five */
+    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null),...(Object.keys(cards).length?{cards}:null)});return s===lv?null:s;}
   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
   if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify(tacTicks([...lo,...co]));return s===lv?null:s;}   // AC13: every tick of both
   if(k==='ct_firststeps'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const L=fsTidy(lo),C=fsTidy(co),at=ct>lt?C:L;   /* LS44: every finished lesson of both; the place of the phone he used last */
@@ -1407,8 +1423,9 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
       out[x]={...b,...a,learned:days.length>=1||!!a.learned||!!b.learned,days,...((typeof a.bseq==='number'||typeof b.bseq==='number')?{bseq:Math.max(a.bseq||0,b.bseq||0)}:null)};});
     const s=JSON.stringify(out);return s===lv?null:s;}
   /* AC15: lesson by lesson the later practice stands, and account by account the later answer. The record changed last won for every lesson both phones had, so one lesson practised here today
-     went back to where it was on the other phone when that one practised another */
-  if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v)=>k==='ct_train'?+(v&&v.last)||0:+v||0,a=at(lo[x]),b=at(co[x]);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
+     went back to where it was on the other phone when that one practised another. AO-23 of the final read: and game by game the later pick of a review depth, by its own mark (syncStamp): a pick
+     made here took every pick of his other phone away, there and in the account */
+  if((k==='ct_acctasked'||k==='ct_train'||k==='ct_gdepth')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v,m)=>k==='ct_train'?+(v&&v.last)||0:k==='ct_gdepth'?+((m.s[k]||{})[x]||[])[0]||0:+v||0,a=at(lo[x],lm),b=at(co[x],cm);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
     const s=JSON.stringify(o);return s===lv?null:s;}
   if(k==='ct_run3'&&lo&&co){const s=JSON.stringify(runBestOf(lo,co));return s===lv?null:s;}   // PZ25: the higher of the two, whichever phone made it and whenever it was sent
   if(lt||ct)return ct>lt?cv:null;   // the newer change wins, whatever its length
@@ -1424,6 +1441,9 @@ const gsReal=(r)=>!!r&&r.src!=='est';
 const gsJoin=(here,there)=>{const o={...there,...here};let ch=Object.keys(o).length>Object.keys(here).length;
   Object.keys(there).forEach(k=>{const h=here[k],t=there[k];if(h&&!gsReal(h)&&gsReal(t)&&!(h.sd&&t.sd&&h.sd!==t.sd)){o[k]=t;ch=true;}});return ch?o:here;};
 const gsTold=(here,there)=>{const o={};[there,here].forEach(m=>Object.keys(m).forEach(k=>{if(gsReal(m[k]))o[k]=m[k];}));return o;};
+/* was a backup refused because it is too large? AO-21 of the final read: only what the refusal says of a size tells it. Its code does not: 'resource-exhausted' is Firestore's word for a day's quota used
+   up as well, and he read "Your progress is too large to back up to your account" and the backup was not tried again. A quota goes the way of every failed backup now (syncLate). */
+const syncTooBig=(err)=>{try{return /too large|exceeds the (maximum|limit)|maximum allowed size|longer than \d+ bytes|1048576/i.test(String((err&&err.message)||err||''));}catch(e){return false;}};
 // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
 const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
 /* WB4 (batch 18, B12; story US-R327; jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23): MOVING TO A NEW ADDRESS KEEPS WHAT HE HAS SAVED. A browser keeps what a site
@@ -1472,16 +1492,17 @@ const MOVE_JOIN={
     const o={...a,solved:{...b.solved,...a.solved},streak:N(s.streak),streakAt:N(s.streakAt),best:Math.max(N(a.best),N(b.best)),xp:Math.max(N(a.xp),N(b.xp)),onlineIds:{...b.onlineIds,...a.onlineIds}};o.online=Math.max(N(a.online),N(b.online),Object.keys(o.onlineIds).length);
     return JSON.stringify(o);}};
 // a setting or a mark that has no change time: the look and the switches of this device, and what it has shown once
-const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname|hintprefs)$/.test(k);
+const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname|hintprefs|hintdue)$/.test(k);
 /* here and b: {keys:{name:text},games:{account:rows}}, this address and what arrived; first: nothing was handed over to this address before. Answers what to write here: puts (texts),
    games and dels (imported games); or other:1, where the progress here and the one that arrived belong to two accounts. Pure. */
 function moveJoin(here,b,first){
   const H=here.keys,T=b.keys,puts={},games={};if(H.ct_owner&&T.ct_owner&&H.ct_owner!==T.ct_owner)return {other:1};
-  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),get=(k)=>puts[k]!==undefined?puts[k]:H[k];
+  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(H.ct_coachtier,T.ct_coachtier)},get=(k)=>puts[k]!==undefined?puts[k]:H[k];   // both: what the account's pull tells the merge too, so a coach plan comes with its own openings (AC15; AO-22 of the final read)
   Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||k==='ct_acctout'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;
-    const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm);
+    const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm,both);
     if(r!=null&&r!==h)puts[k]=r;});
   if(puts.ct_lastlesson!==undefined&&T.ct_lastlessonname)puts.ct_lastlessonname=T.ct_lastlessonname;else if(H.ct_lastlessonname!=null)delete puts.ct_lastlessonname;   // the lesson's name goes with its number
+  if(puts.ct_hintprefs===undefined)delete puts.ct_hintdue;   // AO-19: which hint choices the account lacks goes with the choices
   const list=(t)=>{const a=moveObj(t);return Array.isArray(a)?a:null;},ta=T.ct_accts==null?null:storeFit('ct_accts',T.ct_accts);
   /* the followed accounts of both addresses, never more than the app keeps (AC12, rule 3). Who stays is the cut's own question, so it is told what the account's pull tells it (acctWho):
      his names, his answers and the questions still open, as they stand after the join (AC18: an account he said is his is not put out before one he was not asked about) */
@@ -1860,9 +1881,12 @@ const START_FEN_PLACEMENT='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
    review's own PGN and stripped from every PGN string a player sees or takes away - the paste box and Copy PGN - so no other tool is handed it. */
 function pgnPublic(pgn){return String(pgn||'').replace(/^[ \t]*\[(?:CTEnded|CTCoach) "[^"\n]*"\][ \t]*\r?\n?/gm,'');}
 /* SC7 (batch 18, #557): THE GAME AS ASK WHY SENDS IT: its moves, opening, result and kind of clock. The two players' names, the site, the dates, the ratings, the clock times and every note in it stay
-   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both. */
-function pgnForAsk(pgn){return String(pgn||'').replace(/\r/g,'').replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm,(line,tag)=>/^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/.test(tag)?line:'')
-  .replace(/\{[^}]*\}/g,' ').replace(/[ \t]{2,}/g,' ').replace(/ +$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
+   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both.
+   SS2 (batch 18, the final read; TC-SC7q): IT IS WRITTEN ANEW FROM WHAT THE REVIEW READ, never cut out of the text he pasted. That text comes in many shapes, and the names went along in five of them. The
+   opening is the app's own name for it, not the text's. */
+const ASK_TAGS={Result:/^(1-0|0-1|1\/2-1\/2|\*)$/,ECO:/^[A-E]\d\d$/,FEN:/^[1-8pnbrqkPNBRQK/]+ [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( \d+ \d+)?$/,SetUp:/^[01]$/,TimeControl:/^[\d+/*:=-]{1,20}$/};
+function pgnForAsk(rv){const h=(rv&&rv.headers)||{},pl=(rv&&rv.plies)||[],v=(k)=>String(h[k]==null?'':h[k]).trim(),op=openingAt((rv&&rv.openingName)||null,pl.length),t=Object.keys(ASK_TAGS).filter(k=>ASK_TAGS[k].test(v(k))).map(k=>'['+k+' "'+v(k)+'"]').concat(op&&op.name?['[Opening "'+String(op.name).replace(/["\]\\]/g,'')+'"]']:[]);
+  return (t.join('\n')+'\n\n'+pl.map((p,i)=>(revMover(rv,i)==='w'?revNo(rv,i)+'. ':i===0?revNo(rv,i)+'... ':'')+p.san).concat(ASK_TAGS.Result.test(v('Result'))?[v('Result')]:[]).join(' ')).trim();}
 /* batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03 (US-R164):
    COACH MODE IS A GAME AGAINST THE APP'S OWN COMPUTER AND NOTHING ELSE. A note rides in the game's PGN as an ordinary {comment} after its
    move, so it leaves with Copy PGN like any annotation; what was ASKED FOR (a hint, a takeback, the engine's view) rides in the app-private
@@ -6120,7 +6144,8 @@ const REVIEW_ENGINE_WAIT=1200;
    (the #375 rule: a review is a function of the game, never of the clock). Quick is the depth every review has used since #375 (16), so
    every stored review and every cached evaluation is a Quick one and stays valid; each level above searches `dx` plies further.
    `about` is the time printed in the depth menu for a game of about 35 moves; the measured times are in the gate's header
-   (gates/regress/173-review-depth-game-card.js). ct_gdepth holds the picked level per game (gkey -> 1..3; Quick is the absence of a row). */
+   (gates/regress/173-review-depth-game-card.js). ct_gdepth holds the picked level per game (gkey -> 1..3; Quick is no row, or 0 where
+   another level was picked before). */
 const REV_DEPTHS=[{name:'Quick',dx:0,about:'about 20 s'},{name:'Deep',dx:2,about:'about 1 min'},{name:'Deeper',dx:4,about:'about 3 min'},{name:'Deepest',dx:6,about:'about 8 min'}];
 const revLevel=(v)=>{const n=Math.round(Number(v));return (n>=0&&n<REV_DEPTHS.length)?n:0;};
 /* #553 (part 4 of that job): the evaluation cache key of one level - Quick is the base key (unchanged since #343), a deeper level carries its
@@ -6915,11 +6940,11 @@ function pgnSans(pgn,max){
    keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
 function gamesRow(g,k,side,res,openings){return {k,side,res,at:+(g&&g.date)||0,sans:pgnSans(g&&g.pgn,40),get op(){const l=gameLesson(this,openings);return l?l.name:null;}};}
 /* ANOTHER GAME THAN CHESS IS NO GAME OF HIS HERE (the final read, 24 Dec 2026): twelve lost games of King of the Hill made a trouble spot in the Italian. Lichess names the kind in the text of every game
-   ([Variant "Standard"] is chess); of Chess.com's the event's name says it, or how the game was lost, and from now on what the site itself calls it (rules, fetchChessCom). A game from a set-up position
-   has a [FEN] and is left out by that (myRow). */
-const gamesChess=(g)=>{const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if((g&&g.rules&&g.rules!=='chess')||/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
+   ([Variant "Standard"] is chess); of Chess.com's the site itself says what a game is (rules), and that stands above everything: a club's match called Friends of Chess960 is chess. Where a stored game has no
+   such word, the event's name says it, or how the game was lost. A game from a set-up position has a [FEN] and is left out by that (hisGame). */
+const gamesChess=(g)=>{if(g&&g.rules)return g.rules==='chess';const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if(/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
   return kind?/^(standard|chess|normal)$/i.test(kind):!/\[\s*Event\s+"[^"]*(king of the hill|(three|3)[ -]?check|crazyhouse|bughouse|antichess|chess ?960)/i.test(t);};
-const ccKind=(g)=>g&&g.rules&&g.rules!=='chess'?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess
+const ccKind=(g)=>g&&g.rules&&(g.rules!=='chess'||!gamesChess({pgn:g.pgn}))?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess, or where its text alone would say that it is not
 const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
 const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
@@ -6976,7 +7001,8 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
    Stonewall, the Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. In a game where his
    c-pawn or his e-pawn had come to the fourth row before that it is none of them: a Queen's Gambit whose pawn was taken is no Colle, a Scandinavian with Bf4 no London. Every other game is
    called by the lessons whose name-giving position (OPEN_AT) it stood in, in any order of moves: the furthest of those that teach HIS side, and where there is none the furthest of the
-   other side's. So the Sicilian he plays stays his Sicilian when White answers 2.c3, and the lesson the name leads to is one for the side he has, wherever there is one. A trap goes under
+   other side's. So the Sicilian he plays stays his Sicilian when White answers 2.c3, and the lesson the name leads to is one for the side he has, wherever there is one: where the lessons have one against
+   the other side's opening (LESSON_FOE: Against the French, for his games with White) the game goes under that. (Until 24 Dec 2026 it was a French Defense, and a tap led to the lesson that plays Black.) A trap goes under
    its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game that no lesson knows has no name here; Your trouble spots call it by its first two moves (spotOpening). */
 const SPOT_MIN=6;       // a spot needs six games or more
 const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
@@ -6995,10 +7021,15 @@ function spotLessons(openings){const O=openingLessons(openings);let T=SPOT_LESSO
     const d4=w&&/^1\. d4/.test(o.cat||''),men=d4||(w&&/^Flank/.test(o.cat||''))?(SPOT_MEN[o.name]||Object.keys(L.own[Math.ceil(at/2)-1]).filter(m=>!spotAtHome(m))):null;
     T.push({name:o.name,fam:o.name.replace(/: [^:]*Trap$/,''),side:w?'w':'b',at,pos:L.all[at-1],men,sys:d4&&men.indexOf('Pc4')<0});}
   SPOT_LESSONS.set(O,T);return T;}
+/* the lessons for the side that MEETS an opening, and the place where a game meets it. They are not among the openings (CTLESSONS.MORE), so they stand here by name: with White the position after two half-moves,
+   in which each of these four lessons begins; with Black White's London by his men, whatever the order: the pawn on d4 and the bishop on f4, before a pawn has come to c4 or e4 (the fourth row of the board) */
+const LESSON_FOE=[['Against the Caro-Kann','w',2,['e4','c6']],['Against the Scandinavian','w',2,['e4','d5']],['Against the French','w',2,['e4','e6']],['Against the Pirc','w',2,['e4','d6']],
+  ['Against the London','b',3,(L)=>{for(const p of L.all){const r=p.split('/')[4].replace(/\d/g,d=>'.'.repeat(+d));if(r[2]==='P'||r[4]==='P')return false;if(r[3]==='P'&&r[5]==='B')return true;}return false;}]].map(([name,side,at,met])=>({name,fam:name,side,at,men:null,sys:false,met}));
+const lessonFoe=(r)=>{const L=gamesLook(r);return LESSON_FOE.find(l=>l.side===r.side&&(typeof l.met==='function'?l.met(L):L.all.indexOf(l.pos||(l.pos=gamesLook({k:'lesson:'+l.name,side:l.side,sans:l.met}).all[l.at-1]))>=0))||null;};
 function gameLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.l;const L=gamesLook(r);
   const byMen=(sys)=>{let x=null;const four=sys?L.own.findIndex(S=>S.Pe4||S.Pc4):-1;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m]));if(i>=0&&(four<0||i<four)&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
   const far=(his)=>{let x=null;for(const l of T)if((l.side===r.side)===his&&(!x||l.at>x.at)&&L.all.indexOf(l.pos)>=0)x=l;return x;};
-  let l=(r.side==='w'&&byMen(true))||far(true)||far(false)||(r.side==='w'&&byMen(false))||null;
+  let l=(r.side==='w'&&byMen(true))||far(true)||(T.length>0&&lessonFoe(r))||far(false)||(r.side==='w'&&byMen(false))||null;
   l=l&&l.fam!==l.name&&T.find(x=>x.name===l.fam)||l;SPOT_OPEN.set(r,{T,l});return l;}   // a trap is played inside its opening, where the opening is a lesson too
 const spotOpening=(r,openings)=>{const l=gameLesson(r,openings);return l?l.fam:r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;};
 /* a move that made the game his opening is his choice and no slip, whatever the engine would rather play there: 3...f5 when the opening is the Rousseau, e3 when it is the Colle (3.Bf4
@@ -7008,7 +7039,7 @@ const spotOwn=(r,i,openings)=>{const l=gameLesson(r,openings);if(!l)return false
    GAMES. "You have reached this 40 times: 21 won, 4 drawn, 15 lost. You lose most when Black plays an early ...g6: 8 of 10."
    REACHED: he had the side the lesson teaches, and the game goes under this lesson (gameLesson, above: in any order of moves, the set-ups by where his men stand), so the card, Your
    trouble spots and the Train page's list count the same games (DR17). A game that went on into a deeper lesson for his side is one of that lesson's: an Evans Gambit is not one of the
-   Italian Game's. A few lessons stand for a place that is no name of a game (LESSON_MET: the Rosen Trap's 2...Bc5 inside the Englund, the ones against one opening each); theirs are the
+   Italian Game's. Two lessons stand for a place that is no name of a game (LESSON_MET: the Rosen Trap's 2...Bc5 inside the Englund, and the four move mate); theirs are the
    games that stood there. A lesson with no such place (an endgame, a line deep inside another opening) has no box.
    THE ANSWER of lessonGames is null under LESSON_FEW games; else what gamesAsk says of them (n, w, d, l, keys) and worst, the reply he loses to, or null. It is found as a trouble spot
    is: one of the other side's first five moves, in SPOT_MIN games or more, more than half of them lost and SPOT_UNDER in 100 more than he loses in all his games of this opening; of
@@ -7016,11 +7047,10 @@ const spotOwn=(r,i,openings)=>{const l=gameLesson(r,openings);if(!l)return false
    the piece move that goes with it (...g6 and ...Bg7) the pawn move, where it is nearly as strong. lessonGamesSay writes the two sentences and nothing else does. */
 const LESSON_FEW=5;
 const LESSON_WAIT=200;   // milliseconds a lesson may wait, as it opens, for the games that are not played out yet
-const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Against the Caro-Kann":2,"Against the Scandinavian":2,"Against the French":2,"Against the Pirc":2,"Stop the four move mate":3,   // half-moves of the lesson's own line
-  "Against the London":(L)=>L.all.some(p=>{const r=p.split('/')[4].replace(/\d/g,d=>'.'.repeat(+d));return r[3]==='P'&&r[5]==='B'&&r[2]!=='P'&&r[4]!=='P';})};   // White's London by his men, whatever the order: the pawn on d4 and the bishop on f4, and no pawn on c4 or e4 beside them (the fourth row of the board)
-const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.name]||OPEN_AT[op.name])||null;
-function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
-  if(!LESSON_MET[op.name])return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
+const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Stop the four move mate":3};   // half-moves of the lesson's own line
+const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.name]||OPEN_AT[op.name]||LESSON_FOE.some(l=>l.name===op.name))||null;
+function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;
+  if(!LESSON_MET[op.name])return spotLessons(openings).concat(LESSON_FOE).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
   const at=gamesLook({k:'lesson:'+op.name,side,sans:op.line.slice(0,k)}).all[k-1];return at?r=>r.side===side&&gamesLook(r).all.indexOf(at)>=0:null;}
 const lessonRows=(openings)=>openingLessons(openings).filter(o=>OPEN_AT[o.name]).map(o=>({k:'lesson:'+o.name,side:o.side==='b'?'b':'w',sans:(o.line||[]).slice(0,OPEN_AT[o.name])}));   // the openings as rows, the way spotLessons plays them out, so that a page can have that done with his games, a few milliseconds at a time
 function lessonGames(op,rows,openings){const met=lessonMet(op,openings);if(!met)return null;const hit=(rows||[]).filter(r=>r&&met(r));if(hit.length<LESSON_FEW)return null;
@@ -7041,14 +7071,17 @@ function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({gam
   return {n,byBucket:B,openings:Object.values(O).map(o=>({...o,score:(o.win+0.5*o.draw)/o.games})).sort((a,b)=>b.games-a.games)};}
 /* YOUR WEAK SPOT, the line over that list (24 Dec 2026, the orchestrator's reading of DR17 over his games: it named an opening of three games while Trouble spots put one of many games first).
    It is the first of his trouble spots now, by its name there and with its own figure, so the two pages say one thing; where he has none, the opening he scores lowest in over WEAK_FEW games
-   or more; where there is none either, null. spots: spotFind's, in its order; op: the opening whose lesson a tap leads to. */
+   or more, if that is under what he usually scores with that colour (usualScore: 'Your weak spot, 77% over 30 games' stood over the one opening he plays with White); where there is none either,
+   null. spots: spotFind's, in its order; op: the opening whose lesson a tap leads to. weakGroup: the same of his games by their first move ('w|e4'), for a player whose openings no lesson knows; ks: the groups the page has. */
 const WEAK_FEW=5;
-const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW).sort((a,b)=>a.score-b.score)[0];
+const usualScore=(P,side)=>{const o={g:0,s:0};for(const k of Object.keys((P&&P.byBucket)||{}))if(k[0]===side){const b=P.byBucket[k];o.g+=b.games;o.s+=b.win+0.5*b.draw;}return o.g?o.s/o.g:0;};
+const weakGroup=(P,ks)=>Object.keys((P&&P.byBucket)||{}).filter(k=>!ks||ks.includes(k)).map(k=>{const b=P.byBucket[k];return {k,side:k[0],games:b.games,score:(b.win+0.5*b.draw)/b.games};}).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0]||null;
+const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0];
   return s?{name:s.name,op:s.op,score:s.score/100,games:s.n}:o?{name:o.name,op:o.name,score:o.score,games:o.games}:null;};
 const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
 const spotMid=(v)=>{const a=v.filter(x=>typeof x==='number').sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};   // the middle one: half are above it and half below
 const spotTakes=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<16&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)a.push(x[1]);}return a;};   // the squares the other side took on in its first eight moves, in order
-const SPOT_SHORT={'Ruy L\u00f3pez (Spanish)':'Spanish','Wing Gambit (Sicilian)':'Wing Gambit','Petroff (Russian) Defense':'Petroff','French: Tarrasch (3.Nd2)':'French Tarrasch','Sicilian: Alapin (2.c3)':'Sicilian Alapin'};
+const SPOT_SHORT={'Against the French':'French','Against the Caro-Kann':'Caro-Kann','Against the Scandinavian':'Scandinavian','Against the Pirc':'Pirc','Against the London':'London'/* 'French against Bb4', with White beside it */,'Ruy L\u00f3pez (Spanish)':'Spanish','Wing Gambit (Sicilian)':'Wing Gambit','Petroff (Russian) Defense':'Petroff','French: Tarrasch (3.Nd2)':'French Tarrasch','Sicilian: Alapin (2.c3)':'Sicilian Alapin'};
 const spotShort=(name)=>SPOT_SHORT[name]||(/^(Bishop's|Center|Modern) /.test(name||'')?name:String(name||'').replace(/ (System|Opening|Game|Defense|Attack)$/,''));   // 'Colle System' is 'Colle' in a spot's name; three would say nothing without their last word
 const spotPawn=(m)=>/^[a-h]/.test(m||'');
 /* a spot's name, by rule: 'Colle against g6'; where the move takes, 'Englund Gambit: takes e5'; two captures, 'Spanish: takes c6, then e5'; for a move or a position that nearly all games
@@ -8216,6 +8249,7 @@ const LOOK_FROM=6;       // the first three moves of a game are never asked abou
 const LOOK_GAME=2;       // of the fine moves of a game so many of each kind are kept, and no more than so many looks of a round come from one game
 const LOOK_KEEP=200;     // no order of answers comes again within so many rounds
 const LOOK_WAIT=3000;    // milliseconds a tap waits at the most while his games are read for the round it opens
+const DAY_CARDS=5;       // HM24: so many cards of a drill are one of the day's three
 const LOOK_BUB=112;      // the bubble is as tall as this where it has the room, whatever it says
 const lookV=(t)=>SEEVAL[t]||0;
 const lookGot=(g,m)=>g.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(g.turn)}:null);
@@ -8275,13 +8309,13 @@ function lookRead(x){try{const g0=fromFEN(spotFen(x.fen)),mv=uciToMove(g0,x.mv);
 const lookHead=(x,right)=>x.k==='they'?(x.ok?(right?'It is fine. Right.':'It is fine. You said slip.'):(right?'A slip. Right.':'It is a slip. You said fine.')):(x.ok?(right?'Safe. Right.':'It is safe. You said not safe.'):(right?'Not safe. Right.':'It is not safe. You said safe.'));
 /* THE ROUNDS. P: the looks there are, in the order they are wanted, his own before the ready ones; an id, the kind, ok, and gid, the game it is from. W, what is kept of him: {n, ord, back, seen}: how many
    rounds, the orders of answers they had, the looks he missed, and for each look the round it was last in. lookDeal answers the ten of the next round.
-   THE RULE: A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, AND A READY ONE TAKES ONLY A PLACE THAT IS LEFT. The other rules: the ones he missed come first, all of them; four to six
+   THE RULE: A ROUND HOLDS AS MANY LOOKS OUT OF HIS OWN GAMES AS THE OTHER RULES ALLOW, AND A READY ONE TAKES ONLY A PLACE THAT IS LEFT. The other rules: the ones he missed come first, as many as a round holds; four to six
      fine ones, and of these numbers the one that has room for the most of his own; the ones he has not seen before the ones he has, the longest ago first; no more than LOOK_GAME from one game while there are
      others; both kinds; and an order of answers that no round of the last LOOK_KEEP had. Which kind comes next is asked last (until 24 Dec 2026 before whose game a look
      is from, which gave a place of his to a ready one). rnd: a number from 0 to 1, as Math.random gives it. */
 const lookOrd=(R)=>R.map(x=>x.ok?1:0).join('');
 function lookDeal(P,W,rnd){const by=new Map(P.map(x=>[x.id,x])),back=[],ok=(R,f)=>R.filter(x=>!!x.ok===f).length,own=(R)=>R.filter(x=>x.gid).length,any=(n)=>Math.min(n-1,Math.floor(rnd()*n)),most=LOOK_N-LOOK_FEW,A=P.map((x,i)=>({x,i,s:W.seen[x.id]||0})).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
-  for(const id of W.back){const x=by.get(id);if(x&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}
+  for(const id of W.back){const x=by.get(id);if(x&&back.length<LOOK_N&&!back.includes(x)&&ok(back,!!x.ok)<most)back.push(x);}   // of more than a round holds the others wait for the next one (more than ten threw here, and the door did nothing any more)
   const few=(R,z)=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME;
   const fill=(fine,turn)=>{const R=back.slice();
     for(const f of turn)while(ok(R,f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>few(R,z)),F=one.length?one:free;if(!F.length)break;
@@ -13066,7 +13100,7 @@ function AppMain(){
   const [libQ,setLibQ]=useState('');   // #550 item (77): the Openings/Gambits/Endgames filter box (orchestratorRuling_2026_11_07); cleared whenever the group changes
   useEffect(()=>{setLibQ('');},[learnGroup]);
   const _libRows=()=>libGroups(learnGroup,op=>libHit(op,libQ)||!!libOld(op,libQ),op=>libGuest(op,libQ,learnGroup));   // LS42: the sections of the list with what the filter box leaves of them
-  const [discRowH,setDiscRowH]=useState(0);const discGridRef=useRef(null);const discNoteRef=useRef(null);   // #548 item (135): the Discover tiles' row height, measured so the four tiles fill the screen
+  const [discRowH,setDiscRowH]=useState(0),[discRest,setDiscRest]=useState(0);const discGridRef=useRef(null);const discNoteRef=useRef(null);   // #548 item (135): the Discover tiles' row height, measured so the four tiles fill the screen
   const [trainerDemo,setTrainerDemo]=useState(false);
   useEffect(()=>{if(learnGroup!=='tactics')setTrainerDemo(false);},[learnGroup]);
   const skEff=(SKINS[skin]&&SKINS[skin].pro&&!isPro)?CLASSIC_IDX:skin;
@@ -13188,8 +13222,7 @@ function AppMain(){
   const coachHis=Math.max(0,coachFree-coachBeforeRef.current),coachUsed=ownerHere()?coachHis:coachFree;
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
-  const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_firststeps' /* LS44 */,'ct_spotwork' /* DR13 */,'ct_greatgames' /* LS45 */,'ct_pzshown','ct_run3' /* PZ25 */,'ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted','ct_chatok'];   /* batch 18 ON8: when he agreed to the chat's rules, so they come up once for the account and not again on another phone */   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_firststeps' /* LS44 */,'ct_spotwork' /* DR13 */,'ct_greatgames' /* LS45 */,'ct_pzshown','ct_run3' /* PZ25 */,'ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted','ct_chatok'];   /* batch 18 ON8: when he agreed to the chat's rules, so they come up once for the account and not again on another phone */   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (AO-23: game by game, the later pick) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -13227,7 +13260,13 @@ function AppMain(){
      everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
   const syncSeqRef=useRef({n:0,sent:-1,done:null});
   const pasteAcctRef=useRef(null);   /* AC16: his pasted and played games as the account was read to have them: the text, or null */
-  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n&&h.sent>=h.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
+  /* batch 18 AC17, AO-5 of the final read (rule 10): A BACKUP IS TAKEN AT ONCE OR REFUSED. One that was on its way when the line went waited in the page and was sent the next morning, over what his other
+     device had put into the account since. Now the page asks the server (index.html, send): it refuses where there is no line, and where the account is not the one this backup was put together with
+     (syncBaseRef: the account as the pull read it), 'ct/stale'. The second is read and put together again at once. The first is tried again by itself, for nothing else brings it up: after 20 seconds,
+     then 40, up to 5 minutes (syncLate; rule 8 counts these too), at once when the connection comes back, and with his next change or his coming back to the app. It is said once, not at every try. */
+  const syncBaseRef=useRef(null),syncLateRef=useRef({n:0,t:0,stale:0});
+  const syncLate=()=>{const late=syncLateRef.current,a=syncAloneRef.current;clearTimeout(late.t);late.t=setTimeout(()=>{if(!syncDirtyRef.current||!syncPulledRef.current||acctHoldRef.current)return;if(a.n>=SYNC_ALONE_MAX){a.owed=true;return;}a.n++;syncDirtyRef.current=false;syncTake();},20000*Math.pow(2,Math.min(4,late.n++)));};
+  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||(q.sent>=q.n&&!Object.keys(hintOut()).length /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={},at0=syncMetaLoad().t;SYNC_KEYS.forEach(k=>{try{const own=!(over&&over[k]!==undefined),v=own?syncGet(k):over[k] /* AC17: what a full store refused goes up from beside it */;if(own&&SYNC_LOOK.indexOf(k)>=0&&leftHere(k,v,at0[k]))return;   /* AC20: the last player's, left on this phone: not this one's to send */if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;prog.ct_lastlesson557=prog.ct_lastlesson;}   /* #550 a13, LS42: every stamp names the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
@@ -13238,10 +13277,15 @@ function AppMain(){
       if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,over&&over.ct_pasted!==undefined?null:evalCacheAll());/* after a pull the reviews are beside the rows already */if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
-        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(pzOwes())Promise.resolve(C.save({pz:pzSend()})).catch(()=>{pzAcctRef.current=null;});/* AO-5: his puzzles are not part of what is too large */if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
       if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
-      const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
-      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+      const lk=done?lookForSyncRef.current():null,late=syncLateRef.current;   /* AC13: the last backup before a sign-out takes his puzzles along, and, AC20, the colours, the style and the hint choices; AO-5: every other takes the puzzles along when the account lacks some */
+      Promise.resolve(C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),...lk},syncBaseRef.current))
+        .then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);clearTimeout(late.t);late.n=late.stale=0;if(lk)hintSent(lk.hintprefs);if(done)done(true);})
+        .catch((err)=>{pzAcctRef.current=null;if(acctHoldRef.current){if(done)done(false);return;}
+          if(err&&err.code==='ct/stale'&&late.stale<3){late.stale++;syncTake();return;}   /* AO-5: another device was quicker: the account is read again at once, both are put together, and that goes up. Whoever waits for this backup (syncFlush) goes on waiting */
+          if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */
+          if(!late.n)toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;syncLate();});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
   /* AC15: the puzzles of the account, or of another tab, beside this page's: what either has solved, and the better of each number. Nothing new is no change, or two tabs would answer each other for ever */
@@ -13266,7 +13310,7 @@ function AppMain(){
   tabHeardRef.current=(e)=>{const k=e&&e.key,v=e&&e.newValue;if(e&&e.storageArea&&e.storageArea!==window.localStorage)return;
     if(ownRef.current&&(k===null||k==='ct_owner')&&!ownerHere()){startAgain();return;}if(!k||v==null)return;
     if(k===PZKEY){try{pzTake(JSON.parse(v));}catch(_e){}return;}
-    if(k===PASTE_K){pasteRef.current=pasteLoad();mergeGames(true);return;}
+    if(k===PASTE_K){pasteRef.current=pasteLoad();mergeGames(true);return;}if(k==='ct_hintprefs'){hintPrefsRef.current=null;return;}/* AO-19: read again when it is asked for */
     if(k===ACCT_K||k===ACCT_F){tabAccts();return;}
     if(SYNC_KEYS.indexOf(k)>=0)try{syncApplyState(k,v);}catch(_e){}};
   useEffect(()=>{const f=(e)=>tabHeardRef.current(e);try{window.addEventListener('storage',f);}catch(e){}return ()=>{try{window.removeEventListener('storage',f);}catch(e){}};},[]);
@@ -13306,6 +13350,19 @@ function AppMain(){
     if(nx.lesson>=1&&nx.puz>=2&&!(cur.lesson>=1&&cur.puz>=2)){toastRef.current('Today\'s 3 done! Streak safe.','ok');   /* #550: the toast named the Daily 3 card, which the Today card replaced (build-home-one-today-card) */}};
   /* PZ17: a puzzle on today's list as finished with the answer shown (2) has now been solved (1). Only the mark changes: its step of the day was counted at the first finish. */
   const markDaily3Solved=(id)=>{const cur=daily3Ref.current;if(!id||!cur||cur.date!==dstr(new Date())||!cur.ids||cur.ids[id]!==2)return;const nx={...cur,ids:{...cur.ids,[id]:1}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}};
+  /* HM24 (#557, batch 18, B38; jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24, his answer A to question 323, Thu 24 Dec 2026: "yes, they all count"; US-R439; gate 623): AN
+     EVENING ON HIS OWN MISTAKES IS A DAY. Each of these is one of the day's two puzzles, once a day each, as Look twice and a turn in Strategy are, and the goal stays three: DAY_CARDS cards of
+     Practice mistakes, of Brilliant moves, of Practice them slowly or of a trouble spot's practice; one win taken in Win them now; one ending held in Play them again; one great game to its end.
+       dayStep    k names the training. It counts under a key of its own for the day ('drill:'+k beside the day's puzzles), so a second round adds nothing. card: what he answered; the day keeps
+                  which cards those were (cards), so leaving and coming back goes on where he was, and one card answered twice is one card, as one puzzle is (PZ17).
+       dayCard    a card is answered: a wrong move, or a right one that ends it. doMove asks.
+       dayFull    two phones, or a pull: what each of them had together is DAY_CARDS. Then it counts here.
+     The day is the phone's own at the moment of the answer, also in an app left open over midnight. */
+  const dayStep=(k,card)=>{const t=dstr(new Date()),d=daily3Ref.current,D=(d&&d.date===t)?d:{date:t,lesson:0,puz:0},key='drill:'+k;if(D.ids&&D.ids[key])return;
+    if(card){const C=(D.cards||{})[k]||{};if(C[card])return;if(Object.keys(C).length+1<DAY_CARDS){const nx={...D,cards:{...(D.cards||{}),[k]:{...C,[card]:1}}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}return;}}
+    bumpDaily('puz',key);};
+  const dayCard=()=>{const c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],q=drillKindRef.current,k=q==='mistake'||q==='brilliant'?q:q!=='spot'||!c?'':c.fast?'fast':'spot';if(k&&c&&c.fen)dayStep(k,c.fen+(c.uci?' '+c.uci:''));};
+  const dayFull=()=>{const d=daily3Ref.current;if(d&&d.date===dstr(new Date()))for(const k in (d.cards||{}))if(Object.keys(d.cards[k]).length>=DAY_CARDS&&!(d.ids&&d.ids['drill:'+k]))bumpDaily('puz','drill:'+k);};
 
   /* #550 SYN-02: WHAT THE PULL BRINGS IS ON SCREEN AT ONCE. The pull used to write localStorage only, so the running app kept its pre-pull
      state - no streak, no cards, no Continue - until a reload, and the next change wrote that stale state back over the pulled copy and
@@ -13322,7 +13379,7 @@ function AppMain(){
       case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(o);break;
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(o);break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
-      case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
+      case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);dayFull();/* HM24 */}break;
       case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
@@ -13353,7 +13410,15 @@ function AppMain(){
      an hour ago is solved here after this phone's next backup, where it used to be 'counted today' (the day's list comes with ctProgress) and not solved until the next opening. */
   const cloudTopRef=useRef(null);   // the uid whose account's values were taken in on this sign-in
   const lookAtRef=useRef(null);     // the board colours and style this phone had when he was signed in: changed since, they are his choice of now and stand
-  const hintSeqRef=useRef({n:0,sent:0});const [hintTick,setHintTick]=useState(0);   // AC19: hint choices made here, and how many of them the account has
+  /* AC19: THE HINT CHOICES MADE HERE THAT THE ACCOUNT DOES NOT HAVE YET, by their names. AO-19 of the final read: they were counted in the page alone, so one made with no connection, or in the last second
+     before the app was closed, was gone at the next opening: the account's older choices took the place of all of this phone's. They are kept in the store now (ct_hintdue, as ct_looksent keeps the
+     colours'), and in the page as well where the store is full. Only these stand over the account's (cloudTopIn) and only these go up (lookForSync), so a choice of his other device is not undone by an
+     older one of this phone. */
+  const HINT_DUE='ct_hintdue',hintDueRef=useRef({});const [hintTick,setHintTick]=useState(0);
+  const hintDue=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(HINT_DUE)||'null');}catch(e){}return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:null),...hintDueRef.current};};
+  const hintDuePut=(o)=>{hintDueRef.current=o;try{if(Object.keys(o).length)localStorage.setItem(HINT_DUE,JSON.stringify(o));else localStorage.removeItem(HINT_DUE);hintDueRef.current={};}catch(e){}};
+  const hintOut=()=>{const p=readHintPrefs(),o={};Object.keys(hintDue()).forEach(k=>{if(p[k]!==undefined)o[k]=p[k];});return o;};
+  const hintSent=(o)=>{if(!o)return;const p=readHintPrefs(),d=hintDue();Object.keys(o).forEach(k=>{if(o[k]===p[k])delete d[k];});hintDuePut(d);};   // the account has them: those he has not changed again meanwhile are due no more
   const lookDueRef=useRef(false);   // AC15: at sign-in this phone showed other colours than the account is known to have (ct_looksent): he picked them here with no connection, and they go up instead of being replaced
   const pzIn=(cp)=>{if(!cp||typeof cp!=='object')return;const un=(m,c)=>{if(!c||typeof c!=='object'||Array.isArray(c))return m;let o=null;Object.keys(c).forEach(id=>{if(c[id]&&!(m&&m[id])){o=o||{...m};o[id]=c[id];}});return o||m;};
     const sm=un(pzSolvedRef.current,cp.solved);if(sm!==pzSolvedRef.current){pzSolvedRef.current=sm;setPzSolvedMap(m=>un(m,cp.solved));}
@@ -13366,7 +13431,7 @@ function AppMain(){
     if(!due&&typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin)){setSkin(data.skin);syncRef.current={...syncRef.current,skin:data.skin};if(at)at.skin=data.skin;}   /* syncRef at once: the colours' save reads it when it goes, and may go before the next drawing */
     /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
        them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
-    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current=hintSeqRef.current.n>hintSeqRef.current.sent?{...data.hintprefs,...readHintPrefs()}:{...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
+    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs,...hintOut()};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
     /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
        clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
     if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,coachBeforeRef.current/* AC20 */+Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
@@ -13377,8 +13442,15 @@ function AppMain(){
   const pzForSync=()=>{const o={streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current},m=pzSolvedRef.current,i=pzOSolvedIdsRef.current;
     if(m&&Object.keys(m).length)o.solved=m;if(i&&Object.keys(i).length)o.onlineIds=i;return o;};
   const pzForSyncRef=useRef(pzForSync);pzForSyncRef.current=pzForSync;
-  /* AC20: the colours, the style and the hint choices as they go up: without the colours or the style that the last player left on this phone and nobody has changed since */
-  const lookForSync=()=>{const s=syncRef.current,o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()};if(leftHere('ct_theme',String(s.theme)))delete o.theme;if(leftHere('ct_skin',String(s.skin)))delete o.skin;return o;};
+  /* AO-5: does the account lack any of his puzzles that are here? pzAcctRef: the account's as this page last read or sent them; null: not known, or the last sending was refused */
+  const pzAcctRef=useRef(null);const pzSend=()=>(pzAcctRef.current=pzForSync());
+  const pzOwes=()=>{const a=pzAcctRef.current||{},o=pzForSync(),lacks=(m,c)=>Object.keys(m||{}).some(id=>m[id]&&!(c&&c[id])),more=(k)=>(+o[k]||0)>(+a[k]||0);
+    return lacks(o.solved,a.solved)||lacks(o.onlineIds,a.onlineIds)||['best','xp','online','streakAt'].some(more)||(!o.streakAt&&!a.streakAt&&more('streak'));};
+  /* AC20: the colours, the style and the hint choices as they go up: without the colours or the style that the last player left on this phone and nobody has changed since. AO-5: and only what the account
+     is not known to have (ct_looksent, ct_hintdue), so a colour his other device picked is not put back by a hint chosen here; all: a new account gets everything */
+  const lookForSync=(all)=>{const s=syncRef.current,o={theme:s.theme,skin:s.skin,hintprefs:all?readHintPrefs():hintOut()};let sent=[];if(!all)try{sent=(localStorage.getItem('ct_looksent')||'').split(',');}catch(e){}
+    if(sent[0]===String(s.theme)||leftHere('ct_theme',String(s.theme)))delete o.theme;if(sent[1]===String(s.skin)||leftHere('ct_skin',String(s.skin)))delete o.skin;
+    if(!all&&!Object.keys(o.hintprefs).length)delete o.hintprefs;return o;};
   const lookForSyncRef=useRef(lookForSync);lookForSyncRef.current=lookForSync;
   /* what a backup that could not be made says. With the store full the usual words would be false: what it refused is not on this device. */
   const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
@@ -13439,7 +13511,8 @@ function AppMain(){
       try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0]),waits:syncHeldRef.current};}catch(e){}
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
-      syncViaPushRef.current=false;syncSaveRef.current(over);
+      syncBaseRef.current=d;pzAcctRef.current=(d&&d.pz)||null;   /* AO-5 */
+      syncViaPushRef.current=false;syncSaveRef.current(over);if(Object.keys(lookForSyncRef.current()).length)setHintTick(n=>n+1);   /* AO-5: colours, a style or a hint choice whose own save was refused go up now */
     }).catch(()=>{if(dead)return;syncQuietRef.current=false;if(syncSeqRef.current.done)syncSeqRef.current.done(false);
       if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(syncFailMsg(),'err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
       const again=()=>{if(!dead)setSyncTry(n=>n+1);};syncAgainRef.current={at:Date.now(),go:again};retry=setTimeout(again,20000*Math.pow(2,Math.min(4,syncFailRef.current++)));try{window.addEventListener('online',again,{once:true});}catch(e){}});
@@ -13927,6 +14000,10 @@ function AppMain(){
   const [tourWhen,setTourWhen]=useState('');
   const [tourBusy,setTourBusy]=useState(false);
   const [tourMsg,setTourMsg]=useState('');
+  /* SS7 (batch 18, the final read; US-R326, gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. On a line that hangs the app said "Could not create. Try again.", and with the line back
+     each try was a tournament of its own, of one name, which every player sees and nobody can take away. The one he is making has its ID before the first try, so the next try writes the same one.
+     When it arrives after all the form closes; when he has left the form before that, it is taken back. */
+  const tourDraftRef=useRef(null);
   /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
   useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
   // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
@@ -14019,6 +14096,7 @@ function AppMain(){
   const [nearbyMsg,setNearbyMsg]=useState('');
   const [nearbyBusy,setNearbyBusy]=useState(false);
   const [nearbyZip,setNearbyZip]=useState('');
+  const [nearbyChk,setNearbyChk]=useState('');const nearbyRef=useRef({n:0,busy:false});   // SS6: the question whether others can see him: '' nothing to say, 'late' nobody answered, 'again' asked once more. nearbyRef: n counts his taps and the questions, so an answer that comes after the next one is not used; busy while he is being put on the list or taken off it
   const [fbOpen,setFbOpen]=useState(false); const [fbText,setFbText]=useState(''); const [fbSent,setFbSent]=useState(false); const [fbCopied,setFbCopied]=useState(false);
   /* #554: the picture taken as the sheet opens (ctCaptureScreen); fbShot is {w,h,svg,png} or null while it is made */
   const fbShotRef=useRef(null);const [fbShot,setFbShot]=useState(null);const [fbShared,setFbShared]=useState(false);
@@ -14213,7 +14291,7 @@ function AppMain(){
   const endRuns=(ck)=>{let left=null;if(anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
     keptEnd();setAnaLeft(left);stopDeep();stopGrow();return left;};
   const keptEnd=()=>{const k=revKeptRef.current;revKeptRef.current=null;if(k)k.on=k.ext=true;};   /* a kept review on its way to the screen gives way to what he asked for after it */
-  const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
+  const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0||o[k]!==undefined)o[k]=lv>0?lv:0;   /* AO-23: Quick again is a pick too, and a row that is only gone would come back from his other phone */try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
   const pasteRef=useRef(null);if(pasteRef.current===null)pasteRef.current=pasteLoad();const [pasteAsk,setPasteAsk]=useState(null);   // pasteAsk: the pasted game whose card asks 'Remove this game?'
@@ -14696,7 +14774,7 @@ function AppMain(){
   /* LS30: a finished lesson of First steps is the day's lesson, once a day, as any other lesson is (Daily 3). True when it was this one that did it */
   const firstDone=(l)=>{const d=daily3Ref.current,had=!!(d&&d.date===dstr(new Date())&&d.lesson>=1);bumpDaily('lesson');return !had;};
   const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily&&(daily.date===dstr(now)||daily.date===dstr(y));const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
-    return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
+    return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle or drill':'2 puzzles or drills' /* HM24 */].filter(Boolean).join(' and ')};};
   /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON
      STARTED IS A QUESTION OF ITS OWN. The streak card asked the New here card's - has the app been used at all - so a player with one solved puzzle, or one mistake card, and no
      lesson yet was sent to Discover, 166 lessons to choose from. A lesson has been started once one was opened (the last lesson), watched to its end, banked, or learned in
@@ -14778,6 +14856,7 @@ function AppMain(){
   const _onNew=_onAway&&onNew===onlineGame.id&&!(_onN&&_onLive),_onCall=_onNew||(_onLive&&_onMine&&onLater!==_onKey&&!(onPreRef.current&&onPreRef.current.k===onlineRatedKey(onlineGame)));
   const _onDone=()=>{setOnNew('');setOnLater(_onKey);};   // Later: this move, or this match, has been told
   useEffect(()=>{if(_onFront&&onNew)setOnNew('');},[_onFront,onNew]);
+  const onEndRef=useRef('');useEffect(()=>{const og=onlineGame;if(!og||og.result==null||!myColor)return;const k=onlineRatedKey(og);if(onEndRef.current===k)return;onEndRef.current=k;if(!_onFront)toast(onlineEndSay(og,myColor),'info',6000);},[onlineGame,myColor,_onFront]);   /* AO-10: once; in front of him the card says it */
   /* PL16: he may do something else while an opponent is looked for, so he is told that the search goes on, once a search */
   const mmSaidRef=useRef(false);useEffect(()=>{if(!mmSearching)mmSaidRef.current=false;else if(!_onFront&&!mmSaidRef.current){mmSaidRef.current=true;toast('Still looking for an opponent. A card tells you when one is found.');}},[mmSearching,_onFront]);
   /* RV72 (seen by B7, 23 Dec): A SHEET STANDS ABOVE THE CARD (the sheets' layers are 9990 and up, the card's is 520), so a review that ended while Go to a puzzle was open put its card under the
@@ -15658,7 +15737,10 @@ function AppMain(){
       const tb=document.querySelector('[data-ct="tabbar"]');const lim=(tb?tb.getBoundingClientRect().top:(vp.h-56-safeBot))-14;
       const nt=discNoteRef.current;   /* batch 18 HM10: the fifth tile lies under the two rows at its own height, with the same 6 between */
       const row=padUp?Math.floor((lim-g.getBoundingClientRect().top)/PG_Z) /* LY38: the room of the whole grid, in the size it is drawn in; its rows share what is over (space-evenly) */:Math.floor((lim-g.getBoundingClientRect().top-6-(nt?nt.getBoundingClientRect().height+6:0))/2);
-      const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);};
+      const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);
+      /* LY38, 24 Dec 2026 (the orchestrator, gate 592 h at 768x1024): what stands in the grid beside its four pictures was a number, 250, and Great games made the small row taller than it: its last line ran
+         10 under the tab bar's edge. It is read off the page now: the words under both rows of pictures and the whole small row. offsetHeight: the pictures pop in, and that is no size of theirs */
+      if(padUp&&nt&&g.children.length>4){const c=g.children,own=(t)=>t.offsetHeight-t.firstElementChild.offsetHeight,q=Math.max(own(c[0]),own(c[1]))+Math.max(own(c[2]),own(c[3]))+nt.offsetHeight;setDiscRest(r=>Math.abs(q-r)>1?q:r);}};
     const tick=()=>{run();if(++k<30)id=requestAnimationFrame(tick);};
     run();id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id);
   },[mode,openIdx,learnGroup,wide,vp.h,vp.w,safeBot]);
@@ -15672,7 +15754,7 @@ function AppMain(){
      painted 119x117.4. It was already 119x118.7 before q23 (6c3d9ef4, caption min 11 -> 12px, line 14.3 -> 15.6), inside
      the gate's 1px; e5435040 moves none of it. short375 painted 119x116.4. The box now takes its width from its height
      (aspectRatio 1), so a shrunk icon stays square; where nothing overruns (every other named geometry) it reads as before. */
-  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-250)/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
+  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
   /* LS31: sideways the six tiles stand in one row beside the tab rail. Five of 84 fitted the 476 points a 568 wide phone has there and six do not (the sixth stood under the rail, seen
      at 568x320), so there the icon is what a sixth of the row leaves, 63; from 624 wide on it is the 76 it was. */
   const _railW=Math.min(620,vp.w-TAB_RAIL_W-30);   /* LS45: a page of tiles or rows beside the tab rail: an 812 wide phone has 650 between its island and the rail */
@@ -16330,7 +16412,18 @@ function AppMain(){
     if(blocksRef.current[to]){setFriendMsg('You blocked this player. You can unblock them at the end of this page.');return;}   /* ON8 */
     try{const r=await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(r&&r.accepted?((r.name||'This player')+" had already asked you. You are now friends."):h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
     catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(e&&e.code==='permission-denied')?'This request could not be sent.' /* ON8: the other has blocked him, or the rules refuse it for another reason; he is not told which */:(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
+  /* SS6 (batch 18, the final read; US-R331, gate 518 TC-WB3t to y): WHAT HE SHARES IN PLAY NEARBY ENDS WHEN HE STOPS IT, ALSO AFTER A RESTART. That he is on the list was known in memory only:
+     closed and opened again the page had no Stop, and others went on seeing his name and area. Now the page asks the server each time it opens, and when the line is back. An entry past its
+     14 days counts as none and is taken away, here and, a while after the start, by an app he opens for something else. */
+  const nearbyLook=async(again)=>{const C=(typeof window!=='undefined')?window.CTCloud:null,r=nearbyRef.current;if(!C||!C.nearbyMine||!cloudUserRef.current||r.busy)return;if(ctOffline()){setNearbyChk('');return;}
+    const n=++r.n;setNearbyChk(again===true?'again':'');
+    try{const m=await netWait(C.nearbyMine());if(n!==r.n)return;const on=!!(m&&m.geo),old=on&&m.at<=Date.now()-NEARBY_MS;setNearbyChk('');if(old)C.nearbyLeave().catch(()=>{});setNearbyGeo(on&&!old?m.geo:null);}
+    catch(e){if(n===r.n)setNearbyChk('late');}};
+  useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
+  useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
+    try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
+  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
   useEffect(()=>{syncRef.current={theme,elo:myElo,skin};},[theme,myElo,skin]);
@@ -16366,7 +16459,7 @@ function AppMain(){
         const data=await C.load();if(acctHoldRef.current)return;if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
         if(data){cloudTopInRef.current(data,false);cloudTopRef.current=u.uid;   /* AC17: the same take-in the pull makes when this read fails (cloudTopIn) */
         }else{cloudTopRef.current=u.uid;
-          const _p0=C.save({...lookForSyncRef.current(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
+          const _p0=C.save({...lookForSyncRef.current(true),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
         }
       }catch(e){}
     });
@@ -16376,7 +16469,7 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,p=C.save(lookForSyncRef.current());Promise.resolve(p).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,o=lookForSyncRef.current();if(!Object.keys(o).length)return;Promise.resolve(C.save(o)).then(()=>{hintSent(o.hintprefs);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
     return ()=>clearTimeout(t);
   },[theme,skin,cloudUser,hintTick]);   /* AC19: a hint choice goes up by this door too (setHintFor), behind the pull and the hold */
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
@@ -16386,7 +16479,7 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #550 cg5 SYN-11: the puzzle backup waits for the account's copy to come down (syncPulledRef, as the progress push does), so a fresh
        device's streak 0 is never written over the account's streak before the pull has merged it */
-    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
+    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}if(syncTimer.current||!pzOwes())return;   /* AO-5: a backup that is about to go takes them along; and what the account has is not sent */try{Promise.resolve(C.save({pz:pzSend()})).catch(()=>{pzAcctRef.current=null;});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
     return ()=>{clearTimeout(t1);if(t2)clearTimeout(t2);};
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
@@ -16436,7 +16529,7 @@ function AppMain(){
     acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       const gone=await C.deleteAccount();
-      const said=(gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':'');
+      const said=(gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.left>0?' Your name could not be taken out of '+(gone.left===1?'1 game or tournament of another player.':gone.left+' games or tournaments of other players.'):'')/* AO-14: our server did not take it out either */+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':'');
       /* AC23: HE IS TOLD. The sentence stood in the question's box, which goes with the sign-in, so since #550 nobody ever read it. It stands in the sheet until the app starts again, and as a note after that. */
       setDelDone(said);try{sessionStorage.setItem('ct_deldone',said);}catch(e){}setCloudUser(null);
       setTimeout(()=>ctStartOver({}),1200);
@@ -16445,14 +16538,16 @@ function AppMain(){
          after it; or an earlier try on this page removed it). Then the hold stays until the page is loaded again, and this phone is marked as having seen the document (ct_docseen), so
          the next opening does not make it again. Otherwise his progress is still there, and the backup goes on, with a pull first. */
       const gone=!!(e&&e.docGone)||again||delGoneRef.current;
-      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else{acctHoldRef.current=false;setSyncTry(n=>n+1);}
+      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else if(!(e&&e.sent)/* SS7: its removal is on its way, unanswered: nothing is sent behind it */){acctHoldRef.current=false;setSyncTry(n=>n+1);}
       setDelMsg(gone?(again?'Your data was removed from your account, but '+by+' needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account. This device keeps its copy until then.'
           :c==='ct/unconfirmed'?'Your data is already removed from your account. '+by+' could not confirm it is you, so the sign-in account itself is still there. Sign out, sign in again and tap Delete my account within a few minutes.'
           :shut?'Your data is already removed from your account; the sign-in account itself is still there. Tap Delete my account again and choose your account.'
           :'Your data was removed from your account, but the sign-in account itself could not be removed ('+c+'). Check your connection and tap Delete my account again.')
         :(shut?'Nothing was deleted: the '+by+' confirmation was closed or a different account was chosen.'
           :c==='ct/unconfirmed'?'Nothing was deleted: '+by+' could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
-          :(c==='signin'||c==='cloud-not-ready')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :c==='ct/subscribed'?'Nothing was deleted. Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.'   /* AO-13: asked of the server once more after he confirmed */
+          :(c==='signin'||c==='cloud-not-ready'||c==='ct/no-answer')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :e&&e.late?'Your account is not deleted yet: no answer came. Check your connection and tap Delete my account again.'   /* SS7: a line that hangs */
           :'Could not finish deleting ('+c+'). Your progress is still in your account; what was already removed stays removed. Check your connection and tap Delete my account again.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
@@ -16808,7 +16903,7 @@ function AppMain(){
         if(pmv)setTimeout(()=>{if(gameRef.current===g)doMove(g,pmv);},40);
       }else if(!preMvRef.current)setPreMv(mine);
     }
-  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+  },[mode,opponent,myColor,onlineGame?onlineRatedKey(onlineGame):''/* AO-17: another game with as many moves is another board */,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
   useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
 
   // Auto-play the demo walkthrough (gentle pace so the glide can register)
@@ -16843,7 +16938,7 @@ function AppMain(){
   },[inReview,review]);
 
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
-  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}hintSeqRef.current.n++;setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
+  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}if(key)hintDuePut({...hintDue(),[key]:1});setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
   // ── Learn: load opening ──
   /* the book's answer in practice, move `s` of the line, on the board it answers; the last one ends the run */
   const bookReply=(g0,line,s)=>{const omv=findMoveBySAN(g0,line[s]);if(!omv)return null;const g=makeMove(g0,omv);setGame(g);setLastMv(omv);setOpenStep(s+1);if(s+1>=line.length)setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());return {g,mv:omv};};
@@ -19052,6 +19147,7 @@ function AppMain(){
       const matchesAlso=!!(!matchesLine&&!isMate&&(!p.mine||p.spot/* DR13: within 0.3 of the best */||p.great)&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
       if(p.spot&&!isMate&&!matchesLine&&!matchesAlso&&spotJudge(g,mv,ng,played,p,step))return;   /* DR13: a move the card does not know is looked at by the engine first; it plays this again */
       if(p.great&&(isMate||matchesLine||matchesAlso)){greatRight(ng,mv,played,matchesLine,isMate);return;}   /* LS45 */
+      if(p.mine&&!(matchesLine&&!isMate&&step+1<p.sol.length))dayCard();   /* HM24: not yet when a right move only goes on */
       if(isMate||matchesLine||matchesAlt2||matchesAlso){
         setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
         const s=step+1;
@@ -19348,18 +19444,21 @@ function AppMain(){
       const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
       setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
+  /* SS7 (batch 18, the final read; gate 518 TC-WB3w, x): WHAT THE PAGE SAYS IS WHAT IS SO, on a line that hangs too. The account's files keep a write and send it when the line is back. So after
+     'Could not turn on' the entry that is still on its way is taken back behind itself, or he would stand on the list with that sentence before him. And a Stop that nobody answers says that it is
+     not done yet, and that it is done when it is. */
+  const nearbyOn=async(cell)=>{const C=window.CTCloud,r=nearbyRef.current,n=++r.n;r.busy=true;
+    try{await netWait(C.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));if(n===r.n){setNearbyGeo(cell);setNearbyMsg('');}}
+    catch(e){if(e&&e.message==='no answer')try{C.nearbyLeave().catch(()=>{});}catch(x){}setNearbyMsg('Could not turn on nearby right now. Please try again.');}
+    r.busy=false;setNearbyBusy(false);};
   const nearbyJoin=()=>{
     if(needNet('nearby',nearbyJoin))return;
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(typeof navigator==='undefined'||!navigator.geolocation){ setNearbyMsg('Location is not available here. Enter your ZIP or postcode below instead.'); return; }
     setNearbyBusy(true); setNearbyMsg('Finding players near you…');
-    navigator.geolocation.getCurrentPosition(async(pos)=>{
-      try{
-        const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
-        const cell='geo:'+lat+','+lng;
-        await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
-        setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
-      }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
+    navigator.geolocation.getCurrentPosition((pos)=>{
+      const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
+      nearbyOn('geo:'+lat+','+lng);
     },()=>{ setNearbyBusy(false); setNearbyMsg('Location was blocked. You can enter your ZIP or postcode below instead.'); },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   };
   const nearbyJoinZip=async()=>{
@@ -19368,23 +19467,22 @@ function AppMain(){
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(!z){ setNearbyMsg('Enter your ZIP or postcode first.'); return; }
     setNearbyBusy(true); setNearbyMsg('Turning on nearby…');
-    try{
-      const cell='zip:'+nearbyArea(z);   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
-      await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
-      setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
-    }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
+    await nearbyOn('zip:'+nearbyArea(z));   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
   };
   const nearbyLeave=async()=>{
     if(needNet('nearby',nearbyLeave))return;   /* WB12: without a connection he stays listed, so it must not say he is not */
-    try{ await window.CTCloud.nearbyLeave(); }catch(e){}
-    setNearbyGeo(null); setNearbyData([]); setNearbyMsg('You are no longer visible to nearby players.');
+    const C=window.CTCloud,r=nearbyRef.current,n=++r.n,gone=()=>{if(n!==r.n)return;setNearbyGeo(null);setNearbyData([]);setNearbyMsg('You are no longer visible to nearby players.');};
+    r.busy=true;setNearbyBusy(true);setNearbyMsg('Stopping…');let p=null;
+    try{p=C.nearbyLeave();await netWait(p);gone();}
+    catch(e){if(n===r.n)setNearbyMsg('Not stopped yet. Check your connection and tap Stop again.');if(p&&p.then)p.then(gone,()=>{});}   /* SS7: it had no limit, and nothing was said for as long as he looked */
+    r.busy=false;setNearbyBusy(false);
   };
   const nearbyChallenge=(p)=>{
     setNearbyOpen(false); setHomeScreen(false); setMode('play'); setOpponent('online'); setOnlineGame(null); setMyColor(null); setOnlineErr(''); setPlaySetup(false);
     setOnlineInfo('Game created. Send '+((p&&p.name)||'them')+' your invite code to start.');
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
-  const mmOffRef=useRef(false),onlineEndSearch=()=>{mmOffRef.current=true;if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place. mmOffRef: one that was quicker than this is given up (onlineQuickMatch)
+  const mmOffRef=useRef(false),onlineEndSearch=()=>{mmOffRef.current=true;onBackRef.current='own';if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place. mmOffRef: one that was quicker than this is given up (onlineQuickMatch)
   /* the record of his online game, each time this phone hears it: read by his hand in the game first (onlineHand: whose clock starts when), then put on the screen */
   const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color,window.CTCloud);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
@@ -19405,19 +19503,25 @@ function AppMain(){
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like an invite code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
-    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));setMyColor(r.color);
-      onlineWatch(r.id,r.color);
+    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));
+      const _was=onlineGameRef.current;if(_was&&_was.id!==r.id)setPreMv(null);   /* AO-17: from one game to another (a tapped alert): a premove he had set in the first is not the second's */
+      setMyColor(r.color);onlineWatch(r.id,r.color);
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
       if(mmOffRef.current){C.gamePush(m.id,{result:m.color==='w'?'0-1':'1-0',status:'over',endBy:'resign',resignedBy:m.color}).catch(()=>{});return;}   /* AO-8: he is in a game with a friend: nobody waits for him in this one (no move in it, so it is not rated) */
       setOnlineErr('');setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
-  const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
+  const [myGamesBad,setMyGamesBad]=useState(false);   // AO-10: the list could not be read. That is not 'no games': the panel says so and asks again at a tap
+  const refreshMyGames=async()=>{const C=window.CTCloud;setMyGamesBad(false);if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGamesBad(true);}setMyGamesLoading(false);};
+  /* AO-10: see onlineBack. Once an opening and an account, after the account has been read (what another phone of his has counted is known by then), and never over a game he joins or begins himself ('own') */
+  const onBackRef=useRef('');useEffect(()=>{const C=window.CTCloud,uid=cloudUser&&cloudUser.uid;if(!uid||!syncPulled||!C||!C.gameLast||pendingJoin||ctOffline()||onBackRef.current===uid||onBackRef.current==='own')return;onBackRef.current=uid;
+    Promise.resolve(C.gameLast()).then(gs=>{let done=[];try{done=JSON.parse(localStorage.getItem('ct_rated')||'[]');}catch(e){}const b=onlineBack(gs,uid,Date.now(),Array.isArray(done)?done:[]),me=cloudUserRef.current;
+      if(!b||onBackRef.current!==uid||onlineGameRef.current||!me||me.uid!==uid)return;setMyColor(b.color);onlineWatch(b.id,b.color);},()=>{if(onBackRef.current===uid)onBackRef.current='';});},[cloudUser,syncPulled,netOn,pendingJoin]);
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
@@ -20376,8 +20480,8 @@ function AppMain(){
      page. The last day of his streak goes before it, and where the line has no place (_noCoach) the spot waits. It counts as named once it has stood there for 600 ms, or is tapped: the fit of Home takes
      the line away a moment after Home opens where there is no room for it, and a spot nobody has read is not used up. */
   const [homeSpot,setHomeSpot]=useState(null),spotSaid=(id)=>{const W=spotWork();if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}};
-  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk())return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
-    const t=setTimeout(()=>spotSaid(homeSpot.id),600);return ()=>clearTimeout(t);},[homeScreen,_noCoach,streakDismiss,homeSpot]);
+  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk()||analyzing/* the screen Review shows the running review, not the page: the line waits for its end */)return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
+    const t=setTimeout(()=>spotSaid(homeSpot.id),600);return ()=>clearTimeout(t);},[homeScreen,_noCoach,streakDismiss,homeSpot,analyzing]);
   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachUsed/* AC20 */<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
     if(!(mode==='play'&&playSetup&&!homeScreen&&_sw2))return;
@@ -20911,7 +21015,11 @@ function AppMain(){
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
   const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
-  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
+  /* an online game of his with a running clock, looked away from between two moves: the engine keeps out of its way until it is over (the final read, 24 Dec 2026). A game by days goes on for days, so it is none */
+  const clockOnRef=useRef(false);clockOnRef.current=opponent==='online'&&!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
+  /* a finished review that waits for him (he put its card off with Later) is closed, as the way back to the list does it (resetReview; the game's row opens it again): it stood over the page, so Home's
+     line "Practice it" led to that review instead (the final read, 24 Dec 2026) */
+  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}if(review)resetReview();setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the page without its door, for the gates
   const spotHush=()=>{if(!spotGoRef.current)return;spotGoRef.current=false;try{const a=sfAnaAbortRef.current;if(a)a();}catch(e){}try{if(sfAnaRef.current)sfAnaRef.current.postMessage('stop');}catch(e){}};
   /* who answers for a game's positions: its stored review where it has one, whole, the deepest first (kept: the reviews this phone holds); else the engine, which is not asked twice
@@ -20922,7 +21030,7 @@ function AppMain(){
     let first=true;return async(f,i,deep)=>{const q=f.split(' ').slice(0,4).join(' ')+(deep?'|deep':'')/* DR15: a number near a line, asked for again as deep as a review */,S=spotSeenRef.current;if(S.has(q))return S.get(q);if(!(await ensureAna())||!alive())return null;
       spotGoRef.current=true;const v=await sfEval1(f,0,deep?SPOT_DEEP:SPOT_DEPTH,first,deep?SPOT_NODES*10:SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
-  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
       if(!acctLoadedRef.current){await acctReady();await rest(60);}   // right after the app is opened his games are not off the phone's store yet: an empty list would forget the spots kept. When they come this starts anew
       if(!page){if(dead||!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
@@ -21124,6 +21232,7 @@ function AppMain(){
     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
     if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
+    dayStep(T.kind);   /* HM24: a win taken, or an ending held */
     T.told=true;awayTries.current.delete(T.k);const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
     if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,T.again>0||shown,T.kind);spotWorkSave(W);}
     drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};
@@ -21185,7 +21294,7 @@ function AppMain(){
   useEffect(()=>{if(!greatUp||Array.isArray(greatGs))return;let dead=false;setGreatGs(null);greatLoad().then(l=>{if(!dead)setGreatGs(l);},()=>{if(!dead)setGreatGs('down');});return()=>{dead=true;};},[greatUp,greatAsked,netOn]);
   const greatRunOf=()=>{const R=greatRef.current,w=R&&greatWork()[R.G.id];return (w&&w.m===R.G.find.length)?w.f:'';};
   const greatMark=(k,ok)=>{const {G}=greatRef.current,K=greatWork(),n=G.find.length,now=Date.now(),was=K[G.id],w=(was&&was.m===n)?{...was}:{m:n,f:'',...(was&&was.d?{d:was.d}:null)};
-    if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;greatWorkSave(K);};
+    if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;greatWorkSave(K);if(w.f.length===n)dayStep('great');/* HM24: the last of its moves is behind him, and the game goes on to its end */};
   const greatKeep=(k,said,shown)=>{if(!drillSolvedRef.current[k])drillSolvedRef.current[k]={uci:mistakeQueueRef.current[k].uci,msg:said,shown};};   /* and is looked back at with it */
   const greatPut=(k)=>{drillPosRef.current=mistakeIdxRef.current=k;loadExternal(puzzleFromGreat(mistakeQueueRef.current[k]));};   /* a move as a question, also one he has answered before: he went back and plays on from there */
   const openGreat=(G)=>{const W=greatWalk(G);if(!W||!Array.isArray(G.find)||!G.find.length)return;greatRef.current={G,W,asked:-1};const f=greatRunOf();
@@ -22442,7 +22551,10 @@ function AppMain(){
         const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
         const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');try{const f=FMT[tourFmt];await netWait(C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]}));setTourName('');setTourWhen('');setTourView('list');}catch(e){const m=String((e&&e.message)||e);setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
+        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
+          try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
+            setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
         const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
         const sel=tourSel?tours.find(x=>x.id===tourSel):null,_rounds=sel?tourRounds(sel):[];
         const nameOf=(uid)=>{if(!uid)return 'Bye';const p=((sel&&sel.players)||[]).find(x=>x&&x.uid===uid);return p?(p.name||'Player'):'?';};
@@ -22865,7 +22977,7 @@ function AppMain(){
             const _first=fsNew()?openFirstLesson:null;
             const _fsOn=!!_first&&fsWanted();   /* LS31: brand new, and First steps is still his next step - the card and the Today card's Next open the course */
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" data-first={_fsOn?'1':undefined} onClick={_fsOn?openFirstSteps:_first} style={{width:'100%',margin:hLand?('0 0 '+(hbig?22:_hs(16,8))+'px'):hbig?'11px 0':_hs(8,4)+'px 0' /* batch 18 HM23 (jobs/a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24): it touched the Today card above it. The 16 that stood under it, over the tiles, is 8 above and 8 under, so nothing else of Home moves and Home is no taller; 8 is the gap the game's row has above the Today card (WB6: 4 and 4 where a short phone needs the room) */,padding:hShort?_hs(8,4)+'px 12px':_hs(16,8)+'px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:_hw(12),fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>{_fsOn?'First steps: how the pieces move →':'Learn your first opening →'}</div><div style={{fontSize:_hw(14),color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>{_fsOn?'Ten short lessons, two minutes each. You move the pieces yourself from the first tap.':'Two minutes, move by move. Then play it yourself from memory.'}</div></button>);})();
-            const _coachline=(()=>{const atRisk=streakRisk();const _spot1=!atRisk&&homeSpot;const txt=_spot1?(vp.w<360&&_spot1.say.length>50?'New trouble spot: '+_spot1.name:_spot1.say+' Practice it'):atRisk?('Keep your streak: do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on a phone held sideways, tapped 44; an iPad and a computer draw it 44 (_cl44) */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}if(_spot1){spotSaid(_spot1.id);openSpots();return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...(_cl44?{padding:(9+_cl44)+'px 12px',margin:'0 0 '+(-_cl44)+'px'}:null) /* over it the tiles give the room: _tb */,...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone (it was 39; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:_hw(12.5),lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&!_spot1&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:_hw(12)}}>PRO</span>:<span style={{fontSize:_hw(12),color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
+            const _coachline=(()=>{const atRisk=streakRisk();const _spot1=!atRisk&&homeSpot;const txt=_spot1?(vp.w<360&&_spot1.say.length>50?'New trouble spot: '+_spot1.name:_spot1.say+' Practice it'):atRisk?('Keep your streak: a lesson, puzzle or drill today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on a phone held sideways, tapped 44; an iPad and a computer draw it 44 (_cl44) */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}if(_spot1){spotSaid(_spot1.id);openSpots();return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...(_cl44?{padding:(9+_cl44)+'px 12px',margin:'0 0 '+(-_cl44)+'px'}:null) /* over it the tiles give the room: _tb */,...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone (it was 39; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:_hw(12.5),lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&!_spot1&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:_hw(12)}}>PRO</span>:<span style={{fontSize:_hw(12),color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
                  Next, which goes to the next undone item (the lesson - the first one for whoever has started none, Discover for anyone else - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
@@ -22885,7 +22997,7 @@ function AppMain(){
               return(<button data-ct="home-today" data-new={_first?'1':undefined} onClick={goNext} style={{width:'100%',display:'flex',flexDirection:'column',gap:_hs(7,4),background:allDone?'linear-gradient(135deg,rgba(79,175,107,.16),rgba(46,107,63,.10))':'linear-gradient(135deg,rgba(212,175,55,.14),rgba(120,90,20,.10))',border:'1px solid '+(allDone?'rgba(79,175,107,.45)':'rgba(212,175,55,.4)'),borderRadius:12,padding:_hs(11,7)+'px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}>
                 <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8}}><span style={{fontWeight:700,fontSize:_hw(14),color:'#f0e6cf',minWidth:0}}>{'🔥 '+(_ds>=1?(_ds+'-day streak'):'Start a streak')}</span><span style={{fontSize:_hw(12),fontWeight:600,color:'#d8c48d',flexShrink:0}}>{_say3}</span></div>
                 <div data-ct="home-today-row" style={{display:'flex',alignItems:'center',gap:_snug?8:12,flexWrap:_snug||(_cont&&!_two)?'nowrap':'wrap'}}>{dot(L,_cont?((_bare?'':'Continue: ')+String(lastLessonName)):'Lesson',_cont)}{dot(P1,'Puzzle')}{dot(P2,'Puzzle')}<span style={{marginLeft:'auto',fontSize:_hw(12.5),fontWeight:700,color:'#f1d98c',flexShrink:0}}>{allDone?'Puzzles ›':'Next ›'}</span></div>
-                {!(kept&&hShort)&&!(homePh.low&&!hSide) /* PL10: on the smallest phone held sideways this line gives the game's row its place */&&<div data-nokey="1" /* WB6: the fit takes it away (homePh.low), so it is not in the fit's key: counted, each time it went the fit began again, ten times over, and Home stood unfitted (360x512 and 841x505) */ style={{fontSize:_hw(12) /* #553 q23: was 11 */,lineHeight:_hw(12)+'px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'Any one of these counts for your streak'/* #550 answer a31 */}</div>}
+                {!(kept&&hShort)&&!(homePh.low&&!hSide) /* PL10: on the smallest phone held sideways this line gives the game's row its place */&&<div data-nokey="1" /* WB6: the fit takes it away (homePh.low), so it is not in the fit's key: counted, each time it went the fit began again, ten times over, and Home stood unfitted (360x512 and 841x505) */ style={{fontSize:_hw(12) /* #553 q23: was 11 */,lineHeight:_hw(12)+'px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'A lesson, puzzle or drill counts for your streak'/* #550 answer a31 */}</div>}
               </button>);})();
             /* batch 18 PL10, his pick of 23 Dec: THE GAME HE IS IN THE MIDDLE OF, at the top of Home - after the app was closed, and while a game waits
                behind Home. One line: whose move it is and, with a clock, the time left (his own against the computer, the side to move's in Pass and
@@ -23083,6 +23195,7 @@ function AppMain(){
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
             {!netOn&&<NetOff k="nearby"/>}
             {nearbyMsg&&<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyMsg}</div>}
+            {nearbyChk&&!nearbyGeo&&!nearbyMsg&&netOn&&<div data-ct="nearby-unknown" role="status" style={{fontSize:14,lineHeight:1.45,color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyChk==='again'?'Checking…':<>Could not check whether others can see you. <TryAgain ct="nearby-again" on={()=>nearbyLook(true)}/></>}</div>}
             {!nearbyGeo?(<>
               <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'14px 13px',lineHeight:1.5,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.8)'}}>Find other players in your area and challenge them. You choose to be visible, and only an approximate area is shared (never your exact location). You can turn this off any time.</div>
               <button onClick={nearbyJoin} disabled={nearbyBusy} style={{width:'100%',padding:'14px',borderRadius:13,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(15px,3.6vw,17px)',cursor:nearbyBusy?'default':'pointer',opacity:nearbyBusy?.6:1}}>{nearbyBusy?'Finding players…':'📍 Find players near me'}</button>
@@ -23094,7 +23207,7 @@ function AppMain(){
             </>):(<>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,background:'rgba(16,185,129,.12)',border:'1px solid rgba(16,185,129,.3)',borderRadius:12,padding:'10px 12px'}}>
                 <span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'#6ee7b7',fontWeight:700}}>You are visible to nearby players</span>
-                <button className="ct-hit44" onClick={nearbyLeave} style={{flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.75)',fontWeight:700,fontSize:'clamp(13px,2.2vw,13px)',cursor:'pointer'}}>Stop</button>
+                <button className="ct-hit44" onClick={nearbyLeave} disabled={nearbyBusy} style={{opacity:nearbyBusy?.6:1,flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.75)',fontWeight:700,fontSize:'clamp(13px,2.2vw,13px)',cursor:'pointer'}}>Stop</button>
               </div>
               <div>
                 <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Players near you</div>
@@ -23184,7 +23297,7 @@ function AppMain(){
                   <span style={{flex:'1 1 100px',minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
                   <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>{/* ON8: his three dots too, for a name that should be reported; on a narrow phone the buttons go under the name */}
                   <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendAccept(r));setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
-                  <button className="ct-hit44" onClick={async()=>{if(needNet('friends',()=>{}))return;try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
+                  <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendDecline(r.id));}catch(e){setFriendMsg("Could not decline just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
                   <DotsBtn name={r.fromName} on={!!dots&&dots.uid===r.from} onOpen={at=>setDots({at,uid:r.from,name:r.fromName,from:'request'})}/></span>
                 </div>))}
               </div>
@@ -23614,8 +23727,9 @@ function AppMain(){
               <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, games you pasted or played here, settings, and the Chess.com and Lichess names you linked or follow.</div>
               <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and their reviews.</div>
               {/* batch 18 AC13: the game he is in the middle of (PL10) is in no account and nothing fetches it again, so 'Remove my data' ends it; so are, since AC16, only the pasted games older than
-                  the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. */}
-              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
+                  the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. AO-12 of the final read: and so are his rounds of Look twice (DR18: which looks he has had
+                  and which he missed) and what he asked Ask why, which no account has either; they went without a word. */}
+              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':'',lookLoad().n>0?'your rounds of Look twice':'',Object.keys(askLog).some(k=>((askLog[k]||{}).qa||[]).length)?'your Ask why questions':''].filter(Boolean),z=w.pop();return z?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.length?w.join(', ')+' and '+z:z}.</div>:null;})()}
             </div>
             {outFail&&<div data-ct="acct-signout-unsent" role="alert" style={{marginTop:11,padding:'10px 12px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account cannot be reached, so your latest progress may not be in it yet. If you sign out now, that part is gone.</div>}
             <div style={{display:'flex',gap:8,marginTop:12}}>
@@ -23649,7 +23763,7 @@ function AppMain(){
       </div>)}
       {/* ON8: the card of the three dots, the report, the chat's rules */}
       {dots&&cloudUser&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
-        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){}}},
+        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){setFriendMsg('Could not remove '+p.name+' just now. Check your connection and try again.');}}},
         {k:'report',t:'Report '+p.name,s:'We read it. '+p.name+' is not told.',go:()=>reportOpen(p,dots.from==='chat'&&onlineGame?onlineGame.chat:[],dots.from==='chat'&&onlineGame?(onlineGame.code||onlineGame.id):'')},
         b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p,dots.from==='chat')}]}/>);})()}
       {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}
@@ -25937,7 +26051,7 @@ function AppMain(){
         {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
           const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(ctOffline()){setAskMsg(askErrText(null));return;} /* SC7: told at the tap (WB12), and his question stays in the box */setAskBusy(true);setAskMsg('');
-            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review.pgn),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
+            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
               setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}
             catch(e){if(/permission-denied/.test(String((e&&e.code)||''))){setAskYes(false);setAskAge({from:'send'});} /* SC7: the account has no yes (taken back on another phone): the window, with his question still in the box */else setAskMsg(askErrText(e));}
@@ -26155,9 +26269,10 @@ function AppMain(){
             <button onClick={()=>onlineJoin()} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>Join</button>
           </div>
           {onlineErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{onlineErr}</div>}
-          {(myGamesLoading||(myGames&&myGames.length>0))&&(<div style={{marginTop:4}}>
+          {(myGamesLoading||myGamesBad||(myGames&&myGames.length>0))&&(<div style={{marginTop:4}}>
             <div style={{...lbl,marginBottom:6}}>Your online games</div>
             {myGamesLoading&&!myGames&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
+            {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}
             <div style={{display:'flex',flexDirection:'column',gap:6}}>
               {(myGames||[]).slice(0,8).map(g=>{
                 const myC=(g.w&&g.w.uid===cloudUser.uid)?'w':'b';
@@ -26182,7 +26297,7 @@ function AppMain(){
                 </button>);
               })}
             </div>
-            <button onClick={refreshMyGames} style={{marginTop:7,alignSelf:'flex-start',padding:'8px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,minHeight:38}}>↻ Refresh</button>
+            <button onClick={refreshMyGames} style={{marginTop:7,alignSelf:'flex-start',padding:'8px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,minHeight:38}}>{myGamesBad?'↻ Try again':'↻ Refresh'}</button>
           </div>)}
         </div>);
         const oppData=myColor==='w'?og.b:og.w;
@@ -26260,7 +26375,7 @@ function AppMain(){
               if(og.result){
                 if(oppReq)body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{_ratingLine}{banner('🔄 '+oppName+' wants a rematch')}<div style={g2}><button onClick={onlineDeclineRematch} style={cb(cG)}>Decline</button><button onClick={onlineAcceptRematch} style={acc}>Accept</button></div></div>);
                 else if(iReq)body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{_ratingLine}<button disabled style={{...cb(cG),opacity:.6,cursor:'default'}}>🔄 Rematch offered…</button><div style={g2}><button onClick={onlineCancelRematch} style={cb(cG)}>Cancel</button><button onClick={onlineLeave} style={cb(cV)}>← Leave</button></div></div>);
-                else body=(<div style={{display:'flex',flexDirection:'column',gap:_onLow?4:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+((_ovIc&&!_ovThree)?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{await window.CTCloud.friendRequest(ou,on2);setOnlineInfo("Friend request sent to "+on2+".");}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
+                else body=(<div style={{display:'flex',flexDirection:'column',gap:_onLow?4:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+((_ovIc&&!_ovThree)?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{const r=await netWait(window.CTCloud.friendRequest(ou,on2));setOnlineInfo(r&&r.accepted?((r.name||on2)+" had already asked you. You are now friends."):"Friend request sent to "+on2+".");/* AO-20: ON10's answer, in the Friends sheet's words */}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
               } else if(oppOffered){
                 body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{banner('🤝 '+oppName+' offers a draw')}<div style={_on5?{...g2,gridTemplateColumns:_onLow?'minmax(0,1fr) minmax(0,1fr) 44px':'1fr 1fr 52px',gap:_onGap}:g2}><button onClick={onlineDeclineDraw} style={cb(cG)}>Decline</button><button onClick={onlineAcceptDraw} style={acc}>Accept ½-½</button>{_on5&&_talk({...cb('rgba(255,255,255,.12)'),padding:0,fontSize:20})}</div></div>);
               } else if(confirmResign){
@@ -26876,7 +26991,7 @@ function AppMain(){
           buckets.forEach(b=>{const r=ros&&ros.byBucket[b.side+'|'+b.fk];b.real=r?{games:r.games,score:(r.win+0.5*r.draw)/r.games}:null;});
           let realGap=null;
           if(ros&&ros.weak){const w=ros.weak,i=LIB.findIndex(x=>x.name===w.op);realGap={name:w.name,idx:i>=0?i:LIB.findIndex(x=>x.name.startsWith(w.op+': '))/* 'Stafford Gambit' is the lesson of its trap */,score:w.score,games:w.games,opening:true};}
-          if(!realGap){const cand=buckets.filter(b=>b.real&&b.real.games>=WEAK_FEW).sort((a,b)=>a.real.score-b.real.score);if(cand.length){const w=cand[0];const k=w.side+'|'+w.fk;const ri=LIB.findIndex(o=>o.name===recFor[k]);realGap={lab:w.lab,idx:(ri>=0&&w.idxs.includes(ri))?ri:w.idxs[0],score:w.real.score,games:w.real.games};}}
+          if(!realGap){const wk=ros&&weakGroup(ros,buckets.map(b=>b.side+'|'+b.fk)),w=wk&&buckets.find(b=>b.side+'|'+b.fk===wk.k);if(w){const k=wk.k;const ri=LIB.findIndex(o=>o.name===recFor[k]);realGap={lab:w.lab,idx:(ri>=0&&w.idxs.includes(ri))?ri:w.idxs[0],score:w.real.score,games:w.real.games};}}
           const cta=realGap||gapPick;
           const playedOpenings=ros?ros.openings:[];
           return(<div style={{width:'100%'}}>
@@ -26902,7 +27017,7 @@ function AppMain(){
             {cta&&<button onClick={()=>cta.idx>=0?selectOpening(cta.idx):openSpots()/* a spot of an opening no lesson knows: its own page */} style={{display:'flex',alignItems:'center',gap:11,width:'100%',marginTop:9,padding:'12px 13px',borderRadius:12,background:'linear-gradient(135deg,rgba(224,168,58,.2),rgba(224,168,58,.06))',border:'1px solid rgba(224,168,58,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}><span style={{flexShrink:0,fontSize:24,lineHeight:1}}>🧩</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(13px,2.3vw,13px)',color:'#e9bd6a',fontWeight:800,letterSpacing:.4,textTransform:'uppercase'}}>{realGap?`Your weak spot · ${Math.round(realGap.score*100)}% over ${realGap.games} games`:'Start here next'}</span><span style={{display:'block',fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800,marginTop:1}}>{cta.name||LIB[cta.idx].name}{(!cta.opening&&cta.lab)?<span style={{color:'rgba(255,255,255,.6)',fontWeight:600}}> · {cta.lab}</span>:null}</span></span><span style={{flexShrink:0,fontSize:20,color:'#e9bd6a'}}>›</span></button>}
             {playedOpenings.length>0&&(<>{sec('From your games')}
             <div style={{display:'flex',flexDirection:'column',gap:7}}>
-              {playedOpenings.slice(0,7).map((o,oi)=>{const li=LIB.findIndex(x=>x.name===o.name);const tap=li>=0;const side=o.side;/* DR17: the king is the colour he had */const pct=Math.round(o.score*100);const col=pct<45?'#ec8a82':pct<55?'#e0a83a':'#6cc78a';return(<button key={oi} disabled={!tap} onClick={()=>tap&&selectOpening(li)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'10px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:tap?'pointer':'default',textAlign:'left',boxShadow:tap?SHADOW_BTN:'none',opacity:tap?1:.7,fontFamily:'"Segoe UI",system-ui,sans-serif'}}><span style={{flexShrink:0,width:30,height:30,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',background:side==='b'?'linear-gradient(145deg,#3a4150,#1c2029)':'linear-gradient(145deg,#f4f6fb,#cfd6e2)',border:'1px solid rgba(255,255,255,.18)',fontSize:16,color:side==='b'?'#fff':'#1a1d24'}}>{side==='b'?'♚':'♔'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{o.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)'}}>{tap?'Tap to practice':'Not in the library yet'}</span></span><span style={{flexShrink:0,fontSize:'clamp(14px,2.5vw,14px)',fontWeight:800,color:col}}>{o.games}g · {pct}%</span></button>);})}
+              {playedOpenings.slice(0,7).map((o,oi)=>{const li=LIB.findIndex(x=>x.name===o.name);const tap=li>=0;const side=o.side;/* DR17: the king is the colour he had */const pct=Math.round(o.score*100);const col=pct<45?'#ec8a82':pct<55?'#e0a83a':'#6cc78a';return(<button key={oi} disabled={!tap} onClick={()=>tap&&selectOpening(li)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'10px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:tap?'pointer':'default',textAlign:'left',boxShadow:tap?SHADOW_BTN:'none',opacity:tap?1:.7,fontFamily:'"Segoe UI",system-ui,sans-serif'}}><span style={{flexShrink:0,width:30,height:30,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',background:side==='b'?'linear-gradient(145deg,#3a4150,#1c2029)':'linear-gradient(145deg,#f4f6fb,#cfd6e2)',border:'1px solid rgba(255,255,255,.18)',fontSize:16,color:side==='b'?'#fff':'#1a1d24'}}>{side==='b'?'♚':'♔'}</span><span style={{flex:1,minWidth:0}}><span data-ct="played-name" style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700}}>{o.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)'}}>{tap?'Tap to practice':'Not in the library yet'}</span></span><span style={{flexShrink:0,fontSize:'clamp(14px,2.5vw,14px)',fontWeight:800,color:col}}>{o.games}g · {pct}%</span></button>);})}
             </div></>)}
             {sec('Good openings to start with')}
             <div style={{display:'flex',flexDirection:'column',gap:7}}>{repIdx.map(row)}</div>

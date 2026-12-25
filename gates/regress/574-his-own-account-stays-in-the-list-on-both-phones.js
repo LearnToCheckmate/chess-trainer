@@ -36,6 +36,11 @@
 //  TC-AC18h in the same sweep, an account that stands in a phone's own box and on that phone's list at the start is on BOTH lists at rest;
 //  TC-AC18i the line 'With the ones on your other phone there were more, so ... was taken off here' names only the ones still off the list
 //           (acctOutNames): one his other phone brought back is not named any more.
+//  TC-AC18j (batch 18 B44, the final read's AO-11) the account the count puts out is NAMED to him however long ago it was followed: before #550 (no time), brought
+//           by his other phone (time 1), 130 days ago, 20 days ago, each with either phone first; the stand-in's pull throws old marks away as the app's does
+//           (syncMetaPrune), and at rest both lists are the same eight. Before the change a mark lay one after the FOLLOW, so the first three were gone from
+//           the list with nobody named, and their marks were thrown away in the same pull. And he can follow it again (syncMark), also where the phone that
+//           put it out has a clock five minutes ahead of this one;
 // NOT COVERED: the screens (the Accounts sheet, the line that names what left the list: RV70's gate 527); his answers' own merge (AC15, gate 530); a
 // ninth name typed on a full phone, which is refused before anything is stored (RV70, acctNoRoom, gate 527); his yes given on one phone and not yet in
 // the account when the other phone cuts, with his name in neither box (the answer goes up 2.5 seconds after he gives it); an account he was never asked
@@ -60,6 +65,8 @@ function pull(p,a){const was=state(p,a);
   const before=p.list.slice();let merged=before,mm=copy(p.meta);
   if(a.list){mm=E.syncMetaMerge(p.meta,a.meta);const mv=E.syncMerge(K,JSON.stringify(before),JSON.stringify(a.list),p.meta,a.meta,mm,who(p));merged=mv!=null?JSON.parse(mv):before;
     const S=mm.s[K]||(mm.s[K]={});merged.filter(x=>before.indexOf(x)<0).forEach(id=>{const q=S[id]||[0,0];if(!(+q[0]>0))S[id]=[1,+q[1]||0];if(!p.asked[id])p.asked[id]=1;});}
+  p.told=(p.told||[]).concat(before.filter(id=>merged.indexOf(id)<0));E.syncMetaPrune(mm);   /* batch 18 B44 (the final read's AO-11): the pull throws old marks away, as the app's does */
+  p.named=(p.named||[]).concat(before.filter(id=>{const q=(mm.s[K]||{})[id];return merged.indexOf(id)<0&&!!q&&+q[1]===(+q[0]||0)+1;}));   // what the app names to him (chess.jsx, the effect of cloudAcctsTick): left by the count's own mark
   p.pend=p.pend.filter(id=>merged.indexOf(id)>=0);p.list=merged.slice();p.meta=copy(mm);
   a.list=merged.slice();a.meta=copy(mm);a.asked=Object.assign({},p.asked);a.mine=Object.assign({},p.mine);
   return was!==state(p,a);}
@@ -107,6 +114,14 @@ L.run(async()=>{
    pull(ipad,a);pull(iphone,a);pull(ipad,a);
    L.say(iphone.list.indexOf(ME)<0&&ipad.list.indexOf(ME)<0&&same(iphone.list,ipad.list)&&iphone.list.length===8,
      'TC-AC18f a removal he made himself stands: taken off on the iPad, after the pulls it is off the iPhone too though its box holds the name (iPhone '+(iphone.list.indexOf(ME)<0?'off':'STILL ON')+', iPad '+(ipad.list.indexOf(ME)<0?'off':'ON')+'; '+iphone.list.length+' and '+ipad.list.length+' accounts)',{iphone:iphone.list,ipad:ipad.list});}
+  // j: accounts followed long ago, or with no time (batch 18 B44, the final read's AO-11)
+  {const T=Date.now(),PH=[ME,'cc:anna','cc:bob','cc:carl','li:kunal_li'],PAD=[ME,'cc:erik','cc:finn','cc:gina','cc:hugo'],res=[];
+   for(const [n,at] of [['before #550, no time',()=>0],['brought by his other phone',()=>1],['130 days ago',()=>T-130*D],['20 days ago',()=>T-20*D]])for(const first of [0,1]){
+     const one=phone('one',ME,PH,(x,i)=>at()&&at()+(at()>1?i:0)),two=phone('two',ME,PAD,(x,i)=>at()&&at()+(at()>1?i:0)),r=first?settle(two,one,10):settle(one,two,10),gone=out([...new Set([...PH,...PAD])],one.list),left=[...new Set([...one.told,...two.told])],named=[...new Set([...one.named,...two.named])];
+     res.push({n:n+(first?', the other first':''),rest:r.rest,same:same(one.list,two.list)&&one.list.length===8,gone,left:left.sort().join(' '),named:named.sort().join(' ')});}
+   L.say(res.every(x=>x.rest&&x.same&&x.gone.length===1&&x.left===x.named&&x.named===x.gone[0]),'TC-AC18j the account the count puts out is named to him however long ago it was followed, and both phones agree at rest: '+res.map(x=>x.n+': out '+(x.gone.join(' ')||'none')+', named '+(x.named||'NOBODY')+(x.same?'':', THE LISTS DIFFER')).join('; '),res);
+   const M='ct_syncmeta',put=(x)=>{E.syncUnkept[M]=JSON.stringify({t:{},s:{[K]:{'cc:erik':x}}});E.syncMark(K,'cc:erik','add');const q=((E.syncMetaLoad().s||{})[K]||{})['cc:erik'];delete E.syncUnkept[M];return !!q&&q[0]>q[1]&&q[0]!==q[1]+1;},again=[put([T-9*D,T-9*D+1]),put([T+3e5,T+3e5+1]),put([0,0])];
+   L.say(again.every(Boolean),'TC-AC18j and he can follow it again, also where the phone that put it out has a clock five minutes ahead ('+again.map(x=>x?'followed':'STILL OUT').join(', ')+')',again);}
   // g, h: the sweep
   {let seed=20261224;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
    const pick=(arr,n)=>{const a=arr.slice();const o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(rnd()*a.length),1)[0]);return o;};
