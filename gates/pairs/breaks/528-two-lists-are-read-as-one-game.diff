@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3067641..1825294 100644
+index 0ff082f..b44e294 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -728,7 +728,7 @@ function pgnScan(pgn,headOnly){
+@@ -804,7 +804,7 @@ function pgnScan(pgn,headOnly){
    /* batch 18 RV71 (the second reader's finding 10, 24 Dec 2026): TWO MOVE LISTS COPIED ONE UNDER THE OTHER, with no result and no tags between them, were read as one game whose move 1 is given twice, and nothing of
       either was kept: 'No moves found'. A game of two moves and more ends where the numbers start again at 1 with a first move of White's at the start of a line. In the middle of a line it can be a remark ("the old
       line goes 1. e4 e5"), so there the text is not cut in two; importGame says that move 1 is there twice. */

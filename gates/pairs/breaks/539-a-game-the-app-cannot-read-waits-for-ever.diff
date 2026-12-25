@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3067641..f27a101 100644
+index 0ff082f..03355d2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19577,7 +19577,7 @@ function AppMain(){
+@@ -19899,7 +19899,7 @@ function AppMain(){
          const c=await analyzeGameCounts(g.pgn,uc,()=>cancelled);
          if(cancelled)return;
          if(c&&!(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))/* RV65: his review of it may have come in while this was worked out: a guess never takes its place */)recordGameStats(k,{...c,...(uc?{sd:uc}:{}),src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game

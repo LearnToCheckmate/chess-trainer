@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3067641..90ff7d1 100644
+index 0ff082f..0b18086 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20851,7 +20851,6 @@ function AppMain(){
+@@ -21195,7 +21195,6 @@ function AppMain(){
      setRevMore(false);setRevDepthMenu(null);setShareOpen(false);setAskOpen(false);setAskDraft('');setAskMsg('');setGradeWalk(null);setGradeSay(null);setSumSkOpen(false);setGradeWord(-1);setSideBubOff('');setSideBubHis('');setRevBubOff('');},[_revOf]);
    /* and THE REVIEW THAT STARTS IS THE ONE HE GOES BACK FROM: one left open under a lesson, a puzzle or a game stood under the waiting screen, and Stop review, or Back to games on the panel of a review that failed,
       brought another game's review and not the list (US-R238). The last review stays one tap away there, on the list's own arrow. */

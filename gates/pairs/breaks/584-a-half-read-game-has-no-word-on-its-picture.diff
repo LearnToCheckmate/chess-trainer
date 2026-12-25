@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3067641..f2c4c82 100644
+index 0ff082f..76700fb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9819,7 +9819,7 @@ function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_s
+@@ -10121,7 +10121,7 @@ function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_s
  function shareLogo(){return _shareLogo.p||(_shareLogo.p=new Promise(res=>{const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>{_shareLogo.p=null;res();};setTimeout(res,1500);im.src='./icon-192.png';}));}
  const shareResult=(rv)=>{const R=String((rv&&rv.headers&&rv.headers.Result)||''),last=(rv&&rv.plies&&rv.plies.length&&rv.plies[rv.plies.length-1].san)||'',mate=/#/.test(last);
    if(rv&&rv.meta&&rv.meta.live&&R==='*')return {short:'',words:'In progress'};
