@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 716c1122..290cc8f2 100644
+index 1b32d5e..0003717 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8231,7 +8231,7 @@ function AppMain(){
-         if(boardTrimRef.current!==0){setBoardTrim(0);setRevPrePass(p=>p+1);return;}}
-     }else if(revPreNRef.current===0)return;
-     const over=_fitOver();
+@@ -16327,3 +16327,3 @@ function AppMain(){
+     if(over>0&&mode==='play'&&playFit.rows!=null&&gameMore.key!==_gmKey){setGameMore({key:_gmKey,x:Math.ceil(over)+Math.max(0,Math.floor(_revRoom-playFit.rows-boardPx))});setRevPrePass(p=>p+1);return;}
 -    if(over>0&&revPreNRef.current<12){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
 +    if(over>0&&revPreNRef.current<2){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
      revPreNRef.current=0;
-   },[revPrePass,wide,mode,analyzing,inReview,revCompact,_psLay,opponent,onlineGame,_geoKey,_fitOver]);
-   useLayoutEffect(()=>{

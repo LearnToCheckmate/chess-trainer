@@ -1,0 +1,133 @@
+{
+ "job": "every-screen-fits-common-android-phones-and-back-works-2026-12-23",
+ "about": "WB6, its second part (#557, batch 18 B50; the final read of 24 Dec 2026, layout-home-1, -2, -3, -7, -9 and -13). Nine breaks, each what the app did until then: a game's board capped at the height less 232 whatever stands round it; a board drawn smaller for one frame that then grows; Discover one and a half times as large on an open fold, its last row behind the tab bar; Puzzles 680 wide on a page of 601; the Alerts page no step of Back; New game drawn at three quarters of its size on a page 1007 by 433; a puzzle's board of 494 on an open fold of 690 by 749, under it a row that could stand at the top; a puzzle's message 6 points over the buttons of the top row at 360 by 512 (these two seen by this test's own walk); an open fold turned upright that keeps the column of its sideways page. Six parts of gate 515 are asked, each of the pages it belongs to. NOT covered here: the other screens of the walk, and a real phone or fold.",
+ "gate": "gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js",
+ "checks": [
+  "TC-WB6[a-ht] ",
+  "TC-WB6[rs] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a-game-started-on-its-page",
+   "env": {
+    "CT_G515_BLOCKS": "G",
+    "CT_G515_PAGES": "^(360x512|375x553|393x659)$"
+   }
+  },
+  {
+   "name": "discover-and-puzzles-on-a-fold-and-a-small-tablet",
+   "env": {
+    "CT_G515_BLOCKS": "W",
+    "CT_G515_ONLY": "^(Discover|Puzzles)$",
+    "CT_G515_PAGES": "^(673x673|690x749|601x839)$"
+   }
+  },
+  {
+   "name": "a-puzzle-on-a-fold-and-on-the-lowest-page",
+   "env": {
+    "CT_G515_BLOCKS": "W",
+    "CT_G515_ONLY": "^a puzzle('s hint)?$",
+    "CT_G515_PAGES": "^(360x512|690x749)$"
+   }
+  },
+  {
+   "name": "new-game-low-and-wide",
+   "env": {
+    "CT_G515_BLOCKS": "W",
+    "CT_G515_ONLY": "^New game",
+    "CT_G515_PAGES": "^1007x433$"
+   }
+  },
+  {
+   "name": "back-from-alerts",
+   "env": {
+    "CT_G515_BLOCKS": "B",
+    "CT_G515_ONLY": "^Alerts$"
+   }
+  },
+  {
+   "name": "a-fold-turned-upright",
+   "env": {
+    "CT_G515_BLOCKS": "W",
+    "CT_G515_ONLY": "^a game$",
+    "CT_G515_PAGES": "^(867x332|673x673)$"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-games-cap-knows-nothing-of-its-rows",
+   "patch": "breaks/515-a-games-cap-knows-nothing-of-its-rows.diff",
+   "why": "a game's board is capped at the page's height less 232 again, whatever its rows take, so on a page 512 tall it is 280 of 360 with the rest empty under it",
+   "mustFailIn": [
+    "a-game-started-on-its-page"
+   ]
+  },
+  {
+   "name": "a-games-board-grows-after-its-first-frame",
+   "patch": "breaks/515-a-games-board-grows-after-its-first-frame.diff",
+   "why": "the size counted for a game's board is 24 under what its rows leave, so the first painted frame shows it smaller and the fit after the paint makes it larger",
+   "mustFailIn": [
+    "a-game-started-on-its-page"
+   ]
+  },
+  {
+   "name": "discover-half-as-large-again-on-a-fold",
+   "patch": "breaks/515-discover-half-as-large-again-on-a-fold.diff",
+   "why": "Discover is drawn one and a half times as large on every upright page from 600 wide, whatever its height, so on an open fold in Chrome its last row stands behind the tab bar and the page does not scroll",
+   "mustFailIn": [
+    "discover-and-puzzles-on-a-fold-and-a-small-tablet"
+   ]
+  },
+  {
+   "name": "puzzles-680-wide-on-a-small-tablet",
+   "patch": "breaks/515-puzzles-680-wide-on-a-small-tablet.diff",
+   "why": "the Puzzles page is 680 wide on every upright page from 600 wide, so at 601 it runs 39 off both sides and nothing scrolls sideways",
+   "mustFailIn": [
+    "discover-and-puzzles-on-a-fold-and-a-small-tablet"
+   ]
+  },
+  {
+   "name": "an-open-fold-keeps-the-tall-puzzle-rows",
+   "patch": "breaks/515-an-open-fold-keeps-the-tall-puzzle-rows.diff",
+   "why": "a puzzle's rows fold only under 700 tall, so on an open fold in Chrome, 690 by 749, the row with Previous, the count and Next stays under the board and the board is 494 of 690, smaller than on a smaller page",
+   "mustFailIn": [
+    "a-puzzle-on-a-fold-and-on-the-lowest-page"
+   ]
+  },
+  {
+   "name": "a-bubble-keeps-its-tail-on-the-lowest-page",
+   "patch": "breaks/515-a-bubble-keeps-its-tail-on-the-lowest-page.diff",
+   "why": "the white bubble keeps the 8 points of its tail where only 44 stand between the top row and the board, so it covers the lowest 6 points of the buttons of the top row",
+   "mustFailIn": [
+    "a-puzzle-on-a-fold-and-on-the-lowest-page"
+   ]
+  },
+  {
+   "name": "new-game-low-and-wide-is-drawn-small",
+   "patch": "breaks/515-new-game-low-and-wide-is-drawn-small.diff",
+   "why": "New game's two halves at full size stop at 1000 wide, so on a small tablet held sideways its column is drawn at three quarters: words of 9.7 to 11.4 points, buttons of 36 to 39",
+   "mustFailIn": [
+    "new-game-low-and-wide"
+   ]
+  },
+  {
+   "name": "alerts-is-no-step",
+   "patch": "breaks/515-alerts-is-no-step.diff",
+   "why": "the Alerts page is not counted as a step, so Back over it goes Home behind it and the next Back leaves the app",
+   "mustFailIn": [
+    "back-from-alerts"
+   ]
+  },
+  {
+   "name": "a-turned-phone-keeps-the-sideways-column",
+   "patch": "breaks/515-a-turned-phone-keeps-the-sideways-column.diff",
+   "why": "the band that keeps a nearly square window from switching between the two layouts holds after any change of size, so a page of 673 by 673 that was sideways a moment before keeps the column beside the board, which is then 333 of 673 and not 521",
+   "mustFailIn": [
+    "a-fold-turned-upright"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
