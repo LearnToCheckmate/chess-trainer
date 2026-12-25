@@ -3410,7 +3410,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - The first time I finish a puzzle on a day it counts, for my streak, my day and my points. (TC-PZ17a)
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
-- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." (TC-PZ17l)
+- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." If I open it again and solve it by myself, it counts. (TC-PZ17l)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
 - A puzzle I finished with the answer shown earns no rank and keeps its points and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second points or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows, and knows whether I solved it or only saw the answer. A puzzle I solved on one phone is practice on the other; one I only finished with the answer shown still counts as solved when I solve it by myself on the other. (TC-PZ17i)
