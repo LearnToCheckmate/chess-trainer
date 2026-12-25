@@ -1,0 +1,11 @@
+diff --git a/app-settings.json b/app-settings.json
+--- a/app-settings.json
++++ b/app-settings.json
+@@ -3,5 +3,5 @@
+   "shortName": "Sidekick",
+-  "address": "https://learntocheckmate.github.io/chess-trainer/",
++  "address": "https://chesssidekick.com/",
+   "formerAddress": "",
+-  "nextAddress": "https://chesssidekick.com/",
++  "nextAddress": "https://learntocheckmate.github.io/chess-trainer/",
+   "seller": "",

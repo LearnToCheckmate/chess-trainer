@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="./icon-48.png?v=0d8b00da">
 <meta name="robots" content="index, follow">
-<title data-app="Privacy Policy · {name}">Privacy Policy · Chess Trainer</title>
+<title data-app="Privacy Policy · {name}">Privacy Policy · Chess Sidekick</title>
 <style>
 :root{--bg:#0f1217;--ac:#6ea8fe;--ac2:#9cc1ff;--tx:#e7ecf3;--mut:#9aa6b6;--bd:rgba(255,255,255,.10)}
 *{box-sizing:border-box}
@@ -31,9 +31,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 </style>
 </head>
 <body>
-<!-- #550 wording check TXT-01..04 (Kunal "Batch 10", 12 Nov 2026): the facts below are NOT YET GIVEN and must not be invented.
-     Fill in every [to be added: ...], then remove the draft sentence in the .note box and the "(draft)" mark beside the legal links in the app's
-     Menu (chess.jsx, search LEGAL_DRAFT). The operator and the contact come from app-settings.json (gates/app-settings.js writes them).
+<!-- The operator and the contact come from app-settings.json (gates/app-settings.js writes them): the maker until the company exists, then the company. Nothing on this page is open any more
+     (25 Dec 2026); the terms and the refunds page still have a gap each, and the app's Menu says so (chess.jsx, search LEGAL_DRAFT).
      batch 18 WB3: EVERY SENTENCE HERE HAS ITS PROOF. data-s names the sentence; store/pages/proof.tsv says which line of the code makes it true, or
      which service's own page says so, or that it is Kunal's to say. Change a sentence and gate 518 goes red until its proof has been read again.
      data-kind names a kind of data (the answers for the stores' forms use the same names), data-host the addresses the app talks to.
@@ -41,14 +40,14 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
      saves in chess.jsx, and the fields index.html writes to users/{uid}), each data-device something kept on the device only, each data-store a
      collection the cloud keeps. Gate 441 goes red when the page and the app differ, so a new synced thing is added here in the same change. -->
 <div class="wrap">
-<header class="top"><div class="logo" data-app="logo">Chess<span>Trainer</span></div><a href="./">‹ Back to app</a></header>
+<header class="top"><div class="logo" data-app="logo">Chess<span>Sidekick</span></div><a href="./">‹ Back to app</a></header>
 
 <h1>Privacy Policy</h1>
 <div class="upd" data-s="updated">Last updated: 25 December 2026</div>
 
-<p data-s="intro">This is the privacy policy of <span data-app="name">Chess Trainer</span> ("the app"). For each kind of data it says what is kept, why, where, for how long and how to remove it, and it names every service the app uses.</p>
+<p data-s="intro">This is the privacy policy of <span data-app="name">Chess Sidekick</span> ("the app"). For each kind of data it says what is kept, why, where, for how long and how to remove it, and it names every service the app uses.</p>
 
-<div class="note" data-s="who-we-are">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.<br>"We" are the people who run the app. Operator: <span class="ph" data-app="seller" data-gap="[to be added: operator name or company]">[to be added: operator name or company]</span> · Contact: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span></div>
+<div class="note" data-s="who-we-are">"We" are the people who run the app. Operator: <span data-app="seller" data-app-else="{maker}">Open File Studio</span> · Contact: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span></div>
 
 <h2>In short</h2>
 <ul class="short">
@@ -104,7 +103,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-sync="ct_chatok" data-s="sync-chatok">That you agreed to the rules for chat.</li>
 <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
 <li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
-<li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
+<li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Sidekick</span> username, the @name friends add you by.</li>
 <li data-sync="ask18" data-s="sync-ask18">Whether you said that you are 18 or older, for Ask why.</li>
 <li data-sync="theme skin ct_pieceSet ct_depth ct_hideEval ct_evalgraph ct_sound hintprefs" data-s="sync-settings">Settings: board colors, style, piece set, board depth, the evaluation bar and graph, sound, and hint preferences.</li>
 <li data-sync="games" data-s="sync-codes">The codes of your online games.</li>
@@ -292,7 +291,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <h2>Deleting your account</h2>
 <p data-s="del-how">Open the app, tap the round Account button at the top of Home, beside the menu, and tap <strong>Delete account</strong>. The page <a href="./delete-account.html">Delete your account</a> has every step, what is deleted, and what is kept and for how long.</p>
-<p data-s="del-ask">You can also ask us to do it: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>
+<p data-s="del-ask">You can also ask us to do it: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span>.</p>
 
 <h2>Your choices and rights</h2>
 <p data-s="cho-perm">The app asks for your camera, microphone or position only when you use something that needs it. You can say no, and you can take a permission back in the settings of your browser or phone.</p>
@@ -326,10 +325,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="cred-licenses">The <a href="./licenses.html">Licenses</a> page has each license word for word, also with no connection.</p>
 
 <h2>Contact</h2>
-<p data-s="contact">Questions about your data or this policy? Write to us: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>. The <a href="./support.html">Support</a> page has answers to common questions.</p>
+<p data-s="contact">Questions about your data or this policy? Write to us: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span>. The <a href="./support.html">Support</a> page has answers to common questions.</p>
 
 <nav class="legal"><a href="./support.html">Support</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
-<footer data-app-in="name=Chess Trainer">© 2026 Chess Trainer. All rights reserved.</footer>
+<footer data-app-in="name=Chess Sidekick">© 2026 Chess Sidekick. All rights reserved.</footer>
 </div>
 </body>
 </html>

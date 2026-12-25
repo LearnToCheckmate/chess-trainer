@@ -57,7 +57,10 @@ function MEASURE(){
       if(skipTo){if(p!==skipTo)continue;skipTo=null;}
       const c=cs(p);
       if(p!==e||own){const ox=c.overflowX,oy=c.overflowY;
-        if(ox!=='visible'||oy!=='visible'){const q=p.getBoundingClientRect();const il=q.left+p.clientLeft,it=q.top+p.clientTop,ir=il+p.clientWidth,ib=it+p.clientHeight;
+        if(ox!=='visible'||oy!=='visible'){const q=p.getBoundingClientRect();
+          // in a page drawn larger or smaller (zoom) the rect is in points on the glass and client sizes are the page's own: the inner box is scaled to the rect (WB6, B50: Puzzles' map on an open fold read as cut)
+          let kx=p.offsetWidth>0?q.width/p.offsetWidth:1,ky=p.offsetHeight>0?q.height/p.offsetHeight:1;if(Math.abs(kx-1)<0.02)kx=1;if(Math.abs(ky-1)<0.02)ky=1;
+          const il=q.left+p.clientLeft*kx,it=q.top+p.clientTop*ky,ir=il+p.clientWidth*kx,ib=it+p.clientHeight*ky;
           if(ox!=='visible'){if(il>l+0.01||ir<rt-0.01)cutX={el:p,mode:ox};l=Math.max(l,il);rt=Math.min(rt,ir);}
           if(oy!=='visible'){if(it>t+0.01||ib<b-0.01)cutY={el:p,mode:oy};t=Math.max(t,it);b=Math.min(b,ib);}}}
       if(c.position==='fixed')break;

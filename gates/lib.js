@@ -120,7 +120,7 @@ w480h320:{w:480,h:320,safe:'',label:'480x320',why:'a sideways phone or tablet 48
 w568h320:{w:568,h:320,safe:'',label:'568x320',why:'a sideways phone or tablet 568x320 that gates 48, 64, 128, 174, 175, antagonist373-menu2 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w667h375:{w:667,h:375,safe:'',label:'667x375',why:'a sideways phone or tablet 667x375 that gates 62, 64, 114, 127, 128, 149 and 3 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w700h1000:{w:700,h:1000,safe:'',label:'700x1000',why:'a tablet or desktop window 700x1000 that gate 19 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
-w600h960:{w:600,h:960,safe:'',label:'600x960',why:'batch 18 LY37 (gate 19, its last part): a window 600 or a little more wide and 1.6 times as tall. It is no upright iPad, and there the band under the bottom bar is under 40 points, so that bar still draws its own small graph; at 620x995 and every larger size of that shape the band has the graph (measured 25 Dec 2026).'},
+w600h960:{w:600,h:960,safe:'',label:'600x960',why:'batch 18 LY37 (gate 19, its last part): a window 600 or a little more wide and 1.6 times as tall. It is no upright iPad, and there the band under the bottom bar is under 40 points, so that bar still draws its own small graph; at 620x995 and every larger size of that shape the band has the graph (measured 24 Dec 2026).'},
 w720h900:{w:720,h:900,safe:'',label:'720x900',why:'a tablet or desktop window 720x900 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w730h375:{w:730,h:375,safe:'',label:'730x375',why:'a sideways phone or tablet 730x375 that gates 16, 39, 47, 48, 62, 63 and 12 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w730h375i:{w:730,h:375,safe:'51,31',label:'730x375 with ct_safe 51,31',why:'a sideways phone or tablet 730x375 with insets 51,31 that gates 48, 63 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
@@ -186,12 +186,21 @@ w800h1112:{w:800,h:1112,safe:'',label:'800x1112 (800x1280 in Chrome)',why:'batch
    open (front_end/models/emulation/EmulatedDevices.ts, ChromeDevTools/devtools-frontend, main, read 23 Dec 2026), less the status bar (24) and the address bar (56): the lead's sizes, "about 700
    by 750 open, about 350 wide closed". */
 w344h802:{w:344,h:802,safe:'',label:'344x802 (a folding phone closed, 344x882, in Chrome)',why:'batch 18 WB6 (gate 515): a folding phone closed, the outer screen of a Galaxy Z Fold 5 in Chrome.'},
-w690h749:{w:690,h:749,safe:'',label:'690x749 (the same phone open, 690x829, in Chrome)',why:'batch 18 WB6 (gate 515): the same phone open, nearly square.'}};
+w690h749:{w:690,h:749,safe:'',label:'690x749 (the same phone open, 690x829, in Chrome)',why:'batch 18 WB6 (gate 515): the same phone open, nearly square.'},
+/* #557 batch 18 B50, the final read's layout-home-1, -3, -7 and -9: PAGES NO GATE HAD, on which it saw a small board, a cut page or small words. Reckoned as the ones above; Safari's bars stay up,
+   for the page never scrolls: on an iPhone SE 667 less the status bar (20), the address bar (50) and the row at the foot (44); on an iPhone 15 852 leaves 659. */
+w375h553:{w:375,h:553,safe:'',label:'375x553 (an iPhone SE in Safari)',why:'batch 18 WB6 (gate 515, B50): the shortest page of an iPhone still sold widely, 375x667 less the bars of Safari; a game against a person had a board of 297 there.'},
+w360h568:{w:360,h:568,safe:'',label:'360x568 (360x640, the app from the store)',why:'batch 18 WB6 (gate 515, B50): the small Android screen without an address bar.'},
+w393h659:{w:393,h:659,safe:'',label:'393x659 (an iPhone 15 in Safari)',why:'batch 18 WB6 (gate 515, B50): a common iPhone in Safari, where the board was drawn 379 wide and grew to 393 a frame later.'},
+w585h746:{w:585,h:746,safe:'',label:'585x746 (half the screen of an 11-inch iPad, in Safari)',why:'batch 18 WB6 (gate 515, B50): the app beside another one on an iPad: wider than any phone and as short.'},
+w601h839:{w:601,h:839,safe:'',label:'601x839 (a small Android tablet, 601x1007, in Chrome)',why:'batch 18 WB6 (gate 515, B50): the tablets of 7 to 8.7 inches, just past the width where the upright iPad layout begins; Puzzles ran 39 off both sides.'},
+w1007h433:{w:1007,h:433,safe:'',label:'1007x433 (the same tablet held sideways, in Chrome)',why:'batch 18 WB6 (gate 515, B50): low and just over 1000 wide, where New game was drawn at three quarters of its size.'}};
 // THE DRILL SEVEN as GEOS names, in gate 51's order. gates/audit/geometry-sets.sh G4 holds this equal to gate 51's
 // ALLGEOS, so a gate that iterates L.TA7 cannot silently cover six.
 /* the six Android screens of WB6: [the screen, its page upright in Chrome, its page held sideways] */
 const ANDROID=[['360x640','w360h512','w592h280'],['360x800','w360h672','w752h280'],['384x854','w384h726','w806h304'],['412x915','w412h787','w867h332'],['673x841','w673h673','w841h505'],['800x1280','w800h1112','w1280h632']];
 const FOLD=['w344h802','w690h749'];   // the folding phone of WB6, closed and open
+const SMALLTAB=['w601h839','w1007h433'];   // a small Android tablet, upright and sideways
 const TA7=['se','w360','w375h667','kunal761','390','w414','w440'];   // the phone member kunal761 (R19) since batch 18 B3, QA33; was kunal730
 
 // #480. WHAT THIS CONTAINER IS, PRINTED INTO EVERY LOG, BECAUSE THE PINS DEPEND ON IT AND NOTHING RECORDED IT.
@@ -982,4 +991,4 @@ function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof 
   return geo;}
 const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
-module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,FOLD,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,FOLD,SMALLTAB,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
