@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index bcedcc18..88a96689 100644
+index c293635a..11b851ea 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -141,3 +141,3 @@ function useCsetFiles(need){const key=need.join(' '),all=()=>need.every(f=>_csIn
