@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9405,7 +9405,7 @@ function spoken(text){
+@@ -9479,7 +9479,7 @@ function spoken(text){
          else if(pf)w=(Object.keys(cap[pt]||{}).length>1?'pawn from '+spokenFile(pf):'pawn')+' takes '+pt;
          else{k=(no||pr||ck||/(?:^|\s)(?:[\u2713\u2717] |\u{1F441}\ufe0f? Play |Not )$/u.test(s.slice(0,i)))?1:0;w=k?'pawn to '+sq:sq;}
          if(ep)w+=', in passing';if(pr)w+=' and becomes a '+_SAN_NAME[pr];
