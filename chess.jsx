@@ -10149,6 +10149,7 @@ function screenCopy(){
 async function screenPicture(c){
   if(!c)return null;let css='',svg='';
   try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
+  css+='*,*::before,*::after{animation-delay:-60s!important;animation-play-state:paused!important;transition:none!important}\n';   /* a picture that begins to move begins at the beginning: whatever has moved here is at its end */
   try{const w=document.createElement('div');w.style.cssText='width:'+c.W+'px;height:'+c.H+'px;overflow:hidden';w.style.background=c.bg;w.style.fontFamily=c.font;w.style.color=c.ink;
     w.appendChild(document.createElement('style')).textContent='ct-rules-here';w.appendChild(c.clone);
     /* a stray control character or half an emoji in somebody's words would spoil the whole picture */
@@ -10247,7 +10248,7 @@ const Tick=({on})=>(<span aria-hidden="true" style={{width:24,height:24,flexShri
 function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
   const [kind,setKind]=useState(NOTE_DRAFT.kind),[text,setText]=useState(NOTE_DRAFT.text),[pic,setPic]=useState(undefined),[picOn,setPicOn]=useState(true),[url,setUrl]=useState('');   // pic: undefined while it is made, null where none could be
   const [rep,setRep]=useState(false),[addr,setAddr]=useState(''),[ask,setAsk]=useState(false),[say,setSay]=useState(()=>share?'':notesShut()),[busy,setBusy]=useState(false);
-  const live=useRef(true),made=useRef(null),box=useRef(null);
+  const live=useRef(true),made=useRef(null);
   useEffect(()=>{live.current=true;let u='';made.current=Promise.resolve(copy).then(c=>new Promise(ok=>setTimeout(()=>ok(screenPicture(c)),30))).catch(()=>null).then(f=>{if(live.current){setPic(f||null);if(f){u=URL.createObjectURL(f);setUrl(u);}}return f||null;});
     return()=>{live.current=false;if(u)URL.revokeObjectURL(u);};},[]);
   const put=(k,t)=>{NOTE_DRAFT.kind=k;NOTE_DRAFT.text=t;setKind(k);setText(t);};
@@ -10261,13 +10262,13 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
   const doCopy=async()=>{if(!okTo){setAsk(true);return;}const t=words();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();ok=document.execCommand('copy');a.remove();}catch(x){}}
     kept('');if(live.current)setSay(ok?'copied':'nocopy');};
   const send=async()=>{if(busy)return;if(!okTo){setAsk(true);return;}setBusy(true);const f=picOn?await Promise.race([made.current,new Promise(ok=>setTimeout(()=>ok(null),6000))]):null;
-    const how=await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,()=>{if(live.current)setSay('ok');});
+    const how=GAL.on?'ok':await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,()=>{if(live.current)setSay('ok');});   // a gallery recording sends nothing
     if(how==='ok'||how==='wait'){NOTE_DRAFT.kind='';NOTE_DRAFT.text='';}if(!live.current)return;setBusy(false);setSay(how==='wait'&&ctOffline()?'off':how);};
   const two=vw>vh&&vh<=500,low=!two&&vh<640,gap=low?7:10,SAYS={...NOTE_SAYS,shared:'Sent to the share sheet'+(picOn?' with its picture.':'.'),copied:'Copied. Paste it wherever it should go.',nocopy:'It could not be copied. Please try Share, or take a screenshot.'};
   const row={display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:0,background:'none',border:'none',textAlign:'left',fontFamily:'inherit',fontSize:15,fontWeight:600,lineHeight:1.3,color:'#fff',cursor:'pointer'};
   const field={width:'100%',boxSizing:'border-box',borderRadius:11,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.05)',color:'#fff',fontSize:16,fontFamily:'inherit'};
   const main={width:'100%',minHeight:48,padding:'10px 12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',fontWeight:800,fontSize:16,cursor:'pointer'};
-  const wide=vw>vh,th=two?84:low?72:96,pw=Math.round(th*Math.min(1.5,vw/Math.max(1,vh)));
+  const th=two?84:low?72:96,pw=Math.round(th*Math.min(1.5,vw/Math.max(1,vh)));
   const kinds=(<div role="radiogroup" aria-label="What is it about?" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}>{PROBLEM_KINDS.map(([k,t])=>{const on=kind===k;return(
     <button key={k} type="button" data-ct={'problem-'+k} role="radio" aria-checked={on} onClick={()=>put(on?'':k,text)} style={{minHeight:44,padding:'4px 8px',borderRadius:11,border:'1px solid '+(on?'var(--ac)':'rgba(255,255,255,.18)'),background:on?'rgba(var(--acr),.26)':'rgba(255,255,255,.06)',color:'#fff',fontFamily:'inherit',fontSize:14,fontWeight:700,lineHeight:1.2,cursor:'pointer'}}>{t}</button>);})}</div>);
   const area=(<textarea data-ct="problem-text" aria-label="Tell us what happened" value={text} maxLength={NOTE.max.note} placeholder="What happened? A few words are enough." onChange={e=>put(kind,e.target.value)} style={{...field,display:'block',flex:two?'1 1 auto':undefined,height:two?undefined:low?66:92,minHeight:two?60:undefined,resize:'none',padding:'9px 10px',lineHeight:1.35}}/>);
@@ -10281,7 +10282,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
   const foot=share?(<div><div data-ct="problem-off" style={{fontSize:13,lineHeight:1.4,marginBottom:6,color:'#ffe7a8'}}>Sending is not on yet, so this shares your note instead.</div><div style={{display:'flex',gap:8}}>{canShare&&<button type="button" data-ct="problem-share" onClick={doShare} style={main}>Share</button>}<button type="button" data-ct="problem-copy" onClick={doCopy} style={canShare?{...main,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff'}:main}>Copy</button></div></div>)
     :(<button type="button" data-ct="problem-send" disabled={busy} onClick={send} style={{...main,opacity:busy?.6:1}}>{busy?'Sending\u2026':'Send'}</button>);
   return(<div data-ct="problem-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:['top','right','bottom','left'].map(k=>'max('+(two&&k!=='left'&&k!=='right'?6:SHEET_EDGE)+'px,env(safe-area-inset-'+k+',0px))').join(' '),boxSizing:'border-box'}}>
-    <div ref={box} data-ct="problem" role="dialog" aria-label="Report a problem" onClick={e=>e.stopPropagation()} className="scroll" style={{width:'100%',maxWidth:two?720:400,maxHeight:'100%',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
+    <div data-ct="problem" role="dialog" aria-label="Report a problem" onClick={e=>e.stopPropagation()} className="scroll" style={{width:'100%',maxWidth:two?720:400,maxHeight:'100%',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:low||two?6:10}}><span style={SHEET_TITLE}>Report a problem</span><button type="button" data-ct="problem-close" aria-label="Close" className="ct-hit44" onClick={onClose} style={SHEET_X}>{'\u2715'}</button></div>
       {say?(<div role="status"><div data-ct="problem-say" style={{padding:'14px 4px 18px',textAlign:'center',fontSize:16,lineHeight:1.45,fontWeight:600}}>{SAYS[say]}</div><button type="button" data-ct="problem-done" onClick={onClose} style={main}>Close</button></div>)
       :two?(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:14}}><div style={{display:'flex',flexDirection:'column',gap:8,minWidth:0}}>{kinds}{area}</div><div style={{display:'flex',flexDirection:'column',gap:4,minWidth:0}}>{pics}{email}{line}<div style={{marginTop:4}}>{foot}</div></div></div>)
@@ -12426,7 +12427,7 @@ function MoveOut({onClose,signed}){
    Three rules it is held to (gate 468): the instruction bar is on the screen for as long as the copy is in use; nothing that writes goes to the network;
    and where the copy cannot be put in place - it is tried before anything else - the recording does not start and says so. It is a developer's tool: only
    the gallery's own buttons call galStart. */
-const GAL={on:false,problem:false /* HM26: true while its own card is played */,run:null,cap:null,mem:null,cloud:null,api:null,setCap:null,remount:null,ready:null,news:false,live:false,x:1};
+const GAL={on:false,run:null,cap:null,mem:null,cloud:null,api:null,setCap:null,remount:null,ready:null,news:false,live:false,x:1};
 const GAL_LOOK=['ct_theme','ct_skin','ct_pieceSet','ct_depth','ct_fullh','ct_safe','ct_pool','ct_engdet','ct_galx','ct_galstay'];   /* what of his is carried into the copy: how the app looks, and the harness's own switches */
 const galLog=(o)=>{try{(window.__ctGalLog=window.__ctGalLog||[]).push(Object.assign({t:Date.now()},o));}catch(e){}};
 /* the imported games: the copy's own, never his IndexedDB; read again whenever the copy is filled with another example world */
@@ -12995,7 +12996,7 @@ function AppMain(){
   /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
-  const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive||(GAL.on&&GAL.problem);   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees, but for its own card */
+  const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive;   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees (a card about it puts ct_fblive '1' into its example copy) */
   const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
@@ -23687,7 +23688,7 @@ function AppMain(){
         </div>
       </div>)}
       {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
-      {fbOpen&&fbTakeRef.current&&<ProblemSheet at={fbTakeRef.current.at} copy={fbTakeRef.current.copy} mail={cloudUser&&cloudUser.email&&!hiddenEmail(cloudUser.email)?cloudUser.email:''} uid={cloudUser?cloudUser.uid:''} share={!fbLive&&!(GAL.on&&GAL.problem)} vw={vp.w} vh={vp.h} onClose={()=>setFbOpen(false)}/>}{/* HM26 */}
+      {fbOpen&&fbTakeRef.current&&<ProblemSheet at={fbTakeRef.current.at} copy={fbTakeRef.current.copy} mail={cloudUser&&cloudUser.email&&!hiddenEmail(cloudUser.email)?cloudUser.email:''} uid={cloudUser?cloudUser.uid:''} share={!fbLive} vw={vp.w} vh={vp.h} onClose={()=>setFbOpen(false)}/>}{/* HM26 */}
       {themeOpen&&(<div onClick={()=>setThemeOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,maxHeight:'82vh',overflowY:'auto',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}><span style={SHEET_TITLE}>🎨 Board colors</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setThemeOpen(false)} style={SHEET_X}>✕</button></div>
