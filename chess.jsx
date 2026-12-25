@@ -26020,6 +26020,7 @@ function AppMain(){
          const card={width:boardPx,maxWidth:_edge?'100vw':'98vw',marginTop:_ogLive?4:10,...(_onUp?{order:2,flexShrink:0,marginBottom:SAFE_B_EXTRA}:null) /* batch 17 ON1: at the foot, after the spare (play-foot), as the other games' button row */,background:'rgba(110,168,254,.08)',border:'1px solid rgba(110,168,254,.28)',borderRadius:14,padding:_ogLive?'8px 10px':'14px 15px',display:'flex',flexDirection:'column',gap:_ogLive?6:10,alignItems:'stretch',...((_onUp&&(playFit.tight||padUp))?{marginTop:0,padding:padUp?('0 '+PAD_GUT+'px') /* LY37: no frame round the one row of buttons, 4 in from the board's edges as every row */:'0',border:'none',background:'none',gap:4}:null) /* batch 17 ON1: on a short phone, the step that closes the gaps also drops the card's frame round the one button row (22px), as the other games' rows */,...(_onLow?{padding:0,border:'none',background:'none',gap:4}:null),...(_onS?{display:'contents'}:null)};
         const lbl=SEC_LABEL;   /* #550 cg6 FMT-B-08: the lobby's labels are the one section label (they were 14/700/0.5) */
         const _off=!netOn&&<NetOff k="online"/>;   /* WB12 */
+        const _again=(t)=><button onClick={refreshMyGames} style={{margin:'7px 0',alignSelf:'flex-start',padding:'8px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,minHeight:38}}>{t}</button>;
         if(!cloudUser)return(<div style={card}>
           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
           <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
@@ -26059,7 +26060,7 @@ function AppMain(){
           {(myGamesLoading||myGamesBad||(myGames&&myGames.length>0))&&(<div style={{marginTop:4}}>
             <div style={{...lbl,marginBottom:6}}>Your online games</div>
             {myGamesLoading&&!myGames&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
-            {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}
+            {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}{myGamesBad&&_again('↻ Try again')/* AO-10: beside its sentence, above a list from before */}
             <div style={{display:'flex',flexDirection:'column',gap:6}}>
               {(myGames||[]).slice(0,8).map(g=>{
                 const myC=(g.w&&g.w.uid===cloudUser.uid)?'w':'b';
@@ -26084,7 +26085,7 @@ function AppMain(){
                 </button>);
               })}
             </div>
-            <button onClick={refreshMyGames} style={{marginTop:7,alignSelf:'flex-start',padding:'8px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,minHeight:38}}>{myGamesBad?'↻ Try again':'↻ Refresh'}</button>
+            {!myGamesBad&&_again('↻ Refresh')}
           </div>)}
         </div>);
         const oppData=myColor==='w'?og.b:og.w;
