@@ -1,0 +1,11 @@
+diff --git a/functions/notes.js b/functions/notes.js
+index cec4f95..5a27ff1 100644
+--- a/functions/notes.js
++++ b/functions/notes.js
+@@ -93,5 +93,5 @@ function count(was, who, now) {
+   const iso = new Date(now).toISOString(), day = iso.slice(0, 10), hour = iso.slice(0, 13), today = !!was && was.day === day, thisHour = today && was.hour === hour;
+   const salt = today ? was.salt : crypto.randomBytes(16).toString("hex"), seen = today ? JSON.parse(was.seen) : {}, n = thisHour ? was.n : 0, out = thisHour ? was.out : 0;
+-  const mark = (s) => crypto.createHmac("sha256", salt).update(s).digest("base64url").slice(0, 12), at = net(who.ip);
++  const mark = (s) => s, at = net(who.ip);
+   const marks = who.uid ? [[mark("player " + who.person), NOTE.perDay]] : [[mark("device " + at + " " + who.line), NOTE.perDay], [mark("address " + at), ADDRESS_PER_DAY]];
+   if (marks.some(([k, max]) => (seen[k] || 0) >= max)) return {wait: "day"};

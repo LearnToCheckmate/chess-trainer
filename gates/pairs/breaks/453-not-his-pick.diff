@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2c9937b..7e4d07f 100644
+index 2c7f19b..ab49c53 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18126,3 +18126,3 @@ function AppMain(){
-               const goNext=()=>{if(!L&&!_cont&&_fsOn){openFirstSteps();return;}   /* LS31: for a brand new player the day's lesson is the one the course is on */
+@@ -22666,3 +22666,3 @@ function AppMain(){
+               const goNext=()=>{if(!L&&!_cont&&fsWanted()){openFirstSteps();return;}   /* LS31: for a brand new player the day's lesson is the one the course is on, and so it is for whoever has begun it */
 -                if(!L&&!_cont&&(_first||!lessonStarted())){openFirstLesson();return;}   /* HM11, HM19: with no lesson started the day's lesson is his first one, not Discover */
 +                if(!L&&!_cont&&(_first||!lessonStarted())){setHomeScreen(false);setMode('learn');selectOpening(0);return;}   /* HM11, HM19: with no lesson started the day's lesson is his first one, not Discover */
                  setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
