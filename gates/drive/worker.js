@@ -8,7 +8,7 @@
 //     opt.unreadable       the phone's storage cannot be read at all
 //     opt.stream           what this browser does with an answer made around a stream: 'refuses' (it throws) or 'text' (it makes the words [object ReadableStream] of it)
 //     opt.ahead            this phone's clock: so many ms ahead of the right time (a clock set by hand, or a computer that starts two systems)
-//   w.install() w.activate() w.keep()   the events; keep is the message the page sends at every open
+//   w.install() w.activate() w.keep()   the events; keep is the message the page sends at every open; w.keep({sets:[...]}) with the files of the carved set that is on (HM29, gate 635)
 //   w.ask(address, mode)   one request, answered with {t, status, type, ct, cc, tag, made, ms}: ms is when the worker answered, not when the text was read; cc its Cache-Control, tag its ETag;
 //                          made: the worker made this answer itself (new Response) and did not hand on the one the store or the network gave it
 //   w.sleep()              the worker is stopped and started again: its memory is gone, its caches are not
@@ -39,7 +39,7 @@ function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={}
   const wake=()=>{on={};const self={location:new URL(BASE+'sw.js'),addEventListener:(t,f)=>{on[t]=f;},skipWaiting:()=>{},clients:{claim:()=>{}}};
     const ctx={self,caches,fetch:go,URL,Promise,Response:Made,setTimeout,clearTimeout,console};vm.runInNewContext(code+'\n;this.__wait=typeof FRESH_WAIT_MS!=="undefined"?FRESH_WAIT_MS:null;',ctx);w.wait=ctx.__wait;};
   const run=async(k,e)=>{const p=[];if(on[k])on[k](Object.assign({waitUntil:(x)=>p.push(x)},e));await Promise.all(p);};
-  const w={names,asked,wait:null,net:(f)=>{net=f;},install:()=>run('install'),activate:()=>run('activate'),keep:()=>run('message',{data:{kind:'keep'}}),sleep:()=>wake(),listens:(t)=>typeof on[t]==='function',
+  const w={names,asked,wait:null,net:(f)=>{net=f;},install:()=>run('install'),activate:()=>run('activate'),keep:(o)=>run('message',{data:Object.assign({kind:'keep'},o||{})}),sleep:()=>wake(),listens:(t)=>typeof on[t]==='function',
     rest:async()=>{while(behind.length){const p=behind;behind=[];await Promise.all(p.map(x=>Promise.resolve(x).catch(()=>{})));}},
     kept:(nm)=>[...names].filter(([k])=>!nm||k.startsWith(nm)).flatMap(([,m])=>[...m.keys()].map(short)),
     read:(a,nm)=>{for(const [k,m] of names){if(nm&&!k.startsWith(nm))continue;const r=m.get(abs(a));if(r)return new TextDecoder().decode(r.b);}return null;},
