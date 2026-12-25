@@ -11546,20 +11546,18 @@ let _startCut=0,_startSlow=false;   // the time stamp of the touch that ended th
 const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:()=>{if(_startCut)_startCut=0;else again();}});   // on the stage: the touch that ends the scene does not begin it again
 const lessMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 const startAsk=(k)=>{if(_cvAt[k]===2&&!_cvIm[k])_cvAt[k]=0;carvedAsk(k);};   // one that did not come the last time has another chance
-const startLate=(g)=>{g.sort((a,b)=>a-b);const m=g[g.length>>1];return m>22&&!(g[0]>31&&m<35);};   // half of the frames come late. A phone that saves its battery gives everything thirty a second, and evenly: that is not late
-function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=useState(0),box=useRef(null),fit=useRef(null),now=useRef(h);now.current=h;
-  useEffect(()=>{if(end)return;const c=box.current,root=c.shadowRoot||c.attachShadow({mode:'open'});let off=false,raf=0,E=null,at=null,t=0,last=0,was=0,n=0,gaps=[];
+const startLate=(g)=>{g.sort((a,b)=>a-b);const q=(f)=>g[g.length*f|0];return q(.5)>22&&!(q(.2)>30&&q(.8)<37);};   // half of the frames come late. A phone that saves its battery gives everything thirty a second, and evenly: that is not late
+function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=useState(0),box=useRef(null),tall=useRef(h);tall.current=h;
+  useLayoutEffect(()=>{if(end)return;const c=box.current,root=c.attachShadow({mode:'open'}),st=c.closest('.ct-intro'),s=st.closest('[data-ct="home-scroller"]');let off=false,raf=0,E=null,at=null,seen='',t=0,last=0,was=0,n=0,gaps=[];
     const stop=()=>{if(!off){off=true;cancelAnimationFrame(raf);setEnd(true);}},touch=(e)=>{_startCut=e.timeStamp;stop();};
-    // side: how far the window goes on beside the stage, in the stage's own points (Home may be drawn larger, homeFit)
-    fit.current=()=>{if(off)return;const H=now.current,k=H/92,st=c.closest('.ct-intro'),q=st.getBoundingClientRect(),zoom=q.height/H||1,s=st.closest('[data-ct="home-scroller"]'),l=s?s.getBoundingClientRect().left:0,W=s?s.clientWidth:window.innerWidth,m=Math.max(0,Math.min(q.left-l,l+W-q.right))/zoom;
-      setSide(m);at=startAt(Math.max(262,(q.width/zoom/2+m)/k+50));E=startMake(root,k);};
+    // the boxes are made for the size the stage has, now and whenever it or the window is another one. side: how far the window goes on beside the stage, in the stage's own points (Home may be drawn larger, homeFit)
+    const fit=()=>{const q=st.getBoundingClientRect(),W=s?s.clientWidth:window.innerWidth,v=[q.left,q.width,q.height,W].join();if(v===seen)return;seen=v;const k=tall.current/92,zoom=q.height/tall.current||1,m=Math.max(0,Math.min(q.left,W-q.right))/zoom;setSide(m);at=startAt(Math.max(262,(q.width/zoom/2+m)/k+54));E=startMake(root,k);};
     const step=(ms)=>{if(off)return;if(last)t+=Math.min(.05,(ms-last)/1000);last=ms;if(t>=START_T)return stop();   // a page nobody sees gets no frame, and goes on where it was
-      const S=at(t),k=now.current/92;if(t<.5){const p=performance.now();if(was)gaps.push(p-was);was=p;S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;startPut(E,S,k,.004);}
+      fit();const S=at(t),k=tall.current/92;if(t<.5){const p=performance.now();if(was)gaps.push(p-was);was=p;S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;startPut(E,S,k,.004);}
       else{if(gaps){const g=gaps;gaps=null;if(g.length>5&&startLate(g)){_startSlow=true;return stop();}}startPut(E,S,k,0);}raf=requestAnimationFrame(step);};
-    window.addEventListener('pointerdown',touch,true);window.addEventListener('keydown',touch,true);window.addEventListener('resize',fit.current);fit.current();
+    window.addEventListener('pointerdown',touch,true);window.addEventListener('keydown',touch,true);fit();
     Promise.all(['elephant','stands'].map(k=>{const i=_cvIm[k];return i&&i.decode?i.decode().catch(()=>{}):null;})).then(()=>{if(!off)raf=requestAnimationFrame(step);});
-    return()=>{off=true;cancelAnimationFrame(raf);window.removeEventListener('pointerdown',touch,true);window.removeEventListener('keydown',touch,true);window.removeEventListener('resize',fit.current);};},[end]);
-  useEffect(()=>{if(!end&&fit.current)fit.current();},[h]);
+    return()=>{off=true;cancelAnimationFrame(raf);window.removeEventListener('pointerdown',touch,true);window.removeEventListener('keydown',touch,true);};},[end]);
   const k=h/92,N=START_PARTS.length-1,frame=(m)=>({position:'absolute',left:-m,right:-m,top:-60*k,height:172*k}),on=end?1:0;
   return(<div data-ct="home-elephant" data-end={end?'1':undefined} aria-hidden="true"><div style={{...frame(0),opacity:on}}>
       <div style={startBox(START_PARTS[0],k)}/><div style={startBox(START_PARTS[1],k)}/><div style={startBox(START_PARTS[N],k)}><img src={carvedUrl('stands')} alt="" draggable={false} decoding="sync" style={START_FULL}/></div></div>

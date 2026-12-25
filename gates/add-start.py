@@ -4,7 +4,7 @@
 #                                    icons/start-stands-<n>.webp, the last drawing as it is. A file that changes gets the next number, in chess.jsx (CARVED) and sw.js (ICONS) too, and the one before goes. Then:
 #                                    node host/build.js accept, a build, gate 637 (which holds the scene drawn from the sheet against the scene drawn from his drawings)
 # THE SHEET: cells of 336 by 256, five in a row, in the order of NAMES; each is the part of its drawing from 32, 16 on, and no ink lies outside it. The trunk's drawing holds little, so the pawn stands in its cell
-# too. chess.jsx startMade reads them out by the same numbers. The cuts are whole blocks of 16, so the packer meets the very blocks the drawings were packed in, and hardly changes them.
+# too. chess.jsx reads them out by the same numbers (START_PARTS, START_VIEWS). The cuts are whole blocks of 16, so the packer meets the very blocks the drawings were packed in, and hardly changes them.
 import sys,os,re,io
 import numpy as np
 from PIL import Image
