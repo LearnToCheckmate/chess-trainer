@@ -19,6 +19,7 @@ const NOTE = require("./note-shape.json");
 
 const DAY = 86400000;
 const KEEP_MS = 365 * DAY;      // a note and its picture go twelve months after they were sent
+const WAITED_MS = 60 * DAY;     // a note may have waited on a phone without a connection, but none is taken for older than this when it comes: a phone whose clock is years behind would lose it the first night
 const ADDRESS_PER_DAY = 20;     // signed out, from one internet address: a family, a school or a phone company's customers share one
 const ALL_PER_HOUR = 200;       // from everybody
 const OUT_PER_HOUR = 150;       // of them from players who are signed out, so that a stranger cannot shut the door on those who have an account
@@ -64,7 +65,7 @@ function readNote(d, now) {
     if (!isPicture(bytes, type)) bytes = null;   // his words are not lost for it
   }
   if (!d.note && !d.kind && !bytes) return no("empty");
-  return {note: {v: NOTE.v, id: d.id, uid: "", kind: d.kind, note: d.note, ctx: d.ctx, fen: d.fen, ts: d.ts, build: d.build, picture: null, reply: d.reply, status: NOTE.status[0]}, bytes, type};
+  return {note: {v: NOTE.v, id: d.id, uid: "", kind: d.kind, note: d.note, ctx: d.ctx, fen: d.fen, ts: Math.max(d.ts, now - WAITED_MS), build: d.build, picture: null, reply: d.reply, status: NOTE.status[0]}, bytes, type};
 }
 
 // ---- how many ----
