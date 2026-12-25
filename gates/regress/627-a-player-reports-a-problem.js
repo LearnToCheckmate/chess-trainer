@@ -4,7 +4,7 @@
 // WHY [HM26, batch 18 #557, seat B47; jobs/a-player-reports-a-problem-2026-12-24; question 327 on the Desk, Kunal's answer A of Thu 24 Dec 2026, 6:23pm ET: 'As drawn: in the menu of every screen and at the foot
 // of Home'. His question: 'should we have a way for users to give us feedback conveniently if they find an issue?']. Most of it stood since #554 and showed on his account only, and nothing of it was ever sent.
 // WHAT IT ASSERTS. The page is the bundle under test with index.html; the server is a stand-in in the page (window.CTCloud.feedbackSend and feedbackOn), which keeps what arrives over a reload of the tab.
-//  a  from Home, a review, a lesson, a puzzle and a game against the computer, by the menu's button: the picture that arrives is the screen as it was before the menu opened - compared point by point with a
+//  a  from Home, a review, a lesson, a puzzle, a game against the computer and the page Your openings, by the menu's button: the picture that arrives is the screen as it was before the menu opened - compared point by point with a
 //     photograph of the page taken before, and against one of the page with the menu open, which it must not be - and drawn at twice the screen's points;
 //  b  the position that arrives is the one on the board, read piece by piece from the pictures on its squares ('' from Home, where there is no board); the line says the screen, and in its place the lesson, the
 //     puzzle's number, the move, its grade and the sentence; and no name of a player stands in it;
@@ -23,11 +23,11 @@
 //  k  (no browser) the app's line NOTE and index.html's hand-over agree with functions/note-shape.json, the one shape the function is held to as well; index.html runs as it is, on a stand-in for the SDK;
 //  m  zero app errors.
 // HOW IT IS RUN IN PIECES: CT_G627_PART=node,places,ticks,line,fit,switch,his,error (any of them), CT_G627_GEO=kunal761,se,w667h375,w820h1180, CT_G627_PLACE='a review' (one place alone). What does not change
-// with the size of the screen - the count of the day, an answer that is lost, the sign-out, two of the five places - is read at his phone only. With neither: everything that a suite run needs (places, ticks and line at
+// with the size of the screen - the count of the day, an answer that is lost, the sign-out, three of the six places - is read at his phone only. With neither: everything that a suite run needs (places, ticks and line at
 // his phone and 320x568, fit at all four, switch, his and error at his phone).
 // WHAT IT CANNOT SAY: that Safari draws the picture as Chromium does (a page drawn into a picture is each browser's own); and nothing about the service itself: the function, the rules and his list are gate 628's.
 const L=require('../lib');const fs=require('fs'),path=require('path');
-const R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play');
+const R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),M=require('../drive/map-games');
 const SHAPE=JSON.parse(fs.readFileSync(path.join(L.ROOT,'functions','note-shape.json'),'utf8'));
 const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
 const only=(v)=>String(process.env[v]||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -77,7 +77,10 @@ const PLACES=[
   {k:'a review',store:()=>R.ownStore(),go:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.settle(900);},screen:/screen=Review(?!,)/,has:[/move=5\u2026? ?\S+|move=5\. ?\S+/,/grade=[A-Z][a-z]+/,/moves=\S+( \S+){9}(?! \S)/],board:true},
   {k:'a lesson',short:1,go:async b=>{await D.states['demo-m4'](b);await b.settle(700);},screen:/screen=Lesson(?!,)/,has:[/lesson=[A-Z]/,/phase=demo/,/step=4/,/said=\S/,/number=\d|number=Lesson \d/],board:true},
   {k:'a puzzle',go:async b=>{await Z.states['train'](b);await b.settle(700);},screen:/screen=Puzzle(?!s)/,has:[/number=g0 \(/,/said=\S/],board:true},
-  {k:'a game against the computer',short:1,go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true}];
+  {k:'a game against the computer',short:1,go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true},
+  /* DR22's page over the list has a board of its own; its door is the harness's, so it is opened as his account */
+  {k:'your openings',short:1,dev:true,store:()=>M.STORE(),go:async b=>{await until(b,()=>!!window.__ctSpots&&!!window.__ctGmap,8000);await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots"]').waitFor({state:'visible',timeout:9000});await b.settle(700);
+    await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6','Nf3','g6']));await b.page.locator('[data-ct="gmap-move"]').first().waitFor({state:'visible',timeout:9000});await b.settle(1500);},screen:/screen=Your openings/,has:[/move=2\u2026 g6/,/moves=d4 Nf6 Nf3 g6$/],board:true}];
 
 /* ── k: no browser ── */
 async function node(){
@@ -105,7 +108,7 @@ async function node(){
 
 /* ── a and b ── */
 async function places(geo){for(const pl of PLACES){if(PLACE.length?!PLACE.includes(pl.k):(geo!==FULL&&pl.short))continue;const Q=geo+' '+pl.k+': ';let b=null;try{
-    b=await launch({geo,name:'places',store:pl.store?pl.store():{}});await pl.go(b);const before=(await b.page.screenshot()).toString('base64'),bd=pl.board?await board(b):'';
+    b=await launch({geo,name:'places',dev:pl.dev,store:pl.store?pl.store():{}});await pl.go(b);const before=(await b.page.screenshot()).toString('base64'),bd=pl.board?await board(b):'';
     await openMenu(b);const menu=(await b.page.screenshot()).toString('base64');await tapCt(b,'menu-problem');await until(b,()=>!!document.querySelector('[data-ct="problem"]'),4000);const got=await drawn(b);await b.settle(200);
     const ok=await send(b),said=await txt(b,'problem-say'),N=await notes(b),x=N[0]||null,d=x?x.d:{};const pic=await b.page.evaluate(()=>window.__pic);
     const S1=pic?await same(b,pic,before):null,S2=pic?await same(b,pic,menu):null,z=await b.page.evaluate(()=>[innerWidth,innerHeight]);
