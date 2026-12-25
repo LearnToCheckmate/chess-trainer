@@ -1,0 +1,8 @@
+diff --git a/index.html b/index.html
+index f0b5bc09..32970e83 100644
+--- a/index.html
++++ b/index.html
+@@ -993,3 +993,2 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         let subs=null; try{ subs=_subsOf(await inTime(all(collection(db,'customers',uid,'subscriptions')))); }catch(e){ if(!denied(e)) stop('ct/no-answer'); }
+-        if(subs&&subs.runs) stop('ct/subscribed');
+         /* AO-14 of the final read: A GAME AND A TOURNAMENT ARE SOMEBODY ELSE'S TOO, and a changed client could write one so that every write of his is refused (his entry in a tournament twice; a chat that is no

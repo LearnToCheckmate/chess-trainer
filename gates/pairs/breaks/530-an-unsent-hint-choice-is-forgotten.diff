@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f440c7dc..96bc98ca 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16722,3 +16722,3 @@ function AppMain(){
+   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
+-  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}if(key)hintDuePut({...hintDue(),[key]:1});setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
++  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}if(key)hintDueRef.current={...hintDueRef.current,[key]:1};setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
+   // ── Learn: load opening ──
