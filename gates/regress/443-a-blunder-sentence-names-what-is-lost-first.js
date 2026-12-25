@@ -17,6 +17,7 @@
 // NOT THE SAME OBJECT TWICE (CLAUDE.md): the walk judges each sentence with THIS FILE'S OWN reading - its own count of an exchange (swap), its own replay of the recorded engine line -
 // and never with seeSq, rtLefts, rtTakenOn, rtLostQ or the ladder's own checks. The audit's moves are pinned to their EXACT sentences.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=20 red=1 scope=env:CT_G443_NODE_ONLY=1,CT_G443_GAMES=4 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23.json, break a-piece-is-called-lost-that-is-not: the piece is named without asking what the exchange costs or whether the engine's line takes it: 32.Rxf2, a rook for a rook, reads 'White’s rook takes a rook but can be taken straight back' - red: TC-RV51d; the code as it stands 20 of 20 in the same scope
+// CONTROL-RECORD: 5ec97794 2026-12-24 total=24 red=2 scope=env:CT_G443_NODE_ONLY=1 how=#557 B36 (batch 18), after the final reading of the tests, in Node, no browser: gates/pairs/jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23.json, break a-trade-is-counted-as-a-win: what a line wins is named without what its side gives for it (16...bxa4, 'which wins a knight and two pawns' where a pawn is won) - red: TC-RV51j, 7 of the 20 Misses that open with what they missed, and TC-RV51i, one sentence of 31; the code as it stands 24 of 24 in the same scope
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
@@ -132,7 +133,7 @@ L.run(async()=>{
   // e2. AND THE CAPTURES THAT ARE TOLD ANOTHER WAY NOW [#557 B36, 24 Dec 2026]. Since RV81 a Miss opens with the chance itself ('White missed 10.Nxf5, which wins Black's bishop.'), so TC-RV51f was left
   // with the few 'could take' of the other grades and nothing asked whether the new sentences are true. They are judged as those were: the move named is the engine's best, the piece it is said to
   // take stands there, what it is said to win is what its side holds after some capture of the engine's own line and it is still ahead at that line's end, and where the move itself lost as much or
-  // more the loss is said under the board with it, not left behind the tap (18.Qf5 of 830488823238 is let off: the pawn on g4 falls after a quiet reply)
+  // more the loss is said under the board with it, not left behind the tap (two of the 20 are let off, 18.Qf5 of 830488823238 for one: its pawn on g4 falls after a quiet reply)
   const CH=/ missed (\d+)(\.(?:\.\.)?)([^\s:,.]+)( with check)?(?:, which wins ([^:.,]+)|: it takes (White|Black)\u2019s (pawn|knight|bishop|rook|queen))/;
   const chances=rows.map(r=>({r,q:CH.exec(r.line)})).filter(x=>x.q),cbad=[],nets=[],ck={takes:0,wins:0};let tied=0,quiet=0;
   for(const {r,q} of chances){const why=[],b=r.best;

@@ -13,7 +13,7 @@
   {"name": "coach-take-below-the-grades", "patch": "breaks/392-coach-take-below-the-grades.diff", "why": "upright the coach's take sits under the grade card again instead of first", "mustFailIn": ["kunal761", "small", "390x844"]},
   {"name": "buttons-back-in-the-coach-take", "patch": "breaks/392-buttons-back-in-the-coach-take.diff", "why": "the two buttons go back up beside the coach's take, so they are not above Skills and the grades lose their first screen", "mustFailIn": ["kunal761", "small", "390x844"]},
   {"name": "coach-take-not-clamped", "patch": "breaks/392-coach-take-not-clamped.diff", "why": "the coach's take runs all its lines (no two-line clamp): his 'shorter', and the grades pushed down", "mustFailIn": ["kunal761", "small", "390x844"]},
-  {"name": "the-first-words-are-cut-to-one-line", "patch": "breaks/b36-392-the-first-words-are-cut-to-one-line.diff", "why": "closed, the take shows one line and three dots where its first words need two (TC-R557su3, #557)", "mustFailIn": ["kunal761", "390x844"]}
+  {"name": "the-first-words-are-cut-to-one-line", "patch": "breaks/b36-392-the-first-words-are-cut-to-one-line.diff", "why": "closed, the take shows one line and three dots where its first words need two (TC-R557su3, #557)", "mustFailIn": ["kunal761", "small", "390x844"]}
  ],
  "timeoutSec": 2400
 }
