@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index df0dc1b5..09058859 100644
+--- a/index.html
++++ b/index.html
+@@ -455,3 +455,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         if(!snap.exists()) return null; if(!(snap.metadata&&snap.metadata.hasPendingWrites)) seenDoc=u.uid; return snap.data(); };   /* AC15: seen, and by the server's own word (AC17), so a write may only change it from here on. A new account's first game code, still waiting here, is laid over an account that is not there yet: that is no word of the server's */
+-      C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return; await send(u,d||{},was); };
++      C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return; await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };
+       let _gu=null;

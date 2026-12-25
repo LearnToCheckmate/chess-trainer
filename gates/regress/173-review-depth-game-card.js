@@ -204,7 +204,7 @@ L.run(async()=>{
       // QUICK AGAIN: the review opens from the finished Deep pass
       await goReset(b);let ok2=false;try{await openMenu(b,idxOf(m3,/^DukeKarl/));await b.page.locator('[data-ct="depth-opt"][data-level="0"]').click();ok2=await waitSummary(b,180000);}catch(e){L.note(tag+' quick again: '+String(e).slice(0,120));}
       const go2=await goList(b);const s2=await store(b);const st2=s2.gs[k0]||{};
-      L.say(ok2&&!(k0 in s2.gd)&&!!s2.engine&&s2.engine.cached===true&&s2.engine.depth===18&&go2.filter(d=>d===18).length===0&&st2.dp===1&&st2.best===st.best&&st2.grt===st.grt&&st2.bril===st.bril&&st2.blun===st.blun,tag+' TC-R242h picked Quick again, the review opens from the finished Deep pass (no new deep search, review.engine cached at depth '+(s2.engine&&s2.engine.depth)+') and the tally stays the deepest finished pass\'s',{gd:s2.gd,engine:s2.engine,go2:go2.slice(0,10),st2});
+      L.say(ok2&&s2.gd[k0]===0/* AO-23 (batch 18 B44): the row said nothing, and the other phone's older pick would have come back; it says 0, which is Quick */&&!!s2.engine&&s2.engine.cached===true&&s2.engine.depth===18&&go2.filter(d=>d===18).length===0&&st2.dp===1&&st2.best===st.best&&st2.grt===st.grt&&st2.bril===st.bril&&st2.blun===st.blun,tag+' TC-R242h picked Quick again, the review opens from the finished Deep pass (no new deep search, review.engine cached at depth '+(s2.engine&&s2.engine.depth)+') and the tally stays the deepest finished pass\'s',{gd:s2.gd,engine:s2.engine,go2:go2.slice(0,10),st2});
     }
     L.say(b.errs.length===0,tag+' TC-R242a zero app errors',b.errs.slice(0,3));
     await b.close();

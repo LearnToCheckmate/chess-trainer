@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6b0382ba..c0db8860 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13046,3 +13046,3 @@ function AppMain(){
+           if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */
+-          if(!late.n)toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;syncLate();});}catch(e){}}};
++          if(!late.n)toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
