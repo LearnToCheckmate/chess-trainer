@@ -1,0 +1,208 @@
+'use strict';
+// GEOMETRY: his phone (kunal761, 375x761, R19), 320x568 (se), the phone sideways (w667h375) and an iPad upright (w820h1180): the four where the tiles of Home have four different sizes. The words of the files, the
+//   lists and the worker do not depend on the size (block node).
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: every place of PLACES below, on its own screen, with the pictures there, refused, held back for four seconds, never answered, and with the line cut after a first start (the real worker); the three styles.
+//   NEVER VISITS: Safari, a real phone, the pictures' colors on a real screen, a place whose sheet he has not made yet (it is on the list with the sign it still draws).
+// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing asserted reads an engine number.
+// gates/regress/632-his-carved-icons.js - HIS CARVED ICONS TAKE THE PLACE OF THE SIGNS THE APP DREW. HM28, TC-HM28a.., story US-R448.
+//
+// WHY [batch 18, jobs/his-carved-icons-in-the-app-2026-12-24; his answer to question 333, 6:51pm ET on Thu 24 Dec 2026: "so much better", yes, and the other sheets in the same style]: he made pictures for the signs of
+// the app. They stand beside the app as files, the worker keeps them, and the place of each keeps its size and its room.
+//  TC-HM28a (node) the program's table, the worker's list, the host's list and the folder name the same files; each is a picture of 288 by 288 of his, its name ends with its number, none is in the program.
+//  TC-HM28b (node) the worker keeps each behind the app and before the engine, asks for none again under the same name, and one that is not there stops nothing and is asked for at the next opening.
+//  TC-HM28c (node) every sign that a picture takes the place of is counted in the program: one more than the list of places has is a place nobody has put on it.
+//  TC-HM28d each place shows his picture: in, whole, inside the screen, at the middle of the place it had, and no larger than 1.2 of its own pixels.
+//  TC-HM28e nothing moves: every word, button, named part and painted box stands where it stands with the signs of before, and each tile has the size it had.
+//  TC-HM28f no picture in a second frame: its tile has no color ramp, no rim and no gloss of before, and one shadow.
+//  TC-HM28g (must not) no sign of before is painted at a place that has its picture, nor anywhere else on that screen for the same thing.
+//  TC-HM28h the names of the buttons for a screen reader are what they were.
+//  TC-HM28i a picture that does not come leaves the sign of before; one that nobody answers does so after 8 seconds, and takes its place when it comes after all.
+//  TC-HM28j Home is drawn while the pictures are still on their way: each tile shows the ground of its picture, no sign of before flashes up, and nothing moves when they come.
+//  TC-HM28k with the line cut after the first start the app opens and all of them show.
+//  TC-HM28l in each of the three styles.
+//  TC-HM28m the coach's look: the elephant is there for everybody, a drawn look chosen in the menu stands on the coach's page, and the elephant can be chosen again.
+//  TC-HM28z zero app errors.
+// CT_G632_ONLY=<blocks> runs some (node, on, off, slow, line, styles, look), CT_G632_GEOS=<names> some sizes, CT_G632_SCREENS=<names> some screens (parts of a run); CT_SW=<path> reads another sw.js (the control).
+const fs=require('fs'),path=require('path');
+const L=require('../lib');const SWD=require('../drive/worker');const MD=require('../drive/menu');
+const ONLY=process.env.CT_G632_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k);
+const GEOS=(process.env.CT_G632_GEOS||'kunal761,se,w667h375,w820h1180').split(',');
+const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_APP||path.join(ROOT,'app.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js');
+const read=(f)=>fs.readFileSync(path.join(ROOT,f),'utf8'),J=JSON.stringify,some=(l)=>l.length?l.slice(0,5).join(', '):'none';
+const day=(n)=>{const d=new Date(Date.now()+n*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+// a player with something at every place: three days in a row, five puzzles in a row, a lesson to go on with, twenty and more solved
+const STORE={ct_pool:'3',ct_libmig549:'1',ct_libmig550:'1',ct_daily:{date:day(-1),count:1,streak:3},ct_lastlesson:'0',ct_lastlessonname:'Italian Game',
+  'chesstrainer.progress.v1':{solved:Object.fromEntries(Array.from({length:4},(_,i)=>['g'+i,1])),streak:5,streakAt:Date.now(),best:9,xp:240,online:0,onlineIds:{}}};
+
+/* THE LIST OF PLACES [the job's point 4: "read by a list of every place that draws one"]. id: the row of the list. k: the picture. on: the screen. at: how the place is found, in the page. tile: the picture fills a tile
+   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row. sheet: a place of a sheet that is not in the program yet is read with the sign it draws. */
+const PLACES=[
+  {id:'H1',sheet:'home',k:'discover',on:'home',tile:1,at:'q("[data-ct=tile-ic-learn]").parentElement'},
+  {id:'H2',sheet:'home',k:'puzzles',on:'home',tile:1,at:'q("[data-ct=tile-ic-puzzle]").parentElement'},
+  {id:'H3',sheet:'home',k:'review',on:'home',tile:1,at:'q("[data-ct=tile-ic-analyze]").parentElement'},
+  {id:'H4',sheet:'home',k:'play',on:'home',tile:1,at:'q("[data-ct=tile-ic-play]").parentElement'},
+  {id:'H5',sheet:'home',k:'coach',on:'home',at:'(b(/Your coach: today.s plan/)||q("[data-ct=home-coach-door]")).children[0]'},
+  {id:'H10',sheet:'home',k:'streak',on:'home',at:'q("[data-ct=home-today]").querySelector("span")'},
+  {id:'H7',sheet:'home',k:'coach',on:'coach',tile:1,at:'t(/^I.ll guide your training/).parentElement.children[0]'},
+  {id:'H9',sheet:'home',k:'coach',on:'coach',tile:1,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
+  {id:'H14a',sheet:'home',k:'puzzles',on:'coach',at:'t(/^\\d of 3 today: .* to go/).parentElement.children[0]'},
+  {id:'H14b',sheet:'home',k:'review',on:'coach',at:'t(/^(Add|Review) one of your games/).parentElement.children[0]'},
+  {id:'H15',sheet:'home',k:'coach',on:'account',at:'t(/^Your Coach and the full mastery plan$/).parentElement.children[0]'},
+  {id:'H11',sheet:'home',k:'streak',on:'puzzles',at:'t(/Today( done!)? · 3-day streak$/)'},
+  {id:'H12',sheet:'home',k:'streak',on:'puzzles',at:'q("[data-w=streak]").children[0]'},
+  {id:'H13',sheet:'home',k:'streak',on:'solve',if:'/\\u{1F525}/u.test(document.body.innerText)',at:'h(/\\u{1F525}/u)'},
+  {id:'H8',sheet:'home',k:'coach',on:'menu',tile:1,at:'b(/^Elephant$/).children[0]'},
+  {id:'L1',sheet:'learn',k:'openings',on:'discover',tile:1,at:'q("[data-ct=disc-ic-openings]").parentElement'},
+  {id:'L2',sheet:'learn',k:'gambits',on:'discover',tile:1,at:'q("[data-ct=disc-ic-gambits]").parentElement'},
+  {id:'L3',sheet:'learn',k:'endgames',on:'discover',tile:1,at:'q("[data-ct=disc-ic-endgames]").parentElement'},
+  {id:'L4',sheet:'learn',k:'tactics',on:'discover',tile:1,at:'q("[data-ct=disc-ic-tactics]").parentElement'},
+  {id:'L5',sheet:'learn',k:'first',on:'discover',tile:1,at:'q("[data-ct=disc-ic-first]").parentElement'},
+  {id:'L6',sheet:'learn',k:'notation',on:'discover',tile:1,at:'q("[data-ct=disc-ic-notation]").parentElement'},
+  {id:'L7',sheet:'learn2',k:'great',on:'discover',tile:1,at:'q("[data-ct=disc-ic-great]").parentElement'},
+  {id:'L8',sheet:'learn',k:'gambits',on:'gambits',if:'all("span").some(e=>own(e)==="Gambits & Traps"&&e.previousElementSibling)',at:'all("span").find(e=>own(e)==="Gambits & Traps"&&e.previousElementSibling).previousElementSibling'},
+  {id:'L9',sheet:'learn',k:'gambits',on:'gambits',at:'all("span").filter(e=>/^\\u2694/.test(own(e))&&!e.closest("button")&&!(e.nextElementSibling&&own(e.nextElementSibling)==="Gambits & Traps"))[0]'},
+  {id:'L10',sheet:'learn',k:'notation',on:'coach',tile:1,at:'b(/Read chess notation/).children[0]'},
+  {id:'L11',sheet:'learn',k:'openings',on:'coach',at:'t(/^Learn your first opening/).parentElement.children[0]'},
+  {id:'L12a',sheet:'learn',k:'gambits',on:'slate',at:'b(/^\\S+ Gambits$/)'},
+  {id:'L12b',sheet:'learn',k:'openings',on:'slate',at:'b(/^\\S+ Openings$/)'},
+];
+// what stands for the same things as the pictures and is not to be painted beside them: the signs of the places above, on each screen; nothing where a screen draws none of them
+const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}',solve:'\u{1F525}',menu:'\u{1F393}'};
+
+// ── in the page: the screen on top, its places, its words, buttons, named parts and painted boxes ──
+const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
+  const vis=(e)=>{for(let x=e;x&&x!==document;x=x.parentElement){const s=getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden')return false;}return true;};
+  const ink=(e)=>{let a=1;for(let x=e;x&&x!==document;x=x.parentElement)a*=parseFloat(getComputedStyle(x).opacity);return a;};
+  const top=o.menu?document.querySelector('[data-ct="menu-sheet"]'):([...document.querySelectorAll('div')].filter(d=>d.style.position==='fixed'&&+d.style.zIndex>=300&&d.getBoundingClientRect().height>innerHeight*.8&&d.getBoundingClientRect().width>innerWidth*.8&&vis(d)).sort((a,c)=>(+c.style.zIndex)-(+a.style.zIndex))[0]||document.getElementById('root'));
+  const all=(s)=>[...top.querySelectorAll(s)].filter(e=>vis(e)&&e.getBoundingClientRect().width>0),q=(s)=>all(s)[0]||null,own=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim();
+  const b=(re)=>all('button').find(e=>re.test(own(e)))||null,t=(re)=>all('span,div').filter(e=>re.test(own(e))).pop()||null;
+  const h=(re)=>{const w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);for(let n=w.nextNode();n;n=w.nextNode())if(re.test(n.data)&&vis(n.parentElement)&&n.parentElement.getBoundingClientRect().width>0){let e=n.parentElement;while(e.parentElement&&!e.querySelector('img[data-cv]')&&own(e.parentElement).length<60)e=e.parentElement;return e;}return null;};
+  const R=(e)=>{const r=e.getBoundingClientRect();return [r2(r.left),r2(r.top),r2(r.width),r2(r.height)];};
+  const holds=[],places=o.places.map(p=>{let e=null;try{if(p.if&&!eval(p.if))return {id:p.id,none:1};e=eval(p.at);}catch(x){}if(!e)return {id:p.id,lost:1};if(p.tile)holds.push(e);
+    const im=e.matches&&e.matches('img[data-cv]')?e:e.querySelector('img[data-cv="'+p.k+'"]')||e.querySelector('img[data-cv]'),s=getComputedStyle(e),out={id:p.id,box:R(e),bg:s.backgroundImage,rim:s.borderTopWidth,shade:s.boxShadow,ground:s.backgroundColor};
+    if(im){const r=im.getBoundingClientRect(),c=im.parentElement,g=getComputedStyle(c);let cut=null;for(let x=c.parentElement;x&&x!==document.documentElement;x=x.parentElement){const y=getComputedStyle(x);if(y.overflowX==='visible'&&y.overflowY==='visible')continue;const z=x.getBoundingClientRect();
+        if(r.left<z.left-.6||r.right>z.right+.6||((r.top<z.top-.6||r.bottom>z.bottom+.6)&&!/auto|scroll/.test(y.overflowY))){cut=(x.getAttribute('data-ct')||x.tagName)+' '+R(x).join(' ');break;}}
+      const sg=c.previousElementSibling,sr=sg&&sg.getBoundingClientRect();
+      Object.assign(out,{k:im.getAttribute('data-cv'),src:im.getAttribute('src'),pic:R(im),nat:im.naturalWidth,in:im.complete&&im.naturalWidth>0,ink:r2(ink(im)),alt:im.getAttribute('alt'),cut,off:r.left<-.5||r.right>innerWidth+.5,mid:sr&&sr.width?[r2((r.left+r.right)/2-(sr.left+sr.right)/2),r2((r.top+r.bottom)/2-(sr.top+sr.bottom)/2)]:null,under:g.backgroundColor,fit:getComputedStyle(im).objectFit});}
+    return out;});
+  const inTile=(e)=>holds.some(x=>x===e||x.contains(e)),old=[],words=[],w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);
+  for(let n=w.nextNode();n;n=w.nextNode()){const p=n.parentElement;if(!vis(p))continue;for(const c of n.data)if(o.old.includes(c)&&c!=='\ufe0f'){const g=document.createRange();const i=n.data.indexOf(c);g.setStart(n,i);g.setEnd(n,i+c.length);if(g.getBoundingClientRect().width>0&&ink(p)>.02)old.push(c+' '+own(p.closest('button')||p).slice(0,50));}
+    if(inTile(p))continue;for(const m of n.data.matchAll(/\S+/g)){const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const r=g.getBoundingClientRect();if(r.width>.01)words.push([m[0],r2(r.left),r2(r.top),r2(r.width),r2(r.height)].join(' '));}}
+  const pic=(e)=>!!e.querySelector(':scope>img[data-cv]')||e.matches('img[data-cv]'),paints=(e)=>{const s=getComputedStyle(e);return s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none'||s.boxShadow!=='none'||parseFloat(s.borderTopWidth)>0;};
+  return {places,old,words,buttons:all('button').map(e=>[(e.getAttribute('aria-label')||own(e)).slice(0,70),...R(e)].join(' ')),names:all('button').map(e=>e.getAttribute('aria-label')||(e.textContent||'').replace(/\s+/g,' ').trim()),hooks:all('[data-ct]').filter(e=>!inTile(e)).map(e=>[e.getAttribute('data-ct'),...R(e)].join(' ')),
+    boxes:all('div,span,button,svg').filter(e=>!inTile(e)&&!pic(e)&&paints(e)).map(e=>R(e).join(' ')),vw:innerWidth,vh:innerHeight};};
+const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g632-'+name},opt||{},{store:Object.assign({},STORE,(opt&&opt.store)||{})})));
+const wide=(geo)=>(L.GEOS[geo]||{w:0}).w>=700,dpr=(geo)=>wide(geo)?2:3;
+// the screens in the order one walk opens them, each from the one before
+const GO={home:async(b)=>{await b.settle(500);},
+  coach:async(b)=>{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-coach-door"]')||[...document.querySelectorAll('button')].find(x=>/Your coach: today.s plan/.test(x.innerText||''));if(e)e.click();});await b.settle(700);},
+  slate:async(b)=>{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Mastery plan/i.test(x.innerText||''));if(e)e.click();});await b.settle(500);},
+  discover:async(b)=>{await b.open();await b.page.evaluate(()=>document.querySelector('[data-ct="tile-ic-learn"]').closest('button').click());await b.page.waitForSelector('[data-ct="disc-ic-tactics"]',{timeout:8000});await b.settle(1100);},
+  gambits:async(b)=>{await b.page.evaluate(()=>document.querySelector('[data-ct="disc-ic-gambits"]').closest('button').click());await b.settle(800);},
+  account:async(b)=>{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="coach-home"]');if(e)e.click();});await b.settle(350);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Sign in'||x.title==='Account');if(e)e.click();});await b.settle(700);},
+  puzzles:async(b)=>{await b.open();await b.page.evaluate(()=>document.querySelector('[data-ct="tile-ic-puzzle"]').closest('button').click());await b.settle(900);},
+  solve:async(b)=>{await b.page.evaluate(()=>document.querySelector('[data-ct="pz-train"]').click());await b.settle(1100);},
+  menu:async(b)=>{await b.open();await MD.states['menu-bottom'](b);await b.settle(500);}};
+const SCREENS=(process.env.CT_G632_SCREENS||'home,coach,slate,account,puzzles,solve,discover,gambits,menu').split(',');
+const inNow=(b)=>b.page.waitForFunction(()=>[...document.querySelectorAll('img[data-cv]')].every(i=>i.complete),null,{timeout:6000}).catch(()=>{});
+const look=async(b,s)=>{await inNow(b);return b.page.evaluate(READ,{places:PLACES.filter(p=>p.on===s),old:OLD[s]||'',menu:s==='menu'});};
+const walk=async(b,screens)=>{const out={};for(const s of screens||SCREENS){try{await GO[s](b);out[s]=await look(b,s);}catch(e){out[s]={err:String(e&&e.message||e).split('\n')[0].slice(0,160),places:[],old:[],words:[],buttons:[],names:[],hooks:[],boxes:[]};}}return out;};
+const refuse=(b)=>b.ctx.route(/\/icons\//,(r)=>r.abort());
+const errsOk=(b,T)=>{const e=b.errs.filter(x=>!/ERR_FAILED|ERR_INTERNET_DISCONNECTED|Failed to load resource|Failed to fetch/.test(x));L.say(e.length===0,T+'TC-HM28z zero app errors',e.slice(0,3));};
+const TABLE=(()=>{const m=/\nconst CARVED=\{(.*)\};\n/.exec(read('chess.jsx'));return Object.fromEntries([...(m?m[1]:'').matchAll(/(\w+):\['([\w-]+)','(#[0-9a-f]{6})'\]/g)].map(x=>[x[1],{file:x[2],ground:x[3]}]));})();
+const rgb=(h)=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
+
+// a screen with the pictures: every place, the signs of before, the frames
+function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.places.filter(x=>!x.none&&P.some(p=>p.id===x.id)),lost=got.filter(x=>x.lost).map(x=>x.id);
+  L.say(!r.err&&got.length>0&&!lost.length,T+'TC-HM28d DENOMINATOR its places are found: '+got.map(x=>x.id).join(' ')+(lost.length?', not '+lost.join(' '):'')+(r.err?' ('+r.err+')':''),{lost,err:r.err});
+  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat===288&&x.ink>.98&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&x.pic[2]*dpr(geo)<=288*1.2&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0])<.6&&Math.abs(x.mid[1])<1.6));});
+  L.say(got.length>0&&!bad.length,T+'TC-HM28d each shows his picture, in, whole and in its middle: '+got.filter(x=>!x.lost).map(x=>x.id+' '+x.k+' '+x.pic[2]).join(', ')+(bad.length?'; NOT SO: '+J(bad.map(x=>({id:x.id,k:x.k,in:x.in,nat:x.nat,pic:x.pic,box:x.box,cut:x.cut,off:x.off,mid:x.mid}))).slice(0,500):''),bad);
+  const tiles=got.filter(x=>P.find(q=>q.id===x.id).tile),fr=tiles.filter(x=>x.bg!=='none'||parseFloat(x.rim)>0||/inset/.test(x.shade)||(x.shade.match(/rgba?\(/g)||[]).length>1);
+  if(tiles.length)L.say(!fr.length,T+'TC-HM28f no picture stands in a second frame ('+tiles.length+' tiles: no ramp, no rim, no gloss, one shadow)',fr);
+  L.say(!r.old.length,T+'TC-HM28g no sign of before is painted for what has its picture (painted: '+some(r.old)+')',r.old);}
+// the same screen with the signs of before: nothing stands elsewhere
+function still(T,a,b){const diff=(x,y)=>{const n={};x.forEach(z=>n[z]=(n[z]||0)+1);y.forEach(z=>n[z]=(n[z]||0)-1);return Object.keys(n).filter(z=>n[z]);};const d={};for(const k of ['words','buttons','hooks','boxes']){const l=diff(a[k],b[k]);if(l.length)d[k]=l.slice(0,6);}
+  const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);return !y||!y.box||PLACES.find(p=>p.id===x.id).tile&&x.box.join()!==y.box.join();}).map(x=>x.id);
+  L.say(a.words.length>8&&a.buttons.length>1&&!Object.keys(d).length&&!size.length,T+'TC-HM28e nothing stands elsewhere than with the signs of before ('+a.words.length+' words, '+a.buttons.length+' buttons, '+a.hooks.length+' named parts, '+a.boxes.length+' painted boxes, '+a.places.filter(x=>x.box).length+' places)'+(Object.keys(d).length||size.length?': '+J({d,size}).slice(0,400):''),{d,size});
+  L.say(a.names.length>1&&J(a.names)===J(b.names),T+'TC-HM28h its '+a.names.length+' buttons have the names for a screen reader they had',a.names.filter((x,i)=>x!==b.names[i]).slice(0,4));}
+
+async function node(){const T='node: ',files=fs.existsSync(path.join(ROOT,'icons'))?fs.readdirSync(path.join(ROOT,'icons')).sort():[],named=Object.values(TABLE).map(x=>x.file+'.webp').sort();
+  const lists=require('../../ios/build-web.js').lists(SW),kept=lists.later.filter(f=>/^icons\//.test(f)).map(f=>f.slice(6)).sort(),host=read('host/files.tsv').split('\n').filter(l=>/^icons\//.test(l)).map(l=>l.split('\t')),hosted=host.map(l=>l[0].slice(6)).sort();
+  L.say(named.length>=6&&J(named)===J(files)&&J(named)===J(kept)&&J(named)===J(hosted)&&host.every(l=>l[2]==='year'),T+'TC-HM28a the program, the worker, the host\'s list and the folder name the same '+named.length+' files, kept for a year (folder '+files.length+', worker '+kept.length+', host '+hosted.length+')',{named,files,kept,hosted});
+  const bad=files.filter(f=>{const b=fs.readFileSync(path.join(ROOT,'icons',f));const vp=b.indexOf('VP8X');return !(b.slice(0,4).toString()==='RIFF'&&b.slice(8,12).toString()==='WEBP'&&vp===12&&(b[20]&16)&&b.readUIntLE(24,3)+1===288&&b.readUIntLE(27,3)+1===288&&b.length<40000&&/^[a-z]+-[a-z-]+-\d+\.webp$/.test(f));});
+  L.say(files.length>=6&&!bad.length,T+'TC-HM28a each is 288 by 288 with clear corners, under 40 KB, and its name ends with its number (not so: '+some(bad)+')',bad);
+  const app=fs.readFileSync(APP,'utf8');L.say(app.length>1e6&&!/UklGR[A-Za-z0-9+/]{40}/.test(app)&&named.every(f=>app.includes(f.replace('.webp',''))),T+'TC-HM28a the program names each of them and holds none',null);
+  // ── the worker ──
+  const good=(a)=>SWD.file(a+' v1',{etag:'"'+a+'"'}),icons=named.map(f=>'./icons/'+f);
+  {const w=SWD.worker(SW,good,{});await w.install();const early=w.asked.slice();w.asked.length=0;await w.activate();await w.keep();await w.rest();const asked=w.asked.slice(),first=asked.findIndex(a=>/stockfish/.test(a)),have=w.kept();
+    L.say(icons.length>=6&&!early.some(a=>/icons\//.test(a))&&icons.every(a=>asked.indexOf(a)>=0&&asked.indexOf(a)<first)&&icons.every(a=>have.includes(a)),T+'TC-HM28b the worker asks for the '+icons.length+' behind the app and before the engine, and keeps them',{early,asked});
+    w.asked.length=0;await w.keep();await w.rest();const again=w.asked.filter(a=>/icons\//.test(a));w.net(()=>{throw new TypeError('Failed to fetch');});const out=[];for(const a of icons)out.push((await w.ask(a,'no-cors')).t);
+    L.say(!again.length&&out.every((t,i)=>t===icons[i]+' v1'),T+'TC-HM28b none is asked for again, and with no connection each comes from what is kept',{again,out});}
+  {const gone=icons[0],w=SWD.worker(SW,(a)=>a===gone?SWD.file('no',{status:404}):good(a),{});await w.install();await w.activate();await w.keep();await w.rest();const h=w.kept(),miss=!h.includes(gone)&&icons.slice(1).every(a=>h.includes(a))&&h.some(a=>/wasm$/.test(a));w.net(good);w.asked.length=0;await w.keep();await w.rest();
+    L.say(!!gone&&miss&&w.asked.length===1&&w.asked[0]===gone&&w.kept().includes(gone),T+'TC-HM28b one that is not there stops nothing, and is asked for at the next opening, alone (asked: '+w.asked.join(', ')+')',w.asked);}
+  // ── the count of the signs ──
+  const un=app.replace(/\\u\{([0-9a-fA-F]+)\}/g,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))),n=(c)=>un.split(c).length-1;
+  const off=Object.entries(COUNT).filter(([c,x])=>n(c)!==x.n).map(([c,x])=>c+' '+n(c)+' times, the list has '+x.n+' ('+x.where+')');
+  L.say(Object.keys(COUNT).length>=6&&!off.length,T+'TC-HM28c the program draws each sign that has a picture as often as the list of places says ('+Object.entries(COUNT).map(([c,x])=>c+x.n).join(' ')+')'+(off.length?': '+off.join('; ')+'. A new place takes the picture (Carved, CarvedTile), or is put on the list with the reason why it stays':''),off);}
+/* HOW OFTEN THE PROGRAM HOLDS EACH SIGN, and where. A place that draws one more is red until it takes the picture, or stands here with the reason why it keeps the sign. "stays": it stands for something else.
+   Not counted: the bulb, the target, the stars, the eyes and the medal, which are drawn for hints, goals and praise in many sentences; where they stand for one of his pictures the screens are read (TC-HM28g). */
+const COUNT={
+  '\u{1F525}':{n:4,where:'Home\'s streak card, the head of the Puzzles card, the count lines of a puzzle (one constant), the badge On a Roll'},
+  '\u{1F393}':{n:2,where:'the coach\'s row on Home and his button in the foot row'},
+  '\u{1F52D}':{n:4,where:'Playful\'s Discover, the tile\'s own, the coach\'s plan twice'},
+  '\u{1F9E9}':{n:6,where:'Playful\'s and Classic\'s Puzzles, the tile\'s own, the coach\'s plan, the badge First Solve; stays: Start here next on Train your openings'},
+  '\u{1F50D}':{n:7,where:'Playful\'s Review, the tile\'s own, the badge Self-Aware; stays: two Review buttons and two sentences that name one'},
+  '\u{1F4D6}':{n:4,where:'Classic\'s Discover, the coach\'s chip Openings; stays: the opening\'s name in Review, twice'},
+  '\u{1F4C8}':{n:1,where:'Classic\'s Review'},'\u{1F4DC}':{n:1,where:'Medieval\'s Discover'},'\u{1F5DD}':{n:1,where:'Medieval\'s Puzzles'},'\u{1F6E1}':{n:1,where:'Medieval\'s Review'},
+  '\u2694':{n:4,where:'Medieval\'s Play, Discover\'s Gambits, the title of that page, the heads of its groups'},
+  '\u265F\ufe0f':{n:5,where:'Playful\'s and Classic\'s Play, the tile\'s own, the row of the game in progress, the rank Apprentice'},
+  '\u{1F989}':{n:1,where:'the coach\'s pick'},'\u{1F4E5}':{n:2,where:'the coach\'s plan twice'},'\u{1F4CA}':{n:2,where:'the coach\'s plan, the badge Analyst'},'\u{1F9D7}':{n:1,where:'the coach\'s plan'},
+  '\u{1F9E0}':{n:3,where:'the Pro list\'s coach, the row In your head, the badge Theorist'},
+  '\u{1F4C5}':{n:5,where:'the day on the Puzzles card, the badge Habit Forming; stays: Lichess\'s daily puzzle twice, Multi-day games'},
+  '\u{1F680}':{n:2,where:'Discover\'s Openings, the title of that page'},'\u{1F451}':{n:3,where:'Discover\'s Endgames, the title of that page, the rank Master'},'\u{1F463}':{n:1,where:'Discover\'s First steps'},
+  '\u{1F524}':{n:2,where:'Discover\'s Read chess notation, the row on the coach\'s page'},'\u{1F3C6}':{n:6,where:'New game\'s Tournaments, the rank Grandmaster, the end of the road, the badge Tactician; stays: Great games (no picture of it yet), You won'},
+  '\u{1F331}':{n:1,where:'the rank Novice'},'\u{1F4DA}':{n:3,where:'the badge Student, the coach\'s plan twice'},'\u{1F48E}':{n:1,where:'the badge Brilliant'},'\u{1F5E1}':{n:1,where:'the coach\'s chip Gambits'},
+  '\u{1F916}':{n:3,where:'the computer in the player\'s bar (its room and its sign) and in the menu of a game'},'\u{1F465}':{n:3,where:'New game\'s Friends; the menu of a game; one constant for the top row and the line under a Pass and Play board'},
+  '\u{1F4CD}':{n:2,where:'New game\'s Play nearby, the button Find players near me'},'\u{1F310}':{n:5,where:'the menu of a game twice, the two titles of online play, the sentence for a friend'},'\u{1F50E}':{n:3,where:'the coach\'s plan and the drill\'s line Your mistakes; stays: Finding an opponent'},
+};
+
+L.run(async()=>{
+  if(on('node'))await node();
+  for(const geo of GEOS){const T=geo+': ';let a=null,b0=null;
+    if(on('on')||on('off')){const b=await launch(geo,'on-'+geo,{});await b.open();a=await walk(b);for(const s of SCREENS)said(T+s+': ',geo,s,a[s]);errsOk(b,T);await b.close();}
+    if(on('off')){const b=await launch(geo,'off-'+geo,{});await refuse(b);await b.open();b0=await walk(b);
+      for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.places.filter(x=>x.box);L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));still(T+s+': ',a[s],r);}
+      errsOk(b,T+'refused: ');await b.close();}}
+  if(on('slow'))await slow();if(on('line'))await line();if(on('styles'))await styles();if(on('look'))await looks();
+});
+// the pictures on their way, and never coming: his phone
+async function slow(){const T='kunal761 slow: ',H=PLACES.filter(p=>p.on==='home'&&TABLE[p.k]);const hold=async(b)=>{const w=[];b.held=w;await b.ctx.route(/\/icons\//,(r)=>{w.push(r);});};const go=async(b)=>{const w=b.held.splice(0);await b.ctx.unroute(/\/icons\//);for(const r of w)await r.continue().catch(()=>{});return w.length;};
+  {const b=await launch('kunal761','held',{});await b.ctx.addInitScript(()=>{window.__home=null;new MutationObserver(()=>{if(window.__home==null&&document.querySelector('[data-ct="tile-ic-play"]'))window.__home=performance.now();}).observe(document,{subtree:true,childList:true});});await hold(b);await b.open();await b.settle(1500);
+    const r=await b.page.evaluate(READ,{places:H,old:OLD.home}),at=await b.page.evaluate(()=>Math.round(window.__home)),got=r.places.filter(x=>x.box);
+    L.say(got.length===H.length&&got.every(x=>x.k&&!x.in)&&at>0,T+'TC-HM28j DENOMINATOR Home is drawn ('+at+' ms) and none of the pictures of its '+got.length+' places is there yet ('+b.held.length+' asked for)',got);
+    L.say(got.length>0&&got.every(x=>(PLACES.find(p=>p.id===x.id).tile?x.ground:x.under)===rgb(TABLE[x.k].ground))&&!r.old.length,T+'TC-HM28j each place shows the ground of its picture, and no sign of before flashes up (painted: '+some(r.old)+')',{old:r.old,g:got.map(x=>[x.id,x.ground,x.under])});
+    const n=await go(b);await inNow(b);await b.settle(400);const z=await b.page.evaluate(READ,{places:H,old:OLD.home});
+    L.say(n>=6&&z.places.every(x=>x.in)&&J(z.words)===J(r.words)&&J(z.buttons)===J(r.buttons)&&J(z.boxes)===J(r.boxes),T+'TC-HM28j the pictures come ('+n+' answered) and nothing moves for them',z.places.filter(x=>!x.in));errsOk(b,T);await b.close();}
+  {const b=await launch('kunal761','never',{});await hold(b);await b.open();await b.settle(9200);const r=await b.page.evaluate(READ,{places:H,old:OLD.home}),got=r.places.filter(x=>x.box);
+    L.say(got.length===H.length&&got.every(x=>!x.k)&&r.old.length>=H.length,T+'TC-HM28i after 8 seconds without an answer the signs of before stand at all '+got.length+' places ('+some(r.old)+')',{got,old:r.old});
+    const n=await go(b);await b.settle(1200);await inNow(b);const z=await b.page.evaluate(READ,{places:H,old:OLD.home});L.say(n>=6&&z.places.every(x=>x.in)&&!z.old.length,T+'TC-HM28i one that comes after all takes its place ('+n+' answered, still a sign: '+some(z.old)+')',z.places.filter(x=>!x.in));await b.close();}
+  {const b=await launch('kunal761','back',{});await refuse(b);await b.open();await b.settle(500);const r=await b.page.evaluate(READ,{places:H,old:OLD.home});await b.ctx.unroute(/\/icons\//);await b.page.evaluate(()=>window.dispatchEvent(new Event('online')));await b.settle(1200);await inNow(b);const z=await b.page.evaluate(READ,{places:H,old:OLD.home});
+    L.say(r.places.every(x=>!x.k)&&z.places.every(x=>x.in)&&!z.old.length,T+'TC-HM28i refused at the start, they come by themselves when the connection is back',z.places.filter(x=>!x.in));await b.close();}}
+// the line is cut after the first start: the real worker
+async function line(){const T='kunal761 line: ',b=await launch('kunal761','line',{}),want=Object.values(TABLE).map(x=>x.file+'.webp');await b.open();
+  const kept=()=>b.page.evaluate(async()=>{const n=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())n.push(new URL(r.url).pathname.split('/').pop());return {n,ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)};}).catch(()=>({n:[],ctl:false}));
+  let k=await kept();for(let i=0;i<160&&!(k.ctl&&want.concat('app.js','index.html').every(f=>k.n.includes(f)));i++){await b.settle(250);k=await kept();}
+  await b.ctx.setOffline(true);await b.settle(200);const net=await b.page.evaluate(()=>fetch('./gate-632-not-kept.txt?'+Date.now()).then(()=>'answered',()=>'no answer'));
+  L.say(k.ctl&&want.length>=6&&want.every(f=>k.n.includes(f))&&net==='no answer',T+'TC-HM28k PRECONDITION the first start kept all '+want.length+' pictures, and the line is cut ('+net+'; missing: '+some(want.filter(f=>!k.n.includes(f)))+')',k);
+  const L3=['home','coach','discover'],r=await walk(b,L3);for(const s of L3){const P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r[s].places.filter(x=>P.some(p=>p.id===x.id)&&!x.none);L.say(got.length>=P.filter(p=>!p.if).length&&got.every(x=>x.in)&&!r[s].old.length,T+'TC-HM28k with no connection '+s+' shows its '+got.length+' pictures (a sign instead: '+some(r[s].old)+')',{err:r[s].err,got:got.filter(x=>!x.in)});}
+  errsOk(b,T);await b.close();}
+async function styles(){for(const [i,n] of [[0,'Playful'],[1,'Classic'],[2,'Medieval']]){const T='kunal761 '+n+': ',b=await launch('kunal761','style-'+i,{pro:true,store:{ct_skin:String(i)}});await b.open();const is=await b.page.evaluate(()=>((document.querySelector('[data-ct="home-look"]')||{}).getAttribute&&document.querySelector('[data-ct="home-look"]').getAttribute('aria-label'))||'');
+    L.say(is.endsWith(n),T+'TC-HM28l PRECONDITION the app is in this style ('+is+')',is);const r=await walk(b,['home','discover']);for(const s of ['home','discover']){said(T+s+': ','kunal761',s,r[s]);}errsOk(b,T);await b.close();}}
+// the coach's look
+async function looks(){const T='kunal761 look: ',b=await launch('kunal761','look',{store:{ct_coachstyle:'owl'}});await b.open();
+  const page=async()=>{await b.open();await GO.coach(b);await inNow(b);return b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].filter(d=>/^I.ll guide your training/.test(d.innerText||'')).pop(),e=t&&t.parentElement.children[0];return {pic:!!(e&&e.querySelector('img[data-cv="coach"]')),svg:!!(e&&e.querySelector('svg')),kept:localStorage.getItem('ct_coachstyle')};});};
+  const pick=async(w)=>{await b.open();await MD.states['menu-bottom'](b);await b.settle(400);const e=b.page.locator('button',{hasText:new RegExp('^'+w+'$')}).first();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(400);return b.page.evaluate(()=>((document.querySelector('[data-ct="menu-coach"]')||{}).innerText||'').replace(/\s+/g,' '));};
+  const a=await page();L.say(a.pic&&!a.svg&&a.kept==='owl',T+'TC-HM28m whoever had the Owl sees the elephant on the coach\'s page, and what he had chosen is still kept ('+J(a)+')',a);
+  const w1=await pick('Owl'),c=await page();L.say(/Owl/.test(w1)&&c.svg&&!c.pic&&c.kept==='own-owl',T+'TC-HM28m the Owl chosen now stands on the coach\'s page, also after the app was opened anew ("'+w1+'", '+J(c)+')',c);
+  const w2=await pick('Elephant'),d=await page();L.say(/Elephant/.test(w2)&&d.pic&&!d.svg&&d.kept==='comb',T+'TC-HM28m and the elephant can be chosen again ("'+w2+'", '+J(d)+')',d);errsOk(b,T);await b.close();}

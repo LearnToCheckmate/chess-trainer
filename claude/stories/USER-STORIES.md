@@ -4990,3 +4990,18 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
+
+### US-R448 My carved icons are the signs of the app
+*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. They come sheet by sheet: a place whose sheet is not made yet draws the sign it had.*
+As a player I see the carved pictures wherever the app drew a sign for the same thing, and nothing else of the screen has moved for them.
+- Home's four tiles, the coach's row and page, the streak card and the days in a row, and the cards of Discover show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
+- Every tile, row and word stands where it stood. A picture fills its tile; in a row it stands over the middle of the sign that was there. (TC-HM28e)
+- No picture has a second frame, and nowhere does the old sign stand beside the new one for the same thing. (TC-HM28f, TC-HM28g)
+- A screen reader reads the names it read. (TC-HM28h)
+- The app opens as fast as before: Home is drawn before the pictures are there, each tile in the color of its picture, and no old sign flashes up. (TC-HM28j)
+- A picture that does not come leaves the sign that was there, and takes its place when it comes after all. (TC-HM28i)
+- Once I have opened the app with a connection all of them are there without one. (TC-HM28b, TC-HM28k)
+- They are in each of the three styles. (TC-HM28l)
+- The coach is the elephant. In the menu, Coach look, I can still choose one of the four drawn faces, and the elephant again. (TC-HM28m)
+- A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
+- NOT PROVEN HERE: how the pictures look on a real phone's screen.

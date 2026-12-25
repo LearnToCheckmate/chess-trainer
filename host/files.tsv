@@ -1,21 +1,33 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 294 files, 12361 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	68774	page	the app's page
-app.js	2452445	ask	the app
-sw.js	11277	ask	the worker: no connection, and a new build whole or not at all
+# 306 files, 12608 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	74865	page	the app's page
+app.js	2472382	ask	the app
+sw.js	11814	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	789	ask	the name and icon on a Home Screen
 icon-192.png	4270	ask	the icon
 icon-512.png	8556	ask	the icon
 apple-touch-icon.png	3976	ask	the icon
 lessons.js	292088	ask	the lessons
 support.html	6811	page	a page of text
-privacy.html	31142	page	a page of text
+privacy.html	31348	page	a page of text
 terms.html	7294	page	a page of text
 refund.html	4469	page	a page of text
-delete-account.html	9244	page	a page of text
+delete-account.html	9284	page	a page of text
 licenses.html	51438	page	a page of text
 great-games.js	29797	ask	the great games, when their page is opened
+icons/home-discover-1.webp	20182	year	one of his carved icons
+icons/home-puzzles-1.webp	18634	year	one of his carved icons
+icons/home-review-1.webp	19140	year	one of his carved icons
+icons/home-play-1.webp	17940	year	one of his carved icons
+icons/home-coach-1.webp	21818	year	one of his carved icons
+icons/home-streak-1.webp	15182	year	one of his carved icons
+icons/learn-openings-1.webp	23088	year	one of his carved icons
+icons/learn-gambits-1.webp	16600	year	one of his carved icons
+icons/learn-endgames-1.webp	15422	year	one of his carved icons
+icons/learn-tactics-1.webp	18620	year	one of his carved icons
+icons/learn-first-steps-1.webp	17898	year	one of his carved icons
+icons/learn-notation-1.webp	21076	year	one of his carved icons
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
@@ -294,4 +306,4 @@ store/forms/pics/nearby.jpg	50111	ask	a picture on it
 store/forms/pics/tournaments.jpg	50483	ask	a picture on it
 store/forms/pics/account.jpg	105525	ask	a picture on it
 404.html	1063	page	for an address that is not there
-_headers	1753	-	for the host: how long each file may be kept
+_headers	1815	-	for the host: how long each file may be kept

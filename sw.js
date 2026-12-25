@@ -28,6 +28,9 @@ const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html',
 // #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:
 // behind the app, so the page opens with no network, and asked for again behind a new build, so a kept one is never older than the app beside it.
 const GAMES = './great-games.js';
+// #557 HM28 (batch 18, B53; story US-R448, gate 632): his carved icons are files of their own (chess.jsx, CARVED, names the same ones; the gate holds the two lists and the folder together). They are kept like the
+// engine: behind the app and before the engine, so they are there with no connection, and never asked for again under the same name. A picture that changes gets a new number at the end of its name.
+const ICONS = ['home-discover-1', 'home-puzzles-1', 'home-review-1', 'home-play-1', 'home-coach-1', 'home-streak-1', 'learn-openings-1', 'learn-gambits-1', 'learn-endgames-1', 'learn-tactics-1', 'learn-first-steps-1', 'learn-notation-1'].map((n) => './icons/' + n + '.webp');
 // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
 // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
 // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
@@ -47,7 +50,7 @@ const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? aga
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time
-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));
 // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
 // opened a second copy of the app. Any other page says there is no connection; a file that is not a page fails, as a file does.
