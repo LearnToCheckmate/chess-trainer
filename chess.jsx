@@ -9098,8 +9098,10 @@ function sanTx(x,whole){   /* whole [batch 18 LY26]: in running text (the white 
 function _Piece({t,color,sz,ghost,useFallback,onFail,men}){   /* men (HM29): the men of a set that is only tried on the sheet's own small board; else the ones that are on */
   const style={width:sz,height:sz,display:'block',opacity:ghost?0.3:1,pointerEvents:'none',flexShrink:0};
   if(useFallback)return(<div style={{...style,display:'flex',alignItems:'center',justifyContent:'center',fontSize:sz*0.72,lineHeight:1,color:color==='w'?'#fff':'#1a1a1a',textShadow:color==='w'?'0 0 2px #000,1px 1px 0 #444,-1px -1px 0 #444':'0 0 2px rgba(255,255,255,.6)'}}>{UNI[color][t]}</div>);
-  const src=(men||_ACTIVE_PIECES||PIECE_IMG)[color+t],cut=src.indexOf('./sets/')===0;   /* HM29: a carved man has a thin line round it in the picture, so the light rim of the drawn dark men is not laid over it */
-  return <img src={src} width={sz} height={sz} style={{...style,filter:color==='b'&&!cut?'var(--pcfilter) drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 1.5px rgba(255,255,255,.28))':'var(--pcfilter)'}} onError={cut?()=>csetLost(src):onFail} draggable={false} alt=""/>;
+  /* HM29: a carved man has a thin line round it in the picture, so the light rim of the drawn dark men is not laid over it. Under 24 points (the board while a game is analyzed is 16 a square on the smallest phone) that line
+     is too fine to be seen - Royal Court's red men read 1.8 to 1 on their dark squares - and the app draws one itself */
+  const src=(men||_ACTIVE_PIECES||PIECE_IMG)[color+t],cut=src.indexOf('./sets/')===0,fine=cut&&sz<24?' drop-shadow(0 0 1px '+(color==='w'?'rgba(0,0,0,.8)':'rgba(255,255,255,.8)')+')':'';
+  return <img src={src} width={sz} height={sz} style={{...style,filter:color==='b'&&!cut?'var(--pcfilter) drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 1.5px rgba(255,255,255,.28))':'var(--pcfilter)'+fine+fine}} onError={cut?()=>csetLost(src):onFail} draggable={false} alt=""/>;
 }
 // ════════ Puzzle roadmap scenery (theme-mapped layered SVG landscape) ════════
 let _scnTok=0;
@@ -24697,7 +24699,7 @@ function AppMain(){
               {rI===7&&<span style={{position:'absolute',bottom:1,right:3,fontSize:lab,fontWeight:700,color:light?lkTH.dark:lkTH.light,lineHeight:1}}>{'abcdefgh'[cI]}</span>}
             </div>);}))}
           </div>
-          <div data-ct="look-sets-line" role="status" style={{...lkHead,margin:_lkS?'2px 2px 1px':'5px 2px 3px',...(look2?{gridColumn:2,margin:'2px 2px 3px'}:null)}}>{lookTry?<span data-ct="look-pro" style={{color:'#f0d48a',textTransform:'none',letterSpacing:0,fontWeight:500 /* one line at 320 too */}}>{PRO_WHY((_lkN?'It':CSETS[lookTry].name)+' comes with Pro','. Pro is in your account.')}</span>:<>Carved sets{lkSet&&lkNow(TH.name)}</>}</div>
+          <div data-ct="look-sets-line" role="status" style={{...lkHead,margin:_lkS?'2px 2px 1px':'5px 2px 3px',...(look2?{gridColumn:2,margin:'2px 2px 3px'}:null)}}>{lookTry?<span data-ct="look-pro" style={{color:'#f0d48a',textTransform:'none',letterSpacing:0,fontWeight:500 /* one line at 320 too */}}>{PRO_WHY('Comes with Pro','. You get Pro under Account.')/* one line at 320 too, where the row's name stands: the gold rim says which set */}</span>:<>Carved sets{lkSet&&lkNow(TH.name)}</>}</div>
           <div data-ct="look-sets" data-compact={_lkN?'1':undefined} style={{...(look2?{gridColumn:2}:null),display:'grid',gridTemplateColumns:'repeat('+(_lkN||_lkCols(Object.values(CSETS).map(c=>c.name),4,6)===4?4:2)+',1fr)',gap:_lkN?4:6}}>
             {Object.keys(CSETS).map((k,i)=>{const c=CSETS[k],lock=!csetFree(k),on=lkSet===k,tried=lookTry===k;return(<button key={k} data-ct={'look-set-'+k} onClick={()=>{if(lock){setLookTry(k);return;}setLookTry(null);setTheme(THEMES.findIndex(t=>t.set===k));setPieceSet(k);}} title={c.name} aria-label={c.name+(lock?', comes with Pro':'')} aria-pressed={on} className={_lkS?'ct-hit44':undefined} style={{...chip(on),position:'relative',...(tried?{border:'1.5px solid #f0d48a'}:null)}}>
               <span style={{width:lkSg,height:lkSg,borderRadius:8,overflow:'hidden',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.35)',background:'url("'+CSET_CHIPS+'") '+(i*100/3)+'% 0 / 400% 100% no-repeat '+THEMES.find(t=>t.set===k).light}}/>

@@ -530,8 +530,8 @@ if(blk('F'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
   L.say(st.open&&st.menuGone,
     g.n+': TC-MN-025 [data-ct="menu-look"] CLOSES the menu and opens [data-ct="look"] - one screen at a time, not two stacked overlays',st);
   L.say(st.cells===64,g.n+': TC-MN-026 the preview is a real 64-cell board, not an icon',{cells:st.cells});
-  L.say(st.colours===12&&st.pieces===5,
-    g.n+': TC-MN-027 twelve board colours and five piece sets, each chip carrying its own data-ct',{colourCts:st.colourCts,pieceCts:st.pieceCts});
+  L.say(st.colours===12&&st.pieces===4,   // LY41 (batch 18): Merida left, so four styles; the carved sets have a row and a gate of their own (HM29, 635)
+    g.n+': TC-MN-027 twelve board colours and four piece sets, each chip carrying its own data-ct',{colourCts:st.colourCts,pieceCts:st.pieceCts});
   // #399: THIS ASSERTION PRINTED A FORMULA IT DID NOT CHECK. Its predicate was w===h plus inside-the-viewport,
   // and chess.jsx:4825 is style={{width:pb,height:pb,...}} - ONE VARIABLE IN BOTH SLOTS, so w===h is
   // structurally true, and margin:'0 auto' inside an already-contained card makes the bounds true as well.

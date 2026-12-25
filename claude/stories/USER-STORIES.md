@@ -4447,7 +4447,7 @@ As a player who leaves a lesson half way, I find the list and the lesson as I le
 ### US-R291 Sideways, Look and feel shows the board and the choices together
 *Added in batch 18 (#557, builder seat B5), jobs/look-and-feel-sideways-in-two-columns-2026-12-23 (LY32): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A1-04). Until then the sideways sheet was the upright one: no colour showed when it opened, and with the last colours in view less than half of the board did.*
 As a player holding the phone sideways, I pick a colour or a piece set and see it on the whole board at once.
-- The board stands at the left, as high as the sheet; the twelve colours, the five piece sets and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
+- The board stands at the left, as high as the sheet; the twelve colours, the four piece sets, the four carved sets (US-R451) and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
 - Each choice is 44 points or more both ways, and nothing of the sheet is in a side strip or under the home bar. (TC-LY32d)
 - A tap on a colour or a piece set changes the board at once, and the line over the choices names it. (TC-LY32e, TC-LY32f)
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
