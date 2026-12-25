@@ -16,7 +16,9 @@
 //   a  DENOMINATOR the summary, and then the moves, are up
 //   b  THE SUMMARY has the game's graph and at least three key moments under the table - a move, its grade, one short sentence - every word whole and 14 points or more, every row 44 tall
 //   c  as many of them as the page has room for, the last one whole, and the page does not scroll
-//   d  the count over them ("11 in all") is the number the table above gives for those grades, and a tap on it opens the list of them, that many rows long
+//   d  the count over them ("11 in all") is the number the table above gives for those grades, and a tap on it opens the list of them, that many rows long;
+//      upright, where the page scrolls and the moves have no list, it opens the rest of the rows in place [RE-KEYED 24 Dec 2026, B46: the second reader's finding 14 - it opened the first one's move,
+//      and the six that had no row were named nowhere]
 //   e  a tap on a key moment opens that move, whichever row it is
 //   f  a tap on the graph opens the move under the finger
 //   g  THE MOVES: at every move of the game the white bubble stands under the opponent's bar and over the three best moves and touches neither, nor the graph
@@ -28,6 +30,9 @@
 //   m  its x folds the bubble to one line with the move, which opens it again; the board does not move
 //   n  on a phone nothing of it is on the page: the summary has no graph and no key moments, and held sideways the bubble opens over the three best moves (his pick on question 231), the strip there
 //   o  zero app errors
+//   p  THE ARROW KEYS (finding 9, at 1440x900): on the moves they are Previous and Next; on the analysis board, with two moves tried, they leave the board as it is (the left one threw it, and the tried
+//      moves, away with no question); with the menu open they do not step the game behind it (Ask why's box, which this screen has not: gate
+//      501 TC-RV64k)
 // THE INSTRUMENT. A key moment is a button of the summary with a move number and a grade in it; the count is the words "N in all"; the table's numbers are read by where they stand, under (or
 // beside) their grade's name; the bubble is the dialog named "About ..."; the move a row opens is worked out from its own number, not from a mark this job added.
 // CT_G594_GEOS narrows a run, CT_G594_BLOCKS=sum,moves too (a part, never the suite); CT_G594_KEEP=<folder> keeps a picture and the readings.
@@ -118,7 +123,7 @@ if(require.main===module)L.run(async()=>{if(GEOS.length<WIDE.length+UP.length+PH
           const m=await tap(r);L.say(!!m&&m.ply===plyOf(r),T+'e a tap on "'+r.tx.slice(0,40)+'" opens that move (half move '+(m&&m.ply)+' of '+(m&&m.plies)+')',m&&{ply:m.ply,want:plyOf(r),cur:m.list&&m.list.cur});s=await sum('wonW');}
         // f: the graph, at a quarter and at three quarters of it
         for(const fx of [0.27,0.74]){if(up)s=await bring(/^Evaluation graph/);const m=s.graph?await tap(s.graph,fx):null,w=m?fx*m.plies:0;L.say(!!m&&Math.abs(m.ply-w)<=1.1,T+'f a tap at '+Math.round(fx*100)+' percent of the graph opens half move '+(m&&m.ply)+' of '+(m&&m.plies),m&&{ply:m.ply,w});s=await sum('wonW');}
-        if(up)s=await bring(/ in all/);if(s.all){const m=await tap(s.all);if(wide)L.say(!!m&&!!m.list&&m.list.n===want,T+'d a tap on the count opens the list of them: '+(m&&m.list?m.list.n:'no')+' rows',m&&m.list);else L.say(!!m&&m.ply>0,T+'d a tap on the count opens the moves at the first of them (half move '+(m&&m.ply)+')',m&&m.ply);
+        if(up)s=await bring(/ in all/);if(s.all){const m=await tap(s.all),s4=up?await b.page.evaluate(SUM):null;if(wide)L.say(!!m&&!!m.list&&m.list.n===want,T+'d a tap on the count opens the list of them: '+(m&&m.list?m.list.n:'no')+' rows',m&&m.list);else L.say(s.rows.length<want&&!!s4&&s4.rows.length===want&&new Set(s4.rows.map(r=>r.tx)).size===want&&s4.rows.every(r=>!r.out.length&&r.h>=43.9)&&!!s4.all&&s4.all.n===want,T+'d upright a tap on the count opens the rest of them under the '+s.rows.length+' that stood there: '+(s4?s4.rows.length:'no')+' rows of '+want+', the summary still up',s4&&s4.rows.map(r=>r.tx.slice(0,30)));
           await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-list-all"]');if(e)e.click();});await b.settle(300);}}}
     if(BLOCKS.includes('moves')&&wide){for(const id of (geo==='w1180h820'?['wonW','lostB']:['wonW'])){const black=id==='lostB',TT=T+(black?' as Black ':' ');await sum(id);await R.startReview(b);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-list-all"]');if(e)e.click();});await b.settle(400);
         const w=(await b.page.evaluate(([src,mv])=>new Function('src',src)(mv),[body(WALK),body(MOV)])).filter(Boolean);await keep(id+'-moves',w);
@@ -127,7 +132,16 @@ if(require.main===module)L.run(async()=>{if(GEOS.length<WIDE.length+UP.length+PH
         if(!black){await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-list-row"][data-ply="19"]');if(e)e.click();});await b.settle(700);const x0=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[role="dialog"]')].find(x=>/^About /.test(x.getAttribute('aria-label')||''));const c=e&&[...e.querySelectorAll('button')].find(x=>/^\u00d7$/.test((x.innerText||'').trim()));if(!c)return null;const q=c.getBoundingClientRect();return {l:q.left,t:q.top,r:q.right,b:q.bottom};});
           const m0=await b.page.evaluate(MOV),m1=x0?await tap(x0):null;await keep('closed',m1);const m2=m1&&m1.line?await tap(m1.line):null;
           L.say(!!m1&&!m1.bub&&!!m1.line&&!!m0.bub&&!!m0.cards&&!!m1.cards&&m1.cards.t<=m0.cards.t+0.5&&m1.board.t===m0.board.t&&m1.board.w===m0.board.w,TT+'m its x folds the bubble to one line ("'+(m1&&m1.line&&m1.line.n)+'") and the board does not move',m1&&{line:m1.line,cards:[m0.cards.t,m1.cards.t]});
-          L.say(!!m2&&!!m2.bub&&m2.bub.head===m0.bub.head,TT+'m a tap on that line opens it again',m2&&{bub:m2.bub&&m2.bub.head});}}}
+          L.say(!!m2&&!!m2.bub&&m2.bub.head===m0.bub.head,TT+'m a tap on that line opens it again',m2&&{bub:m2.bub&&m2.bub.head});}
+        if(!black&&geo==='w1440h900'){const key=async(k)=>{await b.page.keyboard.press(k);await b.settle(450);},st=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0],c=document.querySelector('[data-ct="rev-compact"]');
+              return {ply:c?+c.getAttribute('data-ply'):null,ana:[...document.querySelectorAll('button')].some(x=>/Exit analysis$|\u2715 Exit$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1),men:[...g.children].slice(0,64).map(k=>{const i=k.querySelector('img');return i?(i.getAttribute('src')||'').slice(-16):'.';}).join('|')};});
+          await R.goPly(b,8);await b.settle(300);const k0=await st();await key('ArrowRight');const k1=await st();await key('ArrowLeft');const k2=await st();
+          L.say(k0.ply===8&&k1.ply===9&&k2.ply===8,TT+'p on the moves the arrow keys step: '+[k0,k1,k2].map(x=>x.ply).join(', '),{});
+          await b.page.locator('button[aria-label="Analyze this position"]').first().click();await b.settle(400);await b.move('a2','a3',300);await b.move('a7','a6',300);const a0=await st();await key('ArrowLeft');const a1=await st();await key('ArrowRight');const a2=await st();
+          L.say(a0.ana&&a0.men!==k0.men&&a1.ana&&a2.ana&&a1.men===a0.men&&a2.men===a0.men,TT+'p on the analysis board, two moves tried: after the left key the board is '+(a1.ana?'':'NOT ')+'the analysis board'+(a1.men===a0.men?' with both moves on it':', the two moves GONE')+', and after the right one',{a1:a1.ana,a2:a2.ana});
+          await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>/Exit analysis$|\u2715 Exit$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1).pop();if(e)e.click();});await b.settle(400);const s0=await st();
+          await b.page.locator('button[aria-label="Menu and settings"]').last().click();await b.settle(500);await key('ArrowRight');const s1=await st(),mn=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="menu-sheet"]')].some(e=>e.getBoundingClientRect().width>1));await b.page.keyboard.press('Escape');await b.settle(400);await key('ArrowRight');const s2=await st();
+          L.say(mn&&s0.ply===8&&s1.ply===8&&s2.ply===9,TT+'p with the menu open the right key does not step the game behind it, and closed it does: '+[s0,s1,s2].map(x=>x.ply).join(', '),{mn});}}}
     if(BLOCKS.includes('moves')&&phone){await sum('wonW');await R.startReview(b);const side=/^w/.test(geo);const seen=[];for(const p of [10,15,24,31]){await R.goPly(b,p);await b.settle(500);seen.push(await b.page.evaluate(MOV));}await keep('moves',seen);
       L.say(seen.every(x=>!x.list)&&seen.some(x=>x.strip.length>0||geo==='w568h320'),T+'n the moves stand in the strip there, and no list',seen.map(x=>[x.ply,x.strip.length,!!x.list]));
       if(side){const ov=seen.filter(x=>x.bub&&x.cards&&x.bub.b>x.cards.t+4);L.say(ov.length>0,T+'n and the bubble opens over the three best moves, as he picked for a phone ('+ov.length+' of the 4 moves read)',seen.map(x=>x.bub&&x.cards?[x.ply,x.bub.t,x.bub.b,x.cards.t]:[x.ply,null]));}}

@@ -9,7 +9,7 @@
 //   larger system text.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. The reviews are recorded; the play-out's words, the engine's line and the best three moves are the app's live engine's, waited for:
 // what they say is not asserted, only where they stand.
-// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..j. US-R311.
+// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..k. US-R311.
 //
 // WHY [batch 18, jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; Kunal's answer A, 'white bubble', on question 274, Wed 23 Dec 2026, from the app audit's A3-12]: Review
 // spoke in two boxes. The best moves' lines (RV39) and sideways Review (RV42) use a white bubble whose tail points at the move; upright, 'why' opened a dark sheet with no tail, two pills in
@@ -25,6 +25,7 @@
 //   i  sideways the sentence is in its own bubble as before, and this one is not on the screen
 //   j  [the second reader's finding 3, 24 Dec 2026] with it up, the menu, then Look and feel, then Style: it is on none of them, and it is back when they are closed. It lay over Look and feel's
 //      piece sets, none of which took a tap at its middle (375x761 and 320x568)
+//   k  [finding 9] a question half typed in Ask why: the arrow keys are the box's, and the game stands on the move the question is about (375x761)
 // THE INSTRUMENT finds the box by the hooks the sheet had (rev-grade-sheet, rev-why-txt, rev-ask-open), the tail by the pixels under the board's edge and the grounds by computed style, never
 // by a hook the change added (#432). RV61's own lines on the same box are gate 477's.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=54 red=21 scope=trial:f0d5bbe89fd1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23.json, break the-bubble-stands-over-the-board: the bubble's top is 30 points higher, over the board's bottom rank, and its tail points at nothing - red: TC-RV64b, TC-RV64d, TC-RV64f, TC-RV64a; the real code (bundle 91c70d4d9986) 54 of 54 in the same run
@@ -90,7 +91,9 @@ L.run(async()=>{
     await click('rev-engline',600);const m4=await rd();await st('21...Rd8 the engine line explained',m4);
     L.say(!!m4.mean&&m4.mean.inBox&&m4.mean.ground>=0.7&&m4.mean.seen,P+'TC-RV64e a tap on the engine\'s line says inside the bubble what it means ("'+(m4.mean&&m4.mean.s)+'")',m4.mean);
     await b.page.evaluate(()=>{const C=window.CTCloud;if(C&&C._emit)C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});});await b.settle(250);   // batch 18 SC7: its sheet opens for somebody signed in (signed out the tap is the sign-in pop-up, gate 571)
-    await click('rev-ask-open',600);const m5=await rd();await b.page.click('[data-ct="ask-close"]').catch(()=>{});await b.settle(400);const m6=await rd();
+    await click('rev-ask-open',600);const m5=await rd();if(cn==='kunal761'){const T0=b.page.locator('textarea:visible,input[type="text"]:visible').last(),box=await T0.count();if(box){await T0.click();await T0.type('Why',{delay:20});for(const k of ['ArrowLeft','ArrowLeft','ArrowRight'])await b.page.keyboard.press(k);await b.settle(300);}const k1=await rd(),v=box?await T0.inputValue().catch(()=>null):null;
+      L.say(v==='Why'&&m5.ply===42&&k1.ply===42,P+'TC-RV64k "'+v+'" typed in Ask why, then the arrow keys: the game stands at half move '+k1.ply+' (it was at '+m5.ply+')',{box,v});if(box)await T0.fill('');}
+    await b.page.click('[data-ct="ask-close"]').catch(()=>{});await b.settle(400);const m6=await rd();
     L.say(m5.ask&&!m6.ask&&!!m6.b,P+'TC-RV64d Ask why opens its sheet from inside the bubble, and the bubble is there when it closes',{open:m5.ask,closed:!m6.ask,b:!!m6.b});
     await click('rev-grade-close',400);const m7=await rd();await RV.gradeSheet(b,true);const m8=await rd();states.push(['closed',m7]);L.say(!m7.b&&!!m8.b&&!m8.mean,P+'TC-RV64f the cross closes it and why opens it again, what had been opened in it closed',{closed:!m7.b,open:!!m8.b,mean:m8.mean});
     // ── 11.Qb3: the longest sentence, more, its best move ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
