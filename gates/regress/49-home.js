@@ -1214,7 +1214,7 @@ const HOME_ROSTER=[
   {id:'home-look',     kind:'sheet'                }, // the Look and feel picker, [data-ct="look"], drawn over Home
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                }, // 🎬 the preview gallery (dev)
-  {id:'home-feedback', kind:'sheet'                }, // 💬 the feedback sheet
+  {id:'home-problem',  kind:'sheet'                }, // Report a problem's sheet (RE-KEYED batch 18 HM26: it was the developer's 💬, home-feedback)
   {id:'intro',         kind:'sheet'                }, // the animated title block: it carries an onclick and does not navigate
 ];
 // THE EARNED ROSTER. Same loop, same kinds, same assertions - a roster and a seed, which is what the job asked
@@ -1235,7 +1235,7 @@ const HOME_ROSTER_EARNED=[
   {id:'home-look',     kind:'sheet'                },
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                },
-  {id:'home-feedback', kind:'sheet'                },
+  {id:'home-problem',  kind:'sheet'                },
   {id:'intro',         kind:'sheet'                },
 ];
 // THE EARNED SEED IS THE ONE BLOCK E ALREADY USES, deliberately, so this block introduces no new fixture to
