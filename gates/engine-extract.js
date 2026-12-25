@@ -113,7 +113,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV57: the row a pasted game has in Your games (gate 448)
   'coachClean','pgnMovesFrom','PASTE_LONG','pasteBare','pasteId','pasteNamed','pasteSame','pasteRow','pasteAdd','_pdFmt','pasteDay','_gameMv','gameMv','pasteShown','glWhen',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
-  'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
+  'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','syncTooBig','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
   // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
   'runBestTidy','runBestOf','runMissTxt',
