@@ -33,12 +33,12 @@ const IN_PAGE=()=>{try{
   // what a function presses, the app answers on the page as it is
   const off=(P,k)=>{const was=P[k];P[k]=function(...a){const o=on;on=0;try{return was.apply(this,a);}finally{on=o;}};};
   off(EventTarget.prototype,'dispatchEvent');for(const k of ['click','focus','blur'])off(H,k);
-  window.__ctAsText=(src,arg)=>{const f=(0,eval)('('+src+')');on++;try{return f(arg);}finally{on--;}};
+  window.__ctAsText=(f,arg)=>{on++;try{return f(arg);}finally{on--;}};
 }catch(e){}};
 // the functions that look at the tree under an element, and those that know of the signs
 const LOOKS=/children|childElementCount|ElementSibling|ElementChild|childNodes|nodeType|nodeValue|createTreeWalker/,KNOWS=/sm-(tx|sg|ch)|data-sm\b/i;
-const READ=(o)=>window.__ctAsText?window.__ctAsText(o.src,o.arg):(0,eval)('('+o.src+')')(o.arg);
-// the text of a function, once: null where it asks nothing of the tree or knows of the signs. A method written short (name(){..}) becomes a function, as Playwright does it
-const SRC=new WeakMap(),srcOf=(fn)=>{if(!SRC.has(fn)){let s=String(fn);if(!LOOKS.test(s)||KNOWS.test(s))s=null;else try{new Function('('+s+')');}catch(e){s=/^async\s/.test(s)?'async function '+s.replace(/^async\s+/,''):'function '+s;}SRC.set(fn,s);}return SRC.get(fn);};
-function reader(page){for(const k of ['evaluate','evaluateHandle','waitForFunction']){const was=page[k].bind(page);page[k]=(fn,arg,...z)=>{const src=typeof fn==='function'?srcOf(fn):null;return src?was(READ,{src,arg},...z):was(fn,arg,...z);};}return page;}
+// the function as it is handed to the page, once: with the reading switched on round it, and null where it asks nothing of the tree or knows of the signs. It stands whole in what is sent: the page's own policy refuses
+// a text made into a program there, which a wait asks again and again (B63, 25 Dec: test 435). A method written short (name(){..}) becomes a function, as Playwright does it
+const SRC=new WeakMap(),asText=(fn)=>{if(!SRC.has(fn)){let s=String(fn);if(!LOOKS.test(s)||KNOWS.test(s))s=null;else try{new Function('('+s+')');}catch(e){s=/^async\s/.test(s)?'async function '+s.replace(/^async\s+/,''):'function '+s;}SRC.set(fn,s&&new Function('a','const f=('+s+');return window.__ctAsText?window.__ctAsText(f,a):f(a);'));}return SRC.get(fn);};
+function reader(page){for(const k of ['evaluate','evaluateHandle','waitForFunction']){const was=page[k].bind(page);page[k]=(fn,arg,...z)=>{const as=typeof fn==='function'?asText(fn):null;return was(as||fn,arg,...z);};}return page;}
 module.exports={IN_PAGE,reader,LOOKS,KNOWS};
