@@ -5117,7 +5117,7 @@ As a signed-in player, I make a tournament or join one, play one game against ev
 - NOT PROVEN HERE: the service itself and real phones. To see it, once the rules are published: three phones, a tournament with 1 minute; one of them goes into airplane mode during round 2.
 
 ### US-R448 My carved icons are the signs of the app
-*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game.*
+*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game. The same evening, on question 344 and its second picture, his answers from 8:15pm to 8:19pm ET: the coach and the player without a photo have portraits of their own, his page is of one style, and the bullseye goes everywhere.*
 As a player I see the carved pictures wherever the app drew a sign for the same thing, and nothing else of the screen has moved for them.
 - Home's four tiles, the coach's row and page, the streak card and the days in a row, the cards of Discover, the trainings on Review and Puzzles, the ranks, the badges, the opponents and the six ways of New game show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
 - Where I choose my opponent the portraits are large, 88 points on my phone, three and two, each with name and strength, and Start game is still in sight on the smallest phone, whoever I choose. (TC-HM28n)
@@ -5130,7 +5130,11 @@ As a player I see the carved pictures wherever the app drew a sign for the same 
 - A picture that does not come leaves the sign that was there, and takes its place when it comes after all. (TC-HM28i)
 - Once I have opened the app with a connection all of them are there without one. (TC-HM28b, TC-HM28k)
 - They are in each of the three styles. (TC-HM28l)
-- The coach is the elephant. In the menu, Coach look, I can still choose one of the four drawn faces, and the elephant again. (TC-HM28m)
+- The coach is the elephant. In the menu, Coach look, I choose one of five carved portraits, each with its name whole under it: Elephant, Professor, Teacher, Trainer, Owl. Whoever had one of the four drawn men has the elephant, and whoever had the owl has the owl. What I choose goes with my account. (TC-HM28m, TC-HM28q)
+- The coach's page is of one style. My coach stands on top and once more beside his pick, the mastery plan has the medal of its level, and every row and every line of today's plan has its carved picture, with room before the words. (TC-HM28r)
+- Where I have no photo of my own I am the pawn in its gold ring: on the door to my account, in my account and in the menu. So are my friends, the players of a tournament and whoever I play online. Signed out, the door keeps its waving hand. (TC-HM28s)
+- The bullseye is nowhere. A goal and a task are said in words. (TC-HM28t)
+- Where a tile is drawn large, on an iPad, a computer or on Discover, it shows a larger cut of the same picture, so it is as sharp as a small one. A phone asks for that cut only where it needs it. (TC-HM28u)
 - A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
 - NOT PROVEN HERE: how the pictures look on a real phone's screen.
 ### US-R449 My own picture is the app's icon, everywhere

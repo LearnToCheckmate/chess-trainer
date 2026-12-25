@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0f17f39..466512a 100644
+index d13629c..611be22 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -24035,3 +24035,3 @@ function AppMain(){
-               <CarvedTile k={coachLook==='comb'?'coach':''} s={58} old={()=><Coach size={58} accent="var(--ac)" style={coachWord}/>} style={{position:'relative',width:58,height:58,flexShrink:0}}/>
+@@ -24005,3 +24005,3 @@ function AppMain(){
+               <Portrait k={'coach-'+coachStyle} s={72}/>
 -              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachUsed>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
 +              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{false&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
              </div>
