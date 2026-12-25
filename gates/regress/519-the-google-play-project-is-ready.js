@@ -32,7 +32,7 @@ L.run(async()=>{
   // ── FOR ANOTHER APP ──
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'g519-'));try{
     const other={name:"Rook's Corner",shortName:"Rook's",address:'https://play.example.org/',seller:'Example Seller',email:'help@example.org',package:'org.example.rooks'};
-    fs.cpSync(path.join(ROOT,'android'),path.join(tmp,'android'),{recursive:true});for(const f of ['icon-512.png','manifest.webmanifest'])fs.copyFileSync(path.join(ROOT,f),path.join(tmp,f));fs.writeFileSync(path.join(tmp,'app-settings.json'),JSON.stringify(other));
+    fs.cpSync(path.join(ROOT,'android'),path.join(tmp,'android'),{recursive:true});for(const f of ['icon-512.png','icon-maskable-512.png','manifest.webmanifest'])fs.copyFileSync(path.join(ROOT,f),path.join(tmp,f));fs.writeFileSync(path.join(tmp,'app-settings.json'),JSON.stringify(other));
     const A=require('../app-settings');for(const r of A.compute(tmp,other))fs.writeFileSync(path.join(tmp,r.file),r.text);
     const o=check(tmp),no=o.rows.filter(r=>!r.ok).map(r=>r.t);L.say(o.code===0&&o.rows.length===c.rows.length,'node TC-WB5b with six other values, a name with a \' in it, every rule holds as well (fail: '+(no.join('; ').slice(0,200)||'none')+')',o.last);
     const today=A.read(path.join(ROOT,'app-settings.json')),left=[];const walk=(d)=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(!/\.(tpl|png|js)$|LICENSE/.test(e.name)){const t=fs.readFileSync(f,'utf8');if(t.includes(today.name)||t.includes(new URL(today.address).hostname)||t.includes(A.values(today).nextDomain)||t.includes('com.example.app'))left.push(path.relative(tmp,f));}}};walk(path.join(tmp,'android'));

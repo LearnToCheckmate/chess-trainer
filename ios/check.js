@@ -91,8 +91,8 @@ const K=json('ios/capacitor.config.json')||{};
   say(!sb.error&&hex===ground.toLowerCase()&&String(K.backgroundColor).toLowerCase()===hex,'the start screen has the colour the page has while it loads: '+ground,sb.error||JSON.stringify([ground,hex,K.backgroundColor]));
   say(!all(sb,'imageView').length&&!all(sb,'label').length&&!!sb.at&&sb.at.launchScreen==='YES','and nothing else on it: Apple asks for no logo and no words there');}
 say(I.UIStatusBarStyle==='UIStatusBarStyleLightContent'&&K.plugins&&K.plugins.SystemBars&&K.plugins.SystemBars.style==='DARK'&&/status-bar-style" content="black-translucent"/.test(page)&&/viewport-fit=cover/.test(page)&&K.ios&&K.ios.contentInset==='never','white time and battery over the app, which fills the whole screen and keeps clear of the edges itself',JSON.stringify([I.UIStatusBarStyle,K.plugins,K.ios]));
-{const T=require(path.join(__dirname,'..','store','icon.js')),f='Assets.xcassets/AppIcon.appiconset/',c=json(APP+f+'Contents.json')||{images:[]},same=T.sameIcon(),b=T.compare(ROOT).filter(r=>/^ios\//.test(r.file)&&!r.ok);
-  say(same.ok&&!b.length&&c.images.length===1&&has(APP+f+c.images[0].filename)&&tc.every(q=>q.buildSettings.ASSETCATALOG_COMPILER_APPICON_NAME==='AppIcon'),'the icon is the app\'s own, drawn at 1024 by 1024, square and not see-through',same.why+' '+b.map(r=>r.file+' '+r.why).join('; '));}
+{const T=require(path.join(__dirname,'..','store','icon.js')),f='Assets.xcassets/AppIcon.appiconset/',c=json(APP+f+'Contents.json')||{images:[]},same=T.isHis(),b=T.compare(ROOT,/^ios\//).filter(r=>!r.ok);
+  say(same.ok&&!b.length&&c.images.length===1&&has(APP+f+c.images[0].filename)&&tc.every(q=>q.buildSettings.ASSETCATALOG_COMPILER_APPICON_NAME==='AppIcon'),'the icon is the app\'s own, his picture (store/icon-source.png), at 1024 by 1024, square and not see-through',same.why+' '+b.map(r=>r.file+' '+r.why).join('; '));}
 
 // 5. Capacitor's settings
 const KNOWN={appId:1,appName:1,webDir:1,backgroundColor:1,loggingBehavior:1,zoomEnabled:1,ios:1,plugins:1},KIOS=['path','contentInset','allowsLinkPreview'];

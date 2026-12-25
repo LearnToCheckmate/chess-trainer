@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The icon in layers: the phone cuts its own shape out of the middle, and Android 13 and later can draw the pawn in the phone's own colours. -->
+<!-- The icon in layers: the phone cuts its own shape out of the middle, and Android 13 and later can draw the piece in the phone's own colours. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />

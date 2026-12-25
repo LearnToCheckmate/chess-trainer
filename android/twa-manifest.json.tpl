@@ -14,7 +14,7 @@
   "enableNotifications": false,
   "startUrl": "{{nextPath}}",
   "iconUrl": "{{nextAddress}}icon-512.png",
-  "maskableIconUrl": "{{nextAddress}}icon-512.png",
+  "maskableIconUrl": "{{nextAddress}}icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
