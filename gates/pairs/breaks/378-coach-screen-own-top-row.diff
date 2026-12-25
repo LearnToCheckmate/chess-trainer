@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0f17f39..f9aa85a 100644
+index d13629c..ae8ec60 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -24031,3 +24031,3 @@ function AppMain(){
+@@ -24001,3 +24001,3 @@ function AppMain(){
          return(<div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
 -          <TopRow ct="coach-top" sides title="Your coach" style={LAYER_TOP} back={<TopHome ct="coach-home" onClick={()=>{setCoachOpen(false);setHomeScreen(true);}}/>} menu={<TopMenu ct="coach-menu" onClick={()=>setMenuOpen(true)}/>}/>
 +          <div style={{width:'100%',maxWidth:460,display:'flex',alignItems:'center',gap:8,margin:'54px 0 14px'}}><button onClick={()=>setCoachOpen(false)} style={{minWidth:36,height:32,borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:14,padding:'0 11px'}}>‹ Home</button></div>
            <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
-@@ -24035,3 +24035,3 @@ function AppMain(){
-               <CarvedTile k={coachLook==='comb'?'coach':''} s={58} old={()=><Coach size={58} accent="var(--ac)" style={coachWord}/>} style={{position:'relative',width:58,height:58,flexShrink:0}}/>
+@@ -24005,3 +24005,3 @@ function AppMain(){
+               <Portrait k={'coach-'+coachStyle} s={72}/>
 -              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachUsed>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
 +              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}><div style={{fontFamily:headFont,fontSize:'clamp(20px,5vw,26px)',fontWeight:800,color:'#fff'}}>Your coach</div>I'll guide your training. Pick where to go next.{!isPro&&coachUsed>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
              </div>

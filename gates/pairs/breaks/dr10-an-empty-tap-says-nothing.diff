@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 424d7554..8d9d44e5 100644
+index d13629c..5307539 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22772,3 +22772,3 @@ function AppMain(){
-             return(<PracBox ct="mistakes-tile" cct={_idle?'mistakes-idle':'mistakes-due'} data-idle={_idle?'1':undefined} hue="mistakes" pic={rowPic} art="🎯" shadow={SHADOW_BOX} faint={!!_idle} name="Practice mistakes" n={_idle?_idle[0]:(mkPlayN+' due')}
+@@ -25584,3 +25584,3 @@ function AppMain(){
+             return(<PracBox ct="mistakes-tile" cct={_idle?'mistakes-idle':'mistakes-due'} data-idle={_idle?'1':undefined} hue="mistakes" pic={rowPic} art="🔎" shadow={SHADOW_BOX} faint={!!_idle} name="Practice mistakes" n={_idle?_idle[0]:(mkPlayN+' due')}
 -              onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} say={mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games \u00b7 find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet')}/>);})()}
 +              onClick={startMistakes} say={mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games \u00b7 find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet')}/>);})()}
            {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review; with none of his own it opens the library
