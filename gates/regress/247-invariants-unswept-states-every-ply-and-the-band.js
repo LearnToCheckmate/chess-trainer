@@ -100,7 +100,7 @@ const ROWS = function(opt){
     return {sx:Math.hypot(M.a,M.b),sy:Math.hypot(M.c,M.d)};
   };
   const glyph=(e)=>{
-    const pic=e.querySelector('img[data-cv]');if(pic){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink */
+    const pic=e.querySelector('img[data-cv]'),inWords=!!pic&&pic.getBoundingClientRect().height<20&&/[A-Za-z0-9]/.test(e.innerText||'');if(pic&&!inWords){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink; a small one in a line of words (the count of a puzzle, with its flame or its rank) is part of the words, as the sign before it was */
     const svg=e.querySelector('svg');
     if(svg){const g0=untx(svg),k=txScale(svg),g={w:g0.w*k.sx,h:g0.h*k.sy};return {gh:+g.h.toFixed(1),gw:+g.w.toFixed(1),via:'svg',ink:inkH(e)};}
     const rg=document.createRange(); rg.selectNodeContents(e);
@@ -198,7 +198,7 @@ const ROWS = function(opt){
     // hair chips on the menu sheet are <=48 and still count; that they are pictures rather than icons is a population call
     // left to jobs/invariant-3-icon-size-target-set, not taken here.
     const svgIcon=c.g.via==='svg'&&c.g.gh<=48&&c.g.gw<=48;
-    if(svgIcon||one){ if(!iconH[String(c.g.gh)])iconH[String(c.g.gh)]=[];
+    if(svgIcon||c.g.via==='picture' /* batch 18 HM28: his carved icons, of any size: the portraits of the opponents are 88 */||one){ if(!iconH[String(c.g.gh)])iconH[String(c.g.gh)]=[];
       if(iconH[String(c.g.gh)].length<3)iconH[String(c.g.gh)].push(c.lab); }
   }
 
@@ -224,12 +224,12 @@ const widthOf=(g)=>L.GEOS[g].w;
 // scrolled sideways. The opponents now wrap on their own 'Choose your opponent' screen, so the row never overflows and the chip never renders -
 // the 30 left with the thing it measured, not with a drifted glyph. Measured by app A on a207ea6 (efa1ab05dd72): 17,20,22,26,40 at se,
 // kunal730 and short375. Was {320:[17,20,22,26,30,40], 375:[17,20,22,26,30,40]}.
-const ICON_PIN_EXTRA={320:[17,18,20,22,24.5,24.7,26,32,40], 375:[17,18,20,22,24.5,24.7,26,40]};   /* RE-PINNED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): 25.9, the developer's speech bubble, is gone; in its place in the menu's row stands everybody's flag, 24.7, and 18 is the check mark in the tick of its sheet (Report a problem, the state feedback-home) */   /* RE-PINNED [batch 13 red repair; 1cc57a16, the menu Share row as RowBtn icons]: 24.5 the share icon, 25.9 the feedback bubble (a developer's row), measured on 6e02e303 (trial 0075dfcc49e3) at se, kunal730 and short375. WAS {320:[17,20,22,26,32,40], 375:[17,20,22,26,40]} */   /* #550 helper B, Kunal's q50 (1fe66f4): at 320x568 the Look picker's chips lose their names, so the Symbol set's chip is a bare 32px ♞ glyph - an icon button now, by his design; 375 keeps its names, so its set is unchanged */   /* #550 re-keyed: formatting audit FMT-A-02/A-05/B-03, Kunal's pick 12 Nov (one top row; X left and one ⋯ in the lesson bar; a42 short-phone fold; 20 is the Play setup sheet's new top-right ☰ */
+const ICON_PIN_EXTRA={320:[17,18,20,22,24.5,24.7,32,34,50,82,96], 375:[17,18,20,22,24.5,24.7,32,34,50,88,96]};   /* RE-PINNED batch 18 HM28 (his carved icons, his answers to questions 333 and 344): 32 the six ways of New game (they were 26), 34 Look twice on Puzzles, 50 the five coaches of Coach look and 88 (82 on a 320 phone) the opponents (all ten were 40), 96 the medals of the road, which had no single sign to measure; measured on trial c4 (52dc2056) at se, kunal730 and short375 */   /* RE-PINNED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): 25.9, the developer's speech bubble, is gone; in its place in the menu's row stands everybody's flag, 24.7, and 18 is the check mark in the tick of its sheet (Report a problem, the state feedback-home) */   /* RE-PINNED [batch 13 red repair; 1cc57a16, the menu Share row as RowBtn icons]: 24.5 the share icon, 25.9 the feedback bubble (a developer's row), measured on 6e02e303 (trial 0075dfcc49e3) at se, kunal730 and short375. WAS {320:[17,20,22,26,32,40], 375:[17,20,22,26,40]} */   /* #550 helper B, Kunal's q50 (1fe66f4): at 320x568 the Look picker's chips lose their names, so the Symbol set's chip is a bare 32px ♞ glyph - an icon button now, by his design; 375 keeps its names, so its set is unchanged */   /* #550 re-keyed: formatting audit FMT-A-02/A-05/B-03, Kunal's pick 12 Nov (one top row; X left and one ⋯ in the lesson bar; a42 short-phone fold; 20 is the Play setup sheet's new top-right ☰ */
 // TC-INV-03c [#550 test-system helper A; jobs/tc-inv-03b-does-not-visit-choose-your-opponent-2026-11-14]: since q44 the bot row lives only
 // on 'Choose your opponent', which TC-INV-03b's play-setup state never reached (P.states['setup'] taps Computer, then Back). The state
 // setup-bots stays there and joins EXTRA; and because a union over all the unswept states would hide a height that some OTHER state
 // already uses (40 is also the menu's coach chips), that screen's own set is pinned too. MEASURED on 17c48e4 (see the CONTROL-RECORD).
-const ICON_PIN_BOTS={320:[20,40], 375:[20,40]};   /* 20 the top bar menu button, 40 the bot faces (BotFace); measured at se, kunal730, short375 and kunal761 (width 375, so this pin; CT_INV_GEOS=kunal761 126 pass 0 fail) on 2031e0351c9d */
+const ICON_PIN_BOTS={320:[20,82], 375:[20,88]};   /* RE-PINNED batch 18 HM28: his word, 88 points, three and two; 82 is what a 320 wide phone has room for. It was: 20 the top bar menu button, 40 the bot faces (BotFace); measured at se, kunal730, short375 and kunal761 (width 375, so this pin; CT_INV_GEOS=kunal761 126 pass 0 fail) on 2031e0351c9d */
 
 
 const ALL_GEOS=['se','kunal730','short375'];
@@ -297,7 +297,7 @@ L.run(async()=>{
       // to the 1px ceiling; whether pictures count as icons is jobs/invariant-3-icon-size-target-set's call, not taken here.
       // Part (2) of the job (the Review more-sheet contributing no rows) no longer holds on this tree: rev-more-sheet is in
       // SCREENS and carries 2 rows at every geometry (ROW_PIN, a21), both under TC-INV-02a/02e already.
-      const HAIR_SIG='Elephant|Owl|Short back|Side part|Smooth top' /* RE-KEYED batch 18 HM28: Combed back is his carved elephant, a picture that fills its 40 */ /* RE-KEYED batch 18 HM21 (rows 114 and 115): Receding is Short back and Balding is Smooth top; the names sort differently, the portraits and their ink are the same */, HAIR_INK={'Side part':35,'Short back':33.75,'Smooth top':31.56,'Elephant':40,'Owl':37.5};
+      const HAIR_ROW=widthOf(g)>=360, HAIR_SIG='Elephant|Owl|Professor|Teacher|Trainer' /* RE-KEYED batch 18 HM28 (his answer to question 344): five carved portraits of 50 take the place of the drawn faces. Under 360 wide three stand over two: a group on two lines is no row to this reader (as the piece chips at 320), so there their 50 is held by the pinned set of TC-INV-03b alone */, HAIR_INK={Elephant:50,Professor:50,Teacher:50,Trainer:50,Owl:50};
       // RE-KEYED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): beside Share the app stands Report a problem, for everybody, with a flag where the developer's speech
       // bubble stood. The bubble (15.1 of ink in a 25.9 box) could not meet the two 1px ceilings beside the share arrow, so the row was pinned and let off them (batch 13); the flag
       // paints as tall as the arrow in a box of its height, so the row is still read against its pin and is held to both ceilings like every other row.
@@ -317,7 +317,7 @@ L.run(async()=>{
           if(isp>1.0) inkBad.push({state,sig:r.sig,isp:+isp.toFixed(2),kids:r.kids.map(k=>k.lab+' '+k.via+' '+k.ink)});
         }
         L.say(inkBad.length===0, g+': TC-INV-02g every menu-sheet control row (the coach-hair portraits excepted, pinned on the next line) PAINTS one height - INK spread within 1px',inkBad);
-        L.say(hairSeen>=1&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x) and its painted ink still reads exactly the pinned 35 / 33.75 / 31.56 / 40 (his picture) / 37.5 within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
+        L.say((HAIR_ROW?hairSeen>=1:hairSeen===0)&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x'+(HAIR_ROW?'':', three over two here, no row')+') and its painted ink still reads exactly the pinned 50 each within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
       }
     }
     );

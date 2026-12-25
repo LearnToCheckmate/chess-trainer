@@ -1,6 +1,6 @@
 'use strict';
 // GEOMETRY: his phone (kunal761, 375x761, R19), 320x568 (se), the phone sideways (w667h375) and an iPad upright (w820h1180): the four where the tiles of Home have four different sizes. The words of the files, the
-//   lists and the worker do not depend on the size (block node).
+//   lists and the worker do not depend on the size (block node). The coach's page and the open Coach look are read in a computer's window (1440x900) too.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: every place of PLACES below, on its own screen, with the pictures there, refused, held back for four seconds, never answered, and with the line cut after a first start (the real worker); the three styles.
 //   NEVER VISITS: Safari, a real phone, the pictures' colors on a real screen; the pages of other jobs that three of his pictures are made for and that draw no sign yet (3 minutes, Your week, You and one opponent, Your openings).
@@ -21,13 +21,19 @@
 //  TC-HM28j Home is drawn while the pictures are still on their way: each tile shows the ground of its picture, no sign of before flashes up, and nothing moves when they come.
 //  TC-HM28k with the line cut after the first start the app opens and all of them show.
 //  TC-HM28l in each of the three styles.
-//  TC-HM28m the coach's look: the elephant is there for everybody, a drawn look chosen in the menu stands on the coach's page, and the elephant can be chosen again.
+//  TC-HM28m the coach (his answer to question 344): the elephant for whoever has not chosen and for whoever had one of the four men drawn before, the owl for whoever had the owl; one chosen in the menu stands on the
+//           coach's page, there twice, also after the app was closed.
+//  TC-HM28q the menu, Coach look, open: five portraits of 50 points, each with its name on one line of 12 points or more, the one that is on marked.
+//  TC-HM28r the coach's page is of one style: his portrait 72 points, the medal of the mastery plan 38, the pictures of the rows 50 in rows as tall as they were, those of Today's plan 30 with 10 points to the words.
+//  TC-HM28s a player who has no photo of his own is the pawn: on the door to his account, in his account, in the menu and in the list of his friends; one who has a photo is not.
+//  TC-HM28t (must not) the bullseye stands nowhere: not in the program, on no page, in no text the cloud sends, not in the store and not on the website.
+//  TC-HM28u the second cut of 432 pixels is asked for where a tile draws more than 288, and only there.
 //  TC-HM28n the screen where he chooses an opponent: the portraits are 88 points on his phone, three in the first row and two under them, name and Elo under each; Start game is in sight on a 320 by 568 phone,
 //           whoever is chosen; beside a game the portrait has the size it had.
 //  TC-HM28o the road of Puzzles: the medal stands where the disc stood, with no check mark on it; a rank not reached yet is the same medal in grey, and the one he is in has its ring.
 //  TC-HM28p Achievements: each badge is 72 points, the ones not earned are the same badge in grey with no lock, and the page scrolls to its last one.
 //  TC-HM28z zero app errors.
-// CT_G632_ONLY=<blocks> runs some (node, on, off, asked, slow, line, styles, look), CT_G632_GEOS=<names> some sizes, CT_G632_SCREENS=<names> some screens (parts of a run); CT_SW=<path> reads another sw.js (the control).
+// CT_G632_ONLY=<blocks> runs some (node, on, off, asked, slow, line, styles, look, coach, photo), CT_G632_GEOS=<names> some sizes, CT_G632_SCREENS=<names> some screens (parts of a run); CT_SW=<path> reads another sw.js (the control).
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=1 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:00437b2cb8f7 how=the break a-picture-stands-in-a-second-frame (the tile keeps its color ramp and its rim: TC-HM28f)
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=2 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:92a90c2ab5f6 how=the break a-picture-pushes-its-row (in a row the picture stands beside the room of the sign: TC-HM28d and e)
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=10 red=1 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=home,trial:a00060e3dc1d how=the break a-lost-picture-leaves-a-hole (a refused picture is not noticed: TC-HM28i)
@@ -36,8 +42,13 @@
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=11 red=4 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=puzzles,trial:f0f93318a2c1 how=the break the-road-keeps-its-discs (the road goes on drawing the discs with their check marks: TC-HM28d, f, g and o)
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=9 red=1 scope=env:CT_G632_ONLY=on,CT_G632_GEOS=se,CT_G632_SCREENS=review,week,achv,trial:1f76d0d2ee8f how=the break a-badge-not-earned-is-in-color (a badge he has not earned is in its colors: TC-HM28p)
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=asked,CT_G632_GEOS=kunal761,trial:3541d0ab2ac9 how=the break the-portraits-are-small (the portraits are 40 points: TC-HM28n)
+// CONTROL-RECORD: 0dbc641e 2026-12-24 total=4 red=1 scope=env:CT_G632_ONLY=coach,CT_G632_GEOS=kunal761,trial:1b0d6cec38a8 how=the break the-pictures-make-the-rows-taller (on the coach's page the pictures of 50 take 50 points of their rows, which are 8 points taller: TC-HM28r)
+// CONTROL-RECORD: 0dbc641e 2026-12-24 total=6 red=1 scope=env:CT_G632_ONLY=on,CT_G632_GEOS=kunal761,CT_G632_SCREENS=discover,trial:bc26935f12f5 how=the break a-large-tile-keeps-the-small-cut (Discover's four cards show 288 pixels on 390 and never ask for the cut of 432: TC-HM28d, u)
+// CONTROL-RECORD: 1ba7e123 2026-12-24 total=11 red=8 scope=env:CT_G632_ONLY=look,trial:3d2c3c4d3b91 how=the break a-coach-drawn-before-is-kept (the word an older app stored is kept as it is: TC-HM28m for side, recede, bald and comb, and the menu's list falls over; the owl and nobody's choice stay green)
+// CONTROL-RECORD: 1ba7e123 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=photo,trial:0e154e4ee93a how=the break the-door-keeps-the-bust (signed in with no photo the door shows the gray bust: TC-HM28s)
+// CONTROL-RECORD: 1ba7e123 2026-12-24 total=8 red=2 scope=env:CT_G632_ONLY=node,trial:fcc73245a7c1 how=the break the-bullseye-is-back-in-a-goal (a strategy lesson's goal begins with the bullseye: TC-HM28t and c)
 const fs=require('fs'),path=require('path');
-const L=require('../lib');const SWD=require('../drive/worker'),MD=require('../drive/menu'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review');
+const L=require('../lib'),{standIn}=require('../drive/stand-in-account');const SWD=require('../drive/worker'),MD=require('../drive/menu'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review');
 const ONLY=process.env.CT_G632_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k);
 const GEOS=(process.env.CT_G632_GEOS||'kunal761,se,w667h375,w820h1180').split(',');
 const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_APP||path.join(ROOT,'app.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js');
@@ -57,7 +68,7 @@ const MISSED={ct_mymistakes:[['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','b2b7'],['4k3/8/
 /* THE LIST OF PLACES [the job's point 4: "read by a list of every place that draws one"]. id: the row of the list. k: the picture. on: the screen. at: how the place is found, in the page. tile: the picture fills a tile
    (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. px: its side on his phone, as he saw or asked for it. ink: how clear it is at least, where what it stands for is not there yet (nothing to practice, a badge not earned). not: the size at which the place has no room for a picture, as before.
    sheet: the sheet it is of. own: an svg of its own stands in the tile (the ring of a rank). */
-const BADGES=['pz1','pz25','pz100','streak10','day3','op1','op5','rv1','rv10','br1'],BOTS=['pip','rosa','milo','astrid','viktor'];
+const BADGES=['pz1','pz25','pz100','streak10','day3','op1','op5','rv1','rv10','br1'],BOTS=['pip','rosa','milo','astrid','viktor'],COACHES=['Elephant','Professor','Teacher','Trainer','Owl'];
 const FACE='[...q("[data-ct=pbar-top]").querySelectorAll("div")].find(e=>getComputedStyle(e).overflow==="hidden"&&Math.abs(e.getBoundingClientRect().width-e.getBoundingClientRect().height)<.1&&e.getBoundingClientRect().width>20)';   // the picture before the name in the bar over the board
 const PLACES=[
   {id:'H1',sheet:'home',k:'discover',on:'home',tile:1,at:'q("[data-ct=tile-ic-learn]").parentElement'},
@@ -66,15 +77,17 @@ const PLACES=[
   {id:'H4',sheet:'home',k:'play',on:'home',tile:1,at:'q("[data-ct=tile-ic-play]").parentElement'},
   {id:'H5',sheet:'home',k:'coach',on:'home',px:35,at:'(b(/Your coach: today.s plan/)||q("[data-ct=home-coach-door]")).children[0]'},
   {id:'H10',sheet:'home',k:'streak',on:'home',px:24,at:'q("[data-ct=home-today]").querySelector("span")'},
-  {id:'H7',sheet:'home',k:'coach',on:'coach',tile:1,at:'t(/^I.ll guide your training/).parentElement.children[0]'},
-  {id:'H9',sheet:'home',k:'coach',on:'coach',tile:1,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
-  {id:'H14a',sheet:'home',k:'puzzles',on:'coach',at:'t(/^(\\d of 3 today|Today \\d of 3): .* to go/).parentElement.children[0]'},
-  {id:'H14b',sheet:'home',k:'review',on:'coach',at:'t(/^(Add|Review) one of your games/).parentElement.children[0]'},
+  {id:'H7',sheet:'coach',k:'coach-elephant',on:'coach',tile:1,px:72,at:'t(/^I.ll guide your training/).parentElement.children[0]'},
+  {id:'H9',sheet:'coach',k:'coach-elephant',on:'coach',tile:1,px:50,over:4,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
+  {id:'H14a',sheet:'home',k:'puzzles',on:'coach',px:30,at:'t(/^(\\d of 3 today|Today \\d of 3): .* to go/).parentElement.children[0]'},
+  {id:'H14b',sheet:'home',k:'review',on:'coach',px:30,at:'t(/^(Add|Review) one of your games/).parentElement.children[0]'},
   {id:'H15',sheet:'home',k:'coach',on:'account',dy:-1,at:'t(/^Your Coach and the full mastery plan$/).parentElement.children[0]'},
   {id:'H11',sheet:'home',k:'streak',on:'puzzles',dx:-1.5,at:'t(/Today( done!)? · 3-day streak$/)'},
   {id:'H12',sheet:'home',k:'streak',on:'puzzles',dx:-1.5,at:'q("[data-w=streak]").children[0]'},
   {id:'H13',sheet:'home',k:'streak',on:'solve',dy:1,if:'/\\u{1F525}/u.test(document.body.innerText)',at:'h(/\\u{1F525}/u)'},
-  {id:'H8',sheet:'home',k:'coach',on:'menu',tile:1,at:'b(/^Elephant$/).children[0]'},
+  {id:'C1',sheet:'learn',k:'openings',on:'coach',tile:1,px:50,over:4,at:'b(/Continue where you left off/).children[0]'},
+  {id:'C2',sheet:'ranks',k:'rank0',on:'coach',tile:1,px:38,at:'b(/Mastery plan/i).children[0]'},
+  ...COACHES.map((x,i)=>({id:'H8'+i,sheet:'coach',k:'coach-'+x.toLowerCase(),on:'menu',tile:1,px:50,at:'b(/^'+x+'$/).children[0]'})),
   {id:'L1',sheet:'learn',k:'openings',on:'discover',tile:1,at:'q("[data-ct=disc-ic-openings]").parentElement'},
   {id:'L2',sheet:'learn',k:'gambits',on:'discover',tile:1,at:'q("[data-ct=disc-ic-gambits]").parentElement'},
   {id:'L3',sheet:'learn',k:'endgames',on:'discover',tile:1,at:'q("[data-ct=disc-ic-endgames]").parentElement'},
@@ -84,11 +97,11 @@ const PLACES=[
   {id:'L7',sheet:'learn2',k:'great',on:'discover',tile:1,at:'q("[data-ct=disc-ic-great]").parentElement'},
   {id:'L8',sheet:'learn',k:'gambits',on:'gambits',if:'all("span").some(e=>own(e)==="Gambits & Traps"&&e.previousElementSibling)',at:'all("span").find(e=>own(e)==="Gambits & Traps"&&e.previousElementSibling).previousElementSibling'},
   {id:'L9',sheet:'learn',k:'gambits',on:'gambits',at:'all("span").filter(e=>/^\\u2694/.test(own(e))&&!e.closest("button")&&!(e.nextElementSibling&&own(e.nextElementSibling)==="Gambits & Traps"))[0]'},
-  {id:'L10',sheet:'learn',k:'notation',on:'coach',tile:1,at:'b(/Read chess notation/).children[0]'},
-  {id:'L11',sheet:'learn',k:'openings',on:'coach',at:'t(/^Learn your first opening/).parentElement.children[0]'},
+  {id:'L10',sheet:'learn',k:'notation',on:'coach',tile:1,px:50,over:4,at:'b(/Read chess notation/).children[0]'},
+  {id:'L11',sheet:'home',k:'discover',on:'coach',px:30,at:'t(/^Learn your first opening/).parentElement.children[0]'},
   {id:'L12a',sheet:'learn',k:'gambits',on:'slate',at:'b(/^\\S+ Gambits$/)'},
   {id:'L12b',sheet:'learn',k:'openings',on:'slate',at:'b(/^\\S+ Openings$/)'},
-  {id:'L13a',sheet:'learn2',k:'yours',on:'coach',tile:1,at:'b(/Train your openings/).children[0]'},
+  {id:'L13a',sheet:'learn2',k:'yours',on:'coach',tile:1,px:50,over:4,at:'b(/Train your openings/).children[0]'},
   {id:'L13b',sheet:'learn2',k:'yours',on:'openings',tile:1,at:'q("[data-ct=lib-train]").children[0].children[0]'},
   {id:'L8b',sheet:'learn',k:'openings',on:'openings',if:'all("span").some(e=>own(e)==="Openings"&&e.previousElementSibling&&e.previousElementSibling.textContent==="\u{1F680}")',at:'all("span").find(e=>own(e)==="Openings"&&e.previousElementSibling).previousElementSibling'},
   {id:'T1',sheet:'train',k:'mistakes',on:'review',tile:1,not:'se',ink:.44,at:'q("[data-ct=mistakes-tile] [data-ct=prac-pic]").children[0]'},
@@ -119,10 +132,9 @@ const PLACES=[
   {id:'N8',sheet:'newgame',k:'game-online',on:'online',at:'t(/^\\S+ Play (a friend )?online$/)'},
   {id:'N9',sheet:'newgame',k:'game-human',on:'passplay',if:'/\\u{1F465}/u.test(top.innerText)',at:'h(/\\u{1F465}/u)'},
 ];
-// NO LARGER THAN 1.2 OF ITS OWN PIXELS, but for these four: Discover draws them 130 points wide on his phone, 390 pixels out of the 288 they have (1.36), and 246 on an iPad upright, 492 pixels (1.71). A larger cut is asked for; with it this line goes
-const BLOWN={openings:1,gambits:1,endgames:1,tactics:1};
+// NO LARGER THAN 1.2 OF ITS OWN PIXELS, on any of the four sizes: the four doors of Home and the four large cards of Discover have a second cut of 432 for it
 // what stands for the same things as the pictures and is not to be painted beside them: the signs of the places above, on each screen; nothing where a screen draws none of them
-const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}\u{1F3AF}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',openings:'\u{1F680}\u{1F3AF}',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}\u{1F440}\u{1F9E0}\u{1F331}\u265F\u265E\u265D\u265C\u265B\u{1F451}\u{1F3C6}\u2713',solve:'\u{1F525}\u{1F331}\u265F',menu:'\u{1F393}',review:'\u{1F3AF}',week:'',achv:'\u{1F9E9}\u{1F3AF}\u{1F3C6}\u{1F525}\u{1F4C5}\u{1F4DA}\u{1F9E0}\u{1F50D}\u{1F4CA}\u{1F48E}\u{1F512}',setup:'\u{1F465}\u{1F4CD}\u{1F3C6}\u{1F310}\u{1F916}',bots:'\u{1F916}',cpu:'\u{1F916}',cpunone:'\u{1F916}',cpumenu:'\u{1F465}\u{1F310}\u{1F916}',online:'\u{1F310}',drill:'\u{1F50E}',passplay:'\u{1F465}',rankup:'\u{1F331}\u265F\u265E'};
+const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}\u{1F3AF}\u{1F4CB}\u21A9',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',openings:'\u{1F680}\u{1F3AF}',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F3AF}\u{1F525}\u{1F440}\u{1F9E0}\u{1F331}\u265F\u265E\u265D\u265C\u265B\u{1F451}\u{1F3C6}\u2713',solve:'\u{1F3AF}\u{1F525}\u{1F331}\u265F',menu:'\u{1F393}',review:'\u{1F3AF}\u{1F50E}',week:'',achv:'\u{1F9E9}\u{1F3AF}\u{1F3C6}\u{1F525}\u{1F4C5}\u{1F4DA}\u{1F9E0}\u{1F50D}\u{1F4CA}\u{1F48E}\u{1F512}',setup:'\u{1F465}\u{1F4CD}\u{1F3C6}\u{1F310}\u{1F916}',bots:'\u{1F916}',cpu:'\u{1F916}',cpunone:'\u{1F916}',cpumenu:'\u{1F465}\u{1F310}\u{1F916}',online:'\u{1F310}',drill:'\u{1F50E}',passplay:'\u{1F465}',rankup:'\u{1F331}\u265F\u265E'};
 
 // ── in the page: the screen on top, its places, its words, buttons, named parts and painted boxes ──
 const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
@@ -135,14 +147,14 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
   const R=(e)=>{const r=e.getBoundingClientRect();return [r2(r.left),r2(r.top),r2(r.width),r2(r.height)];};
   const holds=[];for(const spot of o.hold||[]){try{const e=eval(spot);if(e)holds.push(e);}catch(x){}}   // the tiles of a page that stands behind this one
   const places=o.places.map(p=>{let e=null;try{if(p.if&&!eval(p.if))return {id:p.id,none:1};e=eval(p.at);}catch(x){}if(!e)return {id:p.id,lost:1};if(p.tile)holds.push(e);
-    const im=e.matches&&e.matches('img[data-cv]')?e:e.querySelector('img[data-cv="'+p.k+'"]')||e.querySelector('img[data-cv]'),s=getComputedStyle(e),out={id:p.id,box:R(e),bg:s.backgroundImage,rim:s.borderTopWidth,shade:s.boxShadow,ground:s.backgroundColor,svg:!!e.querySelector('svg'),ring:e.querySelectorAll('svg circle').length};
+    const im=e.matches&&e.matches('img[data-cv]')?e:e.querySelector('img[data-cv="'+p.k+'"],img[data-cv="'+p.k+'-l"]')||e.querySelector('img[data-cv]'),s=getComputedStyle(e),out={id:p.id,box:R(e),bg:s.backgroundImage,rim:s.borderTopWidth,shade:s.boxShadow,ground:s.backgroundColor,svg:!!e.querySelector('svg'),ring:e.querySelectorAll('svg circle').length};
     if(im){const r=im.getBoundingClientRect(),c=im.parentElement,g=getComputedStyle(c);let cut=null,down=false;for(let x=c.parentElement;x&&x!==document.documentElement;x=x.parentElement){const y=getComputedStyle(x),z=x.getBoundingClientRect();if(/auto|scroll/.test(y.overflowY))down=true;   // from here on it can be brought on the screen
         if((y.overflowX!=='visible'||y.overflowY!=='visible')&&(r.left<z.left-.6||r.right>z.right+.6||(!down&&(r.top<z.top-.6||r.bottom>z.bottom+.6)))){cut=(x.getAttribute('data-ct')||x.tagName)+' '+R(x).join(' ');break;}
         if(y.position==='fixed')break;}   // what a layer stands in does not cut it
       const sg=c.previousElementSibling,sr=sg&&sg.getBoundingClientRect(),z=r.width/(parseFloat(getComputedStyle(c).width)||r.width);   // z: how much larger the page is drawn (an iPad)
      
       let grey=false;for(let x=im;x&&x!==top;x=x.parentElement){if(/grayscale\(1\)/.test(getComputedStyle(x).filter))grey=true;if(x===e)break;}
-      Object.assign(out,{grey,k:im.getAttribute('data-cv'),src:im.getAttribute('src'),pic:R(im),nat:im.naturalWidth,in:im.complete&&im.naturalWidth>0,ink:r2(ink(im)),alt:im.getAttribute('alt'),cut,off:r.left<-.5||r.right>innerWidth+.5,z:r2(z),mid:sr&&sr.width?[r2(((r.left+r.right)/2-(sr.left+sr.right)/2)/z),r2(((r.top+r.bottom)/2-(sr.top+sr.bottom)/2)/z)]:null,under:g.backgroundColor,fit:getComputedStyle(im).objectFit});}
+      Object.assign(out,{grey,k:im.getAttribute('data-cv').replace(/-l$/,''),large:/-l$/.test(im.getAttribute('data-cv')),src:im.getAttribute('src'),pic:R(im),nat:im.naturalWidth,in:im.complete&&im.naturalWidth>0,ink:r2(ink(im)),alt:im.getAttribute('alt'),cut,off:r.left<-.5||r.right>innerWidth+.5,z:r2(z),mid:sr&&sr.width?[r2(((r.left+r.right)/2-(sr.left+sr.right)/2)/z),r2(((r.top+r.bottom)/2-(sr.top+sr.bottom)/2)/z)]:null,under:g.backgroundColor,fit:getComputedStyle(im).objectFit});}
     return out;});
   const inTile=(e)=>!!e.closest('.ct-intro')/* the scene at the start is gate 637's */||holds.some(x=>x===e||x.contains(e)),old=[],words=[],w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);
   for(let n=w.nextNode();n;n=w.nextNode()){const p=n.parentElement;if(!vis(p))continue;for(const c of n.data)if(o.old.includes(c)&&c!=='\ufe0f'){const g=document.createRange();const i=n.data.indexOf(c);g.setStart(n,i);g.setEnd(n,i+c.length);if(g.getBoundingClientRect().width>0&&ink(p)>.02)old.push(c+' '+own(p.closest('button')||p).slice(0,50));}
@@ -152,7 +164,7 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
   let earned=[];try{earned=JSON.parse(localStorage.getItem('ct_achv')||'[]');}catch(e){}
   return {places,old,words,earned,buttons:all('button').map(e=>[(e.getAttribute('aria-label')||own(e)).slice(0,70),...R(e)].join(' ')),names:all('button').map(e=>e.getAttribute('aria-label')||(e.textContent||'').replace(/\s+/g,' ').trim()),hooks:all('[data-ct]').filter(e=>!inTile(e)).map(e=>[e.getAttribute('data-ct'),...R(e)].join(' ')),
     boxes:all('div,span,button,svg').filter(e=>!inTile(e)&&!pic(e)&&paints(e)).map(e=>R(e).join(' ')),vw:innerWidth,vh:innerHeight};};
-const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g632-'+name},opt||{},{store:Object.assign({},STORE,(opt&&opt.store)||{})})));
+const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g632-'+name,dpr:dpr(geo) /* the screen's own pixels: which cut of a picture is asked for depends on them */},opt||{},{store:Object.assign({},STORE,(opt&&opt.store)||{})})));
 const wide=(geo)=>(L.GEOS[geo]||{w:0}).w>=700,dpr=(geo)=>wide(geo)?2:3;
 // the screens in the order one walk opens them, each from the one before
 const GO={home:async(b)=>{await b.settle(500);},
@@ -187,7 +199,7 @@ function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p
   if(!r.err&&!got.length&&r.places.length){L.note('    '+T+'draws none of its signs at this size, as before ('+P.map(p=>p.id).join(', ')+')');return;}
   for(const x of got)if(x.k)SEEN.add(x.id);
   L.say(!r.err&&got.length>0&&!lost.length,T+'TC-HM28d DENOMINATOR its places are found: '+got.map(x=>x.id).join(' ')+(lost.length?', not '+lost.join(' '):'')+(r.err?' ('+r.err+')':''),{lost,err:r.err});
-  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=200&&x.ink>(p.ink||.98)&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&!(p.px&&geo==='kunal761'&&x.pic[2]!==p.px)&&x.pic[2]*dpr(geo)<=x.nat*(BLOWN[x.k]?(wide(geo)?1.71:1.36):1.2)&&(p.tile?[0,1,2,3].every(i=>Math.abs(x.pic[i]-x.box[i])<(p.own&&wide(geo)?1.1:.1)/* the medal reaches over its place's edge of 3, which an iPad draws 4 or 5 wide */):x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
+  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=200&&x.ink>(p.ink||.98)&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&!(p.px&&geo==='kunal761'&&x.pic[2]!==p.px)&&x.pic[2]*dpr(geo)<=x.nat*1.2&&x.large===(!!TABLE[x.k+'-l']&&x.pic[2]*dpr(geo)>288.5)&&(p.tile?[0,1,2,3].every(i=>Math.abs(x.pic[i]-x.box[i])<(p.own&&wide(geo)?1.1:.1)/* the medal reaches over its place's edge of 3, which an iPad draws 4 or 5 wide */):x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
   L.say(got.length>0&&!bad.length,T+'TC-HM28d each shows his picture, in, whole and in its middle: '+got.filter(x=>!x.lost).map(x=>x.id+' '+x.k+' '+(x.pic||[])[2]).join(', ')+(bad.length?'; NOT SO: '+J(bad.map(x=>({id:x.id,k:x.k,in:x.in,nat:x.nat,pic:x.pic,box:x.box,cut:x.cut,off:x.off,mid:x.mid}))).slice(0,500):''),bad);
   const tiles=got.filter(x=>P.find(q=>q.id===x.id).tile),fr=tiles.filter(x=>x.bg!=='none'||(parseFloat(x.rim)>0&&!P.find(q=>q.id===x.id).own)||/inset/.test(x.shade)||(x.shade.match(/rgba?\(/g)||[]).length>1||(x.svg&&!P.find(q=>q.id===x.id).own));
   if(tiles.length)L.say(!fr.length,T+'TC-HM28f no picture stands in a second frame ('+tiles.length+' tiles: no ramp, no rim, no gloss, one shadow, no drawing under it)',fr);
@@ -198,7 +210,7 @@ function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p
 function still(T,a,b){const cutUp=(z)=>{const m=/^(.*?) ?(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)$/.exec(z);return m?[z,m[1],m.slice(2).map(Number)]:[z,z,[]];};
   const diff=(x,y)=>{const rest=y.map(cutUp),is=[];for(const q of x.map(cutUp)){const i=rest.findIndex(p=>p[1]===q[1]&&p[2].every((v,j)=>Math.abs(v-q[2][j])<.35));   // a page drawn larger to fit its screen reads a twentieth of a point beside itself from one opening to the next
       if(i<0)is.push(q[0]);else rest.splice(i,1);}return [is,rest.map(p=>p[0])];};const d={};for(const k of ['words','buttons','hooks','boxes']){const [is,was]=diff(a[k],b[k]);if(is.length||was.length)d[k]={is:is.slice(0,4),was:was.slice(0,4)};}
-  const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);return !y||!y.box||PLACES.find(p=>p.id===x.id).tile&&x.box.join()!==y.box.join();}).map(x=>x.id);
+  const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);if(!y||!y.box)return true;const p=PLACES.find(p=>p.id===x.id),o=(p.over||0)*(x.z||1);return !!p.tile&&!x.box.every((v,i)=>Math.abs(v-(y.box[i]+(i<2?-o:2*o)))<(o?.15:.001));/* over: a picture of 50 reaches so far over its tile of 42 on every side */}).map(x=>x.id);
   L.say(a.words.length>8&&a.buttons.length>1&&!Object.keys(d).length&&!size.length,T+'TC-HM28e nothing stands elsewhere than with the signs of before ('+a.words.length+' words, '+a.buttons.length+' buttons, '+a.hooks.length+' named parts, '+a.boxes.length+' painted boxes, '+a.places.filter(x=>x.box).length+' places)'+(Object.keys(d).length||size.length?': '+J({d,size}).slice(0,400):''),{d,size});
   L.say(a.names.length>1&&J(a.names)===J(b.names),T+'TC-HM28h its '+a.names.length+' buttons have the names for a screen reader they had',a.names.filter((x,i)=>x!==b.names[i]).slice(0,4));}
 
@@ -216,6 +228,9 @@ async function node(){const T='node: ',files=fs.existsSync(path.join(ROOT,'icons
     L.say(!again.length&&out.every((t,i)=>t===icons[i]+' v1'),T+'TC-HM28b none is asked for again, and with no connection each comes from what is kept',{again,out});}
   {const gone=icons[0],w=SWD.worker(SW,(a)=>a===gone?SWD.file('no',{status:404}):good(a),{});await w.install();await w.activate();await w.keep();await w.rest();const h=w.kept(),miss=!h.includes(gone)&&icons.slice(1).every(a=>h.includes(a))&&h.some(a=>/wasm$/.test(a));w.net(good);w.asked.length=0;await w.keep();await w.rest();
     L.say(!!gone&&miss&&w.asked.length===1&&w.asked[0]===gone&&w.kept().includes(gone),T+'TC-HM28b one that is not there stops nothing, and is asked for at the next opening, alone (asked: '+w.asked.join(', ')+')',w.asked);}
+  {const seen=[],walk2=(d)=>{for(const f of fs.readdirSync(path.join(ROOT,d),{withFileTypes:true})){const p=d+'/'+f.name;if(f.isDirectory()){if(!/node_modules|build|\.gradle/.test(f.name))walk2(p);}else if(/\.(html|js|jsx|json|ts|md|txt|css|webmanifest|rules|xml|swift|java|kt|strings|csv|yml)$/.test(f.name)&&fs.statSync(path.join(ROOT,p)).size<6e6)seen.push(p);}};
+    for(const d of ['functions','store','site','host','ios','android'])if(fs.existsSync(path.join(ROOT,d)))walk2(d);for(const f of fs.readdirSync(ROOT))if(/\.(html|webmanifest)$|^(chess\.jsx|lessons\.js|great-games\.js|sw\.js)$/.test(f)&&!/^chess-tracker/.test(f))seen.push(f);
+    const eye=/\u{1F3AF}|\\u\{1F3AF\}|\\uD83C\\uDFAF/iu,all=seen.filter(f=>eye.test(read(f))).concat(eye.test(fs.readFileSync(APP,'utf8'))?['the program under test']:[]),hit=all.filter(f=>!/^site\/pics\//.test(f));if(all.length>hit.length)L.note('    '+T+'the pictures of the website still show it ('+all.filter(f=>!hit.includes(f)).join(', ')+'): they are taken anew by site/pictures.js');L.say(seen.length>40&&!hit.length,T+'TC-HM28t the bullseye stands in none of the '+seen.length+' files of the program, its pages, the cloud\'s texts, the store and the website ('+some(hit)+')',hit);}
   // ── the count of the signs ──
   const un=app.replace(/\\u\{([0-9a-fA-F]+)\}/g,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))),n=(c)=>un.split(c).length-1;
   const off=Object.entries(COUNT).filter(([c,x])=>n(c)!==x.n).map(([c,x])=>c+' '+n(c)+' times, the list has '+x.n+' ('+x.where+')');
@@ -232,30 +247,35 @@ const COUNT={
   '\u{1F4C8}':{n:1,where:'Classic\'s Review'},'\u{1F4DC}':{n:1,where:'Medieval\'s Discover'},'\u{1F5DD}':{n:1,where:'Medieval\'s Puzzles'},'\u{1F6E1}':{n:1,where:'Medieval\'s Review'},
   '\u2694':{n:4,where:'Medieval\'s Play, Discover\'s Gambits, the title of that page, the heads of its groups'},
   '\u265F\ufe0f':{n:5,where:'Playful\'s and Classic\'s Play, the tile\'s own, the row of the game in progress, the rank Apprentice'},
-  '\u{1F989}':{n:1,where:'the coach\'s pick'},'\u{1F4E5}':{n:2,where:'the coach\'s plan twice'},'\u{1F4CA}':{n:2,where:'the coach\'s plan, the badge Analyst'},'\u{1F9D7}':{n:1,where:'the coach\'s plan'},
+  '\u{1F989}':{n:0,where:'nowhere any more: it stood at the coach\'s pick'},'\u{1F3AF}':{n:0,where:'nowhere: he never liked it'},'\u{1F4E5}':{n:2,where:'the coach\'s plan twice'},'\u{1F4CA}':{n:2,where:'the coach\'s plan, the badge Analyst'},'\u{1F9D7}':{n:1,where:'the coach\'s plan'},
   '\u{1F9E0}':{n:3,where:'the Pro list\'s coach, the row In your head, the badge Theorist'},
   '\u{1F4C5}':{n:5,where:'the day on the Puzzles card, the badge Habit Forming; stays: Lichess\'s daily puzzle twice, Multi-day games'},
   '\u{1F680}':{n:2,where:'Discover\'s Openings, the title of that page'},'\u{1F451}':{n:3,where:'Discover\'s Endgames, the title of that page, the rank Master'},'\u{1F463}':{n:1,where:'Discover\'s First steps'},
-  '\u{1F524}':{n:2,where:'Discover\'s Read chess notation, the row on the coach\'s page'},'\u{1F3C6}':{n:6,where:'New game\'s Tournaments, the rank Grandmaster, the end of the road, the badge Tactician, the card of Great games; stays: You won'},
-  '\u{1F331}':{n:1,where:'the rank Novice'},'\u{1F4DA}':{n:3,where:'the badge Student, the coach\'s plan twice'},'\u{1F48E}':{n:1,where:'the badge Brilliant'},'\u{1F5E1}':{n:1,where:'the coach\'s chip Gambits'},
+  '\u{1F524}':{n:1,where:'Discover\'s Read chess notation'},'\u{1F3C6}':{n:10,where:'New game\'s Tournaments, who won a tournament and the way back to it (test 634 opens both), the rank Grandmaster, the end of the road, the badge Tactician, the card of Great games; stays: You won, and the small button Table at the end of a game (two), which waits for his pick with the signs beside it'},
+  '\u{1F331}':{n:1,where:'the rank Novice'},'\u{1F4DA}':{n:4,where:'the badge Student, the coach\'s plan three times'},'\u{1F48E}':{n:1,where:'the badge Brilliant'},'\u{1F5E1}':{n:1,where:'the coach\'s chip Gambits'},
   '\u{1F916}':{n:3,where:'the computer in the player\'s bar (its room and its sign) and in the menu of a game'},'\u{1F465}':{n:3,where:'New game\'s Friends; the menu of a game; one constant for the top row and the line under a Pass and Play board'},
-  '\u{1F4CD}':{n:2,where:'New game\'s Play nearby, the button Find players near me'},'\u{1F310}':{n:5,where:'the menu of a game twice, the two titles of online play, the sentence for a friend'},'\u{1F50E}':{n:3,where:'the coach\'s plan and the drill\'s line Your mistakes; stays: Finding an opponent'},
+  '\u{1F4CD}':{n:2,where:'New game\'s Play nearby, the button Find players near me'},'\u{1F310}':{n:5,where:'the menu of a game twice, the two titles of online play, the sentence for a friend'},'\u{1F50E}':{n:4,where:'the coach\'s plan, the box Practice mistakes and the drill\'s line Your mistakes; stays: Finding an opponent'},
 };
 
+// a player with no photo of his own, and one with a photo
+const WHO=(photo)=>{const me={uid:'gate-632',name:'Gate',email:'gate@example.test',photo};const base={ready:true,user:me,onAuth(cb){setTimeout(()=>{try{cb(me);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(false);}catch(e){}},50);return ()=>{};},load:async()=>null,save:async()=>{},signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
+    friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[{uid:'a1',name:'Ada'},{uid:'b2',name:'Bo'}]});}catch(e){}},60);return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
+  const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
+const PHOTO='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22/%3E';
+const CARDS=()=>{const q=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10);},row=document.querySelector('[data-ct="bot-row"]'),st=document.querySelector('[data-ct="setup-start"]'),s=q(st),hit=document.elementFromPoint((s[0]+s[2])/2,s[3]-3);
+  return {cards:[...row.children].map(e=>({t:(e.innerText||'').split('\n').map(x=>x.trim()).filter(Boolean),box:q(e),pic:q(e.children[0]),name:q(e.children[1]),elo:q(e.children[2])})),start:s,hit:!!hit&&(hit===st||st.contains(hit)),vh:innerHeight};};
 L.run(async()=>{
   if(on('node'))await node();
   if(on('on')||on('off'))for(const geo of GEOS){const T=geo+': ',go=async(name,no)=>{const b=await launch(geo,name+'-'+geo,{});if(no)await refuse(b);await b.open();return [b,await walk(b,null,geo)];};await L.serve();
     const [[b1,a],[b,b0]]=await Promise.all([go('on'),on('off')?go('off',1):[null,null]]);   // the two walks side by side
     for(const s of SCREENS)said(T+s+': ',geo,s,a[s]);errsOk(b1,T);await b1.close();
-    if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]),got=r.places.filter(x=>x.box);if(P.length&&!r.places.every(x=>x.none))L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
+    if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]),got=r.places.filter(x=>x.box);if(P.length&&!r.places.every(x=>x.none))L.say(got.length>0&&got.every(x=>!x.k&&x.box[2]>0),T+s+': TC-HM28i a picture that does not come leaves the sign of before, or a plain round one, at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
       errsOk(b,T+'refused: ');await b.close();}}
   if(on('on')&&!process.env.CT_G632_SCREENS&&GEOS.length>=4){const no=PLACES.filter(p=>TABLE[p.k]&&!SEEN.has(p.id)).map(p=>p.id);L.say(!no.length,'TC-HM28d every one of the '+PLACES.length+' places of the list was read with its picture at one size or more (not: '+some(no)+')',no);}
   if(on('asked'))for(const geo of GEOS)await asked(geo);
-  if(on('slow'))await slow();if(on('line'))await line();if(on('styles'))await styles();if(on('look'))await looks();
+  if(on('slow'))await slow();if(on('line'))await line();if(on('styles'))await styles();if(on('look'))await looks();if(on('coach'))for(const geo of process.env.CT_G632_GEOS?GEOS:GEOS.concat('w1440h900'))await coach(geo);/* and a computer's window */if(on('photo'))await photo();
 });
 // what he asked for at 7:14pm ET on 24 Dec 2026: the opponents, and the page of the badges
-const CARDS=()=>{const q=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10);},row=document.querySelector('[data-ct="bot-row"]'),st=document.querySelector('[data-ct="setup-start"]'),s=q(st),hit=document.elementFromPoint((s[0]+s[2])/2,s[3]-3);
-  return {cards:[...row.children].map(e=>({t:(e.innerText||'').split('\n').map(x=>x.trim()).filter(Boolean),box:q(e),pic:q(e.children[0]),name:q(e.children[1]),elo:q(e.children[2])})),start:s,hit:!!hit&&(hit===st||st.contains(hit)),vh:innerHeight};};
 async function asked(geo){const T=geo+' asked: ',b=await launch(geo,'asked-'+geo,{});await b.open();await PL.states['setup-bots'](b);await inNow(b);const read=()=>b.page.evaluate(CARDS),r=await read(),C=r.cards,W=C.map(c=>Math.round((c.pic[2]-c.pic[0])*10)/10),rows=[...new Set(C.map(c=>c.box[1]))].map(t=>C.filter(c=>c.box[1]===t).length),side=geo==='w667h375';
   L.say(C.length===5&&W.every(w=>w===W[0])&&(geo==='kunal761'?W[0]===88:geo==='se'?W[0]>=80&&W[0]<88:W[0]>=88)&&J(rows)===J(side?[5]:[3,2])&&C.every((c,i)=>c.t.length>=2&&c.t[0].toLowerCase()===BOTS[i]&&/^\u2248 \d+ Elo$/.test(c.t[1])&&c.pic[3]<=c.name[1]+.5&&c.name[3]<=c.elo[1]+.5&&c.pic[0]>=c.box[0]&&c.pic[2]<=c.box[2]),
     T+'TC-HM28n the portraits are '+W[0]+' points wide, '+rows.join(' and ')+' in a row, each with name and Elo under it ('+C.map(c=>c.t.slice(0,2).join(' ')).join(', ')+')',{W,rows,C});
@@ -287,10 +307,28 @@ async function line(){const T='kunal761 line: ',b=await launch('kunal761','line'
   errsOk(b,T);await b.close();}
 async function styles(){for(const [i,n] of [[0,'Playful'],[1,'Classic'],[2,'Medieval']]){const T='kunal761 '+n+': ',b=await launch('kunal761','style-'+i,{pro:true,store:{ct_skin:String(i)}});await b.open();const is=await b.page.evaluate(()=>((document.querySelector('[data-ct="home-look"]')||{}).getAttribute&&document.querySelector('[data-ct="home-look"]').getAttribute('aria-label'))||'');
     L.say(is.endsWith(n),T+'TC-HM28l PRECONDITION the app is in this style ('+is+')',is);const r=await walk(b,['home','discover'],'kunal761');for(const s of ['home','discover']){said(T+s+': ','kunal761',s,r[s]);}errsOk(b,T);await b.close();}}
-// the coach's look
-async function looks(){const T='kunal761 look: ',b=await launch('kunal761','look',{store:{ct_coachstyle:'owl'}});await b.open();
-  const page=async()=>{await b.open();await GO.coach(b);await inNow(b);return b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].filter(d=>/^I.ll guide your training/.test(d.innerText||'')).pop(),e=t&&t.parentElement.children[0];return {pic:!!(e&&e.querySelector('img[data-cv="coach"]')),svg:!!(e&&e.querySelector('svg')),kept:localStorage.getItem('ct_coachstyle')};});};
-  const pick=async(w)=>{await b.open();await MD.states['menu-bottom'](b);await b.settle(400);const e=b.page.locator('button',{hasText:new RegExp('^'+w+'$')}).first();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(400);return b.page.evaluate(()=>((document.querySelector('[data-ct="menu-coach"]')||{}).innerText||'').replace(/\s+/g,' '));};
-  const a=await page();L.say(a.pic&&!a.svg&&a.kept==='owl',T+'TC-HM28m whoever had the Owl sees the elephant on the coach\'s page, and what he had chosen is still kept ('+J(a)+')',a);
-  const w1=await pick('Owl'),c=await page();L.say(/Owl/.test(w1)&&c.svg&&!c.pic&&c.kept==='own-owl',T+'TC-HM28m the Owl chosen now stands on the coach\'s page, also after the app was opened anew ("'+w1+'", '+J(c)+')',c);
-  const w2=await pick('Elephant'),d=await page();L.say(/Elephant/.test(w2)&&d.pic&&!d.svg&&d.kept==='comb',T+'TC-HM28m and the elephant can be chosen again ("'+w2+'", '+J(d)+')',d);errsOk(b,T);await b.close();}
+// the coach: which of the five he is
+async function looks(){const T='kunal761 look: ',page=async(b)=>{await b.page.evaluate(()=>localStorage.removeItem('ct_coachfree')/* three free looks at his page, and this is the fourth */).catch(()=>{});await b.open();await GO.coach(b);await inNow(b);return b.page.evaluate(()=>{const f=(e)=>{const i=e&&e.querySelector('img[data-cv]');return i?i.getAttribute('data-cv'):null;},t=[...document.querySelectorAll('div')].filter(d=>/^I.ll guide your training/.test(d.innerText||'')).pop(),p=[...document.querySelectorAll('button')].find(x=>/Coach.s pick/.test(x.innerText||''));return {top:f(t&&t.parentElement.children[0]),pick:f(p),kept:localStorage.getItem('ct_coachstyle')};});};
+  for(const [had,is] of [['side','elephant'],['recede','elephant'],['bald','elephant'],['comb','elephant'],['owl','owl'],['','elephant']]){const b=await launch('kunal761','look-'+(had||'none'),{store:had?{ct_coachstyle:had}:{}});const a=await page(b);L.say(a.top==='coach-'+is&&a.pick===a.top&&a.kept===is,T+'TC-HM28m whoever had '+(had||'chosen nothing')+' sees the '+is+', on top of the page and at Coach\'s pick ('+J(a)+')',a);if(had!=='side'){await b.close();continue;}
+    const pick=async(w)=>{await b.open();await MD.states['menu-bottom'](b);await b.settle(400);const e=b.page.locator('button',{hasText:new RegExp('^'+w+'$')}).first();if(!(await e.count()))return '';await e.scrollIntoViewIfNeeded();await e.click();await b.settle(400);return b.page.evaluate(()=>((document.querySelector('[data-ct="menu-coach"]')||{}).innerText||'').replace(/\s+/g,' '));};
+    for(const w of ['Professor','Owl','Elephant']){const t=await pick(w),k=w.toLowerCase(),c=await page(b);L.say(t.includes(w)&&c.top==='coach-'+k&&c.pick===c.top&&c.kept===k,T+'TC-HM28m '+w+' chosen in the menu stands on the coach\'s page twice, also after the app was opened anew ("'+t+'", '+J(c)+')',c);}
+    errsOk(b,T);await b.close();}}
+// the open Coach look and the coach's page, at each size
+async function coach(geo){const T=geo+' coach: ',b=await launch(geo,'coach-'+geo,{});await b.open();await MD.states['menu-discover'](b);await MD.openCoach(b);await b.settle(400);await inNow(b);
+  const m=await b.page.evaluate((N)=>{const s=document.querySelector('[data-ct="menu-coach-pick"]'),q=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10);};if(!s)return null;s.scrollIntoView({block:'center'});const z=(e)=>{const i=e.querySelector('img');return i.getBoundingClientRect().width/50;};
+    return N.map(n=>{const e=[...s.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===n);if(!e)return null;const t=e.children[e.children.length-1],c=getComputedStyle(t),g=document.createRange();g.selectNodeContents(t);const w=g.getBoundingClientRect(),r=e.getBoundingClientRect(),i=e.querySelector('img[data-cv]').getBoundingClientRect();return {n,chip:q(e),pic:Math.round(i.width*10)/10,fs:parseFloat(c.fontSize)*z(e),lines:g.getClientRects().length,in:w.left>=r.left+.5&&w.right<=r.right-.5&&w.bottom<=r.bottom,on:getComputedStyle(e).borderTopColor!==getComputedStyle([...s.querySelectorAll('button')].pop()).borderTopColor};});},COACHES);
+  const up=!!m&&m.every(Boolean),rows=up?[...new Set(m.map(x=>x.chip[1]))].map(t=>m.filter(x=>x.chip[1]===t).length):[];
+  L.say(up&&m.every(x=>x.pic>=50&&x.pic===m[0].pic&&x.fs>=12&&x.lines===1&&x.in&&x.chip[3]>=44)&&(!wide(geo)?m[0].pic===50:true)&&J(rows)===J(geo==='se'?[3,2]:[5])&&m.filter(x=>x.on).length===1&&m[0].on,T+'TC-HM28q Coach look: '+(up?m.map(x=>x.n).join(', ')+', portraits of '+m[0].pic+', '+rows.join(' and ')+' in a row, each name whole on one line of '+Math.round(m[0].fs*10)/10+', '+m.filter(x=>x.on).map(x=>x.n).join()+' marked':'NOT UP'),m);
+  await b.open();await GO.coach(b);await inNow(b);const c=await b.page.evaluate(()=>{const top=[...document.querySelectorAll('div')].filter(d=>d.style.zIndex==='540'&&d.style.position==='fixed').pop();if(!top)return null;const r1=(v)=>Math.round(v*10)/10,q=(e)=>{const r=e.getBoundingClientRect();return [r1(r.left),r1(r.top),r1(r.width),r1(r.height)];};
+    const z=top.querySelector('img[data-cv^=coach-]').getBoundingClientRect().width/72;/* the page is drawn larger on an iPad */
+    const line=[...top.querySelectorAll('span')].filter(e=>/^(Learn your first|Today \d of 3|\d of 3 today|Add one of|Review one of)/.test((e.innerText||'').trim())&&!e.querySelector('span')),L2=line.map(e=>{const row=e.parentElement,i=row.querySelector('img[data-cv]').getBoundingClientRect(),g=document.createRange();g.selectNodeContents(e);const w=g.getBoundingClientRect(),h=parseFloat(getComputedStyle(e).lineHeight)*z,bt=row.querySelector('button');return {t:e.innerText.trim().slice(0,30),row:q(row),pic:r1(i.width),gap:r1(w.left-i.right),lines:Math.round(w.height/h),btn:bt?q(bt):null,words:r1(e.getBoundingClientRect().width),had:r1(row.getBoundingClientRect().width-32*z-(bt?bt.getBoundingClientRect().width+10*z:0))/* the sign of 22 with its gap of 10, and the gap before the button */};});
+    const rows=[...top.querySelectorAll('button')].filter(e=>/^(Train your openings|Continue where|Coach.s pick|Read chess notation)/.test((e.innerText||'').trim())).map(e=>{const i=e.querySelector('img[data-cv]').getBoundingClientRect(),t=e.children[1].getBoundingClientRect(),r=e.getBoundingClientRect();const c=getComputedStyle(e),k=r.height/(e.offsetHeight||1),pad=(parseFloat(c.paddingTop)+parseFloat(c.paddingBottom)+parseFloat(c.borderTopWidth)+parseFloat(c.borderBottomWidth))*k;/* the row of before: a tile of 42, or its words where they are taller */return {t:e.innerText.trim().split('\n')[0],h:r1(r.height),was:r1(Math.max(42*k,t.height)+pad),pic:r1(i.width),gap:r1(t.left-i.right),in:i.left>=r.left&&i.top>=r.top&&i.bottom<=r.bottom};});
+    return {z,lines:L2,rows};});
+  const z=c?c.z:1,near=(a,v)=>Math.abs(a/z-v)<.6;L.say(!!c&&(wide(geo)||z===1)&&c.lines.length===3&&c.lines.every(x=>near(x.pic,30)&&near(x.gap,10)&&Math.abs(x.words-x.had)<=.6&&x.btn&&near(x.btn[3],44)&&near(x.row[3],Math.max(44,x.lines*1.4*13.5)))&&c.rows.length===4&&c.rows.every(x=>near(x.pic,50)&&x.in&&x.gap/z>=8&&Math.abs(x.h-x.was)<=1),T+'TC-HM28r the coach\'s page: his portrait 72, the lines of the plan with pictures of 30, 10 points to the words, and the words as wide as they were ('+(c?c.lines.map(x=>x.lines+' lines '+x.row[3]+', '+x.words+' for '+x.had).join('; '):'-')+'), the rows with pictures of 50 inside them, as tall as with the tile of 42 they had ('+(c?c.rows.map(x=>x.t+' '+x.h+' for '+x.was).join(', '):'-')+')',c);
+  errsOk(b,T);await b.close();}
+async function photo(){for(const [w,ph] of [['none',''],['his own',PHOTO]]){const T='kunal761 photo '+w+': ',b=await launch('kunal761','photo-'+w.slice(0,4),{});await standIn(b.ctx,WHO,ph);await b.open();await b.settle(1200);await inNow(b);
+    const at=()=>b.page.evaluate(()=>[...document.querySelectorAll('img[data-cv="nophoto"]')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width)return false;const h=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2);return true;}).map(e=>Math.round(e.getBoundingClientRect().width*10)/10)),old=()=>b.page.evaluate(()=>/\u{1F464}/u.test(document.body.innerText));
+    const door=await at(),o1=await old();await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account');if(e)e.click();});await b.settle(700);const acct=await at(),o2=await old();await b.open();await b.settle(900);await MD.states['menu-discover'](b);await b.settle(400);const menu=await at(),o3=await old();
+    let fr=[];if(!ph){await b.open();await b.settle(600);await PL.states['setup'](b);await PL.tapBtn(b,/Friends$/,1200);await inNow(b);fr=(await at()).filter(x=>x===34);}
+    if(!ph)L.say(door.includes(46)&&acct.includes(52)&&menu.includes(32)&&fr.length===2&&![o1,o2,o3].some(Boolean),T+'TC-HM28s he is the pawn on the door ('+door.join(' ')+'), in his account ('+acct.join(' ')+'), in the menu ('+menu.join(' ')+') and his two friends are ('+fr.join(' ')+')',{door,acct,menu,fr,o1,o2,o3});
+    else L.say(!door.length&&!acct.length&&!menu.length,T+'TC-HM28s (must not) with a photo of his own the pawn stands nowhere',{door,acct,menu});errsOk(b,T);await b.close();}}

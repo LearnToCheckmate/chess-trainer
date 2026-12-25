@@ -55,7 +55,7 @@ const src=fs.readFileSync(APP,'utf8');const STR=[];{const R=/\{title:"/g;let m;w
 const EYES='\u{1F440} ';
 // TS12: the ideas that have a turn, with the head of the turn's bubble and its goal line, out of the bundle (a row reads N:{fen:"..",head:"..",say:"..",goal:".."})
 const TURN={};{const R=/[{,](\d+):\{fen:"[^"]+",head:"((?:[^"\\]|\\.)*)",say:"(?:[^"\\]|\\.)*",goal:"((?:[^"\\]|\\.)*)"/g;let m;while((m=R.exec(src)))TURN[+m[1]]={head:JSON.parse('"'+m[2]+'"'),goal:JSON.parse('"'+m[3]+'"')};}
-const GOALMARK='\u{1F3AF} ',TAPSAYS='Yourturn';   /* the goal line's mark; the Your turn tap's words with no space, as flat() reads them */
+const GOALMARK='',TAPSAYS='Yourturn';   /* the goal line has no mark since batch 18 HM28 took the bullseye away; the Your turn tap's words with no space, as flat() reads them */
 // one reading of the lesson on the screen: the bubble's words line by line, and the card under it
 const LOOK=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};const norm=s=>(s||'').replace(/\s+/g,' ').trim();
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none'||+c.opacity<0.05)return false;}return true;};
