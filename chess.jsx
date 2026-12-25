@@ -1735,13 +1735,14 @@ function useTour(user,netOn,ARef){
   const leave=async()=>{const t=rec,c=C();setTourAsk(null);if(!t||!c)return;const m=t.status==='live'?tourMe(t,uid,H.g):null;
     await doing(async()=>{if(!m)return c.tourLeave(t.id);let v=null;if(m.is==='on')v=await ARef.current.resign(t.id+'-'+tourKey(m.p),m.white);else if(m.is==='done')v=H.g&&H.g.result;else if(m.is==='wait')await c.tourLeft(t.id+'-'+tourKey(m.p));
       return c.tourWrite(t.id,x=>tourStep(x,v?{key:tourKey(m.p),v,out:m.at}:{out:m.at}));},'Could not leave it. Try again.');if(t.status!=='live')go('list');};
-  const play=()=>{const t=rec;if(!t)return;const m=tourMe(t,uid,H.g),k=t.id+'-'+(m.p?tourKey(m.p):'');if(m.is==='on'){ARef.current.enter(k,m.white?'w':'b',true);return;}if(!m.p)return;
+  const play=()=>{const t=rec;if(!t)return;const m=tourMe(t,uid,H.g),k=t.id+'-'+(m.p?tourKey(m.p):'');if(m.is==='on'){ARef.current.enter(k,m.white?'w':'b',true);return;}if(!m.p)return;if(ARef.current.busy()){setTourMsg('Your other online game is still running. Finish it first.');return;}
     return doing(c=>c.tourPlay(t,m.p,m.white,ARef.current.rating()),e=>{const c=(e&&(e.code||e.message))||'';return c==='permission-denied'?'This game cannot be started any more.':c==='ct/full'?'Your game is running on another device.':'Could not open the game. Try again.';});};
   const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
   // a round has opened and he is somewhere else in the app
   const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
   const show=(id)=>{go('detail',id);setTourHas(true);setTourOpen(true);};
-  return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourShow:show,tourDrop:()=>keepIn(null),tourHideIt:hide,
+  const waits=mineNow&&mineNow.is==='wait'&&B.now()<B.t.roundAt+TOUR_COME_MS?'You are waiting for '+mineNow.name+' in '+B.t.name+'. Play that game first.':'';
+  return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourWaits:waits,tourShow:show,tourDrop:()=>keepIn(null),tourHideIt:hide,
     page:{me:user,open:tourHas,view:look&&rec===undefined?'wait':tourView,tours:{mine:tours.mine.filter(t=>tourHide.indexOf(t.id)<0),open:tours.open.filter(t=>tourHide.indexOf(t.id)<0&&!(ARef.current.blocks||{})[t.host]&&t.ids.indexOf(uid)<0)},t:look?rec:null,g:H?H.g:null,now:H?H.now():Date.now(),msg:tourMsg,busy:tourBusy,name:tourName,setName:setTourName,tc:tourTc,setTc:setTourTc,ask:tourAsk,setAsk:setTourAsk,go,make,join,leave,start,play}};}
 /* ════════ batch 18 PL19: THE TOURNAMENTS PAGE, its four screens: the list with Create, the room where the players gather, the running round (his sketch on question 338, B), and the end. It draws what it is
    given and does nothing itself: go(view, id), and one function for each button. t: the record he looks at, g: his own game of the round, now: the server's time, open: whether the server's half is there (null:
@@ -14860,7 +14861,7 @@ function AppMain(){
     return ()=>{window.removeEventListener('error',onErr);window.removeEventListener('unhandledrejection',onRej);};
   },[]);
   /* PL19: tournaments (useTour): the page, his part in the one he is in, wherever he is in the app; what it needs of the app is in tourActRef, set beside the online game's own functions */
-  const tourActRef=useRef({needNet:()=>false,blocks:{},rating:()=>({}),enter(){},resign(){}}),TOUR=useTour(cloudUser,netOn,tourActRef),{tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo}=TOUR;
+  const tourActRef=useRef({needNet:()=>false,blocks:{},rating:()=>({}),busy:()=>false,enter(){},resign(){}}),TOUR=useTour(cloudUser,netOn,tourActRef),{tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo}=TOUR;
   /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
   useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
   // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
@@ -20414,6 +20415,7 @@ function AppMain(){
   const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color,window.CTCloud);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
+    if(TOUR.tourWaits){setOnlineErr(TOUR.tourWaits);setOnlineInfo('');return;}   /* PL19 */
     if(needNet('online',()=>onlineCreate(color,invite)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
     try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,Object.assign({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n},(ALERTS&&typeof invite==='string'&&invite)?{invite}:null)));setMyColor(color);
@@ -20429,6 +20431,7 @@ function AppMain(){
     // invite-link path does. Typed codes used to go through with a stray character and 404 as 'not found'.
     const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like an invite code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
+    if(TOUR.tourWaits){setOnlineErr(TOUR.tourWaits);setOnlineInfo('');return;}   /* PL19 */
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));
@@ -20437,7 +20440,7 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(TOUR.tourWaits){setOnlineErr(TOUR.tourWaits);return;}/* PL19 */if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
       if(mmOffRef.current){C.gamePush(m.id,{result:m.color==='w'?'0-1':'1-0',status:'over',endBy:'resign',resignedBy:m.color}).catch(()=>{});return;}   /* AO-8: he is in a game with a friend: nobody waits for him in this one (no move in it, so it is not rated) */
       setOnlineErr('');setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
@@ -20449,8 +20452,8 @@ function AppMain(){
     setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   /* PL19: a game of a tournament that runs is the online game from here on, whatever screen he is on (as a match that is found, above); front: he is at the tournament, so its board comes up at once, else the card
-     says so. resign: he leaves the tournament with this game running. */
-  tourActRef.current={needNet,blocks,rating:()=>({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}),
+     says so. busy: another online game's clock runs. resign: he leaves the tournament with this game running. */
+  tourActRef.current={needNet,blocks,rating:()=>({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}),busy:()=>{const g=onlineGameRef.current;return !!g&&g.status==='active'&&!g.result&&onlineClocked(g)&&!tourOfGame(g.id);},
     enter:(id,color,front)=>{const g=onlineGameRef.current;if(!g||g.id!==id){onlineEndSearch();setPreMv(null);setOnlineErr('');setMyColor(color);onHand.begin(id);onlineWatch(id,color);if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});}
       if(front)onlineFront();else setOnNew(id);},
     resign:async(id,white)=>{const v=white?'0-1':'1-0';await window.CTCloud.gamePush(id,{result:v,status:'over',endBy:'resign',resignedBy:white?'w':'b',drawBy:null},{g:0});return v;}};
@@ -21057,6 +21060,8 @@ function AppMain(){
      first board to the end he reads, a game with a clock against the computer, in Pass and Play or online, and the result card after any game. It comes when that is over, or when he goes elsewhere. Where no
      clock runs (a puzzle, In your head, Look twice, a game without a clock) it comes at once, as he approved it. */
   const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):gameResult?!resultCardGone:!!timeCtrl&&timeCtrl.kind!=='corr'&&!!clock.run));rrBusyRef.current=rrBusy;
+  /* PL19: his round of a tournament has begun while a clock of his runs (another game, a race): that card waits as well, and a line at the edge tells him, when the round opens and when a minute is left */
+  const _tourUp=!!_tourCall&&!rrBusy,tourTold=useRef('');useEffect(()=>{const c=_tourCall;if(!c||!rrBusy)return;const k=c.t.id+':'+c.t.round+(c.left<60000?' last':'');if(tourTold.current===k)return;tourTold.current=k;toast((c.m.is==='called'?c.m.name+' is waiting for you in '+c.t.name:'Round '+c.t.round+' of '+c.t.name+' has begun')+'. Start within '+tourTime(c.left)+'.','info',8000);});
   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);
   const dispFen=toFEN(boardGame);
   useEffect(()=>{if(sfEval&&sfEval.fen&&mode==='play'&&opponent==='computer'){playEvRef.current[sfEval.fen]=sfEval.mate!=null?(sfEval.mate>0?10:-10):Math.max(-99,Math.min(99,sfEval.cp/100));}},[sfEval,mode,opponent]);   /* #550 a36 */
@@ -23469,7 +23474,7 @@ function AppMain(){
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
     [_onCall,'online-call',_onDone,1],
-    [!!_tourCall,'tour-call',()=>_tourCall.later(),1],   // PL19
+    [_tourUp,'tour-call',()=>_tourCall.later(),1],   // PL19
     [tourOpen,null,()=>setTourOpen(false)],
     [tourOpen&&tourView!=='list',null,()=>tourGo('list')],
     [tourOpen&&!!TOUR.page.ask,'tour-ask-no',()=>TOUR.page.setAsk(null)],
@@ -28661,7 +28666,7 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {((_rrOn&&!rrHold&&!rrBusy)||_onCall||_tourCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {((_rrOn&&!rrHold&&!rrBusy)||_onCall||_tourUp)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
@@ -28679,7 +28684,7 @@ function AppMain(){
               <button onClick={_onDone} style={_not}>Later</button>
             </div>
           </div>);}
-        if(_tourCall){const _tm=_tourCall.m;   /* PL19 */
+        if(_tourUp){const _tm=_tourCall.m;   /* PL19 */
           return(<div ref={rrCardRef} data-ct="tour-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="tour-call-title" style={_box}>
             <div id="tour-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_tm.is==='called'?_tm.name+' is waiting for you':'Round '+_tourCall.t.round+' has begun'}</div>
             <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{'Tournament '+_tourCall.t.name+': you against '+_tm.name+'. Start within '+tourTime(_tourCall.left)+', or it counts as lost.'}</div>
