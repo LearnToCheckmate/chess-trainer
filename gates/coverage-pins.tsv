@@ -161,7 +161,7 @@
 271-brilliant-claims-are-checked	-	-	#554	recorded from #554
 272-brilliant-card-plays-its-line	kunal761,se	store=ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#554	recorded from #554
 273-brilliant-card-play-on	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#554	recorded from #554
-28-scan-client	kunal730,kunal761,se	store=ct_pool	#554	recorded from #554
+28-scan-client	kunal761,se	dev=off+store=ct_pool	#557	narrowed: SC5 (483d5abd): the photo reader runs on the phone now; the test's 14 checks run at 375x761 and 320x568, and 375x730 left (R19) [record-sections, 557-sizes-6.log, #557]
 280-every-brilliant-kind-says-what-it-means	kunal761,se	store=ct_bril_reset_v1+ct_pool	#554	recorded from #554
 29-draws	kunal730,kunal761	default,store=ct_pool	#554	recorded from #554
 290-faint-text-is-readable	kunal761,se	pro+store=ct_skin,store=ct_skin	#554	recorded from #554
