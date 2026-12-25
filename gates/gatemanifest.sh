@@ -196,7 +196,11 @@ fi
 # the rate for the rest.
 # ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 rows(){ grep -v '^[[:space:]]*#' "$M" | grep -v '^[[:space:]]*$'; }
-diskgates(){ for f in "$REG"/*.js; do [ -e "$f" ] && basename "$f"; done | sort; }
+diskgates(){ for f in "$REG"/*.js; do [ -e "$f" ] && printf '%s\n' "${f##*/}"; done | sort; }
+# fld <row> <n>: into REPLY what `cut -f<n> | tr -d ' \r'` gives for a row that holds a tab, without starting a process [#557]. The three
+# and the seven pipelines a row were 24,000 processes a check: 17 to 26 seconds at 531 gates, 64 times in this file's selftest, which
+# gates/harness-counts.sh stops at 1500 seconds. The answers are the old ones, letter for letter.
+fld(){ local l="$1" n="$2"; while [ "$n" -gt 1 ]; do case "$l" in *$'\t'*) l=${l#*$'\t'};; *) l="";; esac; n=$((n-1)); done; l=${l%%$'\t'*}; l=${l// /}; REPLY=${l//$'\r'/}; }
 
 # THE RANK IS A FUNCTION SO THE TWO CALLERS CANNOT DRIFT, and it takes its value as $1 and returns it on stdout
 # rather than writing a shared name: #467's own build report records a defect in this very file caused by two
@@ -258,9 +262,9 @@ floorread(){
     #   empty or whitespace-only           -> genuinely blank, ignored
     #   first non-space character is `#`   -> a comment, but a commented-out ROW is a hidden lowering: HARD
     #   anything else that is indented     -> a row made invisible to the replay: HARD
-    stripped="$(printf '%s' "$line" | tr -d '[:space:]')"
+    stripped=${line//[$' \t\r\v\f']/}
     [ -z "$stripped" ] && continue
-    trimmed="$(printf '%s' "$line" | sed 's/^[[:space:]]*//')"
+    trimmed=${line#"${line%%[![:space:]]*}"}
     case "$trimmed" in
       \#*)
         cand="$(printf '%s' "$trimmed" | sed 's/^#[[:space:]]*//')"
@@ -272,12 +276,8 @@ floorread(){
       continue
     fi
     case "$line" in *"	"*) ;; *) FLOORBAD="unreadable floor row (no tab): $(printf '%s' "$line" | cut -c1-60)"; return 0;; esac
-    f="$(printf '%s' "$line"  | cut -f1 | tr -d ' \r')"
-    pv="$(printf '%s' "$line" | cut -f2 | tr -d ' \r')"
-    k="$(printf '%s' "$line"  | cut -f3 | tr -d ' \r')"
-    why="$(printf '%s' "$line" | cut -f7 | tr -d ' \r')"
-    gate="$(printf '%s' "$line" | cut -f8 | tr -d ' \r')"
-    dig="$(printf '%s' "$line" | cut -f9 | tr -d ' \r')"
+    fld "$line" 1; f=$REPLY; fld "$line" 2; pv=$REPLY; fld "$line" 3; k=$REPLY
+    fld "$line" 7; why=$REPLY; fld "$line" 8; gate=$REPLY; fld "$line" 9; dig=$REPLY
     # BOUNDED TO SIX DIGITS [#467, antagonist A's 5.3]: an unbounded number reaches `test` as a >64-bit value,
     # which errors, and an error inside a comparison is a comparison that did not happen.
     case "$f" in ''|*[!0-9]*) FLOORBAD="floor value is not a number: '$f'"; return 0;; esac
@@ -317,8 +317,7 @@ floorread(){
         *) FLOORBAD="row $n has kind '$k', which is not seed/raise/lower"; return 0;;
       esac
     fi
-    if [ "$k" = seed ]; then FLOORWHY="seeded at $f by build $(printf '%s' "$line" | cut -f5 | tr -d ' \r')"
-    else FLOORWHY="$k $pv -> $f at build $(printf '%s' "$line" | cut -f5 | tr -d ' \r')"; fi
+    fld "$line" 5; if [ "$k" = seed ]; then FLOORWHY="seeded at $f by build $REPLY"; else FLOORWHY="$k $pv -> $f at build $REPLY"; fi
     last="$f"; lastdig="$dig"
   done < "$FLOORF"
   [ "$n" -eq 0 ] && { FLOORBAD="the floor register has no rows at all"; FLOORABSENT=1; return 0; }
@@ -652,8 +651,7 @@ check)
   # gate must never be skipped in silence, so a malformed one is counted and reported rather than ignored.
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in *"	"*) ;; *) MALFORMED=$((MALFORMED+1)); continue;; esac
-    g="$(printf '%s' "$line" | cut -f1 | tr -d ' \r')"
-    s="$(printf '%s' "$line" | cut -f2 | tr -d ' \r')"
+    fld "$line" 1; g=$REPLY; fld "$line" 2; s=$REPLY
     case "$g" in *.js) ;; *) MALFORMED=$((MALFORMED+1)); continue;; esac
     present=0; [ -f "$REG/$g" ] && present=1
     # THE REASON IS LOAD-BEARING, AND I FOUND THAT OUT BY ATTACKING MY OWN GUARD. Measured before this was
@@ -665,7 +663,7 @@ check)
     # reason in field 7, and one that does not is treated as MISSING - hard - rather than warned about: a row
     # that says a gate is absent without saying why does not get the benefit of the doubt. The commit diff is
     # still the real protection; this makes the diff say something.
-    note="$(printf '%s' "$line" | cut -f7 | tr -d ' \r')"
+    fld "$line" 7; note=$REPLY
     case "$s" in
       required) NREQ=$((NREQ+1)); [ $present -eq 1 ] || MISSING="$MISSING$g"$'\n';;
       absent|retired)
@@ -683,7 +681,7 @@ check)
   done < <(rows)
   listed="$(rows | cut -f1 | tr -d ' \r' | sort -u)"
   for g in $(diskgates); do
-    grep -qx "$g" <<<"$listed" || UNLISTED="$UNLISTED$g"$'\n'   # herestring, NOT a pipe - see the SIGPIPE note above
+    case $'\n'"$listed"$'\n' in *$'\n'"$g"$'\n'*) ;; *) UNLISTED="$UNLISTED$g"$'\n';; esac   # no pipe - see the SIGPIPE note above
   done
   NMISS=$(printf '%s' "$MISSING" | grep -c . || true)
   NUNL=$(printf '%s' "$UNLISTED" | grep -c . || true)
@@ -781,13 +779,15 @@ check)
       ANCHOR_BASE=""; ANCHOR_WHY="the baseline copy of $MANIREL read back with no rows in it"
     else
       NOWPAIRS="$(rows | awk -F'\t' -v OFS='\t' 'NF>1{gsub(/[ \r]/,"",$1); gsub(/[ \r]/,"",$2); print $1,$2,$7}')"
+      declare -A NOWST=(); while IFS= read -r np; do ng=${np%%$'\t'*}; [ -n "$ng" ] && [ -z "${NOWST[$ng]+x}" ] || continue; fld "$np" 2; NOWST[$ng]=$REPLY; done <<<"$NOWPAIRS"   # a gate's first row
       while IFS="$(printf '\t')" read -r bg bs; do
         [ -n "$bg" ] || continue
-        cur="$(awk -F'\t' -v g="$bg" '$1==g{print $2; exit}' <<<"$NOWPAIRS")"
+        cur="${NOWST[$bg]-}"
         if [ -z "$cur" ]; then
           VANISHED="$VANISHED$bg (row was $bs at $ANCHOR_BASE; no row here at all)"$'\n'
           continue
         fi
+        [ "$cur" = "$bs" ] && continue
         br="$(mstate_rank "$bs")"; cr="$(mstate_rank "$cur")"
         [ "$br" -gt 0 ] && [ "$cr" -gt 0 ] || continue
         [ "$cr" -lt "$br" ] || continue
