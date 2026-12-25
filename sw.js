@@ -195,7 +195,7 @@ self.addEventListener('fetch', (e) => {
 //    (index.html alertsOwner: the account's ID, '' once it signed out, or 'off' once he has turned the last alert off, AC22). An alert addressed to somebody else
 //    says only that alerts are off here; and with '' or 'off' the phone takes itself off the push service, so nothing more is sent to it. With no record at all
 //    the alert is shown.
-//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge) or Friends (./?friends=1).
+//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge), Friends (./?friends=1) or, HM27, his list of the players' notes (./?notes=1).
 //    An app that is open is told instead (a message of kind 'alert') and brought to the front.
 const ALERTS = 'ct-alerts';   // not swept at activate (see there): it outlives every version of CACHE
 const OWNER = './__alerts-owner';
@@ -226,7 +226,7 @@ self.addEventListener('notificationclick', (e) => {
   const alert = nd.kind !== undefined;   // an alert carries its kind; the review's notification carries its job
   const id = nd.jobId || '';
   const url = !alert ? './?review=' + encodeURIComponent(id)
-    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : './';
+    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : nd.kind === 'note' ? './?notes=1' : './';
   const msg = alert ? {kind: 'alert', open: nd.kind, code: nd.code || ''} : {kind: 'review-ready', jobId: id};
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((cs) => {
     for (const c of cs) { if ('focus' in c) { c.postMessage(msg); return c.focus(); } }

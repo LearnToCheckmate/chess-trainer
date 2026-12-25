@@ -271,6 +271,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
+      /* HM27 (batch 18, B48): his list of the notes players send, the reading side: nobody but his own account is answered (firestore.rules feedback/{id}, functions/ notePicture). See C._notesNew below. */
+      notesNew:function(){ return this._notesNew ? this._notesNew() : this._late('_notesNew',[]); },
+      notesPage:function(more){ return this._notesPage ? this._notesPage(more) : this._late('_notesPage',[more]); },
+      noteDone:function(id,done){ return this._noteDone ? this._noteDone(id,done) : this._late('_noteDone',[id,done]); },
+      notePicture:function(path){ return this._notePicture ? this._notePicture(path) : this._late('_notePicture',[path]); },
       /* batch 18 AC15: while this device deletes the account nothing of it is read or written here (_holding): a backup on its way would have made the document again.
          AC19 (jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23): THE HOLD LASTS AS LONG AS THE DOCUMENT IS GONE AND THIS PAGE LIVES, whatever stopped the
          rest (Google wanting a fresh sign-in, a line that dropped before the last step, a second try he closed): _docGone is set by the step that removes the document and never taken
@@ -280,14 +285,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
       onDocGone:function(cb){ this._docGoneCb=cb; },   /* AC19: called the moment this device's own deletion has removed the account's document, with the account's id, so the app can mark it before anything else can happen */
       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
-      /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
-         Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
-         FB_CLOUD_SEND is true, which it is not until Kunal has published firestore.rules and storage.rules himself. Rejects when signed out. */
-      feedbackSend:function(d,file){ return this._feedbackSend ? this._feedbackSend(d,file) : this._late('_feedbackSend',[d,file]); },
-      /* the document exactly as firestore.rules' feedback block accepts it: these seven keys and no others, the owner's uid, the sizes capped.
-         Pure, so gate 298 checks the shape without a network. */
-      fbDoc:function(uid,d,picture){ d=d||{}; return { uid:String(uid||''), note:String(d.note||'').slice(0,4000), ctx:String(d.ctx||'').slice(0,1000),
-        ts:(typeof d.ts==='number'&&isFinite(d.ts))?d.ts:Date.now(), build:String(d.build||'').slice(0,60), picture:picture?String(picture).slice(0,200):null, status:'open' }; }
+      /* HM26 (#557, batch 18, B47; jobs/a-player-reports-a-problem-2026-12-24, his answer A to question 327): A NOTE A PLAYER SENDS WITH 'Report a problem', and the picture of his screen with it.
+         EVERY NOTE GOES THROUGH ONE FUNCTION OF OURS, sendNote (functions/, HM27), signed in or not: it checks the shape (functions/note-shape.json), takes the account from the sign-in and never from
+         the note, and writes both; nobody writes there past it. feedbackOn asks the same function whether sending is on (chess.jsx, noteAsk). */
+      feedbackSend:function(d,file,uid){ return this._feedbackSend ? this._feedbackSend(d,file,uid) : this._late('_feedbackSend',[d,file,uid]); },
+      feedbackOn:function(){ return this._feedbackOn ? this._feedbackOn() : this._late('_feedbackOn',[]); }
     };
   </script>
   <script>
@@ -397,15 +399,17 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       };
       C._signOut = function(){ return signOut(auth); };
       C._idToken = function(){ const u=auth.currentUser; return u ? u.getIdToken() : Promise.resolve(null); };   // #550 SEC-10: the feedback relay's only credential
-      /* #554 item 99: see CTCloud.feedbackSend above. The picture goes first, so the note can name it; a picture that fails to upload does not
-         stop the note (it is sent with picture null). The id is the uid and the time, so a note can never overwrite another player's. */
-      C._feedbackSend = async function(d,file){ const u=auth.currentUser; if(!u) throw new Error('signed-out');
-        const id=u.uid+'-'+((d&&d.ts)||Date.now())+'-'+Math.random().toString(36).slice(2,8); let path=null;
-        if(file&&file.size&&file.size<5*1024*1024&&/^image\/(png|svg\+xml)$/.test(file.type||'')){
-          const p='feedback/'+u.uid+'/'+id+(file.type==='image/png'?'.png':'.svg');
-          try{ const st=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");   /* loaded only when a note is sent, so the app's load and sign-in never wait on it */
-            await st.uploadBytes(st.ref(st.getStorage(app),p),file,{contentType:file.type}); path=p; }catch(e){ path=null; } }
-        await setDoc(doc(db,'feedback',id),C.fbDoc(u.uid,d,path)); return id; };
+      /* HM26: ONE NOTE (see CTCloud.feedbackSend above). It ends in {ok:true, out} - out: it was taken with nobody signed in - or in an error whose code says what the app does with the note: 'signed-out'
+         (the account that wrote it is not signed in here: uid), 'day' and 'hour' (the function takes no more until then), 'bad' (it can never go), anything else: no answer came, so it goes later.
+         A second try carries the same id, and the function takes it as the same note. */
+      C._feedbackSend = async function(d,file,uid){ const bad=function(code){ const e=new Error(code); e.code=code; return e; };
+        if(C._holding||(uid&&(!auth.currentUser||auth.currentUser.uid!==uid))) throw bad('signed-out');   /* _holding (AC15): nothing is sent while this device deletes the account */
+        let data=null; if(file&&file.size>0) data=await new Promise(function(ok){ const r=new FileReader(); r.onload=function(){ ok(String(r.result).replace(/^[^,]*,/,'')); }; r.onerror=function(){ ok(null); }; r.readAsDataURL(file); });
+        const x={v:2,id:d.id,kind:d.kind,note:d.note,ctx:d.ctx,fen:d.fen,ts:d.ts,build:d.build,reply:d.reply,picture:data?{type:file.type,data:data}:null}; let r=null;
+        try{ r=await httpsCallable(getFunctions(app),'sendNote',{timeout:60000})(x); }
+        catch(e){ const c=String((e&&e.code)||'').replace('functions/',''), w=e&&e.details&&e.details.wait; throw bad(c==='resource-exhausted'?(w==='day'||w==='hour'?w:'unavailable'):c==='invalid-argument'?'bad':(c||'unavailable')); }   /* the function names the wait; without it that code is the server's own door, busy for some seconds: no answer */
+        if(!(r&&r.data&&r.data.ok===true)) throw bad('unavailable'); return {ok:true,out:r.data.out===true}; };
+      C._feedbackOn = async function(){ const r=await httpsCallable(getFunctions(app),'sendNote',{timeout:20000})({ask:'on'}); return !!(r&&r.data&&r.data.on===true); };
       /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): A DELETED ACCOUNT STAYS DELETED. A write with merge makes the document when it is not there, so a second device,
          still open and signed in after Delete account, wrote all his progress back. Once this page has seen the account's document, or this phone has (ct_docseen, the app's own mark, for a page that was
          loaded again since), a write may only change it: for a document that is not there it is refused ('not-found'), and the app is told (_goneCb). */
@@ -882,7 +886,21 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._reviewQueue=async function(d){ const r=await httpsCallable(getFunctions(app),'reviewQueue',{timeout:40000})(d); return (r&&r.data)||null; };
       C._reviewStop=async function(id){ const r=await httpsCallable(getFunctions(app),'reviewStop',{timeout:40000})({jobId:id}); return (r&&r.data)||null; };
       /* batch 18 AC23 (functions/leftovers.js): our server removes what only it may, his own and nobody else's. Asked by C._deleteAccount alone; true: all of it is gone */
-      C._leftovers=async function(){ const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})({}); return !!(r&&r.data&&r.data.ok===true); };
+      /* HM27: with the numbers of the notes this phone sent with nobody signed in (ct_notes_out): only the phone knows that they were his */
+      C._leftovers=async function(){ let ids=null; try{ ids=JSON.parse(localStorage.getItem('ct_notes_out')||'null'); }catch(e){} const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})(Array.isArray(ids)&&ids.length?{notes:ids}:{}); return !!(r&&r.data&&r.data.ok===true); };
+      /* HM27 (batch 18, B48; jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327; gate 628): THE NOTES PLAYERS SEND, AS HIS LIST READS THEM. The database answers his account alone.
+         _notesNew: the ones that are open, in no order, a hundred of them; where there are more, the newest hundred of all notes are asked for too, so the newest open ones are always among them. _notesPage: every note, the newest first, NOTES_PAGE at a time; more: the next ones after the last answer. Both ask the server and
+         never take the SDK's memory for its answer; where the database refuses (another account, or its rules are not published yet) they end in 'permission-denied'.
+         _noteDone: open becomes done, or done open again. _notePicture: one picture as a Blob; Storage lets nobody read from the app, so the server's function hands it over after it has looked who asks. */
+      const NOTES_PAGE=40; let notesLast=null;
+      const _notesOf=function(sn){ const out=[]; _fromMem(sn).forEach(function(d){ out.push(Object.assign({},d.data()||{},{id:d.id})); }); return out; };
+      C._notesNew=async function(){ const col=collection(db,'feedback'), a=_notesOf(await getDocs(query(col,where('status','==','open'),storeMod.limit(100)))); if(a.length<100) return a;
+        const b=_notesOf(await getDocs(query(col,storeMod.orderBy('ts','desc'),storeMod.limit(100)))); return b.filter(function(n){ return n.status==='open'; }).concat(a.filter(function(n){ return !b.some(function(x){ return x.id===n.id; }); })); };
+      C._notesPage=async function(more){ if(!more) notesLast=null; const q=[collection(db,'feedback'),storeMod.orderBy('ts','desc')]; if(notesLast) q.push(storeMod.startAfter(notesLast)); q.push(storeMod.limit(NOTES_PAGE));
+        const sn=await getDocs(query.apply(null,q)), out=_notesOf(sn); if(sn.size) notesLast=sn.docs[sn.size-1]; return {notes:out,more:sn.size===NOTES_PAGE}; };
+      C._noteDone=function(id,done){ return updateDoc(doc(db,'feedback',id),{status:done?'done':'open'}); };
+      C._notePicture=async function(path){ const r=await httpsCallable(getFunctions(app),'notePicture',{timeout:30000})({path:path}); const d=(r&&r.data)||{};
+        const b=atob(String(d.data||'')), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); if(!a.length) throw new Error('empty'); return new Blob([a],{type:d.type==='image/png'?'image/png':'image/svg+xml'}); };
       C._reviewWatch=function(id,cb){ try{ return onSnapshot(doc(db,'reviewJobs',String(id)), function(d){ try{cb(d.exists()?d.data():null);}catch(e){} }, function(){ try{cb(null);}catch(e){} }); }catch(e){ return function(){}; } };
       /* the notification: permission first (asked only when he picks the server review), then this device's FCM token, kept in pushTokens/{uid}.
          CT_VAPID_KEY is the Web Push certificate from the Firebase console (Cloud Messaging); empty, no token is made and false comes back. */
@@ -915,7 +933,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          with `due` on it until the account has heard (_aTell: at the tap, and after a tap with no connection at the next one, by _alertsFresh or _alertsState). The worker's word is
          then 'off': alerts are off here, though he is signed in. The notification of a review made on the server uses the same address; _pushEnable puts it back with the next such
          review. */
-      const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
+      const A_KINDS=['move','ask','streak','note' /* HM27: a player sent a note; the page shows its switch to his account alone, and the function tells no other */], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false,note:false}; };
       const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */
       const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };
       function _aLocal(){ try{ const o=JSON.parse(localStorage.getItem(A_KEY)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
@@ -932,7 +950,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
         if(!sn.exists()&&!L.tokens.length) return L;   /* AO-7: nothing to take out: a second phone that signs out after the account was deleted must not make this document again */
-        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
+        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.note.length) o.note=L.note; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
           if(typeof was.here==='number') o.here=was.here; }   /* the open app's word stays when a clock or another switch is written: it was said for tonight. Both go with the last phone that has the streak on */
         tx.set(ref,o); return L; }); }
       const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };

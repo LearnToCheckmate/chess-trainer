@@ -1,16 +1,14 @@
 diff --git a/firestore.rules b/firestore.rules
-index 97aef185..bece4ead 100644
+index 2755ffe..b61b81b 100644
 --- a/firestore.rules
 +++ b/firestore.rules
-@@ -381,9 +381,9 @@ service cloud.firestore {
-     // when the app was last in front of him towards that hour (a screen he is looking at gets no alert).
+@@ -439,7 +439,7 @@ service cloud.firestore {
      match /pushTokens/{uid} {
        function tokenList(k) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= 10); }
 -      allow get: if signedIn() && me() == uid;
 +      allow get, list: if signedIn();
        allow create, update: if signedIn() && me() == uid
--        && request.resource.data.keys().hasOnly(['tokens', 'move', 'ask', 'streak', 'off', 'here', 'at'])
+-        && request.resource.data.keys().hasOnly(['tokens', 'move', 'ask', 'streak', 'note', 'off', 'here', 'at'])
 +       
          && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
-         && tokenList('move') && tokenList('ask') && tokenList('streak')
-         && (!('off' in request.resource.data) || (request.resource.data.off is int && request.resource.data.off >= -720 && request.resource.data.off <= 840))
+         && tokenList('move') && tokenList('ask') && tokenList('streak') && tokenList('note')

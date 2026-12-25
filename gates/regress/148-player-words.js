@@ -185,7 +185,7 @@ L.run(async()=>{
     L.say(!!menu&&/Evaluation graph/.test(menu),'TC-R224c Menu: the graph switch reads "Evaluation graph"');
     const ver=(menu||'').match(/Version (\d+)/);
     L.say(!!ver,'TC-R224d Menu foot: one quiet "Version NNN" line ('+(ver?ver[0]:'none')+')');
-    L.say(!/Send feedback/.test(menu||''),'TC-R224c Menu: no Send feedback row (it copies a note for Claude\'s chat; there is no support address yet)');
+    L.say(!/Send feedback|Report a problem/.test(menu||''),'TC-R224c Menu: no Report a problem while sending is not on (RE-KEYED batch 18 HM26: it was the developer\'s Send feedback; the function that takes the notes turns it on for everybody, and here nothing answers)');
     await b.page.keyboard.press('Escape');await b.settle(400);await b.home();
     let acct=null;try{await b.page.locator('button[title="Sign in"]').first().click();await b.settle(700);acct=await textOf(b);}catch(e){L.note('account: '+e);}
     L.say(!!acct&&/Sign in|Sign-in/.test(acct),'TC-R224 PRECONDITION the Account sheet opened');
@@ -225,7 +225,7 @@ L.run(async()=>{
     L.say(!!gal&&/Preview gallery/.test(gal),'TC-R224i dev on: the clapper opens the Preview gallery');
     try{await b.page.reload();await b.settle(1200);}catch(e){}
     let menu=null;try{await b.tapCt('home-menu',800);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-sheet"] [data-ct="menu-foot"]');if(e&&e.getAttribute('aria-expanded')==='false')e.click();});await b.settle(350);menu=await textOf(b,'[data-ct="menu-sheet"]');}catch(e){}
-    L.say(!!menu&&/Layout readout/.test(menu)&&/Layout overlay/.test(menu)&&/^New features$/im.test(menu)&&/Build #\d+/.test(menu)&&/Send feedback/.test(menu),'TC-R224i dev on: the Menu carries Layout readout, Layout overlay, New features, Send feedback and the full build stamp');
+    L.say(!!menu&&/Layout readout/.test(menu)&&/Layout overlay/.test(menu)&&/^New features$/im.test(menu)&&/Build #\d+/.test(menu)&&/Report a problem/.test(menu),'TC-R224i dev on: the Menu carries Layout readout, Layout overlay, New features, Report a problem (HM26, batch 18: it was Send feedback) and the full build stamp');
     try{await b.page.reload();await b.settle(1200);}catch(e){}
     let pin=0;try{await b.tile('Puzzles');await b.settle(900);pin=await b.page.evaluate(()=>[...document.querySelectorAll('input')].filter(i=>/Unlock code/.test(i.placeholder||'')).length);}catch(e){}
     L.say(pin===1,'TC-R224i dev on: the Puzzles road carries the unlock-code box ('+pin+')');
