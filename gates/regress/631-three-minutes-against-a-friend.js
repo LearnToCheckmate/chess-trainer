@@ -45,6 +45,12 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a run asks no engine, so there is none to choose; every launch passes ct_pool '3'.
 // HOW A PART IS RUN: CT_G631_ONLY=node or sizes,friend,says,over,bad; CT_G631_GEOS=kunal761,se,... for the sizes.
 // KNOW ITS LIMIT: what the phone's share list does with the line and the link is the phone's; here a stand-in keeps what it was handed.
+// CONTROLS: the five breaks of gates/pairs/jobs/three-minutes-against-a-friend-2026-12-24.json, each seen red; the same parts over the real code are green (node 14 of 14, friend 8 of 8):
+// CONTROL-RECORD: a85fde7e 2026-12-25 total=14 red=3 scope=env:CT_G631_ONLY=node,trial:18cca56b226c how=PZ27 (batch 18, B59): break the-puzzles-lose-their-order, its chess.jsx through CT_SRC: TC-PZ27b twice and f red
+// CONTROL-RECORD: a85fde7e 2026-12-25 total=14 red=2 scope=env:CT_G631_ONLY=node,trial:26840b3f4830 how=PZ27 (batch 18, B59): break a-changed-puzzle-is-shown, its chess.jsx through CT_SRC: TC-PZ27e red twice
+// CONTROL-RECORD: a85fde7e 2026-12-25 total=14 red=1 scope=env:CT_G631_ONLY=node,trial:44b82c60ca6e how=PZ27 (batch 18, B59): break any-score-is-believed, its chess.jsx through CT_SRC: TC-PZ27d red
+// CONTROL-RECORD: a85fde7e 2026-12-25 total=8 red=1 scope=env:CT_G631_ONLY=friend,trial:d5a8e27346b2 how=PZ27 (batch 18, B59): break a-friends-run-counts-for-his-best: TC-PZ27v red, the four he solved in a friend's run are his best
+// CONTROL-RECORD: a85fde7e 2026-12-25 total=8 red=2 scope=env:CT_G631_ONLY=friend,trial:8568ea2d5e9c how=PZ27 (batch 18, B59): break somebody-new-is-not-greeted: TC-PZ27v red twice, no welcome on the next visit and no New here card
 const fs=require('fs'),path=require('path');const L=require('../lib'),E=require('../engine-extract'),LK=require('../drive/link');
 const ONLY=(process.env.CT_G631_ONLY||'').split(',').filter(Boolean),want=(k)=>!ONLY.length||ONLY.includes(k),GEOS=(process.env.CT_G631_GEOS||'kunal761,se,w667h375,w568h320,w375h667,w820h1180').split(',');
 // ── the app's own lines. load(bank): the run and its link over that bank of puzzles
