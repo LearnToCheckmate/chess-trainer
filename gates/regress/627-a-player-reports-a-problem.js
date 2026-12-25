@@ -27,6 +27,8 @@
 // his phone and 320x568, fit at all four, switch, his and error at his phone).
 // CT_G627_KEEP=<folder> keeps the three pictures of every place: the page before the menu, with the menu open, and the one that was sent.
 // WHAT IT CANNOT SAY: that Safari draws the picture as Chromium does (a page drawn into a picture is each browser's own); and nothing about the service itself: the function, the rules and his list are gate 628's.
+// CONTROL-RECORD: 63c649d9 2026-12-24 total=6 red=1 scope=trial:2e0297c21d2d how=#557 HM26 (batch 18, B47), the break the-menu-is-in-the-picture, CT_G627_PART=places CT_G627_GEO=kunal761 CT_G627_PLACE='a review': 28.6 percent of the points as on the page before the menu, 99.1 as with it open - TC-HM26a red, nothing else
+// CONTROL-RECORD: 63c649d9 2026-12-24 total=6 red=1 scope=trial:d02f736ac901 how=#557 HM26 (batch 18, B47), the break the-position-is-the-start-of-the-game, the same part: the note says the first position, the squares rn1qkbnr/ppp2ppp/8/4p3/... - TC-HM26b red, nothing else
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),M=require('../drive/map-games');
 const SHAPE=JSON.parse(fs.readFileSync(path.join(L.ROOT,'functions','note-shape.json'),'utf8'));
