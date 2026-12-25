@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a4ee3bb..626c70e 100644
+index 2cd1c09..64943f1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25649,3 +25649,3 @@ function AppMain(){
-         const _revCov=menuOpen||acctOpen||signAsk||lookOpen||skinOpen||themeOpen||fbOpen||friendsOpen||achvOpen||nearbyOpen||tourOpen||alertsOpen||!!stratOver;   /* what can be up over Review and stands lower than the why bubble (see there) */
+@@ -27579,3 +27579,3 @@ function AppMain(){
+         const _revCov=menuOpen||acctOpen||signAsk||lookOpen||skinOpen||themeOpen||fbOpen||friendsOpen||achvOpen||nearbyOpen||tourOpen||alertsOpen||!!stratOver||!!pnAt||rivalUp||gmapUp;   /* what can be up over Review and stands lower than the why bubble (see there) */
 -        const _q19=revStream&&!wide&&!anaMode;const _q19Side=vp.w<360||vp.h<700||padUp||graphSize==='full';   /* #555 B2 (jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04, his q24 A): on the graph's FULL setting the three cards share one 44 row at every height (each a 44 tap, all three in view, and under a short fit the graph under them gets the rest); Half and Off keep the rule below, unchanged */   /* #554 card 100: side by side in one 44 row under 360 wide (the lead's call) AND under 700 tall - at 375x679 the stacked 85 took Review's settled board from 341 to 333 (gate 15 DSK shrink floor); on his phone (375x761) they stack */
 +        const _q19=revStream&&!wide&&!anaMode;const _q19Side=vp.w<360||vp.h<700||padUp;   /* #555 B2 (jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04, his q24 A): on the graph's FULL setting the three cards share one 44 row at every height (each a 44 tap, all three in view, and under a short fit the graph under them gets the rest); Half and Off keep the rule below, unchanged */   /* #554 card 100: side by side in one 44 row under 360 wide (the lead's call) AND under 700 tall - at 375x679 the stacked 85 took Review's settled board from 341 to 333 (gate 15 DSK shrink floor); on his phone (375x761) they stack */
          /* #554 q19 C: THE THREE SHORT CARDS - rank, first move, score - one line each, stacked (28 tall) at 360 wide and up, side by side in one 44 row

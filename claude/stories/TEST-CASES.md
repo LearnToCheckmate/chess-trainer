@@ -4295,7 +4295,7 @@ into site/index.html. A line that is not true yet waits there under "waiting", w
 | TC-WB16a | US-R335 | Gate 522, IN NODE: First steps, 3 minutes, the great games, Trouble spots and the photo of a board in a book or on a screen each have one line of their own in both versions of the text and one short sentence on the front page, each with its claim; their numbers are counted from the app (TC-WB11c). |
 | TC-WB16b | US-R335 | Gate 522, IN NODE: the front page's panel "More in the app" says what texts.json says. |
 | TC-WB16c | US-R335 | Gate 522, IN NODE: a line that waits is in no text, no claim and not on the front page; it is whole, with its reason, claim, screen and proof, and fits both stores with a name of 16 letters; at most one is on, and none while the app still says the opposite ("Wooden boards cannot be read yet"). |
-| TC-WB16d | US-R335 | Gate 522, at 375x761, signed out: each of the five is on the screen its claim names - lesson 1 of 10; 3 minutes; twelve games on two shelves; the trouble spot of a made-up player with fifty games, with its practice button; the two photo buttons of a new game with what they can read. |
+| TC-WB16d | US-R335 | Gate 522, at 375x761, signed out: each of the five is on the screen its claim names - lesson 1 of 10; 3 minutes; the twelve games on their page; the trouble spot of a made-up player who lost eight games the same way, with its practice button; the two photo buttons of a new game with what they can read. |
 
 ## Registered at batch 18 from the gate's own source - SUPPORT THE APP, ONE QUIET LINE (gates/regress/638-support-the-app-one-quiet-line.js)
 
@@ -4319,4 +4319,3 @@ real links are filled in, the gate builds the app without them for the other sid
 | TC-AC25l | US-R454 | Gate 638, at 375x761: nothing of it in the window the Android app opened, on a later page of that window, where that app opened our front page first, and with any age group a store's app sends; the row is there in a window another app opened, in a tab and from an icon on the Home Screen. |
 | TC-AC25m | US-R454 | Gate 638, at 375x761: with no connection a tap on an amount opens nothing and the sheet says why; with the connection back the same tap opens the page. |
 | TC-AC25o | US-R454 | Gate 638: zero app errors in every page that was opened. |
-| TC-WB16d | US-R335 | Gate 522, at 375x761, signed out: each of the five is on the screen its claim names - lesson 1 of 10; 3 minutes; the twelve games on their page; the trouble spot of a made-up player who lost eight games the same way, with its practice button; the two photo buttons of a new game with what they can read. |

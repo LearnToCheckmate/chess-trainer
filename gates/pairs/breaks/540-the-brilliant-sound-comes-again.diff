@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 275b3c6..2bb828e 100644
+index 2cd1c09..c5718ff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23288,7 +23288,7 @@ function AppMain(){
-   /* RV73 and RV76: ONCE EACH TIME THE MOVE COMES ON THE BOARD (chimeRef: the game and the move it last stood for). It played again when a deeper pass or the second look put the same review back behind him, and when he
-      came back to Review from another tab, on a move that had not changed */
+@@ -23604,3 +23604,3 @@ function AppMain(){
    const chimeRef=useRef('');
 -  useEffect(()=>{if(!inReview||!review)return;const k=_revOf+'|'+ply;if(k===chimeRef.current)return;chimeRef.current=k;
 +  useEffect(()=>{if(!inReview||!review)return;const k=_revOf+'|'+ply;chimeRef.current=k;
      if(ply>0&&review.analysis[ply-1]&&review.analysis[ply-1].cls&&review.analysis[ply-1].cls.label==='Brilliant')playBrilliantChime(); },[inReview,ply,review]);
-   useEffect(()=>{ if(review&&review.plies&&gateDemoRef.current!=null){ const t=Math.min(gateDemoRef.current,review.plies.length); gateDemoRef.current=null; setReviewView('moves'); setShowGates(true); setRevAuto(false); setTimeout(()=>setPly(t),40); } if(review&&review.plies&&revDemoPlyRef.current!=null){ const t=Math.min(revDemoPlyRef.current,review.plies.length); revDemoPlyRef.current=null; setReviewView('moves'); setRevAuto(false); setTimeout(()=>setPly(t),40); } },[review]);
-   useEffect(()=>{ if(!revAuto||!inReview||!review)return; if(ply>=review.plies.length){const t=setTimeout(()=>setRevAuto(false),1900);return ()=>clearTimeout(t);} const t=setTimeout(()=>{const np=ply+1;const san=(review.plies[np-1]&&review.plies[np-1].san)||'';try{playSfx(/x/.test(san)?'capture':(/[+#]/.test(san)?'check':'move'));}catch(e){} setPly(np);},1250); return ()=>clearTimeout(t); },[revAuto,inReview,ply,review]);
