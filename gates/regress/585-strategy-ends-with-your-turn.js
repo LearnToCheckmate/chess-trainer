@@ -56,6 +56,9 @@
 //  TC-TS12w [24 Dec 2026, his A on question 324] the two shorter upright iPads, 810x1080 and 768x1024, whose card has no room for the row of the two tabs: line t for each idea of the gate, and over all its
 //           readings - Tactics, then each idea while he reads and while he plays - the card hides nothing and does not fade, its words 15 to 18; Tactics and Strategy stand in the top row in place of the title,
 //           at one place on both pages, the one he is in lit, each 44 or more to the finger; the board is one box. On the tablet (820x1180) the same with the tabs in the card and the title in the top row.
+//  TC-TS12x [question 48, answered on 24 Dec 2026: take it as drawn; picture claude/agents/shots/557-question-short-ipads-in-safari.png] the same two iPads in Safari, 810x1010 and 768x954, where Previous,
+//           the count and Next stand in the top row for want of a row under the board: line t for each idea and everything line w asks, with Back, the two tabs, Previous, the count, Next and the menu in
+//           the top row, each 2 or more from the next, and the count's two lines whole; the board is the very box it was before the change.
 //  TC-TS12u [the lead's look at TS11's pictures, 24 Dec 2026] the count box of Tactics ('Motif 1 of 13' over 'Fork') and of Strategy, upright and sideways, read from its painted pixels
 //           at three to a point (block count): between the count's dotted underline and the tops of the small word under it there are 2 to 3 points of ground (there was 0.7), and the box
 //           is 44 tall as it was.
@@ -69,7 +72,7 @@
 // CONTROL-RECORD: 1c70a8b7 2026-12-24 total=4 red=2 scope=env:CT_G585_BLOCKS=count,env:CT_G585_GEOS=kunal761,trial:862003782a17 how=batch 18 B14, THE TREE BEFORE the count box's two points: TC-TS12u red on Tactics and on Strategy (0.67 points of ground under the dotted line where 2 to 3 are asked), zero errors green; the tree with them (bundle of 9:43am ET) 4 of 4 at his size and sideways. The other controls are the breaks of the two proof files; none of them has run yet
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=26 red=2 scope=env:CT_G585_BLOCKS=rows,trial:7844334258a6 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-the-first-five-ideas-2026-12-23--the-judge.json, break only-the-apps-own-trade-is-taken: the second good way to trade (the rooks first, then the queens) is refused, though the engine holds it as good as the first - red: TC-TS12b, TC-TS12d; the code as it stands 26 of 26 in the same scope
 // THE BUTTON'S LINES (block button, TC-TS12v) ran green on 24 Dec 2026, 21 of 21 at seven sizes; their break, 585-your-turn-on-two-lines-again, applies and has not been run yet.
-// CT_G585_BLOCKS=rows,engine,screen,count,button, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
+// CT_G585_BLOCKS=rows,engine,screen,count,button, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768,ipad810s,ipad768s> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
 // CT_G585_SHOTS=<dir> writes pictures.
 const L=require('../lib');const D=require('../drive/lesson');
 const TURN=require('../drive/strategy-turn')({gate:'585',code:'TS12',words:'five ideas',ideas:[8,3,4,16,9],keep:16,
