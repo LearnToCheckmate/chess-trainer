@@ -40,7 +40,7 @@ const _spark=<Carved k="brilliant" px={13} dy={1}>{'\u2728'}</Carved>;   // befo
    picture; children: what lies over the tile */
 const carvedShade=(s)=>'0 '+Math.min(6,s*.075)+'px '+Math.min(14,s*.175)+'px rgba(0,0,0,.3)';   // the shadow his pick for Discover's pictures has (DISC_TILE_CLASSIC); under a small tile a smaller one
 function CarvedTile({k,s,now,style,hook,sign,sf,old,children}){const on=useCarved(k,now);
-  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:_cvR(k,s),boxShadow:carvedShade(s)}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
+  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:_cvR(k,s),boxShadow:carvedShade(s),opacity:1}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
     :(<div style={style}>{old()}{children}</div>);}
 // a place whose own look changes with its picture: draw(true) with it, draw(false) as it was before
 const CarvedOr=({k,draw})=>draw(useCarved(k));
