@@ -11791,9 +11791,9 @@ function QueenGlyph({idp='q',style}){
      Whoever asked his phone for less motion sees the last picture, and nothing moves. In the first half second the elephant is not there yet, and every drawing is put up once, too faint to be seen: so none has to be
        unpacked on the way. It comes when the phone has time for it: while half of the last twenty frames come late (the app is still starting, or the phone could not show fifty a second) the pawns stand and wait, up to
        START_CALM; then the last picture is there instead, and after the second time that is all until the app is started again (_startSlow). */
-const START_T=4.1,START_WAIT=2000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
-function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_cl(u);return u*u*(3-2*u);};
-  const ex=(t)=>{const p=_cl((t-T0)/(T1-T0));return x0*(1-(p<.72?p*p*.55/.5184:.55+.45*(1-Math.pow(1-(p-.72)/.28,2))));},xb=ex(TL);
+const START_T=4.1,START_WAIT=2000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_st01=(v)=>Math.max(0,Math.min(1,v));
+function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_st01(u);return u*u*(3-2*u);};
+  const ex=(t)=>{const p=_st01((t-T0)/(T1-T0));return x0*(1-(p<.72?p*p*.55/.5184:.55+.45*(1-Math.pow(1-(p-.72)/.28,2))));},xb=ex(TL);
   const hit=START_PX.map((x,i)=>{for(let t=T0;i&&t<T1;t+=.002)if(ex(t)-53.3<=x+START_PW*.3)return t;return null;}),bump=hit.filter(h=>h!==null);
   const puffs=hit.flatMap((h,i)=>h===null?[]:[[h,START_PX[i]+6,-16],[h+.04,START_PX[i]+16,12]]).concat([[1.2,205*f0,14],[1.32,175*f0,16],[1.42,158*f0,16],[T1-.1,30,26],[T1-.05,-34,-22],[T1,22,18],[T1+1.05,START_PX[0]-22,-8]]);
   const mix=(a,b,f)=>f<=0?[[a,1]]:f>=1?[[b,1]]:[[a,f<.5?1:2-2*f],[b,f<.5?2*f:1]];   // the next picture comes in over the one before, which then goes
@@ -11801,21 +11801,21 @@ function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-
   const line=(L,t)=>{let i=0;while(i<L.length-1&&t>=L[i+1][0])i++;if(i===L.length-1)return [[L[i][1],1]];const [t1,b,d]=L[i+1];return mix(L[i][1],b,(t-(t1-(d||.02)))/(d||.02));};
   return (t)=>{const x=ex(t),st=t-T1;let y=0,r=0,pics,trunk=0;
     if(t<TL){pics=[[((Math.round((xb-x)/69*16+12)%16)+16)%16,1]];if(t>T0){const ph=(xb-x)/69*2*PI;y=Math.abs(sin(ph))*3;r=sin(ph)*2.2-1;}}   // sixteen pictures to a stride of 69 points
-    else if(t<TT){pics=line(POSE,t);if(t<T1){r=-1-4.5*es((t-TL)/(T1-TL)*1.6);y=5*sin(PI*_cl((t-TL)/.3));}}
+    else if(t<TT){pics=line(POSE,t);if(t<T1){r=-1-4.5*es((t-TL)/(T1-TL)*1.6);y=5*sin(PI*_st01((t-TL)/.3));}}
     else if(t<TT+.1){const m=mix(21,23,(t-TT)/.1);trunk=-1.15;pics=[...m,[24,m[1]?m[1][1]:1]];}   // 23 is the elephant without its trunk, 24 the trunk, which goes up
     else if(t<TT+.5){trunk=-1.15*(1-es((t-TT-.1)/.4));pics=[[23,1],[24,1]];}
     else{const f=(t-TT-.54)/.2,o=f<.5?1:2-2*f;pics=f<=0?[[23,1],[24,1]]:f<1?[[22,f<.5?2*f:1],[23,o],[24,o]]:line([[TT+.74,22],[TT+.98,25,.2]],t);}
-    if(st>=0)r=-5.5*Math.exp(-st*6)*Math.cos(st*15);if(t>TT+.1){const q=sin(PI*_cl((t-TT-.1)/.6));r+=2.2*q;y+=2*q;}
+    if(st>=0)r=-5.5*Math.exp(-st*6)*Math.cos(st*15);if(t>TT+.1){const q=sin(PI*_st01((t-TT-.1)/.6));r+=2.2*q;y+=2*q;}
     let X=x,Y=-y;for(const h of bump){const d=t-h;if(d>0&&d<.16)r+=2.4*(1-d/.16);if(d>0&&d<.22){X+=1.6*(1-d/.22)*sin(d*90);Y+=1.1*(1-d/.22)*Math.cos(d*80);}}   // each blow shakes it
-    const pawns=START_PX.map((px,i)=>{const h=hit[i];let X=px,Y=0,R=0,op=_cl(t/.35),S=1;
+    const pawns=START_PX.map((px,i)=>{const h=hit[i];let X=px,Y=0,R=0,op=_st01(t/.35),S=1;
       if(h!==null&&t>h){const d=t-h,v=V[i],tf=2*v[1]/G;
         if(d<tf){X=px+v[0]*d;Y=v[1]*d-G*d*d/2;R=v[2]*d;}   // it flies
-        else{const e=d-tf,b=.26,land=v[2]*tf,lie=Math.round((land-90)/180)*180+90;X=px+v[0]*tf+v[0]*.35*Math.min(e,b+.15);Y=e<b?(G*b/2)*e-G*e*e/2:0;R=land+(lie-land)*_cl(e/.2);if(e>=.1)Y=Math.max(Y,0)-36*.24*_cl((e-.1)/.12);op=1-_cl((e-.25)/.4);}   // it lands, slides, lies down and fades
+        else{const e=d-tf,b=.26,land=v[2]*tf,lie=Math.round((land-90)/180)*180+90;X=px+v[0]*tf+v[0]*.35*Math.min(e,b+.15);Y=e<b?(G*b/2)*e-G*e*e/2:0;R=land+(lie-land)*_st01(e/.2);if(e>=.1)Y=Math.max(Y,0)-36*.24*_st01((e-.1)/.12);op=1-_st01((e-.25)/.4);}   // it lands, slides, lies down and fades
         S=1-Math.min(.4,Y>0?Y/140:0);}
-      if(h===null){const w0=T1+.12,w1=T1+.78;if(t>w0&&t<w1){const q=(t-w0)/(w1-w0);R=9*q*sin(q*21);X=px+R*.12;}if(t>=w1){const q=t-w1,f=Math.min(1,q*q*9+q*.8);R=-92*f+(f>=1?6*Math.exp(-(q-.3)*9)*sin((q-.3)*34):0);X=px-13*f;Y=-36*.24*f;op=1-_cl((q-.75)/.45);}}   // nobody touched this one
+      if(h===null){const w0=T1+.12,w1=T1+.78;if(t>w0&&t<w1){const q=(t-w0)/(w1-w0);R=9*q*sin(q*21);X=px+R*.12;}if(t>=w1){const q=t-w1,f=Math.min(1,q*q*9+q*.8);R=-92*f+(f>=1?6*Math.exp(-(q-.3)*9)*sin((q-.3)*34):0);X=px-13*f;Y=-36*.24*f;op=1-_st01((q-.75)/.45);}}   // nobody touched this one
       return [X,-Y,R,op,S,op*(Y>2?.5:1)];});
     const dust=puffs.map(([at,px,go])=>{const q=(t-at)/.55;return q<0||q>1?null:[px+go*q,-6*q,.5+1.6*q,(1-q)*.85];});
-    return {pics,trunk,x:X,y:Y,r,on:t>T0,under:[x,1-y*.03],pawns,dust,glow:_cl((t-TT-.1)/.6)};};}
+    return {pics,trunk,x:X,y:Y,r,on:t>T0,under:[x,1-y*.03],pawns,dust,glow:_st01((t-TT-.1)/.6)};};}
 // its parts, in the order they lie over one another, for that stage: [width, height, from its left edge to its middle, over the stage's foot, its look on a stage k times as tall]
 const START_PARTS=(()=>{const oval=(w,h,b,g)=>[w,h,w/2,b,()=>({borderRadius:'50%',background:'radial-gradient('+g+')'})];
   const pawn=[START_PW,36,START_PW/2,8,(k)=>({background:"url('"+carvedUrl('elephant')+"') "+1536/15.71+'% '+1088/11.1+'%/'+168000/109+'% '+128000/170+'%',transformOrigin:'50% 62%',filter:'brightness(1.18) drop-shadow(0 0 '+k+'px rgba(255,240,210,.6))'})];
