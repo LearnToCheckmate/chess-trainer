@@ -1,18 +1,18 @@
 {
  "job": "signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23",
- "about": "batch 18 #557 B2, AC13 (the run's final read, fault 3; the play and account reader's PA1, PA8, PA15 and PA17): Sign out with 'Remove my data' cleared his pasted games, his Tactics ticks and the game in progress for good while the sheet said his progress stays in his account; what was still on its way to the account went without a word; the opponent stayed and his strength went; and offline the button did nothing. Signed in to a stand-in account that keeps what it is sent: the sheet names the pasted games and the game in progress before he taps, and only what there is; the ticks of both phones are in the account and back after signing in again; the opponent goes with his strength; a lesson finished a moment before he taps is in the account when the phone is cleared; an account that does not answer makes the sheet ask, with nothing cleared; and a server that never answers does not hold him (TC-AC13d..k, gate 473). What the page says is the other half (--page, gate 441). NOT covered: Firestore itself.",
+ "about": "batch 18 #557 B2, AC13 (the run's final read, fault 3; the play and account reader's PA1, PA8, PA15 and PA17): Sign out with 'Remove my data' cleared his pasted games, his Tactics ticks and the game in progress for good while the sheet said his progress stays in his account; what was still on its way to the account went without a word; the opponent stayed and his strength went; and offline the button did nothing. Signed in to a stand-in account that keeps what it is sent: the sheet names the pasted games and the game in progress before he taps, and only what there is; the ticks of both phones are in the account and back after signing in again; the opponent goes with his strength; a lesson finished a moment before he taps is in the account when the phone is cleared; an account that does not answer makes the sheet ask, with nothing cleared; and a server that never answers does not hold him (TC-AC13d..k, gate 473). What the page says is the other half (--page, gate 441). NOT covered: Firestore itself. And (B44, the final read's AO-12) his rounds of Look twice and his Ask why questions are named as well.",
  "gate": "gates/regress/473-signing-out-keeps-the-devices-settings.js",
  "env": {
   "CT_G473_ONLY": "last"
  },
  "checks": [
-  "^TC-AC13[d-l]"
+  "^TC-AC13[d-m]"
  ],
  "build": "auto",
  "situations": [
   {
    "name": "the-words",
-   "match": "^TC-AC13d "
+   "match": "^TC-AC13[dm] "
   },
   {
    "name": "the-ticks-and-the-last-change",
@@ -57,6 +57,14 @@
     "an-account-that-does-not-answer",
     "the-sheet-closed-while-it-sends",
     "offline"
+   ]
+  },
+  {
+   "name": "look-twice-goes-without-a-word",
+   "patch": "breaks/473-look-twice-goes-without-a-word.diff",
+   "why": "the sheet does not name his rounds of Look twice, which no account has",
+   "mustFailIn": [
+    "the-words"
    ]
   }
  ],
