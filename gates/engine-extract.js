@@ -164,7 +164,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
   'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin',
   // batch 18 LS47 (gate 629): a sentence of the app in the words a voice says, with the names of the men, and which of a phone s voices reads them (no apostrophe here, gate 79 X1)
-  '_SAN_NAME','SPOKEN_FOR','SPOKEN_ALSO','SPOKEN_AT','SPOKEN_MV','spokenFile','spoken','voiceWords','VOICE_TOY','voicePick','VOICE_LIVE','voiceLive','VOICE_K','voiceMode','VOICE_WAIT','VOICE_AGAIN','VOICE_SETTLE','VOICE_RATE','VOX','voxTell','voxApi','voxVoice','voxShown','voxStop','voxHush','voxSay','voxOpen','voxMind','voxThen'];
+  '_SAN_NAME','SPOKEN_FOR','SPOKEN_ALSO','SPOKEN_AT','SPOKEN_MV','spokenFile','spoken','voiceWords','VOICE_TOY','voicePick','VOICE_LIVE','voiceLive','VOICE_K','voiceMode','VOICE_WAIT','VOICE_AGAIN','VOICE_LATE','VOICE_SETTLE','VOICE_RATE','VOX','voxTell','voxApi','voxVoice','voxShown','voxStop','voxHush','voxSay','voxOpen','voxMind','voxThen'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

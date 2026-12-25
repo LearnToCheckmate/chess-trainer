@@ -83,7 +83,7 @@ function wrong(said,text){const s=String(said),out=[];let m;const near=(i,n)=>'"
   return out;}
 
 /* THE VOICE. o.voices: none (the browser has the door and no voice), late:ms (no list at first, then voiceschanged), remote (its only English voice is a server's), hang (asked while something was said and not
-   cancelled, it says nothing more), silent (it takes the words and never begins), noend (it begins and never says that it is through), ms: how long a word takes. window.__voice: asked [{text, voice, lang,
+   cancelled, it says nothing more), silent (it takes the words and never begins), lost:n (the first n texts are lost, as some browsers lose what is asked right after a cancel), start:ms (it begins so late), noend (it begins and never says that it is through), ms: how long a word takes. window.__voice: asked [{text, voice, lang,
    rate, volume, at, tap (the page was in a tap)}], cancels, spoken [the texts that began], done, now */
 const VOICE=(o)=>'('+String(function(o){const t0=Date.now(),V=window.__voice={asked:[],cancels:0,spoken:[],done:[],now:null,o,tap:0};const q=[];let cur=null,tm=0,hung=false;
   const list=o.none?[]:[{name:'Anna',lang:'de-DE',localService:true,default:!o.remote,voiceURI:'anna'},{name:'Zarvox',lang:'en-US',localService:true,default:false,voiceURI:'zarvox'},{name:'Server English',lang:'en-US',localService:false,default:false,voiceURI:'server'}].concat(o.remote?[]:[{name:'Daniel',lang:'en-GB',localService:true,default:false,voiceURI:'daniel'},{name:'Samantha',lang:'en-US',localService:true,default:false,voiceURI:'samantha'}]).filter(v=>!o.remote||v.name!=='Zarvox');
@@ -92,7 +92,7 @@ const VOICE=(o)=>'('+String(function(o){const t0=Date.now(),V=window.__voice={as
   const next=()=>{if(cur||hung||!q.length)return;cur=q.shift();const u=cur;if(o.silent&&u.text.trim())return;tm=setTimeout(()=>{if(cur!==u)return;fire(u,'start');if(u.text.trim()){V.spoken.push(u.text);V.now=u.text;}if(o.noend)return;tm=setTimeout(()=>{if(cur!==u)return;cur=null;V.now=null;if(u.text.trim())V.done.push(u.text);fire(u,'end');next();},Math.max(60,u.text.split(/\s+/).filter(Boolean).length*(o.ms||40)));},o.start||30);};
   const on={};const S={get speaking(){return !!cur;},get pending(){return q.length>0;},paused:false,onvoiceschanged:null,getVoices(){return ready?list.slice():[];},
     speak(u){V.asked.push({text:u.text,voice:u.voice&&u.voice.name,lang:u.lang,rate:u.rate,volume:u.volume,at:Date.now()-t0,tap:!!(navigator.userActivation&&navigator.userActivation.isActive)});if(o.gate&&!V.open){if(!(navigator.userActivation&&navigator.userActivation.isActive))return;V.open=true;}
-      if(o.hang&&(cur||q.length))hung=true;q.push(u);next();},
+      if(o.lost&&u.text.trim()&&V.asked.filter(x=>x.text.trim()).length<=o.lost)return;if(o.hang&&(cur||q.length))hung=true;q.push(u);next();},
     cancel(){V.cancels++;hung=false;const a=(cur?[cur]:[]).concat(q.splice(0));clearTimeout(tm);cur=null;V.now=null;a.forEach(u=>fire(u,'error','canceled'));},pause(){},resume(){},
     addEventListener(k,f){(on[k]=on[k]||[]).push(f);},removeEventListener(k,f){on[k]=(on[k]||[]).filter(x=>x!==f);}};
   if(o.late)setTimeout(()=>{ready=true;const e={type:'voiceschanged'};if(typeof S.onvoiceschanged==='function')S.onvoiceschanged(e);(on.voiceschanged||[]).forEach(f=>f(e));},o.late);

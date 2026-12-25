@@ -11057,7 +11057,8 @@ const voiceLive=()=>{if(VOICE_LIVE)return true;try{return localStorage.getItem('
 const VOICE_K='ct_voice';
 const voiceMode=()=>{let v='';try{v=localStorage.getItem(VOICE_K);}catch(e){}return v==='always'||v==='off'?v:'tap';};
 const VOICE_WAIT=2000;     // a voice that has said nothing after so long is silent, and the speaker goes
-const VOICE_AGAIN=800;     // and is asked once more after so long: some browsers lose what is asked in the same moment as a cancel
+const VOICE_AGAIN=800;     // after so long it is asked once more where the browser has lost the words: some do when they are asked in the same moment as a cancel
+const VOICE_LATE=4000;     // a voice that begins after all, so long after it was called silent, brings its speaker back
 const VOICE_SETTLE=700;    // Always: the words have stood, and the board has been quiet, for so long
 const VOICE_RATE=0.92;     // a calm pace
 /* WHICH VOICE. English, and the phone's own: a voice that is not (localService false: Google's in Chrome) sends the words to a server, and nothing is sent anywhere. Of those the better made one first (Enhanced,
@@ -11065,28 +11066,31 @@ const VOICE_RATE=0.92;     // a calm pace
 const VOICE_TOY=/^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/;
 function voicePick(list,tongue){const T=String(tongue||'').toLowerCase().replace('_','-');let best=null,bs=-1;for(const v of (list||[])){const l=String((v&&v.lang)||'').toLowerCase().replace('_','-');if(!/^en(?:-|$)/.test(l)||v.localService===false)continue;
     const n=String(v.name||'')+' '+String(v.voiceURI||''),s=(VOICE_TOY.test(String(v.name||''))?0:100)+(/premium|enhanced|natural|siri/i.test(n)?20:0)+(l===T?10:0)+(v.default?5:0)+(l==='en-us'?2:0);if(s>bs){bs=s;best=v;}}return best;}
-/* THE ONE VOICE OF THE APP. by: the bubble it reads for, null when it is still; n: which reading; open: a tap of his has let it speak (an iPhone asks for one, once a page); dead: it stayed silent, so there is no
+/* THE ONE VOICE OF THE APP. by: the bubble it reads for, null when it is still; of: the bubble whose words it was asked for last, until they are over; n: which reading; open: a tap of his has let it speak (an iPhone asks for one, once a page); dead: it stayed silent, so there is no
    speaker any more on this visit; reader: a screen reader is on; call: he is in a video call; at: when the last sound or move was; gone: the bubble that closed last; subs: who draws himself again when any of it changes */
-const VOX={by:null,n:0,u:null,w:0,b:0,open:false,dead:false,reader:false,call:false,at:0,gone:null,soon:null,voice:null,minds:false,subs:new Set()};
+const VOX={by:null,of:null,n:0,u:null,w:0,b:0,open:false,dead:false,reader:false,call:false,at:0,gone:null,soon:null,voice:null,minds:false,subs:new Set()};
 const voxTell=()=>VOX.subs.forEach(f=>{try{f();}catch(e){}});
 const voxApi=()=>{try{const S=window.speechSynthesis;return S&&typeof S.speak==='function'&&typeof window.SpeechSynthesisUtterance==='function'?S:null;}catch(e){return null;}};
 const voxVoice=()=>{if(VOX.voice)return VOX.voice;const S=voxApi();if(!S)return null;try{VOX.voice=voicePick(S.getVoices(),navigator.language);}catch(e){}return VOX.voice;};
 const voxShown=()=>voiceLive()&&voiceMode()!=='off'&&!VOX.dead&&!VOX.reader&&!!voxVoice();   // is there a speaker to draw
 /* it stops: his second tap, the next bubble, a move, another sound, another screen, the app in the background, a call */
-function voxStop(){if(!VOX.by)return;VOX.n++;VOX.by=null;VOX.u=null;clearTimeout(VOX.w);clearTimeout(VOX.b);const S=voxApi();try{if(S)S.cancel();}catch(e){}voxTell();}
+function voxStop(){if(!VOX.of)return;VOX.n++;VOX.by=VOX.of=VOX.u=null;clearTimeout(VOX.w);clearTimeout(VOX.b);const S=voxApi();try{if(S)S.cancel();}catch(e){}voxTell();}
 /* a move or another sound of the app: it stops, and Always waits until the board is quiet again */
 const voxHush=()=>{VOX.at=Date.now();voxStop();};
-/* IT READS words for the bubble by. Every reading begins with a cancel: an iPhone's queue can hang, and then nothing is said until it is emptied. Where the voice has not begun after VOICE_AGAIN it is asked once more,
-   and after VOICE_WAIT it is called silent. One that never says that it is through is still again when no word has come for 4 seconds, or after twice the time a calm voice needs. */
+/* IT READS words for the bubble by. Every reading begins with a cancel: an iPhone's queue can hang, and then nothing is said until it is emptied. Words that the browser has lost are asked for once more after
+   VOICE_AGAIN (one that is only slow to begin is left alone: to ask again would make it begin again), and after VOICE_WAIT a voice that has not begun is called silent. One that never says that it is through is still
+   again when no word has come for 6 seconds, or after twice the time a calm voice needs. */
 function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!words)return false;const n=++VOX.n,mine=()=>VOX.n===n;let begun=false;clearTimeout(VOX.w);clearTimeout(VOX.b);
-  const over=()=>{if(!mine())return;VOX.n++;clearTimeout(VOX.w);clearTimeout(VOX.b);VOX.by=null;VOX.u=null;voxTell();},drop=()=>{try{S.cancel();}catch(e){}};
-  const on=(e)=>{if(!mine())return;if(!begun){begun=true;clearTimeout(VOX.w);}clearTimeout(VOX.b);VOX.b=setTimeout(()=>{if(mine()){drop();over();}},e&&e.type==='boundary'?4000:Math.max(6000,words.length*150));};
+  const over=()=>{if(!mine())return;VOX.n++;clearTimeout(VOX.w);clearTimeout(VOX.b);VOX.by=VOX.of=VOX.u=null;voxTell();},drop=()=>{try{S.cancel();}catch(e){}},busy=()=>{try{return !!(S.speaking||S.pending);}catch(e){return false;}};
+  const on=(e)=>{if(!mine())return;if(!begun){begun=true;clearTimeout(VOX.w);if(VOX.dead){VOX.dead=false;VOX.by=by;voxTell();}}
+    clearTimeout(VOX.b);VOX.b=setTimeout(()=>{if(mine()){drop();over();}},e&&e.type==='boundary'&&e.name!=='sentence'?6000:Math.max(6000,words.length*150));};
   const ask=()=>{drop();const u=new window.SpeechSynthesisUtterance(words);VOX.u=u;/* kept: a browser that lets go of it never says that it is through */u.voice=v;u.lang=v.lang||'en-US';u.rate=VOICE_RATE;u.pitch=1;u.volume=1;
     u.onstart=on;u.onboundary=on;u.onend=()=>{if(VOX.u===u)over();};u.onerror=(e)=>{if(VOX.u!==u)return;if(e&&e.error==='not-allowed'){VOX.open=false;over();}else if(begun)over();};try{S.speak(u);}catch(e){}};
-  VOX.by=by;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;drop();VOX.dead=true;over();},VOICE_WAIT-VOICE_AGAIN);},VOICE_AGAIN);
+  VOX.by=VOX.of=by;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;if(!busy())ask();
+    VOX.w=setTimeout(()=>{if(!mine()||begun)return;VOX.dead=true;VOX.by=null;voxTell();VOX.w=setTimeout(()=>{if(mine()&&!begun){drop();over();}},VOICE_LATE);},VOICE_WAIT-VOICE_AGAIN);},VOICE_AGAIN);
   voxTell();return true;}
 /* THE FIRST SPEECH HAS TO COME FROM A TAP on an iPhone, and Always speaks without one: so the first tap after the app opens says nothing, with the volume off, and from then on the voice may speak by itself */
-function voxOpen(){if(VOX.open)return;const S=voxApi();if(!S)return;VOX.open=true;try{const u=new window.SpeechSynthesisUtterance(' '),v=voxVoice();if(v){u.voice=v;u.lang=v.lang;}u.volume=0;VOX.u0=u;S.speak(u);}catch(e){}voxTell();}
+function voxOpen(){if(VOX.open)return;const S=voxApi();if(!S)return;VOX.open=true;try{const u=new window.SpeechSynthesisUtterance(' '),v=voxVoice();if(v){u.voice=v;u.lang=v.lang;}u.volume=0;VOX.u0=u;S.speak(u);setTimeout(()=>{if(!VOX.of)try{S.cancel();}catch(e){}},1500);/* should it hang, it holds nothing up */}catch(e){}voxTell();}
 /* what the voice has to know of the page, listened for once, from the moment there is something to read: the taps, the background, a screen that is covered (coverGuard makes it inert: Home, a sheet), and a list of
    voices that comes late. A SCREEN READER tells no page that it is on. Its press does: it has no size on an iPhone, it is a mouse's with no pressure on Android, or it is a click with no finger, no mouse and no key
    behind it. It reads the bubble itself, so from then on there is no speaker and Always is still */
@@ -11132,7 +11136,7 @@ const SayIcon=()=>(<svg data-ct="say-ic" viewBox="0 0 24 24" width={SAY_IC} heig
 function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[at,setAt]=useState(null);if(!me.current)me.current={txt:null,read:'',t:0,sig:''};const m=me.current;
   const boxOf=()=>ref.current&&ref.current.closest('[role="dialog"]'),show=voxShown(),lit=show&&VOX.by===m;
   useEffect(()=>{voxMind();const f=()=>draw(n=>n+1);VOX.subs.add(f);let ro=null;const b=boxOf();if(b&&typeof ResizeObserver!=='undefined'){ro=new ResizeObserver(f);ro.observe(b);const s=b.querySelector('.ct-bubscroll');if(s&&s.firstElementChild)ro.observe(s.firstElementChild);}window.addEventListener('resize',f);f();
-    return()=>{VOX.subs.delete(f);if(ro)ro.disconnect();window.removeEventListener('resize',f);clearTimeout(m.t);if(VOX.soon===m)VOX.soon=null;if(VOX.by===m)voxStop();VOX.gone={txt:m.txt,read:m.read,at:Date.now()};};},[]);
+    return()=>{VOX.subs.delete(f);if(ro)ro.disconnect();window.removeEventListener('resize',f);clearTimeout(m.t);if(VOX.soon===m)VOX.soon=null;if(VOX.of===m)voxStop();VOX.gone={txt:m.txt,read:m.read,at:Date.now()};};},[]);
   /* its place, after the bubble has its size and before anything is painted. What it asks of the text (smaller letters, or a column kept free) it asks by two marks on the bubble, which the page's styles read */
   useLayoutEffect(()=>{const b=boxOf(),e=ref.current;if(!b||!e)return;const S=b.querySelector('.ct-bubscroll'),q=b.getBoundingClientRect();if(!show){if(b.hasAttribute('data-say-fit'))b.removeAttribute('data-say-fit');m.sig='';if(at)setAt(null);return;}
     const sig=[bubbleWords(b),Math.round(q.width*2),Math.round(q.height*2),S?S.clientWidth:0,b.getAttribute('data-say-fit')||'',window.innerWidth].join('|');if(sig===m.sig)return;
@@ -11149,9 +11153,9 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
       if(!VOX.open||b.closest('[inert]')){if(VOX.soon===m)VOX.soon=null;m.wait=true;return;}   /* the first tap has not come, or something lies over it: it is read when that has changed (voxTell) */
       if(t-VOX.at<VOICE_SETTLE-20||(b.querySelector('[data-pending="1"]')&&t-m.at<2500)){soon(Math.max(120,VOICE_SETTLE-(t-VOX.at)));return;}
       if(VOX.by===m){soon(200);return;}m.on=false;if(VOX.soon===m)VOX.soon=null;read(false);},ms);};
-  useEffect(()=>{const b=boxOf();if(!b)return;const t=bubbleWords(b),off=b.closest('[inert]');if(off&&VOX.by===m)voxStop();if(t===m.txt){if(m.wait&&VOX.open&&show&&!off){m.wait=false;soon(60);}return;}const old=m.txt;m.txt=t;m.at=Date.now();
+  useEffect(()=>{const b=boxOf();if(!b)return;const t=bubbleWords(b),off=b.closest('[inert]');if(off&&VOX.of===m)voxStop();if(t===m.txt){if(m.wait&&VOX.open&&show&&!off){m.wait=false;soon(60);}return;}const old=m.txt;m.txt=t;m.at=Date.now();
     if(old===null&&VOX.gone&&VOX.gone.txt===t&&m.at-VOX.gone.at<600)m.read=VOX.gone.read;   /* the same bubble, made anew: the phone was turned, or its page drew it again */
-    if(old!==null&&!(old&&t.startsWith(old))){m.read='';m.on=false;if(VOX.by===m)voxStop();}else if(old&&VOX.by===m){m.on=true;soon(200);return;}   /* m.on: it goes on while it is being read, so the rest is read too, whoever asked for it */
+    if(old!==null&&!(old&&t.startsWith(old))){m.read='';m.on=false;if(VOX.of===m)voxStop();}else if(old&&VOX.by===m){m.on=true;soon(200);return;}   /* m.on: it goes on while it is being read, so the rest is read too, whoever asked for it */
     if(voiceMode()==='always'&&m.read!==t){if(show&&!off)soon(VOICE_SETTLE);else m.wait=true;}});   /* no voice yet: its list comes late */
   const tap=(e)=>{e.stopPropagation();const b=boxOf(),x=e.detail&&b?wordAt(b,e.clientX,e.clientY,'[data-word],[data-ct="say-ic"]'):null;
     if(x&&x.hasAttribute('data-word')){x.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:e.clientX,clientY:e.clientY}));return;}   /* a chess word keeps its own 44: of the two the nearer one takes the tap */
