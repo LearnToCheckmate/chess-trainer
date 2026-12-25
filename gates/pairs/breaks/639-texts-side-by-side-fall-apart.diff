@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5469d02..b4acbcc 100644
+index bd86bb1..e5c6133 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -56,3 +56,3 @@ function smBits(s){const out=[];let at=0;for(const m of s.matchAll(SM_RE)){const

@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5469d02..3ec8163 100644
+index bd86bb1..4c60e4b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -67,3 +67,3 @@ function smEl(t,p,c,d,e,f){const n=arguments.length;

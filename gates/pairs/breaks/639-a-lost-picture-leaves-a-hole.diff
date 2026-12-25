@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5469d02..742beaa 100644
+index bd86bb1..075f4da 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -75,3 +75,3 @@ const SM_OWN={'*hint':smDraw('<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.
