@@ -25,6 +25,9 @@ module.exports=async function weeks(T,all,reviews,engine,o){
   if(en)en.stop();
   const kept=rows.slice().sort((a,b)=>b.at-a.at);
   console.log('\nYOUR WEEK, by the clock of '+Intl.DateTimeFormat().resolvedOptions().timeZone+'; '+(due.length-lost.length)+' games of '+(n+1)+' weeks read '+(reviews?'from stored reviews'+(after?' ('+after+' positions asked of the engine, because the reviews have no lines)':''):'by the engine')+(lost.length?'; NOT READ, and so missing below: '+lost.join(', '):'')+', '+((Date.now()-t0)/1000).toFixed(0)+' s');
+  console.log(['THE COUNTS UNDER EACH WEEK, good ones of all:','  wins   the games where he stood three pawns ahead; good: he won (DR15)','  ends   the games that came to a level ending; good: he won or drew (DR19)','  fast   the games he lost, with clock times; good: the move that cost most was not made too fast (DR20)',
+    '  let    all his games; good: no move of his let the other side win something at once (DR21)','  a name the games of that trouble spot; good: he won, a draw is half (DR12)','  cost   how many of the others he lost, a draw as half a one',
+    'BETTER: at least '+E.WEEK_MIN+' games behind it in both weeks, '+E.WEEK_UP+' in 100 more of them good, and '+E.WEEK_GAIN+' good games more than the share of the week before would give; of those the one that went up most. STILL THERE: the highest cost besides'].join('\n'));
   for(let k=0;k<n;k++){const now=E.weekMon(last,1-k)+9*3600000,W=E.weekOf(now,true);
     // his trouble spots as they stood on that Monday: found in the games he had by then, by their results alone (the app adds what the engine read of them, which can name one more)
     R.spots=E.spotFind(kept.filter(r=>r.at<W.end).slice(0,o.keep),{},o.openings).spots.map(s=>({id:s.id,name:s.name,keys:new Set(s.rows.map(r=>r.k))}));
