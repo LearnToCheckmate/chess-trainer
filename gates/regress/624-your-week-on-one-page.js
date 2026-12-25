@@ -27,7 +27,7 @@
 // IN A BROWSER, the made-up player, the page opened by the line on Review:
 //   TC-HM25p the full week at every size: the words, the bar, the two cards, the seven days, the totals and the badges, in this order; nothing cut, nothing under 12 points, every tap 44 or more, no scroll sideways.
 //   TC-HM25q a week with too few games, a phone with no games and a first week: what stands in the cards' place.
-//   TC-HM25r games not read yet: the page counts them down with the engine on the phone, and then the two cards stand; nothing under them moves for it by more than their own difference.
+//   TC-HM25r games not read yet: the engine on the phone reads them, the page says how many are read, and then the two cards stand; what stands under them moves by 60 points at the most.
 //   TC-HM25s the button opens the training by its own name, for each of the things that can be still there, and its way back is this page.
 //   TC-HM25t the line on Review says that the week is ready, opens the page, and says his totals again after it; the line keeps its height. A week later it is ready once more.
 //   TC-HM25u what he does by hand is on the page: a puzzle, a lesson and a drill of today, and nothing of it leaves the phone when he is signed in.

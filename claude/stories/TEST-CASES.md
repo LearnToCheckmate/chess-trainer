@@ -4013,7 +4013,7 @@ gates/pairs/jobs/your-week-on-one-page-2026-12-24.json; gates/week.js, by gates/
 | TC-HM25n | US-R440 | Gate 624, IN NODE: gates/trouble-spots.js --week prints three weeks of a file of games. |
 | TC-HM25p | US-R440 | Gate 624 at 375x761, 320x568, 375x667, 667x375 and 820x1180: the full week, its words, its bar as long as its counts, the cards in their order and none over another, the totals and the badges under them; nothing cut, nothing under 12 points, every tap 44 or more, nothing to scroll sideways, and the last line above the tabs. |
 | TC-HM25q | US-R440 | Gate 624 at 375x761 and 320x568: a week with too few games, a phone with no games, a first week, and an account he has not yet called his. |
-| TC-HM25r | US-R440 | Gate 624: ten games not read yet are read by the engine on the phone, counted down, and then the cards stand. |
+| TC-HM25r | US-R440 | Gate 624: ten games not read yet are read by the engine on the phone; the page says how many are read, its bar grows with it, and then the cards stand. |
 | TC-HM25s | US-R440 | Gate 624: for each of the five things that can be still there the button opens its training by its own name, and the way back is this page and says so. |
 | TC-HM25t | US-R440 | Gate 624: "Your week is ready" until he has opened it, then his totals, also in the app opened again; the line keeps its height; ready once more a week later, at midnight. |
 | TC-HM25u | US-R440 | Gate 624: a drill he does by hand on Sunday is one of the week's on Monday; signed in, none of it is sent. |
