@@ -31,6 +31,7 @@
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-another-player-can-be-named.diff how=AC23 (batch 18, B2), the break another-player-can-be-named: TC-AC23c red (none of the other player's 14 documents is left)
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-it-answers-while-the-account-is-in-use.diff how=AC23 (batch 18, B2), the break it-answers-while-the-account-is-in-use: TC-AC23f red
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=6 scope=env:CT_ROOT=the-tree+617-what-lies-under-the-customer-stays.diff how=AC23 (batch 18, B2), the break what-lies-under-the-customer-stays: TC-AC23c, d, e, f, g and k red (the subscriptions, their invoices, the payments and the checkouts stay)
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=20 red=2 scope=full how=#557 (batch 18, B44), in node: THE PAIRS BREAK 617-he-stays-where-another-app-keeps-him: accountLeftovers leaves the games and tournaments of other players alone - red: TC-AC23w, TC-AC23x; the tree itself 20 of 20
 const L=require('../lib'),S=require('../drive/server'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G617_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const ROOT=process.env.CT_ROOT||path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},J=JSON.stringify;
