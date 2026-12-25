@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f721e1ac..802aa557 100644
+index 1b32d5e..aa4d50f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15326,7 +15326,7 @@ function AppMain(){
-      painted 119x117.4. It was already 119x118.7 before q23 (6c3d9ef4, caption min 11 -> 12px, line 14.3 -> 15.6), inside
-      the gate's 1px; e5435040 moves none of it. short375 painted 119x116.4. The box now takes its width from its height
+@@ -16088,3 +16088,3 @@ function AppMain(){
       (aspectRatio 1), so a shrunk icon stays square; where nothing overruns (every other named geometry) it reads as before. */
--  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
-+  const _discIc=padUp?Math.max(76,Math.min(Math.round(160/PG_Z),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
+-  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/discZ),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
++  const _discIc=padUp?Math.max(76,Math.min(Math.round(160/discZ),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
    /* LS31: sideways the six tiles stand in one row beside the tab rail. Five of 84 fitted the 476 points a 568 wide phone has there and six do not (the sixth stood under the rail, seen
-      at 568x320), so there the icon is what a sixth of the row leaves, 63; from 624 wide on it is the 76 it was. */
-   const _railW=Math.min(620,vp.w-TAB_RAIL_W-30);   /* LS45: a page of tiles or rows beside the tab rail: an 812 wide phone has 650 between its island and the rail */

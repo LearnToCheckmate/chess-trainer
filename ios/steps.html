@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>The App Store, step by step · Chess Trainer</title>
+<title>The App Store, step by step · Chess Sidekick</title>
 <!-- For Kunal, on his phone: one line is one thing to do. Written from steps.html.tpl by node gates/app-settings.js write. Not linked from the app. -->
 <style>
 :root{--bg:#0f1217;--card:#171c25;--ac:#6ea8fe;--ac2:#9cc1ff;--tx:#e7ecf3;--mut:#a9b4c4;--bd:rgba(255,255,255,.12);--gold:#ffd27a}
@@ -39,12 +39,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="sum">
 <b>Cost</b><span>99 US dollars a year, from step 5 on. The four steps before it are free.</span>
 <b>Time</b><span>You work about five hours. The company's D-U-N-S number can take a week if it has none yet. How long Apple checks a company, Apple does not say. Apple looks at most apps within two days.</span>
-<b>Now</b><span>Nothing yet. The steps wait for the name, and the test build of step 2 is switched on with you, at the store sitting.</span>
+<b>Now</b><span>Nothing yet. The steps wait for the company, and the test build of step 2 is switched on with you, at the store sitting.</span>
 </div>
 
 <h2>Have this ready</h2>
 <ul>
-<li>The app's name, the seller and a support email: the same as for Google Play.</li>
+<li>The company's name. The app's name and the support email are there: the same as for Google Play.</li>
 <li>Your Apple Account, with your real first and last name in it and signing in with two factors switched on.</li>
 <li>The company's D-U-N-S number, a number for companies. Dun &amp; Bradstreet gives it for free. Allow 5 working days for it, and 2 more until Apple has it.</li>
 <li>A website of the company that everybody can open, and your email address at that same web address.</li>
@@ -58,12 +58,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>1</i>Choose what only you can choose</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes</span></div>
 <ul>
-<li>The name, 30 letters at most. Now: Chess Trainer.</li>
-<li>The word under the icon. Your pick: the whole name, once the name is final. A phone may cut a long word. Now: Chess.</li>
+<li>The name is picked: Chess Sidekick. Apple takes 30 letters at most.</li>
+<li>The word under the icon is picked too: Sidekick. A phone may cut a long one.</li>
 <li>The seller. Apple shows the legal name of the company. No other name is taken.</li>
-<li>The support email. Everyone can see it. Now: <span class="ph">not filled in</span></li>
-<li>The package name, such as com.yourname.chess. Apple calls it bundle ID. For Apple it has no underscore ( _ ) in it. It can never change once the app is uploaded. Now: <span class="ph">not filled in</span></li>
-<li>Send them to Claude. They stand in one file, and every page and both apps take them from there.</li>
+<li>The support email. Everyone can see it. Now: help@chesssidekick.com</li>
+<li>The package name. Apple calls it bundle ID. It can never change once the app is uploaded. Now: com.chesssidekick.app</li>
+<li>Once the company exists, send its name to Claude. It goes into one file, and every page and both apps take it from there.</li>
 </ul></section>
 
 <section class="step"><h3><i>2</i>Look at the app on a test iPhone</h3>
@@ -127,7 +127,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>An account opened with Apple on the iPhone has to open on the website and on Android too. So Apple's sign in goes on everywhere at once, with one switch.</li>
 <li>At developer.apple.com/account open <b>Identifiers</b>, tap the plus and choose <b>Services IDs</b>. Give it a name and an identifier of its own.</li>
 <li>Open it, tick <b>Sign in with Apple</b>, tap <b>Configure</b> and choose the app of step 6.</li>
-<li>Under <b>Website URLs</b> give the website's address, and this return address: https://chess-trainer-d3664.firebaseapp.com/__/auth/handler</li>
+<li>Under <b>Website URLs</b> give the website's address, chesssidekick.com, and this return address: https://chess-trainer-d3664.firebaseapp.com/__/auth/handler</li>
 <li>Open <b>Keys</b>, tap the plus, tick <b>Sign in with Apple</b> and choose the same app. Download the key. That works only once. Keep it in your password manager.</li>
 <li>At console.firebase.google.com open <b>Authentication</b>, then <b>Sign-in method</b>, and switch on <b>Apple</b>. Type the Services ID, your team ID, the key's ID and the key itself.</li>
 <li>Never put the key in a file of the project or in a chat. Nobody else may have it.</li>

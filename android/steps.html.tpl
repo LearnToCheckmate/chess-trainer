@@ -39,12 +39,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="sum">
 <b>Cost</b><span>25 US dollars, once. Everything else is free.</span>
 <b>Time</b><span>You work about four hours. The rest is waiting: for the company's D-U-N-S number if it has none yet, and for Google.</span>
-<b>Now</b><span>Nothing yet. The steps wait for the name, and the test build of step 3 is switched on with you, at the store sitting.</span>
+<b>Now</b><span>Nothing yet. The steps wait for the company and for the app's own address, and the test build of step 3 is switched on with you, at the store sitting.</span>
 </div>
 
 <h2>Have this ready</h2>
 <ul>
-<li>The app's name, the seller's name and a support email.</li>
+<li>The company's name. The app's name and the support email are there.</li>
 <li>The company's D-U-N-S number, a number for companies. Dun &amp; Bradstreet gives it for free. That can take up to 30 days.</li>
 <li>For the company: a phone number, an email and a website. Google shows the first two to everyone.</li>
 <li>Your ID, and a credit or debit card. Google takes no prepaid card.</li>
@@ -57,20 +57,20 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>1</i>Choose what only you can choose</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes</span></div>
 <ul>
-<li>The name. Now: {{name}}.</li>
-<li>The word under the icon. Your pick: the whole name, once the name is final. A phone may cut a word of more than 12 letters. Now: {{shortName}}.</li>
+<li>The name is picked: {{name}}.</li>
+<li>The word under the icon is picked too: {{shortName}}. A phone may cut one of more than 12 letters.</li>
 <li>The seller: the company's name as people see it. Now: <span class="ph">{{seller|not filled in}}</span></li>
-<li>The support email. Everyone can see it. Now: <span class="ph">{{email|not filled in}}</span></li>
-<li>The package name, such as com.yourname.chess. Nobody sees it, and it can never change once the app is out. Now: <span class="ph">{{package|not filled in}}</span></li>
-<li>Send the four to Claude. They stand in one file, and every page and both apps take them from there.</li>
+<li>The support email. Everyone can see it. Now: {{email|not filled in}}</li>
+<li>The package name. Nobody sees it, and it can never change once the app is out. Now: {{package|not filled in}}</li>
+<li>Once the company exists, send its name to Claude. It goes into one file, and every page and both apps take it from there.</li>
 </ul></section>
 
-<section class="step"><h3><i>2</i>Decide on your own web address first</h3>
-<div class="chips"><span>You</span><span>Before step 7</span></div>
+<section class="step"><h3><i>2</i>Move the app to its own address first</h3>
+<div class="chips"><span>You</span><span>Before step 3</span></div>
 <ul>
-<li>The Android app opens the website. Today that is {{host}}.</li>
+<li>The Android app opens the website at {{nextHost}}.</li>
+<li>That address has to answer first. The page of steps for it stands in the folder <b>host</b>.</li>
 <li>If the address changes later, the app needs a new upload.</li>
-<li>With an address of your own, step 8 is simpler too.</li>
 </ul></section>
 
 <section class="step"><h3><i>3</i>Look at the test app</h3>
@@ -131,8 +131,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>In the Play Console open <b>App signing</b>.</li>
 <li>Copy the code called <b>SHA-256 certificate fingerprint</b> of the app signing key.</li>
-<li>Send it to Claude. It goes into the file assetlinks.json, which has to stand at {{domain}}/.well-known/assetlinks.json.</li>
-<li>At the address GitHub gave the app it goes into another GitHub project. At an address of your own the next build puts it there by itself.</li>
+<li>Send it to Claude. It goes into the file assetlinks.json, which has to stand at {{nextDomain}}/.well-known/assetlinks.json. The next build puts it there by itself.</li>
 <li>Open the test app again. The bar with the address is gone.</li>
 </ul></section>
 

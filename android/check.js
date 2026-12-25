@@ -50,8 +50,8 @@ const missing=['host','name','startUrl','iconUrl'].filter(k=>!words(m[k],1,1e9))
 say(!missing.length,'Bubblewrap accepts the file: host, name, startUrl and iconUrl are there','empty: '+none(missing));
 say(packageOk(m.packageId),'the package name is one Android takes (two parts or more, letters, digits and _, no word of Java): '+m.packageId,m.packageId);
 // The word under the icon: Bubblewrap's own question takes 12 letters at most (cli init.ts, createValidateString(1, 12)) and cuts a name to 12 when it makes one up (TwaManifest.ts,
-// SHORT_NAME_MAX_SIZE). Its build reads no length, and Android has no limit of its own, so a longer word builds; a phone's Home screen may cut it. His answer 304 B of 23 Dec 2026:
-// the word under the icon is the whole name once the name is final. So 12 is said here and stops nothing; 50, Bubblewrap's length for a name, does.
+// SHORT_NAME_MAX_SIZE). Its build reads no length, and Android has no limit of its own, so a longer word builds; a phone's Home screen may cut it. His answer 321 of 24 Dec 2026:
+// the word under the icon is a short name of its own, for the whole name does not fit there. So 12 is said here and stops nothing; 50, Bubblewrap's length for a name, does.
 say(words(m.name,1,50)&&words(m.launcherName,1,50),'the name and the word under the icon fit Bubblewrap\'s 50 letters: "'+m.name+'", "'+m.launcherName+'"',[m.name,m.launcherName].map(x=>String(x).length).join(' and '));
 if(words(m.launcherName,13,50))console.log('     the word under the icon has '+m.launcherName.trim().length+' letters: Bubblewrap\'s own question takes 12 at most, and a phone may cut a longer one');
 say(Number.isInteger(m.appVersionCode)&&m.appVersionCode>=1&&words(m.appVersion,1,50),'the version is a whole number, and a text people see: '+m.appVersionCode+', "'+m.appVersion+'"');
@@ -65,7 +65,8 @@ say(prints(m.fingerprints)&&m.signingKey&&words(m.signingKey.path,6,200)&&words(
 
 // 2. the same values as everywhere else
 const scope=whole(m.fullScopeUrl);
-say(m.host===V.domain&&m.startUrl===V.path&&m.fullScopeUrl===S.address&&m.webManifestUrl===S.address+'manifest.webmanifest'&&m.name===S.name&&m.launcherName===S.shortName&&m.packageId===(S.package||STAND_IN),
+// the address is the NEXT one: the app comes into the store after the website has moved (gates/app-settings.js, THE THREE ADDRESSES)
+say(m.host===V.nextDomain&&m.startUrl===V.nextPath&&m.fullScopeUrl===V.nextAddress&&m.webManifestUrl===V.nextAddress+'manifest.webmanifest'&&m.name===S.name&&m.launcherName===S.shortName&&m.packageId===(S.package||STAND_IN),
   'name, address and package name are the ones of app-settings.json',JSON.stringify([m.host,m.startUrl,m.name,m.launcherName,m.packageId]));
 say(m.themeColor===String(web.theme_color).toUpperCase()&&m.backgroundColor===String(web.background_color).toUpperCase()&&m.display===web.display&&m.orientation===web.orientation,'colours, display and orientation are the ones of the app\'s own manifest.webmanifest',JSON.stringify([web.theme_color,web.background_color,web.display,web.orientation]));
 say(s4.every(s=>scope&&s.url.startsWith(m.fullScopeUrl)),'every entry opens a place inside the app\'s own address',s4.map(s=>s.url).join(', '));
@@ -88,7 +89,7 @@ const reach=(f)=>{const p=I.readPng(fs.readFileSync(at(f))),m=p.w/2;let far=0,to
 {const r=reach(RES+'drawable-xxxhdpi/ic_launcher_foreground.png'),k=108/r.w;
   say(r.far*k<=33&&r.tall*k>=48,'the icon\'s piece is 48 tall or more and inside the middle circle of 66 that no phone cuts (it is '+(r.tall*k).toFixed(1)+' tall and reaches '+(r.far*k).toFixed(1)+' of 33)');
   const f='icon-maskable-512.png',w=has(f)?reach(f):{far:1e9,tall:0};say(w.far<=512*0.4&&w.tall>=300,'the icon for a phone that cuts its own shape ("maskable") can be cut to any: its piece reaches '+w.far.toFixed(0)+' of the 205 points that are never cut, and is '+w.tall+' tall');}
-{const file=(u)=>u&&String(u).startsWith(S.address)?String(u).slice(S.address.length):null,wide=(f)=>{const p=I.readPng(fs.readFileSync(at(f)));return p.w>=512&&p.h>=512;};
+{const file=(u)=>u&&String(u).startsWith(V.nextAddress)?String(u).slice(V.nextAddress.length):null,wide=(f)=>{const p=I.readPng(fs.readFileSync(at(f)));return p.w>=512&&p.h>=512;};
   const icons=[m.iconUrl,m.maskableIconUrl].map(file);say(icons.every(f=>f&&has(f)&&wide(f))&&icons[0]==='icon-512.png'&&icons[1]==='icon-maskable-512.png','the two icon addresses are files of the app, 512 points or more: the icon whole, and the one that can be cut to any shape',JSON.stringify([m.iconUrl,m.maskableIconUrl]));
   const pics=s4.map(s=>file(s.chosenMonochromeIconUrl||s.chosenIconUrl));say(pics.every(f=>f&&has(f)&&I.readPng(fs.readFileSync(at(f))).w>=96),'the four entries\' pictures are files here, 96 points or more',none(pics.filter(f=>!f||!has(f))));}
 

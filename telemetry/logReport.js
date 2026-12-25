@@ -1,4 +1,4 @@
-// logReport — telemetry relay for Chess Trainer.
+// logReport — telemetry relay for the app.
 // The app POSTs diagnostics / error reports here; this function appends them to a
 // JSON file in a GitHub repo that Claude can read on its own. The GitHub token
 // lives ONLY here as a Functions secret, never in the app (no client-side secret).

@@ -4,7 +4,7 @@
 # gate: a gate of the suite holds it | his: Kunal's to say or to fill in | text: the sentence claims nothing. Checked by store/pages/check.js (gate 518).
 updated	text	-	-	the day the words were last changed; the check compares it with said.tsv
 intro	text	-	-	what the page is; the check holds it to it: every kind of data has its five answers, every address the app talks to is named
-who-we-are	his	-	operator and contact	both come from app-settings.json and are empty until he gives them
+who-we-are	his	-	operator and contact	both come from app-settings.json: the maker he named on 23 Dec 2026, until the company exists, and the address that has worked since 24 Dec 2026, 7:53pm ET
 short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	nothing is saved to an account while nobody is signed in
 short-account	code	chess.jsx	C.save({ctProgress:prog,...(done||pzOwes()	the progress is saved to the account
 short-account	code	index.html	C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return;	only for a signed-in player, and not while he deletes his account
@@ -434,7 +434,6 @@ contact	his	-	the address	from app-settings.json
 d-updated	text	-	-	the day the words were last changed
 d-intro	code	index.html	C._deleteAccount = async function(){	the app does all of it
 d-intro	code	chess.jsx	data-ct="acct-delete-go"	the button
-d-draft	text	-	-	goes when the last gap is filled
 d-open	code	app-settings.json	"address": "https://	the app is a website, so any browser opens it
 d-account	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home, beside the menu
 d-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
@@ -519,7 +518,7 @@ p-nearby	gate	gates/regress/518-the-pages-say-what-the-code-does.js	TC-WB3u	also
 d-ask	his	-	the address, the number of days, and that he does it	the address from app-settings.json; the days are his answer 302 A of 23 Dec 2026: within 30 days
 d-more	text	-	-	two links
 s-updated	text	-	-	the day the words were last changed
-s-reach	his	-	the address and the operator	from app-settings.json
+s-reach	his	-	the address and the operator	from app-settings.json: the address that has worked since 24 Dec 2026, and the maker until the company exists
 s-report	code	chess.jsx	data-ct="home-problem"	at the foot of Home
 s-report	code	chess.jsx	ct="menu-problem"	in the menu
 s-report	code	chess.jsx	[picOn,setPicOn]=useState(true)	with the picture
