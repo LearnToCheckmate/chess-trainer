@@ -10646,7 +10646,7 @@ function NavRow3({ct,prev,next,mid,midCt,midLabel,midClick,midRef,midAttrs,style
    picture (functions/index.js notePicture).
    WHAT A PLAYER WROTE IS SHOWN AS TEXT, never as markup or as a link, and a picture as an image, in which nothing can run. Share and Copy for Claude put everything that came from the player's phone between
    two lines that say so, each line of it behind '> ' (hisText).
-   FORTY NOTES WITHOUT A STUTTER: a picture is fetched only once its row has been on the screen for a quarter of a second, so none for the rows that fly by, three at a time, and is drawn once onto a small canvas, so scrolling moves finished bitmaps and
+   FORTY NOTES WITHOUT A STUTTER: a picture is fetched only once its row has been on the screen for a quarter of a second, three at a time and the newest wish first, and is drawn once onto a small canvas, so scrolling moves finished bitmaps and
    never lays out a page inside a picture again.
    ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const HIS_KIND=Object.fromEntries(PROBLEM_KINDS.concat([['error','The app stopped']])),hisKind=(n)=>HIS_KIND[n.kind]||'A note';
