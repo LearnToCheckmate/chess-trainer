@@ -89,8 +89,8 @@ the **bundle each one measured**, not the log files' own hashes:
 | `416-main-all.log` | `b2ab30ff6784` (= `git show 13a4ba2:app.js \| md5sum`) | `#416 - 2026-09-18 14:32 ET` | 1916 |
 | `416-branch-all.log` | `69b903f2b0ca` | `#416 - 2026-09-18 00:18 ET` | 1938 |
 
-**Those two hashes are BUNDLE md5s, not the md5s of the log files** (those are `dc58b5e1ea45` and
-`7c6dea501577`). The #422 antagonist caught this table's first draft labelling them as the logs'
+**Those two hashes are BUNDLE md5s, not the md5s of the log files** (those are `77e43dcf0829` and
+`d4f36af6771d`; `dc58b5e1ea45` and `7c6dea501577` until QA52 replaced the names of other players in the logs, #557). The #422 antagonist caught this table's first draft labelling them as the logs'
 own hashes, which would have sent the next person who ran `md5sum` on the files to the reasonable
 conclusion that the logs had been tampered with in the merge. Two distinct *bundles* under two
 distinct *stamps* is in any case the stronger evidence: it shows two real runs over different code,
