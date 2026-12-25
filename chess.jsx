@@ -11328,7 +11328,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
     const sig=[bubbleWords(b),Math.round(q.width*2),Math.round(q.height*2),S?S.clientWidth:0,b.getAttribute('data-say-fit')||'',window.innerWidth].join('|');if(sig===m.sig)return;
     if(b.hasAttribute('data-say-fit'))b.removeAttribute('data-say-fit');const h=b.offsetHeight,long=!!S&&S.scrollHeight>S.clientHeight+1;let p=sayPlace(b,e,long);
     const ask=(fit,k,v)=>{if(p)return;if(k)b.style.setProperty(k,v+'px');b.setAttribute('data-say-fit',fit);if(Math.abs(b.offsetHeight-h)<=0.5)p=sayPlace(b,e,!!S&&S.scrollHeight>S.clientHeight+1);};
-    if(!p&&S&&long)for(const n of [36,62,72,82])ask('keep','--say-keep',n);
+    if(!p&&S&&long)for(const n of [36,62,72,82,88/* clear of a button at the end of the text too: Your turn */])ask('keep','--say-keep',n);
     else if(!p&&S){const f0=parseFloat(getComputedStyle(S).fontSize)||14;for(let f=f0-0.25;f>=Math.max(12,f0-1.75);f-=0.25)ask('tight','--say-font',f);}
     if(b.querySelector('[data-ct="rev-grade-count"]'))ask('row');
     if(!p)b.removeAttribute('data-say-fit');const z=b.getBoundingClientRect();m.sig=[bubbleWords(b),Math.round(z.width*2),Math.round(z.height*2),S?S.clientWidth:0,b.getAttribute('data-say-fit')||'',window.innerWidth].join('|');
