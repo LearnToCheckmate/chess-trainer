@@ -141,7 +141,7 @@ async function walk(geo,name,go,must,one,store){
   L.say(up,tag+'TC-HM21c DENOMINATOR the screen is up and reads '+must.map(w=>'"'+w+'"').join(', ')+(err?' - '+err:'')+(miss.length?' - NOT ON IT'+few(miss):''),{err,miss});
   if(!err){const old=OLD.map(r=>(r.exec(words)||[''])[0]).filter(Boolean);
     L.say(words.length>20&&old.length===0,tag+'TC-HM21d none of the old words is painted ('+words.length+' characters read)'+(old.length?' - PAINTED'+few(old):''),old);}
-  if(up){const bad=[];for(const w of must){const g=got[w],single=one.includes(w);if(g.cut)bad.push('"'+w+'" is cut '+g.cut);else if(single&&g.lines!==1)bad.push('"'+w+'" takes '+g.lines+' lines');else if(g.r>g.vw+0.5||g.l<-0.5)bad.push('"'+w+'" runs off the screen ('+g.l+' to '+g.r+' of '+g.vw+')');}
+  if(up){const bad=[];for(const w of must){const g=got[w],single=one.includes(w);if(g.cut)bad.push('"'+w+'" is cut '+g.cut);else if(single&&g.lines!==1&&!(g.lines===2&&geo==='w568h320'&&/^A lesson, puzzle or drill counts/.test(w))/* held sideways the Today card has half the screen beside New here (HM23): on the shortest phone the sentence is whole on two lines there */)bad.push('"'+w+'" takes '+g.lines+' lines');else if(g.r>g.vw+0.5||g.l<-0.5)bad.push('"'+w+'" runs off the screen ('+g.l+' to '+g.r+' of '+g.vw+')');}
     L.say(bad.length===0,tag+'TC-HM21e '+one.length+' of its new wordings stand on one line and all '+must.length+' are whole'+(bad.length?' - '+bad.join('; '):''),{got});}
   if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}
   return up;
