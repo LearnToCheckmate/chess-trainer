@@ -53,6 +53,23 @@
     "375x667",
     "320x568"
    ]
+  },
+  {
+   "name": "the-bubble-lies-over-the-sheets",
+   "patch": "breaks/501-the-bubble-lies-over-the-sheets.diff",
+   "why": "only the menu, the Account sheet and the sign-in pop-up hide the white bubble: Look and feel and Style open under it",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-arrow-keys-step-the-game-while-he-types",
+   "patch": "breaks/501-the-arrow-keys-step-the-game-while-he-types.diff",
+   "why": "the arrow keys step the game also from a text box and under a sheet, so his question goes out about another move",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
   }
  ],
  "timeoutSec": 900

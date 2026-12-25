@@ -6,7 +6,7 @@
   "CT_G539_ONLY": "A,B,C,D,E"
  },
  "checks": [
-  "TC-RV75-[e-n] "
+  "TC-RV75-[e-p] "
  ],
  "build": "always",
  "situations": [
@@ -41,6 +41,22 @@
    "name": "lichess-is-asked-for-all-of-them",
    "patch": "breaks/539-lichess-is-asked-for-all-of-them.diff",
    "why": "every check of a Lichess account downloads its newest 200 games again: read from what the site is asked",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "his-own-tap-asks-from-the-newest-on",
+   "patch": "breaks/539-his-own-tap-asks-from-the-newest-on.diff",
+   "why": "his own tap on the download button asks Lichess only from 36 hours before the newest game held, so a daily game that began weeks ago does not come",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-game-the-app-cannot-read-waits-for-ever",
+   "patch": "breaks/539-a-game-the-app-cannot-read-waits-for-ever.diff",
+   "why": "an account's game that cannot be read, and one with no moves, stay '1 still to grade' under every grade filter",
    "mustFailIn": [
     "kunal761"
    ]

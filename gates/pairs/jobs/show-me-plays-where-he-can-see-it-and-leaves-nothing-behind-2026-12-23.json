@@ -3,7 +3,7 @@
  "about": "RV76 (#557, batch 18 B4; run question q27, item 8). Gate 540: Show me at a missed brilliant move plays the review's own line at once, in sight, and leaves no arrow, played to its end or stopped in the middle, at his phone, 320x568 and his phone sideways; a review with no lines asks the engine. NOT COVERED: Best and Play it out, which still search (gates 477 and 501), and the drill of missed brilliants.",
  "gate": "gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js",
  "checks": [
-  "TC-RV76[a-e] "
+  "TC-RV76[a-k] "
  ],
  "build": "auto",
  "situations": [
@@ -53,6 +53,50 @@
    "mustFailIn": [
     "kunal761",
     "320x568"
+   ]
+  },
+  {
+   "name": "the-card-closes-alone",
+   "patch": "breaks/540-the-card-closes-alone.diff",
+   "why": "More, Show the engine's line closes the card of an open best move and leaves the board in its line, three moves on in moves nobody played",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "best-is-switched-on-for-every-move",
+   "patch": "breaks/540-best-is-switched-on-for-every-move.diff",
+   "why": "one tap on Best turns the two switches on, so its arrow and the engine's line stand on every later move",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "it-plays-on-behind-the-summary",
+   "patch": "breaks/540-it-plays-on-behind-the-summary.diff",
+   "why": "Auto-play goes on behind the summary, with its sounds, after Back",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-brilliant-sound-comes-again",
+   "patch": "breaks/540-the-brilliant-sound-comes-again.diff",
+   "why": "the Brilliant sound plays again when he comes back to Review from another tab",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-analysis-board-shows-the-played-game",
+   "patch": "breaks/540-the-analysis-board-shows-the-played-game.diff",
+   "why": "after Play the computer from here the review's analysis board shows the position that game has come to",
+   "mustFailIn": [
+    "kunal761"
    ]
   }
  ],
