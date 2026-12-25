@@ -138,7 +138,7 @@ L.run(async()=>{
     const b=await L.launch(L.geoOpts({geo,dev:false,name:'b182-'+geo+'-'+sk,...(med?{pro:true}:{}),store:{...STORE,...(med?{ct_skin:'2'}:{})}}));await b.open();
     try{await b.tile('Review');await b.settle(1500);}catch(e){L.note(tag+' open: '+String(e).slice(0,120));}
     // after an interaction: the progress panel opened and closed again, then read
-    try{await b.page.locator('[data-ct="prog-toggle"]').click({timeout:3000});await b.settle(400);await b.page.locator('[data-ct="prog-toggle"]').click({timeout:3000});await b.settle(500);}catch(e){L.note(tag+' progress: '+String(e).slice(0,100));}
+    try{await b.page.locator('[data-ct="prog-toggle"]').click({timeout:3000});await b.settle(500);await b.page.locator('[data-ct="week-back"]').click({timeout:3000});await b.settle(500);}catch(e){L.note(tag+' progress: '+String(e).slice(0,100));}   /* RE-KEYED batch 18 HM25: the line opens the page Your week now, and its Back closes it */
     const m=await check(b,tag,narrow);
     // j: filter open
     {let opened=false;try{await b.page.locator('[data-ct="gf-toggle"]').first().click({timeout:3000});await b.settle(700);opened=true;}catch(e){L.note(tag+' filter: '+String(e).slice(0,100));}

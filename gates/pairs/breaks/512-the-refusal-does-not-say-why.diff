@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f440c7dc..590f93f4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16329,3 +16329,3 @@ function AppMain(){
+           :c==='ct/unconfirmed'?'Nothing was deleted: '+by+' could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
+-          :c==='ct/subscribed'?'Nothing was deleted. Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.'   /* AO-13: asked of the server once more after he confirmed */
++          :c==='never'?'Nothing was deleted. Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.'   /* AO-13: asked of the server once more after he confirmed */
+           :(c==='signin'||c==='cloud-not-ready'||c==='ct/no-answer')?'Nothing was deleted. Check your connection and tap Delete my account again.'

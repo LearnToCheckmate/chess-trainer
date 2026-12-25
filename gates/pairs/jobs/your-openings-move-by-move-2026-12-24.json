@@ -1,0 +1,64 @@
+{
+ "job": "your-openings-move-by-move-2026-12-24",
+ "about": "DR22 (#557, batch 18 B40; his yes to the picture on question 325, 24 Dec 2026). The page Your openings shows his own games on the board: at every position how many came there, how they ended and what was played from it, whatever the order the moves came in. Gate 626 reads the app's own functions in Node over 50 made-up games whose figures are written by hand (gates/drive/map-games.js) and over the 40 games of the repository, and counts every position a second time with the app's full reader; and on the screen at 375x761 with his insets, 375x667, 320x568, 667x375 and 820x1180 it walks the page, its doors, Back, the other color, the list of its games, the lesson, the engine's line and the clock with 500 games. NOT covered: his own games, which are not in the repository (node gates/trouble-spots.js <his games>.pgn --map prints the positions with their counts), and how it feels under his thumb. These pairs run the node half and the parts the breaks are about at his size alone (env); the suite runs the gate whole.",
+ "gate": "gates/regress/626-your-openings-move-by-move.js",
+ "checks": ["^TC-DR22[a-v] "],
+ "build": "auto",
+ "env": {"CT_G626_PARTS": "node,l,n,o,p,u", "CT_G626_GEOS": "kunal761"},
+ "situations": [
+  {"name": "the counts by hand", "match": "^TC-DR22b "},
+  {"name": "counted twice", "match": "^TC-DR22c "},
+  {"name": "positions, not the order", "match": "^TC-DR22d "},
+  {"name": "a game once", "match": "^TC-DR22e "},
+  {"name": "the board and the row stand still", "match": "^TC-DR22l kunal761 "},
+  {"name": "tap by tap", "match": "^TC-DR22n kunal761 "},
+  {"name": "the other color", "match": "^TC-DR22o kunal761 "},
+  {"name": "the list and back", "match": "^TC-DR22p kunal761 "},
+  {"name": "the engine beside a review", "match": "^TC-DR22u kunal761 "}
+ ],
+ "breaks": [
+  {
+   "name": "the-order-of-the-moves-counts",
+   "patch": "breaks/626-the-order-of-the-moves-counts.diff",
+   "why": "only the games that came by the order of the newest one are counted at a position, as a list of openings by moves would: 1.d4 Nf6 2.Nf3 g6 has five games instead of nine",
+   "mustFailIn": ["the counts by hand", "counted twice", "positions, not the order"]
+  },
+  {
+   "name": "the-games-that-ended-are-not-said",
+   "patch": "breaks/626-the-games-that-ended-are-not-said.diff",
+   "why": "the games that were over at a position are left out without a word, so the rows add up to less than the count above them",
+   "mustFailIn": ["the counts by hand", "counted twice", "tap by tap"]
+  },
+  {
+   "name": "a-game-counts-as-often-as-it-stood-there",
+   "patch": "breaks/626-a-game-counts-as-often-as-it-stood-there.diff",
+   "why": "a game that came back to a position counts there twice",
+   "mustFailIn": ["a game once"]
+  },
+  {
+   "name": "a-short-list-pushes-the-row-down",
+   "patch": "breaks/626-a-short-list-pushes-the-row-down.diff",
+   "why": "where the page shows games instead of moves the row under the board stands lower, so it jumps with a tap",
+   "mustFailIn": ["the board and the row stand still"]
+  },
+  {
+   "name": "the-board-never-turns",
+   "patch": "breaks/626-the-board-never-turns.diff",
+   "why": "White is always at the bottom, also over the games he had with Black",
+   "mustFailIn": ["the board and the row stand still", "the other color"]
+  },
+  {
+   "name": "the-lists-arrow-only-closes",
+   "patch": "breaks/626-the-lists-arrow-only-closes.diff",
+   "why": "from the list of a position's games Back takes the filter off and stays in Review, instead of leading to the page where he left it",
+   "mustFailIn": ["the list and back"]
+  },
+  {
+   "name": "the-engine-looks-beside-a-review",
+   "patch": "breaks/626-the-engine-looks-beside-a-review.diff",
+   "why": "the page asks the phone's engine at once, also while a review runs",
+   "mustFailIn": ["the engine beside a review"]
+  }
+ ],
+ "timeoutSec": 900
+}

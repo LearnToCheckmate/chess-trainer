@@ -1,0 +1,29 @@
+{
+ "job": "alerts-when-a-friend-moves-or-challenges-you-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-16, in node: rules-test/firestore.rules.test.js read by gates/drive/rules.js (gate 570, block rules): a move has the form of a move. NOT COVERED: the same file on Firestore's own emulator.",
+ "gate": "gates/regress/570-chat-has-a-word-filter-report-and-block.js",
+ "env": {
+  "CT_G570_ONLY": "rules"
+ },
+ "checks": [
+  "^rules TC-ON8[ab] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-cases",
+   "match": "^rules TC-ON8a "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "any-text-is-a-move-by-the-rules",
+   "patch": "breaks/570-any-text-is-a-move-by-the-rules.diff",
+   "why": "a move may be any text",
+   "mustFailIn": [
+    "the-cases"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c575643..828fd28 100644
+index 12dd67d..a2900b2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19577,3 +19577,3 @@ function AppMain(){
-         {L.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),q=quick?fastGame(W[r.k]):wholeRow(kind,on,r,W[r.k]);return(
+@@ -20959,3 +20959,3 @@ function AppMain(){
+         {L.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),q=thru?letGame(W[r.k]):quick?fastGame(W[r.k]):wholeRow(kind,on,r,W[r.k]);return(
 -          <button key={r.k} data-ct="whole-game" data-k={r.k} data-at={q.at} disabled={!g} onClick={()=>{if(g)pickCcGame(g,undefined,q.at);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
 +          <button key={r.k} data-ct="whole-game" data-k={r.k} data-at={q.at} disabled={!g} onClick={()=>{if(g)pickCcGame(g);}} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:52,padding:'7px 2px',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',background:'none',color:'#fff',textAlign:'left',cursor:g?'pointer':'default',fontFamily:'inherit'}}>
              <span style={{flexShrink:0,width:46,textAlign:'center',fontSize:12,fontWeight:800,lineHeight:'20px',borderRadius:6,color:b.c,background:b.bg,border:'1px solid '+b.br}}>{b.t}</span>

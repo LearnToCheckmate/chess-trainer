@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js - ASK WHY IS ANSWERED BY CLAUDE, FOR PLAYERS WHO SAY THEY ARE 18 OR OLDER, AND NO PLAYER SEES IT BEFORE IT ANSWERS. TC-SC7a..p, US-R386.
+// gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js - ASK WHY IS ANSWERED BY CLAUDE, FOR PLAYERS WHO SAY THEY ARE 18 OR OLDER, AND NO PLAYER SEES IT BEFORE IT ANSWERS. TC-SC7a..q, US-R386.
 //
 // WHY [batch 18 #557 B15, SC7; jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23; his answer A to question 292, Wed 23 Dec 2026, with its picture]: Google bars Gemini from an app that
 // people under 18 are likely to use, so Ask why had been taken away from everybody but him (SC4). It comes back on Claude: one window before somebody's first question says where the question goes and
@@ -16,6 +16,8 @@
 //    TC-SC7d  EACH CAP REFUSES IN ONE PLAIN SENTENCE: the 21st question of one player, the 201st of the whole app (a player's own refused questions do not use it up), and the month's money spent, in
 //             the three ways Anthropic says so. The first two send nothing.
 //    TC-SC7e  every other failure (500, 529, 429, a wrong key, no answer in time, no line) is one plain sentence that names nothing of how the app is built.
+//    TC-SC7q  [SS2 of batch 18's final read, B43] however a game is written - on one line, in curly quotes, with a remark behind a semicolon, fourteen ways in all - the names, the event, the place and the remarks
+//             stay behind and the moves go whole, by the app's own function and by the server's alone.
 //    TC-SC7f  taken back, the very next question is refused, nothing sent; the server's log holds the counts of a question and its price, and neither the question, the answer nor whose it was.
 //  page (plain Node): privacy.html and support.html, against the app's own switch.
 //    TC-SC7g  the privacy page names Claude and Anthropic for Ask why, what is sent, for whom it is and how the yes is taken back; it says that it is not open to players yet exactly as long as
@@ -77,6 +79,26 @@ function world(docs){const W={docs:docs||new Map(),reads:[],writes:[],sent:[],lo
     return Object.assign(out,{reads:W.reads.slice(at[0]),writes:W.writes.slice(at[1]),sent:W.sent.slice(at[2]),log:W.log.slice(at[3])});};
   return W;}
 const told=a=>a.e?a.e.code+' "'+a.e.msg+'"':'ANSWERED '+JSON.stringify(a.r);
+// SS2 (batch 18, the final read; B43): THE NAMES STAY BEHIND HOWEVER THE GAME IS WRITTEN. Each way below is one the app reads as a game, so its review stands and the question can be asked; five of them took the names
+// along, for the filter took away whole lines of one shape and let the rest through. Asked of the app's own function (it writes the game anew from what the review read) and of the server's alone, which is what holds
+// for whatever else calls it. The words of the tags are ones no chess text has, so a word of them that goes along is found.
+function shapes(){const E=require('../engine-extract'),ASK=require(path.join(path.dirname(SRC),'askwhy.js')),L0=fs.readFileSync(APP,'utf8').split('\n');
+  const lift=(n)=>{const i=L0.findIndex(l=>new RegExp('^(?:function '+n+'\\(|const '+n+'=)').test(l));if(i<0)return '';let e=i+1;while(!/^(?:async\s+function|function|const|let|var|\/\*|\/\/)\s?/.test(L0[e]))e++;return L0.slice(i,e).join('\n');};
+  let send=null,err='';try{send=new Function(['openingAt','revBase','revMover','revNo','ASK_TAGS','pgnForAsk'].map(lift).join('\n')+';return pgnForAsk;')();}catch(e){err=e.message;}
+  const heads=E.parsePGNHeaders,W='[White "Zed Quillon"]',B='[Black "Yolanda Vrooom"]',R='[Result "1-0"]',ALL='[Event "Kloosterzaal"] [Site "Wijkdorp"] [Date "2026.12.01"] '+W+' '+B+' '+R,M='1. e4 e5 2. Nf3 Nc6 3. Bb5 1-0';
+  const WAYS=[['an ordinary export','[Event "Kloosterzaal"]\n'+W+'\n'+B+'\n'+R+'\n[ECO "C60"]\n[TimeControl "600+5"]\n\n1. e4 {[%clk 0:10:00]} e5 {[%clk 0:09:58]} 2. Nf3! (2. f4 {Quillon likes this} exf4 (2... d5)) 2... Nc6 $1 3. Bb5?? 1-0'],
+    ['one line, tags and moves',ALL+' '+M],['the tags on one line, the moves on the next',ALL+'\n\n'+M],['the result first, all tags on one line',R+' '+W+' '+B+'\n\n'+M],['the first move behind the last tag',W+'\n'+B+' '+M],['a quote nobody closed','[White "Zed Quillon]\n'+B+'\n\n'+M],
+    ['a tag\'s name with a space','[White Name "Zed Quillon"]\n\n'+M],['an iPhone\'s curly quotes','[White \u201cZed Quillon\u201d]\n[Black \u201cYolanda Vrooom\u201d]\n\n'+M],['a remark behind a semicolon',W+'\n\n1. e4 e5 ; Vrooom said this was a joke\n2. Nf3 Nc6 3. Bb5 1-0'],
+    ['a remark with a brace inside',W+'\n\n1. e4 {a {Quillon} joke by Vrooom} e5 2. Nf3 Nc6 3. Bb5 1-0'],['a remark nobody closed at the end',W+'\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 1-0 {Vrooom resigned here'],['Windows line ends',W+'\r\n'+B+'\r\n\r\n'+M],['an opening with a player\'s name in it',W+'\n[Opening "Quillon Gambit"]\n\n'+M],
+    ['a set-up game',W+'\n[SetUp "1"]\n[FEN "4k3/P7/8/8/8/8/8/4K3 b - - 0 40"]\n\n40... Kd7 {Vrooom} 41. a8=Q+ 1-0']];
+  const LEAK=/quillon|yolanda|vrooom|kloosterzaal|wijkdorp|joke|likes|said|%clk|0:09|2026/i,bare=(t)=>t.replace(/\[[^\]]*\]/g,' ').split(/\s+/).map(w=>w.replace(/^\d+\.+/,'')).filter(w=>w&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(w)).join(' '),out=[];
+  for(const [how,t] of WAYS){const sans=E.parsePGN(t),h=heads(t),f=h.FEN?h.FEN.split(' '):null,rv={headers:h,plies:sans.map(s=>({san:s})),plyBase:f?2*(+f[5]-1)+(f[1]==='b'?1:0):0,openingName:{name:'Spanish Game'}};
+    const alone=ASK.cleanAsk({question:'Why?',fen:FEN,pgn:t}).pgn,app=send?send(rv):'',twice=ASK.askGame(app),want=sans.join(' ');
+    out.push({how,n:sans.length,server:LEAK.test(alone)?'LEAKS':bare(alone)===want?'ok':'OTHER MOVES',app:LEAK.test(app)?'LEAKS':bare(app)===want&&/\[Opening "Spanish Game"\]/.test(app)?'ok':'OTHER MOVES',same:app===twice,alone,sent:app});}
+  const bad=out.filter(x=>x.n<2||x.server!=='ok'||x.app!=='ok'||!x.same);
+  L.say(!err&&out.length>=14&&!bad.length,'TC-SC7q the two players\' names, the event, the place, the date, the clock times and every remark stay behind, and the moves go whole, however the game is written ('+out.length+' ways, asked of the app and of the server alone'+(err?'; NO '+err:'')+(bad.length?'; NOT: '+bad.map(x=>x.how+' (server '+x.server+', app '+x.app+')').join('; '):'')+')',bad.slice(0,3));
+  const o=out[0]||{},s0=out[13]||{};L.say(/^\[Result "1-0"\]\n\[ECO "C60"\]\n\[TimeControl "600\+5"\]\n\[Opening "Spanish Game"\]\n\n1\. e4 e5 2\. Nf3 Nc6 3\. Bb5 1-0$/.test(o.sent||'')&&/^\[Result "1-0"\]\n\[FEN "4k3\/P7\/8\/8\/8\/8\/8\/4K3 b - - 0 40"\]\n\[SetUp "1"\]\n[\s\S]*\n\n40\.\.\. Kd7 41\. a8=Q\+ 1-0$/.test(s0.sent||''),'TC-SC7q what is sent of a game reads '+JSON.stringify(o.sent)+', and of one from a set-up position its position and its own numbers',{o:o.sent,s0:s0.sent});
+  const deep=['{'.repeat(30000)+'}'.repeat(30000),'{('.repeat(15000)+'})'.repeat(15000),'[x "'.repeat(15000),'(['.repeat(30000)],t0=Date.now();for(const x of deep)ASK.askGame(x);const ms=Date.now()-t0;L.say(ms<3000,'TC-SC7q sixty thousand brackets, one inside the other, do not hold the server up ('+ms+' ms for four such texts)',ms);}
 const plain=s=>/^[A-Z][^.!?\n]{8,80}[.!?]( [A-Z][^.!?\n]{4,60}[.!?])?$/.test(s||'')&&!/Gemini|Google|Anthropic|server|function|deploy|console|permission|\bkey\b|HTTP|error|limit reached|\d{3}/i.test(s);
 
 async function server(){
@@ -100,6 +122,7 @@ async function server(){
   L.say(/<question>Why was this good\?<\/question>/.test(say)&&say.includes(FEN)&&/11\.Bxb5/.test(say)&&/better move there was: Nxb5/.test(say)&&/The player had the white pieces/.test(say)&&/1\. e4 .*2\. Nf3/.test(say.replace(/\n/g,' '))&&(say.match(/^Q: /gm)||[]).length===4,'TC-SC7b it holds the question in its tags, the position, the move and the better one, his side, the game and the last four questions',{say:say.slice(-900)});
   const leak=['NameOfWhite','NameOfBlack','0:09:59','%clk','secret note','1234','chess.com','handle-of-yes'].filter(x=>body.toLowerCase().includes(x.toLowerCase()));
   L.say(say.length>400&&leak.length===0,'TC-SC7b and no player\'s name, clock time, rating, link, note or account goes along ('+(leak.join(', ')||'none of them is in it')+')',leak);
+  shapes(W);
   {const files=['functions/index.js','functions/askwhy.js','functions/README.md','chess.jsx','index.html','app-settings.json','claude/agents/sc7/his-steps.md','claude/agents/sc7/twenty.js'].filter(f=>fs.existsSync(path.join(ROOT,f)));const bad=files.filter(f=>/sk-ant-[A-Za-z0-9_-]{8,}/.test(fs.readFileSync(path.join(ROOT,f),'utf8')));
    L.say(files.length>=5&&bad.length===0,'TC-SC7b no key of Anthropic\'s stands in any of '+files.length+' files ('+(bad.join(', ')||'none')+')',bad);}
   // ── what is read out of the reply ──
@@ -111,7 +134,7 @@ async function server(){
   // ── the caps ──
   {W.answer=()=>MSG('Yes.');let n=0,no=null;for(let i=0;i<26;i++){const x=await W.ask('yes',Q);if(x.r)n++;else if(!no)no=x;}
    L.say(n===20&&!!no&&no.e.code==='resource-exhausted'&&no.e.msg===MINE&&plain(MINE)&&no.sent.length===0,'TC-SC7d one player is answered 20 times a day and the 21st is refused, nothing sent ('+n+' answered; '+(no&&told(no))+')',no);
-   const all=()=>Object.values(W.docs.get('_limits/all_ask')||{}).reduce((x,y)=>x+y,0),at=all();
+   const all=()=>(W.docs.get('_limits/all_ask')||{}).n||0,at=all();   // RE-KEYED by SS3 (B43): a count is {day, n}, of one day
    for(let p=0;p<12;p++)W.docs.set('users/p'+p,{ask18:true});let m=n,last=null;for(let p=0;p<12&&!last;p++)for(let i=0;i<20;i++){const x=await W.ask('p'+p,Q);if(x.r)m++;else{last=x;break;}}
    L.say(at===20&&m===200&&!!last&&last.e.code==='resource-exhausted'&&last.e.msg===ALL&&plain(ALL)&&last.sent.length===0,'TC-SC7d the whole app is answered 200 times a day and the 201st is refused, nothing sent ('+m+' answered; '+(last&&told(last))+'); the six questions one player was refused were not counted against everybody ('+at+' counted after his 20)',{at,m,last});}
   {const W2=world();W2.docs.set('users/yes',{ask18:true});const seen=[];
@@ -208,7 +231,7 @@ async function app(){
   if(k1.win){await press(one,/^I am 18 or older$/);const k2=await one.until(v=>!v.win);L.say(!k2.win&&!!k2.sheet&&k2.sheet.box==='One more, then?'&&doc(W).ask18===true,'TC-SC7j a yes there is kept again and he is back at his question',{box:k2.sheet&&k2.sheet.box});}
   // ── the caps as he reads them ──
   const day=new Date().toISOString().slice(0,10);
-  const caps=[['his own twenty',MINE,()=>{W.docs.set('_limits/'+UID+'_ask',{['relay_'+day]:20});}],['the whole app\'s',ALL,()=>{W.docs.delete('_limits/'+UID+'_ask');W.docs.set('_limits/all_ask',{['relay_'+day]:200});}],['the month\'s',MONTH,()=>{W.docs.delete('_limits/all_ask');W.answer=()=>NO(400,'invalid_request_error','You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.');}]];
+  const caps=[['his own twenty',MINE,()=>{W.docs.set('_limits/'+UID+'_ask',{day,n:20});}],['the whole app\'s',ALL,()=>{W.docs.delete('_limits/'+UID+'_ask');W.docs.set('_limits/all_ask',{day,n:200});}],['the month\'s',MONTH,()=>{W.docs.delete('_limits/all_ask');W.answer=()=>NO(400,'invalid_request_error','You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.');}]];
   for(const [nm,words,set] of caps){set();let c=null;try{await type(one,'Is this a fork?');c=await one.until(v=>v.sheet&&!!v.sheet.msg&&v.sheet.msg===words,3000);}catch(e){L.note('the cap threw '+String(e.message).slice(0,140));}
     L.say(!!c&&!!c.sheet&&c.sheet.msg===words&&c.sheet.box==='Is this a fork?'&&!c.win,'TC-SC7k '+nm+' cap stands in the sheet in one sentence, and his question stays in the box: '+JSON.stringify(c&&c.sheet&&c.sheet.msg),c&&c.sheet);if(nm==='his own twenty')await one.b.shot('557-sc7-refused');}
   // ── no connection ──

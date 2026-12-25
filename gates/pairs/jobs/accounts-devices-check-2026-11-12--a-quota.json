@@ -1,0 +1,42 @@
+{
+ "job": "accounts-devices-check-2026-11-12",
+ "about": "#557 batch 18 B44, SYN-09's other side (the final read's AO-21): a cloud whose daily quota is used up refuses with the code that the app took for a size, so he read \"too large\" and nothing was tried again. Only what the refusal says of a size counts now. In node, Firestore's own sentences; in the app at 375x761, a refusal for size, a lost line and a quota. NOT COVERED: Firestore itself (the refusals are the stand-in's), and the later tries (gate 573, TC-AC17ag).",
+ "gate": "gates/regress/364-account-backup-size.js",
+ "env": {
+  "CT_G364_ONLY": "node,refused"
+ },
+ "checks": [
+  "TC-R555sz[47] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-sentences",
+   "match": "^node TC-R555sz7 "
+  },
+  {
+   "name": "the-app",
+   "match": "^TC-R555sz4 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-quota-is-called-too-large",
+   "patch": "breaks/364-a-quota-is-called-too-large.diff",
+   "why": "the refusal's code alone makes it a size, and Firestore says the same code for a quota",
+   "mustFailIn": [
+    "the-sentences",
+    "the-app"
+   ]
+  },
+  {
+   "name": "size-refusal-reported-as-generic",
+   "patch": "breaks/991-size-refusal-reported-as-generic.diff",
+   "why": "a refusal for size is told and tried again like any other failure, though it would fail each time",
+   "mustFailIn": [
+    "the-app"
+   ]
+  }
+ ],
+ "timeoutSec": 400
+}

@@ -772,8 +772,8 @@ const blkE=async(geo)=>{
       geo+': TC-HM-031 on a fresh store Home carries ONE daily goal - one "Today n of 3" and no strip, no "/5", no XP',s);
     L.say(!!d&&!d.many&&d.n===3&&d.marks.join('|')==='||'&&d.labels.join('|')==='Lesson|Puzzle|Puzzle'&&d.head==='🔥 Start a streak'&&d.count==='Today 0 of 3'&&d.next==='Next ›',
       geo+': TC-HM-032 and the Today card reads "🔥 Start a streak", "Today 0 of 3", three empty dots labelled Lesson, Puzzle, Puzzle, and "Next ›" (the mockup 77Z8gWxqwyobzVQ6iyGFPG; a streak of 0 is not printed as "0-day")',d);
-    L.say(!!d&&d.sub==='Any one of these counts for your streak',
-      geo+': TC-HM-033 and its third line is "Any one of these counts for your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
+    L.say(!!d&&d.sub==='A lesson, puzzle or drill counts for your streak',
+      geo+': TC-HM-033 and its third line is "A lesson, puzzle or drill counts for your streak" while anything is outstanding (#550 a31: any one keeps the streak and the three are a bonus; RE-KEYED batch 18 HM24, his question 323: the drills count too)',d&&d.sub);
     // RE-KEYED [batch 18 LS27]: at 320 a new player's Home has the Coach button instead of the line. These three lines read the button there, and the line itself in the earned state below, where 320 has it.
     if(NOLINE(geo,true)){const k=await b.page.evaluate(()=>{const col=document.querySelector('[data-ct="home-col"]')||document,tx=(x)=>(x.innerText||'').replace(/\s+/g,' ').trim(),r1=(n)=>Math.round(n*10)/10,bs=[...col.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0);
         const e=bs.find(x=>/^Your coach\b/.test(x.getAttribute('aria-label')||'')),r=e&&e.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);   // by its name: with the developer's buttons beside it the cap stands alone
@@ -868,8 +868,8 @@ const blkE=async(geo)=>{
     const pageDay=await b.page.evaluate(()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');});
     L.say(pageDay===TODAY,geo+': TC-HM-042 PRECONDITION the page\'s own date is the day the seeded stores carry ('+pageDay+' vs '+TODAY+'), so a run crossing midnight still seeds "today"',{pageDay,TODAY,NOW0:NOW0.toISOString(),pinned:await b.page.evaluate(()=>window.__ctHmDay||null)});
     const d=await DAILY3(b);
-    L.say(!!d&&d.marks.join('|')==='✓|✓|'&&d.count==='Today 2 of 3'&&d.next==='Next ›'&&d.sub==='Any one of these counts for your streak',
-      geo+': TC-HM-042 one lesson and one puzzle done ticks the first two dots and leaves the third, counts "Today 2 of 3", still offers "Next ›" and still says "Any one of these counts for your streak"',d);
+    L.say(!!d&&d.marks.join('|')==='✓|✓|'&&d.count==='Today 2 of 3'&&d.next==='Next ›'&&d.sub==='A lesson, puzzle or drill counts for your streak',
+      geo+': TC-HM-042 one lesson and one puzzle done ticks the first two dots and leaves the third, counts "Today 2 of 3", still offers "Next ›" and still says "A lesson, puzzle or drill counts for your streak"',d);
     await b.close();
   }
   {
@@ -897,8 +897,8 @@ const blkE=async(geo)=>{
              'chesstrainer.progress.v1':{solved:{g0:1},streak:1,best:1,xp:60,online:0,onlineIds:{}}}});
     await b.open();await SEEDED(b);
     const c=await COACHLINE(b),dead=await DEAD(b);
-    L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Keep your streak: do a lesson or puzzle today'&&c.spans[2]==='dismiss',
-      geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Keep your streak: do a lesson or puzzle today" (#550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
+    L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Keep your streak: a lesson, puzzle or drill today'&&c.spans[2]==='dismiss',
+      geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Keep your streak: a lesson, puzzle or drill today" (batch 18 HM24: was "do a lesson or puzzle today"; #550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
     L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss,
       geo+': TC-HM-046 the coach line is the only warning: the full at-risk banner, out of the code since batch 18 HM20 (nothing ever drew it), is absent in the state it was written for - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button',dead);
     await b.close();

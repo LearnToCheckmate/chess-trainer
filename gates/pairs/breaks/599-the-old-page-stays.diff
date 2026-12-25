@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6e0bdf6..48d8cdc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1059,14 +1059,8 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
+@@ -1167,15 +1167,8 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
     wipe: what ctDeviceWipe gets, {set}; nothing where another tab has cleared the store already. NAV_LIVE.v is the app's record of the browser's steps (navRef). */
  const NAV_LIVE={v:null};
  let _startOver=null;
 -function ctStartOver(wipe){if(_startOver)return _startOver;try{window.__ctStartAgain=true;}catch(e){}
+-  try{window.sessionStorage.removeItem('ct_linktab');}catch(e){}   /* RV86: a friend's game that was up is not opened again (LINK_TAB) */
 -  const v=NAV_LIVE.v;if(v){clearTimeout(v.t);v.t=0;}if(!wipe)storeFreeze();
 -  _startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}catch(e){storeFreeze();}
 -    for(const end=Date.now()+300;v&&v.own!==null&&Date.now()<end;)await new Promise(ok=>setTimeout(ok,10));
@@ -19,7 +19,7 @@ index 6e0bdf6..48d8cdc 100644
  /* batch 18 AC12, AC13, AC15 to AC17 and AC19 to AC21: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
     app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
     change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
-@@ -15281,7 +15275,7 @@ function AppMain(){
+@@ -16270,7 +16263,7 @@ function AppMain(){
      /* WB8: a name that arrived after the sign in (Apple gives it once, with the first one) or a way to sign in that was added. THE SAME OBJECT IS KEPT ON PURPOSE: the account's
         pull, its saves and its watches all start again when cloudUser is a new object, and nothing about the account has changed. */
      if(typeof C.onProfile==='function')C.onProfile((u)=>{if(!u||!u.uid)return;setCloudUser(cu=>{if(cu&&cu.uid===u.uid){cu.name=u.name;cu.email=u.email;cu.photo=u.photo;cu.ways=u.ways;}return cu;});setProfTick(n=>n+1);});
@@ -28,7 +28,7 @@ index 6e0bdf6..48d8cdc 100644
        if(u&&u.uid)setCloudErr('');   /* batch 13: signed in, so an earlier sign-in message no longer applies */
        /* #550 SEC-15: THIS DEVICE'S PROGRESS BELONGS TO ONE ACCOUNT. ct_owner is stamped with the first uid that signs in here (a guest's
           progress is adopted by that first sign-in, as before). A DIFFERENT uid signing in later finds the stamp, and the device is wiped
-@@ -21180,15 +21174,15 @@ function AppMain(){
+@@ -22323,15 +22316,15 @@ function AppMain(){
      if(trainFromRef.current!=='openings'){setLearnGroup(null);return;}
      if(n&&t[n-1].p==='learn/train'){if(n>1&&t[n-2].p==='learn/openings')v.trail=t.slice(0,-1);v.back=true;}
      setLearnGroup('openings');};
@@ -42,8 +42,8 @@ index 6e0bdf6..48d8cdc 100644
        v.own=to;v.t2=setTimeout(()=>{v.own=null;v.miss++;v.at=navNo(history.state);navTick(x=>x+1);},1500);history.go(to-v.at);},w<v.at?80:0);};
    useEffect(()=>{if(!NAV_ON)return;const v=navRef.current;NAV_LIVE.v=v;
      const tap=(e)=>{if(e.key==='Escape')return;v.taps++;v.tapAt=performance.now();setTimeout(navSync,0);};       // Escape is no tap to a browser
--    const pop=(e)=>{const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);if(window.__ctStartAgain)return;   // this page is being loaded again: nothing more is shown here
-+    const pop=(e)=>{const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);
+-    const pop=(e)=>{if(linkCameRef.current())return;   /* RV86: this tab was sent to a link, which is no press of Back */const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);if(window.__ctStartAgain)return;   // this page is being loaded again: nothing more is shown here
++    const pop=(e)=>{if(linkCameRef.current())return;   /* RV86: this tab was sent to a link, which is no press of Back */const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);
        if(v.url!==null&&location.pathname+location.search!==v.url)try{history.replaceState(history.state,'',v.url);}catch(_e){}   // an invite or a review already opened from the address is not in it again
        if(mine||n>=was){navSync();return;}                              // Forward has nothing to show: back to where he is
        v.todo+=was-n;navBackRef.current();navTick(x=>x+1);};

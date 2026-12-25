@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f440c7dc..16dc7a02 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -23505,3 +23505,3 @@ function AppMain(){
+                   and which he missed) and what he asked Ask why, which no account has either; they went without a word. */}
+-              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':'',lookLoad().n>0?'your rounds of Look twice':'',Object.keys(askLog).some(k=>((askLog[k]||{}).qa||[]).length)?'your Ask why questions':''].filter(Boolean),z=w.pop();return z?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.length?w.join(', ')+' and '+z:z}.</div>:null;})()}
++              {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':'',Object.keys(askLog).some(k=>((askLog[k]||{}).qa||[]).length)?'your Ask why questions':''].filter(Boolean),z=w.pop();return z?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.length?w.join(', ')+' and '+z:z}.</div>:null;})()}
+             </div>

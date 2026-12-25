@@ -11,19 +11,27 @@
 //  TC-R555sz1 DENOMINATOR the signed-in device backed up, and the seeded ct_gamestats had both full-review and estimate rows.
 //  TC-R555sz2 the backup's ct_gamestats carries the full-review rows and none of the estimate rows; the device keeps all of them.
 //  TC-R555sz3 with 1600 full-review rows the backup keeps exactly the newest 1500 (the last seeded present, the first 100 gone).
-//  TC-R555sz4 a save the cloud refuses as resource-exhausted is reported as a size error ('too large'), not as 'Could not back up'; a
-//             plain failure still says 'Could not back up' (so the size words are the refusal's, not every failure's).
+//  TC-R555sz4 a save the cloud refuses for its size is reported as a size error ('too large'), not as 'Could not back up'; a
+//             plain failure still says 'Could not back up' (so the size words are the refusal's, not every failure's), and so does a used-up quota
+//             (batch 18 B44, the final read's AO-21: re-keyed. The gate gave the size refusal the code 'resource-exhausted' and the app read that code as a
+//             size; it is Firestore's word for a quota, so a cloud over its daily quota was told to him as "too large", and never tried again).
 //  TC-R555sz5 a backup bigger than the document even without its game tallies is not sent, and says it is too large (batch 17 LY5: until then
 //             the padding sat in ct_gamestats, which is now cut to fit).
 //  TC-R555sz6 (batch 17 LY5, antagonist A #555) realistic rows counted in UTF-8 bytes: over the limit the lesson progress is still sent and the
 //             game tallies are cut to the newest that fit, under 900000 bytes, and it says so.
+//  TC-R555sz7 (batch 18 B44, AO-21; node, no browser) which refusals are about a size: Firestore's own sentences for a document, a value and a request that
+//             are too big are; its sentences for a quota, a lost line, a changed document and a refused right are not, whatever their code.
+// CT_G364_ONLY=node,rows,refused,rest,fit takes some of the parts.
 // CONTROL-RECORD: a301cd4e 2026-12-10 total=11 red=4 scope=trial:fa7e3f8c4b06 how=(run at f6271d76) (run at 9b01d098, the gate as committed at f6271d76) #555 B2 job 97 SYN-09, THE TREE BEFORE (375def33's bundle): sz2 red (the 3 estimate rows synced), sz3 red (1650 rows synced), sz4 red (the size refusal said 'Could not back up'), sz5 red (the 950 KB backup sent); on 4470e0bfb769 11/0
 // CONTROL-RECORD: 2a525346 2026-12-15 total=15 red=2 scope=trial:292011995a53 how=batch 17 LY5 part 3, THE SUBJECT REMOVED: the #556 bundle before the change (app.js) - TC-R555sz6 red twice: counted in characters (507 KB) the 1047 KB backup is sent whole (1500 rows, 1050811 bytes, over the limit) and no message says what was backed up; its precondition and sz1-sz5 green. Trial fc4f9c42e11b: 15 pass, 0 fail
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=1 red=1 scope=env:CT_G364_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 364-a-quota-is-called-too-large: the refusal's code alone makes it a size - red: TC-R555sz7; the tree itself 1 of 1
 const L=require('../lib');
+const ONLY=(process.env.CT_G364_ONLY||'').split(',').filter(Boolean),on=(k)=>!ONLY.length||ONLY.includes(k);
 const J=(s)=>{try{return JSON.parse(s);}catch(e){return null;}};
 /* only the progress backup (a save carrying ctProgress) is refused: the app's other one-field saves are not this job's subject */
 const signIn=(b,mode)=>b.page.evaluate((mode)=>{const C=window.CTCloud;window.__saved=[];window.__tried=0;C._load=()=>Promise.resolve(null);
-  C._save=(d)=>{const pr=!!(d&&d.ctProgress);if(pr)window.__tried++;if(pr&&mode==='big'){const e=new Error('Document cannot be written because its size (1,200,000 bytes) exceeds the maximum allowed size of 1,048,576 bytes.');e.code='resource-exhausted';return Promise.reject(e);}
+  C._save=(d)=>{const pr=!!(d&&d.ctProgress);if(pr)window.__tried++;if(pr&&mode==='big'){const e=new Error('Document cannot be written because its size (1,200,000 bytes) exceeds the maximum allowed size of 1,048,576 bytes.');e.code='invalid-argument';return Promise.reject(e);}
+    if(pr&&mode==='quota'){const e=new Error('Quota exceeded.');e.code='resource-exhausted';return Promise.reject(e);}
     if(pr&&mode==='fail'){const e=new Error('Failed to get document because the client is offline.');e.code='unavailable';return Promise.reject(e);}
     window.__saved.push(JSON.parse(JSON.stringify(d)));return Promise.resolve();};
   C.signOut=()=>{C._emit(null);return Promise.resolve();};C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});},mode);
@@ -33,7 +41,12 @@ async function waitProg(b){let p=null;for(let i=0;i<24;i++){await b.settle(500);
 const body=(b)=>b.page.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
 async function waitText(b,re){for(let i=0;i<24;i++){await b.settle(500);const t=await body(b);if(re.test(t))return t;}return await body(b);}
 L.run(async()=>{
-  { // (a) review and estimate rows
+  if(on('node')){const E=require('../engine-extract.js'),er=(c,m)=>Object.assign(new Error(m),{code:c});
+    const big=[er('invalid-argument',"Document 'projects/p/databases/(default)/documents/users/u' cannot be written because its size (1,200,000 bytes) exceeds the maximum allowed size of 1,048,576 bytes."),er('invalid-argument','The value of property "ctProgress" is longer than 1048487 bytes.'),er('invalid-argument','Request payload size exceeds the limit: 11534336 bytes.')],
+      not=[er('resource-exhausted','Quota exceeded.'),er('resource-exhausted',"Quota exceeded for quota metric 'Free daily write units per project (free tier database)' and limit 'Free daily write units per project (free tier database) per day' of service 'firestore.googleapis.com'."),er('unavailable','The service is currently unavailable.'),er('ct/stale','changed meanwhile'),er('permission-denied','Missing or insufficient permissions.'),null];
+    const a=big.filter(e=>!E.syncTooBig(e)).map(e=>e.message.slice(0,40)),b=not.filter(e=>E.syncTooBig(e)).map(e=>e.code+': '+e.message.slice(0,40));
+    L.say(a.length===0&&b.length===0,'node TC-R555sz7 '+big.length+' refusals that name a size count as too large ('+(a.length?'NOT '+a.join('; '):'all')+'), and '+not.length+' others do not ('+(b.length?'WRONGLY '+b.join('; '):'none')+')',{a,b});}
+  if(on('rows')){ // (a) review and estimate rows
     const gs=Object.assign({},rows(3,'review','cc:r'),rows(3,'est','cc:e'));
     const b=await L.launch({geo:'kunal761',name:'g991a',store:{ct_pool:'3',ct_gamestats:gs}});await b.open();await signIn(b,'ok');
     const p=await waitProg(b);const g=J(p&&p.ct_gamestats)||{};const loc=J(await b.page.evaluate(()=>localStorage.getItem('ct_gamestats')))||{};
@@ -41,25 +54,25 @@ L.run(async()=>{
     const ks=Object.keys(g);
     L.say(ks.length===3&&ks.every(k=>/^cc:r/.test(k))&&Object.keys(loc).length>=6,'TC-R555sz2 the backup carries the 3 full-review rows and no estimate row ('+ks.join(',')+'); the device keeps '+Object.keys(loc).length,{ks,local:Object.keys(loc).length});
     L.say(b.errs.length===0,'TC-R555sz zero app errors (a)',b.errs.slice(0,3));await b.close();}
-  { // (b) 1600 full-review rows
+  if(on('rows')){ // (b) 1600 full-review rows
     const gs=Object.assign({},rows(1600,'review','cc:g'),rows(50,'est','cc:e'));
     const b=await L.launch({geo:'kunal761',name:'g991b',store:{ct_pool:'3',ct_gamestats:gs}});await b.open();await signIn(b,'ok');
     const p=await waitProg(b);const g=J(p&&p.ct_gamestats)||{};const ks=Object.keys(g);
     L.say(ks.length===1500&&!!g['cc:g1599']&&!g['cc:g99']&&!!g['cc:g100']&&!ks.some(k=>/^cc:e/.test(k)),'TC-R555sz3 with 1600 full-review rows the backup keeps the newest 1500 ('+ks.length+' rows; cc:g1599 '+!!g['cc:g1599']+', cc:g100 '+!!g['cc:g100']+', cc:g99 '+!!g['cc:g99']+')',{n:ks.length});
     L.say(b.errs.length===0,'TC-R555sz zero app errors (b)',b.errs.slice(0,3));await b.close();}
-  { // (c) the cloud refuses for size; (c2) a plain failure
+  if(on('refused')){ // (c) the cloud refuses for size; (c2) a plain failure; (c3) its quota is used up
     const r={};
-    for(const mode of ['big','fail']){const b=await L.launch({geo:'kunal761',name:'g991c'+mode,store:{ct_pool:'3',ct_gamestats:rows(2,'review','cc:r')}});await b.open();await signIn(b,mode);
+    for(const mode of ['big','fail','quota']){const b=await L.launch({geo:'kunal761',name:'g991c'+mode,store:{ct_pool:'3',ct_gamestats:rows(2,'review','cc:r')}});await b.open();await signIn(b,mode);
       r[mode]=await waitText(b,/too large to back up|Could not back up|You are offline/);r[mode+'N']=await b.page.evaluate(()=>window.__tried);
       L.say(b.errs.length===0,'TC-R555sz zero app errors (c '+mode+')',b.errs.slice(0,3));await b.close();}
-    L.say(r.bigN>0&&/too large to back up/.test(r.big)&&!/Could not back up/.test(r.big)&&r.failN>0&&/Could not back up|You are offline/.test(r.fail)&&!/too large to back up/.test(r.fail),'TC-R555sz4 a save refused as resource-exhausted says it is too large ('+(r.big.match(/[^.]*too large[^.]*\./)||['none'])[0]+'); a plain failure still says it could not back up ('+(r.fail.match(/(Could not back up|You are offline)[^.]*\./)||['none'])[0]+')',{bigTried:r.bigN,failTried:r.failN});}
-  { // (d) [batch 17 LY5 part 3, re-keyed] the REST alone bigger than the document: nothing is sent, and it says so
+    L.say(r.bigN>0&&/too large to back up/.test(r.big)&&!/Could not back up/.test(r.big)&&r.failN>0&&/Could not back up|You are offline/.test(r.fail)&&!/too large to back up/.test(r.fail)&&r.quotaN>0&&/Could not back up/.test(r.quota)&&!/too large to back up/.test(r.quota),'TC-R555sz4 a save refused for its size says it is too large ('+(r.big.match(/[^.]*too large[^.]*\./)||['none'])[0]+'); a plain failure still says it could not back up ('+(r.fail.match(/(Could not back up|You are offline)[^.]*\./)||['none'])[0]+'), and so does one refused because the day\'s quota is used up ('+(r.quota.match(/(Could not back up|[^.]*too large)[^.]*\./)||['none'])[0]+')',{bigTried:r.bigN,failTried:r.failN,quotaTried:r.quotaN});}
+  if(on('rest')){ // (d) [batch 17 LY5 part 3, re-keyed] the REST alone bigger than the document: nothing is sent, and it says so
     const pad='x'.repeat(950000);
     const b=await L.launch({geo:'kunal761',name:'g991d',store:{ct_pool:'3',ct_gamestats:rows(2,'review','cc:r'),ct_coachgames:pad}});await b.open();await signIn(b,'ok');
     const t=await waitText(b,/too large to back up/);const sent=await b.page.evaluate(()=>(window.__saved||[]).filter(s=>s&&s.ctProgress).length);
     L.say(/too large to back up/.test(t)&&sent===0,'TC-R555sz5 a backup whose settings and lessons alone are about 950 KB (a padded ct_coachgames) is not sent ('+sent+' sent) and the device says it is too large',{sent});
     L.say(b.errs.length===0,'TC-R555sz zero app errors (d)',b.errs.slice(0,3));await b.close();}
-  { // (e) [batch 17 LY5 part 3] REALISTIC ROWS, COUNTED IN BYTES, AND A PARTIAL SEND. 1500 full-review rows shaped like his (a key naming
+  if(on('fit')){ // (e) [batch 17 LY5 part 3] REALISTIC ROWS, COUNTED IN BYTES, AND A PARTIAL SEND. 1500 full-review rows shaped like his (a key naming
     // the players, about 150-200 bytes of tally) whose players' names are in a 3-byte script: about 1.0 MB in UTF-8 and about 0.5 MB in UTF-16
     // characters - so a count of characters sends it whole and the cloud refuses it. The backup must count bytes, cut the game tallies to the
     // newest rows that fit, and still send the lesson progress, saying once that it backed up the rest.

@@ -18,7 +18,7 @@
 //  TC-PZ16b all three say the same number of 3, the right one for that state: nothing done, one lesson, two lessons (still 1), a lesson and one puzzle, two puzzles and no
 //           lesson, all three, and yesterday's three on a new day (0).
 //  TC-PZ16c the day streak is one number on all three (and on none where there is no streak yet).
-//  TC-PZ16d the coach says what is left in words - 'Today 1 of 3: 2 puzzles to go.' - and its button is for that: Solve while a puzzle is left, Learn when only the lesson is;
+//  TC-PZ16d the coach says what is left in words - 'Today 1 of 3: 2 puzzles or drills to go.' - and its button is for that: Solve while a puzzle is left, Learn when only the lesson is;
 //           all done, it says so and has no button. At kunal761 the two buttons are pressed: Solve opens Puzzles, Learn the first lesson for a player who has started none (HM19).
 //  TC-PZ16e Puzzles' bar is filled a third for each step done.
 //  TC-PZ16f no line on the three names a puzzle goal, and no other count stands beside the day.
@@ -99,7 +99,7 @@ const RUN={kunal761:['none','two','half','pz','old'],se:['one','old','all'],w812
 async function three(b,shot){const r={says:[]};await b.home();if(shot)await b.page.screenshot({path:shot+'-home.png'}).catch(()=>{});r.a=await at(b,CARDS);r.says.push(['Home',await at(b,SAYS)]);
   await b.tile('Puzzles');await b.settle(700);r.b=await at(b,CARDS);r.says.push(['Puzzles',await at(b,SAYS)]);if(shot)await b.page.screenshot({path:shot+'-puzzles.png'}).catch(()=>{});
   await b.home();await b.settle(300);r.open=await press(b,COACH,900);r.c=await at(b,CARDS);r.says.push(['the coach',await at(b,SAYS)]);if(shot)await b.page.screenshot({path:shot+'-coach.png'}).catch(()=>{});return r;}
-const leftOf=(l,p)=>[l?'':'a lesson',p>=2?'':p===1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ');
+const leftOf=(l,p)=>[l?'':'a lesson',p>=2?'':p===1?'a puzzle or drill':'2 puzzles or drills'].filter(Boolean).join(' and ');   // RE-KEYED batch 18 HM24 (question 323): a drill is one of the day's two puzzles too
 function judge(P,r,l,p,streak,vw){const n=(l?1:0)+Math.min(2,p),H=r.a.home,Q=r.b.pz,C=r.c.coach,row=C&&C.row;
   L.say(!!H&&!!Q&&!!row,P+'TC-PZ16a DENOMINATOR the three were read: Home "'+(H?H.t.slice(0,60):'no card')+'", Puzzles "'+(Q?Q.t:'no line')+'", the coach "'+(row?row.t:'no line: '+(C?C.rows.join(' / '):'not open'))+'"',{open:r.open});
   L.say(!!H&&!!Q&&!!C&&[H,Q,C].every(x=>x.n===n&&x.of===3),P+'TC-PZ16b one number on all three, '+n+' of 3: Home '+(H?H.n+' of '+H.of:'none')+', Puzzles '+(Q?Q.n+' of '+Q.of:'none')+', the coach '+(C&&C.n!=null?C.n+' of '+C.of:'none'));

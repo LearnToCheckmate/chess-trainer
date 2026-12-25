@@ -1,0 +1,86 @@
+{
+ "job": "the-drills-and-the-new-trainings-count-for-the-day-2026-12-24",
+ "about": "HM24 (#557, batch 18 B38; his question 323, answer A, Thu 24 Dec 2026: yes, they all count): five cards of a drill, one win taken, one level ending held and one great game to its end are each one of the day's two puzzles, once a day each, counted over the day and over his phones. Gate 623's parts node, mistakes, spot, wins and great at his phone (375x761); the other parts and 320x568 are the same code by another door. The trainings are opened by their own doors and played on the board, Home is read by its words, and functions/alerts.js runs on the day as the app stored it.",
+ "gate": "gates/regress/623-the-drills-and-the-new-trainings-count-for-the-day.js",
+ "env": {
+  "CT_G623_PARTS": "node,mistakes,spot,wins,great",
+  "CT_G623_GEOS": "kunal761"
+ },
+ "checks": [
+  "TC-HM24[a-u] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node (two phones)",
+   "match": "^TC-HM24[ab] "
+  },
+  {
+   "name": "Practice mistakes",
+   "match": "^kunal761 Practice mistakes: "
+  },
+  {
+   "name": "a trouble spot",
+   "match": "^kunal761 A trouble spot's practice: "
+  },
+  {
+   "name": "Win them now",
+   "match": "^kunal761 Win them now: "
+  },
+  {
+   "name": "a great game",
+   "match": "^kunal761 A great game: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-card-answered-twice-is-two",
+   "patch": "breaks/623-a-card-answered-twice-is-two.diff",
+   "why": "the same card answered again is counted again, so one card five times is a day",
+   "mustFailIn": [
+    "Practice mistakes"
+   ]
+  },
+  {
+   "name": "a-second-round-counts-again",
+   "patch": "breaks/623-a-second-round-counts-again.diff",
+   "why": "a second round of the same drill on the same day fills the second place for a puzzle",
+   "mustFailIn": [
+    "Practice mistakes"
+   ]
+  },
+  {
+   "name": "only-the-two-old-drills-count",
+   "patch": "breaks/623-only-the-two-old-drills-count.diff",
+   "why": "Practice mistakes and Brilliant moves count, and Practice them slowly and a trouble spot's practice are forgotten",
+   "mustFailIn": [
+    "a trouble spot"
+   ]
+  },
+  {
+   "name": "a-lost-try-counts",
+   "patch": "breaks/623-a-lost-try-counts.diff",
+   "why": "a try in Win them now counts for the day when it ends, also when he lost it",
+   "mustFailIn": [
+    "Win them now"
+   ]
+  },
+  {
+   "name": "a-game-opened-at-its-end-counts",
+   "patch": "breaks/623-a-game-opened-at-its-end-counts.diff",
+   "why": "a great game he has been through counts again each day he only opens it",
+   "mustFailIn": [
+    "a great game"
+   ]
+  },
+  {
+   "name": "the-other-phones-cards-are-lost",
+   "patch": "breaks/623-the-other-phones-cards-are-lost.diff",
+   "why": "of a drill he worked on with two phones only this phone's cards stay, so three here and two there are never five",
+   "mustFailIn": [
+    "node (two phones)"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
