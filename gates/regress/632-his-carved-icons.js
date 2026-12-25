@@ -130,7 +130,7 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
       let grey=false;for(let x=im;x&&x!==top;x=x.parentElement){if(/grayscale\(1\)/.test(getComputedStyle(x).filter))grey=true;if(x===e)break;}
       Object.assign(out,{grey,k:im.getAttribute('data-cv'),src:im.getAttribute('src'),pic:R(im),nat:im.naturalWidth,in:im.complete&&im.naturalWidth>0,ink:r2(ink(im)),alt:im.getAttribute('alt'),cut,off:r.left<-.5||r.right>innerWidth+.5,mid:sr&&sr.width?[r2((r.left+r.right)/2-(sr.left+sr.right)/2),r2((r.top+r.bottom)/2-(sr.top+sr.bottom)/2)]:null,under:g.backgroundColor,fit:getComputedStyle(im).objectFit});}
     return out;});
-  const inTile=(e)=>holds.some(x=>x===e||x.contains(e)),old=[],words=[],w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);
+  const inTile=(e)=>!!e.closest('.ct-intro')/* the scene at the start is gate 637's */||holds.some(x=>x===e||x.contains(e)),old=[],words=[],w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);
   for(let n=w.nextNode();n;n=w.nextNode()){const p=n.parentElement;if(!vis(p))continue;for(const c of n.data)if(o.old.includes(c)&&c!=='\ufe0f'){const g=document.createRange();const i=n.data.indexOf(c);g.setStart(n,i);g.setEnd(n,i+c.length);if(g.getBoundingClientRect().width>0&&ink(p)>.02)old.push(c+' '+own(p.closest('button')||p).slice(0,50));}
     const at=inTile(p);for(const m of n.data.matchAll(/\S+/g)){if(at&&!/[A-Za-z0-9]/.test(m[0]))continue;   // the words in a tile count too, its sign does not
       const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const r=g.getBoundingClientRect();if(r.width>.01)words.push([m[0],r2(r.left),r2(r.top),r2(r.width),r2(r.height)].join(' '));}}
@@ -163,7 +163,7 @@ const look=async(b,s)=>{await inNow(b);return b.page.evaluate(READ,{places:PLACE
 const walk=async(b,screens)=>{const out={};for(const s of screens||SCREENS){try{await GO[s](b);out[s]=await look(b,s);}catch(e){out[s]={err:String(e&&e.message||e).split('\n')[0].slice(0,160),places:[],old:[],words:[],buttons:[],names:[],hooks:[],boxes:[]};}}return out;};
 const refuse=(b)=>b.ctx.route(/\/icons\//,(r)=>r.abort());
 const errsOk=(b,T)=>{const e=b.errs.filter(x=>!/ERR_FAILED|ERR_INTERNET_DISCONNECTED|Failed to load resource|Failed to fetch/.test(x));L.say(e.length===0,T+'TC-HM28z zero app errors',e.slice(0,3));};
-const TABLE=(()=>{const m=/\nconst CARVED=\{(.*)\};\n/.exec(read('chess.jsx'));return Object.fromEntries([...(m?m[1]:'').matchAll(/'?([\w-]+)'?:\['([\w-]+)','(#[0-9a-f]{6})'(,1)?\]/g)].map(x=>[x[1],{file:x[2],ground:x[3],round:!!x[4]}]));})();
+const TABLE=(()=>{const m=/\nconst CARVED=\{(.*)\};\n/.exec(read('chess.jsx'));return Object.fromEntries([...(m?m[1]:'').matchAll(/'?([\w-]+)'?:\['([\w-]+)','(#[0-9a-f]{6}|none)'(,1)?\]/g)].map(x=>[x[1],{file:x[2],ground:x[3],round:!!x[4]}]));})();
 const rgb=(h)=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
 
 // a screen with the pictures: every place, the signs of before, the frames
@@ -185,7 +185,7 @@ function still(T,a,b){const diff=(x,y)=>{const n={};x.forEach(z=>n[z]=(n[z]||0)+
 async function node(){const T='node: ',files=fs.existsSync(path.join(ROOT,'icons'))?fs.readdirSync(path.join(ROOT,'icons')).sort():[],named=Object.values(TABLE).map(x=>x.file+'.webp').sort();
   const lists=require('../../ios/build-web.js').lists(SW),kept=lists.later.filter(f=>/^icons\//.test(f)).map(f=>f.slice(6)).sort(),host=read('host/files.tsv').split('\n').filter(l=>/^icons\//.test(l)).map(l=>l.split('\t')),hosted=host.map(l=>l[0].slice(6)).sort();
   L.say(named.length>=6&&J(named)===J(files)&&J(named)===J(kept)&&J(named)===J(hosted)&&host.every(l=>l[2]==='year'),T+'TC-HM28a the program, the worker, the host\'s list and the folder name the same '+named.length+' files, kept for a year (folder '+files.length+', worker '+kept.length+', host '+hosted.length+')',{named,files,kept,hosted});
-  const bad=files.filter(f=>{const b=fs.readFileSync(path.join(ROOT,'icons',f));const vp=b.indexOf('VP8X');const w=b.length>30?b.readUIntLE(24,3)+1:0;return !(b.slice(0,4).toString()==='RIFF'&&b.slice(8,12).toString()==='WEBP'&&vp===12&&(b[20]&16)&&w>=200&&w<=480&&b.readUIntLE(27,3)+1===w&&b.length<60000&&/^[a-z]+\d?(-[a-z0-9]+)+-\d+\.webp$/.test(f));});
+  const bad=files.filter(f=>{const b=fs.readFileSync(path.join(ROOT,'icons',f));const vp=b.indexOf('VP8X');const w=b.length>30?b.readUIntLE(24,3)+1:0;return !(b.slice(0,4).toString()==='RIFF'&&b.slice(8,12).toString()==='WEBP'&&vp===12&&(b[20]&16)&&(/^start-/.test(f)?w<=480:w>=200&&w<=480&&b.readUIntLE(27,3)+1===w)/* the two of the scene at the start (HM30) are cut out, of any shape */&&b.length<60000&&/^[a-z]+\d?(-[a-z0-9]+)+-\d+\.webp$/.test(f));});
   L.say(files.length>=6&&!bad.length,T+'TC-HM28a each is square, 200 to 480 pixels wide, with clear corners, under 60 KB, and its name ends with its number (not so: '+some(bad)+')',bad);
   const app=fs.readFileSync(APP,'utf8');L.say(app.length>1e6&&!/UklGR[A-Za-z0-9+/]{40}/.test(app)&&named.every(f=>app.includes(f.replace('.webp',''))),T+'TC-HM28a the program names each of them and holds none',null);
   // ── the worker ──
@@ -247,6 +247,7 @@ async function slow(){const T='kunal761 slow: ',H=PLACES.filter(p=>p.on==='home'
   {const b=await launch('kunal761','held',{});await b.ctx.addInitScript(()=>{window.__home=null;new MutationObserver(()=>{if(window.__home==null&&document.querySelector('[data-ct="tile-ic-play"]'))window.__home=performance.now();}).observe(document,{subtree:true,childList:true});});await hold(b);await b.open();await b.settle(1500);
     const r=await b.page.evaluate(READ,{places:H,old:OLD.home}),at=await b.page.evaluate(()=>Math.round(window.__home)),got=r.places.filter(x=>x.box);
     L.say(got.length===H.length&&got.every(x=>x.k&&!x.in)&&at>0,T+'TC-HM28j DENOMINATOR Home is drawn ('+at+' ms) and none of the pictures of its '+got.length+' places is there yet ('+b.held.length+' asked for)',got);
+    const asked=b.held.map(r=>new URL(r.request().url()).pathname.split('/').pop()).sort();L.say(asked.length>=6&&asked.every(f=>/^(home|start)-/.test(f))&&new Set(asked).size===asked.length,T+'TC-HM28j as it opens the page asks for the pictures of Home and for no other, each once ('+asked.join(', ')+')',asked);
     L.say(got.length>0&&got.every(x=>(PLACES.find(p=>p.id===x.id).tile?x.ground:x.under)===rgb(TABLE[x.k].ground))&&!r.old.length,T+'TC-HM28j each place shows the ground of its picture, and no sign of before flashes up (painted: '+some(r.old)+')',{old:r.old,g:got.map(x=>[x.id,x.ground,x.under])});
     const n=await go(b);await inNow(b);await b.settle(400);const z=await b.page.evaluate(READ,{places:H,old:OLD.home});
     L.say(n>=6&&z.places.every(x=>x.in)&&J(z.words)===J(r.words)&&J(z.buttons)===J(r.buttons)&&J(z.boxes)===J(r.boxes),T+'TC-HM28j the pictures come ('+n+' answered) and nothing moves for them',z.places.filter(x=>!x.in));errsOk(b,T);await b.close();}
