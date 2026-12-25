@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe497641..7e74f09c 100644
+index 8320fea7..109f0b3e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -9656,5 +9656,5 @@ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.lis
