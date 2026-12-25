@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16615,7 +16615,7 @@
+     const last=()=>{o.top=Math.min(o.top,2);o.gap=Math.min(o.gap,2);o.row=44;if(fits())return;
+       give('bar',2,24);o.slim=o.bar<32;if(o.slim&&pp)o.head=true;
+       if(o.foot===8)give('foot',1,0);if(ev)give('ev',1,2);give('top',1,0);give('gap',1,0);};
+-    if(on){const was={...o};last();if(fits()||vw<6*44+10 /* six buttons in its row */)return done();Object.assign(o,was);}   /* an online game keeps its list in sight while any of these leaves the board whole (his answer of 24 Dec 2026) */
++    if(on){const was={...o};last();if(true||vw<6*44+10 /* six buttons in its row */)return done();Object.assign(o,was);}   /* an online game keeps its list in sight while any of these leaves the board whole (his answer of 24 Dec 2026) */
+     o.noMoves=true;if(padUp){o.bar=46;give('bar',2,32);}if(fits())return done();
+     last();return done();},[playUp,playUpPP,_onUp,opponent,hideEval,evalUnder,vw,vp.h,_revRoom,_gmX,safeFake,safeBot,padUp]);
+   const ppHead=!wide&&mode==='play'&&opponent==='human'&&(playFit.rows!=null?playFit.head:vp.h<700);   /* #550 short upright (BSA-P-27/36): the game's kind in the top row */
