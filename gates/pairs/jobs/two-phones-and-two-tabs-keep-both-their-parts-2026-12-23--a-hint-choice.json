@@ -1,0 +1,29 @@
+{
+ "job": "two-phones-and-two-tabs-keep-both-their-parts-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-19, in the app at 375x761: a hint choice made in a lesson with no line, the app closed, and another lesson's hints changed on his other phone meanwhile. NOT COVERED: a full store.",
+ "gate": "gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js",
+ "env": {
+  "CT_G530_ONLY": "hint"
+ },
+ "checks": [
+  "^TC-AC15s "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-app",
+   "match": "^TC-AC15s "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "an-unsent-hint-choice-is-forgotten",
+   "patch": "breaks/530-an-unsent-hint-choice-is-forgotten.diff",
+   "why": "what was not sent yet is known to the page alone, so the next opening puts the account's older choices over it",
+   "mustFailIn": [
+    "the-app"
+   ]
+  }
+ ],
+ "timeoutSec": 400
+}

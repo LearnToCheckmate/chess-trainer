@@ -1201,7 +1201,8 @@ function ctStartOver(wipe){if(_startOver)return _startOver;try{window.__ctStartA
      1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
         does what the account does not keep (the background pass's estimates).
      2  WHAT ARRIVES IS PUT IN THE FORM THIS APP WRITES before it is merged and again after (syncForm), so the app never tidies, and never re-sends, what a pull brought.
-     3  THE FOLLOWED ACCOUNTS ARE NEVER MORE THAN ACCT_MAX. The merged list is cut before anything is worked out from it, by one order on every phone (acctsCut), and what goes is marked.
+     3  THE FOLLOWED ACCOUNTS ARE NEVER MORE THAN ACCT_MAX. The merged list is cut before anything is worked out from it, by one order on every phone (acctsCut), and what goes is marked, with the
+        time of the count (AO-11 of the final read), and named to him.
         His own stay first: the names in his boxes, then the accounts he has said are his, before any he has not been asked about; and a phone whose box holds a name keeps it (AC18).
      4  A VALUE TAKEN AWAY IS A CHANGE LIKE ANY OTHER, written as an empty text with a time; the later change stands. A synced key is never taken out of the store (removeItem).
      5  A LIST THAT EMPTIES IS A REMOVAL. A value or a list that could not be read at the start is set aside, and its time with it, so the account's copy is the one that counts.
@@ -1216,16 +1217,21 @@ function ctStartOver(wipe){if(_startOver)return _startOver;try{window.__ctStartA
         And what he practiced of his trouble spots (DR13, spotWorkJoin): position by position, the later answer. Gate 567.
         And the great games (LS45, greatWorkJoin): of each game the later run and the later end, so a finished one stays finished. Gate 610.
         A review's counts are never replaced by a guess, here or in the account (AC21: gsJoin, gsTold; gate 600).
+        And the review depth he picked for each game: game by game the later pick (AO-23; gate 530).
     10  NOTHING OF HIS GOES UP BEFORE THE ACCOUNT HAS BEEN READ FROM THE SERVER (AC17). An answer out of this phone's own cache is no answer (index.html, _load): the read has failed and is
         made again. His progress, his puzzles, the board colours and (AC19) the hint choices and the free looks wait for it (syncPulledRef); what the account holds beside his progress is taken in by the same read (cloudTopIn), his
         puzzles at every read (pzIn), before this phone's go up. An empty list of solved puzzles is never sent: in a merge it would replace the account's (pzForSync).
+        AND WHAT GOES UP IS TAKEN AT ONCE OR REFUSED (AO-5 of the final read; index.html, send). It never waits in the page for a line, or it would go over what his other device has put there since; and
+        it is refused where the account is not the copy it was put together with ('ct/stale'), read again and sent again. Only what the account lacks goes up. What was refused is still owed: his
+        progress by its times, a hint choice by ct_hintdue, a colour by ct_looksent. One thing may wait: the code of a new game, which is added and takes nothing away.
     11  WHAT A FULL STORE REFUSES IS STILL A CHANGE (AC17): it is kept beside the store (syncUnkept), timed, counted and sent, and the phone says where it is. gate 573 holds 10 and 11.
     12  TWO TABS HAVE ONE STORE. What one stores the other takes at once (tabHeardRef); when one clears the phone the other starts again and writes nothing into it (ownRef, startAgain).
     13  A DELETED ACCOUNT STAYS DELETED. A document this device has seen (ct_docseen) and that is gone is not a new account's: nothing is written back, he is signed out and told (acctGoneRef;
-        index.html's own writes refuse it too).
+        index.html's own writes refuse it too, and so do the doors that leave something of his elsewhere: a game, a request, a block, an entry, an alert's address, his username. AO-7).
     14  FROM THE TAP ON DELETE MY ACCOUNT NOTHING OF THIS PHONE'S GOES TO THE ACCOUNT (AC19), AND A DELETION STARTS ONLY WHEN IT CAN FINISH (index.html, _deleteAccount). Every sender reads
         acctHoldRef; the page's lines hold every writer of the document. The hold ends only where his progress is still in the account; otherwise it lasts until the page is loaded
-        again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596.
+        again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596. What the deletion reads is the server's and never this phone's memory
+        (AO-6); it asks first whether a subscription runs (AO-13); and a game or a tournament of others that refuses does not hold it, it is counted and said (AO-14).
     15  WHAT THE LAST PLAYER LEFT ON THIS PHONE IS NOT THE NEXT ONE'S (AC20). A cleared phone keeps its look and sound (KEEP_HIS) and notes what they were (LEFT_K). Such a value is nobody's choice:
         it is not sent, and the account's own takes its place. Of the free looks at the Coach an account is charged with its own only. gate 599.
     16  ONE GAME HE PASTED OR PLAYED HERE IS ONE ROW ON EVERY PHONE (AC16: pasteMerge), and one he takes off is gone on all of them. The newest PASTE_ACCT pasted ones and all played here are in the
