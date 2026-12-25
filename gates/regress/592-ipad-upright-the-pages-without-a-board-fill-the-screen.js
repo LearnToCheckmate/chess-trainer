@@ -105,6 +105,7 @@ const SCREENS={
   signin:{open:async b=>{await H.states['home-wave'](b);},has:[/Google/],kind:'grown'},
   feedback:{dev:true,open:async b=>{await M.states['feedback-home'](b);},has:[/^Send feedback$/],kind:'grown'},
   badges:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapCt('prog-toggle',400);await b.tapText(/^Achievements$/,{wait:700});},has:[/^Achievements$/],kind:'grown',top:/^Achievements$/},
+  week:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapCt('prog-toggle',800);},has:[/^Your week$/,/^What you practiced$/,/^Best streak$/],kind:'grown',top:/^Your week$/},   // HM25 (batch 18, B38): the page that line opens
   revmore:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-more',500);},has:[/^Flip board$/,/^Menu and settings$/],kind:'grown'},
   lessonmore:{open:async b=>{await D.states['demo-m4'](b);await D.tapBtn(b,/^More for this lesson$/,600);},has:[/^Menu and settings$/],kind:'grown'},
 };
