@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0ccf5410..52d84387 100644
+index ab3e5df..7d8bc4e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16685,3 +16685,3 @@ function AppMain(){
+@@ -25235,3 +25235,3 @@ function AppMain(){
            <div style={{display:'flex',flexDirection:'column',gap:9}}>
 -            {SKINS.map((s,i)=>{const on=s.key===SK.key /* batch 18 AC10: the style the app is drawing - a stored Pro style falls back to Classic without Pro, and the tick stayed on the stored one */;const lock=s.pro&&!isPro;return(<button key={s.key} onClick={()=>{if(lock){setSkinOpen(false);openAcct(SKIN_PRO_MSG(s));}else setSkin(i);}} style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'11px 12px',borderRadius:13,background:on?'rgba(var(--acr),.16)':'rgba(255,255,255,.04)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left',opacity:lock?.85:1}}>
 +            {SKINS.map((s,i)=>{const on=skin===i /* batch 18 AC10: the style the app is drawing - a stored Pro style falls back to Classic without Pro, and the tick stayed on the stored one */;const lock=s.pro&&!isPro;return(<button key={s.key} onClick={()=>{if(lock){setSkinOpen(false);openAcct(SKIN_PRO_MSG(s));}else setSkin(i);}} style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'11px 12px',borderRadius:13,background:on?'rgba(var(--acr),.16)':'rgba(255,255,255,.04)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left',opacity:lock?.85:1}}>
-               <span style={{flexShrink:0,display:'flex',gap:4,fontSize:19,lineHeight:1}}><span>{s.icons.learn}</span><span>{s.icons.play}</span></span>
+               <span style={{flexShrink:0,display:'flex',gap:4,fontSize:19,lineHeight:1}}><span><Carved k="discover" px={24}>{s.icons.learn}</Carved></span><span><Carved k="play" px={24}>{s.icons.play}</Carved></span></span>

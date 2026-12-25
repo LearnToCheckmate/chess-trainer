@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4b4baf44..0851b6ae 100644
+index ab3e5df..3beb244 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10751,7 +10751,7 @@ async function picsIn(root){const at=new Map();for(const e of root.querySelector
-     if(!at.has(u.href))at.set(u.href,Promise.race([fetch(u.href).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);})),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null));
-     const d=await at.get(u.href);if(d){e.setAttribute('src',d);e.setAttribute('decoding','sync');}}}
+@@ -11058,3 +11058,3 @@ async function picsIn(root){const at=new Map();for(const e of root.querySelector
  async function screenPicture(c){
 -  if(!c)return null;let css='',svg='';try{await picsIn(c.clone);}catch(e){}
 +  if(!c)return null;let css='',svg='';
    try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
-   css+='*,*::before,*::after{animation-delay:-60s!important;animation-play-state:paused!important;transition:none!important}\n';   /* a picture that begins to move begins at the beginning: whatever has moved here is at its end */
-   try{const w=document.createElement('div');w.style.cssText='width:'+c.W+'px;height:'+c.H+'px;overflow:hidden';w.style.background=c.bg;w.style.fontFamily=c.font;w.style.color=c.ink;

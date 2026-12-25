@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d13629cd..4a59c215 100644
+index ab3e5df..c6b9b4c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12174,3 +12174,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+@@ -12582,3 +12582,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
      const _cardEnd=T?(play?_goBtn('The idea','strat-turn-back',tuRead,true):_goBtn('Your turn','strat-turn-go',tuStart,true)):null;
--    const _goalLn=T?(<div data-ct="strat-goal" style={{color:(tu&&tu.done)?'#6fce97':'var(--ac2)',fontWeight:700,marginBottom:4}}>{((tu&&tu.done)?'\u2713 ':'')+T.goal}</div>):null;   /* the one line that says the goal, where the eyes line stands while he reads */
-+    const _goalLn=T?(<div data-ct="strat-goal" style={{color:(tu&&tu.done)?'#6fce97':'var(--ac2)',fontWeight:700,marginBottom:4}}>{((tu&&tu.done)?'\u2713 ':'\u{1F3AF} ')+T.goal}</div>):null;   /* the one line that says the goal, where the eyes line stands while he reads */
+-    const _goalLn=T?(<div data-ct="strat-goal" style={{color:(tu&&tu.done)?'#6fce97':'var(--ac2)',fontWeight:700,marginBottom:4}}>{(tu&&tu.done)?'\u2713 ':_aim}{T.goal}</div>):null;   /* the one line that says the goal, where the eyes line stands while he reads */
++    const _goalLn=T?(<div data-ct="strat-goal" style={{color:(tu&&tu.done)?'#6fce97':'var(--ac2)',fontWeight:700,marginBottom:4}}>{(tu&&tu.done)?'\u2713 ':'\u{1F3AF} '}{T.goal}</div>):null;   /* the one line that says the goal, where the eyes line stands while he reads */
      const _tuBtns=play?(<><RowBtn ct="strat-hintbtn" label="Hint" dis={tu.done} hot={!!tu.msg&&tu.msg.k==='hint'} onClick={tuHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="strat-show" label="Show me" dis={tu.done} onClick={tuShow}><RowIcon name="show"/></RowBtn></>)
