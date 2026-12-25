@@ -982,8 +982,8 @@ if(blk('T'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){
 // =========================================================================================================
 // MN-L  The legal links (Privacy, Terms, Refunds, Delete account) are 44 tap areas.  TC-MN-057.
 // #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: each link was a 40 box with a 40.5 tap. The box stays 40
-// (ct-hit44 grows the TAP to 44); at 320x568 the four links take two rows and the 4px the tap areas need between them comes from the
-// draft note's margin, so the sheet's height does not change. Each link is hit-tested down its centre line; the sheet must still fit
+// (ct-hit44 grows the TAP to 44); at 320x568 the four links take two rows with the 4px the tap areas need between them. The note over them that called the pages drafts
+// has gone (#557, his answer 345 A): under the row above they keep 2 at 320 and 6 elsewhere, so no tap area covers another. Each link is hit-tested down its centre line; the sheet must still fit
 // one screen and the foot button under the links keep its own 44.
 // =========================================================================================================
 if(blk('L'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){

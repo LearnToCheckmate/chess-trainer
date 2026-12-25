@@ -1,17 +1,17 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 369 files, 14217 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 369 files, 14223 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	85296	page	the app's page
-app.js	2517309	ask	the app
+app.js	2523552	ask	the app
 sw.js	13400	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	980	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
 badge-96.png	1543	ask	the icon
-lessons.js	292088	ask	the lessons
+lessons.js	292243	ask	the lessons
 support.html	7120	page	a page of text
 privacy.html	34151	page	a page of text
-terms.html	7364	page	a page of text
-refund.html	4602	page	a page of text
+terms.html	7229	page	a page of text
+refund.html	4452	page	a page of text
 delete-account.html	9796	page	a page of text
 licenses.html	51508	page	a page of text
 great-games.js	29611	ask	the great games, when their page is opened
