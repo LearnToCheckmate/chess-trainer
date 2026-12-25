@@ -2069,6 +2069,7 @@ As a player learning an opening, a note does not tell me what the board beside i
 - A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
 - A piece's move is written without a hyphen. (TC-LS35-07)
 - None of the 81 places the audit found untrue carries the words it quoted; the five that stand are named with their ruling: four by the job's own, and the Englund card's "Black's ICBM", which is my own joke and no claim about the board. (TC-LS35-08)
+- A note does not send a bishop's eye through its own knight, and equal, level or better is what the app's own engine says too. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS35-09, TC-LS35-10)
 - At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
 - No note is longer than it was, and the moves of the lessons are the same.
 ### US-R378 Five gambit lessons teach the right move and tell me the true score
@@ -4153,6 +4154,7 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - When my own Chess.com or Lichess account is linked and has games, or I have finished a game here, the app takes it that I know how the pieces move: Home's blue card and Next offer my first opening, also before my first lesson or puzzle. An account that I said is somebody else's says nothing of me. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
 - A course I have begun is my next lesson until it is done, by Next on Home and by Learn in the coach's plan, whatever else I have done meanwhile. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS31)
+- A lesson is ticked and counts for the day with my last right move, also when I leave before I tap Go on. *(batch 18, B42.)* (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the tiles are one row, seven since Great games stands there too (US-R427). (TC-LS30, gates 108, 158, 440)
 ### US-R419 My place in First steps is the same on every phone
 *Added in batch 18 (#557, builder seat B9), jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24 (LS44): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The course kept its place and its ticks on one device (US-R358), and Sign out ended them, while the ticks in Tactics follow the account.*

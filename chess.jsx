@@ -11358,7 +11358,7 @@ const pageBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8) /* the column's ow
    for what was tapped and the score, and the rule; sideways the board at the full height on the left and all the words beside it. It was a 300 wide board starting 369 from the top. */
 /* batch 18 LS39 (jobs/read-chess-notation-explains-three-more-signs-2026-12-23; the second app audit's B2-13 and B4-10; US-R390): A FIRST CARD WHOSE WORDS HOLD MOVE CODES ends with one
    line that opens this page, until the page has been opened once from anywhere (ct_notation; codesMem on a phone that will not store). hasCodes: a square, a move, castling or Black's three
-   dots; the first cards of 18 endgames hold none, and there the line would speak of codes that are not on the card. */
+   dots; the first cards of 19 endgames hold none, and there the line would speak of codes that are not on the card. */
 const CODES_SEEN='ct_notation';let codesMem=false;
 const codesSeen=()=>{if(codesMem)return true;try{return localStorage.getItem(CODES_SEEN)==='1';}catch(e){return false;}};
 const hasCodes=(t)=>/\bO-O\b|(?:\u2026|\.\.\.)[KQRBNa-hO]|\b[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]\b/.test(String(t||''));
@@ -12506,7 +12506,7 @@ function fsWhy(g,a,b,early){const p=fsAt(g,a),q=fsAt(g,b),n=PNAME[p.t],[r0,c0]=s
   if(a===b)return 'That is the '+n+' itself. Tap a square it can go to.';
   if(p.t!=='k'&&fsKing(g,'w')&&pseudoMoves(fsWhite(g),r0,c0).some(m=>m.tr===r1&&m.tc===c1))return isInCheck(g.board,'w')?'Your king is still in check then.':'Then your king would be in check.';
   if(p.t==='p'){if(dr>0)return 'A pawn never goes back.';
-    if(!dc)return q?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
+    if(!dc)return q&&far===1?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':q&&far===2&&r0===6?'The '+nm(b)+' on '+b+' stops it.' /* B42 (lessons-10): a man further up the file stands in front of nothing: 'right in front of it' was said of a king six squares away */:r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
     if(dr===-1&&Math.abs(dc)===1)return early?'A pawn goes straight ahead. Only when it takes a black piece does it go diagonally: that is lesson 6.':'There is nothing to take there. A pawn goes diagonally only when it takes.';
     return 'A pawn goes straight ahead, not to the side.';}
   if(q&&q.c==='w'&&(p.t==='n'?Math.abs(dr*dc)===2:p.t==='k'?far===1:(x===''&&((p.t!=='b'&&str)||(p.t!=='r'&&dia)))))return 'Your own '+PNAME[q.t]+' stands there.';
@@ -12575,14 +12575,16 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
   const [sel,setSel]=useState(null),[msg,setMsg]=useState(null),[hint,setHint]=useState(false),[lit,setLit]=useState(false),[bub,setBub]=useState(true),[promo,setPromo]=useState(null),[pick,setPick]=useState(false),[tflip,setTflip]=useState(false),[day,setDay]=useState(false);
   /* one timer at a time; a step that is left takes its timer with it */
   const tRef=useRef(0),later=(f,ms)=>{clearTimeout(tRef.current);tRef.current=setTimeout(f,ms);};useEffect(()=>()=>clearTimeout(tRef.current),[]);
-  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null,was=(!t&&l===li)?SR.current:null;SR.current=fresh(t);if(was){SR.current.g=was.g;SR.current.last=was.last;}   /* the end of a lesson: its last position stays on the board (the queen he made, the checkmate) */setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);
-    if(!t){setDay(!guest&&!!(onDone&&onDone(l)));setDone(d=>d.includes(l)?d:[...d,l].sort((a,b)=>a-b));}};
+  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null,was=(!t&&l===li)?SR.current:null;SR.current=fresh(t);if(was){SR.current.g=was.g;SR.current.last=was.last;}   /* the end of a lesson: its last position stays on the board (the queen he made, the checkmate) */setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);};
   /* LS44: with what another tab finished while this page was open (a pull waits until he leaves it: syncFrontRef) */
-  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
-  useEffect(keep,[li,si,done]);
+  const over=!!S.ok&&si+1>=cur.steps.length;   /* B42 (the last read's lessons-3): the last step is right, so the lesson is done - he may leave at Go on, or before the end's words come */
+  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:over?si+1:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
+  useEffect(keep,[li,si,done,over]);
   useEffect(()=>{if(onSheet)onSheet(()=>pick?()=>setPick(false):null);},[pick]);useEffect(()=>()=>{if(onSheet)onSheet(()=>null);},[]);   /* HM16: the browser's Back closes the list that is open */
   const next=()=>go(li,si+1);
-  const finish=(ok)=>{put({ok,wait:!!st.then,busy:false});setSel(null);setMsg(null);setHint(false);setLit(false);setBub(true);if(!st.then)later(next,1100);};
+  const finish=(ok)=>{put({ok,wait:!!st.then,busy:false});
+    if(si+1>=cur.steps.length){setDay(!guest&&!!(onDone&&onDone(li)));setDone(d=>d.includes(li)?d:[...d,li].sort((a,b)=>a-b));}   /* the tick and the day's lesson come with the last right move. They waited for Go on, or for the end's words a second later: who left there had to give the whole mate of lesson 10 again */
+    setSel(null);setMsg(null);setHint(false);setLit(false);setBub(true);if(!st.then)later(next,1100);};
   const bad=(t,s)=>{setMsg({t:t||FS_NOT,s});setHint(false);setBub(true);};
   const good=()=>{setMsg(null);setHint(false);};
   const tell=st&&st.k==='tell';
@@ -25418,7 +25420,7 @@ function AppMain(){
               LESSONS. Measured at 320x568: Petroff's Got it sat at 591.5-635.5 in a panel ending at 550 and King's Gambit's at 523.8-567.8, with the
               Related chips (105 and 142px) between the text and the button; Italian in 730x375 at 349.9-393.9 against 357. The chips are the
               secondary path and now sit below the button, inside the card's own scroller, so nothing is lost and the button is on arrival. */}
-          <button data-ct="lesson-intro-go" onClick={()=>setIntroCard(false)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:15,...(_ig&&_ig.o?{position:'sticky',bottom:0,zIndex:1,boxShadow:btn('','','').boxShadow+',0 '+SHEET_PAD+'px 0 #111218,0 -10px 12px 2px #111218'}:null) /* LS37: a side line's button stays at the card's foot while the words scroll under it. LS40: bottom 0 and not SHEET_PAD - a held box stops at the card's own padding, which the shadow covers; 14 higher, a strip of the words showed under the button */}}>Watch the moves</button>
+          <button data-ct="lesson-intro-go" onClick={()=>{setIntroCard(false);if(learnPhase==='demo'&&demoPly<learnLine.length)setDemoPlaying(true);/* B42 (lessons-11): the moves go on from here. Over a lesson he had left (LS40: the card comes back once with his games) the button that says Watch the moves only closed the card, and nothing moved */}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:15,...(_ig&&_ig.o?{position:'sticky',bottom:0,zIndex:1,boxShadow:btn('','','').boxShadow+',0 '+SHEET_PAD+'px 0 #111218,0 -10px 12px 2px #111218'}:null) /* LS37: a side line's button stays at the card's foot while the words scroll under it. LS40: bottom 0 and not SHEET_PAD - a held box stops at the card's own padding, which the shadow covers; 14 higher, a strip of the words showed under the button */}}>Watch the moves</button>
           {/* batch 18 LS39 (US-R390): until the notation page has been opened once, a card with move codes on it says where they are explained. One line, 44 to a finger */}
           {!codesSeen()&&hasCodes((learnIdea||LIB[openIdx].idea||'')+' '+(learnPlans||LIB[openIdx].plans||''))&&(<button type="button" data-ct="intro-codes" onClick={()=>setCodesOver(true)} style={{display:'block',width:'100%',height:44,marginTop:4,padding:0,border:'none',background:'none',fontFamily:'inherit',fontSize:'clamp(12.5px,3.7vw,14px)' /* at 13 the line was 3 points wider than its place at 320 */,lineHeight:'20px',color:'rgba(255,255,255,.72)',textAlign:'center',cursor:'pointer'}}>New to these codes? <span style={{display:'inline-block',whiteSpace:'nowrap' /* the red of gate 177, 24 Dec 2026: his phone at 125 percent text is 300 wide and this line ran 13 out of its place. Where one line does not hold it the link stands whole on a second one, inside the same 44 */,color:'var(--ac2)',fontWeight:700,textDecoration:'underline',textUnderlineOffset:3}}>Two minutes here</span></button>)}
           {/* batch 18 LS40, his picture on question 286: THE LESSON'S SIDE LINES ON ITS FIRST CARD, each a tap away (the first time it opens with its own card, LS37). They stand under the button, as the
