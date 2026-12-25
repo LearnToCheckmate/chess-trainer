@@ -9752,9 +9752,9 @@ function shGraph(g,o){const A=o.analysis||[],n=A.length,X=o.x,Y=o.y,W=o.w,H=o.h,
   for(let i=0;i<n;i++){const m=GRAPH_MARK[effLabel(A[i].cls,i,o.bookN||0)];if(m)shGraphMark(g,m,xAt(i),yAt(i),m.r*2.5);}
   g.restore();}
 const shSide=(g,side,x,y,d)=>{g.fillStyle=side==='w'?'#f3f1ea':'#262a33';shRound(g,x,y,d,d,7);g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.stroke();};   // a small square of the side's colour
-/* the foot: the app's own queen (Home's), its name as app-settings.json has it today, and one line of what it is */
+/* the foot: the app's icon, its name as app-settings.json has it today, and one line of what it is */
 function shFoot(g,M,K,y,h){const P=SHARE_PAD;let x=P;
-  if(K&&K.logo){g.fillStyle='#0b0f18';shRound(g,x,y,h,h,20);g.fill();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.stroke();const lh=h*0.74,lw=lh*56/66;try{g.drawImage(K.logo,x+(h-lw)/2,y+(h-lh)/2,lw,lh);}catch(e){}x+=h+24;}
+  if(K&&K.logo){g.save();shRound(g,x,y,h,h,h*0.22);g.clip();try{g.drawImage(K.logo,x,y,h,h);}catch(e){}g.restore();x+=h+24;}
   const room=SHARE_W-P-x,px=shFit(g,M.app,room,44,800);shText(g,shClip(g,M.app,room,px,800),x,y+Math.round(h*0.45),px,800,'#fff');
   shText(g,SHARE_TAG,x,y+h-4,SHARE_FS,500,SHARE_SOFT);}
 /* ONE MOVE: the grade's mark and word; the move, then the line of why, on as many lines as it takes; the players' bars when he added names; the board; the foot */
@@ -9801,10 +9801,9 @@ function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_s
   k.p=Promise.all(Object.keys(src).map(n=>new Promise(res=>{try{const im=new Image();im.onload=()=>{k.imgs[n]=im;res();};im.onerror=()=>res();im.src=src[n];}catch(e){res();}})))
     .then(()=>{k.glyphs=!Object.keys(src).every(n=>k.imgs[n]&&k.imgs[n].naturalWidth>0);return k;});
   return k;}
-/* Home's queen (QueenGlyph), drawn once into a picture from the one in the sheet: the foot's mark, with no second copy of its shapes */
-function shareLogo(svg){if(_shareLogo.p||!svg)return _shareLogo.p||Promise.resolve();
-  return _shareLogo.p=new Promise(res=>{try{const c=svg.cloneNode(true);c.removeAttribute('style');c.setAttribute('width','112');c.setAttribute('height','132');
-    const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));}catch(e){res();}});}
+/* WB14 (#557 batch 18, B54): the foot's mark is the app's icon, his own picture (it was Home's queen until 24 Dec 2026). The file is one the worker keeps, so it is there with no
+   connection too; where it does not come within a second and a half the picture is made without it, and the next time the sheet opens it is asked for again. */
+function shareLogo(){return _shareLogo.p||(_shareLogo.p=new Promise(res=>{const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>{_shareLogo.p=null;res();};setTimeout(res,1500);im.src='./icon-192.png';}));}
 const shareResult=(rv)=>{const R=String((rv&&rv.headers&&rv.headers.Result)||''),last=(rv&&rv.plies&&rv.plies.length&&rv.plies[rv.plies.length-1].san)||'',mate=/#/.test(last);
   if(rv&&rv.meta&&rv.meta.live&&R==='*')return {short:'',words:'In progress'};
   return R==='1-0'?{short:'1-0',words:'White won'+(mate?' by checkmate':'')}:R==='0-1'?{short:'0-1',words:'Black won'+(mate?' by checkmate':'')}:R==='1/2-1/2'?{short:'\u00bd-\u00bd',words:'Draw'}:{short:'',words:''};};
@@ -15193,8 +15192,8 @@ function AppMain(){
   /* batch 18 RV80 (share a move or a whole review as a picture): the share sheet; its Add names switch, off each time the sheet opens; whether the pieces' pictures are in
      hand (a picture is made inside the tap, so they are loaded when the sheet opens); and the one line said when a picture was saved instead of shared. */
   const [shareOpen,setShareOpen]=useState(false);const [shareNames,setShareNames]=useState(false);const [shareReady,setShareReady]=useState(false);const [shareNote,setShareNote]=useState('');
-  const shareLogoRef=useRef(null),shareShutRef=useRef(false);   // shareShutRef: the share list failed once while this sheet was open, so the next tap saves
-  useEffect(()=>{if(!shareOpen)return;let live=true;Promise.all([shareKit(pieceSet).p,shareLogo(shareLogoRef.current&&shareLogoRef.current.querySelector('svg'))]).then(()=>{if(live)setShareReady(true);});return()=>{live=false;};},[shareOpen,pieceSet]);
+  const shareShutRef=useRef(false);   // shareShutRef: the share list failed once while this sheet was open, so the next tap saves
+  useEffect(()=>{if(!shareOpen)return;let live=true;Promise.all([shareKit(pieceSet).p,shareLogo()]).then(()=>{if(live)setShareReady(true);});return()=>{live=false;};},[shareOpen,pieceSet]);
   const [safeTop,setSafeTop]=useState(0);
   const [safeBot,setSafeBot]=useState(0);
   // #349: {r: rating, n: games played}. Human games only; a rating earned against a bot whose strength you
@@ -23574,7 +23573,6 @@ function AppMain(){
           </button>
           <div data-ct="share-how" style={{fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.62)'}}>{shareFiles?<><span data-ct="share-link" style={{display:'block',color:'var(--ac2)'}}>{LINK_SENT}</span>{' '}Nothing is uploaded.</>:'Made on this device. Nothing is uploaded.'}</div>
           {shareNote&&<div data-ct="share-note" role="status" style={{fontSize:14,lineHeight:1.35,color:'#f3c27a'}}>{shareNote}</div>}
-          <span ref={shareLogoRef} aria-hidden="true" style={{position:'absolute',width:0,height:0,overflow:'hidden',pointerEvents:'none'}}><QueenGlyph idp="shq" style={{width:56,height:66}}/></span>
         </div></div>)}
       {devOn&&preview&&(()=>{const selectOpening=galOpening;/* LS18: every card opens its lesson at the start and leaves his place alone */const _ev=LIB.findIndex(o=>o.name&&o.name.indexOf('Evans')>=0);
         const _picker=(i,_closeIntro)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setDemoPlaying(false);if(_closeIntro)setTimeout(()=>setIntroCard(false),60);/* QA37 (batch 17, jobs/gallery-card-2-the-lesson-intro-sheet-hides-its-first-checks-2026-12-15): the lesson's intro sheet (Got it, play) was left over the lesson at LSN-1, LSN-2 and LSN-7, hiding the footer and the Copy row they check; closed as _lesson closes it, for the LSN card only (_closeIntro): the k11 and LESSON-DEMO fixtures that gates 11 and others drive keep their sheet */setTimeout(()=>{setDemoPlaying(false);setDemoPly((LIB[j].line||[]).length);},200);};

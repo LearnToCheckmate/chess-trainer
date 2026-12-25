@@ -24,7 +24,7 @@
 //   e  the phone's share list is given ONE PNG file of 1080 by 1350, inside the tap, with the app's name, its address (with the game behind the #, RV86) and the grade and the move in words
 //   f  nothing is sent or fetched while a picture is made
 //   g  the words in it: the grade's word and the move as the bubble has them, the line of why whole and with no 'You', the name and the foot line; each 36 pixels or more,
-//      inside the picture, painted, none over another or over the board
+//      inside the picture, painted, none over another or over the board. Beside the name stands the app's icon, his own picture (WB14, B54: it was Home's queen until 24 Dec 2026)
 //   h  the board square by square: on each of the 64 squares the very picture the screen has there, the screen's two colours, ink where a piece stands and nowhere else,
 //      his way round (turned when he was Black)
 //   i  the move's square is framed in the grade's colour and carries its sign
@@ -75,7 +75,7 @@ function parse(draw){const T=(draw||[]).filter(o=>o.op==='t').map(o=>{const l=o.
     for(const t of onB){if(!(t.px>board.S*0.68&&t.px<board.S*0.86))continue;grid[Math.floor((t.y-board.y)/board.S)][Math.floor((t.x-board.x)/board.S)]='sign:'+t.t;signs++;}}
   const badge=board?onB.find(t=>t.wt>=900&&!(t.px>board.S*0.68)):null;   // the grade's sign on the board, drawn heaviest
   const graph=R.find(o=>o.a===1&&o.w>500&&o.h>=50&&o.h<=260&&near(hex(o.fill),[29,31,37],2))||null;
-  return {T,off,onB,board,grid,pics,signs,badge,graph,logo:(draw||[]).filter(o=>o.op==='i'&&!inB(o.x+o.w/2,o.y+o.h/2)).length};}
+  const marks=(draw||[]).filter(o=>o.op==='i'&&!inB(o.x+o.w/2,o.y+o.h/2));return {T,off,onB,board,grid,pics,signs,badge,graph,logo:marks.length,mark:marks[0]||null};}
 // what is wrong with the words of one picture: [] when every text is 12 points or more, inside the picture, painted, and none stands over another or over the board
 function faults(P,pic,o){o=o||{};const bad=[],T=P.T,off=P.off;if(!T.length)return ['no text was drawn'];
   for(const t of T)if(!(t.px>=MINPX))bad.push('"'+t.t+'" is '+t.px+' px, under '+r1(MINPX));
@@ -249,6 +249,11 @@ L.run(async()=>{
       L.say(!!head&&/^16\. Qb8\+$/.test(head)&&!!grade&&T.includes(grade)&&i0>=0&&!!C&&C.text===grade+': '+head,P+'g it says the grade\'s word and the move as the bubble on the screen has them: "'+grade+'" and "'+head+'"',T.slice(0,6));
       L.say(!!why&&why.length>=12&&/^(White|Black)\b/.test(why)&&!/\byou(r)?\b/i.test(why)&&!!s0.why&&/\bYou\b/.test(s0.why),P+'g then the review\'s own line with the side\'s name, never "You": "'+why+'" (the bubble, to him: "'+(s0&&s0.why)+'")');
       L.say(!!SET&&T.includes(SET.name)&&T.indexOf('Review your own games, free')===i1+1&&A.P.logo===1,P+'g at the foot the app\'s name as its settings have it ("'+(SET&&SET.name)+'"), "Review your own games, free" and one mark beside them',T.slice(-3));
+      // WB14 (batch 18, B54): the mark is the app's icon, his own picture, where Home's queen stood: six places of it in the picture against the same six of the file the app loads
+      const mk=A.P.mark,at6=[[0.21,0.42],[0.5,0.62],[0.5,0.2],[0.5,0.9],[0.08,0.5],[0.92,0.5]],icon=mk?await b.page.evaluate(async([sz,at])=>{const i=new Image();i.src='./icon-192.png';await i.decode();const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.drawImage(i,0,0,sz,sz);
+          return at.map(([u,v])=>{const d=g.getImageData(Math.round(u*sz)-2,Math.round(v*sz)-2,5,5).data,s=[0,0,0];for(let k=0;k<100;k+=4)for(let q=0;q<3;q++)s[q]+=d[k+q]/25;return s.map(Math.round);});},[Math.round(mk.w),at6]).catch(()=>[]):[];
+      const drawn=mk?at6.map(([u,v])=>{const s=[0,0,0];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const p=A.pic.at(Math.round(mk.x+u*mk.w)+x,Math.round(mk.y+v*mk.h)+y);for(let q=0;q<3;q++)s[q]+=p[q]/25;}return s.map(Math.round);}):[];
+      L.say(!!mk&&Math.abs(mk.w-mk.h)<0.5&&mk.w>=80&&icon.length===6&&drawn.every((c,i)=>near(c,icon[i],28))&&icon[0][1]>90&&icon[4][1]<30,P+'g the mark is the app\'s icon, '+(mk?Math.round(mk.w)+' wide':'not there')+': an ear, the trunk, the crown, the foot and the red on both sides are what they are in icon-192.png (WB14)',{drawn,icon});
       L.say(!fb.length&&A.P.T.length>=20,P+'g all '+A.P.T.length+' texts are '+r1(MINPX)+' px or more (12 points when the picture is 375 wide; the smallest is '+Math.min(...A.P.T.map(t=>t.px))+'), inside the picture, painted, and none stands over another or over the board',fb.slice(0,6));
       const bf=boardFaults(A.P,A.pic,s0),B=A.P.board,np=s0?s0.sq.filter(x=>x!=='.').length:0,gc=s0&&s0.badge&&s0.badge.c;
       const wash=s0?s0.ov.map((o,i)=>o.some(x=>!x.img&&near(x.c,gc,3)&&Math.abs(x.a-0.3)<0.06)?i:-1).filter(i=>i>=0):[],red=s0?s0.ov.map((o,i)=>o.some(x=>!x.img&&x.c&&x.c[0]>x.c[1]+100&&x.a>0.5)?i:-1).filter(i=>i>=0):[];   // the move's two squares, washed in the grade's colour; the king in check, on red
