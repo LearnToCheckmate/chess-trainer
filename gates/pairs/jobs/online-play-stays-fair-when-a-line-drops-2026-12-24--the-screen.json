@@ -65,6 +65,30 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "a-closed-app-forgets-its-game",
+   "patch": "breaks/622-a-closed-app-forgets-its-game.diff",
+   "why": "chess.jsx: opened again the app does not look for the game he was in, as it was: his clock runs and Home has not a word of it",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-second-game-on-the-first-ones-board",
+   "patch": "breaks/622-the-second-game-on-the-first-ones-board.diff",
+   "why": "chess.jsx: from one game over days to another with as many moves the board is not laid out again, as it was: the first one's pieces under the second one's names",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-friendship-is-told-as-a-request",
+   "patch": "breaks/622-a-friendship-is-told-as-a-request.diff",
+   "why": "chess.jsx: the button Friend does not look at the answer, as it was: two who have just become friends read that a request is sent",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600

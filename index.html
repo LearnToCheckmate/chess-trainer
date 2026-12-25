@@ -198,6 +198,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameChat:function(id,m){ return this._gameChat ? this._gameChat(id,m) : Promise.resolve(); },
       gameLeave:function(){ return this._gameLeave ? this._gameLeave() : undefined; },
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
+      gameLast:function(){ return this._gameLast ? this._gameLast() : Promise.resolve([]); },
       mmFind:function(tc,cb,skip){ return this._mmFind ? this._mmFind(tc,cb,skip) : this._late('_mmFind',[tc,cb,skip]); },   /* ON8: skip - the accounts he has blocked, never paired with */
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
       proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false,null), this._lateWatch('_proWatch',[cb])); },
@@ -506,10 +507,31 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const upd={status:'active',updatedAt:Date.now(),moveAt:Date.now()}; if(_jlive)upd.clk={w:_jtc.init*1000,b:_jtc.init*1000};
         upd[free]=me; try{ await updateDoc(ref,upd); }catch(e){ if(e&&e.code==='permission-denied') throw new Error('refused'); throw e; }
         await remember(); return {id:code,color:free}; };
-      C._gameList = async function(){ const u=auth.currentUser; if(!u) return [];
-        let codes=[]; try{ const snap=await getDoc(doc(db,'users',u.uid)); const d=snap.exists()?snap.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice(-40):[]; }catch(e){ return []; }
-        const out=[]; for(let i=0;i<codes.length;i++){ try{ const s=await getDoc(doc(db,'games',codes[i])); if(s.exists()){ const g=s.data(); g.id=codes[i]; out.push(g); } }catch(e){} }
+      /* AO-15 (the final read of batch 18; gate 622 TC-PL18ae): A GAME AS THE APP TAKES IT, whatever the other player's app has written into it: a text for every name, a list for every list, a number for
+         every time. A record in the place of a name, a move or the clock's label stopped this app each time it drew the game or the list of games. A move that is no text stays in its place as an empty
+         one, so the moves still count as the server has them. firestore.rules (kindsOk) refuses such a write from the day it is published; what is there already is read here. */
+      const _isMap=function(v){ return !!v&&typeof v==='object'&&!Array.isArray(v); }, _text=function(v,n){ return typeof v==='string' ? v.slice(0,n) : ''; };
+      const _kinds=function(o,ks,kind){ ks.forEach(function(k){ if(k in o&&o[k]!=null&&typeof o[k]!==kind) delete o[k]; }); return o; };
+      const _seatOf=function(p){ return _isMap(p) ? _kinds(Object.assign({}, p, {uid:_text(p.uid,128), name:_text(p.name,200), photo:_text(p.photo,2000)}), ['rating','rgames'], 'number') : null; };
+      const _gameOf=function(g){ const o=_kinds(_kinds(Object.assign({}, g), ['code','status','result','endBy','resignedBy','drawBy','rematchBy','invite'], 'string'), ['createdAt','updatedAt','moveAt','rematches'], 'number');
+        o.w=_seatOf(g.w); o.b=_seatOf(g.b); o.moves=(Array.isArray(g.moves)?g.moves:[]).map(function(m){ return _text(m,12); });
+        o.chat=(Array.isArray(g.chat)?g.chat:[]).filter(_isMap).map(function(m){ return Object.assign({}, m, {uid:_text(m.uid,128), name:_text(m.name,80), text:_text(m.text,240), t:typeof m.t==='number'?m.t:0}); });
+        o.tc=_isMap(g.tc) ? _kinds(_kinds(Object.assign({}, g.tc), ['label','kind'], 'string'), ['init','inc','days'], 'number') : null;
+        o.clk=_isMap(g.clk)&&typeof g.clk.w==='number'&&typeof g.clk.b==='number' ? g.clk : null;
+        if('notice' in o&&!(_isMap(o.notice)&&typeof o.notice.msg==='string')) o.notice=null; return o; };
+      /* AO-10 (the final read of batch 18; gate 622): A LIST THAT COULD NOT BE READ IS NOT AN EMPTY ONE. It answered [] when the line was gone, and the app then drew nothing, not even the button that asks
+         again. A failed reading is refused now, and it is the server that is asked (AC17). The games are read side by side; one that is not his any more is left out.
+         _gameLast: the last two games that have come into his list: is there one he was in when the app was closed? The list is the one the app's own reading of the account has just brought, so it costs two
+         readings an opening, and none for a player who has no games. */
+      const _gamesOf = async function(codes){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        const got=await Promise.all(codes.map(function(c){ return ask(doc(db,'games',c)).then(function(s){ if(!s.exists()) return null; const g=_gameOf(s.data()); g.id=c; return g; }, function(e){ if(e&&e.code==='permission-denied') return null; throw e; }); }));
+        return got.filter(Boolean); };
+      const _codesOf = function(d){ return d&&Array.isArray(d.games) ? d.games.filter(function(c){ return typeof c==='string'&&!!c; }) : []; };
+      C._gameList = async function(){ const u=auth.currentUser; if(!u) return []; const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesOf(snap.exists()?snap.data():null).slice(-40));
         out.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); }); return out; };
+      let _last=null; const _loadIt=C._load; C._load = async function(){ const d=await _loadIt(), u=auth.currentUser; _last=u&&d ? {uid:u.uid, codes:_codesOf(d).slice(-2)} : null; return d; };
+      C._gameLast = async function(){ const u=auth.currentUser; return u&&_last&&_last.uid===u.uid ? (await _gamesOf(_last.codes)).reverse() : []; };
       /* #550 SEC-05: VIDEO CALL SIGNALLING IS NOT IN THE GAME DOCUMENT ANY MORE. The offer, the answer and both sides' ICE candidates carry
          the players' IP addresses; they now live in games/{code}/call/signal, which firestore.rules lets only the two seated players read
          or write. The app is unchanged: gamePush routes rtc / rtcC_w / rtcC_b there, and gameWatch merges that document back into the
@@ -544,7 +566,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(!cur||cur.result!=null||cur.moveAt!==was) return false;
           const p={moveAt:Date.now()}; if(cur.clk&&typeof left==='number'){ p.clk=Object.assign({}, cur.clk); p.clk[side]=left; } tx.update(ref, _stamp(p)); return true; }); };
       C._gameWatch = function(id,cb){ if(_gu)_gu(); let g=null,c=null,seen=false;
-        const emit=function(){ if(!seen) return; if(!g){ cb(null); return; } const out=Object.assign({}, g), had=_hadAt(g); delete out.srv; if(had!==null) out.hadAt=had; if(c){ _RTCK.forEach(function(k){ if(k in c) out[k]=c[k]; }); } cb(out); };
+        const emit=function(){ if(!seen) return; if(!g){ cb(null); return; } const out=_gameOf(g), had=_hadAt(g); delete out.srv; if(had!==null) out.hadAt=had; if(c){ _RTCK.forEach(function(k){ if(k in c) out[k]=k==='rtc' ? (_isMap(c[k])?c[k]:null) : (Array.isArray(c[k])?c[k]:[]); }); } cb(out); };
         const u1=onSnapshot(doc(db,'games',id), function(s){ seen=true; g=s.exists()?s.data():null; emit(); }, function(){ cb(null); });
         const u2=onSnapshot(doc(db,'games',id,'call','signal'), function(s){ c=s.exists()?s.data():null; emit(); }, function(){ c=null; });
         _gu=function(){ try{u1();}catch(e){} try{u2();}catch(e){} }; return _gu; };
@@ -574,8 +596,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(id){ await setDoc(doc(db,'tournaments',id), data); return id; }
         const ref=await addDoc(collection(db,'tournaments'), data); return ref.id; };
       C._tourDrop = function(id){ return deleteDoc(doc(db,'tournaments',id)); };
-      C._tourList = function(cb){ if(C._tu){try{C._tu();}catch(e){}} C._tu=onSnapshot(collection(db,'tournaments'), function(s){ const arr=[]; s.forEach(function(d){ const v=d.data(); v.id=d.id; arr.push(v); }); arr.sort(function(a,b){ return (a.startAt||0)-(b.startAt||0); }); cb(arr); }, function(){ cb([]); }); return C._tu; };
-      C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ if(!s.exists()){ cb(null); return; } var v=s.data(); v.id=id; cb(v); }, function(){ cb(null); }); };
+      /* AO-15: one that is not of the form the app writes is left out: with a number as its status, or a record as its name, it stopped the page for every player */
+      const _tourOf=function(v){ if(!_isMap(v)||typeof v.name!=='string'||typeof v.format!=='string'||typeof v.status!=='string') return null;
+        const o=_kinds(_kinds(Object.assign({}, v), ['host','rounds'], 'string'), ['startAt','startedAt','createdAt','updatedAt'], 'number'); o.players=(Array.isArray(v.players)?v.players:[]).map(_seatOf).filter(Boolean);
+        o.tc=_isMap(v.tc) ? _kinds(Object.assign({}, v.tc), ['init','inc'], 'number') : null; return o; };
+      C._tourList = function(cb){ if(C._tu){try{C._tu();}catch(e){}} C._tu=onSnapshot(collection(db,'tournaments'), function(s){ const arr=[]; s.forEach(function(d){ const v=_tourOf(d.data()); if(v){ v.id=d.id; arr.push(v); } }); arr.sort(function(a,b){ return (a.startAt||0)-(b.startAt||0); }); cb(arr); }, function(){ cb([]); }); return C._tu; };
+      C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ var v=s.exists() ? _tourOf(s.data()) : null; if(v) v.id=id; cb(v); }, function(){ cb(null); }); };
       C._tourJoin = function(id,p){ return updateDoc(doc(db,'tournaments',id), {players:arrayUnion(p), updatedAt:Date.now()}); };
       C._tourUpdate = function(id,patch){ return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
       // ---- Quick match (matchmaking queue in collection "mm") ----
