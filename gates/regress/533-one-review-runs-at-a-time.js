@@ -20,7 +20,7 @@
 //    TC-RV72d back at the list the first game's card says the same number, 'Reviewed K of 60 moves', and Continue.
 //    TC-RV72e a tap on it goes on: the line starts at K or later and never goes back, no kept position is searched again, and every one left is.
 //    TC-RV72f 'Your review is ready' comes for the first game, on another screen, and names it.
-//    TC-RV72v [the second reader's finding 4, 24 Dec 2026] a review left open by the summary's own button (or the tab bar), then a short game's review started at its end and stopped: his
+//    TC-RV72v [the second reader's finding 4, 24 Dec 2026] a review left open by the summary's own button, then a short game's review started at its end and stopped: his
 //             games list is there. It was the summary of the game left open.
 //    TC-RV72g its numbers are those of one review: every position has the engine's own score, nothing is left half done, and its card has its counts and no more says Reviewed K.
 //  played  The review that is ended is the played game's own: it is in no list.
@@ -161,9 +161,9 @@ async function two(geo){const T=geo+' ';const b=await launch(geo,'two',STORE,fis
 // ── left: a review left open under a game, and the game's own review stopped
 async function left(geo){const T=geo+' ';const b=await launch(geo,'left',STORE,fishCfg(15));await b.open();
   await guard(T,'left',async()=>{await b.tile('Review');await tapRow(b,/Otherguy/);const o=await until(b,s=>s.sum&&s.plies===A.n,60000);
-    const how=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('[data-ct="sum-chip"]')].find(x=>x.getBoundingClientRect().width>1&&!/first/i.test(x.textContent||''));if(c)c.click();return c?(c.innerText||'').replace(/\s+/g,' ').trim():'';});if(!how)await b.tab('Discover');await b.settle(500);
+    const how=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('[data-ct="sum-chip"]')].find(x=>x.getBoundingClientRect().width>1&&!/first/i.test(x.textContent||''));if(c)c.click();return c?(c.innerText||'').replace(/\s+/g,' ').trim():'';});if(!how)throw new Error('no button of the summary leads to another page');await b.settle(500);
     await P.states['pp-scholar-mate'](b);await setFish(b,500);await b.tapCt('play-review',0);const w=await until(b,s=>!!s.line&&!s.sum,6000);await stopIt(b);const l=await until(b,s=>s.rows.length>0,5000);await shot(b,geo+'-left-stopped');
-    L.say(o.ok&&w.ok&&l.ok&&!l.sum&&!l.mv,T+'TC-RV72v a review left open ('+(how?'"'+how+'"':'by the tab bar')+'), a short game\'s review started and stopped: '+(l.ok?'his games list, '+l.rows.length+' cards':l.sum?'THE SUMMARY OF THE OTHER GAME ('+l.plies+' half-moves)':'neither the list nor a review'),{sum:l.sum,plies:l.plies});});
+    L.say(o.ok&&w.ok&&l.ok&&!l.sum&&!l.mv,T+'TC-RV72v a review left open ("'+how+'"), a short game\'s review started and stopped: '+(l.ok?'his games list, '+l.rows.length+' cards':l.sum?'THE SUMMARY OF THE OTHER GAME ('+l.plies+' half-moves)':'neither the list nor a review'),{sum:l.sum,plies:l.plies});});
   errs(b,T,'left');await b.close();}
 
 // ── played: the review that is ended is a played game's own
