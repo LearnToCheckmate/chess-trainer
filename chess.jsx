@@ -284,6 +284,7 @@ const tourWhite=(a,b,n)=>{const z=n-1;if(n%2===0&&(a===z||b===z)){const x=a===z?
 const tourPairs=(n,r)=>{const m=tourLast(n),x=(r-1)*((m+1)/2)%m,out=[],put=(a,b)=>{const w=tourWhite(a,b,n);out.push([w,w===a?b:a]);};if(n%2===0)put(x,n-1);for(let i=1;i<=(m-1)/2;i++)put((x+i)%m,(x-i+m)%m);return out;};   // [White, Black] as places in the list
 const tourBye=(n,r)=>n%2?(r-1)*((n+1)/2)%n:-1;   // who has no game in a round of an odd number
 const tourKey=(p)=>''+p[0]+p[1];
+const tourOfGame=(code)=>{const m=/^([0-9]{10}x[a-z0-9]{8})-[0-7][0-7]$/i.exec(String(code||'').trim());return m?m[1].toLowerCase():null;};   // the tournament a game belongs to, by the game's ID
 /* what became of a pair: '1-0', '0-1' and '1/2-1/2' were played; '+-' and '-+' went to the one who was there; '--': nobody came. Who has left loses what had no result yet, from the round he left in on. null: not
    over */
 const tourRes=(t,p,r)=>{const v=(t.res||{})[tourKey(p)];if(v)return v;const o=t.out||{},gone=(i)=>typeof o[i]==='number'&&o[i]<=r,w=gone(p[0]),b=gone(p[1]);return w&&b?'--':w?'-+':b?'+-':null;};
@@ -13626,7 +13627,8 @@ function AppMain(){
   const [mmSearching,setMmSearching]=useState(false);  // quick-match in progress
   const [onlineCodeInput,setOnlineCodeInput]=useState('');
   const [chatInput,setChatInput]=useState('');
-  const [pendingJoin,setPendingJoin]=useState(()=>{try{const u=new URL(window.location.href);return (u.searchParams.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||null;}catch(e){return null;}});
+  const [pendingTour,setPendingTour]=useState(()=>{try{return tourOfGame(new URL(window.location.href).searchParams.get('g'));}catch(e){return null;}});   // PL19: opened by the alert that his opponent waits in their game of a tournament
+  const [pendingJoin,setPendingJoin]=useState(()=>{try{const u=new URL(window.location.href);if(tourOfGame(u.searchParams.get('g')))return null;return (u.searchParams.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||null;}catch(e){return null;}});
   const [confirmResign,setConfirmResign]=useState(false);
   // #325 video call (WebRTC, signaled through the game doc; STUN only, no TURN yet)
   const [vcState,setVcState]=useState('off');          // off | calling | ringing | live | error
@@ -19984,7 +19986,7 @@ function AppMain(){
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     const raw=String((codeArg!=null?codeArg:onlineCodeInput)||'');
-    const _tg=/^([0-9]{10}x[a-z0-9]{8})-[0-7][0-7]$/.exec(raw.trim());if(_tg){setOnlineInfo('');TOUR.tourShow(_tg[1]);return;}   /* PL19: a tapped alert of his tournament's game */
+    const _tg=tourOfGame(raw);if(_tg){setOnlineInfo('');TOUR.tourShow(_tg);return;}   /* PL19: a tapped alert of his tournament's game */
     // #329: strip anything the code cannot contain (spaces, punctuation, autocorrect leftovers) exactly like the
     // invite-link path does. Typed codes used to go through with a stray character and 404 as 'not found'.
     const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
@@ -20091,6 +20093,7 @@ function AppMain(){
       for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
       if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
     if(open!=='move'&&open!=='ask')return;
+    {const t=tourOfGame(code);if(t){TOUR.tourShow(t);return;}}   /* PL19 */
     const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4)return;
     const og=onlineGameRef.current,same=!!og&&og.id===c;
     if(og&&!same&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk){toast('Your clock is running in this game. The other game waits under Play, Online.');return;}
@@ -20099,6 +20102,7 @@ function AppMain(){
     setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');
     if(!same){setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(c);}};
   const alertGoRef=useRef(null);alertGoRef.current=alertGo;
+  useEffect(()=>{if(!pendingTour||!cloudUser)return;const id=pendingTour;setPendingTour(null);TOUR.tourShow(id);try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingTour,cloudUser]);   // PL19
   useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alert'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
     try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
     return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[]);

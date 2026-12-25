@@ -35,6 +35,7 @@
 //                          Between friends, or in a game that stands in his own list (see below); a stranger's game he has never opened tells him nothing.
 //   "<name> challenges you" the friend a new game was made FOR (the game's `invite`, written by the Friends list's Challenge) - only when the two ARE friends,
 //                          so a stranger who learned an account ID cannot send one.
+//   "Your tournament game is ready"   (PL19) the player his opponent of this round waits for, friend or not, by the same switch; it is of no use after the five minutes, and is given up then.
 //   a friend request        the account a new request is addressed to.
 //   "Keep your streak"     (ON7) ONE IN THE EVENING, IF TODAY IS EMPTY: at half past seven by his own clock, an account whose day streak of two days or more ends
 //                          tonight, that is, whose last day that counted was yesterday. "Day 12. One puzzle keeps it going." - the number Home shows. Never twice in
@@ -98,6 +99,10 @@ function moveWords(g, mover, who) {
 function askWords(g, to, who) {
   return {title: (firstName(who) || "A friend") + " challenges you", body: clockText(g.tc) + " You play " + (to === "w" ? "White" : "Black") + "."};
 }
+// PL19 (batch 18): his opponent in a tournament has opened the round's game and waits in it. The tournament's name is somebody's own words, so it is not printed
+function tourWords(to, who) {
+  return {title: "Your tournament game is ready", body: (firstName(who) || "Your opponent") + " is waiting. Start it within 5 minutes. You play " + (to === "w" ? "White" : "Black") + "."};
+}
 function requestWords(username) {
   return {title: (username ? "@" + username : "A player") + " sent you a friend request", body: "Tap to accept or decline."};
 }
@@ -135,10 +140,12 @@ async function onGame(store, code, before, after, on, wait) {
     const fromUid = from ? seatUid(after, from) : "";
     if (!fromUid || fromUid === to) return {sent: 0, why: "no-invite"};
     const d = await store.tokens(to); if (!list(d, "ask").length) return {sent: 0, why: "off"};
-    const r = await reach(store, fromUid, to); if (r.why) return {sent: 0, why: r.why};
+    // PL19: a game of a tournament. The two need not be friends: firestore.rules let it be made only for the one he meets in this round, and both are in that tournament by their own tap
+    const tour = typeof after.tour === "string" && after.tour !== "";
+    const r = await reach(store, fromUid, to); if (r.why && !(tour && r.why === "not-friends")) return {sent: 0, why: r.why};
     if (!(await store.underLimit(countOf("asks", fromUid), ASK_PER_DAY))) return {sent: 0, why: "cap-from"};
-    const w = askWords(after, from === "w" ? "b" : "w", r.name);
-    return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "ask", code: code}, tag: "g-" + code, ttl: 3 * 86400}, d);
+    const w = tour ? tourWords(from === "w" ? "b" : "w", r.name) : askWords(after, from === "w" ? "b" : "w", r.name);
+    return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "ask", code: code}, tag: "g-" + code, ttl: tour ? 300 : 3 * 86400}, d);
   }
   // a move in a game over days
   const n0 = movesOf(before).length, n = movesOf(after).length;
